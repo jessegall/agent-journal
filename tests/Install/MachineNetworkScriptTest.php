@@ -16,7 +16,7 @@ final class MachineNetworkScriptTest extends EngineTestCase
     {
         $docker = RecordedDocker::fromFile(base_path('tests/Recordings/Docker/machine-network.json'));
         $this->beforeApplicationDestroyed($docker->stop(...));
-        $docker->addExecutable('openssl', "#!/bin/sh\nexec /usr/bin/openssl \"\$@\"\n");
+        $this->openMachine($docker);
         $updates = $docker->home.'/updates';
         File::ensureDirectoryExists($updates);
         $script = base_path('tests/Fixtures/Install/machine-network-round.sh');
@@ -55,7 +55,7 @@ final class MachineNetworkScriptTest extends EngineTestCase
     {
         $docker = RecordedDocker::fromFile(base_path('tests/Recordings/Docker/machine-network.json'));
         $this->beforeApplicationDestroyed($docker->stop(...));
-        $docker->addExecutable('openssl', "#!/bin/sh\nexec /usr/bin/openssl \"\$@\"\n");
+        $this->openMachine($docker);
         File::ensureDirectoryExists($docker->home.'/updates');
         File::put($docker->home.'/updates/machine-network', "network\n");
         File::ensureDirectoryExists($docker->home.'/.docker/web');
@@ -70,5 +70,59 @@ final class MachineNetworkScriptTest extends EngineTestCase
         $this->assertSame(0, $second->exitCode, $second->errorOutput);
         $open = 'compose up -d --no-deps --force-recreate machine-connect';
         $this->assertSame([$open, $open], $docker->calls());
+    }
+
+    public function test_a_second_journal_on_the_machine_opens_the_next_port_and_keeps_it(): void
+    {
+        $docker = RecordedDocker::fromFile(base_path('tests/Recordings/Docker/machine-network.json'));
+        $this->beforeApplicationDestroyed($docker->stop(...));
+        $this->openMachine($docker, takenPort: 54719);
+        File::ensureDirectoryExists($docker->home.'/updates');
+        File::put($docker->home.'/updates/machine-network', "network\n");
+        $script = base_path('tests/Fixtures/Install/machine-network-round.sh');
+
+        $first = $docker->run($script, ['RELEASE' => base_path()]);
+        $this->assertSame(0, $first->exitCode, $first->errorOutput);
+        $this->assertSame(54720, $this->reportedPort($docker));
+
+        // The first journal went, and its port with it; machines still know this one by its own.
+        $this->openMachine($docker);
+        $docker->run($script, ['RELEASE' => base_path()]);
+
+        $this->assertSame(54720, $this->reportedPort($docker));
+    }
+
+    public function test_a_door_that_was_open_before_there_were_several_ports_keeps_the_first(): void
+    {
+        $docker = RecordedDocker::fromFile(base_path('tests/Recordings/Docker/machine-network.json'));
+        $this->beforeApplicationDestroyed($docker->stop(...));
+        $this->openMachine($docker, takenPort: 54719);
+        File::ensureDirectoryExists($docker->home.'/updates');
+        File::put($docker->home.'/updates/machine-network', "network\n");
+        File::put($docker->home.'/updates/machine-network-bound', "192.168.10.2 1234\n");
+
+        $round = $docker->run(base_path('tests/Fixtures/Install/machine-network-round.sh'), ['RELEASE' => base_path()]);
+
+        $this->assertSame(0, $round->exitCode, $round->errorOutput);
+        $this->assertSame(54719, $this->reportedPort($docker));
+    }
+
+    /**
+     * Gives the machine its programs, with something that listens on the port.
+     */
+    private function openMachine(RecordedDocker $docker, int $takenPort = 0): void
+    {
+        $docker->addExecutable('openssl', "#!/bin/sh\nexec /usr/bin/openssl \"\$@\"\n");
+        $docker->addExecutable('curl', "#!/bin/sh\ncase \"\$*\" in *:{$takenPort}) exit 0 ;; esac\nexit 7\n");
+    }
+
+    /**
+     * The port the host says machines connect to.
+     */
+    private function reportedPort(RecordedDocker $docker): int
+    {
+        $report = File::json($docker->home.'/updates/machine-network-report');
+
+        return $report['port'];
     }
 }

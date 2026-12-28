@@ -7,12 +7,13 @@ namespace Domain\Core\Inboxes\Events;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Core\Inboxes\Contracts\MessageCountEvent;
+use Domain\Core\Inboxes\Contracts\MessageLineEvent;
 use Domain\Core\Inboxes\Contracts\MessageListEvent;
 
 /**
  * A message was written in an inbox.
  */
-final readonly class MessageCreated implements MessageCountEvent, MessageEvent, MessageListEvent
+final readonly class MessageCreated implements MessageCountEvent, MessageEvent, MessageLineEvent, MessageListEvent
 {
     /**
      * @param  string  $inboxId

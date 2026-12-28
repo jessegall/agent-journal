@@ -23,4 +23,18 @@ final class CreateRemovedTextTest extends EngineTestCase
         $this->assertSame('rules/one', $removed->key);
         $this->assertSame($actor->actorId(), $removed->actor_id);
     }
+
+    public function test_removing_the_same_key_twice_keeps_the_latest_actor_and_only_one_row(): void
+    {
+        $this->actor();
+        $other = $this->newActor();
+        $command = CreateRemovedTextCommand::ofKey('rules/one');
+        $this->dispatch($command);
+        $this->asActor($other, fn () => $this->dispatch(CreateRemovedTextCommand::ofKey('rules/one')));
+
+        $removed = RemovedText::query()->sole();
+
+        $this->assertSame('rules/one', $removed->key);
+        $this->assertSame($other->actorId(), $removed->actor_id);
+    }
 }

@@ -438,7 +438,8 @@ abstract class ListPageLayout extends PageObject implements Screen
     protected function landing(): Option
     {
         $chosenLine = $this->chosenOwners()->map($this->chosenLine(...));
-        $line = $chosenLine->orElse($this->landingLine())->getOrCall(Optional::create(...));
+        $landingLine = $chosenLine->isDefined() ? $chosenLine : $this->landingLine();
+        $line = $landingLine->getOrCall(Optional::create(...));
 
         $landing = ListLandingData::from([
             'line' => $line,

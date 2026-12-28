@@ -14,7 +14,7 @@ main() {
     project=$(read_setting COMPOSE_PROJECT_NAME)
     if runs_in_cluster "$folder"; then
         load_cluster_libraries
-        remove_cluster_journal "$folder"
+        with_cluster_settings remove_cluster_journal "$folder"
     else
         hand_over_folder "$folder"
         remove_services

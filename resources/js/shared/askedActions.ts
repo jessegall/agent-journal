@@ -29,6 +29,11 @@ export function chosenAmong<Choice extends { action: PageActionData; isCurrent: 
     return choices.find(({ action }) => isAsked(action)) ?? choices.find(({ isCurrent }) => isCurrent);
 }
 
+/** Whether an action on its way deletes any record. */
+export function isDeletionAsked(): boolean {
+    return [...asked.values()].some(({ removes }) => removes !== null);
+}
+
 /** Whether an action on its way deletes the record. */
 export function isBeingDeleted(id: string): boolean {
     return [...asked.values()].some(({ removes }) => removes === id);

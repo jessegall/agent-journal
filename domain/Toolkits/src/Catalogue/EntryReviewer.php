@@ -126,33 +126,35 @@ final readonly class EntryReviewer
      * The review of an entry of a tool written by hand, whose commands no other tool may give.
      *
      * @param  FrozenEntryData  $candidate
+     * @param  array<string, FrozenEntryData>  $saved  entries already saved in this write, by pin
      * @return EntryReview
      *
      * @throws ToolkitRefused
      */
-    public function written(FrozenEntryData $candidate): EntryReview
+    public function written(FrozenEntryData $candidate, array $saved = []): EntryReview
     {
         $this->assertProgramsFree($candidate->availablePrograms());
 
-        return $this->review('create', $candidate);
+        return $this->review('create', $candidate, $saved);
     }
 
     /**
      * The review of the next revision of an entry of a tool written by hand, whose commands no other tool may give.
      *
      * @param  FrozenEntryData  $candidate
+     * @param  array<string, FrozenEntryData>  $saved  revisions already saved in this write, by pin
      * @return EntryReview
      *
      * @throws ToolkitRefused
      */
-    public function rewritten(FrozenEntryData $candidate): EntryReview
+    public function rewritten(FrozenEntryData $candidate, array $saved = []): EntryReview
     {
         $owners = $this->catalogue->programOwners($candidate->availablePrograms());
         $others = array_diff($owners, [$candidate->reference->key]);
 
         $this->assertProgramsFree(array_keys($others));
 
-        return $this->review('update', $candidate);
+        return $this->review('update', $candidate, $saved);
     }
 
     /**
@@ -212,7 +214,11 @@ final readonly class EntryReviewer
         Option $preview = new None(),
     ): EntryReview {
         $closure = $this->resolver->closureOf($candidate, $this->entriesOf(?, $saved));
-        $heads = ToolkitEntry::query()->available()->withKeys($closure->keys())->pluck('version', 'key')->all();
+
+        $entries = ToolkitEntry::query()->withKeys($closure->keys())->toBase()
+            ->get(['key', 'version', 'archived_at'])->keyBy('key');
+
+        $heads = $entries->whereNull('archived_at')->pluck('version', 'key')->all();
 
         $fingerprint = ToolkitDigest::of([
             'operation' => $operation,
@@ -221,7 +227,7 @@ final readonly class EntryReviewer
             'heads' => $heads,
         ]);
 
-        $isKeyTaken = $this->catalogue->isKeyTaken($candidate->reference->key);
+        $isKeyTaken = $entries->has($candidate->reference->key);
 
         return EntryReview::of($candidate, $closure, $fingerprint, $isKeyTaken, $preview);
     }

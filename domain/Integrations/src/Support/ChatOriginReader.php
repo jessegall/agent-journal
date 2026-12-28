@@ -73,13 +73,14 @@ final readonly class ChatOriginReader
     }
 
     /**
-     * Whether the actor takes part in the chat.
+     * The ids of the actors taking part in the chat.
+     *
+     * @param  string  $chatId
+     * @return list<string>
      */
-    public function includesActor(string $chatId, string $actorId): bool
+    public function membersOf(string $chatId): array
     {
-        $memberIds = $this->inboxes->findMembers(InboxMemberFilters::inInbox($chatId), new ActorIds());
-
-        return in_array($actorId, $memberIds, true);
+        return $this->inboxes->findMembers(InboxMemberFilters::inInbox($chatId), new ActorIds());
     }
 
     /**

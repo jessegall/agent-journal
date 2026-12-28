@@ -50,6 +50,17 @@ final class SearchQuery extends JournalDto
     }
 
     /**
+     * The same search with the viewer used for its visibility checks.
+     *
+     * @param  Option<Actor>  $viewer
+     * @return self
+     */
+    public function withViewer(Option $viewer): self
+    {
+        return clone ($this, ['viewer' => $viewer]);
+    }
+
+    /**
      * The same search in the records of everybody the viewer may read, with that many hits at most.
      */
     public function amongAll(int $limit): self

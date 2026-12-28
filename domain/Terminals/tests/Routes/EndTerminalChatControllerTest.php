@@ -11,6 +11,8 @@ use App\Engine\Shell\Data\CreateBackgroundProcessData;
 use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Enums\StopReason;
 use App\Engine\Shell\Models\Process;
+use Domain\Core\Agents\AgentStartFilters;
+use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Terminals\Http\Controllers\EndTerminalChatController;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
@@ -35,6 +37,20 @@ final class EndTerminalChatControllerTest extends EngineTestCase
         $this->assertFalse(TerminalChat::query()->forRun($run->id)->firstOrFail()->is_connected);
 
         $this->withToken(self::TOKEN)->post(route('terminals.processes'))->assertUnauthorized();
+    }
+
+    public function test_a_chat_of_a_user_says_why_its_agent_could_not_go_on(): void
+    {
+        $run = $this->startedChat(self::TOKEN);
+        $why = 'Codex isn\'t signed in on mac-2.';
+
+        $this->withToken(self::TOKEN)->post(route('terminals.end'), ['failure' => $why])->assertNoContent();
+
+        $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
+        $starts = $this->domain(AgentsApi::class)->findAgentStarts(AgentStartFilters::inInbox($chat->inbox_id));
+
+        $this->assertSame([$chat->agent_actor_id, $why], [$starts->sole()->actorId, $starts->sole()->failure->get()->reason]);
+        $this->assertTrue(DriverRun::query()->findOrFail($run->id)->is_ended);
     }
 
     public function test_an_unknown_token_is_refused(): void

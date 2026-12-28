@@ -57,10 +57,17 @@ final class ChatTabReaderTest extends EngineTestCase
         $this->openInbox('Terminal', [$viewer, $atTerminal]);
 
         $reader = $this->app->make(ChatTabReader::class);
-        $events = $reader->reloadEventsOf($viewer, $reader->tabsOf($viewer, $open->id));
+        $show = function () use ($reader, $viewer, $open, $inContainer, $atTerminal): void {
+            $tabs = $reader->tabsOf($viewer, $open->id);
+            $events = $reader->reloadEventsOf($viewer, $tabs);
 
-        $this->assertContains($this->onlineEventOf($inContainer->actorId()), $events);
-        $this->assertNotContains($this->onlineEventOf($atTerminal->actorId), $events);
+            $this->assertContains($this->onlineEventOf($inContainer->actorId()), $events);
+            $this->assertNotContains($this->onlineEventOf($atTerminal->actorId), $events);
+        };
+        $queries = $this->queriesOn('driver_runs', $show);
+        $subjects = array_filter($queries, str_starts_with(?, 'select "subject", "id" from "driver_runs"'));
+
+        $this->assertCount(2, $subjects, implode("\n", $queries));
     }
 
     public function test_a_tab_without_saved_preferences_is_unpinned_and_uses_its_default_position(): void

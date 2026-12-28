@@ -92,8 +92,8 @@ final readonly class LostProcesses
             foreach ($running as $id) {
                 try {
                     $this->end($id);
-                } catch (ProcessRefused) {
-                    continue;
+                } catch (ProcessRefused $refused) {
+                    report($refused);
                 }
             }
         }

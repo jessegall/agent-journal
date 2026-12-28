@@ -53,26 +53,28 @@ final readonly class WorkProgressReader
      * How far each of the child agents is, by its id; an agent that is no child agent is left out.
      *
      * @param  Collection<int, Agent>  $agents
+     * @param  Option<list<string>>  $waiting  actors already found to be waiting
      * @return array<string, WorkProgress>
      */
-    public function progressOf(Collection $agents): array
+    public function progressOf(Collection $agents, Option $waiting = new None()): array
     {
         if ($agents->isEmpty()) {
             return [];
         }
 
-        return [...$this->nativeProgressOf($agents), ...$this->journalProgressOf($agents)];
+        return [...$this->nativeProgressOf($agents), ...$this->journalProgressOf($agents, $waiting)];
     }
 
     /**
      * How far each child agent is that starts, works or waits among those the query keeps, by its id.
      *
      * @param  ModelQuery<Agent>  $agents
+     * @param  Option<list<string>>  $actorIds  the actors already selected by the query
      * @return array<string, WorkProgress>
      */
-    public function atWorkAmong(ModelQuery $agents): array
+    public function atWorkAmong(ModelQuery $agents, Option $actorIds = new None()): array
     {
-        return self::withoutOver($this->possiblyAtWorkAmong($agents));
+        return self::withoutOver($this->possiblyAtWorkAmong($agents, $actorIds));
     }
 
     /**
@@ -80,17 +82,21 @@ final readonly class WorkProgressReader
      * out first, as reading how far one is takes a few queries.
      *
      * @param  ModelQuery<Agent>  $agents
+     * @param  Option<list<string>>  $actorIds  the actors already selected by the query
      * @return array<string, WorkProgress>
      */
-    public function possiblyAtWorkAmong(ModelQuery $agents): array
+    public function possiblyAtWorkAmong(ModelQuery $agents, Option $actorIds = new None()): array
     {
-        $actorIds = $agents->clone()->textsOf('actor_id');
+        $selected = $actorIds->getOrCall(static fn (): array => $agents->clone()->textsOf('actor_id'));
 
-        if ($actorIds === []) {
+        if ($selected === []) {
             return [];
         }
 
-        return $this->progressOf($agents->clone()->possiblyAtWork($this->waitingActorIds($actorIds))->get());
+        $waiting = $this->waitingActorIds($selected);
+        $candidates = $agents->clone()->possiblyAtWork($waiting)->get();
+
+        return $this->progressOf($candidates, new Some($waiting));
     }
 
     /**
@@ -194,7 +200,9 @@ final readonly class WorkProgressReader
      */
     private function nativeProgressOf(Collection $agents): array
     {
-        $children = $agents->load('nativeOccurrence')->whereNotNull('nativeOccurrence');
+        $children = $agents->filter(static fn (Agent $agent): bool => $agent->isNative())
+            ->load('nativeOccurrence')->whereNotNull('nativeOccurrence');
+
         $keys = $children->map(self::nativeKeyOf(...))->values()->all();
         $reports = $this->nativeAgents->reportsOf($keys);
         $progress = [];
@@ -212,9 +220,10 @@ final readonly class WorkProgressReader
      * How far the journal child agents among the agents are.
      *
      * @param  Collection<int, Agent>  $agents
+     * @param  Option<list<string>>  $waiting  actors already found to be waiting
      * @return array<string, WorkProgress>
      */
-    private function journalProgressOf(Collection $agents): array
+    private function journalProgressOf(Collection $agents, Option $waiting = new None()): array
     {
         $agentIds = $agents->pluck('id')->values()->all();
         $byId = $agents->keyBy('id');
@@ -225,7 +234,8 @@ final readonly class WorkProgressReader
             ->get()
             ->load(['message', 'newestMessage.repliesToMessage']);
 
-        $waiting = $this->waitingActorIds($assignments->pluck('child_actor_id')->values()->all());
+        $actorIds = $assignments->pluck('child_actor_id')->values()->all();
+        $waitingActorIds = $waiting->getOrCall(fn (): array => $this->waitingActorIds($actorIds));
 
         $newestRuns = $this->newestRunsOf($assignments);
         $parentIds = Agent::query()->whereIn('parent_id', $agentIds)->distinct()->toBase()->pluck('parent_id')->all();
@@ -243,7 +253,7 @@ final readonly class WorkProgressReader
         foreach ($assignments as $assignment) {
             $childId = $assignment->child_id;
             $run = self::runOf($assignment, $newestRuns);
-            $mayWait = in_array($assignment->child_actor_id, $waiting, true);
+            $mayWait = in_array($assignment->child_actor_id, $waitingActorIds, true);
 
             $progress[$childId] = $this->assignmentProgress(
                 $assignment,

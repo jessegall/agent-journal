@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Commands\HideInbox;
 
-use App\Authorization\Authorize;
-use App\Authorization\Policy;
-use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
@@ -19,8 +16,6 @@ use Domain\Core\Inboxes\Resources\InboxResource;
  *
  * @extends InboxCommand<InboxResource>
  */
-#[PageCommand]
-#[Policy(Inbox::class, Authorize::Read)]
 final readonly class HideInboxCommand extends InboxCommand implements AuthenticatedCommand
 {
     use HasAuthenticatedActor;

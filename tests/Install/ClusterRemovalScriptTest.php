@@ -28,6 +28,8 @@ final class ClusterRemovalScriptTest extends EngineTestCase
             *' exec postgres-0 '*'select 1') [ ! -f "$HOME/database-hangs" ] ;;
             *'delete pod postgres-0'*) [ -f "$HOME/database-stays-away" ] || rm -f "$HOME/database-hangs" ;;
             *' exec postgres-0 '*) echo 'a dump of the database' ;;
+            *'get pods -l journal-role=app,journal-release='*) echo journal-app-ready ;;
+            *' exec deployment/app '*'about --only=environment --json') echo '{"environment":{"maintenance_mode":false}}' ;;
             *' exec -i journal-0 '*'php artisan'*) ;;
             *' exec -i journal-0 '*)
                 while [ "$1" != -- ]; do shift; done

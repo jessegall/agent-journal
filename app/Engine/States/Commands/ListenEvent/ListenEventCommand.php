@@ -22,5 +22,6 @@ final readonly class ListenEventCommand extends Command
         #[Target(Actor::class)]
         public string $actorId,
         public BusMessage $event,
+        public bool $restoresRoots = false,
     ) {}
 }

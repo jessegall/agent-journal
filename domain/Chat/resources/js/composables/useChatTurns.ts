@@ -1,8 +1,9 @@
 import { computed, nextTick, provide, shallowRef, watch } from "vue";
-import type { ChatShowPage } from "@generated/types/chat";
-import { hasEntryAfter, isMessage, joinWriting, standsInChat, type ChatEntry } from "../chatEntries";
+import type { ChatShowPage, WorkMessageEntryData } from "@generated/types/chat";
+import { hasEntryAfter, isMessage, joinWriting, type ChatEntry } from "../chatEntries";
 import { timeLineOf } from "../components/conversation/chatTimes";
-import { keepSameSet, keepSameTurns, turnsOf, type ChatTurnGroup } from "../components/conversation/chatTurns";
+import { continueTurns, keepSameSet, type ChatTurnGroup, type MadeTurns } from "../components/conversation/chatTurns";
+import { cardsIn, workMessagesIn } from "../components/conversation/turnEntries";
 import { newReplies } from "../newReplies";
 import { joinedHtmlBlocks } from "../textBlocks";
 import type { useAgentText } from "./useAgentText";
@@ -75,9 +76,10 @@ export function useChatTurns({ props, list, text, writing }: ChatTurnsOptions) {
         list: messageLog,
     });
 
-    const turns = computed<ChatTurnGroup[]>((before) =>
-        keepSameTurns(turnsOf(joinWriting(shownEntries.value, replies.value), new Date()), before ?? []),
+    const made = computed<MadeTurns>((before) =>
+        continueTurns(before, joinWriting(shownEntries.value, replies.value), new Date()),
     );
+    const turns = computed(() => made.value.turns);
 
     const firstUntakenId = computed(() => {
         if (props.agentBar.change === null) return undefined;
@@ -94,18 +96,20 @@ export function useChatTurns({ props, list, text, writing }: ChatTurnsOptions) {
         return pendingHere.value !== null && reply.value.length === 0 ? "pending" : "end";
     });
 
-    const cardGroups = computed(() =>
-        turns.value.map((turn) => turn.marks.filter(standsInChat)).filter((group) => group.length > 0),
-    );
+    const cardGroups = computed(() => turns.value.map(cardsIn).filter((group) => group.length > 0));
 
     const newestChildIds = computed<ReadonlySet<string>>((before) => {
         if (!isAtEnd.value) return keepSameSet(new Set(), before);
 
-        const newest = shownEntries.value.flatMap((entry): [string, string][] =>
-            entry.type === "work-message" ? [[entry.message.agentId, entry.id]] : [],
-        );
+        const newest = new Map<string, WorkMessageEntryData>();
 
-        return keepSameSet(new Set(new Map(newest).values()), before);
+        for (const entry of turns.value.flatMap(workMessagesIn)) {
+            const { agentId } = entry.message;
+
+            if (entry.position > (newest.get(agentId)?.position ?? "")) newest.set(agentId, entry);
+        }
+
+        return keepSameSet(new Set([...newest.values()].map(({ id }) => id)), before);
     });
 
     const pendingTimeLine = computed(() => {

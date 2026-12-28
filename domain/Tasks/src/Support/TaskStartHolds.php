@@ -55,7 +55,7 @@ final readonly class TaskStartHolds
      * @param  string  $taskId
      * @return Option<TaskHold>
      */
-    private function holdOf(string $taskId): Option
+    public function holdOf(string $taskId): Option
     {
         foreach ($this->journal->extensions()->implementing(TaskStartGuard::class)->make() as $guard) {
             foreach ($guard->holdOf($taskId) as $hold) {

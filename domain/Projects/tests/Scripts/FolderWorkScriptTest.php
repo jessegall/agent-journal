@@ -94,6 +94,21 @@ final class FolderWorkScriptTest extends EngineTestCase
         $this->assertStringNotContainsString('docker.sock', (string) $run);
     }
 
+    public function test_only_what_this_journal_ran_in_the_folder_is_ended(): void
+    {
+        $this->workOn('true');
+
+        $calls = $this->dockerCalls();
+        $run = (string) $calls->first(str_starts_with(?, 'run '));
+        $label = Str::match('/--label (journal\.origin=\S+)/', $run);
+
+        $this->assertStringStartsWith('journal.origin=http://127.0.0.1:', $label);
+        $this->assertSame(
+            ["ps --quiet --filter label=journal.folder={$this->home}/project --filter label={$label}"],
+            $calls->filter(str_starts_with(?, 'ps '))->unique()->values()->all(),
+        );
+    }
+
     public function test_a_repository_a_command_made_keeps_no_program_and_the_journal_is_told(): void
     {
         $this->workOn('git init -q new; git -C new config core.fsmonitor evil');

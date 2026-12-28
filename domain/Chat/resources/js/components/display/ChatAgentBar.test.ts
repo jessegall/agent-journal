@@ -149,6 +149,19 @@ it("shows what a turn already runs when the page opens", () => {
     opened.unmount();
 });
 
+it("shows nothing of the turn before when a page that opened at rest sees a new turn begin", async () => {
+    const before = { key: "tool_1", actorId: bar.agentActorId, title: "Write", subject: null };
+    const next = { key: "tool_2", actorId: bar.agentActorId, title: "Read", subject: null };
+    const view = mount(hosted(ChatAgentBar), { props: { bar, turn: resting, activity: [before] } });
+
+    await view.setProps({ turn: usingTool });
+    expect(view.get("[data-running-command]").text()).toBe("Working");
+
+    await view.setProps({ activity: [before, next] });
+    expect(view.get("[data-chat-activity-title]").text()).toBe("Read");
+    view.unmount();
+});
+
 it("leaves the last command once the turn ends, for what the agent waits for or its rest", async () => {
     const started = { key: "seg_1", actorId: bar.agentActorId, title: "npm", subject: "test" };
     const view = mount(hosted(ChatAgentBar), { props: { bar, turn: usingTool, activity: [started] } });

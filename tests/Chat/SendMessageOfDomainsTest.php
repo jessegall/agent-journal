@@ -20,13 +20,13 @@ final class SendMessageOfDomainsTest extends EngineTestCase
     /**
      * The queries of one message in a chat of a user alone, with everything that listens to it.
      */
-    private const int QUERIES_ALONE = 11;
+    private const int QUERIES_ALONE = 10;
 
     /**
      * The queries of one message to an agent, with the card for its next tool, and without the reply and the links the
      * workers make afterwards.
      */
-    private const int QUERIES_WITH_AGENT = 31;
+    private const int QUERIES_WITH_AGENT = 28;
 
     public function test_sending_a_message_takes_no_more_queries_than_it_needs(): void
     {

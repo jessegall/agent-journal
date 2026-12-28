@@ -14,13 +14,18 @@ use Laravel\Mcp\Transport\JsonRpcResponse;
 use Override;
 use ReflectionClass;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\ToolQueries\SentQueries;
 
 /**
- * Calls a tool as the journal does, and hands each good answer of the tool under test to the recorded answers.
+ * Calls a tool as the journal does. For the tool under test it counts the queries and records each good answer.
  */
 final readonly class ListeningToolCaller implements Method
 {
-    public function __construct(private Method $caller, private RecordedAnswers $answers) {}
+    public function __construct(
+        private Method $caller,
+        private RecordedAnswers $answers,
+        private SentQueries $queries,
+    ) {}
 
     /**
      * Lets the tests of a class whose subject is a tool go through one of these.
@@ -30,6 +35,8 @@ final readonly class ListeningToolCaller implements Method
      */
     public static function listenTo(Application $app, string $test): void
     {
+        $app->singleton(SentQueries::class);
+
         foreach (new ReflectionClass($test)->getAttributes(TestSubject::class) as $attribute) {
             $tool = $attribute->newInstance()->subject;
 
@@ -40,6 +47,7 @@ final readonly class ListeningToolCaller implements Method
             $app->extend(CallJournalTool::class, static fn (Method $caller): self => new self(
                 $caller,
                 RecordedAnswers::ofTool($app->make($tool)),
+                $app->make(SentQueries::class),
             ));
         }
     }
@@ -59,7 +67,8 @@ final readonly class ListeningToolCaller implements Method
         $choices = new AnswerChoices();
         $choices->listen();
 
-        $response = $this->caller->handle($request, $context);
+        $call = fn (): iterable|JsonRpcResponse => $this->caller->handle($request, $context);
+        $response = $this->queries->during($this->answers->tool->name(), $call);
 
         if ($response instanceof JsonRpcResponse) {
             $this->answers->take($response->toArray()['result'] ?? [], $choices);

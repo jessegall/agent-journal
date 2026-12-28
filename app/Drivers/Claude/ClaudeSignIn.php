@@ -127,6 +127,15 @@ final readonly class ClaudeSignIn extends ProviderSignIn
 
     /**
      * {@inheritDoc}
+     */
+    #[Override]
+    public function worksOnOtherMachines(): bool
+    {
+        return true;
+    }
+
+    /**
+     * {@inheritDoc}
      *
      * A login that can be renewed holds a token of a few hours, which is no setup token.
      */

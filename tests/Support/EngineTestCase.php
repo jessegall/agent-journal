@@ -72,6 +72,7 @@ use Override;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\TimeLimits\TestAlarm;
 use Tests\Support\ToolAnswers\ListeningToolCaller;
+use Tests\Support\ToolQueries\SentQueries;
 use Throwable;
 
 /**
@@ -80,6 +81,7 @@ use Throwable;
  */
 abstract class EngineTestCase extends TestCase
 {
+    use ForgetsSharedServices;
     use RefreshDatabase;
     use SeedsHookEvents;
 
@@ -182,6 +184,21 @@ abstract class EngineTestCase extends TestCase
     }
 
     /**
+     * Fails a test in which a call of its tool sent more queries than it may.
+     */
+    #[Override]
+    protected function assertPostConditions(): void
+    {
+        parent::assertPostConditions();
+
+        $faults = $this->app->make(SentQueries::class)->faults();
+
+        if ($faults !== []) {
+            $this->fail(implode("\n", $faults));
+        }
+    }
+
+    /**
      * Has every request a test sends make its form requests anew, as the server shares them only within one request.
      */
     private function forgetFormRequestsWithEachRequest(): void
@@ -196,6 +213,8 @@ abstract class EngineTestCase extends TestCase
             }
 
             $this->madeRequests = [];
+
+            $this->forgetSharedServices();
         });
     }
 
@@ -511,6 +530,8 @@ abstract class EngineTestCase extends TestCase
      */
     protected function domain(string $domain): object
     {
+        $this->forgetSharedServices();
+
         return $this->app->make($domain);
     }
 
@@ -524,6 +545,8 @@ abstract class EngineTestCase extends TestCase
      */
     protected function dispatch(Command $command): mixed
     {
+        $this->forgetSharedServices();
+
         return $this->app->make(CommandBus::class)->dispatch($command);
     }
 

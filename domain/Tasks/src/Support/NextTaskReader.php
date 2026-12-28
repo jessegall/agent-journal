@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Support;
 
+use App\Engine\Domains\QueryLimit;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Projects\Contracts\WorkingProjectReader;
@@ -18,9 +19,9 @@ use Domain\Tasks\Models\Task;
 final readonly class NextTaskReader
 {
     /**
-     * How many of the agent's next tasks are looked at for one that nothing holds back.
+     * How many successive tasks are considered together when prioritizing the ones named in a message.
      */
-    private const int TASKS_READ = 50;
+    private const int PRIORITY_GROUP_SIZE = 50;
 
     public function __construct(
         private WorkingProjectReader $projects,
@@ -53,7 +54,7 @@ final readonly class NextTaskReader
             return new None();
         }
 
-        return $this->firstFreeOf($actorId, $taskIds, $named);
+        return $this->firstFreeOf($taskIds, $named);
     }
 
     /**
@@ -70,18 +71,18 @@ final readonly class NextTaskReader
             return new None();
         }
 
-        return $this->firstFreeOf($actorId, $taskIds, $this->named->openTasksNamedTo($actorId));
+        $named = $this->named->openTasksNamedTo($actorId);
+
+        return $this->firstFreeOf($taskIds, $named);
     }
 
     /**
-     * The ids of the open tasks the agent has where it works, the one to do first at the front; none while it has one
-     * started.
+     * The first 500 open tasks the agent has where it works, in priority order, or none while it has one started.
      *
      * @param  string  $actorId
-     * @param  int  $offset
      * @return list<string>
      */
-    private function nextTaskIdsOf(string $actorId, int $offset = 0): array
+    private function nextTaskIdsOf(string $actorId): array
     {
         if (Task::query()->heldBy($actorId)->withStatuses(TaskStatus::Started)->exists()) {
             return [];
@@ -93,37 +94,30 @@ final readonly class NextTaskReader
             ->withStatuses(TaskStatus::Open)
             ->starting(TaskStart::ByItself)
             ->nextFirst()
-            ->offset($offset)
-            ->limit(self::TASKS_READ)
+            ->limit(QueryLimit::MOST_RECORDS)
             ->textsOf('id');
     }
 
     /**
      * The first of the tasks that nothing holds back, those a message names before the others.
      *
-     * @param  string  $actorId
      * @param  list<string>  $taskIds
      * @param  list<Task>  $named
      * @return Option<Task>
      */
-    private function firstFreeOf(string $actorId, array $taskIds, array $named): Option
+    private function firstFreeOf(array $taskIds, array $named): Option
     {
         $namedIds = array_map(static fn (Task $task): string => $task->id, $named);
-        $offset = 0;
+        $inOrder = [];
 
-        do {
-            $inOrder = array_values(array_unique([...array_intersect($namedIds, $taskIds), ...$taskIds]));
-            $free = $this->holds->freeIds($inOrder);
+        foreach (array_chunk($taskIds, self::PRIORITY_GROUP_SIZE) as $group) {
+            $preferred = array_intersect($namedIds, $group);
 
-            if ($free !== []) {
-                return Task::findById($free[0]);
-            }
+            array_push($inOrder, ...array_values(array_unique([...$preferred, ...$group])));
+        }
 
-            $offset += self::TASKS_READ;
-            $hasMore = count($taskIds) === self::TASKS_READ;
-            $taskIds = $hasMore ? $this->nextTaskIdsOf($actorId, $offset) : [];
-        } while ($taskIds !== []);
+        $free = $this->holds->freeIds($inOrder);
 
-        return new None();
+        return Option::fromValue(array_first($free))->flatMap(Task::findById(...));
     }
 }

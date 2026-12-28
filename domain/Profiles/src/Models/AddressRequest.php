@@ -6,6 +6,7 @@ namespace Domain\Profiles\Models;
 
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\JournalOwners;
 use App\Engine\Data\DataCollection;
 use App\Engine\Domains\RootModel;
 use App\Engine\Records\Attributes\ReloadSignal;
@@ -40,8 +41,10 @@ use Override;
  * @property Carbon|null $updated_at
  * @property-read Profile $profile
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> decidableBy(\App\Engine\Actors\Contracts\Actor $user, list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> forActorIds(list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> oldestFirst()
@@ -250,6 +253,24 @@ final class AddressRequest extends RootModel
     protected function waiting(Builder $query): void
     {
         $query->where('status', AddressRequestStatus::Waiting);
+    }
+
+    /**
+     * Keeps the requests about a profile the user manages: its own, one of its agents, and every one for an owner of the
+     * journal.
+     *
+     * @param  Builder<self>  $query
+     * @param  Actor  $user
+     * @param  list<string>  $actorIds  the user with its agents
+     */
+    #[Scope]
+    protected function decidableBy(Builder $query, Actor $user, array $actorIds): void
+    {
+        if (app(JournalOwners::class)->includes($user)) {
+            return;
+        }
+
+        $query->whereHas('profile', static fn (Builder $profiles) => $profiles->forActorIds($actorIds));
     }
 
     /**

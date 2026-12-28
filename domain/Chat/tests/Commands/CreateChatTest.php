@@ -12,16 +12,23 @@ use App\Engine\Domains\Paginated;
 use App\Engine\Options\Some;
 use Domain\Chat\Commands\CreateChat\CreateChatCommand;
 use Domain\Chat\Data\CreateChatData;
+use Domain\Chat\Data\FirstMessageData;
 use Domain\Chat\Events\ChatStartedInProject;
+use Domain\Chat\Exceptions\ChatStartRefused;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Domain\Core\Inboxes\Commands\DeleteInbox\DeleteInboxCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Database\Events\QueryExecuted;
+use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(CreateChatCommand::class)]
@@ -30,6 +37,11 @@ final class CreateChatTest extends EngineTestCase
     use SeedsAccounts;
 
     private const string LABEL = 'Fix the login';
+
+    /**
+     * The account of the requests under a key.
+     */
+    private string|null $accountId = null;
 
     public function test_a_chat_is_an_agent_on_the_chosen_account_and_an_inbox_between_the_actor_and_it(): void
     {
@@ -91,6 +103,102 @@ final class CreateChatTest extends EngineTestCase
             && $event->project === '01JPROJECT'
             && $event->folder->select('separate-copy')->isDefined()
             && ! $event->isRepositoryOpened);
+    }
+
+    public function test_the_same_request_under_one_key_starts_one_chat(): void
+    {
+        $this->actor();
+
+        $command = $this->keyed(self::LABEL);
+        $first = $this->dispatch($command);
+        $again = $this->dispatch($command);
+
+        $this->assertSame([$first->agentActorId, $first->inbox->id], [$again->agentActorId, $again->inbox->id]);
+        $this->assertDatabaseCount('agents', 1);
+        $this->assertDatabaseCount('messages', 1);
+        $this->assertDatabaseCount('chat_start_receipts', 1);
+    }
+
+    #[WritesRecords('A chat that is stored between the look and the write of the same request.')]
+    public function test_the_same_request_sent_twice_at_once_starts_one_chat(): void
+    {
+        $this->actor();
+
+        $command = $this->keyed(self::LABEL);
+        $first = $this->dispatch($command);
+        $digest = DB::table('chat_start_receipts')->value('key_digest');
+
+        // The second one looks before the receipt of the first is there, and writes its own after it.
+        DB::table('chat_start_receipts')->update(['key_digest' => 'not there yet']);
+
+        DB::listen(static function (QueryExecuted $query) use ($digest): void {
+            if (str_starts_with($query->sql, 'insert into "messages"')) {
+                DB::table('chat_start_receipts')->update(['key_digest' => $digest]);
+            }
+        });
+
+        // The bus does a command again that the unique index refused.
+        $this->assertThrows(fn () => $this->dispatch($command), UniqueConstraintViolationException::class);
+
+        DB::table('chat_start_receipts')->update(['key_digest' => $digest]);
+
+        $this->assertSame($first->inbox->id, $this->dispatch($command)->inbox->id);
+        $this->assertDatabaseCount('agents', 1);
+    }
+
+    public function test_a_key_that_started_another_chat_and_one_whose_chat_is_gone_are_refused(): void
+    {
+        $this->actor();
+
+        $first = $this->dispatch($this->keyed(self::LABEL));
+
+        $this->assertStartRefused('chat_start.key_reused', $this->keyed('Another chat'));
+
+        $this->dispatch(new DeleteInboxCommand($first->inbox->id));
+
+        $this->assertStartRefused('chat_start.chat_gone', $this->keyed(self::LABEL));
+        $this->assertDatabaseCount('chat_start_receipts', 1);
+    }
+
+    public function test_the_key_of_one_user_starts_a_chat_of_another(): void
+    {
+        $this->actor();
+        $this->dispatch($this->keyed(self::LABEL));
+
+        $this->actor();
+        $this->dispatch($this->keyed(self::LABEL));
+
+        $this->assertDatabaseCount('chat_start_receipts', 2);
+    }
+
+    /**
+     * A request for a chat with this name, always under the same key.
+     */
+    private function keyed(string $label): CreateChatCommand
+    {
+        $this->accountId ??= $this->codexAccount('Work');
+
+        return new CreateChatCommand(
+            $this->accountId,
+            CreateChatData::new($label, 'gpt-6-luna', 'high'),
+            message: new Some(FirstMessageData::new('The export crashes.')),
+            requestKey: new Some('a-key-of-the-form'),
+        );
+    }
+
+    /**
+     * Asserts that the request is refused for this reason and starts no agent.
+     */
+    private function assertStartRefused(string $refusal, CreateChatCommand $command): void
+    {
+        $agents = Agent::query()->count();
+
+        $this->assertThrows(
+            fn () => $this->dispatch($command),
+            static fn (ChatStartRefused $refused): bool => $refused->refusal === $refusal,
+        );
+
+        $this->assertSame($agents, Agent::query()->count());
     }
 
     public function test_a_chat_without_a_project_starts_its_agent_nowhere(): void

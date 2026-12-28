@@ -96,7 +96,13 @@ final class ShowStartedAgentWorkTest extends EngineTestCase
 
         $readsAllMessages = preg_grep('/MAX\("messages"."id"\).*group by/s', array_column(DB::getQueryLog(), 'query'));
 
+        $readLabels = array_filter(
+            array_column(DB::getQueryLog(), 'query'),
+            str_starts_with(?, 'select "label", "id" from "accounts"'),
+        );
+
         $this->assertSame([$child->id], $states);
+        $this->assertCount(1, $readLabels);
         $this->assertLessThanOrEqual(1, count($readsAllMessages));
     }
 

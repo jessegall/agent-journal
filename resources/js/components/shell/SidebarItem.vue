@@ -32,7 +32,7 @@ const indent = computed(() => (props.depth > 0 && !props.isMini ? "pl-7 max-[760
             :label="item.label"
             :is-mini="isMini"
             :is-current="isCurrent"
-            :class="indent"
+            :is-indented="depth > 0"
         />
     </template>
     <template v-else>

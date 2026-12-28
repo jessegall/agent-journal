@@ -60,6 +60,13 @@
 	lb_try_interval 250ms
 }
 
+(app_transport) {
+	# A reused connection to the Service would still reach the pod that accepted it before the cutover.
+	transport http {
+		keepalive off
+	}
+}
+
 # How long everybody may take to send a form or a file: ten seconds, and one more for each 64 KiB that came in. Who sends
 # nothing, or a little now and then, is cut off, so nobody holds a request of the app with a body that never comes whole.
 (visitors) {
@@ -87,6 +94,7 @@
 	}
 	forward_auth @large app:54706 {
 		import forwarded
+		import app_transport
 		uri /sender
 	}
 }
@@ -117,6 +125,7 @@
 	}
 	reverse_proxy app:54706 {
 		import canonical
+		import app_transport
 	}
 }
 
@@ -200,6 +209,7 @@
 	handle @callback {
 		reverse_proxy app:54706 {
 			import canonical
+			import app_transport
 		}
 	}
 	respond 404
@@ -208,6 +218,7 @@
 (machine_tunnel) {
 	forward_auth app:54706 {
 		import forwarded
+		import app_transport
 		uri /machine-tunnel/check
 	}
 	request_body {
@@ -229,6 +240,7 @@
 	handle @shared {
 		reverse_proxy app:54706 {
 			import canonical
+			import app_transport
 		}
 	}
 	@machine_read {

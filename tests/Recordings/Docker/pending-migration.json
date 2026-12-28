@@ -1,0 +1,8 @@
+[
+    {
+        "arguments": ["compose", "run", "--rm", "--no-deps", "-T", "app", "php", "artisan", "migrate:status", "--pending=1"],
+        "output": "2027_01_01_000000_add_record_column ........................................ Pending\n",
+        "error": "",
+        "exit": 1
+    }
+]

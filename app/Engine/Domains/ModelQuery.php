@@ -40,6 +40,24 @@ final class ModelQuery extends Builder
     }
 
     /**
+     * The records each of the queries finds, with the order and the limit each has of its own.
+     *
+     * @template TRecord of Model
+     *
+     * @param  self<TRecord>  $first
+     * @param  self<TRecord>  ...$others
+     * @return self<TRecord>
+     */
+    public static function allOf(self $first, self ...$others): self
+    {
+        foreach ($others as $other) {
+            $first->unionAll($other);
+        }
+
+        return $first;
+    }
+
+    /**
      * The records in their order, read in parts, so no query gives back more than the journal allows.
      *
      * @return LazyCollection<int, TModel>

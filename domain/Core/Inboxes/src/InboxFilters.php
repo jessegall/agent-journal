@@ -77,6 +77,14 @@ final readonly class InboxFilters extends ResourceFilters
     }
 
     /**
+     * The chats the actor may see: the inboxes among those of visibleTo a user is in, without a look at the others.
+     */
+    public static function chatsVisibleTo(Actor $actor): self
+    {
+        return self::all()->whereBounded(static fn (ModelQuery $query): ModelQuery => $query->withUsersFor($actor));
+    }
+
+    /**
      * Only the inboxes a user is in: what agents say among themselves is work, and no chat of anybody.
      */
     public function withUsers(): self

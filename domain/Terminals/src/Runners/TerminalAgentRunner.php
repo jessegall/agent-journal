@@ -46,7 +46,25 @@ final readonly class TerminalAgentRunner implements AgentRunner
     {
         $this->agents->holdNotice($notice);
 
-        $chats = TerminalChat::query()->forAgent($notice->actorId())->option();
+        $this->startWhenEnded($notice->actorId());
+    }
+
+    /**
+     * Holds the text for the agent in the inbox, as any other work for it.
+     */
+    public function deliverText(string $actorId, string $inboxId, string $text): void
+    {
+        $this->agents->holdText($actorId, $inboxId, $text);
+
+        $this->startWhenEnded($actorId);
+    }
+
+    /**
+     * Starts the agent again when its program ended and the terminal it ran in is open.
+     */
+    private function startWhenEnded(string $actorId): void
+    {
+        $chats = TerminalChat::query()->forAgent($actorId)->option();
 
         $chats->filter(static fn (TerminalChat $chat): bool => $chat->canStartAgain())->forAll($this->startAgain(...));
     }

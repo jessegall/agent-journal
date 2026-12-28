@@ -54,12 +54,14 @@ final readonly class InstructionOverviewSection implements OverviewSection
     #[Override]
     public function linesFor(Actor $actor): array
     {
-        $given = $this->givenTextOf($actor);
+        $pieces = $this->composer->readingOrderOf($this->written, $actor);
 
-        $missing = array_filter(
-            $this->composer->readingOrderOf($this->written, $actor),
-            self::isMissing($given, ?),
-        );
+        if ($pieces === []) {
+            return [];
+        }
+
+        $given = $this->givenTextOf($actor);
+        $missing = array_filter($pieces, self::isMissing($given, ?));
 
         return array_values(array_map(static fn (Instruction $piece): string => trim($piece->text), $missing));
     }

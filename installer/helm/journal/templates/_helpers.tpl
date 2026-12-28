@@ -150,10 +150,10 @@ imagePullSecrets: [{name: {{ . | quote }}}]
   resources: {{ .Values.resources.app | toJson }}
   {{- include "journal.php" . | nindent 2 }}
   ports: [{containerPort: 54706}]
-  # It takes visitors once it has shown a page, so the first of them does not wait for its code to be read in.
+  # Readiness must also answer before a migration hold is lifted.
   startupProbe:
     httpGet:
-      path: /login
+      path: /up
       port: 54706
       httpHeaders: [{name: Host, value: {{ include "journal.authority" . | quote }}}]
     periodSeconds: 5
@@ -181,10 +181,9 @@ imagePullSecrets: [{name: {{ . | quote }}}]
     {{- end }}
 {{- end }}
 
-{{/* The label of the pods that answer the pages. A runtime pod from before there was a copy of the app beside it does not
-have it, and answers alone until that copy does. */}}
+{{/* The runtime pod answers while the app deployment starts. After handover only the ready new release answers. */}}
 {{- define "journal.answering" -}}
-{{- $runtime := lookup "apps/v1" "StatefulSet" .Release.Namespace "journal" -}}
-{{- $isAlone := and $runtime (not (dig "spec" "template" "metadata" "labels" "journal-answers" "" $runtime)) -}}
-{{- if and (eq .Values.stage "beside") $isAlone }}journal-role: journal{{ else }}journal-answers: pages{{ end -}}
+{{- if eq .Values.stage "beside" }}journal-role: journal
+{{- else if eq .Values.stage "update" }}journal-release: {{ .Values.commit | quote }}
+{{- else }}journal-answers: pages{{ end -}}
 {{- end }}

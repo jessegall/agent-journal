@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Engine\Actors;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Models\User;
 use Illuminate\Contracts\Cache\Repository;
 use Override;
@@ -35,8 +37,12 @@ final readonly class UserReader implements Contracts\UserReader
      * {@inheritDoc}
      */
     #[Override]
-    public function among(array $actorIds): array
+    public function among(array $actorIds, Option $limit = new None()): array
     {
+        foreach ($limit as $most) {
+            return User::query()->whereKey($actorIds)->orderBy('id')->limit($most)->get()->values()->all();
+        }
+
         return User::query()->findMany($actorIds)->values()->all();
     }
 

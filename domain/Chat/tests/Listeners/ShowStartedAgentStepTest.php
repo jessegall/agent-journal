@@ -46,9 +46,23 @@ final class ShowStartedAgentStepTest extends EngineTestCase
 
         $this->assertSame([$owner->actorId()], $userIds->unique()->values()->all());
         $this->assertSame($lines, $this->sent()->pluck('line')->all());
+        $this->assertSame([false, false, true], $this->sent()->pluck('isThinking')->all());
         $this->assertSame([$child->id], $this->sent()->pluck('agentId')->unique()->all());
         $this->assertSame($this->sent()->pluck('step')->sort()->values()->all(), $this->sent()->pluck('step')->all());
         $this->assertStringNotContainsString('plan', (string) json_encode($this->sent()));
+    }
+
+    public function test_a_child_whose_tool_was_refused_thinks_again(): void
+    {
+        [, $child, $inboxId] = $this->assignedFamily();
+        $runId = $this->startChatRun($child, $inboxId);
+
+        Event::fake([StartedAgentStepShown::class]);
+
+        $this->useTool($runId, 'Write', ToolType::Write, decision: HookDecision::Deny);
+
+        $this->assertSame([__('chat.agent_bar.thinking_label')], $this->sent()->pluck('line')->all());
+        $this->assertSame([true], $this->sent()->pluck('isThinking')->all());
     }
 
     public function test_a_step_of_an_agent_nobody_started_is_sent_to_nobody(): void

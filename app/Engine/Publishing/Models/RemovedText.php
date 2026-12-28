@@ -27,7 +27,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> exceptKeys(list<string> $keys)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
- * @method static \App\Engine\Domains\ModelQuery<static> lastOfEachKey()
+ * @method static \App\Engine\Domains\ModelQuery<static> forActorIds(list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> oldestFirst()
@@ -51,7 +51,10 @@ final class RemovedText extends RootModel
 
         $removed->setActor($actor);
         $removed->fillFromData($data);
-        $removed->save();
+        $removed->setUniqueIds();
+        $removed->updateTimestamps();
+
+        self::query()->upsert($removed->getAttributes(), ['key'], ['id', 'actor_id', 'created_at', 'updated_at']);
 
         return $removed;
     }
@@ -78,17 +81,6 @@ final class RemovedText extends RootModel
     protected function oldestFirst(Builder $query): void
     {
         $query->orderBy('id');
-    }
-
-    /**
-     * The latest removal of each key.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function lastOfEachKey(Builder $query): void
-    {
-        $query->whereIn('id', self::query()->distinct('key')->select('id')->orderBy('key')->latest('id'));
     }
 
     /**

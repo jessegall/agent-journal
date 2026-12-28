@@ -31,18 +31,6 @@ final readonly class AddressRequestCard extends RecordCard
      * {@inheritDoc}
      */
     #[Override]
-    public function isWaiting(string $recordId): bool
-    {
-        return array_any(
-            $this->requestsOf([$recordId]),
-            static fn (AddressRequestData $request): bool => $request->isWaiting(),
-        );
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
     public function cardsOf(array $recordIds): array
     {
         return AddressRequestCardData::collect($this->requestsOf($recordIds));

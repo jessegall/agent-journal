@@ -7,6 +7,7 @@ namespace Domain\Projects\Installers;
 use App\Engine\Installers\Contracts\Installer;
 use App\Engine\Installers\Dto\InstallerCode;
 use App\Engine\Options\Option;
+use App\Engine\Settings\Contracts\InstallationId;
 use App\Engine\Updates\Contracts\UpdateFolder;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Support\ConnectionFolderResolver;
@@ -31,6 +32,7 @@ final readonly class ProjectFolderInstaller implements Installer
         private Factory $views,
         private Filesystem $files,
         private UpdateFolder $updates,
+        private InstallationId $installation,
         #[Config('journal.release.repository')]
         private string $repository,
         #[Config('journal.release.branch')]
@@ -57,11 +59,14 @@ final readonly class ProjectFolderInstaller implements Installer
      */
     private function script(InstallerCode $code): string
     {
+        $installationId = $this->installation->value();
+
         $data = [
             'linkAddress' => route('projects.link-folder'),
             'journalAddress' => url('/'),
             'code' => $code->code,
-            'serverName' => ConnectionFolderResolver::nameOf($this->journalAddress),
+            'serverNames' => ConnectionFolderResolver::namesOf($this->journalAddress, $installationId),
+            'installation' => $installationId,
             'journalCommand' => $this->files->get(base_path(self::COMMAND_PATH)),
             'repository' => $this->repository,
             'branch' => $this->branch,

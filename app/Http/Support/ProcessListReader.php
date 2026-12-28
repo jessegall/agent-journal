@@ -59,7 +59,7 @@ final readonly class ProcessListReader
         $pending = $listed->clone()->withMachineRuns()->pendingInBackground()->inTurnOrder()->limit(self::PENDING_LIMIT)->get();
         $ended = $listed->clone()->endedLastFirst()->limit($endedLimit + 1)->get();
         $shown = $pending->concat($ended->take($endedLimit));
-        $missing = $openedId->filterNot(static fn (string $id): bool => $shown->contains('id', $id));
+        $missing = $openedId->filterNot($shown->contains('id', ?));
 
         foreach ($missing as $id) {
             $shown = $shown->concat($listed->clone()->withMachineRuns()->whereKey($id)->get());

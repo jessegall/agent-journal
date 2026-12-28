@@ -63,10 +63,10 @@ use Spatie\LaravelData\Optional;
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> open()
  * @method static \App\Engine\Domains\ModelQuery<static> openIn(string $inboxId)
+ * @method static \App\Engine\Domains\ModelQuery<static> openInAny(list<string> $inboxIds)
  * @method static \App\Engine\Domains\ModelQuery<static> openOfAny(list<\App\Engine\Records\RecordReference> $records)
  * @method static \App\Engine\Domains\ModelQuery<static> openOfRecord(\App\Engine\Records\RecordReference $record)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
- * @method static \App\Engine\Domains\ModelQuery<static> waitingInAny(list<string> $inboxIds)
  *
  * @mixin \Eloquent
  */
@@ -526,14 +526,14 @@ final class DockItem extends RootModel implements Prunable
     }
 
     /**
-     * The open cards that wait for the user in any of the inboxes.
+     * The open cards of any of the inboxes.
      *
      * @param  Builder<self>  $query
      * @param  list<string>  $inboxIds
      */
     #[Scope]
-    protected function waitingInAny(Builder $query, array $inboxIds): void
+    protected function openInAny(Builder $query, array $inboxIds): void
     {
-        $query->open()->where('is_waiting', true)->whereIn('inbox_id', $inboxIds);
+        $query->open()->whereIn('inbox_id', $inboxIds);
     }
 }

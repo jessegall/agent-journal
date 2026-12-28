@@ -105,6 +105,145 @@ public function navigation(): Navigation
 
 Every icon is a case of `App\Enums\Icon`. A domain without a page gives `Navigation::none()`.
 
+The first page of the menu is also the home page of the journal. Chats has the section `Main` and position 10, so a page
+with a lower position there comes before it.
+
+### Change the menu
+
+Your extension can decide the whole menu: the order of every page, the groups and what leaves it, those of other domains
+too. Write a class with `NavigationExtension`, and name it in `extensions:`. It gets the menu and gives it back as you
+want it:
+
+**`src/Http/WarehouseNavigation.php`**
+
+```php
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\BoxLabels\Http;
+
+use App\Engine\Domains\Contracts\NavigationExtension;
+use App\Engine\Domains\Navigation;
+use App\Enums\Icon;
+use Override;
+
+/**
+ * Puts the labels and the shelves of the warehouse first, folds what it seldom needs away under More, and leaves the
+ * toolkits out.
+ */
+final readonly class WarehouseNavigation implements NavigationExtension
+{
+    #[Override]
+    public function arrange(Navigation $navigation): Navigation
+    {
+        return $navigation
+            ->withHeading('box-labels-warehouse', __('box_labels.navigation.warehouse'), ShelfRows::KEY, 'documents.index')
+            ->withGroup('box-labels-more', __('box_labels.navigation.more'), Icon::Layers, 'skills.index', 'plugins.index')
+            ->startingWith('box-labels.index', 'tasks.index', 'box-labels-warehouse')
+            ->hiding('toolkits.images.index');
+    }
+}
+```
+
+| Method | What it does |
+|---|---|
+| `startingWith(…)` | puts these at the front, in the order you name them; the rest keeps its order |
+| `withHeading(…)` | puts pages and rows together under a heading, which shows them until a user folds it |
+| `withGroup(…)` | puts them together under one row with an icon, which folds them away until a user opens it |
+| `hiding(…)` | takes pages out of the menu, also out of a group |
+
+- **A page is named by its route**, such as `plans.index`, and a group by the first value you gave it. The domain class of
+  each domain shows the routes of its pages.
+- **A new group stands at the end.** Name it in `startingWith` to put it elsewhere, as the heading above.
+- **What you do not name keeps its place**, so the page of a domain that is added later still shows.
+- **Hiding closes nothing.** The page keeps its address, and links to it still work. To take a page away, name it in
+  [`disables:`](change-the-journal.md#something-gone).
+- **A name that is not there is passed over**, as its domain can be off.
+- **Help, Settings and Users stay where they are.** Nobody can hide or move them, so a user can always switch your
+  extension off.
+- **Several extensions?** Each gets the menu the one before it made, in the order of `config/journal.php`.
+- **Switched off, everything is back** as it was.
+
+The journal asks for the menu on every page, so do not read the database here. Rows that come from the database have a
+contract of their own.
+
+### Rows of your own records
+
+The menu can show a row for each of your records, such as every shelf of a warehouse: its name, an icon, the page it opens
+and a number behind it. Write a class with `NavigationRowSource`, and name it in `extensions:` too:
+
+**`src/Http/ShelfRows.php`**
+
+```php
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\BoxLabels\Http;
+
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\Contracts\NavigationRowSource;
+use App\Engine\Domains\NavigationRow;
+use App\Engine\Options\Some;
+use App\Engine\Records\Attributes\ReloadSignal;
+use App\Enums\Icon;
+use Domain\BoxLabels\Events\BoxLabelEvent;
+use Domain\BoxLabels\Models\Shelf;
+use Override;
+
+/**
+ * A row for each shelf of the viewer, with how many boxes stand on it.
+ */
+#[ReloadSignal(BoxLabelEvent::class)]
+final readonly class ShelfRows implements NavigationRowSource
+{
+    public const string KEY = 'box-labels.shelves';
+
+    #[Override]
+    public function key(): string
+    {
+        return self::KEY;
+    }
+
+    #[Override]
+    public function rowsFor(Actor $viewer): array
+    {
+        return Shelf::query()
+            ->forActor($viewer)
+            ->withCount('boxes')
+            ->orderBy('name')
+            ->limit(NavigationRow::LIMIT + 1)
+            ->get()
+            ->map(static fn (Shelf $shelf): NavigationRow => new NavigationRow(
+                $shelf->name,
+                Icon::Layers,
+                'box-labels.shelves.show',
+                ['shelf' => $shelf->id],
+                new Some($shelf->boxes_count),
+            ))
+            ->values()
+            ->all();
+    }
+
+    #[Override]
+    public function listRoute(): string
+    {
+        return 'box-labels.shelves.index';
+    }
+}
+```
+
+- **Give only what this user may see.** `$viewer` is who looks at the page.
+- **`#[ReloadSignal]`** names the events after which the rows are another. A browser reads them once, keeps them while the
+  user goes from page to page, and reads them again only after such an event. Without the mark they never change.
+- **A change does not bring the new number along.** The open tabs read the rows again, at most once every two seconds,
+  and a hidden tab waits until somebody looks at it.
+- **Leave the number out** when there is nothing to count.
+- **At most 20 rows show.** Read one more, as here, and the menu ends in a row **All** that opens the page of `listRoute()`.
+- **Its place** is after the pages, until a `NavigationExtension` names its key. Rows you hide are not read at all.
+- **The row of the open page is marked**, also on a page below its address.
+
 ## Values for every page
 
 Does each page of the journal need something from you, such as a number beside the bell? Let the domain class implement

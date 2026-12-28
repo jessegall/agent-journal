@@ -10,6 +10,7 @@ use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Drivers\Subagents\NativeSubagentData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -19,8 +20,11 @@ use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Data\NewAgentData;
 use Domain\Core\Agents\Data\StartedConversationData;
 use Domain\Core\Agents\Dto\AgentStartRequest;
+use Domain\Core\Agents\Dto\FamilyLink;
+use Domain\Core\Agents\Dto\ObservedInRun;
 use Domain\Core\Agents\Dto\PreparedAgentStart;
 use Domain\Core\Agents\Dto\StartedAgent;
+use Domain\Core\Agents\Jobs\RecordNativeAgentTurn;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Support\AgentStartPlanner;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -44,14 +48,33 @@ final readonly class StartAgentHandler extends CommandHandler
      * @param  StartAgentCommand  $command
      * @param  Actor  $actor
      * @param  Option<Agent>  $agent
+     * @param  Option<Agent>  $host  the agent whose program started this one
      * @return Generator<int, BusMessage, mixed, StartedAgent>
      */
-    public function handle(StartAgentCommand $command, Actor $actor, Option $agent = new None()): Generator
-    {
+    public function handle(
+        StartAgentCommand $command,
+        Actor $actor,
+        Option $agent = new None(),
+        Option $host = new None(),
+    ): Generator {
         $existing = $agent->map(static fn (Agent $found): AgentContract => $found->asResource());
         $driver = $this->planner->driverFor($command->place);
-        $request = new AgentStartRequest($actor, $command->place, $command->data, $existing);
+
+        $request = new AgentStartRequest(
+            $actor,
+            $command->place,
+            $command->data,
+            $existing,
+            $host->map(static fn (Agent $found): AgentContract => $found->asResource()),
+        );
+
         $plan = $this->planner->plan($driver, $request, $agent);
+
+        if ($command->data instanceof NativeSubagentData) {
+            $registered = yield from $this->register($command->data, $plan, $host->get());
+
+            return yield from $driver->start($plan, $registered);
+        }
 
         $started = $command->data instanceof NewAgentData
             ? $this->open($actor, $command->data, $plan)
@@ -65,6 +88,36 @@ final readonly class StartAgentHandler extends CommandHandler
     }
 
     /**
+     * The agent the program of the host started, under that host and for the same user. It runs the model that was asked
+     * for when its program has that, or else that of the host, with the effort of the host.
+     *
+     * @param  NativeSubagentData  $report
+     * @param  PreparedAgentStart  $plan
+     * @param  Agent  $host
+     * @return Generator<int, RecordNativeAgentTurn, mixed, StartedAgent>
+     */
+    private function register(NativeSubagentData $report, PreparedAgentStart $plan, Agent $host): Generator
+    {
+        $seen = $plan->detailsFor(ObservedInRun::class);
+        $role = $report->name->getOrElse(Optional::create());
+
+        $model = $report->model
+            ->flatMap($host->account->provider->models()->find(...))
+            ->getOrElse($host->model);
+
+        $data = CreateAgentData::new($plan->driver, $model->key(), $host->effort->key(), role: $role);
+        $child = Agent::create($host->account, $data, $host->owner_actor_id);
+
+        $child->linkTo($host, FamilyLink::native($seen->run, $report));
+
+        $occurrence = $child->addNativeOccurrence($host, $seen->run, $seen->change);
+
+        yield RecordNativeAgentTurn::forOccurrence($child, $occurrence);
+
+        return new StartedAgent($child->asResource());
+    }
+
+    /**
      * A new agent on the program and account of the plan, and the inbox it shares with the one who starts it.
      */
     private function open(Actor $actor, NewAgentData $data, PreparedAgentStart $plan): StartedAgent
@@ -75,6 +128,8 @@ final readonly class StartAgentHandler extends CommandHandler
         $owner = $this->actors->actorOf($agent->ownerActorId->get());
         $inbox = $this->inboxes->createFor($owner, $data->label, [$actor, $agent]);
 
-        return new StartedAgent($agent, opened: new Some(new StartedConversationData($agent->actorId, $inbox)));
+        $conversation = new StartedConversationData($agent->actorId, $inbox, $plan->placement);
+
+        return new StartedAgent($agent, opened: new Some($conversation));
     }
 }

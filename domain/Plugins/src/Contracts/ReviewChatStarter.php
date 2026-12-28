@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Contracts;
 
-use Domain\Core\Agents\Data\StartedConversationData;
+use Domain\Plugins\Data\ReviewChatData;
 use Domain\Plugins\Data\ReviewConsentData;
 
 /**
@@ -22,7 +22,7 @@ interface ReviewChatStarter
         ReviewConsentData $consent,
         string $label,
         string $message,
-    ): StartedConversationData;
+    ): ReviewChatData;
 
     /**
      * The address of the chat.

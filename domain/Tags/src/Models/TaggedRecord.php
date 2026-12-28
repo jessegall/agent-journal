@@ -35,6 +35,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> countedByTagAndType()
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> forActorIds(list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> forExistingRecords()
  * @method static \App\Engine\Domains\ModelQuery<static> forRecord(\App\Engine\Records\RecordReference $record)
  * @method static \App\Engine\Domains\ModelQuery<static> forRecords(list<\App\Engine\Records\RecordReference> $records)
@@ -59,21 +60,27 @@ final class TaggedRecord extends ChildModel
     // ----------[ Constructors ]----------
 
     /**
-     * Made only by its tag.
+     * Adds the tag to the records together, keeping any link already written by another command.
+     *
+     * @param  Tag  $tag
+     * @param  Actor  $actor
+     * @param  list<RecordReference>  $records
      */
-    public static function create(Tag $tag, Actor $actor, RecordReference $record): self
+    public static function createFor(Tag $tag, Actor $actor, array $records): void
     {
-        $tagged = new self();
+        $rows = [];
+        $actorId = $actor->actorId();
 
-        $tagged->setActor($actor);
-        $tagged->setTag($tag);
+        foreach ($records as $record) {
+            $rows[] = [
+                'tag_id' => $tag->id,
+                'actor_id' => $actorId,
+                'record_type' => $record->type,
+                'record_id' => $record->id,
+            ];
+        }
 
-        $tagged->record_type = $record->type;
-        $tagged->record_id = $record->id;
-
-        $tagged->save();
-
-        return $tagged;
+        new self()->newQuery()->fillAndInsertOrIgnore($rows);
     }
 
     // ----------[ Relations ]----------

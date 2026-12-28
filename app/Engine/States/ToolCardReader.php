@@ -11,7 +11,6 @@ use App\Engine\States\Contracts\ToolCallerReader;
 use App\Engine\States\Data\ToolCardData;
 use App\Engine\States\Dto\ToolCaller;
 use App\Engine\States\Models\ActorFrame;
-use App\Engine\States\Models\ToolCard;
 
 /**
  * Reads the rules of an actor's stack for its next tool, as the stack stands now.
@@ -86,20 +85,5 @@ final readonly class ToolCardReader
         $stack = $states->getOrCall(fn (): array => $this->frames->statesOf($actor));
 
         return $this->walk->goOn(fn (): ToolCardData => $this->builder->cardOf($stack, $caller));
-    }
-
-    /**
-     * Whether the card that was written for the actor still holds for the run it has open now.
-     */
-    public function isWritten(Actor $actor): bool
-    {
-        $runId = $this->callers->callerOf($actor->actorId())
-            ->flatMap(static fn (ToolCaller $caller): Option => $caller->runId);
-
-        return ToolCard::query()
-            ->forActor($actor)
-            ->option()
-            ->filter(static fn (ToolCard $card): bool => $runId->filter($card->holdsFor(...))->isDefined())
-            ->isDefined();
     }
 }

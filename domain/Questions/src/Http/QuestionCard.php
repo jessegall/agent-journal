@@ -12,7 +12,6 @@ use Domain\Chat\Contracts\RecordCard;
 use Domain\Questions\Data\QuestionCardData;
 use Domain\Questions\Events\QuestionEvent;
 use Domain\Questions\Models\Question;
-use Override;
 
 /**
  * The card of a question, which is answered on the card itself.
@@ -20,11 +19,4 @@ use Override;
 #[ReloadSignal(QuestionEvent::class)]
 #[RequiresOptionalDomain(ChatDomain::class)]
 #[CardOf(Question::class, QuestionCardData::class, showsOnlyWhereMarked: true)]
-final readonly class QuestionCard extends RecordCard
-{
-    #[Override]
-    public function isWaiting(string $recordId): bool
-    {
-        return Question::query()->whereKey($recordId)->open()->exists();
-    }
-}
+final readonly class QuestionCard extends RecordCard {}

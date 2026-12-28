@@ -7,6 +7,9 @@ namespace Tests\Engine\Publishing;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Publishing\AgentFileInstaller;
 use App\Engine\Publishing\AutomaticPublishing;
+use App\Engine\Publishing\Commands\CreatePublicationVersion\CreatePublicationVersionCommand;
+use App\Engine\Publishing\Contracts\FilePublisher;
+use App\Engine\Publishing\Data\CreatePublicationVersionData;
 use App\Engine\Publishing\Events\AgentPublicationVersionSelected;
 use App\Engine\Publishing\Jobs\UpdateStartedAgent;
 use App\Engine\Publishing\Models\AgentPublication;
@@ -21,6 +24,7 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use Override;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 /**
@@ -29,6 +33,7 @@ use Tests\Support\EngineTestCase;
 #[TestSubject(AgentFileInstaller::class)]
 final class AgentFileInstallerTest extends EngineTestCase
 {
+    use CountsDatabaseQueries;
     use SeedsAccounts;
 
     private string $root;
@@ -105,6 +110,39 @@ final class AgentFileInstallerTest extends EngineTestCase
         Event::assertNotDispatched(AgentPublicationVersionSelected::class);
     }
 
+    public function test_one_delivery_reads_its_chosen_digest_before_and_after_selection(): void
+    {
+        Event::fake([AgentPublicationVersionSelected::class]);
+        $publisher = $this->mock(FilePublisher::class)->shouldIgnoreMissing();
+        $publisher->shouldReceive('folderOf')->andReturn($this->root);
+        $publisher->shouldReceive('select')->once();
+
+        $this->assertSame(3, $this->readsDuringDelivery());
+    }
+
+    public function test_a_concurrent_delivery_reuses_the_digest_it_just_read_and_selects_that_version(): void
+    {
+        Event::fake([AgentPublicationVersionSelected::class]);
+        $publisher = $this->mock(FilePublisher::class)->shouldIgnoreMissing();
+        $publisher->shouldReceive('folderOf')->andReturn($this->root);
+        $newest = CreatePublicationVersionData::new([]);
+        $selected = [];
+
+        $publisher->shouldReceive('select')->twice()
+            ->andReturnUsing(function (string $actorId, string $digest) use ($newest, &$selected): void {
+                $selected[] = $digest;
+
+                if (count($selected) === 1) {
+                    $this->dispatch(new CreatePublicationVersionCommand($actorId, 0, $newest));
+                }
+            });
+
+        $this->assertSame(5, $this->readsDuringDelivery());
+        $this->assertNotSame($selected[0], $selected[1]);
+        $this->assertSame($newest->digest(), $selected[1]);
+        $this->assertSame($newest->digest(), $this->digestInUse());
+    }
+
     public function test_an_agent_that_starts_keeps_its_files_while_a_user_publishes_by_hand(): void
     {
         $before = $this->digestInUse();
@@ -152,6 +190,18 @@ final class AgentFileInstallerTest extends EngineTestCase
     private function start(): void
     {
         $this->app->make(AgentFileInstaller::class)->folderInUseOf($this->agent);
+    }
+
+    /**
+     * The reads of the publication, including the command that stores the delivery.
+     */
+    private function readsDuringDelivery(): int
+    {
+        $installer = $this->app->make(AgentFileInstaller::class);
+        $deliver = fn (): string => $installer->install($this->agent, 0);
+        $queries = $this->queriesOn('agent_publications', $deliver);
+
+        return count(array_filter($queries, static fn (string $sql): bool => str_starts_with($sql, 'select ')));
     }
 
     /**

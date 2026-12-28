@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\DriverRunFilters;
+use App\Engine\Sessions\RunActors;
 use Domain\Chat\Data\AgentMessageStateData;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentContract;
@@ -50,11 +51,14 @@ final readonly class AgentMessageStateReader
      */
     public function statesOf(array $inboxIds): array
     {
+        if ($inboxIds === []) {
+            return [];
+        }
+
         $subjects = array_map(InboxSubject::of(...), $inboxIds);
 
-        $working = $this->runs->findMany(DriverRunFilters::bySubjects($subjects)->working())
-            ->pluck('actorId', 'subject')
-            ->all();
+        $filters = DriverRunFilters::bySubjects($subjects)->working();
+        $working = $this->runs->findMany($filters, new RunActors())->all();
 
         $names = $this->names->namesOf(array_values($working));
         $states = [];

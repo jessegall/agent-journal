@@ -3,9 +3,8 @@
 
 	admin {$CADDY_SERVER_ADMIN_HOST}:{$CADDY_SERVER_ADMIN_PORT}
 
-	# How long a server that stops waits for the requests it still has. Without it one request that stays open keeps the
-	# next server from starting, and an update has sent every request it could on already.
-	grace_period 3s
+	# A server that stops lets the requests it took finish within the app's execution limit.
+	grace_period 30s
 
 	# As in Octane's own Caddyfile: the workers it starts with stay, and none comes or goes under load. These answer the
 	# pages.
@@ -39,7 +38,7 @@
 	}
 
 	# A sign-in, a handoff or a credential request carries a secret in its address or body: it never reaches the log.
-	@secret path /login /login/code /setup/code /setup/open/* /join/* /settings/uninstall /settings/factory-reset /settings/machines/line /machines/connect /machines/next /github/* /install/* /projects/link /projects/link/* /folder-work/* /accounts/logins/*/code /git/github/* /git/server/* /integrations/github/* /integrations/git-servers/* /integrations/connect/* /integrations/*/credentials /integrations/*/approve /integrations/services/*/sign-in /integrations/services/*/remote-sign-in /integrations/remote-sign-in/* /setup/github/account /secrets /secrets/* /secret-values/* /line-tokens/* /plugins/*/checks/*/files /journal-invites /journal-invites/* /journal-links /journal-links/* /journal-tunnels/*
+	@secret path /uploads/fetch/* /login /login/code /setup/code /setup/open/* /join/* /settings/uninstall /settings/factory-reset /settings/machines/line /machines/connect /machines/next /github/* /install/* /projects/link /projects/link/* /folder-work/* /accounts/logins/*/code /git/github/* /git/server/* /integrations/github/* /integrations/git-servers/* /integrations/connect/* /integrations/*/credentials /integrations/*/approve /integrations/services/*/sign-in /integrations/services/*/remote-sign-in /integrations/remote-sign-in/* /setup/github/account /secrets /secrets/* /secret-values/* /line-tokens/* /plugins/*/checks/*/files /journal-invites /journal-invites/* /journal-links /journal-links/* /journal-tunnels/*
 	log_skip @secret
 
 	@terminal_work path /hooks/journal/terminal-work /hooks/journal/terminal-work/*
@@ -106,7 +105,7 @@
 				file "{$APP_PUBLIC_PATH}/frankenphp-worker.php"
 				name transfers
 				num 4
-				match /git/* /plugins/*/checks/*/files
+				match /git/* /plugins/*/checks/*/files /uploads/fetch/*
 			}
 		}
 	}

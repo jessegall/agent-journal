@@ -95,7 +95,7 @@ final readonly class ClaudeFiles extends ProviderFiles
 
         return [
             'claude-context-usage.jq' => "{$folder}/context-usage.jq",
-            'claude-hook-facts.sh' => "{$folder}/hook-facts.sh",
+            'claude-hook-facts.sh' => "{$folder}/lib/hook-facts.sh",
             'claude-status-line.sh' => "{$folder}/status-line.sh",
         ];
     }

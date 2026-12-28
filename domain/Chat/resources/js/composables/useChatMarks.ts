@@ -82,9 +82,9 @@ export function useChatMarks({ props, entries, isAtEnd, messageLog, entriesBox }
     }
 
     function markOf(id: string | null | undefined): ChatMarkEntryData | undefined {
-        return entries()
-            .filter((entry) => entry.type === "mark")
-            .find((entry) => entry.id === id);
+        if (!id) return undefined;
+
+        return entries().find((entry): entry is ChatMarkEntryData => entry.type === "mark" && entry.id === id);
     }
 
     function readOpenMark(): void {

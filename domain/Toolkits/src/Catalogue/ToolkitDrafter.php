@@ -338,12 +338,12 @@ final readonly class ToolkitDrafter
      */
     private function definitionOf(array $contents): EntryDefinitionData
     {
-        $tree = $this->catalogue->treeOfPins($contents);
+        $entries = $this->catalogue->keptEntries($contents);
         $tools = [];
         $includes = [];
 
         foreach ($contents as $reference) {
-            $entry = $tree->entries[$reference->pin()] ?? null;
+            $entry = $entries[$reference->pin()] ?? null;
 
             if ($entry?->hasType(EntryType::Tool) === true) {
                 $tools[] = $reference->toArray();

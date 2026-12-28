@@ -11,7 +11,7 @@ main() {
     take_update_lock "$folder"
     if runs_in_cluster "$folder"; then
         load_cluster_libraries
-        reset_cluster_journal "$folder"
+        with_cluster_settings reset_cluster_journal "$folder"
     else
         remove_services
         forget_unfinished_update

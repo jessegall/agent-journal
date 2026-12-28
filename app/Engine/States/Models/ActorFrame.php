@@ -18,8 +18,8 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Query\Expression;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\DB;
 use Override;
 
 /**
@@ -37,6 +37,7 @@ use Override;
  *
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> forActorIds(list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> forActors(list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> forTypes(list<string> $types)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
@@ -140,7 +141,7 @@ final class ActorFrame extends RootModel
             return;
         }
 
-        $sum = DB::raw("to_jsonb((data->>'{$name}')::int + {$by})");
+        $sum = new Expression("to_jsonb((data->>'{$name}')::int + {$by})");
 
         self::query()->whereKey($this->id)->update(["data->{$name}" => $sum]);
     }

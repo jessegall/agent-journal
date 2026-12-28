@@ -7,9 +7,11 @@ namespace Domain\Plugins\Tests\Mcp;
 use App\Mcp\JournalServer;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Plugins\Enums\CheckRunState;
+use Domain\Plugins\Jobs\RunPluginCheck;
 use Domain\Plugins\Mcp\Tools\StartPluginCheckTool;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Tests\Support\RunsPluginChecks;
+use Illuminate\Support\Facades\Queue;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
@@ -25,6 +27,8 @@ final class StartPluginCheckToolTest extends EngineTestCase
 
         $check = ['plugin' => $this->switchedOnPlugin(self::CAPTURED), 'project' => self::PROJECT];
 
+        Queue::fake([RunPluginCheck::class]);
+
         JournalServer::tool(StartPluginCheckTool::class, $check)->assertHasNoErrors();
 
         $this->asActor($this->agentActor(), static function () use ($check): void {
@@ -32,7 +36,13 @@ final class StartPluginCheckToolTest extends EngineTestCase
         });
 
         $plugin = Plugin::query()->findOrFail($check['plugin']);
+        $run = $plugin->checkRuns()->forChecks()->sole();
+        $job = Queue::pushed(RunPluginCheck::class)->sole();
 
-        $this->assertSame(CheckRunState::Passed, $plugin->checkRuns()->forChecks()->sole()->state);
+        $this->assertSame($run->id, $job->runId);
+
+        $this->app->call($job->handle(...));
+
+        $this->assertSame(CheckRunState::Passed, $run->refresh()->state);
     }
 }

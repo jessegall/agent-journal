@@ -36,6 +36,13 @@ interface TaskContract extends ApiRecord
     public Option $holderActorId { get; }
 
     /**
+     * When somebody last started the task, if anybody did.
+     *
+     * @var Option<string>
+     */
+    public Option $startedAt { get; }
+
+    /**
      * Its status as users read it.
      */
     public function statusLabel(): string;

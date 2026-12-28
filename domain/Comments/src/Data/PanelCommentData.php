@@ -8,6 +8,8 @@ use App\Engine\Data\JournalData;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Http\Actions\ReaderActionAddress;
+use App\Http\Support\LineBreakStyle;
+use App\Http\Support\SafeMarkdown;
 use Carbon\CarbonInterface;
 use Domain\Comments\Commands\CommentCommand;
 use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
@@ -27,6 +29,7 @@ final class PanelCommentData extends JournalData
      * @param  string  $authorName
      * @param  CarbonInterface  $time
      * @param  string  $text
+     * @param  string  $html  the text with its Markdown drawn
      * @param  Option<string>  $quote
      * @param  Option<string>  $quoteBefore  what stood right before those words
      * @param  Option<string>  $quoteAfter  what stood right after them
@@ -44,6 +47,7 @@ final class PanelCommentData extends JournalData
         public readonly string $authorName,
         public readonly CarbonInterface $time,
         public readonly string $text,
+        public readonly string $html,
         public readonly Option $quote,
         public readonly Option $quoteBefore,
         public readonly Option $quoteAfter,
@@ -67,6 +71,7 @@ final class PanelCommentData extends JournalData
             'authorName' => $authorName,
             'time' => $comment->created_at,
             'text' => $text,
+            'html' => SafeMarkdown::htmlOf($text, LineBreakStyle::Kept),
             'quote' => $comment->quote,
             'quoteBefore' => $comment->quote_before,
             'quoteAfter' => $comment->quote_after,

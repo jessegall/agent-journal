@@ -55,6 +55,7 @@ use App\Engine\Records\GoneRecordCleaner;
 use App\Engine\Reflection;
 use App\Engine\Reflection\ReflectorCache;
 use App\Engine\RequestLog\Queries\QueryRecorder;
+use App\Engine\RequestLog\Queries\SlowQueryReporter;
 use App\Engine\Sessions;
 use App\Engine\Sessions\AbandonedTurnCleaner;
 use App\Engine\Sessions\Console\HookEventListener;
@@ -310,6 +311,7 @@ final class EngineServiceProvider extends ServiceProvider
         $this->app->make(KeptMessageRule::class);
 
         $this->app->make(QueryRecorder::class)->registerOn($events);
+        $this->app->make(SlowQueryReporter::class)->registerOn($events);
         $this->app->make(QueryLimit::class)->registerOn($events);
 
         $this->listenForPublishedChanges($events);

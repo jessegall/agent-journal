@@ -14,11 +14,14 @@ use Domain\Questions\Resources\QuestionResource;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(QuestionsIndexPage::class)]
 final class QuestionsIndexPageTest extends EngineTestCase
 {
+    use CountsDatabaseQueries;
+
     public function test_the_questions_show_newest_number_first(): void
     {
         $this->actor();
@@ -59,10 +62,16 @@ final class QuestionsIndexPageTest extends EngineTestCase
             $this->question();
         }
 
-        $this->get('/questions')->assertInertia(fn (AssertableInertia $page) => $page
+        $show = fn () => $this->get('/questions')->assertInertia(fn (AssertableInertia $page) => $page
             ->has('landing.sections.0.lines', 5)
             ->where('landing.sections.0.count', 7)
+            ->where('landing.line', trans_choice('questions.landing.line', 7, ['count' => 7]))
             ->has('results.items', 7));
+        $queries = $this->queriesOn('questions', $show);
+        $counts = array_filter($queries, static fn (string $sql): bool => str_starts_with($sql, 'select count(')
+            && str_contains($sql, 'and "status" = ?'));
+
+        $this->assertCount(1, $counts, implode("\n", $queries));
     }
 
     private function question(): QuestionResource

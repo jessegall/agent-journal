@@ -94,6 +94,7 @@ start_machine_agent() {
     unset SUBAGENT_LOGIN_KEY SUBAGENT_LOGIN
     SUBAGENT_LOGIN_KEY=$(start_value "$values" loginKey)
     forget_driver_sessions
+    SUBAGENT_DRIVER=$(start_value "$values" driverLabel)
     . "$JOURNAL_BUNDLE/lib/machine-process.sh"
     note_machine_process "$JOURNAL_MACHINE_RUN/launcher.pid" "$$" || exit 1
     [ ! -e "$JOURNAL_MACHINE_RUN/stop" ] || exit 1
@@ -322,11 +323,15 @@ read_turn_session() {
 }
 
 # Why the driver ended its turn with an error, in its own words, or in those of the journal when the login it gave was
-# refused.
+# refused or nobody is signed in on a connected machine.
 read_turn_failure() {
     local reason
     if [ -n "${SUBAGENT_LOGIN:-}" ] && is_login_refused "$1"; then
         read_login_refusal
+        return 0
+    fi
+    if [ -n "${JOURNAL_MACHINE_RUN:-}" ] && [ -z "${SUBAGENT_LOGIN:-}" ] && is_signed_out "$1"; then
+        print_text launcher.signed_out_there driver "${SUBAGENT_DRIVER:-}" machine "${JOURNAL_MACHINE_NAME:-}"
         return 0
     fi
     reason=$(tail -n 100 "$1/turn.jsonl" 2> /dev/null | jq -rR 'fromjson? | objects

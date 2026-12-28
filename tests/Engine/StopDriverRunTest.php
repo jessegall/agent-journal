@@ -45,7 +45,7 @@ final class StopDriverRunTest extends EngineTestCase
 
         $this->dispatch(new EndDriverRunCommand($run->id));
 
-        $this->expectExceptionObject(DriverRunRefused::ended($run->id));
+        $this->expectExceptionObject(DriverRunRefused::ended());
 
         $this->dispatch(new StopDriverRunCommand($run->id));
     }

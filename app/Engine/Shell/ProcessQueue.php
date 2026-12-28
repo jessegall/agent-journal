@@ -196,8 +196,14 @@ final readonly class ProcessQueue
             return false;
         }
 
-        $terminalActorId = Option::when(!$process->isJournalWork(), static fn() => $process->machineActorId());
-        $need = new ProcessMemoryNeed($process->expectedBytes(), $process->repeat_key, $terminalActorId, $process->worksInAgentContainer());
+        $terminalActorId = Option::when(! $process->isJournalWork(), $process->machineActorId(...));
+
+        $need = new ProcessMemoryNeed(
+            $process->expectedBytes(),
+            $process->repeat_key,
+            $terminalActorId,
+            $process->worksInAgentContainer(),
+        );
 
         foreach ($this->memory->shortageFor($need, $starting) as $shortage) {
             $this->waits->hold($process, $shortage);

@@ -468,9 +468,13 @@ final class DescribedService extends RootModel implements ConnectedService
      */
     private function offerWaiting(IntegrationActionData $action): OfferedAction
     {
+        $account = $this->account;
+
+        $account->setRelation('describedService', $this);
+
         return new OfferedAction(
             $this->account_id,
-            $this->account->displayName(),
+            $account->displayName(),
             $this->definition,
             $action,
             needsApproval: true,

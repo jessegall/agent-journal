@@ -28,6 +28,20 @@ final class ClusterUpdateScriptTest extends EngineTestCase
             *' exec postgres-0 '*'select 1') [ ! -f "$HOME/database-hangs" ] ;;
             *'delete pod postgres-0'*) [ -f "$HOME/database-stays-away" ] || rm -f "$HOME/database-hangs" ;;
             *' exec postgres-0 '*) echo 'a dump of the database' ;;
+            *'get pods -l journal-role=app,journal-release='*) echo journal-app-ready ;;
+            *'get deployments web reverb -o json')
+                printf '%s\n' '{"items":[' \
+                    '{"metadata":{"name":"web"},"spec":{"template":{"spec":{"containers":[' \
+                    '{"name":"web","image":"journal/web:1111111111111111111111111111111111111111"}]}}}},' \
+                    '{"metadata":{"name":"reverb"},"spec":{"template":{"spec":{"containers":[' \
+                    '{"name":"reverb","image":"journal/app:1111111111111111111111111111111111111111"}]}}}}]}' ;;
+            *' exec deployment/app '*'about --only=environment --json')
+                if [ -f "$HOME/held" ]; then
+                    echo '{"environment":{"maintenance_mode":true}}'
+                else
+                    echo '{"environment":{"maintenance_mode":false}}'
+                fi ;;
+            *' exec deployment/app '*'php artisan up') rm -f "$HOME/held" ;;
             *' exec -i journal-0 '*'php artisan'*) ;;
             *' exec -i journal-0 '*)
                 while [ "$1" != -- ]; do shift; done
@@ -46,9 +60,13 @@ final class ClusterUpdateScriptTest extends EngineTestCase
             status) echo '{"version": 7}'; exit 0 ;;
         esac
         echo "helm $*" >> "$HOME/calls"
+        case "$*" in
+            *'stage=update --set holdRuntime=true'*) ;;
+            *'stage=update'*) [ ! -f "$HOME/breaks-after-switch" ] || exit 1 ;;
+        esac
         while [ $# -gt 0 ]; do
             if [ "$1" = --values ]; then cp "$2" "$HOME/chart-values.json"; fi
-            if [ "$1" = stage=update ] && [ -f "$HOME/breaks" ]; then exit 1; fi
+            if [ "$1" = stage=beside ] && [ -f "$HOME/breaks" ]; then exit 1; fi
             shift
         done
         SH;
@@ -134,13 +152,59 @@ final class ClusterUpdateScriptTest extends EngineTestCase
         $this->assertSame($this->commit, $values['commit']);
         $this->assertSame('Unconfined', $values['appArmor']);
         $this->assertSame('journal.example.com', $values['ingress']['host']);
+        $this->assertSame('journal/web:'.self::INSTALLED, $values['images']['web']);
+        $this->assertSame('journal/app:'.self::INSTALLED, $values['images']['reverb']);
 
         $calls = $this->calls();
 
         $this->assertStringContainsString('stage=beside', $calls);
-        $this->assertGreaterThan(strpos($calls, 'stage=beside'), strpos($calls, 'stage=update'));
+        $beside = strpos($calls, 'stage=beside');
+        $ready = strpos($calls, 'php artisan about --only=environment --json');
+        $switch = strpos($calls, 'stage=update --set holdRuntime=true');
+        $route = strpos($calls, 'endpointslices -l kubernetes.io/service-name=app');
+        $released = strpos($calls, 'exec deployment/app -c app -- php artisan up');
+        $runtime = strrpos($calls, 'stage=update');
+        $this->assertGreaterThan($beside, $ready);
+        $this->assertGreaterThan($ready, $switch);
+        $this->assertGreaterThan($switch, $route);
+        $this->assertGreaterThan($route, $runtime);
+        $this->assertGreaterThan($runtime, $released);
         $this->assertStringNotContainsString('php artisan down', $calls);
+        $this->assertStringNotContainsString('php artisan journal:hand-over', $calls);
         $this->assertStringNotContainsString('helm rollback', $calls);
+        $this->assertStringNotContainsString('image rm journal/web:'.self::INSTALLED, $calls);
+    }
+
+    public function test_a_failure_after_the_service_switch_recovers_the_new_release(): void
+    {
+        $failure = "{$this->docker->home}/breaks-after-switch";
+        File::put($failure, '');
+        File::put("{$this->docker->home}/held", '');
+
+        $failed = $this->docker->run("{$this->folder}/update.sh");
+
+        $this->assertFalse($failed->hasSucceeded());
+        $this->assertSame($this->commit, trim(File::get("{$this->folder}/.installed-commit")));
+        $this->assertStringNotContainsString('helm rollback', $this->calls());
+        $this->assertFileExists("{$this->docker->home}/held");
+
+        File::delete($failure);
+
+        $resumed = $this->docker->run("{$this->folder}/update.sh");
+
+        $this->assertTrue($resumed->hasSucceeded(), $resumed->errorOutput);
+        $this->assertStringNotContainsString('helm rollback', $this->calls());
+        $this->assertSame(1, substr_count($this->calls(), 'stage=beside'));
+        $this->assertFileDoesNotExist("{$this->docker->home}/held");
+
+        $calls = $this->calls();
+        $route = strrpos($calls, 'endpointslices -l kubernetes.io/service-name=app');
+        $handover = strrpos($calls, 'php artisan journal:hand-over');
+        $runtime = strrpos($calls, 'stage=update');
+        $released = strrpos($calls, 'exec deployment/app -c app -- php artisan up');
+        $this->assertGreaterThan($route, $handover);
+        $this->assertGreaterThan($handover, $runtime);
+        $this->assertGreaterThan($runtime, $released);
     }
 
     public function test_an_update_starts_a_database_that_hangs_again_as_the_new_release_describes_it(): void
@@ -224,7 +288,7 @@ final class ClusterUpdateScriptTest extends EngineTestCase
         $this->assertFalse($run->hasSucceeded());
         $this->assertSame(self::INSTALLED, trim(File::get("{$this->folder}/.installed-commit")));
         $this->assertStringContainsString('helm rollback journal 7 --namespace agent-journal', $this->calls());
-        $this->assertGreaterThan(strpos($this->calls(), 'rollback'), strrpos($this->calls(), 'php artisan up'));
+        $this->assertStringNotContainsString('php artisan up', $this->calls());
     }
 
     public function test_a_release_that_did_not_start_leaves_no_images_and_those_of_the_running_one_stay(): void

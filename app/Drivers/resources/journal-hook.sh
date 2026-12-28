@@ -86,8 +86,7 @@ main() {
     command -v jq > /dev/null 2>&1 || fail "jq is missing, so the hook cannot be relayed" "$failure"
     folder=$(mktemp -d "${TMPDIR:-/tmp}/journal.XXXXXX")
     trap 'rm -rf "$folder"' EXIT
-    cat > "$folder/received"
-    read_facts "$folder/received"
+    read_facts "$folder/received" || fail "the hook could not be read" "$failure"
     forget_question
     if follow_panic "$hook_type" "$folder/received"; then
         IN_PANIC=yes
@@ -115,6 +114,7 @@ relay_afterwards() {
 #   answer_hook <protocol> <type> <folder> <the most seconds of one try> <the code of a failure> <the code that blocks>
 answer_hook() {
     local protocol=$1 hook_type=$2 folder=$3 limit=$4 failure=$5 blocking=$6 origin status
+    local TRANSCRIPT_END=''
     if [ "$hook_type" = MessageDisplay ]; then
         relay_shown_text "$folder"
         exit 0
@@ -130,7 +130,9 @@ answer_hook() {
             fail "the machine is waiting for the journal" "$failure"
     fi
     load_driver_facts
-    read_transcript "$folder/received"
+    if TRANSCRIPT_END=$(read_transcript "$HOOK_TRANSCRIPT"); then
+        save_transcript "$folder/received.transcript"
+    fi
     add_driver_facts "$folder/received"
     add_lag "$folder/received"
     add_manifests "$folder/received"
@@ -176,9 +178,11 @@ is_unused() {
     return 1
 }
 
-# Every fact is empty for a hook that is no JSON; the journal then answers what is wrong with it.
+# Keeps the input and writes its shell-quoted facts in the same read. A malformed body goes on without facts.
 read_facts() {
-    eval "$(jq -r "$HOOK_FACTS" "$1" 2> /dev/null)"
+    jq -jRs "((try fromjson catch null) | objects | [$HOOK_FACTS] | join(\"\n\") | stderr | empty), ." \
+        > "$1" 2> "$1.facts" || return 1
+    . "$1.facts"
 }
 
 # Puts all that was found about the hook in one payload: the files named with-<what>, what the driver's own reader finds in
@@ -310,9 +314,7 @@ request_display_settings() {
     print_text hook.settings_opening
 }
 
-# What no hook of a driver holds is read by a script of its own beside its context reader, which replaces these three.
-# Whether the end of the transcript that was read is new enough; otherwise it is read again: is_transcript_ready <file>
-is_transcript_ready() { :; }
+# What no hook of a driver holds is read by a script of its own beside its context reader.
 # Adds to the payload what the driver wrote elsewhere: add_driver_facts <payload>
 add_driver_facts() { :; }
 # Once the journal has the payload: keep_driver_facts <payload>
@@ -322,24 +324,19 @@ load_driver_facts() {
     local facts
     facts=${JOURNAL_CONTEXT_USAGE_READER:-/etc/journal/context-usage.jq}
     facts=${facts%context-usage.jq}hook-facts.sh
+    [ -f "$facts" ] || facts=${facts%/*}/lib/${facts##*/}
     [ ! -f "$facts" ] || . "$facts"
 }
 
-# Keeps the end of the transcript beside what was received, read once for all that needs it. A driver may write the line of
-# a tool a moment after its hook, so it is read again for half a second at most, with a longer rest each time.
+# Reads the end of a transcript once, with a marker that preserves trailing newlines in command substitution.
 read_transcript() {
-    local rest
-    [ -n "$HOOK_TRANSCRIPT" ] && [ -f "$HOOK_TRANSCRIPT" ] || return 0
-    for rest in 0.05 0.15 0.3 0; do
-        keep_last_lines "$HOOK_TRANSCRIPT" "$1.transcript"
-        ! is_transcript_ready "$1.transcript" || return 0
-        [ "$rest" = 0 ] || sleep "$rest"
-    done
+    [ -n "$1" ] && [ -f "$1" ] || return 1
+    tail -c 262144 < "$1" && printf '.'
 }
 
-# Keeps the last lines of a transcript, of which only the end is read: keep_last_lines <transcript> <file>
-keep_last_lines() {
-    tail -c 262144 "$1" > "$2"
+# Writes the captured transcript without its marker: save_transcript <file>
+save_transcript() {
+    printf '%s' "${TRANSCRIPT_END%.}" > "$1"
 }
 
 # Adds a list or an object that holds something: add_facts <key> <facts as JSON> <payload>

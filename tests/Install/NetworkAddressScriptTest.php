@@ -39,7 +39,14 @@ final class NetworkAddressScriptTest extends EngineTestCase
         $this->kept = $this->docker->home.'/storage/network-address';
 
         $this->docker->addExecutable('openssl', "#!/bin/sh\nexec /usr/bin/openssl \"\$@\"\n");
-        $this->docker->addExecutable('ps', "#!/bin/sh\ntr '\\0' ' ' < \"/proc/\$2/cmdline\"\n");
+        $this->docker->addExecutable('ps', <<<'SH'
+            #!/bin/sh
+            [ "$1" = -A ] || { tr '\0' ' ' < "/proc/$2/cmdline"; exit; }
+            while read -r pid name ip; do
+                echo "  $pid dns-sd -P Journal _https._tcp local 443 $name $ip"
+            done < "$HOME/storage/network-address/announcer"
+            cat "$HOME/others"
+            SH);
         $this->answerForNames('');
         $this->docker->addExecutable('dns-sd', <<<'SH'
             #!/bin/sh
@@ -48,6 +55,7 @@ final class NetworkAddressScriptTest extends EngineTestCase
             SH);
 
         File::ensureDirectoryExists($this->network);
+        File::put($this->docker->home.'/others', '');
     }
 
     /**
@@ -144,6 +152,30 @@ final class NetworkAddressScriptTest extends EngineTestCase
         $this->round();
 
         $this->assertSame([self::OPEN, self::OPEN], $this->docker->calls());
+    }
+
+    public function test_a_second_journal_on_the_machine_leaves_the_network_to_the_first(): void
+    {
+        $this->switchTo('on');
+        $this->round();
+
+        // The first goes on when it finds its own program among those that run, also at another address.
+        $this->round('192.168.10.7');
+        $this->assertSame('https://journal.local', $this->address());
+        $this->switchTo('off');
+        $this->round('192.168.10.7');
+
+        $calls = $this->docker->calls();
+        File::put(
+            $this->docker->home.'/others',
+            "  812 /usr/bin/dns-sd -P Journal _https._tcp local 443 journal.local 192.168.10.2\n",
+        );
+        $this->switchTo('on');
+        $this->round();
+
+        $this->assertSame('journal', $this->address());
+        $this->assertSame($calls, $this->docker->calls());
+        $this->assertFileDoesNotExist($this->kept.'/announcer');
     }
 
     public function test_ports_in_use_are_reported_in_place_of_an_address(): void

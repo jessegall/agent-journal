@@ -21,9 +21,10 @@ final readonly class BehindAgentReader
      * The agents that are behind, or whose last delivery failed.
      *
      * @param  Option<list<string>>  $among  the only agents to look at; every agent without them
+     * @param  bool  $withSnapshots
      * @return list<BehindAgent>
      */
-    public function agents(Option $among = new None()): array
+    public function agents(bool $withSnapshots = false, Option $among = new None()): array
     {
         $internalIds = $this->internalAgents->actorIds();
         $publications = AgentPublication::query()->behind()->amongActors($among)->inParts()->collect();
@@ -31,6 +32,7 @@ final readonly class BehindAgentReader
         return $publications->map(static fn (AgentPublication $publication): BehindAgent => BehindAgent::of(
             $publication,
             in_array($publication->actor_id, $internalIds, true),
+            withSnapshot: $withSnapshots,
         ))->values()->all();
     }
 }

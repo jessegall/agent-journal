@@ -2,6 +2,7 @@
 # journal and its front door. An update of a journal that runs has two: beside runs the migrations and puts a new copy of
 # the app beside the runtime pod, and update then restarts that pod, while the copy answers.
 stage: data
+holdRuntime: false
 # The release's commit, and the attempt of its migration; a new attempt only after the last one is known to have ended.
 commit: ""
 attempt: 1
@@ -15,6 +16,7 @@ nodeSelector:
   kubernetes.io/os: linux
 images:
   app: ""
+  reverb: ""
   credentials: ""
   web: ""
   hooks: ""

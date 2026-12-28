@@ -79,12 +79,12 @@ final readonly class ReplyTriggerResolver
     /**
      * Whether the message starts a reply of the reader.
      */
-    public function isTrigger(string $messageId, Actor $reader): bool
+    public function isTrigger(string $messageId, Actor $reader, bool $canIncludeReplies = true): bool
     {
         $filters = MessageFilters::all()->only($messageId);
         $message = $this->inboxes->findMessages($filters, new MessageHeaders());
 
-        return $this->triggersOn($message, $reader) !== [];
+        return $this->triggersOn($message, $reader, $canIncludeReplies) !== [];
     }
 
     /**
@@ -121,14 +121,15 @@ final readonly class ReplyTriggerResolver
             new MessageHeaders(),
         );
 
-        $outsiderIds = array_keys($this->origins->originsOf(self::writerIdsOf($waiting)));
+        $origins = $this->origins->originsOf(self::writerIdsOf($waiting));
+        $outsiderIds = array_keys($origins);
         $held = $waiting->whereIn('actorId', $outsiderIds)->filter($this->limit->holds(...));
 
         if ($held->isEmpty()) {
             return new None();
         }
 
-        return Option::fromValue(array_last($this->wantedOf($held, $actor)));
+        return Option::fromValue(array_last($this->wantedOf($held, $actor, $origins)));
     }
 
     /**
@@ -159,14 +160,15 @@ final readonly class ReplyTriggerResolver
      *
      * @param  Collection<string, covariant MessageHeader>  $messages
      * @param  Actor  $reader
+     * @param  bool  $canIncludeReplies
      * @return list<MessageHeader>
      */
-    private function triggersOn(Collection $messages, Actor $reader): array
+    private function triggersOn(Collection $messages, Actor $reader, bool $canIncludeReplies = true): array
     {
         $origins = $this->origins->originsOf(self::writerIdsOf($messages));
 
         return array_values(array_filter(
-            $this->wantedOf($messages, $reader),
+            $this->wantedOf($messages, $reader, $origins, $canIncludeReplies),
             fn (MessageHeader $message): bool => ! array_key_exists($message->actorId, $origins)
                 || ! $this->limit->holds($message),
         ));
@@ -178,20 +180,33 @@ final readonly class ReplyTriggerResolver
      *
      * @param  Collection<string, covariant MessageHeader>  $messages
      * @param  Actor  $reader
+     * @param  array<string, ActorOrigin>  $origins
+     * @param  bool  $canIncludeReplies
      * @return list<MessageHeader>
      */
-    private function wantedOf(Collection $messages, Actor $reader): array
+    private function wantedOf(Collection $messages, Actor $reader, array $origins, bool $canIncludeReplies = true): array
     {
         $inboxIds = $messages->pluck('inboxId')->unique()->values()->all();
-        $assignments = AgentAssignment::query()->forInboxes($inboxIds)->get();
-        $filters = MessageFilters::all()->only($messages->keys()->values()->all());
-        $addressedIds = $this->inboxes->findMessages($filters->addressedTo($reader), new Ids());
-        $replyIds = $this->inboxes->findMessages($filters->replying(), new Ids());
+        $assignments = $this->assignmentsIn($inboxIds);
+        $messageIds = $messages->keys()->values()->all();
+        $filters = MessageFilters::all()->only($messageIds);
+        $addressedIds = $messageIds;
+        $replyIds = [];
+
+        if ($canIncludeReplies) {
+            $addressedIds = $this->inboxes->findMessages($filters->addressedTo($reader), new Ids());
+            $replyIds = $this->inboxes->findMessages($filters->replying(), new Ids());
+        }
+
         $writerIds = self::writerIdsOf($messages);
-        $origins = $this->origins->originsOf($writerIds);
         $outsideAgents = array_filter($origins, static fn (ActorOrigin $origin): bool => $origin->isAgent);
         $agentIds = [...self::agentIdsAmong($writerIds), ...array_keys($outsideAgents)];
-        $knownIds = [...$agentIds, ...$this->userIdsAmong($writerIds), ...array_keys($origins), JournalActor::ID];
+        $knownIds = [...$agentIds, ...array_keys($origins), JournalActor::ID];
+        $otherIds = array_values(array_diff($writerIds, $knownIds));
+
+        if ($otherIds !== []) {
+            array_push($knownIds, ...$this->userIdsAmong($otherIds));
+        }
 
         if ($agentIds !== [] && $replyIds !== []) {
             $followUpIds = $this->inboxes->findMessages($filters->followingUp(), new Ids());
@@ -223,6 +238,21 @@ final readonly class ReplyTriggerResolver
         }
 
         return $triggers;
+    }
+
+    /**
+     * The assignments of the messages being checked, sharing the single-inbox read with other states of the walk.
+     *
+     * @param  list<string>  $inboxIds
+     * @return Collection<int, AgentAssignment>
+     */
+    private function assignmentsIn(array $inboxIds): Collection
+    {
+        if (count($inboxIds) === 1) {
+            return new Collection(iterator_to_array($this->assignments->inInbox($inboxIds[0]), false));
+        }
+
+        return AgentAssignment::query()->forInboxes($inboxIds)->get();
     }
 
     /**

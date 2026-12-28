@@ -12,6 +12,7 @@ write, and where the journal does it itself, so you can read a real example.
 | A page with a list | a class on `ListPageLayout` | `domain/Notes/src/Http/Pages/NotesIndexPage.php` |
 | A page about one record | a page beside the list | `domain/Notes/src/Http/Pages/NoteShowPage.php` |
 | A place in the menu at the left | a `NavigationItem` in `navigation()` | `domain/Notes/src/NotesDomain.php` |
+| Rows of your own records in that menu, each with a number | a `NavigationRowSource`: [Rows of your own records](domain-class.md#rows-of-your-own-records) | `tests/Fixtures/Packages/test-extension/src/Http/NoteTitleRows.php` |
 | A page drawn by your own Vue file | a page class and a file in `resources/js/pages` | `domain/Chat/src/Http/Pages/ChatNewPage.php` |
 | A tab beside a chat, a project or a profile | a page with `#[ChildScreen]` | `domain/Documents/src/Http/Pages/ChatDocumentsPage.php` |
 | A floating card in a chat | a class with `#[ChildCard]` | `domain/Integrations/src/Http/Cards/IntegrationsCard.php` |
@@ -36,6 +37,7 @@ write, and where the journal does it itself, so you can read a real example.
 | Another Vue file for a page, a part of it or the frame | a file at the same path under `replaces/` |
 | Another page at an address of the journal | a page of your own with the same `#[Route]`, and the journal's in `disables:` |
 | A domain, page, tool, listener or card gone | its class in `disables:` of `#[Registers]` |
+| The menu at the left: its order, its groups and what leaves it | a `NavigationExtension`: [Change the menu](domain-class.md#change-the-menu) |
 
 ## Work with other domains
 
@@ -45,6 +47,7 @@ A domain opens a small front door for others: the classes in its `Contracts` fol
 |---|---|---|
 | Read records of another domain | its Api | `Domain\Core\Inboxes\Contracts\InboxesApi` |
 | Have another domain do something | its Api, too | `InboxesApi::send()` |
+| Know what waits for a user, in every domain at once | `WaitingRecordReader`: [What waits for a user](other-domains.md#what-waits-for-a-user) | `tests/Fixtures/Packages/test-extension/src/Http/Resolvers/WaitingCountResolver.php` |
 | Add to a list another domain shows | a class with the interface that domain names, in `extensions:` | `Domain\Chat\Contracts\ComposerInsertion` |
 | Let others add to yours | an interface of your own, read with `Journal::extensions()` | `domain/Chat/src/Support/RecordCardRegistry.php` |
 

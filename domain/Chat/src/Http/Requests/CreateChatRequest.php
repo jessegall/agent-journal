@@ -41,6 +41,7 @@ final class CreateChatRequest extends ChatRequest
             'project' => ['nullable', 'string', $this->offeredProject(...)],
             'machine' => ['nullable', 'string', 'max:60'],
             'isRepositoryOpened' => ['boolean'],
+            'requestKey' => ['nullable', 'string', 'max:120'],
             'choices' => ['array'],
             'choices.*' => ['nullable', 'string'],
         ];
@@ -114,6 +115,16 @@ final class CreateChatRequest extends ChatRequest
     public function machine(): Option
     {
         return $this->optionalString('machine');
+    }
+
+    /**
+     * The key the form sends each time for the same chat.
+     *
+     * @return Option<string>
+     */
+    public function requestKey(): Option
+    {
+        return $this->optionalString('requestKey');
     }
 
     /**

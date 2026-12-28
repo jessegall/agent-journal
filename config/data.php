@@ -143,9 +143,9 @@ return [
      */
     'structure_caching' => [
         'enabled' => true,
-        'directories' => [app_path('Data'), app_path('Values')],
+        'directories' => [app_path(), ...glob(base_path('domain/*/src')), ...glob(base_path('domain/Core/*/src'))],
         'cache' => [
-            'store' => env('CACHE_STORE', env('CACHE_DRIVER', 'file')),
+            'store' => 'data-structures',
             'prefix' => 'laravel-data',
             'duration' => null,
         ],

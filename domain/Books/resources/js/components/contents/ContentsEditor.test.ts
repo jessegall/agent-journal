@@ -9,7 +9,12 @@ const visit = vi.fn();
 
 vi.mock("@inertiajs/vue3", async () => ({
     ...(await (await import("@shared/testing/inertiaPage")).standInInertia()),
-    router: { post, visit, on: () => () => undefined, reload: vi.fn() },
+    router: { visit, on: () => () => undefined, reload: vi.fn() },
+    useForm: () => ({
+        transform: (values: () => object) => ({
+            post: (href: string, options: object) => post(href, values(), options),
+        }),
+    }),
 }));
 
 const { default: ContentsEditor } = await import("./ContentsEditor.vue");

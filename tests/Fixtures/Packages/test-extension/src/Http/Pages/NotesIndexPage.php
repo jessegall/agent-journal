@@ -10,6 +10,7 @@ use App\Engine\Domains\ListQuery;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Enums\Icon;
+use App\Http\Attributes\DataResolver;
 use App\Http\Data\CreationFieldData;
 use App\Http\Data\CreationFormData;
 use App\Http\Data\DialogReferenceData;
@@ -20,6 +21,8 @@ use App\Http\Layouts\ListPageLayout;
 use App\Http\Screens\Attributes\Route;
 use Domain\TestExtension\Commands\CreateTestNote\CreateTestNoteCommand;
 use Domain\TestExtension\Models\Note;
+use Domain\TestExtension\Http\Resolvers\WaitingCountResolver;
+use Inertia\LiveProp;
 use Override;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -32,6 +35,12 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[Route('/test-notes', 'test-notes.index')]
 final class NotesIndexPage extends ListPageLayout
 {
+    /**
+     * How many records of every domain wait for the viewer.
+     */
+    #[DataResolver(WaitingCountResolver::class)]
+    public LiveProp|int $waitingCount;
+
     #[Override]
     public function title(): string
     {

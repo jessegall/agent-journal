@@ -22,7 +22,7 @@ final class OpenSetupControllerTest extends EngineTestCase
             ->component('setups/Code')
             ->etc());
 
-        $this->get('/setup/open/wrong')->assertRedirect('/setup')->assertCookie('setup_code', 'wrong');
+        $this->get('/setup/open/wrong')->assertRedirect('/setup')->assertCookie(config('session.cookie').'-setup_code', 'wrong');
 
         $this->withCookie('setup_code', 'wrong')->get('/setup/name')->assertRedirect('/setup/code');
         $this->withCookie('setup_code', 'wrong')->post('/setup', ['password' => 'Correct-Horse-9'])
@@ -35,7 +35,7 @@ final class OpenSetupControllerTest extends EngineTestCase
     {
         config(['journal.setup_code' => 'the-code']);
 
-        $this->get('/setup/open/the-code')->assertRedirect('/setup')->assertCookie('setup_code', 'the-code');
+        $this->get('/setup/open/the-code')->assertRedirect('/setup')->assertCookie(config('session.cookie').'-setup_code', 'the-code');
 
         $this->withCookie('setup_code', 'the-code')->get('/setup')->assertOk();
         $this->withCookie('setup_code', 'the-code')->get('/setup/code')->assertRedirect('/setup');

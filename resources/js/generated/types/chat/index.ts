@@ -1,5 +1,5 @@
 import { PageActionData, DriverMarkData, MenuReferenceData, Icon, RecordReaderData, ChildCardData, ChildCardBadgeData, PagePanelData, BreadcrumbData, CreationFormData, ReaderSettingData, UsageData, AccountLimitsData, CardPlace, MenuItemData, DialogReferenceData, FileChangeEntryData, IconStatus, DialogHeight, TextBlockData, PageNoticeData, ProcessListData, PanelListData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, ReaderStateData, PageComponentData, PageLinkData, CreationOptionData, StateTone, ProcessMemoryData, ProcessProgressData, ChildScreenTabData, PanelItemData, ListItemGroupData, PanelItemSettingData, PanelItemMarkData, MenuData, ReaderFieldData, ReaderPillData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, BadgeData, ReaderTitleExtensionData } from '../core';
-import { AgentStartStatus, StartStepStatus, StartedConversationData, WorkStatus, WorkMessageContent, WorkMessageType } from '../agents';
+import { AgentStartStatus, StartStepStatus, WorkStatus, WorkMessageContent, WorkMessageType } from '../agents';
 export type AgentAccessLineData = {
 readonly title: string,
 readonly line: string,
@@ -132,6 +132,17 @@ export type AgentStartsData = {
 readonly title: string,
 readonly description: string | null,
 readonly starts: AgentStartData[],
+};
+export type BoxedMessages = {
+readonly inboxId: string,
+readonly start: undefined,
+readonly end: undefined | null,
+};
+export type BrowserChatsData = {
+readonly actorId: string,
+readonly since: string,
+readonly openIds: string[],
+readonly closedIds: string[],
 };
 export type CardSupport = {
 readonly types: string[],
@@ -452,14 +463,6 @@ export type ChatMachineData = {
 readonly name: string,
 readonly drivers: string[],
 readonly reason: string | null,
-};
-export type ChatMachineStart = {
-readonly machine: string,
-readonly project: string,
-readonly conversation: StartedConversationData,
-readonly provider: string,
-readonly label: string,
-readonly sourceInbox: string | null,
 };
 export type ChatMarkDetailData = {
 readonly label: string,
@@ -879,6 +882,7 @@ conversation: ChatConversationData,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
+export type ChatStartAction = 'user' | 'agent';
 export type ChatStartData = {
 readonly notice: PageNoticeData,
 readonly placeholder: string,
@@ -887,6 +891,23 @@ readonly url: string,
 readonly hasAccount: boolean,
 readonly addAccountLabel: string,
 readonly addAccountHref: string,
+};
+export type ChatStartReceiptResource = {
+readonly id: string,
+readonly actorId: string,
+readonly agentActorId: string,
+readonly inboxId: string,
+readonly action: ChatStartAction,
+readonly keyDigest: string,
+readonly inputDigest: string,
+readonly placement: string | null,
+readonly createdAt: string,
+readonly updatedAt: string,
+};
+export type ChatStartRequest = {
+readonly action: ChatStartAction,
+readonly keyDigest: string,
+readonly inputDigest: string,
 };
 export type ChatStopData = {
 readonly url: string,
@@ -1434,6 +1455,7 @@ readonly effort?: string,
 readonly project?: string,
 readonly profile?: string,
 readonly machine?: string,
+readonly requestKey?: string,
 };
 export type StartRepositoryData = {
 readonly project: string,
@@ -1714,6 +1736,7 @@ readonly aside: string | null,
 readonly noteLine: string | null,
 readonly version: string | null,
 readonly hasEnded: boolean,
+readonly noteTime: string | null,
 readonly key: string,
 readonly label: string,
 readonly line: string | null,
@@ -1849,6 +1872,12 @@ export type StartedAgentsCard = {
 items: PanelListData,
 panel: ChatPanelData,
 };
+export type StartedChatData = {
+readonly agentActorId: string,
+readonly inbox: undefined,
+readonly placement: string | null,
+readonly runId: string | null,
+};
 export type TalkMessageData = {
 readonly id: string,
 readonly actorId: string,
@@ -1955,7 +1984,8 @@ export const startChatLimits = {
     "model": 64,
     "effort": 16,
     "profile": 26,
-    "machine": 60
+    "machine": 60,
+    "requestKey": 120
 }
 export const updateChatMarkLimits = {
     "label": 60,

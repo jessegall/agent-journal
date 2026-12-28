@@ -7,9 +7,6 @@ namespace Domain\Delegation\Data;
 use App\Engine\Data\Attributes\Trimmed;
 use App\Engine\Data\CommandData;
 use App\Engine\Options\Option;
-use App\Engine\Sessions\Dto\RunOrigin;
-use Domain\Core\Agents\Dto\AgentChoice;
-use Domain\Core\Agents\Dto\MachineAgentStart;
 use Domain\Delegation\Exceptions\DelegationRefused;
 use Domain\Projects\Enums\WorkspaceMode;
 use Spatie\LaravelData\Attributes\Validation\Filled;
@@ -209,14 +206,6 @@ final class DispatchAgentData extends CommandData
     public function projectChoice(): Option
     {
         return Option::given($this->project);
-    }
-
-    /**
-     * The selected settings, role and requested revision for the machine's copy.
-     */
-    public function startForMachine(AgentChoice $choice, string $name, RunOrigin $origin): MachineAgentStart
-    {
-        return $choice->onMachine($name, $origin, $this->role, $this->commitChoice(), $this->projectChoice());
     }
 
     /**

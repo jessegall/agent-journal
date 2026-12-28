@@ -4,18 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Tests\Listeners;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Health\Data\HealthCauseData;
 use App\Engine\Health\Data\HealthFactData;
 use App\Engine\Health\Enums\HealthMeasure;
 use App\Engine\Health\Events\HealthAlertShown;
 use App\Engine\Health\Models\HealthAlert;
-use App\Engine\Projects\Contracts\WorkingFolderReader;
 use Domain\Core\Agents\Events\AgentNoticeHeld;
 use Domain\Core\Agents\Jobs\StartWithNotice;
 use Domain\Core\Agents\Listeners\NoticeHealthAlert;
-use Domain\Core\Agents\Tests\Support\SeedsAccounts;
-use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
+use Domain\Core\Agents\Tests\Support\WorksOnJournal;
 use Illuminate\Support\Facades\Queue;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
@@ -25,13 +22,7 @@ use Tests\Support\RecordsHealth;
 final class NoticeHealthAlertTest extends EngineTestCase
 {
     use RecordsHealth;
-    use SeedsAccounts;
-    use SeedsInbox;
-
-    /**
-     * The repository of the journal, as the release names it.
-     */
-    private const string REPOSITORY = 'https://github.com/jessegall/agent-journal';
+    use WorksOnJournal;
 
     public function test_an_agent_at_work_on_the_journal_gets_an_alert_once_with_its_cause(): void
     {
@@ -89,34 +80,5 @@ final class NoticeHealthAlertTest extends EngineTestCase
         foreach ($alerts as $alert) {
             $listener->handle(new HealthAlertShown($alert->id));
         }
-    }
-
-    /**
-     * An agent whose turn runs in a chat with the other.
-     */
-    private function workerTalkingWith(Actor $other): Actor
-    {
-        $worker = $this->agentActor();
-
-        $this->workInRun($worker, $this->openInbox('Talk', $other, $worker)->id);
-
-        return $worker;
-    }
-
-    /**
-     * Has only this actor work on the code of the journal.
-     */
-    private function letWorkOnJournal(Actor $developer): void
-    {
-        config(['journal.release.repository' => self::REPOSITORY]);
-
-        $folders = $this->createStub(WorkingFolderReader::class);
-
-        $folders->method('worksOnRepository')->willReturnCallback(
-            static fn (Actor $actor, string $address): bool => $address === self::REPOSITORY
-                && $actor->actorId() === $developer->actorId(),
-        );
-
-        $this->app->instance(WorkingFolderReader::class, $folders);
     }
 }

@@ -12,7 +12,6 @@ use App\Mcp\JournalTool;
 use Domain\Plugins\Mcp\Tools\Concerns\FindsPluginRun;
 use Domain\Plugins\Models\PluginCheckRun;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
-use Illuminate\Support\Collection;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\Server\Attributes\Description;
@@ -31,41 +30,41 @@ final class IndexPluginFilesTool extends JournalTool
      */
     private const int PAGE_SIZE = 500;
 
+    private const array RUN_COLUMNS = ['id', 'plugin_id', 'project_id', 'checkout_id', 'actor_id', 'grant_revision'];
+
     /**
      * The paths of the files a check read, a page at a time, for an actor who may read it now.
      */
     public function handle(Request $request): Response
     {
-        $folder = rtrim($request->string('folder')->toString(), '/');
+        $folder = Option::fromValue(rtrim($request->string('folder')->toString(), '/'));
         $page = max(1, $request->integer('page', 1));
 
-        return $this->runIn($request)
-            ->map(static fn (PluginCheckRun $run): Collection => self::filesOf($run, Option::fromValue($folder)))
-            ->map(static fn (Collection $files): Response => Response::json([
-                'items' => $files->forPage($page, self::PAGE_SIZE)->values()->all(),
-                'page' => $page,
-                'pageSize' => self::PAGE_SIZE,
-                'total' => $files->count(),
-            ]))
+        return $this->runIn($request, self::RUN_COLUMNS)
+            ->map(self::pageOf(?, $page, $folder))
             ->getOrCall(static fn (): Response => Response::error(__('plugins.mcp.tools.read_check.missing')));
     }
 
     /**
-     * The files the run read, in the folder when one is named.
+     * The file page and how many files match in all.
      *
      * @param  PluginCheckRun  $run
+     * @param  int  $page
      * @param  Option<string>  $folder
-     * @return Collection<int, string>
+     * @return Response
      */
-    private static function filesOf(PluginCheckRun $run, Option $folder = new None()): Collection
+    private static function pageOf(PluginCheckRun $run, int $page, Option $folder = new None()): Response
     {
-        $files = new Collection($run->coverage->files);
+        $lastPage = intdiv(2_147_483_647, self::PAGE_SIZE);
+        $offset = (min($page, $lastPage) - 1) * self::PAGE_SIZE;
+        $files = $run->checkedFilePage($offset, self::PAGE_SIZE, $folder);
 
-        foreach ($folder as $name) {
-            return $files->filter(str_starts_with(?, "{$name}/"))->values();
-        }
-
-        return $files;
+        return Response::json([
+            'items' => $files['items'],
+            'page' => $page,
+            'pageSize' => self::PAGE_SIZE,
+            'total' => $files['total'],
+        ]);
     }
 
     /**

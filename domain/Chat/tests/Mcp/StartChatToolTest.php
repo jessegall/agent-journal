@@ -7,12 +7,14 @@ namespace Domain\Chat\Tests\Mcp;
 use App\Drivers\Codex\CodexAccountProvider;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorResolver;
+use App\Engine\Options\Some;
 use App\Mcp\JournalServer;
 use Domain\Chat\Marks\StartedChatMark;
 use Domain\Chat\Mcp\Tools\StartChatTool;
 use Domain\Chat\Models\ChatMark;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Data\StartedConversationData;
+use Domain\Core\Agents\Dto\OnServer;
 use Domain\Core\Agents\Exceptions\AgentChoiceRefused;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
@@ -64,6 +66,30 @@ final class StartChatToolTest extends EngineTestCase
 
         $this->assertSame($message->inboxId, $mark->openedRecord()->get()->id);
         $this->assertSame('gpt-6-luna', $started->model->value);
+    }
+
+    public function test_the_same_call_under_one_key_gives_back_the_first_chat_and_writes_nothing_more(): void
+    {
+        $this->actor();
+
+        $first = $this->conversation();
+        $agent = $this->agentIn($first);
+
+        $this->recordEvents();
+
+        $this->asActor($agent, function () use ($agent, $first): void {
+            $this->workInRun($agent, $first->inbox->id);
+
+            $call = [...self::CHAT, 'requestKey' => 'review-of-the-routes'];
+
+            JournalServer::tool(StartChatTool::class, $call)->assertHasNoErrors();
+            JournalServer::tool(StartChatTool::class, $call)->assertHasNoErrors();
+            JournalServer::tool(StartChatTool::class, [...$call, 'title' => 'Another one'])->assertHasErrors();
+        });
+
+        $this->assertSame(2, Agent::query()->count());
+        $this->assertDatabaseCount('messages', 1);
+        $this->assertDatabaseCount('chat_start_receipts', 1);
     }
 
     public function test_an_effort_the_provider_does_not_have_is_refused_with_those_it_has(): void
@@ -127,13 +153,14 @@ final class StartChatToolTest extends EngineTestCase
      */
     private function conversation(): StartedConversationData
     {
-        return $this->domain(AgentsApi::class)->startConversation(
-            $this->codexAccount('Work'),
-            label: 'Talk',
-            driver: new CodexAccountProvider()->agentDriver(),
-            model: 'gpt-6-luna',
-            effort: 'high',
-        );
+        return $this->domain(AgentsApi::class)->start(
+            new OnServer(),
+            new CodexAccountProvider(),
+            'gpt-6-luna',
+            'high',
+            'Talk',
+            new Some($this->codexAccount('Work')),
+        )->conversation();
     }
 
     /**

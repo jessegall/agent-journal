@@ -9,9 +9,10 @@ namespace Domain\Core\Inboxes\Events;
  */
 use Domain\Core\Inboxes\Contracts\MessageContentEvent;
 use Domain\Core\Inboxes\Contracts\MessageCountEvent;
+use Domain\Core\Inboxes\Contracts\MessageLineEvent;
 use Domain\Core\Inboxes\Contracts\MessageListEvent;
 
-final readonly class MessageDeleted implements MessageContentEvent, MessageCountEvent, MessageEvent, MessageListEvent, UploadEvent
+final readonly class MessageDeleted implements MessageContentEvent, MessageCountEvent, MessageEvent, MessageLineEvent, MessageListEvent, UploadEvent
 {
     /**
      * @param  string  $inboxId

@@ -4,10 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Support;
 
-use App\Engine\Domains\ActorIds;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\InboxMemberActors;
 use Domain\Core\Inboxes\InboxMemberFilters;
 use Domain\Integrations\Models\ChatProject;
 use Domain\Projects\Contracts\ProjectContract;
@@ -34,43 +33,69 @@ final readonly class ChatProjectReader
      */
     public function projectOf(string $inboxId): Option
     {
-        $given = ChatProject::query()->forChat($inboxId)->latest('id')->option();
-
-        return $given
-            ->map(static fn (ChatProject $project): string => $project->project_id)
-            ->orElse($this->idOfAgentIn($inboxId))
-            ->flatMap($this->read(...));
+        return Option::fromArraysValue($this->projectsOf([$inboxId]), $inboxId);
     }
 
     /**
-     * The project with the id; none once it is gone.
+     * The projects of the given chats, by inbox id, leaving out chats without a project.
      *
-     * @param  string  $projectId
-     * @return Option<ProjectContract>
+     * @param  list<string>  $inboxIds
+     * @param  bool  $withRepository
+     * @return array<string, ProjectContract>
      */
-    private function read(string $projectId): Option
+    public function projectsOf(array $inboxIds, bool $withRepository = true): array
     {
-        $found = $this->projects->findMany(ProjectFilters::all()->withRepository()->only($projectId));
+        if ($inboxIds === []) {
+            return [];
+        }
 
-        return Option::fromValue($found->first());
+        $given = ChatProject::query()->whereIn('inbox_id', $inboxIds)->distinct('inbox_id')->orderBy('inbox_id')
+            ->latest('id')->toBase()->pluck('project_id', 'inbox_id')->all();
+
+        $withoutProject = array_values(array_diff($inboxIds, array_keys($given)));
+        $ids = [...$given, ...$this->projectsOfMembers($withoutProject)];
+
+        if ($ids === []) {
+            return [];
+        }
+
+        $filters = ProjectFilters::all()->only(array_values(array_unique($ids)));
+        $filters = $withRepository ? $filters->withRepository() : $filters;
+
+        $found = $this->projects->findMany($filters)->keyBy('id');
+
+        return array_filter(array_map($found->get(...), $ids));
     }
 
     /**
-     * The project an agent of the chat works in, of the first that works in one.
+     * The project of the first member working in one, for each chat that has no assigned project.
      *
-     * @param  string  $inboxId
-     * @return Option<string>
+     * @param  list<string>  $inboxIds
+     * @return array<string, string>
      */
-    private function idOfAgentIn(string $inboxId): Option
+    private function projectsOfMembers(array $inboxIds): array
     {
-        $memberIds = $this->inboxes->findMembers(InboxMemberFilters::inInbox($inboxId), new ActorIds());
+        if ($inboxIds === []) {
+            return [];
+        }
 
-        foreach ($memberIds as $memberId) {
-            foreach ($this->working->projectOf($memberId) as $projectId) {
-                return Option::fromValue($projectId);
+        $filters = InboxMemberFilters::inInbox($inboxIds);
+        $members = $this->inboxes->findMembers($filters, new InboxMemberActors());
+        $known = [];
+        $projects = [];
+
+        foreach ($members as $inboxId => $actorIds) {
+            foreach ($actorIds as $actorId) {
+                $project = $known[$actorId] ??= $this->working->projectOf($actorId);
+
+                if ($project->isDefined()) {
+                    $projects[$inboxId] = $project->get();
+
+                    break;
+                }
             }
         }
 
-        return new None();
+        return $projects;
     }
 }

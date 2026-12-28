@@ -197,9 +197,8 @@ final class OwnerChatReader
      */
     private function readChats(array $actorIds): array
     {
-        $filters = InboxFilters::visibleTo($this->viewer->actor())
+        $filters = InboxFilters::chatsVisibleTo($this->viewer->actor())
             ->withAnyOf($actorIds)
-            ->withUsers()
             ->withMembers()
             ->lastWrittenFirst();
 

@@ -19,6 +19,7 @@ use App\Http\Live\LateOptionalValue;
 use App\Http\Live\LiveValueShown;
 use App\Http\Pages\Contracts\PageResolver;
 use Closure;
+use Domain\Chat\Broadcasts\ChatAgentBarShown;
 use Domain\Chat\Broadcasts\ChatAgentTextShown;
 use Domain\Chat\Broadcasts\ChatAgentTurnShown;
 use Domain\Chat\Broadcasts\ChatAgentUsageShown;
@@ -57,10 +58,10 @@ use Domain\Core\Agents\Events\AgentChangeEvent;
 use Domain\Core\Agents\Events\AgentEvent;
 use Domain\Core\Agents\Events\AgentStartEvent;
 use Domain\Core\Inboxes\Commands\UpdateMessage\UpdateMessageCommand;
+use Domain\Core\Inboxes\Contracts\MessageContentEvent;
 use Domain\Core\Inboxes\Contracts\MessageListEvent;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\Events\InboxEvent;
-use Domain\Core\Inboxes\Events\MessageEvent;
 use Illuminate\Contracts\Container\Container;
 use Inertia\LiveProp;
 use Inertia\ScrollProp;
@@ -151,11 +152,12 @@ final class Conversation
     }
 
     /**
-     * The replies to the viewer that were not on the screen yet, read again as messages come and go.
+     * The replies to the viewer that were not on the screen yet, read again as messages come, change and go. That
+     * somebody read one changes none of them, as the page itself reads what it shows.
      */
     public function missedReplies(): LiveProp
     {
-        return $this->liveRead(MissedRepliesResolver::class, MessageEvent::class);
+        return $this->liveRead(MissedRepliesResolver::class, MessageListEvent::class, MessageContentEvent::class);
     }
 
     /**
@@ -368,7 +370,8 @@ final class Conversation
     }
 
     /**
-     * Changes to the bar's resting status and the agent's details.
+     * Changes to the bar's resting status and the agent's details, and the broadcast that brings a member of the chat the
+     * bar as a turn ends.
      *
      * @return list<string>
      */
@@ -378,6 +381,7 @@ final class Conversation
         $ofAgent = [AgentEvent::class, AgentWaitChangeEvent::class, PresenceEvent::class];
 
         return [
+            '.'.ChatAgentBarShown::nameAt($this->chat->runSubject()),
             ...DataResolver::broadcastNamesAt($ofChat, [$this->chat->place()]),
             ...$this->agentEvents(...$ofAgent),
             ...$this->notices->reloadEventsOf([$this->chat->recordId()]),

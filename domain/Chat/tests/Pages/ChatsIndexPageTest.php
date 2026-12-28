@@ -16,11 +16,13 @@ use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(ChatsIndexPage::class)]
 final class ChatsIndexPageTest extends EngineTestCase
 {
+    use CountsDatabaseQueries;
     use SeedsAccounts;
     use SeedsInbox;
 
@@ -229,6 +231,26 @@ final class ChatsIndexPageTest extends EngineTestCase
         $this->get('/chats?search=release')->assertInertia(fn (AssertableInertia $page) => $page
             ->has('results.items', 1)
             ->where('results.items.0.key', $mine->id));
+    }
+
+    public function test_the_page_reads_no_more_when_agents_say_more_among_themselves(): void
+    {
+        $agents = [$this->agentActor(), $this->agentActor()];
+
+        $this->openInbox('Talk', [$this->actor(), $agents[0]]);
+
+        $visit = fn () => $this->get('/chats')->assertOk();
+        $readRows = fn (): int => $this->recordsReadFrom('inbox_members', fn () => $this->recordsReadFrom('inboxes', $visit));
+
+        $this->openInbox('Work', $agents);
+
+        $before = $readRows();
+
+        foreach (range(1, 8) as $number) {
+            $this->openInbox("Work {$number}", $agents);
+        }
+
+        $this->assertSame($before, $readRows());
     }
 
     public function test_a_user_who_does_not_own_the_journal_sees_only_their_own_chats(): void

@@ -52,6 +52,7 @@ use Domain\Plans\Scripting\PlanCompletedTrigger;
 use Domain\Plans\States\PlansRootState;
 use Domain\Plans\Support\PlanTaskGuard;
 use Domain\Plans\Support\PlanWorkers;
+use Domain\Plans\Support\WaitingPlanSource;
 use Domain\Scripts\ScriptsDomain;
 use Domain\Tags\TagsDomain;
 use Domain\Tasks\Events\TaskDeleted;
@@ -94,6 +95,7 @@ use Override;
         ChatPlanPage::class,
     ],
     extensions: [
+        WaitingPlanSource::class,
         PlanTaskGuard::class,
         PlanCompletedTrigger::class,
         PlanCard::class,

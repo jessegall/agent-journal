@@ -2,7 +2,7 @@
 # names every container of the app service app, so during an install the new one and the old one both answer, and a
 # request the stopping one cannot take is tried again on the other.
 {
-	admin off
+	admin unix//run/journal-caddy.sock|0600
 	# The front door looks each second whether the program for the hooks answers; a no is no fault, and is not logged.
 	log {
 		exclude http.handlers.reverse_proxy.health_checker.active
@@ -40,7 +40,7 @@
 # Passes a request to whichever app container runs.
 (app) {
 	reverse_proxy {
-		dynamic a app 54706 {
+		dynamic a {$JOURNAL_APP_HOST:app} 54706 {
 			refresh 1s
 		}
 		lb_try_duration 30s
@@ -53,6 +53,7 @@
 		}
 		# What a form sends is kept until an app took it, so it can be sent again; a larger body is sent once.
 		request_buffers 1MiB
+		stream_close_delay 35s
 	}
 }
 
@@ -66,7 +67,7 @@
 	}
 
 	# A sign-in, a handoff or a credential request carries a secret in its address or body: it never reaches the log.
-	@secret path /login /login/code /setup/code /setup/open/* /join/* /settings/uninstall /settings/factory-reset /settings/machines/line /machines/connect /machines/next /github/* /install/* /projects/link /projects/link/* /folder-work/* /accounts/logins/*/code /git/github/* /git/server/* /integrations/github/* /integrations/git-servers/* /integrations/connect/* /integrations/*/credentials /integrations/*/approve /integrations/services/*/sign-in /integrations/services/*/remote-sign-in /integrations/remote-sign-in/* /setup/github/account /secrets /secrets/* /secret-values/* /line-tokens/* /plugins/*/checks/*/files /journal-invites /journal-invites/* /journal-links /journal-links/* /journal-tunnels/*
+	@secret path /uploads/fetch/* /login /login/code /setup/code /setup/open/* /join/* /settings/uninstall /settings/factory-reset /settings/machines/line /machines/connect /machines/next /github/* /install/* /projects/link /projects/link/* /folder-work/* /accounts/logins/*/code /git/github/* /git/server/* /integrations/github/* /integrations/git-servers/* /integrations/connect/* /integrations/*/credentials /integrations/*/approve /integrations/services/*/sign-in /integrations/services/*/remote-sign-in /integrations/remote-sign-in/* /setup/github/account /secrets /secrets/* /secret-values/* /line-tokens/* /plugins/*/checks/*/files /journal-invites /journal-invites/* /journal-links /journal-links/* /journal-tunnels/*
 	log_skip @secret
 	@connect_line path /install/* /settings/machines/line /machines/connect /machines/next /machines/connect
 	log_skip @connect_line
@@ -88,7 +89,9 @@
 	}
 
 	@websocket path /app/* /apps/*
-	reverse_proxy @websocket reverb:54705
+	reverse_proxy @websocket reverb:54705 {
+		stream_close_delay 5m
+	}
 
 	# When a hook came in, for the times of hooks: waiting for a free place in the app counts too.
 	request_header /hooks/* Journal-Came-At {time.now.unix_ms}
@@ -156,7 +159,7 @@
 		not path /file-edits
 	}
 	forward_auth @large {
-		dynamic a app 54706 {
+		dynamic a {$JOURNAL_APP_HOST:app} 54706 {
 			refresh 1s
 		}
 		lb_try_duration 30s
@@ -176,7 +179,7 @@
 # What agents call from their containers, and nothing else of the journal: their network sends them here from the usual
 # port (.docker/agent/dockerd.sh).
 :54701 {
-	@other not path /hooks/* /shell-segments/* /run-texts /projects/docker /secret-values/* /line-tokens/* /file-edits /agent/mcp/v1 /integrations/imports/credentials /git/github/* /git/server/* /terminal/sessions/sign /terminal/menus/v1/settings /up
+	@other not path /hooks/* /shell-segments/* /run-texts /projects/docker /secret-values/* /line-tokens/* /file-edits /agent/mcp/v1 /uploads/fetch/* /integrations/imports/credentials /git/github/* /git/server/* /terminal/sessions/sign /terminal/menus/v1/settings /up
 	respond @other 404
 	@git path /git/github/* /git/server/*
 	request_body @git {
@@ -201,7 +204,7 @@ http://api.github.com:54701, http://uploads.github.com:54701 {
 }
 
 (machine_tunnel) {
-	forward_auth app:54706 {
+	forward_auth {$JOURNAL_APP_HOST:app}:54706 {
 		uri /machine-tunnel/check
 	}
 	request_body {
@@ -223,7 +226,7 @@ http://api.github.com:54701, http://uploads.github.com:54701 {
 	}
 	@machine_read {
 		method GET
-		path /up /install/* /hooks/journal/client-files /hooks/journal/terminal-work/* /projects/bundles/work /projects/bundles/*/*/parts/*
+		path /up /install/* /uploads/fetch/* /hooks/journal/client-files /hooks/journal/terminal-work/* /projects/bundles/work /projects/bundles/*/*/parts/*
 	}
 	@machine_write {
 		method POST

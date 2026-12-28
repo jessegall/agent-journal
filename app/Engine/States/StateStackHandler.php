@@ -43,9 +43,10 @@ abstract readonly class StateStackHandler extends CommandHandler
      * from the same states stays, and without an open run it goes.
      *
      * @param  Actor  $actor
+     * @param  bool  $isQuiet  whether the last walk changed nothing
      * @param  Option<list<ActorState>>  $states  those of the stack, top first; read when left out
      */
-    protected function keepCard(Actor $actor, Option $states = new None()): void
+    protected function keepCard(Actor $actor, bool $isQuiet = false, Option $states = new None()): void
     {
         $written = ToolCard::query()->forActor($actor)->option();
         $caller = $this->cards->callerOf($actor);
@@ -56,13 +57,20 @@ abstract readonly class StateStackHandler extends CommandHandler
             return;
         }
 
-        $digest = $this->cards->digestFor($actor, $caller->get());
+        $toolCaller = $caller->get();
+
+        if ($isQuiet && $written->filter(static fn (ToolCard $card): bool => $toolCaller->runId
+            ->filter($card->holdsFor(...))->isDefined())->isDefined()) {
+            return;
+        }
+
+        $digest = $this->cards->digestFor($actor, $toolCaller);
 
         if ($written->filter(static fn (ToolCard $kept): bool => $kept->isWrittenFrom($digest))->isDefined()) {
             return;
         }
 
-        $card = $this->cards->cardFor($actor, $caller->get(), $states);
+        $card = $this->cards->cardFor($actor, $toolCaller, $states);
 
         foreach ($written as $kept) {
             $kept->rewrite($card, new Some($digest));
@@ -82,11 +90,7 @@ abstract readonly class StateStackHandler extends CommandHandler
      */
     protected function keepCardAfter(Actor $actor, WalkResult $last): void
     {
-        if ($last->isQuiet() && $this->cards->isWritten($actor)) {
-            return;
-        }
-
-        $this->keepCard($actor, $last->statesLeft());
+        $this->keepCard($actor, $last->isQuiet(), $last->statesLeft());
     }
 
     /**
@@ -281,15 +285,34 @@ abstract readonly class StateStackHandler extends CommandHandler
     }
 
     /**
+     * Restores missing roots and removes the marker from an actor whose stack was cleared.
+     *
+     * @param  Actor  $actor
+     * @return Generator<int, BusMessage|AtomicCommandBatch>
+     */
+    protected function restoreRoots(Actor $actor): Generator
+    {
+        $cleared = ActorFrame::query()->forActor($actor->actorId())->forTypes([ActorFrame::CLEARED])->delete();
+        $held = $this->knownFrames->stackOf($actor);
+
+        $stack = yield from $this->pushMissingRootStates($actor, new Some($held));
+
+        if ($cleared > 0 || count($stack->frames) > count($held->frames)) {
+            $this->keepCard($actor);
+        }
+    }
+
+    /**
      * Puts each root of the actor's type it does not hold yet under its stack, entering it, with the children it yields
      * on top; returns the actor's stack as it then stands, read once when nothing was added.
      *
      * @param  Actor  $actor
+     * @param  Option<KnownStack>  $known  the stack when it was already read
      * @return Generator<int, BusMessage|AtomicCommandBatch, mixed, KnownStack>
      */
-    protected function pushMissingRootStates(Actor $actor): Generator
+    protected function pushMissingRootStates(Actor $actor, Option $known = new None()): Generator
     {
-        $stack = $this->knownFrames->stackOf($actor);
+        $stack = $known->getOrCall(fn (): KnownStack => $this->knownFrames->stackOf($actor));
         $held = array_map(static fn (ActorFrame $frame): string => $frame->type, $stack->frames);
         $pushedAny = false;
 

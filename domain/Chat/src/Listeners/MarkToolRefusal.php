@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Chat\Listeners;
 
 use App\Engine\Bus\Attributes\DisplayOnly;
-use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\JournalTool;
 use App\Engine\Options\Option;
@@ -19,9 +18,9 @@ use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Contracts\ToolMark;
 use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Enums\MarkStep;
+use Domain\Chat\Support\ChatMarkSender;
 use Domain\Chat\Support\ToolMarkRegistry;
 use Domain\Core\Agents\InboxSubject;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
 
 /**
  * Writes a refused step in the chat of the run for a refused tool whose request shows no line of its own, such as saving
@@ -31,9 +30,8 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 final readonly class MarkToolRefusal
 {
     public function __construct(
-        private CommandBus $commands,
+        private ChatMarkSender $marks,
         private ToolMarkRegistry $toolMarks,
-        private InboxesApi $inboxes,
         private DriverRunStore $runs,
     ) {}
 
@@ -50,13 +48,13 @@ final readonly class MarkToolRefusal
 
         $inboxId = InboxSubject::inboxIdOf($refused->origin->subject);
 
-        foreach ($inboxId->flatMap($this->inboxes->findById(...)) as $inbox) {
+        foreach ($inboxId as $id) {
             $toolName = JournalTool::hookNameOf($refused->toolName);
             $data = CreateChatMarkData::refusalOf($toolName);
             $runId = new Some($refused->origin->runId);
             $toolCallId = $this->requestOf($refused->origin, $toolName);
 
-            $this->commands->dispatch(new CreateChatMarkCommand($inbox->id, $data, $runId, $toolCallId));
+            $this->marks->send(new CreateChatMarkCommand($id, $data, $runId, $toolCallId));
         }
     }
 

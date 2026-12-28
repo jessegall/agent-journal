@@ -5,7 +5,7 @@ metadata: {name: journal}
 spec:
   serviceName: journal-headless
   # Beside a new copy of the app, the pod goes on as it is until that copy answers: the partition leaves out its number, 0.
-  updateStrategy: {type: RollingUpdate, rollingUpdate: {partition: {{ ternary 1 0 (eq .Values.stage "beside") }}}}
+  updateStrategy: {type: RollingUpdate, rollingUpdate: {partition: {{ ternary 1 0 (or (eq .Values.stage "beside") .Values.holdRuntime) }}}}
   replicas: {{ if has .Values.stage (list "serve" "beside" "update") }}1{{ else }}0{{ end }}
   selector: {matchLabels: {journal-role: journal}}
   persistentVolumeClaimRetentionPolicy: {whenDeleted: Retain, whenScaled: Retain}
@@ -21,7 +21,7 @@ spec:
     {{- end }}
   template:
     metadata:
-      labels: {journal-role: journal, journal-answers: pages}
+      labels: {journal-role: journal, journal-answers: pages, journal-release: {{ .Values.commit | quote }}}
       annotations:
         journal-commit: {{ .Values.commit | quote }}
         journal-environment: {{ include (print $.Template.BasePath "/environment.yaml") . | sha256sum }}

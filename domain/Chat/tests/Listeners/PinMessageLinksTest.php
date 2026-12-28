@@ -7,6 +7,7 @@ namespace Domain\Chat\Tests\Listeners;
 use App\Drivers\Codex\CodexAccountProvider;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorResolver;
+use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use Domain\Chat\Commands\CreateChatPin\CreateChatPinCommand;
 use Domain\Chat\Commands\DeleteChatPin\DeleteChatPinCommand;
@@ -14,6 +15,7 @@ use Domain\Chat\Data\CreateChatPinData;
 use Domain\Chat\Listeners\PinMessageLinks;
 use Domain\Chat\Models\ChatPin;
 use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Core\Agents\Dto\OnServer;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -59,13 +61,14 @@ final class PinMessageLinksTest extends EngineTestCase
 
         $this->user = $this->actor();
 
-        $conversation = $this->domain(AgentsApi::class)->startConversation(
-            $this->codexAccount('Work'),
-            label: 'Talk',
-            driver: new CodexAccountProvider()->agentDriver(),
-            model: 'gpt-6-luna',
-            effort: 'high',
-        );
+        $conversation = $this->domain(AgentsApi::class)->start(
+            new OnServer(),
+            new CodexAccountProvider(),
+            'gpt-6-luna',
+            'high',
+            'Talk',
+            new Some($this->codexAccount('Work')),
+        )->conversation();
 
         $this->chatId = $conversation->inbox->id;
         $this->agent = $this->app->make(ActorResolver::class)->actorOf($conversation->agentActorId);

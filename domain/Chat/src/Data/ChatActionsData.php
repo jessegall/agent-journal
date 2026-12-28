@@ -22,7 +22,6 @@ use Domain\Chat\Http\Dialogs\ChatUsersDialog;
 use Domain\Chat\Http\Menus\Actions\SetChatTabPinActionData;
 use Domain\Core\Inboxes\Commands\ArchiveInbox\ArchiveInboxCommand;
 use Domain\Core\Inboxes\Commands\DeleteInbox\DeleteInboxCommand;
-use Domain\Core\Inboxes\Commands\HideInbox\HideInboxCommand;
 use Domain\Core\Inboxes\Commands\RenameInbox\RenameInboxCommand;
 use Domain\Core\Inboxes\Commands\UnarchiveInbox\UnarchiveInboxCommand;
 use Domain\Core\Inboxes\Contracts\InboxContract;
@@ -126,8 +125,7 @@ final class ChatActionsData extends RecordActionsData
     {
         $label = __('chat.chat_actions.close_tab');
 
-        return PageActionData::ofCommand($label, HideInboxCommand::class, $chat->id, ReaderActionAddress::QUIET)
-            ->withIcon(Icon::Close);
+        return PageActionData::post($label, route('chats.close', $chat->id))->withIcon(Icon::Close);
     }
 
     /**

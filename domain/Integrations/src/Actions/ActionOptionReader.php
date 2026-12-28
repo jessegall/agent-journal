@@ -8,10 +8,13 @@ use App\Http\Data\CreationOptionData;
 use Closure;
 use Domain\Integrations\Data\IntegrationActionData;
 use Domain\Integrations\Models\DescribedService;
+use Illuminate\Container\Attributes\Scoped;
+use Illuminate\Database\Eloquent\Collection;
 
 /**
  * Lists the actions of every described service for a profile to choose from.
  */
+#[Scoped]
 final readonly class ActionOptionReader
 {
     /**
@@ -24,7 +27,7 @@ final readonly class ActionOptionReader
     {
         $options = [];
 
-        foreach (DescribedService::query()->byName()->get() as $service) {
+        foreach ($this->services() as $service) {
             foreach (array_filter($service->definition->actions, $isOffered) as $action) {
                 $reference = new ActionReference($service->account_id, $action->version, $action->key);
 
@@ -36,5 +39,23 @@ final readonly class ActionOptionReader
         }
 
         return $options;
+    }
+
+    /**
+     * The described services and their accounts in the order offered on a profile.
+     *
+     * @return Collection<int, DescribedService>
+     */
+    private function services(): Collection
+    {
+        return once(static function (): Collection {
+            $services = DescribedService::query()->byName()->get();
+
+            foreach ($services as $service) {
+                $service->account->setRelation('describedService', $service);
+            }
+
+            return $services;
+        });
     }
 }

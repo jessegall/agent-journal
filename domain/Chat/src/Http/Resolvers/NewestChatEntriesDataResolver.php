@@ -18,12 +18,14 @@ use Domain\Chat\Entries\ChatChangeCursor;
 use Domain\Chat\Entries\ChatEntryPager;
 use Domain\Chat\Entries\ChatEntryReader;
 use Domain\Chat\Entries\Dto\ChatEntryPage;
+use Domain\Chat\Events\ChatEvent;
 use Domain\Chat\Events\StartedAgentGoneEvent;
-use Domain\Chat\Http\Layouts\ChatPageLayout;
 use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Support\RecordCardRegistry;
 use Domain\Chat\Support\RecordMomentRegistry;
 use Domain\Chat\Support\ShownMessageOpener;
+use Domain\Core\Inboxes\Contracts\MessageLineEvent;
+use Domain\Core\Inboxes\Events\InboxEvent;
 use Domain\Core\Inboxes\Events\MessageEvent;
 use Domain\Core\Inboxes\Events\MessageReactionEvent;
 use Domain\Core\Inboxes\Models\Inbox;
@@ -87,8 +89,8 @@ final class NewestChatEntriesDataResolver implements PageResolver
 
     /**
      * The broadcasts after which the entries are read again: what happens in the chat itself, in the other chats it shows
-     * a box of, and in each record one of its entries shows as a card. A step comes in a broadcast of its own to the
-     * members; who only reads along reads again for it.
+     * a box of, and in each record one of its entries shows as a card. A step, and that somebody read a message, come in a
+     * broadcast of their own to the members; who only reads along reads again for them.
      *
      * @return list<string>
      */
@@ -96,11 +98,14 @@ final class NewestChatEntriesDataResolver implements PageResolver
     {
         $place = $this->chat->place();
         $marks = $this->newestPage()->marks();
-        $ofChat = [...ChatPageLayout::CONVERSATION_EVENTS, MessageReactionEvent::class, StartedAgentGoneEvent::class];
 
-        if (! $this->isViewerMember()) {
-            $ofChat[] = ChatStepEvent::class;
-        }
+        $ofChat = [
+            InboxEvent::class,
+            ChatEvent::class,
+            MessageReactionEvent::class,
+            StartedAgentGoneEvent::class,
+            ...($this->isViewerMember() ? [MessageLineEvent::class] : [MessageEvent::class, ChatStepEvent::class]),
+        ];
 
         $events = DataResolver::broadcastNamesAt($ofChat, [$place]);
 

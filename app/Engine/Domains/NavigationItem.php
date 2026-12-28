@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Domains;
 
+use App\Engine\Domains\Concerns\StandsByItself;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -16,6 +17,8 @@ use Override;
  */
 final readonly class NavigationItem implements NavigationEntry
 {
+    use StandsByItself;
+
     /**
      * @param  string  $routeName
      * @param  string  $label
@@ -41,9 +44,33 @@ final readonly class NavigationItem implements NavigationEntry
         public bool $isAtBottom = false,
     ) {}
 
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function key(): string
+    {
+        return $this->routeName;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function leadingIcon(): Option
     {
         return new Some($this->icon);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function hiding(array $keys): self
+    {
+        return clone ($this, [
+            'children' => array_map(static fn (self $child): self => $child->hiding($keys), $this->children),
+            'isInSidebar' => $this->isInSidebar && ! in_array($this->routeName, $keys, true),
+        ]);
     }
 }

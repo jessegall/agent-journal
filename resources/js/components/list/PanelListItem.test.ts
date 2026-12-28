@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
-import { mount } from "@vue/test-utils";
-import { expect, it, vi } from "vitest";
+import { enableAutoUnmount, mount } from "@vue/test-utils";
+import { afterEach, expect, it, vi } from "vitest";
 import { defineComponent, h } from "vue";
 import { shell } from "@shared/testing/shellTesting";
 import type { IconStatus, PanelItemData } from "@/generated/types/core";
@@ -15,6 +15,8 @@ vi.mock("@inertiajs/vue3", () => ({
 
 const { default: PanelListItem } = await import("./PanelListItem.vue");
 const { provideMenuHost } = await import("@shared/useContextMenu");
+
+enableAutoUnmount(afterEach);
 
 const DRIVER = { label: "Claude Code", markUrl: "/claude.svg", hasBrandColours: true };
 
@@ -44,6 +46,7 @@ function markedItem(iconStatus: IconStatus, isDashed = false): PanelItemData {
         noteLine: "Local · Native · Sonnet · High",
         version: null,
         hasEnded: false,
+        noteTime: null,
     };
 }
 
@@ -181,4 +184,18 @@ it.each(SIZES)("is quiet in %s only once its record is over, whatever its fold, 
 
     expect(lookOf({ ...item, group: folded, iconStatus: "done", iconStatusLabel: "Finished" })).toEqual(usual);
     expect(lookOf({ ...item, group: open, hasEnded: true })).not.toEqual(usual);
+});
+
+it("counts on with how long ago its moment was while the page is open", async () => {
+    vi.useFakeTimers({ now: new Date("2026-12-28T18:03:00Z") });
+
+    const view = draw({ ...markedItem("done"), note: null, noteTime: "2026-12-28T18:03:00Z" });
+    const note = () => view.get("[data-panel-item-note]").text();
+    const atFirst = note();
+
+    await vi.advanceTimersByTimeAsync(120_000);
+
+    expect(note()).not.toBe(atFirst);
+    expect(note()).toContain("2");
+    vi.useRealTimers();
 });

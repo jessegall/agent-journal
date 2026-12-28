@@ -4,19 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Tests\Runners;
 
-use App\Engine\Drivers\Accounts\Commands\ShareAccount\ShareAccountCommand;
-use App\Engine\Options\Some;
-use Domain\Core\Agents\Contracts\AgentsApi;
-use Domain\Core\Agents\Data\StartedConversationData;
-use Domain\Core\Agents\Dto\BesideRun;
-use Domain\Core\Agents\Dto\StartedAgent;
-use Domain\Core\Agents\Tests\Support\SeedsAccounts;
-use Domain\Core\Inboxes\Contracts\MessageHeader;
-use Domain\Terminals\Dto\AtPreviousHost;
-use Domain\Terminals\Exceptions\TerminalChatRefused;
-use Domain\Terminals\Models\MachineAgent;
-use Domain\Terminals\Tests\Concerns\OffersMachines;
-use Domain\Terminals\Tests\Support\AssignedChild;
 use App\Drivers\Codex\AppServerDriver;
 use App\Drivers\Codex\CodexAccountProvider;
 use App\Drivers\Codex\RelayDriver;
@@ -24,11 +11,13 @@ use App\Drivers\Codex\TerminalDriver;
 use App\Drivers\TerminalProcessReports;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Drivers\Accounts\Commands\CreateLocalAccount\CreateLocalAccountCommand;
+use App\Engine\Drivers\Accounts\Commands\ShareAccount\ShareAccountCommand;
 use App\Engine\Drivers\Accounts\Data\CreateLocalAccountData;
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\Enums\DriverRunType;
@@ -37,20 +26,31 @@ use App\Engine\Sessions\RunSightingLog;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Enums\HookType;
 use Domain\Core\Agents\Commands\ReportStoppedWork\ReportStoppedWorkCommand;
+use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Core\Agents\Data\StartedConversationData;
+use Domain\Core\Agents\Dto\BesideRun;
+use Domain\Core\Agents\Dto\StartedAgent;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Models\AgentAssignment;
 use Domain\Core\Agents\Tests\Support\ReadsOverview;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\MessageHeaders;
 use Domain\Core\Inboxes\Tests\Support\ResolvesMessages;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Terminals\Commands\DisconnectTerminalChat\DisconnectTerminalChatCommand;
+use Domain\Terminals\Dto\AtPreviousHost;
+use Domain\Terminals\Exceptions\TerminalChatRefused;
+use Domain\Terminals\Models\MachineAgent;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Runners\HeadlessStartDriver;
 use Domain\Terminals\Tests\Concerns\DispatchesLocalAgents;
+use Domain\Terminals\Tests\Concerns\OffersMachines;
+use Domain\Terminals\Tests\Support\AssignedChild;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\TestWith;
@@ -63,10 +63,10 @@ final class HeadlessStartDriverTest extends EngineTestCase
 {
     use DispatchesLocalAgents;
     use OffersMachines;
-    use SeedsAccounts;
     use ReadsOverview;
     use RecordsNativeChildren;
     use ResolvesMessages;
+    use SeedsAccounts;
     use SeedsInbox;
 
     /**
@@ -733,7 +733,7 @@ final class HeadlessStartDriverTest extends EngineTestCase
     {
         $parent = $this->startedParent();
         $start = $this->startOnMachine($this->onlineMachine(), $parent->driverRun->asResource());
-        $child = $this->asActor($parent->agent_actor_id, fn (): StartedConversationData => $this->dispatch($start));
+        $child = $this->asActor($parent->agent_actor_id, fn (): StartedAgent => $this->dispatch($start))->conversation();
 
         $this->dispatch(new EndDriverRunCommand(MachineAgent::query()->sole()->run_id));
 

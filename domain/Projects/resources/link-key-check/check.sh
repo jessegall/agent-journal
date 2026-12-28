@@ -1,5 +1,5 @@
 #!/bin/sh
-# Exits 3 when the folder holds a journal link key outside the hidden .journal/<server> folder, such as in a .journal.bak.
+# Exits 3 when the folder holds a journal link key outside the hidden .journal folder, such as in a .journal.bak.
 # The hidden folder is mounted empty over the real one, so any key found here is one the agent would see.
 set -u
 

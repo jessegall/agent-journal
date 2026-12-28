@@ -9,7 +9,6 @@ use App\Engine\Bus\Contracts\CommandBus;
 use Domain\Terminals\Commands\RequestTerminalChatContinuation\RequestTerminalChatContinuationCommand;
 use Domain\Terminals\Http\Requests\RequestTerminalChatContinuationRequest;
 use Domain\Terminals\Menus\ChatAgentReader;
-use Domain\Terminals\Support\RestartCodeStore;
 use Illuminate\Http\JsonResponse;
 
 /**
@@ -22,7 +21,6 @@ final readonly class RequestTerminalChatContinuationController
         private CurrentActor $current,
         private CommandBus $commands,
         private ChatAgentReader $chatAgents,
-        private RestartCodeStore $restartCodes,
     ) {}
 
     /**
@@ -34,20 +32,13 @@ final readonly class RequestTerminalChatContinuationController
         $chat = $request->chat();
         $restartCode = $request->restartCode();
 
-        foreach ($restartCode as $code) {
-            $this->restartCodes->assertGiven($chat->id, $code);
-        }
-
         $values = $this->chatAgents->valuesOf($chat->asResource());
 
         $machine = $request->machine();
-        $isAllowed = $restartCode->isDefined();
-        $issued = RequestTerminalChatContinuationCommand::issue($chat->id, $machine, $isAllowed);
+        $issued = RequestTerminalChatContinuationCommand::issue($chat->id, $machine, $restartCode);
         $command = $issued->command;
 
         $this->current->actingAs($request->ownerId(), fn (): mixed => $this->commands->dispatch($command));
-
-        $this->restartCodes->forget($chat->id);
 
         return new JsonResponse([
             'code' => $command->data->continueCode,

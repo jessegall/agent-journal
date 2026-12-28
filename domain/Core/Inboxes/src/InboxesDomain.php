@@ -173,7 +173,7 @@ final readonly class InboxesDomain implements Domain
     #[Override]
     public function routes(): array
     {
-        return [];
+        return [dirname(__DIR__).'/routes/web.php'];
     }
 
     /**

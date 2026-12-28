@@ -48,7 +48,7 @@ final readonly class BuildToolkitImageHandler extends CommandHandler
         }
 
         foreach ($this->choices->driversOfImage($command->imageId) as $providerKey) {
-            yield new RequestToolkitImageBuild($manifest->pins(), $providerKey);
+            yield new RequestToolkitImageBuild($manifest, $providerKey);
         }
 
         return $image;

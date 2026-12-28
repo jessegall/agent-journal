@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, ref, watch } from "vue";
 import type { StartedAgentNowData } from "@generated/types/chat";
+import { useActivityQueue } from "../../composables/useActivityQueue";
 import AgentStatusLine from "./AgentStatusLine.vue";
 
 /**
- * The child's last message and live status at the top of its reader, worded and drawn as the agent's own status.
+ * The child's last message and live status at the top of its reader, worded and drawn as the agent's own status: a command
+ * stays in sight for a least time, and the child thinks again only once nothing new came for a while.
  */
 
 // ----------[ Setup ]----------
@@ -13,10 +15,44 @@ const props = defineProps<{
     now: StartedAgentNowData;
 }>();
 
+// ----------[ State ]----------
+
+const workingLabel = ref("");
+
+// ----------[ Composables ]----------
+
+const queue = useActivityQueue();
+
 // ----------[ Computed ]----------
 
 const isRunning = computed(() => props.now.status === "running");
-const command = computed(() => (isRunning.value && props.now.line ? { title: props.now.line, subject: "" } : null));
+const shown = computed(() => (isRunning.value && !queue.isStill.value ? queue.shown.value : null));
+const current = computed(() => (isRunning.value && props.now.line ? { title: props.now.line, subject: "" } : null));
+const command = computed(() => shown.value ?? current.value);
+const label = computed(() => (command.value === null ? props.now.label : workingLabel.value));
+const runningSince = computed(() => (command.value?.title === props.now.line ? props.now.runningSince : null));
+
+// ----------[ Watchers ]----------
+
+watch(() => props.now, queueNew, { immediate: true });
+
+// ----------[ Methods ]----------
+
+function queueNew(now: StartedAgentNowData, before?: StartedAgentNowData): void {
+    if (now.status !== "running") {
+        queue.clear();
+
+        return;
+    }
+
+    if (now.line === null) return;
+
+    workingLabel.value = now.label;
+
+    const isSame = now.line === before?.line && now.runningSince === before.runningSince;
+
+    if (!isSame) queue.push({ key: `${now.runningSince} ${now.line}`, title: now.line, subject: "" });
+}
 </script>
 
 <template>
@@ -29,12 +65,12 @@ const command = computed(() => (isRunning.value && props.now.line ? { title: pro
             <p class="mb-0.75 line-clamp-3 [overflow-wrap:anywhere] text-text" v-text="now.text" />
         </template>
         <AgentStatusLine
-            :label="now.label"
+            :label="label"
             :command="command"
             :note="now.line"
             :tone="now.status === 'waiting' ? 'waiting' : 'quiet'"
             :pulses="isRunning"
-            :running-since="now.runningSince"
+            :running-since="runningSince"
         />
     </section>
 </template>

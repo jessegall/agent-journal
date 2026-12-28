@@ -19,6 +19,7 @@ const COMMENT: PanelCommentData = {
     authorName: "Ada",
     time: "2026-12-21T10:00:00Z",
     text: "Which files?",
+    html: "<p>Which files?</p>",
     quote: "the files",
     quoteBefore: "Copy",
     quoteAfter: null,

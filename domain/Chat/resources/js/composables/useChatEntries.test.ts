@@ -9,7 +9,11 @@ import type { ConversationHost } from "../conversationHost";
 
 const reload = vi.fn();
 const replaceProp = vi.fn();
-const channel = vi.hoisted(() => ({ take: (_: unknown): void => undefined, gather: vi.fn() }));
+const channel = vi.hoisted(() => ({
+    take: (_: unknown): void => undefined,
+    takeDelivery: (_: unknown): void => undefined,
+    gather: vi.fn(),
+}));
 const requestHandlers: ((config: HttpRequestConfig) => HttpRequestConfig)[] = [];
 
 vi.mock("@inertiajs/vue3", () => ({
@@ -25,8 +29,9 @@ vi.mock("@inertiajs/vue3", () => ({
 
 vi.mock("@shared/liveReloadQueue", () => ({ liveReloads: { gather: channel.gather } }));
 vi.mock("@shared/useViewerEvent", () => ({
-    useViewerEvent: (_event: string, listener: (payload: unknown) => void) => {
-        channel.take = listener;
+    useViewerEvent: (event: string, listener: (payload: unknown) => void) => {
+        if (event === ".ChatDeliveryShown") channel.takeDelivery = listener;
+        else channel.take = listener;
     },
 }));
 
@@ -180,6 +185,22 @@ describe("useChatEntries", () => {
 
         expect(chat.ids()).toEqual(["e2", "e3"]);
         expect(chat.shownEntries.value[0].text).toBe("Changed");
+    });
+
+    it("shows how far a message came the moment somebody read it, and asks for nothing", () => {
+        const chat = used(list([{ ...entry(1), type: "message", isMissed: true } as SavedEntry, entry(2)]));
+        const delivery = { state: "read", label: "Read", isRead: true };
+        reload.mockClear();
+
+        channel.takeDelivery({ inboxId: "c1", messageId: "e1", delivery, isReadByViewer: false });
+        expect(chat.shownEntries.value[0]).toMatchObject({ delivery, isMissed: true });
+
+        channel.takeDelivery({ inboxId: "c1", messageId: "e1", delivery, isReadByViewer: true });
+        expect(chat.shownEntries.value[0]).toMatchObject({ isMissed: false });
+
+        channel.takeDelivery({ inboxId: "other", messageId: "e2", delivery, isReadByViewer: true });
+        expect(chat.shownEntries.value[1]).not.toHaveProperty("delivery");
+        expect(reload).not.toHaveBeenCalled();
     });
 
     it("starts again from a whole newest page that does not join the entries shown", async () => {

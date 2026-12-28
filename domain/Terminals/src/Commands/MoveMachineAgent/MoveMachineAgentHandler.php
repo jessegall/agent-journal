@@ -8,6 +8,8 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
+use App\Engine\Options\Some;
+use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Terminals\Data\MachineMoveData;
 use Domain\Terminals\Data\MoveMachineAgentData;
@@ -16,6 +18,7 @@ use Domain\Terminals\Exceptions\MachineRefused;
 use Domain\Terminals\Models\Machine;
 use Domain\Terminals\Models\MachineAgent;
 use Domain\Terminals\Models\TerminalChat;
+use Domain\Terminals\Support\LocalAgentAccountChooser;
 use Domain\Terminals\Support\MachineMoveAccess;
 
 /**
@@ -28,6 +31,7 @@ final readonly class MoveMachineAgentHandler extends CommandHandler
         private MachineMoveAccess $access,
         private AccountProviderRegistry $providers,
         private AgentsApi $agents,
+        private LocalAgentAccountChooser $accounts,
     ) {}
 
     /**
@@ -43,9 +47,12 @@ final readonly class MoveMachineAgentHandler extends CommandHandler
         $destination = Machine::query()->connected()->forActorId($source->actor_id)->whereKeyNot($source->id)
             ->where('name', $data->machine)->option()->getOrThrow(MachineRefused::unknown());
 
+        $destination->checkStart($source->actor_id);
+
+        $agent = $this->agents->findFirst(AgentFilters::forActors($chat->agent_actor_id))->get();
         $provider = $this->providers->of($machineAgent->startData()->driver);
 
-        $destination->checkStart($source->actor_id);
+        $this->accounts->idOnMachine($chat->owner_id, $provider, new Some($agent->accountId));
 
         $move = MachineMoveData::from([
             'destinationId' => $destination->id,

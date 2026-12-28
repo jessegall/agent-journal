@@ -17,9 +17,12 @@ use Override;
 final readonly class InboxMemberFilters extends ResourceFilters
 {
     /**
-     * The members of the inbox.
+     * The members of the given inboxes.
+     *
+     * @param  string|list<string>  $inboxId
+     * @return self
      */
-    public static function inInbox(string $inboxId): self
+    public static function inInbox(string|array $inboxId): self
     {
         return self::all()->whereBounded(static fn (ModelQuery $query): ModelQuery => $query->inInbox($inboxId));
     }

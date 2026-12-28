@@ -16,6 +16,7 @@ use App\Engine\Publishing\Data\CreatePublicationVersionData;
 use App\Engine\Publishing\Data\PublishedFileData;
 use App\Engine\Publishing\Data\UpdateAgentPublicationData;
 use App\Engine\Publishing\Dto\PublicationDelivery;
+use App\Engine\Publishing\Dto\PublicationSnapshot;
 use App\Engine\Publishing\Enums\PublicationMode;
 use App\Engine\Publishing\Events\AgentPublicationVersionSelected;
 use App\Engine\Publishing\Events\PublicationCompared;
@@ -49,6 +50,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> behind()
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> forActorIds(list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> forActors(list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> holdingFile(string $destination)
  * @method static \App\Engine\Domains\ModelQuery<static> inUse()
@@ -247,6 +249,20 @@ final class AgentPublication extends RootModel
     public function filesOfVersionInUse(): Option
     {
         return $this->versionInUse()->map(self::filesOf(...));
+    }
+
+    /**
+     * The selected version and its files; none before the first delivery.
+     *
+     * @return Option<PublicationSnapshot>
+     */
+    public function snapshotInUse(): Option
+    {
+        return $this->versionInUse()->map(fn (PublicationVersion $version): PublicationSnapshot => new PublicationSnapshot(
+            $this->actor_id,
+            $version->digest,
+            self::filesOf($version),
+        ));
     }
 
     /**

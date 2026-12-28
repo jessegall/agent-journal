@@ -27,9 +27,11 @@ final readonly class CommandBuilder
     /**
      * The command with every constructor value; refused when one it needs was not sent.
      *
-     * @param  class-string<Command>  $command
+     * @template TCommand of Command
+     *
+     * @param  class-string<TCommand>  $command
      * @param  CommandInput  $input
-     * @return Command
+     * @return TCommand
      *
      * @throws CommandValueMissing
      */

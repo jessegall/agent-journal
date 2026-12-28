@@ -55,6 +55,22 @@ final class ChatStartRefused extends DomainRefusal
     }
 
     /**
+     * The refusal for a key that started a chat with other choices before.
+     */
+    public static function keyReused(): self
+    {
+        return new self('chat_start.key_reused', __('chat.chat_start_refused.key_reused'));
+    }
+
+    /**
+     * The refusal for a request sent again whose chat was deleted, or left by its user.
+     */
+    public static function chatGone(): self
+    {
+        return new self('chat_start.chat_gone', __('chat.chat_start_refused.chat_gone'));
+    }
+
+    /**
      * The refusal for a choice nobody offers, as its part of the journal is off.
      */
     public static function unknownChoice(string $key): self

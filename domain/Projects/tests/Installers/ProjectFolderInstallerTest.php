@@ -7,11 +7,13 @@ namespace Domain\Projects\Tests\Installers;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Settings\Contracts\InstallationId;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Commands\CreateProjectLink\CreateProjectLinkCommand;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Installers\ProjectFolderInstaller;
 use Domain\Projects\Models\Project;
+use Domain\Projects\Support\ConnectionFolderResolver;
 use Illuminate\Contracts\Process\ProcessResult;
 use Illuminate\Contracts\View\Factory;
 use Illuminate\Support\Facades\File;
@@ -29,6 +31,13 @@ final class ProjectFolderInstallerTest extends EngineTestCase
 
     private const string BEARER = 'Bearer ';
 
+    /**
+     * The installations of two journals on one machine.
+     */
+    private const string FIRST = '01hzzzzzzzzzzzzzzzzzzzzzz1';
+
+    private const string SECOND = '01hzzzzzzzzzzzzzzzzzzzzzz2';
+
     public function test_a_waiting_code_gets_its_link_script(): void
     {
         $code = $this->waitingCode();
@@ -38,12 +47,16 @@ final class ProjectFolderInstallerTest extends EngineTestCase
 
     public function test_the_script_names_its_connection_folder_from_the_journal_address_set_in_the_config(): void
     {
-        config(['app.url' => 'https://journal.example.com']);
+        config(['app.url' => 'https://journal.example.com:8443']);
 
         $code = $this->waitingCode();
+        $installation = $this->app->make(InstallationId::class)->value();
+        $names = "journal.example.com journal.example.com-8443 journal.example.com-{$installation}";
 
-        // The script is shown on the local machine, and a project folder finds the folder by the same name.
-        $this->get("/install/{$code}")->assertSee('journal.example.com', false);
+        // The script is shown on the local machine, at another address than that of the journal.
+        $this->get("/install/{$code}")
+            ->assertSee("SERVERS='{$names}'", false)
+            ->assertSee("INSTALLATION='{$installation}'", false);
     }
 
     public function test_only_an_address_that_says_so_gives_a_script_that_opens_the_journal(): void
@@ -315,6 +328,41 @@ final class ProjectFolderInstallerTest extends EngineTestCase
         $this->assertFileExists("{$folder}/.journal/journal.test/key");
     }
 
+    public function test_a_second_journal_on_the_same_host_gets_a_folder_of_its_own_beside_that_of_the_first(): void
+    {
+        $home = $this->homeWithClient();
+        $folder = "{$home}/project";
+        $first = "{$folder}/.journal/localhost";
+
+        File::ensureDirectoryExists("{$first}/chats");
+
+        // As a journal of before the installation was written down linked it.
+        File::put("{$folder}/.journal/journal", "# Journal linked project script\n");
+        File::put("{$first}/origin", "http://localhost:54700\n");
+        File::put("{$first}/key", "key-of-the-first\n");
+
+        $second = ['http://localhost:56700', self::SECOND];
+
+        $this->assertTrue($this->linkTo($home, $folder, ...$second)->successful());
+        $this->assertSame("http://localhost:54700\n", File::get("{$first}/origin"));
+        $this->assertSame("key-of-the-first\n", File::get("{$first}/key"));
+        $this->assertSame("http://localhost:56700\n", File::get("{$folder}/.journal/localhost-56700/origin"));
+
+        $this->assertTrue($this->linkTo($home, $folder, 'http://localhost:54700', self::FIRST)->successful());
+        $this->assertSame(self::FIRST."\n", File::get("{$first}/installation"));
+        $this->assertDirectoryExists("{$first}/chats");
+
+        // Each finds its own folder again, also at another address.
+        $this->assertTrue($this->linkTo($home, $folder, 'https://journal.local', self::FIRST)->successful());
+        $this->assertTrue($this->linkTo($home, $folder, ...$second)->successful());
+
+        $this->assertSame("https://journal.local\n", File::get("{$first}/origin"));
+        $this->assertSame(
+            ['localhost', 'localhost-56700'],
+            array_map(basename(...), File::directories("{$folder}/.journal")),
+        );
+    }
+
     public function test_a_journal_folder_git_already_holds_is_refused_and_no_key_is_kept(): void
     {
         $home = $this->homeWithClient();
@@ -462,11 +510,57 @@ final class ProjectFolderInstallerTest extends EngineTestCase
      */
     private function linkFrom(string $home, string $folder, array $environment): ProcessResult
     {
+        return $this->link(
+            $home,
+            $folder,
+            $environment,
+            'http://journal.test',
+            ['journal.test'],
+            self::FIRST,
+        );
+    }
+
+    /**
+     * Runs the link line of the journal at the address, with this installation, in the folder.
+     */
+    private function linkTo(string $home, string $folder, string $address, string $installation): ProcessResult
+    {
+        $names = ConnectionFolderResolver::namesOf($address, $installation);
+
+        return $this->link(
+            $home,
+            $folder,
+            ['JOURNAL_BIN_FOLDER' => "{$home}/bin"],
+            $address,
+            $names,
+            $installation,
+        );
+    }
+
+    /**
+     * Runs the link line in the folder against a journal that confirms it at once.
+     *
+     * @param  string  $home
+     * @param  string  $folder
+     * @param  array<string, string>  $environment
+     * @param  string  $address
+     * @param  list<string>  $names
+     * @param  string  $installation
+     * @return ProcessResult
+     */
+    private function link(
+        string $home,
+        string $folder,
+        array $environment,
+        string $address,
+        array $names,
+        string $installation,
+    ): ProcessResult {
         $router = base_path('tests/Fixtures/Projects/link-journal.php');
         $journal = MockServer::start($router, ['REPORT_FILE' => "{$home}/report.json"]);
         $linkAddress = $journal->address().'/link';
 
-        $script = $this->scriptFor($linkAddress, 'http://journal.test');
+        $script = $this->scriptFor($linkAddress, $address, names: $names, installation: $installation);
 
         File::put("{$home}/link.sh", $script);
 
@@ -518,12 +612,22 @@ final class ProjectFolderInstallerTest extends EngineTestCase
 
     /**
      * The link script as the journal serves it, pointed at the stand-in journal.
+     *
+     * @param  string  $linkAddress
+     * @param  string  $journalAddress
+     * @param  string  $repository
+     * @param  Option<string>  $commit
+     * @param  list<string>  $names  the names the journal may take under .journal
+     * @param  string  $installation
+     * @return string
      */
     private function scriptFor(
         string $linkAddress,
         string $journalAddress,
         string $repository = 'file:///nowhere',
         Option $commit = new None(),
+        array $names = ['journal.test'],
+        string $installation = self::FIRST,
     ): string {
         $view = base_path('domain/Projects/resources/views/project-link-script.blade.php');
 
@@ -531,7 +635,8 @@ final class ProjectFolderInstallerTest extends EngineTestCase
             'linkAddress' => $linkAddress,
             'journalAddress' => $journalAddress,
             'code' => str_repeat('a', 64),
-            'serverName' => 'journal.test',
+            'serverNames' => $names,
+            'installation' => $installation,
             'opensJournal' => false,
             'journalCommand' => File::get(base_path('domain/Projects/resources/terminal/journal-command.sh')),
             'repository' => $repository,

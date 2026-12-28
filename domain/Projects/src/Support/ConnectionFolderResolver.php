@@ -8,7 +8,7 @@ use App\Engine\Options\Option;
 use App\Engine\Parsing\MatchRemover;
 
 /**
- * Gives the name of the folder under .journal where a linked project keeps the journal's address and key.
+ * Gives the names a journal may take for its folder under .journal, where a linked project keeps its address and key.
  */
 final readonly class ConnectionFolderResolver
 {
@@ -18,9 +18,30 @@ final readonly class ConnectionFolderResolver
     private const string DEFAULT_FOLDER_NAME = 'journal';
 
     /**
-     * The folder name for the journal at the address: its host, or journal without one.
+     * The names, the first free one to take: the host of the address, then with its port behind it for a second journal of
+     * that machine, and last with the id of the installation, which no other journal has.
+     *
+     * @param  string  $journalAddress
+     * @param  string  $installationId
+     * @return list<string>
      */
-    public static function nameOf(string $journalAddress): string
+    public static function namesOf(string $journalAddress, string $installationId): array
+    {
+        $host = self::hostOf($journalAddress);
+        $port = parse_url($journalAddress, PHP_URL_PORT);
+        $names = ["{$host}-{$installationId}"];
+
+        if (is_int($port)) {
+            array_unshift($names, "{$host}-{$port}");
+        }
+
+        return [$host, ...$names];
+    }
+
+    /**
+     * The host of the address as the name of a folder, or journal without one.
+     */
+    private static function hostOf(string $journalAddress): string
     {
         $host = (string) parse_url($journalAddress, PHP_URL_HOST);
         $lowerHost = strtolower($host);

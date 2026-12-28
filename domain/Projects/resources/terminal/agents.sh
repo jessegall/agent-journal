@@ -142,7 +142,7 @@ print_agent_folders() {
 stop_agents() {
     [ -n "$(read_agents_key "$JOURNAL_PROJECT_ROOT" "$1")" ] || fail agents.not_allowed folder "$JOURNAL_PROJECT_ROOT"
     forget_agent_folder "$JOURNAL_PROJECT_ROOT" "$1" || fail agents.not_stopped
-    end_locked_commands "$JOURNAL_PROJECT_ROOT"
+    end_locked_commands "$JOURNAL_PROJECT_ROOT" "$1"
     post_with_folder_key "$1/projects/link/agents/end" > /dev/null || print_text agents.journal_not_told
     print_text agents.stopped folder "$JOURNAL_PROJECT_ROOT"
 }

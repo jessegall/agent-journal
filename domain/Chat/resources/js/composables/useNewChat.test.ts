@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
-import { beforeEach, expect, it } from "vitest";
+import { beforeEach, expect, it, vi } from "vitest";
 import { defineComponent, nextTick, ref } from "vue";
 import type { NewChatFormData } from "@generated/types/chat";
 import { useNewChat } from "./useNewChat";
@@ -131,4 +131,28 @@ it("opens the repository for a machine, and leaves the machine when it is closed
     chat.values.isRepositoryOpened = false;
     await nextTick();
     expect(chat.values.machine).toBe("");
+});
+
+it("sends the same chat under one key until it is answered, and a changed one under another", () => {
+    const { chat } = chatOn("claude", "sonnet", "low");
+    const post = vi.spyOn(chat.values, "post").mockImplementation(() => {});
+    const keys: string[] = [];
+    const send = () => {
+        chat.send();
+        keys.push(chat.values.requestKey);
+    };
+
+    chat.values.body = "The export crashes";
+    send();
+    send();
+    chat.values.body = "The import crashes";
+    send();
+    post.mock.lastCall?.[1]?.onSuccess?.({} as never);
+    send();
+    post.mock.lastCall?.[1]?.onError?.({});
+    send();
+
+    expect(keys[0]).toHaveLength(32);
+    expect(keys[1]).toBe(keys[0]);
+    expect(new Set(keys).size).toBe(4);
 });

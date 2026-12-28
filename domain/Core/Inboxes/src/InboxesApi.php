@@ -185,7 +185,7 @@ final readonly class InboxesApi implements Contracts\InboxesApi
      */
     #[Override]
     public function send(
-        string $recipient,
+        string|Actor $recipient,
         string $body,
         Option $repliesToMessageId = new None(),
         Option $origin = new None(),

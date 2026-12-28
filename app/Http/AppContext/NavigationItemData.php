@@ -11,7 +11,7 @@ use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * One entry of the side navigation: its label and icon, the address it opens, and the group it stands in.
+ * One entry of the side navigation: its label and icon, the address it opens, and the group or the section it stands in.
  */
 #[TypeScript]
 final class NavigationItemData extends JournalData

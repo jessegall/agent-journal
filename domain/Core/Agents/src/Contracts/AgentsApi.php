@@ -17,7 +17,6 @@ use Domain\Core\Agents;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\AgentStartFilters;
 use Domain\Core\Agents\AssignmentFilters;
-use Domain\Core\Agents\Data\StartedConversationData;
 use Domain\Core\Agents\Dto\StartedAgent;
 use Domain\Core\Agents\Resources\AgentStartResource;
 use Domain\Core\Agents\Resources\TurnDeliveryResource;
@@ -96,28 +95,6 @@ interface AgentsApi extends ResourceApi
     public function resume(AgentPlace $place, string $agentId, string $inboxId): StartedAgent;
 
     /**
-     * Starts a conversation of the acting actor with a new agent on the account.
-     *
-     * @param  string  $accountId
-     * @param  string  $label
-     * @param  class-string<Driver>  $driver
-     * @param  string  $model
-     * @param  string  $effort
-     * @param  Option<string>  $name  the agent's name, which follows from its number when left out
-     * @param  Option<string>  $role  what the agent is there for
-     * @return StartedConversationData
-     */
-    public function startConversation(
-        string $accountId,
-        string $label,
-        string $driver,
-        string $model,
-        string $effort,
-        Option $name = new None(),
-        Option $role = new None(),
-    ): StartedConversationData;
-
-    /**
      * Puts the agent on the model and the effort, from its next turn on.
      */
     public function update(string $agentId, string $model, string $effort): void;
@@ -137,6 +114,11 @@ interface AgentsApi extends ResourceApi
      * Holds work that waits for an agent running in a place of its own, which its driver is sent at its next hook.
      */
     public function holdNotice(AgentNotice $notice): void;
+
+    /**
+     * Holds this text for the agent in the inbox, as holdNotice does.
+     */
+    public function holdText(string $actorId, string $inboxId, string $text): void;
 
     /**
      * Holds work for the agent until its next hook, and starts a turn of it when it runs none.
@@ -218,4 +200,9 @@ interface AgentsApi extends ResourceApi
      * already keeps its own answer, unless it stopped in the middle of a turn.
      */
     public function reportStoppedWork(string $assignmentId, string $runId, string $report, bool $isInTurn): void;
+
+    /**
+     * Shows in the inbox why the agent could not go on there, until it starts again.
+     */
+    public function reportFailedStart(string $actorId, string $inboxId, string $reason): void;
 }

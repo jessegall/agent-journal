@@ -11,7 +11,9 @@ spec:
   template:
     metadata:
       labels: {journal-role: {{ $name }}}
-      annotations: {journal-commit: {{ $.Values.commit | quote }}}
+      {{- if eq $name "web" }}
+      annotations: {journal-front: {{ $.Files.Get "files/Caddyfile" | sha256sum }}}
+      {{- end }}
     spec:
       {{- include "journal.pod" $ | nindent 6 }}
       securityContext:
@@ -57,7 +59,7 @@ spec:
           volumeMounts:
             - {name: signals-config, mountPath: /run/journal-signals, readOnly: true}
           {{- else }}
-          image: {{ $.Values.images.app | quote }}
+          image: {{ default $.Values.images.app $.Values.images.reverb | quote }}
           imagePullPolicy: {{ $.Values.pullPolicy }}
           command: ["sh", "/opt/journal/client.sh"]
           args: ["php", "artisan", "reverb:start", "--host=0.0.0.0", "--port=54705"]

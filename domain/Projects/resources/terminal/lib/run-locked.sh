@@ -2,12 +2,14 @@
 # Sourced by the script that fetches the work of agents.
 
 # Runs the shell command in the folder from the image, without a network, with the file as its input. The container, and
-# everything the command started, is gone at the end. The note says which repositories are there before it.
+# everything the command started, is gone at the end. The note says which repositories are there before it:
+#   run_locked <folder> <journal address> <image> <name> <command> <input> <note>
 run_locked() {
-    local folder=$1 image=$2 name=$3 command=$4 input=$5 note=$6 hidden mount
+    local folder=$1 origin=$2 image=$3 name=$4 command=$5 input=$6 note=$7 hidden mount
     note_git_folders "$folder" "$note" || return 1
-    set -- --rm --init --interactive --name "$name" --label "$(print_folder_label "$folder")" --pull never --network none \
-        --read-only --tmpfs /tmp:size=512m --cap-drop ALL --security-opt no-new-privileges --pids-limit 512 --memory 4g \
+    set -- --rm --init --interactive --name "$name" --label "$(print_folder_label "$folder")" \
+        --label "$(print_origin_label "$origin")" --pull never --network none --read-only --tmpfs /tmp:size=512m \
+        --cap-drop ALL --security-opt no-new-privileges --pids-limit 512 --memory 4g \
         --user "$(id -u):$(id -g)" --env HOME=/tmp --volume "$folder:/project" --workdir /project
     # The keys of the links to a journal.
     for hidden in "$folder"/.journal "$folder"/.journal.bak*; do
@@ -22,10 +24,16 @@ print_folder_label() {
     printf 'journal.folder=%s\n' "$1"
 }
 
-# Ends each container that still runs for the folder.
+# The journal a command came from, as a folder may be linked to several.
+print_origin_label() {
+    printf 'journal.origin=%s\n' "$1"
+}
+
+# Ends each container that still runs in the folder for the journal: end_locked_commands <folder> <journal address>
 end_locked_commands() {
     local container
-    for container in $(docker ps --quiet --filter "label=$(print_folder_label "$1")"); do
+    for container in $(docker ps --quiet --filter "label=$(print_folder_label "$1")" \
+        --filter "label=$(print_origin_label "$2")"); do
         docker kill "$container" > /dev/null 2>&1
     done
     return 0

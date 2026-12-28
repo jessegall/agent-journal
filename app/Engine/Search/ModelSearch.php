@@ -6,6 +6,9 @@ namespace App\Engine\Search;
 
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\RootModel;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Records\Dto\OwnerFacts;
 use App\Engine\Records\RecordOwnerFilter;
 use App\Engine\Search\Contracts\PrivateRecord;
 use App\Engine\Search\Contracts\SearchableRecord;
@@ -56,14 +59,15 @@ final readonly class ModelSearch
      * The records that hold the words where the query looks, as hits.
      *
      * @param  SearchQuery  $query
+     * @param  Option<OwnerFacts>  $facts
      * @return list<SearchHit>
      */
-    public function find(SearchQuery $query): array
+    public function find(SearchQuery $query, Option $facts = new None()): array
     {
         $attributes = $this->attributesIn($query);
         $matches = new SearchMatchReader($query->words, $attributes);
 
-        return $this->recordsOf($query, $attributes, $matches)
+        return $this->recordsOf($query, $attributes, $matches, $facts)
             ->map(fn (RootModel&SearchableRecord $record): SearchHit => $record
                 ->searchHit()
                 ->withMatches($matches->matchesIn($record), $this->attributes[0])
@@ -74,11 +78,17 @@ final readonly class ModelSearch
 
     /**
      * How many records hold the words where the query looks, up to its limit.
+     *
+     * @param  SearchQuery  $query
+     * @param  Option<OwnerFacts>  $facts
+     * @return int
      */
-    public function count(SearchQuery $query): int
+    public function count(SearchQuery $query, Option $facts = new None()): int
     {
         $keyName = new $this->model()->getKeyName();
-        $found = $this->queryOf($query, $this->attributesIn($query))->reorder()->select($keyName)->limit($query->limit);
+
+        $found = $this->queryOf($query, $this->attributesIn($query), $facts)->reorder()->select($keyName)
+            ->limit($query->limit);
 
         return DB::query()->fromSub($found->toBase(), 'found')->count();
     }
@@ -103,11 +113,16 @@ final readonly class ModelSearch
      * @param  SearchQuery  $query
      * @param  list<string>  $attributes
      * @param  SearchMatchReader  $matches
+     * @param  Option<OwnerFacts>  $facts
      * @return Collection<int, TModel>
      */
-    private function recordsOf(SearchQuery $query, array $attributes, SearchMatchReader $matches): Collection
-    {
-        $records = $this->queryOf($query, $attributes)->limit($query->limit)->get();
+    private function recordsOf(
+        SearchQuery $query,
+        array $attributes,
+        SearchMatchReader $matches,
+        Option $facts = new None(),
+    ): Collection {
+        $records = $this->queryOf($query, $attributes, $facts)->limit($query->limit)->get();
         $sections = $matches->loadedSections($records->count());
 
         return $records->load($sections)->loadCount($sections);
@@ -119,9 +134,10 @@ final readonly class ModelSearch
      *
      * @param  SearchQuery  $query
      * @param  list<string>  $attributes
+     * @param  Option<OwnerFacts>  $facts
      * @return ModelQuery<TModel>
      */
-    private function queryOf(SearchQuery $query, array $attributes): ModelQuery
+    private function queryOf(SearchQuery $query, array $attributes, Option $facts = new None()): ModelQuery
     {
         /**
          * @var ModelQuery<TModel> $found
@@ -146,7 +162,7 @@ final readonly class ModelSearch
 
         foreach ($query->viewer as $viewer) {
             foreach ($query->owner as $owner) {
-                $this->owners->limit($found, $owner, $viewer->actorId());
+                $this->owners->limit($found, $owner, $viewer->actorId(), $facts);
             }
         }
 

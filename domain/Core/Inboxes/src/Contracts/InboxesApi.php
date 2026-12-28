@@ -120,7 +120,7 @@ interface InboxesApi extends ResourceApi
      * reply its turn ended with, and replies to the messages its words name as well. A copy with a key is written once,
      * however often it is sent, and takes the words of a newer version; an older one that arrives late changes nothing.
      *
-     * @param  string  $recipient  the inbox, or who gets it, such as agent:17, in the inbox they have together
+     * @param  string|Actor  $recipient  the inbox, or who gets it, such as agent:17, in the inbox they have together
      * @param  string  $body
      * @param  Option<string>  $repliesToMessageId
      * @param  Option<RunOrigin>  $origin
@@ -129,7 +129,7 @@ interface InboxesApi extends ResourceApi
      * @return MessageHeader
      */
     public function send(
-        string $recipient,
+        string|Actor $recipient,
         string $body,
         Option $repliesToMessageId = new None(),
         Option $origin = new None(),

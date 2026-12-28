@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Integrations\Support;
 
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Contracts\DriverRunContract;
 use Domain\Core\Agents\Contracts\UserChats;
 use Domain\Core\Agents\InboxSubject;
@@ -28,9 +29,13 @@ final readonly class TurnChatReader
      */
     public function chatsOf(string $actorId): TurnChats
     {
-        return $this->runs->callingRun()
-            ->filter(static fn (DriverRunContract $run): bool => $run->actorId === $actorId)
-            ->orElse($this->runs->lastRunOf($actorId))
+        $run = $this->runs->callingRun()->filter(static fn (DriverRunContract $run): bool => $run->actorId === $actorId);
+
+        if ($run->isEmpty()) {
+            $run = $this->runs->lastRunOf($actorId);
+        }
+
+        return $run
             ->map(fn (DriverRunContract $run): TurnChats => $this->chatsAmong($actorId, $run->subjects()))
             ->getOrElse(new TurnChats([]));
     }
@@ -62,22 +67,29 @@ final readonly class TurnChatReader
      */
     private function chatsAmong(string $actorId, array $subjects): TurnChats
     {
-        $workingIds = [];
+        $participants = [];
 
         foreach ($subjects as $subject) {
-            $workingIds = [...$workingIds, ...InboxSubject::inboxIdOf($subject)->filter($this->origins->hasUser(...))];
+            foreach (InboxSubject::inboxIdOf($subject) as $inboxId) {
+                $members = $this->origins->membersOf($inboxId);
+
+                if ($this->chats->userIn($inboxId, new Some($members))->isDefined()) {
+                    $participants[$inboxId] = $members;
+                }
+            }
         }
 
-        if ($workingIds === []) {
+        if ($participants === []) {
             $began = Option::fromValue($subjects[0] ?? null)->flatMap(InboxSubject::inboxIdOf(...));
             $workingIds = iterator_to_array($this->chats->shownFor($actorId, $began), preserve_keys: false);
 
             return $this->chatsBehind($workingIds);
         }
 
-        $chats = $this->chatsBehind($workingIds);
+        $workingIds = array_keys($participants);
+        $chats = $this->chatsBehind($workingIds, $workingIds);
 
-        if ($this->origins->includesActor($workingIds[0], $actorId)) {
+        if (in_array($actorId, $participants[$workingIds[0]], true)) {
             return $chats;
         }
 
@@ -88,13 +100,19 @@ final readonly class TurnChatReader
      * The chats, and those the ones among them were made in that an agent made: the first offers its accounts.
      *
      * @param  list<string>  $workingIds
+     * @param  list<string>  $withUsers
      * @return TurnChats
      */
-    private function chatsBehind(array $workingIds): TurnChats
+    private function chatsBehind(array $workingIds, array $withUsers = []): TurnChats
     {
         $behind = array_map($this->origins->chatsBehind(...), $workingIds);
         $chatIds = array_values(array_unique(array_merge(...$behind)));
-        $offeringIds = array_values(array_filter(array_slice($chatIds, 0, 1), $this->origins->hasUser(...)));
+        $first = array_slice($chatIds, 0, 1);
+
+        $offeringIds = array_values(array_filter(
+            $first,
+            fn (string $chatId): bool => in_array($chatId, $withUsers, true) || $this->origins->hasUser($chatId),
+        ));
 
         return new TurnChats($offeringIds, array_values(array_diff($chatIds, $offeringIds)));
     }

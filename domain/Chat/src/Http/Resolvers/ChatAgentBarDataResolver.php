@@ -7,7 +7,6 @@ namespace Domain\Chat\Http\Resolvers;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Drivers\Contracts\DriverRegistry;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use App\Http\Actions\PageActionAccess;
@@ -23,18 +22,10 @@ use Domain\Chat\Data\ChatAgentChoicesData;
 use Domain\Chat\Data\ChatAgentData;
 use Domain\Chat\Data\ChatAgentMenuData;
 use Domain\Chat\Support\AgentAccountReader;
+use Domain\Chat\Support\ChatAgentBarReader;
 use Domain\Chat\Support\ChatAgentReader;
-use Domain\Chat\Support\ChatNoticeReader;
-use Domain\Chat\Support\PendingChangeReader;
-use Domain\Chat\Support\ProjectChoiceReader;
-use Domain\Core\Agents\AgentFilters;
-use Domain\Core\Agents\AgentStatuses;
 use Domain\Core\Agents\Contracts\AgentContract;
-use Domain\Core\Agents\Contracts\AgentsApi;
-use Domain\Core\Agents\Dto\AgentStatus;
-use Domain\Core\Agents\Enums\RestingStatus;
 use Domain\Core\Agents\Models\Agent;
-use Domain\Core\Inboxes\Contracts\InboxContract;
 use Override;
 
 /**
@@ -53,15 +44,11 @@ final class ChatAgentBarDataResolver implements PageResolver
         private readonly ConversationChat $chat,
         private readonly DriverRegistry $drivers,
         private readonly ChatAgentReader $chatAgents,
-        private readonly AgentsApi $agents,
-        private readonly AgentStatuses $statuses,
         private readonly Journal $journal,
-        private readonly ProjectChoiceReader $projectChoices,
         private readonly AgentAccountReader $accounts,
-        private readonly PendingChangeReader $changes,
         private readonly PageActionAccess $access,
         private readonly CurrentActor $current,
-        private readonly ChatNoticeReader $notices,
+        private readonly ChatAgentBarReader $bars,
     ) {}
 
     /**
@@ -73,7 +60,7 @@ final class ChatAgentBarDataResolver implements PageResolver
         $inbox = $this->chat->record();
         $foundAgent = $this->agentInChat();
 
-        return $this->barOf($inbox, $foundAgent);
+        return $this->bars->barOf($inbox, $foundAgent);
     }
 
     /**
@@ -113,70 +100,6 @@ final class ChatAgentBarDataResolver implements PageResolver
     public function agentInChat(): Option
     {
         return $this->foundAgent ??= $this->chatAgents->agentOf($this->chat->record());
-    }
-
-    /**
-     * The bar of the chat for its agent, when it has one.
-     *
-     * @param  InboxContract  $inbox
-     * @param  Option<AgentContract>  $foundAgent
-     * @return ChatAgentBarData
-     */
-    private function barOf(InboxContract $inbox, Option $foundAgent = new None()): ChatAgentBarData
-    {
-        $needsUser = $this->notices->waitingAmong([$inbox->id]) !== [];
-
-        $agentStatus = $foundAgent->map(
-            fn (AgentContract $agent): AgentStatus => $this->agents->findMany(
-                AgentFilters::all()->only($agent->id),
-                $this->statuses->inInbox($inbox->id),
-            )->sole(),
-        );
-
-        $status = $agentStatus->map(static fn (AgentStatus $status): RestingStatus => $status->resting())
-            ->getOrElse(RestingStatus::Idle);
-
-        $isStarting = $agentStatus->filter(static fn (AgentStatus $status): bool => $status->isStarting)->isDefined();
-        $startLine = $agentStatus->flatMap(static fn (AgentStatus $status): Option => $status->startLine);
-
-        $location = $foundAgent->flatMap(
-            fn (AgentContract $agent): Option => $this->projectChoices->locationOf($agent->actorId),
-        );
-
-        $needsUserLabel = __('chat.agent_bar.needs_you');
-        $workingLabel = $needsUser ? $needsUserLabel : __('chat.agent_bar.working_label');
-        $thinkingLabel = $needsUser ? $needsUserLabel : __('chat.agent_bar.thinking_label');
-
-        return ChatAgentBarData::builder()
-            ->restingLabel($status->label())
-            ->agentActorId($foundAgent->map(static fn (AgentContract $agent): string => $agent->actorId))
-            ->workingLabel($workingLabel)
-            ->thinkingLabel($thinkingLabel)
-            ->waitingLabel(__('chat.agent_bar.waiting_label'))
-            ->waitingFor($agentStatus->flatMap($this->waitingForOf(...)))
-            ->stoppingLabel(__('chat.agent_bar.stopping_label'))
-            ->isOffline($status->is(RestingStatus::Offline))
-            ->isStarting($isStarting)
-            ->startLine($startLine)
-            ->location($location)
-            ->branch($foundAgent->flatMap(static fn (AgentContract $agent): Option => $agent->branch))
-            ->change($foundAgent->flatMap($this->changes->changeOf(?, $inbox->id)))
-            ->build();
-    }
-
-    /**
-     * What the agent waits for: what it says it waits for, or its return while it is away and owes the chat a reply; none
-     * while it waits for nothing.
-     *
-     * @param  AgentStatus  $status
-     * @return Option<string>
-     */
-    private function waitingForOf(AgentStatus $status): Option
-    {
-        $awaitsReturn = $status->owesReply && $status->isAway;
-
-        return $status->awaited
-            ->orElse(Option::when($awaitsReturn, static fn (): string => __('chat.agent_bar.until_back')));
     }
 
     /**

@@ -7,6 +7,7 @@ namespace App\Http\AppContext;
 use App\Engine\Data\JournalData;
 use App\Engine\Health\Events\HealthEvent;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Settings\Events\SettingEvent;
 use App\Engine\Updates\Events\UpdateEvent;
 use App\Http\AppContext\Resolvers\HealthSummaryResolver;
@@ -14,6 +15,7 @@ use App\Http\AppContext\Resolvers\InstallationDataResolver;
 use App\Http\AppContext\Resolvers\MenuReplyResolver;
 use App\Http\AppContext\Resolvers\NavigationCurrentResolver;
 use App\Http\AppContext\Resolvers\NavigationDataResolver;
+use App\Http\AppContext\Resolvers\NavigationRowsResolver;
 use App\Http\AppContext\Resolvers\SearchResultsResolver;
 use App\Http\AppContext\Resolvers\ShellDataResolver;
 use App\Http\AppContext\Resolvers\SystemDataResolver;
@@ -41,6 +43,11 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class AppContextData extends JournalData implements ProvidesInertiaProperties
 {
     /**
+     * The least time between two reads of the rows, as many records can change at once.
+     */
+    private const int ROWS_PAUSE_MILLISECONDS = 2_000;
+
+    /**
      * The journal's name, version and host, read again when a setting changes, as the name is one.
      */
     #[DataResolver(InstallationDataResolver::class, reloadSignals: [SettingEvent::class])]
@@ -54,6 +61,15 @@ final class AppContextData extends JournalData implements ProvidesInertiaPropert
 
     #[DataResolver(NavigationDataResolver::class)]
     public OnceProp|NavigationData $navigation;
+
+    /**
+     * The rows the domains make of their records for the side navigation, by the key of their source. A browser gets them
+     * once, and reads them again only after an event their source names.
+     *
+     * @var OnceProp|LiveProp|array<string, list<NavigationRowData>>
+     */
+    #[DataResolver(NavigationRowsResolver::class, reloadPauseMilliseconds: new Some(self::ROWS_PAUSE_MILLISECONDS))]
+    public OnceProp|LiveProp|array $navigationRows;
 
     /**
      * The keys of the side navigation's entries the page stands under, its own entry last.

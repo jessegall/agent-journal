@@ -13,14 +13,18 @@ use App\Http\Menus\MenuRequest;
 use Domain\Core\Agents\Data\AddAccountDialogData;
 use Domain\Core\Agents\Http\Menus\AccountMenu;
 use Domain\Core\Agents\Http\Menus\Actions\RenameAccountMenuActionData;
+use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Illuminate\Support\Facades\DB;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(AccountMenu::class)]
 final class AccountMenuTest extends EngineTestCase
 {
+    use CountsDatabaseQueries;
     use SeedsAccounts;
 
     public function test_an_account_offers_remove_last_and_asking_first(): void
@@ -79,10 +83,22 @@ final class AccountMenuTest extends EngineTestCase
         $this->dispatch(new ShareAccountCommand($accountId, false));
 
         $label = new CodexAccountProvider()->label();
+        $read = $this->recordsReadFrom('agents', fn () => $this->open($accountId, $actor));
         $groups = $this->open($accountId, $actor)->get()->toArray()['groups'];
         $consequence = __('agents.account.none_left', ['label' => $label]);
 
         $this->assertStringContainsString($consequence, end($groups)['items'][0]['action']['page']['confirm']);
+        $this->assertSame(1, $read);
+
+        DB::statement('set local enable_seqscan = off');
+        $owners = Agent::query()->onAccount($accountId)->whereNotNull('owner_actor_id')->distinct()
+            ->select('owner_actor_id');
+        $accounts = Agent::query()->onAccounts([$accountId, $homeId]);
+        $ownersPlan = DB::selectOne('explain (format json) '.$owners->toSql(), $owners->getBindings());
+        $accountsPlan = DB::selectOne('explain (format json) '.$accounts->toSql(), $accounts->getBindings());
+
+        $this->assertStringContainsString('agents_account_id_index', $ownersPlan->{'QUERY PLAN'});
+        $this->assertStringContainsString('agents_account_id_index', $accountsPlan->{'QUERY PLAN'});
     }
 
     public function test_every_account_can_be_renamed_in_its_card(): void

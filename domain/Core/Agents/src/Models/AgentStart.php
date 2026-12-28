@@ -50,6 +50,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> exceptCauseUnlessStatus(\Domain\Core\Agents\Enums\StartCause $cause, \Domain\Core\Agents\Enums\AgentStartStatus $status)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> forActorIds(list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> forAgents(\App\Engine\Domains\ModelQuery<covariant \Illuminate\Database\Eloquent\Model> $agents)
  * @method static \App\Engine\Domains\ModelQuery<static> inInbox(string $inboxId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()

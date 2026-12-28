@@ -35,11 +35,11 @@ final class QuietLinkSweeper implements BusMessage, ShouldQueue
      */
     public function handle(CommandBus $commands, LinkedJournalsCache $links, LinkFileStore $held): void
     {
-        $held->dropOld();
-
         if (! $links->isAnyLinked()) {
             return;
         }
+
+        $held->dropOld();
 
         $this->leaveWithoutChat($commands);
         $this->markAway($commands);

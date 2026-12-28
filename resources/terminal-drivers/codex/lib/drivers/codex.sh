@@ -182,3 +182,8 @@ run_turn() {
     run_in_new_group env PATH="$JOURNAL_BUNDLE/bin:$PATH" CODEX_HOME="$config" \
         JOURNAL_SESSION_FILE="$config/session" codex exec "$@"
 }
+
+# Whether nobody is signed in to Codex on this machine: is_signed_out <chat folder>
+is_signed_out() {
+    ! CODEX_HOME=$1 codex login status < /dev/null > /dev/null 2>&1
+}

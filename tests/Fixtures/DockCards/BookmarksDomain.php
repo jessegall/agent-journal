@@ -25,7 +25,7 @@ use App\Engine\Domains\Attributes\Registers;
     commands: [
         CreateBookmarkCommand::class,
     ],
-    extensions: [BookmarkCard::class],
+    extensions: [BookmarkCard::class, WaitingBookmarkSource::class],
 )]
 final readonly class BookmarksDomain implements Domain
 {

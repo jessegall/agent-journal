@@ -113,12 +113,13 @@ RUN mkdir -p bootstrap/cache storage/app/integrations storage/integration-secret
         storage/framework/sessions storage/framework/testing storage/framework/views storage/installation storage/logs \
     && chmod 0700 storage/integration-secrets storage/app/process-output
 
-# The journal's PHP console: the runtime, the packages and the code, copied last; a code change copies the code again
-# and runs nothing.
+# The journal's PHP console: the runtime, the packages and the code, copied last. Its data classes are studied once here,
+# so no program that starts does it again.
 FROM runtime AS console
 
 COPY --from=vendor /app/vendor ./vendor
 COPY . .
+RUN JOURNAL_WITHOUT_DATABASE=yes php artisan data:cache-structures --no-ansi
 
 # Local development on the Mac: the runtime with Node and the npm packages, for the Vite dev server and the frontend
 # commands run in the app container. The source is mounted over /app; the code copied last keeps the image whole.
@@ -142,6 +143,7 @@ FROM runtime AS app
 COPY --from=vendor /app/vendor ./vendor
 COPY --from=frontend /app/public/build ./public/build
 COPY . .
+RUN JOURNAL_WITHOUT_DATABASE=yes php artisan data:cache-structures --no-ansi
 
 EXPOSE 54706
 

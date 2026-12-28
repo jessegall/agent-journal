@@ -16,9 +16,9 @@ use App\Engine\Records\RecordReference;
 use Domain\Core\Agents\Commands\AssignAgent\AssignAgentCommand;
 use Domain\Core\Agents\Commands\HoldAgentNotice\HoldAgentNoticeCommand;
 use Domain\Core\Agents\Commands\LinkAgentToRecord\LinkAgentToRecordCommand;
+use Domain\Core\Agents\Commands\RecordAgentStart\RecordAgentStartCommand;
 use Domain\Core\Agents\Commands\ReportStoppedWork\ReportStoppedWorkCommand;
 use Domain\Core\Agents\Commands\StartAgent\StartAgentCommand;
-use Domain\Core\Agents\Commands\StartConversation\StartConversationCommand;
 use Domain\Core\Agents\Commands\StartWithNotice\StartWithNoticeCommand;
 use Domain\Core\Agents\Commands\SwitchAgentAccount\SwitchAgentAccountCommand;
 use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
@@ -26,15 +26,15 @@ use Domain\Core\Agents\Commands\WithdrawAgentNotice\WithdrawAgentNoticeCommand;
 use Domain\Core\Agents\Contracts\AgentNotice;
 use Domain\Core\Agents\Contracts\AgentPlace;
 use Domain\Core\Agents\Data\AssignmentReceiptData;
-use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Data\HoldAgentNoticeData;
 use Domain\Core\Agents\Data\NewAgentData;
 use Domain\Core\Agents\Data\ResumeAgentData;
-use Domain\Core\Agents\Data\StartConversationData;
-use Domain\Core\Agents\Data\StartedConversationData;
+use Domain\Core\Agents\Data\StartFailureData;
 use Domain\Core\Agents\Data\SwitchAgentAccountData;
 use Domain\Core\Agents\Data\UpdateAgentData;
 use Domain\Core\Agents\Dto\StartedAgent;
+use Domain\Core\Agents\Dto\StartObservation;
+use Domain\Core\Agents\Dto\TextNotice;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Models\AgentAssignment;
 use Domain\Core\Agents\Models\AgentStart;
@@ -128,27 +128,6 @@ final readonly class AgentsApi implements Contracts\AgentsApi
      * {@inheritDoc}
      */
     #[Override]
-    public function startConversation(
-        string $accountId,
-        string $label,
-        string $driver,
-        string $model,
-        string $effort,
-        Option $name = new None(),
-        Option $role = new None(),
-    ): StartedConversationData {
-        $agentName = $name->getOrElse(Optional::create());
-        $agentRole = $role->getOrElse(Optional::create());
-        $agent = CreateAgentData::new($driver, $model, $effort, $agentName, $agentRole);
-        $data = StartConversationData::new($label, $agent);
-
-        return $this->commands->dispatch(new StartConversationCommand($accountId, $data));
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
     public function update(string $agentId, string $model, string $effort): void
     {
         $data = UpdateAgentData::new(model: $model, effort: $effort);
@@ -178,6 +157,17 @@ final readonly class AgentsApi implements Contracts\AgentsApi
     #[Override]
     public function holdNotice(AgentNotice $notice): void
     {
+        $this->commands->dispatch(HoldAgentNoticeCommand::ofNotice($notice));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function holdText(string $actorId, string $inboxId, string $text): void
+    {
+        $notice = TextNotice::of($actorId, $inboxId, $text);
+
         $this->commands->dispatch(HoldAgentNoticeCommand::ofNotice($notice));
     }
 
@@ -301,5 +291,17 @@ final readonly class AgentsApi implements Contracts\AgentsApi
     public function reportStoppedWork(string $assignmentId, string $runId, string $report, bool $isInTurn): void
     {
         $this->commands->dispatch(new ReportStoppedWorkCommand($assignmentId, $runId, $report, $isInTurn));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function reportFailedStart(string $actorId, string $inboxId, string $reason): void
+    {
+        $failure = StartFailureData::from(['reason' => $reason]);
+        $observation = StartObservation::failed($failure, []);
+
+        $this->commands->dispatch(new RecordAgentStartCommand($actorId, $inboxId, $observation));
     }
 }

@@ -23,10 +23,11 @@ use Domain\Terminals\Commands\DisconnectTerminalChat\DisconnectTerminalChatComma
 use Domain\Terminals\Commands\ReconnectTerminalChat\ReconnectTerminalChatCommand;
 use Domain\Terminals\Commands\RequestTerminalChatContinuation\RequestTerminalChatContinuationCommand;
 use Domain\Terminals\Data\ContinuationProofData;
-use Domain\Terminals\Data\RequestTerminalChatContinuationData;
 use Domain\Terminals\Jobs\NameLostSchedules;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\States\TerminalChatState;
+use Domain\Terminals\Support\RestartCodeStore;
+use Domain\Terminals\Support\TerminalSecret;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
@@ -216,11 +217,14 @@ final class TerminalChatStateTest extends EngineTestCase
      */
     private function startAgain(TerminalChat $chat, string $token): void
     {
-        $secret = hash('sha256', 'the-secret-of-the-terminal');
-        $request = RequestTerminalChatContinuationData::new('ABC123', $secret, 'laptop', isContinueAllowed: true);
-
         $this->dispatch(new DisconnectTerminalChatCommand($chat->id));
-        $this->dispatch(new RequestTerminalChatContinuationCommand($chat->id, $request));
+
+        $code = $this->app->make(RestartCodeStore::class)->give($chat->id);
+        $issued = RequestTerminalChatContinuationCommand::issue($chat->id, 'laptop', new Some($code));
+
+        $this->dispatch($issued->command);
+
+        $secret = TerminalSecret::digestOf($issued->secret->getValue());
 
         $this->dispatch(new ReconnectTerminalChatCommand(
             $chat->id,

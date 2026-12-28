@@ -19,7 +19,9 @@ vi.mock("@inertiajs/vue3", () => ({
 }));
 
 const { PAGE_COUNTS_HEADER } = await import("./useListPages");
-const { HELD_VERSIONS_HEADER, shownItemsOf, usePanelListPages } = await import("./usePanelListPages");
+const { HELD_VERSIONS_HEADER, SHOWN_COUNTS_HEADER, shownItemsOf, usePanelListPages } = await import(
+    "./usePanelListPages"
+);
 
 function itemOf(key: string, version: string | null = null): PanelItemData {
     return { key, version } as PanelItemData;
@@ -91,4 +93,15 @@ it("shows the items in the order of the list, without one the list no longer nam
     const list = { items: [itemOf("gone"), itemOf("one"), itemOf("two")], keys: ["two", "one"], olderCounts: {} };
 
     expect(shownItemsOf(list).map(({ key }) => key)).toEqual(["two", "one"]);
+});
+
+it("names how many items it shows of each group, so a read never brings fewer", () => {
+    const scope = effectScope();
+    const items = ["ada", "bob", "cid"].map((key) => ({ ...itemOf(key), group: { key: "working" } }) as PanelItemData);
+
+    scope.run(() => usePanelListPages(() => [...items, itemOf("dee")]));
+
+    expect(headersOfRead("items")?.[SHOWN_COUNTS_HEADER]).toBe('{"working":3}');
+
+    scope.stop();
 });

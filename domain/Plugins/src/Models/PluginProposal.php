@@ -53,6 +53,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> about(\Domain\Plugins\Data\StagePluginReleaseData $source)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> forActorIds(list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
@@ -236,7 +237,7 @@ final class PluginProposal extends RootModel
      */
     public function title(): string
     {
-        return $this->findRelease()
+        return Option::fromValue($this->release)
             ->map(static fn (PluginRelease $release): string => "{$release->pluginName()} {$release->version}")
             ->getOrCall(fn (): string => $this->source_location);
     }

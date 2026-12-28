@@ -47,6 +47,7 @@ Start at 1. Use the table to find every section your change touches. Finish at 1
 | Change an Api, a filter or access to a record | 3. Api · 4. Access |
 | Add or name a class, listener or agent tool | 5. Classes · 6. Tools |
 | Change a record or table | 7. Writes · 8. Migrations |
+| Start an agent, or add a way in, a place or a program for one | 9. Agents, “How an agent starts” |
 | Change an agent, its state or where it runs | 9. Agents |
 | Add an endpoint or change what a page loads | 10. Requests · 11. Pages |
 | Change a setting, menu or text | 12. Screens · 13. Words |
@@ -95,7 +96,7 @@ Inject the other domain’s `Contracts/*Api`. An Api is a way in. Each of its me
 
 **Choice for each proposed operation**
 
-1. **Would this change leave the operation with no outside production caller?** Omit the operation or remove it. Test setup does not count.
+1. **Would this change leave the operation with no outside production caller?** Omit the operation or remove it. Test setup does not count. The example extension in `tests/Fixtures/Packages` does count, as it stands for the extensions of others, and no other fixture does.
 2. **Can the caller get the result from a link, an event or an existing find?** Use it. Read ids with `findById`, `findOrFailById` or `findManyById`. For loads or conditions use `findMany` with bounded filters. Combine results in the caller, as `DispatchAgentHandler::receiptOf` combines projects and agents.
 3. **Does the proposal decide something specific to the caller?** Reject it, even inside a filter. The caller combines filtered finds and makes its own decision. Chat chooses when progress refreshes in `ShowStartedAgentWork`. Start again for each missing record fact.
 4. **Can an existing find give the result with one more fact, condition or load?** Extend the record contract or immutable filter as shown below. Keep the find.
@@ -106,7 +107,7 @@ The engine has front doors too. A domain reads accounts through `AccountsApi`, r
 through `ProcessReader`, never with a query on a model of `app`. `EngineQueryValidator` refuses one; its list of what is
 left only gets shorter.
 
-Otherwise leave the Api alone. Never call a third domain inside it. Return record contracts or values. Never expose models, relations, queries or commands. `ApiMethodValidator` refuses every other method, whatever its name. One that has to stay stands in its `EXCEPTIONS` with the reason, as `InboxesApi::send` does. `DeadCodeValidator` refuses a method that no other domain calls. A test opens an inbox with `SeedsInbox::openInbox`, never through a method kept for it.
+Otherwise leave the Api alone. Never call a third domain inside it. Return record contracts or values. Never expose models, relations, queries or commands. `ApiMethodValidator` refuses every other method, whatever its name. One that has to stay stands in its `EXCEPTIONS` with the reason, as `InboxesApi::send` does. `DeadCodeValidator` refuses a method that neither another domain nor the example extension calls. A test opens an inbox with `SeedsInbox::openInbox`, never through a method kept for it.
 
 | For rung 4 | What to add |
 |---|---|
@@ -160,15 +161,16 @@ Create a class with `#[Name('<subject>_<verb>')]` in the domain’s `Mcp/Tools`.
 
 **Choice of base**
 
-1. **Does the tool change anything, even as a side effect of a read, such as noting who opened a record?** Extend `CommandTool`, name the command in `$command` and declare the schema. Override `commandFor()` only for a necessary lookup. `BuildToolkitImageTool` exposes `toolkit_images_build` and sets `$command` to `BuildToolkitImageCommand::class`.
-2. **Does it list records?** Extend `IndexTool` like `IndexToolkitImagesTool`. Supply the query and the item shape.
-3. **Does it read one result and leave everything as it was?** Extend `JournalTool`, like `PlanOverviewTool`. Declare the input schema, check access and return the requested values.
+1. **Does the tool run several independent actions?** Extend `JournalTool` and dispatch one command for each item, as
+   `agents_dispatch_many` does. Return each item's result. One that fails never undoes the others. Any network work runs
+   outside every transaction.
+2. **Does the tool change anything, even as a side effect of a read, such as noting who opened a record?** Extend `CommandTool`, name the command in `$command` and declare the schema. Override `commandFor()` only for a necessary lookup. `BuildToolkitImageTool` exposes `toolkit_images_build` and sets `$command` to `BuildToolkitImageCommand::class`.
+3. **Does it list records?** Extend `IndexTool` like `IndexToolkitImagesTool`. Supply the query and the item shape.
+4. **Does it read one result and leave everything as it was?** Extend `JournalTool`, like `PlanOverviewTool`. Declare the input schema, check access and return the requested values.
 
 A tool that writes outside the journal, such as `FolderWriteTool`, waits for another machine: it runs no command, as the transaction would stay open meanwhile and a repeat would write twice.
 
 Work that only fetches what the tool gives back changes nothing. `FolderReadTool` asks the user’s machine for a file through a queue and stays a read. Starting or stopping work the user can see is a change, and gets a tool of its own. A tool marked `#[ToolUse(ToolType::Read)]` never makes a command.
-
-A tool whose results stand apart, such as one message to many agents or joining another journal, keeps them apart: a command for each, and the network outside every transaction. One that fails never undoes the others.
 
 The chat makes words for a tool from its name. When those are wrong, give the tool its own from the language file: `#[UseWords('projects.mcp.tools.folder_write.done')]`.
 
@@ -221,7 +223,7 @@ Steps, commands and log lines come in all day, without a user who asks for each.
 
 The agent keeps its identity and work when it changes drivers. Only name a driver where a user chooses one or signs in. Ask the driver for capabilities. Never branch on its name.
 
-Pass the chosen machine from Chat and Delegation to the placement contract. Terminals checks who owns the machine and the files, and Projects sends and returns the branch within the selected project.
+Chat and Delegation only name the machine that was chosen, as `OnMachine`. Terminals checks who owns the machine and the files, and Projects sends and returns the branch within the selected project.
 
 An agent another agent started is an agent with a parent, and nothing else. Never write a rule, state, class or setting that asks whether an agent has one. In code the agents it started are its children, what they do for it is work, and one its driver runs by itself is native. The word subagent is for the screens and for agents, and in code for the drivers alone: `app/Drivers` and the folders `Subagents`.
 
@@ -236,6 +238,40 @@ An agent another agent started is an agent with a parent, and nothing else. Neve
 When a change of your domain renews the files agents get, name its events on the domain, such as `#[Publishes(UserInstructionEvent::class)]`. The engine makes the files again.
 
 For a new driver, look up the provider in `AccountProviderRegistry`. Define keys once for storage and transport. Let the user choose a supported wake method. For a container run, keep the agent’s container across turns. Replace it on image, account or folder changes and stop it when the agent goes offline.
+
+### How an agent starts
+
+One command starts every agent: `StartAgentCommand`. Its caller says **where** and **with what**; the driver of that place
+decides **how**. `AgentStartValidator` refuses a second way.
+
+| Who | Decides |
+|---|---|
+| The caller, such as `DispatchAgentHandler` | The place, and what the agent starts with: provider, model, effort, role, and the account when one was chosen. It calls `AgentsApi::start` for a new agent and `AgentsApi::resume` for one that goes on. |
+| The start driver of the place, such as `MachineStartDriver` | The program, the account when none was chosen, and what has to be opened there. `prepare` checks everything and refuses before anything is written; `start` opens it, such as the run on a machine. On the server nothing is opened: the first message starts a turn. |
+| `StartAgentHandler` | The order: it finds the one driver that accepts the place, makes the agent and its inbox, lets the caller set it up, and starts it. All in one transaction. |
+
+```php
+// AgentPlaceChooser::near: beside the run of the one that starts it, in a copy of the project when it changes files
+return new BesideRun($place, $mode->is(WorkspaceMode::Worktree));
+
+// DispatchAgentHandler::startAt: the agent starts there, whichever driver takes that place
+$started = $this->agents->start($place, $choice->driver, $choice->model, $choice->effort, $role, role: new Some($role));
+```
+
+**Choice: what do you add?**
+
+1. **Is it a new way in, such as a button or a tool, at a place that exists?** Name that place and call the Api. Nothing else
+   changes.
+2. **Is it a new program at a place that exists?** Give it a driver in `app/Drivers` and let its `AccountProvider` name it, as
+   `agentDriver()` does. No start driver changes.
+3. **Is it a new kind of place?** Define an `AgentPlace` with what only that place needs, and one `AgentStartDriver` that
+   accepts it. List the driver under `extensions` of the domain that owns the place, as Terminals does with
+   `TerminalStartDriver`.
+
+Never fall back on another place: a place no driver accepts is refused. Never look at the name of a program or a provider in
+a start driver: ask the provider, as `worksOnOtherMachines()` does. A start that can be sent twice, such as after a lost
+answer, gives the first one again: keep what recognises it, as `TerminalRegistration` does, under a unique index and never
+behind a lock. An agent that a program starts by itself comes in through the same command, at the place `ObservedInRun`.
 
 ### What an agent reads, and when
 

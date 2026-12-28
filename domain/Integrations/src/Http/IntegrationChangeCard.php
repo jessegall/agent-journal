@@ -12,7 +12,6 @@ use Domain\Chat\Contracts\RecordCard;
 use Domain\Integrations\Data\IntegrationChangeCardData;
 use Domain\Integrations\Events\IntegrationChangeEvent;
 use Domain\Integrations\Models\IntegrationChange;
-use Override;
 
 /**
  * The card of a prepared change, which opens the page it is decided on.
@@ -20,11 +19,4 @@ use Override;
 #[RequiresOptionalDomain(ChatDomain::class)]
 #[ReloadSignal(IntegrationChangeEvent::class)]
 #[CardOf(IntegrationChange::class, IntegrationChangeCardData::class, showsOnlyWhereMarked: true)]
-final readonly class IntegrationChangeCard extends RecordCard
-{
-    #[Override]
-    public function isWaiting(string $recordId): bool
-    {
-        return IntegrationChange::query()->whereKey($recordId)->waiting()->exists();
-    }
-}
+final readonly class IntegrationChangeCard extends RecordCard {}

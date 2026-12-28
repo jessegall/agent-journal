@@ -60,6 +60,16 @@ final class MachineRefused extends DomainRefusal
     }
 
     /**
+     * The journal holds no account of this driver that signs in on another machine.
+     */
+    public static function accountMissing(string $driver): self
+    {
+        $message = __('terminals.machines.account_missing', ['driver' => $driver]);
+
+        return new self('machine_account_missing', $message, 'machine');
+    }
+
+    /**
      * None of the user's connected machines can take another agent with this driver.
      */
     public static function noRoom(string $rooms): self

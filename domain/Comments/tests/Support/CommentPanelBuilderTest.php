@@ -56,6 +56,21 @@ final class CommentPanelBuilderTest extends EngineTestCase
         }
     }
 
+    public function test_a_comment_comes_with_its_markdown_drawn_and_nothing_unsafe_in_it(): void
+    {
+        Queue::fake([StartWithNotice::class]);
+
+        $user = $this->actor();
+        $record = $this->bookmarkOf($this->agentActor());
+
+        $this->commentOf($user, $record, '**Done:** <script>alert(1)</script>');
+
+        $html = $this->panelOf($record)->comments[0]->html;
+
+        $this->assertStringContainsString('<strong>Done:</strong>', $html);
+        $this->assertStringNotContainsString('<script', $html);
+    }
+
     /**
      * The comments of the record as its page shows them to the signed-in actor.
      */

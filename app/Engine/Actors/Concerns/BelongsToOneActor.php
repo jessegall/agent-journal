@@ -58,4 +58,17 @@ trait BelongsToOneActor
     {
         $query->where('actor_id', $actorId);
     }
+
+    /**
+     * Limits the query to the rows of the actors with the ids.
+     *
+     * @param  Builder<static>  $query
+     * @param  list<string>  $actorIds
+     * @return void
+     */
+    #[Scope]
+    protected function forActorIds(Builder $query, array $actorIds): void
+    {
+        $query->whereIn('actor_id', $actorIds);
+    }
 }

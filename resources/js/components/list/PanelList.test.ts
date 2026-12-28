@@ -50,6 +50,7 @@ function itemIn(group: ListItemGroupData | null, key: string): PanelItemData {
         noteLine: null,
         version: null,
         hasEnded: group?.isFolded === true,
+        noteTime: null,
     };
 }
 

@@ -12,11 +12,12 @@ use App\Engine\Options\Some;
 use App\Engine\Publishing\AgentFileGatherer;
 use App\Engine\Publishing\BehindAgentReader;
 use App\Engine\Publishing\Contracts\AgentFile;
-use App\Engine\Publishing\Contracts\PublishedFileReader;
+use App\Engine\Publishing\Contracts\FilePublisher;
 use App\Engine\Publishing\Data\PublishedFileData;
 use App\Engine\Publishing\Dto\BehindAgent;
 use App\Engine\Publishing\Dto\PublicationPath;
 use App\Engine\Publishing\Dto\PublicationRequest;
+use App\Engine\Publishing\Dto\PublicationSnapshot;
 use App\Http\Data\AgentChangesData;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Data\PageActionData;
@@ -33,7 +34,7 @@ final readonly class PublicationReviewReader implements Contracts\PublicationRev
 {
     public function __construct(
         private AgentFileGatherer $gatherer,
-        private PublishedFileReader $published,
+        private FilePublisher $publisher,
         private ActorResolver $actors,
         private ActorNameReader $names,
         private BehindAgentReader $behind,
@@ -45,7 +46,7 @@ final readonly class PublicationReviewReader implements Contracts\PublicationRev
     #[Override]
     public function review(Option $among = new None()): PublicationReviewData
     {
-        $behind = $this->behind->agents($among);
+        $behind = $this->behind->agents(withSnapshots: true, among: $among);
 
         $review = PublicationReviewData::from([
             'agents' => $this->allChangesOf($behind),
@@ -65,7 +66,7 @@ final readonly class PublicationReviewReader implements Contracts\PublicationRev
     #[Override]
     public function pendingAction(DialogReferenceData $dialog, Option $among = new None()): Option
     {
-        $behind = $this->behind->agents($among);
+        $behind = $this->behind->agents(among: $among);
 
         if ($behind === []) {
             return None::create();
@@ -104,7 +105,7 @@ final readonly class PublicationReviewReader implements Contracts\PublicationRev
         $changes = AgentChangesData::from([
             'actorId' => $agent->actorId,
             'name' => $name,
-            'files' => $this->changedFilesOf($agent->actorId),
+            'files' => $this->changedFilesOf($agent),
             'failure' => $agent->failure,
             'retry' => $retry,
         ]);
@@ -119,13 +120,14 @@ final readonly class PublicationReviewReader implements Contracts\PublicationRev
     /**
      * Each file the agent would get differently: new, changed or gone.
      *
-     * @param  string  $actorId
+     * @param  BehindAgent  $agent
      * @return list<PublishedFileChangeData>
      */
-    private function changedFilesOf(string $actorId): array
+    private function changedFilesOf(BehindAgent $agent): array
     {
-        $now = $this->gatherer->filesFor(PublicationRequest::of($this->actors->actorOf($actorId)));
-        $inUse = $this->published->filesInUse($actorId);
+        $actor = $this->actors->actorOf($agent->actorId);
+        $now = $this->gatherer->filesFor(PublicationRequest::of($actor));
+        $inUse = $agent->snapshot->map(static fn (PublicationSnapshot $snapshot): array => $snapshot->files)->getOrElse([]);
         $inUseDigests = array_column(array_map(self::digestEntryOf(...), $inUse), 1, 0);
         $changes = [];
 
@@ -138,14 +140,14 @@ final readonly class PublicationReviewReader implements Contracts\PublicationRev
                 continue;
             }
 
-            $changes[] = $this->changeOf($actorId, $file, array_key_exists($key, $inUseDigests));
+            $changes[] = $this->changeOf($agent, $file, array_key_exists($key, $inUseDigests));
         }
 
         $nowKeys = array_map(static fn (AgentFile $file): string => $file->destination()->key(), $now);
 
         foreach ($inUse as $file) {
             if (! in_array($file->destination, $nowKeys, true)) {
-                $changes[] = $this->removalOf($actorId, $file);
+                $changes[] = $this->removalOf($agent, $file);
             }
         }
 
@@ -155,40 +157,60 @@ final readonly class PublicationReviewReader implements Contracts\PublicationRev
     /**
      * A new or changed file, with the lines that change.
      */
-    private function changeOf(string $actorId, AgentFile $file, bool $isChanged): PublishedFileChangeData
+    private function changeOf(BehindAgent $agent, AgentFile $file, bool $isChanged): PublishedFileChangeData
     {
         $change = self::changeLabelOf($isChanged);
 
-        return $this->fileChangeOf($actorId, $file->destination(), $change, new Some($file->contents()));
+        $path = $file->destination();
+        $before = $isChanged ? $this->contentsIn($agent, $path) : new None();
+
+        return self::fileChangeOf($path, $change, $before, new Some($file->contents()));
     }
 
     /**
      * A file the agent would no longer get.
      */
-    private function removalOf(string $actorId, PublishedFileData $file): PublishedFileChangeData
+    private function removalOf(BehindAgent $agent, PublishedFileData $file): PublishedFileChangeData
     {
         $path = PublicationPath::fromKey($file->destination);
 
-        return $this->fileChangeOf($actorId, $path, __('core.publishing.review.removed'));
+        $before = $this->contentsIn($agent, $path);
+
+        return self::fileChangeOf($path, __('core.publishing.review.removed'), $before);
+    }
+
+    /**
+     * The file in the selected version from this review, if it was delivered.
+     *
+     * @param  BehindAgent  $agent
+     * @param  PublicationPath  $path
+     * @return Option<string>
+     */
+    private function contentsIn(BehindAgent $agent, PublicationPath $path): Option
+    {
+        return $agent->snapshot->flatMap(fn (PublicationSnapshot $version): Option => $this->publisher->read(
+            $version->actorId,
+            $version->digest,
+            $path->relative,
+        ));
     }
 
     /**
      * The file at the path as the agent would get it, against the version it has in use; none for a file it would no
      * longer get.
      *
-     * @param  string  $actorId
      * @param  PublicationPath  $path
      * @param  string  $change
+     * @param  Option<string>  $before
      * @param  Option<string>  $after
      * @return PublishedFileChangeData
      */
-    private function fileChangeOf(
-        string $actorId,
+    private static function fileChangeOf(
         PublicationPath $path,
         string $change,
+        Option $before = new None(),
         Option $after = new None(),
     ): PublishedFileChangeData {
-        $before = $this->published->read($actorId, $path);
         $bytes = $after->map(strlen(...))->getOrElse(0);
         $size = Number::fileSize($bytes);
 

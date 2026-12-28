@@ -47,6 +47,12 @@ return [
             'lock_path' => storage_path('framework/cache/locks'),
         ],
 
+        // What the data classes of this version hold, beside its code, so no other version ever reads it.
+        'data-structures' => [
+            'driver' => 'file',
+            'path' => base_path('bootstrap/cache/data'),
+        ],
+
         'storage' => [
             'driver' => 'storage',
             'disk' => env('CACHE_STORAGE_DISK'),

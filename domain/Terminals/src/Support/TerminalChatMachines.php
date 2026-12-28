@@ -5,32 +5,33 @@ declare(strict_types=1);
 namespace Domain\Terminals\Support;
 
 use App\Engine\Actors\Contracts\CurrentActor;
-use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Drivers\Accounts\Providers\AccountProvider;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ReloadSignal;
-use Domain\Chat\Contracts\ChatMachineStarter;
+use Domain\Chat\Contracts\ChatMachineSource;
 use Domain\Chat\Data\ChatMachineData;
-use Domain\Chat\Dto\ChatMachineStart;
-use Domain\Terminals\Commands\PrepareMachineChat\PrepareMachineChatCommand;
 use Domain\Terminals\Enums\MachineStatus;
 use Domain\Terminals\Events\MachineEvent;
-use Domain\Terminals\Exceptions\MachineRefused;
 use Domain\Terminals\Models\Machine;
 use Override;
 
 /**
- * Offers a viewer's connected machines for a new conversation.
+ * Offers a viewer's connected machines for a new conversation, and the account its agent works on there.
  */
 #[ReloadSignal(MachineEvent::class)]
-final readonly class TerminalChatMachines implements ChatMachineStarter
+final readonly class TerminalChatMachines implements ChatMachineSource
 {
     /**
      * The most machines the menu lists.
      */
     private const int MACHINE_LIMIT = 40;
 
-    public function __construct(private CurrentActor $current, private CommandBus $commands) {}
+    public function __construct(private CurrentActor $current, private LocalAgentAccountChooser $accounts) {}
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function offers(): array
     {
@@ -40,15 +41,13 @@ final readonly class TerminalChatMachines implements ChatMachineStarter
         return $machines->map(self::offerOf(...))->values()->all();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
-    public function prepare(ChatMachineStart $start): void
+    public function accountFor(string $ownerId, AccountProvider $provider, Option $chosen = new None()): string
     {
-        $actor = $this->current->actor();
-
-        $machine = Machine::query()->connected()->forActor($actor)->where('name', $start->machine)
-            ->option()->getOrThrow(MachineRefused::unknown());
-
-        $this->commands->dispatch(new PrepareMachineChatCommand($machine->id, $start));
+        return $this->accounts->idOnMachine($ownerId, $provider, $chosen);
     }
 
     /**

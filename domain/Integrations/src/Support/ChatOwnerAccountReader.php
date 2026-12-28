@@ -11,7 +11,9 @@ use App\Engine\Options\Option;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
+use Domain\Integrations\Actions\OfferedAction;
 use Domain\Integrations\Dto\TurnChats;
+use Domain\Integrations\Dto\WorkAllowance;
 use Domain\Integrations\Enums\ChatAccountAccess;
 use Domain\Integrations\Enums\IntegrationAccountStatus;
 use Domain\Integrations\Models\ChatAccount;
@@ -86,6 +88,61 @@ final readonly class ChatOwnerAccountReader
      */
     public function usedIn(TurnChats $chats, Option $accountId = new None()): array
     {
+        return $this->connectedIn($chats, $accountId)
+            ->filter(fn (DescribedService $service): bool => $this->isOnIn($chats, $service->account))
+            ->values()
+            ->all();
+    }
+
+    /**
+     * The actions offered by the chat owners' services, with the approval each account needs.
+     *
+     * @param  string  $actorId
+     * @param  TurnChats  $chats
+     * @param  list<WorkAllowance>  $allowances
+     * @param  Option<string>  $accountId
+     * @return list<OfferedAction>
+     */
+    public function actionsFor(
+        string $actorId,
+        TurnChats $chats,
+        array $allowances,
+        Option $accountId = new None(),
+    ): array {
+        $offers = [];
+
+        foreach ($this->connectedIn($chats, $accountId) as $service) {
+            $account = $service->account;
+
+            if ($account->owner_actor_id === $actorId) {
+                continue;
+            }
+
+            $access = $this->leastIn($chats, $account);
+
+            if ($access->is(ChatAccountAccess::Off)) {
+                continue;
+            }
+
+            $atOnce = $chats->offeringIds !== [] && $access->is(ChatAccountAccess::AtOnce);
+            $allowed = $atOnce || array_any($allowances, $service->isCoveredBy(...));
+            $offered = $allowed ? $service->offersAllowedOutright() : $service->offersWithApproval();
+
+            array_push($offers, ...$offered);
+        }
+
+        return $offers;
+    }
+
+    /**
+     * The connected services the offering chats can select, each loaded with its account.
+     *
+     * @param  TurnChats  $chats
+     * @param  Option<string>  $accountId
+     * @return Collection<int, DescribedService>
+     */
+    private function connectedIn(TurnChats $chats, Option $accountId = new None()): Collection
+    {
         $accounts = $this->accountsIn($chats)->withStatus(IntegrationAccountStatus::Connected);
 
         foreach ($accountId as $only) {
@@ -94,11 +151,9 @@ final readonly class ChatOwnerAccountReader
 
         return DescribedService::query()
             ->forAccounts($accounts)
+            ->with('account')
             ->byName()
-            ->get()
-            ->filter(fn (DescribedService $service): bool => $this->isOnIn($chats, $service->account))
-            ->values()
-            ->all();
+            ->get();
     }
 
     /**
@@ -117,14 +172,6 @@ final readonly class ChatOwnerAccountReader
         return $account->owner_actor_id !== $actor->actorId()
             && $this->accountsIn($chats)->whereKey($account->id)->exists()
             && $this->isOnIn($chats, $account);
-    }
-
-    /**
-     * Whether the agents may do everything with the service without asking, in every chat of the turn.
-     */
-    public function allowsAllIn(TurnChats $chats, DescribedService $service): bool
-    {
-        return $chats->offeringIds !== [] && $this->leastIn($chats, $service->account)->is(ChatAccountAccess::AtOnce);
     }
 
     /**

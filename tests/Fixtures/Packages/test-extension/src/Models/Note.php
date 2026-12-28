@@ -15,7 +15,9 @@ use Domain\TestExtension\Data\CreateNoteData;
 use Domain\TestExtension\Events\NoteCreated;
 use Domain\TestExtension\Events\NoteEvent;
 use Domain\TestExtension\Resources\NoteResource;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Override;
 
 /**
@@ -24,6 +26,7 @@ use Override;
  * @property string $id
  * @property string $actor_id
  * @property string $title
+ * @property-read int|null $note_count  how many notes have the title, when they are counted
  */
 #[Table('test_extension_notes')]
 #[ReloadSignal(NoteEvent::class)]
@@ -56,5 +59,16 @@ final class Note extends RootModel implements ListedRecord
     public function toListItem(): ListPageItemData
     {
         return ListPageItemData::atRoute($this->id, $this->title, Icon::Lines, 'test-notes.index');
+    }
+
+    /**
+     * Gives each title once, in order, with how many of the notes have it.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function countedByTitle(Builder $query): void
+    {
+        $query->select('title')->selectRaw('count(*) as note_count')->groupBy('title')->orderBy('title');
     }
 }

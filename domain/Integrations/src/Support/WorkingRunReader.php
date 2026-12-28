@@ -49,6 +49,12 @@ final readonly class WorkingRunReader
     {
         $filters = DriverRunFilters::byActors($actorId);
 
-        return $this->runs->findFirst($filters->open())->orElse($this->runs->findFirst($filters));
+        $open = $this->runs->findFirst($filters->open());
+
+        if ($open->isDefined()) {
+            return $open;
+        }
+
+        return $this->runs->findFirst($filters);
     }
 }

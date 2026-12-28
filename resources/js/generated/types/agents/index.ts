@@ -1,4 +1,4 @@
-import { DriverMarkData, AccountLimitsData, MenuReferenceData, ReaderSettingData, PageActionData, BreadcrumbData, AccountLoginResource, SetupStepLayoutData, SetupHeaderData, CreationFormData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, Icon, IconStatus, RecordReaderData, PagePanelData, MenuData, ReaderFieldData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, BadgeData, ReaderTitleExtensionData, JournalDto, StartStep, ToolType } from '../core';
+import { DriverMarkData, AccountLimitsData, MenuReferenceData, ReaderSettingData, PageActionData, BreadcrumbData, AccountLoginResource, SetupStepLayoutData, SetupHeaderData, CreationFormData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, Icon, IconStatus, RecordReaderData, PagePanelData, MenuData, ReaderFieldData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, BadgeData, ReaderTitleExtensionData, NativeSubagentData, JournalDto, StartStep, ToolType } from '../core';
 export type AccountAgentData = {
 readonly name: string,
 readonly href: string,
@@ -297,18 +297,12 @@ selectedKey: string | null,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
-export type AgentStartOptions = {
-readonly provider: string,
-readonly model: string,
-readonly effort: string,
-readonly role: string,
-readonly isWriter: boolean,
-};
 export type AgentStartRequest = {
 readonly actor: undefined,
 readonly place: undefined,
-readonly data: NewAgentData | ResumeAgentData,
+readonly data: NewAgentData | ResumeAgentData | NativeSubagentData,
 readonly existing: undefined | null,
+readonly host: undefined | null,
 };
 export type AgentStartResource = {
 readonly id: string,
@@ -448,13 +442,6 @@ export type LeftOutAgent = {
 readonly agent: string,
 readonly reason: string,
 };
-export type MachineAgentStart = {
-readonly name: string,
-readonly origin: undefined,
-readonly options: AgentStartOptions,
-readonly commit: string | null,
-readonly project: string | null,
-};
 export type MainAgentStatus = 'working' | 'idle' | 'offline';
 export type MessageBatch = {
 readonly text: string,
@@ -487,11 +474,23 @@ readonly label: string,
 readonly accountId: string | null,
 readonly role: string | null,
 };
+export type ObservedInRun = {
+readonly hostId: string,
+readonly run: undefined,
+readonly change: OccurrenceChange,
+};
 export type OccurrenceChange = {
 readonly occurrence: string,
 readonly sequence: number,
 readonly status: NativeStatus,
 readonly sessionDigest: string,
+};
+export type OnMachine = {
+readonly name: string,
+readonly origin: undefined | null,
+readonly project: string | null,
+readonly commit: string | null,
+readonly sourceInbox: string | null,
 };
 export type OnServer = object;
 export type OverviewPart = 'overview' | 'journal';
@@ -499,6 +498,7 @@ export type PreparedAgentStart = {
 readonly driver: string,
 readonly accountId: string,
 readonly details: JournalDto | null,
+readonly placement: string | null,
 };
 export type RecordNotice = {
 readonly agentActorId: string,
@@ -529,10 +529,6 @@ readonly inbox: string,
 readonly number: number,
 };
 export type StartCause = 'first' | 'update' | 'again';
-export type StartConversationData = {
-readonly label: string,
-readonly agent: CreateAgentData,
-};
 export type StartFailureData = {
 readonly reason: string,
 readonly output: string | null,
@@ -670,9 +666,6 @@ export const newAgentLimits = {
 export const sendMessagesLimits = {
     "body": 20000,
     "requestKey": 120
-}
-export const startConversationLimits = {
-    "label": 120
 }
 export const switchAgentAccountLimits = {
     "model": 64,

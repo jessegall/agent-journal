@@ -4,30 +4,27 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Commands\AdvanceMachineMove;
 
+use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
-use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
-use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Options\Some;
-use App\Engine\Publishing\Commands\PublishAgentFiles\PublishAgentFilesCommand;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\DriverRunFilters;
+use Domain\Core\Agents\AgentFilters;
+use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Core\Agents\Dto\StartedAgent;
 use Domain\Projects\Contracts\ProjectBundleContract;
 use Domain\Projects\Contracts\ProjectsApi;
-use Domain\Projects\Enums\BundleSource;
 use Domain\Projects\Enums\BundleStatus;
 use Domain\Projects\ProjectBundleFilters;
 use Domain\Terminals\Data\MachineMoveData;
-use Domain\Terminals\Dto\MachineAgentWork;
-use Domain\Terminals\Exceptions\MachineRefused;
+use Domain\Terminals\Dto\FromSnapshot;
 use Domain\Terminals\Models\Machine;
 use Domain\Terminals\Models\MachineAgent;
 use Domain\Terminals\Models\TerminalChat;
-use Domain\Terminals\Support\LocalAgentLauncher;
 use Generator;
 
 /**
@@ -37,10 +34,10 @@ use Generator;
 final readonly class AdvanceMachineMoveHandler extends CommandHandler
 {
     public function __construct(
-        private AccountProviderRegistry $providers,
+        private AgentsApi $agents,
+        private CurrentActor $current,
         private DriverRunStore $runs,
         private ProjectsApi $projects,
-        private LocalAgentLauncher $launcher,
     ) {}
 
     /**
@@ -49,7 +46,7 @@ final readonly class AdvanceMachineMoveHandler extends CommandHandler
      * @param  MachineAgent  $machineAgent
      * @param  Machine  $destination
      * @param  TerminalChat  $terminalChat
-     * @return Generator<int, EndDriverRunCommand|PublishAgentFilesCommand, mixed, void>
+     * @return Generator<int, EndDriverRunCommand, mixed, void>
      */
     public function handle(MachineAgent $machineAgent, Machine $destination, TerminalChat $terminalChat): Generator
     {
@@ -64,8 +61,6 @@ final readonly class AdvanceMachineMoveHandler extends CommandHandler
 
             return;
         }
-
-        $provider = $this->providers->of($machineAgent->startData()->driver);
 
         $destination->checkStart($terminalChat->owner_id);
 
@@ -96,9 +91,9 @@ final readonly class AdvanceMachineMoveHandler extends CommandHandler
 
         $machineAgent->markEnded();
 
-        $this->openDestination($machineAgent, $destination, $terminalChat, $provider, $snapshot->get());
+        $this->startAt($destination, $machineAgent, $terminalChat, $snapshot->get());
 
-        yield new PublishAgentFilesCommand([$terminalChat->agent_actor_id]);
+        $machineAgent->finishMove();
     }
 
     /**
@@ -149,38 +144,14 @@ final readonly class AdvanceMachineMoveHandler extends CommandHandler
     }
 
     /**
-     * Opens the copy on the destination with fresh run credentials.
+     * Has the agent of the chat go on at the destination, from the snapshot.
      */
-    private function openDestination(
-        MachineAgent $source,
-        Machine $destination,
-        TerminalChat $chat,
-        AccountProvider $provider,
-        string $snapshot,
-    ): void {
-        $project = $this->projects->findOrFailById($source->project_id);
-        $origin = $chat->copy_branch->getOrThrow(MachineRefused::cannotMove());
-        $run = $this->launcher->openRun($chat->agent_actor_id, $chat->inbox_id, $project, $provider, true, new Some($destination->id));
+    private function startAt(Machine $destination, MachineAgent $source, TerminalChat $chat, string $snapshot): void
+    {
+        $agent = $this->agents->findFirst(AgentFilters::forActors($chat->agent_actor_id))->get();
+        $place = new FromSnapshot($source->id, $source->run_id, $destination->id, $snapshot, $chat->version);
+        $start = fn (): StartedAgent => $this->agents->resume($place, $agent->id, $chat->inbox_id);
 
-        if ($chat->is_connected) {
-            $chat->disconnect();
-        }
-
-        $chat->startAgain($run->run);
-
-        $start = $this->launcher->startData($chat->asResource(), $run, $provider);
-        $commit = new Some($snapshot);
-        $bundle = $this->projects->openBundle($project->id, $run->run->id, $run->run->id, $origin, BundleSource::SnapshotDepot, $commit);
-
-        $sourceRunId = $this->runs->findById($source->source_run_id)->filter(static fn (DriverRunContract $old): bool => $old->isActive())
-            ->map(static fn (DriverRunContract $old): string => $old->id)->getOrElse($run->run->id);
-
-        $returnSource = $sourceRunId === $run->run->id ? BundleSource::ProjectReturn : BundleSource::Machine;
-        $return = $this->projects->openBundle($project->id, $run->run->id, $sourceRunId, $origin, $returnSource);
-        $work = new MachineAgentWork($run->run->id, $sourceRunId, $start, $bundle->id, $return->id, $commit);
-
-        MachineAgent::create($destination->asResource(), $chat, $work);
-
-        $source->finishMove();
+        $this->current->actingAs($chat->owner_id, $start);
     }
 }

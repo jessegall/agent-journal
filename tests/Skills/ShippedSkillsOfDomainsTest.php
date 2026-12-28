@@ -62,7 +62,17 @@ final class ShippedSkillsOfDomainsTest extends EngineTestCase
         $names = Skill::query()->where('is_required', false)->orderBy('name')->pluck('name')->all();
 
         $this->assertSame(
-            ['Automations', 'Books', 'Documents', 'Integrations', 'Plans', 'Profiles', 'Subagents', 'Toolkits'],
+            [
+                'Artifacts',
+                'Automations',
+                'Books',
+                'Documents',
+                'Integrations',
+                'Plans',
+                'Profiles',
+                'Subagents',
+                'Toolkits',
+            ],
             $names,
         );
     }

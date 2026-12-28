@@ -4,14 +4,17 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Tests\Commands;
 
+use App\Drivers\Claude\ClaudeAccountProvider;
 use App\Drivers\Codex\AppServerDriver;
 use App\Drivers\Codex\CodexAccountProvider;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Drivers\Accounts\Commands\ShareAccount\ShareAccountCommand;
 use App\Engine\Drivers\Accounts\Exceptions\AccountRefused;
+use App\Engine\Drivers\Subagents\NativeSubagentData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Sessions\Models\DriverRun;
 use Closure;
 use Domain\Core\Agents\Commands\StartAgent\StartAgentCommand;
 use Domain\Core\Agents\Contracts\AgentPlace;
@@ -19,13 +22,14 @@ use Domain\Core\Agents\Contracts\AgentSetup;
 use Domain\Core\Agents\Data\NewAgentData;
 use Domain\Core\Agents\Data\ResumeAgentData;
 use Domain\Core\Agents\Data\StartedConversationData;
+use Domain\Core\Agents\Dto\ObservedInRun;
+use Domain\Core\Agents\Dto\OccurrenceChange;
 use Domain\Core\Agents\Dto\OnServer;
 use Domain\Core\Agents\Dto\StartedAgent;
 use Domain\Core\Agents\Exceptions\AgentRefused;
-use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
-use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Override;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
@@ -33,8 +37,7 @@ use Tests\Support\EngineTestCase;
 #[TestSubject(StartAgentCommand::class)]
 final class StartAgentTest extends EngineTestCase
 {
-    use SeedsAccounts;
-    use SeedsInbox;
+    use RecordsNativeChildren;
 
     public function test_a_new_agent_shares_one_inbox_with_its_starter_and_no_program_runs_yet(): void
     {
@@ -82,6 +85,60 @@ final class StartAgentTest extends EngineTestCase
 
         $this->assertCount(0, $this->domain(InboxesApi::class)->findMany(InboxFilters::forActor($user)));
         $this->assertDatabaseCount('agents', 0);
+    }
+
+    public function test_an_account_nobody_has_or_of_another_provider_starts_nothing(): void
+    {
+        $this->actor();
+
+        $claude = $this->heldAccount(new ClaudeAccountProvider(), 'Work');
+
+        foreach (['01ARZ3NDEKTSV4RRFFQ69G5FAV', $claude] as $accountId) {
+            $this->assertThrows(fn () => $this->startOnServer(new Some($accountId)));
+        }
+
+        $this->assertDatabaseCount('agents', 0);
+        $this->assertDatabaseCount('inboxes', 0);
+    }
+
+    public function test_only_a_host_registers_what_its_own_program_started_and_nothing_is_handed_over(): void
+    {
+        $this->actor();
+
+        $host = $this->host();
+        $other = $this->host();
+        $run = DriverRun::query()->findOrFail($this->runOf($host->actorId, 'codex'));
+
+        $report = NativeSubagentData::from([
+            'key' => 'a-native-key',
+            'sessionDigest' => 'a-session',
+            'occurrence' => 'reviewer-one',
+            'sequence' => 1,
+            'isStarted' => true,
+            'name' => 'Review the routes',
+            'model' => null,
+        ]);
+
+        $start = new StartAgentCommand(
+            new ObservedInRun($host->id, $run, OccurrenceChange::of($report)),
+            $report,
+        );
+
+        $this->assertThrows(
+            fn () => $this->asActor($other->actorId, fn (): StartedAgent => $this->dispatch($start)),
+            static fn (AgentRefused $refused): bool => $refused->refusal === 'agent.start_changed',
+        );
+
+        $this->assertDatabaseCount('agents', 2);
+
+        $started = $this->asActor($host->actorId, fn (): StartedAgent => $this->dispatch($start));
+
+        $this->assertSame(new CodexAccountProvider()->nativeDriver(), $started->agent->driver);
+        $this->assertSame($host->accountId, $started->agent->accountId);
+        $this->assertFalse($started->mayRunTurn);
+        $this->assertTrue($started->opened->isEmpty() && $started->runId->isEmpty());
+        $this->assertDatabaseCount('driver_runs', 1);
+        $this->assertDatabaseCount('inboxes', 0);
     }
 
     public function test_the_login_on_the_users_own_machine_starts_nothing_on_the_server(): void

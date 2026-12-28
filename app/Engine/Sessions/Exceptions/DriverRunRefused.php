@@ -14,9 +14,9 @@ final class DriverRunRefused extends DomainRefusal
     /**
      * Refuses to stop a run that has already ended.
      */
-    public static function ended(string $runId): self
+    public static function ended(): self
     {
-        return new self('driver_run.ended', __('core.engine.sessions.driver_run_refused.ended', ['run_id' => $runId]));
+        return new self('driver_run.ended', __('core.engine.sessions.driver_run_refused.ended'));
     }
 
     /**

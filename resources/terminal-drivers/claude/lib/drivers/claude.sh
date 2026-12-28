@@ -164,6 +164,12 @@ is_login_refused() {
         | .is_error and (.api_error_status == 401 or ((.result // "") | test("^Failed to authenticate")))' > /dev/null
 }
 
+# Whether the turn ended as nobody is signed in to Claude on this machine: is_signed_out <chat folder>
+is_signed_out() {
+    tail -n 100 "$1/turn.jsonl" 2> /dev/null | jq -eRn '[inputs | fromjson? | objects | select(.type == "result")] | last
+        | .is_error and ((.result // "") | test("^Not logged in"))' > /dev/null
+}
+
 is_session_resumed() {
     [ -s "$1/resumed" ]
 }

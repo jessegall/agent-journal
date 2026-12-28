@@ -94,7 +94,7 @@ abstract class ChatsPageLayout extends ListPageLayout
 
         $this->favorites = array_fill_keys($favoriteIds, true);
 
-        $inboxes = InboxFilters::visibleTo($actor)->prioritizingIds($favoriteIds);
+        $inboxes = InboxFilters::chatsVisibleTo($actor)->prioritizingIds($favoriteIds);
         $filters = $this->narrowed($inboxes)->withMembers()->withUnreadCount($actor);
 
         $page = $this->inboxes->findMany($filters, new Paginated(self::PAGE_SIZE));
@@ -107,14 +107,11 @@ abstract class ChatsPageLayout extends ListPageLayout
     }
 
     /**
-     * The filters with the chosen filter and the searched words of the list, without what agents say among themselves:
-     * that stands with the agents.
+     * The filters with the chosen filter and the searched words of the list.
      */
     private function narrowed(InboxFilters $filters): InboxFilters
     {
-        return $filters->withUsers()
-            ->matching($this->filterIn(ArchiveFilter::class))
-            ->labelContains($this->searchWords());
+        return $filters->matching($this->filterIn(ArchiveFilter::class))->labelContains($this->searchWords());
     }
 
     /**
@@ -125,7 +122,7 @@ abstract class ChatsPageLayout extends ListPageLayout
     {
         $actor = $this->current->actor();
         $favoriteIds = array_keys($this->favorites);
-        $inboxes = InboxFilters::visibleTo($actor)->only($favoriteIds);
+        $inboxes = InboxFilters::chatsVisibleTo($actor)->only($favoriteIds);
         $filters = $this->narrowed($inboxes);
         $favoriteCount = $this->inboxes->findMany($filters, new Paginated(1))->total();
 

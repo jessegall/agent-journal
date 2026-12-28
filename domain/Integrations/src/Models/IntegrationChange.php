@@ -56,8 +56,10 @@ use Override;
  * @property-read IntegrationAccount $account
  * @property-read Inbox|null $inbox
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> forAccountOwner(string $ownerActorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> forActorIds(list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> outdated()
@@ -307,6 +309,18 @@ final class IntegrationChange extends RootModel implements ActionableRecord, Rea
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * Keeps the changes the accounts of the user make.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $ownerActorId
+     */
+    #[Scope]
+    protected function forAccountOwner(Builder $query, string $ownerActorId): void
+    {
+        $query->whereHas('account', static fn (Builder $accounts) => $accounts->forOwners([$ownerActorId]));
+    }
 
     /**
      * Limits the query to the changes that can still be decided.

@@ -18,17 +18,14 @@ use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\DriverRunFilters;
 use App\Engine\Sessions\Dto\RunOrigin;
-use App\Engine\Sessions\Enums\DriverRunType;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\AssignmentFilters;
 use Domain\Core\Agents\Contracts\AgentAssignmentContract;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentPlace;
 use Domain\Core\Agents\Contracts\AgentsApi;
-use Domain\Core\Agents\Contracts\HostStartDriver;
 use Domain\Core\Agents\Data\StartedConversationData;
 use Domain\Core\Agents\Dto\AgentChoice;
-use Domain\Core\Agents\Dto\BesideRun;
 use Domain\Core\Agents\Dto\OnServer;
 use Domain\Core\Agents\Exceptions\AgentRefused;
 use Domain\Delegation\Contracts\DispatchExtension;
@@ -36,7 +33,7 @@ use Domain\Delegation\Data\DispatchAgentData;
 use Domain\Delegation\Data\DispatchedAgentData;
 use Domain\Delegation\Dto\DispatchRequest;
 use Domain\Delegation\Exceptions\DelegationRefused;
-use Domain\Delegation\Support\AgentStarterResolver;
+use Domain\Delegation\Support\AgentPlaceChooser;
 use Domain\Delegation\Support\DispatchPermission;
 use Domain\Profiles\Contracts\ProfileContract;
 use Domain\Profiles\Contracts\ProfilesApi;
@@ -57,16 +54,16 @@ final readonly class DispatchAgentHandler extends CommandHandler
         private ProjectsApi $projects,
         private ToolkitsApi $toolkits,
         private DriverRunStore $runs,
-        private AgentStarterResolver $runners,
         private Journal $journal,
         private AccountProviderRegistry $providers,
         private DispatchPermission $permission,
+        private AgentPlaceChooser $places,
     ) {}
 
     /**
-     * The receipt of the new child agent, or the first receipt of the same request, also when both came at once; a child agent that changes files
-     * gets a separate copy of the project on its own branch. Refused when the parent's own profile allows no child
-     * agent.
+     * The receipt of the new child agent, or the first receipt of the same request, also when both came at once; a child
+     * agent that changes files gets a separate copy of the project on its own branch. Refused when the parent's own
+     * profile allows no child agent.
      */
     public function handle(
         DispatchAgentCommand $command,
@@ -98,7 +95,6 @@ final readonly class DispatchAgentHandler extends CommandHandler
             $parent,
             $origin,
             $request,
-            $actor,
         );
     }
 
@@ -112,7 +108,6 @@ final readonly class DispatchAgentHandler extends CommandHandler
         AgentContract $parent,
         RunOrigin $origin,
         DispatchRequest $request,
-        Actor $actor,
     ): DispatchedAgentData {
         $extensions = $this->journal->extensions()->implementing(DispatchExtension::class)->make();
         $texts = self::textsOf($extensions, $data, $parent);
@@ -138,11 +133,11 @@ final readonly class DispatchAgentHandler extends CommandHandler
             $profile->writesFiles() && self::worksInProject($run),
         );
 
-        $agentPlace = $machine->isDefined() ? new OnServer() : $this->agentPlaceFor($data, $place, $mode, $host);
+        $agentPlace = $machine
+            ->map($this->places->onMachine(?, $data, $origin))
+            ->getOrCall(fn (): AgentPlace => $this->places->near($data, $place, $mode, $host));
 
-        $conversation = $machine
-            ->map($this->startOnMachine($actor, ?, $origin, $choice, $data))
-            ->getOrCall(fn (): StartedConversationData => $this->startAt($agentPlace, $choice, $data->role));
+        $conversation = $this->startAt($agentPlace, $choice, $data->role);
 
         $this->profiles->addAgent($profile->id, $conversation->agentActorId);
 
@@ -171,7 +166,7 @@ final readonly class DispatchAgentHandler extends CommandHandler
             $extension->handOver($data, $child);
         }
 
-        if ($machine->isDefined() || ! $agentPlace instanceof OnServer) {
+        if (! $agentPlace instanceof OnServer) {
             $checkout = new None();
         } else {
             $checkout = $this->projects->startCheckout(
@@ -191,59 +186,6 @@ final readonly class DispatchAgentHandler extends CommandHandler
             $choice,
             $conversation->placement,
         );
-    }
-
-    /**
-     * Starts on the named machine or refuses the request before creating a conversation.
-     */
-    private function startOnMachine(
-        Actor $actor,
-        string $name,
-        RunOrigin $origin,
-        AgentChoice $choice,
-        DispatchAgentData $data,
-    ): StartedConversationData {
-        $starter = $this->runners->machineStarter()->getOrThrow(DelegationRefused::machinesUnavailable());
-        $start = $data->startForMachine($choice, $name, $origin);
-
-        return $starter->startOnMachine($actor, $start);
-    }
-
-    /**
-     * Where the child agent runs: beside the run when a terminal there offers that, or else in the journal's containers.
-     * One with an image only runs in a container, and one of an agent whose terminal is away waits for that terminal.
-     *
-     * @param  DispatchAgentData  $data
-     * @param  RunOrigin  $place
-     * @param  WorkspaceMode  $mode
-     * @param  Option<DriverRunContract>  $host  the active run at that place
-     * @return AgentPlace
-     */
-    private function agentPlaceFor(
-        DispatchAgentData $data,
-        RunOrigin $place,
-        WorkspaceMode $mode,
-        Option $host = new None(),
-    ): AgentPlace {
-        if ($data->imageChoice()->isDefined()) {
-            return new OnServer();
-        }
-
-        $hosts = $this->journal->extensions()->implementing(HostStartDriver::class)->make();
-
-        if (array_any($hosts, static fn (HostStartDriver $driver): bool => $driver->offersHost($place))) {
-            return new BesideRun($place, $mode->is(WorkspaceMode::Worktree));
-        }
-
-        $isAtTerminal = $host
-            ->filter(static fn (DriverRunContract $run): bool => $run->type->is(DriverRunType::Terminal))
-            ->isDefined();
-
-        if ($isAtTerminal) {
-            throw DelegationRefused::terminalAway();
-        }
-
-        return new OnServer();
     }
 
     /**

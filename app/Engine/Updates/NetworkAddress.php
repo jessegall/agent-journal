@@ -29,6 +29,11 @@ final readonly class NetworkAddress
      */
     private const string PORTS_IN_USE = 'ports';
 
+    /**
+     * What the host reports in place of an address when another journal on the machine opened its pages there.
+     */
+    private const string OTHER_JOURNAL = 'journal';
+
     public function __construct(
         private SharedFileReader $shared,
         #[Config('journal.updates.folder')]
@@ -66,7 +71,7 @@ final readonly class NetworkAddress
      */
     public function opened(): Option
     {
-        return $this->reported()->filter(static fn (string $address): bool => $address !== self::PORTS_IN_USE);
+        return $this->reported()->filterNot(self::isInTheWay(...));
     }
 
     /**
@@ -86,13 +91,21 @@ final readonly class NetworkAddress
     {
         $address = $this->reported()->getOrElse(self::FIRST);
 
-        if ($address === self::PORTS_IN_USE) {
-            return __('core.engine.settings.declaration_registry.engine_settings.network_address_ports');
-        }
+        return match ($address) {
+            self::PORTS_IN_USE => __('core.engine.settings.declaration_registry.engine_settings.network_address_ports'),
+            self::OTHER_JOURNAL => __('core.engine.settings.declaration_registry.engine_settings.network_address_journal'),
+            default => __('core.engine.settings.declaration_registry.engine_settings.network_address_description', [
+                'address' => $address,
+            ]),
+        };
+    }
 
-        return __('core.engine.settings.declaration_registry.engine_settings.network_address_description', [
-            'address' => $address,
-        ]);
+    /**
+     * Whether the host reports what keeps the pages closed, and no address.
+     */
+    private static function isInTheWay(string $reported): bool
+    {
+        return in_array($reported, [self::PORTS_IN_USE, self::OTHER_JOURNAL], true);
     }
 
     /**

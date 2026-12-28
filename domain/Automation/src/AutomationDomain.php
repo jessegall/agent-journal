@@ -86,6 +86,7 @@ use Domain\Automation\Support\ChatPlaceAccess;
 use Domain\Automation\Support\HistoryLimit;
 use Domain\Automation\Support\LookForEventTriggers;
 use Domain\Automation\Support\LookForSaidWords;
+use Domain\Automation\Support\WaitingDraftSource;
 use Domain\Chat\ChatDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Inboxes\Events\InboxDeleted;
@@ -154,6 +155,7 @@ use Override;
         AutomationsCard::class,
     ],
     extensions: [
+        WaitingDraftSource::class,
         AgentCheckRunner::class,
         AutomationCommandGuard::class,
         LookForSaidWords::class,

@@ -136,7 +136,7 @@ trait SeedsDockerWriters
     private function startOf(Actor $agent): DriverProcessOptions
     {
         $folder = Mount::writable("/srv/journal/projects/{$agent->actorId()}", ProjectFolderSource::FOLDER);
-        $mask = Mount::mask(ProjectFolderSource::FOLDER.'/.journal/server');
+        $mask = Mount::mask(ProjectFolderSource::FOLDER.'/.journal');
 
         return new DriverProcessOptions(
             $agent->actorId(),

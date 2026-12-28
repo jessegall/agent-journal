@@ -7,6 +7,7 @@ namespace Domain\Core\Agents\Tests\Mcp;
 use App\Engine\Shell\Models\Process;
 use App\Mcp\JournalServer;
 use Domain\Core\Agents\Exceptions\AgentRefused;
+use Domain\Core\Agents\Jobs\DeliverMessage;
 use Domain\Core\Agents\Jobs\DeliverNotice;
 use Domain\Core\Agents\Mcp\Tools\StopAgentProcessesTool;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
@@ -29,7 +30,7 @@ final class StopAgentProcessesToolTest extends EngineTestCase
     {
         parent::setUp();
 
-        Queue::fake([DeliverNotice::class]);
+        Queue::fake([DeliverMessage::class, DeliverNotice::class]);
     }
 
     public function test_an_agent_stops_its_own_processes_when_it_names_no_agent(): void
@@ -56,6 +57,8 @@ final class StopAgentProcessesToolTest extends EngineTestCase
         $this->asActor($parent, static fn () => $stop()->assertHasNoErrors()->assertSee('tests'));
 
         $this->assertFalse(Process::query()->findOrFail($processId)->status->isPending());
+
+        Queue::assertPushed(DeliverMessage::class);
 
         $this->asActor($parent, static fn () => $stop()
             ->assertHasNoErrors()

@@ -37,7 +37,7 @@ export function useChatWriting({ props, entries, changeMessage, focus, onSend }:
         onSend,
     });
 
-    const { body, files, holdsUnsent } = queue;
+    const { body, files, losesUnsent, isUploading } = queue;
 
     const draft = useMessageDraft({
         entries,
@@ -57,11 +57,12 @@ export function useChatWriting({ props, entries, changeMessage, focus, onSend }:
         queue,
     });
 
-    const { holdsElsewhere } = useDraft(() => props.conversation.key, {
+    const { losesFiles } = useDraft(() => props.conversation.key, {
         body,
         files,
         replyingTo: draft.replyingTo,
         isEditing: edits.isEditing,
+        openEdit: edits.openEdit,
         parkEdit: edits.parkEdit,
         resumeEdit: edits.resumeEdit,
         addToKeptDraft: edits.addToKeptDraft,
@@ -77,9 +78,7 @@ export function useChatWriting({ props, entries, changeMessage, focus, onSend }:
 
     const shownTurn = computed(() => ({ ...props.agentTurn, stop: shownStop.value }));
     const typedWords = computed(() => (edits.isEditing.value || files.value.length > 0 ? "" : body.value));
-    const isDraftKept = computed(() => !edits.isEditing.value && draft.replyingTo.value === null);
-
-    const hasUnsaved = computed(() => files.value.length > 0 || holdsElsewhere.value || holdsUnsent.value);
+    const hasUnkeptFiles = computed(() => losesFiles.value || losesUnsent.value);
 
     function stopTurn(): void {
         const { stop } = props.agentTurn;
@@ -108,8 +107,8 @@ export function useChatWriting({ props, entries, changeMessage, focus, onSend }:
         shownStop,
         shownTurn,
         typedWords,
-        isDraftKept,
-        hasUnsaved,
+        hasUnkeptFiles,
+        isUploading,
         stopTurn,
     };
 }

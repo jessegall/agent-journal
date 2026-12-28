@@ -8,6 +8,7 @@ use App\Engine\Drivers\Contracts\DriverRegistry;
 use App\Engine\Presence\Contracts\PresenceReader;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\DriverRunFilters;
+use App\Engine\Sessions\RunSubjects;
 use Domain\Chat\Data\ChatAgentMarkData;
 use Domain\Chat\Enums\ChatAgentStatus;
 use Domain\Core\Agents\AgentFilters;
@@ -55,8 +56,9 @@ final readonly class ChatAgentMarkReader
     {
         $subjects = array_map(InboxSubject::of(...), $agents->keys()->values()->all());
 
-        $workingSubjects = $this->runs->findMany(DriverRunFilters::bySubjects($subjects)->working())->pluck('subject')->all();
-        $connectedSubjects = $this->runs->findMany(DriverRunFilters::bySubjects($subjects)->open())->pluck('subject')->all();
+        $filters = DriverRunFilters::bySubjects($subjects);
+        $workingSubjects = $this->runs->findMany($filters->working(), new RunSubjects());
+        $connectedSubjects = $this->runs->findMany($filters->open(), new RunSubjects());
         $actorIds = $agents->pluck('actorId')->unique()->values()->all();
         $online = array_fill_keys($this->presence->onlineAmong($actorIds), true);
         $statuses = [];

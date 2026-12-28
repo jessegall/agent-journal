@@ -70,6 +70,13 @@ readonly text: string,
 readonly deliveryMethod: string | null,
 };
 export type FinishedChatType = 'cleaned-up-subagent' | 'deleted-agent' | 'deleted-chat';
+export type FromSnapshot = {
+readonly reservationId: string,
+readonly sourceRunId: string,
+readonly destinationId: string,
+readonly commit: string,
+readonly version: number,
+};
 export type HeadlessStart = {
 readonly host: TerminalChatResource,
 readonly project: undefined,
@@ -134,7 +141,18 @@ readonly returnToProject: boolean,
 readonly parent: undefined | null,
 readonly commit: string | null,
 };
+export type MachineDestination = {
+readonly machine: MachineResource,
+readonly project: undefined,
+readonly copy: MachineCopyStart,
+readonly ownerId: string,
+};
 export type MachineListFilter = 'all' | 'online';
+export type MachineMove = {
+readonly machine: MachineResource,
+readonly provider: string,
+readonly place: FromSnapshot,
+};
 export type MachineMoveData = {
 readonly destinationId: string,
 readonly requestedAt: string,
@@ -274,7 +292,6 @@ export type RequestTerminalChatContinuationData = {
 readonly continueCode: string,
 readonly continueSecretDigest: string,
 readonly continueMachine: string,
-readonly isContinueAllowed: boolean,
 };
 export type StartChatActionData = {
 readonly action: string,

@@ -48,6 +48,7 @@ class PanelItemData extends ListPageItemData
      * @param  Option<string>  $version  what the panel sends back to say it holds this item; none outside such a list
      * @param  Option<CarbonImmutable>  $wordsHoldUntil  when its words about an age change; none without such words
      * @param  bool  $hasEnded  whether its record is over, which makes the item quiet
+     * @param  Option<string>  $noteTime  the moment whose age stands in the place of its note; none for a note of words
      */
     public function __construct(
         string $key,
@@ -69,6 +70,7 @@ class PanelItemData extends ListPageItemData
         #[Hidden]
         public readonly Option $wordsHoldUntil = new None(),
         public readonly bool $hasEnded = false,
+        public readonly Option $noteTime = new None(),
     ) {
         parent::__construct(
             key: $key,
@@ -112,6 +114,14 @@ class PanelItemData extends ListPageItemData
     public function withNote(string $note): static
     {
         return clone ($this, ['note' => new Some($note)]);
+    }
+
+    /**
+     * The item with how long ago the moment was at its right end, which the page itself keeps up to date.
+     */
+    public function withNoteTime(CarbonInterface $time): static
+    {
+        return clone ($this, ['noteTime' => new Some($time->toIso8601String())]);
     }
 
     /**

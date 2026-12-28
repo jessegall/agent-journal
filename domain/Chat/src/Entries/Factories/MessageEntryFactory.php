@@ -57,7 +57,7 @@ final readonly class MessageEntryFactory
             'html' => SafeMarkdown::htmlOf($shownText, LineBreakStyle::Kept),
             'textBlocks' => TextBlockData::listOf($shownText, $message->id, LineBreakStyle::Kept),
             'replyTo' => $message->quotedMessage()->map($this->authors->replyOf(...)),
-            'delivery' => MessageDeliveryData::of($this->deliveryOf($message)),
+            'delivery' => MessageDeliveryData::of(MessageDelivery::of($message, $this->isAgentAway)),
             'attachments' => ChatAttachmentData::collect($message->attachedUploads())->values()->all(),
             'reactions' => $this->reactionsOf($message),
             'records' => $this->records->madeOf($message),
@@ -65,19 +65,6 @@ final readonly class MessageEntryFactory
             'requestsAnswer' => $message->requestsAnswer,
             'isMissed' => in_array($message->id, $this->missedIds, true),
         ]);
-    }
-
-    /**
-     * How far the message has come to the other members.
-     */
-    private function deliveryOf(MessageContract $message): MessageDelivery
-    {
-        return match (true) {
-            $message->hasAnswer() => MessageDelivery::Replied,
-            ! $message->awaitsOthers() => MessageDelivery::Read,
-            $this->isAgentAway => MessageDelivery::Waiting,
-            default => MessageDelivery::Delivered,
-        };
     }
 
     /**

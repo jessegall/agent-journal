@@ -21,7 +21,7 @@ main() {
     fi
     drop_lock_at_exit "$lock"
     if runs_in_cluster "$folder"; then
-        run_cluster_update "$folder" "$work" "$lock" "$installed"
+        with_cluster_settings run_cluster_update "$folder" "$work" "$lock" "$installed"
         exit 0
     fi
     tip=$(cat "$work/target")
@@ -37,6 +37,25 @@ main() {
     build_images "$work"
     mark_phase "$lock" "check $tip"
     verify_release "$work"
+    if can_roll_release "$work"; then
+        print_text update.rolling
+        mark_phase "$lock" "start $tip"
+        start_rolling_release "$work" "$tip"
+    else
+        print_text update.holding
+        start_held_release "$work" "$lock" "$folder/backups" "$installed" "$tip"
+    fi
+    clear_failed_database
+    clear_old_versions "$(count_update_hours "$work")h"
+    clear_old_dumps "$folder/backups"
+    clear_work "$work"
+    print_text update.updated tip "$tip"
+    exit 0
+}
+
+# Holds writers during a release that changes the database or services that take work before the app starts.
+start_held_release() {
+    local work=$1 lock=$2 backups=$3 installed=$4 tip=$5
     # The old release serves while the new one builds and while running work ends; only then does new work wait, and
     # work that started in between gets a short while to end before the backup and the migration.
     ensure_idle "${JOURNAL_UPDATE_WORK_WAIT:-1800}" || abort_update "$work" "$(print_text update.work_started)"
@@ -44,17 +63,11 @@ main() {
     ensure_idle "${JOURNAL_UPDATE_HELD_WAIT:-120}" || abort_update "$work" "$(print_text update.work_started)"
     stop_writers || abort_update "$work" "$(print_text update.not_stopped)"
     mark_phase "$lock" "backup $tip"
-    back_up_database "$folder/backups" "$installed" "$work"
+    back_up_database "$backups" "$installed" "$work"
     mark_phase "$lock" "migrate $tip"
-    migrate_database "$work" "$folder/backups"
+    migrate_database "$work" "$backups"
     mark_phase "$lock" "start $tip"
     start_services "$work" "$tip"
-    clear_failed_database
-    clear_old_versions "$(count_update_hours "$work")h"
-    clear_old_dumps "$folder/backups"
-    clear_work "$work"
-    print_text update.updated tip "$tip"
-    exit 0
 }
 
 # Takes the lock, puts right what an update that was cut off left, and drops the lock however this update ends.
@@ -176,7 +189,7 @@ find_script_folder() {
 load_libraries() {
     local library
     for library in settings random installation github-key release lock docker-removal image-cleanup dumps \
-        cluster-journal cluster-update jq; do
+        cluster-journal cluster-update rolling-release jq; do
         # shellcheck disable=SC1090
         . "$1/scripts/lib/$library.sh"
     done
@@ -229,9 +242,20 @@ clear_work() {
 recover_interrupted_update() {
     local target pending= restart=
     [ -z "$3" ] || print_text update.earlier_stopped phase "$3" commit "$2"
+    if runs_in_cluster .; then
+        recover_cluster_candidate "$1" "$2"
+        return $?
+    fi
     target=$(cat "$1/target" 2>/dev/null || true)
     if [ -n "$target" ] && [ "$target" = "$2" ]; then
+        [ ! -f "$1/rolling-app" ] || finish_rolling_release "$1"
         [ ! -f "$1/held" ] || finish_release "$1"
+        return 0
+    fi
+    if [ -f "$1/rolling-app" ]; then
+        abandon_rolling_release "$1" || return 1
+        restore_images "$1"
+        [ ! -d "$1/previous" ] || restore_previous "$1"
         return 0
     fi
     if [ -d "$1/previous" ]; then
@@ -504,6 +528,7 @@ hand_over_requests() {
 # naming what failed.
 abort_update() {
     print_text update.failed reason "$2" >&2
+    [ ! -f "$1/rolling-app" ] || abandon_rolling_release "$1" || exit 1
     restore_images "$1"
     [ ! -d "$1/previous" ] || restore_previous "$1"
     restore_database "$1" || exit 1

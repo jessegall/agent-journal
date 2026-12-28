@@ -138,6 +138,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> forActorIds(list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> forOwners(list<string> $ownerIds)
  * @method static \App\Engine\Domains\ModelQuery<static> forOwnersOrIds(list<string> $ownerIds, list<string> $ids)
  * @method static \App\Engine\Domains\ModelQuery<static> forProvider(string $provider)

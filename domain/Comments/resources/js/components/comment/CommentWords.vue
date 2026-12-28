@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import ActorAvatar from "@components/icon/ActorAvatar.vue";
-import LinkedText from "@components/text/LinkedText.vue";
+import RichText from "@components/text/RichText.vue";
 import type { PanelCommentData } from "@generated/types/comments";
 import { dayTime } from "@shared/format";
 
@@ -26,12 +26,7 @@ defineProps<{
         </p>
         <div class="col-start-2 min-w-0">
             <slot />
-            <p
-                class="leading-normal whitespace-pre-line text-text [overflow-wrap:anywhere]"
-                :class="{ 'fresh-words': isFresh }"
-            >
-                <LinkedText :text="comment.text" />
-            </p>
+            <RichText :html="comment.html" class="text-text" :class="{ 'fresh-words': isFresh }" />
         </div>
     </div>
 </template>

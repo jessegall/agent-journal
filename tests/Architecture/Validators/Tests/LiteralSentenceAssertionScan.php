@@ -333,10 +333,7 @@ final readonly class LiteralSentenceAssertionScan extends CodeValidator
             return $names;
         }
 
-        $files = [
-            ...(ParsedFile::filesMatching(base_path('tests/Support/Seeding/*.php'))),
-            ...(ParsedFile::filesMatching(base_path('domain/*/tests/Fixtures/*FixtureCatalogue.php'))),
-        ];
+        $files = ParsedFile::filesMatching(base_path('tests/Support/Seeds*.php'));
 
         $declared = [];
 

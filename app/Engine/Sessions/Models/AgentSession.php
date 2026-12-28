@@ -58,6 +58,11 @@ final class AgentSession extends RootModel
     use BelongsToOneActor;
 
     /**
+     * Keeps whether a message came before or after the last turn within one second.
+     */
+    protected $dateFormat = 'Y-m-d H:i:s.u';
+
+    /**
      * @column driver_image \App\Engine\Options\ClearableOption<\App\Engine\Drivers\Data\DriverImageData>
      * @column driver class-string<\App\Engine\Drivers\Contracts\Driver>
      *

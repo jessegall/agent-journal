@@ -24,14 +24,6 @@ interface PublishedFileReader
     public function actorIdsWithVersionInUse(): array;
 
     /**
-     * The files of the agent's version in use; none without one.
-     *
-     * @param  string  $actorId
-     * @return list<PublishedFileData>
-     */
-    public function filesInUse(string $actorId): array;
-
-    /**
      * The files of the agent's version in use, read once; none before it has one.
      *
      * @param  string  $actorId

@@ -31,6 +31,7 @@ use Tests\Architecture\Validators\Architecture\RawReflectionScan;
 use Tests\Architecture\Validators\Architecture\RawSqlScan;
 use Tests\Architecture\Validators\Architecture\RequestServiceScan;
 use Tests\Architecture\Validators\Architecture\SharedCodeValidator;
+use Tests\Architecture\Validators\Architecture\SharedServiceValidator;
 use Tests\Architecture\Validators\Architecture\SilentMutationScan;
 use Tests\Architecture\Validators\Architecture\StateBehaviourScan;
 use Tests\Architecture\Validators\Architecture\StateEffectScan;
@@ -144,6 +145,7 @@ use Tests\Architecture\Validators\Data\ValueConstructorScan;
 use Tests\Architecture\Validators\Data\ValueRulesValidator;
 use Tests\Architecture\Validators\Data\WireArrayScan;
 use Tests\Architecture\Validators\Domains\AgentColumnValidator;
+use Tests\Architecture\Validators\Domains\AgentStartValidator;
 use Tests\Architecture\Validators\Domains\ApiCommandValidator;
 use Tests\Architecture\Validators\Domains\ApiMethodValidator;
 use Tests\Architecture\Validators\Domains\ApiModelReturnValidator;
@@ -448,6 +450,7 @@ final class CodeValidatorRegistry
         DockerImportValidator::class,
         CallScan::class,
         BindingRulesValidator::class,
+        SharedServiceValidator::class,
         ChildPageScan::class,
         ClosedHookPointScan::class,
         CommandTestRequestScan::class,
@@ -471,6 +474,7 @@ final class CodeValidatorRegistry
         EnvironmentVariableValidator::class,
         EventGroupValidator::class,
         EngineQueryValidator::class,
+        AgentStartValidator::class,
         RecordTypeNameValidator::class,
         RecordVerbValidator::class,
         ForeignUseValidator::class,

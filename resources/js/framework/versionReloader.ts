@@ -1,4 +1,5 @@
 import { ref } from "vue";
+import { translate } from "@shared/translate";
 import type { RouterHandlers, RouterMiddleware } from "./routerMiddleware";
 
 /**
@@ -17,22 +18,37 @@ const TYPING_MILLISECONDS = 5000;
 const KEPT_DRAFT = "[data-draft-kept]";
 
 /**
- * What a reload would lose besides typed text, such as a file that was added to a message.
+ * A field whose words only change what the page shows, such as a search or a filter.
+ */
+const SEARCH_FIELD = "[data-search-field], [data-menu-search], [type='search']";
+
+/**
+ * What a reload would lose besides typed text, such as a file the browser does not keep. Its value says what it is.
  */
 const UNSAVED = "[data-unsaved]";
+
+/**
+ * What says around a field what someone writes in it, such as a comment.
+ */
+const NAMED_FIELD = "[data-unsaved-name]";
+
+/**
+ * Something that is being sent and would start again after a reload, such as the files of a message.
+ */
+const ON_ITS_WAY = "[data-on-its-way]";
 
 type TextField = HTMLInputElement | HTMLTextAreaElement;
 
 /**
  * Loads the open page anew once the server runs another version. Inertia does so for a pressed link alone and drops the
  * answer of a background reload, so an open page would show its last values forever. A page with something a reload
- * loses, such as text typed in a form, waits until that is sent or cleared.
+ * loses, such as text typed in a form, waits until that is sent or cleared, and says what it is.
  */
 export class VersionReloader implements RouterMiddleware {
     /**
-     * Whether the page waits with loading the new version for what a reload would lose.
+     * What the page waits for with loading the new version, as a reload would lose it; null while it waits for nothing.
      */
-    readonly isWaiting = ref(false);
+    readonly unsaved = ref<string | null>(null);
 
     private isPlanned = false;
 
@@ -62,7 +78,7 @@ export class VersionReloader implements RouterMiddleware {
      * Whether the page holds something that leaving it would lose, such as a comment someone is writing.
      */
     holdsUnsaved(): boolean {
-        return this.hasTypedText() || document.querySelector(UNSAVED) !== null;
+        return this.whatIsUnsaved() !== null;
     }
 
     private noteTyped({ target }: Event): void {
@@ -79,9 +95,9 @@ export class VersionReloader implements RouterMiddleware {
     }
 
     private reloadOnceNothingIsLost(): void {
-        this.isWaiting.value = this.holdsUnsaved();
+        this.unsaved.value = this.whatIsUnsaved();
 
-        if (this.isWaiting.value || this.isTyping()) {
+        if (this.unsaved.value !== null || this.isBusy()) {
             window.setTimeout(() => this.reloadOnceNothingIsLost(), RETRY_MILLISECONDS);
         } else {
             this.isPlanned = false;
@@ -89,15 +105,40 @@ export class VersionReloader implements RouterMiddleware {
         }
     }
 
-    private isTyping(): boolean {
-        return Date.now() - this.lastTypedAt < TYPING_MILLISECONDS;
+    /**
+     * Whether someone types or sends something this very moment, which only takes a while longer.
+     */
+    private isBusy(): boolean {
+        const isTyping = Date.now() - this.lastTypedAt < TYPING_MILLISECONDS;
+
+        return isTyping || document.querySelector(ON_ITS_WAY) !== null;
     }
 
-    private hasTypedText(): boolean {
-        return [...this.typedFields].some(
-            (field) => field.isConnected && field.closest(KEPT_DRAFT) === null && textOf(field).trim() !== "",
-        );
+    private whatIsUnsaved(): string | null {
+        const field = [...this.typedFields].find(isUnsaved);
+
+        if (field !== undefined) return nameOf(field);
+
+        return document.querySelector<HTMLElement>(UNSAVED)?.dataset.unsaved ?? null;
     }
+}
+
+/**
+ * Whether a reload would lose what stands in the field.
+ */
+function isUnsaved(field: HTMLElement): boolean {
+    const isKept = field.closest(`${KEPT_DRAFT}, ${SEARCH_FIELD}`) !== null;
+
+    return field.isConnected && !isKept && textOf(field).trim() !== "";
+}
+
+/**
+ * What stands in the field, in the words of what is around it.
+ */
+function nameOf(field: HTMLElement): string {
+    const name = field.closest<HTMLElement>(NAMED_FIELD)?.dataset.unsavedName;
+
+    return name ?? translate("core.frontend.shell.app_update_bar.unsaved_text");
 }
 
 /**

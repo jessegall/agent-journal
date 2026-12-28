@@ -14,6 +14,7 @@ use App\Engine\Sessions\Resources\DriverRunHookCallResource;
 use App\Engine\Sessions\RunDeliveries;
 use Domain\Core\Agents\Contracts;
 use Domain\Core\Agents\InboxSubject;
+use Domain\Core\Agents\Models\AgentAssignment;
 use Domain\Core\Agents\Support\OutsiderReader;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
@@ -104,7 +105,29 @@ final readonly class TurnQuestionReader implements Contracts\TurnQuestionReader
         $isGiven = $givenMessageIds !== [];
 
         return Option::fromValue($questions->last())
-            ->filter(fn (MessageContract $question): bool => $isGiven || ! $this->outsiders->isIn($question->inboxId));
+            ->filter(fn (MessageContract $question): bool => $isGiven || ! $this->outsiders->isIn($question->inboxId))
+            ->filterNot($this->isWorkLine(?, $actorId));
+    }
+
+    /**
+     * Whether the message, which answers nothing, is what a child of the actor wrote on the way: it asks for nothing, so
+     * nothing answers it.
+     *
+     * @param  MessageContract  $message
+     * @param  string  $actorId
+     * @return bool
+     */
+    private function isWorkLine(MessageContract $message, string $actorId): bool
+    {
+        if ($message->requestsAnswer) {
+            return false;
+        }
+
+        return AgentAssignment::query()
+            ->forInbox($message->inboxId)
+            ->forChildActor($message->actorId)
+            ->forParentActor($actorId)
+            ->exists();
     }
 
     /**

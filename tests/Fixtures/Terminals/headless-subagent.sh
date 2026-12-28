@@ -16,6 +16,7 @@ mkdir -p "$JOURNAL_BUNDLE/lib/sign-ins" "$JOURNAL_BUNDLE/bin" "$folder/tools" "$
 : > "$JOURNAL_BUNDLE/lib/project-skills.sh"
 cp "$root/resources/terminal-drivers/codex/codex-config.toml" "$config/journal.toml"
 cp "$root/domain/Terminals/resources/terminal/lib/newest-script.sh" "$JOURNAL_BUNDLE/lib/"
+cp "$root/resources/terminal/lib/end-programs.sh" "$JOURNAL_BUNDLE/lib/"
 cp "$root/resources/terminal-drivers/codex/lib/sign-ins/codex.sh" "$JOURNAL_BUNDLE/lib/sign-ins/"
 
 cat > "$JOURNAL_BUNDLE/wait-for-work.sh" <<'MOCK'
@@ -39,7 +40,8 @@ MOCK
 printf '{"hooks":{"Stop":[{"hooks":[{"type":"command","command":"true"}]}]}}\n' > "$config/hooks.json"
 
 # The mock Codex gives the hash of the journal's hook and of one of the project, or with OLD_CODEX set of none. With
-# STUCK_CODEX set it neither answers nor ends, and with BROKEN_CODEX set it ends without reading or answering.
+# STUCK_CODEX set it neither answers nor ends, and with BROKEN_CODEX set it ends without reading or answering. With
+# SIGNED_OUT set to 1 it says that nobody is signed in.
 cat > "$folder/tools/codex" <<'MOCK'
 #!/bin/sh
 if [ "$1" = app-server ]; then
@@ -51,6 +53,7 @@ if [ "$1" = app-server ]; then
         '{"key":"/project/hooks.json:stop:0:0","source":"project","currentHash":"sha256:bb"}'
     exit
 fi
+[ "$1" != login ] || exit "${SIGNED_OUT:-0}"
 prompt=$(cat)
 settings=$(sed -e '/^\[/,$d' -e '/^$/d' "$CODEX_HOME/config.toml" | paste -sd ' ' -)
 printf '%s [%s] < %s\n' "$*" "$settings" "$prompt" >> "$CODEX_HOME/turns"

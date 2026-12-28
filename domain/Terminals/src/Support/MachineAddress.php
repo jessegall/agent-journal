@@ -22,6 +22,11 @@ use Symfony\Component\HttpKernel\Exception\ServiceUnavailableHttpException;
  */
 final readonly class MachineAddress
 {
+    /**
+     * The port the host opens unless another journal on the machine has it.
+     */
+    private const int FIRST_PORT = 54719;
+
     public function __construct(
         private MachineNetwork $network,
         private Filesystem $files,
@@ -95,6 +100,7 @@ final readonly class MachineAddress
 
         $report = json_decode($contents, true);
         $ip = data_get($report, 'ip');
+        $port = (int) data_get($report, 'port', self::FIRST_PORT);
         $name = data_get($report, 'name');
         $pin = data_get($report, 'pin');
         $reportedAt = data_get($report, 'reportedAt');
@@ -103,13 +109,13 @@ final readonly class MachineAddress
             throw $this->starting();
         }
 
-        $origin = "https://{$ip}:54719";
+        $origin = "https://{$ip}:{$port}";
 
         if (! is_string($name) || ! preg_match('/\A[a-z0-9-]{1,63}\.local\z/i', $name)) {
             return new MachineSite($origin, pin: new Some($pin), page: $this->pages->opened());
         }
 
-        return new MachineSite("https://{$name}:54719", new Some($origin), new Some($pin), $this->pages->opened());
+        return new MachineSite("https://{$name}:{$port}", new Some($origin), new Some($pin), $this->pages->opened());
     }
 
     /**

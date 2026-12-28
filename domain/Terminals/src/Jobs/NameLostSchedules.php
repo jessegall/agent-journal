@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Terminals\Jobs;
 
 use App\Engine\Bus\Contracts\Job;
-use Domain\Core\Agents\Dto\TextNotice;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Runners\TerminalAgentRunner;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -46,7 +45,7 @@ final readonly class NameLostSchedules implements Job, ShouldQueue
         $text = __('terminals.lost_schedules.text', ['prompts' => implode("\n", $lines)]);
 
         foreach (TerminalChat::findById($this->terminalChatId) as $chat) {
-            $runner->deliver(TextNotice::of($chat->agent_actor_id, $chat->inbox_id, $text));
+            $runner->deliverText($chat->agent_actor_id, $chat->inbox_id, $text);
         }
     }
 }

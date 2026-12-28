@@ -9,13 +9,13 @@ use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
 use Domain\Chat\Commands\ChatCommand;
 use Domain\Chat\Data\StartChatData;
-use Domain\Core\Agents\Data\StartedConversationData;
+use Domain\Chat\Data\StartedChatData;
 
 /**
  * Starts a chat between the user of the acting agent's chat and a new agent, with a first message of the acting agent,
  * which takes no further part in it.
  *
- * @extends ChatCommand<StartedConversationData>
+ * @extends ChatCommand<StartedChatData>
  */
 #[Atomic]
 final readonly class StartChatCommand extends ChatCommand implements AuthenticatedCommand

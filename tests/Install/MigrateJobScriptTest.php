@@ -19,9 +19,10 @@ final class MigrateJobScriptTest extends EngineTestCase
 {
     use RunsAgentScripts;
 
-    #[TestWith([0, ['migrate --force --isolated']], 'no table changes')]
-    #[TestWith([1, ['down', 'migrate --force --isolated', 'up']], 'a table changes')]
-    public function test_requests_wait_only_while_a_table_changes(int $status, array $commands): void
+    #[TestWith([0, 'yes', ['migrate --force --isolated']], 'no table changes')]
+    #[TestWith([1, 'no', ['down', 'migrate --force --isolated', 'up']], 'a table changes during installation')]
+    #[TestWith([1, 'yes', ['down', 'migrate --force --isolated']], 'a table changes during an update')]
+    public function test_requests_wait_for_pending_migrations(int $status, string $hold, array $commands): void
     {
         $folder = $this->scriptFolder();
 
@@ -32,7 +33,8 @@ final class MigrateJobScriptTest extends EngineTestCase
             SH);
 
         $script = base_path('installer/helm/journal/files/migrate.sh');
-        $run = Process::env($this->environmentIn($folder))->run(['sh', $script]);
+        $environment = $this->environmentIn($folder) + ['JOURNAL_HOLD_AFTER_MIGRATION' => $hold];
+        $run = Process::env($environment)->run(['sh', $script]);
 
         $this->assertTrue($run->successful(), $run->errorOutput());
         $this->assertSame($commands, File::lines("{$folder}/commands")->filter()->values()->all());
@@ -49,7 +51,8 @@ final class MigrateJobScriptTest extends EngineTestCase
             SH);
 
         $script = base_path('installer/helm/journal/files/migrate.sh');
-        $run = Process::env($this->environmentIn($folder))->run(['sh', $script]);
+        $environment = $this->environmentIn($folder) + ['JOURNAL_HOLD_AFTER_MIGRATION' => 'yes'];
+        $run = Process::env($environment)->run(['sh', $script]);
 
         $this->assertFalse($run->successful());
         $this->assertSame('up', File::lines("{$folder}/commands")->filter()->last());

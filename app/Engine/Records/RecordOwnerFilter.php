@@ -13,6 +13,7 @@ use App\Engine\Records\Attributes\ListedWithin;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
 use App\Engine\Records\Dto\Audience;
 use App\Engine\Records\Dto\OwnerChoice;
+use App\Engine\Records\Dto\OwnerFacts;
 use App\Engine\Records\Enums\OwnerGroup;
 use App\Engine\Records\Exceptions\ShareRefused;
 use App\Engine\Records\Models\RecordShare;
@@ -39,20 +40,21 @@ final readonly class RecordOwnerFilter
      * @param  Builder<*>  $query
      * @param  OwnerChoice  $owner
      * @param  string  $actorId
+     * @param  Option<OwnerFacts>  $facts
      * @return void
      */
-    public function limit(Builder $query, OwnerChoice $owner, string $actorId): void
+    public function limit(Builder $query, OwnerChoice $owner, string $actorId, Option $facts = new None()): void
     {
         $model = $this->reflectors->make($query->getModel()::class);
 
         foreach ($model->findAttribute(ListedByOwner::class) as $listed) {
-            $this->limitListed($query, $owner, $actorId, $listed);
+            $this->limitListed($query, $owner, $actorId, $listed, $facts);
         }
 
         foreach ($model->findAttribute(ListedWithin::class) as $inner) {
             $wholes = $inner->whole::query();
 
-            $this->limit($wholes, $owner, $actorId);
+            $this->limit($wholes, $owner, $actorId, $facts);
 
             $query->whereIn($query->qualifyColumn($inner->column), $wholes->select('id'));
         }
@@ -65,10 +67,16 @@ final readonly class RecordOwnerFilter
      * @param  OwnerChoice  $owner
      * @param  string  $actorId
      * @param  ListedByOwner  $listed
+     * @param  Option<OwnerFacts>  $facts
      * @return void
      */
-    private function limitListed(Builder $query, OwnerChoice $owner, string $actorId, ListedByOwner $listed): void
-    {
+    private function limitListed(
+        Builder $query,
+        OwnerChoice $owner,
+        string $actorId,
+        ListedByOwner $listed,
+        Option $facts = new None(),
+    ): void {
         $column = $query->qualifyColumn($listed->column);
 
         foreach ($owner->actorId as $ownerId) {
@@ -77,10 +85,13 @@ final readonly class RecordOwnerFilter
             return;
         }
 
+        $owners = $facts->getOrCall(fn (): OwnerFacts => $this->factsFor($owner, $actorId, $listed->isPassedDown));
+        $actorIds = $owners->actorIds($listed->isPassedDown);
+
         match ($owner->group) {
-            OwnerGroup::Mine => $this->keepFoundBy($query, $column, $actorId, $listed->isPassedDown),
-            OwnerGroup::StartedAgents => $query->whereIn($column, $this->startedAgents->idsBelow($actorId)),
-            OwnerGroup::Other => self::leaveOut($query, $column, $this->ownerIdsFor($actorId, $listed->isPassedDown)),
+            OwnerGroup::Mine => self::keepFoundBy($query, $column, $owners, $listed->isPassedDown),
+            OwnerGroup::StartedAgents => $query->whereIn($column, $owners->startedIds),
+            OwnerGroup::Other => self::leaveOut($query, $column, $actorIds),
             OwnerGroup::Project, OwnerGroup::All => $query,
         };
     }
@@ -91,14 +102,14 @@ final readonly class RecordOwnerFilter
      *
      * @param  Builder<*>  $query
      * @param  string  $column
-     * @param  string  $actorId
+     * @param  OwnerFacts  $owners
      * @param  bool  $isPassedDown
      * @return void
      */
-    private function keepFoundBy(Builder $query, string $column, string $actorId, bool $isPassedDown): void
+    private static function keepFoundBy(Builder $query, string $column, OwnerFacts $owners, bool $isPassedDown): void
     {
-        $actorIds = $this->ownerIdsFor($actorId, $isPassedDown);
-        $audiences = $this->audiencesFor($actorId, $isPassedDown);
+        $actorIds = $owners->actorIds($isPassedDown);
+        $audiences = $owners->audiences($isPassedDown);
         $shared = RecordShare::query()->recordIdsWithAny($query->getModel()->getMorphClass(), $audiences);
         $users = User::query()->select('id');
 
@@ -109,40 +120,28 @@ final readonly class RecordOwnerFilter
     }
 
     /**
-     * The actors whose records count as those of the actor: itself, the agents below it, and those above it for records
-     * that are passed down.
-     *
-     * @param  string  $actorId
-     * @param  bool  $isPassedDown
-     * @return non-empty-list<string>
+     * The ownership facts shared by queries that look for the same owners.
      */
-    private function ownerIdsFor(string $actorId, bool $isPassedDown): array
+    public function factsFor(OwnerChoice $owner, string $actorId, bool $isPassedDown = true): OwnerFacts
     {
-        $aboveIds = $isPassedDown ? $this->startedAgents->idsAbove($actorId) : [];
+        $actorAudience = Audience::ofActor($actorId);
 
-        return [$actorId, ...$this->startedAgents->idsBelow($actorId), ...$aboveIds];
-    }
-
-    /**
-     * What the actor belongs to, and what the agents above it belong to for records that are passed down.
-     *
-     * @param  string  $actorId
-     * @param  bool  $isPassedDown
-     * @return non-empty-list<Audience>
-     */
-    private function audiencesFor(string $actorId, bool $isPassedDown): array
-    {
-        $audiences = $this->audiences->audiencesOf($actorId);
-
-        if (! $isPassedDown) {
-            return $audiences;
+        if ($owner->actorId->isDefined() || $owner->group->isOneOf(OwnerGroup::Project, OwnerGroup::All)) {
+            return new OwnerFacts($actorId, [], [], [$actorAudience], []);
         }
 
-        foreach ($this->startedAgents->idsAbove($actorId) as $aboveId) {
-            array_push($audiences, ...$this->audiences->audiencesOf($aboveId));
+        $startedIds = $this->startedAgents->idsBelow($actorId);
+        $includesAbove = $isPassedDown && $owner->group->isNot(OwnerGroup::StartedAgents);
+        $aboveIds = $includesAbove ? $this->startedAgents->idsAbove($actorId) : [];
+
+        if ($owner->group->isNot(OwnerGroup::Mine)) {
+            return new OwnerFacts($actorId, $startedIds, $aboveIds, [$actorAudience], []);
         }
 
-        return $audiences;
+        $ownAudiences = $this->audiences->audiencesOf($actorId);
+        $inherited = array_map($this->audiences->audiencesOf(...), $aboveIds);
+
+        return new OwnerFacts($actorId, $startedIds, $aboveIds, $ownAudiences, array_merge(...$inherited));
     }
 
     /**
@@ -166,7 +165,7 @@ final readonly class RecordOwnerFilter
             return;
         }
 
-        $ownerIds = $this->ownerIdsFor($actor->actorId(), isPassedDown: false);
+        $ownerIds = [$actor->actorId(), ...$this->startedAgents->idsBelow($actor->actorId())];
         $isOwned = $query->whereIn($listed->column, $ownerIds)->exists();
 
         if (! $isOwned) {

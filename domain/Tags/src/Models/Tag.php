@@ -63,6 +63,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> forActorIds(list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> forRecord(\App\Engine\Records\RecordReference $record)
  * @method static \App\Engine\Domains\ModelQuery<static> hiddenFrom(\App\Engine\Actors\Contracts\Actor $viewer)
  * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
@@ -137,9 +138,7 @@ final class Tag extends RootModel implements ActionableRecord, PrivateRecord, Re
      */
     public function putOn(array $records, Actor $actor): void
     {
-        foreach ($records as $record) {
-            $this->createTaggedRecord($actor, $record);
-        }
+        TaggedRecord::createFor($this, $actor, $records);
 
         $this->raise(new RecordsTagged($this->id));
     }

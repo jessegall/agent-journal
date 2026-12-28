@@ -8,11 +8,13 @@ use App\Drivers\Codex\CodexAccountProvider;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Drivers\Accounts\Models\Account;
+use App\Engine\Options\Some;
 use App\Mcp\JournalServer;
 use Domain\Chat\Commands\StartChat\StartChatCommand;
 use Domain\Chat\Mcp\Tools\StartChatTool;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Data\StartedConversationData;
+use Domain\Core\Agents\Dto\OnServer;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Tests\Support\Attributes\TestSubject;
@@ -83,13 +85,14 @@ final class StartChatTest extends EngineTestCase
      */
     private function conversation(): StartedConversationData
     {
-        return $this->domain(AgentsApi::class)->startConversation(
-            $this->codexAccount('Work'),
-            label: 'Talk',
-            driver: new CodexAccountProvider()->agentDriver(),
-            model: 'gpt-6-luna',
-            effort: 'high',
-        );
+        return $this->domain(AgentsApi::class)->start(
+            new OnServer(),
+            new CodexAccountProvider(),
+            'gpt-6-luna',
+            'high',
+            'Talk',
+            new Some($this->codexAccount('Work')),
+        )->conversation();
     }
 
     /**

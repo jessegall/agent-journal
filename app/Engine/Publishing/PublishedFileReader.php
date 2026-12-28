@@ -41,15 +41,6 @@ final readonly class PublishedFileReader implements Contracts\PublishedFileReade
      * {@inheritDoc}
      */
     #[Override]
-    public function filesInUse(string $actorId): array
-    {
-        return $this->publicationOf($actorId)->map(self::filesInUseOf(...))->getOrElse([]);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
     public function snapshotInUse(string $actorId): Option
     {
         return $this->publicationOf($actorId)->flatMap(self::snapshotOf(...));
@@ -100,17 +91,6 @@ final readonly class PublishedFileReader implements Contracts\PublishedFileReade
             "publication:{$actorId}",
             static fn (): Option => AgentPublication::query()->forActor($actorId)->option(),
         );
-    }
-
-    /**
-     * The files of the publication's version in use.
-     *
-     * @param  AgentPublication  $publication
-     * @return list<PublishedFileData>
-     */
-    private static function filesInUseOf(AgentPublication $publication): array
-    {
-        return $publication->filesInUse();
     }
 
     /**

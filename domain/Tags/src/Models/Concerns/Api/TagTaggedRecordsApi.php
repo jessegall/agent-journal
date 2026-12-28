@@ -4,10 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Tags\Models\Concerns\Api;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Attributes\Generated;
 use App\Engine\Options\Option;
-use App\Engine\Records\RecordReference;
 use Domain\Tags\Models\TaggedRecord;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -96,15 +94,5 @@ trait TagTaggedRecordsApi
     public function countTaggedRecords(): int
     {
         return $this->taggedRecords()->count();
-    }
-
-    /**
-     * Creates a tagged record of the record, with the record as its parent.
-     *
-     * @return TaggedRecord
-     */
-    protected function createTaggedRecord(Actor $actor, RecordReference $record): TaggedRecord
-    {
-        return TaggedRecord::create($this, $actor, $record);
     }
 }

@@ -1,4 +1,4 @@
-{{- if has .Values.stage (list "schema" "beside" "update") }}
+{{- if has .Values.stage (list "schema" "beside") }}
 apiVersion: batch/v1
 kind: Job
 metadata:
@@ -27,6 +27,8 @@ spec:
           imagePullPolicy: {{ .Values.pullPolicy }}
           command: ["sh", "-c", {{ .Files.Get "files/migrate.sh" | quote }}]
           {{- include "journal.php" . | nindent 10 }}
+            - name: JOURNAL_HOLD_AFTER_MIGRATION
+              value: {{ ternary "yes" "no" (eq .Values.stage "beside") | quote }}
             # The migrator, which alone may change tables, over the runtime role the other services use.
             - name: DB_USERNAME
               valueFrom:

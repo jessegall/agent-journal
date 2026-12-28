@@ -24,6 +24,10 @@ final readonly class ListenEventHandler extends StateStackHandler
      */
     public function handle(ListenEventCommand $command, Actor $actor): Generator
     {
+        if ($command->restoresRoots) {
+            yield from $this->restoreRoots($actor);
+        }
+
         $method = 'on'.Reflector::of($command->event)->shortName();
 
         $result = yield from $this->walkStack($actor, $method, $command->event);

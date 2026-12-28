@@ -18,14 +18,16 @@ trait FindsPluginRun
      * The run, as long as the actor may read it now.
      *
      * @param  Request  $request
+     * @param  list<string>  $columns
      * @return Option<PluginCheckRun>
      */
-    private function runIn(Request $request): Option
+    private function runIn(Request $request, array $columns = ['*']): Option
     {
         $plugin = Plugin::query()->whereKey($request->string('plugin')->toString());
 
         return PluginCheckRun::queryUnder($plugin)
             ->whereKey($request->string('run')->toString())
+            ->select($columns)
             ->option()
             ->filter($this->allows(...));
     }

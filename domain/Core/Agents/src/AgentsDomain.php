@@ -21,6 +21,7 @@ use App\Engine\Drivers\Events\AgentContainerStarted;
 use App\Engine\Health\Events\HealthAlertShown;
 use App\Engine\Records\Events\RecordShared;
 use App\Engine\Records\Events\RecordTransferred;
+use App\Engine\RequestLog\Queries\Events\SlowQueryFound;
 use App\Engine\Sessions\CompactionWindowReader;
 use App\Engine\Sessions\Events\DriverImageBuildFailed;
 use App\Engine\Sessions\Events\DriverRunCutOff;
@@ -63,7 +64,6 @@ use Domain\Core\Agents\Commands\ReportStoppedWork\ReportStoppedWorkCommand;
 use Domain\Core\Agents\Commands\ResumeTurnDelivery\ResumeTurnDeliveryCommand;
 use Domain\Core\Agents\Commands\RetireAgent\RetireAgentCommand;
 use Domain\Core\Agents\Commands\StartAgent\StartAgentCommand;
-use Domain\Core\Agents\Commands\StartConversation\StartConversationCommand;
 use Domain\Core\Agents\Commands\StartWithNotice\StartWithNoticeCommand;
 use Domain\Core\Agents\Commands\StopAgentProcesses\StopAgentProcessesCommand;
 use Domain\Core\Agents\Commands\SwitchAgentAccount\SwitchAgentAccountCommand;
@@ -109,6 +109,7 @@ use Domain\Core\Agents\Listeners\MoveAgentsWithoutAccount;
 use Domain\Core\Agents\Listeners\NoticeHealthAlert;
 use Domain\Core\Agents\Listeners\NoticeProcessLine;
 use Domain\Core\Agents\Listeners\NoticeSharedRecord;
+use Domain\Core\Agents\Listeners\NoticeSlowQuery;
 use Domain\Core\Agents\Listeners\ObserveNativeAgent;
 use Domain\Core\Agents\Listeners\ReachStartOfDriver;
 use Domain\Core\Agents\Listeners\RecordAssignmentMessage;
@@ -193,7 +194,6 @@ use Override;
         CleanUpFreeAgentsCommand::class,
         CreateAgentCommand::class,
         StartAgentCommand::class,
-        StartConversationCommand::class,
         UpdateAgentCommand::class,
         DeleteAgentCommand::class,
         InterruptQuietAgentCommand::class,
@@ -370,6 +370,7 @@ final readonly class AgentsDomain implements Domain
             RecordShared::class => [NoticeSharedRecord::class],
             RecordTransferred::class => [NoticeSharedRecord::class],
             ShellClassificationCreated::class => [RenewQuestionedCards::class],
+            SlowQueryFound::class => [NoticeSlowQuery::class],
         ];
     }
 

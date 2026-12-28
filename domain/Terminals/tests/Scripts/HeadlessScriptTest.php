@@ -9,6 +9,7 @@ use Domain\Terminals\Tests\Support\BundlesWaiter;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\MockServer;
@@ -282,6 +283,22 @@ final class HeadlessScriptTest extends EngineTestCase
             $result->output(),
             $result->errorOutput(),
         );
+    }
+
+    #[TimeLimit(30, 'the script looks once a second, as it does for real')]
+    #[TestWith(['1', 'failure=launcher.signed_out_there'])]
+    #[TestWith(['0', 'failure=Not signed in.'])]
+    public function test_a_failed_turn_on_a_connected_machine_says_whether_nobody_is_signed_in_there(
+        string $signedOut,
+        string $failure,
+    ): void {
+        $turns = $this->turnsOfChild([
+            'AFTER' => 'failure',
+            'JOURNAL_MACHINE_RUN' => sys_get_temp_dir().'/machine-run-'.Str::random(8),
+            'SIGNED_OUT' => $signedOut,
+        ]);
+
+        $this->assertSame($failure, array_last($turns));
     }
 
     /**

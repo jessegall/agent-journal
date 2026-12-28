@@ -20,6 +20,27 @@ export function turnToJoin<Turn extends EntryGroup>(turns: readonly Turn[], entr
     return isGroupedWith(last.entry, entry) ? last : undefined;
 }
 
+/** The cards of the turn that stand in the chat itself, looked for once in each turn. */
+export const cardsIn = keptPerTurn((turn) => turn.marks.filter(standsInChat));
+
+/** What the children and the agent wrote each other in the turn, looked for once in each turn. */
+export const workMessagesIn = keptPerTurn((turn) =>
+    turn.marks.filter((mark): mark is WorkMessageEntryData => mark.type === "work-message"),
+);
+
+/** The answer about a turn, kept for as long as the turn is the same object. */
+function keptPerTurn<Answer>(answerOf: (turn: EntryGroup) => Answer): (turn: EntryGroup) => Answer {
+    const kept = new WeakMap<EntryGroup, Answer>();
+
+    return (turn) => {
+        const known = kept.get(turn) ?? answerOf(turn);
+
+        kept.set(turn, known);
+
+        return known;
+    };
+}
+
 export function isStep(entry: ChatEntry): entry is ChatMarkEntryData {
     return entry.type === "mark" && !entry.search && !entry.isBoundary && !entry.isInline;
 }

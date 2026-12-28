@@ -11,8 +11,8 @@ use App\Engine\Records\RecordReference;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Contracts\ChatApi;
 use Domain\Chat\Contracts\NewAgentSetup;
-use Domain\Core\Agents\Data\StartedConversationData;
 use Domain\Plugins\Contracts\ReviewChatStarter;
+use Domain\Plugins\Data\ReviewChatData;
 use Domain\Plugins\Data\ReviewConsentData;
 use Domain\Plugins\Models\PluginCheckRun;
 use Domain\Profiles\Contracts\ProfilesApi;
@@ -37,8 +37,8 @@ final readonly class JournalReviewChatStarter implements NewAgentSetup, ReviewCh
         ReviewConsentData $consent,
         string $label,
         string $message,
-    ): StartedConversationData {
-        return $this->chats->createChat(
+    ): ReviewChatData {
+        $chat = $this->chats->createChat(
             $consent->accountId,
             $label,
             $consent->model,
@@ -47,6 +47,11 @@ final readonly class JournalReviewChatStarter implements NewAgentSetup, ReviewCh
             setup: new Some($this),
             message: new Some($message),
         );
+
+        return ReviewChatData::from([
+            'agentActorId' => $chat->agentActorId,
+            'inboxId' => $chat->inbox->id,
+        ]);
     }
 
     /**

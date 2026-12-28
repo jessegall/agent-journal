@@ -133,6 +133,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> endedLastFirstWithAndWithoutName()
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> forActorIds(list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> forDriverCalls(string $runId, list<string> $driverCallIds)
  * @method static \App\Engine\Domains\ModelQuery<static> forRun(string $runId, string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forWork(\App\Engine\Records\RecordReference $work)

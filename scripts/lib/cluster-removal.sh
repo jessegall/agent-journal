@@ -13,8 +13,7 @@ load_cluster_libraries() {
 
 # Removes the journal's namespace with everything it holds, its volumes too, and the images it ran.
 remove_cluster_journal() {
-    local folder=$1 context namespace registry address
-    read_cluster_settings
+    local folder=$1
     mkdir -p .update
     connect_to_cluster "$folder" "$folder/.update" || return 1
     kubectl delete namespace "$namespace" --ignore-not-found --timeout=10m
@@ -24,9 +23,8 @@ remove_cluster_journal() {
 
 # Removes the journal's volumes, with the database, the logins and the agents' work, and starts it anew on empty ones.
 reset_cluster_journal() {
-    local folder=$1 context namespace registry address values stage commit INSTALL_WORK=$1/.update
+    local folder=$1 values stage commit INSTALL_WORK=$1/.update
     commit=$(cat .installed-commit)
-    read_cluster_settings
     mkdir -p "$INSTALL_WORK"
     connect_to_cluster "$folder" "$INSTALL_WORK" || return 1
     PATH=$(add_tools "$(provide_jq "$INSTALL_WORK")")

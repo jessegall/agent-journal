@@ -7,23 +7,26 @@ use App\Engine\Options\Option;
 use App\Http\Middleware\ActAsSignedInUser;
 use App\Http\Middleware\HoldRequestsDuringUpdate;
 use App\Http\Middleware\InertiaMiddleware;
+use App\Http\Middleware\KeepOwnCookies;
 use App\Http\Middleware\KeepSensitiveResponsesPrivate;
 use App\Http\Middleware\LimitActionResponse;
 use App\Http\Middleware\LoadChildPage;
+use App\Http\Middleware\PreventForgedRequests;
 use App\Http\Middleware\RecordActorSign;
 use App\Http\Middleware\RequestQueryRecorder;
 use App\Http\Middleware\ResumeUnfinishedSetup;
 use App\Http\Middleware\SecurityHeaderMiddleware;
 use App\Http\Middleware\ServedRequestRecorder;
 use App\Http\Middleware\StartSession;
-use App\Http\Responses\FieldLabeller;
 use App\Http\Responses\DriverFailureResponder;
+use App\Http\Responses\FieldLabeller;
 use App\Http\Responses\NotFoundResponder;
 use App\Http\Responses\RefusalResponder;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Foundation\Http\Middleware\ConvertEmptyStringsToNull;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Foundation\Http\Middleware\PreventRequestsDuringMaintenance;
 use Illuminate\Foundation\Http\Middleware\TrimStrings;
 use Illuminate\Http\Request;
@@ -71,9 +74,12 @@ return Application::configure(basePath: dirname(__DIR__))
                 ServedRequestRecorder::class,
                 KeepSensitiveResponsesPrivate::class,
             ],
-            prepend: [TrimStrings::class, ConvertEmptyStringsToNull::class],
-            // Laravel's own saves the whole session after every request, also after a slow read.
-            replace: [Session\Middleware\StartSession::class => StartSession::class],
+            prepend: [KeepOwnCookies::class, TrimStrings::class, ConvertEmptyStringsToNull::class],
+            replace: [
+                // Laravel's own saves the whole session after every request, also after a slow read.
+                Session\Middleware\StartSession::class => StartSession::class,
+                PreventRequestForgery::class => PreventForgedRequests::class,
+            ],
         );
     })
     ->withExceptions(function (Exceptions $exceptions): void {

@@ -9,7 +9,6 @@ use App\Engine\Domains\ActorIds;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\DriverRunFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
-use Domain\Core\Agents\Dto\TextNotice;
 use Domain\Terminals\Dto\ComposeProject;
 use Domain\Terminals\Models\TerminalChat;
 use Illuminate\Contracts\Cache\Repository;
@@ -103,6 +102,6 @@ final readonly class ContainerNotices
      */
     private function hold(TerminalChat $chat, string $text): void
     {
-        $this->agents->holdNotice(TextNotice::of($chat->agent_actor_id, $chat->inbox_id, $text));
+        $this->agents->holdText($chat->agent_actor_id, $chat->inbox_id, $text);
     }
 }

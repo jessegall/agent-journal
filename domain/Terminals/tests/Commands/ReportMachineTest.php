@@ -96,12 +96,12 @@ final class ReportMachineTest extends EngineTestCase
         $started = $this->asActor($parent->actorId, fn () => $this->dispatch($start));
         $agents = $this->domain(AgentsApi::class);
         $parentAgent = $agents->findFirst(AgentFilters::forActors($parent->actorId))->get();
-        $childAgent = $agents->findFirst(AgentFilters::forActors($started->agentActorId))->get();
+        $childAgent = $agents->findFirst(AgentFilters::forActors($started->agent->actorId))->get();
         $digest = hash('sha256', 'Read the project');
         $this->asActor($parent->actorId, fn () => $agents->assign(
             $parentAgent->id,
             $childAgent->id,
-            $started->inbox->id,
+            $started->conversation()->inbox->id,
             'Read the project',
             InboxSubject::of('7'),
             $digest,
@@ -127,10 +127,10 @@ final class ReportMachineTest extends EngineTestCase
 
         $this->assertSame(0, $this->dispatch($this->poll($machine))->room->agents);
         $messages = $this->domain(InboxesApi::class)->findMessages(
-            MessageFilters::inInbox($started->inbox->id),
+            MessageFilters::inInbox($started->conversation()->inbox->id),
             new MessageHeaders(),
         );
-        $this->assertCount(1, $messages->where('actorId', $started->agentActorId));
+        $this->assertCount(1, $messages->where('actorId', $started->agent->actorId));
     }
 
     #[WritesRecords('Completion of file preparation for a reserved machine run')]

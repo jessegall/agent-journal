@@ -29,15 +29,6 @@ final readonly class PluginProposalCard extends RecordCard
      * {@inheritDoc}
      */
     #[Override]
-    public function isWaiting(string $recordId): bool
-    {
-        return PluginProposal::query()->whereKey($recordId)->waiting()->exists();
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
     public function cardsOf(array $recordIds): array
     {
         return $this->proposals->cardsOf($recordIds);

@@ -10,6 +10,7 @@ use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Events\DriverRunStopRequested;
 use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\States\Enums\HookType;
+use Domain\Chat\Broadcasts\ChatAgentBarShown;
 use Domain\Chat\Broadcasts\ChatAgentTextShown;
 use Domain\Chat\Broadcasts\ChatAgentTurnShown;
 use Domain\Chat\Listeners\ShowAgentText;
@@ -17,11 +18,15 @@ use Domain\Chat\Listeners\ShowAgentTurn;
 use Domain\Chat\Support\ChatMemberCache;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Core\Agents\Dto\StartObservation;
+use Domain\Core\Agents\Enums\RestingStatus;
 use Domain\Core\Agents\Enums\StartCause;
 use Domain\Core\Agents\InboxSubject;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Agents\Tests\Support\SeedsStarts;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\URL;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\CountsDatabaseQueries;
@@ -31,6 +36,7 @@ use Tests\Support\EngineTestCase;
 final class ShowAgentTurnTest extends EngineTestCase
 {
     use CountsDatabaseQueries;
+    use SeedsAccounts;
     use SeedsInbox;
     use SeedsStarts;
     use SeedsToolCalls;
@@ -125,6 +131,32 @@ final class ShowAgentTurnTest extends EngineTestCase
             ->map(static fn (array $sent): bool => $sent[0]->turn->isThinking);
 
         $this->assertSame([false, true], $isThinking->values()->all());
+    }
+
+    public function test_the_end_of_a_turn_brings_the_bar_first_and_it_says_not_that_the_agent_starts(): void
+    {
+        Queue::fake();
+
+        $owner = $this->actor();
+        $agent = $this->agentActor();
+        $chatId = $this->openInbox('Talk', [$owner, $agent])->id;
+        $inboxes = $this->domain(InboxesApi::class);
+        $message = $inboxes->send($chatId, 'Did it pass?');
+        $listeners = $this->get("/chats/{$chatId}")->viewData('page')['liveProps']['agentBar']['listeners'];
+        $runId = $this->startChatRun($agent, $chatId);
+
+        $this->asActor($agent, static fn () => $inboxes->read([$chatId], [$message->id => $message->version]));
+
+        Event::fake([ChatAgentBarShown::class, ChatAgentTurnShown::class]);
+
+        $this->dispatch(new EndDriverRunCommand($runId));
+
+        [$bar, $turn] = [Event::dispatched(ChatAgentBarShown::class), Event::dispatched(ChatAgentTurnShown::class)];
+        $shown = $bar->sole()[0];
+
+        $this->assertNotSame(RestingStatus::Starting->label(), $shown->bar->restingLabel);
+        $this->assertTrue($turn->sole()[0]->turn->isOver());
+        $this->assertContains('.'.$shown->broadcastAs(), array_merge(...array_column($listeners, 'events')));
     }
 
     public function test_the_viewers_are_told_when_the_start_is_over_and_the_agent_works(): void

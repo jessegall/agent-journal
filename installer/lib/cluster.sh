@@ -234,9 +234,10 @@ clear_stopped_stage() {
 # Installs one stage of the chart and waits until its pods run and its jobs finished.
 install_chart_stage() {
     local chart=$1 namespace=$2 values=$3 stage=$4
+    shift 4
     clear_stopped_stage "$namespace"
     helm upgrade --install journal "$chart" --namespace "$namespace" --values "$values" --set-string "stage=$stage" \
-        --wait --wait-for-jobs --timeout 20m
+        "$@" --wait --wait-for-jobs --timeout 20m
 }
 
 # The address of the first node, where the journal answers on its node port without a domain.

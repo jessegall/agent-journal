@@ -6,6 +6,7 @@ namespace App\Http\Live;
 
 use App\Engine\Data\JournalDto;
 use Inertia\LiveProp;
+use Inertia\OnceProp;
 
 /**
  * What an action of a page changed: the event groups it raised, by the names the live props listen for.
@@ -21,7 +22,7 @@ final class PageChange extends JournalDto
      * Whether the action changed something the value is read again for. One with no events now may have lost them by
      * the action, such as the list whose last record it took away.
      */
-    public function reach(LiveProp $value): bool
+    public function reach(LiveProp|OnceProp $value): bool
     {
         if (! $value->isLive()) {
             return true;

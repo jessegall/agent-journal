@@ -12,7 +12,6 @@ use Domain\Chat\Contracts\RecordCard;
 use Domain\Integrations\Data\IntegrationProposalCardData;
 use Domain\Integrations\Events\IntegrationProposalEvent;
 use Domain\Integrations\Models\IntegrationProposal;
-use Override;
 
 /**
  * The card of an integration an agent proposes, with the buttons that review and deny it.
@@ -20,11 +19,4 @@ use Override;
 #[RequiresOptionalDomain(ChatDomain::class)]
 #[ReloadSignal(IntegrationProposalEvent::class)]
 #[CardOf(IntegrationProposal::class, IntegrationProposalCardData::class, showsOnlyWhereMarked: true)]
-final readonly class IntegrationProposalCard extends RecordCard
-{
-    #[Override]
-    public function isWaiting(string $recordId): bool
-    {
-        return IntegrationProposal::query()->whereKey($recordId)->waiting()->exists();
-    }
-}
+final readonly class IntegrationProposalCard extends RecordCard {}

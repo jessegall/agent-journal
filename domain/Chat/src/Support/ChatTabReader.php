@@ -41,6 +41,7 @@ final readonly class ChatTabReader
 
     public function __construct(
         private InboxesApi $inboxes,
+        private BrowserChats $browser,
         private ChatAgentMarkReader $agentMarks,
         private WaitingChatReader $waiting,
         private ChatNoticeReader $notices,
@@ -54,14 +55,14 @@ final readonly class ChatTabReader
      */
     public function tabsWithNewChat(Actor $actor): array
     {
-        $inboxes = $this->inboxes->findMany(self::withTabFacts(InboxFilters::shownTo($actor), $actor))->values();
+        $inboxes = $this->browser->openOf($actor, self::withTabFacts(?, $actor));
 
         return [...$this->tabsFrom($actor, $inboxes), ChatTabData::ofNewChat()];
     }
 
     /**
-     * The chats the actor has open, as the chat page's tabs: every one whose tab it did not close, in the order of their
-     * tab positions, which only moving a tab changes, with the open chat always among them.
+     * The chats the actor has open in this browser, as the chat page's tabs: every one whose tab it did not close, in the
+     * order of their tab positions, which only moving a tab changes, with the open chat always among them.
      *
      * @param  Actor  $actor
      * @param  string  $openInboxId
@@ -71,9 +72,10 @@ final readonly class ChatTabReader
     {
         $open = $this->inboxes->findMany(InboxFilters::forActor($actor)->withMembers()->only($openInboxId))->values();
 
-        $shown = self::withTabFacts(InboxFilters::shownTo($actor), $actor)->except($openInboxId);
+        $others = $this->browser->openOf($actor, self::withTabFacts(?, $actor))
+            ->reject(static fn (InboxContract $chat): bool => $chat->id === $openInboxId);
 
-        $inboxes = new Collection([...$open, ...$this->inboxes->findMany($shown)->values()]);
+        $inboxes = new Collection([...$open, ...$others]);
 
         return $this->tabsFrom($actor, $inboxes, new Some($openInboxId));
     }

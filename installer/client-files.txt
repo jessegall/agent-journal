@@ -5,7 +5,7 @@ browser/open-page.json	resources/terminal/browser/open-page.json
 chat-values.jq	domain/Terminals/resources/terminal/chat-values.jq
 claude-channel.json	resources/terminal-drivers/claude/claude-channel.json
 claude-context-usage.jq	app/Drivers/Claude/resources/context-usage.jq
-claude-hook-facts.sh	app/Drivers/Claude/resources/hook-facts.sh
+claude-hook-facts.sh	app/Drivers/Claude/resources/lib/hook-facts.sh
 claude-journal-command.md	resources/terminal-drivers/claude/claude-journal-command.md
 claude-mcp.json	resources/terminal-drivers/claude/claude-mcp.json
 claude-session-item.jq	resources/terminal-drivers/claude/claude-session-item.jq

@@ -37,6 +37,20 @@ final readonly class MessageFilters extends ResourceFilters
     }
 
     /**
+     * The last messages of each selection, at most this many of each.
+     *
+     * @param  non-empty-list<self>  $selections
+     * @param  int  $most
+     * @return self
+     */
+    public static function lastOfEach(array $selections, int $most): self
+    {
+        return self::all()->whereBounded(
+            static fn (ModelQuery $query): ModelQuery => $query->lastOfEach($selections, $most),
+        );
+    }
+
+    /**
      * Keeps the messages of the inboxes the actor is a member of.
      */
     public function forActor(Actor $actor): self
@@ -164,6 +178,14 @@ final readonly class MessageFilters extends ResourceFilters
     public function before(ChronologicalPosition $position): self
     {
         return $this->where(static fn (ModelQuery $query): ModelQuery => $query->writtenBefore($position));
+    }
+
+    /**
+     * Keeps the message at the position and those after it.
+     */
+    public function from(ChronologicalPosition $position): self
+    {
+        return $this->where(static fn (ModelQuery $query): ModelQuery => $query->writtenFromPosition($position));
     }
 
     /**

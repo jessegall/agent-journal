@@ -33,7 +33,23 @@ final readonly class SharedInboxResolver
      * The id of the named inbox, or of the newest one the acting actor has with the named recipient alone, made when
      * they have none; refused for the actor itself.
      */
-    public function inboxIdOf(string $recipient): string
+    public function inboxIdOf(string|Actor $recipient): string
+    {
+        if (is_string($recipient)) {
+            return $this->inboxIdNamed($recipient);
+        }
+
+        $sender = $this->current->actor();
+
+        $this->assertRecipient($sender, $recipient->actorId());
+
+        return $this->inboxIdBetween($sender, $recipient);
+    }
+
+    /**
+     * The inbox of the address, which can name an inbox directly or the actor who gets the message.
+     */
+    private function inboxIdNamed(string $recipient): string
     {
         $inboxId = $this->types->idOf(Inbox::class, $recipient);
 
@@ -42,7 +58,11 @@ final readonly class SharedInboxResolver
         }
 
         $actor = $this->current->actor();
-        $other = $this->recipientOf($recipient, $actor);
+        $recipientId = $this->types->actorIdOf($recipient);
+
+        $this->assertRecipient($actor, $recipientId);
+
+        $other = $this->actors->actorOf($recipientId);
 
         return $this->inboxIdBetween($actor, $other);
     }
@@ -75,18 +95,14 @@ final readonly class SharedInboxResolver
     }
 
     /**
-     * The actor the recipient names; refused when that is the sender, or an agent of another user.
+     * Refuses sending to oneself or to an agent of another user.
      */
-    private function recipientOf(string $recipient, Actor $sender): Actor
+    private function assertRecipient(Actor $sender, string $recipientId): void
     {
-        $recipientId = $this->types->actorIdOf($recipient);
-
         if ($recipientId === $sender->actorId()) {
             throw InboxRefused::messageToOneself();
         }
 
         $this->workers->assertOpenTo($sender, $recipientId);
-
-        return $this->actors->actorOf($recipientId);
     }
 }

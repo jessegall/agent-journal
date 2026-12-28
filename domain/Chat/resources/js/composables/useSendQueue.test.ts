@@ -5,13 +5,20 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 type Submission = {
     values: unknown;
-    options: { onSuccess: () => void; onFinish: () => void; onHttpException: (response: { status: number }) => void };
+    options: {
+        onSuccess: () => void;
+        onError: (errors: Record<string, string>) => void;
+        onFinish: () => void;
+        onHttpException: (response: { status: number }) => void;
+    };
 };
 
 const submissions: Submission[] = [];
 const reports: Record<string, unknown>[] = [];
 
+vi.mock("@shared/fileStorage", async () => (await import("@shared/testing/memoryFiles")).memoryFiles);
 vi.mock("@inertiajs/vue3", () => ({
+    usePage: () => ({ props: {} }),
     useHttp: (data: Record<string, unknown>) =>
         reactive({
             ...data,
@@ -38,6 +45,7 @@ vi.mock("@inertiajs/vue3", () => ({
 }));
 
 const { useSendQueue } = await import("./useSendQueue");
+const { memoryFiles } = await import("@shared/testing/memoryFiles");
 const { unsentMessages } = await import("../outbox");
 const chat = "01JAAAAAAAAAAAAAAAAAAAAAAA";
 const storageKey = `private:chat-outbox:${chat}`;
@@ -48,12 +56,18 @@ beforeEach(() => {
     submissions.length = 0;
     reports.length = 0;
     openChat.value = chat;
+    editingKey = null;
+    memoryFiles.kept.clear();
+    memoryFiles.isRefused = false;
     window.localStorage.clear();
 });
 
 afterEach(() => vi.useRealTimers());
 
 const openChat = ref(chat);
+
+/** The message that is being changed in the box. */
+let editingKey: string | null = null;
 
 function openQueue(afterStop = (goOn: () => void): void => goOn()): ReturnType<typeof useSendQueue> {
     let queue!: ReturnType<typeof useSendQueue>;
@@ -64,7 +78,7 @@ function openQueue(afterStop = (goOn: () => void): void => goOn()): ReturnType<t
                 chatKey: () => openChat.value,
                 entries: () => [],
                 changeMessage: vi.fn(),
-                editingKey: () => null,
+                editingKey: () => editingKey,
                 afterStop,
                 onSend: vi.fn(),
             });
@@ -120,7 +134,8 @@ it("retries an unanswered send with the same values and refuses it only after th
     submissions[3].options.onFinish();
 
     expect(queue.refusedHere.value).toMatchObject([{ sent: { body: "Hello" }, reason: null }]);
-    expect(window.localStorage.getItem(storageKey)).toBeNull();
+    // A page that is loaded anew shows it as refused again, and sends nothing by itself.
+    expect(unsentMessages(chat)).toMatchObject([{ body: "Hello", refusal: { reason: null } }]);
 });
 
 it("does not send files again that took long, and keeps them with the message for Try again", () => {
@@ -192,29 +207,74 @@ it("recovers a kept message only once per queue and clears it after success", ()
     expect(window.localStorage.getItem(storageKey)).toBeNull();
 });
 
-it("keeps the words of a message with files, and after a reload asks what to do with them", () => {
+it("sends a message with its files again by itself after a reload", async () => {
+    const file = new File(["12345"], "film.mov");
     const beforeReload = openQueue(() => {});
     beforeReload.body.value = "Look";
-    beforeReload.files.value = [new File(["12345"], "film.mov")];
+    beforeReload.files.value = [file];
     beforeReload.send(null, (send) => send());
-
-    expect(unsentMessages(chat)).toMatchObject([{ body: "Look", hadFiles: true }]);
+    await vi.waitFor(() => expect(memoryFiles.kept.size).toBe(1));
 
     const queue = openQueue();
     queue.sendUnsent();
     queue.sendUnsent();
 
-    expect(submissions).toHaveLength(0);
-    expect(queue.refusedHere.value).toMatchObject([{ sent: { body: "Look", files: [] }, reason: "Files are gone" }]);
-
-    queue.sendAgain(queue.refusedHere.value[0].sent.key);
-
-    expect(unsentMessages(chat)).toMatchObject([{ body: "Look", hadFiles: false }]);
+    await vi.waitFor(() => expect(submissions).toHaveLength(1));
+    expect(submissions[0].values).toMatchObject({ body: "Look", files: [file] });
 
     submissions[0].options.onSuccess();
     submissions[0].options.onFinish();
 
     expect(unsentMessages(chat)).toEqual([]);
+    await vi.waitFor(() => expect(memoryFiles.kept.size).toBe(0));
+});
+
+it("asks after a reload what to do with a message whose files the browser refused to keep", async () => {
+    memoryFiles.isRefused = true;
+
+    const beforeReload = openQueue(() => {});
+    beforeReload.body.value = "Look";
+    beforeReload.files.value = [new File(["12345"], "film.mov")];
+    beforeReload.send(null, (send) => send());
+
+    await vi.waitFor(() => expect(beforeReload.losesUnsent.value).toBe(true));
+
+    const queue = openQueue();
+    queue.sendUnsent();
+
+    await vi.waitFor(() => expect(queue.refusedHere.value).toHaveLength(1));
+    expect(queue.refusedHere.value).toMatchObject([{ sent: { body: "Look", files: [] }, reason: "Files are gone" }]);
+    expect(submissions).toHaveLength(0);
+});
+
+it("shows a message the journal did not take again after a reload, with why", () => {
+    const beforeReload = openQueue();
+    beforeReload.body.value = "Too long";
+    beforeReload.send(null, (send) => send());
+    submissions[0].options.onError({ body: "It is too long." });
+    submissions[0].options.onFinish();
+
+    const queue = openQueue();
+    queue.sendUnsent();
+
+    expect(queue.refusedHere.value).toMatchObject([{ sent: { body: "Too long" }, reason: "It is too long." }]);
+    expect(submissions).toHaveLength(1);
+});
+
+it("waits with a message that was being changed as the page was loaded anew", () => {
+    window.localStorage.setItem(storageKey, JSON.stringify([{ key: "k1", chat, body: "First", replyTo: null }]));
+    editingKey = "k1";
+
+    const queue = openQueue();
+    queue.sendUnsent();
+
+    expect(submissions).toHaveLength(0);
+
+    editingKey = null;
+    queue.changeUnsent("k1", "Better");
+    queue.resume();
+
+    expect(submissions[0].values).toMatchObject({ key: "k1", body: "Better" });
 });
 
 it("keeps the words of a refused message with files until it is discarded", () => {

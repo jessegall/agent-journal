@@ -13,7 +13,8 @@ use Override;
 
 /**
  * The broadcast of what a child agent does now, in the words its line shows, so an open list puts them in place without
- * asking. The step is an id that only grows, by which a late broadcast is told from the newest.
+ * asking. The step is an id that only grows, by which a late broadcast is told from the newest. An agent that thinks runs
+ * nothing now, so its last command may stay in sight for a moment.
  */
 final readonly class StartedAgentStepShown implements ShouldBroadcast, ShouldRescue
 {
@@ -24,6 +25,7 @@ final readonly class StartedAgentStepShown implements ShouldBroadcast, ShouldRes
         public string $agentId,
         public string $step,
         public string $line,
+        public bool $isThinking,
     ) {}
 
     /**
@@ -46,7 +48,7 @@ final readonly class StartedAgentStepShown implements ShouldBroadcast, ShouldRes
     /**
      * The child agent, its step and the words for it.
      *
-     * @return array<string, string>
+     * @return array<string, bool|string>
      */
     public function broadcastWith(): array
     {
@@ -54,6 +56,7 @@ final readonly class StartedAgentStepShown implements ShouldBroadcast, ShouldRes
             'agentId' => $this->agentId,
             'step' => $this->step,
             'line' => $this->line,
+            'isThinking' => $this->isThinking,
         ];
     }
 }

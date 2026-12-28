@@ -7,6 +7,7 @@ namespace App\Engine\Actors;
 use App\Engine\Actors\Attributes\ActorKey;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorType;
+use App\Engine\Options\Option;
 use App\Models\User;
 use Override;
 
@@ -34,5 +35,19 @@ final readonly class UserActorType implements ActorType
     public function includesAnyOf(array $actorIds): bool
     {
         return User::query()->whereKey($actorIds)->exists();
+    }
+
+    /**
+     * The first actor id that belongs to a user, in the order given.
+     *
+     * @param  list<string>  $actorIds
+     * @return Option<string>
+     */
+    public function firstAmong(array $actorIds): Option
+    {
+        $users = User::query()->whereKey($actorIds)->pluck('id')->all();
+        $first = array_find($actorIds, in_array(?, $users, true));
+
+        return Option::fromValue($first);
     }
 }

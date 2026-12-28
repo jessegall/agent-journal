@@ -10,11 +10,13 @@ use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use App\Http\Data\Contracts\ScrollMetadataProvider;
 use App\Http\Live\LateLiveValue;
+use App\Http\Live\LateOnceValue;
 use App\Http\Live\LateOptionalValue;
 use App\Http\Live\LiveGroup;
 use App\Http\Live\ViewerChannel;
 use App\Http\Pages\Contracts\PageResolver;
 use App\Http\Pages\Contracts\PlacedResolver;
+use App\Http\Pages\Contracts\SignalledResolver;
 use Attribute;
 use Closure;
 use Illuminate\Broadcasting\PrivateChannel;
@@ -37,7 +39,8 @@ use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 /**
  * Fills a page's property with the value its resolver returns. The property's declared type says when: a plain type at
  * once, ClosureLazy when the prop is sent, OptionalProp when a partial reload requests it, DeferProp after the page
- * shows, OnceProp once per client, AlwaysProp on every visit, partial ones too, and ScrollProp a page at a time.
+ * shows, OnceProp once per client, and with LiveProp beside it again after its events, AlwaysProp on every visit, partial
+ * ones too, and ScrollProp a page at a time.
  */
 #[Attribute(Attribute::TARGET_PROPERTY)]
 final readonly class DataResolver implements InjectsPropertyValue
@@ -94,7 +97,7 @@ final readonly class DataResolver implements InjectsPropertyValue
             ClosureLazy::class => Lazy::closure($read),
             OptionalProp::class => new OptionalProp($read),
             DeferProp::class => new DeferProp($read),
-            OnceProp::class => new OnceProp($read),
+            OnceProp::class => $this->onceProperty($dataProperty, $read),
             AlwaysProp::class => new AlwaysProp($read),
             LiveProp::class => $this->liveProperty($read),
             ScrollProp::class => self::scrolledReadOf($read),
@@ -230,6 +233,10 @@ final readonly class DataResolver implements InjectsPropertyValue
     {
         $resolver = $this->resolverObject();
 
+        if ($resolver instanceof SignalledResolver) {
+            return self::liveReadWithLateEvents($read, $this->lateEvents(...), $this->reloadPauseMilliseconds);
+        }
+
         if (! $resolver instanceof PlacedResolver) {
             return self::liveReadOf($read, $this->reloadSignals, $this->reloadPauseMilliseconds);
         }
@@ -237,6 +244,32 @@ final readonly class DataResolver implements InjectsPropertyValue
         $events = fn (): array => array_map(self::broadcastNameAt(?, $resolver->place()), $this->reloadSignals);
 
         return self::liveReadWithLateEvents($read, $events, $this->reloadPauseMilliseconds);
+    }
+
+    /**
+     * A prop the browser gets once; one declared as a LiveProp too is read again after its event groups, which its resolver
+     * names when they are known only once the prop is sent.
+     */
+    private function onceProperty(DataProperty $property, Closure $read): OnceProp
+    {
+        if (! $property->type->type->acceptsType(LiveProp::class)) {
+            return new OnceProp($read);
+        }
+
+        return new LateOnceValue($read, $this->lateEvents(...), self::viewerChannel(), $this->reloadPauseMilliseconds);
+    }
+
+    /**
+     * The names of the broadcasts of the event groups the resolver names, or of those of the attribute.
+     *
+     * @return list<string>
+     */
+    private function lateEvents(): array
+    {
+        $resolver = $this->resolverObject();
+        $signals = $resolver instanceof SignalledResolver ? $resolver->reloadSignals() : $this->reloadSignals;
+
+        return array_map(self::broadcastNameOf(...), $signals);
     }
 
     /**

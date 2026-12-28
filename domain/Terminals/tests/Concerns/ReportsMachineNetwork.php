@@ -30,13 +30,14 @@ trait ReportsMachineNetwork
     /**
      * Has the host report its name and number there; gives the fingerprint of its certificate.
      */
-    protected function reportMachineNetwork(): string
+    protected function reportMachineNetwork(int $port = 54719): string
     {
         $pin = 'sha256//'.base64_encode(str_repeat('x', 32));
 
         $report = json_encode([
             'name' => 'Ada.local',
             'ip' => '192.168.10.2',
+            'port' => $port,
             'pin' => $pin,
             'reportedAt' => now()->getTimestamp(),
         ], JSON_THROW_ON_ERROR);

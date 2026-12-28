@@ -31,6 +31,7 @@ use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 use Override;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 /**
@@ -39,6 +40,7 @@ use Tests\Support\EngineTestCase;
 #[TestSubject(ShowBackgroundProcess::class)]
 final class ShowBackgroundProcessTest extends EngineTestCase
 {
+    use CountsDatabaseQueries;
     use RecordsNativeChildren;
     use SeedsDockItems;
 
@@ -62,7 +64,11 @@ final class ShowBackgroundProcessTest extends EngineTestCase
     {
         $chatId = $this->workingChat();
 
-        $this->startProcess();
+        $queries = $this->queriesOn('inboxes', $this->startProcess(...));
+        $reads = array_filter($queries, static fn (string $sql): bool => str_starts_with($sql, 'select * from "inboxes"'));
+
+        // The mark and the queued dock command each bind the chat once.
+        $this->assertCount(2, $reads, implode("\n", $queries));
 
         $process = Process::query()->firstOrFail();
         $marks = ChatMark::query()->inInbox($chatId);

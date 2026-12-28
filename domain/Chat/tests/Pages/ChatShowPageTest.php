@@ -73,12 +73,11 @@ use Domain\Core\Agents\Enums\RestingStatus;
 use Domain\Core\Agents\Enums\StartCause;
 use Domain\Core\Agents\Enums\TurnDeliveryStatus;
 use Domain\Core\Agents\InboxSubject;
-use Domain\Core\Agents\Listeners\FinishAbandonedStart;
 use Domain\Core\Agents\Jobs\DeliverNotice;
+use Domain\Core\Agents\Listeners\FinishAbandonedStart;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Agents\Tests\Support\SeedsStarts;
 use Domain\Core\Agents\Tests\Support\StartsBackgroundProcesses;
-use Domain\Core\Inboxes\Commands\HideInbox\HideInboxCommand;
 use Domain\Core\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
@@ -252,10 +251,10 @@ final class ChatShowPageTest extends EngineTestCase
 
         $inboxes->send($chat->id, 'A new message');
 
-        $this->assertContains(".MessageEvent@{$subject}", $listeners);
+        $this->assertContains(".MessageLineEvent@{$subject}", $listeners);
 
         $viewerId = $viewer->actorId();
-        $group = "MessageEvent@{$subject}";
+        $group = "MessageLineEvent@{$subject}";
 
         Event::assertDispatched(
             RecordsChanged::class,
@@ -634,10 +633,10 @@ final class ChatShowPageTest extends EngineTestCase
         $page = $this->get("/chats/{$chat->id}")->viewData('page');
         $listeners = json_encode($page['liveProps']['newestEntries'], JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
 
-        $this->assertStringContainsString(".MessageEvent@{$place}\"", $listeners);
+        $this->assertStringContainsString(".MessageLineEvent@{$place}\"", $listeners);
         $this->assertStringContainsString(".ChatEvent@{$place}\"", $listeners);
         $this->assertStringNotContainsString('.ProcessEvent', $listeners);
-        $this->assertStringNotContainsString('.MessageEvent"', $listeners);
+        $this->assertStringNotContainsString('.MessageEvent', $listeners);
     }
 
     public function test_the_agents_menu_reloads_on_the_agents_of_its_chat_and_on_no_user_turn_mark_or_work(): void
@@ -888,10 +887,7 @@ final class ChatShowPageTest extends EngineTestCase
         $this->get("/chats/{$kept->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->has('layout.tabs', 1)
             ->where('layout.tabs.0.key', $kept->id)
-            ->where(
-                'layout.tabs.0.closeUrl',
-                ReaderActionAddress::of(HideInboxCommand::class, $kept->id, ReaderActionAddress::QUIET),
-            ));
+            ->where('layout.tabs.0.closeUrl', route('chats.close', $kept->id)));
     }
 
     public function test_a_shell_calls_mark_leaves_its_segments_to_its_dialog_and_out_of_the_list(): void

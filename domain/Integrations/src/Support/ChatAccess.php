@@ -7,7 +7,6 @@ namespace Domain\Integrations\Support;
 use App\Engine\Actors\Contracts\Actor;
 use Domain\Integrations\Actions\OfferedAction;
 use Domain\Integrations\Actions\OfferedActionReader;
-use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\Data\PreparedRequestData;
 use Domain\Integrations\Dto\ContainerCaller;
 use Domain\Integrations\Dto\KeyPermit;
@@ -115,13 +114,16 @@ final readonly class ChatAccess
     public function permitToSend(IntegrationChange $change): KeyPermit
     {
         $offer = $this->offers->getForChange($change);
+        $account = self::accountOf($offer);
 
         try {
-            $chats = $change->inbox_id
-                ->map($this->turns->chatsIn(...))
-                ->getOrCall(fn (): TurnChats => $this->turns->chatsOf($change->actor_id));
+            if ($account->isOfGithub()) {
+                $chats = $change->inbox_id
+                    ->map($this->turns->chatsIn(...))
+                    ->getOrCall(fn (): TurnChats => $this->turns->chatsOf($change->actor_id));
 
-            $this->assertReachesIn($change->actor_id, $chats, $offer, $change->request);
+                $this->assertRepositoryOpen($change->actor_id, $chats, $account, $change->request);
+            }
         } catch (IntegrationAccountRefused) {
             throw ActionRefused::unavailable();
         }
@@ -193,24 +195,30 @@ final readonly class ChatAccess
      */
     public function assertReaches(string $actorId, OfferedAction $offer, PreparedRequestData $request): void
     {
-        $this->assertReachesIn($actorId, $this->turns->chatsOf($actorId), $offer, $request);
+        $account = self::accountOf($offer);
+
+        if ($account->isOfGithub()) {
+            $chats = $this->turns->chatsOf($actorId);
+
+            $this->assertRepositoryOpen($actorId, $chats, $account, $request);
+        }
     }
 
     /**
      * Refuses a request to GitHub for a repository that one of the chats does not open.
+     *
+     * @param  string  $agentId
+     * @param  TurnChats  $chats
+     * @param  IntegrationAccount  $account
+     * @param  PreparedRequestData  $request
+     * @return void
      */
-    private function assertReachesIn(
+    private function assertRepositoryOpen(
         string $agentId,
         TurnChats $chats,
-        OfferedAction $offer,
+        IntegrationAccount $account,
         PreparedRequestData $request,
     ): void {
-        $account = IntegrationAccount::findById($offer->accountId)->getOrThrow(ActionRefused::unavailable());
-
-        if ($account->provider !== IntegrationManifestData::GITHUB) {
-            return;
-        }
-
         $repository = implode('/', array_slice(explode('/', $request->target), 2, 2));
 
         $this->assertOpen($agentId, $chats, $account, $repository);
@@ -251,8 +259,16 @@ final readonly class ChatAccess
      */
     private static function permitOf(OfferedAction $offer): KeyPermit
     {
-        $account = IntegrationAccount::findById($offer->accountId)->getOrThrow(ActionRefused::unavailable());
+        $account = self::accountOf($offer);
 
         return KeyPermit::of($account);
+    }
+
+    /**
+     * The account still connected for the offered action.
+     */
+    private static function accountOf(OfferedAction $offer): IntegrationAccount
+    {
+        return IntegrationAccount::findById($offer->accountId)->getOrThrow(ActionRefused::unavailable());
     }
 }

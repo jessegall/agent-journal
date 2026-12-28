@@ -8,7 +8,6 @@ use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Actors\JournalOwners;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginCheckRun;
-use Domain\Plugins\Models\PluginReview;
 use Domain\Plugins\Models\ProjectPlugin;
 
 /**
@@ -59,11 +58,17 @@ final readonly class ResultRecipients
      */
     private static function isReviewer(string $actorId, PluginCheckRun $run): bool
     {
-        return $run->root->reviews()
+        $reviews = $run->root->reviews()
             ->newestOfRun($run->id)
             ->openTo($actorId)
-            ->option()
-            ->filter(static fn (PluginReview $review): bool => $review->isReadable())
-            ->isDefined();
+            ->option();
+
+        foreach ($reviews as $review) {
+            $review->setRelation('run', $run);
+
+            return $review->isReadable();
+        }
+
+        return false;
     }
 }

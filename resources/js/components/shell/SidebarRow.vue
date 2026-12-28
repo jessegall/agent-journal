@@ -19,6 +19,7 @@ const props = withDefaults(
         isMini?: boolean;
         isCurrent?: boolean;
         isHeld?: boolean;
+        isIndented?: boolean;
     }>(),
     {
         icon: null,
@@ -51,7 +52,7 @@ const prefetching = computed(() => (props.href === undefined ? {} : { prefetch: 
         :aria-label="isMini ? label : undefined"
         :aria-current="isCurrent ? 'page' : undefined"
         class="relative flex h-7 flex-none items-center gap-[9px] rounded-button text-left text-body whitespace-nowrap transition-colors duration-(--duration-hover) focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus max-[760px]:h-11 max-[760px]:gap-3 max-[760px]:px-3 max-[760px]:text-empty"
-        :class="[look, isMini ? 'justify-center' : 'px-2']"
+        :class="[look, isMini ? 'justify-center' : 'px-2', { 'pl-7 max-[760px]:pl-9': isIndented && !isMini }]"
     >
         <template v-if="icon">
             <Icon :name="icon" :size="16" />

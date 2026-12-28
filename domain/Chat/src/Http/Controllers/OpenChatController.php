@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Controllers;
 
+use App\Engine\Actors\Contracts\CurrentActor;
 use Domain\Chat\Http\Requests\ChatOpenRequest;
+use Domain\Chat\Support\BrowserChats;
 use Domain\Chat\Support\ShownMessageOpener;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Illuminate\Http\Response;
@@ -15,13 +17,19 @@ use Illuminate\Http\Response;
  */
 final readonly class OpenChatController
 {
-    public function __construct(private InboxesApi $inboxes, private ShownMessageOpener $opener) {}
+    public function __construct(
+        private InboxesApi $inboxes,
+        private ShownMessageOpener $opener,
+        private BrowserChats $browser,
+        private CurrentActor $current,
+    ) {}
 
     /**
-     * Opens the chat, whose messages count as read from then on, and answers with no content.
+     * Opens the chat in this browser, whose messages count as read from then on, and answers with no content.
      */
     public function __invoke(ChatOpenRequest $request): Response
     {
+        $this->browser->open($this->current->actor(), $request->recordId());
         $this->inboxes->open($request->recordId());
         $this->opener->openNewest($request->record());
 

@@ -22,7 +22,6 @@ use Domain\Core\Inboxes\Commands\CreateUpload\CreateUploadCommand;
 use Domain\Core\Inboxes\Commands\DeleteInbox\DeleteInboxCommand;
 use Domain\Core\Inboxes\Commands\DeleteMessage\DeleteMessageCommand;
 use Domain\Core\Inboxes\Commands\DeleteUpload\DeleteUploadCommand;
-use Domain\Core\Inboxes\Commands\HideInbox\HideInboxCommand;
 use Domain\Core\Inboxes\Commands\RenameInbox\RenameInboxCommand;
 use Domain\Core\Inboxes\Commands\ShareUpload\ShareUploadCommand;
 use Domain\Core\Inboxes\Commands\UnarchiveInbox\UnarchiveInboxCommand;
@@ -31,7 +30,6 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\Data\CreateUploadData;
 use Domain\Core\Inboxes\Enums\InboxAccess;
-use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\MessageHeaders;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
@@ -149,20 +147,6 @@ final class ChatActionTest extends EngineTestCase
             ->assertRedirect("/chats/{$chat->id}");
 
         $this->assertDatabaseMissing('chat_preferences', ['inbox_id' => $chat->id]);
-    }
-
-    public function test_the_viewer_hides_the_chat_from_its_tabs(): void
-    {
-        $viewer = $this->actor();
-        $chat = $this->openInbox('Talk', [$viewer]);
-
-        $this->from("/chats/{$chat->id}")
-            ->post($this->addressOf(HideInboxCommand::class, $chat->id))
-            ->assertRedirect("/chats/{$chat->id}");
-
-        $this->assertFalse(
-            $this->domain(InboxesApi::class)->findMany(InboxFilters::shownTo($viewer)->only($chat->id))->isNotEmpty(),
-        );
     }
 
     public function test_the_chat_goes_to_the_archive_and_its_page_stays_open(): void
@@ -439,7 +423,7 @@ final class ChatActionTest extends EngineTestCase
             'pin' => [ReaderActionAddress::of(PinChatCommand::class, $chatId), []],
             'unpin' => [ReaderActionAddress::of(UnpinChatCommand::class, $chatId), []],
             'move' => [route('chats.move', $chatId), []],
-            'close' => [ReaderActionAddress::of(HideInboxCommand::class, $chatId), []],
+            'close' => [route('chats.close', $chatId), []],
             'archive' => [ReaderActionAddress::of(ArchiveInboxCommand::class, $chatId), []],
             'unarchive' => [ReaderActionAddress::of(UnarchiveInboxCommand::class, $chatId), []],
             'share file' => [ReaderActionAddress::of(ShareUploadCommand::class, $chatId, $file), []],

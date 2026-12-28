@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Skills\Publishing;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Instructions\RefusedKeyReader;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Publishing\Contracts\AgentEditReader;
@@ -43,6 +44,7 @@ final readonly class SkillFileSource implements AgentFileSource
         private PublishedFileReader $published,
         private AgentEditReader $agentEdits,
         private JournalSkill $journal,
+        private RefusedKeyReader $refusedKeys,
     ) {}
 
     /**
@@ -108,10 +110,11 @@ final readonly class SkillFileSource implements AgentFileSource
     {
         $skills = Skill::offeredQuery()->readable()->oldestNumberFirst()->get();
         $knownKeys = $this->journal->isRequiredOf($actor->actorId()) ? [] : [JournalSkill::KEY];
+        $leftOutKeys = [...$knownKeys, ...$this->refusedKeys->refusedKeysFor($actor)];
         $current = [];
 
         foreach ($skills as $skill) {
-            if (array_key_exists($skill->folder_name, $projectSkills) || in_array($skill->shipped_key, $knownKeys, true)) {
+            if (array_key_exists($skill->folder_name, $projectSkills) || in_array($skill->shipped_key, $leftOutKeys, true)) {
                 continue;
             }
 

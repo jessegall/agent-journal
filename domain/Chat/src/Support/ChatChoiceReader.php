@@ -47,6 +47,7 @@ final readonly class ChatChoiceReader
     public function __construct(
         private CurrentActor $current,
         private InboxesApi $inboxes,
+        private BrowserChats $browser,
         private AgentsApi $agents,
         private ChatAgentMarkReader $agentMarks,
         private WaitingChatReader $waiting,
@@ -63,7 +64,7 @@ final readonly class ChatChoiceReader
     {
         $actor = $this->current->actor();
         $everyChat = self::withFacts(InboxFilters::forActor($actor)->matching(ArchiveFilter::Active), $actor);
-        $opened = $this->inboxes->findMany(self::withFacts(InboxFilters::shownTo($actor), $actor))->values();
+        $opened = $this->browser->openOf($actor, self::withFacts(?, $actor));
 
         return ChatSwitcherData::from([
             'groups' => $this->groupsOf($opened, $everyChat, $words, $openId),

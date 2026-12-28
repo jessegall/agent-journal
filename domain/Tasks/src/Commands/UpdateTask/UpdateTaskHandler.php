@@ -9,18 +9,21 @@ use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CauseReader;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Bus\Data\EventOrigin;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\Contracts\LinkReader;
 use App\Engine\Records\RecordReference;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Tasks\Concerns\HandsTaskOver;
 use Domain\Tasks\Data\UpdateTaskData;
-use Domain\Tasks\Enums\TaskStatus;
+use Domain\Tasks\Dto\TaskHold;
 use Domain\Tasks\Jobs\TaskMentionLinker;
 use Domain\Tasks\Jobs\TellWorkerOfComments;
 use Domain\Tasks\Jobs\WithdrawTaskNotice;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Support\TaskAccess;
+use Domain\Tasks\Support\TaskEndHolds;
 use Domain\Tasks\Support\TaskStartHolds;
 use Generator;
 
@@ -31,7 +34,8 @@ final readonly class UpdateTaskHandler extends CommandHandler
 
     public function __construct(
         private TaskAccess $access,
-        private TaskStartHolds $holds,
+        private TaskStartHolds $startHolds,
+        private TaskEndHolds $endHolds,
         private LinkReader $links,
         private CauseReader $causes,
     ) {}
@@ -55,13 +59,10 @@ final readonly class UpdateTaskHandler extends CommandHandler
 
         $this->access->assertMayWork($actor, $task);
 
-        if ($data->status === TaskStatus::Started && $task->status->isNot(TaskStatus::Started)) {
-            $this->holds->assertMayStart($task);
-        }
-
+        $hold = $this->holdOf($task, $actor, $data);
         $texts = $data->textsBeside([...$task->brief, ...$task->outcome]);
 
-        if ($task->updateWith($data, new Some($actor))) {
+        if ($task->updateWith($data, new Some($actor), $hold)) {
             $subject = RecordReference::of($task);
             $inboxIds = $this->links->idsLinkedTo($subject, Inbox::class);
             $chain = $this->causes->causeOf($actor);
@@ -79,5 +80,22 @@ final readonly class UpdateTaskHandler extends CommandHandler
         }
 
         return $task;
+    }
+
+    /**
+     * Why another domain holds back what the values do to the task; none when nothing does.
+     *
+     * @param  Task  $task
+     * @param  Actor  $actor
+     * @param  UpdateTaskData  $data
+     * @return Option<TaskHold>
+     */
+    private function holdOf(Task $task, Actor $actor, UpdateTaskData $data): Option
+    {
+        return match (true) {
+            $task->isStartedWith($data) => $this->startHolds->holdOf($task->id),
+            $task->isCompletedWith($data) => $this->endHolds->holdOf($task->id, $actor),
+            default => new None(),
+        };
     }
 }

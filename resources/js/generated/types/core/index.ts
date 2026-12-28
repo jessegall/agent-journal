@@ -140,6 +140,7 @@ installation: InstallationData,
 viewer: ViewerData,
 shell: ShellData,
 navigation: NavigationData,
+navigationRows: Record<string, NavigationRowData[]>,
 navigationCurrent: string[],
 system: SystemData,
 updateBar: UpdateBarData | null,
@@ -197,6 +198,7 @@ export type BehindAgent = {
 readonly actorId: string,
 readonly failure: string | null,
 readonly isInternal: boolean,
+readonly snapshot: PublicationSnapshot | null,
 };
 export type BindOptionData = {
 readonly NonRecursive: boolean,
@@ -2019,10 +2021,12 @@ readonly name: string | null,
 export type NavigationData = {
 readonly items: NavigationItemData[],
 readonly groups: NavigationGroupData[],
+readonly places: NavigationPlaceData[],
 };
 export type NavigationGroupData = {
 readonly key: string,
 readonly label: string,
+readonly icon: Icon | null,
 };
 export type NavigationItemData = {
 readonly key: string,
@@ -2035,6 +2039,24 @@ readonly icon: Icon,
 readonly url: string,
 readonly entryUrl: string,
 readonly group: string,
+};
+export type NavigationPlaceData = {
+readonly key: string,
+readonly group: string,
+readonly holdsRows: boolean,
+};
+export type NavigationRow = {
+readonly label: string,
+readonly icon: Icon,
+readonly routeName: string,
+readonly parameters: Record<string, string>,
+readonly count: number | null,
+};
+export type NavigationRowData = {
+readonly label: string,
+readonly icon: Icon,
+readonly url: string,
+readonly count: number | null,
 };
 export type NavigationSection = 'main' | 'work' | 'knowledge' | 'projects';
 export type NextStepData = {
@@ -2155,6 +2177,7 @@ readonly aside: string | null,
 readonly noteLine: string | null,
 readonly version: string | null,
 readonly hasEnded: boolean,
+readonly noteTime: string | null,
 readonly key: string,
 readonly label: string,
 readonly line: string | null,
@@ -2421,6 +2444,11 @@ readonly upToDate: string,
 readonly publish: PageActionData | null,
 };
 export type PublicationRoot = 'driver_home';
+export type PublicationSnapshot = {
+readonly actorId: string,
+readonly digest: string,
+readonly files: PublishedFileData[],
+};
 export type PublicationVersionResource = {
 readonly id: string,
 readonly publicationId: string,
@@ -3908,6 +3936,14 @@ readonly volumeId: string,
 readonly generationId: string,
 readonly purpose: string,
 };
+export type WaitingRecord = {
+readonly record: undefined,
+readonly title: string,
+readonly address: string,
+readonly since: string,
+readonly place: undefined | null,
+readonly askerActorId: string | null,
+};
 export type WaitingTextsData = {
 readonly reported: Record<string, string>,
 readonly staying: string[],
@@ -3918,6 +3954,10 @@ readonly workedAt: string | null,
 readonly workedBeforeReply: string | null,
 readonly repliedAt: string | null,
 readonly stoppedAt: string | null,
+};
+export type WaitingViewer = {
+readonly actor: undefined,
+readonly actorIds: string[],
 };
 export type WayData = {
 readonly icon: Icon,

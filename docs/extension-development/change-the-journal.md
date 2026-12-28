@@ -9,6 +9,7 @@ a newer journal.
 | colours | `resources/css/journal.css` | a build |
 | how something looks | a Vue file under `replaces/` | a build |
 | what is there at all | `disables:` in the domain class | a restart |
+| where a page stands in the menu at the left | [a class that arranges it](domain-class.md#change-the-menu) | a restart |
 | what a page does | a page of your own at the same address | a restart |
 
 On your own machine the development server builds by itself when it starts again:

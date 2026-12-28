@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const withdraw = vi.hoisted(() => vi.fn());
 
-vi.mock("@inertiajs/vue3", () => ({ router: { delete: withdraw } }));
+vi.mock("@inertiajs/vue3", () => ({ useForm: () => ({ delete: withdraw }) }));
 vi.mock("@shared/useHostValues", () => ({ useHostValues: () => ({ reload: vi.fn() }) }));
 vi.mock("@shared/nextStep", () => ({ goToStep: vi.fn() }));
 

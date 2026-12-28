@@ -7,14 +7,15 @@ set -eu
 LINK_ADDRESS='{{ $linkAddress }}'
 JOURNAL_ADDRESS='{{ $journalAddress }}'
 CODE='{{ $code }}'
-SERVER='{{ $serverName }}'
+SERVERS='{{ implode(' ', $serverNames) }}'
+INSTALLATION='{{ $installation }}'
 REPOSITORY='{{ $repository }}'
 BRANCH='{{ $branch }}'
 COMMIT='@foreach ($commit as $installed){{ $installed }}@endforeach'
 OPENS='{{ $opensJournal ? 'yes' : '' }}'
 
 main() {
-    local folder remote answer key private bundle jq_tools=
+    local folder remote answer key private bundle jq_tools= SERVER=
     require_tools
     folder=$(pwd -P)
     remote=$(git_remote)
@@ -31,6 +32,7 @@ main() {
     key=$(value_of key "$answer")
     exclude_journal_files
     keep_older_journal_folder
+    SERVER=$(choose_server_name)
     keep_journal_files "$key"
     install_project_command
     remove_old_journal_function
@@ -161,13 +163,39 @@ keep_older_journal_folder() {
     say "{!! __('projects.link_script.older_folder_renamed', ['name' => '$backup']) !!}"
 }
 
+# The name of this journal under .journal: the one it had, or else the first that is free. Two journals of one machine
+# have the same host, so the second never takes the folder of the first, with its key and its chats.
+choose_server_name() {
+    local folder name
+    for folder in .journal/*; do
+        is_own_folder "$folder" || continue
+        printf '%s\n' "${folder##*/}"
+        return 0
+    done
+    for name in $SERVERS; do
+        # The last name holds the number of this journal, so no other has it.
+        [ -e ".journal/$name/origin" ] || break
+    done
+    printf '%s\n' "$name"
+}
+
+# Whether this journal linked the folder before; a link from before journals had a number is known by its address.
+is_own_folder() {
+    if [ -s "$1/installation" ]; then
+        [ "$(cat "$1/installation")" = "$INSTALLATION" ]
+    else
+        [ "$(cat "$1/origin" 2> /dev/null)" = "$JOURNAL_ADDRESS" ]
+    fi
+}
+
 # The journal's address and the key stay in the folder, under the journal's name, readable by the user alone.
 keep_journal_files() {
     umask 077
     mkdir -p ".journal/$SERVER"
     printf '%s\n' "$JOURNAL_ADDRESS" > ".journal/$SERVER/origin"
     printf '%s\n' "$1" > ".journal/$SERVER/key"
-    chmod 600 ".journal/$SERVER/origin" ".journal/$SERVER/key"
+    printf '%s\n' "$INSTALLATION" > ".journal/$SERVER/installation"
+    chmod 600 ".journal/$SERVER/origin" ".journal/$SERVER/key" ".journal/$SERVER/installation"
 }
 
 # Git leaves the journal's files out of the project without a change to its ignore file, in a worktree or a subfolder
@@ -183,7 +211,7 @@ exclude_journal_files() {
     mkdir -p "$(dirname "$exclude")"
     grep -qxF '.journal/' "$exclude" 2> /dev/null || printf '.journal/\n' >> "$exclude"
     grep -qxF '.journal.bak*' "$exclude" 2> /dev/null || printf '.journal.bak*\n' >> "$exclude"
-    git check-ignore -q --no-index ".journal/$SERVER/key" ||
+    git check-ignore -q --no-index .journal/journal/key ||
         fail "{!! __('projects.link_script.key_in_git') !!}"
 }
 

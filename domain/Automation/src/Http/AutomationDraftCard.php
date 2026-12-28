@@ -10,7 +10,6 @@ use Domain\Automation\Data\AutomationDraftCardData;
 use Domain\Automation\Events\AutomationDraftEvent;
 use Domain\Automation\Http\Resolvers\AutomationDraftReader;
 use Domain\Automation\Models\AutomationDraft;
-use Domain\Automation\Support\DraftGapFinder;
 use Domain\Chat\Attributes\CardOf;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Contracts\RecordCard;
@@ -24,16 +23,7 @@ use Override;
 #[CardOf(AutomationDraft::class, AutomationDraftCardData::class, showsOnlyWhereMarked: true)]
 final readonly class AutomationDraftCard extends RecordCard
 {
-    public function __construct(private AutomationDraftReader $reader, private DraftGapFinder $gaps) {}
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function isWaiting(string $recordId): bool
-    {
-        return AutomationDraft::findById($recordId)->filter($this->gaps->waitsForUser(...))->isDefined();
-    }
+    public function __construct(private AutomationDraftReader $reader) {}
 
     /**
      * {@inheritDoc}

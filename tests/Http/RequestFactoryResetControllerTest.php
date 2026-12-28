@@ -31,7 +31,7 @@ final class RequestFactoryResetControllerTest extends EngineTestCase
 
         $this->post(route('settings.factory-reset'), ['password' => 'secret-words'])
             ->assertRedirect()
-            ->assertCookie('setup_code', 'the-code');
+            ->assertCookie(config('session.cookie').'-setup_code', 'the-code');
 
         $this->assertNotSame([], glob("{$folder}/*") ?: []);
     }

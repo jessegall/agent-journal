@@ -1,41 +1,82 @@
-import { computed, ref, watch, type ComputedRef } from "vue";
+import { computed, onScopeDispose, shallowReactive, watch, type ComputedRef } from "vue";
 import type { PanelItemData } from "@generated/types/core";
 import { useViewerEvent } from "@shared/useViewerEvent";
+import { makeActivityQueue, type ActivityQueue } from "./useActivityQueue";
 
 const STEP_SHOWN = ".StartedAgentStepShown";
 
-type StepShown = { agentId: string; step: string; line: string };
+type StepShown = { agentId: string; step: string; line: string; isThinking: boolean };
+
+/** What one child agent did since the list was read: its commands in their queue, and its newest step. */
+type AgentSteps = { queue: ActivityQueue; newest: StepShown; isReadSince: boolean };
 
 /**
  * The children of a list with what each does now: every broadcast brings the words of one step, so nothing is asked for.
- * A step older than the shown one is left out, one that waits or is done keeps its own words, and a list that is read again says itself what each does.
+ * A command stays in sight as long as in the line of the chat's own agent, and an agent thinks again only once nothing
+ * new came for a while. One that waits or is done keeps its own words, without delay.
  */
 export function useStartedAgentSteps(items: () => PanelItemData[]): ComputedRef<PanelItemData[]> {
-    const steps = ref<Record<string, StepShown>>({});
+    const stepsOf = shallowReactive(new Map<string, AgentSteps>());
+    const drawn = new WeakMap<PanelItemData, PanelItemData>();
 
-    watch(items, () => (steps.value = {}));
+    watch(items, (read, before) => {
+        for (const [key, steps] of stepsOf) {
+            const item = read.find((held) => held.key === key);
 
-    useViewerEvent<StepShown>(STEP_SHOWN, (shown) => {
-        const item = items().find(({ key }) => key === shown.agentId);
-        const latest = steps.value[shown.agentId];
-        const isNews = latest === undefined || (shown.step > latest.step && shown.line !== latest.line);
-
-        if (item !== undefined && isNews) steps.value = { ...steps.value, [shown.agentId]: shown };
+            if (item?.iconStatus !== "working") letGo(key, steps);
+            else if (!before.includes(item)) stepsOf.set(key, { ...steps, isReadSince: true });
+        }
     });
 
-    const drawn = new WeakMap<PanelItemData, PanelItemData>();
+    onScopeDispose(() => stepsOf.forEach((steps, key) => letGo(key, steps)));
+
+    useViewerEvent<StepShown>(STEP_SHOWN, (step) => {
+        const item = items().find(({ key }) => key === step.agentId);
+        const before = stepsOf.get(step.agentId);
+
+        if (item?.iconStatus !== "working" || (before !== undefined && step.step <= before.newest.step)) return;
+
+        const queue = before?.queue ?? makeActivityQueue();
+
+        stepsOf.set(step.agentId, { queue, newest: step, isReadSince: false });
+
+        if (step.isThinking) queue.start();
+        else if (document.hidden) queue.showAtOnce(activityOf(step));
+        else queue.push(activityOf(step));
+    });
+
+    function activityOf({ step, line }: StepShown) {
+        return { key: step, title: line, subject: "" };
+    }
+
+    function letGo(key: string, { queue }: AgentSteps): void {
+        queue.clear();
+        stepsOf.delete(key);
+    }
+
+    function lineOf(item: PanelItemData): string | null {
+        const steps = stepsOf.get(item.key);
+
+        if (steps === undefined || item.iconStatus !== "working") return item.line;
+
+        const { queue, newest, isReadSince } = steps;
+
+        if (!queue.isStill.value) return queue.shown.value?.title ?? item.line;
+
+        return isReadSince ? item.line : newest.line;
+    }
 
     /** The item with the words of its step, the same object for as long as both stay the same. */
     function withStep(item: PanelItemData): PanelItemData {
-        const step = steps.value[item.key];
+        const line = lineOf(item);
 
-        if (step === undefined || item.iconStatus !== "working") return item;
+        if (line === item.line) return item;
 
         const before = drawn.get(item);
 
-        if (before?.line === step.line) return before;
+        if (before?.line === line) return before;
 
-        const changed = { ...item, line: step.line };
+        const changed = { ...item, line };
 
         drawn.set(item, changed);
 

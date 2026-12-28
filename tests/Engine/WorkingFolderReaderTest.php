@@ -20,7 +20,6 @@ use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Jobs\PrepareProjectCheckout;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectCheckout;
-use Domain\Projects\Support\ConnectionFolderResolver;
 use Domain\Projects\Support\ProjectFolderSource;
 use Domain\Projects\Tests\Support\EndsStorageWork;
 use Domain\Projects\Tests\Support\SeedsLinks;
@@ -62,7 +61,7 @@ final class WorkingFolderReaderTest extends EngineTestCase
         $this->assertCount(1, $folder->mounts);
     }
 
-    public function test_a_linked_project_folder_hides_the_journals_address_and_key_from_the_actor(): void
+    public function test_a_linked_project_folder_hides_the_keys_of_every_journal_it_is_linked_to_from_the_actor(): void
     {
         $actor = $this->actor();
         $checkout = $this->checkoutOf(FolderMode::ProjectFolder);
@@ -78,10 +77,8 @@ final class WorkingFolderReaderTest extends EngineTestCase
 
         $folder = $this->app->make(WorkingFolderReader::class)->folderOf($actor);
         $targets = array_map(self::targetOf(...), $folder->mounts);
-        $connectionFolder = ProjectFolderSource::FOLDER.'/.journal/'.ConnectionFolderResolver::nameOf(url('/'));
 
-        $this->assertContains($connectionFolder, $targets);
-        $this->assertNotContains(ProjectFolderSource::FOLDER.'/.journal', $targets);
+        $this->assertContains(ProjectFolderSource::FOLDER.'/.journal', $targets);
     }
 
     public function test_a_folder_still_being_prepared_is_refused(): void

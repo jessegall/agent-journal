@@ -1,6 +1,7 @@
 #!/bin/sh
 set -eu
 
+. "$RELEASE/scripts/lib/ports.sh"
 . "$RELEASE/scripts/lib/machine-network.sh"
 
 machine_network_ip() { printf '%s\n' 192.168.10.2; }

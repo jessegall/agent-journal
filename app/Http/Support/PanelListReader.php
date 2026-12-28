@@ -79,11 +79,11 @@ final readonly class PanelListReader
     }
 
     /**
-     * How many items of the group the panel shows at most.
+     * How many items of the group the panel shows at most: its pages, and never fewer than it shows now.
      */
     private function limitOf(string $group): int
     {
-        return self::PAGE_SIZE * $this->request->pageCountOf($group);
+        return max(self::PAGE_SIZE * $this->request->pageCountOf($group), $this->request->shownCountOf($group));
     }
 
     /**

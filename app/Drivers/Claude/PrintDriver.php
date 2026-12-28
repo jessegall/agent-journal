@@ -7,6 +7,7 @@ namespace App\Drivers\Claude;
 use App\Drivers\OneShotDriver;
 use App\Engine\Drivers\Contracts\DriverListener;
 use App\Engine\Drivers\Contracts\RunningDriver;
+use App\Engine\Drivers\Contracts\WithoutArtifacts;
 use App\Engine\Drivers\DriverStartOptions;
 use Override;
 
@@ -14,7 +15,7 @@ use Override;
  * Claude as plain `claude --print`: one call for each prompt, its hooks reporting what it does and its printed answer
  * closing the turn.
  */
-final readonly class PrintDriver extends OneShotDriver
+final readonly class PrintDriver extends OneShotDriver implements WithoutArtifacts
 {
     /**
      * {@inheritDoc}

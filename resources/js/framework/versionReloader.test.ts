@@ -61,13 +61,13 @@ describe("version reloader", () => {
         vi.advanceTimersByTime(3000);
 
         expect(reload).not.toHaveBeenCalled();
-        expect(versionReloader.isWaiting.value).toBe(true);
+        expect(versionReloader.unsaved.value).toBe("Unsaved text");
 
         field.value = "";
         vi.advanceTimersByTime(3000);
 
         expect(reload).toHaveBeenCalledOnce();
-        expect(versionReloader.isWaiting.value).toBe(false);
+        expect(versionReloader.unsaved.value).toBeNull();
     });
 
     it("leaves whoever types a message in peace, and loads the page anew while its words are kept", () => {
@@ -78,7 +78,7 @@ describe("version reloader", () => {
         vi.advanceTimersByTime(4000);
 
         expect(reload).not.toHaveBeenCalled();
-        expect(versionReloader.isWaiting.value).toBe(false);
+        expect(versionReloader.unsaved.value).toBeNull();
 
         vi.advanceTimersByTime(2000);
 
@@ -87,16 +87,64 @@ describe("version reloader", () => {
 
     it("waits for what a reload would lose, such as a file that was not sent", () => {
         const box = document.createElement("form");
-        box.setAttribute("data-unsaved", "");
+        box.setAttribute("data-unsaved", "Unsaved file");
         document.body.append(box);
 
         answerFromNewVersion();
         vi.advanceTimersByTime(20_000);
 
         expect(reload).not.toHaveBeenCalled();
-        expect(versionReloader.isWaiting.value).toBe(true);
+        expect(versionReloader.unsaved.value).toBe("Unsaved file");
 
         box.remove();
+        vi.advanceTimersByTime(1000);
+
+        expect(reload).toHaveBeenCalledOnce();
+    });
+
+    it("says what is unsaved in the words of what is around the field", () => {
+        const comment = document.createElement("form");
+        const field = typeInField("I like it");
+
+        comment.dataset.unsavedName = "Unsaved comment";
+        document.body.append(comment);
+        comment.append(field);
+
+        answerFromNewVersion();
+
+        expect(versionReloader.unsaved.value).toBe("Unsaved comment");
+
+        field.value = "";
+        vi.advanceTimersByTime(20_000);
+    });
+
+    it("never waits for the words of a search or a filter", () => {
+        const search = document.createElement("div");
+
+        search.dataset.searchField = "";
+        document.body.append(search);
+        search.append(typeInField("invoices"));
+
+        answerFromNewVersion();
+        vi.advanceTimersByTime(6000);
+
+        expect(reload).toHaveBeenCalledOnce();
+        expect(versionReloader.unsaved.value).toBeNull();
+    });
+
+    it("waits without a word while files are being sent", () => {
+        const sending = document.createElement("span");
+
+        sending.dataset.onItsWay = "";
+        document.body.append(sending);
+
+        answerFromNewVersion();
+        vi.advanceTimersByTime(20_000);
+
+        expect(reload).not.toHaveBeenCalled();
+        expect(versionReloader.unsaved.value).toBeNull();
+
+        sending.remove();
         vi.advanceTimersByTime(1000);
 
         expect(reload).toHaveBeenCalledOnce();

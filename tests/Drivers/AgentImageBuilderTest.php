@@ -47,6 +47,10 @@ final class AgentImageBuilderTest extends EngineTestCase
             $this->assertFileEquals(app_path('Drivers/resources/journal-hook.sh'), "{$folder}/journal-hook.sh");
             $this->assertFileEquals("{$resources}/context-usage.jq", "{$folder}/context-usage.jq");
 
+            if ($provider->key() === 'claude') {
+                $this->assertFileEquals("{$resources}/lib/hook-facts.sh", "{$folder}/hook-facts.sh");
+            }
+
             $steps = trim(File::get("{$resources}/Dockerfile"));
 
             $this->assertStringContainsString($steps, File::get($image->dockerfile()));

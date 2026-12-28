@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Listeners;
 
 use App\Engine\Bus\Attributes\DisplayOnly;
+use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\ShellCall;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Events\HookCalled;
@@ -23,11 +24,11 @@ final readonly class LogAgentToolCall
     public function __construct(private AgentActivityFeed $feed, private MarkPreviewFilter $previews) {}
 
     /**
-     * Adds the requested tool to the activities of its agent.
+     * Adds the requested tool to the activities of its agent; one the journal refused never ran.
      */
     public function handle(HookCalled $call): void
     {
-        if (! $call->isToolRequest()) {
+        if (! $call->isToolRequest() || $call->decision->is(HookDecision::Deny)) {
             return;
         }
 

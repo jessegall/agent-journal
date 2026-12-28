@@ -20,12 +20,12 @@ use Domain\Chat\Data\CreateChatData;
 use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Data\CreateDockItemData;
 use Domain\Chat\Data\FirstMessageData;
+use Domain\Chat\Data\StartedChatData;
 use Domain\Chat\Data\UndockItemsData;
 use Domain\Chat\Dto\MarkContent;
 use Domain\Chat\Dto\MarkSource;
 use Domain\Chat\Enums\MarkStep;
 use Domain\Chat\Support\ToolMarkReader;
-use Domain\Core\Agents\Data\StartedConversationData;
 use Override;
 
 /**
@@ -107,7 +107,7 @@ final readonly class ChatApi implements Contracts\ChatApi
         Option $setup = new None(),
         Option $message = new None(),
         Option $place = new None(),
-    ): StartedConversationData {
+    ): StartedChatData {
         return $this->commands->dispatch(new CreateChatCommand(
             $accountId,
             CreateChatData::new($label, $model, $effort),

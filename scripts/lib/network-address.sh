@@ -13,6 +13,10 @@ update_network_address() {
     fi
 
     mkdir -p "$kept"
+    if is_another_journal_open "$kept"; then
+        report_network_address "$network" journal
+        return 0
+    fi
     name=$(choose_network_name "$kept" "$ip")
     prepare_network_certificate "$kept" "$name" || return 1
     wanted="$ip $name $(mark_door "$folder" NetworkCaddyfile)"
@@ -45,6 +49,15 @@ write_first_network_switch() {
     esac
     mkdir -p "$2"
     printf 'on\n' > "$2/switch"
+}
+
+# Whether a program announces the pages of another journal on this machine, which has one port for them:
+# is_another_journal_open <folder of what stays on the host>
+is_another_journal_open() {
+    local own=
+    [ ! -r "$1/announcer" ] || read -r own _ < "$1/announcer" || :
+    ps -A -ww -o pid= -o args= 2> /dev/null | sed "s/^ *//; /^${own:-none} /d" |
+        grep -Eq '^[0-9]+ ([^ ]*/)?(dns-sd -P Journal _https\._tcp|avahi-publish -a -R journal(-[0-9])?\.local) '
 }
 
 # The first of journal.local, journal-2.local and so on that no other machine answers to; the one announced now stays.

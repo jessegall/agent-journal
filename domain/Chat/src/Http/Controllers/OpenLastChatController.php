@@ -6,8 +6,7 @@ namespace Domain\Chat\Http\Controllers;
 
 use App\Engine\Actors\Contracts\CurrentActor;
 use Domain\Chat\Http\Requests\ChatLastRequest;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
-use Domain\Core\Inboxes\InboxFilters;
+use Domain\Chat\Support\BrowserChats;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
 
@@ -18,7 +17,7 @@ use Illuminate\Routing\Redirector;
 final readonly class OpenLastChatController
 {
     public function __construct(
-        private InboxesApi $inboxes,
+        private BrowserChats $browser,
         private CurrentActor $current,
         private Redirector $redirect,
     ) {}
@@ -29,7 +28,7 @@ final readonly class OpenLastChatController
     public function __invoke(ChatLastRequest $request): RedirectResponse
     {
         if (! $request->comesFromChat()) {
-            foreach ($this->inboxes->findMany(InboxFilters::shownTo($this->current->actor())->limit(1)) as $chat) {
+            foreach ($this->browser->lastOpenedOf($this->current->actor()) as $chat) {
                 return $this->redirect->route('chats.show', $chat->id);
             }
         }

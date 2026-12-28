@@ -34,6 +34,7 @@ use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskPriority;
 use Domain\Tasks\Enums\TaskStart;
 use Domain\Tasks\Enums\TaskStatus;
+use Domain\Tasks\Exceptions\TaskRefused;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Resources\TaskResource;
 use Illuminate\Support\Facades\Queue;
@@ -45,8 +46,8 @@ use Tests\Support\EngineTestCase;
 #[TestSubject(PlanTaskGuard::class)]
 final class PlanTaskGuardTest extends EngineTestCase
 {
-    use SeedsAssignments;
     use CountsDatabaseQueries;
+    use SeedsAssignments;
 
     public function test_a_free_task_after_more_than_a_page_of_held_tasks_is_offered_and_started(): void
     {
@@ -159,6 +160,42 @@ final class PlanTaskGuardTest extends EngineTestCase
         $this->dispatch(new UpdatePlanCommand($planId, UpdatePlanData::fromPlanStatus(PlanStatus::AwaitingApproval)));
 
         $this->assertNotHandedOut($agent, $held);
+    }
+
+    public function test_an_agent_marks_an_unstarted_task_done_only_once_its_plan_is_approved(): void
+    {
+        $this->actor();
+
+        $agent = $this->agentActor();
+        $held = $this->heldTaskOf($agent, 'Ship the release');
+        $planId = Plan::query()->sole()->id;
+
+        $this->assertThrows(fn () => $this->completeAs($agent, $held), TaskRefused::class);
+
+        $this->dispatch(new UpdatePlanCommand($planId, UpdatePlanData::fromPlanStatus(PlanStatus::AwaitingApproval)));
+
+        $this->assertThrows(fn () => $this->completeAs($agent, $held), TaskRefused::class);
+
+        $this->dispatch(new UpdatePlanCommand($planId, UpdatePlanData::fromPlanStatus(PlanStatus::Approved)));
+
+        $this->assertSame(TaskStatus::Completed, $this->completeAs($agent, $held)->status);
+    }
+
+    public function test_a_user_and_work_that_began_before_the_plan_are_not_kept_from_done(): void
+    {
+        $this->actor();
+
+        $agent = $this->agentActor();
+        $ofUser = $this->heldTaskOf($agent, 'Ship the release');
+        $begun = $this->taskOf($agent, 'Fix the socket');
+        $plan = Plan::query()->sole();
+
+        $this->moveTo($begun, TaskStatus::Started);
+        $this->dispatch(new AddPhaseTaskCommand($plan->id, $plan->phases()->sole()->id, $begun->id));
+        $this->moveTo($ofUser, TaskStatus::Completed);
+
+        $this->assertSame(TaskStatus::Completed, Task::query()->findOrFail($ofUser->id)->status);
+        $this->assertSame(TaskStatus::Completed, $this->completeAs($agent, $begun)->status);
     }
 
     /**
@@ -280,6 +317,16 @@ final class PlanTaskGuardTest extends EngineTestCase
     private function taskOf(Actor $agent, string $title, TaskPriority $priority = TaskPriority::Normal): TaskResource
     {
         $command = new CreateTaskCommand(CreateTaskData::new(title: $title, priority: $priority->value));
+
+        return $this->asActor($agent, fn (): TaskResource => $this->dispatch($command));
+    }
+
+    /**
+     * Has the agent mark the task done.
+     */
+    private function completeAs(Actor $agent, TaskResource $task): TaskResource
+    {
+        $command = new UpdateTaskCommand($task->id, UpdateTaskData::fromTaskStatus(TaskStatus::Completed));
 
         return $this->asActor($agent, fn (): TaskResource => $this->dispatch($command));
     }

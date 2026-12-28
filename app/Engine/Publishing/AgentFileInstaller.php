@@ -152,30 +152,20 @@ final readonly class AgentFileInstaller
 
         $this->commands->dispatch($command);
 
-        // A delivery that chose another version meanwhile is seen by the second look, so the newest choice always wins.
-        do {
-            $selected = $this->selectChosenVersion($agent->actorId());
-        } while (! $selected->isSameAs($this->chosenDigestOf($agent->actorId())));
-
-        return $this->publisher->folderOf($agent->actorId());
-    }
-
-    /**
-     * Puts in use the version the agent's publication holds as chosen now, which a newer delivery may have changed, and
-     * gives back its digest; none before any was chosen.
-     *
-     * @param  string  $actorId
-     * @return Option<string>
-     */
-    private function selectChosenVersion(string $actorId): Option
-    {
+        $actorId = $agent->actorId();
         $chosen = $this->chosenDigestOf($actorId);
 
-        foreach ($chosen as $digest) {
-            $this->publisher->select($actorId, $digest);
-        }
+        do {
+            $selected = $chosen;
 
-        return $chosen;
+            foreach ($selected as $digest) {
+                $this->publisher->select($actorId, $digest);
+            }
+
+            $chosen = $this->chosenDigestOf($actorId);
+        } while (! $selected->isSameAs($chosen));
+
+        return $this->publisher->folderOf($actorId);
     }
 
     /**

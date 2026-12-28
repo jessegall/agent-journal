@@ -16,11 +16,13 @@ use Domain\Terminals\Support\RestartCodeStore;
 use Domain\Terminals\Tests\Concerns\LinksFolders;
 use Illuminate\Support\Str;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(RequestTerminalChatContinuationController::class)]
 final class RequestTerminalChatContinuationControllerTest extends EngineTestCase
 {
+    use CountsDatabaseQueries;
     use LinksFolders;
 
     private const string TOKEN = 'a-terminal-token';
@@ -33,20 +35,28 @@ final class RequestTerminalChatContinuationControllerTest extends EngineTestCase
     {
         $key = $this->linkedFolderKey($this->actor());
 
+        $this->startAndCloseChat($key, self::TOKEN, 'a1b2c3', $skip);
+
+        return $key;
+    }
+
+    /**
+     * Starts a chat on the linked folder and closes its terminal session.
+     */
+    private function startAndCloseChat(string $key, string $token, string $startCode, string $skip = 'on'): void
+    {
         $chat = [
             'command' => 'codex',
             'name' => 'Grace',
             'model' => 'gpt-6-luna',
             'effort' => 'high',
-            'token_digest' => DriverRun::hashOf(self::TOKEN),
-            'start' => 'a1b2c3',
+            'token_digest' => DriverRun::hashOf($token),
+            'start' => $startCode,
             'skip' => $skip,
         ];
 
         $this->withToken($key)->postJson('/terminal/sessions', $chat)->assertOk();
-        $this->withToken(self::TOKEN)->post(route('terminals.end'))->assertNoContent();
-
-        return $key;
+        $this->withToken($token)->post(route('terminals.end'))->assertNoContent();
     }
 
     /**
@@ -182,12 +192,19 @@ final class RequestTerminalChatContinuationControllerTest extends EngineTestCase
         $address = route('terminals.chats.continue', $chat->id);
         $code = $this->app->make(RestartCodeStore::class)->give($chat->id);
 
-        $this->withToken($key)->postJson($address, ['machine' => 'laptop', 'restart' => $code])->assertOk();
-
-        $this->assertTrue(self::closedChat()->is_continue_allowed);
+        $payload = ['machine' => 'laptop', 'restart' => $code];
 
         $this->withExceptionHandling();
-        $this->withToken($key)->postJson($address, ['machine' => 'laptop', 'restart' => $code])->assertForbidden();
+
+        $queries = $this->queriesOn('terminal_restart_codes', function () use ($key, $address, $payload): void {
+            $this->withToken($key)->postJson($address, $payload)->assertOk();
+            $this->withToken($key)->postJson($address, $payload)->assertForbidden();
+        });
+
+        $this->assertCount(2, $queries);
+        $this->assertStringStartsWith('delete ', $queries[0]);
+        $this->assertSame($queries[0], $queries[1]);
+        $this->assertTrue(self::closedChat()->is_continue_allowed);
     }
 
     public function test_a_wrong_code_and_one_that_ran_out_allow_nothing(): void
@@ -204,6 +221,20 @@ final class RequestTerminalChatContinuationControllerTest extends EngineTestCase
         $this->withToken($key)->postJson($address, ['machine' => 'laptop', 'restart' => $code])->assertForbidden();
 
         $this->assertFalse(self::closedChat()->is_continue_allowed);
+    }
+
+    public function test_a_code_only_allows_the_chat_it_was_given_for(): void
+    {
+        $key = $this->folderWithClosedChat();
+        $chat = self::closedChat();
+        $this->startAndCloseChat($key, 'another-terminal-token', 'd4e5f6');
+        $other = TerminalChat::query()->withStartCode('d4e5f6')->firstOrFail();
+        $code = $this->app->make(RestartCodeStore::class)->give($chat->id);
+        $payload = ['machine' => 'laptop', 'restart' => $code];
+
+        $this->withExceptionHandling();
+        $this->withToken($key)->postJson(route('terminals.chats.continue', $other->id), $payload)->assertForbidden();
+        $this->withToken($key)->postJson(route('terminals.chats.continue', $chat->id), $payload)->assertOk();
     }
 
     /**

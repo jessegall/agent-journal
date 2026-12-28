@@ -40,14 +40,11 @@ const output = useProcessOutput(
 // ----------[ Computed ]----------
 
 const runningId = computed(() => (props.item.state.runningSince === null ? null : props.item.id));
-
-/** The first of its words, such as Queued, stays the same while its place in the line or its time goes on. */
 const state = computed(() => ({ label: props.item.state.words.split(" · ", 1)[0], tone: props.item.state.tone }));
 
 const value = computed(() => {
     const { words, tone, ...run } = props.item.state;
 
-    // One that waits its turn is as quiet here as on its card in the chat.
     return { ...run, phrase: words, tone: tone === "waiting" ? "quiet" : tone, processId: runningId.value } as const;
 });
 

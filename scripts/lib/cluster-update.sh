@@ -3,17 +3,13 @@
 # with installer/lib/cluster.sh and cluster-steps.sh of the release that does the update.
 
 # Builds the downloaded release, gives the cluster its images and puts it in place of the one that runs, once no work runs
-# and the database is backed up; the old release goes on when any step fails.
+# and the database is backed up.
 run_cluster_update() {
-    local folder=$1 work=$2 lock=$3 installed=$4 release commit context namespace registry address values key
+    local folder=$1 work=$2 lock=$3 installed=$4 release commit values key
     local INSTALL_WORK=$2
     release=$work/candidate
     commit=$(cat "$work/target")
-    read_cluster_settings
-    connect_to_cluster "$folder" "$work" || fail "$(print_text update.cluster_silent context "$context")"
-    builds_without_docker "$context" || require_docker
-    PATH=$(add_tools "$(provide_jq "$work")")
-    provide_cluster_helm "$work"
+    prepare_cluster_access "$folder" "$work"
     allow_projects_docker "$release"
     make_build_space "$work"
     mark_phase "$lock" "build $commit"
@@ -22,6 +18,7 @@ run_cluster_update() {
     build_cluster_images "$release" "$registry" "$commit" "$context" "$key" || fail "$(print_text update.image_not_built)"
     deliver_cluster_images "$registry" "$commit" "$context" || fail "$(print_text install.cluster_images_unloaded)"
     values=$(prepare_cluster_values "$release" "$namespace" "$registry" "$commit" "$address")
+    keep_cluster_service_images "$release" "$namespace" "$values" "$work/service-images"
     # Without its database the journal runs no work and cannot say so.
     if database_answers "$namespace"; then
         ensure_idle "${JOURNAL_UPDATE_WORK_WAIT:-1800}" || stop_for_work "$?"
@@ -33,20 +30,55 @@ run_cluster_update() {
         abort_cluster_update "$(print_text update.backup_failed)" "$commit" "$registry" "$context"
     mark_phase "$lock" "start $commit"
     print_text update.restarting
-    start_cluster_release "$release" "$namespace" "$values" ||
-        abort_cluster_update "$(print_text update.cluster_not_started)" "$commit" "$registry" "$context"
-    build_agent_images
+    start_cluster_candidate "$release" "$namespace" "$values" "$work" ||
+        abort_cluster_update "$(print_text update.cluster_not_started)" "$commit" "$registry" "$context" "$work"
+    printf '%s\n' "$installed" > "$work/cluster-old-commit"
     swap_in_candidate "$work"
-    write_installed_commit "$commit"
-    remove_cluster_images "$installed" "$registry" "$context"
-    clear_old_dumps "$folder/backups"
-    clear_work "$work"
+    write_installed_commit "$commit" || fail "$(print_text update.cluster_not_started)"
+    finish_cluster_release "$work" "$commit"
     print_text update.updated tip "$commit"
 }
 
-# The settings the install wrote for the updates after it, from the .env of this folder.
-read_cluster_settings() {
-    local name
+# Keeps the front door and Reverb images when their inputs match the installed release.
+keep_cluster_service_images() {
+    local images web= reverb= keep
+    images=$(kubectl -n "$2" get deployments web reverb -o json 2>/dev/null) || return 0
+    keep=$(printf '%s\n' "$images" | jq -c '[.items[] | .metadata.name as $name
+        | .spec.template.spec.containers[] | select(.name == $name) | {key: $name, value: .image}] | from_entries') || return 0
+    [ -n "$keep" ] || return 0
+    printf '%s\n' "$keep" > "$4"
+
+    if cluster_files_match "$1" .docker/web/Dockerfile .docker/web/Caddyfile installer/helm/journal/files/Caddyfile; then
+        web=$(printf '%s\n' "$keep" | jq -r '.web // empty')
+    fi
+    if cluster_files_match "$1" .docker/app/Dockerfile composer.lock config/reverb.php routes/channels.php; then
+        reverb=$(printf '%s\n' "$keep" | jq -r '.reverb // empty')
+    fi
+    jq --arg web "$web" --arg reverb "$reverb" '
+        (if $web == "" then . else .images.web = $web end)
+        | (if $reverb == "" then . else .images.reverb = $reverb end)' "$3" > "$3.new" && mv -f "$3.new" "$3"
+}
+
+# Compares the files that a cluster service uses across two releases.
+cluster_files_match() {
+    local release=$1 before after
+    shift
+    before=$(mark_files . "$@") || return 1
+    after=$(mark_files "$release" "$@") || return 1
+    [ "$before" = "$after" ]
+}
+
+# Checks the configured cluster and makes its command-line tools available for this update.
+prepare_cluster_access() {
+    connect_to_cluster "$1" "$2" || fail "$(print_text update.cluster_silent context "$context")"
+    builds_without_docker "$context" || require_docker
+    PATH=$(add_tools "$(provide_jq "$2")")
+    provide_cluster_helm "$2"
+}
+
+# Runs an update step with the cluster settings of this installation.
+with_cluster_settings() {
+    local name context namespace address registry
     for name in $(list_cluster_settings); do
         export "$name=$(read_setting "$name")"
     done
@@ -54,6 +86,7 @@ read_cluster_settings() {
     namespace=$(read_setting JOURNAL_NAMESPACE)
     address=$(read_setting JOURNAL_ADDRESS)
     registry=${JOURNAL_IMAGE_REGISTRY:-docker.io/journal}
+    "$@"
 }
 
 # The PATH with the folder of a downloaded tool before it, when there is one.
@@ -98,28 +131,116 @@ back_up_cluster_database() {
     pack_dump "$file"
 }
 
-# Migrates the database and starts the new release: a copy of the app beside the one that runs first, and then the pod with
-# the agents, so one of the two always answers. A release that does not start makes way for the one before it,
-# and this then fails: start_cluster_release <release> <namespace> <file with the values>
-start_cluster_release() {
-    local namespace=$2 before
-    clear_stopped_stage "$namespace" || return 1
-    before=$(read_chart_revision "$namespace") || return 1
-    ! start_cluster_stages "$1/installer/helm/journal" "$namespace" "$3" || return 0
-    print_cluster_state "$namespace"
-    clear_stopped_stage "$namespace"
-    helm rollback journal "$before" --namespace "$namespace" --wait --timeout 20m ||
-        print_text update.services_not_restarted >&2
+# Starts and checks the candidate while the runtime pod still answers. A failed candidate leaves the old release in place.
+start_cluster_candidate() {
+    local space=$2 before
+    before=$(read_chart_revision "$space") || return 1
+    printf '%s\n' "$before" > "$4/cluster-old-revision" || return 1
+    if install_chart_stage "$1/installer/helm/journal" "$space" "$3" beside && report_cluster_update_mode "$space"; then
+        return 0
+    fi
+    print_cluster_state "$space"
+    ! rollback_cluster_candidate "$space" "$4" || rm -f "$4/cluster-old-revision"
     return 1
 }
 
-# Both stages of an update: start_cluster_stages <chart> <namespace> <file with the values>
-start_cluster_stages() {
-    install_chart_stage "$1" "$2" "$3" beside && install_chart_stage "$1" "$2" "$3" update
+# Reports the maintenance state only after the candidate has become ready.
+report_cluster_update_mode() {
+    local mode
+    mode=$(cluster_maintenance "$1") || return 1
+    case $mode in
+        true) print_text update.holding ;;
+        false) print_text update.rolling ;;
+        *) return 1 ;;
+    esac
+    print_text update.app_ready
 }
 
+# Gives the maintenance state shared by the app pods.
+cluster_maintenance() {
+    local status
+    status=$(kubectl -n "$1" exec deployment/app -c app -- php artisan about --only=environment --json) || return 1
+    printf '%s\n' "$status" | jq -r '.environment.maintenance_mode'
+}
+
+# Switches the Service to the ready release before replacing the runtime pod that used to answer it.
+finish_cluster_release() {
+    local chart=installer/helm/journal values=$1/values.json old
+    install_chart_stage "$chart" "$namespace" "$values" update --set holdRuntime=true ||
+        fail "$(print_text update.cluster_not_started)"
+    wait_for_cluster_route "$namespace" "$2" || fail "$(print_text update.cluster_not_started)"
+    hand_over_cluster_requests "$namespace" "$2" || fail "$(print_text update.cluster_not_started)"
+    install_chart_stage "$chart" "$namespace" "$values" update || fail "$(print_text update.cluster_not_started)"
+    kubectl -n "$namespace" rollout status statefulset/journal --timeout=20m >/dev/null ||
+        fail "$(print_text update.cluster_not_started)"
+    kubectl -n "$namespace" exec deployment/app -c app -- php artisan up >/dev/null ||
+        fail "$(print_text update.cluster_not_started)"
+    build_agent_images
+    old=$(cat "$1/cluster-old-commit")
+    [ "$old" = "$2" ] || remove_cluster_images "$old" "$registry" "$context" "$values" "$1/service-images"
+    clear_old_dumps backups
+    clear_work "$1"
+}
+
+# Returns held requests through the Service before stopping the old runtime.
+hand_over_cluster_requests() {
+    local mode release
+    mode=$(cluster_maintenance "$1") || return 1
+    case $mode in
+        false) return 0 ;;
+        true) ;;
+        *) return 1 ;;
+    esac
+    release=$(kubectl -n "$1" get pod journal-0 --ignore-not-found -o 'jsonpath={.metadata.labels.journal-release}') ||
+        return 1
+    [ "$release" = "$2" ] || run_in_app php artisan journal:hand-over >/dev/null
+}
+
+# Waits until the app Service lists the ready candidate before replacing or releasing the old runtime.
+wait_for_cluster_route() {
+    local candidate
+    candidate=$(kubectl -n "$1" get pods -l "journal-role=app,journal-release=$2" \
+        -o 'jsonpath={.items[0].metadata.name}') || return 1
+    [ -n "$candidate" ] || return 1
+    kubectl -n "$1" wait --timeout=60s --for="jsonpath={.endpoints[*].targetRef.name}=$candidate" \
+        endpointslices -l kubernetes.io/service-name=app
+}
+
+# Completes an interrupted handover or puts back a candidate that had never taken traffic.
+recover_cluster_candidate() {
+    [ -s "$1/cluster-old-revision" ] || return 0
+    with_cluster_settings resume_cluster_candidate "$@"
+}
+
+# Uses the recorded target to resume the cutover or restore the chart that was serving.
+resume_cluster_candidate() {
+    local work=$1 target
+    prepare_cluster_access . "$work"
+    target=$(cat "$work/target")
+    if [ "$target" = "$2" ]; then
+        finish_cluster_release "$work" "$target"
+    else
+        rollback_cluster_candidate "$namespace" "$work" || return 1
+        [ ! -d "$work/previous" ] || restore_previous "$work"
+    fi
+}
+
+# Restores the chart revision that served before any traffic switched.
+rollback_cluster_candidate() {
+    local before
+    before=$(cat "$2/cluster-old-revision") || return 1
+    clear_stopped_stage "$1"
+    if ! helm rollback journal "$before" --namespace "$1" --wait --timeout 20m; then
+        print_text update.services_not_restarted >&2
+        return 1
+    fi
+}
+
+# Gives the Helm revision currently installed in this namespace.
 read_chart_revision() {
-    helm status journal --namespace "$1" -o json | jq -r '.version'
+    local status
+    status=$(helm status journal --namespace "$1" -o json) || return 1
+    printf '%s\n' "$status" | jq -er '.version | numbers'
 }
 
 # What the pods say of themselves, for the update's log, before they go.
@@ -129,24 +250,45 @@ print_cluster_state() {
 }
 
 # Ends the update with the reason, and takes the images of the release it brought away again:
-#   abort_cluster_update <reason> <commit> <registry> <context>
+#   abort_cluster_update <reason> <commit> <registry> <context> [work]
 abort_cluster_update() {
     print_text update.failed reason "$1" >&2
+    [ ! -s "${5:-}/cluster-old-revision" ] || exit 1
     print_text update.old_release_back commit "$(read_installed_commit)" >&2
     [ "$2" = "$(read_installed_commit)" ] || remove_cluster_images "$2" "$3" "$4"
     clear_old_dumps backups
-    release_new_work
     exit 1
 }
 
 # Takes the images of a release that no longer runs, or never did, off this machine and out of its k3s:
 #   remove_cluster_images <commit> <registry> <context>
 remove_cluster_images() {
-    local image root=
-    [ "$(id -u)" -eq 0 ] || root=sudo
+    local image tag previous=${5:-}
     for image in app credentials web hooks; do
-        docker image rm "$2/$image:$1" > /dev/null 2>&1 || :
-        ! needs_k3s_rights "$3" || $root k3s ctr images rm "$2/$image:$1" > /dev/null 2>&1 || :
+        tag=$2/$image:$1
+        keep_cluster_image "$tag" "${4:-}" || remove_cluster_image "$tag" "$3"
     done
+    if [ -s "$previous" ]; then
+        for tag in $(jq -r '.[]' "$previous"); do
+            case $tag in
+                "$2/app:"*|"$2/web:"*) ;;
+                *) continue ;;
+            esac
+            [ "${tag##*:}" = "$1" ] || keep_cluster_image "$tag" "${4:-}" || remove_cluster_image "$tag" "$3"
+        done
+    fi
     docker builder prune -af --filter until=168h > /dev/null 2>&1 || :
+}
+
+# Whether a running service of the new release uses this image.
+keep_cluster_image() {
+    [ -n "$2" ] && jq -e --arg tag "$1" '.images | any(. == $tag)' "$2" >/dev/null
+}
+
+# Removes an unused image name from the build engine and the local cluster.
+remove_cluster_image() {
+    local root=
+    [ "$(id -u)" -eq 0 ] || root=sudo
+    docker image rm "$1" > /dev/null 2>&1 || :
+    ! needs_k3s_rights "$2" || $root k3s ctr images rm "$1" > /dev/null 2>&1 || :
 }

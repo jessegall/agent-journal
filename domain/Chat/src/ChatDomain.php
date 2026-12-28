@@ -129,6 +129,7 @@ use Domain\Chat\Listeners\ShowAgentTurn;
 use Domain\Chat\Listeners\ShowAgentUsage;
 use Domain\Chat\Listeners\ShowBackgroundProcess;
 use Domain\Chat\Listeners\ShowLostSession;
+use Domain\Chat\Listeners\ShowMessageDelivery;
 use Domain\Chat\Listeners\ShowStartedAgentStep;
 use Domain\Chat\Listeners\ShowStartedAgentWork;
 use Domain\Chat\Listeners\ShowWorkMessage;
@@ -147,6 +148,7 @@ use Domain\Chat\Models\ChatCardPlacement;
 use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Models\ChatPreference;
 use Domain\Chat\Models\ChatSettings;
+use Domain\Chat\Models\ChatStartReceipt;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Support\AgentTextFeed;
 use Domain\Chat\Support\ChatBelongings;
@@ -165,6 +167,8 @@ use Domain\Core\Inboxes\Events\InboxDeleted;
 use Domain\Core\Inboxes\Events\InboxMemberAdded;
 use Domain\Core\Inboxes\Events\InboxMemberRemoved;
 use Domain\Core\Inboxes\Events\MessageCreated;
+use Domain\Core\Inboxes\Events\MessageRead;
+use Domain\Core\Inboxes\Events\MessageReaderRemoved;
 use Domain\Core\Inboxes\Events\TurnReplyWritten;
 use Domain\Core\Inboxes\InboxesDomain;
 use Override;
@@ -176,6 +180,7 @@ use Override;
     models: [
         'chat_preference' => ChatPreference::class,
         'chat_settings' => ChatSettings::class,
+        'chat_start_receipt' => ChatStartReceipt::class,
         'chat_card_placement' => ChatCardPlacement::class,
     ],
     commands: [
@@ -342,6 +347,8 @@ final readonly class ChatDomain implements Domain, SharedPropsProvider
             AgentChoiceTaken::class => [ShowAgentChange::class],
             AgentSessionLost::class => [ShowLostSession::class],
             MessageCreated::class => [NameChatByFirstMessage::class, BoxAgentMessage::class, PinMessageLinks::class],
+            MessageRead::class => [ShowMessageDelivery::class],
+            MessageReaderRemoved::class => [ShowMessageDelivery::class],
             ProcessCreated::class => [MarkProcessOfChat::class],
             BackgroundProcessCreated::class => [ShowBackgroundProcess::class],
             ProcessFinished::class => [ExpireEndedProcessDock::class],

@@ -167,6 +167,7 @@ function task(key: string, isFinished: boolean): PanelItemData {
         pills: [],
         group: { key: "status", label: "", isFolded: false },
         hasEnded: isFinished,
+        noteTime: null,
     } as unknown as PanelItemData;
 }
 
@@ -182,7 +183,7 @@ it("shows the newest it did and its brief while it wrote nothing in a log", () =
     expect(overview.findAll("[data-started-agent-activity-line]")).toHaveLength(2);
 });
 
-it("shows what it does as the agent's own line with elapsed time and removes the timer when the agent thinks again", async () => {
+it("shows what it does as the agent's own line with elapsed time and removes the timer when the tool is done", async () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2026-12-21T10:00:02Z"));
     const now = {
@@ -209,8 +210,10 @@ it("shows what it does as the agent's own line with elapsed time and removes the
                 now: { ...now, label: "Thinking", line: null, runningSince: null },
             },
         });
-        expect(status.get("[data-chat-state]").text()).toBe("Thinking");
         expect(status.find("[data-agent-elapsed]").exists()).toBe(false);
+
+        await vi.advanceTimersByTimeAsync(1000);
+        expect(status.get("[data-chat-state]").text()).toBe("Thinking");
     } finally {
         view.unmount();
         vi.useRealTimers();

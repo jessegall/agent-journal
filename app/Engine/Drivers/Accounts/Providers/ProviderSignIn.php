@@ -86,6 +86,15 @@ abstract readonly class ProviderSignIn
     abstract public function loginOf(string $output, Option $writtenLogin = new None()): Option;
 
     /**
+     * Whether a login the journal holds signs the driver in on another machine as well. One that does not only works on a
+     * machine where the user signed in themselves.
+     */
+    public function worksOnOtherMachines(): bool
+    {
+        return false;
+    }
+
+    /**
      * The long-lived token in the login, with which the driver signs in on a machine that does not hold the login; none
      * for a login without one.
      *

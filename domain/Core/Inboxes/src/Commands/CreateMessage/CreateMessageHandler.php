@@ -73,7 +73,7 @@ final readonly class CreateMessageHandler extends CommandHandler
             writtenAt: $command->writtenAt,
         );
 
-        $message = $inbox->addMessage($actor, $repliesToMessage, $data, $origin);
+        $message = $inbox->addMessage($actor, $data, $origin, $repliesToMessage);
 
         $delivery = $command->deliveryRequestId
             ->filterNot(static fn (): bool => self::leavesNewestOpen($inbox, $actor, $repliesToMessage));

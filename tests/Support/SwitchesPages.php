@@ -46,6 +46,27 @@ trait SwitchesPages
     }
 
     /**
+     * The answer to a visit that loads the whole address from the page shown, for which the browser names the values it
+     * got once.
+     *
+     * @param  array<string, mixed>  $shown
+     * @param  string  $address
+     * @return TestResponse<Response>
+     */
+    protected function visitFrom(array $shown, string $address): TestResponse
+    {
+        $response = $this->get($address, [
+            Header::INERTIA => 'true',
+            Header::VERSION => $shown['version'],
+            Header::EXCEPT_ONCE_PROPS => implode(',', array_keys($shown['onceProps'])),
+        ]);
+
+        $this->flushHeaders();
+
+        return $response;
+    }
+
+    /**
      * What a reload of the props with the names gives, read from the address.
      *
      * @param  array<string, mixed>  $shown

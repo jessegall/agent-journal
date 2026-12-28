@@ -45,12 +45,12 @@ final class LiveValueShownTest extends EngineTestCase
             'agentStarts' => ['AgentStartEvent'],
             'newestEntries' => [
                 'InboxEvent',
-                'MessageEvent',
                 'ChatEvent',
                 'MessageReactionEvent',
                 'StartedAgentGoneEvent',
+                'MessageLineEvent',
             ],
-            'missedReplies' => ['MessageEvent'],
+            'missedReplies' => ['MessageListEvent', 'MessageContentEvent'],
             'agentMessageStates' => ['MessageBoxEvent'],
             // An agent that is gone has no state to send.
             'dock' => ['DockItemEvent'],

@@ -5,6 +5,7 @@ import PlaceChatCardController from './PlaceChatCardController'
 import OpenChatController from './OpenChatController'
 import ReadChatMessagesController from './ReadChatMessagesController'
 import MoveChatTabController from './MoveChatTabController'
+import CloseChatController from './CloseChatController'
 import KeepOnlyChatTabController from './KeepOnlyChatTabController'
 import DownloadChatUploadController from './DownloadChatUploadController'
 import UpdateChatSettingsController from './UpdateChatSettingsController'
@@ -21,6 +22,7 @@ const Controllers = {
     OpenChatController: Object.assign(OpenChatController, OpenChatController),
     ReadChatMessagesController: Object.assign(ReadChatMessagesController, ReadChatMessagesController),
     MoveChatTabController: Object.assign(MoveChatTabController, MoveChatTabController),
+    CloseChatController: Object.assign(CloseChatController, CloseChatController),
     KeepOnlyChatTabController: Object.assign(KeepOnlyChatTabController, KeepOnlyChatTabController),
     DownloadChatUploadController: Object.assign(DownloadChatUploadController, DownloadChatUploadController),
     UpdateChatSettingsController: Object.assign(UpdateChatSettingsController, UpdateChatSettingsController),

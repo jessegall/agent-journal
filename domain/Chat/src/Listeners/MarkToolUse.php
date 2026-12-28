@@ -23,11 +23,11 @@ use Domain\Chat\Data\UpdateChatMarkData;
 use Domain\Chat\Enums\MarkDetailType;
 use Domain\Chat\Enums\MarkStep;
 use Domain\Chat\Models\ChatMark;
+use Domain\Chat\Support\ChatMarkSender;
 use Domain\Chat\Support\SearchMarkReader;
 use Domain\Chat\Support\ToolLabelReader;
 use Domain\Chat\Support\ToolMarkRegistry;
 use Domain\Core\Agents\InboxSubject;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Spatie\LaravelData\Optional;
 
 /**
@@ -40,7 +40,7 @@ final readonly class MarkToolUse
         private CommandBus $commands,
         private ToolLabelReader $labels,
         private ToolMarkRegistry $toolMarks,
-        private InboxesApi $inboxes,
+        private ChatMarkSender $marks,
         private DriverRunStore $runs,
         private SearchMarkReader $searches,
     ) {}
@@ -82,11 +82,11 @@ final readonly class MarkToolUse
 
         $inboxId = InboxSubject::inboxIdOf($call->subject);
 
-        foreach ($inboxId->flatMap($this->inboxes->findById(...)) as $inbox) {
+        foreach ($inboxId as $id) {
             if ($isRefused) {
-                $this->markRefusal($inbox->id, $call, $toolName);
+                $this->markRefusal($id, $call, $toolName);
             } else {
-                $this->markRequest($inbox->id, $call, $toolName);
+                $this->markRequest($id, $call, $toolName);
             }
         }
     }
@@ -122,7 +122,7 @@ final readonly class MarkToolUse
             $this->labels->publicDetailOf($toolName, $call->detail),
         );
 
-        $this->commands->dispatch(
+        $this->marks->send(
             new CreateChatMarkCommand($inboxId, $data, new Some($call->runId), new Some($call->hookId)),
         );
     }
@@ -134,7 +134,7 @@ final readonly class MarkToolUse
     {
         $data = CreateChatMarkData::refusalOf($toolName);
 
-        $this->commands->dispatch(
+        $this->marks->send(
             new CreateChatMarkCommand($inboxId, $data, new Some($call->runId), new Some($call->hookId)),
         );
     }

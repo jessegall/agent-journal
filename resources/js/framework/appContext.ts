@@ -1,7 +1,7 @@
 import { usePage } from "@inertiajs/vue3";
 import type { ComputedRef } from "vue";
 import { computed } from "vue";
-import type { InstallationData, NavigationData, SystemData, ViewerData } from "@/generated/types/all";
+import type { AppContextData, InstallationData, NavigationData, SystemData, ViewerData } from "@/generated/types/all";
 
 /**
  * The app context every page receives, read from the page props as AppContextData types it: the installation, the
@@ -12,6 +12,7 @@ export type AppContext = {
     viewer: ComputedRef<ViewerData>;
     navigation: ComputedRef<NavigationData>;
     navigationCurrent: ComputedRef<string[]>;
+    navigationRows: ComputedRef<AppContextData["navigationRows"]>;
     system: ComputedRef<SystemData>;
 };
 
@@ -23,6 +24,7 @@ export function useAppContext(): AppContext {
         viewer: computed(() => page.props.viewer),
         navigation: computed(() => page.props.navigation),
         navigationCurrent: computed(() => page.props.navigationCurrent),
+        navigationRows: computed(() => page.props.navigationRows),
         system: computed(() => page.props.system),
     };
 }

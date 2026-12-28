@@ -67,8 +67,8 @@ trait ResolvesDock
             return DockRestriction::unlimited();
         }
 
-        $marks = ChatMark::query()->forRecord($record)->get();
+        $markInboxIds = ChatMark::query()->forRecord($record)->textsOf('inbox_id');
 
-        return DockRestriction::ofMarks(true, $marks);
+        return new DockRestriction(true, $markInboxIds);
     }
 }

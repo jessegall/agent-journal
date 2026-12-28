@@ -4,25 +4,31 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Commands\ObserveNativeAgent;
 
+use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
+use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Ids;
 use App\Engine\Drivers\Subagents\NativeSubagentData;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\DriverRunFilters;
 use App\Engine\Sessions\Models\DriverRun;
-use Domain\Core\Agents\Data\CreateAgentData;
-use Domain\Core\Agents\Dto\FamilyLink;
+use Domain\Core\Agents\Commands\StartAgent\StartAgentCommand;
+use Domain\Core\Agents\Dto\ObservedInRun;
 use Domain\Core\Agents\Dto\OccurrenceChange;
+use Domain\Core\Agents\Dto\StartedAgent;
 use Domain\Core\Agents\Jobs\RecordNativeAgentTurn;
 use Domain\Core\Agents\Models\Agent;
 use Generator;
-use Spatie\LaravelData\Optional;
 
 #[Handles(ObserveNativeAgentCommand::class)]
 final readonly class ObserveNativeAgentHandler extends CommandHandler
 {
-    public function __construct(private DriverRunStore $runs) {}
+    public function __construct(
+        private DriverRunStore $runs,
+        private CommandBus $commands,
+        private CurrentActor $current,
+    ) {}
 
     /**
      * Records the report on the child it names, creating the child at its first start. Without a report the run ended,
@@ -79,7 +85,7 @@ final readonly class ObserveNativeAgentHandler extends CommandHandler
             }
 
             if (! $run->is_ended && self::startsNewChild($host, $report, $change)) {
-                yield $this->start($host, $run, $report, $change);
+                $this->start($host, $run, $report, $change);
             }
         }
     }
@@ -93,38 +99,12 @@ final readonly class ObserveNativeAgentHandler extends CommandHandler
     }
 
     /**
-     * Creates the child the report starts under its host, for the same user.
+     * Registers the child the report starts under its host.
      */
-    private function start(
-        Agent $host,
-        DriverRun $run,
-        NativeSubagentData $report,
-        OccurrenceChange $change,
-    ): RecordNativeAgentTurn {
-        $child = Agent::create($host->account, $this->settingsOf($host, $report), $host->owner_actor_id);
-
-        $child->linkTo($host, FamilyLink::native($run, $report));
-
-        $occurrence = $child->addNativeOccurrence($host, $run, $change);
-
-        return RecordNativeAgentTurn::forOccurrence($child, $occurrence);
-    }
-
-    /**
-     * What the child is there for, the model that was requested for it when its driver has that, and else the model,
-     * with the effort of its host. It stands on the driver that says its host's program started it.
-     */
-    private function settingsOf(Agent $host, NativeSubagentData $report): CreateAgentData
+    private function start(Agent $host, DriverRun $run, NativeSubagentData $report, OccurrenceChange $change): void
     {
-        $provider = $host->account->provider;
-        $role = $report->name->getOrElse(Optional::create());
+        $start = new StartAgentCommand(new ObservedInRun($host->id, $run, $change), $report);
 
-        $model = $report->model
-            ->flatMap($provider->models()->find(...))
-            ->getOrElse($host->model);
-
-        $driver = $provider->nativeDriver();
-
-        return CreateAgentData::new($driver, $model->key(), $host->effort->key(), role: $role);
+        $this->current->actingAs($host->actor_id, fn (): StartedAgent => $this->commands->dispatch($start));
     }
 }

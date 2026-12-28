@@ -4,11 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Delegation\Mcp\Tools;
 
+use App\Engine\Bus\CommandBuilder;
 use App\Engine\Bus\Exceptions\DomainRefusal;
+use App\Engine\Records\Contracts\RecordTypeRegistry;
 use App\Mcp\Attributes\RequiresSkill;
 use App\Mcp\Attributes\StartsAgent;
 use App\Mcp\Attributes\UseWords;
 use App\Mcp\JournalTool;
+use App\Mcp\ToolCommandInput;
+use Domain\Delegation\Commands\DispatchAgent\DispatchAgentCommand;
 use Domain\Delegation\Support\AgentJobSchema;
 use Domain\Delegation\Support\BulkAgentStarter;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -29,7 +33,10 @@ use Override;
 #[Description('delegation.mcp.tools.dispatch_many.description')]
 final class DispatchManyAgentsTool extends JournalTool
 {
-    public function __construct(private readonly AgentJobSchema $jobs) {}
+    public function __construct(
+        private readonly AgentJobSchema $jobs,
+        private readonly RecordTypeRegistry $types,
+    ) {}
 
     /**
      * {@inheritDoc}
@@ -64,13 +71,28 @@ final class DispatchManyAgentsTool extends JournalTool
     public function handle(Request $request, BulkAgentStarter $starter): Response
     {
         $jobs = array_values(array_filter(Arr::wrap($request->get('jobs')), is_array(...)));
+        $shared = Arr::except($request->all(), 'jobs');
 
         try {
-            $outcome = $starter->startAll($jobs, Arr::except($request->all(), 'jobs'));
+            $outcome = $starter->startAll($jobs, $shared, $this->commandOf(...));
         } catch (DomainRefusal $refusal) {
             return Response::error($refusal->messageForAgent());
         }
 
         return Response::json($outcome);
+    }
+
+    /**
+     * The single dispatch command for a job, including any shared arguments it uses.
+     *
+     * @param  array<string, mixed>  $arguments
+     * @return DispatchAgentCommand
+     */
+    private function commandOf(array $arguments): DispatchAgentCommand
+    {
+        $request = new Request($arguments);
+        $input = new ToolCommandInput($request, $this->types);
+
+        return new CommandBuilder()->build(DispatchAgentCommand::class, $input);
     }
 }

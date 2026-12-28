@@ -120,6 +120,7 @@ use Domain\Plugins\Support\JournalTaskWriter;
 use Domain\Plugins\Support\PluginHelpSource;
 use Domain\Plugins\Support\PluginReleaseDisk;
 use Domain\Plugins\Support\PluginToolGroupSource;
+use Domain\Plugins\Support\WaitingPluginSource;
 use Domain\Profiles\ProfilesDomain;
 use Domain\Projects\Events\ProjectDeleted;
 use Domain\Projects\ProjectsDomain;
@@ -206,6 +207,7 @@ use Override;
         PluginFindingsPage::class,
     ],
     extensions: [
+        WaitingPluginSource::class,
         PluginToolExtension::class,
         PluginToolGroupSource::class,
         PluginHelpSource::class,

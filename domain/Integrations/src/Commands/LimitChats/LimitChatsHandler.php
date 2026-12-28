@@ -7,6 +7,7 @@ namespace Domain\Integrations\Commands\LimitChats;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
+use App\Engine\Options\Option;
 use Domain\Integrations\Data\LimitChatsData;
 use Domain\Integrations\Enums\ChatAccountAccess;
 use Domain\Integrations\Models\ChatProject;
@@ -17,6 +18,8 @@ use Domain\Integrations\Support\ChatProjectReader;
 #[Handles(LimitChatsCommand::class)]
 final readonly class LimitChatsHandler extends CommandHandler
 {
+    private const int BATCH_LIMIT = 100;
+
     public function __construct(private ChatAccountReader $chatAccounts, private ChatProjectReader $projects) {}
 
     /**
@@ -28,20 +31,25 @@ final readonly class LimitChatsHandler extends CommandHandler
         Actor $actor,
         LimitChatsData $data,
     ): IntegrationAccount {
-        foreach ($data->inboxIds as $inboxId) {
-            if ($this->chatAccounts->accessIn($inboxId, $account)->isNot(ChatAccountAccess::All)) {
-                continue;
-            }
+        $ids = array_filter(
+            array_unique($data->inboxIds),
+            fn (string $id): bool => $this->chatAccounts->accessIn($id, $account)->is(ChatAccountAccess::All),
+        );
 
-            foreach ($this->projects->projectOf($inboxId) as $project) {
-                $given = ChatProject::create($inboxId, $project->id, $actor->actorId());
+        foreach (array_chunk($ids, self::BATCH_LIMIT) as $batch) {
+            $projects = $this->projects->projectsOf($batch);
 
-                foreach ($project->repositoryAddress() as $address) {
-                    $given->listRepository($address);
+            foreach ($batch as $inboxId) {
+                foreach (Option::fromArraysValue($projects, $inboxId) as $project) {
+                    $given = ChatProject::create($inboxId, $project->id, $actor->actorId());
+
+                    foreach ($project->repositoryAddress() as $address) {
+                        $given->listRepository($address);
+                    }
                 }
-            }
 
-            $account->limitIn($inboxId, $actor);
+                $account->limitIn($inboxId, $actor);
+            }
         }
 
         return $account;

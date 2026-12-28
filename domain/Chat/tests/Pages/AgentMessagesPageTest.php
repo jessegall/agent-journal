@@ -7,13 +7,14 @@ namespace Domain\Chat\Tests\Pages;
 use App\Drivers\Codex\CodexAccountProvider;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorResolver;
-use App\Engine\Options\Some;
+use App\Engine\Actors\Contracts\CurrentActor;
 use Domain\Chat\Data\AgentMessageEntryData;
 use Domain\Chat\Data\ChatEntryData;
 use Domain\Chat\Entries\ChatEntryPager;
 use Domain\Chat\Entries\ChatEntryReader;
 use Domain\Chat\Http\Pages\AgentMessagesPage;
-use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
+use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -109,16 +110,19 @@ final class AgentMessagesPageTest extends EngineTestCase
      */
     private function chatWithAgent(string $name): array
     {
-        $conversation = $this->domain(AgentsApi::class)->startConversation(
-            $this->codexAccount($name),
-            label: $name,
+        $data = CreateAgentData::new(
             driver: new CodexAccountProvider()->agentDriver(),
             model: 'gpt-6-luna',
             effort: 'high',
-            name: new Some($name),
+            name: $name,
         );
 
-        return [$conversation->inbox->id, $this->app->make(ActorResolver::class)->actorOf($conversation->agentActorId)];
+        $agent = $this->dispatch(new CreateAgentCommand($this->codexAccount($name), $data));
+        $actor = $this->app->make(ActorResolver::class)->actorOf($agent->actorId);
+        $user = $this->app->make(CurrentActor::class)->actor();
+        $inbox = $this->domain(InboxesApi::class)->createFor($user, $name, [$user, $actor]);
+
+        return [$inbox->id, $actor];
     }
 
     /**

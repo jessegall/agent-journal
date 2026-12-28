@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * The number a tab shows beside its label, in a quiet round badge.
+ * The number a tab or a row of the sidebar shows beside its label, in a quiet round badge.
  */
 
 // ----------[ Setup ]----------

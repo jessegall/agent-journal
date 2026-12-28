@@ -43,6 +43,7 @@ use Domain\Terminals\Exceptions\TerminalChatRefused;
 use Domain\Terminals\Exceptions\TerminalRegistrationRefused;
 use Domain\Terminals\Models\Concerns\Api\TerminalChatRelationApi;
 use Domain\Terminals\Resources\TerminalChatResource;
+use Domain\Terminals\Support\RestartCodeStore;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -368,13 +369,24 @@ final class TerminalChat extends RootModel
     /**
      * Waits for the owner to allow a terminal to take up the chat, which is offline, unless it is the one that had it and
      * starts again. Raises the event for it.
+     *
+     * @param  RequestTerminalChatContinuationData  $data
+     * @param  RestartCodeStore  $restartCodes
+     * @param  Option<string>  $restartDigest
+     * @return void
      */
-    public function requestToContinue(RequestTerminalChatContinuationData $data): void
-    {
+    public function requestToContinue(
+        RequestTerminalChatContinuationData $data,
+        RestartCodeStore $restartCodes,
+        Option $restartDigest = new None(),
+    ): void {
+        $isContinueAllowed = $restartCodes->take($this->id, $restartDigest);
+
         $this->assertOffline();
 
         $this->fillFromData($data);
 
+        $this->is_continue_allowed = $isContinueAllowed;
         $this->continue_until = now()->addMinutes(self::CONTINUE_MINUTES)->toIso8601String();
 
         $this->save();

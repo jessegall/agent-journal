@@ -33,7 +33,7 @@ defineOptions({
     inheritAttrs: false,
 });
 
-const latest = provideProfileSaves(() => props.profile.updateHref);
+const LATEST = provideProfileSaves(() => props.profile.updateHref);
 
 // ----------[ Lifecycle ]----------
 
@@ -52,7 +52,7 @@ provideActionScope(() => props.reader.menu?.forms ?? []);
                     :menu="reader.menu"
                     title-on-page="none"
                 >
-                    <SaveMark :status="latest" />
+                    <SaveMark :status="LATEST" />
                     <RecordActions :reader="reader" />
                 </RecordHeader>
             </template>

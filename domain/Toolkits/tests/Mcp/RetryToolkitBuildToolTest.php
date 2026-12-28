@@ -8,10 +8,13 @@ use App\Engine\Docker\Contracts\DockerService;
 use App\Mcp\JournalServer;
 use Domain\Toolkits\Enums\BuildStatus;
 use Domain\Toolkits\Exceptions\ToolkitRefused;
+use Domain\Toolkits\Images\ToolkitImageInstaller;
+use Domain\Toolkits\Jobs\RunToolkitBuild;
 use Domain\Toolkits\Mcp\Tools\RetryToolkitBuildTool;
 use Domain\Toolkits\Tests\Support\RequestsToolkitBuilds;
 use Domain\Toolkits\Tests\Support\SeedsToolkitEntries;
 use Domain\Toolkits\Tests\Support\UsesTestCatalogues;
+use Illuminate\Support\Facades\Queue;
 use Override;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
@@ -47,8 +50,15 @@ final class RetryToolkitBuildToolTest extends EngineTestCase
         $docker->exitCode = 0;
 
         $build = $this->buildsOf(['demo-kit@1'])->sole();
+        $this->holdBuilds();
 
         JournalServer::tool(RetryToolkitBuildTool::class, ['build' => $build->id])->assertHasNoErrors();
+
+        $this->assertSame(BuildStatus::Queued, $build->refresh()->status);
+
+        $job = Queue::pushed(RunToolkitBuild::class)->sole();
+        $this->assertSame($build->id, $job->buildId);
+        $job->handle($this->app->make(ToolkitImageInstaller::class));
 
         $this->assertTrue($this->buildsOf(['demo-kit@1'])->sole()->status->is(BuildStatus::Ready));
     }

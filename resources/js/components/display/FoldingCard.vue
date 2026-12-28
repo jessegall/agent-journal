@@ -32,8 +32,6 @@ const props = defineProps<{
     isInWindow?: boolean;
 }>();
 
-const isOpen = defineModel<boolean>("open", { required: true });
-
 const slots = defineSlots<{
     author?: () => unknown;
     value?: () => unknown;
@@ -41,6 +39,8 @@ const slots = defineSlots<{
     controls?: () => unknown;
     default?: () => unknown;
 }>();
+
+const isOpen = defineModel<boolean>("open", { required: true });
 
 const WASH_TONES: Record<StateTone, string> = {
     good: "bg-tone-good",

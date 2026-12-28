@@ -8,7 +8,7 @@ import type { useSendQueue } from "./useSendQueue";
 
 type EditedMessage = {
     key: string | null;
-    entry: ChatMessageEntryData | null;
+    entry: ParkedEdit["entry"];
     draft: string;
     save: (body: string) => void;
 };
@@ -74,27 +74,29 @@ export function useMessageEdits({ changeHref, entries, changeMessage, body, focu
         resume();
     }
 
-    /**
-     * Ends the change of a sent message as the reader goes to another chat, and returns it with its words so that it
-     * can be given back there. The draft it stood in for stays out of it. A queued message is not kept.
-     */
-    function parkEdit(): ParkedEdit | null {
-        const current = editing.value;
+    /** The change that is open now, with its words and the draft it stands in for. */
+    function openEdit(): ParkedEdit | null {
+        if (editing.value === null) return null;
 
-        if (current === null) return null;
+        const { key, entry, draft } = editing.value;
 
-        const parked = current.entry ? { entry: current.entry, draft: current.draft, words: body.value } : null;
+        return { key, entry: entry && partOf(entry), draft, words: body.value };
+    }
+
+    /** Ends the change as the reader goes to another chat, where it waits with its words until they come back. */
+    function parkEdit(): void {
+        if (editing.value === null) return;
 
         editing.value = null;
 
         resume();
-
-        return parked;
     }
 
-    /** Gives back a change of a sent message that was parked in this chat, with its words. */
-    function resumeEdit({ entry, draft, words }: ParkedEdit): void {
-        editing.value = { key: null, entry, draft, save: (changed) => saveEdit(entry, changed) };
+    /** Opens the change again that waited in this chat, with its words. */
+    function resumeEdit({ key, entry, draft, words }: ParkedEdit): void {
+        if (entry) editing.value = { key: null, entry, draft, save: (changed) => saveEdit(entry, changed) };
+        else if (key) editing.value = { key, entry, draft, save: (changed) => changeUnsent(key, changed) };
+
         body.value = words;
 
         void nextTick(() => focus());
@@ -107,7 +109,7 @@ export function useMessageEdits({ changeHref, entries, changeMessage, body, focu
         editing.value = { ...editing.value, draft: under(editing.value.draft, words) };
     }
 
-    function saveEdit(entry: ChatMessageEntryData, body: string): void {
+    function saveEdit(entry: NonNullable<ParkedEdit["entry"]>, body: string): void {
         const restore = (): void => changeMessage(entry.id, { text: entry.text, isEdited: entry.isEdited });
 
         changeMessage(entry.id, { text: body, isEdited: true });
@@ -122,5 +124,21 @@ export function useMessageEdits({ changeHref, entries, changeMessage, body, focu
         });
     }
 
-    return { editingKey, isEditing, startEdit, editLast, saveChange, endEdit, parkEdit, resumeEdit, addToKeptDraft };
+    return {
+        editingKey,
+        isEditing,
+        startEdit,
+        editLast,
+        saveChange,
+        endEdit,
+        openEdit,
+        parkEdit,
+        resumeEdit,
+        addToKeptDraft,
+    };
+}
+
+/** What a change needs of the message it is of. */
+function partOf({ id, text, isEdited }: NonNullable<ParkedEdit["entry"]>): NonNullable<ParkedEdit["entry"]> {
+    return { id, text, isEdited };
 }

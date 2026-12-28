@@ -42,7 +42,8 @@ const { shown } = useShownPaths();
 
 const hasLine = computed(() => props.item.line !== null && props.parts.includes("line"));
 const hasMediumTitle = computed(() => hasLine.value && props.size !== "compact");
-const hasTrail = computed(() => props.item.note !== null || props.item.contextMenu !== null || hasSettings.value);
+const hasNote = computed(() => props.item.note !== null || props.item.noteTime !== null);
+const hasTrail = computed(() => hasNote.value || props.item.contextMenu !== null || hasSettings.value);
 const shownSettings = computed(() => props.item.settings.filter(({ mark }) => props.parts.includes(mark)));
 const hasSettings = computed(() => shownSettings.value.length > 0);
 const settingsWidth = computed(() => `${shownSettings.value.length * SETTING_WIDTHS[props.size]}px`);

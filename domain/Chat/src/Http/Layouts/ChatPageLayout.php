@@ -34,7 +34,6 @@ use Domain\Chat\Data\ChatSwitcherData;
 use Domain\Chat\Data\ChatTabData;
 use Domain\Chat\Data\MessageExtensionData;
 use Domain\Chat\Data\WordsOfferData;
-use Domain\Chat\Events\ChatEvent;
 use Domain\Chat\Events\ChatPinEvent;
 use Domain\Chat\Http\Dialogs\MarkDialog;
 use Domain\Chat\Http\Layouts\Concerns\HasConversation;
@@ -53,8 +52,6 @@ use Domain\Chat\Support\RecordPanelRegistry;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\MessageContentEvent;
-use Domain\Core\Inboxes\Events\InboxEvent;
-use Domain\Core\Inboxes\Events\MessageEvent;
 use Domain\Core\Inboxes\Models\Inbox;
 use Illuminate\Routing\Route;
 use Inertia\LiveProp;
@@ -77,12 +74,6 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScriptType;
 abstract class ChatPageLayout extends PageObject implements RootPageLayout, Screen
 {
     use HasConversation;
-
-    /**
-     * The event groups that change the conversation as they happen in the chat. The steps of its agents are not among
-     * them: the broadcast of a step brings its line.
-     */
-    public const array CONVERSATION_EVENTS = [InboxEvent::class, MessageEvent::class, ChatEvent::class];
 
     #[Hidden, FromContainer(ChatRequest::class)]
     public ChatRequest $chatRequest;

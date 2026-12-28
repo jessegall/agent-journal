@@ -171,7 +171,8 @@ launch_machine_agent() (
     local state=$1 run=$2 digest=$3 values=$4 worker_pid=$5
     export JOURNAL_BUNDLE="$state/client/$digest" JOURNAL_SERVER_FOLDER="$state"
     export JOURNAL_PROJECT_ROOT="$run/copy" JOURNAL_PARENT_PID="$worker_pid" JOURNAL_MACHINE_RUN="$run"
-    export JOURNAL_TLS_PIN
+    # The name the user gave this machine, as its worker read it.
+    export JOURNAL_TLS_PIN JOURNAL_MACHINE_NAME="${name:-}"
     set -- sh "$JOURNAL_BUNDLE/launcher.sh" machine-agent
     if command -v caffeinate > /dev/null 2>&1; then
         set -- caffeinate -i "$@"

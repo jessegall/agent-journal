@@ -63,7 +63,7 @@ final readonly class AgentEditReader implements Contracts\AgentEditReader
      */
     private function removedKeysBesides(array $current): array
     {
-        $lastRemovals = RemovedText::query()->exceptKeys(array_keys($current))->lastOfEachKey()->get();
+        $lastRemovals = RemovedText::query()->exceptKeys(array_keys($current))->get(['key', 'actor_id']);
         $isAgentAuthor = [];
 
         foreach ($lastRemovals->pluck('actor_id')->unique() as $authorId) {

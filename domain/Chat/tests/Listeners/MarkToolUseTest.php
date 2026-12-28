@@ -69,24 +69,27 @@ final class MarkToolUseTest extends EngineTestCase
     {
         $actorId = $this->actor()->actorId();
 
-        $this->app->make(Dispatcher::class)->dispatch(
-            new HookCalled(
-                'run',
-                $actorId,
-                "inbox:{$this->chatId}",
-                'PreToolUse',
-                toolName: new Some('Bash'),
-                shell: None::create(),
-                detail: new Some('npm test'),
-                toolUseId: None::create(),
-                response: None::create(),
-                workingFolder: None::create(),
-                hookId: self::REQUEST_ID,
-                decision: HookDecision::Neutral,
-                wasStopped: false,
-                changesContext: false,
-            ),
+        $call = new HookCalled(
+            'run',
+            $actorId,
+            "inbox:{$this->chatId}",
+            'PreToolUse',
+            toolName: new Some('Bash'),
+            shell: None::create(),
+            detail: new Some('npm test'),
+            toolUseId: None::create(),
+            response: None::create(),
+            workingFolder: None::create(),
+            hookId: self::REQUEST_ID,
+            decision: HookDecision::Neutral,
+            wasStopped: false,
+            changesContext: false,
         );
+        $send = fn () => $this->app->make(Dispatcher::class)->dispatch($call);
+        $queries = $this->queriesOn('inboxes', $send);
+        $bindings = array_filter($queries, static fn (string $sql): bool => str_starts_with($sql, 'select * from "inboxes"'));
+
+        $this->assertCount(1, $bindings, implode("\n", $queries));
 
         $this->assertDatabaseHas('chat_marks', [
             'inbox_id' => $this->chatId,

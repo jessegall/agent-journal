@@ -39,6 +39,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> favorites()
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> forActorIds(list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> inChat(string $inboxId)
  * @method static \App\Engine\Domains\ModelQuery<static> inChats(list<string> $inboxIds)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()

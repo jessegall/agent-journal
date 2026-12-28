@@ -46,6 +46,12 @@ return [
     'on_server' => env('JOURNAL_ON_SERVER', 'no') === 'yes',
 
     /*
+     * From how many milliseconds on a query is slow: each new kind of it is written in the system log once a month, and
+     * agents that work on the code of the journal are told. JOURNAL_SLOW_QUERY_MILLISECONDS=0 reports none.
+     */
+    'slow_query_milliseconds' => (int) env('JOURNAL_SLOW_QUERY_MILLISECONDS', 100),
+
+    /*
      * The folder in which the system tells about itself: how much memory and how many processors the machine has.
      */
     'machine_folder' => env('JOURNAL_MACHINE_FOLDER', '/proc'),

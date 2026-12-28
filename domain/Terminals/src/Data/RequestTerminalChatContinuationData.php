@@ -9,7 +9,7 @@ use Spatie\LaravelData\Attributes\Validation\Max;
 
 /**
  * What a terminal sends to take up an offline chat: the code it shows its user, the digest of the secret it presents
- * again, the name of its machine, and whether its owner allowed it before, as one that starts again.
+ * again, and the name of its machine.
  */
 final class RequestTerminalChatContinuationData extends CommandData
 {
@@ -20,7 +20,6 @@ final class RequestTerminalChatContinuationData extends CommandData
         public readonly string $continueSecretDigest,
         #[Max(200)]
         public readonly string $continueMachine,
-        public readonly bool $isContinueAllowed = false,
     ) {}
 
     /**
@@ -30,7 +29,6 @@ final class RequestTerminalChatContinuationData extends CommandData
         string $continueCode,
         string $continueSecretDigest,
         string $continueMachine,
-        bool $isContinueAllowed = false,
     ): static {
         return self::validateAndCreate(get_defined_vars());
     }

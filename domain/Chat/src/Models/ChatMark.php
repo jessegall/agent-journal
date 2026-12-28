@@ -96,6 +96,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> firstUpTo(int $limit)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> forActorIds(list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> forRecord(\App\Engine\Records\RecordReference $record)
  * @method static \App\Engine\Domains\ModelQuery<static> forRecords(array<array-key, string> $records)
  * @method static \App\Engine\Domains\ModelQuery<static> forToolCall(string $toolCallId)
@@ -118,6 +119,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> workMessages(list<string> $messageIds)
  * @method static \App\Engine\Domains\ModelQuery<static> writtenAfter(\App\Engine\Domains\ChronologicalPosition $after)
  * @method static \App\Engine\Domains\ModelQuery<static> writtenBefore(\App\Engine\Domains\ChronologicalPosition $before)
+ * @method static \App\Engine\Domains\ModelQuery<static> writtenFromPosition(\App\Engine\Domains\ChronologicalPosition $start)
  *
  * @mixin \Eloquent
  */

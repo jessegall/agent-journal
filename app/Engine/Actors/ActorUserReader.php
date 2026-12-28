@@ -6,6 +6,7 @@ namespace App\Engine\Actors;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorUserSource;
+use App\Engine\Actors\Dto\ActorWithUser;
 use App\Engine\Domains\Contracts\Journal;
 use App\Models\User;
 
@@ -38,7 +39,7 @@ final readonly class ActorUserReader
     {
         $actorId = $actor->actorId();
 
-        return User::ownsJournal($actorId) || $this->userIdOf($actorId) === $this->userIdOf($holderId);
+        return $actorId === $holderId || User::ownsJournal($actorId) || $this->userOf($actor) === $this->userIdOf($holderId);
     }
 
     /**
@@ -49,7 +50,38 @@ final readonly class ActorUserReader
      */
     public function idsBeside(Actor $actor): array
     {
-        return $this->idsUnder($this->userIdOf($actor->actorId()));
+        if ($actor instanceof ActorWithUser) {
+            return $actor->relatedIds;
+        }
+
+        return $this->idsUnder($this->userOf($actor));
+    }
+
+    /**
+     * The user behind the actor, with any user already loaded for this read.
+     */
+    public function userOf(Actor $actor): string
+    {
+        if ($actor instanceof ActorWithUser) {
+            return $actor->userId;
+        }
+
+        return $this->userIdOf($actor->actorId());
+    }
+
+    /**
+     * Loads the actor's user and that user's agents once for all the filters of a read.
+     */
+    public function withUser(Actor $actor): ActorWithUser
+    {
+        if ($actor instanceof ActorWithUser) {
+            return $actor;
+        }
+
+        $userId = $this->userIdOf($actor->actorId());
+        $relatedIds = $this->idsUnder($userId);
+
+        return new ActorWithUser($actor, $userId, $relatedIds);
     }
 
     /**
@@ -70,7 +102,7 @@ final readonly class ActorUserReader
     }
 
     /**
-     * What tells which user an actor works for.
+     * The sources for the user an actor works for.
      *
      * @return iterable<ActorUserSource>
      */

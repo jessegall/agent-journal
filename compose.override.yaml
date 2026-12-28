@@ -313,6 +313,26 @@ services:
                 condition: service_healthy
 
     postgres:
+        # The command of compose.yaml, as this one takes its place, and with it each query over 100 ms in the log of the
+        # service, without its values.
+        command:
+            [
+                "postgres",
+                "-c",
+                "random_page_cost=1.1",
+                "-c",
+                "max_locks_per_transaction=512",
+                "-c",
+                "max_connections=500",
+                "-c",
+                "shared_buffers=${JOURNAL_DATABASE_CACHE:-512MB}",
+                "-c",
+                "log_min_duration_statement=100",
+                "-c",
+                "log_parameter_max_length=0",
+                "-c",
+                "log_parameter_max_length_on_error=0",
+            ]
         ports:
             - "127.0.0.1:${FORWARD_DB_PORT:-54702}:5432"
 

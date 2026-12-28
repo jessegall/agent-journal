@@ -6,14 +6,18 @@ namespace Domain\Terminals\Support;
 
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Drivers\Accounts\AccountFilters;
+use App\Engine\Drivers\Accounts\Contracts\AccountContract;
 use App\Engine\Drivers\Accounts\Contracts\AccountsApi;
 use App\Engine\Drivers\Accounts\Contracts\LoginFileWriter;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\DriverRunFilters;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Terminals\Data\TerminalAgentStartData;
+use Domain\Terminals\Exceptions\MachineRefused;
 use Domain\Terminals\Models\TerminalChat;
 
 /**
@@ -37,15 +41,32 @@ final readonly class LocalAgentAccountChooser
      */
     public function idFor(string $ownerId, AccountProvider $provider): string
     {
-        $held = $this->accounts->findMany(AccountFilters::offeredTo($provider, $ownerId));
+        return $this->heldFor($ownerId, $provider)
+            ->getOrCall(fn (): string => $this->localAccounts->idFor($ownerId, $provider));
+    }
 
-        foreach ($held as $account) {
-            if ($this->logins->setupTokenOf($account->id, $provider)->isDefined()) {
-                return $account->id;
-            }
+    /**
+     * The account an agent of the user works on at a machine they connected: the one chosen, or else the newest of the
+     * journal, refused when that does not sign in there. A provider whose logins only work where they were made works on
+     * the user's own login there, whatever was chosen.
+     *
+     * @param  string  $ownerId
+     * @param  AccountProvider  $provider
+     * @param  Option<string>  $chosen
+     * @return string
+     */
+    public function idOnMachine(string $ownerId, AccountProvider $provider, Option $chosen = new None()): string
+    {
+        if (! $provider->signIn()->worksOnOtherMachines()) {
+            return $this->localAccounts->idFor($ownerId, $provider);
         }
 
-        return $this->localAccounts->idFor($ownerId, $provider);
+        $signsIn = fn (string $accountId): bool => $this->logins->setupTokenOf($accountId, $provider)->isDefined();
+
+        return $chosen
+            ->orElse($this->heldFor($ownerId, $provider))
+            ->filter($signsIn)
+            ->getOrThrow(MachineRefused::accountMissing($provider->label()));
     }
 
     /**
@@ -56,6 +77,25 @@ final readonly class LocalAgentAccountChooser
         foreach ($this->runs->findFirst(DriverRunFilters::byToken($start->token)) as $run) {
             TerminalChat::query()->forRun($run->id)->option()->forAll($this->moveChatToLocal(...));
         }
+    }
+
+    /**
+     * The newest account of the journal the user may use whose login signs in on any machine.
+     *
+     * @param  string  $ownerId
+     * @param  AccountProvider  $provider
+     * @return Option<string>
+     */
+    private function heldFor(string $ownerId, AccountProvider $provider): Option
+    {
+        $held = $this->accounts->findMany(AccountFilters::offeredTo($provider, $ownerId));
+
+        $signsIn = fn (AccountContract $account): bool => (
+            $this->logins->setupTokenOf($account->id, $provider)->isDefined()
+        );
+
+        return Option::fromValue($held->first($signsIn))
+            ->map(static fn (AccountContract $account): string => $account->id);
     }
 
     /**

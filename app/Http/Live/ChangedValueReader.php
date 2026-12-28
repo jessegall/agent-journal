@@ -49,11 +49,24 @@ final readonly class ChangedValueReader
      */
     private static function isChanged(mixed $value, PageChange $change): bool
     {
-        if ($value instanceof LiveProp) {
+        if ($value instanceof LiveProp || self::isLiveOnce($value)) {
             return $change->reach($value);
         }
 
         return ! is_object($value) || ! array_any(self::KEPT_TYPES, Reflector::matchesType($value::class, ?));
+    }
+
+    /**
+     * Whether the browser gets the value once and again after its events.
+     *
+     * @phpstan-assert-if-true OnceProp $value
+     *
+     * @param  mixed  $value
+     * @return bool
+     */
+    private static function isLiveOnce(mixed $value): bool
+    {
+        return $value instanceof OnceProp && $value->isLive();
     }
 
     /**

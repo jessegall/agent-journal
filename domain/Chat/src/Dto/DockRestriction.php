@@ -6,8 +6,6 @@ namespace Domain\Chat\Dto;
 
 use App\Engine\Data\JournalDto;
 use App\Engine\Options\Option;
-use Domain\Chat\Models\ChatMark;
-use Illuminate\Database\Eloquent\Collection;
 
 /**
  * The chats a record may be docked in: any chat, only those that hold a mark of it when its card shows only there, or
@@ -23,20 +21,6 @@ final class DockRestriction extends JournalDto
         public readonly bool $isLimitedToMarks,
         public readonly array $markInboxIds,
     ) {}
-
-    /**
-     * The chats of a record whose card shows only where it is marked, or in any chat.
-     *
-     * @param  bool  $isLimitedToMarks
-     * @param  Collection<int, ChatMark>  $marks
-     * @return self
-     */
-    public static function ofMarks(bool $isLimitedToMarks, Collection $marks): self
-    {
-        $markInboxIds = $marks->pluck('inbox_id')->values()->all();
-
-        return new self($isLimitedToMarks, $markInboxIds);
-    }
 
     /**
      * A record that may be docked only in the chat; in none when there is no chat.

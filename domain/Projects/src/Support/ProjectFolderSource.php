@@ -33,7 +33,6 @@ use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\Models\ProjectStorage;
 use Domain\Projects\Models\StorageLock;
-use Illuminate\Container\Attributes\Config;
 use Override;
 
 /**
@@ -51,8 +50,6 @@ final readonly class ProjectFolderSource implements WorkingFolderSource
         private FolderSourceResolver $folderSources,
         private CommandBus $commands,
         private DockerService $docker,
-        #[Config('app.url')]
-        private string $journalAddress,
         private FolderAgentReader $folderAgents,
         private WorkingProjectReader $projects,
     ) {}
@@ -286,8 +283,7 @@ final readonly class ProjectFolderSource implements WorkingFolderSource
     }
 
     /**
-     * Hides the journal's address and key, which the link left under .journal in a linked project folder, from the
-     * actor; the project's own .journal files stay visible.
+     * Hides the folder with the addresses and keys of the journals the linked project folder is linked to, from the actor.
      *
      * @param  string  $path
      * @param  ProjectCheckout  $checkout
@@ -301,9 +297,7 @@ final readonly class ProjectFolderSource implements WorkingFolderSource
             return [];
         }
 
-        $name = ConnectionFolderResolver::nameOf($this->journalAddress);
-
-        return [Mount::mask("{$path}/.journal/{$name}")];
+        return [Mount::mask("{$path}/.journal")];
     }
 
     /**

@@ -21,12 +21,6 @@ use Override;
 #[CardOf(Bookmark::class, BookmarkCardData::class, isOfferedForDock: true)]
 final readonly class BookmarkCard extends RecordCard
 {
-    #[Override]
-    public function isWaiting(string $recordId): bool
-    {
-        return self::statusOf(Bookmark::query()->findOrFail($recordId))->is(RecordCardStatus::Waiting);
-    }
-
     /**
      * How the card of the bookmark stands: a question waits for its answer, and one that starts with "Done" has ended.
      */

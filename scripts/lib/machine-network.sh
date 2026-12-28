@@ -1,7 +1,11 @@
-# Opens the separate HTTPS port only when the owner chose My network in Settings.
+# Opens the separate HTTPS port only when the owner chose My network in Settings. It uses ports.sh.
+
+# The port machines connect to, and the last one tried while another journal on this machine has those before it.
+FIRST_CONNECT_PORT=54719
+LAST_CONNECT_PORT=54729
 
 update_machine_network() {
-    local folder=$1 updates=$2 mode=off ip name certificate pin wanted bound timestamp
+    local folder=$1 updates=$2 mode=off ip port name certificate pin wanted bound timestamp
     [ ! -r "$updates/machine-network" ] || IFS= read -r mode < "$updates/machine-network" || mode=off
 
     if [ "$mode" != network ]; then
@@ -17,13 +21,15 @@ update_machine_network() {
 
     certificate=$folder/storage/connect-certificate
     prepare_machine_certificate "$certificate" || return 1
-    wanted="$ip $(mark_door "$folder" ConnectCaddyfile)"
+    port=$(choose_connect_port "$updates" "$ip") || return 1
+    wanted="$ip $port $(mark_door "$folder" ConnectCaddyfile)"
     bound=$(cat "$updates/machine-network-bound" 2>/dev/null || :)
 
     if [ "$bound" != "$wanted" ] || ! machine_network_running "$folder"; then
         mkdir -p "$updates/network"
-        (cd "$folder" && MACHINE_CONNECT_IPV4="$ip" \
+        (cd "$folder" && MACHINE_CONNECT_IPV4="$ip" MACHINE_CONNECT_PORT="$port" \
             docker compose up -d --no-deps --force-recreate machine-connect) || return 1
+        printf '%s\n' "$port" > "$updates/machine-network-port"
         printf '%s\n' "$wanted" > "$updates/machine-network-bound"
     fi
 
@@ -32,9 +38,28 @@ update_machine_network() {
     pin=$(openssl x509 -in "$certificate/certificate.pem" -pubkey -noout | openssl pkey -pubin -outform DER |
         openssl dgst -sha256 -binary | openssl base64 -A) || return 1
     [ "${#pin}" -eq 44 ] || return 1
-    jq -nc --arg ip "$ip" --arg name "$name" --arg pin "sha256//$pin" --argjson reportedAt "$timestamp" \
-        '{ip: $ip, name: $name, pin: $pin, reportedAt: $reportedAt}' > "$updates/machine-network-report.new"
+    jq -nc --arg ip "$ip" --argjson port "$port" --arg name "$name" --arg pin "sha256//$pin" \
+        --argjson reportedAt "$timestamp" '{ip: $ip, port: $port, name: $name, pin: $pin, reportedAt: $reportedAt}' \
+        > "$updates/machine-network-report.new"
     mv -f "$updates/machine-network-report.new" "$updates/machine-network-report"
+}
+
+# The port of this journal, which stays the same as connected machines keep it; the first time the first one nothing
+# listens on: choose_connect_port <updates folder> <address>
+choose_connect_port() {
+    local port=$FIRST_CONNECT_PORT
+    if [ -s "$1/machine-network-port" ]; then
+        cat "$1/machine-network-port"
+        return
+    fi
+    # A door from before there were several ports has the first one.
+    if [ ! -f "$1/machine-network-bound" ]; then
+        while is_port_taken "$port" "$2"; do
+            [ "$port" -lt "$LAST_CONNECT_PORT" ] || return 1
+            port=$((port + 1))
+        done
+    fi
+    printf '%s\n' "$port"
 }
 
 machine_network_ip() {

@@ -19,6 +19,7 @@ use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Enums\HookType;
 use Domain\Core\Agents\Commands\AssignAgent\AssignAgentCommand;
 use Domain\Core\Agents\Commands\DismissAgent\DismissAgentCommand;
+use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Data\AssignmentReceiptData;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Resources\AgentResource;
@@ -66,7 +67,7 @@ trait SeedsAssignments
     /**
      * A child agent the parent started in a chat of the two.
      */
-    private function childOf(AgentResource $parent): AgentResource
+    private function childOf(AgentContract $parent): AgentResource
     {
         $child = $this->agentOn($this->codexAccount('More agents'));
         $inbox = $this->openInbox('Tests', [$parent, $child]);

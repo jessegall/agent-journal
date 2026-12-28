@@ -23,14 +23,17 @@ use App\Engine\Sessions\Contracts\CurrentRun;
 use Domain\Chat\Commands\CreateChat\CreateChatCommand;
 use Domain\Chat\Data\CreateChatData;
 use Domain\Chat\Data\StartChatData;
+use Domain\Chat\Data\StartedChatData;
+use Domain\Chat\Dto\ChatStartRequest;
 use Domain\Chat\Exceptions\ChatStartRefused;
 use Domain\Chat\Jobs\MarkStartedChat;
+use Domain\Chat\Support\ChatMachineChoices;
+use Domain\Chat\Support\ChatStartReceipts;
 use Domain\Chat\Support\NewAgentChoices;
 use Domain\Chat\Support\ProjectChoiceReader;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
-use Domain\Core\Agents\Data\StartedConversationData;
 use Domain\Core\Agents\Dto\AgentChoice;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxMemberFilters;
@@ -50,35 +53,45 @@ final readonly class StartChatHandler extends CommandHandler
         private CurrentRun $run,
         private AccountProviderRegistry $providers,
         private AccountsApi $accounts,
+        private ChatMachineChoices $machines,
+        private ChatStartReceipts $receipts,
     ) {}
 
     /**
      * Creates the chat as the user and writes the first message in it as the agent, which is no member: what the user
-     * writes there reaches only the new agent.
+     * writes there reaches only the new agent. The same request under one key gives back the chat it started before.
      *
      * @param  StartChatCommand  $command
      * @param  Actor  $actor
      * @param  StartChatData  $data
-     * @return Generator<int, MarkStartedChat, mixed, StartedConversationData>
+     * @return Generator<int, MarkStartedChat, mixed, StartedChatData>
      */
     public function handle(StartChatCommand $command, Actor $actor, StartChatData $data): Generator
     {
         $agent = $this->agents->findFirst(AgentFilters::forActors($actor->actorId()))->get();
         $user = $this->userOf($command->inboxId, $agent->accountId)->getOrThrow(ChatStartRefused::withoutUser());
+        $request = Option::given($data->requestKey)->map(ChatStartRequest::ofAgent(?, $command));
+
+        foreach ($this->receipts->previousOf($actor, $user, $request) as $previous) {
+            return $previous;
+        }
+
         $create = $this->createCommandOf($agent, $user, $data, $command->inboxId);
 
-        $conversation = $this->current->actingAs(
+        $chat = $this->current->actingAs(
             $user->actorId(),
-            fn (): StartedConversationData => $this->commands->dispatch($create),
+            fn (): StartedChatData => $this->commands->dispatch($create),
         );
 
-        $inboxId = $conversation->inbox->id;
+        $inboxId = $chat->inbox->id;
 
         $this->inboxes->send($inboxId, $data->message);
 
+        $this->receipts->keep($actor, $chat, $request);
+
         yield new MarkStartedChat($inboxId, $data->title, $this->run->origin());
 
-        return $conversation;
+        return $chat;
     }
 
     /**
@@ -120,8 +133,8 @@ final readonly class StartChatHandler extends CommandHandler
 
         $machine = Option::given($data->machine);
 
-        $accountId = $machine->isDefined() && $choice->driver->equals($account->provider)
-            ? $account->id
+        $accountId = $machine->isDefined()
+            ? $this->machines->accountFor($user->actorId(), $choice->driver)
             : $this->accountFor($choice->driver, $account, $user)->id;
 
         $chat = CreateChatData::new($data->title, $choice->model, $choice->effort);

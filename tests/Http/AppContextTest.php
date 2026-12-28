@@ -10,7 +10,9 @@ use App\Engine\Updates\Events\UpdateEvent;
 use App\Http\AppContext\AppContextData;
 use App\Http\Live\LiveGroup;
 use App\Models\User;
+use Illuminate\Routing\UrlGenerator;
 use Inertia\Testing\AssertableInertia;
+use Mockery;
 use Tests\Engine\TestDomainTestCase;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\RecordsHealth;
@@ -23,6 +25,11 @@ final class AppContextTest extends TestDomainTestCase
     public function test_a_signed_in_page_receives_the_whole_app_context(): void
     {
         $user = $this->user();
+        $generator = $this->app->make(UrlGenerator::class);
+        $urls = Mockery::mock($generator);
+        $urls->shouldReceive('route')->andReturnUsing($generator->route(...))->byDefault();
+        $urls->shouldReceive('route')->with('help', [], false)->once()->andReturn('/help');
+        $this->app->instance(UrlGenerator::class, $urls);
 
         $this->actingAs($user)->get('/settings')->assertInertia(fn (AssertableInertia $page) => $page
             ->has('installation.name')
@@ -36,7 +43,8 @@ final class AppContextTest extends TestDomainTestCase
             ->where('shell.journalMenu.groups.1.items.2.action.type', 'keyboard-help')
             ->where('shell.journalMenu.groups.2.items.0.action.page.method', 'post')
             ->where('shell.journalMenu.groups.2.items.0.action.page.href', route('logout', absolute: false))
-            ->has('navigation.items'));
+            ->has('navigation.items')
+            ->where('navigationCurrent.0', 'settings'));
     }
 
     public function test_only_help_stands_at_the_bottom_of_the_sidebar(): void

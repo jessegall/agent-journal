@@ -71,7 +71,7 @@ final class FrontDoorTest extends EngineTestCase
     {
         $door = self::blockOf('(visitors)', File::get(base_path($file)));
 
-        $this->assertMatchesRegularExpression('/^\tforward_auth @large\b[^}]*(\}[^}]*)?\buri \/sender$/m', $door);
+        $this->assertMatchesRegularExpression('/^\tforward_auth @large\b(?:\n\t\t.*|.)*?\n\t\turi \/sender$/m', $door);
         $this->assertMatchesRegularExpression('/^\trequest_body @unsized \{\s+max_size 1MiB\s+\}/m', $door);
         $this->assertStringContainsString('header_regexp Content-Length ^[0-9]{7,}$', $door);
         $this->assertStringNotContainsString('request_buffers', $door);

@@ -5,26 +5,17 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Listeners;
 
 use App\Engine\Bus\Contracts\CommandBus;
-use App\Engine\Domains\ActorIds;
 use App\Engine\Health\Data\HealthCauseData;
 use App\Engine\Health\Data\HealthFactData;
 use App\Engine\Health\Dto\MeasureState;
 use App\Engine\Health\Events\HealthAlertShown;
 use App\Engine\Health\HealthStateReader;
 use App\Engine\Health\Models\HealthAlert;
-use App\Engine\Projects\Contracts\WorkingFolderReader;
 use App\Engine\Records\RecordReference;
-use App\Engine\Sessions\Contracts\DriverRunStore;
-use App\Engine\Sessions\DriverRunFilters;
 use Domain\Core\Agents\Commands\StartWithNotice\StartWithNoticeCommand;
 use Domain\Core\Agents\Data\HoldAgentNoticeData;
 use Domain\Core\Agents\Dto\RecordNotice;
-use Domain\Core\Agents\Models\Agent;
-use Domain\Core\Inboxes\Contracts\InboxContract;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
-use Domain\Core\Inboxes\Enums\ArchiveFilter;
-use Domain\Core\Inboxes\InboxFilters;
-use Illuminate\Container\Attributes\Config;
+use Domain\Core\Agents\Support\JournalDeveloperReader;
 
 /**
  * Lets the agents that work on the code of the journal know of an alert on its health, once for each alert, as what
@@ -34,12 +25,8 @@ final readonly class NoticeHealthAlert
 {
     public function __construct(
         private HealthStateReader $states,
-        private DriverRunStore $runs,
-        private InboxesApi $inboxes,
-        private WorkingFolderReader $folders,
+        private JournalDeveloperReader $developers,
         private CommandBus $commands,
-        #[Config('journal.release.repository')]
-        private string $repository,
     ) {}
 
     /**
@@ -63,38 +50,11 @@ final readonly class NoticeHealthAlert
      */
     private function notify(RecordReference $alert, string $line): void
     {
-        $workingIds = $this->runs->findMany(DriverRunFilters::all()->inTurn(), new ActorIds());
-        $talkingIds = $this->talkingWithUsers($workingIds);
-
-        foreach (Agent::query()->forActorIds($talkingIds)->get() as $agent) {
-            if (! $this->folders->worksOnRepository($agent, $this->repository)) {
-                continue;
-            }
-
+        foreach ($this->developers->atWork() as $agent) {
             $data = HoldAgentNoticeData::ofNotice(new RecordNotice($agent->actorId(), $alert, $line));
 
             $this->commands->dispatch(new StartWithNoticeCommand($agent->actorId(), $data));
         }
-    }
-
-    /**
-     * Those of the actors that share an active chat with a user.
-     *
-     * @param  list<string>  $actorIds
-     * @return list<string>
-     */
-    private function talkingWithUsers(array $actorIds): array
-    {
-        $filters = InboxFilters::forAnyOf($actorIds)
-            ->withUsers()
-            ->matching(ArchiveFilter::Active)
-            ->withMembers();
-
-        $memberIds = $this->inboxes->findMany($filters)
-            ->flatMap(static fn (InboxContract $inbox): array => $inbox->memberActorIds())
-            ->all();
-
-        return array_values(array_intersect($actorIds, $memberIds));
     }
 
     /**

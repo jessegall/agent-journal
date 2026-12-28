@@ -6,9 +6,10 @@ namespace Domain\Core\Inboxes\Models;
 
 use App\Engine\Actors\ActorUserReader;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\Contracts\UserReader;
 use App\Engine\Actors\JournalActorType;
 use App\Engine\Actors\JournalOwners;
-use App\Engine\Actors\Models\Actor as ActorModel;
+use App\Engine\Actors\Models;
 use App\Engine\Data\DataCollection;
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\Contracts\ApiRecordProvider;
@@ -123,6 +124,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> withSelectedMembers()
  * @method static \App\Engine\Domains\ModelQuery<static> withUnreadCount(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> withUsers()
+ * @method static \App\Engine\Domains\ModelQuery<static> withUsersFor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> withWriter(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> withoutUsers()
  *
@@ -185,7 +187,7 @@ final class Inbox extends RootModel implements
      * @param  Option<string>  $ownerId
      * @return self
      */
-    public static function create(CreateInboxData $data, Option $ownerId): self
+    public static function create(CreateInboxData $data, Option $ownerId = new None()): self
     {
         $inbox = new self();
 
@@ -403,7 +405,7 @@ final class Inbox extends RootModel implements
             return $reply;
         }
 
-        return $this->addMessage($actor, Some::create($target), $data, $origin);
+        return $this->addMessage($actor, $data, $origin, Some::create($target));
     }
 
     /**
@@ -411,19 +413,19 @@ final class Inbox extends RootModel implements
      *
      * @param  Actor  $actor
      * @param  DriverRun  $run
-     * @param  Option<Message>  $repliesTo
      * @param  CreateMessageData  $data
      * @param  MessageOrigin  $origin
+     * @param  Option<Message>  $repliesTo
      * @return Message
      */
     public function addTurnReply(
         Actor $actor,
         DriverRun $run,
-        Option $repliesTo,
         CreateMessageData $data,
         MessageOrigin $origin = new MessageOrigin(),
+        Option $repliesTo = new None(),
     ): Message {
-        $message = $this->addMessage($actor, $repliesTo, $data, $origin);
+        $message = $this->addMessage($actor, $data, $origin, $repliesTo);
 
         $this->raise(new TurnReplyWritten($this->id, $run->origin(), $message->id));
 
@@ -435,16 +437,16 @@ final class Inbox extends RootModel implements
      * its uploads; a message that replies to another answers that one for its writer.
      *
      * @param  Actor  $actor
-     * @param  Option<Message>  $repliesTo
      * @param  CreateMessageData  $data
      * @param  MessageOrigin  $origin
+     * @param  Option<Message>  $repliesTo
      * @return Message
      */
     public function addMessage(
         Actor $actor,
-        Option $repliesTo,
         CreateMessageData $data,
         MessageOrigin $origin = new MessageOrigin(),
+        Option $repliesTo = new None(),
     ): Message {
         $uploads = [];
 
@@ -756,6 +758,17 @@ final class Inbox extends RootModel implements
     }
 
     /**
+     * Whose membership lets the actor see an inbox: its own, and that of the user it works for.
+     *
+     * @param  Actor  $actor
+     * @return list<string>
+     */
+    private static function memberIdsFor(Actor $actor): array
+    {
+        return array_values(array_unique([$actor->actorId(), app(ActorUserReader::class)->userOf($actor)]));
+    }
+
+    /**
      * Keeps the inboxes in which one of the agents talks without any user.
      *
      * @param  Builder<self>  $inboxes
@@ -826,13 +839,36 @@ final class Inbox extends RootModel implements
             return;
         }
 
-        $users = app(ActorUserReader::class);
-        $memberIds = [$actor->actorId(), $users->userIdOf($actor->actorId())];
-        $agentIds = $users->idsBeside($actor);
+        $agentIds = app(ActorUserReader::class)->idsBeside($actor);
+        $memberIds = self::memberIdsFor($actor);
 
         $query->where(static function (Builder $inboxes) use ($memberIds, $agentIds): void {
             $inboxes->withAnyMember($memberIds)->orWhere(self::keepAmongAgents(?, $agentIds));
         });
+    }
+
+    /**
+     * Limits the query to those of the inboxes the actor may see that a user is in, so it never walks over what agents
+     * say among themselves.
+     *
+     * @param  Builder<self>  $query
+     * @param  Actor  $actor
+     */
+    #[Scope]
+    protected function withUsersFor(Builder $query, Actor $actor): void
+    {
+        if (app(JournalOwners::class)->includes($actor)) {
+            $query->withUsers();
+
+            return;
+        }
+
+        $query->withAnyMember(self::memberIdsFor($actor));
+
+        // An inbox a user is a member of has a user in it already.
+        if (app(UserReader::class)->among([$actor->actorId()]) === []) {
+            $query->withUsers();
+        }
     }
 
     /**
@@ -856,7 +892,7 @@ final class Inbox extends RootModel implements
     protected function withUsers(Builder $query): void
     {
         $query->whereHas('members', static fn (Builder $members) => $members
-            ->whereIn('actor_id', ActorModel::query()->users()->select('id')));
+            ->whereIn('actor_id', Models\Actor::query()->users()->select('id')));
     }
 
     /**

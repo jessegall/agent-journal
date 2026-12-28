@@ -8,7 +8,6 @@ use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\States\Commands\ListenEvent\ListenEventCommand;
-use App\Engine\States\Commands\RestoreRootStates\RestoreRootStatesCommand;
 
 /**
  * Brings an event to the states of one actor. What a state then yields is done as that actor, never as whoever caused
@@ -23,9 +22,7 @@ final readonly class EventDelivery
      */
     public function toHolder(string $actorId, BusMessage $event): void
     {
-        $command = new ListenEventCommand($actorId, $event);
-
-        $this->current->actingAs($actorId, fn (): mixed => $this->commands->dispatch($command));
+        $this->deliver(new ListenEventCommand($actorId, $event));
     }
 
     /**
@@ -34,8 +31,14 @@ final readonly class EventDelivery
      */
     public function toActor(string $actorId, BusMessage $event): void
     {
-        $this->commands->dispatch(new RestoreRootStatesCommand($actorId));
+        $this->deliver(new ListenEventCommand($actorId, $event, restoresRoots: true));
+    }
 
-        $this->toHolder($actorId, $event);
+    /**
+     * Delivers the event under the identity of the actor receiving it.
+     */
+    private function deliver(ListenEventCommand $command): void
+    {
+        $this->current->actingAs($command->actorId, fn (): mixed => $this->commands->dispatch($command));
     }
 }

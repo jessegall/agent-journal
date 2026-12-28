@@ -42,14 +42,12 @@ const options = computed(() =>
 
 // ----------[ Methods ]----------
 
-/** An agent on another machine works in a copy of a project. */
 function reasonOf(machine: ChatMachineData): string | null {
     if (machine.reason) return machine.reason;
 
     return props.hasProject ? null : translate("chat.frontend.machine_menu.needs_project");
 }
 
-/** A machine gets the program of the account by itself when it has none. */
 function noteOf({ drivers }: ChatMachineData): string | null {
     if (!props.account || drivers.includes(props.account.driver)) return null;
 

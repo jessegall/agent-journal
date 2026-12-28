@@ -7,6 +7,7 @@ namespace Domain\JournalLinks\Support;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\UserReader;
 use App\Engine\Domains\ActorIds;
+use App\Engine\Options\Some;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -54,16 +55,25 @@ final readonly class LocalMemberReader
     public function among(array $actorIds): array
     {
         $members = [];
+        $limit = new Some(self::MOST);
 
-        foreach ($this->users->among($actorIds) as $user) {
+        foreach ($this->users->among($actorIds, $limit) as $user) {
             $members[] = self::memberOf($user, RemoteMemberType::User);
         }
 
-        foreach ($this->agents->findMany(AgentFilters::forActors($actorIds)) as $agent) {
+        $remaining = self::MOST - count($members);
+
+        if ($remaining === 0) {
+            return $members;
+        }
+
+        $filters = AgentFilters::forActors($actorIds)->limit($remaining);
+
+        foreach ($this->agents->findMany($filters) as $agent) {
             $members[] = self::memberOf($agent, RemoteMemberType::Agent);
         }
 
-        return array_slice($members, 0, self::MOST);
+        return $members;
     }
 
     /**

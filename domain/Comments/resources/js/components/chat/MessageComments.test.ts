@@ -24,6 +24,7 @@ function comment(key: string, messageId: string): PanelCommentData {
         authorName: "Ada",
         time: "2026-12-21T10:00:00Z",
         text: `Text of ${key}`,
+        html: `<p>Text of ${key}</p>`,
         quote: "the files",
         quoteBefore: null,
         quoteAfter: null,

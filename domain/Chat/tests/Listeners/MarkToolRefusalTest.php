@@ -26,11 +26,13 @@ use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(MarkToolRefusal::class)]
 final class MarkToolRefusalTest extends EngineTestCase
 {
+    use CountsDatabaseQueries;
     use SeedsInbox;
     use SeedsToolCalls;
 
@@ -78,7 +80,11 @@ final class MarkToolRefusalTest extends EngineTestCase
 
         $origin = new RunOrigin($runId, $actor->actorId(), InboxSubject::of($chatId));
 
-        $this->app->make(Dispatcher::class)->dispatch(new ToolRefused(self::WRITE_MESSAGE, $origin, self::REASON));
+        $event = new ToolRefused(self::WRITE_MESSAGE, $origin, self::REASON);
+        $send = fn () => $this->app->make(Dispatcher::class)->dispatch($event);
+        $queries = $this->queriesOn('inboxes', $send);
+
+        $this->assertCount(1, $queries, implode("\n", $queries));
 
         $mark = ChatMark::query()->inInbox($chatId)->sole();
         $summary = $this->app->make(MarkSummary::class);

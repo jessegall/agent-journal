@@ -39,6 +39,7 @@ function comment(key: string, changes: Partial<PanelCommentData> = {}): PanelCom
         authorName: "Ada",
         time: "2026-12-21T10:00:00Z",
         text: `Text of ${key}`,
+        html: `<p>Text of ${key}</p>`,
         quote: null,
         quoteBefore: null,
         quoteAfter: null,

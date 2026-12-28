@@ -192,7 +192,7 @@ final readonly class AgentImageBuilder implements ProviderImageDescriber, Tempor
         $base = __DIR__.'/resources';
         $providerFolder = $provider->files()->resourceFolder();
         $baseFiles = $this->filesIn($base);
-        $localFiles = $this->filesIn($providerFolder);
+        $localFiles = $this->filesIn($providerFolder) + $this->filesIn("{$providerFolder}/lib");
 
         $lockTexts = $this->locks->texts($provider, $platform);
 
@@ -262,6 +262,10 @@ final readonly class AgentImageBuilder implements ProviderImageDescriber, Tempor
      */
     private function filesIn(string $folder): array
     {
+        if (! $this->files->isDirectory($folder)) {
+            return [];
+        }
+
         $contents = [];
 
         foreach ($this->files->files($folder) as $file) {

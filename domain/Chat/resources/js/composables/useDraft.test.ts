@@ -1,10 +1,18 @@
 // @vitest-environment happy-dom
-import { effectScope, ref, shallowRef } from "vue";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { effectScope, ref, shallowRef, type EffectScope } from "vue";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { memoryFiles } from "@shared/testing/memoryFiles";
 import type { ChatMessageEntryData, ChatReplyData } from "@generated/types/chat";
-import { offerDraft, useDraft, type ParkedEdit } from "./useDraft";
+import type { ParkedEdit } from "./useDraft";
+
+vi.mock("@inertiajs/vue3", () => ({ usePage: () => ({ props: { viewer: { id: "me" } } }) }));
+vi.mock("@shared/fileStorage", async () => (await import("@shared/testing/memoryFiles")).memoryFiles);
+
+const { offerDraft, useDraft } = await import("./useDraft");
 
 const sentEntry = { id: "9", text: "A message that was sent", isEdited: false } as ChatMessageEntryData;
+
+const scopes: EffectScope[] = [];
 
 function draftOf(key: string) {
     const chat = ref(key);
@@ -12,14 +20,18 @@ function draftOf(key: string) {
     const isEditing = ref(false);
 
     // Like useMessageEdits: the change of a sent message ends with its chat and comes back with its words there.
-    const parkEdit = vi.fn((): ParkedEdit | null => {
-        if (!isEditing.value) return null;
-
+    let draftBehind = "";
+    const openEdit = (): ParkedEdit | null =>
+        isEditing.value ? { key: null, entry: sentEntry, draft: draftBehind, words: body.value } : null;
+    const startEdit = (): void => {
+        draftBehind = body.value;
+        isEditing.value = true;
+    };
+    const parkEdit = (): void => {
         isEditing.value = false;
-
-        return { entry: sentEntry, draft: "", words: body.value };
-    });
-    const resumeEdit = vi.fn(({ words }: ParkedEdit) => {
+    };
+    const resumeEdit = vi.fn(({ words, draft }: ParkedEdit) => {
+        draftBehind = draft;
         isEditing.value = true;
         body.value = words;
     });
@@ -29,19 +41,27 @@ function draftOf(key: string) {
         files: shallowRef<File[]>([]),
         replyingTo: ref<ChatReplyData | null>(null),
         isEditing,
+        openEdit,
         parkEdit,
         resumeEdit,
         addToKeptDraft: vi.fn(),
     };
 
     const scope = effectScope();
-    const { holdsElsewhere } = scope.run(() => useDraft(() => chat.value, box))!;
+    scopes.push(scope);
+    const { losesFiles } = scope.run(() => useDraft(() => chat.value, box))!;
 
-    return { chat, scope, holdsElsewhere, ...box };
+    return { chat, scope, losesFiles, startEdit, ...box };
 }
 
 describe("useDraft", () => {
-    beforeEach(() => window.localStorage.clear());
+    afterEach(() => scopes.splice(0).forEach((scope) => scope.stop()));
+
+    beforeEach(() => {
+        window.localStorage.clear();
+        memoryFiles.kept.clear();
+        memoryFiles.isRefused = false;
+    });
 
     it("gives back what was written before a reload, until it is sent", () => {
         draftOf("a").body.value = "Half a thought";
@@ -88,62 +108,88 @@ describe("useDraft", () => {
     });
 
     it("leaves the change of a sent message with its chat, with its words, and never keeps them as the draft", () => {
-        const { chat, body, isEditing, resumeEdit } = draftOf("a");
+        const { chat, body, isEditing, startEdit } = draftOf("a");
 
         body.value = "Half a thought";
-        isEditing.value = true;
+        startEdit();
         body.value = "A message that was sent";
         chat.value = "b";
 
         expect(isEditing.value).toBe(false);
         expect(body.value).toBe("");
 
-        expect(draftOf("a").body.value).toBe("Half a thought");
-
         chat.value = "a";
 
         expect(isEditing.value).toBe(true);
         expect(body.value).toBe("A message that was sent");
-        expect(resumeEdit).toHaveBeenCalledTimes(1);
     });
 
-    it("says whether another chat holds a change of a sent message", () => {
-        const { chat, body, isEditing, holdsElsewhere } = draftOf("a");
+    it("gives back the answered message, the files and an open change after a reload", async () => {
+        const answered = { id: "1", authorName: "Ada", text: "Shall I?", isByViewer: false };
+        const file = new File(["words"], "notes.txt");
+        const { body, files, replyingTo, startEdit } = draftOf("a");
 
-        isEditing.value = true;
-        body.value = "Words of an edit";
+        body.value = "Half a thought";
+        files.value = [file];
+        replyingTo.value = answered;
+        startEdit();
+        body.value = "A better message";
 
-        expect(holdsElsewhere.value).toBe(false);
+        const again = draftOf("a");
 
-        chat.value = "b";
-
-        expect(holdsElsewhere.value).toBe(true);
-
-        chat.value = "a";
-
-        expect(holdsElsewhere.value).toBe(false);
+        expect(again.body.value).toBe("A better message");
+        expect(again.isEditing.value).toBe(true);
+        expect(again.resumeEdit.mock.calls[0][0]).toMatchObject({ draft: "Half a thought", entry: { id: "9" } });
+        expect(again.replyingTo.value).toEqual(answered);
+        await vi.waitFor(() => expect(again.files.value).toEqual([file]));
     });
 
-    it("says whether another chat holds a file or an answered message", () => {
-        const { chat, files, replyingTo, holdsElsewhere } = draftOf("a");
+    it("keeps nothing of a box that was sent, and after a week only the words", async () => {
+        const answered = { id: "1", authorName: "Ada", text: "Shall I?", isByViewer: false };
+        const sent = draftOf("a");
+
+        sent.body.value = "Hello";
+        sent.files.value = [new File(["words"], "notes.txt")];
+        sent.body.value = "";
+        sent.files.value = [];
+
+        expect(window.localStorage).toHaveLength(0);
+        expect(memoryFiles.kept.size).toBe(0);
+
+        const old = draftOf("b");
+
+        old.body.value = "Still here";
+        old.replyingTo.value = answered;
+
+        vi.useFakeTimers({ now: Date.now() + 8 * 24 * 60 * 60 * 1000 });
+
+        const again = draftOf("b");
+
+        expect([again.body.value, again.replyingTo.value]).toEqual(["Still here", null]);
+        vi.useRealTimers();
+    });
+
+    it("still finds the words an earlier version kept", () => {
+        window.localStorage.setItem("private:chat-draft:a", "From before the update");
+
+        expect(draftOf("a").body.value).toBe("From before the update");
+    });
+
+    it("says that a reload loses files only when the browser refuses to keep them", async () => {
+        const { files, losesFiles } = draftOf("a");
 
         files.value = [new File(["words"], "notes.txt")];
+        await vi.waitFor(() => expect(memoryFiles.kept.size).toBe(1));
 
-        expect(holdsElsewhere.value).toBe(false);
+        expect(losesFiles.value).toBe(false);
 
-        chat.value = "b";
+        memoryFiles.isRefused = true;
+        files.value = [...files.value, new File(["more"], "more.txt")];
 
-        expect(holdsElsewhere.value).toBe(true);
-
-        chat.value = "a";
-
-        expect(holdsElsewhere.value).toBe(false);
+        await vi.waitFor(() => expect(losesFiles.value).toBe(true));
 
         files.value = [];
-        replyingTo.value = { id: "1", authorName: "Ada", text: "Shall I?", isByViewer: false };
-        chat.value = "b";
-
-        expect(holdsElsewhere.value).toBe(true);
+        await vi.waitFor(() => expect(losesFiles.value).toBe(false));
     });
 
     it("puts offered words in the box that is open, and stores them for one that is not", () => {

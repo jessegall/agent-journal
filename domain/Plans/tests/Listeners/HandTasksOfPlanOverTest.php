@@ -39,7 +39,7 @@ final class HandTasksOfPlanOverTest extends EngineTestCase
             $ended = $this->taskIn($plan->id, $phase->id, $giver->actorId());
             $ofHelper = $this->taskIn($plan->id, $phase->id, $helper->actorId());
             $this->dispatch(
-                new UpdateTaskCommand($ended, UpdateTaskData::new(status: TaskStatus::Completed, outcome: 'Done.')),
+                new UpdateTaskCommand($ended, UpdateTaskData::new(status: TaskStatus::Cancelled, outcome: 'Not now.')),
             );
 
             $this->dispatch(new TransferRecordCommand("plan:{$plan->id}", $receiver->actorId()));
@@ -47,7 +47,7 @@ final class HandTasksOfPlanOverTest extends EngineTestCase
             $this->assertSame($receiver->actorId(), Plan::query()->whereKey($plan->id)->sole()->actor_id);
             $this->assertSame($receiver->actorId(), $this->holderOf($own));
             $this->assertSame($giver->actorId(), $this->holderOf($ended));
-            $this->assertSame(TaskStatus::Completed, Task::query()->whereKey($ended)->sole()->status);
+            $this->assertSame(TaskStatus::Cancelled, Task::query()->whereKey($ended)->sole()->status);
             $this->assertSame($helper->actorId(), $this->holderOf($ofHelper));
         });
     }

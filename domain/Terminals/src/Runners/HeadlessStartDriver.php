@@ -114,7 +114,10 @@ final readonly class HeadlessStartDriver implements HostStartDriver
             ->getOrThrow(TerminalChatRefused::notConnected());
 
         $provider = $this->providers->of($data->provider);
-        $accountId = $data->accountId->getOrCall(fn (): string => $this->accounts->idFor($host->owner_id, $provider));
+
+        $accountId = $data->accountId->getOrCall(fn (): string => $host->worksOnMachine()
+            ? $this->accounts->idOnMachine($host->owner_id, $provider)
+            : $this->accounts->idFor($host->owner_id, $provider));
 
         $details = new HeadlessStart(
             $host->asResource(),

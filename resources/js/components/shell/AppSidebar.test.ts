@@ -3,7 +3,7 @@ import { mount } from "@vue/test-utils";
 import { defineComponent, h, reactive } from "vue";
 import { describe, expect, it, vi } from "vitest";
 import { shell } from "@shared/testing/shellTesting";
-import type { NavigationItemData } from "@/generated/types/all";
+import type { NavigationData, NavigationItemData } from "@/generated/types/all";
 
 const page = reactive({
     url: "/boards?state=open",
@@ -18,10 +18,8 @@ const page = reactive({
             isHosted: true,
             isDevelopment: false,
         },
-        navigation: { items: [], groups: [] } as {
-            items: NavigationItemData[];
-            groups: { key: string; label: string }[];
-        },
+        navigation: { items: [], groups: [], places: [] } as NavigationData,
+        navigationRows: {},
         navigationCurrent: [] as string[],
         health: null as object | null,
     },
@@ -60,9 +58,16 @@ function item(fields: Partial<NavigationItemData> & Pick<NavigationItemData, "ke
     };
 }
 
+/** The navigation with a place for each of its pages that stands among the others in the sidebar. */
+function placed({ items, groups }: Omit<NavigationData, "places">): NavigationData {
+    const shown = items.filter(({ isInSidebar, isAtBottom }) => isInSidebar && !isAtBottom);
+
+    return { items, groups, places: shown.map(({ key, group }) => ({ key, group, holdsRows: false })) };
+}
+
 describe("the sidebar", () => {
     it("draws the merged navigation as one list without group heads, the foot apart, and the current item", () => {
-        page.props.navigation = {
+        page.props.navigation = placed({
             items: [
                 item({ key: "web.home", label: "Home", url: "/", icon: "home" }),
                 item({
@@ -104,12 +109,8 @@ describe("the sidebar", () => {
                     isAtBottom: true,
                 }),
             ],
-            groups: [
-                { key: "web.work", label: "Work" },
-                { key: "web.agents", label: "Agents" },
-                { key: "other.agents", label: "Agents" },
-            ],
-        };
+            groups: [],
+        });
         page.props.navigationCurrent = ["boards.list", "boards.open"];
 
         const view = mount(menuHosted(AppSidebar), { props: { shell } });
@@ -124,6 +125,24 @@ describe("the sidebar", () => {
         expect(view.findAll("nav a").every((link) => link.attributes("prefetch") !== undefined)).toBe(true);
         expect(view.find('nav[aria-label="More pages"]').text()).toContain("Help");
         expect(view.find('nav[aria-label="Pages"]').text()).not.toContain("Help");
+    });
+
+    it("draws the pages of a group folded under one row, at the place the server gave them", () => {
+        page.props.navigation = placed({
+            items: [
+                item({ key: "chats.list", label: "Chats", url: "/chats", group: "main" }),
+                item({ key: "skills.list", label: "Skills", url: "/skills", group: "org.more" }),
+                item({ key: "plugins.list", label: "Plugins", url: "/plugins", group: "org.more" }),
+                item({ key: "help.page", label: "Help", url: "/help", isAtBottom: true }),
+            ],
+            groups: [{ key: "org.more", label: "More", icon: "layers" }],
+        });
+        page.props.navigationCurrent = ["chats.list"];
+
+        const pages = mount(menuHosted(AppSidebar), { props: { shell } }).get('nav[aria-label="Pages"]');
+
+        expect(pages.findAll("a, [data-navigation-group]").map((row) => row.text())).toEqual(["Chats", "More"]);
+        expect(pages.findAll("[data-navigation-section]")).toHaveLength(1);
     });
 
     it("marks a health near or over its limit at the name, and counts it beside the settings in the menu", async () => {
@@ -151,7 +170,7 @@ describe("the sidebar", () => {
     });
 
     it("leaves out a page kept for the command palette alone", () => {
-        page.props.navigation = {
+        page.props.navigation = placed({
             items: [
                 item({ key: "web.home", label: "Home", url: "/", icon: "home" }),
                 item({
@@ -162,7 +181,7 @@ describe("the sidebar", () => {
                 }),
             ],
             groups: [],
-        };
+        });
         page.props.navigationCurrent = ["web.home"];
 
         const view = mount(menuHosted(AppSidebar), { props: { shell } });
@@ -172,13 +191,13 @@ describe("the sidebar", () => {
     });
 
     it("marks the current page, and folds to a rail that holds the search", async () => {
-        page.props.navigation = {
+        page.props.navigation = placed({
             items: [
                 item({ key: "boards.list", label: "Boards", url: "/boards" }),
                 item({ key: "notes.list", label: "Notes", url: "/notes" }),
             ],
             groups: [],
-        };
+        });
         page.props.navigationCurrent = ["boards.list"];
 
         const view = mount(menuHosted(AppSidebar), { props: { shell }, global: { stubs: { Teleport: true } } });
@@ -216,7 +235,7 @@ describe("the sidebar", () => {
     });
 
     it("draws the icon of a page at 16 px, as the design does", () => {
-        page.props.navigation = {
+        page.props.navigation = placed({
             items: [
                 item({
                     key: "boards.list",
@@ -226,7 +245,7 @@ describe("the sidebar", () => {
                 }),
             ],
             groups: [],
-        };
+        });
         page.props.navigationCurrent = [];
 
         const icon = mount(menuHosted(AppSidebar), { props: { shell } }).get('a[href="/boards"] svg');

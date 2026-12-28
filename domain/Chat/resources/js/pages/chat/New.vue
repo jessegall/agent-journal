@@ -84,6 +84,7 @@ function addAccount(): void {
                     <NewChatComposer
                         v-model:body="values.body"
                         v-model:files="values.files"
+                        data-draft-kept
                         :is-sending="values.processing"
                         :is-sendable="isSendable"
                         @send="chat.send"
@@ -110,16 +111,15 @@ function addAccount(): void {
                             @choose-option="chat.chooseOption"
                             @add-account="addAccount"
                         />
-                        <template v-if="form.machines.length > 0">
-                            <MachineMenu
-                                :machines="form.machines"
-                                :chosen="values.machine"
-                                :account="account"
-                                :has-project="values.project !== ''"
-                                :disabled="values.processing"
-                                @choose="values.machine = $event"
-                            />
-                        </template>
+                        <MachineMenu
+                            v-if="form.machines.length > 0"
+                            :machines="form.machines"
+                            :chosen="values.machine"
+                            :account="account"
+                            :has-project="values.project !== ''"
+                            :disabled="values.processing"
+                            @choose="values.machine = $event"
+                        />
                     </NewChatComposer>
                 </template>
                 <template #notice>

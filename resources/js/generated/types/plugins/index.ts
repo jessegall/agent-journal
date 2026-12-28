@@ -1081,6 +1081,10 @@ readonly efforts: ReviewChoiceData[],
 readonly model: string,
 readonly effort: string,
 };
+export type ReviewChatData = {
+readonly agentActorId: string,
+readonly inboxId: string,
+};
 export type ReviewChoiceData = {
 readonly value: string,
 readonly label: string,

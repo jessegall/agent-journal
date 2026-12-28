@@ -77,6 +77,7 @@ use Override;
  * @property ClearableOption<string> $shown_inbox_id
  * @property-read Inbox|null $inbox
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> answerableBy(\App\Engine\Actors\Contracts\Actor $actor, list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
@@ -365,18 +366,6 @@ final class Question extends RootModel implements
     }
 
     /**
-     * Keeps the questions of the actors.
-     *
-     * @param  Builder<self>  $query
-     * @param  list<string>  $actorIds
-     */
-    #[Scope]
-    protected function forActorIds(Builder $query, array $actorIds): void
-    {
-        $query->whereIn('actor_id', $actorIds);
-    }
-
-    /**
      * Keeps the questions put in the chat of the inbox, or shown there for a child agent that asked them elsewhere.
      *
      * @param  Builder<self>  $query
@@ -387,6 +376,25 @@ final class Question extends RootModel implements
     {
         $query->where(static function (Builder $questions) use ($inboxId): void {
             $questions->where('inbox_id', $inboxId)->orWhere('shown_inbox_id', $inboxId);
+        });
+    }
+
+    /**
+     * Keeps the questions the actor may answer: those in a chat it may write in, and those of the agents of its user.
+     *
+     * @param  Builder<self>  $query
+     * @param  Actor  $actor
+     * @param  list<string>  $actorIds  the actor with the agents of its user
+     */
+    #[Scope]
+    protected function answerableBy(Builder $query, Actor $actor, array $actorIds): void
+    {
+        $inboxIds = app(InboxesApi::class)->findMany(InboxFilters::writableBy($actor), new Ids());
+
+        $query->where(static function (Builder $questions) use ($inboxIds, $actorIds): void {
+            $questions->whereIn('actor_id', $actorIds)
+                ->orWhereIn('inbox_id', $inboxIds)
+                ->orWhereIn('shown_inbox_id', $inboxIds);
         });
     }
 

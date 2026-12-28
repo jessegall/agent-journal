@@ -473,15 +473,15 @@ final readonly class DeadCodeValidator extends CodeValidator
             {
                 $unused = DeadCode::unusedApiMethodsIn(base_path());
 
-                $this->assertNoResults($unused, 'No other domain calls it, so delete it: ');
+                $this->assertNoResults($unused, 'Nobody outside its domain calls it, so delete it: ');
             }
 
-            public function test_a_method_of_an_api_is_dead_when_only_its_own_domain_and_tests_call_it(): void
+            public function test_a_method_of_an_api_lives_by_another_domain_or_the_example_extension_alone(): void
             {
                 $contract = base_path('tests/Fixtures/DeadCode/domain/Lamps/src/Contracts/LampsApi.php');
 
                 $this->assertSame(
-                    ["{$contract}:16:LampsApi::create"],
+                    ["{$contract}:17:LampsApi::create", "{$contract}:21:LampsApi::repair"],
                     DeadCode::unusedApiMethodsIn(base_path('tests/Fixtures/DeadCode')),
                 );
             }

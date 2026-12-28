@@ -265,8 +265,10 @@ final readonly class EventGroupValidator extends CodeValidator
         }
 
         return [
-            ...ParsedFile::filesMatching(base_path('app/*/Events')),
-            ...ParsedFile::filesMatching(base_path('app/*/Events/*')),
+            ...ParsedFile::filesMatching(base_path('app/Events')),
+            ...ParsedFile::filesMatching(base_path('app/Engine/*/Events')),
+            ...ParsedFile::filesMatching(base_path('app/Engine/*/Events/*')),
+            ...ParsedFile::filesMatching(base_path('app/Engine/*/*/Events')),
             ...$this->baseFolders(),
         ];
     }
@@ -282,7 +284,10 @@ final readonly class EventGroupValidator extends CodeValidator
             return $this->domainEventFolders;
         }
 
-        return ParsedFile::filesMatching(base_path('domain/*/src/Events'));
+        return [
+            ...ParsedFile::filesMatching(base_path('domain/Core/*/src/Events')),
+            ...ParsedFile::filesMatching(base_path('domain/*/src/Events')),
+        ];
     }
 
     /**

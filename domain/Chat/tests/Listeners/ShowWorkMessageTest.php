@@ -39,11 +39,13 @@ use Illuminate\Support\Facades\Queue;
 use Inertia\Testing\AssertableInertia;
 use Override;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(ShowWorkMessage::class)]
 final class ShowWorkMessageTest extends EngineTestCase
 {
+    use CountsDatabaseQueries;
     use OpensCards;
     use SeedsAccounts;
     use SeedsInbox;
@@ -91,7 +93,11 @@ final class ShowWorkMessageTest extends EngineTestCase
 
     public function test_the_job_the_messages_and_the_report_stand_in_the_chat_in_their_order(): void
     {
-        $this->write($this->parent, 'Start with German.');
+        $write = fn () => $this->write($this->parent, 'Start with German.');
+        $queries = $this->queriesOn('inboxes', $write);
+        $exists = array_filter($queries, static fn (string $sql): bool => str_starts_with($sql, 'select exists('));
+        $this->assertNotEmpty($exists, implode("\n", $queries));
+
         $this->write($this->child, 'All **five** are ready.');
 
         $job = route('chats.subagents.show', [$this->chatId, $this->child->id], absolute: false);

@@ -19,11 +19,13 @@ final class PreparedAgentStart extends JournalDto
      * @param  class-string<Driver>  $driver
      * @param  string  $accountId
      * @param  Option<JournalDto>  $details  what the driver needs again once the agent is there
+     * @param  Option<string>  $placement  why the driver chose this place, when it had a choice
      */
     public function __construct(
         public readonly string $driver,
         public readonly string $accountId,
         public readonly Option $details = new None(),
+        public readonly Option $placement = new None(),
     ) {}
 
     /**

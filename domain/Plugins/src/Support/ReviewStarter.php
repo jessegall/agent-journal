@@ -103,14 +103,14 @@ final readonly class ReviewStarter
     ): StartedReviewData {
         $id = strtolower((string) Str::ulid());
 
-        $conversation = $this->chats()->get()
+        $chat = $this->chats()->get()
             ->start($run->id, $consent, $this->labelOf($run->projectId), self::promptFor($run, $id));
 
         return StartedReviewData::from([
             'id' => $id,
             'actorId' => $actorId,
-            'agentActorId' => $conversation->agentActorId,
-            'inboxId' => $conversation->inbox->id,
+            'agentActorId' => $chat->agentActorId,
+            'inboxId' => $chat->inboxId,
             'model' => $this->modelOf($consent),
             'minutes' => $consent->time,
         ]);

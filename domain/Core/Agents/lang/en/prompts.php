@@ -223,6 +223,10 @@ return [
 
     'secret_not_filled' => 'This command did not run: :secrets would stay a token there. Put it in an argument of a program, outside a loop, a subshell, a variable and a here-document. For a file, use printf with the token in quotes.',
 
+    // ----------[ Slow Query ]----------
+
+    'slow_query' => 'A new kind of slow query in the journal: :milliseconds ms, asked at :place. Make a task for it when there is none yet, then go on with your work. The query: :sql',
+
     // ----------[ Start As Process ]----------
 
     'start_as_process' => 'Run a test, a check or a build with processes_start, in a line of its own, so the user can follow it. It tells you when it ends.',

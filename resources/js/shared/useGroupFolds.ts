@@ -9,14 +9,15 @@ const FOLDED = "folded";
 
 /**
  * Which groups of a list are open. A group stays folded or open as a user left it, kept in the browser under the name of
- * the list; one that starts folded is open while nothing else is there.
+ * the list; one that starts folded is open while nothing else is there, unless the list has others beside these.
  */
 export function useGroupFolds(
     name: string,
     groups: () => FoldingGroup[],
+    { hasOthers = false }: { hasOthers?: boolean } = {},
 ): { isOpen: (group: FoldingGroup) => boolean; setOpen: (key: string, isOpen: boolean) => void } {
     const pressed = reactive(new Map<string, boolean>());
-    const isAllFolded = computed(() => groups().every(({ isFolded }) => isFolded));
+    const isAllFolded = computed(() => !hasOthers && groups().every(({ isFolded }) => isFolded));
 
     onMounted(readFolds);
 

@@ -23,8 +23,9 @@ const page = reactive<{
         },
         viewer: { type: "member", id: "user-2", name: "Ada", canShare: false },
         shell,
-        navigation: { items: [], groups: [] },
+        navigation: { items: [], groups: [], places: [] },
         navigationCurrent: ["tasks"],
+        navigationRows: {},
         system: { version: "012345678", isUpdating: false },
         updateBar: null,
         health: null,
@@ -54,7 +55,7 @@ describe("the app context", () => {
             isHosted: true,
             isDevelopment: false,
         };
-        page.props.navigation = { items: [], groups: [] };
+        page.props.navigation = { items: [], groups: [], places: [] };
         page.props.navigationCurrent = ["settings"];
         page.props.system = { version: "0123456", isUpdating: true };
 

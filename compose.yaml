@@ -173,7 +173,7 @@ services:
         # update.sh puts a new folder in its place, so the round on the host then makes the door anew.
         command: [caddy, run, --config, /etc/caddy/ConnectCaddyfile, --adapter, caddyfile, --watch]
         ports:
-            - "${MACHINE_CONNECT_IPV4:-127.0.0.1}:54719:54719"
+            - "${MACHINE_CONNECT_IPV4:-127.0.0.1}:${MACHINE_CONNECT_PORT:-54719}:54719"
         volumes:
             - ./.docker/web:/etc/caddy:ro
             - ./storage/connect-certificate:/connect:ro
@@ -433,9 +433,10 @@ services:
         <<: *queue
         cpu_shares: *goes-second
         oom_score_adj: *stays
-        mem_reservation: 0
-        mem_limit: *memory-large
-        memswap_limit: *memory-large
+        mem_reservation: *memory-medium
+        # Its workers for hooks take some 160 MB each.
+        mem_limit: 2g
+        memswap_limit: 2g
         labels:
             journal.role: Background work
         command: ["php", "artisan", "journal:run-background"]
@@ -471,8 +472,8 @@ services:
         cpu_shares: 1024
         oom_score_adj: *goes-soon
         mem_reservation: 0
-        mem_limit: *memory-large
-        memswap_limit: *memory-large
+        mem_limit: 1g
+        memswap_limit: 1g
         labels:
             journal.role: Long jobs
         command: ["php", "artisan", "queue:work", "long", "--tries=1", "--timeout=1830", "--sleep=1"]

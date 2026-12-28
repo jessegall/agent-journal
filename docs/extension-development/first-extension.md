@@ -16,42 +16,20 @@ git clone --branch version-6 https://github.com/acme/agent-journal.git journal
 cd journal
 ```
 
-Write its settings:
+Write its settings. The script gives this journal a name in Docker, ports and keys of its own, so it runs beside any
+other journal on your machine and shares no data with it:
 
 ```sh
-cp .env.example .env
-cat >> .env <<EOF
-REVERB_APP_ID=journal
-REVERB_APP_KEY=$(openssl rand -hex 16)
-REVERB_APP_SECRET=$(openssl rand -hex 16)
-EOF
+sh .docker/dev/write-settings.sh
 ```
 
-<details>
-<summary>Do you already run a journal on this machine? Give the new one its own ports.</summary>
-
-```sh
-cat >> .env <<EOF
-APP_URL=http://localhost:56700
-APP_PORT=56700
-VITE_PORT=56701
-FORWARD_DB_PORT=56702
-FORWARD_REDIS_PORT=56703
-JOURNAL_DOCKER_SUBNET=172.30.212.0/24
-JOURNAL_DOCKER_JOURNAL_ADDRESS=172.30.212.10
-EOF
-```
-
-From here on, open port 56700 instead of 54700.
-
-</details>
+It prints the address your journal gets: <http://localhost:54700>, or <http://localhost:56700> when you run one already.
 
 Start it, and fill it. The first time takes a while, as Docker downloads and builds a lot.
 
 ```sh
 docker compose up -d --build app web vite reverb queue
 docker compose exec app composer install
-docker compose exec app php artisan key:generate
 docker compose exec app php artisan migrate
 docker compose restart app queue vite
 ```
@@ -59,7 +37,10 @@ docker compose restart app queue vite
 `composer install` says about some classes that they do "not comply with psr-4". Those are examples in the journal's own
 tests. You can ignore it.
 
-Open <http://localhost:54700> and make your account. You have a journal.
+Open the address and make your account. You have a journal.
+
+Done with it? `docker compose down --volumes --rmi local` in its folder removes its containers, its data and its images,
+and nothing of another journal. Then delete the folder.
 
 ## Step 2. A domain that does nothing yet
 

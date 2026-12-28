@@ -10,8 +10,8 @@ use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Dto\RunOrigin;
 use Domain\Chat;
+use Domain\Chat\Data\StartedChatData;
 use Domain\Core\Agents\Contracts\AgentPlace;
-use Domain\Core\Agents\Data\StartedConversationData;
 use Illuminate\Container\Attributes\Bind;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Http\UploadedFile;
@@ -85,7 +85,7 @@ interface ChatApi extends DomainApi
      * @param  Option<NewAgentSetup>  $setup  what the calling domain does with the agent before it starts
      * @param  Option<string>  $message  the first message; none for a chat that starts empty
      * @param  Option<AgentPlace>  $place  where the agent runs; none for the server of the journal
-     * @return StartedConversationData
+     * @return StartedChatData
      */
     public function createChat(
         string $accountId,
@@ -97,7 +97,7 @@ interface ChatApi extends DomainApi
         Option $setup = new None(),
         Option $message = new None(),
         Option $place = new None(),
-    ): StartedConversationData;
+    ): StartedChatData;
 
     /**
      * Takes the lines that show the records out of the chat, once the records are gone.

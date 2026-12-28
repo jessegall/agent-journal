@@ -25,10 +25,12 @@ use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Models\TurnDelivery;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Domain\Core\Agents\Tests\Support\SeedsOutsiders;
 use Domain\Core\Agents\Turns\InboxTurnRunner;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Enums\Reaction;
+use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\MessageFilters;
 use Illuminate\Support\Facades\Queue;
 use Tests\Drivers\SeenDocker;
@@ -39,6 +41,7 @@ use Tests\Support\EngineTestCase;
 final class InboxTurnRunnerTest extends EngineTestCase
 {
     use SeedsAccounts;
+    use SeedsAssignments;
     use SeedsOutsiders;
 
     /**
@@ -199,6 +202,46 @@ final class InboxTurnRunnerTest extends EngineTestCase
             ['Which port?', 'Port 8080.', 'Or is it closed?', 'Tell me soon.'],
             $this->bodiesIn($inboxId),
         );
+    }
+
+    public function test_a_line_of_a_subagent_read_during_the_turn_gets_no_answer(): void
+    {
+        Queue::fake([ReplyToMessage::class]);
+
+        $user = $this->actor();
+        $agent = $this->agentOn($this->codexAccount('Agent'));
+        $child = $this->childOf($agent);
+        $inboxes = $this->domain(InboxesApi::class);
+        $inboxId = $this->sharedInbox($user, $agent)->id;
+        $sharedId = $inboxes->findFirst(InboxFilters::forActor($child))->get()->id;
+        $origin = $this->runOf($agent, $inboxId);
+        $question = $this->asActor($user, static fn () => $inboxes->send($inboxId, 'Which port?'));
+
+        $line = $this->asActor($child, static fn () => $inboxes->send($sharedId, 'I read the tests.'));
+
+        $sessions = $this->createStub(SessionRunner::class);
+
+        $sessions->method('request')->willReturnCallback(
+            function () use ($agent, $inboxes, $line, $origin, $sharedId): Option {
+                $this->asActor($agent, static fn () => $inboxes->read([$sharedId], [$line->id => $line->version]));
+
+                return new Some(new TurnReply($origin, [self::ON_THE_WAY, 'Port 8080.'], new Some('Port 8080.')));
+            },
+        );
+
+        $this->app->instance(SessionRunner::class, $sessions);
+
+        $runner = $this->app->make(InboxTurnRunner::class);
+        $settings = $runner->settingsOf($agent->actorId(), $inboxId);
+        $request = [$question->id => $question->version];
+
+        $this->asActor(
+            $agent,
+            static fn () => $runner->run($agent->actorId(), $inboxId, $settings, 'Which port?', $request),
+        );
+
+        $this->assertSame(['Which port?', self::ON_THE_WAY, 'Port 8080.'], $this->bodiesIn($inboxId));
+        $this->assertSame(['Read the tests.', 'I read the tests.'], $this->bodiesIn($sharedId));
     }
 
     public function test_a_turn_stopped_just_as_it_was_finished_stands_in_the_chat_once(): void

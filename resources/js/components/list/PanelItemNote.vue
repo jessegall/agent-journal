@@ -1,10 +1,13 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import type { PanelItemData } from "@/generated/types/core";
+import { timeAgo } from "@shared/format";
+import { useNow } from "@shared/useNow";
 import type { PanelListSize } from "@shared/usePanelListView";
 
 /**
- * The note at the right end of an item in a panel, which makes way for the dots of the item's menu.
+ * The note at the right end of an item in a panel, or how long ago its moment was, which goes on while the page is open.
+ * It makes way for the dots of the item's menu.
  */
 
 // ----------[ Setup ]----------
@@ -18,7 +21,13 @@ const props = defineProps<{
 const UNDER_MENU =
     "group-focus-within/item:opacity-0 group-hover/item:opacity-0 group-has-aria-expanded/item:opacity-0 pointer-coarse:opacity-100!";
 
+// ----------[ Composables ]----------
+
+const now = useNow();
+
 // ----------[ Computed ]----------
+
+const words = computed(() => (props.item.noteTime ? timeAgo(props.item.noteTime, now.value) : props.item.note));
 
 const whileMenuShows = computed(() => {
     if (!props.item.contextMenu) return undefined;
@@ -37,6 +46,6 @@ const whileMenuShows = computed(() => {
         ]"
         data-panel-item-note
     >
-        {{ item.note }}
+        {{ words }}
     </span>
 </template>

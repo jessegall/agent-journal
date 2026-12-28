@@ -1,3 +1,4 @@
+import Core from './Core'
 import Chat from './Chat'
 import Secrets from './Secrets'
 import Notifications from './Notifications'
@@ -13,6 +14,7 @@ import Plugins from './Plugins'
 import JournalLinks from './JournalLinks'
 
 const Domain = {
+    Core: Object.assign(Core, Core),
     Chat: Object.assign(Chat, Chat),
     Secrets: Object.assign(Secrets, Secrets),
     Notifications: Object.assign(Notifications, Notifications),

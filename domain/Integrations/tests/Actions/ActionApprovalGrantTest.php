@@ -17,11 +17,13 @@ use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(ActionApprovalGrant::class)]
 final class ActionApprovalGrantTest extends EngineTestCase
 {
+    use CountsDatabaseQueries;
     use OffersActions;
     use SeedsServices;
 
@@ -122,21 +124,42 @@ final class ActionApprovalGrantTest extends EngineTestCase
     {
         $this->fakeSecrets();
 
-        $account = $this->weatherAccount($this->actor());
+        $user = $this->actor();
+        $account = $this->weatherAccount($user);
+        $second = $this->weatherAccount($user);
         $forecast = $this->nameOf($account, 'forecast');
         $alert = $this->nameOf($account, 'createAlert');
+        $secondForecast = $this->nameOf($second, 'forecast');
+        $secondAlert = $this->nameOf($second, 'createAlert');
+        $readsOffered = [$forecast, $secondForecast];
+        $actionsOffered = [$forecast, $alert, $secondForecast, $secondAlert];
         $profileId = $this->offer($this->newActor(), reads: [$forecast]);
 
-        $this->get("/profiles/{$profileId}")->assertInertia(fn (AssertableInertia $page) => $page
+        $show = fn () => $this->get("/profiles/{$profileId}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('profile.access.grants.'.ReadActionsGrant::KEY, [$forecast])
-            ->where('profile.choices.grants', static function (Collection $grants) use ($forecast, $alert): bool {
+            ->where('profile.choices.grants', static function (Collection $grants) use ($readsOffered, $actionsOffered): bool {
                 $keyed = $grants->keyBy('key');
                 $prepared = array_column($keyed[ActionApprovalGrant::KEY]['options'], 'value');
                 $reads = array_column($keyed[ReadActionsGrant::KEY]['options'], 'value');
 
-                return $prepared === [$forecast, $alert] && $reads === [$forecast];
+                return $prepared === $actionsOffered && $reads === $readsOffered;
             })
             ->etc());
+        $services = [];
+        $showAndCount = function () use ($show, &$services): void {
+            $services = $this->queriesOn('described_services', $show);
+        };
+        $queries = $this->queriesOn('integration_accounts', $showAndCount);
+        $accounts = array_filter(
+            $queries,
+            static fn (string $sql): bool => str_starts_with(
+                $sql,
+                'select * from "integration_accounts" where "integration_accounts".',
+            ),
+        );
+
+        $this->assertCount(1, $services, implode("\n", $services));
+        $this->assertCount(1, $accounts, implode("\n", $queries));
     }
 
     public function test_the_page_of_a_profile_saves_what_was_chosen_and_takes_nothing_else(): void

@@ -201,6 +201,7 @@ launcher.screen_unknown	the journal sends a screen this version cannot draw; upd
 launcher.screen_unsent	the journal did not send its screen
 launcher.session_missing	journal: the earlier session is no longer in this folder on this machine. The driver was not started.
 launcher.settings_elsewhere	:key cannot open the settings in this terminal. Open them with journal settings in another terminal.
+launcher.signed_out_there	:driver isn't signed in on :machine. Sign in there, then start again.
 launcher.starts_again	journal: starting again on the newest files
 launcher.turn_failed	The program stopped with an unknown error.
 launcher.unconfigured	journal: the chat configuration could not be written. No driver was started.
@@ -311,6 +312,7 @@ transfer.failed_title	Files not moved
 transfer.stopping	Stopping the transfer.
 transfer.unmoved	Your files could not be moved.
 update.already_newest	Already at the newest commit: :commit
+update.app_ready	The new server answers
 update.app_unhealthy	The new app did not become healthy.
 update.backing_up	Backing up the database to :file
 update.backup_failed	The database could not be backed up, so it was not migrated.
@@ -331,6 +333,7 @@ update.download_failed	The branch could not be downloaded, so nothing changed. T
 update.earlier_stopped	An earlier update stopped at: :phase. The installed commit is :commit.
 update.failed	Update failed: :reason
 update.github_needed	The repository of the journal is private, so nothing changed. Connect GitHub under Integrations with an account that can read it, turn on Updates use this on its page, then update again.
+update.holding	Holding new work while the journal updates
 update.image_not_built	The new version could not be built.
 update.journal_silent	The journal does not answer at port :port after the update.
 update.migration_failed	The migration failed. The database backup is in :folder.
@@ -341,6 +344,7 @@ update.old_release_back	The installed commit is still :commit; the files are the
 update.pods_unknown	The journal could not say whether work runs, so nothing changed: :answer. See which part is down with: kubectl get pods -A
 update.release_refused	The new release has a fault, so nothing changed: :problems
 update.restarting	Restarting the services
+update.rolling	Starting the new app while the journal keeps working
 update.services_not_restarted	The old services could not be restarted: run docker compose up -d.
 update.services_not_started	The services did not start.
 update.shared_folders_failed	The journal's folders could not be made.

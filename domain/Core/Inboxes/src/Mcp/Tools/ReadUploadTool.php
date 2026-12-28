@@ -11,6 +11,7 @@ use App\Mcp\Attributes\UseWords;
 use App\Mcp\JournalTool;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Resources\UploadResource;
+use Domain\Core\Inboxes\Support\UploadFetchLink;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\Support\Str;
 use Laravel\Mcp\Request;
@@ -34,6 +35,8 @@ final class ReadUploadTool extends JournalTool
      */
     private const string AUDIO_MIME_PREFIX = 'audio/';
 
+    public function __construct(private readonly UploadFetchLink $link) {}
+
     /**
      * Gives the file of an inbox the agent may read.
      */
@@ -50,7 +53,7 @@ final class ReadUploadTool extends JournalTool
     }
 
     /**
-     * What the file holds, or that a file of its type cannot be given.
+     * What the file holds, or how the agent opens one of another type with its shell.
      */
     private function contentOf(UploadResource $upload): Response
     {
@@ -62,9 +65,11 @@ final class ReadUploadTool extends JournalTool
             return $this->mediaResponse($upload, $content);
         }
 
-        $refusal = __('inboxes.mcp.tools.read_upload.unreadable', ['mime_type' => $upload->mimeType]);
+        if (! $upload->isStored()) {
+            return Response::error(__('inboxes.mcp.tools.read_upload.gone'));
+        }
 
-        return Response::error($refusal);
+        return Response::text($this->link->textFor($upload));
     }
 
     /**

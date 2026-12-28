@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Inboxes\Tests;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\ChronologicalPosition;
 use App\Engine\Domains\Exceptions\InvalidSelection;
 use App\Engine\Domains\Exceptions\RelationNotSelected;
 use App\Engine\Options\None;
@@ -540,5 +541,40 @@ final class MessageFiltersTest extends EngineTestCase
         $changed = $inboxes->findMessages($filters, new MessageHeaders());
 
         $this->assertSame([$answered->id], $changed->pluck('id')->all());
+    }
+
+    public function test_the_last_messages_of_several_selections_come_in_one_query(): void
+    {
+        $user = $this->actor();
+        $inbox = $this->openInbox('Long', $user);
+        $other = $this->openInbox('Short', $user);
+
+        $this->fillInbox($inbox->id, $user, 6);
+        $this->fillInbox($other->id, $user, 1);
+
+        $inboxes = $this->domain(InboxesApi::class);
+        $long = $inboxes->findMessages(MessageFilters::inInbox($inbox->id), new MessageHeaders())->values();
+        $short = $inboxes->findMessages(MessageFilters::inInbox($other->id), new MessageHeaders())->values();
+
+        $fourth = ChronologicalPosition::at($long[3]->createdAt, $long[3]->id);
+
+        $filters = MessageFilters::lastOfEach([
+            MessageFilters::inInbox($inbox->id)->before($fourth),
+            MessageFilters::inInbox($inbox->id)->from($fourth),
+            MessageFilters::inInbox($other->id),
+        ], 2);
+
+        $found = [];
+
+        $queries = $this->queriesOn('messages', static function () use ($inboxes, $filters, &$found): void {
+            $found = $inboxes->findMessages($filters, new MessageHeaders())->pluck('id')->all();
+        });
+
+        $this->assertEqualsCanonicalizing(
+            [$long[1]->id, $long[2]->id, $long[4]->id, $long[5]->id, $short[0]->id],
+            $found,
+        );
+
+        $this->assertCount(1, $queries);
     }
 }

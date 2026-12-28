@@ -6,6 +6,8 @@ namespace Domain\Core\Agents\Support;
 
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Exceptions\DomainRefusal;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
 use App\Engine\Records\Exceptions\RecordMissing;
@@ -64,10 +66,32 @@ final readonly class BulkMessageSender
 
         self::assertFew(count($names));
 
+        $recipients = [];
+
+        foreach ($names as $name) {
+            try {
+                $recipients[$name] = $this->types->idOf(Agent::class, $name);
+            } catch (DomainRefusal $refusal) {
+                $recipients[$name] = $refusal;
+            }
+        }
+
+        $ids = array_filter($recipients, is_string(...));
+        $agents = Agent::offeredQuery()->whereKey($ids)->limit(count($names))->get()->keyBy('id');
         $outcomes = [];
 
         foreach ($names as $name) {
-            $outcomes[] = $this->attempt($name, fn (): Agent => $this->agentNamed($name), $message);
+            $recipient = $recipients[$name];
+
+            if ($recipient instanceof DomainRefusal) {
+                $outcomes[] = new LeftOutAgent($name, $recipient->messageForAgent());
+
+                continue;
+            }
+
+            $found = Option::fromValue($agents->get($recipient));
+
+            $outcomes[] = $this->attempt($name, static fn (): Agent => self::namedAgent($found), $message);
         }
 
         return BulkMessageOutcome::of($outcomes);
@@ -111,7 +135,8 @@ final readonly class BulkMessageSender
         try {
             $agent = $findAgent();
 
-            $header = $this->inboxes->send($agent->id, $message->body, copy: new Some($message->copyFor($agent)));
+            $copy = new Some($message->copyFor($agent));
+            $header = $this->inboxes->send($agent, $message->body, copy: $copy);
         } catch (DomainRefusal $refusal) {
             return new LeftOutAgent($name, $refusal->messageForAgent());
         }
@@ -121,11 +146,13 @@ final readonly class BulkMessageSender
 
     /**
      * The agent the sender named; refused when there is none, or when it was dismissed.
+     *
+     * @param  Option<Agent>  $found
+     * @return Agent
      */
-    private function agentNamed(string $name): Agent
+    private static function namedAgent(Option $found = new None()): Agent
     {
-        $agent = Agent::offeredQuery()->whereKey($this->types->idOf(Agent::class, $name))->option()
-            ->getOrThrow(RecordMissing::of(Agent::class));
+        $agent = $found->getOrThrow(RecordMissing::of(Agent::class));
 
         if ($agent->is_dismissed) {
             throw AgentRefused::messageToDismissed();

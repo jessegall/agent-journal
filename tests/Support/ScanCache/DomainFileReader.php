@@ -59,7 +59,7 @@ final class DomainFileReader
      */
     public static function domainFolders(string $inside): array
     {
-        return self::foldersMatching(base_path("domain/*/{$inside}"));
+        return self::foldersMatching(self::projectPath("domain/*/{$inside}"));
     }
 
     /**
@@ -151,13 +151,21 @@ final class DomainFileReader
     }
 
     /**
+     * The path of something in the project, also for a test that runs without the application.
+     */
+    private static function projectPath(string $inside = ''): string
+    {
+        return rtrim(dirname(__DIR__, 3)."/{$inside}", '/');
+    }
+
+    /**
      * Whether the pattern reads the project's own files: not a library, a fixture or a project a tool made for its tests.
      */
     private static function isInProject(string $pattern): bool
     {
-        return str_starts_with($pattern, base_path())
-            && ! str_starts_with($pattern, base_path('tests/Fixtures'))
-            && ! str_starts_with($pattern, base_path('vendor'));
+        return str_starts_with($pattern, self::projectPath())
+            && ! str_starts_with($pattern, self::projectPath('tests/Fixtures'))
+            && ! str_starts_with($pattern, self::projectPath('vendor'));
     }
 
     /**
@@ -282,7 +290,7 @@ final class DomainFileReader
      */
     public static function filesUnder(string $folder): array
     {
-        $root = base_path();
+        $root = self::projectPath();
         $isInProject = $folder === $root || str_starts_with($folder, $root.'/');
 
         if (! $isInProject) {

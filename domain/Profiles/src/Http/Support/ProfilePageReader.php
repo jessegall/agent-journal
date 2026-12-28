@@ -294,9 +294,11 @@ final readonly class ProfilePageReader
         $images = $this->toolkits->findMany(ImageFilters::all()->limit(self::IMAGE_LIMIT))->all();
         $choices = ProfileImageChoiceData::collect(array_values($images));
 
+        $bare = ProfileImageChoiceData::bare();
+
         return ProfileImageData::from([
-            'value' => $picked->getOrElse(''),
-            'options' => [...$choices, ProfileImageChoiceData::bare()],
+            'value' => $picked->getOrElse($bare->value),
+            'options' => [...$choices, $bare],
             'imagesHref' => route('toolkits.images.index'),
         ]);
     }

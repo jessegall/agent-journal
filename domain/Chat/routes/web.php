@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Domain\Chat\Http\Controllers\ChatReactionController;
+use Domain\Chat\Http\Controllers\CloseChatController;
 use Domain\Chat\Http\Controllers\CreateChatController;
 use Domain\Chat\Http\Controllers\DownloadChatUploadController;
 use Domain\Chat\Http\Controllers\KeepOnlyChatTabController;
@@ -28,6 +29,7 @@ Route::middleware(GuardChat::class)->group(static function (): void {
     Route::post('/chats/{inbox}/open', OpenChatController::class)->name('chats.open');
     Route::post('/chats/{inbox}/read', ReadChatMessagesController::class)->name('chats.read');
     Route::post('/chats/{inbox}/move', MoveChatTabController::class)->name('chats.move');
+    Route::post('/chats/{inbox}/close', CloseChatController::class)->name('chats.close');
     Route::post('/chats/{inbox}/close-others', KeepOnlyChatTabController::class)->name('chats.closeOthers');
     Route::get('/chats/{inbox}/uploads/{upload}', DownloadChatUploadController::class)->name('chats.uploads.show');
 });

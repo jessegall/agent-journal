@@ -127,6 +127,51 @@ final class JournalHookScriptTest extends EngineTestCase
         $this->assertSame('', $result->errorOutput());
     }
 
+    #[TestWith(['claude', 'PreToolUse'])]
+    #[TestWith(['claude', 'PostToolUse'])]
+    #[TestWith(['codex', 'PreToolUse'])]
+    #[TestWith(['codex', 'PostToolUse'])]
+    public function test_a_regular_tool_hook_starts_at_most_six_helper_programs(string $provider, string $event): void
+    {
+        $folder = $this->checkout;
+        $transcript = "{$folder}/agent's transcript.jsonl";
+        $received = "{$folder}/received.json";
+        $started = "{$folder}/started";
+
+        File::ensureDirectoryExists("{$folder}/bin");
+        File::put($transcript, "{\"tool_use_id\":\"toolu_1\"}\n");
+
+        $helpers = [
+            'cat', 'comm', 'cp', 'curl', 'date', 'dirname', 'git', 'grep', 'head', 'jq',
+            'mkdir', 'mktemp', 'mv', 'nohup', 'rm', 'sed', 'sleep', 'sort', 'tail', 'tr', 'wc',
+        ];
+
+        foreach ($helpers as $program) {
+            $script = <<<SH
+                #!/bin/sh
+                printf '%s\\n' '$program' >> '{$started}'
+                PATH=\${PATH#*:}
+                exec $program "\$@"
+                SH;
+            File::put("{$folder}/bin/{$program}", $script);
+            File::chmod("{$folder}/bin/{$program}", 0755);
+        }
+
+        $payload = self::shellCall('git status', [
+            'hook_event_name' => $event,
+            'tool_use_id' => 'toolu_1',
+            'transcript_path' => $transcript,
+        ]);
+        $result = $this->relay(['exitCode' => 0], $event, $payload, $received, environment: [
+            'PATH' => "{$folder}/bin:".getenv('PATH'),
+        ], provider: $provider);
+        $programs = File::lines($started)->filter()->all();
+
+        $this->assertSame(0, $result->exitCode(), $result->errorOutput());
+        $this->assertSame($transcript, File::json($received)['transcript_path']);
+        $this->assertLessThanOrEqual(6, count($programs), implode(', ', $programs));
+    }
+
     /**
      * What claude -p and codex exec report of their own session when an agent runs them.
      */
@@ -592,7 +637,7 @@ final class JournalHookScriptTest extends EngineTestCase
         return $this->relay($reply, $hookType, $payload, checkout: $this->checkout);
     }
 
-    public function test_a_tool_is_reported_with_what_the_agent_wrote_before_it_also_when_the_transcript_is_late(): void
+    public function test_the_next_hook_sends_text_written_after_the_tool_was_requested(): void
     {
         $folder = sys_get_temp_dir().'/journal-transcript-'.Str::random(8);
         $transcript = "{$folder}/transcript.jsonl";
@@ -609,7 +654,7 @@ final class JournalHookScriptTest extends EngineTestCase
             ],
         ], JSON_THROW_ON_ERROR);
 
-        File::put("{$folder}/late.jsonl", implode("\n", [
+        $late = implode("\n", [
             $line([
                 'type' => 'text',
                 'text' => 'I look.',
@@ -619,21 +664,21 @@ final class JournalHookScriptTest extends EngineTestCase
                 'id' => 'toolu_1',
             ]),
             '',
-        ]));
-
-        $writer = Process::start(['sh', '-c', 'sleep 0.2; cat "$1" >> "$2"', 'sh', "{$folder}/late.jsonl", $transcript]);
-
-        $payload = json_encode([
-            'hook_event_name' => 'PreToolUse',
+        ]);
+        $received = "{$folder}/received.json";
+        $payload = [
             'tool_use_id' => 'toolu_1',
             'transcript_path' => $transcript,
-        ], JSON_THROW_ON_ERROR);
+        ];
 
-        $this->relay(['exitCode' => 0], 'PreToolUse', $payload, "{$folder}/received.json");
+        $pre = json_encode(['hook_event_name' => 'PreToolUse', ...$payload], JSON_THROW_ON_ERROR);
+        $this->relay(['exitCode' => 0], 'PreToolUse', $pre, $received);
+        $before = File::json($received);
 
-        $writer->wait();
-
-        $received = File::json("{$folder}/received.json");
+        File::put($transcript, $late);
+        $post = json_encode(['hook_event_name' => 'PostToolUse', ...$payload], JSON_THROW_ON_ERROR);
+        $this->relay(['exitCode' => 0], 'PostToolUse', $post, $received);
+        $after = File::json($received);
 
         File::deleteDirectory($folder);
 
@@ -642,12 +687,13 @@ final class JournalHookScriptTest extends EngineTestCase
             'text' => 'I look.',
         ];
 
-        $this->assertSame([$text], $received['journal_texts']);
+        $this->assertArrayNotHasKey('journal_texts', $before);
+        $this->assertSame([$text], $after['journal_texts']);
     }
 
-    #[TestWith([[], true], 'in a window')]
-    #[TestWith([['JOURNAL_HEADLESS' => 'yes'], false], 'without a window')]
-    public function test_only_a_tool_of_an_agent_in_a_window_waits_for_the_transcript(array $environment, bool $waits): void
+    #[TestWith([[]], 'in a window')]
+    #[TestWith([['JOURNAL_HEADLESS' => 'yes']], 'without a window')]
+    public function test_a_tool_never_waits_for_the_transcript(array $environment): void
     {
         $folder = sys_get_temp_dir().'/journal-transcript-'.Str::random(8);
         $transcript = "{$folder}/transcript.jsonl";
@@ -672,7 +718,7 @@ final class JournalHookScriptTest extends EngineTestCase
 
         File::deleteDirectory($folder);
 
-        $this->assertSame($waits, $hasRested);
+        $this->assertFalse($hasRested);
     }
 
     #[TestWith([null, 'session.jsonl'])]
@@ -1121,10 +1167,19 @@ final class JournalHookScriptTest extends EngineTestCase
      * @param  string|null  $checkout  the folder kept between the calls of an agent that works on the journal itself
      * @param  array<string, string>  $environment  what the agent's surroundings hold besides
      * @param  int|null  $startStatus  the status of the first answer, while the journal is still starting
+     * @param  string  $provider  the name of the driver sending the hook
      * @return ProcessResult
      */
-    private function relay(array $reply, string $hookType, string $payload = '{}', string|null $received = null, string|null $checkout = null, array $environment = [], int|null $startStatus = null): ProcessResult
-    {
+    private function relay(
+        array $reply,
+        string $hookType,
+        string $payload = '{}',
+        string|null $received = null,
+        string|null $checkout = null,
+        array $environment = [],
+        int|null $startStatus = null,
+        string $provider = 'claude',
+    ): ProcessResult {
         $folder = $checkout ?? sys_get_temp_dir().'/journal-hook-'.Str::random(8);
         $router = "{$folder}/router.php";
 
@@ -1149,10 +1204,10 @@ final class JournalHookScriptTest extends EngineTestCase
             'JOURNAL_ORIGIN_FILE' => "{$folder}/origin",
             'JOURNAL_TOKEN' => 'token',
             ...$environment,
-            'JOURNAL_CONTEXT_USAGE_READER' => base_path('app/Drivers/Claude/resources/context-usage.jq'),
+            'JOURNAL_CONTEXT_USAGE_READER' => base_path('app/Drivers/'.ucfirst($provider).'/resources/context-usage.jq'),
         ])
             ->input($payload)
-            ->run(['sh', base_path('app/Drivers/resources/journal-hook.sh'), 'claude', $hookType]);
+            ->run(['sh', base_path('app/Drivers/resources/journal-hook.sh'), $provider, $hookType]);
 
         $journal->stop();
 

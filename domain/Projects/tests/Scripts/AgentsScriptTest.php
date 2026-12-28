@@ -109,6 +109,18 @@ final class AgentsScriptTest extends EngineTestCase
         $this->assertSame(1, $this->agents('stop')->exitCode());
     }
 
+    public function test_stopping_leaves_the_work_of_another_journal_in_the_folder_alone(): void
+    {
+        $this->note("{$this->home}/project");
+        $this->agents('stop');
+
+        $looks = File::lines("{$this->home}/docker.log")->filter(str_starts_with(?, 'ps '))->values()->all();
+
+        $this->assertSame([
+            "ps --quiet --filter label=journal.folder={$this->home}/project --filter label=journal.origin=".self::ORIGIN,
+        ], $looks);
+    }
+
     /**
      * Runs the agents command in the project without a terminal.
      */

@@ -8,12 +8,10 @@ use App\Engine\Data\JournalData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use App\Http\Actions\ReaderActionAddress;
 use App\Http\Menus\Contracts\Contextual;
 use App\Http\Menus\Data\MenuReferenceData;
 use Domain\Chat\Enums\ChatTabStatus;
 use Domain\Chat\Http\Menus\ChatMenu;
-use Domain\Core\Inboxes\Commands\HideInbox\HideInboxCommand;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Illuminate\Support\Carbon;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -110,7 +108,7 @@ final class ChatTabData extends JournalData implements Contextual
     ): self {
         $unreadCount = $isOpen ? 0 : $inbox->unreadCount();
         $href = route('chats.show', $inbox->id);
-        $closeUrl = ReaderActionAddress::of(HideInboxCommand::class, $inbox->id, ReaderActionAddress::QUIET);
+        $closeUrl = route('chats.close', $inbox->id);
         $moveUrl = route('chats.move', $inbox->id);
         $contextMenu = Option::fromValue(MenuReferenceData::to(ChatMenu::class, $inbox->id));
 

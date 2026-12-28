@@ -25,9 +25,9 @@ main() {
     umask 077
     work=$(mktemp -d "${TMPDIR:-/tmp}/journal.XXXXXX") && note=$(make_note "$folder $origin") || exit 1
     # shellcheck disable=SC2064
-    trap "end_work '$(quote_text "$folder")' '$(quote_text "$note")'; rm -rf -- '$work'" EXIT
+    trap "end_work '$(quote_text "$folder")' '$(quote_text "$origin")' '$(quote_text "$note")'; rm -rf -- '$work'" EXIT
     trap 'exit 143' TERM INT
-    end_work "$folder" "$note"
+    end_work "$folder" "$origin" "$note"
     while :; do
         status=$(post_with_key "$key" "$origin/folder-work/next" '' "$work/next.json")
         case "$status" in
@@ -48,10 +48,11 @@ make_note() {
     mkdir -p "$notes" && printf '%s/%s\n' "$notes" "$(printf '%s' "$1" | cksum | tr ' ' -)"
 }
 
-# Ends what still runs in the folder, and looks at the repositories it left.
+# Ends what still runs in the folder for this journal, and looks at the repositories it left:
+#   end_work <folder> <journal address> <note>
 end_work() {
-    end_locked_commands "$1"
-    [ ! -d "$1" ] || tame_git_folders "$1" "$2" > /dev/null
+    end_locked_commands "$1" "$2"
+    [ ! -d "$1" ] || tame_git_folders "$1" "$3" > /dev/null
 }
 
 # A quote in the text cannot end the quoted text it is put in.
@@ -71,7 +72,7 @@ run_work() {
             /dev/null 'application/json' > /dev/null
         return 0
     fi
-    run_locked "$folder" "$image" "journal-work-$id" "$command" "$work/input" "$note" > "$work/output" 2>&1 &
+    run_locked "$folder" "$origin" "$image" "journal-work-$id" "$command" "$work/input" "$note" > "$work/output" 2>&1 &
     pid=$!
     : > "$work/tamed"
     send_output_while_running "$origin" "$id" "$key" "$pid" "$work" "$folder" "$note"

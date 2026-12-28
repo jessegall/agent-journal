@@ -4,10 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Support;
 
-use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Actors\UserActorType;
 use App\Engine\Domains\ActorIds;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Core\Agents\Contracts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -23,7 +22,7 @@ final readonly class UserChats implements Contracts\UserChats
     public function __construct(
         private InboxesApi $inboxes,
         private MainAgentReader $mainAgents,
-        private ActorResolver $actors,
+        private UserActorType $users,
     ) {}
 
     /**
@@ -45,13 +44,24 @@ final readonly class UserChats implements Contracts\UserChats
      * {@inheritDoc}
      */
     #[Override]
-    public function userIn(string $inboxId): Option
+    public function userIn(string $inboxId, Option $members = new None()): Option
     {
-        $memberIds = $this->inboxes->findMembers(InboxMemberFilters::inInbox($inboxId), new ActorIds());
-        $members = array_map($this->actors->actorOf(...), $memberIds);
+        $memberIds = $members->getOrCall(fn (): array => $this->membersIn($inboxId));
 
-        return Option::fromValue(array_find($members, new UserActorType()->includes(...)))
-            ->map(static fn (Actor $user): string => $user->actorId());
+        return $this->users->firstAmong($memberIds);
+    }
+
+    /**
+     * The actors who take part in the inbox.
+     *
+     * @param  string  $inboxId
+     * @return list<string>
+     */
+    private function membersIn(string $inboxId): array
+    {
+        $filters = InboxMemberFilters::inInbox($inboxId);
+
+        return $this->inboxes->findMembers($filters, new ActorIds());
     }
 
     /**

@@ -40,17 +40,21 @@ export function showingTime(waiting: number): number {
     return Math.max(SHORTEST_SHOWING_MS, shortened);
 }
 
-/**
- * What an agent runs in its turn, shown one at a time for a least time each, and whether the line is still: nothing new
- * came for a second after the turn started or after the last one. It says nothing of what the agent does.
- */
-export function useActivityQueue(): {
+export interface ActivityQueue {
     shown: Ref<ShownActivity | null>;
     isStill: Ref<boolean>;
     start: () => void;
     push: (activity: ShownActivity) => void;
+    showAtOnce: (activity: ShownActivity) => void;
     clear: () => void;
-} {
+}
+
+/**
+ * What an agent runs in its turn, shown one at a time for a least time each, and whether the line is still: nothing new
+ * came for a second after the turn started or after the last one. It says nothing of what the agent does. Whoever makes
+ * the queue clears it once nobody looks at it any more.
+ */
+export function makeActivityQueue(): ActivityQueue {
     const shown = ref<ShownActivity | null>(null);
     const isStill = ref(false);
     const waiting: ShownActivity[] = [];
@@ -106,6 +110,13 @@ export function useActivityQueue(): {
         }
     }
 
+    /** Shows the activity without any timer, for a line nobody can see now. */
+    function showAtOnce(activity: ShownActivity): void {
+        clear();
+        shown.value = activity;
+        isStill.value = true;
+    }
+
     function clear(): void {
         waiting.length = 0;
         shown.value = null;
@@ -118,7 +129,14 @@ export function useActivityQueue(): {
         }
     }
 
-    onBeforeUnmount(clear);
+    return { shown, isStill, start, push, showAtOnce, clear };
+}
 
-    return { shown, isStill, start, push, clear };
+/** The queue of the one agent a component shows, which goes with it. */
+export function useActivityQueue(): ActivityQueue {
+    const queue = makeActivityQueue();
+
+    onBeforeUnmount(queue.clear);
+
+    return queue;
 }

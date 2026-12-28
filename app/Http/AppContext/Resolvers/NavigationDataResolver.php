@@ -4,34 +4,36 @@ declare(strict_types=1);
 
 namespace App\Http\AppContext\Resolvers;
 
-use App\Engine\Domains\DomainRegistry;
 use App\Engine\Domains\NavigationEntry;
 use App\Engine\Domains\NavigationGroup;
 use App\Engine\Domains\NavigationItem;
+use App\Engine\Domains\NavigationRows;
 use App\Engine\Options\Option;
 use App\Enums\Icon;
 use App\Http\AppContext\JournalPages;
 use App\Http\AppContext\NavigationData;
 use App\Http\AppContext\NavigationGroupData;
 use App\Http\AppContext\NavigationItemData;
+use App\Http\AppContext\NavigationPlaceData;
+use App\Http\AppContext\NavigationReader;
 use App\Http\Pages\Contracts\PageResolver;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Router;
 use Illuminate\Routing\UrlGenerator;
 use Override;
 
 /**
- * The side navigation: the pages each enabled domain declares, then the app's own; and the entries the request's page
+ * The side navigation: that of the domains, then the pages of the journal itself; and the entries the request's page
  * stands under.
  *
  * @implements PageResolver<NavigationData>
  */
+#[Scoped]
 final readonly class NavigationDataResolver implements PageResolver
 {
-    private const string GROUP = 'journal';
-
     public function __construct(
-        private DomainRegistry $domains,
+        private NavigationReader $navigation,
         private Router $router,
         private UrlGenerator $urls,
         private Request $request,
@@ -63,83 +65,88 @@ final readonly class NavigationDataResolver implements PageResolver
     }
 
     /**
-     * The side navigation: what each registered domain puts in it, then the app's own pages.
+     * The side navigation: its pages, its groups, and what stands in the sidebar.
      */
     private function navigationOf(): NavigationData
     {
         $items = [];
-
-        $groups = [NavigationGroupData::from([
-            'key' => self::GROUP,
-            'label' => __('core.navigation.journal'),
-        ])];
+        $groups = [];
+        $places = [];
 
         foreach ($this->entries() as $entry) {
             if ($entry instanceof NavigationGroup) {
                 $groups[] = NavigationGroupData::from([
                     'key' => $entry->key,
                     'label' => $entry->label,
+                    'icon' => $entry->icon,
                 ]);
-
-                $items = [...$items, ...$this->itemsOf($entry->items, $entry->key)];
-
-                continue;
             }
 
-            $section = $entry instanceof NavigationItem ? $entry->section->value : self::GROUP;
+            $group = $entry instanceof NavigationItem ? $entry->section->value : $entry->key();
 
-            $items = [...$items, ...$this->itemsOf([$entry], $section)];
+            foreach ($entry->members() as $member) {
+                array_push($items, ...$this->itemsOf([$member], $group));
+
+                if ($this->standsInSidebar($member)) {
+                    $places[] = self::placeOf($member, $group);
+                }
+            }
         }
 
         return NavigationData::from([
             'items' => $items,
             'groups' => $groups,
+            'places' => $places,
         ]);
     }
 
     /**
-     * The sorted navigation entries of each enabled domain, then the app's own pages.
+     * Whether the page or the rows stand among the others in the sidebar: not hidden, not at its bottom, and for a page
+     * only while its route exists.
+     */
+    private function standsInSidebar(NavigationItem|NavigationRows $member): bool
+    {
+        if ($member instanceof NavigationRows || ! $member->isInSidebar) {
+            return $member->isInSidebar;
+        }
+
+        return ! $member->isAtBottom && $this->router->has($member->routeName);
+    }
+
+    /**
+     * The place of the page or the rows in the sidebar.
+     */
+    private static function placeOf(NavigationItem|NavigationRows $member, string $group): NavigationPlaceData
+    {
+        return NavigationPlaceData::from([
+            'key' => $member->key(),
+            'group' => $group,
+            'holdsRows' => $member instanceof NavigationRows,
+        ]);
+    }
+
+    /**
+     * The entries of the navigation, worked out once for a request.
      *
      * @return list<NavigationEntry>
      */
     private function entries(): array
     {
-        $entries = [];
+        return once(fn (): array => $this->arrangedEntries());
+    }
 
-        foreach ($this->domains->domains() as $domain) {
-            $entries = [...$entries, ...$domain->navigation()->entries];
-        }
-
-        usort($entries, self::compareEntries(...));
-
+    /**
+     * The entries of the domains, then the app's own pages, which no extension moves or hides.
+     *
+     * @return list<NavigationEntry>
+     */
+    private function arrangedEntries(): array
+    {
         return [
-            ...$entries,
+            ...$this->navigation->read()->entries,
             new NavigationItem('help', __('core.http.help.title'), Icon::Help, isAtBottom: true),
             ...$this->pages->all(),
         ];
-    }
-
-    /**
-     * The order of two entries of the navigation: by their section, then by their place in it; a group goes last.
-     */
-    private static function compareEntries(NavigationEntry $first, NavigationEntry $second): int
-    {
-        return self::positionOf($first) <=> self::positionOf($second);
-    }
-
-    /**
-     * Where an entry stands: its section's order, then its place within the section.
-     *
-     * @param  NavigationEntry  $entry
-     * @return array{0: int, 1: int}
-     */
-    private static function positionOf(NavigationEntry $entry): array
-    {
-        if ($entry instanceof NavigationItem) {
-            return [$entry->section->order(), $entry->position];
-        }
-
-        return [PHP_INT_MAX, 0];
     }
 
     /**
@@ -169,9 +176,9 @@ final readonly class NavigationDataResolver implements PageResolver
      */
     private function itemOf(NavigationItem $page, string $group): NavigationItemData
     {
-        $url = $this->urls->route($page->routeName, absolute: false);
+        $addresses = $this->addressesOf($page);
+        $url = $addresses[0];
         $children = $this->itemsOf($page->children, $group);
-        $tabAddresses = array_map($this->urls->route(?, absolute: false), $page->tabRoutes);
 
         return NavigationItemData::from([
             'key' => $page->routeName,
@@ -181,10 +188,29 @@ final readonly class NavigationDataResolver implements PageResolver
             'isInSidebar' => $page->isInSidebar,
             'icon' => $page->icon,
             'url' => $url,
-            'entryUrl' => $page->entryRoute->map($this->urls->route(?, absolute: false))->getOrElse($url),
+            'entryUrl' => $page->entryRoute->map($this->addressOf(...))->getOrElse($url),
             'group' => $group,
-            'addresses' => [$url, ...$tabAddresses],
+            'addresses' => $addresses,
         ]);
+    }
+
+    /**
+     * The relative addresses that put the item in the current navigation path.
+     *
+     * @param  NavigationItem  $item
+     * @return non-empty-list<string>
+     */
+    private function addressesOf(NavigationItem $item): array
+    {
+        return [$this->addressOf($item->routeName), ...array_map($this->addressOf(...), $item->tabRoutes)];
+    }
+
+    /**
+     * The relative address of a named navigation route.
+     */
+    private function addressOf(string $routeName): string
+    {
+        return once(fn (): string => $this->urls->route($routeName, absolute: false));
     }
 
     /**
@@ -202,7 +228,7 @@ final readonly class NavigationDataResolver implements PageResolver
 
         foreach ($entries as $entry) {
             if ($entry instanceof NavigationGroup) {
-                $longest = $this->currentKeysIn($entry->items, $path, $parents, $longest);
+                $longest = $this->currentKeysIn($entry->members, $path, $parents, $longest);
 
                 continue;
             }
@@ -213,12 +239,7 @@ final readonly class NavigationDataResolver implements PageResolver
 
             $keys = [...$parents, $entry->routeName];
 
-            $addresses = [
-                $this->urls->route($entry->routeName, absolute: false),
-                ...array_map($this->urls->route(?, absolute: false), $entry->tabRoutes),
-            ];
-
-            foreach ($addresses as $written) {
+            foreach ($this->addressesOf($entry) as $written) {
                 $address = rtrim($written, '/');
 
                 if ($this->isUnder($path, $address) && strlen($address) >= $longest['length']) {

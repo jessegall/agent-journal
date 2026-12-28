@@ -8,6 +8,7 @@ use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use Domain\Terminals\Jobs\EndLongWait;
 use Domain\Terminals\Models\TerminalChat;
+use Domain\Terminals\Support\RestartCodeStore;
 use Generator;
 
 /**
@@ -16,6 +17,8 @@ use Generator;
 #[Handles(RequestTerminalChatContinuationCommand::class)]
 final readonly class RequestTerminalChatContinuationHandler extends CommandHandler
 {
+    public function __construct(private RestartCodeStore $restartCodes) {}
+
     /**
      * Lets the chat wait for its owner to allow the terminal that requested it.
      *
@@ -25,7 +28,7 @@ final readonly class RequestTerminalChatContinuationHandler extends CommandHandl
      */
     public function handle(RequestTerminalChatContinuationCommand $command, TerminalChat $terminalChat): Generator
     {
-        $terminalChat->requestToContinue($command->data);
+        $terminalChat->requestToContinue($command->data, $this->restartCodes, $command->restartDigest);
 
         if ($terminalChat->isWaitingForOwner()) {
             yield new EndLongWait($command->terminalChatId, $command->data->continueSecretDigest);

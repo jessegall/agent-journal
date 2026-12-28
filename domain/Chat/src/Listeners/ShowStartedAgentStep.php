@@ -6,6 +6,7 @@ namespace Domain\Chat\Listeners;
 
 use App\Engine\Bus\Attributes\DisplayOnly;
 use App\Engine\Bus\Contracts\NewestDisplay;
+use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -35,9 +36,12 @@ final readonly class ShowStartedAgentStep implements NewestDisplay
             return;
         }
 
+        $words = self::toolWordsOf($call);
+        $line = $words->getOrElse(__('chat.agent_bar.thinking_label'));
+
         foreach ($this->agents->ownerOf($call->actorId) as $agent) {
             $this->events->dispatch(
-                new StartedAgentStepShown($agent->userId, $agent->agentId, $call->hookId, self::lineOf($call)),
+                new StartedAgentStepShown($agent->userId, $agent->agentId, $call->hookId, $line, $words->isEmpty()),
             );
         }
     }
@@ -60,13 +64,15 @@ final readonly class ShowStartedAgentStep implements NewestDisplay
     }
 
     /**
-     * The words for the step: what the tool does, or that the agent thinks again.
+     * What the tool does that the agent starts to use; none when it thinks again, or the journal refused the tool.
+     *
+     * @param  HookCalled  $call
+     * @return Option<string>
      */
-    private static function lineOf(HookCalled $call): string
+    private static function toolWordsOf(HookCalled $call): Option
     {
         return $call->toolType
-            ->filter(static fn (): bool => $call->isToolRequest())
-            ->map(CurrentToolWords::of(...))
-            ->getOrElse(__('chat.agent_bar.thinking_label'));
+            ->filter(static fn (): bool => $call->isToolRequest() && ! $call->decision->is(HookDecision::Deny))
+            ->map(CurrentToolWords::of(...));
     }
 }

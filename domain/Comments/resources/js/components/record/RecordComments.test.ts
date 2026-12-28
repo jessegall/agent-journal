@@ -23,6 +23,7 @@ function comment(key: string, changes: Partial<PanelCommentData> = {}): PanelCom
         authorName: "Ada",
         time: "2026-12-21T10:00:00Z",
         text: `Text of ${key}`,
+        html: `<p>Text of ${key}</p>`,
         quote: null,
         quoteBefore: null,
         quoteAfter: null,
@@ -73,6 +74,13 @@ describe("RecordComments", () => {
 
         await view.get("[data-comment-words] [role=button]").trigger("click");
         expect(view.emitted("show")).toHaveLength(1);
+    });
+
+    it("draws the Markdown of a comment", () => {
+        show([comment("one", { text: "**Done:** a list", html: "<p><strong>Done:</strong> a list</p>" })]);
+
+        expect(view.get("[data-comment-words] strong").text()).toBe("Done:");
+        expect(view.text()).not.toContain("**");
     });
 
     it("says who reads a comment, and sends it with the button that comes with the first word", async () => {

@@ -36,6 +36,14 @@ final class ChatAgentTurnData extends JournalData
     }
 
     /**
+     * Whether no turn runs any more, not even one that still starts.
+     */
+    public function isOver(): bool
+    {
+        return $this->stop->isEmpty();
+    }
+
+    /**
      * The turn without what changes at each tool, for whoever is not told of those.
      */
     public function withoutTools(): self

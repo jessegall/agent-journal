@@ -92,16 +92,6 @@ final readonly class RecordCardRegistry
     }
 
     /**
-     * Whether the record waits for the user; a record whose type has no card does not.
-     */
-    public function isWaiting(RecordReference $record): bool
-    {
-        return $this->cardOf($record)
-            ->filter(static fn (RecordCard $card): bool => $card->isWaiting($record->id))
-            ->isDefined();
-    }
-
-    /**
      * Whether the record's card shows only in a chat that holds a mark of it; a record whose type has no card shows
      * anywhere.
      */

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { router } from "@inertiajs/vue3";
+import { useForm } from "@inertiajs/vue3";
 import { onBeforeUnmount } from "vue";
 import type { NextStepData, SetupStepLayoutData } from "@generated/types/core";
 import { goToStep } from "@shared/nextStep";
@@ -31,6 +31,10 @@ defineOptions({
     inheritAttrs: false,
 });
 
+// ----------[ State ]----------
+
+const withdrawal = useForm({});
+
 // ----------[ Composables ]----------
 
 const host = useHostValues();
@@ -44,7 +48,7 @@ onBeforeUnmount(withdraw);
 function withdraw(): void {
     if (props.linkCommand.isLinked) return;
 
-    router.delete(props.linkCommand.cancelHref, { async: true, preserveState: true, preserveScroll: true });
+    withdrawal.delete(props.linkCommand.cancelHref, { async: true, preserveState: true, preserveScroll: true });
 }
 
 function readAgain(): void {

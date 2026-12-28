@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Contracts;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Core\Agents\Support;
 use Illuminate\Container\Attributes\Bind;
@@ -30,7 +31,8 @@ interface UserChats
      * gone.
      *
      * @param  string  $inboxId
+     * @param  Option<list<string>>  $members
      * @return Option<string>
      */
-    public function userIn(string $inboxId): Option;
+    public function userIn(string $inboxId, Option $members = new None()): Option;
 }

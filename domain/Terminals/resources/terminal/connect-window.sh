@@ -6,9 +6,29 @@ STATUS_REST_AFTER=60
 STATUS_REST_SECONDS=5
 
 show_changes() {
-    local state=$1 last='' quiet=0 delay
-    while kill -0 "$worker_pid" 2> /dev/null; do
-        read_status "$state/status"
+    local state=$1 last='' quiet=0 delay line text pending worker_running newline='
+'
+    while :; do
+        worker_running=yes
+        kill -0 "$worker_pid" 2> /dev/null || worker_running=no
+        text=''
+        pending=''
+        while IFS= read -r line || [ -n "$line" ]; do
+            if [ -z "$line" ]; then
+                pending="$pending$newline"
+            else
+                text="$text$pending$line"
+                pending=$newline
+            fi
+        done 2> /dev/null < "$state/status" || :
+
+        if [ "$worker_running" = no ]; then
+            if [ -n "$text" ] && [ "$text" != "$last" ]; then
+                printf '%s\n' "$text"
+            fi
+            return 0
+        fi
+
         if [ -n "$text" ] && [ "$text" != "$last" ]; then
             printf '%s\n\n%s\n' "$text" @STOP@
             last=$text
@@ -20,25 +40,6 @@ show_changes() {
         sleep "$delay"
         quiet=$((quiet + delay))
     done
-    read_status "$state/status"
-    if [ -n "$text" ] && [ "$text" != "$last" ]; then
-        printf '%s\n' "$text"
-    fi
-}
-
-# Reads the whole status, including interior blank lines.
-read_status() {
-    local line pending='' newline='
-'
-    text=''
-    while IFS= read -r line || [ -n "$line" ]; do
-        if [ -z "$line" ]; then
-            pending="$pending$newline"
-        else
-            text="$text$pending$line"
-            pending=$newline
-        fi
-    done 2> /dev/null < "$1" || :
 }
 
 claim_window() {
@@ -226,7 +227,8 @@ read_window_files() {
 
 main() {
     local file=$1 folder=${1%/*} worker_pid='' window_lock status=0 menu_ready=no
-    local worker_temp=${TMPDIR:-/tmp} state="$folder/state" text
+    local worker_temp=${TMPDIR:-/tmp} state="$folder/state"
+    text=''
     window_lock="$folder/window"
     JOURNAL_BUNDLE="$folder/menu"
     umask 077

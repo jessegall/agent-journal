@@ -4,9 +4,13 @@ declare(strict_types=1);
 
 namespace App\Engine\Search;
 
+use App\Engine\Actors\ActorUserReader;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Domains\RootModel;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
+use App\Engine\Records\Dto\OwnerFacts;
 use App\Engine\Records\RecordOwnerFilter;
 use App\Engine\Search\Attributes\FoundFirst;
 use App\Engine\Search\Attributes\FoundLast;
@@ -20,7 +24,11 @@ use App\Engine\Search\Dto\SearchQuery;
  */
 final readonly class Search
 {
-    public function __construct(private Journal $journal, private RecordOwnerFilter $owners) {}
+    public function __construct(
+        private Journal $journal,
+        private RecordOwnerFilter $owners,
+        private ActorUserReader $users,
+    ) {}
 
     /**
      * The records that hold the words where the query looks, those whose name holds them first, in the order of the domains.
@@ -39,8 +47,11 @@ final readonly class Search
         }
 
         $requested = $query->type->map(static fn (string $type): array => [$searches[$type]])->getOrElse($searches);
+        $query = $this->withViewer($query);
 
-        return array_slice(self::hitsOf($requested, $query), 0, $query->limit);
+        $facts = $this->ownerFacts($query);
+
+        return array_slice(self::hitsOf($requested, $query, $facts), 0, $query->limit);
     }
 
     /**
@@ -88,10 +99,13 @@ final readonly class Search
             ->map(static fn (string $type): array => array_intersect_key($searches, [$type => true]))
             ->getOrElse($searches);
 
+        $query = $this->withViewer($query);
+
         $count = 0;
+        $facts = $this->ownerFacts($query);
 
         foreach ($requested as $search) {
-            $count += $search->count($query);
+            $count += $search->count($query, $facts);
 
             if ($count >= $query->limit) {
                 return $query->limit;
@@ -102,20 +116,50 @@ final readonly class Search
     }
 
     /**
+     * Supplies one set of viewer facts to the visibility checks of every match.
+     */
+    private function withViewer(SearchQuery $query): SearchQuery
+    {
+        $viewer = $query->viewer->map($this->users->withUser(...));
+
+        return $query->withViewer($viewer);
+    }
+
+    /**
+     * The owner facts every record query in this search shares.
+     *
+     * @param  SearchQuery  $query
+     * @return Option<OwnerFacts>
+     */
+    private function ownerFacts(SearchQuery $query): Option
+    {
+        foreach ($query->viewer as $viewer) {
+            foreach ($query->owner as $owner) {
+                $facts = $this->owners->factsFor($owner, $viewer->actorId());
+
+                return new Some($facts);
+            }
+        }
+
+        return new None();
+    }
+
+    /**
      * The records the searches find: those that are found before all else, then those whose name holds the words, each sort
      * of record in turn, so that many of one sort leave room for the others.
      *
      * @param  array<array-key, ModelSearch<*>>  $searches
      * @param  SearchQuery  $query
+     * @param  Option<OwnerFacts>  $facts
      * @return list<SearchHit>
      */
-    private static function hitsOf(array $searches, SearchQuery $query): array
+    private static function hitsOf(array $searches, SearchQuery $query, Option $facts = new None()): array
     {
         $first = [];
         $ranks = [];
 
         foreach ($searches as $type => $search) {
-            foreach ($search->find($query) as $hit) {
+            foreach ($search->find($query, $facts) as $hit) {
                 if ($search->isFoundFirst($hit) && count($first) < FoundFirst::LIMIT) {
                     $first[] = $hit;
                 } else {

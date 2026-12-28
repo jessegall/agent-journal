@@ -17,6 +17,7 @@ use App\Http\Actions\ReaderActionAddress;
 use App\Http\Controllers\Accounts\ShareAccountController;
 use App\Models\User;
 use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Core\Agents\Dto\OnServer;
 use Domain\Core\Agents\Support\AgentAccountAccess;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Agents\Turns\InboxTurnRunner;
@@ -173,12 +174,13 @@ final class ShareAccountControllerTest extends EngineTestCase
      */
     private function startChatOf(Actor $user): object
     {
-        return $this->asActor($user, fn () => $this->domain(AgentsApi::class)->startConversation(
-            $this->accountId,
-            label: 'Talk',
-            driver: new CodexAccountProvider()->agentDriver(),
-            model: 'gpt-6-luna',
-            effort: 'low',
-        ));
+        return $this->asActor($user, fn () => $this->domain(AgentsApi::class)->start(
+            new OnServer(),
+            new CodexAccountProvider(),
+            'gpt-6-luna',
+            'low',
+            'Talk',
+            new Some($this->accountId),
+        )->conversation());
     }
 }

@@ -2,12 +2,24 @@
 import { flushPromises, mount } from "@vue/test-utils";
 import { beforeEach, expect, it, vi } from "vitest";
 import { defineComponent, h, reactive } from "vue";
+import type { HttpRequestConfig } from "@inertiajs/core";
 import type { PanelItemData, PanelListData } from "@generated/types/core";
 
 const reload = vi.hoisted(() => vi.fn());
 const listeners = vi.hoisted(() => new Map<string, (payload: unknown) => void>());
+const requests = vi.hoisted(() => ({ handler: (config: HttpRequestConfig): HttpRequestConfig => config }));
 
-vi.mock("@inertiajs/vue3", () => ({ usePage: () => ({ url: "/chats/chat-1" }) }));
+vi.mock("@inertiajs/vue3", () => ({
+    usePage: () => ({ url: "/chats/chat-1" }),
+    router: { on: () => () => undefined },
+    http: {
+        onRequest: (handler: (config: HttpRequestConfig) => HttpRequestConfig) => {
+            requests.handler = handler;
+
+            return () => undefined;
+        },
+    },
+}));
 vi.mock("@shared/partialReloads", () => ({ reloadProps: reload }));
 vi.mock("@shared/useViewerEvent", () => ({
     useViewerEvent: (event: string, listener: (payload: unknown) => void) => listeners.set(event, listener),
@@ -20,7 +32,12 @@ const POSITIONS: Record<string, number> = { working: 1, waiting: 2, done: 3 };
 function row(key: string, group: string, line = "Reads"): PanelItemData {
     const hasEnded = group === "done";
 
-    return { key, line, hasEnded, group: { key: group, label: group, position: POSITIONS[group] } } as unknown as PanelItemData;
+    return {
+        key,
+        line,
+        hasEnded,
+        group: { key: group, label: group, position: POSITIONS[group] },
+    } as unknown as PanelItemData;
 }
 
 function listOf(...items: PanelItemData[]): PanelListData {
@@ -33,6 +50,11 @@ async function show(item: PanelItemData, inboxId = "chat-1"): Promise<void> {
     await flushPromises();
 }
 
+/** Has the page begin to read the named value again. */
+function beginRead(only: string): void {
+    requests.handler({ url: "/", method: "get", headers: { "X-Inertia-Partial-Data": only } } as HttpRequestConfig);
+}
+
 function listShown(list: PanelListData) {
     const state = reactive({ list });
     const shown = mount(
@@ -43,6 +65,7 @@ function listShown(list: PanelListData) {
                 return () =>
                     h(
                         "p",
+                        { "data-older": current.value.olderCounts.working },
                         current.value.keys
                             .map((key) => `${key}:${current.value.items.find((i) => i.key === key)?.line}`)
                             .join(" "),
@@ -105,8 +128,32 @@ it("leaves out a row of another chat, and holds to a list that was read since", 
     expect(shown.text()).toBe("ada:Reads");
 
     await show(row("ada", "working", "Writes"));
+    beginRead("items");
     state.list = listOf(row("ada", "working", "Newest"));
     await flushPromises();
 
     expect(shown.text()).toBe("ada:Newest");
+});
+
+it("keeps every row that joined while the list was being read, so it never shrinks for a moment", async () => {
+    const { shown, state } = listShown(listOf(row("a1", "working")));
+
+    beginRead("items");
+    await show(row("a2", "working"));
+    await show(row("a3", "working"));
+
+    state.list = listOf(row("a1", "working", "Newest"));
+    await flushPromises();
+
+    expect(shown.text()).toBe("a3:Reads a2:Reads a1:Newest");
+});
+
+it("counts a row that was left out until now no longer among the older ones, and a new one never", async () => {
+    const { shown } = listShown({ ...listOf(row("b5", "working"), row("b4", "working")), olderCounts: { working: 2 } });
+
+    await show(row("b1", "working"));
+    expect(shown.attributes("data-older")).toBe("1");
+
+    await show(row("b6", "working"));
+    expect(shown.attributes("data-older")).toBe("1");
 });

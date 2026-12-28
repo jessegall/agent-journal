@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Tasks\Support;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Domain\Tasks\Concerns\HandsTaskOver;
 use Domain\Tasks\Enums\TaskNews;
@@ -39,14 +38,21 @@ final readonly class TaskGiver
         }
 
         $receiver = $this->receivers->named($name);
+        $changed = collect($tasks)->reject(static fn (Task $task): bool => $task->isWith($receiver));
+
+        if ($changed->isEmpty()) {
+            return;
+        }
+
+        foreach ($receiver as $holder) {
+            $this->receivers->assertMayGet($holder, $giver);
+        }
+
+        $source = new Some($giver);
         $given = [];
 
-        foreach ($tasks as $task) {
-            if ($task->isWith($receiver)) {
-                continue;
-            }
-
-            yield from $this->handTo($receiver, $task, $giver);
+        foreach ($changed as $task) {
+            yield from $this->handOver($task, $receiver, $source);
 
             $given[] = $task->id;
         }
@@ -54,22 +60,5 @@ final readonly class TaskGiver
         foreach ($receiver as $holder) {
             yield from NotifyTaskChange::forTasks($given, $holder->actorId(), $giver->actorId(), TaskNews::Given);
         }
-    }
-
-    /**
-     * Hands one task to the receiver, and takes back what its previous holder was still to be told of it.
-     *
-     * @param  Option<Actor>  $receiver
-     * @param  Task  $task
-     * @param  Actor  $giver
-     * @return Generator<int, TellWorkerOfComments|WithdrawTaskNotice, mixed, void>
-     */
-    private function handTo(Option $receiver, Task $task, Actor $giver): Generator
-    {
-        foreach ($receiver as $holder) {
-            $this->receivers->assertMayGet($holder, $giver);
-        }
-
-        yield from $this->handOver($task, $receiver, new Some($giver));
     }
 }

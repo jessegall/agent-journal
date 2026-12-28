@@ -8,6 +8,7 @@ use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Records\Contracts\WaitingRecordReader;
 use App\Engine\Records\RecordReference;
 use App\Engine\Shell\Contracts\ProcessReader;
 use Domain\Chat\Data\CreateDockItemData;
@@ -27,6 +28,7 @@ final readonly class CreateDockItemHandler extends CommandHandler
         private RecordCardRegistry $cards,
         private ProcessReader $processes,
         private UserChats $chats,
+        private WaitingRecordReader $waiting,
     ) {}
 
     /**
@@ -43,7 +45,7 @@ final readonly class CreateDockItemHandler extends CommandHandler
 
         $docked = CreateDockItemData::validateAndCreate([
             ...$data->toArray(),
-            'state' => ['isWaiting' => $this->cards->isWaiting($record)],
+            'state' => ['isWaiting' => $this->waiting->isWaiting($record)],
         ]);
 
         $space = DockSpace::in($command->inboxId, $this->cardedTypesOf($this->cards));

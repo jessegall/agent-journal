@@ -88,7 +88,7 @@ abstract class QuestionsPageLayout extends ListPageLayout
     #[Override]
     final protected function landingLine(): Option
     {
-        $count = $this->questions()->open()->count();
+        $count = $this->openCount();
 
         return new Some(trans_choice('questions.landing.line', $count, ['count' => $count]));
     }
@@ -99,11 +99,19 @@ abstract class QuestionsPageLayout extends ListPageLayout
     #[Override]
     final protected function landingSections(): array
     {
-        $total = $this->questions()->open()->count();
+        $total = $this->openCount();
         $open = $this->questions()->newestOpenFirst(self::LANDING_MAXIMUM)->get();
         $lines = $open->map(self::openLineOf(...))->values()->all();
 
         return [ReaderSectionData::withTotal(__('questions.landing.waiting'), $lines, $total)];
+    }
+
+    /**
+     * The total number of open questions the viewer may see on this landing page.
+     */
+    private function openCount(): int
+    {
+        return once(fn (): int => $this->questions()->open()->count());
     }
 
     /**

@@ -1,0 +1,39 @@
+x-probe-app: &probe-app
+    image: ${JOURNAL_PROBE_IMAGE}
+    pull_policy: never
+    command: [php, -S, "0.0.0.0:54706", /source/tests/Fixtures/UpdateHandover/router.php]
+    healthcheck:
+        test: [CMD, curl, --fail, http://127.0.0.1:54706/up]
+        interval: 200ms
+        timeout: 1s
+        retries: 15
+    volumes:
+        - ${JOURNAL_PROBE_SOURCE}:/source:ro
+
+services:
+    web:
+        image: caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+        command: [caddy, run, --resume, --config, /etc/caddy/Caddyfile, --adapter, caddyfile]
+        environment:
+            JOURNAL_SITE: ":54709"
+        volumes:
+            - ${JOURNAL_PROBE_SOURCE}/.docker/web/Caddyfile:/etc/caddy/Caddyfile:ro
+    app-old:
+        <<: *probe-app
+        environment:
+            PHP_CLI_SERVER_WORKERS: "4"
+            JOURNAL_PROBE_RELEASE: old
+        networks:
+            default:
+                aliases: [app]
+    app-new:
+        <<: *probe-app
+        environment:
+            PHP_CLI_SERVER_WORKERS: "4"
+            JOURNAL_PROBE_RELEASE: new
+    probe:
+        image: ${JOURNAL_PROBE_IMAGE}
+        pull_policy: never
+        volumes:
+            - ${JOURNAL_PROBE_SOURCE}:/source:ro
+        entrypoint: [php, /source/tests/Hooks/probe-update.php]

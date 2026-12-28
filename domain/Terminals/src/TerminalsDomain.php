@@ -37,7 +37,6 @@ use Domain\Terminals\Commands\EndTerminalQuestion\EndTerminalQuestionCommand;
 use Domain\Terminals\Commands\MoveMachineAgent\MoveMachineAgentCommand;
 use Domain\Terminals\Commands\OfferMachine\OfferMachineCommand;
 use Domain\Terminals\Commands\OpenTerminalQuestion\OpenTerminalQuestionCommand;
-use Domain\Terminals\Commands\PrepareMachineChat\PrepareMachineChatCommand;
 use Domain\Terminals\Commands\ReconnectTerminalChat\ReconnectTerminalChatCommand;
 use Domain\Terminals\Commands\RecordFailedRestart\RecordFailedRestartCommand;
 use Domain\Terminals\Commands\RecordTerminalUpdate\RecordTerminalUpdateCommand;
@@ -50,7 +49,6 @@ use Domain\Terminals\Commands\RenewTerminalChatConnection\RenewTerminalChatConne
 use Domain\Terminals\Commands\ReportMachine\ReportMachineCommand;
 use Domain\Terminals\Commands\ReportMachineWait\ReportMachineWaitCommand;
 use Domain\Terminals\Commands\RequestTerminalChatContinuation\RequestTerminalChatContinuationCommand;
-use Domain\Terminals\Commands\StartMachineAgent\StartMachineAgentCommand;
 use Domain\Terminals\Commands\StopMachineAgent\StopMachineAgentCommand;
 use Domain\Terminals\Commands\WithdrawTerminalChatContinuation\WithdrawTerminalChatContinuationCommand;
 use Domain\Terminals\Files\ClientFilesFile;
@@ -97,7 +95,7 @@ use Domain\Terminals\Models\Machine;
 use Domain\Terminals\Models\MachineAgent;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Runners\HeadlessStartDriver;
-use Domain\Terminals\Runners\NamedMachineStarter;
+use Domain\Terminals\Runners\MachineStartDriver;
 use Domain\Terminals\Runners\TerminalAgentRunner;
 use Domain\Terminals\Runners\TerminalStartDriver;
 use Domain\Terminals\States\ClosingWordsState;
@@ -127,12 +125,10 @@ use Override;
         RemoveMachineCommand::class,
         ReportMachineCommand::class,
         ReportMachineWaitCommand::class,
-        StartMachineAgentCommand::class,
         StopMachineAgentCommand::class,
         MoveMachineAgentCommand::class,
         AdvanceMachineMoveCommand::class,
         RefuseMachineMoveCommand::class,
-        PrepareMachineChatCommand::class,
         RegisterTerminalSessionCommand::class,
         CreateTerminalMessageCommand::class,
         RenewTerminalChatConnectionCommand::class,
@@ -161,7 +157,7 @@ use Override;
         TerminalAgentRunner::class,
         TerminalStartDriver::class,
         HeadlessStartDriver::class,
-        NamedMachineStarter::class,
+        MachineStartDriver::class,
         TerminalAgentMenuExtension::class,
         ContinuationPagePart::class,
         TerminalProjectAgents::class,

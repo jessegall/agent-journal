@@ -194,9 +194,7 @@ final readonly class MessageTextWriter
                 if ($isOutside) {
                     $files[$upload->id] = self::unopenedFileOf($upload);
                 } else {
-                    $heading = self::headingOf($upload, $readsInContainer);
-
-                    $files[$upload->id] = self::attachmentOf($upload, $heading);
+                    $files[$upload->id] = self::attachmentOf($upload, $readsInContainer);
                 }
             }
         }
@@ -221,13 +219,17 @@ final readonly class MessageTextWriter
     /**
      * A file as the agent reads it: a text file whole in a Markdown code block, any other by where the agent opens it.
      */
-    private static function attachmentOf(UploadContract $upload, string $heading): FileText
+    private static function attachmentOf(UploadContract $upload, bool $readsInContainer): FileText
     {
         $mark = '```';
+        $heading = self::headingOf($upload, $readsInContainer);
+        $line = $readsInContainer ? 'agents.messages.attachment.mounted' : 'agents.messages.attachment.typed';
 
-        $named = __('agents.messages.attachment.typed', [
+        $named = __($line, [
             'heading' => $heading,
             'mime_type' => $upload->mimeType,
+            'inbox' => $upload->inboxId,
+            'id' => $upload->id,
         ]);
 
         $whole = $upload->readableText()

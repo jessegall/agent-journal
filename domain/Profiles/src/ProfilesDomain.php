@@ -72,6 +72,7 @@ use Domain\Profiles\Support\ProfileAddressExtension;
 use Domain\Profiles\Support\ProfileDockerAccess;
 use Domain\Profiles\Support\ProfileToolkitChoiceSource;
 use Domain\Profiles\Support\ProfileWebAccess;
+use Domain\Profiles\Support\WaitingAddressSource;
 use Domain\Projects\ProjectsDomain;
 use Domain\Toolkits\ToolkitsDomain;
 use Override;
@@ -110,6 +111,7 @@ use Override;
     states: [ProfileRootState::class, ValidateChangesState::class],
     pages: [ProfilesIndexPage::class, ProfileNewPage::class, ProfileShowPage::class, ProfileAgentsPage::class],
     extensions: [
+        WaitingAddressSource::class,
         AutomationPermission::class,
         WriteShippedProfiles::class,
         ProfileBriefSource::class,

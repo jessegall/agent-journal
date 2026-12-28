@@ -83,7 +83,8 @@ final class MessagesState extends ActorState
             yield $this->turnMessageOf($event);
         }
 
-        $isTrigger = $this->triggers->isTrigger($event->messageId, $this->actors->actorOf($this->actorId));
+        $reader = $this->actors->actorOf($this->actorId);
+        $isTrigger = $this->triggers->isTrigger($event->messageId, $reader, $event->repliesToMessageId->isDefined());
 
         foreach ($this->assignmentWithWriterOf($event) as $assignment) {
             if (! $assignment->isGivenBy($this->actorId)) {

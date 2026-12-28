@@ -11,11 +11,11 @@ use App\Engine\Drivers\Accounts\Commands\DeleteAccount\DeleteAccountCommand;
 use App\Engine\Drivers\Accounts\Commands\ShareAccount\ShareAccountCommand;
 use App\Engine\Drivers\Accounts\Contracts\LoginFileWriter;
 use Domain\Core\Agents\Models\Agent;
-use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Terminals\Data\TerminalAgentStartData;
 use Domain\Terminals\Http\Controllers\TakeAgentLoginController;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Tests\Concerns\DispatchesLocalAgents;
+use Domain\Terminals\Tests\Concerns\SignsInOnMachines;
 use Domain\Terminals\Tests\Support\AssignedChild;
 use Illuminate\Testing\TestResponse;
 use Tests\Support\Attributes\TestSubject;
@@ -25,7 +25,7 @@ use Tests\Support\EngineTestCase;
 final class TakeAgentLoginControllerTest extends EngineTestCase
 {
     use DispatchesLocalAgents;
-    use SeedsAccounts;
+    use SignsInOnMachines;
 
     /**
      * A setup token in the shape of a real one.
@@ -147,28 +147,6 @@ final class TakeAgentLoginControllerTest extends EngineTestCase
         $this->assertTrue($agent->account->isLocal());
         $this->assertSame([$parent->owner_id, RelayDriver::class], [$agent->account->owner_actor_id, $agent->driver]);
         $this->assertSame('haiku', $agent->model->key());
-    }
-
-    /**
-     * A Claude account of the acting user whose login holds the token, by its id.
-     *
-     * @param  string  $label
-     * @param  array<string, string>  $login
-     * @return string
-     */
-    private function claudeAccount(string $label, array $login = []): string
-    {
-        $provider = new ClaudeAccountProvider();
-        $accountId = $this->heldAccount($provider, $label);
-        $signIn = ['accessToken' => self::TOKEN, 'refreshToken' => null, ...$login];
-
-        $this->app->make(LoginFileWriter::class)->write(
-            $accountId,
-            $provider,
-            json_encode(['claudeAiOauth' => $signIn], JSON_THROW_ON_ERROR),
-        );
-
-        return $accountId;
     }
 
     /**

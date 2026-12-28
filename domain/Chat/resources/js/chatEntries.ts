@@ -95,8 +95,16 @@ export function lackedIds(entries: readonly SavedEntry[], changes: ChatEntryChan
     return changes.keptIds.filter((id) => !shownIds.has(id));
 }
 
-/** The entries with the step at its place, in the place of how it looked before. */
+/**
+ * The entries with the step at its place, which never changes, in the place of how it looked before. It is looked for
+ * from the end, as nearly every step is one of the newest entries.
+ */
 export function joinStep(entries: readonly SavedEntry[], step: SavedEntry): SavedEntry[] {
+    const place = entries.findLastIndex(({ position }) => position <= step.position);
+
+    if (entries[place]?.id === step.id) return entries.with(place, step);
+    if (place === entries.length - 1) return [...entries, step];
+
     const others = entries.filter((entry) => entry.id !== step.id);
 
     return [...others, step].sort((one, other) => (one.position < other.position ? -1 : 1));
@@ -115,7 +123,7 @@ export function joinSteps(
  * The entries with each text the agent is still writing at its place among them, so it stands the same as its message
  * will; a text without anything after it is left out.
  */
-export function joinWriting(entries: readonly SavedEntry[], replies: readonly WrittenReply[]): ChatEntry[] {
+export function joinWriting(entries: readonly SavedEntry[], replies: readonly WrittenReply[]): readonly ChatEntry[] {
     const writing = replies
         .filter(({ position }) => hasEntryAfter(entries, position))
         .map(
@@ -130,14 +138,20 @@ export function joinWriting(entries: readonly SavedEntry[], replies: readonly Wr
             }),
         );
 
-    if (writing.length === 0) return [...entries];
-
-    return [...entries, ...writing].sort((one, other) => (one.position < other.position ? -1 : 1));
+    return writing.reduce(withEntry, entries);
 }
 
-/** Whether something came into the chat after the position. */
+function withEntry(entries: readonly ChatEntry[], added: ChatEntry): readonly ChatEntry[] {
+    const place = entries.findLastIndex(({ position }) => position <= added.position);
+
+    return entries.toSpliced(place + 1, 0, added);
+}
+
+/** Whether something came into the chat after the position; the entries stand in their order. */
 export function hasEntryAfter(entries: readonly ChatEntry[], position: string): boolean {
-    return entries.some((entry) => entry.position > position);
+    const last = entries.at(-1);
+
+    return last !== undefined && last.position > position;
 }
 
 /** Whether the entry stands after the position; every entry does after none, the start of the chat. */

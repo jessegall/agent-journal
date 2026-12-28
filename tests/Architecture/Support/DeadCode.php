@@ -80,8 +80,13 @@ final class DeadCode
     ];
 
     /**
-     * Every file it reads beside the project's tests: the code with its generated files, the root folders, and each
-     * package's configuration of the same name as the project's.
+     * The code of the example extension, the one user of the Apis that stands for the extensions of others.
+     */
+    private const string EXAMPLE_EXTENSION = 'tests/Fixtures/Packages/*/src';
+
+    /**
+     * Every file it reads beside the project's tests: the code with its generated files, the root folders, the example
+     * extension, and each package's configuration of the same name as the project's.
      *
      * @return list<string>
      */
@@ -95,6 +100,7 @@ final class DeadCode
         return array_values(array_unique([
             ...self::codeFiles($root),
             ...self::rootFiles($root),
+            ...self::exampleFiles($root),
             ...array_merge(...$packageFiles),
         ]));
     }
@@ -115,7 +121,8 @@ final class DeadCode
         $testFiles = array_values(array_filter($allTestFiles, self::isCurrentCode(...)));
         $rootFiles = array_values(array_filter(self::rootFiles($root), self::isCurrentCode(...)));
 
-        $phpFiles = [...$files, ...$rootFiles, ...$testFiles];
+        $exampleFiles = self::exampleFiles($root);
+        $phpFiles = [...$files, ...$rootFiles, ...$testFiles, ...$exampleFiles];
 
         $scanned = CodeValidatorRegistry::findingsByFile(new DeadCodeValidator(), $phpFiles);
         $frontendWords = self::frontendWordsIn($root);
@@ -125,9 +132,12 @@ final class DeadCode
         $roots = [];
         $artisan = [];
         $listeners = [];
+        $apis = [];
 
         foreach ($files as $file) {
             foreach ($scanned[$file] as $facts) {
+                $apis += array_fill_keys($facts['apis'], true);
+
                 foreach ($facts['types'] as $type) {
                     $declared[$type] = $file;
 
@@ -159,6 +169,12 @@ final class DeadCode
         foreach ($rootFiles as $file) {
             foreach ($scanned[$file] as $facts) {
                 $roots += array_fill_keys($facts['names'], true);
+            }
+        }
+
+        foreach ($exampleFiles as $file) {
+            foreach ($scanned[$file] as $facts) {
+                $roots += array_intersect_key(array_fill_keys($facts['names'], true), $apis);
             }
         }
 
@@ -338,15 +354,15 @@ final class DeadCode
     }
 
     /**
-     * Each method of a domain's Api that no other domain calls. A file calls one when it names the contract and calls a
-     * method of that name on an object.
+     * Each method of a domain's Api that neither another domain nor the example extension calls. A file calls one when it
+     * names the contract and calls a method of that name on an object.
      *
      * @param  string  $root
      * @return list<string>
      */
     public static function unusedApiMethodsIn(string $root): array
     {
-        $files = self::codeFiles($root);
+        $files = [...self::codeFiles($root), ...self::exampleFiles($root)];
         $scanned = CodeValidatorRegistry::findingsByFile(new DeadCodeValidator(), $files);
         $callsByName = [];
         $findings = [];
@@ -376,7 +392,7 @@ final class DeadCode
     }
 
     /**
-     * Whether a file of another domain than the one that declares the method calls it.
+     * Whether a file outside the domain that declares the method calls it.
      *
      * @param  array<string, list<string>>  $callsByFile
      * @param  string  $method
@@ -511,6 +527,17 @@ final class DeadCode
         $files = self::phpFilesUnder(["{$root}/app", ...DomainFileReader::foldersMatching("{$root}/domain/*/src")]);
 
         return array_values(array_filter($files, self::isCurrentCode(...)));
+    }
+
+    /**
+     * The files of the example extension; none for a project without one.
+     *
+     * @param  string  $root
+     * @return list<string>
+     */
+    private static function exampleFiles(string $root): array
+    {
+        return self::phpFilesUnder(DomainFileReader::foldersMatching("{$root}/".self::EXAMPLE_EXTENSION));
     }
 
     /**

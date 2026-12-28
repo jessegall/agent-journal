@@ -111,6 +111,8 @@ final class StartedAgentsCardTest extends EngineTestCase
         $this->assertSame(WorkStatus::Finished->value, $done['group']['key']);
         $this->assertTrue($done['group']['isFolded']);
         $this->assertSame([false, true], [$busy['hasEnded'], $done['hasEnded']]);
+        $this->assertSame([true, false], [isset($busy['note']), isset($done['note'])]);
+        $this->assertSame([false, true], [isset($busy['noteTime']), isset($done['noteTime'])]);
     }
 
     public function test_a_child_shows_the_mark_of_its_driver_and_the_model_it_was_asked_to_run_on(): void

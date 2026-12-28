@@ -232,6 +232,55 @@ move.post = (args: { inbox: string | number } | [inbox: string | number ] | stri
 })
 
 /**
+* @see \Domain\Chat\Http\Controllers\CloseChatController::__invoke
+* @route '/chats/{inbox}/close'
+*/
+export const close = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: close.url(args, options),
+    method: 'post',
+})
+
+close.definition = {
+    methods: ["post"],
+    url: '/chats/{inbox}/close',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \Domain\Chat\Http\Controllers\CloseChatController::__invoke
+* @route '/chats/{inbox}/close'
+*/
+close.url = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { inbox: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            inbox: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        inbox: args.inbox,
+    }
+
+    return close.definition.url
+            .replace('{inbox}', parsedArgs.inbox.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \Domain\Chat\Http\Controllers\CloseChatController::__invoke
+* @route '/chats/{inbox}/close'
+*/
+close.post = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: close.url(args, options),
+    method: 'post',
+})
+
+/**
 * @see \Domain\Chat\Http\Controllers\KeepOnlyChatTabController::__invoke
 * @route '/chats/{inbox}/close-others'
 */
@@ -1295,6 +1344,7 @@ const chats = {
     open: Object.assign(open, open),
     read: Object.assign(read, read),
     move: Object.assign(move, move),
+    close: Object.assign(close, close),
     closeOthers: Object.assign(closeOthers, closeOthers),
     uploads: Object.assign(uploads, uploads),
     settings: Object.assign(settings, settings),

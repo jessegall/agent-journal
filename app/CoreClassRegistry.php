@@ -15,6 +15,7 @@ use App\Engine\Actors\Commands\JoinAsUser\JoinAsUserCommand;
 use App\Engine\Bus\Command;
 use App\Engine\Docker\DockerClient;
 use App\Engine\Domains\Attributes\Registers;
+use App\Engine\Domains\NavigationOrder;
 use App\Engine\DomainSwitches\Commands\UpdateDomainSwitch\UpdateDomainSwitchCommand;
 use App\Engine\Drivers\Accounts\Commands\CancelAccountLogin\CancelAccountLoginCommand;
 use App\Engine\Drivers\Accounts\Commands\CreateLocalAccount\CreateLocalAccountCommand;
@@ -251,6 +252,7 @@ use Laravel\Mcp\Server\Tool;
     extensions: [
         ...self::MENUS,
         ...self::TERMINAL_MENUS,
+        NavigationOrder::class,
         CopiesFolderFile::class,
         TerminalTextsFile::class,
         InstructionFileSource::class,

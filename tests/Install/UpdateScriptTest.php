@@ -92,6 +92,11 @@ final class UpdateScriptTest extends EngineTestCase
 
     private const string OLD_APP = '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b';
 
+    private const string PIN_APP = 'compose exec -T -e JOURNAL_APP_HOST=';
+
+    private const string RELOAD_APP = ' web caddy reload --address unix//run/journal-caddy.sock'
+        .' --config /etc/caddy/Caddyfile --adapter caddyfile';
+
     private const string NEW_APP_UNHEALTHY = 'The new app did not become healthy.';
 
     private const string DROP_NEW_APP = 'compose up -d --no-deps --no-recreate --scale app=1 app';
@@ -837,6 +842,98 @@ final class UpdateScriptTest extends EngineTestCase
         $this->assertGreaterThan($handedOver, $stopped);
         $this->assertGreaterThan($stopped, $started);
         $this->assertContains('rm '.self::OLD_APP, $calls);
+    }
+
+    public function test_a_rolling_update_switches_traffic_only_after_the_candidate_is_healthy(): void
+    {
+        $this->installation('rolling-release');
+        $docker = $this->docker();
+        $docker->respondOnceFrom($this->recording('updated'), 'compose ps -q app');
+        $tip = $this->publishWebChange();
+
+        $run = $this->update();
+
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
+        $this->assertWholeRelease($tip);
+        $calls = $docker->calls();
+        $pinned = array_search(self::PIN_APP.'journal-fake-app-1'.self::RELOAD_APP, $calls, true);
+        $ready = array_search(self::ROLL_APP, $calls, true);
+        $switched = array_search(self::PIN_APP.'journal-fake-app-2'.self::RELOAD_APP, $calls, true);
+        $drained = array_search('stop '.self::OLD_APP, $calls, true);
+
+        $this->assertIsInt($pinned);
+        $this->assertIsInt($ready);
+        $this->assertIsInt($switched);
+        $this->assertIsInt($drained);
+        $this->assertGreaterThan($pinned, $ready);
+        $this->assertGreaterThan($ready, $switched);
+        $this->assertGreaterThan($switched, $drained);
+        $this->assertNotContains(self::MAINTENANCE_ON, $calls);
+        $this->assertNotContains(self::NEW_RELEASE_MIGRATE, $calls);
+        $this->assertNotContains(self::COMPOSE_UP, $calls);
+    }
+
+    public function test_an_interruption_after_rolling_cutover_finishes_the_committed_release(): void
+    {
+        $this->installation('rolling-release');
+        $docker = $this->docker();
+        $docker->respondOnceFrom($this->recording('updated'), 'compose ps -q app');
+        $docker->cutAt('stop '.self::OLD_APP);
+        $tip = $this->publishWebChange();
+
+        $cut = $this->update();
+
+        $this->assertFalse($cut->hasSucceeded());
+        $this->assertSame($tip, $this->commitFile());
+
+        $resumed = $this->update();
+
+        $this->assertTrue($resumed->hasSucceeded(), $resumed->errorOutput);
+        $this->assertWholeRelease($tip);
+        $this->assertNotContains(self::IMAGE_RESTORE, $docker->calls());
+        $this->assertCount(1, array_keys($docker->calls(), self::ROLL_APP, true));
+    }
+
+    public function test_a_failed_rolling_candidate_leaves_the_old_app_serving(): void
+    {
+        $this->installation('rolling-release');
+        $docker = $this->docker();
+        $failedStart = $this->recording('app-crashed');
+        $docker->respondOnceFrom($this->recording('updated'), 'compose ps -q app');
+        $docker->respondOnceFrom($failedStart, self::ROLL_APP);
+        $docker->respondOnceFrom($failedStart, self::ROLL_APP);
+        $this->publishWebChange();
+
+        $run = $this->update(['JOURNAL_UPDATE_WAIT' => '600']);
+
+        $this->assertSame(1, $run->exitCode);
+        $this->assertSame($this->installedCommit, $this->commitFile());
+        $calls = $docker->calls();
+        $this->assertCount(2, array_keys($calls, self::ROLL_APP, true));
+        $this->assertContains('rm '.str_repeat('b', 64), $calls);
+        $this->assertContains(self::PIN_APP.'app'.self::RELOAD_APP, $calls);
+        $this->assertNotContains(self::PIN_APP.'journal-fake-app-2'.self::RELOAD_APP, $calls);
+        $this->assertNotContains('stop '.self::OLD_APP, $calls);
+        $this->assertNotContains(self::MAINTENANCE_ON, $calls);
+    }
+
+    public function test_pending_migrations_use_the_hold_even_with_a_reloadable_front_door(): void
+    {
+        $this->installation('rolling-release');
+        $docker = $this->docker();
+        $docker->respondOnceFrom($this->recording('updated'), 'compose ps -q app');
+        $docker->respondOnceFrom($this->recording('updated'), 'compose ps -q app');
+        $pending = $this->recording('pending-migration');
+        $docker->respondOnceFrom($pending, 'compose run --rm --no-deps -T app php artisan migrate:status --pending=1');
+        $this->publishWebChange();
+
+        $run = $this->update();
+
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
+        $calls = $docker->calls();
+        $this->assertContains(self::MAINTENANCE_ON, $calls);
+        $this->assertContains(self::NEW_RELEASE_MIGRATE, $calls);
+        $this->assertNotContains(self::PIN_APP.'journal-fake-app-2'.self::RELOAD_APP, $calls);
     }
 
     public function test_a_new_app_that_does_not_become_healthy_leaves_the_old_app_and_release_running(): void

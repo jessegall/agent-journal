@@ -144,6 +144,9 @@ use Domain\Integrations\Support\ServerRepositoryList;
 use Domain\Integrations\Support\ServiceFileValidator;
 use Domain\Integrations\Support\ServiceSwitchReader;
 use Domain\Integrations\Support\TransferSlotKeeper;
+use Domain\Integrations\Support\WaitingChangeSource;
+use Domain\Integrations\Support\WaitingProposalSource;
+use Domain\Integrations\Support\WaitingRepositorySource;
 use Domain\JournalLinks\JournalLinksDomain;
 use Domain\Notifications\NotificationsDomain;
 use Domain\Profiles\ProfilesDomain;
@@ -248,6 +251,9 @@ use Override;
         GithubConnectingSetupPage::class,
     ],
     extensions: [
+        WaitingRepositorySource::class,
+        WaitingChangeSource::class,
+        WaitingProposalSource::class,
         GithubVersionControl::class,
         GitlabVersionControl::class,
         GitServerVersionControl::class,

@@ -133,7 +133,7 @@ trait MakesChatEvents
     }
 
     /**
-     * A pinned message that is changed and deleted.
+     * A pinned message that is changed and deleted, and an answer to it that is changed before anybody read it.
      *
      * @return Generator<int, string>
      */
@@ -150,6 +150,16 @@ trait MakesChatEvents
         $this->dispatch(new UpdateMessageCommand($chatId, $question->id, UpdateMessageData::new('Did they pass?')));
 
         yield 'a message is changed';
+
+        $questionId = new Some($question->id);
+
+        $this->asActor($this->agentIn($chatId), function () use ($chatId, $questionId): void {
+            $reply = $this->inboxes()->send($chatId, 'They did.', $questionId);
+
+            $this->dispatch(new UpdateMessageCommand($chatId, $reply->id, UpdateMessageData::new('They did not.')));
+        });
+
+        yield 'an agent changes an answer nobody read yet';
 
         $this->inboxes()->deleteMessage($chatId, $question->id);
 

@@ -33,7 +33,8 @@ use Override;
  *
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
- * @method static \App\Engine\Domains\ModelQuery<static> inInbox(string $inboxId)
+ * @method static \App\Engine\Domains\ModelQuery<static> forActorIds(list<string> $actorIds)
+ * @method static \App\Engine\Domains\ModelQuery<static> inInbox(string|list<string> $inboxId)
  * @method static \App\Engine\Domains\ModelQuery<static> joinedFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
@@ -167,12 +168,12 @@ final class InboxMember extends ChildModel
      * Limits the query to the members of the inbox.
      *
      * @param  Builder<self>  $query
-     * @param  string  $inboxId
+     * @param  string|list<string>  $inboxId
      */
     #[Scope]
-    protected function inInbox(Builder $query, string $inboxId): void
+    protected function inInbox(Builder $query, string|array $inboxId): void
     {
-        $query->where('inbox_id', $inboxId);
+        $query->whereIn('inbox_id', (array) $inboxId);
     }
 
     /**

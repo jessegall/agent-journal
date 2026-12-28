@@ -4,11 +4,15 @@ declare(strict_types=1);
 
 namespace Tests\Engine\Sessions;
 
+use App\Drivers\Claude\PrintDriver;
+use App\Drivers\Codex\ExecDriver;
+use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Drivers\ToolUseReader;
 use App\Engine\Options\Some;
+use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\HandleHookEvents\HandleHookEventsCommand;
 use App\Engine\Sessions\Commands\ReceiveHookCall\ReceiveHookCallCommand;
 use App\Engine\Sessions\Dto\HookEvent;
@@ -24,8 +28,11 @@ use Carbon\CarbonImmutable;
 use Domain\Chat\Models\ChatMark;
 use Illuminate\Contracts\Encryption\StringEncrypter;
 use Illuminate\Database\Events\QueryExecuted;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Hooks\AgentCrowd;
 use Tests\Hooks\PlayedAgent;
 use Tests\Support\Attributes\TestSubject;
@@ -44,6 +51,20 @@ final class HandleHookEventsTest extends EngineTestCase
      * The queries one hook costs at most, with the shell commands it records and all it shows. It only goes down.
      */
     private const int MOST_QUERIES = 36;
+
+    /**
+     * The queries of the dearest hook of each kind a driver sends. They only go down.
+     */
+    private const array MOST_QUERIES_OF = [
+        'SessionStart' => 142,
+        'UserPromptSubmit' => 42,
+        'PreToolUse' => 43,
+        'PostToolUse' => 49,
+        'Stop' => 35,
+        'SubagentStart' => 187,
+        'SubagentStop' => 98,
+        'SessionEnd' => 35,
+    ];
 
     /**
      * How many hooks of work a run gets: enough for a shell command, a tool of the journal and a file read.
@@ -166,6 +187,53 @@ final class HandleHookEventsTest extends EngineTestCase
         $this->assertSame($before + $finished, $this->toolUsesOf($run));
     }
 
+    #[DataProvider('recordedDrivers')]
+    public function test_each_kind_of_hook_of_a_driver_is_handled_with_few_queries(string $driver, string $recording): void
+    {
+        [$other] = $this->openRuns();
+        $command = new CreateDriverRunCommand(
+            $other->actor_id,
+            Str::afterLast($other->subject, ':'),
+            DriverRun::hashOf(Str::random(40)),
+            $driver,
+            workingFolder: new Some('/projects/current'),
+        );
+        $run = DriverRun::query()->findOrFail($this->dispatch($command)->id);
+        $payloads = File::json(base_path("tests/Recordings/Hooks/{$recording}.json"))['payloads'];
+        $sent = [];
+        $queries = 0;
+
+        DB::listen(static function () use (&$queries): void {
+            $queries++;
+        });
+
+        foreach (self::inOrder($payloads) as $payload) {
+            $before = $queries;
+
+            $this->handle($run, $payload);
+
+            $event = $payload['hook_event_name'];
+            $sent[$event] = max($sent[$event] ?? 0, $queries - $before);
+        }
+
+        $this->assertEqualsCanonicalizing(array_keys(self::MOST_QUERIES_OF), array_keys($sent));
+
+        foreach (self::MOST_QUERIES_OF as $event => $most) {
+            $this->assertLessThanOrEqual($most, $sent[$event], $event);
+        }
+    }
+
+    /**
+     * @return array<string, array{class-string<Driver>, string}>
+     */
+    public static function recordedDrivers(): array
+    {
+        return [
+            'Claude' => [PrintDriver::class, 'claude-hooks'],
+            'Codex' => [ExecDriver::class, 'codex-hooks'],
+        ];
+    }
+
     public function test_the_report_of_a_line_that_came_right_behind_its_hook_is_recorded_once(): void
     {
         [$run, $other] = $this->openRuns();
@@ -276,6 +344,39 @@ final class HandleHookEventsTest extends EngineTestCase
         $work = array_map(static fn (): array => $agent->nextHook(), range(1, self::WORK_HOOKS));
 
         return [...$opening, ...$work];
+    }
+
+    /**
+     * The recorded hooks the journal does something with, the end of the session last.
+     *
+     * @param  array<string, array<string, mixed>>  $payloads
+     * @return array<string, array<string, mixed>>
+     */
+    private static function inOrder(array $payloads): array
+    {
+        return new Collection($payloads)
+            ->filter(static fn (array $payload): bool => HookType::tryFrom($payload['hook_event_name']) !== null)
+            ->sortBy(static fn (array $payload): bool => $payload['hook_event_name'] === HookType::SessionEnded->value)
+            ->all();
+    }
+
+    /**
+     * Handles the hook as the journal does: that of a tool after its answer, every other one for its answer.
+     *
+     * @param  DriverRun  $run
+     * @param  array<string, mixed>  $payload
+     */
+    private function handle(DriverRun $run, array $payload): void
+    {
+        if (! isset($payload['tool_name'])) {
+            $this->receive($run, $payload);
+
+            return;
+        }
+
+        $this->add($run, $payload, HookResponse::neutral());
+
+        $this->dispatch(new HandleHookEventsCommand($run->actor_id));
     }
 
     /**

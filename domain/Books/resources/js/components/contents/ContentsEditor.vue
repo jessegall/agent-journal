@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, useTemplateRef } from "vue";
-import { router } from "@inertiajs/vue3";
+import { useForm } from "@inertiajs/vue3";
 import BaseButton from "@components/button/BaseButton.vue";
 import SkeletonLines from "@components/feedback/SkeletonLines.vue";
 import Icon from "@components/icon/Icon.vue";
@@ -35,14 +35,9 @@ const CHANGED = ["contents", "editedContents", "article", "pageState"];
 
 const list = useTemplateRef<HTMLElement>("list");
 const renamedId = ref<string | null>(null);
-/** The line a new page is typed under. */
 const addedUnder = ref<EditedEntryData | null>(null);
 const isAddingChapter = ref(false);
-
-// ----------[ Computed ]----------
-
-const chapters = computed(() => props.editedContents?.chapters ?? []);
-const lines = computed(() => linesOf(chapters.value));
+const change = useForm({});
 
 // ----------[ Composables ]----------
 
@@ -50,9 +45,14 @@ const { choose } = useHostedActions();
 
 const { moved, above, offset, start } = useContentsDrag(
     () => list.value,
-    () => lines.value,
-    (line, under) => moveTo(line, placeUnder(chapters.value, line, under)),
+    () => linesOf(chaptersNow()),
+    (line, under) => moveTo(line, placeUnder(chaptersNow(), line, under)),
 );
+
+// ----------[ Computed ]----------
+
+const chapters = computed(chaptersNow);
+const lines = computed(() => linesOf(chapters.value));
 
 // ----------[ Lifecycle ]----------
 
@@ -60,8 +60,12 @@ onMounted(() => reloadProps({ only: ["editedContents"] }));
 
 // ----------[ Methods ]----------
 
+function chaptersNow(): EditedEntryData[] {
+    return props.editedContents?.chapters ?? [];
+}
+
 function save(href: string, values: Record<string, string>): void {
-    router.post(href, values, {
+    change.transform(() => values).post(href, {
         only: CHANGED,
         preserveState: true,
         preserveScroll: true,
@@ -108,7 +112,6 @@ function putBack(part: DeletedEntryData): void {
     save(part.putBackHref, {});
 }
 
-/** A new page of a chapter comes after its last one. */
 function isAddedAfter({ part, chapter, isChapter }: ContentsLine): boolean {
     if (addedUnder.value === null) return false;
     if (addedUnder.value.id === part.id) return !isChapter || part.pages.length === 0;
@@ -140,16 +143,18 @@ function isAddedAfter({ part, chapter, isChapter }: ContentsLine): boolean {
                         @add-page="addedUnder = line.part"
                         @remove="choose(line.part.delete)"
                     />
-                    <template v-if="isAddedAfter(line)">
-                        <li class="flex h-8.75 items-center pr-9 pl-11.5 max-[760px]:h-12" data-new-page>
-                            <ContentsName
-                                :label="translate('books.frontend.contents.add_page')"
-                                :value="translate('books.frontend.contents.new_page')"
-                                @keep="addPage"
-                                @cancel="addedUnder = null"
-                            />
-                        </li>
-                    </template>
+                    <li
+                        v-if="isAddedAfter(line)"
+                        class="flex h-8.75 items-center pr-9 pl-11.5 max-[760px]:h-12"
+                        data-new-page
+                    >
+                        <ContentsName
+                            :label="translate('books.frontend.contents.add_page')"
+                            :value="translate('books.frontend.contents.new_page')"
+                            @keep="addPage"
+                            @cancel="addedUnder = null"
+                        />
+                    </li>
                 </template>
             </ul>
             <template v-if="isAddingChapter">

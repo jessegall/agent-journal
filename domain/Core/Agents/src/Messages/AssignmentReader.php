@@ -7,6 +7,7 @@ namespace Domain\Core\Agents\Messages;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Options\Option;
 use App\Engine\States\ActorState;
+use App\Engine\States\Contracts\CurrentWalk;
 use App\Engine\States\Contracts\KnownFrameReader;
 use Domain\Core\Agents\Contracts;
 use Domain\Core\Agents\Contracts\AgentAssignmentContract;
@@ -32,6 +33,7 @@ final readonly class AssignmentReader implements Contracts\AssignmentReader
         private InboxesApi $inboxes,
         private KnownFrameReader $frames,
         private ActorResolver $actors,
+        private CurrentWalk $walk,
     ) {}
 
     /**
@@ -44,11 +46,23 @@ final readonly class AssignmentReader implements Contracts\AssignmentReader
      */
     public function activeBetween(string $inboxId, array $actorIds): Option
     {
-        return AgentAssignment::query()
-            ->forInbox($inboxId)
-            ->betweenActors($actorIds)
-            ->option()
+        return $this->inInbox($inboxId)
+            ->filter(static fn (AgentAssignment $work): bool => in_array($work->parent_actor_id, $actorIds, true)
+                && in_array($work->child_actor_id, $actorIds, true))
             ->filter(fn (AgentAssignment $found): bool => $this->isActive($found->asResource()));
+    }
+
+    /**
+     * The assignment made in one inbox, including work no longer active.
+     *
+     * @param  string  $inboxId
+     * @return Option<AgentAssignment>
+     */
+    public function inInbox(string $inboxId): Option
+    {
+        $key = 'assignment-inbox:'.$inboxId;
+
+        return $this->walk->remember($key, static fn (): Option => AgentAssignment::query()->forInbox($inboxId)->option());
     }
 
     /**
@@ -60,7 +74,7 @@ final readonly class AssignmentReader implements Contracts\AssignmentReader
      */
     public function activeWorkOf(string $inboxId, string $childActorId): Option
     {
-        return AgentAssignment::query()->forInbox($inboxId)->forChildActor($childActorId)->option()
+        return $this->inInbox($inboxId)->filter(static fn (AgentAssignment $work): bool => $work->child_actor_id === $childActorId)
             ->filter(fn (AgentAssignment $work): bool => $this->isActive($work->asResource()));
     }
 
@@ -108,6 +122,16 @@ final readonly class AssignmentReader implements Contracts\AssignmentReader
      * Whether the work still stands: both original agents are there and in its inbox, and its brief was not deleted.
      */
     public function isActive(AgentAssignmentResource $assignment): bool
+    {
+        $key = 'standing-assignment:'.$assignment->id;
+
+        return $this->walk->remember($key, fn (): bool => $this->stillStands($assignment));
+    }
+
+    /**
+     * Whether the assignment has its original agents and brief in its inbox.
+     */
+    private function stillStands(AgentAssignmentResource $assignment): bool
     {
         $filters = MessageFilters::all()->only($assignment->messageId);
 

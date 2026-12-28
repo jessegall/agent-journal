@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support;
 
+use App\Engine\Records\Contracts\WaitingRecordReader;
 use App\Engine\Records\RecordReference;
 use Domain\Chat\Models\DockItem;
 
@@ -12,21 +13,25 @@ use Domain\Chat\Models\DockItem;
  */
 final readonly class WaitingChatReader
 {
-    public function __construct(private RecordCardRegistry $cards, private ChatNoticeReader $notices) {}
+    public function __construct(private WaitingRecordReader $waiting, private ChatNoticeReader $notices) {}
 
     /**
-     * Those of the chats that wait; a card that waited when it was docked and was answered since does not count.
+     * Those of the chats that wait: a record docked in them does, or their notice.
      *
      * @param  list<string>  $inboxIds
      * @return list<string>
      */
     public function idsAmong(array $inboxIds): array
     {
-        $dockedIds = DockItem::query()->waitingInAny($inboxIds)->get()
-            ->filter(fn (DockItem $item): bool => $this->cards->isWaiting(RecordReference::fromText($item->record)))
-            ->map(static fn (DockItem $item): string => $item->inbox_id)
-            ->all();
+        $docked = DockItem::query()->openInAny($inboxIds)->get(['inbox_id', 'record']);
+        $records = $docked->pluck('record')->unique()->map(RecordReference::fromText(...))->values()->all();
 
+        $waiting = array_map(
+            static fn (RecordReference $record): string => $record->toText(),
+            $this->waiting->waitingAmong($records),
+        );
+
+        $dockedIds = $docked->whereIn('record', $waiting)->pluck('inbox_id')->all();
         $waitingIds = [...$dockedIds, ...$this->notices->waitingAmong($inboxIds)];
 
         return array_values(array_unique($waitingIds));

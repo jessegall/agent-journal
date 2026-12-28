@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Tests\Listeners;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
@@ -73,6 +74,18 @@ final class LogAgentToolCallTest extends EngineTestCase
         $this->assertStringNotContainsString(self::SECRET, (string) json_encode($first->broadcastWith()));
         $this->assertSame([true, false], [$first->isFirst, $second->isFirst]);
         $this->assertNotSame($first->activity->key, $second->activity->key);
+    }
+
+    public function test_a_tool_the_journal_refused_is_no_activity(): void
+    {
+        $runId = $this->startChatRun($this->agent, $this->chatId);
+
+        Event::fake([ChatAgentActivityShown::class]);
+
+        $this->useTool($runId, 'Write', ToolType::Write, decision: HookDecision::Deny);
+
+        Event::assertNotDispatched(ChatAgentActivityShown::class);
+        $this->assertSame([], $this->recentOf($runId, $this->chatId));
     }
 
     public function test_an_activity_too_big_to_send_is_left_out_so_the_page_reads_them_again(): void

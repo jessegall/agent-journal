@@ -40,14 +40,19 @@ trait WritesCustomTool
         }
 
         $saved = [];
+        $revisions = [];
         $toolkit = $drafter->entryNamed($data->toolkit);
 
         foreach ($drafter->revisionsOfCustomTool($toolkit, $data) as $revision) {
             $entry = $drafter->entryNamed($revision->reference->key);
 
-            $entry->updateWith($reviewer->rewritten($revision));
+            $review = $reviewer->rewritten($revision, $revisions);
+
+            $entry->updateWith($review);
 
             $saved[] = $entry;
+
+            $revisions[$revision->reference->pin()] = $revision;
         }
 
         return array_last($saved);
@@ -71,9 +76,14 @@ trait WritesCustomTool
         EntryReviewer $reviewer,
     ): ToolkitEntry {
         $saved = [];
+        $entries = [];
 
         foreach ($drafter->entriesOfCustomTool($data) as $entry) {
-            $saved[] = ToolkitEntry::create($actor, $reviewer->written($entry));
+            $review = $reviewer->written($entry, $entries);
+
+            $saved[] = ToolkitEntry::create($actor, $review);
+
+            $entries[$entry->reference->pin()] = $entry;
         }
 
         return array_last($saved);

@@ -47,7 +47,8 @@ interface TurnQuestionReader
 
     /**
      * The last message the journal gave the agent to start the turn, or else the last it read. None when the agent wrote
-     * it, when it stands in the agent's own chat, when it replies to another message or when a user typed the prompt.
+     * it, when it stands in the agent's own chat, when it replies to another message or when a user typed the prompt; also
+     * none for what a child wrote on the way without asking for an answer.
      *
      * @param  RunOrigin  $origin
      * @param  string  $chatInboxId

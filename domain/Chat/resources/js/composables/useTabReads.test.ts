@@ -27,8 +27,14 @@ beforeEach(() => {
 
 afterEach(() => {
     scope.stop();
+    setHidden(false);
     vi.useRealTimers();
 });
+
+function setHidden(isHidden: boolean): void {
+    Object.defineProperty(document, "hidden", { configurable: true, value: isHidden });
+    document.dispatchEvent(new Event("visibilitychange"));
+}
 
 it("reads again after a moment what could not be read, each time a little later", () => {
     reloads[0].onFinish();
@@ -78,4 +84,36 @@ it("reads nothing again once it was read, once it no longer shows, or once the p
     vi.advanceTimersByTime(10_000);
 
     expect(reloads).toHaveLength(3);
+});
+
+it("leaves alone what keeps failing, until something else shows", async () => {
+    for (let read = 0; read < 10; read += 1) {
+        reloads[read]?.onFinish();
+        vi.advanceTimersByTime(10_000);
+    }
+
+    expect(reloads).toHaveLength(5);
+
+    shown.value = ["a", "b"];
+    await nextTick();
+
+    expect(reloads).toHaveLength(6);
+    expect(reloads[5].only).toEqual(["chats.a", "chats.b"]);
+});
+
+it("reads nothing again while the tab is hidden, and once when somebody looks", () => {
+    reloads[0].onFinish();
+    setHidden(true);
+    vi.advanceTimersByTime(60_000);
+
+    expect(reloads).toHaveLength(1);
+
+    setHidden(false);
+
+    expect(reloads).toHaveLength(2);
+
+    setHidden(true);
+    setHidden(false);
+
+    expect(reloads).toHaveLength(2);
 });

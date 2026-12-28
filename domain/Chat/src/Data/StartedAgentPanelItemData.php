@@ -46,13 +46,13 @@ final class StartedAgentPanelItemData extends PanelItemData
             return $item;
         }
 
-        $item = $item->withNote(self::noteOf($progress));
-
         if ($progress->status->isOver()) {
-            return $item->sayingAgeOf($progress->changedAt);
+            return $item->withNoteTime($progress->changedAt);
         }
 
-        return $item->countingMinutesSince($progress->startedAt);
+        return $item
+            ->withNote(WorkingTime::of((int) $progress->startedAt->diffInMinutes()))
+            ->countingMinutesSince($progress->startedAt);
     }
 
     /**
@@ -80,17 +80,5 @@ final class StartedAgentPanelItemData extends PanelItemData
         }
 
         return $progress->currentTool->map(CurrentToolWords::of(...))->getOrElse(__('chat.agent_bar.thinking_label'));
-    }
-
-    /**
-     * How long ago a child agent that is over ended, or how long ago another began.
-     */
-    private static function noteOf(WorkProgress $progress): string
-    {
-        if ($progress->status->isOver()) {
-            return $progress->changedAt->ago();
-        }
-
-        return WorkingTime::of((int) $progress->startedAt->diffInMinutes());
     }
 }

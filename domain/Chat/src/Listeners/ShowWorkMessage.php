@@ -16,6 +16,7 @@ use Domain\Core\Agents\Enums\WorkMessageType;
 use Domain\Core\Agents\Events\WorkMessageCreated;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\InboxFilters;
 
 /**
  * Shows what an agent and its child agent write each other in the chat the agent works for.
@@ -58,11 +59,28 @@ final readonly class ShowWorkMessage
      */
     private function chatOf(WorkMessageCreated $created): Option
     {
-        return InboxSubject::inboxIdOf($created->subject)
-            ->filter(fn (string $id): bool => $this->inboxes->findById($id)->isDefined())
+        $chat = InboxSubject::inboxIdOf($created->subject)
+            ->filter($this->chatExists(...))
             ->filterNot(fn (string $inboxId): bool => $this->agents->exists(
                 AgentFilters::givenWorkIn($inboxId),
-            ))
-            ->orElse($this->userChat->of($this->actors->actorOf($created->parentActorId)));
+            ));
+
+        if ($chat->isDefined()) {
+            return $chat;
+        }
+
+        $parent = $this->actors->actorOf($created->parentActorId);
+
+        return $this->userChat->of($parent);
+    }
+
+    /**
+     * Whether the inbox is still present for showing work messages.
+     */
+    private function chatExists(string $inboxId): bool
+    {
+        $filters = InboxFilters::all()->only($inboxId);
+
+        return $this->inboxes->exists($filters);
     }
 }

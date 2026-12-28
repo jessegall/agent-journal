@@ -157,6 +157,10 @@ final readonly class InstructionComposer implements Contracts\InstructionCompose
      */
     private function givenAmong(array $pieces, Actor $actor): array
     {
+        if ($pieces === []) {
+            return [];
+        }
+
         $refusedKeys = $this->refusedKeys->refusedKeysFor($actor);
         $placeholders = $this->placeholders();
 

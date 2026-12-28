@@ -34,6 +34,8 @@ domain works only while that domain runs, so name the domain in `dependencies()`
 | a menu of your own | [`LazyMenu`](../../app/Http/Menus/Contracts/LazyMenu.php) | [`RecordMenu`](../../app/Http/Menus/RecordMenu.php) |
 | a part below the text of any record | [`ReaderExtension`](../../app/Http/Pages/Contracts/ReaderExtension.php) | [`CommentsReaderExtension`](../../domain/Comments/src/Http/CommentsReaderExtension.php) |
 | a card on the first page of another domain | [`LandingWay`](../../app/Http/Layouts/Contracts/LandingWay.php) | [`NewChatLandingWay`](../../domain/Chat/src/Http/Ways/NewChatLandingWay.php) |
+| decide the menu at the left: its order, its groups and what leaves it | [`NavigationExtension`](../../app/Engine/Domains/Contracts/NavigationExtension.php) | [`NavigationOrder`](../../app/Engine/Domains/NavigationOrder.php) |
+| rows of your own records in that menu | [`NavigationRowSource`](../../app/Engine/Domains/Contracts/NavigationRowSource.php) | [`NoteTitleRows`](../../tests/Fixtures/Packages/test-extension/src/Http/NoteTitleRows.php) |
 | a part of the page of a project | [`ProjectPagePart`](../../domain/Projects/src/Contracts/ProjectPagePart.php) | [`ProjectTasksPart`](../../domain/Tasks/src/Http/Extensions/ProjectTasksPart.php) |
 | something in the preview of instructions | [`InstructionPreviewExtension`](../../app/Http/Pages/Contracts/InstructionPreviewExtension.php) | [`ReplacedSkillPreviewExtension`](../../domain/Skills/src/Instructions/ReplacedSkillPreviewExtension.php) |
 
@@ -71,7 +73,9 @@ domain works only while that domain runs, so name the domain in `dependencies()`
 
 | You want | Contract | An example |
 |---|---|---|
-| hold a task back until something is done | [`TaskStartGuard`](../../domain/Tasks/src/Contracts/TaskStartGuard.php) | [`PlanTaskGuard`](../../domain/Plans/src/Support/PlanTaskGuard.php) |
+| records of yours that wait until a user answers them | [`WaitingRecordSource`](../../app/Engine/Records/Contracts/WaitingRecordSource.php) | [`WaitingPlanSource`](../../domain/Plans/src/Support/WaitingPlanSource.php) |
+| hold back the start of a task until something is done | [`TaskStartGuard`](../../domain/Tasks/src/Contracts/TaskStartGuard.php) | [`PlanTaskGuard`](../../domain/Plans/src/Support/PlanTaskGuard.php) |
+| keep a task from being done until something is there | [`TaskEndGuard`](../../domain/Tasks/src/Contracts/TaskEndGuard.php) | [`PlanTaskGuard`](../../domain/Plans/src/Support/PlanTaskGuard.php) |
 | who else hears of what is said about a record | [`RecordWorkers`](../../domain/Comments/src/Contracts/RecordWorkers.php) | [`TaskWorkers`](../../domain/Tasks/src/Support/TaskWorkers.php) |
 | records that belong to a project and stay without it | [`ProjectRecords`](../../domain/Projects/src/Contracts/ProjectRecords.php) | [`ProjectTasks`](../../domain/Tasks/src/Support/ProjectTasks.php) |
 | another way to share a secret with an agent | [`SecretShare`](../../domain/Secrets/src/Contracts/SecretShare.php) | [`ProfileSecretGrant`](../../domain/Secrets/src/Support/ProfileSecretGrant.php) |

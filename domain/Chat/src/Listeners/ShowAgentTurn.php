@@ -12,18 +12,23 @@ use App\Engine\Options\Some;
 use App\Engine\Sessions\Events\DriverRunEnded;
 use App\Engine\Sessions\Events\DriverRunShownEvent;
 use App\Engine\Sessions\Events\HookCalled;
+use Domain\Chat\Broadcasts\ChatAgentBarShown;
 use Domain\Chat\Broadcasts\ChatAgentTurnShown;
+use Domain\Chat\Support\ChatAgentBarReader;
+use Domain\Chat\Support\ChatAgentReader;
 use Domain\Chat\Support\ChatAgentTurnReader;
 use Domain\Chat\Support\ChatMemberCache;
 use Domain\Chat\Support\ChatViewerReader;
 use Domain\Core\Agents\Events\AgentStartEvent;
 use Domain\Core\Agents\InboxSubject;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\InboxFilters;
 use Illuminate\Contracts\Events\Dispatcher;
 use Override;
 
 /**
  * Sends the current turn to the viewers of its chat when it starts, stops or ends, and when its agent begins or finishes
- * a tool.
+ * a tool; with its end also what the bar says of the agent at rest.
  */
 #[DisplayOnly]
 final readonly class ShowAgentTurn implements NewestDisplay
@@ -32,6 +37,9 @@ final readonly class ShowAgentTurn implements NewestDisplay
         private ChatAgentTurnReader $turns,
         private ChatViewerReader $viewers,
         private ChatMemberCache $members,
+        private ChatAgentBarReader $bars,
+        private ChatAgentReader $chatAgents,
+        private InboxesApi $inboxes,
         private Dispatcher $events,
     ) {}
 
@@ -119,6 +127,28 @@ final readonly class ShowAgentTurn implements NewestDisplay
             $turn = $this->turns->turnIn($inboxId);
         }
 
+        // The bar goes first, so what it says of an agent at rest is right the moment the turn leaves it.
+        if ($event instanceof DriverRunShownEvent && $turn->isOver()) {
+            $this->showBarIn($inboxId, $viewerIds);
+        }
+
         $this->events->dispatch(new ChatAgentTurnShown($viewerIds, InboxSubject::of($inboxId), $turn));
+    }
+
+    /**
+     * Sends the viewers of the chat its bar as it is now.
+     *
+     * @param  string  $inboxId
+     * @param  list<string>  $viewerIds
+     */
+    private function showBarIn(string $inboxId, array $viewerIds): void
+    {
+        $filters = InboxFilters::all()->withMembers()->only($inboxId);
+
+        foreach ($this->inboxes->findFirst($filters) as $inbox) {
+            $bar = $this->bars->barOf($inbox, $this->chatAgents->agentOf($inbox));
+
+            $this->events->dispatch(new ChatAgentBarShown($viewerIds, InboxSubject::of($inboxId), $bar));
+        }
     }
 }

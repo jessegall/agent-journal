@@ -20,7 +20,7 @@ final class SaveSetupCodeControllerTest extends EngineTestCase
 
         $this->post('/setup/code', ['code' => $typed])
             ->assertRedirect('/setup')
-            ->assertCookie('setup_code', 'ab12cd34');
+            ->assertCookie(config('session.cookie').'-setup_code', 'ab12cd34');
     }
 
     public function test_a_wrong_code_is_refused_and_a_few_too_many_have_to_wait(): void

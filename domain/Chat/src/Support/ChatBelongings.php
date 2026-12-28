@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Domain\Chat\Support;
 
 use App\Engine\Actors\Contracts\ActorBelongingsSource;
-use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
+use Domain\Core\Inboxes\InboxOwnerCounts;
 use Override;
 
 /**
@@ -23,9 +23,12 @@ final readonly class ChatBelongings implements ActorBelongingsSource
     #[Override]
     public function belongingsOf(array $actorIds): array
     {
-        return $this->inboxes->findMany(InboxFilters::ownedBy($actorIds))
-            ->countBy(static fn (InboxContract $chat): string => $chat->ownerActorId->get())
-            ->map(trans_choice('chat.belongings', ?))
-            ->all();
+        if ($actorIds === []) {
+            return [];
+        }
+
+        $filters = InboxFilters::ownedBy($actorIds);
+
+        return $this->inboxes->findMany($filters, new InboxOwnerCounts())->map(trans_choice('chat.belongings', ?))->all();
     }
 }

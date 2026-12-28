@@ -7,6 +7,7 @@ namespace Domain\Plugins\Models;
 use App\Engine\Domains\ChildModel;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Options\ClearableOption;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Pruning\Attributes\KeepsNewest;
 use App\Engine\Pruning\Contracts\Prunable;
@@ -496,6 +497,53 @@ final class PluginCheckRun extends ChildModel implements Prunable
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * The checked paths on one page, with the total number of matching paths.
+     *
+     * @param  int  $offset
+     * @param  int  $limit
+     * @param  Option<string>  $folder
+     * @return array{items: list<string>, total: int}
+     */
+    public function checkedFilePage(int $offset, int $limit, Option $folder = new None()): array
+    {
+        $plugin = Plugin::query()->whereKey($this->plugin_id);
+        $query = self::queryUnder($plugin)->whereKey($this->id)->toBase();
+
+        foreach ($folder as $name) {
+            $prefix = $name.'/';
+
+            $checked = $query->raw(<<<'SQL'
+                lateral jsonb_array_elements_text((coverage->'files')::jsonb)
+                with ordinality as checked_files(path, position)
+                SQL);
+
+            $matching = $query->crossJoin($checked)->whereRaw('starts_with(checked_files.path, ?)', [$prefix]);
+            $total = $matching->count();
+            $items = $matching->orderBy('position')->offset($offset)->limit($limit)->pluck('path')->map(strval(...));
+
+            return [
+                'items' => $items->values()->all(),
+                'total' => $total,
+            ];
+        }
+
+        $end = $offset + $limit - 1;
+
+        $page = $query->selectRaw(<<<'SQL'
+            coalesce(jsonb_array_length((coverage->'files')::jsonb), 0) as total,
+            jsonb_path_query_array((coverage->'files')::jsonb, '$[$first to $last]',
+                jsonb_build_object('first', ?::integer, 'last', ?::integer)) as items
+            SQL, [$offset, $end])->firstOrFail();
+
+        $items = json_decode((string) ($page->items ?? '[]'), associative: true, flags: JSON_THROW_ON_ERROR);
+
+        return [
+            'items' => array_values(array_map(strval(...), $items)),
+            'total' => (int) $page->total,
+        ];
+    }
 
     /**
      * The plugin in the project of the run; none once the plugin is deleted.

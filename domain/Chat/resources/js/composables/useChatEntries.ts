@@ -12,13 +12,18 @@ import {
 } from "vue";
 import type { HttpRequestConfig } from "@inertiajs/core";
 import { CHANGES } from "@shared/actionChanges";
-import { isBeingDeleted } from "@shared/askedActions";
+import { isBeingDeleted, isDeletionAsked } from "@shared/askedActions";
 import { reloadAutomatically, requestedNames } from "@shared/automaticRequests";
 import { liveReloads } from "@shared/liveReloadQueue";
 import { useViewerEvent } from "@shared/useViewerEvent";
 import { joinChanges, joinEntries, joinStep, joinSteps, lackedIds, type SavedEntry } from "../chatEntries";
 import { useConversationHost } from "../conversationHost";
-import type { ChatEntryChangesData, ChatEntryListData, ChatMessageEntryData } from "@generated/types/chat";
+import type {
+    ChatEntryChangesData,
+    ChatEntryListData,
+    ChatMessageEntryData,
+    MessageDeliveryData,
+} from "@generated/types/chat";
 
 /** What a page of a chat sends of its entries: the pages read so far, and what changed among the newest ones. */
 interface ChatEntryProps {
@@ -34,8 +39,17 @@ export const CHANGE_CURSOR_HEADER = "Journal-Chat-Change-Cursor";
 
 const STEP_SHOWN = ".ChatStepShown";
 
+const DELIVERY_SHOWN = ".ChatDeliveryShown";
+
 /** A step an agent took, with its line; none when it was too big to send. */
 type StepShown = { inboxId: string; entry?: SavedEntry };
+
+type DeliveryShown = {
+    inboxId: string;
+    messageId: string;
+    delivery: MessageDeliveryData;
+    isReadByViewer: boolean;
+};
 
 /**
  * The entries of one chat: the pages the reader scrolled to, joined with what changed since among the newest ones. The
@@ -51,7 +65,9 @@ export function useChatEntries(props: ChatEntryProps): {
     const { isWindow, nameOf } = useConversationHost();
     const newestName = nameOf("newestEntries");
     const entries = shallowRef<SavedEntry[]>([]);
-    const shownEntries = computed(() => entries.value.filter((entry) => !isBeingDeleted(entry.id)));
+    const shownEntries = computed(() =>
+        isDeletionAsked() ? entries.value.filter((entry) => !isBeingDeleted(entry.id)) : entries.value,
+    );
     const generation = ref(0);
     const arrivedIds = shallowRef<ReadonlySet<string>>(new Set());
     let isOpen = false;
@@ -171,6 +187,11 @@ export function useChatEntries(props: ChatEntryProps): {
         );
     }
 
+    function takeDelivery({ inboxId, messageId, delivery, isReadByViewer }: DeliveryShown): void {
+        if (inboxId === chatKey)
+            changeMessage(messageId, isReadByViewer ? { delivery, isMissed: false } : { delivery });
+    }
+
     // Inertia reads a live prop again only while the page holds it.
     function followEnd(): void {
         if (!isAtEnd.value && props.newestEntries !== undefined) {
@@ -188,13 +209,14 @@ export function useChatEntries(props: ChatEntryProps): {
 
         if (!isOpen || newestShown === undefined) return [];
 
-        const below = joined.slice(joined.findIndex((entry) => entry.id === newestShown.id) + 1);
+        const below = joined.slice(joined.findLastIndex((entry) => entry.id === newestShown.id) + 1);
 
         return below.filter((entry) => !entry.isByViewer).map((entry) => entry.id);
     }
 
     onScopeDispose(http.onRequest(withChangeCursor));
     useViewerEvent<StepShown>(STEP_SHOWN, takeStep);
+    useViewerEvent<DeliveryShown>(DELIVERY_SHOWN, takeDelivery);
 
     watch(() => props.entries, takePage, { immediate: true });
     watch(

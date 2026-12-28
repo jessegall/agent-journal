@@ -1,12 +1,24 @@
 import { useForm } from "@inertiajs/vue3";
 import { computed, onBeforeUnmount, ref, watch } from "vue";
-import { forgetStored, keepStored, readStored } from "@shared/browserStorage";
+import { forgetStored, keepStored, keepStoredJson, readStored, readStoredJson } from "@shared/browserStorage";
+import { forgetFiles, keepFiles, readFiles } from "@shared/fileStorage";
+import { randomName } from "@shared/randomName";
 import type { NewChatFormData } from "@generated/types/chat";
+import { ownKey } from "../ownKeys";
 
 const DRAFT_KEY = "new-chat-message";
+const FILES_NAME = "new-chat-files";
+const REQUEST_KEY = "new-chat-request";
+
+/** What was sent last, and the key it was sent under. */
+interface SentRequest {
+    key: string;
+    content: string;
+}
 
 /**
- * What a new chat starts with: its message, which stays in this tab until it is sent, and what the chat runs on.
+ * What a new chat starts with: its message and files, which are there again after a reload until they are sent, and what
+ * the chat runs on.
  */
 export function useNewChat(form: () => NewChatFormData) {
     const { start, name } = form();
@@ -23,6 +35,7 @@ export function useNewChat(form: () => NewChatFormData) {
         machine: "",
         folder: "",
         isRepositoryOpened: true,
+        requestKey: "",
     });
 
     const wantedEffort = ref(values.effort);
@@ -37,6 +50,11 @@ export function useNewChat(form: () => NewChatFormData) {
         () => values.body,
         (body) => keepStored("session", DRAFT_KEY, body),
     );
+    watch(
+        () => values.files,
+        (files) => void keepFiles(ownKey(FILES_NAME), files),
+    );
+    void takeKeptFiles();
     watch(() => form().projects.map((choice) => choice.option.value), takeNewProject);
     watch(() => form().accounts, takeAccount);
     watch(project, chooseOfferedFolder, { immediate: true });
@@ -138,8 +156,41 @@ export function useNewChat(form: () => NewChatFormData) {
         if (!isOpened) values.machine = "";
     }
 
+    /** The key of what stands in the form: the one it was sent under before, so a lost answer never makes a second chat. */
+    function keyOfRequest(): string {
+        const files = values.files.map((file) => [file.name, file.size, file.lastModified]);
+        const content = JSON.stringify({ ...values.data(), files, requestKey: "" });
+        const sent = readStoredJson("session", REQUEST_KEY, (decoded) => decoded as SentRequest | null);
+
+        if (sent?.content === content) return sent.key;
+
+        const key = randomName();
+
+        keepStoredJson("session", REQUEST_KEY, { key, content });
+
+        return key;
+    }
+
     function send(): void {
-        values.post(form().sendHref, { onSuccess: () => forgetStored("session", DRAFT_KEY) });
+        values.requestKey = keyOfRequest();
+        values.post(form().sendHref, { onSuccess: forgetMessage, onError: forgetRequest });
+    }
+
+    async function takeKeptFiles(): Promise<void> {
+        const kept = await readFiles(ownKey(FILES_NAME));
+
+        if (kept.length > 0) values.files = [...kept, ...values.files];
+    }
+
+    function forgetMessage(): void {
+        forgetStored("session", DRAFT_KEY);
+        forgetRequest();
+        void forgetFiles(ownKey(FILES_NAME));
+    }
+
+    /** Only a request without an answer is sent again under its key. */
+    function forgetRequest(): void {
+        forgetStored("session", REQUEST_KEY);
     }
 
     return {

@@ -64,6 +64,18 @@ trait HasChronologicalOrder
     }
 
     /**
+     * Keeps the record at the position and those after it.
+     *
+     * @param  Builder<static>  $query
+     * @param  ChronologicalPosition  $start
+     */
+    #[Scope]
+    protected function writtenFromPosition(Builder $query, ChronologicalPosition $start): void
+    {
+        $query->whereRowValues(['created_at', 'id'], '>=', [$start->at, $start->id]);
+    }
+
+    /**
      * Keeps the first records, at most the limit, the first first.
      *
      * @param  Builder<static>  $query

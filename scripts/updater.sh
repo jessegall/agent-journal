@@ -15,6 +15,7 @@ set -eu
 . "$(dirname "$0")/lib/docker-priority.sh"
 . "$(dirname "$0")/lib/service-report.sh"
 . "$(dirname "$0")/lib/found-sign-ins.sh"
+. "$(dirname "$0")/lib/ports.sh"
 . "$(dirname "$0")/lib/machine-network.sh"
 . "$(dirname "$0")/lib/network-address.sh"
 . "$(dirname "$0")/lib/script-digest.sh"

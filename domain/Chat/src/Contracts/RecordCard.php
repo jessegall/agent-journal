@@ -25,14 +25,6 @@ abstract readonly class RecordCard
     }
 
     /**
-     * Whether the record waits for the user.
-     */
-    public function isWaiting(string $recordId): bool
-    {
-        return false;
-    }
-
-    /**
      * The records whose events change the cards of these records: the records themselves, and for a card that also shows
      * other records those too.
      *

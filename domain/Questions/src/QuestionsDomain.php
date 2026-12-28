@@ -37,6 +37,7 @@ use Domain\Questions\Models\Question;
 use Domain\Questions\Scripting\QuestionCreatedTrigger;
 use Domain\Questions\Support\QuestionAnsweredSource;
 use Domain\Questions\Support\QuestionWaitSource;
+use Domain\Questions\Support\WaitingQuestionSource;
 use Domain\Scripts\ScriptsDomain;
 use Override;
 
@@ -60,6 +61,7 @@ use Override;
     ],
     pages: [QuestionsIndexPage::class, QuestionShowPage::class, QuestionsChatPage::class, ChatQuestionPage::class],
     extensions: [
+        WaitingQuestionSource::class,
         AnsweredTrigger::class,
         DecisionExample::class,
         QuestionAnsweredSource::class,

@@ -23,6 +23,7 @@ const post = vi.fn();
 
 const reload = vi.fn();
 
+vi.mock("@shared/fileStorage", async () => (await import("@shared/testing/memoryFiles")).memoryFiles);
 vi.mock("@shared/useViewerEvent", () => ({ useViewerEvent: () => undefined }));
 
 vi.mock("@inertiajs/vue3", () => ({
@@ -181,22 +182,18 @@ it("empties the composer as the message leaves", async () => {
     expect(page.findComponent(ChatComposer).props("modelValue")).toBe("");
 });
 
-it("says that its words are kept in this browser and that a file is not, for a page that wants to reload", async () => {
+it("holds back no reload with words, a reply and a file in its box, as the browser keeps them all", async () => {
     const page = shallowMount(ChatConversation, { props: { ...chat, entries: list() } });
     const composer = page.findComponent(ChatComposer);
 
     await composer.vm.$emit("update:modelValue", "Hello");
-
-    expect(composer.attributes("data-draft-kept")).toBe("true");
-    expect(page.find("[data-unsaved]").exists()).toBe(false);
-
     await composer.vm.$emit("update:files", [new File(["a"], "a.txt")]);
 
-    expect(page.find("[data-unsaved]").exists()).toBe(true);
+    expect(composer.attributes("data-draft-kept")).toBeDefined();
+    expect(page.find("[data-unsaved]").exists()).toBe(false);
 
-    await page.setProps({ conversation: { ...chat.conversation, mayWrite: false } });
-
-    expect(page.find("[data-unsaved]").exists()).toBe(true);
+    composer.vm.$emit("update:modelValue", "");
+    composer.vm.$emit("update:files", []);
 });
 
 it("offers what other domains make of the typed words, but not of a message that holds files", async () => {
@@ -926,7 +923,7 @@ it("sends again, with the same key, what was still on its way when the page was 
     submit.mock.calls[0][1].onFinish();
 
     expect(window.localStorage.getItem(`private:chat-outbox:${conversation.key}`)).toBeNull();
-    expect(window.localStorage.getItem(`private:chat-draft:${conversation.key}`)).toBe("The next draft");
+    expect(window.localStorage.getItem(`private:chat-draft:${conversation.key}`)).toContain("The next draft");
 });
 
 it("takes the last message sent back into the box, saves the change and gives back what was being written", async () => {

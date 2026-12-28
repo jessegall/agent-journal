@@ -41,6 +41,7 @@ use Domain\Tasks\Data\TaskActionsData;
 use Domain\Tasks\Data\TaskListItemData;
 use Domain\Tasks\Data\TaskReaderData;
 use Domain\Tasks\Data\UpdateTaskData;
+use Domain\Tasks\Dto\TaskHold;
 use Domain\Tasks\Dto\TaskLogView;
 use Domain\Tasks\Enums\TaskHolding;
 use Domain\Tasks\Enums\TaskPlace;
@@ -115,6 +116,7 @@ use ValueError;
  * @method static \App\Engine\Domains\ModelQuery<static> ended()
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> forActorIds(list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> forAnyone()
  * @method static \App\Engine\Domains\ModelQuery<static> forPanelList()
  * @method static \App\Engine\Domains\ModelQuery<static> forWorkLine()
@@ -271,10 +273,16 @@ final class Task extends RootModel implements
      *
      * @param  UpdateTaskData  $data
      * @param  Option<Actor>  $writer  who changes it; none when the journal does
+     * @param  Option<TaskHold>  $hold  why another domain holds the change back
      * @return bool
      */
-    public function updateWith(UpdateTaskData $data, Option $writer = new None()): bool
-    {
+    public function updateWith(
+        UpdateTaskData $data,
+        Option $writer = new None(),
+        Option $hold = new None(),
+    ): bool {
+        self::assertNotHeldBack($hold);
+
         $hadEnded = $this->hasEnded();
 
         $this->fillFromData($data, $this->changedValueOf(...));
@@ -572,6 +580,22 @@ final class Task extends RootModel implements
     }
 
     /**
+     * Whether the values start the task, which was not started.
+     */
+    public function isStartedWith(UpdateTaskData $data): bool
+    {
+        return $data->status === TaskStatus::Started && $this->status->isNot(TaskStatus::Started);
+    }
+
+    /**
+     * Whether the values mark the task done, which had not ended.
+     */
+    public function isCompletedWith(UpdateTaskData $data): bool
+    {
+        return $data->status === TaskStatus::Completed && ! $this->hasEnded();
+    }
+
+    /**
      * Whether the task has ended, completed or cancelled.
      */
     public function hasEnded(): bool
@@ -771,6 +795,18 @@ final class Task extends RootModel implements
 
         if ($this->isChangedAfterEnd($status)) {
             throw TaskRefused::ended($this->number, $status->value);
+        }
+    }
+
+    /**
+     * Refuses a change another domain holds back, with its reason.
+     *
+     * @param  Option<TaskHold>  $hold
+     */
+    private static function assertNotHeldBack(Option $hold = new None()): void
+    {
+        foreach ($hold as $reason) {
+            throw TaskRefused::heldBack($reason);
         }
     }
 

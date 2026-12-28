@@ -78,6 +78,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> agentWorktrees()
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> forActorIds(list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> forAssignment(string $inboxId)
  * @method static \App\Engine\Domains\ModelQuery<static> forProjects(list<string> $projectIds)
  * @method static \App\Engine\Domains\ModelQuery<static> forRun(\App\Engine\Sessions\Contracts\DriverRunContract $run)

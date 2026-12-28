@@ -12,11 +12,13 @@ use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
 use Domain\Core\Inboxes\Enums\InboxAccess;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(ChatPinsDataResolver::class)]
 final class ChatPinsDataResolverTest extends EngineTestCase
 {
+    use CountsDatabaseQueries;
     use SeedsChatPins;
     use SeedsDockItems;
 
@@ -28,9 +30,13 @@ final class ChatPinsDataResolverTest extends EngineTestCase
 
         $this->dispatch(new AddInboxMemberCommand($chatId, $guest->actorId(), InboxAccess::Read));
 
-        $this->actingAs($guest)
+        $show = fn () => $this->actingAs($guest)
             ->get("/chats/{$chatId}")
             ->assertInertia(fn (AssertableInertia $page) => $page->count('pins', 1)->where('pins.0.close', null));
+        $queries = $this->queriesOn('chat_pins', $show);
+        $destinations = array_filter($queries, str_starts_with(?, 'select "destination" from "chat_pins"'));
+
+        $this->assertCount(1, $destinations, implode("\n", $queries));
 
         $this->dispatch(new DeleteChatPinCommand($chatId, $pin->id));
 

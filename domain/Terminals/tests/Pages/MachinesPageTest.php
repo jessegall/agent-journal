@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Terminals\Tests\Pages;
 
 use Domain\Terminals\Commands\ReportMachine\ReportMachineCommand;
-use Domain\Terminals\Data\MachineRoomData;
 use Domain\Terminals\Data\MachineReadingData;
+use Domain\Terminals\Data\MachineRoomData;
 use Domain\Terminals\Http\Pages\MachinesPage;
 use Domain\Terminals\Tests\Concerns\OffersMachines;
 use Domain\Terminals\Tests\Concerns\ReportsMachineNetwork;
@@ -62,7 +62,7 @@ final class MachinesPageTest extends EngineTestCase
         $this->assertStringEndsWith(' GB free', $roomLine);
         $this->assertStringNotContainsString('processes waiting', $roomLine);
 
-        $waitingLine = (new MachineRoomData(0, 2, 12943, 1))->line();
+        $waitingLine = new MachineRoomData(0, 2, 12943, 1)->line();
 
         $this->assertStringEndsWith('· 1 processes waiting', $waitingLine);
     }
@@ -121,6 +121,17 @@ final class MachinesPageTest extends EngineTestCase
             "curl -sk https://192.168.10.2:54719/install/{$code} | sh",
             $given['command'],
         );
+    }
+
+    public function test_the_line_names_the_port_the_host_opened_beside_that_of_another_journal(): void
+    {
+        $this->openMachineNetwork();
+        $this->reportMachineNetwork(54720);
+        $this->offerMachine();
+
+        $command = $this->get('/settings/machines')->inertiaProps('line')['command'];
+
+        $this->assertStringContainsString('https://192.168.10.2:54720/install/', $command);
     }
 
     public function test_the_line_uses_the_name_of_the_journal_on_the_home_network_once_its_pages_open_there(): void

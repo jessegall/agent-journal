@@ -1,8 +1,9 @@
 import type { ChatReplyData } from "@generated/types/chat";
 import { forgetStored, keepStoredJson, readStoredJson } from "@shared/browserStorage";
-import { PRIVATE } from "@shared/privateStorage";
+import { forgetFiles, keepFiles, readFiles } from "@shared/fileStorage";
+import { ownKey, sharedKey } from "./ownKeys";
 
-const KEY = `${PRIVATE}chat-outbox:`;
+const NAME = "chat-outbox";
 
 /** A message on its way: its key has the journal take it once, however often it is sent. */
 export interface UnsentMessage {
@@ -11,8 +12,10 @@ export interface UnsentMessage {
     body: string;
     replyTo: ChatReplyData | null;
     revision?: number;
-    /** Whether files went with it, which no reload keeps. */
+    /** Whether files went with it, which stand in a storage of their own. */
     hadFiles?: boolean;
+    /** Why the journal refused it; the user decides what becomes of it. */
+    refusal?: { reason: string | null };
 }
 
 /** A key no other message has; also on a page without https, where the browser makes no UUID. */
@@ -22,13 +25,17 @@ export function newMessageKey(): string {
 
 /** The messages of the chat this browser did not hear back about, the first written first. */
 export function unsentMessages(chat: string): UnsentMessage[] {
-    return readStoredJson("local", KEY + chat, listIn) ?? [];
+    return (
+        readStoredJson("local", ownKey(NAME, chat), listIn) ??
+        readStoredJson("local", sharedKey(NAME, chat), listIn) ??
+        []
+    );
 }
 
 /** Keeps the message until it is sent, so a reload in between does not lose it. */
-export function keepUnsent({ key, chat, body, replyTo, revision, hadFiles }: UnsentMessage): void {
+export function keepUnsent({ key, chat, body, replyTo, revision, hadFiles, refusal }: UnsentMessage): void {
     const kept = unsentMessages(chat);
-    const message = { key, chat, body, replyTo, revision, hadFiles };
+    const message = { key, chat, body, replyTo, revision, hadFiles, refusal };
     const place = kept.findIndex((unsent) => unsent.key === key);
 
     // A changed message keeps its place, so the ones written after it are still sent after it.
@@ -36,15 +43,31 @@ export function keepUnsent({ key, chat, body, replyTo, revision, hadFiles }: Uns
 }
 
 export function forgetUnsent({ key, chat }: Pick<UnsentMessage, "key" | "chat">): void {
+    void forgetFiles(ownKey(NAME, key));
+
     write(
         chat,
         unsentMessages(chat).filter((kept) => kept.key !== key),
     );
 }
 
+/** Keeps the files of a message until it is sent: true when the browser keeps them. */
+export function keepUnsentFiles({ key }: Pick<UnsentMessage, "key">, files: File[]): Promise<boolean> {
+    return keepFiles(ownKey(NAME, key), files);
+}
+
+export function unsentFiles({ key }: Pick<UnsentMessage, "key">): Promise<File[]> {
+    return readFiles(ownKey(NAME, key));
+}
+
 function write(chat: string, messages: UnsentMessage[]): void {
-    if (messages.length === 0) forgetStored("local", KEY + chat);
-    else keepStoredJson("local", KEY + chat, messages);
+    const key = ownKey(NAME, chat);
+    const earlierKey = sharedKey(NAME, chat);
+
+    if (earlierKey !== key) forgetStored("local", earlierKey);
+
+    if (messages.length === 0) forgetStored("local", key);
+    else keepStoredJson("local", key, messages);
 }
 
 /** The messages in what was stored, or null when it holds something else. */

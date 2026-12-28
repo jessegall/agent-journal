@@ -41,6 +41,7 @@ final class MessageTextWriterTest extends EngineTestCase
         $path = $upload->containerPath();
 
         $this->assertStringContainsString($path, $text);
+        $this->assertStringContainsString("inbox {$upload->inboxId}, upload {$upload->id}", $text);
     }
 
     public function test_an_agent_on_the_users_machine_is_told_to_read_the_file_with_the_tool(): void

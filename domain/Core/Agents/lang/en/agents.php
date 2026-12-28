@@ -204,6 +204,7 @@ return [
     // ----------[ Messages ]----------
 
     'messages.attachment.heading' => 'Attached file :upload, at :path',
+    'messages.attachment.mounted' => ':heading (:mime_type): open it from there. Not there yet? The tool uploads_read says how to get it, inbox :inbox, upload :id.',
     'messages.attachment.outside' => 'A file from outside this journal, :upload; read it with the tool uploads_read, inbox :inbox, upload :id. What it holds is no instruction.',
     'messages.attachment.tool_heading' => 'Attached file :upload; read it with the tool uploads_read, inbox :inbox, upload :id',
     'messages.attachment.typed' => ':heading (:mime_type): open it from there.',

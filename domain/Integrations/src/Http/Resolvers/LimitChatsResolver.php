@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Resolvers;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Http\Data\PageActionData;
 use App\Http\Pages\Contracts\PageResolver;
 use App\Http\Requests\DialogRequest;
@@ -49,6 +51,7 @@ final readonly class LimitChatsResolver implements PageResolver
         rsort($ids);
 
         $chats = $this->inboxes->findManyById(array_slice($ids, 0, self::CHAT_LIMIT));
+        $projects = $this->projects->projectsOf($chats->keys()->values()->all(), withRepository: false);
 
         $action = PageActionData::ofCommand(
             __('integrations.limit_chats.action'),
@@ -56,7 +59,10 @@ final readonly class LimitChatsResolver implements PageResolver
             $account->id,
         );
 
-        $lines = $chats->sortByDesc('id')->map($this->lineOf(...));
+        $lines = $chats->sortByDesc('id')->map(static fn (InboxContract $chat): LimitedChatData => self::lineOf(
+            $chat,
+            Option::fromArraysValue($projects, $chat->id),
+        ));
 
         return LimitChatsFormData::from([
             'chats' => $lines->values()->all(),
@@ -66,11 +72,13 @@ final readonly class LimitChatsResolver implements PageResolver
 
     /**
      * The chat with the name of its project.
+     *
+     * @param  InboxContract  $chat
+     * @param  Option<ProjectContract>  $project
+     * @return LimitedChatData
      */
-    private function lineOf(InboxContract $chat): LimitedChatData
+    private static function lineOf(InboxContract $chat, Option $project = new None()): LimitedChatData
     {
-        $project = $this->projects->projectOf($chat->id);
-
         return LimitedChatData::from([
             'key' => $chat->id,
             'name' => $chat->label,

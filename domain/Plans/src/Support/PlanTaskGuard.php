@@ -4,19 +4,28 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Support;
 
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\UserActorType;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Models\Plan;
+use Domain\Tasks\Contracts\TaskContract;
+use Domain\Tasks\Contracts\TaskEndGuard;
+use Domain\Tasks\Contracts\TasksApi;
 use Domain\Tasks\Contracts\TaskStartGuard;
 use Domain\Tasks\Dto\TaskHold;
 use Override;
 
 /**
- * Holds the tasks of a plan back until a user approved it.
+ * Holds the tasks of a plan back until a user approved it: no work on them starts, and an agent marks none of them done
+ * that nobody started.
  */
-final readonly class PlanTaskGuard implements TaskStartGuard
+final readonly class PlanTaskGuard implements TaskEndGuard, TaskStartGuard
 {
+    public function __construct(private TasksApi $tasks) {}
+
     /**
      * {@inheritDoc}
      */
@@ -37,6 +46,19 @@ final readonly class PlanTaskGuard implements TaskStartGuard
      * {@inheritDoc}
      */
     #[Override]
+    public function endHoldOf(string $taskId, Actor $actor): Option
+    {
+        if (new UserActorType()->includes($actor) || $this->wasStarted($taskId)) {
+            return new None();
+        }
+
+        return $this->holdOf($taskId);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function heldIds(array $taskIds): array
     {
         $plans = Plan::query()
@@ -48,5 +70,16 @@ final readonly class PlanTaskGuard implements TaskStartGuard
         $inPlans = $plans->flatMap(static fn (Plan $plan): array => $plan->taskIds())->all();
 
         return array_values(array_intersect($taskIds, $inPlans));
+    }
+
+    /**
+     * Whether somebody started the task, as with work that began before the task came in the plan.
+     */
+    private function wasStarted(string $taskId): bool
+    {
+        return $this->tasks
+            ->findById($taskId)
+            ->filter(static fn (TaskContract $task): bool => $task->startedAt->isDefined())
+            ->isDefined();
     }
 }

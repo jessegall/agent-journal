@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useTemplateRef } from "vue";
 import type { ChatShowPage } from "@generated/types/chat";
+import { translate } from "@shared/translate";
 import type { useAgentActivity } from "../../composables/useAgentActivity";
 import type { ChatWritingState } from "../../composables/useChatWriting";
 import ChatEnding from "../conversation/ChatEnding.vue";
@@ -28,6 +29,8 @@ const emit = defineEmits<{
     send: [];
 }>();
 
+const UNSAVED_FILE = translate("core.frontend.shell.app_update_bar.unsaved_file");
+
 // ----------[ State ]----------
 
 const composer = useTemplateRef<InstanceType<typeof ChatComposer>>("composer");
@@ -44,8 +47,8 @@ const {
     shownStop,
     shownTurn,
     typedWords,
-    isDraftKept,
-    hasUnsaved,
+    hasUnkeptFiles,
+    isUploading,
     stopTurn,
 } = props.writing;
 
@@ -57,7 +60,8 @@ defineExpose({
 </script>
 
 <template>
-    <span v-if="hasUnsaved" data-unsaved hidden />
+    <span v-if="hasUnkeptFiles" :data-unsaved="UNSAVED_FILE" hidden />
+    <span v-if="isUploading" data-on-its-way hidden />
     <template v-if="connection?.ending">
         <ChatEnding :ending="connection.ending" />
     </template>
@@ -73,7 +77,7 @@ defineExpose({
             :reply-to="replyingTo"
             :stop="shownStop"
             :is-editing="isEditing"
-            :data-draft-kept="isDraftKept || undefined"
+            data-draft-kept
             @send="emit('send')"
             @cancel-reply="replyingTo = null"
             @cancel-edit="endEdit"

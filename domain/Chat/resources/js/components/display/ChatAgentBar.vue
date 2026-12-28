@@ -71,10 +71,14 @@ watch(
 
 // ----------[ Lifecycle ]----------
 
-props.activity.slice(0, -1).forEach((activity) => queuedKeys.add(activity.key));
+activityBefore().forEach((activity) => queuedKeys.add(activity.key));
 queueNew(props.activity);
 
 // ----------[ Methods ]----------
+
+function activityBefore(): ChatAgentActivityData[] {
+    return props.turn.isWorking ? props.activity.slice(0, -1) : props.activity;
+}
 
 function queueNew(activities: ChatAgentActivityData[]): void {
     for (const activity of activities) {

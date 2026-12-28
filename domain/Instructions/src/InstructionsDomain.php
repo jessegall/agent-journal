@@ -40,6 +40,7 @@ use Domain\Instructions\Mcp\Tools\IndexInstructionsTool;
 use Domain\Instructions\Mcp\Tools\UpdateUserInstructionTool;
 use Domain\Instructions\Models\UserInstruction;
 use Domain\Instructions\Overview\InstructionOverviewSection;
+use Domain\Instructions\Support\WaitingInstructionSource;
 use Override;
 
 /**
@@ -75,7 +76,7 @@ use Override;
         ShippedInstructionShowPage::class,
         ShippedInstructionDetailsPage::class,
     ],
-    extensions: [UserInstructionSource::class, InstructionOverviewSection::class],
+    extensions: [WaitingInstructionSource::class, UserInstructionSource::class, InstructionOverviewSection::class],
 )]
 final readonly class InstructionsDomain implements Domain
 {

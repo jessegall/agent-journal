@@ -1,4 +1,5 @@
 import { forgetStored, keepStored, readStored, readStoredJson, storedKeys } from "@shared/browserStorage";
+import { randomName } from "@shared/randomName";
 import type { HistoryScope } from "@shared/scopedHistoryKey";
 
 /**
@@ -22,20 +23,11 @@ export type ScriptDraft = {
 const TAB_NAME = keptTabName();
 
 function keptTabName(): string {
-    const name = readStored("session", TAB_KEY) ?? newTabName();
+    const name = readStored("session", TAB_KEY) ?? randomName();
 
     keepStored("session", TAB_KEY, name);
 
     return name;
-}
-
-/**
- * Made of random bytes, as a browser gives no randomUUID on a plain http address.
- */
-function newTabName(): string {
-    const bytes = crypto.getRandomValues(new Uint8Array(16));
-
-    return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
 function prefixOf(scope: HistoryScope, scriptId: string): string {

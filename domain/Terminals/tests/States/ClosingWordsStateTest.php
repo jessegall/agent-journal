@@ -25,16 +25,21 @@ use App\Engine\States\Models\ActorFrame;
 use App\Mcp\JournalServer;
 use Domain\Chat\Broadcasts\ChatAgentWordsWritten;
 use Domain\Chat\Tests\Support\PlaysWrittenTurns;
+use Domain\Core\Agents\AgentFilters;
+use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Jobs\DeliverMessage;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Domain\Core\Agents\Tests\Support\SeedsOutsiders;
 use Domain\Core\Inboxes\Contracts\AnsweredMessageReader;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
+use Domain\Core\Inboxes\Dto\MessageCopy;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\Events\TurnReplyWritten;
+use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\Mcp\Tools\CreateMessageTool;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\Models\Message;
@@ -61,6 +66,7 @@ final class ClosingWordsStateTest extends EngineTestCase
 {
     use PlaysWrittenTurns;
     use SeedsAccounts;
+    use SeedsAssignments;
     use SeedsInbox;
     use SeedsOutsiders;
     use StartsTerminalChats;
@@ -695,6 +701,31 @@ final class ClosingWordsStateTest extends EngineTestCase
         $this->assertSame('All of them.', $answer->body);
         $this->assertSame($question->id, $answer->quotedMessage()->get()->id);
         $this->assertSame(['Are the docs done?'], $inOther);
+    }
+
+    #[TestWith([false])]
+    #[TestWith([true])]
+    public function test_closing_words_answer_a_line_of_a_subagent_only_when_it_asks_for_an_answer(bool $asks): void
+    {
+        Queue::fake([ReplyToMessage::class]);
+
+        $chat = $this->chat();
+        $inboxes = $this->domain(InboxesApi::class);
+        $filters = AgentFilters::forActors($chat->agent_actor_id);
+        $parent = $this->domain(AgentsApi::class)->findFirst($filters)->get();
+        $child = $this->childOf($parent);
+        $sharedId = $inboxes->findFirst(InboxFilters::forActor($child))->get()->id;
+        $copy = new Some(new MessageCopy(requestsAnswer: $asks));
+        $line = $this->asActor($child, static fn () => $inboxes->send($sharedId, 'I read the tests.', copy: $copy));
+
+        $this->hook($chat, 'UserPromptSubmit', ['prompt' => '']);
+        $this->asActor($parent, static fn () => $inboxes->read([$sharedId], [$line->id => $line->version]));
+        $this->hook($chat, 'Stop', ['last_assistant_message' => 'Now a dry run.']);
+
+        $toChild = $inboxes->findMessages(MessageFilters::inInbox($sharedId)->writtenBy($parent)->last(1))->first();
+
+        $this->assertSame($asks ? [] : ['Now a dry run.'], $this->bodiesOfAgentIn($chat));
+        $this->assertSame($asks ? 'Now a dry run.' : 'Read the tests.', $toChild->body);
     }
 
     public function test_an_answer_to_another_agent_arrives_also_when_the_stop_is_refused(): void

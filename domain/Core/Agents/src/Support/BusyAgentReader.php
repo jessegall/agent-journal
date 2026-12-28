@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Support;
 
 use App\Engine\Domains\ModelQuery;
+use App\Engine\Options\Some;
 use Carbon\CarbonImmutable;
 use Domain\Core\Agents\Models\Agent;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 
 /**
@@ -31,13 +33,18 @@ final readonly class BusyAgentReader
     public function atWorkFor(string $parentId): Collection
     {
         $children = self::childrenOf($parentId);
-        $busyActorIds = $this->openWork->actorIdsWithOpenWork($children->clone()->textsOf('actor_id'));
-        $atWorkIds = array_keys($this->progress->atWorkAmong($children));
+        $actorIds = $children->clone()->textsOf('actor_id');
 
-        return $children->clone()->forActorIds($busyActorIds)->get()
-            ->merge($children->clone()->whereKey($atWorkIds)->get())
-            ->sortBy('id')
-            ->values();
+        if ($actorIds === []) {
+            return new Collection();
+        }
+
+        $busyActorIds = $this->openWork->actorIdsWithOpenWork($actorIds);
+        $atWorkIds = array_keys($this->progress->atWorkAmong($children, new Some($actorIds)));
+
+        return $children->where(static fn (Builder $busy): Builder => $busy
+            ->whereIn('actor_id', $busyActorIds)->orWhereIn('id', $atWorkIds))
+            ->oldest('id')->get();
     }
 
     /**

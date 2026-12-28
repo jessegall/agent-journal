@@ -30,6 +30,7 @@ use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\CopiesRecords;
 use Tests\Support\EngineTestCase;
+use Tests\Support\ToolQueries\SentQueries;
 
 #[TestSubject(ReadOverviewTool::class)]
 final class OverviewOfAllDomainsTest extends EngineTestCase
@@ -138,7 +139,12 @@ final class OverviewOfAllDomainsTest extends EngineTestCase
      */
     private function overviewText(): string
     {
-        return (string) $this->app->make(ReadOverviewTool::class)->handle(new Request())->content();
+        $tool = $this->app->make(ReadOverviewTool::class);
+
+        return $this->app->make(SentQueries::class)->during(
+            ReadOverviewTool::NAME,
+            static fn (): string => (string) $tool->handle(new Request())->content(),
+        );
     }
 
     /**

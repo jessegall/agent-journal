@@ -18,7 +18,8 @@ use Domain\Terminals\Enums\UpdateFailure;
 use Domain\Terminals\Models\TerminalChat;
 
 /**
- * Ends the run of a chat in a terminal, and notifies the parent of a child agent why it could not go on.
+ * Ends the run of a chat in a terminal, and says why its agent could not go on: to the parent that waits for its work, or
+ * else in the chat.
  */
 final readonly class TerminalRunEnder
 {
@@ -41,7 +42,7 @@ final readonly class TerminalRunEnder
     public function end(string $token, string $failure, array $stoppedProcessIds = []): bool
     {
         foreach ($this->runs->findFirst(DriverRunFilters::byToken($token)) as $run) {
-            $this->notifyParent($run, $failure);
+            $this->sayWhy($run, $failure);
 
             $this->endIfOpen($run);
 
@@ -68,17 +69,23 @@ final readonly class TerminalRunEnder
     }
 
     /**
-     * Writes to the parent of a child agent why it could not go on, once for a run and also when its session ended the
-     * run first; nothing for one that ended well, or a chat of a user.
+     * Says why the agent could not go on, once for a run and also when its session ended the run first; nothing for one
+     * that ended well.
      */
-    private function notifyParent(DriverRunContract $run, string $failure): void
+    private function sayWhy(DriverRunContract $run, string $failure): void
     {
         if (Option::fromValue($failure)->isEmpty()) {
             return;
         }
 
         foreach (TerminalChat::query()->forRun($run->id)->option() as $chat) {
-            foreach ($this->assignments->standingWorkOf($chat->inbox_id, $chat->agent_actor_id) as $work) {
+            $standing = $this->assignments->standingWorkOf($chat->inbox_id, $chat->agent_actor_id);
+
+            if ($standing->isEmpty()) {
+                $this->agents->reportFailedStart($chat->agent_actor_id, $chat->inbox_id, $failure);
+            }
+
+            foreach ($standing as $work) {
                 $this->agents->reportStoppedWork(
                     $work->id,
                     $run->id,

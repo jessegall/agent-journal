@@ -1,11 +1,19 @@
 import { useForm } from "@inertiajs/vue3";
-import { computed, onBeforeUnmount, ref, shallowRef, toRef, watch } from "vue";
+import { computed, onBeforeUnmount, ref, shallowReactive, shallowRef, toRef, watch } from "vue";
 import { translate } from "@shared/translate";
 import { store as writeChatMessage } from "@generated/routes/chats/messages";
 import type { ChatMessageEntryData, ChatReplyData } from "@generated/types/chat";
 import { isMessage, isViewerMessage, type ChatEntry } from "../chatEntries";
 import { useConversationHost } from "../conversationHost";
-import { forgetUnsent, keepUnsent, newMessageKey, unsentMessages } from "../outbox";
+import {
+    forgetUnsent,
+    keepUnsent,
+    keepUnsentFiles,
+    newMessageKey,
+    unsentFiles,
+    type UnsentMessage,
+    unsentMessages,
+} from "../outbox";
 import { keepPictures } from "../sentImages";
 import { useLostMessageReport } from "./useLostMessageReport";
 
@@ -58,14 +66,7 @@ const TOO_LARGE_REASON = translate("chat.frontend.exports.conversation.too_large
 const uploading = new Set<string>();
 
 /** Sends one message at a time and keeps the key and revision across retries and reloads. */
-export function useSendQueue({
-    chatKey,
-    entries,
-    changeMessage,
-    editingKey,
-    afterStop,
-    onSend,
-}: SendQueueOptions) {
+export function useSendQueue({ chatKey, entries, changeMessage, editingKey, afterStop, onSend }: SendQueueOptions) {
     const { isWindow, nameOf } = useConversationHost();
     const { reportLost } = useLostMessageReport();
     const form = useForm({
@@ -81,8 +82,10 @@ export function useSendQueue({
     const pendingHere = computed(() => (pending.value?.chat === chatKey() ? pending.value : null));
     const refusedHere = computed(() => refused.value.filter(({ sent }) => sent.chat === chatKey()));
     const waitingHere = computed(() => waiting.value.filter((message) => message.chat === chatKey()));
-    // Of every chat, as a reload of the page loses them all.
-    const holdsUnsent = computed(() => waiting.value.length + refused.value.length > 0 || pending.value !== null);
+    // Of every chat: messages whose files the browser refused to keep, which a reload of the page loses.
+    const lostKeys = shallowReactive(new Set<string>());
+    const losesUnsent = computed(() => lostKeys.size > 0);
+    const isUploading = ref(false);
     const isProcessing = computed(() => form.processing);
     const sentPercentage = computed(() => form.progress?.percentage ?? null);
     const newestViewerMessageId = computed(() => entries().findLast((entry) => entry.isByViewer)?.id);
@@ -145,7 +148,7 @@ export function useSendQueue({
 
         if (waiting.value.some((message) => message.key === key)) {
             waiting.value = waiting.value.map(change);
-            waiting.value.filter((message) => message.key === key).forEach(keep);
+            waiting.value.filter((message) => message.key === key).forEach((message) => keep(message));
         } else if (denied !== undefined) {
             dropRefused(key);
             queueMessage(change(denied));
@@ -185,11 +188,25 @@ export function useSendQueue({
         sendMessage(changed);
     }
 
-    function keep(sent: SentMessage): void {
+    function keep(sent: SentMessage, refusal?: { reason: string | null }): void {
         const hadFiles = sent.files.length > 0;
 
-        // A reload keeps no files, so a message without words leaves nothing to keep.
-        if (!hadFiles || sent.body.trim() !== "") keepUnsent({ ...sent, hadFiles });
+        keepUnsent({ ...sent, hadFiles, refusal });
+
+        if (hadFiles) void keepFilesOf(sent);
+    }
+
+    async function keepFilesOf(sent: SentMessage): Promise<void> {
+        const isKept = await keepUnsentFiles(sent, sent.files);
+        const isUnsent = unsentMessages(sent.chat).some(({ key }) => key === sent.key);
+
+        if (!isUnsent) forget(sent);
+        else if (!isKept) lostKeys.add(sent.key);
+    }
+
+    function forget(sent: SentMessage): void {
+        lostKeys.delete(sent.key);
+        forgetUnsent(sent);
     }
 
     function sendAgain(key: string): void {
@@ -204,7 +221,7 @@ export function useSendQueue({
     function dropRefused(key: string): void {
         const message = refusedMessage(key);
 
-        if (message !== undefined) forgetUnsent(message);
+        if (message !== undefined) forget(message);
 
         refused.value = refused.value.filter(({ sent }) => sent.key !== key);
     }
@@ -214,26 +231,45 @@ export function useSendQueue({
 
         keep(sent);
 
-        if (isAwaited) waiting.value = [...waiting.value, sent];
+        // One that is being changed waits for that, also when the change was opened before a reload.
+        if (isAwaited || sent.key === editingKey()) waiting.value = [...waiting.value, sent];
         else sendMessage(sent);
     }
 
+    /** Goes on with what was not sent before a reload, in the order it was written; files are read back first. */
     function sendUnsent(): void {
-        const known = new Set([
-            sending?.key,
-            ...waiting.value.map(({ key }) => key),
-            ...refused.value.map(({ sent }) => sent.key),
-            ...uploading,
-        ]);
+        const unsent = unsentMessages(chatKey());
 
-        for (const { hadFiles, ...message } of unsentMessages(chatKey())) {
-            if (known.has(message.key)) continue;
+        if (unsent.some(({ hadFiles }) => hadFiles)) void sendWithFiles(unsent);
+        else unsent.forEach((message) => takeUp(message, []));
+    }
 
-            const kept = { ...message, files: [], isKept: true };
+    async function sendWithFiles(unsent: UnsentMessage[]): Promise<void> {
+        const chat = chatKey();
+        const kept = await Promise.all(unsent.map((message) => (message.hadFiles ? unsentFiles(message) : [])));
 
-            if (hadFiles) addRefused(kept, FILES_GONE_REASON);
-            else queueMessage(kept);
-        }
+        if (chatKey() === chat) unsent.forEach((message, index) => takeUp(message, kept[index]));
+    }
+
+    function takeUp({ hadFiles, refusal, ...message }: UnsentMessage, files: File[]): void {
+        if (isKnown(message.key)) return;
+
+        const kept = { ...message, files, isKept: true };
+        const areFilesGone = hadFiles === true && files.length === 0;
+
+        if (areFilesGone && message.body.trim() === "") forget(kept);
+        else if (areFilesGone) addRefused(kept, FILES_GONE_REASON);
+        else if (refusal) addRefused(kept, refusal.reason);
+        else queueMessage(kept);
+    }
+
+    function isKnown(key: string): boolean {
+        return (
+            sending?.key === key ||
+            uploading.has(key) ||
+            waiting.value.some((message) => message.key === key) ||
+            refused.value.some(({ sent }) => sent.key === key)
+        );
     }
 
     function sendNext(): void {
@@ -256,7 +292,10 @@ export function useSendQueue({
         let status: number | null = null;
         const startedAt = Date.now();
 
-        if (sent.files.length > 0) uploading.add(sent.key);
+        if (sent.files.length > 0) {
+            uploading.add(sent.key);
+            isUploading.value = true;
+        }
 
         form.transform(() => valuesOf(sent)).submit(writeChatMessage(sent.chat), {
             only: isWindow ? [nameOf("newestEntries")] : [],
@@ -282,6 +321,7 @@ export function useSendQueue({
             },
             onFinish: () => {
                 uploading.delete(sent.key);
+                isUploading.value = false;
 
                 const duration = Date.now() - startedAt;
                 const hasLongFiles = sent.files.length > 0 && duration >= LONG_SEND;
@@ -293,7 +333,7 @@ export function useSendQueue({
                 isAwaited = false;
 
                 if (hasArrived && last.body !== sent.body) return sendChanged(last);
-                if (hasArrived) forgetUnsent(sent);
+                if (hasArrived) forget(sent);
                 if (hasArrived && sent.chat !== chatKey()) pending.value = null;
                 if (!isSettled) {
                     refuse(last, hasLongFiles ? FILES_LOST_REASON : null);
@@ -353,8 +393,7 @@ export function useSendQueue({
     }
 
     function refuse(sent: SentMessage, reason: string | null): void {
-        // Its files are only in this page, so its words stay stored until the user decides about it.
-        if (sent.files.length === 0) forgetUnsent(sent);
+        keep(sent, { reason });
 
         pending.value = null;
         addRefused(sent, reason);
@@ -383,7 +422,8 @@ export function useSendQueue({
         pendingHere,
         refusedHere,
         waitingHere,
-        holdsUnsent,
+        losesUnsent,
+        isUploading,
         isProcessing,
         sentPercentage,
         send,

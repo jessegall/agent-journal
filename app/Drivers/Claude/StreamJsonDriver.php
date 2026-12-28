@@ -11,6 +11,7 @@ use App\Engine\Drivers\Contracts\DriverListener;
 use App\Engine\Drivers\Contracts\FileWatcher;
 use App\Engine\Drivers\Contracts\LaunchableDriver;
 use App\Engine\Drivers\Contracts\RunningDriver;
+use App\Engine\Drivers\Contracts\WithoutArtifacts;
 use App\Engine\Drivers\Data\DriverMarkData;
 use App\Engine\Drivers\DriverStartOptions;
 use App\Engine\Drivers\Enums\BusyPeriod;
@@ -26,7 +27,7 @@ use Override;
  * Claude in its stream-json mode: one long-running driver that takes user messages as JSON lines on its input and
  * writes its answers as JSON lines.
  */
-final readonly class StreamJsonDriver implements LaunchableDriver
+final readonly class StreamJsonDriver implements LaunchableDriver, WithoutArtifacts
 {
     use CleansUpContainer;
 

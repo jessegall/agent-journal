@@ -6,6 +6,7 @@ namespace Domain\Core\Agents\Dto;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Data\JournalDto;
+use App\Engine\Drivers\Subagents\NativeSubagentData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Core\Agents\Contracts\AgentContract;
@@ -21,13 +22,15 @@ final class AgentStartRequest extends JournalDto
     /**
      * @param  Actor  $actor
      * @param  AgentPlace  $place
-     * @param  NewAgentData|ResumeAgentData  $data
+     * @param  NewAgentData|ResumeAgentData|NativeSubagentData  $data
      * @param  Option<AgentContract>  $existing
+     * @param  Option<AgentContract>  $host  the agent whose program started it
      */
     public function __construct(
         public readonly Actor $actor,
         public readonly AgentPlace $place,
-        public readonly NewAgentData|ResumeAgentData $data,
+        public readonly NewAgentData|ResumeAgentData|NativeSubagentData $data,
         public readonly Option $existing = new None(),
+        public readonly Option $host = new None(),
     ) {}
 }

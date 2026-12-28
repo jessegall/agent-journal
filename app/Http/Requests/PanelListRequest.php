@@ -24,6 +24,16 @@ final class PanelListRequest extends FormRequest
     public const string PAGE_COUNTS = 'Journal-Panel-List-Pages';
 
     /**
+     * The header that holds how many items the panel shows by the key of the group, as JSON.
+     */
+    public const string SHOWN_COUNTS = 'Journal-Panel-List-Shown';
+
+    /**
+     * The most items of a group a read brings because the panel shows them.
+     */
+    private const int SHOWN_LIMIT = 100;
+
+    /**
      * The header that holds the version of each item the panel holds by its key, as JSON.
      */
     public const string HELD_VERSIONS = 'Journal-Panel-List-Held';
@@ -71,6 +81,15 @@ final class PanelListRequest extends FormRequest
     public function pageCountOf(string $group): int
     {
         return max(1, (int) $this->jsonHeader(self::PAGE_COUNTS)->get($group));
+    }
+
+    /**
+     * How many items of the group the panel shows, also those that joined it since it was read; at most as many as a read
+     * brings.
+     */
+    public function shownCountOf(string $group): int
+    {
+        return min(self::SHOWN_LIMIT, (int) $this->jsonHeader(self::SHOWN_COUNTS)->get($group));
     }
 
     /**

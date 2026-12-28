@@ -134,6 +134,8 @@ return [
 
     'chat_start_refused.unknown_choice' => 'This journal has no choice of a :choice now.',
     'chat_start_refused.unknown_project' => 'No project with this id is ready to work in, so no chat was started. Take the id from projects_index, or leave the project out for a chat without one. A project that was just created needs a moment before its files are ready.',
+    'chat_start_refused.chat_gone' => 'This request started a chat before, and that chat is gone.',
+    'chat_start_refused.key_reused' => 'This key started a chat with other choices before. Use a new key for another chat.',
     'chat_start_refused.machines_unavailable' => 'Connected machines are unavailable.',
     'chat_start_refused.machine_needs_project' => 'Choose a project and open its repository to start on a machine.',
     'chat_start_refused.without_held_account' => 'The new agent needs a :provider account in the journal: yours is the sign-in on the user\'s own machine. Ask the user to add one on the Accounts page.',
@@ -535,6 +537,7 @@ return [
     'mcp.tools.start_chat.description' => 'Starts a new chat between your user and a new agent, with your first message in it. Use it when the user asks for one, or for separate work they will follow themselves. You take no part in it: the new agent answers the user.',
     'mcp.tools.start_chat.done' => 'Started a chat',
     'mcp.tools.start_chat.effort.description' => 'How hard the new agent thinks, such as medium; as hard as you when left out.',
+    'mcp.tools.start_chat.key.description' => 'A key of up to 120 characters that names this chat, so calling again with it gives back the first one. Use a new key for a new chat.',
     'mcp.tools.start_chat.message.description' => 'What the new agent is to do. It knows only what you write here.',
     'mcp.tools.start_chat.model.description' => 'The model of the new agent; yours when left out.',
     'mcp.tools.start_chat.profile.description' => 'The id of the profile it works by, from profiles_index. Its image gives the programs, and only an agent with a profile reaches the Docker of its project. Its model and effort are used unless you name others.',

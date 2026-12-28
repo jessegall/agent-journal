@@ -48,9 +48,12 @@ final readonly class ChatPinReader
     public function pinnedRecordsIn(string $inboxId): array
     {
         $records = [];
+        $destinations = ChatPin::query()->inInbox($inboxId)->textsOf('destination');
 
-        foreach (ChatPin::query()->inInbox($inboxId)->get() as $pin) {
-            foreach ($pin->opened()->reference() as $record) {
+        foreach ($destinations as $text) {
+            $destination = new PinDestination($text);
+
+            foreach ($destination->reference() as $record) {
                 $records[] = $record;
             }
         }

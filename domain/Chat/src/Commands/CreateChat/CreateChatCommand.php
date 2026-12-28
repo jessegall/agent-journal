@@ -14,14 +14,14 @@ use Domain\Chat\Commands\ChatCommand;
 use Domain\Chat\Contracts\NewAgentSetup;
 use Domain\Chat\Data\CreateChatData;
 use Domain\Chat\Data\FirstMessageData;
+use Domain\Chat\Data\StartedChatData;
 use Domain\Core\Agents\Contracts\AgentPlace;
-use Domain\Core\Agents\Data\StartedConversationData;
 
 /**
  * Creates a chat: a new agent on the chosen account, model, effort and project, and an inbox between the actor and
  * that agent.
  *
- * @extends ChatCommand<StartedConversationData>
+ * @extends ChatCommand<StartedChatData>
  */
 #[Atomic]
 final readonly class CreateChatCommand extends ChatCommand
@@ -37,6 +37,8 @@ final readonly class CreateChatCommand extends ChatCommand
      * @param  Option<string>  $machine
      * @param  Option<string>  $sourceInbox
      * @param  Option<AgentPlace>  $place  where the agent runs; none for the server of the journal
+     * @param  Option<string>  $requestKey  the key under which the same request gives the same chat; none for one that
+     *                                      always starts a chat
      */
     public function __construct(
         #[Target(Account::class)]
@@ -50,5 +52,6 @@ final readonly class CreateChatCommand extends ChatCommand
         public Option $machine = new None(),
         public Option $sourceInbox = new None(),
         public Option $place = new None(),
+        public Option $requestKey = new None(),
     ) {}
 }
