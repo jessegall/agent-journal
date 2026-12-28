@@ -8,6 +8,7 @@ use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Attributes\RunEvery;
 use App\Engine\Shell\Commands\CreateJournalProcess\CreateJournalProcessCommand;
 use Carbon\CarbonImmutable;
+use Domain\Plugins\Commands\FailPluginCheck\FailPluginCheckCommand;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginCheckRun;
 use Domain\Plugins\Support\CheckLine;
@@ -18,7 +19,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 /**
  * Sends each run whose worker's claim ran out to the queue again, so a lost worker never leaves a run running, and gives
  * each queued run what it lacks: the files of a linked folder once a machine is connected, its process, or the start of
- * that process.
+ * that process. A run three workers in a row lost ends as failed.
  */
 #[RunEvery(1)]
 final class RecoverPluginCheckRuns implements ShouldQueue
@@ -50,7 +51,7 @@ final class RecoverPluginCheckRuns implements ShouldQueue
             ->get();
 
         foreach ($lost as $run) {
-            dispatch(new RunPluginCheck($run->plugin_id, $run->id));
+            self::send($run->isGivenUp() ? self::endOf($run) : new RunPluginCheck($run->plugin_id, $run->id), $commands);
         }
 
         foreach ($queued as $run) {
@@ -63,17 +64,25 @@ final class RecoverPluginCheckRuns implements ShouldQueue
     }
 
     /**
+     * Ends a run as failed that worker after worker lost.
+     */
+    private static function endOf(PluginCheckRun $run): FailPluginCheckCommand
+    {
+        return new FailPluginCheckCommand($run->plugin_id, $run->id, $run->claim, PluginCheckRun::CHECKER_FAILED);
+    }
+
+    /**
      * Sends the step to the worker, or to the line of processes.
      */
-    private static function send(CreateJournalProcessCommand|RunPluginCheck $step, CommandBus $commands): void
-    {
-        if ($step instanceof RunPluginCheck) {
-            dispatch($step);
-
-            return;
-        }
-
-        $commands->dispatch($step);
+    private static function send(
+        CreateJournalProcessCommand|FailPluginCheckCommand|RunPluginCheck $step,
+        CommandBus $commands,
+    ): void {
+        match (true) {
+            $step instanceof RunPluginCheck => dispatch($step),
+            $step instanceof FailPluginCheckCommand => $commands->dispatch($step),
+            default => $commands->dispatch($step),
+        };
     }
 
     /**

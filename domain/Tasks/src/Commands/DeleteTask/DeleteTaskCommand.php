@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Commands\DeleteTask;
 
+use App\Engine\Bus\Attributes\DeletesWork;
 use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
@@ -18,6 +19,7 @@ use Domain\Tasks\Models\Task;
  *
  * @extends TaskCommand<null>
  */
+#[DeletesWork(Task::class)]
 #[PageCommand(PageAccess::Everyone, PageOutcome::List)]
 final readonly class DeleteTaskCommand extends TaskCommand implements AuthenticatedCommand
 {

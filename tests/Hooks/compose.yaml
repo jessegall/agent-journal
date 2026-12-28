@@ -1,6 +1,6 @@
 # A second journal on this machine for the trials of the hooks: the app as it runs elsewhere, with a database, a Redis
 # and a front door of its own, and nothing of the journal beside it. Started and stopped by the scripts in this folder.
-name: journal-hooks
+name: ${JOURNAL_NAME:-journal-hooks}
 
 x-app: &app
     restart: unless-stopped
@@ -14,6 +14,8 @@ x-app: &app
     volumes:
         - ${HOOKS_SOURCE}:/app
         - uploads:/srv/journal
+        # The folder of the machine the journal may read, as on the computer of a user; nothing unless a trial names it.
+        - ${BRIDGE_FOLDER:-/dev/null}:/srv/journal/host:ro
     depends_on:
         postgres:
             condition: service_healthy

@@ -107,7 +107,7 @@ restart_docker() {
     write_resize "$updates" running docker "$4" "$5" "$6"
     {
         printf 'Docker gets %s MB\n' "$3"
-        orbctl config set memory_mib "$3" && orbctl stop && orbctl start
+        orbctl config set memory_mib "$3" && orbctl stop && start_orbstack "$(command -v orbctl)"
     } >> "$updates/docker-resize.log" 2>&1 || return 1
     write_resize "$updates" running journal "$4" "$5" "$6"
     wait_for docker info || return 1

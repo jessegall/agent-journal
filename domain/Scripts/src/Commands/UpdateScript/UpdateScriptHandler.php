@@ -33,9 +33,10 @@ final readonly class UpdateScriptHandler extends CommandHandler
     ): Generator {
         $access = new ScriptAccess($command->baseSource);
 
-        $script->updateWith($actor, $access, $data);
-
+        // Before the event of the change, which has others read the scripts.
         yield new RaiseCompiledScriptsVersion();
+
+        $script->updateWith($actor, $access, $data);
 
         return $script;
     }

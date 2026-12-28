@@ -26,6 +26,11 @@ final class MinuteRecorder
     ];
 
     /**
+     * The headers of a browser that say which values of a page it loads again.
+     */
+    private const string PAGE_HEADERS = 'X-Inertia';
+
+    /**
      * @param  string  $chats  the folder with the folders of all runs
      * @param  Carbon  $from
      * @param  int  $seconds
@@ -41,7 +46,7 @@ final class MinuteRecorder
      *
      * @param  array<string, string>  $actors  the actor of each run, by the id of the run
      * @param  string  $doorLog  the path of the log
-     * @return array{seconds: int, agents: list<array<string, mixed>>, machine: list<array<string, mixed>>}
+     * @return array<string, mixed>
      */
     public function record(array $actors, string $doorLog): array
     {
@@ -65,6 +70,7 @@ final class MinuteRecorder
             'seconds' => $this->seconds,
             'agents' => array_values($agents),
             'machine' => $this->sentByMachines($doorLog),
+            'pages' => $this->openedPages($doorLog),
         ];
     }
 
@@ -166,10 +172,59 @@ final class MinuteRecorder
     {
         $sent = [];
 
+        foreach ($this->requestsIn($doorLog, self::MACHINE_PATHS) as [$at, $entry]) {
+            $sent[] = [
+                'at' => $at,
+                'method' => $entry['request']['method'],
+                'path' => $entry['request']['uri'],
+                'length' => $entry['bytes_read'],
+            ];
+        }
+
+        return $sent;
+    }
+
+    /**
+     * What the browser of the user loaded of the chats that were open, each with its moment and the values it asked for.
+     *
+     * @return list<array{at: int, path: string, headers: array<string, string>}>
+     */
+    private function openedPages(string $doorLog): array
+    {
+        $opened = [];
+
+        foreach ($this->requestsIn($doorLog, ['/chats/']) as [$at, $entry]) {
+            $headers = array_filter(
+                $entry['request']['headers'],
+                static fn (string $name): bool => Str::startsWith($name, self::PAGE_HEADERS),
+                ARRAY_FILTER_USE_KEY,
+            );
+
+            if ($entry['request']['method'] === 'GET') {
+                $opened[] = [
+                    'at' => $at,
+                    'path' => $entry['request']['uri'],
+                    'headers' => array_map(static fn (array $values): string => $values[0], $headers),
+                ];
+            }
+        }
+
+        return $opened;
+    }
+
+    /**
+     * The requests within the recording whose address starts with one of these, each after the moment it was sent.
+     *
+     * @param  string  $doorLog
+     * @param  list<string>  $paths
+     * @return iterable<array{int, array<string, mixed>}>
+     */
+    private function requestsIn(string $doorLog, array $paths): iterable
+    {
         foreach (File::lines($doorLog) as $line) {
             $entry = json_decode('{"request"'.Str::after($line, '{"request"'), true);
 
-            if (! is_array($entry) || ! Str::startsWith($entry['request']['uri'], self::MACHINE_PATHS)) {
+            if (! is_array($entry) || ! Str::startsWith($entry['request']['uri'], $paths)) {
                 continue;
             }
 
@@ -177,16 +232,9 @@ final class MinuteRecorder
             $at = $this->momentOf(str_replace('/', '-', substr($line, 0, 23)).'Z') - (int) ($entry['duration'] * 1000);
 
             if ($at >= 0 && $at < $this->seconds * 1000) {
-                $sent[] = [
-                    'at' => $at,
-                    'method' => $entry['request']['method'],
-                    'path' => $entry['request']['uri'],
-                    'length' => $entry['bytes_read'],
-                ];
+                yield [$at, $entry];
             }
         }
-
-        return $sent;
     }
 
     /**

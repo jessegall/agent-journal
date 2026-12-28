@@ -89,6 +89,14 @@ final class FolderWorkData extends JournalData
     }
 
     /**
+     * The command once nobody waits for it any more: one that did not start is never run, one that runs goes on.
+     */
+    public function withdrawn(): self
+    {
+        return $this->status->is(FolderWorkStatus::Waiting) ? $this->stopped() : $this;
+    }
+
+    /**
      * Whether nothing more happens to it.
      */
     public function isOver(): bool

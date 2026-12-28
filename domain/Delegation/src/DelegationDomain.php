@@ -19,6 +19,7 @@ use Domain\Delegation\Commands\DispatchAgent\DispatchAgentCommand;
 use Domain\Delegation\Instructions\StartedAgentInstructionFilter;
 use Domain\Delegation\Marks\StartedAgentMark;
 use Domain\Delegation\Mcp\Tools\DispatchAgentTool;
+use Domain\Delegation\Mcp\Tools\DispatchManyAgentsTool;
 use Domain\Delegation\States\DelegationRootState;
 use Domain\Delegation\States\StartChildState;
 use Domain\Profiles\ProfilesDomain;
@@ -31,7 +32,7 @@ use Override;
  */
 #[Registers(
     commands: [DispatchAgentCommand::class],
-    tools: [DispatchAgentTool::class],
+    tools: [DispatchAgentTool::class, DispatchManyAgentsTool::class],
     states: [DelegationRootState::class, StartChildState::class],
     extensions: [
         StartedAgentInstructionFilter::class,

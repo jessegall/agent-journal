@@ -10,6 +10,8 @@ set -eu
 . "$(dirname "$0")/lib/cluster-updates.sh"
 . "$(dirname "$0")/lib/github-key.sh"
 . "$(dirname "$0")/lib/docker-memory.sh"
+. "$(dirname "$0")/lib/docker-start.sh"
+. "$(dirname "$0")/lib/docker-priority.sh"
 . "$(dirname "$0")/lib/service-report.sh"
 . "$(dirname "$0")/lib/found-sign-ins.sh"
 . "$(dirname "$0")/lib/machine-network.sh"
@@ -53,6 +55,7 @@ run_round() {
     [ "$newest" = "$known" ] || notify_update "$folder"
     write_services "$folder" "$updates"
     divide_memory "$folder" "$updates"
+    report_docker_priority "$updates"
     write_docker_alone "$folder" "$updates"
     write_sign_ins "$folder" "$updates"
     if runs_in_cluster "$folder"; then

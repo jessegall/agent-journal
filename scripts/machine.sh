@@ -5,6 +5,8 @@
 set -eu
 
 . "$(dirname "$0")/lib/docker-memory.sh"
+. "$(dirname "$0")/lib/docker-start.sh"
+. "$(dirname "$0")/lib/docker-priority.sh"
 . "$(dirname "$0")/lib/service-report.sh"
 . "$(dirname "$0")/lib/found-sign-ins.sh"
 . "$(dirname "$0")/lib/machine-network.sh"
@@ -21,6 +23,7 @@ main() {
     digest=$(print_script_digest "$scripts")
     while :; do
         divide_memory "$1" "$2"
+        report_docker_priority "$2"
         if [ $((round % ROUNDS_PER_REPORT)) -eq 0 ]; then
             write_service_report "$1" "$2"
             write_found_sign_ins "$1" "$2" || :

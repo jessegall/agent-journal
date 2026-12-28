@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Actions;
 
+use App\Engine\Actors\ActorResolver;
 use App\Engine\Actors\Contracts\Actor;
+use App\Http\Support\WaitingRequests;
 use App\Mcp\JournalServer;
 use Domain\Integrations\Actions\ActionCaller;
 use Domain\Integrations\Commands\DeleteIntegrationAccount\DeleteIntegrationAccountCommand;
@@ -65,6 +67,41 @@ final class ActionCallerTest extends EngineTestCase
         $this->assertSame(1, IntegrationCall::query()->count());
     }
 
+    public function test_a_call_is_not_sent_while_as_many_wait_as_may_and_goes_out_once_after_it(): void
+    {
+        [$agent, $account] = $this->reader();
+        $forecast = $this->nameOf($account, 'forecast');
+        $waiting = $this->app->make(WaitingRequests::class);
+
+        Http::fake(['api.weather.example/*' => Http::response(['sky' => 'clear'])]);
+
+        $waiting->run(fn () => $waiting->run(
+            fn () => $this->readAs($agent, $forecast)->assertHasErrors([ActionRefused::busy()->getMessage()]),
+        ));
+
+        Http::assertNothingSent();
+
+        $this->readAs($agent, $forecast)->assertHasNoErrors()->assertSee('clear');
+
+        Http::assertSentCount(1);
+    }
+
+    public function test_a_call_reads_no_more_when_the_owner_connects_more_services(): void
+    {
+        [$agent, $account] = $this->reader();
+        $forecast = $this->nameOf($account, 'forecast');
+
+        Http::fake(['api.weather.example/*' => Http::response(['sky' => 'clear'])]);
+
+        $queriesOfOne = $this->queriesOfCall($agent, $forecast);
+
+        foreach (range(1, 3) as $_) {
+            $this->weatherAccount($this->app->make(ActorResolver::class)->actorOf($account->owner_actor_id));
+        }
+
+        $this->assertLessThanOrEqual($queriesOfOne, $this->queriesOfCall($agent, $forecast));
+    }
+
     public function test_the_same_change_again_is_the_same_one_and_another_waits_for_it(): void
     {
         $this->startChat();
@@ -79,6 +116,21 @@ final class ActionCallerTest extends EngineTestCase
         ]);
 
         $this->assertSame(1, IntegrationChange::query()->count());
+    }
+
+    /**
+     * How many queries one call of the action takes.
+     */
+    private function queriesOfCall(Actor $agent, string $action): int
+    {
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+
+        $this->readAs($agent, $action)->assertHasNoErrors();
+
+        DB::disableQueryLog();
+
+        return count(DB::getQueryLog());
     }
 
     /**

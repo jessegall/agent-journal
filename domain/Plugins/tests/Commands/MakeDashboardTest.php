@@ -32,7 +32,7 @@ final class MakeDashboardTest extends PluginPageTestCase
         $jobs = Queue::pushed(RunDashboard::class);
 
         $this->assertCount(2, $jobs);
-        $this->assertSame('long', $jobs->first()->connection);
+        $this->assertSame('checks', $jobs->first()->connection);
 
         foreach ($jobs as $job) {
             $this->app->call([$job, 'handle']);

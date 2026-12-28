@@ -120,7 +120,9 @@ start_command() {
     set +m
 }
 
+# Runs the command as the first of a new process group, behind the programs of the user: run_in_group <command...>
 run_in_group() {
+    set -- sh "$BUNDLE/give-way.sh" "$@"
     ! command -v setsid > /dev/null 2>&1 || exec setsid "$@"
     exec "$@"
 }

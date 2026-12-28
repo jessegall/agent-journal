@@ -185,6 +185,69 @@
                 "model",
                 "effort"
             ]
+        },
+        "agents_dispatch_many": {
+            "type": "object",
+            "properties": {
+                "started": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "role": {
+                                "type": "string"
+                            },
+                            "agentId": {
+                                "type": "string",
+                                "examples": [
+                                    "01J…"
+                                ]
+                            },
+                            "name": {
+                                "type": "string"
+                            },
+                            "inboxId": {
+                                "type": "string",
+                                "examples": [
+                                    "01J…"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "role",
+                            "agentId",
+                            "name",
+                            "inboxId"
+                        ]
+                    }
+                },
+                "refused": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "place": {
+                                "type": "integer"
+                            },
+                            "role": {
+                                "type": "string"
+                            },
+                            "reason": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "place",
+                            "role",
+                            "reason"
+                        ]
+                    }
+                }
+            },
+            "required": [
+                "started",
+                "refused"
+            ]
         }
     }
 }

@@ -40,7 +40,7 @@ final class ChatPinsDataResolverOfDomainsTest extends EngineTestCase
             ->where('pins.0.source', 'preview.example.com')
             ->where('pins.0.href', 'https://preview.example.com/booking')
             ->where('pins.0.authorName', __('chat.pin.you'))
-            ->where('pins.1.href', url("/chats/{$chatId}/tasks/{$taskId}"))
+            ->where('pins.1.href', "/chats/{$chatId}/tasks/{$taskId}")
             ->where('pins.2.href', url("/chats/{$chatId}?message={$message->id}")));
     }
 

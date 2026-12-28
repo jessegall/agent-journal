@@ -37,6 +37,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Query;
+use Illuminate\Database\Query\Expression;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Override;
@@ -74,6 +75,7 @@ use Override;
  * @property array<array-key, mixed>|null $gone
  * @property RunReach $reach
  * @property ClearableOption<WaitReason> $waits_for
+ * @property int $claims
  * @property-read Collection<int, PluginFinding> $findings
  * @property-read PluginRelease $release
  * @property-read Plugin $root
@@ -120,6 +122,16 @@ final class PluginCheckRun extends ChildModel implements Prunable
     public const string GRANT_CHANGED = 'grant-changed';
 
     /**
+     * The reason of a run whose checker broke off, or that no worker brought to an end.
+     */
+    public const string CHECKER_FAILED = 'checker-failed';
+
+    /**
+     * How often a worker may take a run whose worker before it was lost.
+     */
+    private const int MOST_CLAIMS = 3;
+
+    /**
      * Why a search ended without folders.
      */
     public const string NO_FOLDERS = 'no-folders';
@@ -148,14 +160,15 @@ final class PluginCheckRun extends ChildModel implements Prunable
         'files_checked' => 0,
         'files_total' => 0,
         'findings_count' => 0,
+        'claims' => 0,
     ];
 
     /**
-     * What the check looked at is internal to the domain.
+     * What the check looked at, and how often a worker took it, is internal to the domain.
      *
      * @var list<string>
      */
-    protected $hidden = ['scope', 'gone', 'reach'];
+    protected $hidden = ['scope', 'gone', 'reach', 'claims'];
 
     /**
      * @return array<string, string>
@@ -170,6 +183,7 @@ final class PluginCheckRun extends ChildModel implements Prunable
             'checkout_id' => ClearableOption::class,
             'grant_revision' => 'integer',
             'claimed_until' => 'immutable_datetime',
+            'claims' => 'integer',
             'started_at' => 'immutable_datetime',
             'files_checked' => 'integer',
             'files_total' => 'integer',
@@ -292,6 +306,7 @@ final class PluginCheckRun extends ChildModel implements Prunable
                 'waits_for' => null,
                 'claim' => $claim,
                 'claimed_until' => $now->addSeconds($seconds),
+                'claims' => new Expression('claims + 1'),
                 'started_at' => $now,
                 'files_checked' => 0,
                 'files_total' => 0,
@@ -450,6 +465,14 @@ final class PluginCheckRun extends ChildModel implements Prunable
     public function isWaitingForFolder(): bool
     {
         return $this->state->is(CheckRunState::Queued) && $this->checkout_id->isEmpty();
+    }
+
+    /**
+     * Whether worker after worker lost the run, so no other takes it.
+     */
+    public function isGivenUp(): bool
+    {
+        return $this->claims >= self::MOST_CLAIMS;
     }
 
     /**

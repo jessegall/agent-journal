@@ -135,7 +135,7 @@ final class UnusedVolume extends RootModel implements ListedRecord
      */
     public static function recordSizes(array $sizes): void
     {
-        foreach (self::query()->withoutSize()->get() as $volume) {
+        foreach (self::query()->withoutSize()->inPartsById() as $volume) {
             foreach (Option::fromArraysValue($sizes, $volume->name) as $bytes) {
                 $volume->size_bytes = new Some($bytes);
 

@@ -162,7 +162,7 @@ final class PluginCheckRunTest extends EngineTestCase
         $this->dispatch(new RevokePluginReleaseCommand($run->plugin_id, $run->release_id));
 
         $this->assertFalse($this->seedAsCommand(fn (): bool => $run->endWith($claim, $this->snapshot(), new CheckReport(CheckRunState::Findings, [], CheckCoverageData::from([])))));
-        $this->assertSame(CheckRunState::Running, $run->fresh()->state);
+        $this->assertSame(CheckRunState::Cancelled, $run->fresh()->state);
         $this->assertSame(0, $run->fresh()->findings_count);
         $this->assertDatabaseCount('plugin_findings', 0);
     }

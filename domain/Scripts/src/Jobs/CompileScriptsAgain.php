@@ -13,7 +13,6 @@ use App\Engine\Domains\Attributes\RunEvery;
 use App\Engine\Options\Option;
 use Domain\Scripts\Commands\CompileScript\CompileScriptCommand;
 use Domain\Scripts\Contracts\ScriptRecipient;
-use Domain\Scripts\Data\CompiledScriptData;
 use Domain\Scripts\Dto\ScriptVocabulary;
 use Domain\Scripts\Language\ScriptRegistry;
 use Domain\Scripts\Models\Script;
@@ -63,15 +62,13 @@ final class CompileScriptsAgain implements ShouldQueue
     }
 
     /**
-     * Whether the words the script misses differ from those it keeps, or its newest version has no compiled script.
+     * Whether the words the running version misses differ from those the script keeps, or it has no compiled script.
      */
     private static function hasChanged(Script $script, ScriptVocabulary $vocabulary): bool
     {
-        $newest = Option::fromValue($script->newestRevision);
-        $compiled = $newest->flatMap(static fn ($revision): Option => $revision->compiled);
-        $missing = $compiled->map(static fn (CompiledScriptData $found): array => $vocabulary->missingOf($found->uses));
-
-        return $missing->map(static fn (array $found): bool => $found !== $script->missing)->getOrElse(true);
+        return $script->missingFrom($vocabulary)
+            ->map(static fn (array $found): bool => $found !== $script->missing)
+            ->getOrElse(true);
     }
 
     /**
@@ -108,7 +105,7 @@ final class CompileScriptsAgain implements ShouldQueue
      */
     private static function changedScripts(ScriptVocabulary $vocabulary): Collection
     {
-        return Script::query()->with('newestRevision')->newestFirst()->inParts()
+        return Script::query()->with(['newestRevision', 'approvedRevision'])->newestFirst()->inParts()
             ->filter(self::hasChanged(?, $vocabulary))
             ->collect();
     }

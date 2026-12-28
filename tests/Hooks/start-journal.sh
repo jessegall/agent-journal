@@ -27,7 +27,7 @@ main() {
 stop_journal() {
     [ -d "$1" ] || return 0
     HOOKS_SOURCE=$1 docker compose --file "$COMPOSE" down --volumes --remove-orphans --timeout 5 2> /dev/null || :
-    case "$1" in */journal-hooks) rm -rf "$1" ;; esac
+    case "$1" in */journal-hooks | */journal-trial/agent-journal-6) rm -rf "$1" ;; esac
 }
 
 # The files of the commit, with the libraries of the checkout and the page files built there: copy_checkout <checkout> <folder>
@@ -70,8 +70,8 @@ copy_tables() {
 }
 
 write_settings() {
-    sed -e "s|^APP_KEY=.*|APP_KEY=base64:$(head -c 32 /dev/urandom | base64)|" -e 's|^APP_ENV=.*|APP_ENV=production|' \
-        -e 's|^APP_DEBUG=.*|APP_DEBUG=false|' -e 's|^DB_HOST=.*|DB_HOST=postgres|' -e 's|^DB_DATABASE=.*|DB_DATABASE=journal|' \
+    sed -e "s|^APP_KEY=.*|APP_KEY=base64:$(head -c 32 /dev/urandom | base64)|" -e "s|^APP_ENV=.*|APP_ENV=${JOURNAL_ENVIRONMENT:-production}|" \
+        -e "s|^APP_DEBUG=.*|APP_DEBUG=$([ "${JOURNAL_ENVIRONMENT:-production}" = local ] && echo true || echo false)|" -e 's|^DB_HOST=.*|DB_HOST=postgres|' -e 's|^DB_DATABASE=.*|DB_DATABASE=journal|' \
         -e 's|^DB_USERNAME=.*|DB_USERNAME=journal|' -e 's|^DB_PASSWORD=.*|DB_PASSWORD=|' -e 's|^REDIS_HOST=.*|REDIS_HOST=redis|' \
         -e 's|^REVERB_HOST=.*|REVERB_HOST=reverb|' -e 's|^\(REVERB_APP_[A-Z]*\)=.*|\1=hooks|' "$1/.env.example" > "$1/.env"
 }

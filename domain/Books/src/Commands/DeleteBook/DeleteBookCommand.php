@@ -6,6 +6,7 @@ namespace Domain\Books\Commands\DeleteBook;
 
 use App\Authorization\Authorize;
 use App\Authorization\Policy;
+use App\Engine\Bus\Attributes\DeletesWork;
 use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Enums\PageOutcome;
@@ -17,6 +18,7 @@ use Domain\Books\Models\Book;
  *
  * @extends BookCommand<null>
  */
+#[DeletesWork(Book::class)]
 #[Policy(Book::class, Authorize::Delete)]
 #[PageCommand(outcome: PageOutcome::List)]
 final readonly class DeleteBookCommand extends BookCommand

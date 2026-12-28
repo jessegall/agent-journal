@@ -6,6 +6,7 @@ namespace Domain\Documents\Commands\DeleteDocument;
 
 use App\Authorization\Authorize;
 use App\Authorization\Policy;
+use App\Engine\Bus\Attributes\DeletesWork;
 use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Enums\PageOutcome;
@@ -17,6 +18,7 @@ use Domain\Documents\Models\Document;
  *
  * @extends DocumentCommand<null>
  */
+#[DeletesWork(Document::class)]
 #[PageCommand(outcome: PageOutcome::List)]
 #[Policy(Document::class, Authorize::Delete)]
 final readonly class DeleteDocumentCommand extends DocumentCommand

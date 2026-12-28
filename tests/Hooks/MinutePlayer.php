@@ -5,19 +5,24 @@ declare(strict_types=1);
 namespace Tests\Hooks;
 
 use App\Engine\Actors\CurrentActor;
-use App\Models\User;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Http\Controllers\Hooks\HookController;
+use App\Http\Middleware\InertiaMiddleware;
+use App\Models\User;
 use GuzzleHttp\Handler\CurlMultiHandler;
 use GuzzleHttp\Promise\Create;
 use GuzzleHttp\Promise\Each;
 use GuzzleHttp\Promise\PromiseInterface;
+use Illuminate\Contracts\Auth\StatefulGuard;
+use Illuminate\Cookie\CookieValuePrefix;
+use Illuminate\Encryption\Encrypter;
 use Illuminate\Http\Client\Factory;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
+use Illuminate\Session\SessionManager;
 use Illuminate\Support\Str;
 
 /**
@@ -84,6 +89,9 @@ final class MinutePlayer
         private readonly CommandBus $commands,
         private readonly CurrentActor $current,
         private readonly Factory $http,
+        private readonly SessionManager $sessions,
+        private readonly StatefulGuard $guard,
+        private readonly Encrypter $encrypter,
     ) {
         $this->transfer = new CurlMultiHandler();
     }
@@ -91,14 +99,16 @@ final class MinutePlayer
     /**
      * Plays the recording and gives the milliseconds of each kind of request, and the answers that were refusals.
      *
-     * @param  array{seconds: int, agents: list<array<string, mixed>>, machine: list<array<string, mixed>>}  $recording
+     * @param  array<string, mixed>  $recording
      * @return array{waits: array<string, list<int>>, refusals: array<string, int>}
      */
     public function play(array $recording): array
     {
         $this->seconds = $recording['seconds'];
 
-        $this->current->actAs(User::query()->oldest()->firstOrFail());
+        $user = User::query()->oldest()->firstOrFail();
+
+        $this->current->actAs($user);
 
         $tokens = array_map(fn (array $agent): string => $this->openRunOf($agent['actor']), $recording['agents']);
 
@@ -108,11 +118,14 @@ final class MinutePlayer
 
         ksort($this->tokens);
 
+        $cookie = $this->signIn($user);
+
         $this->startedAt = microtime(true);
 
         $played = [
             ...array_map($this->playAgent(...), $recording['agents'], $tokens),
             ...array_map($this->sendOfMachine(...), $recording['machine'], array_keys($recording['machine'])),
+            ...array_map(fn (array $page): PromiseInterface => $this->openChat($page, $cookie), $recording['pages'] ?? []),
             ...array_map($this->askPage(...), range(0, $this->seconds * 1000 - 1, self::BETWEEN_PAGES)),
         ];
 
@@ -393,6 +406,40 @@ final class MinutePlayer
     private function askPage(int $at): PromiseInterface
     {
         return $this->send('page     /login', $this->http->createPendingRequest(), '/login', $at, 'GET');
+    }
+
+    /**
+     * Loads the values of an open chat again that the browser of the user asked for at that moment.
+     *
+     * @param  array{at: int, path: string, headers: array<string, string>}  $page
+     */
+    private function openChat(array $page, string $cookie): PromiseInterface
+    {
+        $request = $this->http->createPendingRequest()->withHeaders([
+            ...$page['headers'],
+            'X-Inertia-Version' => (string) app(InertiaMiddleware::class)->version(request()),
+            'Cookie' => $cookie,
+        ]);
+
+        return $this->send('page     an open chat', $request, $page['path'], $page['at'], 'GET');
+    }
+
+    /**
+     * Signs the user in as a browser would and gives the cookie of that session.
+     */
+    private function signIn(User $user): string
+    {
+        $session = $this->sessions->driver();
+
+        $session->start();
+        $session->put($this->guard->getName(), $user->getAuthIdentifier());
+        $session->put('password_hash_web', $this->guard->hashPasswordForCookie($user->getAuthPassword()));
+        $session->save();
+
+        $name = $session->getName();
+        $value = CookieValuePrefix::create($name, $this->encrypter->getKey()).$session->getId();
+
+        return $name.'='.rawurlencode($this->encrypter->encrypt($value, false));
     }
 
     private function as(string $token): PendingRequest

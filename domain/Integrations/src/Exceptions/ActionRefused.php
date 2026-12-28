@@ -98,6 +98,14 @@ final class ActionRefused extends DomainRefusal
     }
 
     /**
+     * A call that was not sent, as so many others wait for an answer already.
+     */
+    public static function busy(): self
+    {
+        return new self('action.busy', __('integrations.action_refused.busy'));
+    }
+
+    /**
      * A service that wants the journal to wait.
      */
     public static function throttled(): self

@@ -3,7 +3,7 @@ position: 1250
 ---
 # Tunnels
 
-A journal on your own machine has no address on the internet. A tunnel gives it one for invites and shared chats. The owner can also enable requests from [connected machines](help:journal-connect). Use the journal’s usual address for its web pages.
+A journal on your own machine has no address on the internet. A tunnel gives it one for invites and shared chats. The owner can also enable requests from [connected machines](help:terminals/journal-connect). Use the journal’s usual address for its web pages.
 
 ## Which service?
 

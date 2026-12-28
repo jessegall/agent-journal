@@ -34,9 +34,8 @@ final class QueryRecorderTest extends EngineTestCase
 
         $this->get(route('setup.accounts'))->assertOk();
 
-        [$record] = $this->written();
+        $record = $this->writtenFor('setup.accounts');
 
-        $this->assertSame('setup.accounts', $record->message);
         $this->assertSame('request', $record->context['type']);
         $this->assertGreaterThan(0, $record->context['queries']);
         $this->assertMatchesRegularExpression('~^(app|domain)/.+\.php:\d+$~', $record->context['slowest'][0]['positions'][0]);
@@ -89,11 +88,23 @@ final class QueryRecorderTest extends EngineTestCase
 
         $recorder->finish('two queries');
 
-        [$record] = $this->written();
+        $record = $this->writtenFor('two queries');
         $counts = array_column($record->context['slowest'], 'count', 'sql');
 
         $this->assertSame(2, $counts['select ? as word where 1 = ?']);
         $this->assertStringNotContainsString('fake-', (string) json_encode($record->context));
+    }
+
+    /**
+     * What was written about this request or work; the jobs that run beside it write lines of their own.
+     */
+    private function writtenFor(string $message): LogRecord
+    {
+        $record = array_find($this->written(), static fn (LogRecord $found): bool => $found->message === $message);
+
+        $this->assertInstanceOf(LogRecord::class, $record);
+
+        return $record;
     }
 
     /**

@@ -104,8 +104,8 @@ make_cluster_namespace() {
         kubectl --request-timeout=15s create namespace "$1" > /dev/null
 }
 
-# Looks at what this cluster needs, and writes the chart's values for it: its DNS, the profile its pods get and how the
-# domain gets its certificate. Prints the file with the values, which Helm reads as YAML:
+# Looks at what this cluster needs, and writes the chart's values for it: its DNS, the profile its pods get, how the domain
+# gets its certificate and what the journal has set aside. Prints the file with the values, which Helm reads as YAML:
 #   prepare_cluster_values <release> <namespace> <registry> <commit> <address>
 prepare_cluster_values() {
     local release=$1 registry=$3 commit=$4 dns profile certificate={}
@@ -115,8 +115,24 @@ prepare_cluster_values() {
     jq -n --arg dns "$dns" --arg commit "$commit" --arg name "${JOURNAL_NAME:-Agent Journal}" --arg domain "${JOURNAL_DOMAIN:-}" \
         --arg address "$5" --arg port "${JOURNAL_NODE_PORT:-30700}" --arg registry "$registry" \
         --arg cpu "${JOURNAL_AGENTS_MAX_CPU:-}" --arg memory "${JOURNAL_AGENTS_MAX_MEMORY:-}" \
-        --arg apparmor "$profile" --argjson certificate "$certificate" -f "$release/installer/cluster-values.jq" > "$INSTALL_WORK/values.json"
+        --arg apparmor "$profile" --argjson certificate "$certificate" --argjson room "$(read_cluster_room "$release" "$2")" \
+        --argjson amounts "$(cat "$release/installer/cluster-amounts.json")" --arg priority "$(name_priority_class "$2")" \
+        -f "$release/installer/cluster-values.jq" > "$INSTALL_WORK/values.json"
     echo "$INSTALL_WORK/values.json"
+}
+
+# The room of the node with the most of it, and no room when the cluster does not answer: <release> <namespace>
+read_cluster_room() {
+    kubectl --request-timeout=30s get nodes,pods --all-namespaces -o json 2> /dev/null |
+        jq -c --arg namespace "$2" -f "$1/installer/cluster-room.jq" 2> /dev/null | grep . ||
+        jq -nc '{cpu: 0, memory: 0, total: 0, nodes: 0}'
+}
+
+# The name of the priority the journal's pods get, so the cluster stops others first when memory runs out; nothing when
+# this account may not make one, as it belongs to the whole cluster: <namespace>
+name_priority_class() {
+    ! kubectl --request-timeout=15s auth can-i create priorityclasses.scheduling.k8s.io > /dev/null 2>&1 ||
+        printf 'journal-%s' "$1"
 }
 
 # Keeps the release and the settings of a cluster install in a folder of this machine, from which update.sh and the updater

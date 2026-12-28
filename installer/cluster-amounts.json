@@ -1,0 +1,10 @@
+{
+  "app": {"requests": {"cpu": "1", "memory": "1Gi"}},
+  "worker": {"requests": {"cpu": "50m", "memory": "192Mi"}},
+  "agents": {"requests": {"cpu": "100m", "memory": "256Mi"}},
+  "web": {"requests": {"cpu": "250m", "memory": "64Mi"}},
+  "hooks": {"requests": {"cpu": "250m", "memory": "64Mi"}},
+  "reverb": {"requests": {"cpu": "100m", "memory": "192Mi"}},
+  "postgres": {"requests": {"cpu": "1", "memory": "1Gi"}},
+  "redis": {"requests": {"cpu": "250m", "memory": "256Mi"}}
+}

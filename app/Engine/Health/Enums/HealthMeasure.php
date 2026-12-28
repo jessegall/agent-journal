@@ -21,6 +21,7 @@ enum HealthMeasure: string
     case FailedJobs = 'failed-jobs';
     case LeftCommands = 'left-commands';
     case Processor = 'processor';
+    case DockerPriority = 'docker-priority';
     case SecondJournal = 'second-journal';
     case Copies = 'copies';
     case TemporaryFiles = 'temporary-files';
@@ -47,6 +48,7 @@ enum HealthMeasure: string
             self::FailedJobs => __('core.engine.health.measure.failed_jobs'),
             self::LeftCommands => __('core.engine.health.measure.left_commands'),
             self::Processor => __('core.engine.health.measure.processor'),
+            self::DockerPriority => __('core.engine.health.measure.docker_priority'),
             self::SecondJournal => __('core.engine.health.measure.second_journal'),
             self::Copies => __('core.engine.health.measure.copies'),
             self::TemporaryFiles => __('core.engine.health.measure.temporary_files'),
@@ -73,6 +75,7 @@ enum HealthMeasure: string
             self::FailedJobs => __('core.engine.health.alert.failed_jobs'),
             self::LeftCommands => __('core.engine.health.alert.left_commands'),
             self::Processor => __('core.engine.health.alert.processor'),
+            self::DockerPriority => __('core.engine.health.alert.docker_priority'),
             self::SecondJournal => __('core.engine.health.alert.second_journal'),
             self::Copies => __('core.engine.health.alert.copies'),
             self::TemporaryFiles => __('core.engine.health.alert.temporary_files'),
@@ -106,7 +109,7 @@ enum HealthMeasure: string
             self::AgentSteps,
             self::TerminalHooks,
             self::CommandWait => HealthUnit::Seconds,
-            self::Queue, self::LeftCommands, self::SecondJournal => HealthUnit::Count,
+            self::Queue, self::LeftCommands, self::SecondJournal, self::DockerPriority => HealthUnit::Count,
         };
     }
 

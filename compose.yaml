@@ -19,8 +19,16 @@ x-worker-health: &worker-health
     start_interval: 10s
 
 # When the processor is full, what answers people and agents goes before all other containers on the computer; those that
-# build, copy or run agents keep the ordinary weight of 1024.
-x-goes-first: &goes-first 8192
+# build or copy keep the ordinary weight of 1024, and what agents run gives way to everything.
+x-goes-first: &goes-first 32768
+x-gives-way: &gives-way 512
+
+# When the memory of Docker is gone, the kernel ends the program with the highest score. The database and the queues go
+# last, what answers people just before them, and agents first.
+x-goes-last: &goes-last -900
+x-stays: &stays -500
+x-goes-soon: &goes-soon 300
+x-goes-at-once: &goes-at-once 500
 
 # What is done behind an answer that was given already gives way to those, and still goes before the rest.
 x-goes-second: &goes-second 2048
@@ -35,6 +43,9 @@ x-with-hooks: &with-hooks
 services:
     app:
         cpu_shares: *goes-first
+        oom_score_adj: *stays
+        mem_limit: ${JOURNAL_APP_MEMORY:-3g}
+        memswap_limit: ${JOURNAL_APP_MEMORY:-3g}
         labels:
             journal.role: Web app
         restart: unless-stopped
@@ -105,6 +116,9 @@ services:
     # containers, so an install can start the new app beside the old one and stop the old one with no request lost.
     web:
         cpu_shares: *goes-first
+        oom_score_adj: *stays
+        mem_limit: 512m
+        memswap_limit: 512m
         labels:
             journal.role: Front door
         restart: unless-stopped
@@ -136,6 +150,10 @@ services:
 
     # Gives a local machine only the paths it needs, on a separate port with a certificate of its own.
     machine-connect:
+        cpu_shares: *goes-first
+        oom_score_adj: *stays
+        mem_limit: 512m
+        memswap_limit: 512m
         profiles: [machine-connect]
         labels:
             journal.role: Machine connections
@@ -154,6 +172,10 @@ services:
 
     # Opens the pages on the home network with a certificate of its own, once an owner switched that on.
     network-door:
+        cpu_shares: *goes-first
+        oom_score_adj: *stays
+        mem_limit: 512m
+        memswap_limit: 512m
         profiles: [network-door]
         labels:
             journal.role: Home network
@@ -175,6 +197,9 @@ services:
     # system, and no way out of its network, which only the front door, the app and the database are on.
     hooks:
         cpu_shares: *goes-first
+        oom_score_adj: *stays
+        mem_limit: 512m
+        memswap_limit: 512m
         labels:
             journal.role: Hooks of agents
         restart: unless-stopped
@@ -209,6 +234,8 @@ services:
     # Works out which lines of a file an agent changed (rust/file-edits), one report at a time for all agents. The front
     # door reaches it at file-edits:54712, and it hands each result to the app. It has no key and no database.
     file-edits:
+        cpu_shares: *gives-way
+        oom_score_adj: *goes-soon
         labels:
             journal.role: File edits
         restart: unless-stopped
@@ -236,6 +263,9 @@ services:
     # The websocket server; the app and the queue worker publish to it at reverb:54705 (REVERB_HOST, REVERB_PORT).
     reverb:
         cpu_shares: *goes-first
+        oom_score_adj: *stays
+        mem_limit: 1g
+        memswap_limit: 1g
         labels:
             journal.role: Live updates
         restart: unless-stopped
@@ -261,6 +291,7 @@ services:
     # agent's turn for hours.
     scheduler:
         cpu_shares: *goes-second
+        oom_score_adj: *stays
         labels:
             journal.role: Scheduler
         restart: unless-stopped
@@ -293,6 +324,9 @@ services:
     # Runs queued jobs, broadcasts among them, with the same code, environment and queue connection as the app.
     queue: &queue
         cpu_shares: *goes-first
+        oom_score_adj: *stays
+        mem_limit: 2g
+        memswap_limit: 2g
         labels:
             journal.role: Job worker
         restart: unless-stopped
@@ -335,6 +369,9 @@ services:
     turns:
         <<: *queue
         cpu_shares: *goes-first
+        oom_score_adj: *stays
+        mem_limit: 0
+        memswap_limit: 0
         labels:
             journal.role: Turn dispatcher
         command: ["php", "artisan", "journal:dispatch-turns"]
@@ -351,6 +388,9 @@ services:
     signal-listener:
         <<: *queue
         cpu_shares: *goes-first
+        oom_score_adj: *stays
+        mem_limit: 1g
+        memswap_limit: 1g
         labels:
             journal.role: Signal listener
         command: ["php", "artisan", "journal:listen-signals"]
@@ -369,11 +409,11 @@ services:
     background:
         <<: *queue
         cpu_shares: *goes-second
+        oom_score_adj: *stays
+        mem_limit: 0
+        memswap_limit: 0
         labels:
             journal.role: Background work
-        environment:
-            <<: *worker-environment
-            DB_SYNCHRONOUS_COMMIT: "off"
         command: ["php", "artisan", "journal:run-background"]
 
     # Builds and checks the images agents run on, two at a time, so a long build holds no ordinary job and no turn. A
@@ -382,6 +422,9 @@ services:
         <<: *queue
         networks: [default]
         cpu_shares: 1024
+        oom_score_adj: *goes-soon
+        mem_limit: 0
+        memswap_limit: 0
         labels:
             journal.role: Image worker
         command: ["php", "artisan", "queue:work", "images", "--tries=1", "--timeout=1830", "--sleep=0"]
@@ -401,6 +444,9 @@ services:
     long:
         <<: *queue
         cpu_shares: 1024
+        oom_score_adj: *goes-soon
+        mem_limit: 0
+        memswap_limit: 0
         labels:
             journal.role: Long jobs
         command: ["php", "artisan", "queue:work", "long", "--tries=1", "--timeout=1830", "--sleep=0"]
@@ -413,11 +459,35 @@ services:
             start_period: 60s
             start_interval: 10s
 
+    # Runs the checks and dashboards of plugins, two at a time, so those of many agents hold up no backup and no copy.
+    checks:
+        <<: *queue
+        cpu_shares: 1024
+        oom_score_adj: *goes-soon
+        mem_limit: 0
+        memswap_limit: 0
+        labels:
+            journal.role: Check worker
+        command: ["php", "artisan", "queue:work", "checks", "--tries=1", "--timeout=1830", "--sleep=0"]
+        deploy:
+            replicas: 2
+        stop_grace_period: 1890s
+        healthcheck:
+            test: ["CMD", "grep", "-q", "queue:work", "/proc/1/cmdline"]
+            interval: 60s
+            timeout: 5s
+            retries: 3
+            start_period: 60s
+            start_interval: 10s
+
     # Signs agents' drivers in to their accounts, so a sign-in never waits for an image build.
     signins:
         <<: *queue
         networks: [default]
         cpu_shares: *goes-first
+        oom_score_adj: *goes-soon
+        mem_limit: 0
+        memswap_limit: 0
         labels:
             journal.role: Sign-in worker
         command: ["php", "artisan", "queue:work", "signins", "--tries=1", "--timeout=1830", "--sleep=0"]
@@ -435,6 +505,9 @@ services:
     # are trusted with it, an agent's container never is.
     credentials:
         cpu_shares: *goes-first
+        oom_score_adj: *stays
+        mem_limit: 1g
+        memswap_limit: 1g
         labels:
             journal.role: Credential service
         restart: unless-stopped
@@ -471,6 +544,9 @@ services:
 
     postgres:
         cpu_shares: *goes-first
+        oom_score_adj: *goes-last
+        mem_limit: ${JOURNAL_POSTGRES_MEMORY:-4g}
+        memswap_limit: ${JOURNAL_POSTGRES_MEMORY:-4g}
         labels:
             journal.role: Database
         restart: unless-stopped
@@ -488,6 +564,8 @@ services:
                 "max_locks_per_transaction=512",
                 "-c",
                 "max_connections=500",
+                "-c",
+                "shared_buffers=${JOURNAL_DATABASE_CACHE:-512MB}",
             ]
         networks: *with-hooks
         environment:
@@ -507,11 +585,14 @@ services:
 
     redis:
         cpu_shares: *goes-first
+        oom_score_adj: *goes-last
+        mem_limit: 2g
+        memswap_limit: 2g
         labels:
             journal.role: Cache and queues
         restart: unless-stopped
         image: redis:8-alpine
-        # It can never fill the memory of the machine. Once full it only lets go of what has an end, the soonest first:
+        # It can never fill the memory of the machine, and gets twice what it holds for the moment it saves that. Once full it only lets go of what has an end, the soonest first:
         # a waiting job has none, so no job is ever lost.
         command: ["redis-server", "--maxmemory", "${REDIS_MAXMEMORY:-1gb}", "--maxmemory-policy", "volatile-ttl"]
         volumes:
@@ -529,6 +610,9 @@ services:
     # started anew, this container still holds its old network: the check then stops it, and it starts on the new one.
     signals:
         cpu_shares: *goes-first
+        oom_score_adj: *stays
+        mem_limit: 256m
+        memswap_limit: 256m
         labels:
             journal.role: Signals of agents' commands
         restart: unless-stopped
@@ -546,6 +630,8 @@ services:
             start_period: 10s
 
     agent-docker:
+        cpu_shares: *gives-way
+        oom_score_adj: *goes-at-once
         labels:
             journal.role: Agent daemon
         restart: unless-stopped

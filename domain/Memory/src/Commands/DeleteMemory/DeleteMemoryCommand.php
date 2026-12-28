@@ -6,6 +6,7 @@ namespace Domain\Memory\Commands\DeleteMemory;
 
 use App\Authorization\Authorize;
 use App\Authorization\Policy;
+use App\Engine\Bus\Attributes\DeletesWork;
 use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Enums\PageOutcome;
@@ -17,6 +18,7 @@ use Domain\Memory\Models\Memory;
  *
  * @extends MemoryCommand<void>
  */
+#[DeletesWork(Memory::class)]
 #[PageCommand(outcome: PageOutcome::List)]
 #[Policy(Memory::class, Authorize::Delete)]
 final readonly class DeleteMemoryCommand extends MemoryCommand

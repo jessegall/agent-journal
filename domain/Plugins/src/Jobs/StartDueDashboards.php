@@ -32,7 +32,7 @@ final class StartDueDashboards implements BusMessage, ShouldQueue
         $choices = ProjectPlugin::queryUnder(Plugin::query())
             ->switchedOn()
             ->with(['release', 'dashboard'])
-            ->get()
+            ->inPartsById()
             ->filter(static fn (ProjectPlugin $choice): bool => $choice->isDashboardDue($now));
 
         foreach ($choices as $choice) {

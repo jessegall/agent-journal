@@ -49,7 +49,7 @@ final class ChatProcessPageTest extends EngineTestCase
             ->where('panel.openKey', ChildScreen::of(ChatTerminalPage::class)->key)
             ->where('panel.backHref', route('chats.terminal', ['inbox' => $chatId]))
             ->where('process.reader.title', 'make')
-            ->where('process.reader.meta', __('chat.command_card.label'))
+            ->where('process.reader.meta', __('core.process.types.command'))
             ->where('process.reader.iconStatus', IconStatus::Failed->value)
             ->where('process.reader.contextMenu.mark', $menu->mark)
             ->where('process.card.output', $printed)
@@ -75,7 +75,7 @@ final class ChatProcessPageTest extends EngineTestCase
         $label = __('chat.command_card.label');
 
         $meta = __('chat.command_card.numbered_label', [
-            'type' => $label,
+            'type' => __('core.process.types.command'),
             'number' => $process->number->get(),
         ]);
 

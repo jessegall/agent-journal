@@ -32,6 +32,7 @@ use Domain\Plugins\Jobs\RunPluginCheck;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginCheckRun;
 use Domain\Plugins\Support\CheckLine;
+use Domain\Plugins\Support\CheckRunner;
 use Domain\Plugins\Support\CheckWork;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Str;
@@ -201,11 +202,18 @@ final class CheckWorkTest extends AgentContainerTestCase
 
         Bus::assertDispatchedTimes(RunPluginCheck::class, 1);
 
-        $this->travel(2)->minutes();
-
-        $this->recoverRuns();
+        // One that still waits in the queue is not sent beside itself.
+        foreach (range(1, 3) as $_) {
+            $this->travel(2)->minutes();
+            $this->recoverRuns();
+        }
 
         Bus::assertDispatchedTimes(RunPluginCheck::class, 2);
+
+        $this->travel(CheckRunner::CLAIM_SECONDS)->seconds();
+        $this->recoverRuns();
+
+        Bus::assertDispatchedTimes(RunPluginCheck::class, 3);
         Bus::assertDispatched(RunPluginCheck::class, static fn (RunPluginCheck $job): bool => $job->runId === $run->id);
     }
 

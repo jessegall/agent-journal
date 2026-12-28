@@ -40,6 +40,8 @@ network:
   dnsPods: {k8s-app: kube-dns}
   controllerNamespace: ""
   controllerPods: {}
+# The priority the journal's pods get, so a full node stops others first; none where the account may not make one.
+priorityClass: ""
 # The address users open the journal at when it has no domain of its own, such as http://203.0.113.7:30700; a domain
 # set under ingress takes its place.
 address: ""
@@ -54,8 +56,8 @@ ingress:
   # The annotations of a second Ingress for plain HTTP, for a controller that serves the first over HTTPS alone.
   plainAnnotations: {}
 # What each container asks the cluster to set aside. The ratios keep the pages quick beside other work, such as builds, on
-# the same machine. The amounts stay small, as an update runs a second app beside the first: together they fit one core.
-# No limits by default; a cluster that needs a ceiling sets one here, such as resources.agents.limits.
+# the same machine. These amounts are small, as an update runs a second app beside the first: together they fit one core.
+# On a node with room an install and an update ask for more (installer/cluster-amounts.json), and give agents a limit.
 resources:
   app: {requests: {cpu: 150m, memory: 512Mi}}
   worker: {requests: {cpu: 10m, memory: 128Mi}}

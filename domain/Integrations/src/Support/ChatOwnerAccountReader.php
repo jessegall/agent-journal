@@ -6,6 +6,8 @@ namespace Domain\Integrations\Support;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\ModelQuery;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
@@ -41,16 +43,18 @@ final readonly class ChatOwnerAccountReader
     }
 
     /**
-     * The described services the actor may use in a turn that counts for the chats, other than its own.
+     * The described services the actor may use in a turn that counts for the chats, other than its own, or the one of one
+     * account alone.
      *
      * @param  Actor  $actor
      * @param  TurnChats  $chats
+     * @param  Option<string>  $accountId
      * @return list<DescribedService>
      */
-    public function usableBy(Actor $actor, TurnChats $chats): array
+    public function usableBy(Actor $actor, TurnChats $chats, Option $accountId = new None()): array
     {
         $services = array_filter(
-            $this->usedIn($chats),
+            $this->usedIn($chats, $accountId),
             static fn (DescribedService $service): bool => $service->account->owner_actor_id !== $actor->actorId(),
         );
 
@@ -74,15 +78,22 @@ final readonly class ChatOwnerAccountReader
     }
 
     /**
-     * The described services an agent can use in a turn that counts for the chats.
+     * The described services an agent can use in a turn that counts for the chats, or the one of one account alone.
      *
      * @param  TurnChats  $chats
+     * @param  Option<string>  $accountId
      * @return list<DescribedService>
      */
-    public function usedIn(TurnChats $chats): array
+    public function usedIn(TurnChats $chats, Option $accountId = new None()): array
     {
+        $accounts = $this->accountsIn($chats)->withStatus(IntegrationAccountStatus::Connected);
+
+        foreach ($accountId as $only) {
+            $accounts->whereKey($only);
+        }
+
         return DescribedService::query()
-            ->forAccounts($this->accountsIn($chats)->withStatus(IntegrationAccountStatus::Connected))
+            ->forAccounts($accounts)
             ->byName()
             ->get()
             ->filter(fn (DescribedService $service): bool => $this->isOnIn($chats, $service->account))

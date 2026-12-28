@@ -121,6 +121,16 @@ final class FolderDocker extends ChildModel
     }
 
     /**
+     * Notes that the store was used until now, from which it counts how long it is idle.
+     */
+    public function noteUse(): void
+    {
+        $this->used_at = CarbonImmutable::now();
+
+        $this->changeStatus($this->status);
+    }
+
+    /**
      * Refuses the store while its folder holds a journal link key; no container holds it.
      */
     public function refuse(): void

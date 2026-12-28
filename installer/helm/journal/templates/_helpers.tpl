@@ -14,6 +14,9 @@ env:
 {{- define "journal.pod" -}}
 automountServiceAccountToken: false
 enableServiceLinks: false
+{{- with .Values.priorityClass }}
+priorityClassName: {{ . | quote }}
+{{- end }}
 {{- with .Values.pullSecret }}
 imagePullSecrets: [{name: {{ . | quote }}}]
 {{- end }}
@@ -86,7 +89,7 @@ imagePullSecrets: [{name: {{ . | quote }}}]
 {{- $workers = append $workers (dict "name" "turns" "args" (list "php" "artisan" "journal:dispatch-turns")) -}}
 {{- $workers = append $workers (dict "name" "signal-listener" "args" (list "php" "artisan" "journal:listen-signals")) -}}
 {{- $workers = append $workers (dict "name" "background" "args" (list "php" "artisan" "journal:run-background")) -}}
-{{- range $name := list "images-0" "images-1" "signins" "long" -}}
+{{- range $name := list "images-0" "images-1" "checks-0" "checks-1" "signins" "long" -}}
 {{- $queue := first (splitList "-" $name) -}}
 {{- $workers = append $workers (dict "name" $name "args" (list "php" "artisan" "queue:work" $queue "--tries=1" "--timeout=1830" "--sleep=0")) -}}
 {{- end -}}

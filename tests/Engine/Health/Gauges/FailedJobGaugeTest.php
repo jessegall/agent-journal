@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Engine\Health\Gauges;
 
 use App\Engine\Health\Gauges\FailedJobGauge;
+use App\Engine\Options\Some;
 use Illuminate\Support\Str;
 use RuntimeException;
 use Tests\Support\Attributes\TestSubject;
@@ -48,7 +49,7 @@ final class FailedJobGaugeTest extends EngineTestCase
         $payload = json_encode([
             'uuid' => (string) Str::uuid(),
             'displayName' => $class,
-            'data' => 'private words',
+            'data' => ['command' => serialize(new Some('private words'))],
         ], JSON_THROW_ON_ERROR);
 
         $failure = new RuntimeException('private words');

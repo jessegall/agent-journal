@@ -20,20 +20,20 @@ final class ScriptReaderData extends RecordReaderData
     {
         $reader = self::titled($script->name)->withIcon(Icon::Command)->withMeta(__('scripts.reader_meta'));
 
+        if ($script->missing !== []) {
+            $words = implode(', ', $script->missing);
+
+            return $reader->withSubtitle(__('scripts.reader_missing', ['words' => $words]));
+        }
+
         foreach ($script->revisionUntilApproval() as $running) {
             return $reader->withSubtitle(__('scripts.reader_approved_runs', ['number' => $running->number]));
         }
 
-        if ($script->missing === [] && $script->needsApproval()) {
+        if ($script->needsApproval()) {
             return $reader->withSubtitle(__('scripts.reader_needs_approval'));
         }
 
-        if ($script->missing === []) {
-            return $reader;
-        }
-
-        $sentence = __('scripts.reader_missing', ['words' => implode(', ', $script->missing)]);
-
-        return $reader->withSubtitle($sentence);
+        return $reader;
     }
 }

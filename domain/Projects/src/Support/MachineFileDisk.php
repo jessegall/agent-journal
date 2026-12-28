@@ -9,6 +9,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Domain\Projects\Dto\FolderFile;
+use Domain\Projects\Enums\FolderWorkStatus;
 use Domain\Projects\Exceptions\FolderFileRefused;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Str;
@@ -84,6 +85,20 @@ final readonly class MachineFileDisk
     private function printedBy(Actor $actor, string $command, string $path, Option $input = new None()): string
     {
         $work = $this->folder->run($actor, $command, $input)->getOrThrow(FolderFileRefused::busy($path));
+
+        // What the agent hears failed is never done later.
+        if (! $work->isOver()) {
+            $work = $this->folder->withdraw($actor, $work->id);
+        }
+
+        if ($work->status->is(FolderWorkStatus::NotRun)) {
+            throw FolderFileRefused::busy($path);
+        }
+
+        if (! $work->isOver()) {
+            throw FolderFileRefused::stillRuns($path, $work->id);
+        }
+
         $printed = $this->folder->outputOf($work);
 
         return match ($work->exitCode->getOrElse(-1)) {

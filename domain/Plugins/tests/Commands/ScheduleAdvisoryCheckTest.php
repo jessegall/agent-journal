@@ -99,7 +99,7 @@ final class ScheduleAdvisoryCheckTest extends EngineTestCase
 
         Queue::assertPushed(
             RunPluginCheck::class,
-            static fn (RunPluginCheck $check): bool => $check->connection === 'long',
+            static fn (RunPluginCheck $check): bool => $check->connection === 'checks',
         );
     }
 

@@ -25,6 +25,7 @@ trait BundlesWaiter
 
         File::copy(base_path('domain/Terminals/resources/terminal/wait-for-work.sh'), "{$bundle}/wait-for-work.sh");
         File::copy(base_path('domain/Terminals/resources/terminal/run-process.sh'), "{$bundle}/run-process.sh");
+        File::copy(base_path('domain/Terminals/resources/terminal/give-way.sh'), "{$bundle}/give-way.sh");
 
         File::copy(base_path('resources/terminal/lib/texts.sh'), "{$bundle}/lib/texts.sh");
         File::copy(base_path('resources/terminal/texts.tsv'), "{$bundle}/texts.tsv");

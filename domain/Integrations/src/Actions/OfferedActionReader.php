@@ -6,12 +6,15 @@ namespace Domain\Integrations\Actions;
 
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Domains\Contracts\Journal;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Domain\Integrations\Contracts\ActionLimit;
 use Domain\Integrations\Contracts\ActionOfferSource;
 use Domain\Integrations\Contracts\WorkAllowanceSource;
 use Domain\Integrations\Dto\TurnChats;
 use Domain\Integrations\Dto\WorkAllowance;
 use Domain\Integrations\Exceptions\ActionRefused;
+use Domain\Integrations\Models\DescribedService;
 use Domain\Integrations\Models\IntegrationChange;
 use Domain\Integrations\Support\ChatOwnerAccountReader;
 use Domain\Integrations\Support\TurnChatReader;
@@ -46,13 +49,15 @@ final readonly class OfferedActionReader
     }
 
     /**
-     * Every action the agent may use in a turn that counts for the chats, within what its profile names.
+     * Every action the agent may use in a turn that counts for the chats, within what its profile names, or those of one
+     * account alone.
      *
      * @param  TurnChats  $chats
      * @param  string  $actorId
+     * @param  Option<string>  $accountId
      * @return list<OfferedAction>
      */
-    private function allIn(TurnChats $chats, string $actorId): array
+    private function allIn(TurnChats $chats, string $actorId, Option $accountId = new None()): array
     {
         $offers = [];
 
@@ -66,10 +71,8 @@ final readonly class OfferedActionReader
 
         $allowances = $this->allowancesFor($actorId);
 
-        foreach ($this->ownerAccounts->usableBy($agent, $chats) as $service) {
-            $isAllowed = $this->ownerAccounts->allowsAllIn($chats, $service) || array_any($allowances, $service->isCoveredBy(...));
-
-            $helped = $isAllowed
+        foreach ($this->ownerAccounts->usableBy($agent, $chats, $accountId) as $service) {
+            $helped = $this->isAllowedOutright($service, $chats, $allowances)
                 ? $service->offersAllowedOutright()
                 : $service->offersWithApproval();
 
@@ -85,6 +88,19 @@ final readonly class OfferedActionReader
         }
 
         return $kept;
+    }
+
+    /**
+     * Whether the agent may use every action of the service without asking, by a choice of the chat or for its work.
+     *
+     * @param  DescribedService  $service
+     * @param  TurnChats  $chats
+     * @param  list<WorkAllowance>  $allowances
+     * @return bool
+     */
+    private function isAllowedOutright(DescribedService $service, TurnChats $chats, array $allowances): bool
+    {
+        return $this->ownerAccounts->allowsAllIn($chats, $service) || array_any($allowances, $service->isCoveredBy(...));
     }
 
     /**
@@ -148,8 +164,10 @@ final readonly class OfferedActionReader
      */
     private function getIn(TurnChats $chats, string $actorId, string $reference): OfferedAction
     {
+        $accountId = ActionReference::read($reference)->map(static fn (ActionReference $name): string => $name->accountId);
+
         $offer = array_find(
-            $this->allIn($chats, $actorId),
+            $this->allIn($chats, $actorId, $accountId),
             static fn (OfferedAction $offered): bool => $offered->reference() === $reference,
         );
 

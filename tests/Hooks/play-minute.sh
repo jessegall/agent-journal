@@ -5,6 +5,7 @@
 set -eu
 
 HERE=$(cd "$(dirname "$0")" && pwd)
+NAME=${JOURNAL_NAME:-journal-hooks}
 
 main() {
     local copy=$2 reports=$5 name=$6 earlier=${7:-} before=
@@ -64,7 +65,7 @@ write_copies() {
 read_processor_use() {
     local name
     for name in app background postgres queue redis reverb web; do
-        echo "$name $(docker exec "journal-hooks-$name-1" sed -n 's/^usage_usec //p' /sys/fs/cgroup/cpu.stat)"
+        echo "$name $(docker exec "$NAME-$name-1" sed -n 's/^usage_usec //p' /sys/fs/cgroup/cpu.stat)"
     done
 }
 
@@ -76,15 +77,15 @@ watch_locks() {
 }
 
 in_app() {
-    docker exec journal-hooks-app-1 "$@"
+    docker exec "$NAME-app-1" "$@"
 }
 
 ask_database() {
-    docker exec journal-hooks-postgres-1 psql --username journal --dbname journal --tuples-only --no-align --command "$1"
+    docker exec "$NAME-postgres-1" psql --username journal --dbname journal --tuples-only --no-align --command "$1"
 }
 
 count_lines() {
-    docker logs "journal-hooks-$1-1" 2>&1 | grep -c "$2" || :
+    docker logs "$NAME-$1-1" 2>&1 | grep -c "$2" || :
 }
 
 main "$@"

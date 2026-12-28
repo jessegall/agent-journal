@@ -54,6 +54,16 @@ final class DriverServiceProvider extends ServiceProvider
     private const array DISPOSABLE_DRIVERS = [Claude\DisposableDriver::class, Codex\DisposableDriver::class];
 
     /**
+     * The minutes after which a job that did not end counts as cut off, such as by a restart, and runs again.
+     */
+    private const int LOCK_MINUTES = 10;
+
+    /**
+     * The same for a job that runs once an hour.
+     */
+    private const int HOURLY_LOCK_MINUTES = 60;
+
+    /**
      * The class that fills each contract of the drivers.
      *
      * @var array<class-string, class-string>
@@ -152,17 +162,17 @@ final class DriverServiceProvider extends ServiceProvider
         $schedule->call(AgentContainerSweeper::class)
             ->everyFiveMinutes()
             ->name('sweep-agent-containers')
-            ->withoutOverlapping();
+            ->withoutOverlapping(self::LOCK_MINUTES);
 
         $schedule->call(UnusedAgentContainerCleaner::class)
             ->everyMinute()
             ->name('stop-unused-agent-containers')
-            ->withoutOverlapping();
+            ->withoutOverlapping(self::LOCK_MINUTES);
 
         $schedule->call(TemporaryVolumeCleaner::class)
             ->hourly()
             ->name('remove-temporary-files')
-            ->withoutOverlapping();
+            ->withoutOverlapping(self::HOURLY_LOCK_MINUTES);
 
         $schedule->call(static fn (QueueingDispatcher $jobs) => $jobs->dispatch(new RunDriverUpdate()))
             ->everySixHours()

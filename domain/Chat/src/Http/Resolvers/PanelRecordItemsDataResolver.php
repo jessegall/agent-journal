@@ -129,8 +129,8 @@ final class PanelRecordItemsDataResolver implements PageResolver
 
     /**
      * The records of the class the chat's tab lists: those with an open card in the order the dock shows them, or, where
-     * their domain says which ones the chat used, those and every one that was ever docked, the newest first. A private
-     * record the viewer may not see is left out.
+     * their domain says which ones the chat used, the newest of those and of all that were ever docked. A private record the
+     * viewer may not see is left out.
      *
      * @param  class-string<RootModel>  $recordClass
      * @return list<RecordReference>
@@ -168,7 +168,7 @@ final class PanelRecordItemsDataResolver implements PageResolver
             return self::recordsOn($cards->openIn($inboxId)->inShownOrder());
         }
 
-        $docked = self::recordsOn($cards->inInbox($inboxId));
+        $docked = self::recordsOn($cards->inInbox($inboxId)->latest('record')->limit(ChatRecordSource::LIMIT));
 
         $used = array_map(
             static fn (ChatRecordSource $source): array => $source->recordIdsIn($inboxId),
@@ -179,7 +179,7 @@ final class PanelRecordItemsDataResolver implements PageResolver
 
         rsort($ids);
 
-        return array_map(RecordReference::to($recordClass, ?), $ids);
+        return array_map(RecordReference::to($recordClass, ?), array_slice($ids, 0, ChatRecordSource::LIMIT));
     }
 
     /**

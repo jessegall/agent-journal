@@ -92,20 +92,21 @@ final class RecordTurnDeliveryTest extends EngineTestCase
         $reader = $this->actor();
         $writer = $this->newActor();
         $inboxes = $this->domain(InboxesApi::class);
-        $sent = $this->asActor($writer, fn () => $inboxes->send($this->inboxId(), 'First'));
+        $inboxId = $this->openInbox('Bike shop', [$reader, $writer])->id;
+        $sent = $this->asActor($writer, fn () => $inboxes->send($inboxId, 'First'));
         $message = $this->asActor($writer, fn () => $inboxes->findMessageById($sent->id)->get());
         $observation = $this->observedOf([$message->id], TurnDeliveryStatus::Accepted);
-        $filters = MessageFilters::inInbox($this->inboxId())->unreadBy($reader);
+        $filters = MessageFilters::inInbox($inboxId)->unreadBy($reader);
 
         $taken = new RecordTurnDeliveryCommand(
             $reader->actorId(),
-            $this->inboxId(),
+            $inboxId,
             $observation,
             [$message->id => $message->version],
         );
 
         $this->asActor($writer, fn () => $this->dispatch(
-            new UpdateMessageCommand($this->inboxId(), $message->id, UpdateMessageData::new('Second')),
+            new UpdateMessageCommand($inboxId, $message->id, UpdateMessageData::new('Second')),
         ));
 
         $this->dispatch($taken);

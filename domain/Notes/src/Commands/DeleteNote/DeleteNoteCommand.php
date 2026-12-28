@@ -6,6 +6,7 @@ namespace Domain\Notes\Commands\DeleteNote;
 
 use App\Authorization\Authorize;
 use App\Authorization\Policy;
+use App\Engine\Bus\Attributes\DeletesWork;
 use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Enums\PageOutcome;
@@ -17,6 +18,7 @@ use Domain\Notes\Models\Note;
  *
  * @extends NoteCommand<null>
  */
+#[DeletesWork(Note::class)]
 #[Policy(Note::class, Authorize::Delete)]
 #[PageCommand(outcome: PageOutcome::List)]
 final readonly class DeleteNoteCommand extends NoteCommand

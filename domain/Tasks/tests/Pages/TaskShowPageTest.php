@@ -19,7 +19,7 @@ use Domain\Tasks\Data\CreateTaskLogData;
 use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Dto\TaskLogView;
 use Domain\Tasks\Enums\TaskStatus;
-use Domain\Tasks\Events\TaskEvent;
+use Domain\Tasks\Events\TaskRecordEvent;
 use Domain\Tasks\Http\Pages\TaskShowPage;
 use Domain\Tasks\Http\TaskStatusAction;
 use Domain\Tasks\Models\Task;
@@ -65,16 +65,14 @@ final class TaskShowPageTest extends EngineTestCase
 
         $live = $this->get("/tasks/{$task->id}")->viewData('page')['liveProps'];
 
-        foreach (['reader', 'timeline'] as $name) {
+        foreach (['reader' => 'TaskRecordEvent', 'timeline' => 'TaskEvent'] as $name => $event) {
             $events = $live[$name]['listeners'][0]['events'];
 
-            $this->assertContains(".TaskEvent@task:{$task->id}", $events);
-            $this->assertNotContains('.TaskEvent', $events);
+            $this->assertContains(".{$event}@task:{$task->id}", $events);
+            $this->assertNotContains(".{$event}", $events);
         }
 
         $events = $live['reader']['listeners'][0]['events'];
-
-        $this->assertContains(".AgentEvent@actor:{$task->holderActorId->get()}", $events);
 
         foreach (['.CommentEvent', '.AgentEvent', '.ProjectEvent'] as $anyRecord) {
             $this->assertNotContains($anyRecord, $events);
@@ -182,7 +180,7 @@ final class TaskShowPageTest extends EngineTestCase
         foreach (['reader', 'results'] as $value) {
             $listeners = json_encode($page['liveProps'][$value], JSON_THROW_ON_ERROR);
 
-            $this->assertStringContainsString(LiveGroup::nameOf(TaskEvent::class), $listeners);
+            $this->assertStringContainsString(LiveGroup::nameOf(TaskRecordEvent::class), $listeners);
         }
 
         // What stands around the list stays the same, and the landing page is not seen beside a task.

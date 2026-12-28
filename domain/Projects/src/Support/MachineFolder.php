@@ -87,6 +87,18 @@ final readonly class MachineFolder
     }
 
     /**
+     * Takes the agent's command back when no machine has started it, and gives it as it is then.
+     */
+    public function withdraw(Actor $actor, string $workId): FolderWorkData
+    {
+        $keyDigest = $this->keyDigestOf($actor);
+
+        $this->queue->withdraw($keyDigest, $workId);
+
+        return $this->workOf($keyDigest, $workId);
+    }
+
+    /**
      * What became of the command as an agent reads it, with what it printed.
      *
      * @param  FolderWorkData  $work

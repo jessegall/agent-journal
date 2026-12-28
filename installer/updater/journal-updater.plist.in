@@ -5,4 +5,7 @@
   <key>RunAtLoad</key><true/>
   <key>KeepAlive</key><true/>
   <key>ThrottleInterval</key><integer>10</integer>
+  <!-- Docker takes over the priority of what starts it again. Without this the service has a low one, and every page of the
+       journal would wait for each other program on the Mac. -->
+  <key>ProcessType</key><string>Interactive</string>
 </dict></plist>

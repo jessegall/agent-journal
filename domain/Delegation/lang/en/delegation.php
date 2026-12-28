@@ -28,6 +28,10 @@ return [
     'automation.example.branches.role' => 'Developer',
     'automation.example.branches.work' => "Remove branches that are merged.\nList what you removed.",
 
+    // ----------[ Bulk ]----------
+
+    'bulk.without_role' => 'without a role',
+
     // ----------[ Mcp ]----------
 
     'mcp.tools.dispatch.description' => 'Starts a subagent of yours with one job: the profile gives its brief and what it may use, and any profile runs on any model and effort. It gets an inbox with you, whose first message is the work. A subagent that only reads works in your project folder, one that changes files in a copy on a branch of its own. A repeated call with the same work or key gives back the first receipt.',
@@ -45,11 +49,16 @@ return [
     'mcp.tools.dispatch.commit' => 'The Git commit to use on the named machine. Leave it out to use the current commit.',
     'mcp.tools.dispatch.project' => 'The project ID for the copy on the named machine. Leave it out to use your current project.',
     'mcp.tools.dispatch.work' => 'The job, up to 20000 characters. It becomes the first message of your inbox with the subagent.',
+    'mcp.tools.dispatch_many.description' => 'Starts up to 20 subagents of yours with one call, each with a job of its own, as agents_dispatch does for one. What you give beside jobs counts for every job that does not give its own. A job that is refused stops none of the others: the answer names those that started and those that did not, with the reason.',
+    'mcp.tools.dispatch_many.done' => 'Started subagents',
+    'mcp.tools.dispatch_many.jobs' => 'The jobs, 1 to 20, each done by a subagent of its own.',
+    'mcp.tools.dispatch_many.profile' => 'The id of the profile the subagents work by, from profiles_index. A job may name another.',
 
     // ----------[ Refused ]----------
 
     'refused.account' => 'There is no account for this profile\'s driver. Connect one under Accounts, then dispatch again.',
     'refused.assignment_gone' => 'The subagent of this request was deleted.',
+    'refused.jobs_count' => 'One call starts 1 to :limit subagents, and this one names :count. Call again with the rest.',
     'refused.live_run' => 'Only an agent in a running turn can start a subagent. Dispatch from your turn.',
     'refused.tasks' => 'Tasks are turned off in this journal. Leave out task and say in work what is to be done.',
     'refused.terminal_away' => 'The journal cannot reach your terminal now, so no subagent can start in it. Try again in a minute.',

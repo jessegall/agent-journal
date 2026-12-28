@@ -33,6 +33,7 @@ use Domain\Projects\Http\Requests\ProjectUnusedFilesRequest;
 use Domain\Projects\Models\ProjectLeftover;
 use Domain\Projects\Models\UnusedVolume;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support;
 use Override;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -103,7 +104,8 @@ final class UnusedFilesPage extends ListPageLayout
         $left = UnusedVolume::query()
             ->forInstalls($installKeys)
             ->newestMadeFirst()
-            ->get()
+            ->inParts()
+            ->collect()
             ->groupBy(self::installKeyOf(...))
             ->all();
 
@@ -114,7 +116,7 @@ final class UnusedFilesPage extends ListPageLayout
      * The row of the volume, or of the earlier install it stands for.
      *
      * @param  UnusedVolume  $volume
-     * @param  array<string, Collection<int, UnusedVolume>>  $left  what each earlier install left
+     * @param  array<string, Support\Collection<int, UnusedVolume>>  $left  what each earlier install left
      * @return ListPageItemData
      */
     private static function rowOf(UnusedVolume $volume, array $left): ListPageItemData

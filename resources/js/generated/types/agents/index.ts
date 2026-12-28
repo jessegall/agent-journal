@@ -326,6 +326,11 @@ readonly isStarting: boolean,
 readonly startLine: string | null,
 readonly hasFailedStart: boolean,
 };
+export type AgentWorkOutcome = {
+readonly isDeleted: boolean,
+readonly records: Record<string, number>,
+readonly kept: Record<string, string>,
+};
 export type AgentsIndexPage = {
 results: ListResultsData,
 frame: ListFrameData,
@@ -379,6 +384,10 @@ readonly role?: string,
 };
 export type DeleteAgentData = {
 readonly isForced: boolean,
+};
+export type DeleteAgentWorkData = {
+readonly agents: string[],
+readonly isConfirmed: boolean,
 };
 export type DeliveryObservation = {
 readonly causeKey: string,
@@ -612,6 +621,9 @@ export const createAgentLimits = {
     "model": 64,
     "effort": 16,
     "role": 120
+}
+export const deleteAgentWorkLimits = {
+    "agents": 20
 }
 export const sendMessagesLimits = {
     "body": 20000,

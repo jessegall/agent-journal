@@ -131,6 +131,14 @@ final readonly class FolderWorkQueue
     }
 
     /**
+     * Takes the command back when no machine has started it.
+     */
+    public function withdraw(string $keyDigest, string $workId): void
+    {
+        $this->changeOne($keyDigest, $workId, static fn (FolderWorkData $work): FolderWorkData => $work->withdrawn());
+    }
+
+    /**
      * The command as it is now; none when the key never had it.
      *
      * @param  string  $keyDigest

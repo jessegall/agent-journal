@@ -5,7 +5,9 @@ use shell::{Dialect, Rules, ShellLine};
 const RULES: &str = include_str!("../../../resources/shell/classification-rules.json");
 
 /// What agents that only read write all day.
-const READING: [&str; 61] = [
+const READING: [&str; 63] = [
+    "ls 2>&-",
+    "[ \"$n\" -gt 3 ]",
     "git grep -n \"class Chat\" -- app domain",
     "git grep -lE 'implements (A|B)' -- app | head -5",
     "git grep -n -A8 -B 2 \"function read\" -- domain",
@@ -70,7 +72,13 @@ const READING: [&str; 61] = [
 ];
 
 /// What looks the same and writes a file, starts a program or cannot be told.
-const UNPROVEN: [&str; 81] = [
+const UNPROVEN: [&str; 87] = [
+    "git log > -",
+    "ls >> -",
+    "[[ 'a[$(touch made)]' -eq 0 ]]",
+    "i='a[$(rm x)]'; [[ $i -eq 0 ]]",
+    "[ -v 'a[$(rm x)]' ]",
+    "test -v \"$name\"",
     "{ git log -3; } > \"$OUT\"",
     "(cat a) >> ${TMPDIR:-/tmp}/x",
     "{ ls; } > /dev/disk0",

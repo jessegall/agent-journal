@@ -91,7 +91,8 @@ final class ScriptRevision extends ChildModel
         $revision->source = $script->source;
         $revision->compiled = $compiled;
 
-        if (new UserActorType()->includes($actor)) {
+        // What reaches nobody but its writer needs no user, so it takes the place of the version that ran before.
+        if (new UserActorType()->includes($actor) || ! $revision->needsApprovalFor($script->actor_id)) {
             $revision->approved_by_actor_id = $actor->actorId();
         }
 
@@ -140,7 +141,7 @@ final class ScriptRevision extends ChildModel
     // ----------[ Predicates ]----------
 
     /**
-     * Whether a user approved the revision, or wrote it.
+     * Whether a user approved the revision or wrote it, or it reaches nobody but its writer.
      */
     public function isApproved(): bool
     {

@@ -160,9 +160,9 @@ final class MoveTaskTest extends EngineTestCase
         $this->assertThrows(
             fn () => $this->deleteProject($host, $project, $elsewhere->id),
             TaskRefused::class,
-            '2 unfinished',
+            '2 open',
         );
-        $this->assertThrows(fn () => $this->deleteProject($user, $project), TaskRefused::class, '2 unfinished');
+        $this->assertThrows(fn () => $this->deleteProject($user, $project), TaskRefused::class, '2 open');
         $this->assertThrows(
             fn () => $this->deleteProject($user, $project, 'gone'),
             TaskRefused::class,

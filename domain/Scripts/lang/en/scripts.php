@@ -301,6 +301,7 @@ return [
 
     // ----------[ Refused ]----------
 
+    'refused.changed_before_approval' => 'This script changed since you opened it. Read the new version, then approve it.',
     'refused.changed_since' => 'Someone else changed this script. Both versions are shown side by side: choose what to keep and save again.',
     'refused.only_users_approve' => 'Only a user approves a script. Ask your user to press Approve on its page.',
     'refused.shared_store_type' => 'The store :store holds a different type in :script. Start it with a value of that type.',

@@ -101,6 +101,17 @@ return [
             'after_commit' => true,
         ],
 
+        // Checks and dashboards of plugins, on two workers of their own: an edit of each agent can start one, and neither a
+        // backup nor a copy of a project waits behind them. A lost one is sent again once its claim ran out.
+        'checks' => [
+            'driver' => env('CHECK_QUEUE_DRIVER', 'redis'),
+            'connection' => env('REDIS_QUEUE_CONNECTION', 'default'),
+            'queue' => 'checks',
+            'retry_after' => 3720,
+            'block_for' => 3,
+            'after_commit' => true,
+        ],
+
         // Sign-ins to a driver's account, on a worker of their own so one waits for no image build.
         'signins' => [
             'driver' => env('SIGNIN_QUEUE_DRIVER', 'redis'),

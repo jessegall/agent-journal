@@ -92,7 +92,7 @@ final class DockerProgramScriptTest extends EngineTestCase
 
         yield 'run' => [
             'line' => 'run --rm image ls',
-            'given' => 'run '.self::LABEL.' '.self::PLACE.' --rm image ls',
+            'given' => 'run '.self::LABEL.' --cpu-shares 256 '.self::PLACE.' --rm image ls',
             'record' => 'containers docker',
         ];
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Records;
 
+use App\Engine\Domains\QueryLimit;
 use App\Engine\Records\Models\Link;
 use Override;
 
@@ -99,9 +100,9 @@ final readonly class LinkReader implements Contracts\LinkReader
 
         return Link::query()
             ->joiningAny($morphClass, $ids, new $class()->getMorphClass())
-            ->oldest('id')
-            ->get()
+            ->lazyById(QueryLimit::MOST_RECORDS)
             ->map(static fn (Link $link): string => $link->endOutside($morphClass, $ids)->id)
+            ->collect()
             ->unique()
             ->values()
             ->all();

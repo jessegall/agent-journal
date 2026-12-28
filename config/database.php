@@ -99,9 +99,9 @@ return [
             'prefix_indexes' => true,
             'search_path' => 'public',
             'sslmode' => env('DB_SSLMODE', 'prefer'),
-            // Whether a commit waits until the disk has it. The background workers do not wait: what a crash of the machine
-            // takes from them is the last half second, and the database stays whole.
-            'synchronous_commit' => env('DB_SYNCHRONOUS_COMMIT', 'on'),
+            // Whether a commit waits until the disk has it. It does not: beside other work on the same disk every change
+            // would wait for that work. A crash of the whole machine takes the last half second, and the database stays whole.
+            'synchronous_commit' => env('DB_SYNCHRONOUS_COMMIT', 'off'),
         ],
 
         /*
@@ -130,7 +130,7 @@ return [
             'prefix_indexes' => true,
             'search_path' => 'public',
             'sslmode' => env('DB_SSLMODE', 'prefer'),
-            'synchronous_commit' => env('DB_SYNCHRONOUS_COMMIT', 'on'),
+            'synchronous_commit' => env('DB_SYNCHRONOUS_COMMIT', 'off'),
         ],
 
         /*
@@ -157,7 +157,7 @@ return [
             'prefix_indexes' => true,
             'search_path' => 'public',
             'sslmode' => env('DB_SSLMODE', 'prefer'),
-            'synchronous_commit' => env('DB_SYNCHRONOUS_COMMIT', 'on'),
+            'synchronous_commit' => env('DB_SYNCHRONOUS_COMMIT', 'off'),
         ],
 
         'sqlsrv' => [

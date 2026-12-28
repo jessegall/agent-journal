@@ -49,7 +49,7 @@ final class ChatDockDataResolverOfDomainsTest extends EngineTestCase
             ->count('dock.items', 6)
             ->where(
                 'dock.items.5.card.href',
-                static fn (string $href): bool => str_starts_with($href, url("/chats/{$chatId}/tasks/")),
+                static fn (string $href): bool => str_starts_with($href, "/chats/{$chatId}/tasks/"),
             ));
     }
 

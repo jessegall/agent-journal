@@ -7,6 +7,7 @@ namespace Domain\Plugins\Http;
 use App\Engine\Records\RecordReference;
 use App\Http\Attributes\DataResolver;
 use Domain\Plugins\Data\DashboardTabData;
+use Domain\Plugins\Events\PluginRemovalEvent;
 use Domain\Plugins\Events\ProjectPluginChoiceEvent;
 use Domain\Plugins\Http\Support\DashboardChoiceFinder;
 use Domain\Plugins\Http\Support\ProjectDashboardLocation;
@@ -41,7 +42,7 @@ final readonly class ProjectDashboardsPart implements PlacedProjectPagePart
     #[Override]
     public function reloadSignals(): array
     {
-        return [];
+        return [PluginRemovalEvent::class];
     }
 
     /**

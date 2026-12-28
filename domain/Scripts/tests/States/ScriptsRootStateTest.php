@@ -27,6 +27,7 @@ use Domain\Scripts\Commands\UpdateScript\UpdateScriptCommand;
 use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\Data\UpdateScriptData;
 use Domain\Scripts\Exceptions\ScriptRefused;
+use Domain\Scripts\Models\Script;
 use Domain\Scripts\Resources\ScriptResource;
 use Domain\Scripts\States\ScriptsRootState;
 use Illuminate\Support\Facades\Bus;
@@ -174,7 +175,7 @@ final class ScriptsRootStateTest extends EngineTestCase
 
         $this->assertSame([], $this->bodiesWrittenBy($inbox->id, JournalActor::ID));
 
-        $approval = new ApproveScriptCommand($script->id);
+        $approval = $this->approvalOf($script->id);
 
         $this->asActor($agent, fn () => $this->assertThrows(fn () => $this->dispatch($approval), ScriptRefused::class));
 
@@ -196,7 +197,7 @@ final class ScriptsRootStateTest extends EngineTestCase
 
         $this->assertSame($approvedTwice, $this->bodiesWrittenBy($inbox->id, JournalActor::ID));
 
-        $this->dispatch($approval);
+        $this->dispatch($this->approvalOf($script->id));
         $this->domain(InboxesApi::class)->send($inbox->id, self::TASK_TITLE);
 
         $changedText = str_replace('Tasks go', 'All tasks go', self::HOW_IT_WORKS);
@@ -649,6 +650,16 @@ final class ScriptsRootStateTest extends EngineTestCase
         $states = ActorFrame::query()->forActor($actorId)->forTypes(['scripts.hooks', 'scripts.stop'])->count();
 
         $this->assertSame(2, $states);
+    }
+
+    /**
+     * The approval of the version a user sees who opens the script now.
+     */
+    private function approvalOf(string $scriptId): ApproveScriptCommand
+    {
+        $newest = Script::query()->findOrFail($scriptId)->firstNewestRevision()->get();
+
+        return new ApproveScriptCommand($scriptId, $newest->id);
     }
 
     /**

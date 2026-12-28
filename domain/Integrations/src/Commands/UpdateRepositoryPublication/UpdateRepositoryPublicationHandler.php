@@ -32,7 +32,7 @@ final readonly class UpdateRepositoryPublicationHandler extends CommandHandler
 
             $this->keepAccountOf($publication);
 
-            foreach (ChatProject::query()->forProject($publication->project_id)->get() as $given) {
+            foreach (ChatProject::query()->forProject($publication->project_id)->inPartsById() as $given) {
                 $given->listRepository($remote);
             }
         }

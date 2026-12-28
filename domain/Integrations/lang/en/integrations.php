@@ -98,6 +98,7 @@ return [
     // ----------[ Action Refused ]----------
 
     'action_refused.argument' => 'The argument :name is missing, unknown or does not fit.',
+    'action_refused.busy' => 'Other calls wait for an answer already, so this one was not sent. Try it again in a moment.',
     'action_refused.not_public' => 'The address of the service does not lead to the public internet, so nothing was sent.',
     'action_refused.sign_in_missing' => 'The service wants a sign-in, and this integration has none. Ask its owner to read the service again and sign in.',
     'action_refused.signed_out' => 'The service no longer accepts the saved sign-in. Ask the owner of the integration to sign in again.',

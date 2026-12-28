@@ -16,6 +16,7 @@ use Domain\Scripts\Models\ScriptRevision;
 use Illuminate\Container\Attributes\Singleton;
 use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Contracts\Container\Container;
+use Illuminate\Database\Connection;
 
 /**
  * The newest version of every saved script whose words the journal holds, compiled, kept in the memory of one process.
@@ -44,8 +45,17 @@ final class CompiledScriptCache
      */
     private array $scripts = [];
 
-    public function __construct(private readonly Repository $cache, private readonly Container $container)
-    {
+    /**
+     * Whether the scripts were loaded within a transaction, which may not see what others changed meanwhile: they are read
+     * once more after it.
+     */
+    private bool $isUnsure = false;
+
+    public function __construct(
+        private readonly Repository $cache,
+        private readonly Container $container,
+        private readonly Connection $database,
+    ) {
         $this->loadedVersion = None::create();
     }
 
@@ -73,9 +83,15 @@ final class CompiledScriptCache
         $version = (int) $this->cache->get(self::VERSION_KEY, 0);
         $isCurrent = $this->loadedVersion->filter(static fn (int $loaded): bool => $loaded === $version)->isDefined();
 
-        if ($isCurrent) {
+        if ($isCurrent && ! $this->isUnsure) {
             return;
         }
+
+        // Without a transaction it is called at once, so it comes before what the load says itself.
+        $this->database->afterCommit($this->doubt(...));
+        $this->database->afterRollBack($this->doubt(...));
+
+        $this->isUnsure = false;
 
         $scripts = [];
         // The registry belongs to the request: its triggers hold the actor and bus of the request that made them.
@@ -100,6 +116,14 @@ final class CompiledScriptCache
 
         $this->scripts = $scripts;
         $this->loadedVersion = new Some($version);
+    }
+
+    /**
+     * Has the scripts read once more when they are needed next.
+     */
+    private function doubt(): void
+    {
+        $this->isUnsure = true;
     }
 
     /**

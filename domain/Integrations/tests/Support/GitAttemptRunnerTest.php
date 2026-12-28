@@ -48,22 +48,20 @@ final class GitAttemptRunnerTest extends EngineTestCase
         $this->assertCount(1, $this->docker->removedContainers);
     }
 
-    public function test_the_container_of_an_attempt_that_takes_too_long_stays_and_is_read_by_the_next_try(): void
+    public function test_the_container_of_an_attempt_that_takes_too_long_is_removed_and_the_next_try_starts_another(): void
     {
         $attempts = $this->app->make(GitAttemptRunner::class);
 
         $this->docker->isStillRunning = true;
 
         $this->assertThrows(fn (): int => $attempts->run($this->start(...)), ConnectionException::class);
-        $this->assertSame([], $this->docker->removedContainers);
+        $this->assertCount(1, $this->docker->removedContainers);
 
         $this->docker->isStillRunning = false;
 
-        $this->docker->keepExited(self::CONTAINER, 0);
-
         $this->assertSame(0, $attempts->run($this->start(...), new Some(self::CONTAINER)));
-        $this->assertCount(1, $this->docker->startedContainers);
-        $this->assertCount(1, $this->docker->removedContainers);
+        $this->assertCount(2, $this->docker->startedContainers);
+        $this->assertCount(2, $this->docker->removedContainers);
     }
 
     public function test_an_attempt_whose_container_is_gone_starts_again_with_another_token(): void

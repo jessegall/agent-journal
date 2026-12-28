@@ -304,8 +304,10 @@ end_headless_turn() {
     HEADLESS_TURN=
 }
 
-# Runs the driver in the place of this shell, as the first of a new process group: run_in_new_group <command...>
+# Runs the driver in the place of this shell, as the first of a new process group and behind the programs of the user:
+#   run_in_new_group <command...>
 run_in_new_group() {
+    set -- sh "$JOURNAL_BUNDLE/give-way.sh" "$@"
     ! command -v setsid > /dev/null 2>&1 || exec setsid "$@"
     exec "$@"
 }

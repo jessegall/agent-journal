@@ -6,6 +6,7 @@ namespace Domain\Integrations\Actions;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Http\Support\WaitingRequests;
 use Domain\Core\Agents\Contracts\CurrentInbox;
 use Domain\Integrations\Actions\ActionRequestBuilder;
 use Domain\Integrations\Actions\ActionSender;
@@ -13,6 +14,7 @@ use Domain\Integrations\Actions\OfferedAction;
 use Domain\Integrations\Actions\OfferedActionReader;
 use Domain\Integrations\Commands\CreateIntegrationCall\CreateIntegrationCallCommand;
 use Domain\Integrations\Commands\CreateIntegrationChange\CreateIntegrationChangeCommand;
+use Domain\Integrations\Data\ActionOutputData;
 use Domain\Integrations\Data\CallIntegrationActionData;
 use Domain\Integrations\Data\CreateIntegrationCallData;
 use Domain\Integrations\Data\CreateIntegrationChangeData;
@@ -38,6 +40,7 @@ final readonly class ActionCaller
         private ChatAccess $access,
         private CommandBus $commands,
         private CurrentInbox $inbox,
+        private WaitingRequests $waiting,
     ) {}
 
     /**
@@ -64,12 +67,7 @@ final readonly class ActionCaller
         }
 
         try {
-            $output = $this->sender->send(
-                $offer,
-                $this->access->permitToCall($actor->actorId(), $offer),
-                $request,
-                fn (): OfferedAction => $this->offers->get($actor->actorId(), $reference),
-            );
+            $output = $this->send($offer, $request, $actor);
         } catch (ActionRefused $refused) {
             foreach ($refused->callOutcome() as $outcome) {
                 $this->keepCall($offer, $actor, $outcome, $refused->isSignedOut());
@@ -87,6 +85,27 @@ final readonly class ActionCaller
         }
 
         return ActionCallResult::ofOutput($output);
+    }
+
+    /**
+     * The answer of the service, for which only so many requests wait at once; one too many is refused before anything
+     * leaves.
+     *
+     * @param  OfferedAction  $offer
+     * @param  PreparedRequestData  $request
+     * @param  Actor  $actor
+     * @return ActionOutputData
+     *
+     * @throws ActionRefused
+     */
+    private function send(OfferedAction $offer, PreparedRequestData $request, Actor $actor): ActionOutputData
+    {
+        $permit = $this->access->permitToCall($offer);
+        $offered = fn (): OfferedAction => $this->offers->get($actor->actorId(), $offer->reference());
+
+        return $this->waiting
+            ->run(fn (): ActionOutputData => $this->sender->send($offer, $permit, $request, $offered))
+            ->getOrThrow(ActionRefused::busy());
     }
 
     /**

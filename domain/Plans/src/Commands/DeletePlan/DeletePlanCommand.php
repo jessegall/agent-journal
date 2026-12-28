@@ -7,6 +7,7 @@ namespace Domain\Plans\Commands\DeletePlan;
 use App\Authorization\Authorize;
 use App\Authorization\Policy;
 use App\Engine\Bus\Attributes\Atomic;
+use App\Engine\Bus\Attributes\DeletesWork;
 use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Enums\PageOutcome;
@@ -19,8 +20,9 @@ use Domain\Plans\Models\Plan;
  * @extends PlanCommand<null>
  */
 #[Atomic]
-#[PageCommand(outcome: PageOutcome::List)]
+#[DeletesWork(Plan::class)]
 #[Policy(Plan::class, Authorize::Delete)]
+#[PageCommand(outcome: PageOutcome::List)]
 final readonly class DeletePlanCommand extends PlanCommand
 {
     public function __construct(

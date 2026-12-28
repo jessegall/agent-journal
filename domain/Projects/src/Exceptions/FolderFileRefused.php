@@ -54,6 +54,17 @@ final class FolderFileRefused extends DomainRefusal
     }
 
     /**
+     * The machine still works on it, so nobody knows yet whether it was done.
+     */
+    public static function stillRuns(string $path, string $workId): self
+    {
+        return new self('project.folder_file_still_runs', __('projects.refused.folder_file_still_runs', [
+            'path' => $path,
+            'work' => $workId,
+        ]));
+    }
+
+    /**
      * The machine could not do it, with what its command printed.
      *
      * @param  string  $path

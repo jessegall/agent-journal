@@ -143,6 +143,11 @@ final class EngineServiceProvider extends ServiceProvider
     ];
 
     /**
+     * The minutes after which a job that did not end counts as cut off, such as by a restart, and runs again.
+     */
+    private const int LOCK_MINUTES = 10;
+
+    /**
      * The engine parts' migration folders.
      */
     private const array ENGINE_MIGRATIONS = [
@@ -396,8 +401,8 @@ final class EngineServiceProvider extends ServiceProvider
         $schedule->call(UnreportedProcessFinisher::class)->everyMinute()->name('finish-unreported-processes');
 
         $schedule->call(ProcessSupervisor::class)->everyMinute()->name('supervise-processes');
-        $schedule->call(LeftMessageSender::class)->everyMinute()->name('send-left-messages')->withoutOverlapping();
-        $schedule->call(RecordPruner::class)->everyFiveMinutes()->name('prune-records')->withoutOverlapping();
+        $schedule->call(LeftMessageSender::class)->everyMinute()->name('send-left-messages')->withoutOverlapping(self::LOCK_MINUTES);
+        $schedule->call(RecordPruner::class)->everyFiveMinutes()->name('prune-records')->withoutOverlapping(self::LOCK_MINUTES);
         $schedule->call(GoneRecordCleaner::class)->daily()->name('delete-what-names-gone-records');
         $schedule->call(HookReceiptLog::class.'@deleteOld')->hourly()->name('delete-old-hook-receipts');
         $schedule->call(HookEventLog::class.'@deleteOld')->daily()->name('delete-old-hook-events');
@@ -410,12 +415,12 @@ final class EngineServiceProvider extends ServiceProvider
         $schedule->call(DisposableUsageRecorder::class)
             ->everyFiveMinutes()
             ->name('count-disposable-usage')
-            ->withoutOverlapping();
+            ->withoutOverlapping(self::LOCK_MINUTES);
 
         $schedule->call(ReplacedImageCleaner::class)
             ->everyTenMinutes()
             ->name('remove-old-images')
-            ->withoutOverlapping();
+            ->withoutOverlapping(2 * self::LOCK_MINUTES);
 
         $schedule->call(UpdatedInstructionSender::class)->everyMinute()->name('send-updated-instructions');
         $schedule->call(CompareEachPublication::dispatch(...))->hourly()->name('compare-publications');

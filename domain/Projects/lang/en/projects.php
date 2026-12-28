@@ -615,6 +615,7 @@ return [
     'refused.folder_file_missing' => ':path is not there.',
     'refused.folder_file_no_reason' => 'the command did not end in time',
     'refused.folder_file_piece' => 'The piece to replace is not in :path exactly once. Give a longer piece.',
+    'refused.folder_file_still_runs' => 'The machine still works on :path. Ask folder_result with the id :work how it ended before you try again.',
     'refused.folder_linked' => 'This folder is linked on your machine, so agents reach it only through a driver in a terminal there.',
     'refused.folder_locked_by' => ':name is working in this folder. Use a separate copy, or wait until it is done.',
     'refused.folder_not_shared' => 'Subagents of the journal work in a container, and :project has no files there: the folder on the machine of your user is never shared. Ask your user to open :address and choose “:button”, then dispatch again once the page says Ready. Until then do the work yourself.',

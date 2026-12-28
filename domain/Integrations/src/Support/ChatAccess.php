@@ -92,17 +92,16 @@ final readonly class ChatAccess
     }
 
     /**
-     * The permit to use the action in the turn the agent is in.
+     * The permit to use an action that was just offered to the agent for the turn it is in.
      *
-     * @param  string  $actorId
      * @param  OfferedAction  $offer
      * @return KeyPermit
      *
-     * @throws ActionRefused when the agent may not use it
+     * @throws ActionRefused when the account is gone
      */
-    public function permitToCall(string $actorId, OfferedAction $offer): KeyPermit
+    public function permitToCall(OfferedAction $offer): KeyPermit
     {
-        return self::permitOf($this->offers->get($actorId, $offer->reference()));
+        return self::permitOf($offer);
     }
 
     /**

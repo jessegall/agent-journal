@@ -147,6 +147,41 @@
                 "Done."
             ]
         },
+        "agents_delete_work": {
+            "type": "object",
+            "properties": {
+                "isDeleted": {
+                    "type": "boolean"
+                },
+                "records": {
+                    "type": "object",
+                    "properties": {
+                        "task": {
+                            "type": "integer"
+                        },
+                        "note": {
+                            "type": "integer"
+                        },
+                        "document": {
+                            "type": "integer"
+                        }
+                    },
+                    "required": [
+                        "task",
+                        "note",
+                        "document"
+                    ]
+                },
+                "kept": {
+                    "type": "array"
+                }
+            },
+            "required": [
+                "isDeleted",
+                "records",
+                "kept"
+            ]
+        },
         "agents_index": {
             "type": "object",
             "properties": {

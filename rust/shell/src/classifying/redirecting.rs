@@ -5,7 +5,7 @@ use crate::classifying::{Action, Actions, Unresolved};
 use crate::{Redirect, RedirectType};
 
 /// The places a redirect can use without touching a file.
-const HARMLESS_PLACES: [&str; 5] = ["/dev/null", "/dev/stdin", "/dev/stdout", "/dev/stderr", "-"];
+const HARMLESS_PLACES: [&str; 4] = ["/dev/null", "/dev/stdin", "/dev/stdout", "/dev/stderr"];
 
 /// What a redirect points at.
 #[derive(Clone, Copy, PartialEq, Eq)]

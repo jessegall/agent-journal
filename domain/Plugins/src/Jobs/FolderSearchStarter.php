@@ -38,8 +38,8 @@ final class FolderSearchStarter implements BusMessage, ShouldQueue
         $due = ProjectPlugin::queryUnder(Plugin::query())
             ->switchedOn()
             ->whereNull('folders_set_at')
-            ->get()
-            ->load(['release', 'root'])
+            ->with(['release', 'root'])
+            ->inPartsById()
             ->first(static fn (ProjectPlugin $choice): bool => $choice->isFolderSearchDue($lastTry));
 
         if ($due !== null) {

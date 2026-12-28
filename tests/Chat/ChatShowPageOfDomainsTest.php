@@ -161,6 +161,7 @@ final class ChatShowPageOfDomainsTest extends EngineTestCase
             ->where('panel.tabs.0.href', route('chats.documents', ['inbox' => $chat->id]))
             ->where('panel.tabs', fn ($tabs): bool => collect($tabs)->pluck('key')->all() === [
                 'documents',
+                'reports',
                 'tasks',
                 'plans',
                 'questions',
@@ -206,7 +207,7 @@ final class ChatShowPageOfDomainsTest extends EngineTestCase
                 ->where('menuReply.menu.key', PageMenu::KEY)
                 ->where('menuReply.menu.groups.0.key', 'panels')
                 ->has('menuReply.menu.groups.0.items', $this->panelTabCount())
-                ->where('menuReply.menu.groups.0.items.4.label', ChildScreen::of(ChatFileEditsPage::class)->label())
+                ->where('menuReply.menu.groups.0.items.5.label', ChildScreen::of(ChatFileEditsPage::class)->label())
                 ->where('menuReply.menu.groups.1.key', 'cards')
                 ->where('menuReply.menu.groups.1.items.0.label', ChildPlace::of(StartedAgentsCard::class)->label())));
 

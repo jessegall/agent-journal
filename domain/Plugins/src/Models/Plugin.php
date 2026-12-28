@@ -100,11 +100,6 @@ final class Plugin extends RootModel
     private const string WORDS_COLUMN = 'key';
 
     /**
-     * The most stale checks of one project cancelled at once; a run beyond it still cannot end under the old grant.
-     */
-    private const int STALE_CHECKS_LIMIT = 100;
-
-    /**
      * When it last looked for an update is read as a fact of its own.
      *
      * @var list<string>
@@ -175,12 +170,15 @@ final class Plugin extends RootModel
     }
 
     /**
-     * Switches the plugin off for the project; the grant revision the owner saw must still be the project's.
+     * Switches the plugin off for the project and cancels its checks; the grant revision the owner saw must still be the
+     * project's.
      */
     public function switchOffFor(string $projectId, int $seenRevision): void
     {
         foreach ($this->projectPlugins()->forProject($projectId)->get() as $choice) {
             $choice->switchOff($seenRevision);
+
+            $this->cancelChecksBefore($choice);
         }
     }
 
@@ -219,7 +217,8 @@ final class Plugin extends RootModel
     }
 
     /**
-     * Revokes the release and switches it off for every project that uses it, each a new revision of its grant.
+     * Revokes the release and switches it off for every project that uses it, each a new revision of its grant, and
+     * cancels the checks that run under the one before.
      */
     public function revoke(PluginRelease $release): void
     {
@@ -229,6 +228,8 @@ final class Plugin extends RootModel
 
         foreach ($users as $choice) {
             $choice->switchOff($choice->grant_revision);
+
+            $this->cancelChecksBefore($choice);
         }
     }
 
@@ -521,8 +522,7 @@ final class Plugin extends RootModel
             ->forCheckKey($data->checkKey)
             ->forActorId($actor->actorId())
             ->cancellable()
-            ->limit(self::STALE_CHECKS_LIMIT)
-            ->get();
+            ->cursor();
 
         foreach ($unfinishedRuns as $run) {
             $run->cancel();
@@ -580,8 +580,7 @@ final class Plugin extends RootModel
             ->forProject($choice->project_id)
             ->cancellable()
             ->beforeGrant($choice->grant_revision)
-            ->limit(self::STALE_CHECKS_LIMIT)
-            ->get();
+            ->cursor();
 
         foreach ($stale as $run) {
             $run->cancel();

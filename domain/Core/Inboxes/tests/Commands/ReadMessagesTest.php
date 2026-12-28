@@ -88,7 +88,7 @@ final class ReadMessagesTest extends EngineTestCase
         $this->assertDatabaseCount('message_readers', 2);
     }
 
-    public function test_someone_outside_the_inbox_reads_its_messages_too(): void
+    public function test_no_message_waits_for_someone_outside_the_inbox_so_reading_it_records_nothing(): void
     {
         $writer = $this->newActor();
 
@@ -100,7 +100,7 @@ final class ReadMessagesTest extends EngineTestCase
 
         $this->dispatch(new ReadMessagesCommand([$inbox->id], [$message->id => 1]));
 
-        $this->assertDatabaseCount('message_readers', 1);
+        $this->assertDatabaseCount('message_readers', 0);
     }
 
     public function test_many_messages_are_recorded_with_no_more_queries_than_one_and_each_is_announced(): void

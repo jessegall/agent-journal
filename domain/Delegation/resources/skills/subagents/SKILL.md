@@ -17,6 +17,8 @@ together per 3 to 5, and reports once per batch.
 - Is its work merged? The journal cleans it up by itself a while after you read its report, with its copy and its branch.
   `agents_clean_up` does it at once, and names what keeps it: commit and merge that, or give the loose files that may be
   lost. Keep one you need again with `isKept` in `agents_update`.
+- Start several at the same moment with `agents_dispatch_many`: up to 20 `jobs`, each with its own `role` and `work`. Give
+  what they share, such as the `profile` and the `model`, once beside them. One that is refused stops none of the others.
 - The subagent knows only the `work` you write: what to do, where to look and what to send back.
 - It finds, reads and changes your documents, notes, books, plans and skills as its own, and never deletes them. Name the
   ones it needs. Your memories stay yours, and a task it gets from you.

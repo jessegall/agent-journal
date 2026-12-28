@@ -7,6 +7,8 @@ namespace Domain\Projects\Tests\Http;
 use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Events\DriverRunShownEvent;
 use App\Http\Attributes\DataResolver;
+use Domain\Projects\Events\ProjectEvent;
+use Domain\Projects\Events\StorageLockEvent;
 use Domain\Projects\Http\Support\WorkingAgentReader;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Tests\Support\SeedsDockerWriters;
@@ -29,8 +31,11 @@ final class WorkingAgentReaderTest extends EngineTestCase
 
         $followed = $this->app->make(WorkingAgentReader::class)->reloadEvents($project);
 
-        $actor = RecordReference::toActor($worker->actorId());
+        $place = RecordReference::to(Project::class, $project->id);
 
-        $this->assertSame([DataResolver::broadcastNameAt(DriverRunShownEvent::class, $actor)], $followed);
+        $this->assertSame([
+            ...DataResolver::broadcastNamesAt([ProjectEvent::class, StorageLockEvent::class], [$place]),
+            DataResolver::broadcastNameAt(DriverRunShownEvent::class, RecordReference::toActor($worker->actorId())),
+        ], $followed);
     }
 }

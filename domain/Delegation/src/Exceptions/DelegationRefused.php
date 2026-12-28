@@ -36,6 +36,19 @@ final class DelegationRefused extends DomainRefusal
     }
 
     /**
+     * Refuses more jobs than one call starts, or none.
+     */
+    public static function jobsCount(int $count, int $limit): self
+    {
+        $words = __('delegation.refused.jobs_count', [
+            'count' => $count,
+            'limit' => $limit,
+        ]);
+
+        return new self('delegation.jobs_count', $words, 'jobs');
+    }
+
+    /**
      * Refuses an automation outside a chat.
      */
     public static function needsChat(): self

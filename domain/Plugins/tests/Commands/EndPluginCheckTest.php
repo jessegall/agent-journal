@@ -28,16 +28,15 @@ final class EndPluginCheckTest extends EngineTestCase
         $this->assertEndsOnce($run, self::passedEnd($run), CheckRunState::Passed);
     }
 
-    public function test_a_run_of_a_release_that_was_revoked_meanwhile_ends_as_failed(): void
+    public function test_a_run_of_a_release_that_was_revoked_meanwhile_is_cancelled_and_keeps_no_result(): void
     {
         $run = $this->queuedRun();
         $end = self::passedEnd($run);
 
         $this->dispatch(new RevokePluginReleaseCommand($run->plugin_id, $run->release_id));
 
-        $this->assertTrue($this->dispatch($end));
-        $this->assertTrue($run->refresh()->state->is(CheckRunState::Failed));
-        $this->assertSame(PluginCheckRun::GRANT_CHANGED, $run->reason);
+        $this->assertFalse($this->dispatch($end));
+        $this->assertTrue($run->refresh()->state->is(CheckRunState::Cancelled));
     }
 
     private static function passedEnd(PluginCheckRun $run): EndPluginCheckCommand

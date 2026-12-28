@@ -99,7 +99,7 @@ final class SignInThrottleTest extends EngineTestCase
 
         $name = 'sign-in-every-address:'.hash('sha256', 'ada@example.com');
 
-        $this->assertSame(1, RateLimiter::attempts($name));
+        $this->assertSame(1, (int) RateLimiter::attempts($name));
 
         RateLimiter::increment($name, amount: 99);
 

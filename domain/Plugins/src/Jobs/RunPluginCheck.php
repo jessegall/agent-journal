@@ -8,6 +8,7 @@ use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Bus\Contracts\Job;
 use App\Engine\Options\Option;
 use App\Engine\Shell\Contracts\JournalProcessSupervisor;
+use Domain\Plugins\Commands\FailPluginCheck\FailPluginCheckCommand;
 use Domain\Plugins\Commands\MakeDashboard\MakeDashboardCommand;
 use Domain\Plugins\Dto\PluginManifest;
 use Domain\Plugins\Models\Plugin;
@@ -17,21 +18,33 @@ use Domain\Plugins\Support\CheckRunner;
 use Domain\Plugins\Support\FolderFilesRequester;
 use Domain\Plugins\Support\ReceivedFileDisk;
 use Domain\Plugins\Support\SnapshotVolume;
+use Illuminate\Contracts\Queue\ShouldBeUniqueUntilProcessing;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Queue\Attributes\UniqueFor;
+use Throwable;
 
 /**
- * Runs one check, by hand or after edits: claims it, takes the snapshot of its folder and ends it with the checker's
- * report, or as failed with the reason, and tells the actor that started it. A run another worker holds, or one that
- * ended, is left alone, and one of a linked folder waits until a machine sent its files.
+ * Runs one check: claims it, takes the snapshot of its folder and ends it with the checker's report, or as failed with
+ * the reason. A run another worker holds, or one that ended, is left alone, and one of a linked folder waits until a
+ * machine sent its files. One run waits in the queue once, however often it is sent.
  */
-final class RunPluginCheck implements Job, ShouldQueue
+#[UniqueFor(CheckRunner::CLAIM_SECONDS)]
+final class RunPluginCheck implements Job, ShouldBeUniqueUntilProcessing, ShouldQueue
 {
     /**
-     * Building the checker and reading a large project can take minutes: it runs on the worker for long jobs.
+     * Building the checker and reading a large project can take minutes: it runs on the workers for checks.
      */
-    public string $connection = 'long';
+    public string $connection = 'checks';
 
     public function __construct(public string $pluginId, public string $runId) {}
+
+    /**
+     * What it is the only one of in the queue: its run.
+     */
+    public function uniqueId(): string
+    {
+        return $this->runId;
+    }
 
     /**
      * Runs the check when it can claim it, or requests the files it still needs.
@@ -60,9 +73,23 @@ final class RunPluginCheck implements Job, ShouldQueue
         }
 
         foreach ($run->claimFor(CheckRunner::CLAIM_SECONDS) as $claim) {
+            if (! $run->isStillGranted()) {
+                $commands->dispatch($this->failureOf($claim, PluginCheckRun::GRANT_CHANGED));
+
+                continue;
+            }
+
             $processes->recordStart(CheckLine::workOf($run));
 
-            $snapshot = $runner->run($this->pluginId, $run->id, $claim);
+            try {
+                $snapshot = $runner->run($this->pluginId, $run->id, $claim);
+            } catch (Throwable $failure) {
+                report($failure);
+
+                $commands->dispatch($this->failureOf($claim, PluginCheckRun::CHECKER_FAILED));
+
+                continue;
+            }
 
             $finished = Option::fromValue($run->fresh());
 
@@ -83,6 +110,14 @@ final class RunPluginCheck implements Job, ShouldQueue
         if ($remaining->isEmpty()) {
             $received->forget($run->id);
         }
+    }
+
+    /**
+     * Ends the run held by the claim as failed for the reason.
+     */
+    private function failureOf(string $claim, string $reason): FailPluginCheckCommand
+    {
+        return new FailPluginCheckCommand($this->pluginId, $this->runId, $claim, $reason);
     }
 
     /**

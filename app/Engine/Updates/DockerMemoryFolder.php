@@ -36,6 +36,17 @@ final readonly class DockerMemoryFolder
     }
 
     /**
+     * How many rounds in a row the script found Docker behind the other programs of the machine; none where it does not
+     * look at that.
+     *
+     * @return Option<int>
+     */
+    public function lowPriorityRounds(): Option
+    {
+        return $this->textOf('docker-low-rounds')->map(intval(...));
+    }
+
+    /**
      * Whether the script can give Docker another amount of memory on this machine.
      */
     public function canResizeDocker(): bool

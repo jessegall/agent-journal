@@ -122,6 +122,7 @@ use Domain\Core\Agents\Mcp\Tools\CleanUpAgentTool;
 use Domain\Core\Agents\Mcp\Tools\CreateAgentTool;
 use Domain\Core\Agents\Mcp\Tools\CreateManyMessagesTool;
 use Domain\Core\Agents\Mcp\Tools\DeleteAgentTool;
+use Domain\Core\Agents\Mcp\Tools\DeleteAgentWorkTool;
 use Domain\Core\Agents\Mcp\Tools\IndexAgentsTool;
 use Domain\Core\Agents\Mcp\Tools\ReadOverviewTool;
 use Domain\Core\Agents\Mcp\Tools\StopAgentProcessesTool;
@@ -218,6 +219,7 @@ use Override;
         CreateAgentTool::class,
         UpdateAgentTool::class,
         DeleteAgentTool::class,
+        DeleteAgentWorkTool::class,
         CleanUpAgentTool::class,
         ReadOverviewTool::class,
         AwaitProcessTool::class,

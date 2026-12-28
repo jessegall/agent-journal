@@ -59,4 +59,12 @@ final class ScriptRefused extends DomainRefusal
     {
         return new self('script.changed_since', __('scripts.refused.changed_since'), 'source');
     }
+
+    /**
+     * A newer version was saved after the user saw the one they approve.
+     */
+    public static function changedBeforeApproval(): self
+    {
+        return new self('script.changed_before_approval', __('scripts.refused.changed_before_approval'));
+    }
 }

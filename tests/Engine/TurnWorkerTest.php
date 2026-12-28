@@ -18,7 +18,7 @@ final class TurnWorkerTest extends EngineTestCase
     {
         $process = new FakeInvokedProcess('php artisan queue:work', Process::describe()->runsFor(5));
 
-        new TurnWorker($process, 1, CarbonImmutable::now())->breakOff();
+        new TurnWorker($process, CarbonImmutable::now())->breakOff();
 
         $this->assertTrue($process->hasReceivedSignal(SIGKILL));
     }

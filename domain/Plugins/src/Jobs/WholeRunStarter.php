@@ -42,8 +42,8 @@ final class WholeRunStarter implements BusMessage, ShouldQueue
         $due = ProjectPlugin::queryUnder(Plugin::query())
             ->switchedOn()
             ->where('created_at', '<', $time)
-            ->get()
-            ->load('root')
+            ->with('root')
+            ->inPartsById()
             ->first(static fn (ProjectPlugin $choice): bool => $choice->isWholeRunDue($time));
 
         if ($due !== null) {

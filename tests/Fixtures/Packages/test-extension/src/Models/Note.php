@@ -13,6 +13,7 @@ use App\Http\Data\ListPageItemData;
 use App\Http\Pages\Contracts\ListedRecord;
 use Domain\TestExtension\Data\CreateNoteData;
 use Domain\TestExtension\Events\NoteCreated;
+use Domain\TestExtension\Events\NoteEvent;
 use Domain\TestExtension\Resources\NoteResource;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Override;
@@ -25,7 +26,7 @@ use Override;
  * @property string $title
  */
 #[Table('test_extension_notes')]
-#[ReloadSignal(NoteCreated::class)]
+#[ReloadSignal(NoteEvent::class)]
 final class Note extends RootModel implements ListedRecord
 {
     use BelongsToOneActor;

@@ -99,7 +99,8 @@ final class ReceiveFolderFilesControllerTest extends EngineTestCase
 
         $this->assertTrue($received->has($this->run->id));
         $this->assertStringEqualsFile($received->folderOf($this->run->id).'/'.ReceivedFileDisk::ARCHIVE, 'the files');
-        Queue::assertPushed(RunPluginCheck::class, 2);
+        // The run still waits in the queue from its start, where it stands once.
+        Queue::assertPushed(RunPluginCheck::class, 1);
         $this->assertSame(ProcessStatus::Running, Process::query()->sole()->status);
 
         $this->send('its-key')->assertForbidden();

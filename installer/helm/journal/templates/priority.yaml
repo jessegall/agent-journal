@@ -1,0 +1,9 @@
+{{- with .Values.priorityClass }}
+# Pods of the journal are the last to go when a node runs out of memory, and never push out those that already run.
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata: {name: {{ . | quote }}}
+value: 1000000
+preemptionPolicy: Never
+description: The journal's own pods
+{{- end }}

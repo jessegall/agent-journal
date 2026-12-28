@@ -29,9 +29,10 @@ final readonly class CompileScriptHandler extends CommandHandler
      */
     public function handle(CompileScriptCommand $command, Script $script): Generator
     {
-        $hasStopped = $script->compileAgain(ScriptVocabulary::of($this->registry));
-
+        // Before the event of the change, which has others read the scripts.
         yield new RaiseCompiledScriptsVersion();
+
+        $hasStopped = $script->compileAgain(ScriptVocabulary::of($this->registry));
 
         if ($hasStopped) {
             yield from $this->noticeTo($command, $script);

@@ -52,9 +52,18 @@ final class ScriptActionsData extends RecordActionsData
             return $actions;
         }
 
-        $label = __('scripts.actions.approve');
+        foreach ($script->firstNewestRevision() as $newest) {
+            $approve = PageActionData::ofCommand(
+                __('scripts.actions.approve'),
+                ApproveScriptCommand::class,
+                $script->id,
+                ['revisionId' => $newest->id],
+            );
 
-        return $actions->withPrimaryAction(PageActionData::ofCommand($label, ApproveScriptCommand::class, $script->id));
+            $actions = $actions->withPrimaryAction($approve);
+        }
+
+        return $actions;
     }
 
     /**

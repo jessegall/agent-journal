@@ -1,4 +1,8 @@
 import { WorkspaceMode } from '../projects';
+export type BulkStartOutcome = {
+readonly started: StartedJob[],
+readonly refused: RefusedJob[],
+};
 export type DispatchAgentData = {
 readonly role: string,
 readonly work: string,
@@ -31,11 +35,22 @@ readonly model: string | null,
 readonly effort: string | null,
 readonly placement: string | null,
 };
+export type RefusedJob = {
+readonly place: number,
+readonly role: string,
+readonly reason: string,
+};
 export type StartAgentData = {
 readonly parent: string,
 readonly profile: string,
 readonly role: string,
 readonly work: string,
+};
+export type StartedJob = {
+readonly role: string,
+readonly agentId: string,
+readonly name: string,
+readonly inboxId: string,
 };
 export const dispatchAgentLimits = {
     "role": 120,

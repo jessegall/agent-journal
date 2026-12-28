@@ -57,6 +57,7 @@ use Domain\Projects\Commands\GrantProjectDocker\GrantProjectDockerCommand;
 use Domain\Projects\Commands\ImportProject\ImportProjectCommand;
 use Domain\Projects\Commands\KeepLinkedFiles\KeepLinkedFilesCommand;
 use Domain\Projects\Commands\LinkProjectFolder\LinkProjectFolderCommand;
+use Domain\Projects\Commands\NoteProjectDockerUse\NoteProjectDockerUseCommand;
 use Domain\Projects\Commands\OpenProjectBundle\OpenProjectBundleCommand;
 use Domain\Projects\Commands\PublishProjectBundle\PublishProjectBundleCommand;
 use Domain\Projects\Commands\ReceiveBundlePart\ReceiveBundlePartCommand;
@@ -127,6 +128,7 @@ use Domain\Projects\Listeners\DeleteStorageLockOfIdleActor;
 use Domain\Projects\Listeners\EndCheckoutsOfDeletedAgent;
 use Domain\Projects\Listeners\EndNativeCheckout;
 use Domain\Projects\Listeners\LockFolderOfTerminal;
+use Domain\Projects\Listeners\NoteDockerUseOfActor;
 use Domain\Projects\Listeners\ShareNativeCheckout;
 use Domain\Projects\Mcp\Tools\ChangeProjectDockerTool;
 use Domain\Projects\Mcp\Tools\CreateProjectBackupTool;
@@ -227,6 +229,7 @@ use Override;
         RetryProjectImportCommand::class,
         CreateStorageLockCommand::class,
         DeleteStorageLocksCommand::class,
+        NoteProjectDockerUseCommand::class,
         CreateProjectBackupCommand::class,
         CreateProjectTransferCommand::class,
         ApplyProjectTransferCommand::class,
@@ -356,8 +359,8 @@ final readonly class ProjectsDomain implements Domain
             AgentDeleted::class => [EndCheckoutsOfDeletedAgent::class],
             DriverRunStarted::class => [LockFolderOfTerminal::class],
             NativeOccurrenceChanged::class => [ShareNativeCheckout::class, EndNativeCheckout::class],
-            DriverRunEnded::class => [DeleteStorageLockOfIdleActor::class],
-            ProcessFinished::class => [DeleteStorageLockOfIdleActor::class],
+            DriverRunEnded::class => [DeleteStorageLockOfIdleActor::class, NoteDockerUseOfActor::class],
+            ProcessFinished::class => [DeleteStorageLockOfIdleActor::class, NoteDockerUseOfActor::class],
         ];
     }
 

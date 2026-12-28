@@ -201,15 +201,24 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
     }
 
     /**
-     * Lets the newest version run for others than its writer; refused for anyone but a user.
+     * Lets the version run for others than its writer; refused for anyone but a user, and once a newer one was saved.
      */
-    public function approve(Actor $user): void
+    public function approve(ScriptRevision $revision, Actor $user, ScriptVocabulary $vocabulary): void
     {
         $this->assertApprovableBy($user);
 
-        foreach ($this->firstNewestRevision() as $revision) {
-            $revision->approve($user);
+        if ($this->firstNewestRevision()->filter($revision->is(...))->isEmpty()) {
+            throw ScriptRefused::changedBeforeApproval();
         }
+
+        $revision->approve($user);
+
+        // Another version runs from here on, with words of its own.
+        $this->load(['newestRevision', 'approvedRevision']);
+
+        $this->missing = $this->missingFrom($vocabulary)->getOrElse($this->missing);
+
+        $this->save();
 
         $this->raise(new ScriptApproved($this->id));
     }
@@ -228,21 +237,21 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
     }
 
     /**
-     * Compiles the newest version again when its text reads now, and keeps the words it uses that the journal does not
-     * hold; gives whether the script stopped running because of them.
+     * Compiles the newest version again when its text reads now, and the one that runs while the newest waits for a user;
+     * keeps the words the running one uses that the journal does not hold. Gives whether the script stopped running
+     * because of them.
      */
     public function compileAgain(ScriptVocabulary $vocabulary): bool
     {
         $wasRunning = $this->missing === [];
-        $revision = $this->firstNewestRevision()->get();
 
-        $revision->compileAgain();
+        $this->load(['newestRevision', 'approvedRevision']);
 
-        $missing = $revision->compiled->map(
-            static fn (CompiledScriptData $compiled): array => $vocabulary->missingOf($compiled->uses),
-        );
+        foreach ($this->countingRevisions() as $revision) {
+            $revision->compileAgain();
+        }
 
-        $this->missing = $missing->getOrElse($this->missing);
+        $this->missing = $this->missingFrom($vocabulary)->getOrElse($this->missing);
 
         $this->save();
 
@@ -307,7 +316,7 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
     }
 
     /**
-     * The newest revision a user approved or wrote, read with many scripts at once.
+     * The newest revision that needs no user any more, read with many scripts at once.
      *
      * @return HasOne<ScriptRevision, $this>
      */
@@ -376,14 +385,6 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
         return $this->revisionUntilApproval()->orElse(Option::fromValue($this->newestRevision));
     }
 
-    /**
-     * Whether the newest version of the script declares the shared store kept under the name.
-     */
-    public function hasSharedStore(string $storeName): bool
-    {
-        return array_any($this->sharedStores(), static fn (StoreNode $store): bool => $store->name === $storeName);
-    }
-
     // ----------[ Getters ]----------
 
     /**
@@ -450,19 +451,50 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
     }
 
     /**
-     * The shared stores the newest version of the script declares.
+     * The newest revision, and the one that runs when that is another.
+     *
+     * @return list<ScriptRevision>
+     */
+    public function countingRevisions(): array
+    {
+        $revisions = [...Option::fromValue($this->newestRevision), ...$this->runningRevision()];
+
+        return collect($revisions)->unique('id')->values()->all();
+    }
+
+    /**
+     * The words the running version uses that the journal does not hold; none when it was never compiled.
+     *
+     * @param  ScriptVocabulary  $vocabulary
+     * @return Option<list<string>>
+     */
+    public function missingFrom(ScriptVocabulary $vocabulary): Option
+    {
+        return $this->runningRevision()
+            ->flatMap(static fn (ScriptRevision $running): Option => $running->compiled)
+            ->map(static fn (CompiledScriptData $compiled): array => $vocabulary->missingOf($compiled->uses));
+    }
+
+    /**
+     * The shared stores the script declares, in its newest version or in the one that runs, each once.
      *
      * @return list<StoreNode>
      */
     public function sharedStores(): array
     {
-        $newest = $this->firstNewestRevision();
-        $compiled = $newest->flatMap(static fn (ScriptRevision $revision): Option => $revision->compiled);
-        $stores = $compiled->map(static fn (CompiledScriptData $found): array => $found->stores)->getOrElse([]);
+        $stores = [];
 
-        $shared = array_filter($stores, static fn (StoreNode $store): bool => $store->isShared());
+        foreach ($this->countingRevisions() as $revision) {
+            foreach ($revision->compiled as $compiled) {
+                array_push($stores, ...$compiled->stores);
+            }
+        }
 
-        return array_values($shared);
+        return collect($stores)
+            ->filter(static fn (StoreNode $store): bool => $store->isShared())
+            ->unique('name')
+            ->values()
+            ->all();
     }
 
     /**
@@ -496,15 +528,15 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
             return;
         }
 
-        $competingScripts = $this->siblingScripts()->load('newestRevision');
+        $competingScripts = $this->siblingScripts()->load(['newestRevision', 'approvedRevision']);
 
         foreach ($competingScripts as $saved) {
-            $newest = Option::fromValue($saved->newestRevision);
-            $savedCompiled = $newest->flatMap(static fn (ScriptRevision $revision): Option => $revision->compiled);
-            $clashes = $savedCompiled->map($compiled->sharedStoreClashesWith(...))->getOrElse([]);
+            foreach ($saved->countingRevisions() as $revision) {
+                $clashes = $revision->compiled->map($compiled->sharedStoreClashesWith(...))->getOrElse([]);
 
-            foreach ($clashes as $store) {
-                throw ScriptRefused::sharedStoreType($store, $saved->name);
+                foreach ($clashes as $store) {
+                    throw ScriptRefused::sharedStoreType($store, $saved->name);
+                }
             }
         }
     }

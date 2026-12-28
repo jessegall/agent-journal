@@ -8,6 +8,7 @@ use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Options\None;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Shell\Events\LineSegmentsStopped;
 use App\Engine\Shell\Events\ShellSegmentStopped;
 use App\Engine\Shell\Lines\Data\WrappedSegmentData;
 use App\Engine\Shell\Segments\ShellSegmentCache;
@@ -108,11 +109,14 @@ final class SignalListenerTest extends EngineTestCase
 
         $this->redis->xAdd('signals', '*', ['token' => 'wrong', 'report' => $report]);
         $this->listen();
-        $this->assertNotRaised(ShellSegmentStopped::class);
+        $this->assertNotRaised(LineSegmentsStopped::class);
 
         $this->redis->xAdd('signals', '*', ['token' => 'line-token', 'report' => $report]);
         $this->listen();
-        $this->assertRaised(ShellSegmentStopped::class, static fn (ShellSegmentStopped $event): bool => $event->exitCode === 3);
+        $this->assertRaised(
+            LineSegmentsStopped::class,
+            static fn (LineSegmentsStopped $event): bool => $event->exitCodes === ['segment_1' => 3],
+        );
     }
 
     public function test_the_service_ends_after_a_restart_of_the_workers_and_leaves_no_signal_behind(): void

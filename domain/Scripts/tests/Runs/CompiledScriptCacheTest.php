@@ -10,12 +10,15 @@ use Domain\Scripts\Commands\DeleteScript\DeleteScriptCommand;
 use Domain\Scripts\Commands\UpdateScript\UpdateScriptCommand;
 use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\Data\UpdateScriptData;
+use Domain\Scripts\Models\Script;
 use Domain\Scripts\Nodes\SendNode;
 use Domain\Scripts\Runs\CachedBlock;
 use Domain\Scripts\Runs\CompiledScriptCache;
 use Illuminate\Contracts\Cache\Repository;
+use Illuminate\Database\ConnectionInterface;
 use Illuminate\Support\Facades\DB;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(CompiledScriptCache::class)]
@@ -52,6 +55,7 @@ final class CompiledScriptCacheTest extends EngineTestCase
         $secondProcess = new CompiledScriptCache(
             $this->domain(Repository::class),
             $this->app,
+            $this->app->make(ConnectionInterface::class),
         );
 
         $this->assertSame([], $secondProcess->blocksOf(self::TRIGGER));
@@ -59,6 +63,21 @@ final class CompiledScriptCacheTest extends EngineTestCase
         $this->createScript('One', self::FIRST_TEXT);
 
         $this->assertSame([self::FIRST_TEXT], $this->textsOf($secondProcess->blocksOf(self::TRIGGER)));
+    }
+
+    #[WritesRecords('a script another process deleted while this one was in a transaction')]
+    public function test_what_was_loaded_within_a_transaction_is_read_once_more_after_it(): void
+    {
+        $this->actor();
+
+        $scriptId = $this->createScript('One', self::FIRST_TEXT);
+        $cache = $this->domain(CompiledScriptCache::class);
+
+        DB::transaction(fn (): array => $cache->blocksOf(self::TRIGGER));
+
+        Script::query()->whereKey($scriptId)->toBase()->delete();
+
+        $this->assertSame([], $cache->blocksOf(self::TRIGGER));
     }
 
     public function test_only_the_changed_script_is_read_again(): void
@@ -100,7 +119,7 @@ final class CompiledScriptCacheTest extends EngineTestCase
         $this->assertSame('Renamed', $cache->blocksOf(self::TRIGGER)[0]->scriptName);
     }
 
-    public function test_the_newest_versions_of_all_scripts_are_read_in_one_query(): void
+    public function test_the_newest_and_the_approved_versions_are_each_read_for_all_scripts_at_once(): void
     {
         $this->actor();
 
@@ -117,7 +136,7 @@ final class CompiledScriptCacheTest extends EngineTestCase
             static fn (array $query): bool => str_contains($query['query'], 'script_revisions'),
         );
 
-        $this->assertCount(1, $revisionReads);
+        $this->assertCount(2, $revisionReads);
     }
 
     public function test_a_deleted_script_no_longer_runs(): void

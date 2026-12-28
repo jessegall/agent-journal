@@ -20,9 +20,9 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 final class RunDashboard implements Job, ShouldQueue
 {
     /**
-     * Building the image the command runs on can take minutes: it runs on the worker for long jobs.
+     * Building the image the command runs on can take minutes: it runs on the workers for checks.
      */
-    public string $connection = 'long';
+    public string $connection = 'checks';
 
     public function __construct(public string $pluginId, public string $dashboardId) {}
 

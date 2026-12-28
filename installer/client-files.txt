@@ -30,6 +30,7 @@ folder-work/journal-agents.plist.in	domain/Projects/resources/terminal/folder-wo
 folder-work/journal-agents.service.in	domain/Projects/resources/terminal/folder-work/journal-agents.service.in
 folder-work/serve.sh	domain/Projects/resources/terminal/folder-work/serve.sh
 folder-work/work.sh	domain/Projects/resources/terminal/folder-work/work.sh
+give-way.sh	domain/Terminals/resources/terminal/give-way.sh
 host/file-list.sh	domain/Projects/resources/file-list/list.sh
 journal-channel.sh	resources/terminal-drivers/claude/journal-channel.sh
 journal-command.sh	domain/Projects/resources/terminal/journal-command.sh

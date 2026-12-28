@@ -21,8 +21,9 @@ final readonly class DeleteScriptHandler extends CommandHandler
      */
     public function handle(Script $script): Generator
     {
-        $script->delete();
-
+        // Before the event of the change, which has others read the scripts.
         yield new RaiseCompiledScriptsVersion();
+
+        $script->delete();
     }
 }

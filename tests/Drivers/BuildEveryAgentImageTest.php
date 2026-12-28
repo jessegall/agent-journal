@@ -32,11 +32,12 @@ final class BuildEveryAgentImageTest extends EngineTestCase
 
     }
 
-    public function test_the_job_runs_once_and_outlasts_the_queue_workers_time_limit(): void
+    public function test_the_job_outlasts_the_queue_workers_time_limit_and_starts_again_only_when_a_restart_cut_it_off(): void
     {
         $job = new BuildEveryAgentImage();
 
-        $this->assertSame(1, $job->tries);
+        $this->assertSame(3, $job->tries);
+        $this->assertSame(1, $job->maxExceptions);
         $this->assertSame(1800, $job->timeout);
     }
 

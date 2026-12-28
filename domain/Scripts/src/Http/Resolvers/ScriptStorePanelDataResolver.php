@@ -11,12 +11,10 @@ use App\Http\Data\PageActionData;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Scripts\Commands\DeleteScriptStoreValue\DeleteScriptStoreValueCommand;
 use Domain\Scripts\Commands\DeleteScriptStoreValues\DeleteScriptStoreValuesCommand;
-use Domain\Scripts\Data\CompiledScriptData;
 use Domain\Scripts\Data\ScriptStoreItemData;
 use Domain\Scripts\Data\ScriptStorePanelData;
 use Domain\Scripts\Http\Requests\ScriptRequest;
 use Domain\Scripts\Models\Script;
-use Domain\Scripts\Models\ScriptRevision;
 use Domain\Scripts\Models\ScriptStoreValue;
 use Domain\Scripts\Nodes\StoreNode;
 use Override;
@@ -126,38 +124,22 @@ final readonly class ScriptStorePanelDataResolver implements PageResolver
     }
 
     /**
-     * The names of the scripts that declare each shared store, read from the newest version of every script at once.
+     * The names of the scripts that declare each shared store, read for every script at once.
      *
      * @return array<string, list<string>>
      */
     private function scriptNamesByStore(): array
     {
-        $scripts = Script::query()->get()->load('newestRevision');
+        $scripts = Script::query()->with(['newestRevision', 'approvedRevision'])->inPartsById();
         $namesByStore = [];
 
         foreach ($scripts as $saved) {
-            foreach ($this->sharedStoreNamesOf($saved) as $storeName) {
-                $namesByStore[$storeName][] = $saved->name;
+            foreach ($saved->sharedStores() as $store) {
+                $namesByStore[$store->name][] = $saved->name;
             }
         }
 
         return $namesByStore;
-    }
-
-    /**
-     * The shared stores the loaded newest version of the script declares.
-     *
-     * @param  Script  $script
-     * @return list<string>
-     */
-    private function sharedStoreNamesOf(Script $script): array
-    {
-        $newest = Option::fromValue($script->newestRevision);
-        $compiled = $newest->flatMap(static fn (ScriptRevision $revision): Option => $revision->compiled);
-        $stores = $compiled->map(static fn (CompiledScriptData $found): array => $found->stores)->getOrElse([]);
-        $shared = array_filter($stores, static fn (StoreNode $store): bool => $store->isShared());
-
-        return array_values(array_map(static fn (StoreNode $store): string => $store->name, $shared));
     }
 
     /**

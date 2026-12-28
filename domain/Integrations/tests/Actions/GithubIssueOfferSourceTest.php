@@ -82,7 +82,7 @@ final class GithubIssueOfferSourceTest extends EngineTestCase
             'body' => 'The exact text.',
         ]);
 
-        $permit = $this->app->make(ChatAccess::class)->permitToCall($this->agent->actorId(), $offer);
+        $permit = $this->app->make(ChatAccess::class)->permitToCall($offer);
         $output = $this->app->make(ActionSender::class)->send($offer, $permit, $request, static function (): void {});
 
         $this->assertSame('{"number":12}', $output->text);

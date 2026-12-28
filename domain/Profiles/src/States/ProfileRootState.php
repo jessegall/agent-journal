@@ -73,7 +73,8 @@ final class ProfileRootState extends ActorState implements ToolRuleSource
     #[Hook(HookType::ToolRequested)]
     public function onToolRequested(HookCall $call): Generator
     {
-        if ($this->access->accessOf((string) $this->actorId)->onlyReads() && $this->changesFiles($call)) {
+        // Most tools change no file, and those look up no profile.
+        if ($this->changesFiles($call) && $this->access->accessOf((string) $this->actorId)->onlyReads()) {
             yield StateResponse::deny(__('profiles.prompts.only_reads'));
         }
     }

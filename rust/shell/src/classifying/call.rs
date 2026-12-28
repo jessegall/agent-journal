@@ -17,6 +17,9 @@ const MACHINE_FOLDERS: [&str; 2] = ["/bin", "/usr/bin"];
 /// out, so what follows it belongs to the `$`.
 const HIDING_EXPANSIONS: [&str; 3] = ["$((", "$[", "$\\\n"];
 
+/// How a test compares numbers.
+const NUMBER_COMPARISONS: [&str; 6] = ["-eq", "-ne", "-lt", "-le", "-gt", "-ge"];
+
 /// What can stand in a parameter such as `${FOLDER:-/tmp}` that starts a command, or has the shell read its value as one.
 const HIDING_IN_PARAMETER: [char; 7] = ['$', '`', '(', '@', '!', '[', '='];
 
@@ -175,6 +178,7 @@ impl<'r> Call<'_, 'r, '_> {
             "bash" => shell_call::classify(self, Dialect::Bash),
             "zsh" => shell_call::classify(self, Dialect::Zsh),
             "read" => self.reading_input(),
+            "[" | "[[" | "test" => self.testing(),
             "find" => find::classify(self),
             "git" => git::classify(self),
             "sed" => sed::classify(self),
@@ -188,6 +192,22 @@ impl<'r> Call<'_, 'r, '_> {
     /// Whether the program only prints its version, as `python3 --version` does.
     fn requests_only_version(&self) -> bool {
         matches!(self.words, [Some(option)] if !self.is_named_by_path && **option == *b"--version")
+    }
+
+    /// What a test does: it only reads, unless bash works a word out as a sum or as the place in a list, which can hold a
+    /// command: after `-v`, and around a comparison of numbers between double brackets.
+    fn testing(&self) -> SegmentClassification<'r> {
+        let mut texts = self.words.iter().flatten();
+        let is_worked_out = texts.any(|text| {
+            **text == *b"-v"
+                || (self.program == "[["
+                    && NUMBER_COMPARISONS.iter().any(|comparison| **text == *comparison.as_bytes()))
+                || text.contains(&b'`')
+                || text.windows(2).any(|two| two == b"$(")
+        });
+        let classification = self.by_rules(self.words);
+
+        if is_worked_out { classification.with_only_reads(ReadOnlyProof::Unproven) } else { classification }
     }
 
     /// What `read` does: every file stays as it is when each variable it fills is one of the line itself.

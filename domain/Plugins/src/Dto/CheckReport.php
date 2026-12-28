@@ -14,6 +14,7 @@ use Domain\Plugins\Data\CheckedLanguageData;
 use Domain\Plugins\Data\SkippedRuleData;
 use Domain\Plugins\Enums\CheckRunState;
 use Domain\Plugins\Enums\RunReach;
+use Domain\Plugins\Models\PluginCheckRun;
 use Illuminate\Support\Arr;
 
 /**
@@ -202,7 +203,7 @@ final readonly class CheckReport
             array_any(self::REPORT_EXIT_CODES, $result->hasExitedWith(...)) => self::fromPrinted($result->output),
             $result->isOutOfMemory => self::incomplete('checker-out-of-memory'),
             $result->exitCode->isEmpty() => self::incomplete(self::OUT_OF_TIME),
-            default => self::incomplete('checker-failed'),
+            default => self::incomplete(PluginCheckRun::CHECKER_FAILED),
         };
     }
 
