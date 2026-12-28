@@ -38,14 +38,17 @@ use App\Http\Screens\ChildScreenRegistry;
 use App\Mcp\ToolIndex;
 use App\Models\User;
 use Closure;
+use Illuminate\Cache\CacheManager;
 use Illuminate\Container\Attributes\Bind;
 use Illuminate\Container\Attributes\Scoped;
+use Illuminate\Contracts\Cache;
 use Illuminate\Contracts\Config\Repository;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Database\Migrations\Migrator;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Bootstrap\LoadConfiguration;
+use Illuminate\Foundation\Bootstrap\RegisterProviders;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\TestCase;
@@ -131,10 +134,21 @@ abstract class EngineTestCase extends TestCase
         $app = require dirname(__DIR__, 2).'/bootstrap/app.php';
 
         $app->afterBootstrapping(LoadConfiguration::class, $this->setBootedDomains(...));
+        $app->afterBootstrapping(RegisterProviders::class, self::keepNumbersAsText(...));
 
         $app->make(Kernel::class)->bootstrap();
 
         return $app;
+    }
+
+    /**
+     * Has the cache of the tests give a number back as text, as Redis does.
+     */
+    private static function keepNumbersAsText(Application $app): void
+    {
+        $cache = $app->make(CacheManager::class);
+
+        $cache->extend('array', static fn (): Cache\Repository => $cache->repository(new NumbersAsTextStore()));
     }
 
     /**
