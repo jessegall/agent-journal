@@ -22,9 +22,9 @@ final readonly class ToolkitBuildChanged implements StartPreparationEvent, Toolk
      * {@inheritDoc}
      */
     #[Override]
-    public function preparedStep(): StartStep
+    public function preparedStep(): Option
     {
-        return StartStep::BuildImage;
+        return Option::when(! $this->status->isRunning(), static fn (): StartStep => StartStep::BuildImage);
     }
 
     /**

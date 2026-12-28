@@ -5860,7 +5860,8 @@
                     },
                     "endsOptionsAtDoubleDash": false,
                     "acceptsNumericOptions": false,
-                    "acceptsUnlistedOptions": true
+                    "acceptsUnlistedOptions": true,
+                    "onlyReads": "always"
                 },
                 {
                     "subcommands": [
@@ -5891,7 +5892,8 @@
                     },
                     "endsOptionsAtDoubleDash": false,
                     "acceptsNumericOptions": false,
-                    "acceptsUnlistedOptions": true
+                    "acceptsUnlistedOptions": true,
+                    "onlyReads": "always"
                 },
                 {
                     "subcommands": [
@@ -5927,7 +5929,8 @@
                     },
                     "endsOptionsAtDoubleDash": false,
                     "acceptsNumericOptions": false,
-                    "acceptsUnlistedOptions": true
+                    "acceptsUnlistedOptions": true,
+                    "onlyReads": "always"
                 },
                 {
                     "subcommands": [
@@ -6133,7 +6136,8 @@
                     },
                     "endsOptionsAtDoubleDash": true,
                     "acceptsNumericOptions": true,
-                    "acceptsUnlistedOptions": true
+                    "acceptsUnlistedOptions": true,
+                    "onlyReads": "always"
                 },
                 {
                     "subcommands": [
@@ -6150,7 +6154,8 @@
                     },
                     "endsOptionsAtDoubleDash": true,
                     "acceptsNumericOptions": true,
-                    "acceptsUnlistedOptions": true
+                    "acceptsUnlistedOptions": true,
+                    "onlyReads": "always"
                 },
                 {
                     "subcommands": [
@@ -6167,7 +6172,8 @@
                     },
                     "endsOptionsAtDoubleDash": true,
                     "acceptsNumericOptions": true,
-                    "acceptsUnlistedOptions": true
+                    "acceptsUnlistedOptions": true,
+                    "onlyReads": "always"
                 },
                 {
                     "subcommands": [
@@ -6218,7 +6224,8 @@
                     },
                     "endsOptionsAtDoubleDash": true,
                     "acceptsNumericOptions": true,
-                    "acceptsUnlistedOptions": true
+                    "acceptsUnlistedOptions": true,
+                    "onlyReads": "always"
                 },
                 {
                     "subcommands": [
@@ -6235,7 +6242,8 @@
                     },
                     "endsOptionsAtDoubleDash": true,
                     "acceptsNumericOptions": true,
-                    "acceptsUnlistedOptions": true
+                    "acceptsUnlistedOptions": true,
+                    "onlyReads": "always"
                 },
                 {
                     "subcommands": [
@@ -12344,6 +12352,30 @@
                                 "--textconv"
                             ],
                             "isUncertain": true
+                        },
+                        {
+                            "names": [
+                                "-v",
+                                "--verbose",
+                                "--show-stash",
+                                "--ahead-behind",
+                                "--no-ahead-behind",
+                                "--renames",
+                                "--no-renames",
+                                "--find-renames",
+                                "--column",
+                                "--no-column",
+                                "--ignore-submodules"
+                            ]
+                        },
+                        {
+                            "names": [
+                                "--find-renames",
+                                "--column",
+                                "--ignore-submodules",
+                                "--ignored"
+                            ],
+                            "takesValue": true
                         }
                     ],
                     "operands": {
@@ -12365,6 +12397,11 @@
                         "version_control"
                     ],
                     "options": [
+                        {
+                            "names": [
+                                "--pretty"
+                            ]
+                        },
                         {
                             "names": [
                                 "--oneline"
@@ -12522,6 +12559,185 @@
                                 "--textconv"
                             ],
                             "isUncertain": true
+                        },
+                        {
+                            "names": [
+                                "--color",
+                                "--no-color",
+                                "--abbrev",
+                                "--no-abbrev",
+                                "-z",
+                                "--all-match",
+                                "--invert-grep",
+                                "-i",
+                                "--regexp-ignore-case",
+                                "--basic-regexp",
+                                "-E",
+                                "--extended-regexp",
+                                "-F",
+                                "--fixed-strings",
+                                "-P",
+                                "--perl-regexp",
+                                "--exclude-first-parent-only",
+                                "--not",
+                                "--branches",
+                                "--tags",
+                                "--remotes",
+                                "--reflog",
+                                "-g",
+                                "--walk-reflogs",
+                                "--merge",
+                                "--boundary",
+                                "--simplify-by-decoration",
+                                "--full-history",
+                                "--dense",
+                                "--sparse",
+                                "--simplify-merges",
+                                "--ancestry-path",
+                                "--show-pulls",
+                                "--cherry",
+                                "--cherry-pick",
+                                "--cherry-mark",
+                                "--left-only",
+                                "--right-only",
+                                "--left-right",
+                                "--date-order",
+                                "--author-date-order",
+                                "--topo-order",
+                                "--no-walk",
+                                "--abbrev-commit",
+                                "--no-abbrev-commit",
+                                "--parents",
+                                "--children",
+                                "--no-graph",
+                                "--no-follow",
+                                "--no-decorate",
+                                "--source",
+                                "--use-mailmap",
+                                "--mailmap",
+                                "--no-mailmap",
+                                "--full-diff",
+                                "--log-size",
+                                "--relative-date",
+                                "--notes",
+                                "--no-notes",
+                                "-c",
+                                "--cc",
+                                "-m",
+                                "--no-diff-merges",
+                                "--combined-all-paths",
+                                "-t",
+                                "-u",
+                                "-s",
+                                "--no-patch",
+                                "--raw",
+                                "--patch-with-raw",
+                                "--patch-with-stat",
+                                "--compact-summary",
+                                "--numstat",
+                                "--summary",
+                                "--dirstat",
+                                "--minimal",
+                                "--patience",
+                                "--histogram",
+                                "--indent-heuristic",
+                                "--no-indent-heuristic",
+                                "--color-moved",
+                                "--word-diff",
+                                "--color-words",
+                                "--no-renames",
+                                "--check",
+                                "--full-index",
+                                "--binary",
+                                "-B",
+                                "-M",
+                                "-C",
+                                "-D",
+                                "-R",
+                                "-a",
+                                "--text",
+                                "--ignore-cr-at-eol",
+                                "--ignore-space-at-eol",
+                                "-b",
+                                "--ignore-space-change",
+                                "-w",
+                                "--ignore-all-space",
+                                "--ignore-blank-lines",
+                                "-W",
+                                "--function-context",
+                                "--exit-code",
+                                "-q",
+                                "--quiet",
+                                "--no-prefix",
+                                "--default-prefix",
+                                "--pickaxe-all",
+                                "--pickaxe-regex",
+                                "--relative",
+                                "--no-relative",
+                                "--find-renames",
+                                "--find-copies",
+                                "--find-copies-harder",
+                                "--irreversible-delete",
+                                "--no-ext-diff",
+                                "--no-textconv",
+                                "--submodule",
+                                "--ignore-submodules"
+                            ]
+                        },
+                        {
+                            "names": [
+                                "--color",
+                                "--abbrev",
+                                "--encoding",
+                                "--since-as-filter",
+                                "--after",
+                                "--before",
+                                "--committer",
+                                "--grep-reflog",
+                                "--min-parents",
+                                "--max-parents",
+                                "--branches",
+                                "--tags",
+                                "--remotes",
+                                "--glob",
+                                "--exclude",
+                                "--no-walk",
+                                "--decorate",
+                                "--decorate-refs",
+                                "--decorate-refs-exclude",
+                                "-L",
+                                "--diff-merges",
+                                "--notes",
+                                "-U",
+                                "--unified",
+                                "--inter-hunk-context",
+                                "--stat",
+                                "--dirstat",
+                                "--diff-algorithm",
+                                "--anchored",
+                                "--diff-filter",
+                                "--word-diff",
+                                "--word-diff-regex",
+                                "--color-words",
+                                "--color-moved",
+                                "--color-moved-ws",
+                                "--ws-error-highlight",
+                                "-S",
+                                "-G",
+                                "--find-object",
+                                "-B",
+                                "-M",
+                                "-C",
+                                "--find-renames",
+                                "--find-copies",
+                                "--src-prefix",
+                                "--dst-prefix",
+                                "--line-prefix",
+                                "--relative",
+                                "--submodule",
+                                "--ignore-submodules"
+                            ],
+                            "takesValue": true
                         }
                     ],
                     "operands": {
@@ -12543,6 +12759,11 @@
                         "version_control"
                     ],
                     "options": [
+                        {
+                            "names": [
+                                "--pretty"
+                            ]
+                        },
                         {
                             "names": [
                                 "--stat"
@@ -12612,6 +12833,201 @@
                                 "--textconv"
                             ],
                             "isUncertain": true
+                        },
+                        {
+                            "names": [
+                                "--color",
+                                "--no-color",
+                                "--abbrev",
+                                "--no-abbrev",
+                                "-z",
+                                "--all",
+                                "--all-match",
+                                "--invert-grep",
+                                "-i",
+                                "--regexp-ignore-case",
+                                "--basic-regexp",
+                                "-E",
+                                "--extended-regexp",
+                                "-F",
+                                "--fixed-strings",
+                                "-P",
+                                "--perl-regexp",
+                                "--merges",
+                                "--no-merges",
+                                "--first-parent",
+                                "--exclude-first-parent-only",
+                                "--not",
+                                "--branches",
+                                "--tags",
+                                "--remotes",
+                                "--reflog",
+                                "-g",
+                                "--walk-reflogs",
+                                "--merge",
+                                "--boundary",
+                                "--simplify-by-decoration",
+                                "--full-history",
+                                "--dense",
+                                "--sparse",
+                                "--simplify-merges",
+                                "--ancestry-path",
+                                "--show-pulls",
+                                "--cherry",
+                                "--cherry-pick",
+                                "--cherry-mark",
+                                "--left-only",
+                                "--right-only",
+                                "--left-right",
+                                "--date-order",
+                                "--author-date-order",
+                                "--topo-order",
+                                "--reverse",
+                                "--no-walk",
+                                "--abbrev-commit",
+                                "--no-abbrev-commit",
+                                "--parents",
+                                "--children",
+                                "--graph",
+                                "--no-graph",
+                                "--follow",
+                                "--no-follow",
+                                "--decorate",
+                                "--no-decorate",
+                                "--source",
+                                "--use-mailmap",
+                                "--mailmap",
+                                "--no-mailmap",
+                                "--full-diff",
+                                "--log-size",
+                                "--relative-date",
+                                "--notes",
+                                "--no-notes",
+                                "-c",
+                                "--cc",
+                                "-m",
+                                "--no-diff-merges",
+                                "--combined-all-paths",
+                                "-t",
+                                "-p",
+                                "-u",
+                                "--patch",
+                                "--raw",
+                                "--patch-with-raw",
+                                "--patch-with-stat",
+                                "--compact-summary",
+                                "--numstat",
+                                "--shortstat",
+                                "--summary",
+                                "--dirstat",
+                                "--minimal",
+                                "--patience",
+                                "--histogram",
+                                "--indent-heuristic",
+                                "--no-indent-heuristic",
+                                "--color-moved",
+                                "--word-diff",
+                                "--color-words",
+                                "--no-renames",
+                                "--check",
+                                "--full-index",
+                                "--binary",
+                                "-B",
+                                "-M",
+                                "-C",
+                                "-D",
+                                "-R",
+                                "-a",
+                                "--text",
+                                "--ignore-cr-at-eol",
+                                "--ignore-space-at-eol",
+                                "-b",
+                                "--ignore-space-change",
+                                "-w",
+                                "--ignore-all-space",
+                                "--ignore-blank-lines",
+                                "-W",
+                                "--function-context",
+                                "--exit-code",
+                                "-q",
+                                "--no-prefix",
+                                "--default-prefix",
+                                "--pickaxe-all",
+                                "--pickaxe-regex",
+                                "--relative",
+                                "--no-relative",
+                                "--find-renames",
+                                "--find-copies",
+                                "--find-copies-harder",
+                                "--irreversible-delete",
+                                "--no-ext-diff",
+                                "--no-textconv",
+                                "--submodule",
+                                "--ignore-submodules"
+                            ]
+                        },
+                        {
+                            "names": [
+                                "--color",
+                                "--abbrev",
+                                "--encoding",
+                                "-n",
+                                "--max-count",
+                                "--skip",
+                                "--since",
+                                "--since-as-filter",
+                                "--after",
+                                "--until",
+                                "--before",
+                                "--author",
+                                "--committer",
+                                "--grep",
+                                "--grep-reflog",
+                                "--min-parents",
+                                "--max-parents",
+                                "--branches",
+                                "--tags",
+                                "--remotes",
+                                "--glob",
+                                "--exclude",
+                                "--no-walk",
+                                "--date",
+                                "--decorate",
+                                "--decorate-refs",
+                                "--decorate-refs-exclude",
+                                "-L",
+                                "--diff-merges",
+                                "--notes",
+                                "-U",
+                                "--unified",
+                                "--inter-hunk-context",
+                                "--stat",
+                                "--dirstat",
+                                "--diff-algorithm",
+                                "--anchored",
+                                "--diff-filter",
+                                "--word-diff",
+                                "--word-diff-regex",
+                                "--color-words",
+                                "--color-moved",
+                                "--color-moved-ws",
+                                "--ws-error-highlight",
+                                "-S",
+                                "-G",
+                                "--find-object",
+                                "-B",
+                                "-M",
+                                "-C",
+                                "--find-renames",
+                                "--find-copies",
+                                "--src-prefix",
+                                "--dst-prefix",
+                                "--line-prefix",
+                                "--relative",
+                                "--submodule",
+                                "--ignore-submodules"
+                            ],
+                            "takesValue": true
                         }
                     ],
                     "operands": {
@@ -12743,6 +13159,103 @@
                                 "--textconv"
                             ],
                             "isUncertain": true
+                        },
+                        {
+                            "names": [
+                                "--abbrev",
+                                "--no-abbrev",
+                                "-z",
+                                "-p",
+                                "-u",
+                                "-s",
+                                "--patch",
+                                "--no-patch",
+                                "--raw",
+                                "--patch-with-raw",
+                                "--patch-with-stat",
+                                "--compact-summary",
+                                "--summary",
+                                "--dirstat",
+                                "--minimal",
+                                "--patience",
+                                "--histogram",
+                                "--indent-heuristic",
+                                "--no-indent-heuristic",
+                                "--color-moved",
+                                "--color-words",
+                                "--no-renames",
+                                "--full-index",
+                                "--binary",
+                                "-B",
+                                "-M",
+                                "-C",
+                                "-D",
+                                "-R",
+                                "-a",
+                                "--text",
+                                "--ignore-cr-at-eol",
+                                "--ignore-space-at-eol",
+                                "-b",
+                                "--ignore-space-change",
+                                "--ignore-all-space",
+                                "--ignore-blank-lines",
+                                "-W",
+                                "--function-context",
+                                "-q",
+                                "--no-prefix",
+                                "--default-prefix",
+                                "--pickaxe-all",
+                                "--pickaxe-regex",
+                                "--relative",
+                                "--no-relative",
+                                "--find-renames",
+                                "--find-copies",
+                                "--find-copies-harder",
+                                "--irreversible-delete",
+                                "--no-ext-diff",
+                                "--no-textconv",
+                                "--submodule",
+                                "--ignore-submodules",
+                                "--merge-base",
+                                "--no-index",
+                                "--base",
+                                "--ours",
+                                "--theirs"
+                            ]
+                        },
+                        {
+                            "names": [
+                                "--color",
+                                "--abbrev",
+                                "--format",
+                                "--encoding",
+                                "--inter-hunk-context",
+                                "--stat",
+                                "--dirstat",
+                                "--diff-algorithm",
+                                "--anchored",
+                                "--word-diff",
+                                "--word-diff-regex",
+                                "--color-words",
+                                "--color-moved",
+                                "--color-moved-ws",
+                                "--ws-error-highlight",
+                                "-S",
+                                "-G",
+                                "--find-object",
+                                "-B",
+                                "-M",
+                                "-C",
+                                "--find-renames",
+                                "--find-copies",
+                                "--src-prefix",
+                                "--dst-prefix",
+                                "--line-prefix",
+                                "--relative",
+                                "--submodule",
+                                "--ignore-submodules"
+                            ],
+                            "takesValue": true
                         }
                     ],
                     "operands": {
@@ -12812,6 +13325,47 @@
                                 "--textconv"
                             ],
                             "isUncertain": true
+                        },
+                        {
+                            "names": [
+                                "-l",
+                                "-t",
+                                "-f",
+                                "--show-name",
+                                "-n",
+                                "--show-number",
+                                "--show-email",
+                                "-b",
+                                "--root",
+                                "--show-stats",
+                                "--incremental",
+                                "-p",
+                                "--line-porcelain",
+                                "-c",
+                                "--score-debug",
+                                "--color-lines",
+                                "--color-by-age",
+                                "-M",
+                                "-C",
+                                "--progress",
+                                "--no-progress",
+                                "--minimal"
+                            ]
+                        },
+                        {
+                            "names": [
+                                "--date",
+                                "-M",
+                                "-C",
+                                "--since",
+                                "--abbrev",
+                                "--ignore-rev",
+                                "--ignore-revs-file",
+                                "--encoding",
+                                "--reverse",
+                                "--first-parent"
+                            ],
+                            "takesValue": true
                         }
                     ],
                     "operands": {
@@ -12910,6 +13464,43 @@
                                 "--textconv"
                             ],
                             "isUncertain": true
+                        },
+                        {
+                            "names": [
+                                "-i",
+                                "--ignored",
+                                "-s",
+                                "--stage",
+                                "-u",
+                                "--unmerged",
+                                "-k",
+                                "--killed",
+                                "-t",
+                                "-v",
+                                "-f",
+                                "--directory",
+                                "--no-empty-directory",
+                                "--eol",
+                                "--deduplicate",
+                                "--full-name",
+                                "--recurse-submodules",
+                                "--abbrev",
+                                "--sparse",
+                                "--debug"
+                            ]
+                        },
+                        {
+                            "names": [
+                                "-x",
+                                "--exclude",
+                                "-X",
+                                "--exclude-from",
+                                "--exclude-per-directory",
+                                "--with-tree",
+                                "--abbrev",
+                                "--format"
+                            ],
+                            "takesValue": true
                         }
                     ],
                     "operands": {
@@ -12993,6 +13584,53 @@
                                 "--textconv"
                             ],
                             "isUncertain": true
+                        },
+                        {
+                            "names": [
+                                "--quiet",
+                                "--symbolic",
+                                "--all",
+                                "--branches",
+                                "--tags",
+                                "--remotes",
+                                "--show-superproject-working-tree",
+                                "--absolute-git-dir",
+                                "--git-common-dir",
+                                "--is-inside-git-dir",
+                                "--is-bare-repository",
+                                "--is-shallow-repository",
+                                "--show-prefix",
+                                "--show-cdup",
+                                "--shared-index-path",
+                                "--show-object-format",
+                                "--show-ref-format",
+                                "--not",
+                                "--revs-only",
+                                "--no-revs",
+                                "--flags",
+                                "--no-flags"
+                            ]
+                        },
+                        {
+                            "names": [
+                                "--short",
+                                "--abbrev-ref",
+                                "--default",
+                                "--prefix",
+                                "--path-format",
+                                "--git-path",
+                                "--since",
+                                "--after",
+                                "--until",
+                                "--before",
+                                "--disambiguate",
+                                "--branches",
+                                "--tags",
+                                "--remotes",
+                                "--glob",
+                                "--exclude"
+                            ],
+                            "takesValue": true
                         }
                     ],
                     "operands": {
@@ -13497,6 +14135,111 @@
                                 "--textconv"
                             ],
                             "isUncertain": true
+                        },
+                        {
+                            "names": [
+                                "--color",
+                                "--no-color",
+                                "--abbrev",
+                                "--no-abbrev",
+                                "-z",
+                                "-u",
+                                "-s",
+                                "--patch",
+                                "--no-patch",
+                                "--raw",
+                                "--patch-with-raw",
+                                "--patch-with-stat",
+                                "--compact-summary",
+                                "--numstat",
+                                "--shortstat",
+                                "--summary",
+                                "--dirstat",
+                                "--name-only",
+                                "--name-status",
+                                "--minimal",
+                                "--patience",
+                                "--histogram",
+                                "--indent-heuristic",
+                                "--no-indent-heuristic",
+                                "--color-moved",
+                                "--word-diff",
+                                "--color-words",
+                                "--no-renames",
+                                "--check",
+                                "--full-index",
+                                "--binary",
+                                "-B",
+                                "-M",
+                                "-C",
+                                "-D",
+                                "-R",
+                                "-a",
+                                "--text",
+                                "--ignore-cr-at-eol",
+                                "--ignore-space-at-eol",
+                                "-b",
+                                "--ignore-space-change",
+                                "-w",
+                                "--ignore-all-space",
+                                "--ignore-blank-lines",
+                                "-W",
+                                "--function-context",
+                                "--exit-code",
+                                "-q",
+                                "--quiet",
+                                "--no-prefix",
+                                "--default-prefix",
+                                "--pickaxe-all",
+                                "--pickaxe-regex",
+                                "--relative",
+                                "--no-relative",
+                                "--find-renames",
+                                "--find-copies",
+                                "--find-copies-harder",
+                                "--irreversible-delete",
+                                "--no-ext-diff",
+                                "--no-textconv",
+                                "--submodule",
+                                "--ignore-submodules"
+                            ]
+                        },
+                        {
+                            "names": [
+                                "--color",
+                                "--abbrev",
+                                "--format",
+                                "--encoding",
+                                "-U",
+                                "--unified",
+                                "--inter-hunk-context",
+                                "--stat",
+                                "--dirstat",
+                                "--diff-algorithm",
+                                "--anchored",
+                                "--diff-filter",
+                                "--word-diff",
+                                "--word-diff-regex",
+                                "--color-words",
+                                "--color-moved",
+                                "--color-moved-ws",
+                                "--ws-error-highlight",
+                                "-S",
+                                "-G",
+                                "--find-object",
+                                "-B",
+                                "-M",
+                                "-C",
+                                "--find-renames",
+                                "--find-copies",
+                                "--src-prefix",
+                                "--dst-prefix",
+                                "--line-prefix",
+                                "--relative",
+                                "--submodule",
+                                "--ignore-submodules"
+                            ],
+                            "takesValue": true
                         }
                     ],
                     "operands": {
@@ -16445,6 +17188,86 @@
                                 "--textconv"
                             ],
                             "isUncertain": true
+                        },
+                        {
+                            "names": [
+                                "-n",
+                                "--line-number",
+                                "-i",
+                                "--ignore-case",
+                                "-v",
+                                "--invert-match",
+                                "-w",
+                                "--word-regexp",
+                                "-E",
+                                "--extended-regexp",
+                                "-G",
+                                "--basic-regexp",
+                                "-F",
+                                "--fixed-strings",
+                                "-P",
+                                "--perl-regexp",
+                                "-h",
+                                "-H",
+                                "--full-name",
+                                "-l",
+                                "--files-with-matches",
+                                "--name-only",
+                                "-L",
+                                "--files-without-match",
+                                "-z",
+                                "--null",
+                                "-o",
+                                "--only-matching",
+                                "--column",
+                                "-c",
+                                "--count",
+                                "--color",
+                                "--no-color",
+                                "--break",
+                                "--heading",
+                                "-p",
+                                "--show-function",
+                                "-W",
+                                "--function-context",
+                                "-q",
+                                "--quiet",
+                                "--cached",
+                                "--untracked",
+                                "--no-index",
+                                "--no-exclude-standard",
+                                "--exclude-standard",
+                                "--recurse-submodules",
+                                "--no-recursive",
+                                "-a",
+                                "--text",
+                                "-I",
+                                "--no-textconv",
+                                "--and",
+                                "--or",
+                                "--not",
+                                "--all-match",
+                                "-r",
+                                "--recursive"
+                            ]
+                        },
+                        {
+                            "names": [
+                                "-A",
+                                "--after-context",
+                                "-B",
+                                "--before-context",
+                                "-C",
+                                "--context",
+                                "-m",
+                                "--max-count",
+                                "--max-depth",
+                                "--threads",
+                                "-e",
+                                "-f",
+                                "--color"
+                            ],
+                            "takesValue": true
                         }
                     ],
                     "operands": {
@@ -16488,6 +17311,19 @@
                                 "--textconv"
                             ],
                             "isUncertain": true
+                        },
+                        {
+                            "names": [
+                                "-q",
+                                "--quiet",
+                                "-v",
+                                "--verbose",
+                                "-z",
+                                "-n",
+                                "--non-matching",
+                                "--no-index",
+                                "--stdin"
+                            ]
                         }
                     ],
                     "operands": {
@@ -16531,6 +17367,16 @@
                                 "--textconv"
                             ],
                             "isUncertain": true
+                        },
+                        {
+                            "names": [
+                                "-a",
+                                "--all",
+                                "--octopus",
+                                "--is-ancestor",
+                                "--independent",
+                                "--fork-point"
+                            ]
                         }
                     ],
                     "operands": {
@@ -16574,6 +17420,108 @@
                                 "--textconv"
                             ],
                             "isUncertain": true
+                        },
+                        {
+                            "names": [
+                                "--color",
+                                "--no-color",
+                                "--abbrev",
+                                "--no-abbrev",
+                                "-z",
+                                "--all",
+                                "--all-match",
+                                "--invert-grep",
+                                "-i",
+                                "--regexp-ignore-case",
+                                "--basic-regexp",
+                                "-E",
+                                "--extended-regexp",
+                                "-F",
+                                "--fixed-strings",
+                                "-P",
+                                "--perl-regexp",
+                                "--merges",
+                                "--no-merges",
+                                "--first-parent",
+                                "--exclude-first-parent-only",
+                                "--not",
+                                "--branches",
+                                "--tags",
+                                "--remotes",
+                                "--reflog",
+                                "-g",
+                                "--walk-reflogs",
+                                "--merge",
+                                "--boundary",
+                                "--simplify-by-decoration",
+                                "--full-history",
+                                "--dense",
+                                "--sparse",
+                                "--simplify-merges",
+                                "--ancestry-path",
+                                "--show-pulls",
+                                "--cherry",
+                                "--cherry-pick",
+                                "--cherry-mark",
+                                "--left-only",
+                                "--right-only",
+                                "--left-right",
+                                "--date-order",
+                                "--author-date-order",
+                                "--topo-order",
+                                "--reverse",
+                                "--no-walk",
+                                "--oneline",
+                                "--abbrev-commit",
+                                "--no-abbrev-commit",
+                                "--parents",
+                                "--children",
+                                "--graph",
+                                "--no-graph",
+                                "--pretty",
+                                "--count",
+                                "--objects",
+                                "--objects-edge",
+                                "--header",
+                                "--timestamp",
+                                "--no-commit-header",
+                                "--disk-usage",
+                                "--quiet"
+                            ]
+                        },
+                        {
+                            "names": [
+                                "--color",
+                                "--abbrev",
+                                "--format",
+                                "--encoding",
+                                "-n",
+                                "--max-count",
+                                "--skip",
+                                "--since",
+                                "--since-as-filter",
+                                "--after",
+                                "--until",
+                                "--before",
+                                "--author",
+                                "--committer",
+                                "--grep",
+                                "--grep-reflog",
+                                "--min-parents",
+                                "--max-parents",
+                                "--branches",
+                                "--tags",
+                                "--remotes",
+                                "--glob",
+                                "--exclude",
+                                "--no-walk",
+                                "--date",
+                                "--pretty",
+                                "--disk-usage",
+                                "--missing",
+                                "--filter"
+                            ],
+                            "takesValue": true
                         }
                     ],
                     "operands": {
@@ -16617,6 +17565,31 @@
                                 "--textconv"
                             ],
                             "isUncertain": true
+                        },
+                        {
+                            "names": [
+                                "--all",
+                                "--tags",
+                                "--contains",
+                                "--always",
+                                "--long",
+                                "--debug",
+                                "--exact-match",
+                                "--dirty",
+                                "--broken",
+                                "--first-parent"
+                            ]
+                        },
+                        {
+                            "names": [
+                                "--abbrev",
+                                "--candidates",
+                                "--match",
+                                "--exclude",
+                                "--dirty",
+                                "--broken"
+                            ],
+                            "takesValue": true
                         }
                     ],
                     "operands": {
@@ -16660,6 +17633,29 @@
                                 "--textconv"
                             ],
                             "isUncertain": true
+                        },
+                        {
+                            "names": [
+                                "-r",
+                                "-d",
+                                "-t",
+                                "-l",
+                                "--long",
+                                "-z",
+                                "--name-only",
+                                "--name-status",
+                                "--object-only",
+                                "--full-name",
+                                "--full-tree",
+                                "--abbrev"
+                            ]
+                        },
+                        {
+                            "names": [
+                                "--abbrev",
+                                "--format"
+                            ],
+                            "takesValue": true
                         }
                     ],
                     "operands": {
@@ -16703,6 +17699,38 @@
                                 "--textconv"
                             ],
                             "isUncertain": true
+                        },
+                        {
+                            "names": [
+                                "--color",
+                                "--shell",
+                                "--perl",
+                                "--python",
+                                "--tcl",
+                                "--ignore-case",
+                                "--omit-empty",
+                                "--include-root-refs",
+                                "--merged",
+                                "--no-merged",
+                                "--contains",
+                                "--no-contains",
+                                "--points-at"
+                            ]
+                        },
+                        {
+                            "names": [
+                                "--count",
+                                "--sort",
+                                "--format",
+                                "--color",
+                                "--points-at",
+                                "--merged",
+                                "--no-merged",
+                                "--contains",
+                                "--no-contains",
+                                "--exclude"
+                            ],
+                            "takesValue": true
                         }
                     ],
                     "operands": {
@@ -16746,6 +17774,30 @@
                                 "--textconv"
                             ],
                             "isUncertain": true
+                        },
+                        {
+                            "names": [
+                                "--head",
+                                "--heads",
+                                "--branches",
+                                "--tags",
+                                "-d",
+                                "--dereference",
+                                "-s",
+                                "--hash",
+                                "--abbrev",
+                                "--verify",
+                                "--exists",
+                                "-q",
+                                "--quiet"
+                            ]
+                        },
+                        {
+                            "names": [
+                                "--hash",
+                                "--abbrev"
+                            ],
+                            "takesValue": true
                         }
                     ],
                     "operands": {
@@ -16789,6 +17841,22 @@
                                 "--textconv"
                             ],
                             "isUncertain": true
+                        },
+                        {
+                            "names": [
+                                "--tags",
+                                "--all",
+                                "--name-only",
+                                "--no-undefined",
+                                "--always"
+                            ]
+                        },
+                        {
+                            "names": [
+                                "--refs",
+                                "--exclude"
+                            ],
+                            "takesValue": true
                         }
                     ],
                     "operands": {
@@ -16832,6 +17900,98 @@
                                 "--textconv"
                             ],
                             "isUncertain": true
+                        },
+                        {
+                            "names": [
+                                "-n",
+                                "--numbered",
+                                "-s",
+                                "--summary",
+                                "-e",
+                                "--email",
+                                "-c",
+                                "--committer",
+                                "--all",
+                                "--all-match",
+                                "--invert-grep",
+                                "-i",
+                                "--regexp-ignore-case",
+                                "--basic-regexp",
+                                "-E",
+                                "--extended-regexp",
+                                "-F",
+                                "--fixed-strings",
+                                "-P",
+                                "--perl-regexp",
+                                "--merges",
+                                "--no-merges",
+                                "--first-parent",
+                                "--exclude-first-parent-only",
+                                "--not",
+                                "--branches",
+                                "--tags",
+                                "--remotes",
+                                "--reflog",
+                                "-g",
+                                "--walk-reflogs",
+                                "--merge",
+                                "--boundary",
+                                "--simplify-by-decoration",
+                                "--full-history",
+                                "--dense",
+                                "--sparse",
+                                "--simplify-merges",
+                                "--ancestry-path",
+                                "--show-pulls",
+                                "--cherry",
+                                "--cherry-pick",
+                                "--cherry-mark",
+                                "--left-only",
+                                "--right-only",
+                                "--left-right",
+                                "--date-order",
+                                "--author-date-order",
+                                "--topo-order",
+                                "--reverse",
+                                "--no-walk",
+                                "--oneline",
+                                "--abbrev-commit",
+                                "--no-abbrev-commit",
+                                "--parents",
+                                "--children",
+                                "--graph",
+                                "--no-graph",
+                                "--pretty"
+                            ]
+                        },
+                        {
+                            "names": [
+                                "--group",
+                                "--format",
+                                "-n",
+                                "--max-count",
+                                "--skip",
+                                "--since",
+                                "--since-as-filter",
+                                "--after",
+                                "--until",
+                                "--before",
+                                "--author",
+                                "--committer",
+                                "--grep",
+                                "--grep-reflog",
+                                "--min-parents",
+                                "--max-parents",
+                                "--branches",
+                                "--tags",
+                                "--remotes",
+                                "--glob",
+                                "--exclude",
+                                "--no-walk",
+                                "--date",
+                                "--pretty"
+                            ],
+                            "takesValue": true
                         }
                     ],
                     "operands": {
@@ -17916,6 +19076,32 @@
                                 "--filters"
                             ],
                             "isUncertain": true
+                        },
+                        {
+                            "names": [
+                                "-t",
+                                "-s",
+                                "-e",
+                                "-p",
+                                "--batch",
+                                "--batch-check",
+                                "--batch-command",
+                                "--batch-all-objects",
+                                "--buffer",
+                                "--unordered",
+                                "--follow-symlinks",
+                                "--allow-unknown-type",
+                                "-z"
+                            ]
+                        },
+                        {
+                            "names": [
+                                "--batch",
+                                "--batch-check",
+                                "--batch-command",
+                                "--filter"
+                            ],
+                            "takesValue": true
                         }
                     ],
                     "operands": {
@@ -32543,7 +33729,8 @@
                     },
                     "endsOptionsAtDoubleDash": true,
                     "acceptsNumericOptions": true,
-                    "acceptsUnlistedOptions": true
+                    "acceptsUnlistedOptions": true,
+                    "onlyReads": "always"
                 }
             ]
         },

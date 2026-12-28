@@ -102,6 +102,19 @@ final readonly class InboxTurnRunner
     }
 
     /**
+     * How long the start of the agent waits at the step by now; none while it is not there.
+     *
+     * @param  string  $actorId
+     * @param  string  $inboxId
+     * @param  StartStep  $step
+     * @return Option<int>
+     */
+    public function secondsWaited(string $actorId, string $inboxId, StartStep $step): Option
+    {
+        return $this->starts->secondsWaited($actorId, $inboxId, $step);
+    }
+
+    /**
      * Notes that the agent has nothing to start for in the inbox any more.
      */
     public function leaveStart(string $actorId, string $inboxId): void

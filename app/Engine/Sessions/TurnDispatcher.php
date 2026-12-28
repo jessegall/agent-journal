@@ -63,6 +63,11 @@ final class TurnDispatcher
      */
     private int $round = 0;
 
+    /**
+     * How many turns stand as taken although their worker was killed; the next dispatcher puts those back in line.
+     */
+    private int $lostTurns = 0;
+
     public function __construct(
         private readonly Process\Factory $processes,
         private readonly Queue\Factory $queues,
@@ -75,8 +80,8 @@ final class TurnDispatcher
     ) {}
 
     /**
-     * Forgets the workers that ended, then starts one worker for each turn ready now and not taken by a worker just
-     * started, while fewer than the allowed number run and no update is requested or runs; what a worker prints goes to
+     * Forgets the workers that ended, then starts one worker for each turn ready now that no worker is on its way for,
+     * while fewer than the allowed number run and no update is requested or runs; what a worker prints goes to
      * the output handler.
      *
      * @param  callable(string, string): void  $writeOutput
@@ -92,9 +97,10 @@ final class TurnDispatcher
 
         $this->moveWaitingTurns();
 
-        $ready = $this->readyTurns() - $this->claimingWorkers();
+        // The workers first: one that takes its turn between the two looks is then counted twice, and never missed.
+        $onTheirWay = $this->workersOnTheirWay();
 
-        $this->startWorkers($ready, $writeOutput);
+        $this->startWorkers($this->readyTurns() - $onTheirWay, $writeOutput);
     }
 
     /**
@@ -136,7 +142,7 @@ final class TurnDispatcher
 
             $process = $this->processes->newPendingProcess()->start(self::WORKER_COMMAND, $writeOutput);
 
-            $this->workers[] = new TurnWorker($process, $this->round, CarbonImmutable::now());
+            $this->workers[] = new TurnWorker($process, CarbonImmutable::now());
         }
     }
 
@@ -223,11 +229,16 @@ final class TurnDispatcher
     }
 
     /**
-     * How many running workers started so recently that the turn each takes may still count as ready.
+     * How many running workers took no turn yet, as they still start.
      */
-    private function claimingWorkers(): int
+    private function workersOnTheirWay(): int
     {
-        return count(array_filter($this->workers, $this->isClaiming(...)));
+        $running = count($this->workers);
+        $taken = $this->queues->connection(TurnQueue::CONNECTION)->reservedSize();
+
+        $this->lostTurns = max($this->lostTurns, $taken - $running);
+
+        return $running - ($taken - $this->lostTurns);
     }
 
     /**
@@ -242,14 +253,6 @@ final class TurnDispatcher
         $growing = array_filter($this->workers, static fn (TurnWorker $worker): bool => $worker->isGrowing());
 
         return $this->memory->hasCapacityFor((count($growing) + 1) * MachineShares::AGENT_BYTES);
-    }
-
-    /**
-     * Whether the worker started within the last few rounds.
-     */
-    private function isClaiming(TurnWorker $worker): bool
-    {
-        return $worker->isClaiming($this->round);
     }
 
     /**

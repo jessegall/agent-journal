@@ -146,7 +146,42 @@ final class TurnDispatcherTest extends EngineTestCase
 
         $dispatcher = $this->dispatcher();
 
+        foreach (range(1, 12) as $ignored) {
+            $dispatcher->dispatch(self::ignoreOutput(...));
+        }
+
+        Process::assertRanTimes(self::isTurnWorker(...), 1);
+    }
+
+    public function test_the_next_turn_gets_its_worker_as_soon_as_the_first_is_taken(): void
+    {
+        Process::fake(['*' => Process::describe()->runsFor(self::LONG_RUN)]);
+
+        $this->turns->pending = 1;
+
+        $dispatcher = $this->dispatcher();
+
         $dispatcher->dispatch(self::ignoreOutput(...));
+
+        $this->turns->reserved = 1;
+
+        $dispatcher->dispatch(self::ignoreOutput(...));
+
+        Process::assertRanTimes(self::isTurnWorker(...), 2);
+    }
+
+    public function test_a_turn_whose_worker_was_killed_never_hides_a_worker_that_still_starts(): void
+    {
+        Process::fake(['*' => Process::describe()->runsFor(self::LONG_RUN)]);
+
+        $this->turns->reserved = 1;
+
+        $dispatcher = $this->dispatcher();
+
+        $dispatcher->dispatch(self::ignoreOutput(...));
+
+        $this->turns->pending = 1;
+
         $dispatcher->dispatch(self::ignoreOutput(...));
         $dispatcher->dispatch(self::ignoreOutput(...));
 

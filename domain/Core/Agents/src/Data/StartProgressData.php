@@ -46,7 +46,15 @@ final class StartProgressData extends JournalData
      */
     public function isReadingPrompt(): bool
     {
-        return $this->step->is(StartStep::ReadPrompt) && $this->status->is(StartStepStatus::Running);
+        return $this->isRunningAt(StartStep::ReadPrompt);
+    }
+
+    /**
+     * Whether it is this step, and runs now.
+     */
+    public function isRunningAt(StartStep $step): bool
+    {
+        return $this->step->is($step) && $this->status->is(StartStepStatus::Running);
     }
 
     /**

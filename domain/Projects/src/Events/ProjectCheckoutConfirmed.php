@@ -32,9 +32,9 @@ final readonly class ProjectCheckoutConfirmed implements ProjectEvent, StartPrep
      * {@inheritDoc}
      */
     #[Override]
-    public function preparedStep(): StartStep
+    public function preparedStep(): Option
     {
-        return StartStep::CopyProject;
+        return new Some(StartStep::CopyProject);
     }
 
     /**

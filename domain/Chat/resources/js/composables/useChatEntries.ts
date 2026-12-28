@@ -39,10 +39,13 @@ type StepShown = { inboxId: string; entry?: ChatEntry };
 
 /**
  * The entries of one chat: the pages the reader scrolled to, joined with what changed since among the newest ones. The
- * generation goes up when a page replaced the others, the arrived ids are what others added since the chat was opened,
- * and changeMessage shows a change of the viewer until the entry is read again.
+ * generation goes up when a page replaced the others, the arrived ids are what others added since the chat was opened.
+ * While words stand below them without a message yet, the mark that ends their turn waits for that message.
  */
-export function useChatEntries(props: ChatEntryProps): {
+export function useChatEntries(
+    props: ChatEntryProps,
+    hasLiveWords: () => boolean,
+): {
     shownEntries: ComputedRef<ChatEntry[]>;
     generation: Ref<number>;
     arrivedIds: ShallowRef<ReadonlySet<string>>;
@@ -133,7 +136,12 @@ export function useChatEntries(props: ChatEntryProps): {
         }
 
         newSteps = joinStep(newSteps, entry);
-        showWithArrivals(joinStep(entries.value, entry));
+
+        if (entry.type === "mark" && entry.isBoundary && hasLiveWords()) {
+            liveReloads.gather([newestName]);
+        } else {
+            showWithArrivals(joinStep(entries.value, entry));
+        }
     }
 
     // Without a cursor the server sends the whole newest page.

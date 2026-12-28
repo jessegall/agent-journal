@@ -7,6 +7,7 @@ namespace Domain\Core\Agents\Listeners;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Domains\Ids;
 use App\Engine\Drivers\Contracts\StartPreparationEvent;
+use App\Engine\Drivers\Enums\StartStep;
 use Domain\Core\Agents\Enums\AgentStartStatus;
 use Domain\Core\Agents\Enums\StartStepStatus;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
@@ -28,9 +29,19 @@ final readonly class ReplyAfterPreparation
     ) {}
 
     /**
-     * Queues the reply of each agent whose start waits for this step; one that still waits for more goes on waiting.
+     * Queues the reply of each agent whose start waits for what is ready; one that still waits for more goes on waiting.
      */
     public function handle(StartPreparationEvent $event): void
+    {
+        foreach ($event->preparedStep() as $step) {
+            $this->replyAt($step, $event);
+        }
+    }
+
+    /**
+     * Queues the reply of each agent of the event whose start is at the step.
+     */
+    private function replyAt(StartStep $step, StartPreparationEvent $event): void
     {
         $starts = AgentStart::query()->withStatus(AgentStartStatus::Running);
 
@@ -39,7 +50,7 @@ final readonly class ReplyAfterPreparation
         }
 
         foreach ($starts->get() as $start) {
-            if (in_array($event->preparedStep(), $start->stepsThatAre(StartStepStatus::Running), true)) {
+            if (in_array($step, $start->stepsThatAre(StartStepStatus::Running), true)) {
                 $this->replyFor($start);
             }
         }

@@ -69,7 +69,7 @@ const writingBox = useTemplateRef<InstanceType<typeof ChatWriting>>("writingBox"
 // ----------[ Composables ]----------
 
 const opening = useHttp({});
-const list = useChatEntries(props);
+const list = useChatEntries(props, () => text.reply.value.length > 0);
 const { shownEntries, arrivedIds, changeMessage } = list;
 const text = useAgentText(props, newestOthersIdOf);
 const activity = useAgentActivity(props);

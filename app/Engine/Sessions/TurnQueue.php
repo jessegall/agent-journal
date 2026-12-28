@@ -6,6 +6,7 @@ namespace App\Engine\Sessions;
 
 use App\Engine\Actors\Contracts\CurrentActor;
 use Closure;
+use Illuminate\Contracts\Queue;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
 /**
@@ -22,7 +23,16 @@ final readonly class TurnQueue
         private TurnLock $lock,
         private WaitingTurnLine $waiting,
         private CurrentActor $current,
+        private Queue\Factory $queues,
     ) {}
+
+    /**
+     * Whether turns stand in line for a free place now, or for the memory of one more agent.
+     */
+    public function isLineBusy(): bool
+    {
+        return $this->queues->connection(self::CONNECTION)->pendingSize() > 0;
+    }
 
     /**
      * Runs the turn as the agent when it has no other running; else the job waits in the agent's line until it is free.

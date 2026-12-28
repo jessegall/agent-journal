@@ -11,6 +11,7 @@ use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\RootModel;
 use App\Engine\Drivers\Enums\StartStep;
 use App\Engine\Options\ClearableOption;
+use App\Engine\Options\Option;
 use Domain\Core\Agents\Data\StartFailureData;
 use Domain\Core\Agents\Data\StartProgressData;
 use Domain\Core\Agents\Dto\StartObservation;
@@ -144,6 +145,18 @@ final class AgentStart extends RootModel
         return $this->belongsTo(Inbox::class);
     }
 
+    // ----------[ Predicates ]----------
+
+    /**
+     * Whether no worker took the start yet: none of its steps ran, but for the wait for a free place.
+     */
+    public function isToBegin(): bool
+    {
+        $running = $this->stepsThatAre(StartStepStatus::Running);
+
+        return $running === [] || $running === [StartStep::WaitForPlace];
+    }
+
     // ----------[ Getters ]----------
 
     /**
@@ -163,6 +176,23 @@ final class AgentStart extends RootModel
             static fn (StartProgressData $progress): StartStep => $progress->step,
             array_values($matching),
         );
+    }
+
+    /**
+     * How many seconds the step runs by now; none for one that does not run.
+     *
+     * @param  StartStep  $step
+     * @return Option<int>
+     */
+    public function secondsAt(StartStep $step): Option
+    {
+        $running = array_find(
+            $this->steps->items(),
+            static fn (StartProgressData $progress): bool => $progress->isRunningAt($step),
+        );
+
+        return Option::fromValue($running)
+            ->map(static fn (StartProgressData $progress): int => (int) $progress->changedAt->diffInSeconds());
     }
 
     /**

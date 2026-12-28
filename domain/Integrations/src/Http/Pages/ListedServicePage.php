@@ -7,7 +7,6 @@ namespace Domain\Integrations\Http\Pages;
 use App\Engine\Data\JournalData;
 use App\Engine\Data\PageComponentData;
 use App\Engine\Options\Option;
-use App\Http\AppContext\BreadcrumbData;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\RecordReaderData;
 use App\Http\Layouts\Concerns\SelectsRecord;
@@ -58,15 +57,6 @@ final class ListedServicePage extends IntegrationsPageLayout
             fn (): Option => $this->source()->map($this->contentFrom(...)),
             $this->listedServices->reloadSignals(...),
         );
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    protected function stepsAbove(): array
-    {
-        return [BreadcrumbData::to(__('integrations.title'), route('integrations.index'))];
     }
 
     /**

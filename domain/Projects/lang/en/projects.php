@@ -133,7 +133,6 @@ return [
 
     // ----------[ Checkout Card ]----------
 
-    'checkout_card.label' => 'Separate copy in :name',
     'checkout_card.status.ended' => 'Closed',
     'checkout_card.status.failed' => 'Failed',
     'checkout_card.status.preparing' => 'Preparing',

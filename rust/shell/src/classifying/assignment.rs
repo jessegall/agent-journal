@@ -1,5 +1,6 @@
 //! Variables set before a command.
 
+use crate::argument::Argument;
 use crate::classifying::Unresolved;
 use crate::classifying::words::is_one_of;
 
@@ -25,6 +26,25 @@ const CONTEXT_VARIABLES: [&str; 19] = [
     "PYTHONPATH",
     "NODE_OPTIONS",
 ];
+
+/// The variables that only say how a program writes its text.
+const TEXT_VARIABLES: [&str; 6] = ["LC_ALL", "LC_CTYPE", "LC_COLLATE", "LANG", "TZ", "COLUMNS"];
+
+/// How long the name of a variable is at most that no program reads, such as `F`.
+const OWN_NAME_LENGTH: usize = 2;
+
+/// Whether the variable leaves what every program does as it is: one of the line itself, with a small letter in its name
+/// or a very short one, or one on how text is written.
+pub(super) fn is_harmless(assignment: &Argument<'_>) -> bool {
+    let Some(text) = assignment.values.first().and_then(|value| value.text.as_deref()) else {
+        return false;
+    };
+
+    let name = text.split(|byte| *byte == b'=').next().unwrap_or_default();
+    let is_own = name.len() <= OWN_NAME_LENGTH || name.iter().any(u8::is_ascii_lowercase);
+
+    is_assignment(text) && doubt_of(text).is_none() && (is_own || is_one_of(name, &TEXT_VARIABLES))
+}
 
 /// Why the assignment `NAME=value` leaves the command after it unknown.
 pub(super) fn doubt_of(assignment: &[u8]) -> Option<Unresolved> {

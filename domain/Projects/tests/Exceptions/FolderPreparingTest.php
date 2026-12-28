@@ -104,7 +104,7 @@ final class FolderPreparingTest extends EngineTestCase
         );
     }
 
-    public function test_a_reply_is_tried_less_often_after_a_minute_and_no_more_once_the_wait_is_over(): void
+    public function test_a_reply_is_tried_once_more_and_then_only_when_the_wait_is_over(): void
     {
         Queue::fakeExcept([DeliverMessage::class]);
 
@@ -114,16 +114,18 @@ final class FolderPreparingTest extends EngineTestCase
         $inbox = $this->openInbox('Talk', [$user, $agentActor]);
         $message = $inboxes->send($inbox->id, 'Run the tests');
 
-        foreach ([12, 39] as $attempt) {
+        foreach ([0, 1, 2] as $attempt) {
             $this->app->call([
                 new ReplyToMessage($agentActor->actorId(), $inbox->id, $message->id, $attempt),
                 'handle',
             ]);
+
+            $this->travel(5 * (1 + $attempt))->minutes();
         }
 
         $tried = Queue::pushed(ReplyToMessage::class, static fn (ReplyToMessage $job): bool => $job->attempt > 0);
 
-        $this->assertSame([13], $tried->pluck('attempt')->all());
+        $this->assertSame([1, 2], $tried->pluck('attempt')->all());
     }
 
     public function test_a_copy_and_an_image_are_made_side_by_side_and_the_reply_is_tried_once_the_copy_is_there(): void

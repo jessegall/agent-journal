@@ -23,6 +23,11 @@ final class CountedQueue extends NullQueue
     public int $delayed = 0;
 
     /**
+     * The jobs it reports as taken by a worker.
+     */
+    public int $reserved = 0;
+
+    /**
      * {@inheritDoc}
      */
     #[Override]
@@ -38,5 +43,14 @@ final class CountedQueue extends NullQueue
     public function delayedSize($queue = null): int
     {
         return $this->delayed;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function reservedSize($queue = null): int
+    {
+        return $this->reserved;
     }
 }

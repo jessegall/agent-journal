@@ -15,7 +15,7 @@ use shell::Dialect;
 
 use crate::card::{Card, Decision, Findings, Response};
 use crate::digest::hash_of;
-use crate::given::without_given;
+use crate::given::{take_back, without_given};
 use crate::hook::{Event, Hook, Program};
 use crate::reply::Reply;
 use crate::shell_line::{LineAnswer, RULES, Running, RunningLine, answer_to, fault_of_process, learned_shapes};
@@ -276,10 +276,16 @@ impl Sending<'_> {
             return Ok(earlier.unwrap_or(Err(LeftToPhp::Behind)));
         }
 
-        let response = without_given(&run.id, response);
+        // The end of a tool brings no text, so it says nothing about what still stands on the card.
+        let response = match hook.event {
+            Event::ToolFinished => response,
+            _ => without_given(&run.id, response),
+        };
         let line = self.running_line().filter(|_| response.decision < Decision::Deny);
 
         if !self.is_new(run, &hook, &response, line).await? {
+            take_back(&run.id, &response);
+
             let earlier = self.earlier_reply(run, &hook, &card).await?;
 
             return Ok(earlier.unwrap_or(Err(LeftToPhp::ReusedKey)));

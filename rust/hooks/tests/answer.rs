@@ -458,6 +458,60 @@ async fn a_text_comes_once_when_the_card_changes_and_again_with_other_words(app:
 
 #[ignore = "needs a Postgres"]
 #[laravel::test(app = common::at_postgres)]
+async fn a_text_stays_given_when_a_tool_ends_before_php_handled_it(app: Application) -> laravel::Result<()> {
+    let agent = Agent::open().await;
+    let text = |words: &str| {
+        let mut rule = rule("text", Some(words))[0].take();
+
+        // Two texts of one key, such as an instruction that was replaced and one that is gone.
+        rule["key"] = "text-1".into();
+
+        rule
+    };
+
+    agent.prepare(json!([text("The first."), text("The second.")]), false).await;
+
+    let first = agent.send(&app, "PreToolUse", "one").await.json().to_string();
+
+    agent.send(&app, "PostToolUse", "one-end").await.assert_ok();
+
+    let second = agent.send(&app, "PreToolUse", "two").await.json().to_string();
+
+    assert!(first.contains("The first.") && first.contains("The second."));
+    assert!(!second.contains("The first.") && !second.contains("The second."));
+
+    Ok(())
+}
+
+#[ignore = "needs a Postgres"]
+#[laravel::test(app = common::at_postgres)]
+async fn a_hook_that_is_sent_again_takes_no_text_from_the_next_tool(app: Application) -> laravel::Result<()> {
+    let agent = Agent::open().await;
+    let text = |key: &str, words: &str| {
+        let mut rule = rule("text", Some(words))[0].take();
+
+        rule["key"] = key.into();
+
+        rule
+    };
+
+    agent.prepare(json!([text("text-1", "The first.")]), false).await;
+
+    let first = agent.send(&app, "PreToolUse", "one").await.json().to_string();
+
+    agent.prepare(json!([text("text-1", "The first."), text("text-2", "The second.")]), false).await;
+
+    let again = agent.send(&app, "PreToolUse", "one").await.json().to_string();
+    let second = agent.send(&app, "PreToolUse", "two").await.json().to_string();
+
+    assert_eq!(first, again);
+    assert!(second.contains("The second.") && !second.contains("The first."));
+
+    Ok(())
+}
+
+#[ignore = "needs a Postgres"]
+#[laravel::test(app = common::at_postgres)]
 async fn a_refused_tool_brings_no_text_and_the_next_one_does(app: Application) -> laravel::Result<()> {
     let agent = Agent::open().await;
     let text = rule("text", Some("A message waits."))[0].take();

@@ -13,16 +13,7 @@ use Illuminate\Contracts\Process\InvokedProcess;
  */
 final readonly class TurnWorker
 {
-    /**
-     * The rounds a new worker is counted as taking a ready turn, while it starts and before the queue shows the turn taken.
-     */
-    public const int CLAIMING_ROUNDS = 4;
-
-    public function __construct(
-        private InvokedProcess $process,
-        private int $startedRound,
-        private CarbonImmutable $startedAt,
-    ) {}
+    public function __construct(private InvokedProcess $process, private CarbonImmutable $startedAt) {}
 
     /**
      * Whether the worker still runs.
@@ -30,14 +21,6 @@ final readonly class TurnWorker
     public function isRunning(): bool
     {
         return $this->process->running();
-    }
-
-    /**
-     * Whether the worker started so recently that the turn it takes may still show as ready.
-     */
-    public function isClaiming(int $round): bool
-    {
-        return $round - $this->startedRound < self::CLAIMING_ROUNDS;
     }
 
     /**

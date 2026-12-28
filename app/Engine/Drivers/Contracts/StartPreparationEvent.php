@@ -14,9 +14,11 @@ use App\Engine\Options\Option;
 interface StartPreparationEvent extends BusMessage
 {
     /**
-     * The step of a start that waits for it.
+     * The step of a start that waits for it; none while it is still being made.
+     *
+     * @return Option<StartStep>
      */
-    public function preparedStep(): StartStep;
+    public function preparedStep(): Option;
 
     /**
      * The actor whose start alone waits for it; none for what the starts of several can wait for.

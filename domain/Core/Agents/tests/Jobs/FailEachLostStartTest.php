@@ -4,18 +4,24 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Tests\Jobs;
 
+use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Enums\StartStep;
 use App\Engine\Sessions\TurnLock;
+use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
+use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Dto\StartObservation;
 use Domain\Core\Agents\Enums\AgentStartStatus;
+use Domain\Core\Agents\Enums\StartStepStatus;
 use Domain\Core\Agents\Jobs\FailEachLostStart;
 use Domain\Core\Agents\Models\TurnDelivery;
 use Domain\Core\Agents\Tests\Support\SeedsStarts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Illuminate\Contracts\Queue\Factory;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Override;
+use Tests\Engine\CountedQueue;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
@@ -96,6 +102,38 @@ final class FailEachLostStartTest extends EngineTestCase
             [AgentStartStatus::Running, AgentStartStatus::Running],
             array_map(fn (Actor $agent): AgentStartStatus => $this->startOf($agent)->status, [$held, $building]),
         );
+    }
+
+    public function test_a_start_whose_turn_stands_in_line_waits_for_a_place_until_the_line_is_empty(): void
+    {
+        $user = $this->actor();
+        $data = CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Ada');
+        $agent = $this->dispatch(new CreateAgentCommand($this->accountId(), $data));
+        $inboxId = $this->openInbox('Talk', [$user, $agent])->id;
+        $line = new CountedQueue();
+        $queues = $this->createStub(Factory::class);
+
+        $line->pending = 1;
+        $queues->method('connection')->willReturn($line);
+        $this->app->instance(Factory::class, $queues);
+
+        $this->startFor($agent, $inboxId, StartObservation::expected());
+
+        foreach (range(1, 2) as $ignored) {
+            $this->travel(5)->minutes();
+            $this->failLostStarts();
+
+            $this->assertSame([StartStep::WaitForPlace], $this->startOf($agent)->stepsThatAre(StartStepStatus::Running));
+            $this->assertSame(0, TurnDelivery::query()->waiting()->count());
+        }
+
+        $line->pending = 0;
+
+        $this->domain(InboxesApi::class)->send($inboxId, 'Run the tests');
+        $this->travel(5)->minutes();
+        $this->failLostStarts();
+
+        $this->assertSame(AgentStartStatus::Failed, $this->startOf($agent)->status);
     }
 
     public function test_a_start_whose_message_is_gone_ends(): void

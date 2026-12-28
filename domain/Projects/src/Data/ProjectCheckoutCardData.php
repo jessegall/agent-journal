@@ -23,7 +23,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class ProjectCheckoutCardData extends RecordCardData
 {
     /**
-     * The card of the checkout, named after its project.
+     * The card of the checkout, named after its project, with the folder the agent works in as its title.
      */
     public static function fromProjectCheckout(ProjectCheckout $checkout): self
     {
@@ -35,7 +35,7 @@ final class ProjectCheckoutCardData extends RecordCardData
         ]);
 
         return new self(
-            __('projects.checkout_card.label', ['name' => $project->name]),
+            $project->name,
             self::titleOf($checkout),
             Icon::Project,
             $badge,

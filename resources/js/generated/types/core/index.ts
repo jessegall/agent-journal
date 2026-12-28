@@ -3460,7 +3460,7 @@ readonly digest: string,
 export type StartAccountLoginData = {
 readonly provider: string,
 };
-export type StartStep = 'folder' | 'project' | 'image' | 'container' | 'driver' | 'prompt';
+export type StartStep = 'place' | 'folder' | 'project' | 'image' | 'container' | 'driver' | 'prompt';
 export type StateTone = 'good' | 'warn' | 'danger' | 'busy' | 'quiet' | 'waiting';
 export type StepDialog = {
 dialogTitle: string,

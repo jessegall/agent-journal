@@ -42,8 +42,8 @@ fn syntax_actions_of(line: &ShellLine<'_>) -> Actions {
     actions
 }
 
-/// What one command of a line does. A variable can change which program runs, so one that sets any is never proven to
-/// only read.
+/// What one command of a line does. A variable can change what a program does, so one that sets such a one is never
+/// proven to only read.
 fn classify_segment<'r>(rules: &'r Rules, segment: &Segment<'_>, depth: usize) -> SegmentClassification<'r> {
     let mut classification = match &segment.program {
         Some(program) => {
@@ -58,7 +58,7 @@ fn classify_segment<'r>(rules: &'r Rules, segment: &Segment<'_>, depth: usize) -
     classification.unresolved.extend(variables.filter_map(|text| assignment::doubt_of(&text)));
     classification.unresolved.extend(segment.redirects.iter().filter_map(redirect_doubts));
 
-    if segment.assignments.is_empty() {
+    if segment.assignments.iter().all(assignment::is_harmless) {
         return classification;
     }
 

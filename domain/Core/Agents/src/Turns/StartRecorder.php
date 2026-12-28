@@ -8,6 +8,7 @@ use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Engine\Drivers\Enums\StartStep;
 use App\Engine\Drivers\Exceptions\StartNotReady;
+use App\Engine\Options\Option;
 use App\Engine\Sessions\Contracts\SessionRunner;
 use Domain\Core\Agents\Commands\RecordAgentStart\RecordAgentStartCommand;
 use Domain\Core\Agents\Data\StartFailureData;
@@ -60,6 +61,24 @@ final readonly class StartRecorder
         }
 
         $this->run($actorId, $inboxId, $steps);
+    }
+
+    /**
+     * How long the start waits at the step by now; none while it is not there.
+     *
+     * @param  string  $actorId
+     * @param  string  $inboxId
+     * @param  StartStep  $step
+     * @return Option<int>
+     */
+    public function secondsWaited(string $actorId, string $inboxId, StartStep $step): Option
+    {
+        return AgentStart::query()
+            ->forActorId($actorId)
+            ->inInbox($inboxId)
+            ->withStatus(AgentStartStatus::Running)
+            ->option()
+            ->flatMap(static fn (AgentStart $start): Option => $start->secondsAt($step));
     }
 
     /**

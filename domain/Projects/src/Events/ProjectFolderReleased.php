@@ -8,6 +8,7 @@ use App\Engine\Drivers\Contracts\StartPreparationEvent;
 use App\Engine\Drivers\Enums\StartStep;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Override;
 
 /**
@@ -21,9 +22,9 @@ final readonly class ProjectFolderReleased implements ProjectEvent, StartPrepara
      * {@inheritDoc}
      */
     #[Override]
-    public function preparedStep(): StartStep
+    public function preparedStep(): Option
     {
-        return StartStep::WaitForFolder;
+        return new Some(StartStep::WaitForFolder);
     }
 
     /**

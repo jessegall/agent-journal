@@ -8,6 +8,7 @@ use App\Engine\Drivers\Contracts\StartPreparationEvent;
 use App\Engine\Drivers\Enums\StartStep;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Override;
 
 /**
@@ -23,9 +24,9 @@ final readonly class DriverImagePublished implements DriverImageEvent, StartPrep
      * {@inheritDoc}
      */
     #[Override]
-    public function preparedStep(): StartStep
+    public function preparedStep(): Option
     {
-        return StartStep::BuildImage;
+        return new Some(StartStep::BuildImage);
     }
 
     /**

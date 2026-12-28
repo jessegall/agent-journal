@@ -62,6 +62,8 @@ function windowOf(chat: string): ConversationHost {
     return { isWindow: true, nameOf: (value) => `openConversations.${chat}.${value}`, holds: () => true };
 }
 
+const liveWords = { isShown: false };
+
 function used(entries: ChatEntryListData, newestEntries?: null, place?: ConversationHost) {
     const props = reactive<{ entries: ChatEntryListData; newestEntries?: ChatEntryChangesData | null }>({
         entries,
@@ -72,7 +74,7 @@ function used(entries: ChatEntryListData, newestEntries?: null, place?: Conversa
 
     if (place !== undefined) app.provide(conversationHost, place);
 
-    const made = app.runWithContext(() => scope.run(() => useChatEntries(props)))!;
+    const made = app.runWithContext(() => scope.run(() => useChatEntries(props, () => liveWords.isShown)))!;
 
     return { props, scope, ids: () => made.shownEntries.value.map((shown) => shown.id), ...made };
 }
@@ -92,6 +94,7 @@ describe("useChatEntries", () => {
         requestHandlers.splice(0);
         channel.gather.mockReset();
         reload.mockReset();
+        liveWords.isShown = false;
     });
 
     it("shows what others add below as arriving, never the entries a chat opens with or an older page", async () => {
@@ -249,6 +252,22 @@ describe("useChatEntries", () => {
         expect([...chat.arrivedIds.value]).toEqual(["e2"]);
         expect(channel.gather).not.toHaveBeenCalled();
         expect(reload).not.toHaveBeenCalled();
+    });
+
+    it("shows the end of a turn below its words, once those are a message", async () => {
+        const chat = used(list([entry(1)]));
+        const done = { ...entry(3), type: "mark", isBoundary: true } as ChatEntry;
+
+        liveWords.isShown = true;
+        channel.take({ inboxId: "c1", entry: done });
+
+        expect(chat.ids()).toEqual(["e1"]);
+        expect(channel.gather).toHaveBeenCalledWith(["newestEntries"]);
+
+        chat.props.newestEntries = changes([entry(2)], ["e1", "e2"]);
+        await nextTick();
+
+        expect(chat.ids()).toEqual(["e1", "e2", "e3"]);
     });
 
     it("asks for the newest entries when a step was too big for its broadcast", () => {

@@ -328,6 +328,33 @@ final class ReplyToMessageTest extends AgentContainerTestCase
         $this->assertSame(['apple'], $this->replies());
     }
 
+    public function test_a_start_that_waits_for_its_image_is_tried_once_more_and_then_at_its_limit_alone(): void
+    {
+        $job = $this->sendMessage(self::QUESTION);
+
+        Queue::fakeExcept([DeliverMessage::class]);
+
+        $this->app->call([$job, 'handle']);
+        $this->travel(5)->seconds();
+
+        $soon = Queue::pushed(ReplyToMessage::class)->sole();
+
+        $this->app->call([$soon, 'handle']);
+
+        $atLimit = Queue::pushed(ReplyToMessage::class)->last();
+
+        $this->app->call([$this->sendMessage('And the pear?'), 'handle']);
+
+        $tries = Queue::pushed(ReplyToMessage::class, static fn (ReplyToMessage $reply): bool => $reply->attempt > 0);
+
+        $this->assertSame([$soon, $atLimit], $tries->values()->all());
+
+        $this->travel(35)->minutes();
+        $this->app->call([$atLimit, 'handle']);
+
+        $this->assertSame(AgentStartStatus::Failed, $this->start()->status);
+    }
+
     public function test_a_start_whose_image_cannot_be_built_fails_with_what_was_printed_until_it_is_tried_again(): void
     {
         $job = $this->sendMessage(self::QUESTION);

@@ -32,9 +32,9 @@ final readonly class ProjectCheckoutFailed implements ProjectEvent, StartPrepara
      * {@inheritDoc}
      */
     #[Override]
-    public function preparedStep(): StartStep
+    public function preparedStep(): Option
     {
-        return StartStep::CopyProject;
+        return new Some(StartStep::CopyProject);
     }
 
     /**

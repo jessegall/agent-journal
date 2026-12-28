@@ -9,6 +9,8 @@
 set -u
 
 JOURNAL_BUNDLE=$(cd "$(dirname "$0")" && pwd)
+NEWLINE='
+'
 
 . "$JOURNAL_BUNDLE/lib/end-programs.sh"
 . "$JOURNAL_BUNDLE/lib/container-programs.sh"
@@ -29,6 +31,7 @@ main() {
     # one that ended, and the marks come next, so what started a program is in the list as well.
     MARKS=$(list_marks)
     PROCESSES=$(list_processes)
+    RUNNING=$(list_running "$PROCESSES")
     case "$1" in
         --ended) end_commands_of "$2" no "$files" ;;
         --left) end_commands_of "$2" yes "$files" ;;
@@ -91,7 +94,7 @@ sweep_commands() {
         printf '%s\n' "$ids" | grep -Fqx -e "$id" || continue
         chat=$(chat_of "$1" "$id")
         if [ -n "$chat" ]; then
-            end_command "$chat/commands" "$id" "$PROCESSES" "$MARKS"
+            end_command "$chat/commands" "$id" "$RUNNING" "$MARKS"
         else
             end_part "$id"
         fi
@@ -101,6 +104,7 @@ sweep_commands() {
     # A command counts as ended only once a new look finds nothing of it.
     MARKS=$(list_marks)
     PROCESSES=$(list_processes)
+    RUNNING=$(list_running "$PROCESSES")
     ids=$(list_ids)
     for id in $ended; do
         printf '%s\n' "$ids" | grep -Fqx -e "$id" || swept="$swept,$id"
@@ -115,10 +119,7 @@ list_ids() {
         printf '%s\n' "$MARKS" | cut -d ' ' -f 2
         printf '%s\n' "$PROCESSES" | LC_ALL=C sed -En "s#^[0-9]+ [0-9]+ $EXECUTOR#\\7#p"
         print_marked_lines "$PROCESSES" | cut -d ' ' -f 2
-        if [ -n "$PROCESS_RUNNER_PATTERN" ]; then
-            printf '%s\n' "$PROCESSES" |
-                LC_ALL=C sed -En "s#^.*$PROCESS_RUNNER_PATTERN .*/[0-9A-Za-z]{26} ([0-9A-Za-z]{26}) .*#\\1#p"
-        fi
+        print_process_ids "$PROCESSES"
     } | LC_ALL=C grep -Ex '[0-9A-Za-z]{26}' | sort -u
 }
 
@@ -148,12 +149,14 @@ chat_of() {
 # Gives 1 when something still runs, or when Docker did not say.
 #   end_commands_of <chat folder> <whether the chat runs> <files of commands>
 end_commands_of() {
-    local folder="$1/commands" is_running="$2" marks="$MARKS" processes="$PROCESSES" names file id last='' left=0
+    local folder="$1/commands" is_running="$2" marks="$MARKS" processes="$PROCESSES" running="$RUNNING"
+    local names file id last='' left=0
     [ -d "$folder" ] || return 0
     # The chat may have started after the programs were read, while the commands of another chat ended.
     if [ -z "$is_running" ] && ! is_chat_running "$processes" "$1"; then
         marks=$(list_marks)
         processes=$(list_processes)
+        running=$(list_running "$processes")
     fi
     # A list without this script itself is not whole, so it cannot tell that a command ended.
     [ -n "$(parent_of "$processes" "$$")" ] || return 1
@@ -165,10 +168,10 @@ end_commands_of() {
         # The records of a command stand right behind its own file.
         [ "$id" != "$last" ] || continue
         last=$id
-        if [ "$is_running" = yes ] && is_command_running "$processes" "$id"; then
+        if [ "$is_running" = yes ] && is_command_running "$running" "$id"; then
             continue
         fi
-        if end_command "$folder" "$id" "$processes" "$marks"; then
+        if end_command "$folder" "$id" "$running" "$marks"; then
             set -- "$@" "$folder/$id"
         else
             left=1
@@ -187,24 +190,39 @@ print_names() {
     done
 }
 
-# Whether the program that waits for the command is there: the one before a part of a shell line, the shell of a line
-# with an id, or the runner of a process.
+# The commands for which the program that waits is there, each once with a space around it: every one a line names after
+# the executor, as the shell of a line names the parts still to come, the shells of lines with an id and the runners of
+# processes. A look at hundreds of commands reads the programs once: list_running <processes>
+list_running() {
+    printf ' %s ' "$({
+        printf '%s\n' "$1" | LC_ALL=C grep -Eo 'journal-command-executor (--[a-z]+ )?[0-9A-Za-z]{26}( |$)' |
+            LC_ALL=C sed -E 's/ $//; s/^.* //'
+        print_marked_lines "$1" | cut -d ' ' -f 2
+        print_process_ids "$1"
+    } | sort -u | tr '\n' ' ')"
+}
+
+# The ids of the processes a runner of the journal waits for: print_process_ids <processes>
+print_process_ids() {
+    [ -n "$PROCESS_RUNNER_PATTERN" ] || return 0
+    printf '%s\n' "$1" |
+        LC_ALL=C sed -En "s#^.*$PROCESS_RUNNER_PATTERN .*/[0-9A-Za-z]{26} ([0-9A-Za-z]{26}) .*#\\1#p"
+}
+
+# Whether the command is among those that run: is_command_running <commands that run> <command id>
 is_command_running() {
-    case "$1" in
-        *"journal-command-executor $2 "* | *"journal-command-executor --"*" $2 "*) is_named_in "$1" "$2" && return 0 ;;
-    esac
-    case "$1" in
-        *"export JOURNAL_SEGMENT=$2;"*) print_marked_lines "$1" | grep -q " $2\$" && return 0 ;;
-    esac
-    [ -n "$PROCESS_RUNNER_PATTERN" ] || return 1
-    case "$1" in
-        *" $2 "*) printf '%s\n' "$1" | grep -q "$PROCESS_RUNNER_PATTERN .* $2 " ;;
-        *) return 1 ;;
-    esac
+    case "$1" in *" $2 "*) return 0 ;; esac
+    return 1
+}
+
+# Whether a program carries the mark of the command: is_marked <marks> <command id>
+is_marked() {
+    case "$1$NEWLINE" in *" $2$NEWLINE"*) return 0 ;; esac
+    return 1
 }
 
 # Ends all of a command: what still runs its line, what carries its mark, and what it left in containers.
-#   end_command <folder of the commands> <command id> <processes> <marks>
+#   end_command <folder of the commands> <command id> <commands that run> <marks>
 end_command() {
     local process="${1%/commands}/processes/$2.log" pid
     if is_command_running "$3" "$2"; then
@@ -215,7 +233,7 @@ end_command() {
             end_tree "$pid"
         fi
         end_part "$2" || return 1
-    elif printf '%s\n' "$4" | grep " $2\$" > /dev/null; then
+    elif is_marked "$4" "$2"; then
         end_leftovers "$2" || return 1
     fi
     end_in_containers "$1" "$2"

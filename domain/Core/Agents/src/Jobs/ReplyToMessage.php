@@ -8,6 +8,9 @@ use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Bus\Contracts\Job;
 use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Engine\Drivers\Exceptions\StartNotReady;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\TurnQueue;
 use Domain\Core\Agents\Data\StartFailureData;
 use Domain\Core\Agents\Exceptions\AgentRefused;
@@ -31,19 +34,9 @@ use Throwable;
 final readonly class ReplyToMessage implements Job, ShouldQueue
 {
     /**
-     * The seconds between two tries of a reply refused for a while, for the first tries.
+     * How soon a start that began to wait is tried once more, as what it waits for may be ready since just before.
      */
     private const int RETRY_SECONDS = 5;
-
-    /**
-     * How many tries follow each other that soon, a minute in all.
-     */
-    private const int SOON_ATTEMPTS = 12;
-
-    /**
-     * The seconds between two tries after those.
-     */
-    private const int LATER_RETRY_SECONDS = 20;
 
     /**
      * @param  string  $actorId
@@ -182,8 +175,7 @@ final readonly class ReplyToMessage implements Job, ShouldQueue
     }
 
     /**
-     * Tries the turn again while its start waits. A start that depends on an event gets one check in case the event
-     * arrived before the wait was recorded.
+     * Has the turn wait for the event that says its start can go on, or gives up once that took too long.
      *
      * @param  InboxTurnRunner  $runner
      * @param  Factory  $queues
@@ -193,10 +185,10 @@ final readonly class ReplyToMessage implements Job, ShouldQueue
      */
     private function tryAgain(InboxTurnRunner $runner, Factory $queues, StartNotReady $refusal, array $waitingIds): void
     {
-        $wait = $refusal->secondsUntilReady();
-        $elapsed = $this->secondsWaited();
+        $waited = $runner->secondsWaited($this->actorId, $this->inboxId, $refusal->step());
+        $left = $refusal->secondsUntilReady()->map(static fn (int $limit): int => $limit - $waited->getOrElse(0));
 
-        if ($wait->filter(static fn (int $limit): bool => $elapsed >= $limit)->isDefined()) {
+        if ($left->filter(static fn (int $seconds): bool => $seconds < 1)->isDefined()) {
             $this->giveUp($runner, $refusal, $waitingIds);
 
             return;
@@ -204,40 +196,43 @@ final readonly class ReplyToMessage implements Job, ShouldQueue
 
         $runner->waitFor($this->actorId, $this->inboxId, $refusal);
 
-        if (! $this->isEarly && ($wait->isDefined() || $this->attempt === 0)) {
-            $queues->connection(TurnQueue::CONNECTION)->later($this->secondsToNextTry(), $this->nextAttempt());
+        foreach ($this->secondsToNextTry($waitingIds, $waited, $left) as $seconds) {
+            $next = clone ($this, ['attempt' => $this->attempt + 1]);
+
+            $queues->connection(TurnQueue::CONNECTION)->later($seconds, $next);
         }
     }
 
     /**
-     * How long the reply was tried again by now.
+     * How long the next try waits: a moment once the start began to wait, and then for the oldest message alone what is
+     * left until it gives up. None for a wait without an end.
+     *
+     * @param  list<string>  $waitingIds
+     * @param  Option<int>  $waited
+     * @param  Option<int>  $left
+     * @return Option<int>
      */
-    private function secondsWaited(): int
-    {
-        $soon = min($this->attempt, self::SOON_ATTEMPTS);
-        $later = $this->attempt - $soon;
-
-        return $soon * self::RETRY_SECONDS + $later * self::LATER_RETRY_SECONDS;
-    }
-
-    /**
-     * How long the next try waits.
-     */
-    private function secondsToNextTry(): int
-    {
-        if ($this->attempt < self::SOON_ATTEMPTS) {
-            return self::RETRY_SECONDS;
+    private function secondsToNextTry(
+        array $waitingIds,
+        Option $waited = new None(),
+        Option $left = new None(),
+    ): Option {
+        if ($waited->isEmpty()) {
+            return new Some(self::RETRY_SECONDS);
         }
 
-        return self::LATER_RETRY_SECONDS;
+        return $left->filter(fn (): bool => $this->isOldestOf($waitingIds) && ! $this->isEarly);
     }
 
     /**
-     * The same reply, tried once more.
+     * Whether the job is for the oldest of the messages that wait.
+     *
+     * @param  list<string>  $waitingIds
+     * @return bool
      */
-    private function nextAttempt(): self
+    private function isOldestOf(array $waitingIds): bool
     {
-        return clone ($this, ['attempt' => $this->attempt + 1]);
+        return array_first($waitingIds) === $this->messageId;
     }
 
     /**

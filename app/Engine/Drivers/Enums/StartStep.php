@@ -13,6 +13,7 @@ enum StartStep: string
 {
     use ComparesSelf;
 
+    case WaitForPlace = 'place';
     case WaitForFolder = 'folder';
     case CopyProject = 'project';
     case BuildImage = 'image';
@@ -25,7 +26,7 @@ enum StartStep: string
      */
     public function isPreparation(): bool
     {
-        return $this->isOneOf(self::WaitForFolder, self::CopyProject, self::BuildImage);
+        return $this->isOneOf(self::WaitForPlace, self::WaitForFolder, self::CopyProject, self::BuildImage);
     }
 
     /**
