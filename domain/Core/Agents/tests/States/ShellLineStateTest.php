@@ -297,7 +297,8 @@ final class ShellLineStateTest extends EngineTestCase
     #[TestWith(['ls() { touch x; }; ls', false])]
     #[TestWith(['cat notes.md > copy.md', false])]
     #[TestWith(['cd src && git status --short | head -5', true])]
-    #[TestWith(["for file in *.md; do\n  cat \$file\ndone", false])]
+    #[TestWith(["for file in *.md; do\n  cat \$file\ndone", true])]
+    #[TestWith(["for file in *.md; do\n  rm \$file\ndone", false])]
     public function test_the_answer_says_whether_the_whole_line_only_reads(string $command, bool $isReading): void
     {
         $actorId = $this->claudeAgentId();

@@ -1,11 +1,11 @@
 //! The lines that are proven to only read, for which nobody has to look at the files of a project.
 
-use shell::{Dialect, Outcome, Rules, ShellLine};
+use shell::{Dialect, Rules, ShellLine};
 
 const RULES: &str = include_str!("../../../resources/shell/classification-rules.json");
 
 /// What agents that only read write all day.
-const READING: [&str; 36] = [
+const READING: [&str; 61] = [
     "git grep -n \"class Chat\" -- app domain",
     "git grep -lE 'implements (A|B)' -- app | head -5",
     "git grep -n -A8 -B 2 \"function read\" -- domain",
@@ -42,10 +42,35 @@ const READING: [&str; 36] = [
     "ls ${TMPDIR:-/tmp}/notes",
     "echo ${file%.php} ${file##*/} ${file/a/b}",
     "docker ps --format '{{.Names}},{{.Status}}'",
+    "docker compose ps --format json | jq .",
+    "docker compose logs --tail 50 app",
+    "docker compose config --services",
+    "stdbuf -oL git log -3 | cat",
+    "command -v git",
+    "command -V git",
+    "php --version",
+    "node --version | cut -c2-3",
+    "uniq lines.txt",
+    "seq 1 10 | tail -2",
+    "tree -L 2 app",
+    "file -b app/a.php",
+    "base64 -d key.txt | wc -c",
+    "env | sort",
+    "for f in app/*.php; do wc -l $f; done",
+    "for f in a b\ndo\n  [ -f $f ] || continue\n  head -3 $f\ndone | sort",
+    "for n in 1 2; do if [ $n = 1 ]; then ls; elif true; then pwd; else break; fi; done 2>/dev/null",
+    "for f in $(git ls-files app); do cat $f; done; echo end",
+    "git ls-files | while read f; do grep -c x \"$f\"; done",
+    "while IFS= read -r line; do echo \"$line\"; done < lines.txt",
+    "if [ -f a ]; then cat a; else echo none; fi",
+    "if ! git diff --quiet; then git diff --stat; fi",
+    "until git diff --quiet; do sleep 1; done",
+    "echo $(for f in a b; do cat $f; done)",
+    "for f; do cat $f; done",
 ];
 
 /// What looks the same and writes a file, starts a program or cannot be told.
-const UNPROVEN: [&str; 52] = [
+const UNPROVEN: [&str; 81] = [
     "{ git log -3; } > \"$OUT\"",
     "(cat a) >> ${TMPDIR:-/tmp}/x",
     "{ ls; } > /dev/disk0",
@@ -55,6 +80,35 @@ const UNPROVEN: [&str; 52] = [
     "echo 'a; rm x' | xargs -I{} /bin/sh -c 'echo {}'",
     "echo 'a; rm x' | xargs -I{} command sh -c 'echo {}'",
     "echo \"$\\\n(rm a.txt)\"",
+    "uniq lines.txt out.txt",
+    "tree -o out.txt app",
+    "file -C -m magic",
+    "base64 -i a.txt -o out.txt",
+    "docker compose config -o out.yaml",
+    "timeout 10 rm a.txt",
+    "env GIT_PAGER=vi git log",
+    "env -i PATH=/tmp/x ls",
+    "env -S 'rm a.txt'",
+    "./build --version",
+    "for f in *.tmp; do rm $f; done",
+    "for f in $(rm a.txt); do cat a; done",
+    "for PATH in /tmp/x; do ls; done",
+    "for path in /tmp/x; do ls; done",
+    "for f in a; do cat $f; done > out.txt",
+    "for f in a; do cat $f > out.txt; done",
+    "for f in a; do cat $f; done > $OUT",
+    "for f in a; do cat $f",
+    "for f in a; do $f; done",
+    "for ((i=0; i<3; i++)); do ls; done",
+    "while read f; do rm \"$f\"; done",
+    "while read PATH; do ls; done",
+    "while read -r $NAME; do ls; done",
+    "while true; do ls; done < <(rm a.txt)",
+    "if rm a; then ls; fi",
+    "if ls; then cat a; elif ls; then rm a; fi",
+    "case a in a) rm a;; esac",
+    "clean() { rm a.txt; }; for f in a; do clean; done",
+    "select f in a; do cat $f; done",
     "git diff --output=changes.txt",
     "git log --ext-diff -p",
     "git grep -O less words",
@@ -123,5 +177,5 @@ fn a_line_that_may_write_is_never_proven_to_only_read() -> Result<(), serde_json
 fn only_reads(rules: &Rules, command: &str) -> bool {
     let line = ShellLine::read(command, Dialect::Bash);
 
-    line.outcome == Outcome::Complete && rules.classify(&line).is_read_only()
+    rules.proves_reading(&line, &rules.classify(&line), Dialect::Bash)
 }

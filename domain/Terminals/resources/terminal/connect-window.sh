@@ -20,6 +20,8 @@ show_changes() {
 
 claim_window() {
     local lock=$1 holder
+    # A window that was cut off before it wrote its number there holds nothing.
+    [ -s "$lock/pid" ] || find "$lock" -maxdepth 0 -mmin +1 -exec rm -rf {} + 2> /dev/null || :
     if mkdir "$lock" 2> /dev/null; then
         return 0
     fi
@@ -209,12 +211,12 @@ main() {
     export PATH
     mkdir -p "$state"
     claim_window "$window_lock" || return 1
-    if read_window_files; then
-        menu_ready=yes
-    fi
     trap close_window 0
     trap 'exit 0' INT TERM HUP
     printf '%s\n' "$$" > "$window_lock/pid"
+    if read_window_files; then
+        menu_ready=yes
+    fi
 
     if [ "$menu_ready" = yes ]; then
         if [ "${2:-}" = --home ]; then

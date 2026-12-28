@@ -63,7 +63,7 @@ trait MakesPageEvents
             'StorageLockEvent' => $this->storageLockEvents($event),
             'StorageWorkEvent' => $this->storageWorkEvents($event),
             'TagEvent' => $this->tagEvents($event),
-            'TaskEvent', 'TaskRecordEvent' => $this->taskEvents($event),
+            'TaskEvent', 'TaskLogEvent', 'TaskRecordEvent' => $this->taskEvents($event),
             'TerminalSettingsEvent' => $this->terminalSettingsEvents($event),
             'TerminalWaitEvent' => $this->terminalWaitEvents($event),
             'UploadEvent' => $this->uploadEvents($event),

@@ -238,7 +238,7 @@ return [
     'mcp.tools.read.script.description' => 'The id of the script.',
     'mcp.tools.read_language.description' => 'Reads the script language in one page: the order of a script, and every trigger, statement and command with its values. Read it before you write a script.',
     'mcp.tools.read_language.done' => 'Read how scripts are written',
-    'mcp.tools.update.description' => 'Changes a script; what is left out stays. A new source runs for others only after your user approves it on its page: ask for that.',
+    'mcp.tools.update.description' => 'Changes a script; what is left out stays. A new source that reaches others runs only after your user approves it on its page: ask for that. Until then the source approved before it runs.',
     'mcp.tools.update.name.description' => 'A short name for the script.',
     'mcp.tools.update.script.description' => 'The id of the script.',
     'mcp.tools.update.source.description' => 'The new text of the script: ON a trigger, its statements, END. It is saved as a new version the user can look at and turn back; a text with mistakes is refused with each one and its line.',
@@ -282,6 +282,10 @@ return [
     'profile_scripts.panel.name_label' => 'Name',
     'profile_scripts.panel.source_label' => 'Script',
     'profile_scripts.panel.title' => 'Scripts',
+
+    // ----------[ Reader Approved Runs ]----------
+
+    'reader_approved_runs' => 'Needs approval · Version :number runs until then',
 
     // ----------[ Reader Meta ]----------
 

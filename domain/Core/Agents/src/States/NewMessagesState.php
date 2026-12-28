@@ -6,10 +6,13 @@ namespace Domain\Core\Agents\States;
 
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Domains\Ids;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Events\DriverRunEnded;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\ForActor;
+use App\Engine\States\HookRoom;
 use Domain\Core\Agents\Commands\ReadShownMessages\ReadShownMessagesCommand;
 use Domain\Core\Agents\Dto\MessageBatch;
 use Domain\Core\Agents\Messages\MessageRoom;
@@ -133,16 +136,26 @@ abstract class NewMessagesState extends ActorState
     }
 
     /**
-     * The messages as the agent reads them.
+     * The messages that wait as the agent reads them, as many as fit in what is left of the answer; none when nothing
+     * waits or fits.
      *
-     * @param  list<string>  $messageIds
-     * @return MessageBatch
+     * @param  HookRoom  $room
+     * @return Option<MessageBatch>
      */
-    protected function written(array $messageIds): MessageBatch
+    protected function written(HookRoom $room): Option
     {
+        $messageIds = $this->pendingIds();
+
+        if ($messageIds === []) {
+            return new None();
+        }
+
         $reader = $this->actors->actorOf($this->actorId);
 
-        return $this->writer->textsOf($this->inboxId, $messageIds, $reader, new Some(new MessageRoom()));
+        $limits = new MessageRoom($room);
+        $written = $this->writer->textsOf($this->inboxId, $messageIds, $reader, new Some($limits));
+
+        return Option::when($written->versions !== [], $written);
     }
 
     /**

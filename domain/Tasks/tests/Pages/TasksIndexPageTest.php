@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Pages;
 
+use App\Engine\Records\RecordReference;
 use App\Http\Actions\ReaderActionAddress;
+use App\Http\Attributes\DataResolver;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Requests\PanelListRequest;
 use Domain\Autofill\AutofillDomain;
@@ -18,6 +20,8 @@ use Domain\Tasks\Data\AssignTaskData;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
+use Domain\Tasks\Events\TaskEvent;
+use Domain\Tasks\Events\TaskLogEvent;
 use Domain\Tasks\Http\Pages\TasksIndexPage;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Resources\TaskResource;
@@ -30,12 +34,14 @@ use Tests\Support\Attributes\TestSubject;
 use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 use Tests\Support\FillsListPages;
+use Tests\Support\ReadsLiveEvents;
 
 #[TestSubject(TasksIndexPage::class)]
 final class TasksIndexPageTest extends EngineTestCase
 {
     use CountsDatabaseQueries;
     use FillsListPages;
+    use ReadsLiveEvents;
     use SeedsAccounts;
     use SeedsInbox;
     use SeedsTasks;
@@ -78,6 +84,24 @@ final class TasksIndexPageTest extends EngineTestCase
             ->where('landing.ways.0.line', __('tasks.landing.write.line'))
             ->where('landing.ways.0.action.dialog.key', DialogReferenceData::to(CreateTaskCommand::class)->key)
             ->where('landing.sections', []));
+    }
+
+    public function test_the_landing_page_loads_again_for_a_log_line_only_of_a_task_it_shows_as_started(): void
+    {
+        $started = $this->task();
+        $open = $this->task();
+
+        $this->dispatch(new UpdateTaskCommand($started->id, UpdateTaskData::new(status: TaskStatus::Started)));
+
+        $events = $this->liveEventsOf('/tasks', 'landing');
+        $logOf = static fn (TaskResource $task): string => ltrim(DataResolver::broadcastNameAt(
+            TaskLogEvent::class,
+            RecordReference::to(Task::class, $task->id),
+        ), '.');
+
+        $this->assertContains($logOf($started), $events);
+        $this->assertNotContains($logOf($open), $events);
+        $this->assertNotContains(ltrim(DataResolver::broadcastNameOf(TaskEvent::class), '.'), $events);
     }
 
     public function test_the_landing_page_lists_what_waits_and_what_comes_next(): void

@@ -8,6 +8,7 @@ use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use Domain\Terminals\Listeners\WriteMachineNetwork;
 use Domain\Terminals\Support\MachineNetwork;
 use Illuminate\Support\Facades\File;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\WritesUpdaterReports;
@@ -17,14 +18,16 @@ final class WriteMachineNetworkTest extends EngineTestCase
 {
     use WritesUpdaterReports;
 
-    public function test_the_hosts_switch_follows_the_setting(): void
+    #[TestWith(['machine-network'])]
+    #[TestWith(['network/machines'])]
+    public function test_the_switch_of_the_host_and_that_of_the_door_follow_the_setting(string $file): void
     {
         $folder = $this->reportFolder();
 
         $this->dispatch(new UpdateSettingCommand(MachineNetwork::SETTING, 'network'));
-        $this->assertSame("network\n", File::get($folder.'/machine-network'));
+        $this->assertSame("network\n", File::get("{$folder}/{$file}"));
 
         $this->dispatch(new UpdateSettingCommand(MachineNetwork::SETTING, 'off'));
-        $this->assertSame("off\n", File::get($folder.'/machine-network'));
+        $this->assertSame("off\n", File::get("{$folder}/{$file}"));
     }
 }

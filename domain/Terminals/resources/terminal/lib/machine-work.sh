@@ -31,6 +31,7 @@ start_on_machine() {
 
 take_prepare_lock() {
     local directory="$1/preparing" holder
+    remove_unowned_lock "$directory"
     if mkdir "$directory" 2> /dev/null; then
         return 0
     fi

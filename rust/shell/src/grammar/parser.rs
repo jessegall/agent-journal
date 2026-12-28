@@ -1,12 +1,13 @@
 //! Reads commands from tokens.
 
 use std::borrow::Cow;
+use std::sync::Arc;
 
-use crate::grammar::construct::{Construct, is_closer, starts_command};
+use crate::grammar::construct::{Construct, ends_inner_list, is_closer, starts_command};
 use crate::grammar::draft::Draft;
 use crate::grammar::node::{List, Node};
 use crate::lexing::{Operator, Token};
-use crate::{Argument, Limit, Reason, Redirect, Refusal, Value};
+use crate::{Argument, Join, Limit, Reason, Redirect, Refusal, Segment, Value, ValueType};
 
 /// A place between the tokens of a line that moves on while its commands are read.
 pub(super) struct Parser<'t, 'a> {
@@ -15,6 +16,8 @@ pub(super) struct Parser<'t, 'a> {
     end: usize,
     depth: usize,
     definitions: usize,
+    /// Whether the commands inside loops and conditions are read too.
+    reads_constructs: bool,
 }
 
 /// Reads one part of a line.
@@ -30,7 +33,12 @@ impl<'t, 'a> Parser<'t, 'a> {
     fn within(tokens: &'t [Token<'a>], end: usize, depth: usize, definitions: usize) -> Self {
         let tokens = tokens.iter().filter(|token| token.span().is_some()).collect();
 
-        Self { tokens, index: 0, end, depth, definitions }
+        Self { tokens, index: 0, end, depth, definitions, reads_constructs: false }
+    }
+
+    /// The same place, from where the commands inside loops and conditions are read too.
+    pub fn reading_constructs(self) -> Self {
+        Self { reads_constructs: true, ..self }
     }
 
     // ----------[ Grammar ]----------
@@ -110,6 +118,10 @@ impl<'t, 'a> Parser<'t, 'a> {
         }
 
         if let Some(construct) = self.peek().and_then(construct_opened_by) {
+            if let Some(node) = self.readable_construct(construct)? {
+                return Ok(node);
+            }
+
             self.skip_construct(construct)?;
 
             return Ok(Node::Unsupported);
@@ -141,6 +153,11 @@ impl<'t, 'a> Parser<'t, 'a> {
         close(self)?;
         self.depth -= 1;
 
+        self.with_redirects(list)
+    }
+
+    /// The commands that belong together, with the redirects after them.
+    fn with_redirects(&mut self, list: List<'a>) -> Result<Node<'a>, Refusal> {
         let redirects = self.redirects()?;
         let values = redirects.iter().flat_map(Redirect::arguments).flat_map(Argument::substitutions);
         let lists = values.map(|value| self.substitution(value)).collect::<Result<_, _>>()?;
@@ -186,7 +203,9 @@ impl<'t, 'a> Parser<'t, 'a> {
         let depth = self.depth + 1;
         self.assert_within_depth(depth)?;
 
-        Parser::within(&value.tokens, value.span.end, depth, self.definitions).whole_list()
+        let inner = Parser::within(&value.tokens, value.span.end, depth, self.definitions);
+
+        Parser { reads_constructs: self.reads_constructs, ..inner }.whole_list()
     }
 
     /// The redirects at the parser.
@@ -218,6 +237,127 @@ impl<'t, 'a> Parser<'t, 'a> {
     }
 
     // ----------[ Constructs ]----------
+
+    /// The loop or condition at the parser with the commands in it, when those are read; none for any other construct,
+    /// with the parser where it was.
+    fn readable_construct(&mut self, construct: Construct) -> Result<Option<Node<'a>>, Refusal> {
+        if !self.reads_constructs {
+            return Ok(None);
+        }
+
+        let start = self.index;
+        self.depth += 1;
+        self.assert_within_depth(self.depth)?;
+
+        let parts = match construct {
+            Construct::Loop => self.loop_parts()?,
+            Construct::Conditional => Some(self.conditional_parts()?),
+            Construct::Case | Construct::Arithmetic | Construct::Function => None,
+        };
+        self.depth -= 1;
+
+        let Some(parts) = parts else {
+            self.index = start;
+
+            return Ok(None);
+        };
+
+        let mut list = List { nodes: parts.into_iter().map(|part| (part, Join::Sequence)).collect() };
+        list.end_openly();
+
+        self.with_redirects(list).map(Some)
+    }
+
+    /// What a `for`, `while` or `until` runs, in order; none for a loop of another sort.
+    fn loop_parts(&mut self) -> Result<Option<Vec<Node<'a>>>, Refusal> {
+        let head = if self.accept_word(b"for") {
+            let Some(head) = self.loop_head()? else {
+                return Ok(None);
+            };
+
+            head
+        } else if self.accept_word(b"while") || self.accept_word(b"until") {
+            self.inner_list()?
+        } else {
+            return Ok(None);
+        };
+
+        self.expect_word(b"do")?;
+        let body = self.inner_list()?;
+        self.expect_word(b"done")?;
+
+        Ok(Some(vec![head, body]))
+    }
+
+    /// The variable of a `for` as a command that sets it, with the words it goes over; none for one that counts.
+    fn loop_head(&mut self) -> Result<Option<Node<'a>>, Refusal> {
+        let start = self.position();
+        let Some(name) = self.peek().and_then(word_of) else {
+            return Ok(None);
+        };
+        self.index += 1;
+        self.skip_line_breaks();
+
+        let mut words = Vec::new();
+
+        if self.accept_word(b"in") {
+            while let Some(Token::Argument(word)) = self.peek() {
+                words.push(word.clone());
+                self.index += 1;
+            }
+        }
+
+        let lists = words
+            .iter()
+            .flat_map(Argument::substitutions)
+            .map(|value| self.substitution(value))
+            .collect::<Result<_, _>>()?;
+
+        self.accept(&[Operator::Semicolon]);
+        self.skip_line_breaks();
+
+        let segment = Segment {
+            span: crate::Span { start, end: self.position() },
+            assignments: vec![assignment_to(&name)],
+            program: None,
+            arguments: words,
+            redirects: Vec::new(),
+            join: Join::End,
+        };
+
+        Ok(Some(Node::Command(Box::new(segment), lists)))
+    }
+
+    /// What an `if` runs, in order: each condition with the commands behind it.
+    fn conditional_parts(&mut self) -> Result<Vec<Node<'a>>, Refusal> {
+        let mut parts = Vec::new();
+        self.expect_word(b"if")?;
+
+        loop {
+            parts.push(self.inner_list()?);
+            self.expect_word(b"then")?;
+            parts.push(self.inner_list()?);
+
+            if !self.accept_word(b"elif") {
+                break;
+            }
+        }
+
+        if self.accept_word(b"else") {
+            parts.push(self.inner_list()?);
+        }
+
+        self.expect_word(b"fi")?;
+
+        Ok(parts)
+    }
+
+    /// The commands up to a word such as `do`, of which there has to be one.
+    fn inner_list(&mut self) -> Result<Node<'a>, Refusal> {
+        let list = self.list()?;
+
+        if list.is_empty() { Err(self.refusal(Reason::EmptyList)) } else { Ok(Node::Joined(list)) }
+    }
 
     /// Moves past a construct that is not read.
     fn skip_construct(&mut self, construct: Construct) -> Result<(), Refusal> {
@@ -323,7 +463,10 @@ impl<'t, 'a> Parser<'t, 'a> {
 
     /// Whether a list of commands ends at the next token.
     fn is_at_list_end(&self) -> bool {
-        self.is_at_end() || self.is_at(&[Operator::CloseParenthesis, Operator::CaseBreak]) || self.is_at_word(b"}")
+        self.is_at_end()
+            || self.is_at(&[Operator::CloseParenthesis, Operator::CaseBreak])
+            || self.is_at_word(b"}")
+            || (self.reads_constructs && self.peek().and_then(word_of).is_some_and(|word| ends_inner_list(&word)))
     }
 
     /// Whether the next token is a word or a redirect.
@@ -377,6 +520,14 @@ fn word_of<'a>(token: &Token<'a>) -> Option<Cow<'a, [u8]>> {
         Token::Argument(argument) if !argument.is_quoted() => argument.literal(),
         _ => None,
     }
+}
+
+/// The variable of the name as a line sets it, without the value nobody knows yet.
+fn assignment_to<'a>(name: &[u8]) -> Argument<'a> {
+    let text = [name, b"="].concat();
+    let value = Value::of(ValueType::Literal, crate::Span::default(), Some(Cow::Owned(text)));
+
+    Argument { span: crate::Span::default(), values: Arc::new([value]) }
 }
 
 /// The construct a token opens where a command can start.

@@ -39,6 +39,7 @@ use Illuminate\Http\Client\Response;
 use Illuminate\Support\Str;
 use LogicException;
 use Override;
+use RuntimeException;
 
 /**
  * A Docker that keeps the images it was asked to build and the containers it was asked to start, for a test that checks
@@ -103,6 +104,13 @@ final class SeenDocker implements DockerService
      * @var list<int>
      */
     public array $containersOutOfMemory = [];
+
+    /**
+     * The ids of the containers this Docker refuses to remove.
+     *
+     * @var list<string>
+     */
+    public array $containersInUse = [];
 
     /**
      * Whether a wait for a container runs out of time while the container still runs.
@@ -337,6 +345,10 @@ final class SeenDocker implements DockerService
     #[Override]
     public function removeContainer(string $containerId): void
     {
+        if (in_array($containerId, $this->containersInUse, true)) {
+            throw new RuntimeException('The container is in use.');
+        }
+
         $this->removedContainers[] = $containerId;
 
         $this->kept = array_filter(

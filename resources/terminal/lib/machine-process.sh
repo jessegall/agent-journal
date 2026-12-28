@@ -21,6 +21,13 @@ note_machine_process() {
     printf '%s\n%s\n' "$pid" "$started" > "$file.next" && mv -f "$file.next" "$file"
 }
 
+# Removes the folder of a lock whose program was cut off before it wrote its number there: nobody holds it, and nobody
+# would ever free it. A new one is left alone, as its program writes that number within moments.
+remove_unowned_lock() {
+    [ -d "$1" ] && [ ! -s "$1/pid" ] || return 0
+    find "$1" -maxdepth 0 -mmin +1 -exec rm -rf {} + 2> /dev/null || :
+}
+
 machine_process_pid() {
     local file=$1 pid started actual
     [ -s "$file" ] || return 1

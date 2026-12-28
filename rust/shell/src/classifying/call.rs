@@ -102,15 +102,25 @@ fn classify_segment<'r>(rules: &'r Rules, segment: &Segment<'_>, depth: usize) -
         None => SegmentClassification::without_program(),
     };
 
-    let variables = segment.assignments.iter().filter_map(Argument::literal);
+    let assignments: Vec<_> =
+        segment.assignments.iter().filter(|assignment| !separates_input(segment, assignment)).collect();
+    let variables = assignments.iter().filter_map(|assignment| assignment.literal());
     classification.unresolved.extend(variables.filter_map(|text| assignment::doubt_of(&text)));
     classification.unresolved.extend(segment.redirects.iter().filter_map(redirect_doubts));
 
-    if segment.assignments.iter().all(assignment::is_harmless) {
+    if assignments.into_iter().all(assignment::is_harmless) {
         return classification;
     }
 
     classification.with_only_reads(ReadOnlyProof::Unproven)
+}
+
+/// Whether the assignment only says where `read` cuts its input, as in `IFS= read -r line`.
+fn separates_input(segment: &Segment<'_>, assignment: &Argument<'_>) -> bool {
+    let is_read = segment.program.as_ref().and_then(Argument::literal).is_some_and(|program| *program == *b"read");
+    let text = assignment.values.first().and_then(|value| value.text.as_deref());
+
+    is_read && text.is_some_and(|text| text.starts_with(b"IFS="))
 }
 
 /// What a command does, its program first.
@@ -154,7 +164,8 @@ impl<'r> Call<'_, 'r, '_> {
     /// What the call does.
     fn classification(&self) -> SegmentClassification<'r> {
         if self.requests_only_version() {
-            return SegmentClassification::known(self.program, Actions::of(&[Action::Read]));
+            return SegmentClassification::known(self.program, Actions::of(&[Action::Read]))
+                .with_only_reads(ReadOnlyProof::Always);
         }
 
         match self.program {
@@ -163,6 +174,7 @@ impl<'r> Call<'_, 'r, '_> {
             "sh" | "dash" => shell_call::classify(self, Dialect::Sh),
             "bash" => shell_call::classify(self, Dialect::Bash),
             "zsh" => shell_call::classify(self, Dialect::Zsh),
+            "read" => self.reading_input(),
             "find" => find::classify(self),
             "git" => git::classify(self),
             "sed" => sed::classify(self),
@@ -176,6 +188,17 @@ impl<'r> Call<'_, 'r, '_> {
     /// Whether the program only prints its version, as `python3 --version` does.
     fn requests_only_version(&self) -> bool {
         matches!(self.words, [Some(option)] if !self.is_named_by_path && **option == *b"--version")
+    }
+
+    /// What `read` does: every file stays as it is when each variable it fills is one of the line itself.
+    fn reading_input(&self) -> SegmentClassification<'r> {
+        let fills_own = self
+            .words
+            .iter()
+            .all(|word| word.as_deref().is_some_and(|text| *text == *b"-r" || assignment::is_own_variable(text)));
+        let classification = self.by_rules(self.words);
+
+        if fills_own { classification.with_only_reads(ReadOnlyProof::Always) } else { classification }
     }
 
     /// What the program does with these arguments, by its own rules.

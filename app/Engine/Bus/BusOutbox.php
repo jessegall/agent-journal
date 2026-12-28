@@ -106,16 +106,18 @@ final readonly class BusOutbox
     /**
      * Sends each message its command left unsent for a while as whoever the command ran for, and lets go of those that
      * were sent. One that is refused, that fails on the code itself or whose record exists already is let go of too, any
-     * other failure is tried again for a day.
+     * other failure is tried again for a day, after those that were not tried yet.
      *
      * @param  Closure(BusMessage): void  $send
      */
     public function sendLeft(Closure $send): void
     {
         $left = $this->leftMessages()
-            ->orderBy('id')
+            ->orderByRaw('tried_at nulls first, id')
             ->limit(self::ROUND_LIMIT)
             ->get(['id', 'message', 'created_at']);
+
+        $this->noteTried($left->pluck('id')->values()->all());
 
         foreach ($left as $message) {
             // Its command may have sent it while the ones before it were sent here.
@@ -158,6 +160,16 @@ final readonly class BusOutbox
                 'reason' => $refusal->getMessage(),
             ]);
         }
+    }
+
+    /**
+     * Notes that the messages are tried now, so the next round begins with others.
+     *
+     * @param  list<string>  $ids
+     */
+    private function noteTried(array $ids): void
+    {
+        $this->database->table('bus_outbox')->whereIn('id', $ids)->update(['tried_at' => CarbonImmutable::now()]);
     }
 
     /**

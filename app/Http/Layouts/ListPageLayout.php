@@ -152,7 +152,7 @@ abstract class ListPageLayout extends PageObject implements Screen
      */
     #[Computed, DiffersPerPage]
     public LiveProp|ClosureLazy|Option $landing {
-        get => DataResolver::liveReadWithLateSignals($this->shownLanding(...), $this->shownLandingSignals(...));
+        get => DataResolver::liveReadWithLateEvents($this->shownLanding(...), $this->shownLandingEvents(...));
     }
 
     /**
@@ -290,17 +290,27 @@ abstract class ListPageLayout extends PageObject implements Screen
     }
 
     /**
-     * Those event groups; none while something of its own stands beside the list, as the landing page is not seen then.
+     * The names under which those groups reach the page: wherever they happen, unless the page names the records it shows.
      *
-     * @return list<class-string>
+     * @return list<string>
      */
-    private function shownLandingSignals(): array
+    protected function landingReloadEvents(): array
+    {
+        return array_map(DataResolver::broadcastNameOf(...), $this->landingReloadSignals());
+    }
+
+    /**
+     * Those names; none while something of its own stands beside the list, as the landing page is not seen then.
+     *
+     * @return list<string>
+     */
+    private function shownLandingEvents(): array
     {
         if ($this->slotComponent()->isDefined()) {
             return [];
         }
 
-        return $this->landingReloadSignals();
+        return $this->landingReloadEvents();
     }
 
     /**

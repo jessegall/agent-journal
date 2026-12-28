@@ -26,16 +26,24 @@ final readonly class EndedContainerCleaner
 
     /**
      * Removes the temporary containers, those of agents and the steps of image builds that ended longer ago than the
-     * waiting time.
+     * waiting time. One that cannot be removed holds up none of the others.
      */
     public function __invoke(): void
     {
         $time = CarbonImmutable::now()->subMinutes(self::WAITING_MINUTES);
 
         foreach ($this->docker->containers() as $container) {
-            if ($this->isLeftBehind($container, $time)) {
-                $this->remove($container);
-            }
+            rescue(fn () => $this->removeLeft($container, $time));
+        }
+    }
+
+    /**
+     * Removes the container when its work was over at the time.
+     */
+    private function removeLeft(ContainerSummary $container, CarbonImmutable $time): void
+    {
+        if ($this->isLeftBehind($container, $time)) {
+            $this->remove($container);
         }
     }
 

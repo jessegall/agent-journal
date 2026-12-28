@@ -177,7 +177,8 @@
                         "minimum": 0
                     },
                     "endsOptionsAtDoubleDash": false,
-                    "acceptsNumericOptions": false
+                    "acceptsNumericOptions": false,
+                    "onlyReads": "always"
                 }
             ]
         },
@@ -1391,6 +1392,36 @@
                     "actions": [
                         "read"
                     ],
+                    "options": [
+                        {
+                            "names": [
+                                "-d",
+                                "-D",
+                                "--decode"
+                            ]
+                        },
+                        {
+                            "names": [
+                                "-w",
+                                "--wrap"
+                            ],
+                            "takesValue": true
+                        }
+                    ],
+                    "operands": {
+                        "slots": 1,
+                        "isLastRepeating": true,
+                        "minimum": 0
+                    },
+                    "endsOptionsAtDoubleDash": true,
+                    "acceptsNumericOptions": false,
+                    "onlyReads": "with_listed_options"
+                },
+                {
+                    "subcommands": [],
+                    "actions": [
+                        "read"
+                    ],
                     "options": [],
                     "operands": {
                         "slots": 1,
@@ -1600,7 +1631,8 @@
                     },
                     "endsOptionsAtDoubleDash": true,
                     "acceptsNumericOptions": true,
-                    "acceptsUnlistedOptions": true
+                    "acceptsUnlistedOptions": true,
+                    "onlyReads": "always"
                 }
             ]
         },
@@ -4720,7 +4752,8 @@
                     },
                     "endsOptionsAtDoubleDash": true,
                     "acceptsNumericOptions": true,
-                    "acceptsUnlistedOptions": true
+                    "acceptsUnlistedOptions": true,
+                    "onlyReads": "always"
                 }
             ]
         },
@@ -6011,7 +6044,8 @@
                     },
                     "endsOptionsAtDoubleDash": false,
                     "acceptsNumericOptions": false,
-                    "acceptsUnlistedOptions": true
+                    "acceptsUnlistedOptions": true,
+                    "onlyReads": "always"
                 },
                 {
                     "subcommands": [
@@ -6043,7 +6077,8 @@
                     },
                     "endsOptionsAtDoubleDash": false,
                     "acceptsNumericOptions": false,
-                    "acceptsUnlistedOptions": true
+                    "acceptsUnlistedOptions": true,
+                    "onlyReads": "always"
                 },
                 {
                     "subcommands": [
@@ -6629,6 +6664,57 @@
                     "actions": [
                         "read"
                     ],
+                    "options": [
+                        {
+                            "names": [
+                                "--services"
+                            ]
+                        },
+                        {
+                            "names": [
+                                "--volumes"
+                            ]
+                        },
+                        {
+                            "names": [
+                                "--images"
+                            ]
+                        },
+                        {
+                            "names": [
+                                "--profiles"
+                            ]
+                        },
+                        {
+                            "names": [
+                                "-q",
+                                "--quiet"
+                            ]
+                        },
+                        {
+                            "names": [
+                                "--format"
+                            ],
+                            "takesValue": true
+                        }
+                    ],
+                    "operands": {
+                        "slots": 1,
+                        "isLastRepeating": true,
+                        "minimum": 0
+                    },
+                    "endsOptionsAtDoubleDash": true,
+                    "acceptsNumericOptions": false,
+                    "onlyReads": "with_listed_options"
+                },
+                {
+                    "subcommands": [
+                        "compose",
+                        "config"
+                    ],
+                    "actions": [
+                        "read"
+                    ],
                     "options": [],
                     "operands": {
                         "slots": 1,
@@ -6655,7 +6741,8 @@
                     },
                     "endsOptionsAtDoubleDash": true,
                     "acceptsNumericOptions": true,
-                    "acceptsUnlistedOptions": true
+                    "acceptsUnlistedOptions": true,
+                    "onlyReads": "always"
                 },
                 {
                     "subcommands": [
@@ -6673,7 +6760,8 @@
                     },
                     "endsOptionsAtDoubleDash": true,
                     "acceptsNumericOptions": true,
-                    "acceptsUnlistedOptions": true
+                    "acceptsUnlistedOptions": true,
+                    "onlyReads": "always"
                 },
                 {
                     "subcommands": [
@@ -6691,7 +6779,8 @@
                     },
                     "endsOptionsAtDoubleDash": true,
                     "acceptsNumericOptions": true,
-                    "acceptsUnlistedOptions": true
+                    "acceptsUnlistedOptions": true,
+                    "onlyReads": "always"
                 },
                 {
                     "subcommands": [
@@ -6709,7 +6798,8 @@
                     },
                     "endsOptionsAtDoubleDash": true,
                     "acceptsNumericOptions": true,
-                    "acceptsUnlistedOptions": true
+                    "acceptsUnlistedOptions": true,
+                    "onlyReads": "always"
                 },
                 {
                     "subcommands": [
@@ -6727,7 +6817,8 @@
                     },
                     "endsOptionsAtDoubleDash": true,
                     "acceptsNumericOptions": true,
-                    "acceptsUnlistedOptions": true
+                    "acceptsUnlistedOptions": true,
+                    "onlyReads": "always"
                 },
                 {
                     "subcommands": [
@@ -6745,7 +6836,8 @@
                     },
                     "endsOptionsAtDoubleDash": true,
                     "acceptsNumericOptions": true,
-                    "acceptsUnlistedOptions": true
+                    "acceptsUnlistedOptions": true,
+                    "onlyReads": "always"
                 },
                 {
                     "subcommands": [
@@ -8427,6 +8519,19 @@
                     "actions": [],
                     "options": [],
                     "operands": {
+                        "slots": 0,
+                        "isLastRepeating": false,
+                        "minimum": 0
+                    },
+                    "endsOptionsAtDoubleDash": true,
+                    "acceptsNumericOptions": false,
+                    "onlyReads": "with_listed_options"
+                },
+                {
+                    "subcommands": [],
+                    "actions": [],
+                    "options": [],
+                    "operands": {
                         "slots": 1,
                         "isLastRepeating": true,
                         "minimum": 0
@@ -8654,7 +8759,8 @@
                         "minimum": 0
                     },
                     "endsOptionsAtDoubleDash": true,
-                    "acceptsNumericOptions": false
+                    "acceptsNumericOptions": false,
+                    "onlyReads": "with_listed_options"
                 }
             ]
         },
@@ -33169,7 +33275,8 @@
                         "minimum": 0
                     },
                     "endsOptionsAtDoubleDash": true,
-                    "acceptsNumericOptions": false
+                    "acceptsNumericOptions": false,
+                    "onlyReads": "with_listed_options"
                 }
             ]
         },
@@ -33596,7 +33703,7 @@
                         }
                     ],
                     "operands": {
-                        "slots": 0,
+                        "slots": 1,
                         "isLastRepeating": false,
                         "minimum": 0
                     },
@@ -38764,6 +38871,90 @@
                     "runsUnseenSource": true
                 }
             ]
+        },
+        "seq": {
+            "spellings": [],
+            "rules": [
+                {
+                    "subcommands": [],
+                    "actions": [
+                        "read"
+                    ],
+                    "options": [],
+                    "operands": {
+                        "slots": 1,
+                        "isLastRepeating": true,
+                        "minimum": 0
+                    },
+                    "endsOptionsAtDoubleDash": true,
+                    "acceptsNumericOptions": true,
+                    "acceptsUnlistedOptions": true,
+                    "onlyReads": "always"
+                }
+            ]
+        },
+        "nproc": {
+            "spellings": [],
+            "rules": [
+                {
+                    "subcommands": [],
+                    "actions": [
+                        "read"
+                    ],
+                    "options": [],
+                    "operands": {
+                        "slots": 1,
+                        "isLastRepeating": true,
+                        "minimum": 0
+                    },
+                    "endsOptionsAtDoubleDash": true,
+                    "acceptsNumericOptions": true,
+                    "acceptsUnlistedOptions": true,
+                    "onlyReads": "always"
+                }
+            ]
+        },
+        "free": {
+            "spellings": [],
+            "rules": [
+                {
+                    "subcommands": [],
+                    "actions": [
+                        "read"
+                    ],
+                    "options": [],
+                    "operands": {
+                        "slots": 1,
+                        "isLastRepeating": true,
+                        "minimum": 0
+                    },
+                    "endsOptionsAtDoubleDash": true,
+                    "acceptsNumericOptions": true,
+                    "acceptsUnlistedOptions": true,
+                    "onlyReads": "always"
+                }
+            ]
+        },
+        "tac": {
+            "spellings": [],
+            "rules": [
+                {
+                    "subcommands": [],
+                    "actions": [
+                        "read"
+                    ],
+                    "options": [],
+                    "operands": {
+                        "slots": 1,
+                        "isLastRepeating": true,
+                        "minimum": 0
+                    },
+                    "endsOptionsAtDoubleDash": true,
+                    "acceptsNumericOptions": true,
+                    "acceptsUnlistedOptions": true,
+                    "onlyReads": "always"
+                }
+            ]
         }
     },
     "wrappers": {
@@ -38784,7 +38975,8 @@
                     "takesValue": true
                 }
             ],
-            "takesAssignments": true
+            "takesAssignments": true,
+            "onlyReads": "always"
         },
         "command": {
             "actions": [],
@@ -38795,7 +38987,8 @@
                     ]
                 }
             ],
-            "onlyReads": "always"
+            "onlyReads": "always",
+            "namesProgram": true
         },
         "builtin": {
             "actions": [],
@@ -40378,7 +40571,8 @@
                         "-e0"
                     ]
                 }
-            ]
+            ],
+            "onlyReads": "always"
         }
     }
 }

@@ -145,6 +145,7 @@ services:
         volumes:
             - ./.docker/web:/etc/caddy:ro
             - ./storage/connect-certificate:/connect:ro
+            - ./storage/installation/updates/network:/network:ro
         depends_on:
             - web
 

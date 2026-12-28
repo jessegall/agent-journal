@@ -1,7 +1,7 @@
 # Opens the separate HTTPS port only when the owner chose My network in Settings.
 
 update_machine_network() {
-    local folder=$1 updates=$2 mode=off ip name certificate pin bound timestamp
+    local folder=$1 updates=$2 mode=off ip name certificate pin wanted bound timestamp
     [ ! -r "$updates/machine-network" ] || IFS= read -r mode < "$updates/machine-network" || mode=off
 
     if [ "$mode" != network ]; then
@@ -17,11 +17,13 @@ update_machine_network() {
 
     certificate=$folder/storage/connect-certificate
     prepare_machine_certificate "$certificate" || return 1
+    wanted="$ip $(mark_containers "$folder")"
     bound=$(cat "$updates/machine-network-bound" 2>/dev/null || :)
 
-    if [ "$bound" != "$ip" ] || ! machine_network_running "$folder"; then
+    if [ "$bound" != "$wanted" ] || ! machine_network_running "$folder"; then
+        mkdir -p "$updates/network"
         (cd "$folder" && MACHINE_CONNECT_IPV4="$ip" docker compose up -d --no-deps machine-connect) || return 1
-        printf '%s\n' "$ip" > "$updates/machine-network-bound"
+        printf '%s\n' "$wanted" > "$updates/machine-network-bound"
     fi
 
     name=$(machine_network_name)
@@ -69,6 +71,11 @@ prepare_machine_certificate() {
         mv -f "$lock/key.pem" "$folder/key.pem"
         mv -f "$lock/certificate.pem" "$folder/certificate.pem"
     )
+}
+
+# A mark for what the containers of the journal are made of, so a door is made anew once an update changed that.
+mark_containers() {
+    cat "$1"/compose*.yaml 2> /dev/null | cksum | cut -d ' ' -f 1
 }
 
 machine_network_running() {

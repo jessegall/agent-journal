@@ -170,7 +170,7 @@ final class HeldNoticesState extends ActorState implements ToolTextSource
             $notices = $this->notices();
         }
 
-        yield from $this->linesOf($notices);
+        yield from $this->linesOf($notices, $call->room);
     }
 
     /**
@@ -276,16 +276,17 @@ final class HeldNoticesState extends ActorState implements ToolTextSource
      * others stay held.
      *
      * @param  array<string, HeldNoticeData>  $notices
+     * @param  HookRoom  $room
      * @return Generator<mixed, ContextLine|OnDelivery>
      */
-    private function linesOf(array $notices): Generator
+    private function linesOf(array $notices, HookRoom $room): Generator
     {
-        if ($notices === []) {
+        $texts = array_map(static fn (HeldNoticeData $notice): string => $notice->text, $notices);
+        $fitting = $room->fitting($texts);
+
+        if ($fitting === []) {
             return;
         }
-
-        $texts = array_map(static fn (HeldNoticeData $notice): string => $notice->text, $notices);
-        $fitting = new HookRoom()->fitting($texts);
 
         foreach ($fitting as $text) {
             yield new ContextLine($text);

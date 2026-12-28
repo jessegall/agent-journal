@@ -41,6 +41,24 @@ final class EndedContainerCleanerTest extends EngineTestCase
         $this->assertSame([$container->id], $docker->removedContainers);
     }
 
+    public function test_a_container_that_cannot_be_removed_holds_up_none_of_the_others(): void
+    {
+        $docker = new SeenDocker();
+        $first = $this->startedIn($docker, true);
+        $second = $this->agentContainerIn($docker, 'journal-agent-1');
+
+        $docker->containersInUse = [$first->id];
+
+        $docker->endContainer($first->name);
+        $docker->endContainer($second->name);
+
+        $this->travel(6)->minutes();
+
+        $this->cleanerOf($docker)();
+
+        $this->assertSame([$second->id], $docker->removedContainers);
+    }
+
     public function test_a_container_that_is_kept_on_purpose_stays_after_its_end(): void
     {
         $docker = new SeenDocker();

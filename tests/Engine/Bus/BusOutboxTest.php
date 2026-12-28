@@ -157,6 +157,35 @@ final class BusOutboxTest extends TestDomainTestCase
         $this->assertSame(0, DB::table('bus_outbox')->count());
     }
 
+    public function test_messages_that_keep_failing_hold_up_no_newer_one(): void
+    {
+        $this->actor();
+        $received = [];
+
+        Event::listen(BoxStocked::class, static function (BoxStocked $event) use (&$received): void {
+            if ($event->boxId === 'unlucky') {
+                throw new RuntimeException('No connection');
+            }
+
+            $received[] = $event->boxId;
+        });
+
+        $failing = array_fill(0, 200, new BoxStocked('unlucky'));
+
+        $this->app->make(BusOutbox::class)->keep([...$failing, new BoxStocked('newer')]);
+
+        $this->travel(2)->minutes();
+        $this->app->call($this->app->make(LeftMessageSender::class)(...));
+
+        $first = $received;
+
+        $this->travel(1)->minutes();
+        $this->app->call($this->app->make(LeftMessageSender::class)(...));
+
+        $this->assertSame([], $first);
+        $this->assertSame(['newer'], $received);
+    }
+
     public function test_a_message_that_is_refused_is_logged_and_not_sent_again(): void
     {
         $this->actor();

@@ -9,6 +9,7 @@ use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Scripts\Commands\ApproveScript\ApproveScriptCommand;
 use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
 use Domain\Scripts\Data\CreateScriptData;
+use Domain\Scripts\Events\ScriptApproved;
 use Domain\Scripts\Exceptions\ScriptRefused;
 use Domain\Scripts\Models\Script;
 use Tests\Support\Attributes\TestSubject;
@@ -31,9 +32,11 @@ final class ApproveScriptTest extends EngineTestCase
         $this->asActor($agent, fn () => $this->assertThrows(fn () => $this->dispatch($approval), ScriptRefused::class));
         $this->assertTrue($this->needsApproval($scriptId));
 
+        $this->recordEvents();
         $this->dispatch($approval);
 
         $this->assertFalse($this->needsApproval($scriptId));
+        $this->assertRaised(ScriptApproved::class);
     }
 
     public function test_what_a_user_wrote_and_what_an_agent_wrote_for_itself_need_no_approval(): void

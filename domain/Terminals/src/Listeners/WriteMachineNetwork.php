@@ -10,7 +10,8 @@ use Illuminate\Container\Attributes\Config;
 use Illuminate\Filesystem\Filesystem;
 
 /**
- * Lets the host open or close the separate machine HTTPS port after its setting changes.
+ * Opens or closes the separate HTTPS port for machines after its setting changes: its door reads one file at each
+ * request, and the host starts or stops that door by the other.
  */
 final readonly class WriteMachineNetwork
 {
@@ -22,7 +23,7 @@ final readonly class WriteMachineNetwork
     ) {}
 
     /**
-     * Gives the host the latest setting, leaving other settings alone.
+     * Writes the setting for the host and for the door, leaving other settings alone.
      */
     public function handle(SettingUpdated $event): void
     {
@@ -30,10 +31,12 @@ final readonly class WriteMachineNetwork
             return;
         }
 
-        $this->files->ensureDirectoryExists($this->folder);
+        $this->files->ensureDirectoryExists("{$this->folder}/network");
 
         $mode = $this->network->isOn() ? 'network' : 'off';
 
-        $this->files->replace($this->folder.'/machine-network', $mode."\n");
+        foreach (['network/machines', 'machine-network'] as $file) {
+            $this->files->replace("{$this->folder}/{$file}", $mode."\n");
+        }
     }
 }

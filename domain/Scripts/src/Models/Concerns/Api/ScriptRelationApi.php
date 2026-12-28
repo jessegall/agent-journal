@@ -16,6 +16,7 @@ trait ScriptRelationApi
     use ScriptStoreValuesApi;
     use ScriptNewestRevisionsApi;
     use ScriptNewestRevisionApi;
+    use ScriptApprovedRevisionApi;
     use ScriptTestRunsApi;
     use ScriptNewestTestRunsApi;
 }

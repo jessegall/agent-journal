@@ -10,7 +10,7 @@ use App\Engine\Options\Option;
 /**
  * A log line was written on a task.
  */
-final readonly class TaskLogCreated implements TaskEvent
+final readonly class TaskLogCreated implements TaskLogEvent
 {
     /**
      * @param  string  $taskId

@@ -2,7 +2,7 @@
 
 # What stays on the host stands in storage/network-address: the certificate, who announces the name and what is open.
 update_network_address() {
-    local folder=$1 network=$2/network kept=$1/storage/network-address mode=off ip name opened
+    local folder=$1 network=$2/network kept=$1/storage/network-address mode=off ip name wanted opened
     write_first_network_switch "$folder" "$network" || return 1
     [ ! -r "$network/switch" ] || IFS= read -r mode < "$network/switch" || mode=off
     ip=$(machine_network_ip "$folder")
@@ -15,9 +15,10 @@ update_network_address() {
     mkdir -p "$kept"
     name=$(choose_network_name "$kept" "$ip")
     prepare_network_certificate "$kept" "$name" || return 1
+    wanted="$ip $name $(mark_containers "$folder")"
     opened=$(cat "$kept/opened" 2> /dev/null || :)
 
-    if [ "$opened" != "$ip $name" ] || ! is_network_door_running "$folder"; then
+    if [ "$opened" != "$wanted" ] || ! is_network_door_running "$folder"; then
         ! is_network_door_refused "$kept" || return 0
         if ! open_network_door "$folder" "$ip"; then
             stop_announcing "$kept"
@@ -26,7 +27,7 @@ update_network_address() {
             return 1
         fi
         rm -f "$kept/refused"
-        printf '%s\n' "$ip $name" > "$kept/opened"
+        printf '%s\n' "$wanted" > "$kept/opened"
     fi
 
     announce_network_name "$kept" "$name" "$ip" || return 1

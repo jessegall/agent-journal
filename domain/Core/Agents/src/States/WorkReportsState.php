@@ -133,7 +133,7 @@ final class WorkReportsState extends ActorState implements ToolTextSource
     #[Hook(HookType::PromptSubmitted)]
     public function onPromptSubmitted(HookCall $call): Generator
     {
-        yield from $this->quotes();
+        yield from $this->quotes($call->room);
     }
 
     /**
@@ -160,9 +160,10 @@ final class WorkReportsState extends ActorState implements ToolTextSource
      * The oldest answers quoted, while the agent's turn is about the subject; let go and marked read once the agent is
      * shown them, as a refused tool shows only its refusal.
      *
+     * @param  HookRoom  $room
      * @return Generator<mixed, ContextLine|OnDelivery>
      */
-    private function quotes(): Generator
+    private function quotes(HookRoom $room): Generator
     {
         if (! $this->isTurnOfSubject()) {
             return;
@@ -170,7 +171,7 @@ final class WorkReportsState extends ActorState implements ToolTextSource
 
         $page = $this->page();
         $messages = $this->messagesOf($page);
-        $quotes = new HookRoom()->fitting($this->quotesOf($messages));
+        $quotes = $room->fitting($this->quotesOf($messages));
 
         foreach ($quotes as $quote) {
             yield new ContextLine($quote);

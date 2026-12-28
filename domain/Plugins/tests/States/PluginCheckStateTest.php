@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Tests\States;
 
+use App\Engine\Options\Some;
 use App\Models\User;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Plugins\Commands\RevokePluginRelease\RevokePluginReleaseCommand;
 use Domain\Plugins\Commands\SwitchPluginOff\SwitchPluginOffCommand;
+use Domain\Plugins\Commands\SwitchPluginOn\SwitchPluginOnCommand;
 use Domain\Plugins\Commands\UpdateProjectPlugin\UpdateProjectPluginCommand;
 use Domain\Plugins\Data\UpdateProjectPluginData;
 use Domain\Plugins\Enums\CheckRuns;
@@ -142,6 +144,25 @@ final class PluginCheckStateTest extends EngineTestCase
         $this->assertStringContainsString($runs[1]->id, $told);
         $this->assertStringNotContainsString($first->id, $told);
         $this->assertFalse($this->afterTool()->context->isDefined());
+    }
+
+    public function test_an_edit_in_another_checkout_is_checked_there_while_a_run_of_the_first_is_under_way(): void
+    {
+        $this->edit('src/One.php');
+
+        $elsewhere = new Some('01JCHECK0UTAAAAAAAAAAAAAAA');
+        $seen = $this->choice->grantRevision;
+        $switch = new SwitchPluginOnCommand($this->release->pluginId, $this->release->id, self::PROJECT, $seen, $elsewhere);
+        $other = $this->asActor($this->owner, fn (): ProjectPluginResource => $this->dispatch($switch));
+        $other = $this->choiceWithSettings($this->owner, $other, [], CheckRuns::AfterEdits);
+
+        $this->moveTo(self::PROJECT, $other->checkoutId);
+        $this->edit('src/Two.php');
+
+        $runs = $this->scheduledRuns($this->release->pluginId);
+
+        $this->assertCount(2, $runs);
+        $this->assertFalse($runs[0]->checkout_id->isSameAs($runs[1]->checkout_id));
     }
 
     public function test_a_result_that_arrives_late_for_an_older_run_is_not_told(): void

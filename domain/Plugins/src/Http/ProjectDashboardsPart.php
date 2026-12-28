@@ -4,18 +4,21 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Http;
 
+use App\Engine\Records\RecordReference;
+use App\Http\Attributes\DataResolver;
 use Domain\Plugins\Data\DashboardTabData;
-use Domain\Plugins\Events\PluginEvent;
+use Domain\Plugins\Events\ProjectPluginChoiceEvent;
 use Domain\Plugins\Http\Support\DashboardChoiceFinder;
 use Domain\Plugins\Http\Support\ProjectDashboardLocation;
-use Domain\Projects\Contracts\ProjectPagePart;
+use Domain\Projects\Contracts\PlacedProjectPagePart;
 use Domain\Projects\Data\ProjectPageData;
+use Domain\Projects\Models\Project;
 use Override;
 
 /**
  * Gives the page of a project a tab for the dashboard of each of its plugins.
  */
-final readonly class ProjectDashboardsPart implements ProjectPagePart
+final readonly class ProjectDashboardsPart implements PlacedProjectPagePart
 {
     public function __construct(private DashboardChoiceFinder $choices, private ProjectDashboardLocation $location) {}
 
@@ -38,6 +41,17 @@ final readonly class ProjectDashboardsPart implements ProjectPagePart
     #[Override]
     public function reloadSignals(): array
     {
-        return [PluginEvent::class];
+        return [];
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function reloadEvents(string $projectId): array
+    {
+        $project = RecordReference::to(Project::class, $projectId);
+
+        return DataResolver::broadcastNamesAt([ProjectPluginChoiceEvent::class], [$project]);
     }
 }

@@ -24,8 +24,6 @@ use Generator;
 #[State(Actor::class, 'agents.turn_messages', uniqueBy: new Some(['inboxId']))]
 final class TurnMessagesState extends NewMessagesState
 {
-    // ----------[ Hooks ]----------
-
     /**
      * Gives the agent the messages with the tool it just finished.
      *
@@ -35,11 +33,7 @@ final class TurnMessagesState extends NewMessagesState
     #[Hook(HookType::ToolFinished)]
     public function onToolFinished(HookCall $call): Generator
     {
-        $messageIds = $this->pendingIds();
-
-        if ($messageIds !== []) {
-            $written = $this->written($messageIds);
-
+        foreach ($this->written($call->room) as $written) {
             yield new ContextLine(self::textAfter(__('agents.prompts.message_while_working'), $written));
             yield new OnDelivery(fn (): Generator => $this->handOver($written->versions));
         }
@@ -55,10 +49,7 @@ final class TurnMessagesState extends NewMessagesState
     #[Hook(HookType::StopRequested)]
     public function onStopRequested(HookCall $call): Generator
     {
-        $messageIds = $this->pendingIds();
-
-        if ($messageIds !== []) {
-            $written = $this->written($messageIds);
+        foreach ($this->written($call->room) as $written) {
             $reason = StateResponse::deny(self::textAfter(__('agents.prompts.message_at_a_stop'), $written));
 
             yield $reason;

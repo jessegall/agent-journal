@@ -854,6 +854,8 @@ return [
 
     // ----------[ Http ]----------
 
+    'http.driver_failure.journal_away' => 'The journal is not reachable for a moment. Try the same again in a few seconds.',
+    'http.driver_failure.journal_failed' => 'Something went wrong in the journal, so this was not done. Try it once more; if it fails again, tell your user.',
     'http.help.area.guide' => 'Extension guide',
     'http.help.area.subjects' => 'Subjects',
     'http.help.area.tools' => 'MCP tools',

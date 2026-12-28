@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Engine\States;
 
 use App\Engine\Bus\Contracts\BusMessage;
-use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -15,8 +14,10 @@ use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Contracts\AnyEventReceiver;
 use App\Engine\States\Contracts\ToolRuleSource;
 use App\Engine\States\Contracts\ToolTextSource;
+use App\Engine\States\Data\ToolRuleData;
 use App\Engine\States\Dto\ToolCaller;
 use App\Engine\States\Enums\HookType;
+use App\Engine\States\Enums\ToolRuleType;
 use Closure;
 
 /**
@@ -114,8 +115,12 @@ final class StackWalk
         string|HookType $handler,
         object $input,
     ): WalkResult {
-        $given = $input instanceof HookCall ? $input->givenDecision : HookDecision::Neutral;
-        $result = new WalkResult($given);
+        $result = new WalkResult();
+
+        if ($input instanceof HookCall) {
+            $result = new WalkResult($input->givenDecision);
+            $input = $input->withEmptyRoom();
+        }
 
         $walk(fn () => $this->callFrames($result, $states, $handler, $input));
 
@@ -214,7 +219,7 @@ final class StackWalk
         $keys = [];
 
         foreach ($receiver->toolRules(ToolCaller::ofCall($call)) as $rule) {
-            if (! $rule->appliesTo($call)) {
+            if (! $rule->appliesTo($call) || ! $this->hasRoomFor($rule, $call)) {
                 continue;
             }
 
@@ -231,6 +236,19 @@ final class StackWalk
         if ($receiver instanceof ToolTextSource && $given !== []) {
             $result->add($receiver, new OnDelivery(static fn (): iterable => $receiver->releaseTexts($given)));
         }
+    }
+
+    /**
+     * Whether the answer to the call has room for the text of the rule. A refusal always has it, and so has a text the
+     * agent got with an answer that was given before.
+     */
+    private function hasRoomFor(ToolRuleData $rule, HookCall $call): bool
+    {
+        if ($rule->type->isNot(ToolRuleType::Text) || $call->hasResponse()) {
+            return true;
+        }
+
+        return $call->room->take($rule->textFor($call)->get());
     }
 
     /**

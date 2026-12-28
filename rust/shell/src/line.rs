@@ -1,6 +1,6 @@
 //! A line and the commands in it.
 
-use crate::grammar::parse;
+use crate::grammar::{List, parse, parse_through};
 use crate::lexing::lex;
 use crate::{Argument, Limit, Reason, Redirect, Refusal, Span};
 
@@ -31,6 +31,15 @@ impl<'a> ShellLine<'a> {
         })
     }
 
+    /// The line with the commands inside its loops and conditions among the others, which only serves to prove what all of
+    /// them do; none when one of them cannot be read.
+    pub(crate) fn read_through(source: &'a str, dialect: Dialect) -> Option<Self> {
+        let tokens = lex(source.as_bytes(), dialect).ok()?;
+        let list = parse_through(&tokens, source.len()).ok()?;
+
+        Self::of(source, &list).ok().filter(|line| line.outcome == Outcome::Complete)
+    }
+
     /// The text of the line a command covers.
     pub fn text_of(&self, segment: &Segment<'_>) -> &'a [u8] {
         segment.span.slice(self.source.as_bytes())
@@ -52,6 +61,11 @@ impl<'a> ShellLine<'a> {
         let tokens = lex(source.as_bytes(), dialect)?;
         let list = parse(&tokens, source.len())?;
 
+        Self::of(source, &list)
+    }
+
+    /// The line that consists of these commands.
+    fn of(source: &'a str, list: &List<'a>) -> Result<Self, Refusal> {
         let mut segments = Vec::new();
         list.push_segments(Join::End, &mut segments);
 

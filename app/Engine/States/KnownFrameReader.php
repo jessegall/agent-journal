@@ -103,6 +103,15 @@ final readonly class KnownFrameReader implements Contracts\KnownFrameReader
      * {@inheritDoc}
      */
     #[Override]
+    public function allHoldersOf(string $state): array
+    {
+        return ActorFrame::query()->forTypes([StateTypeRegistry::nameOfClass($state)])->distinct()->textsOf('actor_id');
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function heldBy(string $state, array $actorIds): array
     {
         $type = StateTypeRegistry::nameOfClass($state);

@@ -110,6 +110,10 @@ final class PluginCheckState extends ActorState
     public function combine(ActorState $incoming): void
     {
         if ($incoming instanceof self) {
+            if (! $this->isPlannedAs($incoming)) {
+                $this->runId = new None();
+            }
+
             $this->checkoutId = $incoming->checkoutId;
             $this->grantRevision = $incoming->grantRevision;
             $this->isShared = $this->isShared || $incoming->isShared;
@@ -145,7 +149,7 @@ final class PluginCheckState extends ActorState
     // ----------[ Hooks ]----------
 
     /**
-     * Tells the agent the result with its prompt, or schedules the run its newer edits wait for.
+     * Gives the agent the result with its prompt, or schedules the run its newer edits wait for.
      *
      * @param  HookCall  $call
      * @return Generator<mixed, ContextLine|OnDelivery|ScheduleAdvisoryCheckCommand>
@@ -157,7 +161,7 @@ final class PluginCheckState extends ActorState
     }
 
     /**
-     * Tells the agent the result after one of its own tools, or schedules the run its newer edits wait for.
+     * Gives the agent the result after one of its own tools, or schedules the run its newer edits wait for.
      *
      * @param  HookCall  $call
      * @return Generator<mixed, ContextLine|OnDelivery|ScheduleAdvisoryCheckCommand>
@@ -247,7 +251,7 @@ final class PluginCheckState extends ActorState
     // ----------[ Internals ]----------
 
     /**
-     * Tells the result once the agent was shown it, or schedules the run newer edits wait for while none is under way.
+     * Gives the result, or schedules the run newer edits wait for while none is under way.
      *
      * @return Generator<mixed, ContextLine|OnDelivery|ScheduleAdvisoryCheckCommand>
      */
@@ -265,20 +269,14 @@ final class PluginCheckState extends ActorState
     }
 
     /**
-     * Tells the report while the agent may still read the run; one that lost that access is told nothing, and the wait
-     * ends.
+     * Gives the report while the agent may still read the run; for one that lost that access the wait ends without it.
      *
      * @param  string  $report
      * @return Generator<mixed, ContextLine|OnDelivery>
      */
     private function tell(string $report): Generator
     {
-        $runId = $this->reportedRunId->getOrElse('');
-
-        $run = Plugin::query()->whereKey($this->pluginId)->option()
-            ->flatMap(static fn (Plugin $plugin): Option => $plugin->checkRuns()->whereKey($runId)->option());
-
-        $mayRead = $run->filter(fn (PluginCheckRun $ended): bool => $this->recipients->mayRead($this->actorId, $ended));
+        $mayRead = $this->reportedRun()->filter($this->mayRead(...));
 
         if ($mayRead->isEmpty()) {
             $this->isDone = true;
@@ -291,6 +289,27 @@ final class PluginCheckState extends ActorState
     }
 
     /**
+     * The run the report is about; none once it or its plugin is gone.
+     *
+     * @return Option<PluginCheckRun>
+     */
+    private function reportedRun(): Option
+    {
+        return $this->reportedRunId->flatMap(
+            fn (string $runId): Option => Plugin::findById($this->pluginId)
+                ->flatMap(static fn (Plugin $plugin): Option => $plugin->checkRuns()->whereKey($runId)->option()),
+        );
+    }
+
+    /**
+     * Whether the agent may still read the run.
+     */
+    private function mayRead(PluginCheckRun $run): bool
+    {
+        return $this->recipients->mayRead($this->actorId, $run);
+    }
+
+    /**
      * The command that schedules a new run, with the id this state waits for.
      */
     private function schedule(): ScheduleAdvisoryCheckCommand
@@ -300,14 +319,12 @@ final class PluginCheckState extends ActorState
         $this->runId = new Some($runId);
         $this->isDue = false;
 
-        $scope = $this->scope();
-
         $data = ScheduleAdvisoryCheckData::new(
             $runId,
             $this->projectId,
             $this->checkKey,
             $this->grantRevision,
-            $scope,
+            $this->scope(),
             $this->checkoutId,
         );
 
@@ -327,6 +344,14 @@ final class PluginCheckState extends ActorState
     }
 
     /**
+     * Whether the other check is of the same checkout on the same grant; the end of a run on another one counts here no more.
+     */
+    private function isPlannedAs(self $other): bool
+    {
+        return $other->checkoutId->isSameAs($this->checkoutId) && $other->grantRevision === $this->grantRevision;
+    }
+
+    /**
      * Whether the run that ended is the current one, on the checkout and grant it was planned on.
      */
     private function isCurrent(PluginCheckEnded $event): bool
@@ -341,11 +366,17 @@ final class PluginCheckState extends ActorState
      */
     private function endFor(string $pluginId, string $projectId): void
     {
-        $isOurs = $pluginId === $this->pluginId && $projectId === $this->projectId;
-
-        if ($isOurs) {
+        if ($this->isOf($pluginId, $projectId)) {
             $this->isDone = true;
         }
+    }
+
+    /**
+     * Whether this check is one of the plugin in the project.
+     */
+    private function isOf(string $pluginId, string $projectId): bool
+    {
+        return $pluginId === $this->pluginId && $projectId === $this->projectId;
     }
 
     /**

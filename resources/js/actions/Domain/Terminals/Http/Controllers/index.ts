@@ -1,7 +1,6 @@
 import OfferMachineController from './OfferMachineController'
 import ConnectMachineController from './ConnectMachineController'
 import ReportMachineController from './ReportMachineController'
-import CheckMachineNetworkController from './CheckMachineNetworkController'
 import StartTerminalSessionController from './StartTerminalSessionController'
 import RequestTerminalChatContinuationController from './RequestTerminalChatContinuationController'
 import ReconnectTerminalChatController from './ReconnectTerminalChatController'
@@ -32,7 +31,6 @@ const Controllers = {
     OfferMachineController: Object.assign(OfferMachineController, OfferMachineController),
     ConnectMachineController: Object.assign(ConnectMachineController, ConnectMachineController),
     ReportMachineController: Object.assign(ReportMachineController, ReportMachineController),
-    CheckMachineNetworkController: Object.assign(CheckMachineNetworkController, CheckMachineNetworkController),
     StartTerminalSessionController: Object.assign(StartTerminalSessionController, StartTerminalSessionController),
     RequestTerminalChatContinuationController: Object.assign(RequestTerminalChatContinuationController, RequestTerminalChatContinuationController),
     ReconnectTerminalChatController: Object.assign(ReconnectTerminalChatController, ReconnectTerminalChatController),

@@ -37,6 +37,7 @@ final class ScriptResource extends JournalResource implements ActionNotice, Crea
      * @param  Carbon  $updatedAt
      * @param  list<string>  $missing
      * @param  Option<string>  $bindingType
+     * @param  Option<ScriptRevisionResource>  $approvedRevision
      * @param  Option<ScriptRevisionResource>  $newestRevision
      * @param  Collection<int, ScriptRevisionResource>  $newestRevisions
      * @param  Collection<int, ScriptTestRunResource>  $newestTestRuns
@@ -54,6 +55,8 @@ final class ScriptResource extends JournalResource implements ActionNotice, Crea
         public readonly Carbon $updatedAt,
         public readonly array $missing,
         public readonly Option $bindingType,
+        #[RelatedResourceOf(ScriptRevision::class)]
+        public readonly Option $approvedRevision,
         #[RelatedResourceOf(ScriptRevision::class)]
         public readonly Option $newestRevision,
         #[RelatedResourceOf(ScriptRevision::class)]

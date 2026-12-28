@@ -37,6 +37,7 @@ use Domain\Scripts\Dto\ScriptAccess;
 use Domain\Scripts\Dto\ScriptBindingPresence;
 use Domain\Scripts\Dto\ScriptVocabulary;
 use Domain\Scripts\Dto\TestedSource;
+use Domain\Scripts\Events\ScriptApproved;
 use Domain\Scripts\Events\ScriptCompiled;
 use Domain\Scripts\Events\ScriptCreated;
 use Domain\Scripts\Events\ScriptDeleted;
@@ -68,6 +69,7 @@ use Override;
  * @property list<string> $missing
  * @property ClearableOption<string> $binding_type
  * @property ClearableOption<string> $binding_id
+ * @property-read ScriptRevision|null $approvedRevision
  * @property-read ScriptRevision|null $newestRevision
  * @property-read Collection<int, ScriptRevision> $newestRevisions
  * @property-read int|null $newest_revisions_count
@@ -209,7 +211,7 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
             $revision->approve($user);
         }
 
-        $this->raise(new ScriptUpdated($this->id));
+        $this->raise(new ScriptApproved($this->id));
     }
 
     /**
@@ -305,6 +307,19 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
     }
 
     /**
+     * The newest revision a user approved or wrote, read with many scripts at once.
+     *
+     * @return HasOne<ScriptRevision, $this>
+     */
+    public function approvedRevision(): HasOne
+    {
+        return $this->hasOne(ScriptRevision::class)->ofMany(
+            ['number' => 'max'],
+            static fn (Builder $revisions): Builder => $revisions->whereNotNull('approved_by_actor_id'),
+        );
+    }
+
+    /**
      * The test runs of the script.
      *
      * @return HasMany<ScriptTestRun, $this>
@@ -334,6 +349,31 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
         return $this->firstNewestRevision()
             ->filter(fn (ScriptRevision $newest): bool => $newest->needsApprovalFor($this->actor_id))
             ->isDefined();
+    }
+
+    /**
+     * The revision approved before the newest, while the newest waits for a user; none for one that waits for nobody, or
+     * that had no approved one yet.
+     *
+     * @return Option<ScriptRevision>
+     */
+    public function revisionUntilApproval(): Option
+    {
+        $newest = Option::fromValue($this->newestRevision);
+        $waiting = $newest->filter(fn (ScriptRevision $found): bool => $found->needsApprovalFor($this->actor_id));
+
+        return $waiting->flatMap(fn (): Option => Option::fromValue($this->approvedRevision));
+    }
+
+    /**
+     * The revision that runs: nobody takes a script away from others by changing it, so while the newest waits for a user
+     * the one approved before it goes on.
+     *
+     * @return Option<ScriptRevision>
+     */
+    public function runningRevision(): Option
+    {
+        return $this->revisionUntilApproval()->orElse(Option::fromValue($this->newestRevision));
     }
 
     /**

@@ -92,6 +92,33 @@ final class ToolLinesStateTest extends EngineTestCase
         }
     }
 
+    public function test_the_states_of_an_agent_share_the_room_of_one_answer(): void
+    {
+        $lines = str_repeat('a', 5_000);
+        $calls = [
+            self::toolRequest(),
+            HookCall::ofHookType(HookType::StopRequested),
+            HookCall::ofHookType(HookType::PromptSubmitted),
+        ];
+
+        foreach ($calls as $call) {
+            $first = self::stateWith(['one' => $lines]);
+            $second = self::stateWith(['two' => str_repeat('b', 5_000)]);
+
+            $response = $this->walkAll([$first, $second], $call)->response();
+            $given = $response->reason->getOrElse('').$response->context->getOrElse('');
+
+            $this->assertStringContainsString($lines, $given);
+            $this->assertStringNotContainsString('bb', $given);
+            $this->assertTrue($first->isFinished());
+            $this->assertSame(['two'], array_keys($second->lines));
+
+            $this->walkAll([$second], $call);
+
+            $this->assertTrue($second->isFinished());
+        }
+    }
+
     public function test_an_agent_that_cannot_be_kept_at_work_gets_the_lines_with_its_next_prompt(): void
     {
         $state = self::stateWith(['one' => 'Two tasks wait.']);
@@ -138,6 +165,18 @@ final class ToolLinesStateTest extends EngineTestCase
      */
     private function walk(ToolLinesState $state, HookCall $call): WalkResult
     {
-        return $this->app->make(StackWalk::class)->requestStates([$state], HookType::from($call->event), $call);
+        return $this->walkAll([$state], $call);
+    }
+
+    /**
+     * The call as it walks down the states, the newest first.
+     *
+     * @param  list<ToolLinesState>  $states
+     * @param  HookCall  $call
+     * @return WalkResult
+     */
+    private function walkAll(array $states, HookCall $call): WalkResult
+    {
+        return $this->app->make(StackWalk::class)->requestStates($states, HookType::from($call->event), $call);
     }
 }

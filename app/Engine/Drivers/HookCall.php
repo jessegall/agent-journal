@@ -17,6 +17,7 @@ use App\Engine\Options\Some;
 use App\Engine\Shell\Dto\BackgroundEnd;
 use App\Engine\Shell\Lines\Data\WrappedSegmentData;
 use App\Engine\States\Enums\HookType;
+use App\Engine\States\HookRoom;
 use Carbon\CarbonInterface;
 use Spatie\LaravelData\Optional;
 
@@ -154,6 +155,7 @@ final readonly class HookCall
      * @param  Option<CarbonInterface>  $cameAt  when it reached the journal; none for one that is handled at once
      * @param  list<ToolFailure>  $toolFailures  results reported without a finish hook
      * @param  Option<string>  $question  what the driver itself asks its user with the tool, in the terminal
+     * @param  HookRoom  $room  what the texts of its answer may take together
      */
     public function __construct(
         public string $event,
@@ -180,6 +182,7 @@ final readonly class HookCall
         public Option $cameAt = new None(),
         public array $toolFailures = [],
         public Option $question = new None(),
+        public HookRoom $room = new HookRoom(),
     ) {}
 
     /**
@@ -210,6 +213,14 @@ final readonly class HookCall
             'runId' => new Some($runId),
             'canHoldStop' => $canHoldStop,
         ]);
+    }
+
+    /**
+     * The call with all the room of an answer, for one more walk over the states.
+     */
+    public function withEmptyRoom(): self
+    {
+        return clone ($this, ['room' => new HookRoom()]);
     }
 
     /**
@@ -652,7 +663,11 @@ final readonly class HookCall
     {
         $branch = $this->payload[self::BRANCH] ?? null;
 
-        return Option::fromValue(is_string($branch) && Option::fromValue($branch)->isDefined() ? $branch : null);
+        if (! is_string($branch)) {
+            return new None();
+        }
+
+        return Option::fromValue($branch);
     }
 
     /**
@@ -695,7 +710,7 @@ final readonly class HookCall
     }
 
     /**
-     * At how many tokens the agent's context is full: as the driver said, else worked out from the tokens in use and how
+     * At how many tokens the agent's context is full: as the driver reported, else worked out from the tokens in use and how
      * full it says that is; none when the call carries neither.
      *
      * @return Option<int>

@@ -137,11 +137,11 @@ impl WholeLine {
         let line = ShellLine::read(command, dialect);
         let does = learned.complete(&line, rules.classify(&line));
 
-        Self::of(rules, &line, &does)
+        Self::of(rules, &line, &does, dialect)
     }
 
     /// The line with what it does.
-    fn of(rules: &Rules, line: &ShellLine<'_>, does: &LineClassification<'_>) -> Self {
+    fn of(rules: &Rules, line: &ShellLine<'_>, does: &LineClassification<'_>, dialect: Dialect) -> Self {
         let segments = line.segments.iter().zip(&does.segments);
 
         Self {
@@ -151,7 +151,7 @@ impl WholeLine {
             compound_redirects: line.compound_redirects.iter().map(RedirectAnswer::of).collect(),
             actions: names_of(does.actions()),
             is_known: does.is_known(),
-            is_read_only: line.outcome == Outcome::Complete && does.is_read_only(),
+            is_read_only: rules.proves_reading(line, does, dialect),
             is_single_command: ShellLine::is_single_command(line.source),
             has_tokens: TOKENS.has_tokens(line),
             unfilled_tokens: TOKENS.unfilled_tokens_of(line),

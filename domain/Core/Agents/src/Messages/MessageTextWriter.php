@@ -7,7 +7,6 @@ namespace Domain\Core\Agents\Messages;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\States\HookRoom;
 use Domain\Core\Agents\Dto\FileText;
 use Domain\Core\Agents\Dto\MessageBatch;
 use Domain\Core\Agents\Dto\MessageWriter;
@@ -80,8 +79,8 @@ final readonly class MessageTextWriter
 
         $texts = $messages->map(self::textOf(?, $writers, $files, $subject, $room));
 
-        if ($room->isDefined()) {
-            $texts = new Collection(new HookRoom()->fitting($texts->all()));
+        foreach ($room as $limits) {
+            $texts = new Collection($limits->fitting($texts->all()));
             $messages = $messages->intersectByKeys($texts);
         }
 

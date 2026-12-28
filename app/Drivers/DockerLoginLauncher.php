@@ -160,7 +160,7 @@ final readonly class DockerLoginLauncher implements LoginLauncher
             labels: [self::LABEL => $loginId],
         );
 
-        return $start->withPurpose(ContainerPurpose::SignIn);
+        return $start->withPurpose(ContainerPurpose::SignIn)->asTemporary();
     }
 
     /**

@@ -81,8 +81,10 @@ final class CompiledScriptCache
         // The registry belongs to the request: its triggers hold the actor and bus of the request that made them.
         $vocabulary = ScriptVocabulary::of($this->container->make(ScriptRegistry::class));
 
-        foreach (Script::query()->with('newestRevision')->newestFirst()->inParts() as $script) {
-            foreach (Option::fromValue($script->newestRevision) as $revision) {
+        $saved = Script::query()->with(['newestRevision', 'approvedRevision'])->newestFirst();
+
+        foreach ($saved->inParts() as $script) {
+            foreach ($script->runningRevision() as $revision) {
                 $revisionId = $revision->id;
                 $cached = $this->heldOrLoaded($script, $revision);
 

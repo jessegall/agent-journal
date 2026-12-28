@@ -58,10 +58,17 @@ pub(super) fn is_harmless(assignment: &Argument<'_>) -> bool {
     };
 
     let name = text.split(|byte| *byte == b'=').next().unwrap_or_default();
-    let has_own_name = name.len() <= OWN_NAME_LENGTH || name.iter().any(u8::is_ascii_lowercase);
-    let is_own = has_own_name && !is_one_of(name, &ZSH_VARIABLES);
 
-    is_assignment(text) && doubt_of(text).is_none() && (is_own || is_one_of(name, &TEXT_VARIABLES))
+    is_assignment(text) && doubt_of(text).is_none() && (is_own_variable(name) || is_one_of(name, &TEXT_VARIABLES))
+}
+
+/// Whether the name is one of a variable of the line itself, which no program reads.
+pub(super) fn is_own_variable(name: &[u8]) -> bool {
+    let is_name = name.iter().all(|byte| byte.is_ascii_alphanumeric() || *byte == b'_')
+        && name.first().is_some_and(|first| !first.is_ascii_digit());
+    let has_own_name = name.len() <= OWN_NAME_LENGTH || name.iter().any(u8::is_ascii_lowercase);
+
+    is_name && has_own_name && !is_one_of(name, &ZSH_VARIABLES)
 }
 
 /// Why the assignment `NAME=value` leaves the command after it unknown.

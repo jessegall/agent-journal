@@ -200,6 +200,14 @@ final class FrontDoorTest extends EngineTestCase
         $this->assertStringNotContainsString('/file-changes', $settings);
     }
 
+    public function test_the_door_for_machines_at_home_closes_by_its_switch_and_asks_no_php(): void
+    {
+        $settings = File::get(base_path(self::MACHINES));
+
+        $this->assertStringContainsString("@closed vars {file./network/machines} off\n\trespond @closed 404", $settings);
+        $this->assertStringNotContainsString('forward_auth', $settings);
+    }
+
     public function test_the_home_network_gets_the_pages_alone_and_only_while_the_switch_is_on(): void
     {
         $door = self::blockOf('https://', File::get(base_path(self::HOME_NETWORK)));

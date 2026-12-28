@@ -6,9 +6,7 @@ use std::sync::{Arc, LazyLock, PoisonError, RwLock};
 use std::time::{Duration, Instant};
 
 use laravel::{db, str};
-use shell::{
-    Action, Actions, Dialect, LearnedShapes, LineClassification, Outcome, Rules, ShellLine, WrappedSegment, Wrapping,
-};
+use shell::{Action, Actions, Dialect, LearnedShapes, LineClassification, Rules, ShellLine, WrappedSegment, Wrapping};
 
 use crate::databases::SHELL;
 use crate::endings::ends_unnamed_programs;
@@ -82,8 +80,7 @@ pub fn answer_to(command: &str, learned: &LearnedShapes, running: Running) -> Op
     // A command nobody knows yet runs; its agent is asked afterwards what it does.
     let does = learned.complete(&line, rules.classify(&line));
 
-    // Nothing is proven about a line that cannot be split.
-    let is_read_only = line.outcome == Outcome::Complete && does.is_read_only();
+    let is_read_only = rules.proves_reading(&line, &does, Dialect::Bash);
     let mut answer = RunningLine { is_read_only, ..RunningLine::default() };
 
     if running.takes_rewritten_lines {

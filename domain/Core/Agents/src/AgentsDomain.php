@@ -31,6 +31,7 @@ use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Settings\SettingDeclaration;
 use App\Engine\Shell\Events\BackgroundProcessEnded;
 use App\Engine\Shell\Events\ProcessLineMeasured;
+use App\Engine\Shell\Events\ShellClassificationCreated;
 use App\Enums\Icon;
 use App\Events\ActorRetired;
 use Domain\Core\Agents\Commands\AnswerWaitingMessages\AnswerWaitingMessagesCommand;
@@ -113,6 +114,7 @@ use Domain\Core\Agents\Listeners\RecordCopySize;
 use Domain\Core\Agents\Listeners\RecordNativeAgentMessage;
 use Domain\Core\Agents\Listeners\RecordReceivedInstruction;
 use Domain\Core\Agents\Listeners\RecordUsageReport;
+use Domain\Core\Agents\Listeners\RenewQuestionedCards;
 use Domain\Core\Agents\Listeners\ReplyAfterCommandsEnded;
 use Domain\Core\Agents\Listeners\ReplyAfterPreparation;
 use Domain\Core\Agents\Mcp\Tools\AwaitProcessTool;
@@ -360,6 +362,7 @@ final readonly class AgentsDomain implements Domain
             HealthAlertShown::class => [NoticeHealthAlert::class],
             RecordShared::class => [NoticeSharedRecord::class],
             RecordTransferred::class => [NoticeSharedRecord::class],
+            ShellClassificationCreated::class => [RenewQuestionedCards::class],
         ];
     }
 

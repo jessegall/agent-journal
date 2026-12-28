@@ -10,7 +10,9 @@ use App\Engine\Domains\ListQuery;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Records\RecordReference;
 use App\Enums\Icon;
+use App\Http\Attributes\DataResolver;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageActionSetData;
@@ -23,7 +25,8 @@ use App\Http\Layouts\ListPageLayout;
 use Domain\Projects\Contracts\ProjectRecords;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Enums\TaskStatus;
-use Domain\Tasks\Events\TaskEvent;
+use Domain\Tasks\Events\TaskLogEvent;
+use Domain\Tasks\Events\TaskRecordEvent;
 use Domain\Tasks\Http\Filters\TaskListFilter;
 use Domain\Tasks\Http\NewTaskForm;
 use Domain\Tasks\Http\UnknownProjectReader;
@@ -80,6 +83,13 @@ abstract class TasksPageLayout extends ListPageLayout
 
     #[Hidden, FromContainer(UnknownProjectReader::class)]
     public UnknownProjectReader $unknownProjects;
+
+    /**
+     * The first started tasks with their last log line, once they were read.
+     *
+     * @var Collection<int, Task>
+     */
+    private Collection $fetchedStarted;
 
     /**
      * The heading of the tasks page.
@@ -286,7 +296,27 @@ abstract class TasksPageLayout extends ListPageLayout
             return parent::landingReloadSignals();
         }
 
-        return [TaskEvent::class];
+        return [TaskRecordEvent::class];
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * The last line of a log changes only the tasks that show it, those that were started.
+     */
+    #[Override]
+    final protected function landingReloadEvents(): array
+    {
+        if ($this->chosenOwners()->isDefined()) {
+            return parent::landingReloadEvents();
+        }
+
+        $started = $this->startedWithLastLog()
+            ->map(static fn (Task $task): RecordReference => RecordReference::to(Task::class, $task->id))
+            ->values()
+            ->all();
+
+        return [...parent::landingReloadEvents(), ...DataResolver::broadcastNamesAt([TaskLogEvent::class], $started)];
     }
 
     /**
@@ -382,9 +412,7 @@ abstract class TasksPageLayout extends ListPageLayout
      */
     private function startedWithLastLog(): Collection
     {
-        $started = $this->firstWith(TaskStatus::Started);
-
-        return $started->load('lastLog');
+        return $this->fetchedStarted ??= $this->firstWith(TaskStatus::Started)->load('lastLog');
     }
 
     /**

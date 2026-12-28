@@ -12,7 +12,6 @@ use App\Engine\Docker\Dto\DockerImage;
 use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Docker\Dto\Mount;
 use App\Engine\Docker\Dto\ShortLivedContainer;
-use App\Engine\Docker\Enums\ContainerPurpose;
 use App\Engine\Options\Option;
 use Domain\Integrations\Dto\CloneAttempt;
 use Domain\Integrations\Dto\PushAttempt;
@@ -80,6 +79,7 @@ final readonly class RepositoryCopier
     public function startPush(PushAttempt $attempt): string
     {
         $login = $this->loginWith($attempt->loginToken, 'integrations.publications.credentials');
+
         $environment = $login
             ->with('MODE', 'push')
             ->with('GIT_HOST', self::addressOf($attempt->host))
@@ -122,11 +122,12 @@ final readonly class RepositoryCopier
      */
     public function resultOf(string $containerId): int
     {
-        $exitCode = $this->docker->waitForExit($containerId, self::SECONDS_LIMIT);
-
-        $this->docker->removeContainer($containerId);
-
-        return $exitCode;
+        try {
+            return $this->docker->waitForExit($containerId, self::SECONDS_LIMIT);
+        } finally {
+            // Also one that ran out of time, as it would keep the volume of the project in use.
+            $this->docker->removeContainer($containerId);
+        }
     }
 
     /**
@@ -166,7 +167,7 @@ final readonly class RepositoryCopier
             mounts: [$mount],
         );
 
-        return $this->docker->startContainer($start->withPurpose(ContainerPurpose::Task))->id;
+        return $this->docker->startContainer($start->asTemporary())->id;
     }
 
     /**

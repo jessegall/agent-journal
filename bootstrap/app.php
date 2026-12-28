@@ -17,6 +17,7 @@ use App\Http\Middleware\SecurityHeaderMiddleware;
 use App\Http\Middleware\ServedRequestRecorder;
 use App\Http\Middleware\StartSession;
 use App\Http\Responses\FieldLabeller;
+use App\Http\Responses\DriverFailureResponder;
 use App\Http\Responses\NotFoundResponder;
 use App\Http\Responses\RefusalResponder;
 use Illuminate\Foundation\Application;
@@ -90,6 +91,11 @@ return Application::configure(basePath: dirname(__DIR__))
         // A page that is not there shows the not-found page; a program keeps the plain answer.
         $exceptions->render(static fn (NotFoundHttpException $notFound, Request $request) => Option::plainValueOf(
             app(NotFoundResponder::class)->responseTo($notFound, $request),
+        ));
+
+        // An agent reads one line in place of the trace a browser shows in development.
+        $exceptions->render(static fn (Throwable $failure, Request $request) => Option::plainValueOf(
+            app(DriverFailureResponder::class)->responseTo($failure, $request),
         ));
     })
     ->create();

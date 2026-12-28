@@ -15,6 +15,38 @@ final class MachineWindowScriptTest extends EngineTestCase
 {
     public function test_the_window_starts_a_worker_and_shows_its_last_status_before_leaving(): void
     {
+        $folder = $this->machineFolder();
+
+        $result = Process::path($folder)->run(['sh', $folder.'/window.sh', $folder.'/machine.json']);
+
+        $this->assertSame(0, $result->exitCode(), $result->errorOutput());
+        $this->assertStringContainsString('Laptop 2 · Online', $result->output());
+        $this->assertStringContainsString('Ada · Running', $result->output());
+        $this->assertDirectoryDoesNotExist($folder.'/window');
+    }
+
+    public function test_a_lock_a_window_left_half_made_is_taken_over_once_it_is_a_minute_old(): void
+    {
+        $folder = $this->machineFolder();
+        $command = ['sh', $folder.'/window.sh', $folder.'/machine.json'];
+
+        File::ensureDirectoryExists($folder.'/window');
+
+        $this->assertSame(1, Process::path($folder)->run($command)->exitCode());
+
+        touch($folder.'/window', now()->subMinutes(3)->getTimestamp());
+
+        $result = Process::path($folder)->run($command);
+
+        $this->assertSame(0, $result->exitCode(), $result->errorOutput());
+        $this->assertStringContainsString('Laptop 2 · Online', $result->output());
+    }
+
+    /**
+     * The folder of a connected machine, with the window and a worker that says how it stands.
+     */
+    private function machineFolder(): string
+    {
         $folder = sys_get_temp_dir().'/machine-window-'.Str::random(8);
 
         File::ensureDirectoryExists($folder.'/state');
@@ -34,11 +66,6 @@ final class MachineWindowScriptTest extends EngineTestCase
 
         File::put($folder.'/connect-worker.sh', $worker);
 
-        $result = Process::path($folder)->run(['sh', $folder.'/window.sh', $folder.'/machine.json']);
-
-        $this->assertSame(0, $result->exitCode(), $result->errorOutput());
-        $this->assertStringContainsString('Laptop 2 · Online', $result->output());
-        $this->assertStringContainsString('Ada · Running', $result->output());
-        $this->assertDirectoryDoesNotExist($folder.'/window');
+        return $folder;
     }
 }

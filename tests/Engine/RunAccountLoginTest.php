@@ -158,6 +158,21 @@ final class RunAccountLoginTest extends EngineTestCase
         $this->assertSame(__('core.engine.drivers.accounts.jobs.run_login.failed'), $login->failure->get());
     }
 
+    public function test_a_login_whose_watch_breaks_off_leaves_no_container_that_waits_for_a_code(): void
+    {
+        $this->accountsRoot();
+
+        $docker = new SeenDocker();
+        $login = $this->startedLogin(new CodexAccountProvider());
+
+        $this->app->instance(DockerService::class, $docker);
+
+        new WatchAccountLogin($login->id, 'container-1', now()->addMinutes(15)->getTimestamp())->failed();
+
+        $this->assertSame(['container-1'], $docker->removedContainers);
+        $this->assertSame(AccountLoginStatus::Failed, $login->refresh()->status);
+    }
+
     public function test_a_login_job_runs_long_enough_to_build_an_image(): void
     {
         $this->assertSame(1800, new RunAccountLogin('login')->timeout);

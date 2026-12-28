@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Messages;
 
+use App\Engine\States\HookRoom;
 use Domain\Core\Agents\Dto\FileText;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Illuminate\Support\Str;
@@ -23,6 +24,22 @@ final readonly class MessageRoom
      * The most characters of what the files of one message hold.
      */
     private const int FILES_LENGTH = 3_000;
+
+    /**
+     * @param  HookRoom  $answer  what is left of the answer for all messages together
+     */
+    public function __construct(private HookRoom $answer = new HookRoom()) {}
+
+    /**
+     * The first of the messages that fit in what is left of the answer.
+     *
+     * @param  array<string, string>  $texts
+     * @return array<string, string>
+     */
+    public function fitting(array $texts): array
+    {
+        return $this->answer->fitting($texts);
+    }
 
     /**
      * The words of the message, or their start with how to read the rest.

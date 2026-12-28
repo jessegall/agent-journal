@@ -86,8 +86,13 @@ final class ToolLinesState extends ActorState implements ToolTextSource
     #[Hook(HookType::StopRequested)]
     public function onStopRequested(HookCall $call): Generator
     {
-        if ($call->canHoldStop && ! $this->isFinished()) {
-            $lines = new HookRoom()->fitting($this->lines);
+        if (! $call->canHoldStop) {
+            return;
+        }
+
+        $lines = $call->room->fitting($this->lines);
+
+        if ($lines !== []) {
             $reason = StateResponse::refuseStop(implode("\n\n", $lines));
 
             yield $reason;
@@ -104,7 +109,7 @@ final class ToolLinesState extends ActorState implements ToolTextSource
     #[Hook(HookType::PromptSubmitted)]
     public function onPromptSubmitted(HookCall $call): Generator
     {
-        $lines = new HookRoom()->fitting($this->lines);
+        $lines = $call->room->fitting($this->lines);
 
         foreach ($lines as $line) {
             yield new ContextLine($line);

@@ -28,6 +28,20 @@ final class ConnectMachineControllerTest extends EngineTestCase
         $this->postJson('/machines/connect', $input)->assertGone();
     }
 
+    public function test_a_machine_connects_while_another_from_the_same_address_reports(): void
+    {
+        $this->actor();
+        $input = $this->input($this->offerMachine()->oneTimeCode()->get());
+        $this->signOut();
+        $this->withExceptionHandling();
+
+        foreach (range(1, 12) as $report) {
+            $this->postJson('/machines/next', ['number' => $report])->assertUnprocessable();
+        }
+
+        $this->postJson('/machines/connect', $input)->assertCreated();
+    }
+
     public function test_guessed_and_expired_lines_receive_the_same_answer(): void
     {
         $this->actor();

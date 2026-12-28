@@ -1,5 +1,4 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../wayfinder'
-import network from './network'
 /**
 * @see \Domain\Terminals\Http\Controllers\OfferMachineController::__invoke
 * @route '/settings/machines/line'
@@ -128,7 +127,6 @@ const machines = {
     offer: Object.assign(offer, offer),
     connect: Object.assign(connect, connect),
     next: Object.assign(next, next),
-    network: Object.assign(network, network),
     snapshots: Object.assign(snapshots, snapshots),
 }
 

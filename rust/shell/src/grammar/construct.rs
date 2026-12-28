@@ -28,6 +28,11 @@ impl Construct {
     }
 }
 
+/// Whether the word ends the commands before it inside a loop or a conditional.
+pub(super) fn ends_inner_list(word: &[u8]) -> bool {
+    matches!(word, b"do" | b"done" | b"then" | b"elif" | b"else" | b"fi")
+}
+
 /// Whether the word ends a loop, a conditional or a case.
 pub(super) fn is_closer(word: &[u8]) -> bool {
     matches!(word, b"done" | b"fi" | b"esac")

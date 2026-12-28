@@ -55,11 +55,7 @@ final class ElsewhereMessagesState extends NewMessagesState
     #[Hook(HookType::ToolFinished)]
     public function onToolFinished(HookCall $call): Generator
     {
-        $messageIds = $this->pendingIds();
-
-        if ($messageIds !== []) {
-            $written = $this->written($messageIds);
-
+        foreach ($this->written($call->room) as $written) {
             yield new ContextLine(self::textAfter(__('agents.prompts.message_elsewhere'), $written));
             yield new OnDelivery(fn (): Generator => $this->handOver($written->versions));
         }

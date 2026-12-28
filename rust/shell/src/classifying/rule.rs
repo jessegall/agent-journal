@@ -214,6 +214,9 @@ pub(super) struct WrapperRule {
     /// Whether it runs `echo` when no program is named, and adds arguments the line does not show, as `xargs` does.
     #[serde(default)]
     pub runs_echo_without_command: bool,
+    /// Whether it only names the program with `-v` or `-V`, and then runs nothing, as `command` does.
+    #[serde(default)]
+    pub names_program: bool,
     /// The words after its own name that make it one, such as `exec`.
     #[serde(default)]
     pub subcommands: Vec<String>,

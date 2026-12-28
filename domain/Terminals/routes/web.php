@@ -6,7 +6,6 @@ use App\Http\Middleware\ActAsDriverRun;
 use App\Http\Middleware\PolledRoute;
 use App\Http\Support\MachineRoute;
 use App\Http\Support\SensitiveRoute;
-use Domain\Terminals\Http\Controllers\CheckMachineNetworkController;
 use Domain\Terminals\Http\Controllers\ChooseSettingsMenuController;
 use Domain\Terminals\Http\Controllers\ChooseStartMenuController;
 use Domain\Terminals\Http\Controllers\ChooseTransferMenuController;
@@ -45,27 +44,22 @@ use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/settings/machines/line', OfferMachineController::class)
-    ->middleware(['auth', 'throttle:10,1'])
+    ->middleware(['auth', 'throttle:10,1,machines-line'])
     ->defaults(SensitiveRoute::DEFAULT, true)
     ->name('machines.offer');
 
 Route::post('/machines/connect', ConnectMachineController::class)
     ->withoutMiddleware(['auth', PreventRequestForgery::class, ...MachineRoute::BROWSER_MIDDLEWARE])
-    ->middleware(['throttle:10,1', 'cache.headers:no_store'])
+    ->middleware(['throttle:10,1,machines-connect', 'cache.headers:no_store'])
     ->defaults(SensitiveRoute::DEFAULT, true)
     ->name('machines.connect');
 
 Route::post('/machines/next', ReportMachineController::class)
     ->withoutMiddleware(['auth', PreventRequestForgery::class, ...MachineRoute::BROWSER_MIDDLEWARE])
-    ->middleware(['throttle:240,1', 'cache.headers:no_store'])
+    ->middleware(['throttle:240,1,machines-next', 'cache.headers:no_store'])
     ->defaults(SensitiveRoute::DEFAULT, true)
     ->defaults(PolledRoute::DEFAULT, PolledRoute::BY_TERMINAL)
     ->name('machines.next');
-
-Route::get('/machines/network/check', CheckMachineNetworkController::class)
-    ->withoutMiddleware(['auth', PreventRequestForgery::class, ...MachineRoute::BROWSER_MIDDLEWARE])
-    ->middleware('cache.headers:no_store')
-    ->name('machines.network.check');
 
 // The journal command on the user's machine calls these with its linked folder's key, never with a session. The key is
 // checked before any count; a folder reads screens 120 times a minute and sends 60 other requests, counted apart.

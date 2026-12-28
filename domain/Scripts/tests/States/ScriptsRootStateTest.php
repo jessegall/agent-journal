@@ -159,7 +159,7 @@ final class ScriptsRootStateTest extends EngineTestCase
         $this->assertNotContains(self::HOW_IT_WORKS, $this->bodiesWrittenBy($inbox->id, $member->actorId()));
     }
 
-    public function test_a_script_of_an_agent_does_nothing_for_others_until_a_user_approves_that_very_version(): void
+    public function test_a_script_of_an_agent_runs_for_others_only_in_the_version_a_user_approved(): void
     {
         $user = $this->actor();
         $agent = $this->agentActor();
@@ -191,7 +191,17 @@ final class ScriptsRootStateTest extends EngineTestCase
 
         $this->domain(InboxesApi::class)->send($inbox->id, self::TASK_TITLE);
 
-        $this->assertSame([self::HOW_IT_WORKS], $this->bodiesWrittenBy($inbox->id, JournalActor::ID));
+        // No agent takes an approved script away from others by changing it.
+        $approvedTwice = [self::HOW_IT_WORKS, self::HOW_IT_WORKS];
+
+        $this->assertSame($approvedTwice, $this->bodiesWrittenBy($inbox->id, JournalActor::ID));
+
+        $this->dispatch($approval);
+        $this->domain(InboxesApi::class)->send($inbox->id, self::TASK_TITLE);
+
+        $changedText = str_replace('Tasks go', 'All tasks go', self::HOW_IT_WORKS);
+
+        $this->assertSame([$changedText, ...$approvedTwice], $this->bodiesWrittenBy($inbox->id, JournalActor::ID));
     }
 
     public function test_a_script_for_agents_never_sends_a_user_a_notice(): void

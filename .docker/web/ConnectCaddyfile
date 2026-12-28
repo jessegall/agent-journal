@@ -4,9 +4,6 @@
 }
 
 (machine_routes) {
-	forward_auth web:54700 {
-		uri /machines/network/check
-	}
 	reverse_proxy web:54700
 }
 
@@ -17,6 +14,10 @@ https://:54719 {
 	request_body {
 		max_size 8MiB
 	}
+
+	# The setting closes this port at once; the host stops this service a moment later.
+	@closed vars {file./network/machines} off
+	respond @closed 404
 
 	@bootstrap {
 		remote_ip private_ranges

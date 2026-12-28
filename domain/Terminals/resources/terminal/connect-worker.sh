@@ -45,6 +45,7 @@ report() {
 
 claim_worker() {
     local lock=$1
+    remove_unowned_lock "$lock"
     if ! mkdir "$lock" 2> /dev/null; then
         [ -s "$lock/pid" ] || return 1
         machine_process_pid "$lock/pid" > /dev/null && return 1
