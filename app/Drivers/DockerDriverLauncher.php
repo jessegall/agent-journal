@@ -39,7 +39,6 @@ use App\Engine\Projects\WorkingFolderReader;
 use App\Engine\Sessions\DriverImageResolver;
 use App\Engine\Shell\Contracts\ProcessReader;
 use App\Engine\Shell\Resources\ProcessResource;
-use Carbon\CarbonImmutable;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Filesystem\Filesystem;
@@ -74,6 +73,11 @@ final readonly class DockerDriverLauncher implements DriverLauncher
     private const string IMAGE_LABEL = 'journal.image';
 
     private const int STOP_GRACE_SECONDS = 5;
+
+    /**
+     * How many programs keep a container open: the first one of Docker, and the one that sleeps.
+     */
+    private const int KEEPING_OPEN = 2;
 
     /**
      * The same, with the driver in a pseudo-terminal of its own session, so it runs as it does for a user.
@@ -141,16 +145,15 @@ final readonly class DockerDriverLauncher implements DriverLauncher
     }
 
     /**
-     * When the actor's running agent container started; none when it has none.
+     * {@inheritDoc}
      */
     #[Override]
-    public function agentContainerStartedAt(string $actorId): Option
+    public function isAgentContainerAtWork(string $actorId): bool
     {
-        $name = new AgentContainer($actorId)->name();
-        $container = $this->docker->inspectNamed($name);
-        $running = $container->filter(static fn (ContainerInspection $found): bool => $found->isRunning());
-
-        return $running->map(static fn (ContainerInspection $found): CarbonImmutable => $found->startedAt());
+        return $this->docker->inspectNamed(new AgentContainer($actorId)->name())
+            ->filter(static fn (ContainerInspection $found): bool => $found->isRunning())
+            ->filter(fn (ContainerInspection $found): bool => $this->docker->programCountOf($found->id) > self::KEEPING_OPEN)
+            ->isDefined();
     }
 
     /**

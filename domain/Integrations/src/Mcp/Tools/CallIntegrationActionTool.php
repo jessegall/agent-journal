@@ -4,16 +4,25 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Mcp\Tools;
 
+use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Engine\Drivers\Attributes\SensitiveTool;
-use App\Mcp\CommandTool;
+use App\Mcp\JournalTool;
+use App\Mcp\ToolRefusalReporter;
+use Domain\Integrations\Actions\ActionCaller;
 use Domain\Integrations\Actions\OfferedActionReader;
-use Domain\Integrations\Commands\CallIntegrationAction\CallIntegrationActionCommand;
+use Domain\Integrations\Data\CallIntegrationActionData;
 use Domain\Integrations\Dto\ActionCallResult;
+use Domain\Integrations\Exceptions\ActionRefused;
 use Domain\Integrations\Resources\IntegrationChangeResource;
 use Domain\Integrations\Support\InstallationAddress;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
+use Illuminate\Validation\ValidationException;
+use Laravel\Mcp\Request;
+use Laravel\Mcp\Response;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
+use Laravel\Mcp\Support\ValidationMessages;
 use Override;
 
 /**
@@ -22,10 +31,8 @@ use Override;
 #[SensitiveTool]
 #[Name(OfferedActionReader::TOOL)]
 #[Description('integrations.mcp.tools.call_action.description')]
-final class CallIntegrationActionTool extends CommandTool
+final class CallIntegrationActionTool extends JournalTool
 {
-    protected string $command = CallIntegrationActionCommand::class;
-
     public function __construct(private readonly InstallationAddress $address) {}
 
     /**
@@ -44,15 +51,41 @@ final class CallIntegrationActionTool extends CommandTool
     }
 
     /**
-     * {@inheritDoc}
+     * What the service answered, or where its owner decides about the change; a refusal says why.
      */
-    #[Override]
-    protected function outputOf(mixed $result): mixed
-    {
-        if (! $result instanceof ActionCallResult) {
-            return parent::outputOf($result);
-        }
+    public function handle(
+        Request $request,
+        ActionCaller $actions,
+        CurrentActor $actor,
+        ToolRefusalReporter $refusals,
+    ): Response {
+        try {
+            $data = CallIntegrationActionData::validateAndCreate($request->all());
 
+            return self::textResponseOf($this->outputOf($actions->call($data, $actor->actor())));
+        } catch (DomainRefusal $refusal) {
+            $refusals->report($this, $refusal->getMessage());
+
+            return Response::error($refusal->messageForAgent());
+        } catch (ValidationException $failure) {
+            $reason = ValidationMessages::from($failure);
+
+            $refusals->report($this, $reason);
+
+            return Response::error($reason);
+        }
+    }
+
+    /**
+     * What the agent reads of the result.
+     *
+     * @param  ActionCallResult  $result
+     * @return array<string, mixed>
+     *
+     * @throws ActionRefused
+     */
+    private function outputOf(ActionCallResult $result): array
+    {
         foreach ($result->refusal as $refusal) {
             throw $refusal;
         }

@@ -330,13 +330,15 @@ final class WorkReportsState extends ActorState implements ToolTextSource
      */
     private function readingOf(array $versions): array
     {
-        if ($versions === []) {
+        $read = array_intersect_key($versions, $this->replies);
+
+        if ($read === []) {
             return [];
         }
 
-        $inboxIds = array_values(array_unique(array_intersect_key($this->replies, $versions)));
+        $inboxIds = array_values(array_unique(array_intersect_key($this->replies, $read)));
 
-        return [new ReadShownMessagesCommand($inboxIds, $versions)];
+        return [new ReadShownMessagesCommand($inboxIds, $read)];
     }
 
     /**

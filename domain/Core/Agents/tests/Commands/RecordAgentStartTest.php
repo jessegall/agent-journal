@@ -6,8 +6,10 @@ namespace Domain\Core\Agents\Tests\Commands;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Enums\StartStep;
+use App\Engine\Options\Some;
 use Domain\Core\Agents\Commands\RecordAgentStart\RecordAgentStartCommand;
 use Domain\Core\Agents\Data\StartFailureData;
+use Domain\Core\Agents\Data\StartProgressData;
 use Domain\Core\Agents\Dto\StartObservation;
 use Domain\Core\Agents\Enums\AgentStartStatus;
 use Domain\Core\Agents\Enums\StartStepStatus;
@@ -88,6 +90,17 @@ final class RecordAgentStartTest extends EngineTestCase
         $this->assertSame([StartStep::CopyProject], $this->start()->stepsThatAre(StartStepStatus::Running));
     }
 
+    public function test_a_start_that_waits_for_a_folder_says_who_works_there_until_it_goes_on(): void
+    {
+        $this->record(StartObservation::running([StartStep::WaitForFolder], holderName: new Some('Ada')));
+
+        $this->assertSame(__('agents.starts.doing.folder_held', ['name' => 'Ada']), $this->lineOfStart());
+
+        $this->record(StartObservation::running([StartStep::StartDriver]));
+
+        $this->assertSame(__('agents.starts.doing.driver'), $this->lineOfStart());
+    }
+
     public function test_seeing_the_same_again_changes_nothing(): void
     {
         $this->recordEvents();
@@ -148,6 +161,14 @@ final class RecordAgentStartTest extends EngineTestCase
     private function record(StartObservation $observation): void
     {
         $this->dispatch(new RecordAgentStartCommand($this->agent->actorId(), $this->inboxId, $observation));
+    }
+
+    /**
+     * What the chat says the start does now.
+     */
+    private function lineOfStart(): string
+    {
+        return StartProgressData::lineOf($this->start()->status, $this->start()->steps->items());
     }
 
     /**

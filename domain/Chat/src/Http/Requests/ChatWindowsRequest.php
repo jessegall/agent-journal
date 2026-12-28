@@ -7,9 +7,11 @@ namespace Domain\Chat\Http\Requests;
 use App\Engine\Options\Option;
 use App\Http\Requests\TabRequest;
 use Domain\Chat\Data\ChatEntryListData;
+use Domain\Chat\Data\FloatingDockItemsPropsData;
 use Domain\Chat\Data\OpenChatsPropsData;
 use Domain\Chat\Entries\ChatChangeCursor;
 use Domain\Chat\Entries\ChatEntryCursor;
+use Domain\Chat\Models\DockItem;
 use Illuminate\Container\Attributes\Scoped;
 use Override;
 
@@ -49,6 +51,18 @@ final class ChatWindowsRequest extends TabRequest
         $requested = $this->requestedWithin(OpenChatsPropsData::CONVERSATIONS);
 
         return array_slice($requested, 0, OpenChatsPropsData::LIMIT, true);
+    }
+
+    /**
+     * The ids of the docked items the tab shows as windows, as many as a dock holds open.
+     *
+     * @return list<string>
+     */
+    public function floatingItemIds(): array
+    {
+        $itemIds = array_keys($this->requestedWithin(FloatingDockItemsPropsData::ITEMS));
+
+        return array_slice($itemIds, 0, DockItem::OPEN_CARD_LIMIT);
     }
 
     /**

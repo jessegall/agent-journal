@@ -198,6 +198,11 @@ final class SeenDocker implements DockerService
     public array $removedContainers = [];
 
     /**
+     * How many programs run in each container; the two that keep it open when nothing works there.
+     */
+    public int $programCount = 2;
+
+    /**
      * Each exec made, by the container it runs in.
      *
      * @var list<array{containerId: string, start: ExecStart}>
@@ -683,6 +688,15 @@ final class SeenDocker implements DockerService
     public function execState(string $execId): ExecState
     {
         throw self::notMade(__FUNCTION__);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function programCountOf(string $containerId): int
+    {
+        return $this->programCount;
     }
 
     /**

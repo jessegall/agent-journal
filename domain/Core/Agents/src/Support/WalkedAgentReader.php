@@ -78,6 +78,17 @@ final class WalkedAgentReader
     }
 
     /**
+     * The run, also when it ended by now.
+     *
+     * @param  string  $runId
+     * @return Option<DriverRunContract>
+     */
+    public function runOf(string $runId): Option
+    {
+        return $this->store->findFirst(DriverRunFilters::all()->only($runId));
+    }
+
+    /**
      * The open run of the actor; none while it has none.
      *
      * @param  string  $actorId

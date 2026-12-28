@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Support;
 
+use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Drivers\CleanUp\Contracts\AgentCopySource;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -17,7 +18,11 @@ use Override;
  */
 final readonly class WorktreeCopySource implements AgentCopySource
 {
-    public function __construct(private Dispatcher $jobs, private StorageContentsReader $reader) {}
+    public function __construct(
+        private Dispatcher $jobs,
+        private StorageContentsReader $reader,
+        private CommandBus $commands,
+    ) {}
 
     /**
      * {@inheritDoc}
@@ -34,6 +39,6 @@ final readonly class WorktreeCopySource implements AgentCopySource
             return new None();
         }
 
-        return new Some(new WorktreeCopy($this->jobs, $this->reader, $checkouts));
+        return new Some(new WorktreeCopy($this->jobs, $this->reader, $this->commands, $checkouts));
     }
 }

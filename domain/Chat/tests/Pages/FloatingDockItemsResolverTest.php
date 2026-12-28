@@ -4,12 +4,17 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Pages;
 
+use App\Engine\Records\RecordReference;
+use App\Http\Attributes\DataResolver;
 use Domain\Chat\Commands\UndockItem\UndockItemCommand;
 use Domain\Chat\Data\UndockItemData;
+use Domain\Chat\Events\DockItemEvent;
 use Domain\Chat\Http\Resolvers\FloatingDockItemsResolver;
+use Domain\Chat\Support\RecordCardRegistry;
+use Domain\Chat\Tests\Support\OpensChatWindows;
 use Domain\Chat\Tests\Support\SeedsDockItems;
+use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
-use Illuminate\Http\Request;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
@@ -17,6 +22,7 @@ use Tests\Support\EngineTestCase;
 #[TestSubject(FloatingDockItemsResolver::class)]
 final class FloatingDockItemsResolverTest extends EngineTestCase
 {
+    use OpensChatWindows;
     use SeedsDockItems;
     use SeedsInbox;
 
@@ -29,14 +35,52 @@ final class FloatingDockItemsResolverTest extends EngineTestCase
         $this->dispatch(new UndockItemCommand($inboxId, $closed->id, UndockItemData::new(1)));
 
         $strangerItemId = $this->strangerDockItem();
-        $named = implode(',', [$shown->id, $closed->id, $strangerItemId]);
-
-        $request = Request::create('/tasks', 'GET', server: ['HTTP_X_FLOATING_DOCK_ITEMS' => $named]);
-        $items = $this->app->make(FloatingDockItemsResolver::class, ['request' => $request])->resolve();
+        $names = array_map(
+            static fn (string $itemId): string => "floatingDockItems.{$itemId}",
+            [$shown->id, $closed->id, $strangerItemId],
+        );
 
         $this->get('/tasks')->assertInertia(fn (AssertableInertia $page) => $page->missing('floatingDockItems'));
 
-        $this->assertSame([$shown->id], array_column($items, 'key'));
+        $response = $this->tabValues(implode(',', $names));
+        $items = $response['props']['floatingDockItems'];
+
+        $this->assertSame($shown->id, $items[$shown->id]['key']);
+        $this->assertSame([null, null], [$items[$closed->id], $items[$strangerItemId]]);
+    }
+
+    public function test_a_card_that_floats_is_read_again_for_its_dock_and_its_own_record_alone(): void
+    {
+        $inboxId = $this->dockChat();
+        $item = $this->dockBookmark($inboxId);
+        $name = "floatingDockItems.{$item->id}";
+
+        $live = $this->tabValues($name)['liveProps'];
+        $dock = DataResolver::broadcastNameAt(DockItemEvent::class, RecordReference::to(Inbox::class, $inboxId));
+        $ofRecord = $this->app->make(RecordCardRegistry::class)->eventsOf([RecordReference::fromText($item->record)]);
+
+        $this->assertSame([$name], array_keys($live));
+        $this->assertNotSame([], $ofRecord);
+        $this->assertEqualsCanonicalizing([$dock, ...$ofRecord], $this->namesIn($live[$name]));
+    }
+
+    /**
+     * The names of the events a live value listens for.
+     *
+     * @param  array<array-key, mixed>  $live
+     * @return list<string>
+     */
+    private function namesIn(array $live): array
+    {
+        $names = [];
+
+        array_walk_recursive($live, static function (mixed $value) use (&$names): void {
+            if (is_string($value) && str_starts_with($value, '.')) {
+                $names[] = $value;
+            }
+        });
+
+        return $names;
     }
 
     /**

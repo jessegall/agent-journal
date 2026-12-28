@@ -5,7 +5,8 @@ declare(strict_types=1);
 namespace Tests\Engine\Health\Gauges;
 
 use App\Engine\Health\Gauges\FailedJobGauge;
-use Illuminate\Queue\Failed\FailedJobProviderInterface;
+use Illuminate\Support\Str;
+use RuntimeException;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
@@ -14,11 +15,16 @@ final class FailedJobGaugeTest extends EngineTestCase
 {
     public function test_it_counts_the_failed_jobs_of_the_last_hour_by_their_class_and_shows_nothing_they_hold(): void
     {
-        $this->mock(FailedJobProviderInterface::class)->shouldReceive('all')->andReturn([
-            ...array_fill(0, 6, $this->failed('App\\Jobs\\SendMail', now()->subMinutes(5)->toDateTimeString())),
-            $this->failed('App\\Jobs\\MakeBackup', now()->subMinutes(5)->toDateTimeString()),
-            $this->failed('App\\Jobs\\MakeBackup', now()->subHours(2)->toDateTimeString()),
-        ]);
+        $this->travel(-2)->hours();
+        $this->failJob('App\\Jobs\\MakeBackup');
+
+        $this->travelBack();
+
+        foreach (range(1, 6) as $time) {
+            $this->failJob('App\\Jobs\\SendMail');
+        }
+
+        $this->failJob('App\\Jobs\\MakeBackup');
 
         $reading = $this->app->make(FailedJobGauge::class)->read()->get();
 
@@ -29,19 +35,24 @@ final class FailedJobGaugeTest extends EngineTestCase
         $this->assertStringNotContainsString('private', json_encode($reading, JSON_THROW_ON_ERROR));
     }
 
-    /**
-     * A failed job as the list of them holds it.
-     */
-    private function failed(string $class, string $failedAt): object
+    public function test_it_names_nothing_when_no_job_failed(): void
     {
-        return (object) [
-            'payload' => json_encode([
-                'displayName' => $class,
-                'data' => 'private words',
-            ], JSON_THROW_ON_ERROR),
-            'queue' => 'default',
-            'exception' => 'RuntimeException: private words in /app/file.php',
-            'failed_at' => $failedAt,
-        ];
+        $this->assertSame([], $this->app->make(FailedJobGauge::class)->read()->get()->causes);
+    }
+
+    /**
+     * Has a job fail the way a worker of any service writes it down.
+     */
+    private function failJob(string $class): void
+    {
+        $payload = json_encode([
+            'uuid' => (string) Str::uuid(),
+            'displayName' => $class,
+            'data' => 'private words',
+        ], JSON_THROW_ON_ERROR);
+
+        $failure = new RuntimeException('private words');
+
+        $this->app->make('queue.failer')->log('redis', 'default', $payload, $failure);
     }
 }

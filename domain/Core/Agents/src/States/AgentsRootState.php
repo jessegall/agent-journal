@@ -331,8 +331,14 @@ final class AgentsRootState extends ActorState implements ToolRuleSource
     #[ForActor('actorId')]
     public function onDriverRunStopRequested(DriverRunStopRequested $event): Generator
     {
-        if ($event->actorId === $this->actorId) {
-            yield $this->states->build(StoppedWorkState::class, ['subject' => $event->subject], $this->actorId);
+        if ($event->actorId !== $this->actorId) {
+            return;
+        }
+
+        yield $this->states->build(StoppedWorkState::class, ['subject' => $event->subject], $this->actorId);
+
+        // A run that ended by now has no turn left to stop, and nothing would end the state.
+        if ($this->runs->exists(DriverRunFilters::all()->only($event->runId)->open())) {
             yield $this->states->build(StopTurnState::class, ['runId' => $event->runId], $this->actorId);
         }
     }
@@ -772,7 +778,7 @@ final class AgentsRootState extends ActorState implements ToolRuleSource
      */
     private function holding(string $source, HeldNoticeData $notice): ActorState
     {
-        $values = ['heldNotices' => [$source => $notice->toArray()]];
+        $values = ['heldNotices' => [$source => $notice->heldNow()->toArray()]];
 
         return $this->states->build(HeldNoticesState::class, $values, $this->actorId);
     }

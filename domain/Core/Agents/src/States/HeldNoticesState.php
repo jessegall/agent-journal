@@ -245,12 +245,12 @@ final class HeldNoticesState extends ActorState implements ToolTextSource
     }
 
     /**
-     * The name of a notice in a rule: its source, with the version of the message it was written about, so a newer one
-     * from the same source stays held.
+     * The name of a notice in a rule: its source, with the version of the message it was written about and the time it was
+     * held, so a newer one from the same source stays held.
      */
     private static function keyOf(string $source, HeldNoticeData $notice): string
     {
-        return implode('@', [$source, ...$notice->version]);
+        return implode('@', [$source, ...$notice->version, ...$notice->heldId]);
     }
 
     /**

@@ -51,9 +51,9 @@ final readonly class ContainerRecordedLauncher implements DriverLauncher
     }
 
     #[Override]
-    public function agentContainerStartedAt(string $actorId): Option
+    public function isAgentContainerAtWork(string $actorId): bool
     {
-        return $this->containers->agentContainerStartedAt($actorId);
+        return $this->containers->isAgentContainerAtWork($actorId);
     }
 
     #[Override]

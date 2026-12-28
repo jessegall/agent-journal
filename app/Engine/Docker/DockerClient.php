@@ -599,6 +599,20 @@ final readonly class DockerClient implements TemporaryFolderSource
     }
 
     /**
+     * How many programs run in the container; none in one that is stopped or gone.
+     */
+    public function programCountOf(string $containerId): int
+    {
+        $response = $this->containers()->get("{$containerId}/top");
+
+        if ($response->notFound() || $response->conflict()) {
+            return 0;
+        }
+
+        return count($response->throw()->json('Processes', []));
+    }
+
+    /**
      * The container's current memory and CPU use.
      */
     public function containerUsage(string $containerId): ContainerUsageData

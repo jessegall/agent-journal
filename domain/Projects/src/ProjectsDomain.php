@@ -20,6 +20,7 @@ use Domain\Chat\ChatDomain;
 use Domain\Chat\Events\ChatStartedInProject;
 use Domain\Comments\CommentsDomain;
 use Domain\Core\Agents\AgentsDomain;
+use Domain\Core\Agents\Events\AgentDeleted;
 use Domain\Core\Agents\Events\NativeOccurrenceChanged;
 use Domain\Core\Inboxes\InboxesDomain;
 use Domain\Projects\Commands\AddProjectFolderAgent\AddProjectFolderAgentCommand;
@@ -47,6 +48,7 @@ use Domain\Projects\Commands\DeleteProjectStorage\DeleteProjectStorageCommand;
 use Domain\Projects\Commands\DeleteStorageLocks\DeleteStorageLocksCommand;
 use Domain\Projects\Commands\DeleteUnusedVolume\DeleteUnusedVolumeCommand;
 use Domain\Projects\Commands\DeleteUnusedVolumes\DeleteUnusedVolumesCommand;
+use Domain\Projects\Commands\EndDeletedAgentCheckouts\EndDeletedAgentCheckoutsCommand;
 use Domain\Projects\Commands\EndNativeCheckout\EndNativeCheckoutCommand;
 use Domain\Projects\Commands\EndProjectCheckout\EndProjectCheckoutCommand;
 use Domain\Projects\Commands\FinishBundleUpload\FinishBundleUploadCommand;
@@ -123,6 +125,7 @@ use Domain\Projects\Jobs\StopIdleProjectDocker;
 use Domain\Projects\Jobs\WorktreeMeasurement;
 use Domain\Projects\Listeners\CreateCheckoutOfNewAgent;
 use Domain\Projects\Listeners\DeleteStorageLockOfIdleActor;
+use Domain\Projects\Listeners\EndCheckoutsOfDeletedAgent;
 use Domain\Projects\Listeners\EndNativeCheckout;
 use Domain\Projects\Listeners\LockFolderOfTerminal;
 use Domain\Projects\Listeners\ShareNativeCheckout;
@@ -173,6 +176,7 @@ use Override;
         'checkout' => ProjectCheckout::class,
     ],
     commands: [
+        EndDeletedAgentCheckoutsCommand::class,
         EndNativeCheckoutCommand::class,
         ShareNativeCheckoutCommand::class,
         StartAgentCheckoutCommand::class,
@@ -351,6 +355,7 @@ final readonly class ProjectsDomain implements Domain
     {
         return [
             ChatStartedInProject::class => [CreateCheckoutOfNewAgent::class],
+            AgentDeleted::class => [EndCheckoutsOfDeletedAgent::class],
             DriverRunStarted::class => [LockFolderOfTerminal::class],
             NativeOccurrenceChanged::class => [ShareNativeCheckout::class, EndNativeCheckout::class],
             DriverRunEnded::class => [DeleteStorageLockOfIdleActor::class],

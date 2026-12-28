@@ -8,7 +8,6 @@ use App\Authorization\Authorize;
 use App\Authorization\Policy;
 use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
-use App\Engine\Shell\Events\ProcessLineEvent;
 use App\Http\Attributes\DataResolver;
 use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
@@ -74,13 +73,14 @@ final class PluginRunPage extends PluginsPageLayout
     public ProjectsApi $projects;
 
     /**
-     * The run as it stands now, with its place while it waits in the line of processes.
+     * The run as it stands now, with its place while it waits in the line of processes. The page asks for that place
+     * itself while the run is not over.
      */
     #[Computed]
     public LiveProp|PluginRunPageData $run {
         get => DataResolver::liveReadInRecord(
             fn (): PluginRunPageData => $this->runs->read($this->request->record()),
-            [PluginEvent::class, ProcessLineEvent::class],
+            [PluginEvent::class],
             $this->request->place(),
         );
     }

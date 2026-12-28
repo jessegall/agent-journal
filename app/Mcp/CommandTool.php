@@ -76,7 +76,7 @@ abstract class CommandTool extends JournalTool
 
         $receipt = ToolReceipt::ofCall($this, $request);
 
-        return self::responseOf(match (true) {
+        return self::textResponseOf(match (true) {
             $output instanceof JournalResource => $receipt->fieldsOf($output),
             $output instanceof JournalData => $receipt->fieldsWithin($output),
             default => $output,
@@ -154,25 +154,6 @@ abstract class CommandTool extends JournalTool
         $refusals->report($this, $failure->getMessage());
 
         return Response::error($failure->messageForAgent());
-    }
-
-    /**
-     * The response that gives a sentence as it is and anything else as JSON.
-     *
-     * @param  mixed  $output
-     * @return Response
-     *
-     * @throws JsonException when the output cannot be written as JSON
-     */
-    private static function responseOf(mixed $output): Response
-    {
-        if (is_string($output)) {
-            return Response::text($output);
-        }
-
-        $json = json_encode($output, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
-
-        return Response::text($json);
     }
 
     /**

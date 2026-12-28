@@ -284,9 +284,10 @@ abstract class OwedReplyState extends ActorState implements ReplyOwingState
             return false;
         }
 
-        $beganWithIt = $this->walked->openRunOf($this->actorId)
-            ->filter(static fn (DriverRunContract $open): bool => $open->type->is(DriverRunType::Turn))
-            ->filter(fn (DriverRunContract $open): bool => $this->messageId < $open->id)
+        // The stopped run itself, as it may have ended before this state gets the event.
+        $beganWithIt = $this->walked->runOf($event->runId)
+            ->filter(static fn (DriverRunContract $stopped): bool => $stopped->type->is(DriverRunType::Turn))
+            ->filter(fn (DriverRunContract $stopped): bool => $this->messageId < $stopped->id)
             ->isDefined();
 
         return $beganWithIt || $this->hasTakenMessage();

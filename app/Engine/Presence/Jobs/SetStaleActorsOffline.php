@@ -10,7 +10,6 @@ use App\Engine\Presence\Commands\UpdateStaleActorPresences\UpdateStaleActorPrese
 use App\Engine\Presence\Models\ActorPresence;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Settings\Contracts\Settings;
-use App\Engine\Shell\Segments\ShellSegmentCache;
 use Illuminate\Support\Carbon;
 
 /**
@@ -29,7 +28,6 @@ final readonly class SetStaleActorsOffline
         private CommandBus $commands,
         private Settings $settings,
         private DriverLauncher $launcher,
-        private ShellSegmentCache $segments,
     ) {}
 
     /**
@@ -49,18 +47,8 @@ final readonly class SetStaleActorsOffline
             ->map(static fn (DriverRun $run): string => $run->actor_id)
             ->values()->all();
 
-        $working = array_values(array_filter($inContainers, $this->isRunningCommand(...)));
+        $working = array_values(array_filter($inContainers, $this->launcher->isAgentContainerAtWork(...)));
 
         $this->commands->dispatch(new UpdateStaleActorPresencesCommand($offlineAfterMinutes, $working));
-    }
-
-    /**
-     * Whether the agent's container runs a command it started since the container started.
-     */
-    private function isRunningCommand(string $actorId): bool
-    {
-        return $this->launcher->agentContainerStartedAt($actorId)->map(
-            $this->segments->hasRunningSegmentSince($actorId, ?),
-        )->getOrElse(false);
     }
 }

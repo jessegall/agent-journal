@@ -177,10 +177,8 @@ final class Tag extends RootModel implements ActionableRecord, PrivateRecord, Re
      */
     public function joinWith(self $gone): void
     {
-        $moved = $gone->taggedRecords()->withoutTag($this->id)->pluck('id');
-
         TaggedRecord::queryUnder(self::query()->whereKey($gone->id))
-            ->whereKey($moved)
+            ->withoutTag($this->id)
             ->update(['tag_id' => $this->id]);
 
         $gone->delete();

@@ -8,14 +8,13 @@ use App\Engine\Health\Contracts\HealthGauge;
 use App\Engine\Health\Data\HealthCauseData;
 use App\Engine\Health\Dto\HealthReading;
 use App\Engine\Health\Enums\HealthMeasure;
-use App\Engine\Health\Support\FailedJobPayload;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Carbon\CarbonImmutable;
-use Illuminate\Queue\Failed\FailedJobProviderInterface;
-use Illuminate\Support\Collection;
+use Illuminate\Container\Attributes\Config;
+use Illuminate\Database\ConnectionInterface;
+use Illuminate\Database\Query\Builder;
 use Override;
-use stdClass;
 
 /**
  * Reads how many jobs failed in the last hour, by the class of the job. What a job held and the text of its failure never
@@ -33,7 +32,16 @@ final readonly class FailedJobGauge implements HealthGauge
      */
     private const int NAMED_LIMIT = 3;
 
-    public function __construct(private FailedJobProviderInterface $failed) {}
+    /**
+     * Where a job holds the name of its class.
+     */
+    private const string CLASS_COLUMN = 'payload->displayName';
+
+    public function __construct(
+        private ConnectionInterface $database,
+        #[Config('queue.failed.table')]
+        private string $table,
+    ) {}
 
     /**
      * {@inheritDoc}
@@ -41,60 +49,53 @@ final readonly class FailedJobGauge implements HealthGauge
     #[Override]
     public function read(): Option
     {
-        $since = CarbonImmutable::now()->subHour();
+        $count = $this->recent()->count();
+        $causes = $count === 0 ? [] : $this->causes();
 
-        $recent = collect(self::jobsAmong($this->failed->all()))
-            ->filter(static fn (stdClass $job): bool => CarbonImmutable::parse($job->failed_at)->isAfter($since));
+        return new Some(new HealthReading(HealthMeasure::FailedJobs, $count, self::LIMIT, $causes));
+    }
 
-        $causes = $recent->groupBy(self::nameOf(...))
-            ->sortByDesc->count()
-            ->take(self::NAMED_LIMIT)
-            ->map(self::causeOf(...))
+    /**
+     * The jobs that failed in the last hour.
+     */
+    private function recent(): Builder
+    {
+        return $this->database->table($this->table)->where('failed_at', '>', CarbonImmutable::now()->subHour());
+    }
+
+    /**
+     * The classes of job that failed most, each with how often it did.
+     *
+     * @return list<HealthCauseData>
+     */
+    private function causes(): array
+    {
+        $counts = $this->recent()
+            ->select(self::CLASS_COLUMN.' as class')
+            ->selectRaw('count(*) as failures')
+            ->groupBy(self::CLASS_COLUMN)
+            ->orderByDesc('failures')
+            ->limit(self::NAMED_LIMIT)
+            ->pluck('failures', 'class');
+
+        return $counts->map(fn (int $failures, string $class): HealthCauseData => $this->causeOf($class, $failures))
             ->values()
             ->all();
-
-        return new Some(new HealthReading(HealthMeasure::FailedJobs, $recent->count(), self::LIMIT, $causes));
-    }
-
-    /**
-     * The failed jobs as plain values, whatever class the list gives them.
-     *
-     * @param  array<int, object>  $jobs
-     * @return list<stdClass>
-     */
-    private static function jobsAmong(array $jobs): array
-    {
-        return array_map(static fn (object $job): stdClass => (object) (array) $job, array_values($jobs));
-    }
-
-    /**
-     * The class of the job without its namespace.
-     */
-    private static function nameOf(stdClass $job): string
-    {
-        $payload = FailedJobPayload::from(json_decode((string) $job->payload, true));
-
-        return class_basename($payload->displayName->getOrElse((string) $job->queue));
     }
 
     /**
      * The failures of one class of job, with the class of the newest failure and its queue.
-     *
-     * @param  Collection<int, stdClass>  $jobs
-     * @return HealthCauseData
      */
-    private static function causeOf(Collection $jobs): HealthCauseData
+    private function causeOf(string $class, int $failures): HealthCauseData
     {
-        $newest = $jobs->sortByDesc('failed_at')->firstOrFail();
-        $name = self::nameOf($newest);
-        $count = (string) $jobs->count();
+        $newest = $this->recent()->where(self::CLASS_COLUMN, $class)->latest('id')->firstOrFail(['queue', 'exception']);
         $href = new Some(route('settings.system-log'));
 
-        preg_match('/^[\w\\\\]+/', (string) $newest->exception, $found);
+        preg_match('/^[\w\\\\]+/', $newest->exception, $found);
 
-        return HealthCauseData::of($name, $count, [
+        return HealthCauseData::of(class_basename($class), (string) $failures, [
             __('core.engine.health.fact.error') => Option::fromArraysValue($found, 0)->map(class_basename(...)),
-            __('core.engine.health.fact.queue') => (string) $newest->queue,
+            __('core.engine.health.fact.queue') => $newest->queue,
         ], $href);
     }
 }

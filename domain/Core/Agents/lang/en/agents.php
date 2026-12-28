@@ -404,6 +404,7 @@ return [
     'starts.doing.container' => 'Preparing the folder',
     'starts.doing.driver' => 'Starting',
     'starts.doing.folder' => 'Waiting for the folder',
+    'starts.doing.folder_held' => 'Waiting for :name',
     'starts.doing.image' => 'Installing tools',
     'starts.doing.place' => 'Waiting for a free place',
     'starts.doing.project' => 'Copying the project',

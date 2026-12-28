@@ -33,7 +33,6 @@ use Domain\Integrations\Commands\AllowIntegrationChange\AllowIntegrationChangeCo
 use Domain\Integrations\Commands\AnswerOpenedRepositories\AnswerOpenedRepositoriesCommand;
 use Domain\Integrations\Commands\AnswerRepositoryRequest\AnswerRepositoryRequestCommand;
 use Domain\Integrations\Commands\AskForChatRepository\AskForChatRepositoryCommand;
-use Domain\Integrations\Commands\CallIntegrationAction\CallIntegrationActionCommand;
 use Domain\Integrations\Commands\ChooseProjectGithubAccount\ChooseProjectGithubAccountCommand;
 use Domain\Integrations\Commands\ConnectGitServer\ConnectGitServerCommand;
 use Domain\Integrations\Commands\CreateDescribedService\CreateDescribedServiceCommand;
@@ -197,7 +196,6 @@ use Override;
         RenewSignInCommand::class,
         CreateIntegrationCallCommand::class,
         CreateIntegrationChangeCommand::class,
-        CallIntegrationActionCommand::class,
         AllowIntegrationChangeCommand::class,
         RefuseIntegrationChangeCommand::class,
         FinishIntegrationChangeCommand::class,

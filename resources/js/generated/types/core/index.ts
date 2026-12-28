@@ -975,9 +975,6 @@ hasTopBar: boolean,
 export type FailAccountLoginData = {
 readonly failure: string | null,
 };
-export type FailedJobPayload = {
-readonly displayName: string | null,
-};
 export type FieldChangeData = {
 readonly name: string,
 readonly href: string,

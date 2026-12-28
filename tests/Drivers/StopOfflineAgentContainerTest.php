@@ -19,8 +19,6 @@ use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Commands\RecordShellSegments\RecordShellSegmentsCommand;
 use App\Engine\Shell\Lines\Data\WrappedSegmentData;
 use App\Engine\Shell\Segments\ShellSegmentCache;
-use Illuminate\Cache\CacheManager;
-use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
@@ -58,16 +56,16 @@ final class StopOfflineAgentContainerTest extends EngineTestCase
     public function test_an_agent_whose_command_still_runs_keeps_its_container_until_the_command_ends(): void
     {
         $docker = $this->seenDocker();
-        $actorId = $this->agentWithContainer();
-        $segments = $this->startCommandOf($actorId);
+
+        $this->agentWithContainer();
+
+        $docker->programCount = 3;
 
         $this->travel(16)->minutes();
-
         $this->app->make(SetStaleActorsOffline::class)();
 
         $removedWhileRunning = $docker->removedContainers;
-
-        $segments->stop(self::SEGMENT, Carbon::now()->getTimestamp(), 0);
+        $docker->programCount = 2;
 
         $this->app->make(SetStaleActorsOffline::class)();
 
@@ -75,31 +73,11 @@ final class StopOfflineAgentContainerTest extends EngineTestCase
         $this->assertSame(['container-1'], $docker->removedContainers);
     }
 
-    public function test_a_command_an_earlier_version_kept_in_another_form_keeps_no_agent_online(): void
+    public function test_a_command_that_never_told_of_its_end_keeps_no_agent_online(): void
     {
         $docker = $this->seenDocker();
-        $actorId = $this->agentWithContainer();
-        $key = 'shell-call-segment:'.self::SEGMENT;
-        $cache = $this->app->make(CacheManager::class);
 
-        $this->startCommandOf($actorId);
-
-        $cache->put($key, Arr::except($cache->get($key), ['isOfNative']));
-
-        $this->travel(16)->minutes();
-        $this->app->make(SetStaleActorsOffline::class)();
-
-        $this->assertSame(['container-1'], $docker->removedContainers);
-    }
-
-    public function test_a_command_whose_container_is_gone_keeps_no_agent_online(): void
-    {
-        $docker = $this->seenDocker();
-        $actorId = $this->actor()->actorId();
-
-        $this->startCommandOf($actorId);
-        $this->travel(1)->minutes();
-        $this->startContainerOf($actorId);
+        $this->startCommandOf($this->agentWithContainer());
 
         $this->travel(16)->minutes();
         $this->app->make(SetStaleActorsOffline::class)();
@@ -142,7 +120,7 @@ final class StopOfflineAgentContainerTest extends EngineTestCase
         $this->dispatch(new RecordActorPresenceCommand($actorId));
     }
 
-    private function startCommandOf(string $actorId): ShellSegmentCache
+    private function startCommandOf(string $actorId): void
     {
         $wrapped = [WrappedSegmentData::from([
             'id' => self::SEGMENT,
@@ -151,10 +129,6 @@ final class StopOfflineAgentContainerTest extends EngineTestCase
 
         $this->dispatch(new RecordShellSegmentsCommand($actorId, 'toolu_1', $wrapped));
 
-        $segments = $this->app->make(ShellSegmentCache::class);
-
-        $segments->start(self::SEGMENT, Carbon::now()->getTimestamp());
-
-        return $segments;
+        $this->app->make(ShellSegmentCache::class)->start(self::SEGMENT, Carbon::now()->getTimestamp());
     }
 }

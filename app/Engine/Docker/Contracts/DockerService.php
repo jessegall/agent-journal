@@ -221,6 +221,11 @@ interface DockerService
     public function execState(string $execId): ExecState;
 
     /**
+     * How many programs run in the container; none in one that is stopped or gone.
+     */
+    public function programCountOf(string $containerId): int;
+
+    /**
      * What the container uses of the machine right now.
      */
     public function containerUsage(string $containerId): ContainerUsageData;

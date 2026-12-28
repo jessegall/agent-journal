@@ -6,6 +6,7 @@ namespace Domain\Core\Agents\Jobs;
 
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Domains\Attributes\RunEvery;
+use App\Engine\Domains\QueryLimit;
 use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\DriverRunFilters;
@@ -37,8 +38,8 @@ final class ResumeCutOffTurns implements BusMessage, ShouldQueue
      */
     public function handle(TurnLock $lock, Dispatcher $jobs, DriverRunStore $runs): void
     {
-        // Looked at one by one, so it stops once enough free agents are found.
-        $runIds = $runs->findMany(DriverRunFilters::toGoOn())
+        // Looked at one by one, so it stops once enough free agents are found. Those past the limit come at a later look.
+        $runIds = $runs->findMany(DriverRunFilters::toGoOn()->limit(QueryLimit::MOST_RECORDS))
             ->lazy()
             ->reject(static fn (DriverRunContract $run): bool => $lock->isTaken($run->actorId))
             ->take(self::MOST_AGENTS)

@@ -6,6 +6,8 @@ namespace Domain\Core\Agents\Data;
 
 use App\Engine\Data\JournalData;
 use App\Engine\Drivers\Enums\StartStep;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Carbon\CarbonImmutable;
 use Domain\Core\Agents\Enums\AgentStartStatus;
 use Domain\Core\Agents\Enums\StartStepStatus;
@@ -15,10 +17,17 @@ use Domain\Core\Agents\Enums\StartStepStatus;
  */
 final class StartProgressData extends JournalData
 {
+    /**
+     * @param  StartStep  $step
+     * @param  StartStepStatus  $status
+     * @param  CarbonImmutable  $changedAt
+     * @param  Option<string>  $holderName  who works in the folder the step waits for
+     */
     public function __construct(
         public readonly StartStep $step,
         public readonly StartStepStatus $status,
         public readonly CarbonImmutable $changedAt,
+        public readonly Option $holderName = new None(),
     ) {}
 
     /**
@@ -39,6 +48,17 @@ final class StartProgressData extends JournalData
         }
 
         return self::startingNow($this->step, $status);
+    }
+
+    /**
+     * The step with who works in the folder it waits for.
+     *
+     * @param  Option<string>  $holderName
+     * @return self
+     */
+    public function heldBy(Option $holderName): self
+    {
+        return clone ($this, ['holderName' => $holderName]);
     }
 
     /**
@@ -74,6 +94,12 @@ final class StartProgressData extends JournalData
 
         if ($status->is(AgentStartStatus::Failed)) {
             return __("agents.starts.failed.{$step->value}");
+        }
+
+        foreach ($steps as $progress) {
+            foreach ($progress->holderName->filter(static fn (): bool => $progress->isRunningAt($step)) as $name) {
+                return __('agents.starts.doing.folder_held', ['name' => $name]);
+            }
         }
 
         return __("agents.starts.doing.{$step->value}");

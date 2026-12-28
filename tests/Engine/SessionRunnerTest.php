@@ -363,9 +363,9 @@ final class SessionRunnerTest extends AgentContainerTestCase
             }
 
             #[Override]
-            public function agentContainerStartedAt(string $actorId): Option
+            public function isAgentContainerAtWork(string $actorId): bool
             {
-                return None::create();
+                return false;
             }
 
             #[Override]

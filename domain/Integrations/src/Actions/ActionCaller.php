@@ -2,11 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Domain\Integrations\Commands\CallIntegrationAction;
+namespace Domain\Integrations\Actions;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Bus\Attributes\Handles;
-use App\Engine\Bus\CommandHandler;
 use App\Engine\Bus\Contracts\CommandBus;
 use Domain\Core\Agents\Contracts\CurrentInbox;
 use Domain\Integrations\Actions\ActionRequestBuilder;
@@ -15,6 +13,7 @@ use Domain\Integrations\Actions\OfferedAction;
 use Domain\Integrations\Actions\OfferedActionReader;
 use Domain\Integrations\Commands\CreateIntegrationCall\CreateIntegrationCallCommand;
 use Domain\Integrations\Commands\CreateIntegrationChange\CreateIntegrationChangeCommand;
+use Domain\Integrations\Data\CallIntegrationActionData;
 use Domain\Integrations\Data\CreateIntegrationCallData;
 use Domain\Integrations\Data\CreateIntegrationChangeData;
 use Domain\Integrations\Data\PreparedRequestData;
@@ -25,13 +24,12 @@ use Domain\Integrations\Exceptions\IntegrationChangeRefused;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Resources\IntegrationChangeResource;
 use Domain\Integrations\Support\ChatAccess;
-use Generator;
 
 /**
- * Does an action for an agent: sends a read at once, and prepares anything its owner allows first.
+ * Does an action for an agent: sends a read at once, and prepares anything its owner allows first. The request leaves
+ * outside every transaction, so none is sent twice, and a command keeps what came of it.
  */
-#[Handles(CallIntegrationActionCommand::class)]
-final readonly class CallIntegrationActionHandler extends CommandHandler
+final readonly class ActionCaller
 {
     public function __construct(
         private OfferedActionReader $offers,
@@ -46,18 +44,18 @@ final readonly class CallIntegrationActionHandler extends CommandHandler
      * The answer of the service, or the change its owner decides about first; the call of a service is kept, also when
      * it is refused.
      *
-     * @param  CallIntegrationActionCommand  $command
+     * @param  CallIntegrationActionData  $data
      * @param  Actor  $actor
-     * @return Generator<mixed, CreateIntegrationCallCommand, mixed, ActionCallResult>
+     * @return ActionCallResult
      *
      * @throws ActionRefused
      * @throws IntegrationChangeRefused
      */
-    public function handle(CallIntegrationActionCommand $command, Actor $actor): Generator
+    public function call(CallIntegrationActionData $data, Actor $actor): ActionCallResult
     {
-        $reference = $command->data->action;
+        $reference = $data->action;
         $offer = $this->offers->get($actor->actorId(), $reference);
-        $request = $this->requests->build($offer->action, $command->data->arguments);
+        $request = $this->requests->build($offer->action, $data->arguments);
 
         $this->access->assertReaches($actor->actorId(), $offer, $request);
 
@@ -74,13 +72,13 @@ final readonly class CallIntegrationActionHandler extends CommandHandler
             );
         } catch (ActionRefused $refused) {
             foreach ($refused->callOutcome() as $outcome) {
-                yield from $this->keepCall($offer, $actor, $outcome, $refused->isSignedOut());
+                $this->keepCall($offer, $actor, $outcome, $refused->isSignedOut());
             }
 
             return ActionCallResult::ofRefusal($refused);
         }
 
-        yield from $this->keepCall($offer, $actor, $output->callOutcome());
+        $this->keepCall($offer, $actor, $output->callOutcome());
 
         try {
             $this->offers->get($actor->actorId(), $reference);
@@ -98,14 +96,13 @@ final readonly class CallIntegrationActionHandler extends CommandHandler
      * @param  Actor  $actor
      * @param  CallOutcome  $outcome
      * @param  bool  $isSignInRefused
-     * @return Generator<int, CreateIntegrationCallCommand, mixed, void>
      */
     private function keepCall(
         OfferedAction $offer,
         Actor $actor,
         CallOutcome $outcome,
         bool $isSignInRefused = false,
-    ): Generator {
+    ): void {
         if (IntegrationAccount::findById($offer->accountId)->isEmpty()) {
             return;
         }
@@ -118,7 +115,7 @@ final readonly class CallIntegrationActionHandler extends CommandHandler
             $isSignInRefused,
         );
 
-        yield new CreateIntegrationCallCommand($offer->accountId, $data);
+        $this->commands->dispatch(new CreateIntegrationCallCommand($offer->accountId, $data));
     }
 
     /**

@@ -15,6 +15,7 @@ use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
 use App\Engine\Sessions\Enums\DriverRunType;
+use App\Engine\Sessions\Events\DriverRunStopRequested;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\Contracts\StateBuilder;
 use App\Engine\States\Enums\HookType;
@@ -34,6 +35,7 @@ use Domain\Core\Inboxes\Dto\MessageCopy;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
 use Tests\Drivers\SeenDocker;
 use Tests\Support\Attributes\TestSubject;
@@ -72,6 +74,29 @@ final class ReplyToMessageStateTest extends EngineTestCase
             __('agents.prompts.work_stopped'),
             $this->listen(HookType::PromptSubmitted, ToolType::Other)->context->getOrElse(''),
         );
+    }
+
+    public function test_a_stop_ends_the_debt_of_its_turn_also_when_the_run_is_over_first(): void
+    {
+        $this->app->instance(DockerService::class, new SeenDocker());
+
+        $this->write();
+        $this->startTurn();
+        $later = $this->write();
+
+        // The driver is gone and its run ended before the states of the agent get the event.
+        Event::listen(DriverRunStopRequested::class, function (DriverRunStopRequested $event): void {
+            $this->dispatch(new EndDriverRunCommand($event->runId));
+        });
+
+        $this->dispatch(new StopDriverRunCommand($this->openRunId()));
+
+        $unread = MessageFilters::inInbox($this->inboxId)->unreadBy($this->agent);
+        $stopping = ActorFrame::query()->forActor($this->agent->actorId())->forTypes(['agents.stop_turn']);
+
+        $this->assertSame(1, $this->owedCountOf($this->agent));
+        $this->assertSame([$later], $this->inboxes()->findMessages($unread, new Ids()));
+        $this->assertFalse($stopping->exists());
     }
 
     public function test_each_message_a_user_writes_is_an_answer_the_agent_owes(): void

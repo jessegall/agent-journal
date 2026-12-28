@@ -50,9 +50,9 @@ final readonly class WorkingLauncher implements DriverLauncher
      * {@inheritDoc}
      */
     #[Override]
-    public function agentContainerStartedAt(string $actorId): Option
+    public function isAgentContainerAtWork(string $actorId): bool
     {
-        return None::create();
+        return false;
     }
 
     /**

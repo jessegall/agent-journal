@@ -104,11 +104,16 @@ final class PrepareProjectCheckout extends StorageJob
      */
     private static function layOutSettings(ProjectCheckout $checkout, GitFolder $folder, CheckoutGitRunner $git): bool
     {
-        $others = ProjectCheckout::query()->inRepositoryOf($checkout->repositoryStorage())->notEnded()->get();
-        $settingsIds = $others->map->settingsId()->unique()->values()->all();
+        $others = ProjectCheckout::query()->inRepositoryOf($checkout->repositoryStorage())->notEnded()->inPartsById();
+
+        $settingsIds = $others->map(static fn (ProjectCheckout $other): string => $other->settingsId())
+            ->unique()
+            ->values()
+            ->all();
+
         $isNew = $checkout->settingsId() === $checkout->id && $checkout->settings_generation->isEmpty();
 
-        return $git->layOutSettings($folder, $checkout->settingsId(), $isNew, $settingsIds);
+        return $git->layOutSettings($folder, $checkout->settingsId(), $isNew, array_values($settingsIds));
     }
 
     /**

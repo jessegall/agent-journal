@@ -40,4 +40,19 @@ final class FolderLocked extends StartNotReady
     {
         return StartStep::WaitForFolder;
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function holderName(): Option
+    {
+        $refusal = $this->getPrevious();
+
+        if ($refusal instanceof ProjectRefused) {
+            return $refusal->holderName();
+        }
+
+        return new None();
+    }
 }

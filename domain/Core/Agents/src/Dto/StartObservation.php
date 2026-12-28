@@ -26,6 +26,7 @@ final class StartObservation extends JournalDto
      * @param  list<StartStep>  $steps  the steps that run now, or those that failed
      * @param  StartCause  $cause
      * @param  Option<StartFailureData>  $failure
+     * @param  Option<string>  $holderName  who works in the folder the start waits for
      */
     private function __construct(
         public readonly AgentStartStatus $status,
@@ -33,6 +34,7 @@ final class StartObservation extends JournalDto
         public readonly array $steps,
         public readonly StartCause $cause = StartCause::Again,
         public readonly Option $failure = new None(),
+        public readonly Option $holderName = new None(),
     ) {}
 
     /**
@@ -48,11 +50,15 @@ final class StartObservation extends JournalDto
      *
      * @param  list<StartStep>  $steps
      * @param  StartCause  $cause
+     * @param  Option<string>  $holderName
      * @return self
      */
-    public static function running(array $steps, StartCause $cause = StartCause::Again): self
-    {
-        return new self(AgentStartStatus::Running, $steps, $cause);
+    public static function running(
+        array $steps,
+        StartCause $cause = StartCause::Again,
+        Option $holderName = new None(),
+    ): self {
+        return new self(AgentStartStatus::Running, $steps, $cause, holderName: $holderName);
     }
 
     /**
@@ -95,7 +101,9 @@ final class StartObservation extends JournalDto
             );
 
             foreach ($progress as $found) {
-                $steps[] = $found->movedTo($this->statusOf($found));
+                $holderName = $this->holderName->filter(static fn (): bool => $step->is(StartStep::WaitForFolder));
+
+                $steps[] = $found->movedTo($this->statusOf($found))->heldBy($holderName);
             }
         }
 

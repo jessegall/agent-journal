@@ -35,6 +35,13 @@ final class ProjectRefused extends DomainRefusal
     private const string FOLDER_LOCKED = 'project.folder_locked';
 
     /**
+     * Who works in the folder; empty for any other refusal.
+     *
+     * @var list<string>
+     */
+    private array $holderNames = [];
+
+    /**
      * The refusal of a link code that is not the one a project waits on, or that ran out.
      */
     public static function linkCodeRefused(): self
@@ -328,7 +335,21 @@ final class ProjectRefused extends DomainRefusal
      */
     public static function folderLockedBy(string $holderName): self
     {
-        return new self(self::FOLDER_LOCKED, __('projects.refused.folder_locked_by', ['name' => $holderName]));
+        $refusal = new self(self::FOLDER_LOCKED, __('projects.refused.folder_locked_by', ['name' => $holderName]));
+
+        $refusal->holderNames = [$holderName];
+
+        return $refusal;
+    }
+
+    /**
+     * The name of who works in the folder; none for any other refusal.
+     *
+     * @return Option<string>
+     */
+    public function holderName(): Option
+    {
+        return Option::fromArraysValue($this->holderNames, 0);
     }
 
     /**

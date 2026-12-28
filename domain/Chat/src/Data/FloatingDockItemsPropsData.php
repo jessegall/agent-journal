@@ -11,7 +11,7 @@ use Inertia\OptionalProp;
 use Inertia\ProvidesInertiaProperties;
 use Inertia\RenderContext;
 use Override;
-use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\TypeScriptTransformer\Attributes\LiteralTypeScriptType;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -21,10 +21,17 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class FloatingDockItemsPropsData extends JournalData implements ProvidesInertiaProperties
 {
     /**
-     * @var list<DockItemData>
+     * The name of the prop with the cards, by the id of their docked item.
      */
-    #[DataCollectionOf(DockItemData::class)]
+    public const string ITEMS = 'floatingDockItems';
+
+    /**
+     * What each window shows; null for a card that is closed or gone.
+     *
+     * @var OptionalProp|array<string, DockItemData|null>
+     */
     #[DataResolver(FloatingDockItemsResolver::class)]
+    #[LiteralTypeScriptType('Record<string, DockItemData | null>')]
     public OptionalProp|array $floatingDockItems;
 
     /**

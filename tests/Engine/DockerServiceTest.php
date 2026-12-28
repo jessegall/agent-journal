@@ -91,6 +91,19 @@ final class DockerServiceTest extends EngineTestCase
         Http::assertSentCount(1);
     }
 
+    public function test_a_container_says_how_many_programs_run_in_it_and_none_when_it_is_stopped_or_gone(): void
+    {
+        Http::fake([
+            'docker/containers/works/top' => Http::response($this->recording('container-top.json')),
+            'docker/containers/stopped/top' => Http::response(['message' => 'container is not running'], 409),
+            'docker/containers/gone/top' => Http::response(['message' => 'No such container'], 404),
+        ]);
+
+        $this->assertSame(3, $this->docker()->programCountOf('works'));
+        $this->assertSame(0, $this->docker()->programCountOf('stopped'));
+        $this->assertSame(0, $this->docker()->programCountOf('gone'));
+    }
+
     public function test_a_build_hands_on_what_it_printed_and_ends_with_its_image(): void
     {
         Http::fake([

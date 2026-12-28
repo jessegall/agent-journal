@@ -405,6 +405,8 @@ final class EngineServiceProvider extends ServiceProvider
         $schedule->call(UsageReceiptLog::class.'@deleteOld')->daily()->name('delete-old-usage-receipts');
         $schedule->call(DisposableAttemptLog::class.'@deleteOld')->daily()->name('delete-old-disposable-attempts');
 
+        $schedule->command('queue:prune-failed')->hourly();
+
         $schedule->call(DisposableUsageRecorder::class)
             ->everyFiveMinutes()
             ->name('count-disposable-usage')

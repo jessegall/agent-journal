@@ -403,6 +403,7 @@ readonly text: string,
 readonly inboxId: string | null,
 readonly version: number | null,
 readonly needsOwnTurn: boolean,
+readonly heldId: string | null,
 };
 export type HoldAgentNoticeData = {
 readonly source: string,
@@ -503,11 +504,13 @@ readonly status: AgentStartStatus,
 readonly steps: StartStep[],
 readonly cause: StartCause,
 readonly failure: StartFailureData | null,
+readonly holderName: string | null,
 };
 export type StartProgressData = {
 readonly step: StartStep,
 readonly status: StartStepStatus,
 readonly changedAt: string,
+readonly holderName: string | null,
 };
 export type StartStepStatus = 'waiting' | 'running' | 'done' | 'failed';
 export type StartedConversationData = {

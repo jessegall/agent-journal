@@ -8,6 +8,7 @@ use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Engine\Drivers\Enums\StartStep;
 use App\Engine\Drivers\Exceptions\StartNotReady;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Contracts\SessionRunner;
 use Domain\Core\Agents\Commands\RecordAgentStart\RecordAgentStartCommand;
@@ -60,7 +61,7 @@ final readonly class StartRecorder
             $steps = [...$steps, ...$this->imageStepOf($actorId)];
         }
 
-        $this->run($actorId, $inboxId, $steps);
+        $this->run($actorId, $inboxId, $steps, $refusal->holderName());
     }
 
     /**
@@ -170,18 +171,19 @@ final readonly class StartRecorder
     }
 
     /**
-     * Records the steps that run now.
+     * Records the steps that run now, and who works in the folder they wait for.
      *
      * @param  string  $actorId
      * @param  string  $inboxId
      * @param  list<StartStep>  $steps
+     * @param  Option<string>  $holderName
      * @return void
      */
-    private function run(string $actorId, string $inboxId, array $steps): void
+    private function run(string $actorId, string $inboxId, array $steps, Option $holderName = new None()): void
     {
         $cause = $this->causes->causeOf($actorId, $inboxId, $steps);
 
-        $this->record($actorId, $inboxId, StartObservation::running($steps, $cause));
+        $this->record($actorId, $inboxId, StartObservation::running($steps, $cause, $holderName));
     }
 
     /**

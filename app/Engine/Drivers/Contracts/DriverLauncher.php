@@ -15,7 +15,6 @@ use App\Engine\Drivers\Exceptions\StartNotReady;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Models\AgentSession;
-use Carbon\CarbonImmutable;
 
 /**
  * Starts a provider's driver, such as in its agent container, and hands back the connection to it: its lines, or
@@ -41,12 +40,9 @@ interface DriverLauncher
     public function startTerminal(DriverProcessOptions $start): TerminalConnection;
 
     /**
-     * When the container the actor's turns run in started; none while no such container runs.
-     *
-     * @param  string  $actorId
-     * @return Option<CarbonImmutable>
+     * Whether a program runs in the actor's agent container beside those that keep it open; not when it has none.
      */
-    public function agentContainerStartedAt(string $actorId): Option;
+    public function isAgentContainerAtWork(string $actorId): bool;
 
     /**
      * Stops the container the actor's turns run in, so what it left running there ends; nothing when it has none.

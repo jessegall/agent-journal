@@ -6,6 +6,7 @@ namespace Domain\Core\Agents\Jobs;
 
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Domains\Attributes\RunEvery;
+use App\Engine\Domains\QueryLimit;
 use App\Engine\Options\Option;
 use App\Engine\Settings\Contracts\Settings;
 use App\Engine\States\Contracts\KnownFrameReader;
@@ -17,6 +18,7 @@ use Domain\Core\Agents\Models\AgentAssignment;
 use Domain\Core\Agents\States\SilentAgentsState;
 use Domain\Core\Agents\Support\WorkProgressReader;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Database\Eloquent\Collection;
 
 /**
  * Reports journal child agents' progress to their parents' stacks.
@@ -37,12 +39,31 @@ final class NotifyWorkProgress implements BusMessage, ShouldQueue
         $silentMinutes = $settings->numberOf(SilentAgentsState::SILENT_AFTER_MINUTES);
         $silentSince = CarbonImmutable::now()->subMinutes($silentMinutes);
 
-        $assignments = AgentAssignment::query()
-            ->forUndismissedChildren()
-            ->forChildrenPossiblyAtWork()
-            ->get()
-            ->keyBy('child_id');
+        $atWork = AgentAssignment::query()->forUndismissedChildren()->forChildrenPossiblyAtWork();
 
+        foreach ($atWork->inPartsById()->chunk(QueryLimit::MOST_RECORDS) as $part) {
+            $assignments = new Collection($part->all())->keyBy('child_id');
+
+            $this->reportAmong($assignments, $silentSince, $progress, $delivery, $frames);
+        }
+    }
+
+    /**
+     * Reports those of the assignments of which something is due.
+     *
+     * @param  Collection<string, AgentAssignment>  $assignments  by the id of the child
+     * @param  CarbonImmutable  $silentSince
+     * @param  WorkProgressReader  $progress
+     * @param  EventDelivery  $delivery
+     * @param  KnownFrameReader  $frames
+     */
+    private function reportAmong(
+        Collection $assignments,
+        CarbonImmutable $silentSince,
+        WorkProgressReader $progress,
+        EventDelivery $delivery,
+        KnownFrameReader $frames,
+    ): void {
         $children = $assignments->map(static fn (AgentAssignment $assignment): Agent => $assignment->child)->values();
 
         $parentIds = $assignments->pluck('parent_actor_id')->unique()->values()->all();

@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { reloadAutomatically } from "@shared/automaticRequests";
 import { computed, nextTick, ref, watch } from "vue";
+import { keepWithTab } from "@shared/tabProps";
 import { usePage } from "@inertiajs/vue3";
 import type { WindowPosition } from "@components/layout/FloatingWindow.vue";
 import FloatingDockCard from "./FloatingDockCard.vue";
 import { useFloatingDockItems } from "../../composables/useFloatingDockItems";
-import type { DockItemData } from "@generated/types/chat";
+import { useTabReads } from "../../composables/useTabReads";
+import type { DockItemData, FloatingDockItemsPropsData } from "@generated/types/chat";
 import { useMediaMatch } from "@shared/useMediaMatch";
 
 /**
@@ -14,26 +15,26 @@ import { useMediaMatch } from "@shared/useMediaMatch";
 
 // ----------[ Setup ]----------
 
-const ITEMS_HEADER = "X-Floating-Dock-Items";
+const ITEMS = "floatingDockItems";
 const PHONE_SCREEN = "(max-width: 599px)";
 
 // ----------[ State ]----------
 
 const chosenKey = ref<string | null>(null);
-let latestOpening = 0;
 const windows = ref<Record<string, InstanceType<typeof FloatingDockCard> | null>>({});
 
 // ----------[ Composables ]----------
 
-const page = usePage<{ floatingDockItems?: DockItemData[] }>();
+const page = usePage<FloatingDockItemsPropsData>();
 const { floating, lastUndocked, drop, dockBack, move } = useFloatingDockItems();
 const isPhoneScreen = useMediaMatch(PHONE_SCREEN);
 
 // ----------[ Computed ]----------
 
-const keys = computed(() => floating.value.map((item) => item.key).join(","));
-const repliedItems = computed(() => page.props.floatingDockItems ?? []);
-const shownItems = computed(() => repliedItems.value.filter((item) => keys.value.split(",").includes(item.key)));
+const keys = computed(() => floating.value.map((item) => item.key));
+const heldItems = computed(() => page.props.floatingDockItems ?? {});
+const shownItems = computed(() => keys.value.flatMap((key) => heldItems.value[key] ?? []));
+const goneKeys = computed(() => keys.value.filter((key) => heldItems.value[key] === null));
 
 const visibleItems = computed(() =>
     isPhoneScreen.value ? shownItems.value.filter(isChosen).slice(0, 1) : shownItems.value,
@@ -43,30 +44,18 @@ const switchOptions = computed(() => shownItems.value.map((item) => ({ value: it
 
 // ----------[ Watchers ]----------
 
-watch(keys, readItems, { immediate: true });
+watch(() => goneKeys.value.join(), dropGone, { immediate: true });
 watch(shownItems, focusUndocked);
+
+// ----------[ Lifecycle ]----------
+
+keepWithTab(ITEMS);
+useTabReads([{ name: ITEMS, shownKeys: () => keys.value, heldKeys: () => Object.keys(heldItems.value) }]);
 
 // ----------[ Methods ]----------
 
-function readItems(named: string): void {
-    if (!named) return;
-
-    const requested = named.split(",");
-    const opening = ++latestOpening;
-
-    reloadAutomatically({
-        only: ["floatingDockItems"],
-        headers: { [ITEMS_HEADER]: named },
-        onSuccess: () => dropGone(requested, opening),
-    });
-}
-
-function dropGone(requested: string[], opening: number): void {
-    if (opening !== latestOpening) return;
-
-    const replied = (page.props.floatingDockItems ?? []).map((item) => item.key);
-
-    drop(requested.filter((key) => !replied.includes(key)));
+function dropGone(): void {
+    drop(goneKeys.value);
 }
 
 function isChosen(item: DockItemData): boolean {

@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Support;
 
+use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Drivers\CleanUp\Contracts\AgentCopy;
 use App\Engine\Drivers\CleanUp\Reasons\LooseFileReason;
 use App\Engine\Drivers\CleanUp\Reasons\UnmergedCommitReason;
+use Domain\Projects\Commands\EndProjectCheckout\EndProjectCheckoutCommand;
 use Domain\Projects\Jobs\RemoveAbandonedWorktree;
 use Domain\Projects\Models\ProjectCheckout;
 use Illuminate\Contracts\Bus\Dispatcher;
+use Illuminate\Support\Collection;
 use Override;
 
 /**
@@ -20,11 +23,13 @@ final readonly class WorktreeCopy implements AgentCopy
     /**
      * @param  Dispatcher  $jobs
      * @param  StorageContentsReader  $reader
+     * @param  CommandBus  $commands
      * @param  non-empty-list<ProjectCheckout>  $checkouts
      */
     public function __construct(
         private Dispatcher $jobs,
         private StorageContentsReader $reader,
+        private CommandBus $commands,
         private array $checkouts,
     ) {}
 
@@ -37,7 +42,7 @@ final readonly class WorktreeCopy implements AgentCopy
         $files = [];
         $commits = [];
 
-        foreach ($this->checkouts as $checkout) {
+        foreach ($this->made() as $checkout) {
             $state = $this->reader->worktreeStateOf($checkout->storage->asResource());
 
             $files = [...$files, ...$state->files];
@@ -56,7 +61,9 @@ final readonly class WorktreeCopy implements AgentCopy
     #[Override]
     public function remove(array $lostFiles): void
     {
-        foreach ($this->checkouts as $checkout) {
+        $this->endNeverMade();
+
+        foreach ($this->made() as $checkout) {
             $this->jobs->dispatch(RemoveAbandonedWorktree::of($checkout->asResource(), $lostFiles));
         }
     }
@@ -67,8 +74,37 @@ final readonly class WorktreeCopy implements AgentCopy
     #[Override]
     public function removeByForce(): void
     {
-        foreach ($this->checkouts as $checkout) {
+        $this->endNeverMade();
+
+        foreach ($this->made() as $checkout) {
             $this->jobs->dispatch(RemoveAbandonedWorktree::byForce($checkout->asResource()));
+        }
+    }
+
+    /**
+     * The copies there are; one that failed before it was made holds nothing to lose.
+     *
+     * @return list<ProjectCheckout>
+     */
+    private function made(): array
+    {
+        return new Collection($this->checkouts)
+            ->reject(static fn (ProjectCheckout $checkout): bool => $checkout->wasNeverMade())
+            ->values()
+            ->all();
+    }
+
+    /**
+     * Ends those that were never made, after which their empty volume counts as unused.
+     */
+    private function endNeverMade(): void
+    {
+        foreach ($this->checkouts as $checkout) {
+            if ($checkout->wasNeverMade()) {
+                $this->commands->dispatchAfterCommit(
+                    new EndProjectCheckoutCommand($checkout->project_id, $checkout->id),
+                );
+            }
         }
     }
 }

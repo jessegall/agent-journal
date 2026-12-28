@@ -6,6 +6,7 @@ namespace App\Engine\Drivers\Exceptions;
 
 use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Engine\Drivers\Enums\StartStep;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 
 /**
@@ -24,4 +25,14 @@ abstract class StartNotReady extends DomainRefusal
      * The step of the start that is waiting.
      */
     abstract public function step(): StartStep;
+
+    /**
+     * The name of who holds what the start waits for; none when nobody does.
+     *
+     * @return Option<string>
+     */
+    public function holderName(): Option
+    {
+        return new None();
+    }
 }

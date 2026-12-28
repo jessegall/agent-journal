@@ -79,6 +79,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> forAssignment(string $inboxId)
  * @method static \App\Engine\Domains\ModelQuery<static> forRun(\App\Engine\Sessions\Contracts\DriverRunContract $run)
  * @method static \App\Engine\Domains\ModelQuery<static> forStorage(string $storageId)
+ * @method static \App\Engine\Domains\ModelQuery<static> inFolderOfOthers()
  * @method static \App\Engine\Domains\ModelQuery<static> inRepositoryOf(ProjectStorage $storage)
  * @method static \App\Engine\Domains\ModelQuery<static> mountedBy(\App\Engine\Sessions\Contracts\DriverRunContract $run)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
@@ -402,6 +403,14 @@ final class ProjectCheckout extends RootModel
         return $this->branch->isDefined();
     }
 
+    /**
+     * Whether making its folder failed before there was one, so it holds no work of its agent.
+     */
+    public function wasNeverMade(): bool
+    {
+        return $this->status->is(ProjectCheckoutStatus::Failed) && ! $this->wasPrepared();
+    }
+
     // ----------[ Getters ]----------
 
     /**
@@ -492,9 +501,9 @@ final class ProjectCheckout extends RootModel
      */
     private function lookAgainElsewhere(): void
     {
-        $others = self::query()->inRepositoryOf($this->repositoryStorage())->notEnded()->withoutGitSettings()->get();
+        $others = self::query()->inRepositoryOf($this->repositoryStorage())->notEnded()->withoutGitSettings();
 
-        foreach ($others as $other) {
+        foreach ($others->inPartsById() as $other) {
             $other->settings_generation->clear();
 
             $other->save();
@@ -670,6 +679,19 @@ final class ProjectCheckout extends RootModel
     protected function worktreesOf(Builder $query, string $storageId): void
     {
         $query->where('mode', FolderMode::Worktree)->where('source_id', $storageId);
+    }
+
+    /**
+     * Limits the records to those in a folder that others use too: the project folder, or a copy it only shares.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function inFolderOfOthers(Builder $query): void
+    {
+        $query->where(static fn (Builder $held): Builder => $held
+            ->where('mode', FolderMode::ProjectFolder)
+            ->orWhereNotNull('shared_from_id'));
     }
 
     /**

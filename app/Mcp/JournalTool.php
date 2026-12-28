@@ -12,6 +12,8 @@ use App\Mcp\Attributes\WholeOutput;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Auth\Access\Gate;
 use Illuminate\Database\Eloquent\Model;
+use JsonException;
+use Laravel\Mcp\Response;
 use Laravel\Mcp\Server\Tool;
 use Override;
 
@@ -84,6 +86,25 @@ abstract class JournalTool extends Tool
         }
 
         return array_all($policies, static fn (Policy $policy): bool => $gate->allows($policy->ability, $subject));
+    }
+
+    /**
+     * The response that gives a sentence as it is and anything else as JSON.
+     *
+     * @param  mixed  $output
+     * @return Response
+     *
+     * @throws JsonException when the output cannot be written as JSON
+     */
+    final protected static function textResponseOf(mixed $output): Response
+    {
+        if (is_string($output)) {
+            return Response::text($output);
+        }
+
+        $json = json_encode($output, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+
+        return Response::text($json);
     }
 
     /**

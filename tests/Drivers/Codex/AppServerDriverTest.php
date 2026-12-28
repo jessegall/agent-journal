@@ -379,7 +379,7 @@ final class AppServerDriverTest extends EngineTestCase
         return RecordedDriver::fromFile(base_path('tests/Recordings/Drivers/codex-app-server.jsonl'));
     }
 
-    public function test_the_thread_opens_with_the_effort_and_another_effort_starts_the_driver_anew(): void
+    public function test_the_thread_opens_with_the_effort_and_another_effort_or_model_starts_the_driver_anew(): void
     {
         $launcher = RecordedDriver::fromFile(base_path('tests/Recordings/Drivers/codex-app-server-effort.jsonl'));
 
@@ -399,6 +399,7 @@ final class AppServerDriverTest extends EngineTestCase
 
         $this->assertSame('high', AppServerRequest::startThread($start)['params']['config']['model_reasoning_effort']);
         $this->assertStringContainsString('model_reasoning_effort = "high"', implode(' ', $lasting));
+        $this->assertContains(Model::Luna->key(), $lasting);
     }
 
     public function test_its_agent_moves_to_the_journals_own_driver_of_any_account(): void

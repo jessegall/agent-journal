@@ -9,7 +9,6 @@ use App\Engine\Shell\Contracts;
 use App\Engine\Shell\Lines\Data\WrappedSegmentData;
 use App\Engine\Shell\Segments\Dto\ShellCallProgress;
 use App\Engine\Shell\Segments\Dto\ShellSegmentTime;
-use Carbon\CarbonInterface;
 use Illuminate\Cache\CacheManager;
 use Illuminate\Support\Arr;
 use Override;
@@ -106,17 +105,6 @@ final readonly class ShellSegmentCache implements Contracts\ShellSegmentReader, 
         $kept = Option::fromValue($this->cache->get(self::tokenKey($segmentId)));
 
         return $kept->filter(static fn (string $hash): bool => hash_equals($hash, self::hashOf($token)))->isDefined();
-    }
-
-    /**
-     * Whether a command the actor started since the time still runs; one whose container is gone never reports its end.
-     */
-    public function hasRunningSegmentSince(string $actorId, CarbonInterface $since): bool
-    {
-        $recentIds = $this->cache->get($this->actorKey($actorId), []);
-        $times = $this->timesOf($recentIds);
-
-        return array_any($times, static fn (ShellSegmentTime $time): bool => $time->isRunningSince($since));
     }
 
     /**

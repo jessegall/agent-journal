@@ -44,7 +44,8 @@ final readonly class AppServerDriver implements LaunchableDriver
     public function start(DriverStartOptions $start, DriverListener $events): RunningDriver
     {
         $process = $start->processStart(CodexAccountProvider::KEY, self::ARGUMENTS);
-        $lasting = [...self::ARGUMENTS, RunSettings::ofStart($start)->toToml()];
+        // Codex goes on with the model of a thread it still holds, so another model takes a driver of its own.
+        $lasting = [...self::ARGUMENTS, $start->model->key(), RunSettings::ofStart($start)->toToml()];
         $connection = $this->launcher->start($process->stayingOpen($lasting));
         $run = new AppServerRun($connection, $events);
 

@@ -635,7 +635,7 @@ final class Profile extends RootModel implements
      */
     public function agentActorIds(): array
     {
-        return $this->allAgents()->map(static fn (AgentProfile $agent): string => $agent->actor_id)->values()->all();
+        return $this->agents()->textsOf('actor_id');
     }
 
     /**

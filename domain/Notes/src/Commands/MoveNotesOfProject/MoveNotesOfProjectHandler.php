@@ -16,7 +16,7 @@ final readonly class MoveNotesOfProjectHandler extends CommandHandler
      */
     public function handle(MoveNotesOfProjectCommand $command): void
     {
-        foreach (Note::query()->forProject($command->projectId)->byTitle()->get() as $note) {
+        foreach (Note::query()->forProject($command->projectId)->inPartsById() as $note) {
             $note->moveTo($command->destinationId);
         }
     }

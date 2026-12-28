@@ -183,6 +183,29 @@ final class WorkReportsStateTest extends EngineTestCase
         $this->assertDatabaseCount('message_readers', 5);
     }
 
+    public function test_words_given_before_newer_ones_came_are_let_go_and_not_counted_again(): void
+    {
+        $this->replaceTranslations('agents', ['prompts.started_agent_words' => 'told=:count :body']);
+
+        [$parent, $child, $inboxId] = $this->assignedFamily();
+
+        $first = $this->asActor($child, fn (): string => $this->write($inboxId, 'Words 1.'));
+
+        $this->asActor($child, fn (): string => $this->write($inboxId, 'Words 2.'));
+        $this->openRun($parent, self::INBOX_ID);
+
+        // The agent was given the words of the first message by its card, before the second one was written.
+        $call = new HookCall('PreToolUse', [], ToolType::Shell, toolName: new Some('Bash'))
+            ->withGivenResponse(["{$first}@1"]);
+
+        $this->asActor(
+            $parent,
+            fn (): HookResponse => $this->dispatch(new ListenHookCommand($parent->actorId(), $call)),
+        );
+
+        $this->assertSame('told=1 Words 2.', $this->toolRequestOf($parent)->context->getOrElse(''));
+    }
+
     public function test_a_question_of_a_child_reaches_its_parent_whole_whatever_it_writes_after_it(): void
     {
         $this->replaceTranslations('agents', [

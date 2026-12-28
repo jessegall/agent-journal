@@ -18,6 +18,8 @@ use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
+use App\Engine\States\Contracts\KnownFrameReader;
+use App\Engine\States\Dto\ToolCaller;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\StackWalk;
 use App\Engine\States\StateBuilder;
@@ -96,6 +98,26 @@ final class HeldNoticesStateTest extends EngineTestCase
         $this->assertStringNotContainsString($texts['notice:3'], $first);
         $this->assertStringContainsString($texts['notice:3'], $second);
         $this->assertStringNotContainsString($texts['notice:2'], $second);
+    }
+
+    public function test_the_same_words_held_again_later_are_given_again(): void
+    {
+        $actorId = $this->agentActor()->actorId();
+        $command = new HoldAgentNoticeCommand($actorId, HoldAgentNoticeData::new('notice:1', 'The build failed.'));
+
+        $this->dispatch($command);
+
+        $first = $this->textKeysOf($actorId);
+
+        $this->toolRequestOf($actorId);
+        $this->dispatch($command);
+
+        $second = $this->textKeysOf($actorId);
+
+        // The program that answers a tool gives a text of a name it gave before no second time.
+        $this->assertCount(1, $first);
+        $this->assertCount(1, $second);
+        $this->assertNotSame($first, $second);
     }
 
     public function test_a_wake_for_other_news_than_a_message_says_so(): void
@@ -358,6 +380,25 @@ final class HeldNoticesStateTest extends EngineTestCase
         $call = new HookCall('UserPromptSubmit', ['prompt' => $prompt], ToolType::Other);
 
         return $this->dispatch(new ListenHookCommand($actorId, $call))->context->getOrElse('');
+    }
+
+    /**
+     * The names of the texts the agent's next tool brings, as they stand on its card.
+     *
+     * @return list<string>
+     */
+    private function textKeysOf(string $actorId): array
+    {
+        $states = $this->app->make(KnownFrameReader::class)->heldBy(HeldNoticesState::class, [$actorId]);
+        $keys = [];
+
+        foreach ($states as $state) {
+            foreach ($state->toolRules(new ToolCaller()) as $rule) {
+                array_push($keys, ...$rule->key);
+            }
+        }
+
+        return $keys;
     }
 
     /**

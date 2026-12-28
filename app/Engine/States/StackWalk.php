@@ -225,8 +225,8 @@ final class StackWalk
             }
         }
 
-        // A call that got its response before let the agent have only the texts there were then.
-        $given = $call->givenTextKeys->map(array_intersect($keys, ?))->map(array_values(...))->getOrElse($keys);
+        // A call that got its response before let the agent have the texts there were then, also those the card lost since.
+        $given = $call->givenTextKeys->getOrElse($keys);
 
         if ($receiver instanceof ToolTextSource && $given !== []) {
             $result->add($receiver, new OnDelivery(static fn (): iterable => $receiver->releaseTexts($given)));
