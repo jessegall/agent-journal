@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Drivers\Contracts;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Shell\Data\UsedMemoryData;
 
@@ -26,8 +27,17 @@ interface TerminalProcessReports
 
     /**
      * Keeps the end of what the process printed, as its waiter reported it.
+     *
+     * @param  string  $processId
+     * @param  string  $output
+     * @param  Option<int>  $size  how many bytes it printed until the end of this; none for a waiter that adds nothing
      */
-    public function keepOutput(string $processId, string $output): void;
+    public function keepOutput(string $processId, string $output, Option $size = new None()): void;
+
+    /**
+     * Puts new output behind what is kept, and gives false when that does not end at the place where the new begins.
+     */
+    public function addOutput(string $processId, string $output, int $from): bool;
 
     /**
      * The end of what the process printed as its waiter last reported it; none while it printed nothing.

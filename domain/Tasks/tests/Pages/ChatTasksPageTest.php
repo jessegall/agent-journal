@@ -134,6 +134,12 @@ final class ChatTasksPageTest extends EngineTestCase
         $this->get(route('chats.tasks', ['inbox' => $chatId]))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('currentTask.key', $task)
             ->where('currentTask.agentName', $child->name));
+
+        $this->play($runId, 'claude', 'subagent stop');
+
+        $shown = $this->get(route('chats.tasks', ['inbox' => $chatId]))->inertiaProps('currentTask');
+
+        $this->assertNotSame($child->name, $shown['agentName'] ?? null, 'An agent that is done works on nothing.');
     }
 
     public function test_the_tab_and_its_record_are_read_again_only_when_their_own_task_changes(): void

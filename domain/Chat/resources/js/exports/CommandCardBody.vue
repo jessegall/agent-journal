@@ -28,7 +28,6 @@ const OUTPUT_LABEL = translate("chat.frontend.dock.output");
 // ----------[ Composables ]----------
 
 const isOpen = inject(recordCardOpenKey, ref(false));
-
 const output = useProcessLines(followedId, () => props.card.output);
 
 // ----------[ Computed ]----------

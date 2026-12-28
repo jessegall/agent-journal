@@ -39,15 +39,29 @@ final class FillMethodValueDataPipe implements DataPipe
             return $properties;
         }
 
-        $model = Reflector::of($payload);
-
-        foreach ($class->properties as $name => $property) {
-            foreach ($this->methodFor($property, $model) as $method) {
-                $properties[$name] ??= $method->invokeOn($payload);
-            }
+        foreach (self::methodNames($class, $payload) as $name) {
+            $properties[$name] ??= $payload->{$name}();
         }
 
         return $properties;
+    }
+
+    /**
+     * The properties that a method of the model fills, which has the same name.
+     *
+     * @param  DataClass  $class
+     * @param  Model  $payload
+     * @return list<string>
+     */
+    public static function methodNames(DataClass $class, Model $payload): array
+    {
+        $model = Reflector::of($payload);
+
+        return $class->properties
+            ->filter(static fn (DataProperty $property): bool => self::methodFor($property, $model)->isDefined())
+            ->keys()
+            ->values()
+            ->all();
     }
 
     /**
@@ -57,31 +71,31 @@ final class FillMethodValueDataPipe implements DataPipe
      * @param  Reflector<Model>  $model
      * @return Option<ReflectedMethod>
      */
-    private function methodFor(DataProperty $property, Reflector $model): Option
+    private static function methodFor(DataProperty $property, Reflector $model): Option
     {
         if (! $model->hasPublicInstanceMethod($property->name)) {
             return new None();
         }
 
-        return new Some($model->method($property->name))->filter($this->fillsProperty(?, $property));
+        return new Some($model->method($property->name))->filter(self::fillsProperty(?, $property));
     }
 
     /**
      * Whether the method takes no arguments and returns only what the property holds.
      */
-    private function fillsProperty(ReflectedMethod $method, DataProperty $property): bool
+    private static function fillsProperty(ReflectedMethod $method, DataProperty $property): bool
     {
         if ($method->requiredParameterCount() > 0) {
             return false;
         }
 
-        return $method->returnType()->filter($this->holdsEvery(?, $property))->isDefined();
+        return $method->returnType()->filter(self::holdsEvery(?, $property))->isDefined();
     }
 
     /**
      * Whether the property holds every type the return type names.
      */
-    private function holdsEvery(DeclaredType $type, DataProperty $property): bool
+    private static function holdsEvery(DeclaredType $type, DataProperty $property): bool
     {
         $names = $type->names();
 

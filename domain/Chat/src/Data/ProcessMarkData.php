@@ -18,6 +18,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class ProcessMarkData extends JournalData
 {
     /**
+     * @param  string  $processId
      * @param  string  $command
      * @param  Option<string>  $output  none while it printed nothing
      * @param  string  $emptyText
@@ -26,6 +27,7 @@ final class ProcessMarkData extends JournalData
      * @param  bool  $isRunning
      */
     public function __construct(
+        public readonly string $processId,
         public readonly string $command,
         public readonly Option $output,
         public readonly string $emptyText,
@@ -46,6 +48,7 @@ final class ProcessMarkData extends JournalData
         $process = $observation->process;
 
         return new self(
+            $process->id,
             $process->command,
             $process->output,
             CommandCardData::emptyTextOf($observation),

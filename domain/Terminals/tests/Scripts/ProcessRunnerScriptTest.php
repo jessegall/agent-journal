@@ -73,6 +73,30 @@ final class ProcessRunnerScriptTest extends EngineTestCase
         $this->assertFileDoesNotExist("{$folder}/chat/processes/process-1.log.memory");
     }
 
+    public function test_what_a_command_prints_goes_once_and_after_that_only_what_is_new(): void
+    {
+        $folder = sys_get_temp_dir().'/process-'.Str::random(8);
+        $runner = $this->runnerIn($folder);
+
+        File::put("{$folder}/functions.sh", Str::beforeLast(File::get($runner), 'main "$@"'));
+
+        // The functions of the runner, with a journal that notes each part and answers as it is told.
+        $script = 'cd "$(dirname "$1")"; . "$1"; '
+            .'post_status() { printf "%s from %s to %s\n" "$(cat "${3#@}")" "${6:-start}" "${7:-end}" >> sent; echo "$answer"; }; '
+            .'go() { post_added_output a p k log "$1" "$2" || post_output a p k log "$2"; }; '
+            .'answer=204; printf one > log; go 0 3; printf " two" >> log; go 3 7; '
+            .'answer=409; printf " six" >> log; go 7 11; cat sent';
+
+        $result = Process::run(['sh', '-c', $script, $runner, "{$folder}/functions.sh"]);
+
+        $this->assertSame([
+            'one from start to 3',
+            ' two from 3 to end',
+            ' six from 7 to end',
+            'one two six from start to 11',
+        ], explode("\n", rtrim($result->output())), $result->errorOutput());
+    }
+
     public function test_an_end_is_reported_once_nothing_the_command_left_runs_here_or_in_a_container(): void
     {
         $folder = sys_get_temp_dir().'/process-'.Str::random(8);

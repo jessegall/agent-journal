@@ -14,6 +14,8 @@ vi.mock("@inertiajs/vue3", () => ({
     Link: { props: ["href"], template: "<a :href='href'><slot /></a>" },
 }));
 
+vi.mock("@shared/signedInActor", () => ({ signedInActorId: () => "ada" }));
+
 const { default: ProcessList } = await import("./ProcessList.vue");
 const { hosted } = await import("@shared/testing/pageActionHost");
 

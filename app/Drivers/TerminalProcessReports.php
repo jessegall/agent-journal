@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Drivers;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Shell\Data\UsedMemoryData;
 use App\Engine\Shell\Support\PrintedText;
 use Illuminate\Cache\CacheManager;
@@ -22,6 +24,11 @@ final readonly class TerminalProcessReports implements Contracts\TerminalProcess
     private const int KEPT_SECONDS_LIMIT = 86400;
 
     /**
+     * How many bytes of the end of the output are kept, as many as a waiter sends of it at once.
+     */
+    private const int KEPT_BYTES_LIMIT = 262144;
+
+    /**
      * How long a process counts as running after its waiter saw it, in seconds: a waiter with one reports every few
      * seconds.
      */
@@ -33,18 +40,39 @@ final readonly class TerminalProcessReports implements Contracts\TerminalProcess
      * {@inheritDoc}
      */
     #[Override]
-    public function keepOutput(string $processId, string $output): void
+    public function keepOutput(string $processId, string $output, Option $size = new None()): void
     {
         $key = $this->outputKey($processId);
-        $printed = PrintedText::clean($output);
-        $isPrinted = Option::fromValue($printed)->isDefined();
 
         // The waiter sends the output only when it grew, and once more at the end.
-        if ($isPrinted && $printed !== $this->cache->get($key)) {
+        if (strlen($output) > 0 && $output !== $this->cache->get($key)) {
             $this->cache->put("{$key}:at", now()->getTimestamp(), self::KEPT_SECONDS_LIMIT);
         }
 
-        $this->cache->put($key, $printed, self::KEPT_SECONDS_LIMIT);
+        $this->cache->put($key, $output, self::KEPT_SECONDS_LIMIT);
+
+        foreach ($size as $bytes) {
+            $this->cache->put("{$key}:size", $bytes, self::KEPT_SECONDS_LIMIT);
+        }
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function addOutput(string $processId, string $output, int $from): bool
+    {
+        $key = $this->outputKey($processId);
+
+        if ((int) $this->cache->get("{$key}:size", -1) !== $from) {
+            return false;
+        }
+
+        $kept = substr($this->cache->get($key).$output, -self::KEPT_BYTES_LIMIT);
+
+        $this->keepOutput($processId, $kept, new Some($from + strlen($output)));
+
+        return true;
     }
 
     /**
@@ -99,6 +127,7 @@ final readonly class TerminalProcessReports implements Contracts\TerminalProcess
     public function outputOf(string $processId): Option
     {
         return Option::fromValue($this->cache->get($this->outputKey($processId)))
+            ->map(PrintedText::clean(...))
             ->map(EscapeRemover::plainTextOf(...));
     }
 

@@ -17,6 +17,7 @@ use App\Http\Actions\PageCommandDispatcher;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Live\HealthSummaryBroadcaster;
 use App\Http\Live\LiveGroupCollector;
+use App\Http\Live\ProcessBroadcaster;
 use App\Http\Live\RaisedGroupCollector;
 use App\Http\Live\RecordChangeBroadcaster;
 use App\Http\Middleware\AuthorizeRequest;
@@ -33,6 +34,7 @@ use App\Http\TerminalMenus\Console\TerminalFileWriter;
 use App\Mcp\ListedToolRegistry;
 use App\Mcp\ToolIndex;
 use App\Mcp\ToolSnapshotRegistry;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Contracts\View\Factory;
 use Illuminate\Routing\RouteCollection;
@@ -103,6 +105,8 @@ final class HttpServiceProvider extends ServiceProvider
         $events->listen(MessagesSent::class, [RecordChangeBroadcaster::class, 'broadcast']);
         $events->listen([HealthEvent::class, HealthMeasured::class], HealthSummaryBroadcaster::class);
 
+        $this->callAfterResolving(Schedule::class, self::scheduleBroadcasts(...));
+
         $this->app->booted(fn () => $this->registerRoutes($router, $domains, $journal, $pages));
     }
 
@@ -119,6 +123,14 @@ final class HttpServiceProvider extends ServiceProvider
         $pages->registerCards($journal->pages()->implementing(CardObject::class));
 
         $router->setRoutes($this->loadedRoutesOf($router, $domains));
+    }
+
+    /**
+     * Schedules what the pages get by the clock.
+     */
+    private static function scheduleBroadcasts(Schedule $schedule): void
+    {
+        $schedule->call(ProcessBroadcaster::class)->everyTwoSeconds()->name('show-followed-processes');
     }
 
     /**

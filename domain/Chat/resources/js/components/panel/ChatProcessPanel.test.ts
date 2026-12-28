@@ -1,19 +1,21 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { nextTick } from "vue";
 import { shell } from "@shared/testing/shellTesting";
+import { sendProcess } from "@shared/testing/shownProcesses";
 import type { ChatProcessData, CommandCardData } from "@generated/types/chat";
 import type { RecordReaderData } from "@generated/types/core";
 
-const poll = { start: vi.fn(), stop: vi.fn() };
-const usePoll = vi.fn((..._asked: unknown[]) => poll);
-
 vi.mock("@inertiajs/vue3", () => ({
     usePage: () => ({ props: { shell } }),
-    usePoll,
+    http: { getClient: () => ({ request: () => new Promise(() => undefined) }) },
     router: { on: () => () => undefined, reload: () => undefined },
     Link: { props: ["href"], template: "<a :href='href'><slot /></a>" },
 }));
+
+vi.mock("@shared/echo", async () => (await import("@shared/testing/shownProcesses")).echoOfProcesses);
+vi.mock("@shared/signedInActor", () => ({ signedInActorId: () => "ada" }));
 
 const { default: ChatProcessPanel } = await import("./ChatProcessPanel.vue");
 const { menuHosted } = await import("@shared/testing/pageActionHost");
@@ -25,6 +27,7 @@ const running = {
     emptyText: "No output",
     isRunning: true,
     action: null,
+    value: { processId: "one" },
 } as unknown as CommandCardData;
 
 function processOf(card: CommandCardData | null): ChatProcessData {
@@ -56,25 +59,25 @@ function panelOf(card: CommandCardData | null) {
 describe("ChatProcessPanel", () => {
     beforeEach(() => vi.clearAllMocks());
 
-    it("reads the process alone again while it runs, and no more once it ended", async () => {
+    it("shows what the process prints while it runs, and all of it once it ended", async () => {
         const shown = panelOf(running);
 
         expect(shown.get("[data-command-output]").text()).toBe("listening");
-        expect(usePoll.mock.calls[0][1]).toMatchObject({ only: ["process"] });
-        expect(poll.start).toHaveBeenCalledOnce();
-        expect(poll.stop).not.toHaveBeenCalled();
+
+        sendProcess("one", { addition: { after: null, text: "listening on 80" } });
+        await nextTick();
+
+        expect(shown.get("[data-command-output]").text()).toBe("listening on 80");
 
         await shown.setProps({ process: processOf({ ...running, output: "done", isRunning: false }) });
 
         expect(shown.get("[data-command-output]").text()).toBe("done");
-        expect(poll.stop).toHaveBeenCalledOnce();
     });
 
-    it("says that the output is gone in the place of the terminal, and reads nothing again", () => {
+    it("says that the output is gone in the place of the terminal", () => {
         const shown = panelOf(null);
 
         expect(shown.get("[data-process-gone]").text()).toBe("Output no longer kept");
         expect(shown.find("[data-process-output]").exists()).toBe(false);
-        expect(poll.start).not.toHaveBeenCalled();
     });
 });

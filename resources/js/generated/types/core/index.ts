@@ -2218,6 +2218,15 @@ readonly isOutputKnown: boolean,
 readonly processorUse: ProcessorUse,
 readonly minutesSilent: number | null,
 };
+export type ProcessAdditionData = {
+readonly text: string,
+readonly after: string | null,
+};
+export type ProcessFollower = {
+readonly userId: string,
+readonly processId: string,
+readonly isOpen: boolean,
+};
 export type ProcessItemData = {
 readonly id: string,
 readonly name: string,
@@ -2228,7 +2237,7 @@ readonly hasEnded: boolean,
 readonly href: string,
 readonly stop: PageActionData | null,
 };
-export type ProcessLane = 'short' | 'long' | 'outside';
+export type ProcessLane = 'short' | 'long' | 'outside' | 'elsewhere';
 export type ProcessListData = {
 readonly items: ProcessItemData[],
 readonly slots: string,
@@ -3406,6 +3415,13 @@ dialogTitle: string,
 step: PageComponentData,
 shownStep: StepProgressData | null,
 closeValues: Record<string, string>,
+};
+export type ShownProcessData = {
+readonly processId: string,
+readonly isOver: boolean,
+readonly progress: ProcessProgressData | null,
+readonly memory: ProcessMemoryData | null,
+readonly addition: ProcessAdditionData | null,
 };
 export type SignActorPresenceData = {
 readonly at: string,

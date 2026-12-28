@@ -970,6 +970,7 @@ final class Process extends RootModel implements
     public function laneBeside(array $shortSlotHolderIds = []): Option
     {
         return Option::when($this->status->isPending(), fn (): ProcessLane => match (true) {
+            $this->is_external => ProcessLane::Elsewhere,
             $this->needsNoSlot() => ProcessLane::Outside,
             $this->isInShortLane($shortSlotHolderIds) => ProcessLane::Short,
             default => ProcessLane::Long,

@@ -3,6 +3,7 @@ import TerminalScreen from "@components/terminal/TerminalScreen.vue";
 import { onBeforeUnmount, ref, watch } from "vue";
 import { AUTOMATIC, CAUSE_HEADER } from "@shared/automaticRequests";
 import { runTime } from "@shared/format";
+import { useProcessEnd, useProcessLines } from "@shared/processProgress";
 import { useShownPaths } from "@shared/shownPath";
 import { translate } from "@shared/translate";
 import { useDialog } from "@shared/useDialog";
@@ -10,8 +11,7 @@ import type { ProcessMarkData } from "@generated/types/chat";
 
 /**
  * A command as its chat mark opens it: the command line, the last lines it printed, how long it ran, counting on
- * each second while it runs, and its exit code once known. While it runs the dialog is read again, as no event comes
- * for its lines or its end, and each time only after the read before it ended, which a new one would cancel.
+ * each second while it runs, and its exit code once known. The dialog is read once more when the command ended.
  */
 
 // ----------[ Setup ]----------
@@ -21,18 +21,17 @@ const props = defineProps<{
 }>();
 
 const TICK_MS = 1000;
-const TICKS_PER_READ = 3;
 const TIMER = setInterval(tick, TICK_MS);
 
 // ----------[ State ]----------
 
 const elapsed = ref(props.content.elapsedMs);
-let ticks = 0;
 
 // ----------[ Composables ]----------
 
 const { shown } = useShownPaths();
 const dialog = useDialog();
+const output = useProcessLines(runningId, () => props.content.output);
 
 // ----------[ Watchers ]----------
 
@@ -40,6 +39,7 @@ watch(() => props.content, takeElapsed);
 
 // ----------[ Lifecycle ]----------
 
+useProcessEnd(runningId, () => dialog.reload({ headers: { [CAUSE_HEADER]: AUTOMATIC } }));
 onBeforeUnmount(() => clearInterval(TIMER));
 
 // ----------[ Methods ]----------
@@ -49,12 +49,11 @@ function takeElapsed(content: ProcessMarkData): void {
 }
 
 function tick(): void {
-    if (!props.content.isRunning) return;
+    if (props.content.isRunning) elapsed.value += TICK_MS;
+}
 
-    elapsed.value += TICK_MS;
-    ticks += 1;
-
-    if (ticks % TICKS_PER_READ === 0 && !dialog.isReading.value) dialog.reload({ headers: { [CAUSE_HEADER]: AUTOMATIC } });
+function runningId(): string | null {
+    return props.content.isRunning ? props.content.processId : null;
 }
 
 function exitLine(code: number): string {
@@ -64,7 +63,7 @@ function exitLine(code: number): string {
 
 <template>
     <div class="flex h-full flex-col" data-process-mark>
-        <TerminalScreen class="flex-1" :content="content.output">
+        <TerminalScreen class="flex-1" :content="output">
             <div class="flex flex-col gap-1 py-2">
                 <pre
                     class="px-4 wrap-anywhere whitespace-pre-wrap text-term-out"
@@ -73,9 +72,9 @@ function exitLine(code: number): string {
                 />
                 <pre
                     class="px-4 wrap-anywhere whitespace-pre-wrap"
-                    :class="content.output ? 'text-term-out' : 'text-term-dim'"
+                    :class="output ? 'text-term-out' : 'text-term-dim'"
                     data-command-output
-                    v-text="shown(content.output || content.emptyText)"
+                    v-text="shown(output || content.emptyText)"
                 />
             </div>
         </TerminalScreen>

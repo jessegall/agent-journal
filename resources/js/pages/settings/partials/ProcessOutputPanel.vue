@@ -1,15 +1,15 @@
 <script setup lang="ts">
-import { usePoll } from "@inertiajs/vue3";
-import { computed, watch } from "vue";
+import { computed } from "vue";
 import PageActionButton from "@components/button/PageActionButton.vue";
 import ProcessFacts from "@components/feedback/ProcessFacts.vue";
 import TerminalScreen from "@components/terminal/TerminalScreen.vue";
+import { useProcessLines } from "@shared/processProgress";
 import { useShownPaths } from "@shared/shownPath";
 import type { ProcessOutputData } from "@/generated/types/core";
 
 /**
  * The output of one process in the panel beside the list of processes: its name, how far it is, Stop, and its command
- * with the last lines it printed, read again while it runs.
+ * with the last lines it printed, also while it runs.
  */
 
 // ----------[ Setup ]----------
@@ -22,32 +22,21 @@ defineOptions({
     inheritAttrs: false,
 });
 
-const READ_AGAIN_MILLISECONDS = 3000;
-
 // ----------[ Composables ]----------
 
 const { shown } = useShownPaths();
-
-const { start, stop } = usePoll(
-    READ_AGAIN_MILLISECONDS,
-    { only: ["processOutput"] },
-    { autoStart: false, mode: "rest" },
-);
+const output = useProcessLines(runningId, () => props.processOutput.output);
 
 // ----------[ Computed ]----------
 
 const process = computed(() => props.processOutput.process);
-const isRunning = computed(() => process.value.state.runningSince !== null);
-
-// ----------[ Watchers ]----------
-
-watch(isRunning, readWhileRunning, { immediate: true });
 
 // ----------[ Methods ]----------
 
-function readWhileRunning(): void {
-    if (isRunning.value) start();
-    else stop();
+function runningId(): string | null {
+    const { id, state } = props.processOutput.process;
+
+    return state.runningSince === null ? null : id;
 }
 </script>
 
@@ -60,14 +49,14 @@ function readWhileRunning(): void {
             </div>
             <template v-if="process.stop"><PageActionButton :action="process.stop" data-process-stop /></template>
         </header>
-        <TerminalScreen class="flex-1" :content="processOutput.output">
+        <TerminalScreen class="flex-1" :content="output">
             <div class="px-3.5 py-2 wrap-anywhere whitespace-pre-wrap">
                 <p class="text-term-dim" data-command-line>$ {{ shown(processOutput.command) }}</p>
                 <pre
                     class="font-[inherit] whitespace-pre-wrap"
-                    :class="processOutput.output ? 'text-term-out' : 'text-term-dim'"
+                    :class="output ? 'text-term-out' : 'text-term-dim'"
                     data-command-output
-                    v-text="shown(processOutput.output || processOutput.emptyText)"
+                    v-text="shown(output || processOutput.emptyText)"
                 />
             </div>
         </TerminalScreen>

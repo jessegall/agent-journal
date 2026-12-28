@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\ProcessMemoryReader;
 use App\Http\Data\ProcessProgressListData;
+use App\Http\Live\ProcessFollowers;
 use App\Http\Requests\ProcessProgressRequest;
 use App\Http\Support\ProcessProgressReader;
 
@@ -14,11 +16,19 @@ use App\Http\Support\ProcessProgressReader;
  */
 final readonly class ShowProcessProgressController
 {
-    public function __construct(private ProcessProgressReader $progress, private ProcessMemoryReader $memory) {}
+    public function __construct(
+        private ProcessProgressReader $progress,
+        private ProcessMemoryReader $memory,
+        private ProcessFollowers $followers,
+    ) {}
 
     public function __invoke(ProcessProgressRequest $request): ProcessProgressListData
     {
         $processes = $request->processes();
+        $processIds = $processes->map(static fn (Process $process): string => $process->id)->values()->all();
+
+        $this->followers->follow($request->viewerId(), $processIds, $request->openIds());
+
         $ends = $this->progress->endsOf($processes);
 
         return ProcessProgressListData::ofProcesses(

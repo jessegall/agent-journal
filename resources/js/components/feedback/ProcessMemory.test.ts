@@ -2,8 +2,12 @@
 import { http } from "@inertiajs/vue3";
 import { mount } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { READ_AGAIN_MILLISECONDS } from "@shared/processProgress";
+import { TOGETHER_MILLISECONDS } from "@shared/processProgress";
+import { sendProcess } from "@shared/testing/shownProcesses";
 import ProcessMemory from "./ProcessMemory.vue";
+
+vi.mock("@shared/echo", async () => (await import("@shared/testing/shownProcesses")).echoOfProcesses);
+vi.mock("@shared/signedInActor", () => ({ signedInActorId: () => "ada" }));
 
 const GIVEN = { words: "332 MB", source: "Most at one moment" };
 
@@ -24,14 +28,19 @@ describe("ProcessMemory", () => {
         vi.restoreAllMocks();
     });
 
-    it("reads the memory again while the process runs", async () => {
+    it("shows the memory as the server sends it while the process runs", async () => {
         const shown = mount(ProcessMemory, { props: { memory: GIVEN, runningId: "one" } });
 
         expect(shown.text()).toBe("332 MB");
 
-        await vi.advanceTimersByTimeAsync(READ_AGAIN_MILLISECONDS);
+        await vi.advanceTimersByTimeAsync(TOGETHER_MILLISECONDS);
 
         expect(shown.text()).toBe("1.2 GB");
+
+        sendProcess("one", { memory: { ...GIVEN, words: "2 GB" } });
+        await vi.advanceTimersByTimeAsync(0);
+
+        expect(shown.text()).toBe("2 GB");
 
         shown.unmount();
     });
@@ -40,7 +49,7 @@ describe("ProcessMemory", () => {
         const ended = mount(ProcessMemory, { props: { memory: GIVEN, runningId: null } });
         const unknown = mount(ProcessMemory, { props: { memory: null, runningId: null } });
 
-        await vi.advanceTimersByTimeAsync(READ_AGAIN_MILLISECONDS);
+        await vi.advanceTimersByTimeAsync(TOGETHER_MILLISECONDS);
 
         expect([ended.text(), unknown.text()]).toEqual(["332 MB", ""]);
         expect(request).not.toHaveBeenCalled();

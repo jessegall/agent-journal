@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Tests\Http\Hooks;
 
 use App\Drivers\Contracts\TerminalProcessReports;
+use App\Engine\Options\Option;
 use App\Engine\Shell\Segments\ShellSegmentCache;
 use App\Http\Controllers\Hooks\ShellSegmentOutputController;
 use Illuminate\Testing\TestResponse;
-use Mockery;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
@@ -19,25 +19,57 @@ final class ShellSegmentOutputControllerTest extends EngineTestCase
     {
         $this->withExceptionHandling();
 
-        $reports = Mockery::mock(TerminalProcessReports::class);
-        $reports->expects('keepOutput')->with('process_1', 'printed')->once();
+        $this->registerProcess();
 
-        $this->app->instance(TerminalProcessReports::class, $reports);
+        $this->send('another-token', 'not mine')->assertUnauthorized();
+        $this->assertTrue($this->keptOutput()->isEmpty());
 
+        $this->send('process-token', 'printed')->assertNoContent();
+        $this->assertSame('printed', $this->keptOutput()->get());
+    }
+
+    public function test_new_output_goes_behind_what_came_before_and_is_refused_when_a_part_was_missed(): void
+    {
+        $this->withExceptionHandling();
+        $this->registerProcess();
+
+        $this->send('process-token', 'one ', ['HTTP_JOURNAL_OUTPUT_FROM' => '0'])->assertConflict();
+        $this->send('process-token', "one \xe2\x9c", ['HTTP_JOURNAL_OUTPUT_SIZE' => '6'])->assertNoContent();
+        $this->send('process-token', "\x93 two", ['HTTP_JOURNAL_OUTPUT_FROM' => '6'])->assertNoContent();
+        $this->send('process-token', ' four', ['HTTP_JOURNAL_OUTPUT_FROM' => '20'])->assertConflict();
+
+        $this->assertSame('one ✓ two', $this->keptOutput()->get(), 'A character that came in two parts is whole.');
+    }
+
+    private function registerProcess(): void
+    {
         $actorId = $this->actor()->actorId();
-        $address = route('shell-segments.output', 'process_1');
 
         $this->app->make(ShellSegmentCache::class)->registerProcess($actorId, 'process_1', 'npm', 'process-token');
+    }
 
-        $this->send($address, 'another-token', 'not mine')->assertUnauthorized();
-        $this->send($address, 'process-token', 'printed')->assertNoContent();
+    /**
+     * What is kept of the output.
+     *
+     * @return Option<string>
+     */
+    private function keptOutput(): Option
+    {
+        return $this->app->make(TerminalProcessReports::class)->outputOf('process_1');
     }
 
     /**
      * Sends the output as the program on the machine does.
+     *
+     * @param  string  $token
+     * @param  string  $output
+     * @param  array<string, string>  $headers
+     * @return TestResponse
      */
-    private function send(string $address, string $token, string $output): TestResponse
+    private function send(string $token, string $output, array $headers = []): TestResponse
     {
-        return $this->call('POST', $address, server: ['HTTP_AUTHORIZATION' => "Bearer {$token}"], content: $output);
+        $server = ['HTTP_AUTHORIZATION' => "Bearer {$token}", ...$headers];
+
+        return $this->call('POST', route('shell-segments.output', 'process_1'), server: $server, content: $output);
     }
 }

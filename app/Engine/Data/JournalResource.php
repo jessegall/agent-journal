@@ -6,6 +6,7 @@ namespace App\Engine\Data;
 
 use App\Engine\Data\Pipes\FillMethodValueDataPipe;
 use App\Engine\Data\Pipes\NullOptionDataPipe;
+use Illuminate\Database\Eloquent\Model;
 use Override;
 use Spatie\LaravelData\DataPipeline;
 use Spatie\LaravelData\DataPipes\CastPropertiesDataPipe;
@@ -20,6 +21,26 @@ use Spatie\LaravelData\Resource;
  */
 abstract class JournalResource extends Resource
 {
+    /**
+     * The resource of what is given; of a model straight from the values its casts give.
+     *
+     * @param  mixed  ...$payloads
+     * @return static
+     */
+    #[Override]
+    public static function from(mixed ...$payloads): static
+    {
+        $payload = $payloads[0] ?? null;
+
+        if (count($payloads) === 1 && $payload instanceof Model) {
+            foreach (ModelResourceFactory::make(static::class, $payload) as $resource) {
+                return $resource;
+            }
+        }
+
+        return parent::from(...$payloads);
+    }
+
     /**
      * {@inheritDoc}
      */

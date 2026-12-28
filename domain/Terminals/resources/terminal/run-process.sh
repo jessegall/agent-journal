@@ -1,8 +1,6 @@
 #!/bin/sh
-# Runs a process the journal started for a terminal chat's agent in the project folder the agent works in, and reports
-# its start, its output and its exit code with the process's own key, read from the input so no other program sees it.
-# What it prints and the marks of the process are kept in the chat's folder. The end is reported once nothing of the
-# command runs any more, here and in the containers it reached.
+# Runs a process of a terminal chat's agent in its project folder, and reports its start, its output and its exit code
+# with the key of the process, which it reads from the input so no other program sees it:
 #   run-process.sh <journal address> <chat folder> <process id> <command> <project folder>
 set -u
 
@@ -20,7 +18,7 @@ export JOURNAL_BUNDLE="$BUNDLE"
 . "$BUNDLE/lib/signed-request.sh"
 
 main() {
-    local origin folder process root key log pid measurer poster code
+    local origin folder process root key log pid measurer poster code start_report
     origin=$1
     folder=$2
     process=$3
@@ -35,7 +33,7 @@ main() {
     # The journal sends a start again until it sees it arrived; one this terminal already has never runs twice. Making
     # the folder is the claim: of two that try at once only one succeeds.
     [ ! -e "$log" ] && [ ! -e "$log.runner" ] && mkdir "$log.claim" 2> /dev/null || return 0
-    # The waiter tells the journal this process lives for as long as this runner does, until its end is reported.
+    # The waiter reports this process as running for as long as this runner lives, until its end is reported.
     printf '%s\n' "$$" > "$log.runner"
     start_report=$(jq -cn --argjson at "$(now)" '{signal: "started", at: $at}')
     post_start "$origin" "$process" "$key"
@@ -127,10 +125,10 @@ run_in_group() {
     exec "$@"
 }
 
-# What the command printed goes to the journal every two seconds, only when it grew since it last went. A file says that
-# the journal took the start, as this runs beside the script that sends the end.
+# What the command printed goes to the journal every two seconds, only when it grew since it last went, and then only what
+# is new. A file says that the journal took the start, as this runs beside the script that sends the end.
 post_output_while_running() {
-    local sent=none size
+    local sent=0 size
     trap - HUP TERM
     # The start just went, and a short command is over before its first look.
     while sleep 2 && kill -0 "$4" 2> /dev/null; do
@@ -138,9 +136,11 @@ post_output_while_running() {
             post_start "$1" "$2" "$3"
             [ -n "$start_report" ] || : > "$5.started"
         fi
-        size=$(wc -c < "$5")
+        # A Mac prints the count behind spaces.
+        size=$(($(wc -c < "$5")))
         if [ "$size" != "$sent" ]; then
-            post_output "$1" "$2" "$3" "$5" && sent=$size
+            if post_added_output "$1" "$2" "$3" "$5" "$sent" "$size" ||
+                post_output "$1" "$2" "$3" "$5" "$size"; then sent=$size; fi
         fi
     done
 }
@@ -151,9 +151,24 @@ post_start() {
     ! is_taken "$(post_status "$1/shell-segments/$2" "$3" "$start_report" 'application/json')" || start_report=
 }
 
+# Sends what stands in the output between two places. It fails for the first output and for more than the journal keeps,
+# and when the journal does not have what came before: post_added_output <address> <id> <key> <file> <from> <to>
+post_added_output() {
+    [ "$5" -gt 0 ] && [ "$6" -gt "$5" ] && [ $(($6 - $5)) -lt "$OUTPUT_BYTES_LIMIT" ] || return 1
+    tail -c "+$(($5 + 1))" "$4" | head -c $(($6 - $5)) > "$4.end" 2> /dev/null || return 1
+    is_added "$(post_status "$1/shell-segments/$2/output" "$3" "@$4.end" 'text/plain' "$4.memory" "$5")"
+}
+
+# Whether the journal put the new output behind what it has. It answers 409 when that is not what came before.
+is_added() {
+    case "$1" in 2??) return 0 ;; esac
+    return 1
+}
+
+# Sends the end of the output as it was at a size: post_output <address> <id> <key> <file> <size>
 post_output() {
-    tail -c "$OUTPUT_BYTES_LIMIT" "$4" > "$4.end" 2> /dev/null || return 0
-    is_taken "$(post_status "$1/shell-segments/$2/output" "$3" "@$4.end" 'text/plain' "$4.memory")"
+    head -c "$5" "$4" 2> /dev/null | tail -c "$OUTPUT_BYTES_LIMIT" > "$4.end" 2> /dev/null || return 0
+    is_taken "$(post_status "$1/shell-segments/$2/output" "$3" "@$4.end" 'text/plain' "$4.memory" '' "$5")"
 }
 
 # The end of the output goes before the report of the end, which closes it. Each goes again until the journal takes it,
@@ -193,10 +208,11 @@ is_taken() {
 }
 
 # The status code of a report, or 000 when the journal was not reached. The most memory the command held goes with it.
-#   post_status <address> <key> <body> <type of the body> [<file of that memory>]
+#   post_status <address> <key> <body> <type of the body> [<file of that memory>] [<where new output begins>] [<size>]
 post_status() {
     send_signed "$2" --max-time 10 --connect-timeout 5 --header "Content-Type: $4" --data-binary "$3" \
-        --header "Journal-Memory: $(cat "${5:-}" 2> /dev/null)" \
+        --header "Journal-Memory: $(cat "${5:-}" 2> /dev/null)" --header "Journal-Output-From: ${6:-}" \
+        --header "Journal-Output-Size: ${7:-}" \
         --output /dev/null --write-out '%{http_code}' "$1" 2> /dev/null
 }
 

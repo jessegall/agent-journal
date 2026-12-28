@@ -1329,6 +1329,7 @@ readonly agentDestinations: string[],
 readonly ownDestinations: string[],
 };
 export type ProcessMarkData = {
+readonly processId: string,
 readonly command: string,
 readonly output: string | null,
 readonly emptyText: string,

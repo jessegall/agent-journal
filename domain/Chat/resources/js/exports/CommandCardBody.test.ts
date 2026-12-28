@@ -3,7 +3,7 @@ import { mount } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { http } from "@inertiajs/vue3";
 import { ref } from "vue";
-import { READ_AGAIN_MILLISECONDS } from "@shared/processProgress";
+import { TOGETHER_MILLISECONDS } from "@shared/processProgress";
 import { shell } from "@shared/testing/shellTesting";
 import type { CommandCardData } from "@generated/types/chat";
 
@@ -13,6 +13,9 @@ vi.mock("@inertiajs/vue3", async (load) => ({
     ...(await load<object>()),
     usePage: () => ({ props: { shell } }),
 }));
+
+vi.mock("@shared/echo", async () => (await import("@shared/testing/shownProcesses")).echoOfProcesses);
+vi.mock("@shared/signedInActor", () => ({ signedInActorId: () => "ada" }));
 
 const { default: CommandCardBody } = await import("./CommandCardBody.vue");
 const { recordCardOpenKey } = await import("../components/display/recordCardOpen");
@@ -50,17 +53,17 @@ describe("CommandCardBody", () => {
             global: { provide: { [recordCardOpenKey as symbol]: isOpen } },
         });
 
-        await vi.advanceTimersByTimeAsync(READ_AGAIN_MILLISECONDS * 2);
+        await vi.advanceTimersByTimeAsync(TOGETHER_MILLISECONDS * 2);
         expect(request).not.toHaveBeenCalled();
 
         isOpen.value = true;
-        await vi.advanceTimersByTimeAsync(READ_AGAIN_MILLISECONDS);
+        await vi.advanceTimersByTimeAsync(TOGETHER_MILLISECONDS);
 
         expect(decodeURIComponent(request.mock.calls[0][0].url)).toContain("open[]=one");
         expect(shown.find("[data-command-output]").text()).toBe("half way");
 
         await shown.setProps({ card });
-        await vi.advanceTimersByTimeAsync(READ_AGAIN_MILLISECONDS * 2);
+        await vi.advanceTimersByTimeAsync(TOGETHER_MILLISECONDS * 2);
 
         expect(shown.find("[data-command-output]").text()).toBe("ok");
         expect(request).toHaveBeenCalledTimes(1);

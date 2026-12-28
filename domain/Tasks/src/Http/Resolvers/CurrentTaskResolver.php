@@ -16,6 +16,7 @@ use Domain\Chat\Events\StartedAgentAddedEvent;
 use Domain\Chat\Events\StartedAgentGoneEvent;
 use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Core\Agents\AgentFilters;
+use Domain\Core\Agents\AgentsAtWork;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Inboxes\Events\InboxEvent;
 use Domain\Tasks\Data\CurrentTaskData;
@@ -75,6 +76,7 @@ final class CurrentTaskResolver implements PageResolver
         private readonly ChatRequest $request,
         private readonly AgentsApi $agents,
         private readonly ActorNameReader $names,
+        private readonly AgentsAtWork $atWork,
     ) {}
 
     /**
@@ -86,7 +88,7 @@ final class CurrentTaskResolver implements PageResolver
     public function resolve(): Option
     {
         $memberIds = $this->memberIds;
-        $tasks = self::currentTasksOf([...$this->childIds, ...$memberIds]);
+        $tasks = $this->withoutThoseAtRest(self::currentTasksOf([...$this->childIds, ...$memberIds]));
 
         // While only child agents work, the newest of their tasks leads the card, so their work always shows.
         $current = $tasks->first(
@@ -116,6 +118,27 @@ final class CurrentTaskResolver implements PageResolver
             ),
             ...DataResolver::broadcastNamesAt([TaskEvent::class], $agents),
         ];
+    }
+
+    /**
+     * The tasks without those of a child agent that does nothing more: it can end while its task still stands as started.
+     *
+     * @param  Collection<int, Task>  $tasks
+     * @return Collection<int, Task>
+     */
+    private function withoutThoseAtRest(Collection $tasks): Collection
+    {
+        $holderIds = array_values(array_intersect($tasks->map(self::holderIdOf(...))->all(), $this->childIds));
+
+        if ($holderIds === []) {
+            return $tasks;
+        }
+
+        $agentIds = $this->agents->findMany(AgentFilters::forActors($holderIds), $this->atWork)->keys()->values()->all();
+        $workingIds = $this->agents->findMany(AgentFilters::all()->only($agentIds), new ActorIds());
+        $restingIds = array_diff($holderIds, $workingIds);
+
+        return $tasks->reject(static fn (Task $task): bool => in_array(self::holderIdOf($task), $restingIds, true))->values();
     }
 
     /**

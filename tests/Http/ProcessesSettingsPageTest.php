@@ -108,7 +108,7 @@ final class ProcessesSettingsPageTest extends EngineTestCase
             'third short' => ProcessLane::Short,
             'long' => ProcessLane::Long,
             'server' => ProcessLane::Outside,
-            'elsewhere' => ProcessLane::Outside,
+            'elsewhere' => ProcessLane::Elsewhere,
         ];
 
         $this->get(route('settings.processes'))->assertInertia(fn (AssertableInertia $page) => $page

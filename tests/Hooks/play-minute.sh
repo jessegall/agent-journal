@@ -30,13 +30,14 @@ main() {
 
 # Plays, and counts meanwhile and afterwards what the journal did for it.
 play_and_count() {
-    local transactions watch before
+    local transactions watch before lister
     transactions=$(ask_database 'select sum(xact_commit) from pg_stat_database')
     before=$(read_processor_use)
     watch_locks "$1/storage/locks" &
     watch=$!
     [ "${COPIES:-no}" != yes ] || write_copies "$1" &
-    [ "${STARTS:-no}" != yes ] || list_containers > "$1/storage/containers" &
+    list_containers > "$1/storage/containers" 2> /dev/null &
+    lister=$!
     if ! run_player "${PACE:-stream}" storage/minute.json > "$1/storage/played.json"; then
         kill "$watch" 2> /dev/null || :
         echo "== the player stopped:" && head -c 2000 "$1/storage/played.json"
@@ -51,6 +52,7 @@ play_and_count() {
         echo "commands done again=$(count_lines postgres 'could not serialize')"
         echo "workers killed=$(count_lines app 'unexpected termination')"
         echo "tool hooks PHP answered=$(count_lines hooks 'PHP answers')"
+        kill "$lister" 2> /dev/null || :
         [ "${STARTS:-no}" != yes ] || count_containers "$1/storage/containers"
         { echo "$before"; read_processor_use; } | jq -Rrs '
             split("\n") | map(select(. != "") | split(" ") | {name: .[0], used: (.[1] | tonumber)}) | group_by(.name)[]
@@ -60,8 +62,9 @@ play_and_count() {
 
 # Each container the journal makes for its agents, by its image, for as long as the trial lasts.
 list_containers() {
-    docker exec "$NAME-agent-docker-1" docker events --filter type=container --filter event=create \
-        --format '{{.Actor.Attributes.image}}' 2> /dev/null || :
+    [ "${STARTS:-no}" = yes ] || return 0
+    exec docker exec "$NAME-agent-docker-1" docker events --filter type=container --filter event=create \
+        --format '{{.Actor.Attributes.image}}'
 }
 
 # What was made for the agents, and what they wrote on the disk of their Docker: count_containers <file with the images>

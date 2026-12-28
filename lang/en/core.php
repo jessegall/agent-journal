@@ -1333,6 +1333,7 @@ return [
     'process.empty' => 'No processes yet',
     'process.facts' => ':type · #:number · :agent',
     'process.facts_in_lane' => ':lane · :facts',
+    'process.lanes.elsewhere' => 'External',
     'process.lanes.long' => 'Long lane',
     'process.lanes.outside' => 'No lane',
     'process.lanes.short' => 'Short lane',
@@ -1356,7 +1357,7 @@ return [
     'process.types.build' => 'Build',
     'process.types.command' => 'Command',
     'process.types.monitor' => 'Monitor',
-    'process.types.server' => 'Server',
+    'process.types.server' => 'Stays on',
     'process.types.test' => 'Test',
 
     // ----------[ Publishing ]----------

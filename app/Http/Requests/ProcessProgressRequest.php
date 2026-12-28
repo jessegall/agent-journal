@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\CurrentActor;
 use App\Engine\Shell\Models\Process;
 use Illuminate\Container\Attributes\Scoped;
@@ -25,9 +26,25 @@ final class ProcessProgressRequest extends FormRequest
     {
         $processes = Process::query()->withoutOutput()->withMachineRuns()->whereKey($this->validated('processes'));
 
-        Process::limitToViewer($processes, $this->container->make(CurrentActor::class)->actor());
+        Process::limitToViewer($processes, $this->viewer());
 
         return $processes->get()->toBase();
+    }
+
+    /**
+     * The id of the user whose page asks.
+     */
+    public function viewerId(): string
+    {
+        return $this->viewer()->actorId();
+    }
+
+    /**
+     * The user whose page asks.
+     */
+    private function viewer(): Actor
+    {
+        return $this->container->make(CurrentActor::class)->actor();
     }
 
     /**

@@ -7,7 +7,7 @@ namespace App\Engine\Shell\Enums;
 use App\Engine\Domains\Concerns\ComparesSelf;
 
 /**
- * Where a process runs or waits: the slot for a short one, the slots of the limit, or beside both.
+ * Where a process runs or waits: the slot for a short one, the slots of the limit, beside both, or on another machine.
  */
 enum ProcessLane: string
 {
@@ -16,6 +16,7 @@ enum ProcessLane: string
     case Short = 'short';
     case Long = 'long';
     case Outside = 'outside';
+    case Elsewhere = 'elsewhere';
 
     /**
      * The lane in two words.
@@ -26,6 +27,7 @@ enum ProcessLane: string
             self::Short => __('core.process.lanes.short'),
             self::Long => __('core.process.lanes.long'),
             self::Outside => __('core.process.lanes.outside'),
+            self::Elsewhere => __('core.process.lanes.elsewhere'),
         };
     }
 }
