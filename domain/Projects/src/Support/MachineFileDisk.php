@@ -83,7 +83,7 @@ final readonly class MachineFileDisk
      */
     private function printedBy(Actor $actor, string $command, string $path, Option $input = new None()): string
     {
-        $work = $this->folder->run($actor, $command, $input);
+        $work = $this->folder->run($actor, $command, $input)->getOrThrow(FolderFileRefused::busy($path));
         $printed = $this->folder->outputOf($work);
 
         return match ($work->exitCode->getOrElse(-1)) {

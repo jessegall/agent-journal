@@ -22,6 +22,9 @@ x-worker-health: &worker-health
 # build, copy or run agents keep the ordinary weight of 1024.
 x-goes-first: &goes-first 8192
 
+# What is done behind an answer that was given already gives way to those, and still goes before the rest.
+x-goes-second: &goes-second 2048
+
 # The networks of what the programs in Rust talk with: the one all services share, and the one those programs are alone
 # on, which leads nowhere else.
 x-with-hooks: &with-hooks
@@ -257,7 +260,7 @@ services:
     # Runs the jobs that go by the clock, such as taking stale actors offline every minute: the queue may be busy with an
     # agent's turn for hours.
     scheduler:
-        cpu_shares: *goes-first
+        cpu_shares: *goes-second
         labels:
             journal.role: Scheduler
         restart: unless-stopped
@@ -365,9 +368,12 @@ services:
     # so it reaches what the queue does.
     background:
         <<: *queue
-        cpu_shares: *goes-first
+        cpu_shares: *goes-second
         labels:
             journal.role: Background work
+        environment:
+            <<: *worker-environment
+            DB_SYNCHRONOUS_COMMIT: "off"
         command: ["php", "artisan", "journal:run-background"]
 
     # Builds and checks the images agents run on, two at a time, so a long build holds no ordinary job and no turn. A

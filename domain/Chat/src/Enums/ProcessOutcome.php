@@ -123,31 +123,35 @@ enum ProcessOutcome: string
         $label = RecordCardValueData::text($this->label());
         $process = $observation->process;
 
-        if ($this->isNot(self::Queued) && $process->startedAt->isEmpty()) {
+        if ($this->is(self::Queued)) {
+            return RecordCardValueData::text($observation->queuedLabel());
+        }
+
+        if ($process->startedAt->isEmpty()) {
             return $label;
         }
 
+        $startedAt = $process->startedAt->get();
         $elapsedMs = $observation->elapsedMs($now);
 
         return match ($this) {
-            self::Queued => RecordCardValueData::text($observation->queuedLabel()),
-            self::Starting => $label,
-            self::Running => self::runningValueOf($observation, $elapsedMs),
-            self::Stopping => RecordCardValueData::running($elapsedMs, __('chat.command_card.stopping')),
+            self::Running => self::runningValueOf($observation, $startedAt),
+            self::Stopping => RecordCardValueData::running($startedAt, __('chat.command_card.stopping')),
             self::Success => RecordCardValueData::ended($elapsedMs, __('chat.command_card.passed')),
             self::Finished => RecordCardValueData::ended($elapsedMs, __('chat.command_card.finished')),
             self::Stopped => self::stoppedValueOf($observation, $elapsedMs),
             self::Failed => self::failedValueOf($observation, $elapsedMs),
+            default => $label,
         };
     }
 
     /**
      * How long the process runs, with how far it is; a server has no end to be on its way to.
      */
-    private static function runningValueOf(ProcessObservation $observation, int $elapsedMs): RecordCardValueData
+    private static function runningValueOf(ProcessObservation $observation, string $startedAt): RecordCardValueData
     {
         $process = $observation->process;
-        $value = RecordCardValueData::running($elapsedMs, __('chat.command_card.running'));
+        $value = RecordCardValueData::running($startedAt, __('chat.command_card.running'));
 
         return $value->ofProcess($process->id, $observation->progress->map(ProcessProgressData::ofProgress(...)));
     }

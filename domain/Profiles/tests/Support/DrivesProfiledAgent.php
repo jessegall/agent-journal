@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
+use App\Engine\Drivers\ShellCall;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Events\FileChangesRecorded;
 use App\Engine\Shell\Events\ShellSegmentStopped;
@@ -42,7 +43,7 @@ trait DrivesProfiledAgent
     /**
      * Puts the agent on a new profile with the access, and gives the profile's id.
      *
-     * @param  array<string, list<string>>  $access
+     * @param  array<string, bool|list<string>>  $access
      * @return string
      */
     private function limitTo(array $access): string
@@ -130,6 +131,23 @@ trait DrivesProfiledAgent
     private function request(string $toolName, ToolType $type, array $files = []): HookResponse
     {
         $call = new HookCall('PreToolUse', [], $type, $files, toolName: new Some($toolName));
+
+        return $this->dispatch(new ListenHookCommand($this->agent->actorId(), $call));
+    }
+
+    /**
+     * What the agent's stack answers as its driver asks to run the line in the shell.
+     */
+    private function runLine(string $command): HookResponse
+    {
+        $call = new HookCall(
+            'PreToolUse',
+            [],
+            ToolType::Shell,
+            [],
+            shellCall: new Some(new ShellCall($command)),
+            toolName: new Some('Bash'),
+        );
 
         return $this->dispatch(new ListenHookCommand($this->agent->actorId(), $call));
     }

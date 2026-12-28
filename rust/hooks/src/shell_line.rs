@@ -8,6 +8,7 @@ use std::time::{Duration, Instant};
 use laravel::{db, str};
 use shell::{Action, Actions, Dialect, LearnedShapes, LineClassification, Rules, ShellLine, WrappedSegment, Wrapping};
 
+use crate::changes::Changes;
 use crate::databases::SHELL;
 use crate::endings::ends_unnamed_programs;
 use crate::lint::is_file_lint;
@@ -32,6 +33,8 @@ static LEARNED: RwLock<Option<(Instant, Arc<LearnedShapes>)>> = RwLock::new(None
 pub struct LineAnswer {
     /// What speaks against it; none when nothing does.
     pub fault: Option<LineFault>,
+    /// What it does to the files that stay.
+    pub changes: Changes,
     /// How it runs when no rule refuses it.
     pub running: RunningLine,
 }
@@ -56,6 +59,8 @@ pub struct RunningLine {
     pub segments: Vec<WrappedSegment>,
     /// Whether it is proven that it leaves every file as it is.
     pub is_read_only: bool,
+    /// Whether it changes no file that stays, so nobody has to look for changed files behind it.
+    pub leaves_files: bool,
 }
 
 /// How the program of an agent runs its lines.
@@ -81,7 +86,8 @@ pub fn answer_to(command: &str, learned: &LearnedShapes, running: Running) -> Op
     let does = learned.complete(&line, rules.classify(&line));
 
     let is_read_only = rules.proves_reading(&line, &does, Dialect::Bash);
-    let mut answer = RunningLine { is_read_only, ..RunningLine::default() };
+    let changes = Changes::of(rules, &line, &does, learned);
+    let mut answer = RunningLine { is_read_only, leaves_files: changes == Changes::None, ..RunningLine::default() };
 
     if running.takes_rewritten_lines {
         let wrapped = wrapping.wrap(&line, || str::ulid().to_string());
@@ -92,19 +98,26 @@ pub fn answer_to(command: &str, learned: &LearnedShapes, running: Running) -> Op
         }
     }
 
-    Some(LineAnswer { fault: fault_of(rules, &line, &does), running: answer })
+    let fault = fault_of(rules, &line, &does);
+
+    Some(LineAnswer { fault, changes, running: answer })
 }
 
-/// What speaks against the command of a process, which may wait and may run a test.
-pub fn fault_of_process(command: &str) -> Option<LineFault> {
+/// What becomes of the command of a process, which may wait and may run a test.
+pub fn answer_to_process(command: &str, learned: &LearnedShapes) -> Option<LineAnswer> {
+    let rules = RULES.as_ref()?;
     let line = ShellLine::read(command, Dialect::Bash);
+    let does = learned.complete(&line, rules.classify(&line));
 
-    ends_unnamed_programs(RULES.as_ref()?, &line).then_some(LineFault::EndsPrograms)
+    let fault = ends_unnamed_programs(rules, &line).then_some(LineFault::EndsPrograms);
+    let changes = Changes::of(rules, &line, &does, learned);
+
+    Some(LineAnswer { fault, changes, running: RunningLine::default() })
 }
 
 /// The first thing that speaks against the line.
 fn fault_of(rules: &Rules, line: &ShellLine<'_>, does: &LineClassification<'_>) -> Option<LineFault> {
-    if waits_too_long(&run_text_of(line.source)) {
+    if waits_too_long(&run_text_of(line.source), line.source) {
         return Some(LineFault::Waits);
     }
 

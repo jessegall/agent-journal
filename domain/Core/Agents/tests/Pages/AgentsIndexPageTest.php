@@ -8,6 +8,7 @@ use App\Drivers\Claude\StreamJsonDriver;
 use App\Drivers\Claude\TerminalDriver;
 use App\Drivers\Codex\AppServerDriver;
 use App\Engine\Options\None;
+use App\Engine\Presence\Commands\RecordActorPresence\RecordActorPresenceCommand;
 use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Enums\DriverRunType;
@@ -139,6 +140,7 @@ final class AgentsIndexPageTest extends EngineTestCase
         $tokenHash = DriverRun::hashOf('token');
 
         $this->dispatch(new CreateDriverRunCommand($working->actorId(), '7', $tokenHash, AppServerDriver::class));
+        $this->asActor($idle, fn () => $this->dispatch(new RecordActorPresenceCommand($idle->actorId())));
 
         $this->get('/agents')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('results.items', fn (Collection $items): bool => $items->pluck('section', 'key')->all() === [
@@ -157,18 +159,17 @@ final class AgentsIndexPageTest extends EngineTestCase
     {
         $accountId = $this->codexAccount('Work');
         $oldest = $this->agentOn($accountId);
-        $offline = $this->terminalAgent();
+        $newer = $this->agentOn($accountId);
 
         $this->addRecordsLike(Agent::class, $oldest->id, 50, ['actor_id']);
 
         $this->get('/agents?page=2')->assertInertia(fn (AssertableInertia $page) => $page
             ->where(
                 'results.items',
-                fn (Collection $items): bool => $items->pluck('key')->all() === [$oldest->id, $offline->id],
+                fn (Collection $items): bool => $items->pluck('key')->all() === [$newer->id, $oldest->id],
             )
             ->where('results.sections', fn (Collection $sections): bool => $sections->pluck('total', 'key')->all() === [
-                MainAgentStatus::Idle->value => 51,
-                MainAgentStatus::Offline->value => 1,
+                MainAgentStatus::Offline->value => 52,
             ]));
     }
 

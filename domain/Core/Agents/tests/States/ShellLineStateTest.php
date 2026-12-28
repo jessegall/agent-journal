@@ -80,6 +80,9 @@ final class ShellLineStateTest extends EngineTestCase
     #[TestWith(['npx prettier --check src --config settings.json'])]
     #[TestWith(['until [ -f done ]; do sleep 2; done; cat log.txt'])]
     #[TestWith(["for i in 1 2 3; do\n  curl -s localhost && break\n  sleep 1\ndone"])]
+    #[TestWith(["for i in 1 2 3; do curl -s localhost && break; perl -e 'select(undef,undef,undef,4.2)'; done"])]
+    #[TestWith(["until [ -f done ]; do python3 -c 'import time; time.sleep(4)'; done"])]
+    #[TestWith(['until [ -f done ]; do read -t 4 line; done'])]
     public function test_a_line_that_waits_or_runs_a_test_or_build_is_refused(string $command): void
     {
         $reply = $this->shellRequestOf($this->claudeAgentId(), 'toolu_1', $command);
@@ -97,6 +100,7 @@ final class ShellLineStateTest extends EngineTestCase
     #[TestWith(['php -l app/User.php && sh -n run.sh'])]
     #[TestWith(['docker exec web php -l app/User.php'])]
     #[TestWith(['for i in 1 2 3; do echo $i; done; sleep 1'])]
+    #[TestWith(["for f in a b; do perl -ne 'print if /x/' \$f; done"])]
     #[TestWith(["echo 'while true; do sleep 60; done' > wait.sh"])]
     #[TestWith(['vendor/bin/pint --test app/User.php app/Team.php'])]
     #[TestWith(["cat > wait.sh <<'E'\nwhile true; do sleep 60; done\nE"])]

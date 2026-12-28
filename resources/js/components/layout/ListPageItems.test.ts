@@ -16,6 +16,7 @@ vi.mock("@inertiajs/vue3", () => ({
 
 vi.mock("@shared/reducedMotion", () => ({ prefersReducedMotion: () => true }));
 
+const { router } = await import("@inertiajs/vue3");
 const { default: ListPageItems } = await import("./ListPageItems.vue");
 
 const ROW_HEIGHT = 50;
@@ -124,6 +125,7 @@ describe("ListPageItems", () => {
 
     afterEach(() => {
         vi.restoreAllMocks();
+        vi.mocked(router.reload).mockClear();
         document.body.innerHTML = "";
         localStorage.clear();
     });
@@ -155,6 +157,17 @@ describe("ListPageItems", () => {
         const view = drawn(groupedResults([group("a", 3, { hiddenCount: 2 })]));
 
         expect(linesOf(view)).toEqual(["Chat aWren3", "a-1", "2 more"]);
+    });
+
+    it("asks for the rows of a folded chat once it opens", async () => {
+        const groups = [group("1", 1), group("2", 7, { hiddenCount: 7, isFolded: true })];
+        const view = drawn(groupedResults(groups));
+
+        expect(vi.mocked(router.reload)).not.toHaveBeenCalled();
+
+        await view.findAll("[role=heading]")[1]?.get("button").trigger("click");
+
+        expect(vi.mocked(router.reload)).toHaveBeenCalledOnce();
     });
 
     it("draws the rows of the chosen chat right under the section, and what is shared with it under a head", () => {

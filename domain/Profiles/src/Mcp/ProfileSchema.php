@@ -71,6 +71,7 @@ final class ProfileSchema
             'folders' => $schema->array()
                 ->items($schema->string())
                 ->description(__('profiles.mcp.schema.access.folders.description')),
+            'onlyReads' => $schema->boolean()->description(__('profiles.mcp.schema.access.only_reads.description')),
             'canStartAgents' => $schema->boolean()->description(
                 __('profiles.mcp.schema.access.journal_dispatch.description'),
             ),

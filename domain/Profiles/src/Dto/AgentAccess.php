@@ -49,6 +49,14 @@ final readonly class AgentAccess
     }
 
     /**
+     * Whether it changes no file but temporary ones.
+     */
+    public function onlyReads(): bool
+    {
+        return array_any($this->profiles, static fn (Profile $profile): bool => $profile->access->onlyReads);
+    }
+
+    /**
      * Whether it may use the web.
      */
     public function allowsWeb(): bool

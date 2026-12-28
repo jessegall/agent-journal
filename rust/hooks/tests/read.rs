@@ -87,6 +87,48 @@ async fn what_agents_said_answers_for_a_command_the_rules_do_not_know(app: Appli
 }
 
 #[laravel::test(app = common::create)]
+async fn a_line_says_whether_it_changes_a_file_that_stays(app: Application) {
+    let changing = [
+        "rm app/a.php",
+        "echo x > notes.txt",
+        "git checkout main",
+        "npm install",
+        "sed -i s/a/b/ app/a.php",
+        "cp \"$TMPDIR/a\" app/a.php",
+        "rm \"$TMPDIR/a\" app/a.php",
+        "rm \"$TMPDIR/../a\"",
+        "echo x > \"$OUT\"",
+        "for f in app/*; do rm \"$f\"; done",
+        "{ echo x; } > notes.txt",
+        "case a in a) rm app/a.php;; esac",
+        "git ls-files | xargs rm",
+    ];
+    let reading = [
+        "git log --oneline | head",
+        "git show HEAD:a.php > \"$TMPDIR/a.php\"",
+        "mkdir -p \"$TMPDIR/out\" && cp app/a.php \"$TMPDIR/out\"",
+        "cd \"$TMPDIR\" && echo x > a",
+        "D=$TMPDIR/out; echo x >> $D/a",
+        "echo x > /tmp/a 2>&1",
+        "echo x > /Users/ada/.local/share/journal/tmp/one/a",
+        "for f in a b; do cat $f; done > \"$TMPDIR/all\"",
+        "ls app 2> /dev/null",
+        "python3 -c 'print(1)'",
+        "docker exec web php artisan about",
+        "curl -s https://example.com",
+        "mktemp -d",
+    ];
+
+    for command in changing {
+        assert_eq!(read(&app, command).await["changesFiles"], true, "{command}");
+    }
+
+    for command in reading {
+        assert_eq!(read(&app, command).await["changesFiles"], false, "{command}");
+    }
+}
+
+#[laravel::test(app = common::create)]
 async fn a_secret_the_wrapper_cannot_fill_in_is_named(app: Application) {
     let filled = read(&app, "curl -H '[[secret:01mas6hj1tkfzgyx9xsr7sj6nc]]' example.com").await;
     let unfilled = read(&app, "for i in 1; do curl '[[secret:01mas6hj1tkfzgyx9xsr7sj6nc]]'; done").await;

@@ -9,6 +9,7 @@ use App\Engine\Domains\RootModel;
 use App\Engine\Options\Option;
 use App\Engine\Records\RecordOwnerFilter;
 use App\Engine\Search\Attributes\FoundFirst;
+use App\Engine\Search\Attributes\FoundLast;
 use App\Engine\Search\Attributes\Searchable;
 use App\Engine\Search\Contracts\SearchableRecord;
 use App\Engine\Search\Contracts\SearchSource;
@@ -72,7 +73,8 @@ final readonly class Search
     }
 
     /**
-     * The records the searches find: those that are found before all else, then those whose name holds the words.
+     * The records the searches find: those that are found before all else, then those whose name holds the words, each sort
+     * of record in turn, so that many of one sort leave room for the others.
      *
      * @param  array<array-key, ModelSearch<*>>  $searches
      * @param  SearchQuery  $query
@@ -81,21 +83,42 @@ final readonly class Search
     private static function hitsOf(array $searches, SearchQuery $query): array
     {
         $first = [];
-        $others = [];
+        $ranks = [];
 
-        foreach ($searches as $search) {
+        foreach ($searches as $type => $search) {
             foreach ($search->find($query) as $hit) {
                 if ($search->isFoundFirst($hit) && count($first) < FoundFirst::LIMIT) {
                     $first[] = $hit;
                 } else {
-                    $others[] = $hit;
+                    $ranks[$search->rankOf($hit)][$type][] = $hit;
                 }
             }
         }
 
-        usort($others, static fn (SearchHit $one, SearchHit $other): int => $other->isNamed <=> $one->isNamed);
+        ksort($ranks);
 
-        return [...$first, ...$others];
+        return array_merge($first, ...array_values(array_map(self::inTurn(...), $ranks)));
+    }
+
+    /**
+     * The hits of several sorts of record: the first of each, then the second of each, and on.
+     *
+     * @param  array<array-key, non-empty-list<SearchHit>>  $hitsByType
+     * @return list<SearchHit>
+     */
+    private static function inTurn(array $hitsByType): array
+    {
+        $rounds = [];
+
+        foreach ($hitsByType as $hits) {
+            foreach ($hits as $place => $hit) {
+                $rounds[$place][] = $hit;
+            }
+        }
+
+        ksort($rounds);
+
+        return array_merge(...$rounds);
     }
 
     /**
@@ -148,6 +171,7 @@ final readonly class Search
                 $attributes,
                 $this->owners,
                 $model->hasAttribute(FoundFirst::class),
+                $model->hasAttribute(FoundLast::class),
             );
         }
 

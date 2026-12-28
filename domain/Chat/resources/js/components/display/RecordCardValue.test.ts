@@ -15,8 +15,8 @@ describe("RecordCardValue", () => {
             props: {
                 value: {
                     text: null,
-                    elapsedMs: 41_500,
-                    isCounting: true,
+                    elapsedMs: null,
+                    runningSince: new Date(Date.now() - 41_500).toISOString(),
                     phrase: null,
                     tone: "quiet",
                     progress: null,
@@ -31,7 +31,7 @@ describe("RecordCardValue", () => {
                 value: {
                     text: null,
                     elapsedMs: 41_500,
-                    isCounting: false,
+                    runningSince: null,
                     phrase: null,
                     tone: "quiet",
                     progress: null,
@@ -55,7 +55,7 @@ describe("RecordCardValue", () => {
                 value: {
                     text: "12 of 30",
                     elapsedMs: null,
-                    isCounting: false,
+                    runningSince: null,
                     phrase: null,
                     tone: "quiet",
                     progress: null,
@@ -76,8 +76,8 @@ describe("RecordCardValue", () => {
             props: {
                 value: {
                     text: null,
-                    elapsedMs: 59_000,
-                    isCounting: true,
+                    elapsedMs: null,
+                    runningSince: new Date(Date.now() - 59_000).toISOString(),
                     phrase: "Running · :time",
                     tone: "quiet",
                     progress: null,
@@ -101,8 +101,8 @@ describe("RecordCardValue", () => {
             props: {
                 value: {
                     text: null,
-                    elapsedMs: 74_000,
-                    isCounting: true,
+                    elapsedMs: null,
+                    runningSince: new Date(Date.now() - 74_000).toISOString(),
                     phrase: "Running · :time",
                     tone: "busy",
                     progress: { percentage: 10, step: 2 },
@@ -119,8 +119,8 @@ describe("RecordCardValue", () => {
     it("names the memory of a process only where it is shown whole", () => {
         const value = {
             text: null,
-            elapsedMs: 74_000,
-            isCounting: true,
+            elapsedMs: null,
+            runningSince: new Date(Date.now() - 74_000).toISOString(),
             phrase: "Running · :time",
             tone: "busy" as const,
             progress: { percentage: 10, step: 2 },

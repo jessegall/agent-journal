@@ -608,6 +608,7 @@ return [
     'refused.folder_busy' => 'An agent is working in this folder. It will be moved later.',
     'refused.folder_changed' => 'This agent\'s folder is missing or has changed, so it cannot start. Reconnect or restore it on the project page.',
     'refused.folder_connected' => 'This folder is already connected to the project.',
+    'refused.folder_file_busy' => 'Nothing was done with :path, as others wait for a machine now. Try the same again in a few seconds.',
     'refused.folder_file_changed' => ':path changed since you read it. Read it again, then write.',
     'refused.folder_file_failed' => ':path could not be used: :reason',
     'refused.folder_file_large' => ':path is too large to read at once. Read a part of it with folder_run.',

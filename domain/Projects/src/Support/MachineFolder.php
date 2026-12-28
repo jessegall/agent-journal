@@ -7,6 +7,7 @@ namespace Domain\Projects\Support;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Http\Support\WaitingRequests;
 use Domain\Projects\Data\FolderWorkData;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Models\Project;
@@ -23,21 +24,25 @@ final readonly class MachineFolder
      */
     private const int CALL_SECONDS = 20;
 
-    public function __construct(private FolderWorkQueue $queue) {}
+    public function __construct(private FolderWorkQueue $queue, private WaitingRequests $waiting) {}
 
     /**
-     * Runs the command with the text as its input, and waits a while for its end.
+     * Runs the command with the text as its input, and waits a while for its end; none, and nothing is started, when so
+     * many requests wait that this one may not.
      *
      * @param  Actor  $actor
      * @param  string  $command
      * @param  Option<string>  $input
-     * @return FolderWorkData
+     * @return Option<FolderWorkData>
      */
-    public function run(Actor $actor, string $command, Option $input = new None()): FolderWorkData
+    public function run(Actor $actor, string $command, Option $input = new None()): Option
     {
-        $work = $this->start($actor, $command, $input);
+        $keyDigest = $this->keyDigestOf($actor);
 
-        return $this->waitFor($this->keyDigestOf($actor), $work->id);
+        return $this->waiting->run(fn (): FolderWorkData => $this->endOf(
+            $keyDigest,
+            $this->start($actor, $command, $input)->id,
+        ));
     }
 
     /**
@@ -125,9 +130,19 @@ final readonly class MachineFolder
     }
 
     /**
-     * Waits for the end of the command until it came or the time of one call is over.
+     * Waits for the end of the command until it came or the time of one call is over; gives it as it is now when so many
+     * requests wait that this one may not.
      */
     private function waitFor(string $keyDigest, string $workId): FolderWorkData
+    {
+        return $this->waiting->run(fn (): FolderWorkData => $this->endOf($keyDigest, $workId))
+            ->getOrCall(fn (): FolderWorkData => $this->workOf($keyDigest, $workId));
+    }
+
+    /**
+     * The command once it ended, or as it is after the time one call waits.
+     */
+    private function endOf(string $keyDigest, string $workId): FolderWorkData
     {
         return $this->queue->follow($keyDigest, $workId, self::CALL_SECONDS)
             ->getOrThrow(ProjectRefused::unknownFolderWork());

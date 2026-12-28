@@ -32,7 +32,8 @@ use Illuminate\Support\Collection;
 
 /**
  * Puts the records of a list page in groups by whose they are. A short list shows every record; a long one shows the first
- * few of each group, and more of one at the request of a user.
+ * few of each group, and more of one at the request of a user. Of a group that starts folded no record is read before a
+ * user opens it.
  */
 final readonly class GroupedListReader
 {
@@ -101,11 +102,14 @@ final readonly class GroupedListReader
         $owners = $this->ownerGroups->groupsOf(array_map(OwnerGroupReader::ownerOf(...), $tallies));
         $all = self::groupsOf($tallies, self::groupOfEachOwner($owners, $chosen), $sections);
         $shown = $this->shownOf($all, $total);
-        $records = array_values($source->firstOfEach($this->sliceTableOf($columns, $shown, $total), $filter));
+        $startsFolded = $total > self::SHORT_LIST && $sections->isEmpty() && $chosen->isEmpty();
+        $folded = $startsFolded ? self::foldedAmong($shown) : [];
+        $sizes = $this->sizesOf($shown, $total, $folded);
+        $records = array_values($source->firstOfEach(self::sliceTableOf($columns, $shown, $sizes), $filter));
 
         return new GroupedListResult($total, $records)
             ->withSections(self::sectionsOf($tallies, $all, $shown, $sections))
-            ->withGroups($this->groupDataOf($shown, $total, $records, $sections, $chosen))
+            ->withGroups($this->groupDataOf($shown, $sizes, $folded, $records, $chosen))
             ->withOwnerNames($this->ownerNamesOf($shown, $records, $ownerColumn, $owners))
             ->withSharings($this->sharingsOf($records));
     }
@@ -235,53 +239,74 @@ final readonly class GroupedListReader
     }
 
     /**
-     * How many records of the group the list shows at most: all of a short list.
+     * The places of the groups that start folded: all but the first chats, and none when there is no chat, as a list with
+     * everything folded shows nothing.
      *
-     * @param  OwnerGroupTally  $group
-     * @param  int  $total  how many records the list holds
-     * @return int
+     * @param  list<OwnerGroupTally>  $groups
+     * @return list<int>
      */
-    private function sizeOf(OwnerGroupTally $group, int $total): int
+    private static function foldedAmong(array $groups): array
     {
-        if ($total <= self::SHORT_LIST) {
-            return $total;
+        $chats = array_keys(array_filter($groups, static fn (OwnerGroupTally $group): bool => $group->isChat()));
+
+        if ($chats === []) {
+            return [];
         }
 
-        return self::FIRST_SIZE + self::NEXT_SIZE * ($this->request->pageCountOf($group->key()) - 1);
+        return array_values(array_diff(array_keys($groups), array_slice($chats, 0, self::OPEN_CHATS)));
+    }
+
+    /**
+     * How many records the list shows of each group at most: all of a short list, and none of a folded group nobody
+     * opened.
+     *
+     * @param  list<OwnerGroupTally>  $groups
+     * @param  int  $total  how many records the list holds
+     * @param  list<int>  $folded  the places of those that start folded
+     * @return list<int>
+     */
+    private function sizesOf(array $groups, int $total, array $folded): array
+    {
+        $sizes = [];
+
+        foreach ($groups as $position => $group) {
+            $pages = $this->request->pageCountOf($group->key()) - (int) in_array($position, $folded, true);
+            $size = $pages === 0 ? 0 : self::FIRST_SIZE + self::NEXT_SIZE * ($pages - 1);
+
+            $sizes[] = $total <= self::SHORT_LIST ? $total : $size;
+        }
+
+        return $sizes;
     }
 
     /**
      * The groups as the page draws them. A chosen chat needs no head within a section, as the page says which one it is.
      *
      * @param  list<OwnerGroupTally>  $groups
-     * @param  int  $total  how many records the list holds
+     * @param  list<int>  $sizes  how many records of each the list shows at most
+     * @param  list<int>  $folded  the places of those that start folded
      * @param  list<list<Model>>  $records  those of each group
-     * @param  Option<StatusSectionReader>  $sections
      * @param  Option<ChosenOwnerGroup>  $chosen
      * @return list<ListGroupData>
      */
     private function groupDataOf(
         array $groups,
-        int $total,
+        array $sizes,
+        array $folded,
         array $records,
-        Option $sections = new None(),
         Option $chosen = new None(),
     ): array {
-        $startsFolded = $total > self::SHORT_LIST && $sections->isEmpty() && $chosen->isEmpty();
-        $chatCount = 0;
         $data = [];
 
         foreach ($groups as $position => $tally) {
-            $chatCount += (int) $tally->isChat();
-            $startsOpen = $tally->isChat() && $chatCount <= self::OPEN_CHATS;
             $isChosen = $chosen->isDefined() && $tally->group->rank->isNot(OwnerGroupRank::Shared);
             $group = $this->withWayToIt($tally, $chosen);
             $handOver = self::handOverOf($tally, $records[$position]);
 
             $data[] = ListGroupData::of(
                 $group,
-                size: $this->sizeOf($tally, $total),
-                isFolded: $startsFolded && ! $startsOpen,
+                size: $sizes[$position],
+                isFolded: in_array($position, $folded, true),
                 hasHead: ! $isChosen || $tally->section->isEmpty(),
                 handOver: $handOver,
             );
@@ -346,18 +371,16 @@ final readonly class GroupedListReader
      *
      * @param  non-empty-list<literal-string>  $columns
      * @param  list<OwnerGroupTally>  $groups
-     * @param  int  $total  how many records the list holds
+     * @param  list<int>  $sizes  how many records of each the list shows at most
      * @return GroupSliceTable
      */
-    private function sliceTableOf(array $columns, array $groups, int $total): GroupSliceTable
+    private static function sliceTableOf(array $columns, array $groups, array $sizes): GroupSliceTable
     {
         $slices = [];
 
         foreach ($groups as $position => $group) {
-            $size = $this->sizeOf($group, $total);
-
             foreach ($group->values() as $values) {
-                $slices[] = new GroupSlice($position, $size, $values);
+                $slices[] = new GroupSlice($position, $sizes[$position], $values);
             }
         }
 

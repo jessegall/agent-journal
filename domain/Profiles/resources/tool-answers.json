@@ -65,6 +65,9 @@
                         },
                         "canOpenAddresses": {
                             "type": "boolean"
+                        },
+                        "onlyReads": {
+                            "type": "boolean"
                         }
                     },
                     "required": [
@@ -75,7 +78,8 @@
                         "canStartNativeAgents",
                         "grants",
                         "addresses",
-                        "canOpenAddresses"
+                        "canOpenAddresses",
+                        "onlyReads"
                     ]
                 },
                 "textDigest": {
@@ -153,6 +157,9 @@
                         },
                         "canOpenAddresses": {
                             "type": "boolean"
+                        },
+                        "onlyReads": {
+                            "type": "boolean"
                         }
                     },
                     "required": [
@@ -163,7 +170,8 @@
                         "canStartNativeAgents",
                         "grants",
                         "addresses",
-                        "canOpenAddresses"
+                        "canOpenAddresses",
+                        "onlyReads"
                     ]
                 },
                 "textDigest": {
@@ -209,6 +217,9 @@
                             "brief": {
                                 "type": "string"
                             },
+                            "onlyReads": {
+                                "type": "boolean"
+                            },
                             "canStartAgents": {
                                 "type": "boolean"
                             },
@@ -233,6 +244,7 @@
                             "number",
                             "name",
                             "brief",
+                            "onlyReads",
                             "canStartAgents",
                             "canStartNativeAgents",
                             "canOpenAddresses",
@@ -314,6 +326,9 @@
                         },
                         "canOpenAddresses": {
                             "type": "boolean"
+                        },
+                        "onlyReads": {
+                            "type": "boolean"
                         }
                     },
                     "required": [
@@ -324,7 +339,8 @@
                         "canStartNativeAgents",
                         "grants",
                         "addresses",
-                        "canOpenAddresses"
+                        "canOpenAddresses",
+                        "onlyReads"
                     ]
                 },
                 "textDigest": {

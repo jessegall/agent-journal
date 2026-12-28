@@ -46,6 +46,14 @@ final class FolderFileRefused extends DomainRefusal
     }
 
     /**
+     * So many others wait for a machine that this one was not started.
+     */
+    public static function busy(string $path): self
+    {
+        return new self('project.folder_file_busy', __('projects.refused.folder_file_busy', ['path' => $path]));
+    }
+
+    /**
      * The machine could not do it, with what its command printed.
      *
      * @param  string  $path

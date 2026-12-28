@@ -20,7 +20,7 @@ main() {
     [ -z "${3:-}" ] || copy_database "$2" "$3"
     run_compose "$2" run --rm --no-deps app php artisan migrate --force --quiet
     run_compose "$2" up --detach --wait app
-    run_compose "$2" up --detach hooks reverb queue background web
+    run_compose "$2" up --detach hooks reverb queue background web scheduler turns signals signal-listener images long signins file-edits
     run_compose "$2" ps
 }
 
@@ -30,10 +30,12 @@ stop_journal() {
     case "$1" in */journal-hooks) rm -rf "$1" ;; esac
 }
 
-# The files of the commit, with the libraries of the checkout: copy_checkout <checkout> <folder>
+# The files of the commit, with the libraries of the checkout and the page files built there: copy_checkout <checkout> <folder>
 copy_checkout() {
     git clone --quiet --shared "$1" "$2"
     cp -Rc "$1/vendor" "$2/vendor" 2> /dev/null || cp -R "$1/vendor" "$2/vendor"
+    [ ! -d "$1/public/build" ] || cp -Rc "$1/public/build" "$2/public/build" 2> /dev/null ||
+        cp -R "$1/public/build" "$2/public/build"
     # The web server counts its busy threads only when it is told to.
     sed -i.bak "s|^\([[:space:]]*\)admin .*|&\\
 \1metrics|" "$2/.docker/app/Caddyfile"

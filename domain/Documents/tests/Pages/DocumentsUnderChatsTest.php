@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Records\Commands\ShareRecord\ShareRecordCommand;
 use App\Engine\Records\Dto\Audience;
+use App\Http\Requests\PanelListRequest;
 use Domain\Chat\ChatDomain;
 use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
 use Domain\Core\Agents\Data\DeleteAgentData;
@@ -72,6 +73,33 @@ final class DocumentsUnderChatsTest extends EngineTestCase
                 "{$child->name} · {$this->lineOf($ofChild)}",
                 $this->lineOf($ofParent),
             ]));
+    }
+
+    public function test_a_long_list_reads_the_documents_of_a_folded_chat_once_it_opens(): void
+    {
+        $user = $this->actor();
+        $account = $this->codexAccount('Agents');
+        foreach (range(1, 5) as $place) {
+            $agent = $this->agentOn($account);
+
+            $this->domain(InboxesApi::class)->createFor($user, "Chat {$place}", [$user, $agent]);
+
+            $this->asActor($agent, fn () => array_map(fn (int $_): DocumentResource => $this->written(), range(1, 12)));
+        }
+
+        $results = $this->get('/documents')->inertiaProps('results');
+        $folded = array_values(array_filter($results['groups'], static fn (array $group): bool => $group['isFolded']));
+
+        $this->assertCount(15, $results['items']);
+        $this->assertSame([12, 12], array_column($folded, 'hiddenCount'));
+
+        $opened = $this
+            ->withHeader(PanelListRequest::PAGE_COUNTS, json_encode([$folded[1]['key'] => 2], JSON_THROW_ON_ERROR))
+            ->get('/documents')
+            ->inertiaProps('results');
+
+        $this->assertCount(20, $opened['items']);
+        $this->assertCount(5, array_keys(array_column($opened['items'], 'ownerGroup'), $folded[1]['key'], true));
     }
 
     public function test_a_chosen_chat_shows_its_documents_and_those_shared_with_its_agent(): void

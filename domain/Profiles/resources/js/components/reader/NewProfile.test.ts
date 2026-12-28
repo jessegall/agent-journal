@@ -95,6 +95,7 @@ function newProfile(): NewProfileData {
             grants: {},
             addresses: [],
             canOpenAddresses: false,
+            onlyReads: false,
         },
         choices: { tools: [{ value: "shell", label: "Shell" }], journalTools: [], grants: [] },
         placeholders: [{ value: "agent.name", label: "Agent name" }],

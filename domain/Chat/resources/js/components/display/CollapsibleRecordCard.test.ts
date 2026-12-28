@@ -62,7 +62,7 @@ describe("CollapsibleRecordCard", () => {
     });
 
     it("says in words how long a record that ended ran", () => {
-        const value = { text: null, elapsedMs: 8000, isCounting: false, phrase: "Failed after :time", tone: "danger" };
+        const value = { text: null, elapsedMs: 8000, runningSince: null, phrase: "Failed after :time", tone: "danger" };
         const shown = mount(CollapsibleRecordCard, {
             props: { card: { ...card, value } as RecordCardData, open: false },
         });

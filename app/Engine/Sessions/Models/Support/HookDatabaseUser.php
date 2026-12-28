@@ -93,7 +93,8 @@ final readonly class HookDatabaseUser
     }
 
     /**
-     * Creates the user when it is missing, and gives it the password of today.
+     * Creates the user when it is missing, and gives it the password of today. A tool waits for its answer, so what it
+     * writes waits for no disk.
      */
     private function create(Connection $connection, string $user): void
     {
@@ -108,6 +109,8 @@ final readonly class HookDatabaseUser
         $connection->statement(
             "alter role \"{$user}\" with login nosuperuser nocreatedb nocreaterole noreplication password {$password}",
         );
+
+        $connection->statement("alter role \"{$user}\" set synchronous_commit to off");
     }
 
     /**

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Sessions\Dto;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 
 /**
@@ -22,7 +23,7 @@ final readonly class TurnReply
      * @param  non-empty-list<string>  $texts  all it wrote that stands in no message yet, its closing words last
      * @param  Option<string>  $closingWords
      */
-    public function __construct(public RunOrigin $origin, public array $texts, public Option $closingWords) {}
+    public function __construct(public RunOrigin $origin, public array $texts, public Option $closingWords = new None()) {}
 
     /**
      * All the texts as one.
@@ -30,6 +31,21 @@ final readonly class TurnReply
     public function text(): string
     {
         return implode("\n\n", $this->texts);
+    }
+
+    /**
+     * The reply without a last word that only says there is nothing to add to what the turn wrote before it, so the text
+     * before it closes the reply. For who reads the closing words alone nothing is left.
+     */
+    public function withoutNothingNew(): self
+    {
+        $before = array_slice($this->texts, 0, -1);
+
+        if ($before === [] || ! self::saysNothingNew(array_last($this->texts))) {
+            return $this;
+        }
+
+        return new self($this->origin, $before, new None());
     }
 
     /**

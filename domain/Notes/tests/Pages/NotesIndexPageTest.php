@@ -4,15 +4,21 @@ declare(strict_types=1);
 
 namespace Domain\Notes\Tests\Pages;
 
+use App\Engine\Domains\QueryLimit;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Notes\Http\Pages\NotesIndexPage;
 use Domain\Notes\Tests\Support\SeedsNotes;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(NotesIndexPage::class)]
 final class NotesIndexPageTest extends EngineTestCase
 {
+    use SeedsAccounts;
     use SeedsNotes;
 
     public function test_the_notes_come_by_title_with_their_project_and_first_line(): void
@@ -61,5 +67,45 @@ final class NotesIndexPageTest extends EngineTestCase
         $this->get('/notes?search=server')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('results.total', 1)
             ->where('results.items.0.label', 'Test server'));
+    }
+
+    public function test_the_list_opens_with_the_notes_of_more_writers_than_one_query_gives(): void
+    {
+        $this->actor();
+        $this->fillWithWriters(QueryLimit::MOST_RECORDS + 1);
+
+        $this->get('/notes')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('results.total', QueryLimit::MOST_RECORDS + 1));
+    }
+
+    /**
+     * Has so many agents write one note each.
+     */
+    #[WritesRecords('more agents with a note than a command makes in the time of a test')]
+    private function fillWithWriters(int $count): void
+    {
+        $accountId = $this->codexAccount('Agent');
+
+        $agents = array_map(static fn (int $number): array => [
+            'id' => strtolower((string) Str::ulid()),
+            'actor_id' => strtolower((string) Str::ulid()),
+            'number' => $number + 1000,
+            'name' => "Writer {$number}",
+            'driver' => 'claude.stream-json',
+            'model' => 'opus',
+            'effort' => 'medium',
+            'account_id' => $accountId,
+        ], range(1, $count));
+
+        $notes = array_map(static fn (array $agent): array => [
+            'id' => strtolower((string) Str::ulid()),
+            'actor_id' => $agent['actor_id'],
+            'number' => $agent['number'],
+            'title' => "Note of {$agent['name']}",
+            'text' => '203.0.113.7',
+        ], $agents);
+
+        DB::table('agents')->insert($agents);
+        DB::table('notes')->insert($notes);
     }
 }

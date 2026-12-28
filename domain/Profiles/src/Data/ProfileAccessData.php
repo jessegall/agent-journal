@@ -51,6 +51,7 @@ final class ProfileAccessData extends JournalData
      * @param  array<string, list<string>>  $grants  what it may use of other parts of the journal, by the key of the grant
      * @param  list<ProfileAddressData>  $addresses  what it may reach besides the web
      * @param  bool  $canOpenAddresses  whether its agents may open addresses for profiles, which only a user turns on
+     * @param  bool  $onlyReads  whether its agents change no file but temporary ones, so they need no copy of a project
      */
     public function __construct(
         public readonly array $tools = [],
@@ -65,6 +66,7 @@ final class ProfileAccessData extends JournalData
         #[DataCollectionOf(ProfileAddressData::class)]
         public readonly array $addresses = [],
         public readonly bool $canOpenAddresses = false,
+        public readonly bool $onlyReads = false,
     ) {}
 
     /**
@@ -152,7 +154,8 @@ final class ProfileAccessData extends JournalData
      */
     public function allowsDocker(): bool
     {
-        return $this->folders === []
+        return ! $this->onlyReads
+            && $this->folders === []
             && $this->refusalOfTool(ToolType::Write)->isEmpty()
             && $this->refusalOfTool(ToolType::Shell)->isEmpty()
             && $this->refusalOfMarkedTool(RunsShellCommand::class)->isEmpty();
@@ -184,7 +187,37 @@ final class ProfileAccessData extends JournalData
             array_push($rules, ...ToolRuleData::denyJournalTools($starters, $reason));
         }
 
-        return [...$rules, ...$this->journalToolRules($starters), ...$this->typeRules(), ...$this->folderRules()];
+        return [
+            ...$rules,
+            ...$this->journalToolRules($starters),
+            ...$this->typeRules(),
+            ...$this->readingRules(),
+            ...$this->folderRules(),
+        ];
+    }
+
+    /**
+     * The rules that keep every file as it is, for the tools that write and those that run a command; none for a profile
+     * whose agents may change files.
+     *
+     * @return list<ToolRuleData>
+     */
+    private function readingRules(): array
+    {
+        if (! $this->onlyReads) {
+            return [];
+        }
+
+        $refusal = __('profiles.prompts.only_reads');
+        $rules = [ToolRuleData::onlyReads(ToolConditionData::ofTypes(ToolType::Shell, ToolType::Write), $refusal)];
+
+        $starters = self::toolIndex()->namesWith(RunsShellCommand::class);
+
+        if ($starters !== []) {
+            $rules[] = ToolRuleData::onlyReads(ToolConditionData::ofJournalTools($starters), $refusal);
+        }
+
+        return $rules;
     }
 
     /**
@@ -261,10 +294,15 @@ final class ProfileAccessData extends JournalData
     }
 
     /**
-     * Whether its agents may change files: every tool is allowed, or the writing tools or the shell are.
+     * Whether its agents may change files: they do more than read, and every tool is allowed, or the writing tools or the
+     * shell are.
      */
     public function writesFiles(): bool
     {
+        if ($this->onlyReads) {
+            return false;
+        }
+
         if ($this->tools === []) {
             return true;
         }

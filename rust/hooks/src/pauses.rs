@@ -11,20 +11,26 @@ const LOOPS: [&str; 3] = ["while", "until", "for"];
 /// The words of a loop or a branch after which a command starts.
 const OPENERS: [&str; 3] = ["do", "then", "else"];
 
-/// Whether the line pauses in a loop, or for longer than a line may in all.
-pub fn waits_too_long(run_text: &str) -> bool {
-    pauses_in_loop(run_text) || paused_seconds_in(run_text) > PAUSE_SECONDS
+/// The programs that run code written in the line.
+const INTERPRETERS: [&str; 6] = ["perl", "python", "python3", "node", "ruby", "php"];
+
+/// What makes such code pause.
+const PAUSES_IN_CODE: [&str; 4] = ["sleep(", "sleep ", "select(undef", "setTimeout("];
+
+/// Whether the line pauses in a loop, or for longer than a line may in all: what of it runs, and all of it.
+pub fn waits_too_long(run_text: &str, source: &str) -> bool {
+    pauses_in_loop(run_text, source) || paused_seconds_in(run_text) > PAUSE_SECONDS
 }
 
-/// Whether a loop of the line sleeps between its rounds.
-fn pauses_in_loop(text: &str) -> bool {
+/// Whether a loop of the line pauses between its rounds, whatever makes it pause.
+fn pauses_in_loop(text: &str, source: &str) -> bool {
     LOOPS
         .iter()
         .flat_map(|word| places_of(text, word))
         .filter(|(before, after)| starts_command(before, &[]) && follows_space(after))
         .any(|(_, round)| {
             places_of(round, "do")
-                .any(|(before, body)| opens_round(before) && follows_space(body) && sleeps_before_done(body))
+                .any(|(before, body)| opens_round(before) && follows_space(body) && pauses_before_done(body, source))
         })
 }
 
@@ -35,11 +41,14 @@ fn opens_round(before: &str) -> bool {
     read.ends_with(';') || before.split_at(read.len()).1.contains('\n')
 }
 
-/// Whether the round sleeps before it ends.
-fn sleeps_before_done(body: &str) -> bool {
-    places_of(body, "sleep")
-        .find(|(_, after)| follows_space(after))
-        .is_some_and(|(before, _)| places_of(before, "done").next().is_none())
+/// Whether the round pauses before it ends: it sleeps, reads with a time limit, or runs code that pauses.
+fn pauses_before_done(body: &str, source: &str) -> bool {
+    let round = places_of(body, "done").next().map_or(body, |(before, _)| before);
+    let runs_pausing_code = || PAUSES_IN_CODE.iter().any(|pause| source.contains(pause));
+
+    places_of(round, "sleep").any(|(_, after)| follows_space(after))
+        || places_of(round, "read").any(|(_, after)| follows_space(after) && after.trim_start().starts_with("-t"))
+        || (INTERPRETERS.iter().any(|program| places_of(round, program).next().is_some()) && runs_pausing_code())
 }
 
 /// How long the line sleeps in all.

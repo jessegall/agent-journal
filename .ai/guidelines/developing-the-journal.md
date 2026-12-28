@@ -158,6 +158,8 @@ Create a class with `#[Name('<subject>_<verb>')]` in the domain’s `Mcp/Tools`.
 2. **Does it list records?** Extend `IndexTool` like `IndexToolkitImagesTool`. Supply the query and the item shape.
 3. **Does it read one result and leave everything as it was?** Extend `JournalTool`, like `PlanOverviewTool`. Declare the input schema, check access and return the requested values.
 
+A tool that writes outside the journal, such as `FolderWriteTool`, waits for another machine: it runs no command, as the transaction would stay open meanwhile and a repeat would write twice.
+
 Work that only fetches what the tool gives back changes nothing. `FolderReadTool` asks the user’s machine for a file through a queue and stays a read. Starting or stopping work the user can see is a change, and gets a tool of its own. A tool marked `#[ToolUse(ToolType::Read)]` never makes a command.
 
 A tool whose results stand apart, such as one message to many agents or joining another journal, keeps them apart: a command for each, and the network outside every transaction. One that fails never undoes the others.

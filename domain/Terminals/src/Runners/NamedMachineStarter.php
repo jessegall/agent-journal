@@ -105,7 +105,7 @@ final readonly class NamedMachineStarter implements MachineAgentStarter
         return __('terminals.machines.chosen', [
             'machine' => $machine->name->get(),
             'places' => $machine->room->freePlaces(),
-            'megabytes' => $machine->room->freeMemoryMegabytes,
+            'memory' => $machine->room->freeMemory(),
             'waiting' => $machine->room->waitingProcesses,
         ]);
     }

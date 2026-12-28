@@ -18,7 +18,7 @@ use crate::digest::hash_of;
 use crate::given::{take_back, without_given};
 use crate::hook::{Event, Hook, Program};
 use crate::reply::Reply;
-use crate::shell_line::{LineAnswer, RULES, Running, RunningLine, answer_to, fault_of_process, learned_shapes};
+use crate::shell_line::{LineAnswer, RULES, Running, RunningLine, answer_to, answer_to_process, learned_shapes};
 use crate::tool::ToolType;
 use crate::waiting::{MOST_ATTEMPTS, until_handled};
 use crate::whole_line::WholeLine;
@@ -184,9 +184,11 @@ async fn ready_answer(request: &Request, provider: &str, body: &[u8]) -> laravel
 /// What becomes of the shell line in the hook; none without one, or when PHP has to look at it.
 async fn line_of(hook: &Hook) -> laravel::Result<Option<LineAnswer>> {
     if hook.event == Event::ToolRequested && hook.tool.sort == ToolType::Journal {
-        let fault = hook.tool.input.get("command").and_then(Value::as_str).and_then(fault_of_process);
+        let Some(command) = hook.tool.input.get("command").and_then(Value::as_str) else {
+            return Ok(Some(LineAnswer::default()));
+        };
 
-        return Ok(Some(LineAnswer { fault, ..LineAnswer::default() }));
+        return Ok(answer_to_process(command, learned_shapes().await?.as_ref()));
     }
 
     let Some(command) = hook.command() else {
@@ -294,7 +296,7 @@ impl Sending<'_> {
         let reply = Reply::to(&hook, &response, line.and_then(|line| line.source.as_deref()));
         let reply = if card.shows_lines { reply.shown_to_user(&hook, &response) } else { reply };
 
-        Ok(Ok(if line.is_some_and(|line| line.is_read_only) { reply.of_read_only() } else { reply }))
+        Ok(Ok(if line.is_some_and(|line| line.leaves_files) { reply.of_read_only() } else { reply }))
     }
 
     /// The paths outside the folder of the agent for which the tool is refused, empty for one that may run; none when it
@@ -430,7 +432,7 @@ impl StoredResponse {
             reason: response.reason.clone(),
             shell_command: line.and_then(|line| line.source.clone()),
             context: (!response.lines.is_empty()).then(|| response.lines.join("\n")),
-            is_read_only: line.is_some_and(|line| line.is_read_only),
+            is_read_only: line.is_some_and(|line| line.leaves_files),
         }
     }
 }

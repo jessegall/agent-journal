@@ -86,6 +86,7 @@ readonly canStartNativeAgents: boolean,
 readonly grants: Record<string, string[]>,
 readonly addresses: ProfileAddressData[],
 readonly canOpenAddresses: boolean,
+readonly onlyReads: boolean,
 };
 export type ProfileActionsData = {
 readonly actions: PageActionData[],

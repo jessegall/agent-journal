@@ -12,7 +12,6 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Shell\Lines\Dto\ShellLine;
-use App\Engine\Shell\Lines\Enums\LineOutcome;
 use App\Engine\States\Data\FolderReachData;
 use Closure;
 use Domain\Core\Agents\Models\Agent;
@@ -258,7 +257,7 @@ final readonly class FolderGuard
      */
     private function outsideOf(string $actorId, ShellLine $line, FolderReach $reach): array
     {
-        return $reach->outsideOf($line, $this->openPathsOf($actorId, $this->countsAsReading($line), $reach));
+        return $reach->outsideOf($line, $this->openPathsOf($actorId, $line->isReadOnly, $reach));
     }
 
     /**
@@ -282,16 +281,7 @@ final readonly class FolderGuard
     }
 
     /**
-     * Whether the line counts as one that only reads: it is proven to, or the journal does not take it apart, such as one
-     * with a loop.
-     */
-    private function countsAsReading(ShellLine $line): bool
-    {
-        return $line->outcome->isNot(LineOutcome::Complete) || $line->isReadOnly;
-    }
-
-    /**
-     * Whether the line counts as reading, at paths outside the folder that the child agent may read.
+     * Whether the line is proven to only read, at paths outside the folder that the child agent may read.
      *
      * @param  string  $actorId
      * @param  ShellLine  $line
@@ -300,6 +290,6 @@ final readonly class FolderGuard
      */
     private function isReadAllowedOutside(string $actorId, ShellLine $line, array $outside): bool
     {
-        return $this->countsAsReading($line) && $this->outsideReach->letsRead($actorId, $outside);
+        return $line->isReadOnly && $this->outsideReach->letsRead($actorId, $outside);
     }
 }

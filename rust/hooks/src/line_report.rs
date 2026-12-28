@@ -8,7 +8,7 @@ use serde::Deserialize;
 use serde_json::{Value, json};
 
 use crate::answer::signal_waiting;
-use crate::digest::hash_of;
+use crate::run::open_run_of;
 
 /// What a report says (App\Engine\Shell\Segments\Data\RecordShellSegmentRunsData).
 #[derive(Deserialize)]
@@ -25,13 +25,6 @@ struct Part {
     started_at: f64,
     stopped_at: Option<f64>,
     exit_code: Option<i64>,
-}
-
-/// The run of the agent that ran the line.
-#[derive(Debug, db::FromRow)]
-struct Run {
-    id: String,
-    actor_id: String,
 }
 
 /// Keeps the report in the request for PHP. One it cannot place goes to PHP, which refuses it or knows the run.
@@ -52,7 +45,7 @@ async fn is_kept(request: &Request, body: &[u8]) -> laravel::Result<bool> {
     let (Some(token), Ok(report)) = (request.bearer_token(), serde_json::from_slice::<Report>(body)) else {
         return Ok(false);
     };
-    let Some(run) = run_of(&hash_of(token.as_bytes())).await? else {
+    let Some(run) = open_run_of(token).await? else {
         return Ok(false);
     };
 
@@ -75,17 +68,4 @@ async fn is_kept(request: &Request, body: &[u8]) -> laravel::Result<bool> {
     signal_waiting(actor_id);
 
     Ok(true)
-}
-
-/// The open run the token belongs to, its newest when an earlier one had the same.
-async fn run_of(token_hash: &str) -> laravel::Result<Option<Run>> {
-    let run = db::query!(
-        "SELECT id::text, actor_id::text FROM driver_runs
-        WHERE NOT is_ended AND (token_hash = {token_hash} OR reused_token_hash = {token_hash})
-        ORDER BY created_at DESC, id DESC LIMIT 1"
-    )
-    .select_one_as()
-    .await?;
-
-    Ok(run)
 }

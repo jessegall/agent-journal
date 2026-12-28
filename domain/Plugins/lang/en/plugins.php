@@ -340,6 +340,7 @@ return [
 
     // ----------[ Mcp ]----------
 
+    'mcp.declared_tool.busy' => 'Too many tools like this one run now. Try the same again in a few seconds.',
     'mcp.declared_tool.out_of_time' => 'The tool did not end in time. Give it less, or try again.',
     'mcp.declared_tool.started' => 'The check :run is started. Read it with plugin_checks_read; you hear when it ends.',
     'mcp.declared_tool.unavailable' => 'The tools of plugins cannot start now. Try again later.',

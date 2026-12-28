@@ -24,12 +24,14 @@ final readonly class ModelSearch
      * @param  non-empty-list<string>  $attributes  the attributes that are searched, the one that names the record first
      * @param  RecordOwnerFilter  $owners
      * @param  bool  $isLeading  whether its records are found before all else when their name holds the words
+     * @param  bool  $isTrailing  whether its records are found after those of the others
      */
     public function __construct(
         private string $model,
         public array $attributes,
         private RecordOwnerFilter $owners,
         private bool $isLeading = false,
+        private bool $isTrailing = false,
     ) {}
 
     /**
@@ -38,6 +40,15 @@ final readonly class ModelSearch
     public function isFoundFirst(SearchHit $hit): bool
     {
         return $this->isLeading && $hit->isNamed;
+    }
+
+    /**
+     * The place of the hit among those of all models: one named by the words stands before one that holds them in its
+     * text, and of both kinds a record that is found last stands behind.
+     */
+    public function rankOf(SearchHit $hit): int
+    {
+        return 2 * (int) ! $hit->isNamed + (int) $this->isTrailing;
     }
 
     /**

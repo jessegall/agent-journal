@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Http\Octane\RequestTimeLimit;
+use App\Mcp\ListedToolRegistry;
 use App\Mcp\ToolSnapshotRegistry;
 use Laravel\Octane\Contracts\OperationTerminated;
 use Laravel\Octane\Events\OperationReleased;
@@ -128,7 +129,7 @@ return [
     |
     */
 
-    'warm' => [...Octane::defaultServicesToWarm(), ToolSnapshotRegistry::class],
+    'warm' => [...Octane::defaultServicesToWarm(), ToolSnapshotRegistry::class, ListedToolRegistry::class],
 
     'flush' => [
         //

@@ -97,7 +97,7 @@ final readonly class ReplyToMessage implements Job, ShouldQueue
         $waitingIds = $waiting->idsFor($this);
 
         if (! in_array($this->messageId, $waitingIds, true)) {
-            $this->leaveWhenNothingWaits($runner, $waitingIds);
+            $this->leaveOthersWaiting($runner, $queues, $waitingIds);
 
             return;
         }
@@ -111,7 +111,7 @@ final readonly class ReplyToMessage implements Job, ShouldQueue
             $takenIds = $waiting->idsFor($this);
 
             if (! in_array($this->messageId, $takenIds, true)) {
-                $this->leaveWhenNothingWaits($runner, $takenIds);
+                $this->leaveOthersWaiting($runner, $queues, $takenIds);
 
                 return;
             }
@@ -153,16 +153,26 @@ final readonly class ReplyToMessage implements Job, ShouldQueue
     }
 
     /**
-     * Ends the agent's start once no message waits for it, such as when the last one was taken back.
+     * Ends the agent's start once no message waits for it, such as when the last one was taken back. Do others still wait
+     * at a later try, then the oldest of them takes that try over, as only the oldest looks whether a wait took too long.
      *
      * @param  InboxTurnRunner  $runner
+     * @param  Factory  $queues
      * @param  list<string>  $waitingIds
      * @return void
      */
-    private function leaveWhenNothingWaits(InboxTurnRunner $runner, array $waitingIds): void
+    private function leaveOthersWaiting(InboxTurnRunner $runner, Factory $queues, array $waitingIds): void
     {
         if ($waitingIds === []) {
             $runner->leaveStart($this->actorId, $this->inboxId);
+
+            return;
+        }
+
+        if ($this->attempt > 0) {
+            $next = clone ($this, ['messageId' => $waitingIds[0]]);
+
+            $queues->connection(TurnQueue::CONNECTION)->push($next);
         }
     }
 
@@ -197,7 +207,11 @@ final readonly class ReplyToMessage implements Job, ShouldQueue
         $runner->waitFor($this->actorId, $this->inboxId, $refusal);
 
         foreach ($this->secondsToNextTry($waitingIds, $waited, $left) as $seconds) {
-            $next = clone ($this, ['attempt' => $this->attempt + 1]);
+            // Not early any more: a start that begins another wait needs a try at the limit of that wait too.
+            $next = clone ($this, [
+                'attempt' => $this->attempt + 1,
+                'isEarly' => false,
+            ]);
 
             $queues->connection(TurnQueue::CONNECTION)->later($seconds, $next);
         }

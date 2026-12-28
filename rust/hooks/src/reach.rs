@@ -94,9 +94,8 @@ impl Reach {
         match tool.sort {
             ToolType::Shell => {
                 let line = ShellLine::read(field_of(tool, "command")?, Dialect::Bash);
-                let only_reads = line.outcome != Outcome::Complete || is_read_only;
 
-                Some(self.outside_of_line(&line, current, only_reads))
+                Some(self.outside_of_line(&line, current, is_read_only))
             }
             ToolType::Read | ToolType::Write => {
                 let only_reads = tool.sort == ToolType::Read;

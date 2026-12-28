@@ -34,6 +34,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> online()
  * @method static \App\Engine\Domains\ModelQuery<static> onlineActors(list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> onlineWithoutSignSince(\Illuminate\Support\Carbon $since)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
@@ -127,6 +128,17 @@ final class ActorPresence extends RootModel
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * Limits the query to who is online.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function online(Builder $query): void
+    {
+        $query->where('is_online', true);
+    }
 
     /**
      * Limits the presences to those of the actors that are online.

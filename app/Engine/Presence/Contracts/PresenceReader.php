@@ -25,4 +25,11 @@ interface PresenceReader
      * @return list<string>
      */
     public function onlineAmong(array $actorIds): array;
+
+    /**
+     * Every actor that is online.
+     *
+     * @return list<string>
+     */
+    public function onlineActorIds(): array;
 }

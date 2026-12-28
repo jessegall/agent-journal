@@ -28,6 +28,18 @@
 	}
 }
 
+# How the program for the hooks is reached. One that starts again is not waited for: whoever sent the request tries again.
+(hooks_program) {
+	health_uri /up
+	health_interval 1s
+	health_timeout 2s
+	health_status 200
+	lb_try_duration 0s
+	transport http {
+		dial_timeout 2s
+	}
+}
+
 (forwarded) {
 	# Named one by one: Caddy removes after it sets, so a pattern would take away the ones set below too.
 	header_up -Forwarded
@@ -154,14 +166,7 @@
 	handle @tool_hooks {
 		reverse_proxy hooks:54711 {
 			import forwarded
-			health_uri /up
-			health_interval 1s
-			health_timeout 2s
-			health_status 200
-			lb_try_duration 0s
-			transport http {
-				dial_timeout 2s
-			}
+			import hooks_program
 		}
 	}
 
@@ -169,14 +174,19 @@
 	handle /shell-segments/line {
 		reverse_proxy hooks:54711 {
 			import forwarded
-			health_uri /up
-			health_interval 1s
-			health_timeout 2s
-			health_status 200
-			lb_try_duration 0s
-			transport http {
-				dial_timeout 2s
-			}
+			import hooks_program
+		}
+	}
+
+	# A driver keeps this line open to hear that the tools changed, which would hold a worker of the app.
+	@tool_changes {
+		path /agent/mcp/v1
+		header Mcp-Method subscriptions/listen
+	}
+	handle @tool_changes {
+		reverse_proxy hooks:54711 {
+			import forwarded
+			import hooks_program
 		}
 	}
 

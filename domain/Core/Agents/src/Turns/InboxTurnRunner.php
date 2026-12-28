@@ -215,16 +215,17 @@ final readonly class InboxTurnRunner
             $newestId = $this->answered->answeredBy($inboxId, $actorId);
         }
 
-        foreach ($reply as $reply) {
-            if ($this->texts->hasKept($inboxId, $reply)) {
+        foreach ($reply as $whole) {
+            if ($this->texts->hasKept($inboxId, $whole)) {
                 return;
             }
 
+            $reply = $whole->withoutNothingNew();
             $origin = new Some($reply->origin);
             $isAfterAnswer = $this->isAfterAnswerOfAgent($inboxId, $newestId, $actor);
             $isUnasked = $isAfterAnswer || $newestId->isEmpty();
 
-            if ($reply->hasNothingNew() && ($isUnasked || $this->hasReacted($inboxId, $actor, $newestId))) {
+            if ($reply->hasNothingNew() && ($isUnasked || $this->hasSpoken($inboxId, $actor, $newestId))) {
                 $this->texts->withdraw($reply->origin);
 
                 return;
@@ -321,6 +322,20 @@ final readonly class InboxTurnRunner
         }
 
         return false;
+    }
+
+    /**
+     * Whether the agent reacted to the newest message, or wrote a user something since, so that it is done says nothing.
+     *
+     * @param  string  $inboxId
+     * @param  Actor  $agent
+     * @param  Option<string>  $messageId
+     * @return bool
+     */
+    private function hasSpoken(string $inboxId, Actor $agent, Option $messageId = new None()): bool
+    {
+        return $this->hasReacted($inboxId, $agent, $messageId)
+            || $this->texts->isWrittenSince($inboxId, $agent, $messageId);
     }
 
     /**

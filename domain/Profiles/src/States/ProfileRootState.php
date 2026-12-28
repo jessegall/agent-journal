@@ -6,7 +6,10 @@ namespace Domain\Profiles\States;
 
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
+use App\Engine\Drivers\ShellCall;
 use App\Engine\Sessions\Events\FileChangesRecorded;
+use App\Engine\Shell\Lines\Dto\ShellLine;
+use App\Engine\Shell\Lines\ShellLineReader;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\ForActor;
 use App\Engine\States\Attributes\Hook;
@@ -18,6 +21,7 @@ use App\Engine\States\Data\ToolConditionData;
 use App\Engine\States\Data\ToolRuleData;
 use App\Engine\States\Dto\ToolCaller;
 use App\Engine\States\Enums\HookType;
+use App\Engine\States\StateResponse;
 use Domain\Core\Agents\AgentActorType;
 use Domain\Profiles\Enums\AddressRequestStatus;
 use Domain\Profiles\Events\AddressRequestDecided;
@@ -39,6 +43,7 @@ final class ProfileRootState extends ActorState implements ToolRuleSource
     public function __construct(
         private readonly StateBuilder $states,
         private readonly AgentAccessReader $access,
+        private readonly ShellLineReader $lines,
     ) {}
 
     /**
@@ -58,6 +63,20 @@ final class ProfileRootState extends ActorState implements ToolRuleSource
     }
 
     // ----------[ Hooks ]----------
+
+    /**
+     * Refuses what changes a file, for an agent that only reads.
+     *
+     * @param  HookCall  $call
+     * @return Generator<mixed, StateResponse>
+     */
+    #[Hook(HookType::ToolRequested)]
+    public function onToolRequested(HookCall $call): Generator
+    {
+        if ($this->access->accessOf((string) $this->actorId)->onlyReads() && $this->changesFiles($call)) {
+            yield StateResponse::deny(__('profiles.prompts.only_reads'));
+        }
+    }
 
     /**
      * Starts the checks of a file an edit tool changed, before the scan of the folder records it. An agent whose stop
@@ -109,6 +128,23 @@ final class ProfileRootState extends ActorState implements ToolRuleSource
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * Whether the tool writes, or runs a command that changes a file that stays.
+     */
+    private function changesFiles(HookCall $call): bool
+    {
+        if ($call->toolType->is(ToolType::Write)) {
+            return true;
+        }
+
+        return $call->shellCall
+            ->map(static fn (ShellCall $shell): string => $shell->command)
+            ->orElse($call->processCommand())
+            ->map($this->lines->read(...))
+            ->filter(static fn (ShellLine $line): bool => $line->changesFiles)
+            ->isDefined();
+    }
 
     /**
      * What the agent reads about the decision.

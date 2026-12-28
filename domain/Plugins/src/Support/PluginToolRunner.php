@@ -6,6 +6,7 @@ namespace Domain\Plugins\Support;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Docker\Exceptions\ImageBuildFailed;
+use App\Http\Support\WaitingRequests;
 use Domain\Plugins\Commands\StartToolRun\StartToolRunCommand;
 use Domain\Plugins\Dto\PluginToolDescription;
 use Domain\Plugins\Dto\ToolOutcome;
@@ -23,6 +24,7 @@ final readonly class PluginToolRunner
         private CommandBus $commands,
         private PluginToolContainer $container,
         private NamedFileReader $named,
+        private WaitingRequests $waiting,
     ) {}
 
     /**
@@ -39,7 +41,8 @@ final readonly class PluginToolRunner
             return $this->startRun($plugin, $tool, $input);
         }
 
-        $outcome = $this->outcomeOf($plugin, $tool, $input);
+        $outcome = $this->waiting->run(fn (): ToolOutcome => $this->outcomeOf($plugin, $tool, $input))
+            ->getOrCall(static fn (): ToolOutcome => ToolOutcome::failed(__('plugins.mcp.declared_tool.busy')));
 
         if ($outcome->hasFailed) {
             return Response::error($outcome->text);

@@ -22,6 +22,7 @@ final class ShellLine extends JournalDto
      * @param  list<Action>  $actions  everything it does
      * @param  bool  $isKnown  whether everything it does is known
      * @param  bool  $isReadOnly  whether it is proven that it leaves every file as it is
+     * @param  bool  $changesFiles  whether it changes a file outside the temporary folders, or may do so
      * @param  bool  $isSingleCommand  whether it is one command, with nothing around it
      * @param  bool  $hasTokens  whether it holds a secret
      * @param  list<string>  $unfilledTokens  the secrets in it whose value cannot be filled in as it runs
@@ -36,6 +37,7 @@ final class ShellLine extends JournalDto
         public readonly array $actions,
         public readonly bool $isKnown,
         public readonly bool $isReadOnly,
+        public readonly bool $changesFiles,
         public readonly bool $isSingleCommand,
         public readonly bool $hasTokens,
         public readonly array $unfilledTokens,

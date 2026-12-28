@@ -4,6 +4,7 @@ use std::collections::HashMap;
 
 use serde::{Deserialize, Deserializer, Serialize};
 
+use crate::changes::{Changes, is_temporary};
 use crate::hook::Event;
 use crate::reach::Reach;
 use crate::shell_line::{LineAnswer, LineFault};
@@ -93,6 +94,7 @@ enum Effect {
     Text,
     ShellLine,
     StaysInFolder,
+    OnlyReads,
     LeaveToStates,
 }
 
@@ -295,6 +297,17 @@ impl Rule {
                     answer.refusals.push(text);
                 }
             }
+            Effect::OnlyReads => {
+                let changes_files = match tool.sort {
+                    ToolType::Write => writes_lasting_file(tool),
+                    _ => findings.line?.changes == Changes::Some,
+                };
+
+                if changes_files {
+                    answer.decision = Decision::Deny;
+                    answer.refusals.push(self.text_for(tool)?);
+                }
+            }
             Effect::Text => {
                 gathered.lines.push(self.text_for(tool)?);
                 gathered.text_keys.extend(self.key.clone());
@@ -374,6 +387,13 @@ impl Origin {
             Self::Driver => tool.journal_name().is_none(),
         }
     }
+}
+
+/// Whether a tool that writes changes a file that stays; also when it does not say which.
+fn writes_lasting_file(tool: &ToolUse) -> bool {
+    let files = tool.target_files.as_deref().unwrap_or_default();
+
+    files.is_empty() || !files.iter().all(|file| is_temporary(file))
 }
 
 fn is_named_in(tool: &ToolUse, names: &[String]) -> bool {

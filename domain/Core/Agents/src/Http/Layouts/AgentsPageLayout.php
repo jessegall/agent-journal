@@ -7,9 +7,10 @@ namespace Domain\Core\Agents\Http\Layouts;
 use App\Engine\Domains\Contracts\ListSource;
 use App\Engine\Domains\ListQuery;
 use App\Engine\Domains\ModelQuery;
-use App\Engine\Drivers\Contracts\DriverRegistry;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Presence\Contracts\PresenceReader;
+use App\Engine\Presence\Events\PresenceEvent;
 use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Events\DriverRunShownEvent;
 use App\Enums\Icon;
@@ -42,8 +43,8 @@ abstract class AgentsPageLayout extends ListPageLayout
      */
     private const int FOLLOWED_LIMIT = 100;
 
-    #[Hidden, FromContainer(DriverRegistry::class)]
-    public DriverRegistry $drivers;
+    #[Hidden, FromContainer(PresenceReader::class)]
+    public PresenceReader $presence;
 
     /**
      * The title of the agents list.
@@ -60,7 +61,7 @@ abstract class AgentsPageLayout extends ListPageLayout
     #[Override]
     final protected function query(): ListSource
     {
-        $agents = $this->mainAgents()->withActivity($this->drivers->containerKeys());
+        $agents = $this->mainAgents()->withActivity($this->presence->onlineActorIds());
 
         return new ListQuery(Agent::query()->fromSub($agents, 'agents')->with('account')->newestNumberFirst());
     }
@@ -75,7 +76,8 @@ abstract class AgentsPageLayout extends ListPageLayout
     }
 
     /**
-     * The broadcasts of the list, with those of the runs of the agents it can show: a child at work changes nothing.
+     * The broadcasts of the list, with those of the runs and the presence of the agents it can show: a child at work
+     * changes nothing.
      */
     #[Override]
     final protected function resultReloadEvents(): array
@@ -85,9 +87,9 @@ abstract class AgentsPageLayout extends ListPageLayout
             ->values()
             ->all();
 
-        $ofRuns = DataResolver::broadcastNamesAt([DriverRunShownEvent::class], $actors);
+        $ofAgents = DataResolver::broadcastNamesAt([DriverRunShownEvent::class, PresenceEvent::class], $actors);
 
-        return [...parent::resultReloadEvents(), ...$ofRuns];
+        return [...parent::resultReloadEvents(), ...$ofAgents];
     }
 
     /**

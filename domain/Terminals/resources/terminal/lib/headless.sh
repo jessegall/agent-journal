@@ -348,8 +348,9 @@ prepare_subagent_folder() {
     copy=$(print_subagent_copy "$branch")
     if [ ! -d "$copy" ]; then
         mkdir -p "$(dirname "$copy")" || return 1
-        make_subagent_copy "$branch" "$copy" "${2:-}" > /dev/null 2>&1 || {
-            rmdir "$(dirname "$copy")" 2> /dev/null
+        make_subagent_copy "$branch" "$copy" "${2:-}" > /dev/null 2>&1 ||
+            make_subagent_copy "$branch" "$copy" "${2:-}" --force > /dev/null 2>&1 || {
+            rmdir "$copy" "$(dirname "$copy")" 2> /dev/null
             return 1
         }
     fi
@@ -361,19 +362,19 @@ print_subagent_copy() {
         "$COPIES" "$(printf '%s' "$1" | tr / -)" "$(basename "$JOURNAL_PROJECT_ROOT")"
 }
 
-# The copy on the branch of its earlier work, or on a new one from the branch its parent works on, else from that of the
-# project folder. A new one remembers where it came from, so the hook can count what it misses.
-#   make_subagent_copy <branch> <folder> <branch its parent works on>
+# The copy on the branch of its earlier work, or on a new one from the branch its parent or the project folder is on.
+# Another agent may be making its own now, so a missing one is only forgotten after a while, unless with --force.
+#   make_subagent_copy <branch> <folder> <branch its parent works on> [--force]
 make_subagent_copy() {
     local start=$3
-    git -C "$JOURNAL_PROJECT_ROOT" worktree prune
+    git -C "$JOURNAL_PROJECT_ROOT" worktree prune --expire 10.minutes.ago
     if git -C "$JOURNAL_PROJECT_ROOT" show-ref --verify --quiet "refs/heads/$1"; then
-        git -C "$JOURNAL_PROJECT_ROOT" worktree add "$2" "$1"
+        git -C "$JOURNAL_PROJECT_ROOT" worktree add ${4:-} "$2" "$1" || return 1
     else
         { [ -n "$start" ] && git -C "$JOURNAL_PROJECT_ROOT" show-ref --verify --quiet "refs/heads/$start"; } ||
             start=$(git -C "$JOURNAL_PROJECT_ROOT" symbolic-ref --quiet --short HEAD) || start=
-        git -C "$JOURNAL_PROJECT_ROOT" worktree add -b "$1" "$2" "${start:-HEAD}"
         [ -z "$start" ] || git -C "$JOURNAL_PROJECT_ROOT" config "branch.$1.journalBase" "$start"
+        git -C "$JOURNAL_PROJECT_ROOT" worktree add -b "$1" "$2" "${start:-HEAD}" || return 1
     fi
     copy_terminal_guides "$JOURNAL_PROJECT_ROOT" "$2"
 }

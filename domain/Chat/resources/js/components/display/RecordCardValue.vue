@@ -9,10 +9,8 @@ import type { RecordCardValueData } from "@generated/types/chat";
 import type { StateTone } from "@generated/types/core";
 
 /**
- * A card's one value in even figures: its words, or how long its record ran, counted on each second while it runs;
- * quiet, unless it says that the record is busy, waits for you or failed. On a narrow card the time leaves out the
- * seconds after a minute. A process that prints how far it is shows that as a bar, and one shown whole, as in the side
- * panel, also names its memory.
+ * A card's one value in even figures: its words, or how long its record ran, counted from its start while it runs;
+ * quiet, unless it says that the record is busy, waits for you or failed. A process that prints how far it is shows a bar.
  */
 
 // ----------[ Setup ]----------
@@ -32,7 +30,6 @@ const COLOURS: Partial<Record<StateTone, string>> = {
 
 // ----------[ State ]----------
 
-const receivedAt = ref(Date.now());
 const now = ref(Date.now());
 let timer: ReturnType<typeof setInterval> | undefined;
 
@@ -67,10 +64,9 @@ onBeforeUnmount(() => clearInterval(timer));
 
 function restart(): void {
     clearInterval(timer);
-    receivedAt.value = Date.now();
-    now.value = receivedAt.value;
+    tick();
 
-    if (props.value.isCounting) timer = setInterval(tick, SECOND);
+    if (props.value.runningSince) timer = setInterval(tick, SECOND);
 }
 
 function tick(): void {
@@ -82,7 +78,9 @@ function wordedTime(time: string): string {
 }
 
 function elapsedMs(): number {
-    return (props.value.elapsedMs ?? 0) + now.value - receivedAt.value;
+    if (props.value.runningSince) return Math.max(0, now.value - Date.parse(props.value.runningSince));
+
+    return props.value.elapsedMs ?? 0;
 }
 </script>
 

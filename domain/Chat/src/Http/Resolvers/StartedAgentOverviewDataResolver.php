@@ -6,6 +6,7 @@ namespace Domain\Chat\Http\Resolvers;
 
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Http\Pages\Contracts\PageResolver;
+use App\Http\Support\RecordNumberWriter;
 use App\Http\Support\SafeMarkdown;
 use Domain\Chat\Data\StartedAgentActivityData;
 use Domain\Chat\Data\StartedAgentLogLineData;
@@ -41,6 +42,7 @@ final readonly class StartedAgentOverviewDataResolver implements PageResolver
         private WorkToolCalls $calls,
         private StartedAgentActivityReader $activities,
         private StartedAgentWorkReader $work,
+        private RecordNumberWriter $numbers,
     ) {}
 
     /**
@@ -64,7 +66,7 @@ final readonly class StartedAgentOverviewDataResolver implements PageResolver
         $progress = $this->request->progress();
 
         $inboxId = (string) $this->request->route('inbox');
-        $report = $progress->result->map(SafeMarkdown::htmlOf(...));
+        $report = $progress->result->map($this->numbers->textOf(...))->map(SafeMarkdown::htmlOf(...));
         $records = $this->work->recordsOf($inboxId, $agent->actorId);
         $log = $this->work->logOf($inboxId, $agent->actorId);
         $activity = $this->activityBeside($log, $agent->id);

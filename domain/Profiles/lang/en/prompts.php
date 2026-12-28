@@ -27,6 +27,10 @@ return [
 
     'native_dispatch_off' => 'This profile does not let its agents start subagents of their own driver. Start one with agents_dispatch, or turn on “Subagents of Claude Code or Codex” in the profile.',
 
+    // ----------[ Only Reads ]----------
+
+    'only_reads' => 'You only read here, and this may change a file. Use plain commands that change nothing, without a function or a `case`. Write what you need for a moment in "$TMPDIR", and tell the agent that started you what has to change.',
+
     // ----------[ Requirements ]----------
 
     'requirements' => 'Your profile asks for these before you stop. Run each exactly as it stands here, and fix what fails:',

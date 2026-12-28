@@ -12,7 +12,7 @@ The agents that work for you, each with its own name, memory and work.
 
 ## Subagents
 
-An agent can start a subagent for one job. A subagent that only reads works in the folder of the project. One that changes files gets a copy of its own, on a branch of its own.
+An agent can start a subagent for one job. A subagent that only reads, such as one of the profile Researcher or Reviewer, works in the folder of the agent that starts it and changes nothing there. You switch that on for a profile with **Only reads**. One that changes files gets a copy of its own, on a branch of its own.
 
 A subagent on your machine stays in its folder. It can read what its brief names, and nothing else outside it, unless you allow that in the settings of the chat.
 

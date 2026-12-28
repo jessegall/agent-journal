@@ -34,7 +34,8 @@ final readonly class TransferSlotKeeper
     public const string TOGETHER = 'integrations.transfers_together';
 
     /**
-     * Half of the requests the web server of the journal serves at once.
+     * More than the web server has workers for transfers (.docker/app/Caddyfile): the rest waits there for its turn, as Git
+     * does not try again after a refusal.
      */
     public const int TOGETHER_DEFAULT = 16;
 

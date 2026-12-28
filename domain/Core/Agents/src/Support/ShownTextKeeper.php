@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Support;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\AtomicCommandBatch;
 use App\Engine\Bus\Command;
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Domains\ChronologicalPosition;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -20,6 +22,7 @@ use App\Engine\Sessions\MessageKeyFilter;
 use Carbon\CarbonImmutable;
 use Domain\Core\Agents\Commands\WriteShownText\WriteShownTextCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\MessageFilters;
 
 /**
@@ -130,12 +133,44 @@ final readonly class ShownTextKeeper
             return false;
         }
 
-        $words = trim($reply->closingWords->getOrElse($reply->text()));
+        $words = $reply->closingWords->getOrElse($reply->text());
 
-        return $words !== ''
-            && $this->inboxes->messageExists(
-                MessageFilters::inInbox($inboxId)->writtenWith($reply->origin->actorId, $words),
-            );
+        if (blank($words)) {
+            return false;
+        }
+
+        $filters = MessageFilters::inInbox($inboxId)->writtenWith($reply->origin->actorId, trim($words));
+
+        return $this->inboxes->messageExists($filters);
+    }
+
+    /**
+     * Whether the agent wrote its user something after the message, such as what it wrote on the way; never in an inbox
+     * with another agent, which waits for the answer itself.
+     *
+     * @param  string  $inboxId
+     * @param  Actor  $agent
+     * @param  Option<string>  $messageId
+     * @return bool
+     */
+    public function isWrittenSince(string $inboxId, Actor $agent, Option $messageId = new None()): bool
+    {
+        if (! $this->texts->isAmongUsers($inboxId, $agent->actorId())) {
+            return false;
+        }
+
+        return $messageId
+            ->map(MessageFilters::inInbox($inboxId)->only(...))
+            ->flatMap(fn (MessageFilters $asked): Option => Option::fromValue(
+                $this->inboxes->findMessages($asked)->first(),
+            ))
+            ->map(static fn (MessageContract $asked): ChronologicalPosition => ChronologicalPosition::at(
+                $asked->createdAt,
+                $asked->id,
+            ))
+            ->map(MessageFilters::inInbox($inboxId)->writtenBy($agent)->after(...))
+            ->filter($this->inboxes->messageExists(...))
+            ->isDefined();
     }
 
     /**

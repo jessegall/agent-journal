@@ -33,11 +33,12 @@ return [
     'machines.trust_title' => 'Trust the journal',
     'machines.unavailable' => 'This machine is offline or connected twice.',
     'machines.full' => ':machine is full · :agents of :limit',
-    'machines.memory_short' => ':machine is short of memory · :megabytes MB free',
+    'machines.memory_short' => ':machine is short of memory · :memory free',
     'machines.no_room' => 'No machine can take this agent. :rooms',
     'machines.room' => ':machine · :agents of :limit · :status',
+    'machines.room_line' => ':agents of :limit agents · :memory free · :waiting processes waiting',
     'machines.set_limit' => 'Agents',
-    'machines.chosen' => 'Chose :machine · :places free · :megabytes MB free · :waiting processes waiting',
+    'machines.chosen' => 'Chose :machine · :places free · :memory free · :waiting processes waiting',
     'machines.project_missing' => 'Open a project you own before starting work on this machine.',
     'machines.source_offline' => 'Open journal in the project folder on the source machine.',
     'machines.remove' => 'Remove',
@@ -123,7 +124,6 @@ return [
     'frontend.machines.empty' => 'No machines',
     'frontend.machines.actions' => 'Machine actions',
     'frontend.machines.limit' => 'Agents · :limit',
-    'frontend.machines.room' => ':agents of :agentsAtOnce agents · :freeMemoryMegabytes MB free · :waitingProcesses processes waiting',
 
     // ----------[ Chat Notice ]----------
 

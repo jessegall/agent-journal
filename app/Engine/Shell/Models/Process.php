@@ -26,6 +26,7 @@ use App\Engine\Pruning\Contracts\PrunedByCommand;
 use App\Engine\Records\Contracts\NumberedReference;
 use App\Engine\Records\Exceptions\RecordMissing;
 use App\Engine\Records\RecordReference;
+use App\Engine\Search\Attributes\FoundLast;
 use App\Engine\Search\Attributes\Searchable;
 use App\Engine\Search\Contracts\PrivateRecord;
 use App\Engine\Search\Contracts\SearchableRecord;
@@ -190,6 +191,7 @@ use Override;
  *
  * @mixin \Eloquent
  */
+#[FoundLast]
 #[Table('processes')]
 #[KeepsNewest(self::KEPT)]
 #[Searchable('name', 'command')]
@@ -280,6 +282,21 @@ final class Process extends RootModel implements
         'is_memory_incomplete',
         'created_at',
         'updated_at',
+    ];
+
+    /**
+     * The columns a hit of a search needs, among them each from which the page of the process is worked out.
+     */
+    private const array FOUND_COLUMNS = [
+        'id',
+        'actor_id',
+        'run_id',
+        'journal_work',
+        'work_subject',
+        'added_subjects',
+        'number',
+        'name',
+        'command',
     ];
 
     /**
@@ -1612,7 +1629,7 @@ final class Process extends RootModel implements
     protected function holdingWordsIn(Builder $query, array $attributes, string $words): void
     {
         $query->whereNotNull('number')
-            ->select(['id', 'actor_id', 'run_id', 'work_subject', 'added_subjects', 'number', 'name', 'command'])
+            ->select(self::FOUND_COLUMNS)
             ->with('run');
 
         $query->where(static function (Builder $matches) use ($attributes, $words): void {

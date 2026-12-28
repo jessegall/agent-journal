@@ -16,6 +16,7 @@ function accessWith(journal: boolean, native: boolean) {
         grants: {},
         addresses: [],
         canOpenAddresses: false,
+        onlyReads: false,
         canStartAgents: journal,
         canStartNativeAgents: native,
     };

@@ -61,6 +61,7 @@ return [
     'mcp.tools.hand_in_report.abstract.description' => 'What came out of the work, in one sentence. The agent that gave you the work reads this first.',
     'mcp.tools.hand_in_report.body.description' => 'The whole report, in Markdown.',
     'mcp.tools.hand_in_report.description' => 'Hands in the report on your work. The agent that gave it gets one line with the title and the summary, and reads the rest when it needs it.',
+    'mcp.tools.hand_in_report.done' => 'Handed in a report',
     'mcp.tools.hand_in_report.title.description' => 'The title, in one line.',
     'mcp.tools.update.abstract.description' => 'What it says, in one line.',
     'mcp.tools.update.body.description' => 'The whole text, in Markdown.',

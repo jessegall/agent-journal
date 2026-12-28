@@ -168,7 +168,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> startedBy(string $parentId)
  * @method static \App\Engine\Domains\ModelQuery<static> underSubject(string $subject)
  * @method static \App\Engine\Domains\ModelQuery<static> undismissed()
- * @method static \App\Engine\Domains\ModelQuery<static> withActivity(list<string> $containerDriverKeys)
+ * @method static \App\Engine\Domains\ModelQuery<static> withActivity(list<string> $onlineActorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> withCopy()
  * @method static \App\Engine\Domains\ModelQuery<static> withNativeKey(string $nativeKey)
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
@@ -1201,18 +1201,6 @@ final class Agent extends RootModel implements
         return $runs->working();
     }
 
-    /**
-     * Keeps the accounts whose agents run in a container of the journal, which are those on one of the drivers.
-     *
-     * @param  Builder<Account>  $accounts
-     * @param  list<string>  $driverKeys
-     * @return Builder<Account>
-     */
-    private static function inContainer(Builder $accounts, array $driverKeys): Builder
-    {
-        return $accounts->held()->whereIn('agents.driver', $driverKeys);
-    }
-
     // ----------[ Scopes ]----------
 
     /**
@@ -1617,24 +1605,23 @@ final class Agent extends RootModel implements
 
     /**
      * Gives the agents with what each does now as their status: at work in a turn, there to work, or away. One is there
-     * in its container, which no local account has, or while its terminal is connected.
+     * while it is online or its terminal is connected.
      *
      * @param  Builder<self>  $query
-     * @param  list<string>  $containerDriverKeys
+     * @param  list<string>  $onlineActorIds
      */
     #[Scope]
-    protected function withActivity(Builder $query, array $containerDriverKeys): void
+    protected function withActivity(Builder $query, array $onlineActorIds): void
     {
         $states = self::query()->select('agents.id as agent_id')->withExists([
             'openRuns as is_working' => self::inTurn(...),
             'openRuns as is_connected',
-            'account as is_in_container' => self::inContainer(?, $containerDriverKeys),
         ]);
 
         $status = <<<'SQL'
             case
                 when states.is_working then ?
-                when states.is_connected or states.is_in_container then ?
+                when states.is_connected or agents.actor_id in (select jsonb_array_elements_text(?::jsonb)) then ?
                 else ?
             end as status
             SQL;
@@ -1643,6 +1630,7 @@ final class Agent extends RootModel implements
             ->select('agents.*')
             ->selectRaw($status, [
                 MainAgentStatus::Working->value,
+                json_encode($onlineActorIds, JSON_THROW_ON_ERROR),
                 MainAgentStatus::Idle->value,
                 MainAgentStatus::Offline->value,
             ]);

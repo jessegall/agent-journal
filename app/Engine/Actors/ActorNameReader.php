@@ -20,7 +20,7 @@ final readonly class ActorNameReader implements Contracts\ActorNameReader
     #[Override]
     public function namesOf(array $actorIds): array
     {
-        return Actor::query()->findMany($actorIds)->mapWithKeys(self::nameById(...))->all();
+        return Actor::query()->whereKey($actorIds)->inPartsById()->mapWithKeys(self::nameById(...))->all();
     }
 
     /**

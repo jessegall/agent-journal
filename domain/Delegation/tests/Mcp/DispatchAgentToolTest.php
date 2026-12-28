@@ -18,6 +18,8 @@ use Domain\Delegation\Exceptions\DelegationRefused;
 use Domain\Delegation\Mcp\Tools\DispatchAgentTool;
 use Domain\Delegation\Tests\Support\DispatchesAgents;
 use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
+use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
+use Domain\Profiles\Shipping\ShippedProfiles;
 use Domain\Projects\Enums\CheckoutRole;
 use Domain\Projects\Enums\FolderMode;
 use Domain\Projects\Enums\ProjectCheckoutStatus;
@@ -146,6 +148,29 @@ final class DispatchAgentToolTest extends EngineTestCase
             'actor_id' => $this->newestChildIn('7')->actorId,
             'toolkit_image_id' => $image->id,
         ]);
+    }
+
+    public function test_the_built_in_readers_work_in_the_folder_of_their_parent_without_a_copy(): void
+    {
+        [$host, $checkout] = $this->hostWithCheckout();
+        $runId = $this->mountedRunOf($host, 'claude');
+        $shipped = $this->app->make(ShippedProfiles::class)->all();
+
+        foreach (['researcher', 'reviewer'] as $key) {
+            $arguments = [
+                'profile' => $this->dispatch(new CreateProfileCommand($shipped[$key]))->id,
+                'role' => $key,
+                'work' => self::WORK,
+                'model' => 'gpt-6-luna',
+                'requestKey' => $key,
+            ];
+
+            $this->dispatchAs($host, $runId, $arguments)
+                ->assertHasNoErrors()
+                ->assertSee('"workspaceMode":"direct","isReadOnly":true');
+        }
+
+        $this->assertDatabaseMissing('project_checkouts', [['id', '<>', $checkout->id], 'mode' => 'worktree']);
     }
 
     public function test_a_writer_in_the_parents_folder_is_refused_and_nothing_is_made(): void

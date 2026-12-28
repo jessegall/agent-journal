@@ -149,6 +149,15 @@ final class ToolRuleData extends JournalData
     }
 
     /**
+     * The rule that refuses the tools that change a file outside the temporary folders, with the reason. The program in
+     * Rust finds out what a tool changes; here the state does that itself.
+     */
+    public static function onlyReads(ToolConditionData $condition, string $reason): self
+    {
+        return new self(ToolRuleType::OnlyReads, $condition, new Some($reason));
+    }
+
+    /**
      * The rule that leaves the tools to the states, which need the call itself to decide.
      */
     public static function leaveToStates(ToolConditionData $condition): self

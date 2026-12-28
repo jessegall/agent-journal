@@ -74,6 +74,17 @@ final class FrontDoorTest extends EngineTestCase
 
     #[TestWith([self::CUSTOM_SERVER])]
     #[TestWith([self::CLUSTER])]
+    public function test_a_line_a_driver_keeps_open_holds_no_worker_of_the_app(string $file): void
+    {
+        $settings = File::get(base_path($file));
+        $line = '/@tool_changes \{\s+path \/agent\/mcp\/v1\s+header Mcp-Method subscriptions\/listen\s+\}/';
+
+        $this->assertMatchesRegularExpression($line, $settings);
+        $this->assertMatchesRegularExpression('/^\s*(reverse_proxy|handle) @tool_changes [^}]*hooks:54711 /m', $settings);
+    }
+
+    #[TestWith([self::CUSTOM_SERVER])]
+    #[TestWith([self::CLUSTER])]
     public function test_a_sender_who_is_cut_off_does_not_close_the_app_for_everybody(string $file): void
     {
         $this->assertDoesNotMatchRegularExpression('/^\s*(fail_duration|max_fails)\b/m', File::get(base_path($file)));
@@ -154,10 +165,12 @@ final class FrontDoorTest extends EngineTestCase
             ->join('');
 
         $events = '/@tool_hooks \{\s+path \/hooks\/\*\s+'.$events.'\}/';
-        $program = '/reverse_proxy (@tool_hooks )?hooks:54711 \{[^{}]*health_uri \/up\s[^{}]*health_status 200\s/';
+        $program = '/reverse_proxy (@tool_hooks )?hooks:54711 \{[^{}]*import hooks_program\s/';
+        $health = '/health_uri \/up\s[^{}]*health_status 200\s/';
 
         $this->assertMatchesRegularExpression($events, $settings);
         $this->assertMatchesRegularExpression($program, $settings);
+        $this->assertMatchesRegularExpression($health, self::blockOf('(hooks_program)', $settings));
         $this->assertDoesNotMatchRegularExpression('/handle_errors 503 \{\s+handle @tool_hooks/', $settings);
     }
 
@@ -204,7 +217,10 @@ final class FrontDoorTest extends EngineTestCase
     {
         $settings = File::get(base_path(self::MACHINES));
 
-        $this->assertStringContainsString("@closed vars {file./network/machines} off\n\trespond @closed 404", $settings);
+        // Caddy answers a handle before a respond, unless both stand in a route.
+        $this->assertStringContainsString('@closed vars {file./network/machines} off', $settings);
+        $this->assertStringContainsString("route {\n\t\trespond @closed 404", $settings);
+        $this->assertStringNotContainsString("\n\thandle", $settings);
         $this->assertStringNotContainsString('forward_auth', $settings);
     }
 

@@ -1381,12 +1381,12 @@ export type RecordCardStatus = 'open' | 'waiting' | 'ended';
 export type RecordCardValueData = {
 readonly text: string | null,
 readonly elapsedMs: number | null,
-readonly isCounting: boolean,
 readonly phrase: string | null,
 readonly tone: StateTone,
 readonly memory: ProcessMemoryData | null,
 readonly progress: ProcessProgressData | null,
 readonly processId: string | null,
+readonly runningSince: string | null,
 readonly isWaitingForViewer: boolean,
 };
 export type RecordLine = {

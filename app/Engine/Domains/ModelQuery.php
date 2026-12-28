@@ -67,14 +67,17 @@ final class ModelQuery extends Builder
     }
 
     /**
-     * What the records hold in a column of text, such as their ids, in their order and however many there are.
+     * What the records hold in a column of text, such as their ids, in their order and however many there are; one that
+     * holds nothing is left out.
      *
      * @param  string  $column
      * @return list<string>
      */
     public function textsOf(string $column): array
     {
-        return array_map(strval(...), $this->valuesOf($column)->values()->all());
+        $values = $this->valuesOf($column)->map(Option::plainValueOf(...))->whereNotNull();
+
+        return $values->map(strval(...))->values()->all();
     }
 
     /**

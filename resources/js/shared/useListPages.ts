@@ -14,11 +14,12 @@ export const PAGE_COUNTS_HEADER = "Journal-Panel-List-Pages";
 export function useListPages(
     list: string,
     headersBeside: () => Record<string, string> = () => ({}),
-): { showMore: (group: string) => void } {
+): { showMore: (...groups: string[]) => void } {
     const pageCounts = new Map<string, number>();
 
-    function showMore(group: string): void {
-        pageCounts.set(group, (pageCounts.get(group) ?? 1) + 1);
+    function showMore(...groups: string[]): void {
+        for (const group of groups) pageCounts.set(group, (pageCounts.get(group) ?? 1) + 1);
+
         router.reload({ only: [list], preserveErrors: true });
     }
 

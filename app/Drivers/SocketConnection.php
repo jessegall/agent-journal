@@ -27,13 +27,27 @@ final readonly class SocketConnection implements DriverConnection
     #[Override]
     public function readLine(): Option
     {
-        $line = fgets($this->socket->stream());
+        $stream = $this->socket->stream();
+        $pieces = [];
 
-        if ($line === false) {
+        // PHP gives up on a socket that is silent for a while, also in the middle of a line. A driver is silent for as long
+        // as its agent thinks, so only the end of the connection ends the wait.
+
+        do {
+            $piece = fgets($stream);
+
+            if ($piece !== false) {
+                $pieces[] = $piece;
+            }
+
+            $isWhole = $piece !== false && str_ends_with($piece, "\n");
+        } while (! $isWhole && ! feof($stream) && stream_get_meta_data($stream)['timed_out']);
+
+        if ($pieces === []) {
             return None::create();
         }
 
-        return new Some(rtrim($line, "\n"));
+        return new Some(rtrim(implode($pieces), "\n"));
     }
 
     #[Override]

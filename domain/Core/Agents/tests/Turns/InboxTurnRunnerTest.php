@@ -82,6 +82,31 @@ final class InboxTurnRunnerTest extends EngineTestCase
         $this->assertSame(['Close the port.', TurnReply::NOTHING_NEW], $bodies);
     }
 
+    public function test_what_a_turn_wrote_before_it_says_it_is_done_is_the_answer(): void
+    {
+        $bodies = $this->bodiesAfterTurnWith(
+            $this->actor(),
+            new Some(TurnReply::NOTHING_NEW),
+            onTheWay: ['I look.', 'Port 8080.'],
+            question: new Some('Which port?'),
+        );
+
+        $this->assertSame(['Which port?', 'I look.', 'Port 8080.'], $bodies);
+    }
+
+    public function test_a_turn_that_only_says_it_is_done_after_what_it_wrote_on_the_way_writes_nothing(): void
+    {
+        $bodies = $this->bodiesAfterTurnWith(
+            $this->actor(),
+            new Some(TurnReply::NOTHING_NEW),
+            onTheWay: [],
+            question: new Some('Which port?'),
+            written: new Some('Port 8080.'),
+        );
+
+        $this->assertSame(['Which port?', 'Port 8080.'], $bodies);
+    }
+
     public function test_a_turn_that_only_says_it_is_done_after_a_reaction_writes_nothing(): void
     {
         $bodies = $this->bodiesAfterTurnWith(
@@ -156,6 +181,8 @@ final class InboxTurnRunnerTest extends EngineTestCase
      * @param  list<string>  $onTheWay  what the agent wrote before its closing words
      * @param  Option<string>  $question  what the other one asked before the turn
      * @param  Option<string>  $shownAtStop  what the agent had shown when a user stopped the turn; none for one nobody stopped
+     * @param  Option<Reaction>  $reaction  what the agent reacted with to the question
+     * @param  Option<string>  $written  what stands in the inbox from the agent already
      * @return list<string>
      */
     private function bodiesAfterTurnWith(
@@ -165,6 +192,7 @@ final class InboxTurnRunnerTest extends EngineTestCase
         Option $question = new None(),
         Option $shownAtStop = new None(),
         Option $reaction = new None(),
+        Option $written = new None(),
     ): array {
         Queue::fake([ReplyToMessage::class]);
 
@@ -183,6 +211,10 @@ final class InboxTurnRunnerTest extends EngineTestCase
             $reactedId = (string) array_key_first($requestIds);
 
             $this->asActor($agent, static fn () => $inboxes->addReaction($inboxId, $reactedId, $given));
+        }
+
+        foreach ($written as $words) {
+            $this->asActor($agent, static fn () => $inboxes->send($inboxId, $words));
         }
 
         $texts = [...$onTheWay, ...$closingWords];

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Support;
 
 use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Domains\QueryLimit;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -23,6 +24,11 @@ use Illuminate\Container\Attributes\Scoped;
 #[Scoped]
 final class OwnerChatReader
 {
+    /**
+     * The most agents whose chats one question asks for: each may have some chats, and a question gives back only so many.
+     */
+    private const int AGENTS_AT_ONCE = 50;
+
     /**
      * The main agent above each actor, by the id of the actor; none for one that is no agent any more.
      *
@@ -54,8 +60,8 @@ final class OwnerChatReader
     {
         $unread = array_values(array_diff($actorIds, array_keys($this->mainAgents)));
 
-        if ($unread !== []) {
-            $this->mainAgents += self::optionsFor($unread, $this->readMainAgents($unread));
+        foreach (array_chunk($unread, QueryLimit::MOST_RECORDS) as $part) {
+            $this->mainAgents += self::optionsFor($part, $this->readMainAgents($part));
         }
 
         return self::definedAmong($this->mainAgents, $actorIds);
@@ -76,11 +82,11 @@ final class OwnerChatReader
         $known = $this->chats[$viewerId];
         $unread = array_values(array_diff($actorIds, array_keys($known)));
 
-        if ($unread !== []) {
-            $known += self::optionsFor($unread, $this->readChats($unread));
-
-            $this->chats[$viewerId] = $known;
+        foreach (array_chunk($unread, self::AGENTS_AT_ONCE) as $part) {
+            $known += self::optionsFor($part, $this->readChats($part));
         }
+
+        $this->chats[$viewerId] = $known;
 
         return self::definedAmong($known, $actorIds);
     }

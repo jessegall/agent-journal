@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Terminals\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Machine\MachineShares;
+use App\Http\Support\SizeWords;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -44,6 +46,27 @@ final class MachineRoomData extends JournalData
     public function hasMemory(): bool
     {
         return $this->freeMemoryMegabytes >= self::START_MEMORY_MEGABYTES;
+    }
+
+    /**
+     * How many agents work there, its free memory and what waits, as a user reads it.
+     */
+    public function line(): string
+    {
+        return __('terminals.machines.room_line', [
+            'agents' => $this->agents,
+            'limit' => $this->agentsAtOnce,
+            'memory' => $this->freeMemory(),
+            'waiting' => $this->waitingProcesses,
+        ]);
+    }
+
+    /**
+     * The memory that is free, in words.
+     */
+    public function freeMemory(): string
+    {
+        return SizeWords::of($this->freeMemoryMegabytes * MachineShares::MEGABYTE);
     }
 
     /**

@@ -4,6 +4,8 @@ name: journal-hooks
 
 x-app: &app
     restart: unless-stopped
+    # The same parts of a full processor as in compose.yaml.
+    cpu_shares: 8192
     image: ${HOOKS_IMAGE:-agent-journal-6-development}
     env_file: ${HOOKS_SOURCE:?the folder with the journal to try}/.env
     environment: &environment
@@ -25,6 +27,7 @@ x-with-hooks: &with-hooks
 
 services:
     postgres:
+        cpu_shares: 8192
         image: postgres:18-alpine
         networks: *with-hooks
         environment:
@@ -39,6 +42,7 @@ services:
             retries: 60
 
     redis:
+        cpu_shares: 8192
         image: redis:8-alpine
         healthcheck:
             test: ["CMD", "redis-cli", "ping"]
@@ -55,6 +59,7 @@ services:
             retries: 60
 
     hooks:
+        cpu_shares: 8192
         image: ${HOOKS_PROGRAM_IMAGE:-agent-journal-6-hooks}
         read_only: true
         cap_drop: [ALL]
@@ -88,9 +93,75 @@ services:
     # Keeps the workers that handle waiting hooks.
     background:
         <<: *app
+        cpu_shares: ${BACKGROUND_SHARES:-2048}
+        environment:
+            <<: *environment
+            DB_SYNCHRONOUS_COMMIT: ${BACKGROUND_COMMIT:-off}
         networks: *with-hooks
         command: ["php", "artisan", "journal:run-background"]
         healthcheck: { disable: true }
+
+    # The other workers of a journal, which take their part of the processor and the memory too. What reaches outside it is
+    # left out: the updater, the Docker of agents, the credentials and the doors for other machines.
+    scheduler:
+        <<: *app
+        cpu_shares: ${BACKGROUND_SHARES:-2048}
+        networks: *with-hooks
+        command: ["php", "artisan", "schedule:work"]
+        healthcheck: { disable: true }
+
+    turns:
+        <<: *app
+        networks: *with-hooks
+        command: ["php", "artisan", "journal:dispatch-turns"]
+        healthcheck: { disable: true }
+
+    signal-listener:
+        <<: *app
+        networks: *with-hooks
+        command: ["php", "artisan", "journal:listen-signals"]
+        volumes:
+            - ${HOOKS_SOURCE}:/app
+            - signals-key:/run/journal-signals:ro
+        healthcheck: { disable: true }
+
+    signals:
+        image: redis:8-alpine
+        command: ["sh", "/opt/journal/start.sh"]
+        network_mode: service:web
+        volumes:
+            - ${HOOKS_SOURCE}/.docker/signals:/opt/journal:ro
+            - signals-key:/run/journal-signals
+
+    images:
+        <<: *app
+        cpu_shares: 1024
+        command: ["php", "artisan", "queue:work", "images", "--tries=1", "--timeout=1830", "--sleep=0"]
+        deploy:
+            replicas: 2
+        healthcheck: { disable: true }
+
+    long:
+        <<: *app
+        cpu_shares: 1024
+        command: ["php", "artisan", "queue:work", "long", "--tries=1", "--timeout=1830", "--sleep=0"]
+        healthcheck: { disable: true }
+
+    signins:
+        <<: *app
+        command: ["php", "artisan", "queue:work", "signins", "--tries=1", "--timeout=1830", "--sleep=0"]
+        healthcheck: { disable: true }
+
+    file-edits:
+        image: ${HOOKS_PROGRAM_IMAGE:-agent-journal-6-hooks}
+        command: ["file-edits"]
+        read_only: true
+        cap_drop: [ALL]
+        networks: [hooks]
+        environment:
+            APP_ENV: production
+            SERVER_HOST: 0.0.0.0
+            SERVER_PORT: "54712"
 
     # Handles the hooks that wait. Started by measure-events.sh, as many side by side as it measures.
     events:
@@ -101,6 +172,7 @@ services:
         profiles: ["events"]
 
     web:
+        cpu_shares: 8192
         image: ${HOOKS_WEB_IMAGE:-agent-journal-6-web}
         networks: *with-hooks
         environment:
@@ -114,6 +186,7 @@ services:
 
 volumes:
     uploads:
+    signals-key:
 
 networks:
     # Closed to the outside for a copy of a real journal, so nothing in it can reach a service or a machine.

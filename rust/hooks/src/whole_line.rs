@@ -2,10 +2,11 @@
 
 use serde::Serialize;
 use shell::{
-    Actions, Argument, Dialect, HereDocument, Join, LearnedShapes, LineClassification, Outcome, Redirect, Rules,
-    Segment, SegmentClassification, ShellLine, Span, Unresolved, Value, ValueType, Wrapping, shape_of,
+    Actions, Argument, Dialect, HereDocument, Join, LearnedShapes, Outcome, Redirect, Rules, Segment,
+    SegmentClassification, ShellLine, Span, Unresolved, Value, ValueType, Wrapping, shape_of,
 };
 
+use crate::changes::Changes;
 use crate::shell_line::TOKEN_TYPES;
 
 /// How the journal looks for the secrets in a line.
@@ -29,6 +30,8 @@ pub struct WholeLine {
     is_known: bool,
     /// Whether it is proven that it leaves every file as it is; never for one that could not be read whole.
     is_read_only: bool,
+    /// Whether it changes a file that stays; also for one that cannot be taken apart.
+    changes_files: bool,
     /// Whether it is one command, with nothing around it.
     is_single_command: bool,
     /// Whether it holds a secret.
@@ -137,11 +140,6 @@ impl WholeLine {
         let line = ShellLine::read(command, dialect);
         let does = learned.complete(&line, rules.classify(&line));
 
-        Self::of(rules, &line, &does, dialect)
-    }
-
-    /// The line with what it does.
-    fn of(rules: &Rules, line: &ShellLine<'_>, does: &LineClassification<'_>, dialect: Dialect) -> Self {
         let segments = line.segments.iter().zip(&does.segments);
 
         Self {
@@ -151,10 +149,11 @@ impl WholeLine {
             compound_redirects: line.compound_redirects.iter().map(RedirectAnswer::of).collect(),
             actions: names_of(does.actions()),
             is_known: does.is_known(),
-            is_read_only: rules.proves_reading(line, does, dialect),
+            is_read_only: rules.proves_reading(&line, &does, dialect),
+            changes_files: Changes::of(rules, &line, &does, learned) == Changes::Some,
             is_single_command: ShellLine::is_single_command(line.source),
-            has_tokens: TOKENS.has_tokens(line),
-            unfilled_tokens: TOKENS.unfilled_tokens_of(line),
+            has_tokens: TOKENS.has_tokens(&line),
+            unfilled_tokens: TOKENS.unfilled_tokens_of(&line),
         }
     }
 }

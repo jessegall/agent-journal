@@ -8,7 +8,7 @@ import { useGroupFolds } from "@shared/useGroupFolds";
 import { useListPages } from "@shared/useListPages";
 import { useSectionMotion } from "@shared/useSectionMotion";
 import { pathOf } from "@shared/pathOf";
-import { computed, type Component } from "vue";
+import { computed, watch, type Component } from "vue";
 import PageActionButton from "@components/button/PageActionButton.vue";
 import { CORNER_MARKS } from "@components/icon/cornerMarks";
 import ListGroup from "@components/list/ListGroup.vue";
@@ -25,11 +25,9 @@ import type {
 } from "@/generated/types/core";
 
 /**
- * The items of a list page, with its note and what a search found above them, each drawn by the layout's row, the
- * page's own or the default one, under the headings of the sections the page names. A section that folds stays folded or
- * open as a user left it, and is open while it is the only one on the page. Records of chats stand under the head of
- * their chat, within the section when there are sections, and a group that does not show all of them ends in a line that
- * shows more. The chosen item leads back to the list, so clicking it again closes it.
+ * The items of a list page, under the headings of its sections and the heads of the chats they come from. A section or a
+ * chat stays folded or open as a user left it, one that does not show all of its records ends in a line that shows more,
+ * and those of a folded chat come once it opens.
  */
 
 // ----------[ Types ]----------
@@ -138,6 +136,21 @@ const itemComponent = computed(() => {
 
     return named === undefined ? ListPageItem : pageComponent(named);
 });
+
+const openWithoutRecords = computed(() =>
+    props.results.groups
+        .filter((group) => group.total > 0 && group.hiddenCount === group.total && groupFolds.isOpen(group))
+        .map(({ key }) => key),
+);
+
+// ----------[ Watchers ]----------
+
+watch(
+    () => openWithoutRecords.value.join(" "),
+    () => {
+        if (openWithoutRecords.value.length > 0) showMore(...openWithoutRecords.value);
+    },
+);
 
 // ----------[ Lifecycle ]----------
 

@@ -24,6 +24,11 @@ final class JournalServer extends Server
 
     protected string $version = '6.0.0';
 
+    /**
+     * What the server has: tools alone. A driver asks at each start for a list of all else a server names here.
+     */
+    protected array $capabilities = [self::CAPABILITY_TOOLS => ['listChanged' => true]];
+
     public int $maxPaginationLength = self::TOOLS_LIMIT;
 
     public int $defaultPaginationLength = self::TOOLS_LIMIT;
@@ -35,10 +40,10 @@ final class JournalServer extends Server
     protected function boot(): void
     {
         $this->name = __('core.mcp.journal_server.name');
-        $this->instructions = __('core.mcp.journal_server.instructions');
+        $this->instructions = Container::getInstance()->make(ServerInstructions::class)->text();
 
         $this->addMethod('tools/call', CallJournalTool::class);
-        $this->addCapability(self::CAPABILITY_TOOLS.'.listChanged');
+        $this->addMethod('tools/list', ListJournalTools::class);
     }
 
     /**
@@ -53,15 +58,10 @@ final class JournalServer extends Server
     }
 
     /**
-     * Whether the request is about more than one of the journal's own tools: the list of all, or a tool a domain adds for
-     * the actor.
+     * Whether the request calls a tool a domain adds for the actor.
      */
     private static function needsAddedTools(JsonRpcRequest $request, ToolIndex $index): bool
     {
-        if ($request->method === 'tools/list') {
-            return true;
-        }
-
         $name = $request->get('name');
 
         return $request->method === 'tools/call' && is_string($name) && $index->classNamed($name)->isEmpty();

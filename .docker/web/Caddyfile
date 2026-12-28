@@ -25,6 +25,18 @@
 	}
 }
 
+# How the program for the hooks is reached. One that starts again is not waited for: whoever sent the request tries again.
+(hooks_program) {
+	health_uri /up
+	health_interval 1s
+	health_timeout 2s
+	health_status 200
+	lb_try_duration 0s
+	transport http {
+		dial_timeout 2s
+	}
+}
+
 # Passes a request to whichever app container runs.
 (app) {
 	reverse_proxy {
@@ -90,25 +102,19 @@
 		header Journal-Hook-Event PostToolUseFailure
 	}
 	reverse_proxy @tool_hooks hooks:54711 {
-		health_uri /up
-		health_interval 1s
-		health_timeout 2s
-		health_status 200
-		lb_try_duration 0s
-		transport http {
-			dial_timeout 2s
-		}
+		import hooks_program
 	}
 	# The report of a shell line stands behind the hooks of its agent.
 	reverse_proxy /shell-segments/line hooks:54711 {
-		health_uri /up
-		health_interval 1s
-		health_timeout 2s
-		health_status 200
-		lb_try_duration 0s
-		transport http {
-			dial_timeout 2s
-		}
+		import hooks_program
+	}
+	# A driver keeps this line open to hear that the tools changed, which would hold a worker of the app.
+	@tool_changes {
+		path /agent/mcp/v1
+		header Mcp-Method subscriptions/listen
+	}
+	reverse_proxy @tool_changes hooks:54711 {
+		import hooks_program
 	}
 	# The files an agent changed go to Rust too (rust/file-edits), which hands the lines that differ to the app.
 	reverse_proxy /file-edits file-edits:54712

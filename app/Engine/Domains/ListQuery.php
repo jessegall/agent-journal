@@ -87,16 +87,21 @@ final readonly class ListQuery implements ListSource
     #[Override]
     public function tallies(array $columns, callable $filter): array
     {
-        return $this->narrowedBy($filter)
+        $counted = $this->narrowedBy($filter)
             ->reorder()
             ->toBase()
             ->select($columns)
             ->selectRaw('count(*) as total, max(id) as newest_id')
-            ->groupBy($columns)
-            ->get()
-            ->map(static fn (object $counted): RecordTally => self::tallyOf($columns, get_object_vars($counted)))
-            ->values()
-            ->all();
+            ->groupBy($columns);
+
+        foreach ($columns as $column) {
+            $counted->orderBy($column);
+        }
+
+        $tallies = $counted->lazy(QueryLimit::MOST_RECORDS)
+            ->map(static fn (object $counted): RecordTally => self::tallyOf($columns, get_object_vars($counted)));
+
+        return $tallies->collect()->values()->all();
     }
 
     /**
@@ -108,7 +113,7 @@ final readonly class ListQuery implements ListSource
         $groupById = $slices->groupNumbersIn($this->narrowedBy($filter));
         $first = $slices->emptyGroups();
 
-        foreach ((clone $this->query)->whereKey(array_keys($groupById))->get() as $record) {
+        foreach ((clone $this->query)->whereKey(array_keys($groupById))->lazy(QueryLimit::MOST_RECORDS) as $record) {
             $first[$groupById[$record->getKey()]][] = $record;
         }
 

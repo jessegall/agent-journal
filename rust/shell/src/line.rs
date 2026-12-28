@@ -33,7 +33,7 @@ impl<'a> ShellLine<'a> {
 
     /// The line with the commands inside its loops and conditions among the others, which only serves to prove what all of
     /// them do; none when one of them cannot be read.
-    pub(crate) fn read_through(source: &'a str, dialect: Dialect) -> Option<Self> {
+    pub fn read_through(source: &'a str, dialect: Dialect) -> Option<Self> {
         let tokens = lex(source.as_bytes(), dialect).ok()?;
         let list = parse_through(&tokens, source.len()).ok()?;
 

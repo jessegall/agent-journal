@@ -31,4 +31,13 @@ final readonly class PresenceReader implements Contracts\PresenceReader
     {
         return ActorPresence::query()->onlineActors($actorIds)->pluck('actor_id')->map(strval(...))->values()->all();
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function onlineActorIds(): array
+    {
+        return ActorPresence::query()->online()->textsOf('actor_id');
+    }
 }

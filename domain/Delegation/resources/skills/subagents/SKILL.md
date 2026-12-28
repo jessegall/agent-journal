@@ -11,7 +11,8 @@ have to: do a few steps yourself, and ask the user first when the job needs an a
 call of `tasks_assign_many`. It then goes from one to the next without waiting for you. Say in `work` that it tests them
 together per 3 to 5, and reports once per batch.
 
-- Choose the `profile` in `profiles_index`: one that only reads for research and reviews, one that writes for changes. A
+- Choose the `profile` in `profiles_index`: one with `onlyReads` for research and reviews, one that writes for changes. A
+  reader works in your folder at once and can change nothing there; what it needs for a moment goes in its `$TMPDIR`. A
   writer works in a copy of the project on its own branch. The copy stays between its turns.
 - Is its work merged? The journal cleans it up by itself a while after you read its report, with its copy and its branch.
   `agents_clean_up` does it at once, and names what keeps it: commit and merge that, or give the loose files that may be

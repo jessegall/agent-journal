@@ -59,7 +59,7 @@ final class ToolCardReaderTest extends EngineTestCase
         $this->receive($runId, 'Edit', ToolType::Write);
     }
 
-    public function test_a_changed_profile_makes_the_card_stale_until_the_next_tool(): void
+    public function test_a_changed_profile_stands_on_the_card_at_once(): void
     {
         $profileId = $this->limitTo(['tools' => ['read']]);
         $runId = $this->openRun();
@@ -70,11 +70,11 @@ final class ToolCardReaderTest extends EngineTestCase
 
         $this->dispatch(new UpdateProfileCommand($profileId, $data));
 
-        $this->assertFalse(ToolCard::query()->forActor($this->agent)->sole()->holdsFor($runId));
+        $card = ToolCard::query()->forActor($this->agent)->sole();
+        $response = CardResponse::of($card->card, $this->callOf('Edit', ToolType::Write))->get();
 
-        $this->receive($runId, 'Edit', ToolType::Write);
-
-        $this->assertTrue(ToolCard::query()->forActor($this->agent)->sole()->holdsFor($runId));
+        $this->assertTrue($card->holdsFor($runId));
+        $this->assertSame(HookDecision::Neutral, $response->decision);
     }
 
     public function test_an_agent_without_a_run_has_no_card(): void

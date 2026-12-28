@@ -41,9 +41,7 @@ usePoll(PRESENCE_INTERVAL, { only: ["machines", "line"] }, { background: "pause"
                         <PageActionMenuItem :action="machine.remove" />
                     </Menu>
                 </div>
-                <p class="text-text-3">
-                    {{ translate("terminals.frontend.machines.room", machine.room) }}
-                </p>
+                <p class="text-text-3">{{ machine.roomLine }}</p>
                 <MachineLimit :machine="machine" />
             </li>
         </ul>

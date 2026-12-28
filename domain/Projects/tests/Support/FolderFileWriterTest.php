@@ -2,20 +2,22 @@
 
 declare(strict_types=1);
 
-namespace Domain\Projects\Tests\Commands;
+namespace Domain\Projects\Tests\Support;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Options\Option;
+use App\Http\Support\WaitingRequests;
 use App\Mcp\JournalServer;
-use Domain\Projects\Commands\WriteFolderFile\WriteFolderFileCommand;
 use Domain\Projects\Mcp\Tools\FolderWriteTool;
+use Domain\Projects\Support\FolderFileWriter;
 use Domain\Projects\Tests\Support\PlaysFolderMachine;
 use Illuminate\Support\Facades\File;
 use Laravel\Mcp\Server\Testing\TestResponse;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[TestSubject(WriteFolderFileCommand::class)]
-final class WriteFolderFileTest extends EngineTestCase
+#[TestSubject(FolderFileWriter::class)]
+final class FolderFileWriterTest extends EngineTestCase
 {
     use PlaysFolderMachine;
 
@@ -61,6 +63,26 @@ final class WriteFolderFileTest extends EngineTestCase
 
         $this->assertSame('of the user', File::get("{$this->machineFolder}/a.txt"));
         $this->assertCount(1, File::allFiles($this->machineFolder, true));
+    }
+
+    public function test_a_write_while_others_wait_for_a_machine_is_refused_and_does_nothing(): void
+    {
+        [, $agent] = $this->agentOnMachine();
+
+        $waiting = $this->app->make(WaitingRequests::class);
+
+        $write = fn (): TestResponse => $this->write($agent, [
+            'file_path' => 'a.txt',
+            'version' => 'new',
+            'text' => 'of the agent',
+        ]);
+
+        $waiting->run(static fn (): Option => $waiting->run($write))->get()->get()
+            ->assertHasErrors([__('projects.refused.folder_file_busy', ['path' => 'a.txt'])]);
+
+        $this->assertSame([], File::allFiles($this->machineFolder, true));
+
+        $write()->assertOk();
     }
 
     /**

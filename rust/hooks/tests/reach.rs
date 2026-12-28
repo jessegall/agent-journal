@@ -116,6 +116,13 @@ fn a_tool_that_reads_or_changes_files_reaches_the_files_it_names() {
 }
 
 #[test]
+fn a_loop_that_changes_a_file_outside_does_not_count_as_reading() {
+    let line = "for f in a; do rm -rf /Users/ada/other; done";
+
+    assert_eq!(refused(true, "shell", json!({ "command": line })), ["/Users/ada/other"]);
+}
+
+#[test]
 fn an_agent_that_may_read_outside_reads_all_but_what_is_private() {
     assert!(refused(true, "read", json!({ "file_path": "/Users/ada/a.md" })).is_empty());
     assert_eq!(refused(true, "read", json!({ "file_path": "/Users/ada/.ssh/config" })), ["/Users/ada/.ssh/config"]);

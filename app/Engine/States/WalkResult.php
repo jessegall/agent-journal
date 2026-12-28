@@ -254,7 +254,9 @@ final class WalkResult
             ToolRuleType::Deny => $this->addResponse(StateResponse::deny($text->get())),
             ToolRuleType::Stop => $this->addResponse(StateResponse::stop($text->get())),
             ToolRuleType::Text => $this->addContext($text->get()),
-            ToolRuleType::ShellLine, ToolRuleType::StaysInFolder, ToolRuleType::LeaveToStates => null,
+            // The state finds these out itself.
+            ToolRuleType::ShellLine, ToolRuleType::StaysInFolder, ToolRuleType::OnlyReads => null,
+            ToolRuleType::LeaveToStates => null,
         };
     }
 

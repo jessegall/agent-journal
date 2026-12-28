@@ -61,7 +61,7 @@ final class CommandCardTest extends EngineTestCase
             $card->badge->label,
         ]);
 
-        $this->assertFalse($card->value?->isCounting);
+        $this->assertTrue($card->value?->runningSince->isEmpty());
     }
 
     public function test_a_command_shows_only_the_last_hundred_lines_of_a_long_output(): void
@@ -100,7 +100,7 @@ final class CommandCardTest extends EngineTestCase
         $this->assertSame(StateTone::Danger, $failedCard->value?->tone);
         $this->assertSame(__('chat.command_card.failed', ['code' => 2]), $failedCard->value->phrase->get());
         $this->assertSame(IconStatus::Working, $runningCard->iconStatus->get());
-        $this->assertTrue($runningCard->value?->isCounting);
+        $this->assertTrue($runningCard->value?->runningSince->isDefined());
         $this->assertSame(StateTone::Busy, $runningCard->value->tone);
     }
 
@@ -140,7 +140,7 @@ final class CommandCardTest extends EngineTestCase
 
         $this->assertSame(RecordCardStatus::Open, $card->status);
         $this->assertSame('Queued · 2nd', $card->value?->text->get());
-        $this->assertFalse($card->value?->isCounting);
+        $this->assertTrue($card->value?->runningSince->isEmpty());
         $this->assertTrue($card->action->isEmpty());
         $this->assertTrue($card->withStop($queued->process)->action->isDefined());
     }

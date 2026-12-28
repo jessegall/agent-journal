@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Engine\States;
 
+use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\HookCall;
+use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
+use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Commands\ListenHooks\ListenHooksCommand;
 use App\Engine\States\Data\ToolCardData;
@@ -50,16 +53,20 @@ final class QuietWalkTest extends TestDomainTestCase
     }
 
     /**
-     * An actor with its root states and the answers prepared for a run.
+     * An actor with its root states and the answers prepared for the run it has open.
      */
-    #[WritesRecords('A card of a run, without a driver that opens one.')]
+    #[WritesRecords('A card without a rule in it.')]
     private function actorWithCard(): Actor
     {
         $actor = $this->actor();
 
         $this->dispatch(new ListenHookCommand($actor->actorId(), HookCall::ofHookType(HookType::SessionStarted)));
 
-        ToolCard::create($actor, new ToolCardData('run-1', []));
+        $token = DriverRun::hashOf('a-token');
+        $run = $this->dispatch(new CreateDriverRunCommand($actor->actorId(), 'chat', $token, StreamJsonDriver::class));
+
+        ToolCard::query()->forActor($actor)->delete();
+        ToolCard::create($actor, new ToolCardData($run->id, []));
 
         return $actor;
     }

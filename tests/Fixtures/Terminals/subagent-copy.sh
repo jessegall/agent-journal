@@ -55,3 +55,13 @@ printf 'from %s and %s\n' "$(git -C "$copy" config branch.journal/ada-1.journalB
 [ "$(git -C "$other" rev-parse HEAD)" = "$(git -C "$project" rev-parse lamps)" ] && echo 'starts at its parent'
 git -C "$project" worktree remove "$copy"
 cd "$(prepare_subagent_folder "$branch")" && printf 'again on %s\n' "$(git branch --show-current)"
+# One whose folder is not there yet, as another agent makes it at this moment, stays known; its own agent makes it again.
+gone=$(prepare_subagent_folder journal/cas-3) || exit 1
+rm -rf "$gone"
+prepare_subagent_folder journal/dot-4 > /dev/null || exit 1
+git -C "$project" worktree list | grep -q cas-3 && echo 'one that is being made stays known'
+prepare_subagent_folder journal/cas-3 > /dev/null && [ -f "$gone/.gitignore" ] && echo 'made again'
+JOURNAL_PROJECT_ROOT="$1/no-repository"
+mkdir -p "$JOURNAL_PROJECT_ROOT"
+prepare_subagent_folder journal/eve-5 || echo 'no empty copy'
+[ ! -e "$(print_subagent_copy journal/eve-5)" ] || echo 'an empty folder is left'

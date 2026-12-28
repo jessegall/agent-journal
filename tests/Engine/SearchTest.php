@@ -5,9 +5,14 @@ declare(strict_types=1);
 namespace Tests\Engine;
 
 use App\Engine\Domains\ModelQuery;
+use App\Engine\Records\RecordReference;
 use App\Engine\Search\Dto\SearchQuery;
 use App\Engine\Search\ModelSearch;
 use App\Engine\Search\Search;
+use App\Engine\Search\SearchHit;
+use App\Engine\Shell\Commands\CreateJournalProcess\CreateJournalProcessCommand;
+use App\Engine\Shell\Data\CreateJournalProcessData;
+use App\Engine\Shell\Models\Process;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Models\Message;
 use Domain\Instructions\Commands\CreateUserInstruction\CreateUserInstructionCommand;
@@ -94,6 +99,30 @@ final class SearchTest extends EngineTestCase
 
         $this->assertSame("tag:{$tag->id}", $hits[0]->record->toText());
         $this->assertCount(3, $hits);
+    }
+
+    public function test_each_sort_of_record_gets_its_turn_and_processes_come_last(): void
+    {
+        $actorId = $this->actor()->actorId();
+
+        foreach (range(1, 3) as $number) {
+            $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: "Socket {$number}", brief: '')));
+
+            $work = RecordReference::to(Process::class, "work-{$number}");
+            $data = CreateJournalProcessData::new($work, $actorId, "Socket {$number}", 'npm run socket');
+
+            $this->dispatch(new CreateJournalProcessCommand($data));
+        }
+
+        $values = CreateUserInstructionData::new('Socket rules', 'Close it.');
+
+        $this->dispatch(new CreateUserInstructionCommand($values));
+
+        $hits = $this->app->make(Search::class)->find(new SearchQuery('socket', 5));
+        $types = array_map(static fn (SearchHit $hit): string => $hit->record->type, $hits);
+
+        $this->assertEqualsCanonicalizing(['task', 'instruction'], array_slice($types, 0, 2));
+        $this->assertSame(['task', 'task', 'process'], array_slice($types, 2));
     }
 
     public function test_the_words_in_messages_and_tasks_are_found_by_an_index_and_not_by_reading_every_text(): void

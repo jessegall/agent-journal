@@ -36,6 +36,7 @@ trait ValidatesProfileSettings
             'access.journalTools.*' => [Rule::in($tools->names())],
             'access.folders' => ['array'],
             'access.folders.*' => ['string'],
+            'access.onlyReads' => ['boolean'],
             'access.canStartAgents' => ['boolean'],
             'access.canStartNativeAgents' => ['boolean'],
             'access.canOpenAddresses' => ['boolean'],

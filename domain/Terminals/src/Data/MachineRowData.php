@@ -25,6 +25,7 @@ final class MachineRowData extends JournalData
      * @param  string  $status
      * @param  PageActionData  $remove
      * @param  MachineRoomData  $room
+     * @param  string  $roomLine  how many agents work there, its free memory and what waits
      * @param  Option<PageActionData>  $changeLimit
      */
     public function __construct(
@@ -33,6 +34,7 @@ final class MachineRowData extends JournalData
         public readonly string $status,
         public readonly PageActionData $remove,
         public readonly MachineRoomData $room,
+        public readonly string $roomLine,
         public readonly Option $changeLimit,
     ) {}
 
@@ -58,6 +60,7 @@ final class MachineRowData extends JournalData
             'status' => $status,
             'remove' => $remove->withConfirm($confirm)->asDangerous(),
             'room' => $machine->room,
+            'roomLine' => $machine->room->line(),
             'changeLimit' => $changeLimit,
         ]);
     }

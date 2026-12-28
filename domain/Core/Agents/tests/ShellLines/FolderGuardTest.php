@@ -80,6 +80,7 @@ final class FolderGuardTest extends EngineTestCase
         [$child] = $this->childWithRun();
 
         $this->assertFalse($this->isRefused($child, 'for f in /Users/ada/plans/day.md; do cat $f; done'));
+        $this->assertTrue($this->isRefused($child, 'for f in /Users/ada/plans/day.md; do rm $f; done'));
         $this->assertTrue($this->isRefused($child, 'cat /Users/ada/plans/day.md > /Users/ada/plans/copy.md'));
     }
 

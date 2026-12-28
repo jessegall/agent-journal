@@ -95,6 +95,29 @@ final class ProfileRootStateTest extends EngineTestCase
         }
     }
 
+    public function test_an_agent_that_only_reads_changes_no_file_and_does_everything_else(): void
+    {
+        $this->limitTo(['onlyReads' => true]);
+
+        $decisions = [
+            'edit' => $this->request('Edit', ToolType::Write, ['src/Task.php'])->decision,
+            'change' => $this->runLine('rm src/Task.php')->decision,
+            'look' => $this->runLine('git log --oneline')->decision,
+            'temporary' => $this->runLine('git show HEAD:a > "$TMPDIR/a"')->decision,
+            'task' => $this->request('mcp__journal__tasks_create', ToolType::Journal)->decision,
+            'page' => $this->request('WebFetch', ToolType::Web)->decision,
+        ];
+
+        $this->assertSame([
+            'edit' => HookDecision::Deny,
+            'change' => HookDecision::Deny,
+            'look' => HookDecision::Neutral,
+            'temporary' => HookDecision::Neutral,
+            'task' => HookDecision::Neutral,
+            'page' => HookDecision::Neutral,
+        ], $decisions);
+    }
+
     public function test_only_the_named_journal_tools_and_those_for_talking_are_allowed(): void
     {
         $this->limitTo(['journalTools' => ['scripts_update']]);

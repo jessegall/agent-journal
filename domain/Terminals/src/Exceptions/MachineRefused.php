@@ -53,7 +53,7 @@ final class MachineRefused extends DomainRefusal
 
         $message = __('terminals.machines.memory_short', [
             'machine' => $name,
-            'megabytes' => $room->freeMemoryMegabytes,
+            'memory' => $room->freeMemory(),
         ]);
 
         return new self('machine_memory_short', $message, 'machine');

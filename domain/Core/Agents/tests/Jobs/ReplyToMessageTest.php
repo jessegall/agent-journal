@@ -355,6 +355,48 @@ final class ReplyToMessageTest extends AgentContainerTestCase
         $this->assertSame(AgentStartStatus::Failed, $this->start()->status);
     }
 
+    public function test_a_start_that_waits_for_something_else_after_its_folder_still_gives_up_at_the_limit(): void
+    {
+        $job = $this->sendMessage(self::QUESTION);
+        $afterFolder = new ReplyToMessage($job->actorId, $job->inboxId, $job->messageId, isEarly: true);
+
+        Queue::fakeExcept([DeliverMessage::class]);
+
+        $this->app->call([$afterFolder, 'handle']);
+        $this->travel(5)->seconds();
+        $this->app->call([Queue::pushed(ReplyToMessage::class)->sole(), 'handle']);
+        $this->travel(35)->minutes();
+        $this->app->call([Queue::pushed(ReplyToMessage::class)->last(), 'handle']);
+
+        $this->assertSame(AgentStartStatus::Failed, $this->start()->status);
+    }
+
+    public function test_the_next_message_takes_over_the_try_at_the_limit_of_one_that_is_deleted(): void
+    {
+        $job = $this->sendMessage(self::QUESTION);
+
+        Queue::fakeExcept([DeliverMessage::class]);
+
+        $this->app->call([$job, 'handle']);
+        $this->travel(5)->seconds();
+        $this->app->call([Queue::pushed(ReplyToMessage::class)->sole(), 'handle']);
+
+        $atLimit = Queue::pushed(ReplyToMessage::class)->last();
+        $next = $this->sendMessage('And the pear?');
+
+        $this->dispatch(new DeleteMessageCommand($this->inboxId, $job->messageId));
+        $this->travel(35)->minutes();
+        $this->app->call([$atLimit, 'handle']);
+
+        $takenOver = Queue::pushed(ReplyToMessage::class)->last();
+
+        $this->assertSame($next->messageId, $takenOver->messageId);
+
+        $this->app->call([$takenOver, 'handle']);
+
+        $this->assertSame(AgentStartStatus::Failed, $this->start()->status);
+    }
+
     public function test_a_start_whose_image_cannot_be_built_fails_with_what_was_printed_until_it_is_tried_again(): void
     {
         $job = $this->sendMessage(self::QUESTION);

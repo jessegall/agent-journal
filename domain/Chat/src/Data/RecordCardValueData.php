@@ -14,8 +14,8 @@ use App\Http\Enums\StateTone;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * The one value a card shows beside its title: a text, such as 12 of 30, or how long its record ran, counted on while it
- * runs, in words such as Passed · :time. Its tone is only how it looks: whether the record waits for the viewer is a fact of
+ * The one value a card shows beside its title: a text, such as 12 of 30, or how long its record ran, counted from its
+ * start while it runs, in words such as Passed · :time. Its tone is only how it looks: whether the record waits for the viewer is a fact of
  * its own.
  */
 #[TypeScript]
@@ -23,24 +23,24 @@ final class RecordCardValueData extends JournalData
 {
     /**
      * @param  Option<string>  $text
-     * @param  Option<int>  $elapsedMs
-     * @param  bool  $isCounting
+     * @param  Option<int>  $elapsedMs  how long a record that ended ran
      * @param  Option<string>  $phrase  the words around the time, with :time where it stands
      * @param  StateTone  $tone
      * @param  Option<ProcessMemoryData>  $memory  what a process holds or needs, shown behind the value
      * @param  Option<ProcessProgressData>  $progress  how far a running process is, shown as a bar
      * @param  Option<string>  $processId  the running process whose progress the page keeps reading
+     * @param  Option<string>  $runningSince  when a record that runs started
      * @param  bool  $isWaitingForViewer  whether the record goes on only once the viewer did something
      */
     private function __construct(
         public readonly Option $text,
         public readonly Option $elapsedMs,
-        public readonly bool $isCounting,
         public readonly Option $phrase = new None(),
         public readonly StateTone $tone = StateTone::Quiet,
         public readonly Option $memory = new None(),
         public readonly Option $progress = new None(),
         public readonly Option $processId = new None(),
+        public readonly Option $runningSince = new None(),
         public readonly bool $isWaitingForViewer = false,
     ) {}
 
@@ -49,7 +49,7 @@ final class RecordCardValueData extends JournalData
      */
     public static function text(string $text): self
     {
-        return new self(new Some($text), new None(), false);
+        return new self(new Some($text), new None());
     }
 
     /**
@@ -60,18 +60,23 @@ final class RecordCardValueData extends JournalData
         return new self(
             new Some(__('chat.card_value.waits_for_you')),
             new None(),
-            false,
             tone: StateTone::Waiting,
             isWaitingForViewer: true,
         );
     }
 
     /**
-     * How long the record ran so far, counted on by the page while it runs.
+     * How long the record runs, which the page counts from its start.
      */
-    public static function running(int $elapsedMs, string $phrase): self
+    public static function running(string $startedAt, string $phrase): self
     {
-        return new self(new None(), new Some($elapsedMs), true, new Some($phrase), StateTone::Busy);
+        return new self(
+            new None(),
+            new None(),
+            new Some($phrase),
+            StateTone::Busy,
+            runningSince: new Some($startedAt),
+        );
     }
 
     /**
@@ -105,6 +110,6 @@ final class RecordCardValueData extends JournalData
      */
     public static function ended(int $elapsedMs, string $phrase, StateTone $tone = StateTone::Quiet): self
     {
-        return new self(new None(), new Some($elapsedMs), false, new Some($phrase), $tone);
+        return new self(new None(), new Some($elapsedMs), new Some($phrase), $tone);
     }
 }

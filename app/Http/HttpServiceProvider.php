@@ -30,6 +30,7 @@ use App\Http\Support\AgentFilesDeletionReader;
 use App\Http\Support\Contracts;
 use App\Http\Support\RouteClass;
 use App\Http\TerminalMenus\Console\TerminalFileWriter;
+use App\Mcp\ListedToolRegistry;
 use App\Mcp\ToolIndex;
 use App\Mcp\ToolSnapshotRegistry;
 use Illuminate\Contracts\Events\Dispatcher;
@@ -78,6 +79,7 @@ final class HttpServiceProvider extends ServiceProvider
         $this->app->bind(Drivers\Contracts\ToolIndex::class, ToolIndex::class);
 
         $this->app->singleton(ToolSnapshotRegistry::class);
+        $this->app->singleton(ListedToolRegistry::class);
 
         $this->app->bind(Contracts\AgentFilesDeletionReader::class, AgentFilesDeletionReader::class);
 

@@ -36,6 +36,7 @@ final class IndexProfilesTool extends IndexTool
         return [
             'name' => $record->name,
             'brief' => $record->brief,
+            'onlyReads' => $record->access->onlyReads,
             'canStartAgents' => $record->access->canStartAgents,
             'canStartNativeAgents' => $record->access->canStartNativeAgents,
             'canOpenAddresses' => $record->access->canOpenAddresses,

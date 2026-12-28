@@ -9,6 +9,7 @@ use App\Engine\Options\Option;
 use App\Engine\Shell\Lines\Dto\SegmentEffect;
 use App\Engine\Shell\Lines\Dto\ShellLine;
 use App\Engine\Shell\Lines\Enums\Action;
+use Illuminate\Support\Str;
 
 /**
  * Why an agent may not run a line in its shell: it waits there, or it runs a test, a check or a build, which belong in
@@ -22,9 +23,24 @@ final readonly class ShellLineRefusal
     private const int PAUSE_SECONDS = 5;
 
     /**
-     * A loop that sleeps between its rounds.
+     * A loop up to any place in one of its rounds.
      */
-    private const string SLEEP_LOOP = '/(?:^|[;&|({\n])\s*(?:while|until|for)\s.*?[;\n]\s*do\s(?:(?!\bdone\b).)*?\bsleep\s/s';
+    private const string ROUND = '(?:^|[;&|({\n])\s*(?:while|until|for)\s.*?[;\n]\s*do\s(?:(?!\bdone\b).)*?';
+
+    /**
+     * A loop that sleeps between its rounds, or reads with a time limit.
+     */
+    private const string PAUSING_LOOP = '/'.self::ROUND.'\b(?:sleep\s|read\s+-t)/s';
+
+    /**
+     * A loop that runs a program which takes code in the line.
+     */
+    private const string CODE_LOOP = '/'.self::ROUND.'\b(?:perl|python3?|node|ruby|php)\b/s';
+
+    /**
+     * What makes such code pause.
+     */
+    private const array PAUSES_IN_CODE = ['sleep(', 'sleep ', 'select(undef', 'setTimeout('];
 
     /**
      * A pause of the line itself.
@@ -51,7 +67,7 @@ final readonly class ShellLineRefusal
     {
         $runText = RunText::of($line);
 
-        if (self::mayPauseInLoop($runText) || self::pausedSecondsIn($runText) > self::PAUSE_SECONDS) {
+        if (self::mayPauseInLoop($runText, $line->source) || self::pausedSecondsIn($runText) > self::PAUSE_SECONDS) {
             return Option::fromValue(__('agents.prompts.no_waiting'));
         }
 
@@ -77,11 +93,16 @@ final readonly class ShellLineRefusal
     }
 
     /**
-     * Whether the line sleeps in a loop. A line too long to search counts as one that does, as the guard must see all of it.
+     * Whether the line pauses in a loop, whatever makes it pause. A line too long to search counts as one that does, as the
+     * guard must see all of it.
      */
-    private static function mayPauseInLoop(string $text): bool
+    private static function mayPauseInLoop(string $runText, string $source): bool
     {
-        return str_contains($text, 'sleep') && preg_match(self::SLEEP_LOOP, $text) !== 0;
+        if (Str::contains($runText, ['sleep', 'read']) && preg_match(self::PAUSING_LOOP, $runText) !== 0) {
+            return true;
+        }
+
+        return Str::contains($source, self::PAUSES_IN_CODE) && preg_match(self::CODE_LOOP, $runText) === 1;
     }
 
     /**

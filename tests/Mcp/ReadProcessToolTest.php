@@ -17,6 +17,7 @@ use App\Engine\Shell\ProcessQueue;
 use App\Engine\Shell\Resources\ProcessResource;
 use App\Mcp\JournalServer;
 use App\Mcp\Tools\ReadProcessTool;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Drivers\AgentContainerTestCase;
 use Tests\Support\Attributes\TestSubject;
 
@@ -42,7 +43,9 @@ final class ReadProcessToolTest extends AgentContainerTestCase
             ->assertDontSee('first');
     }
 
-    public function test_a_process_that_ended_gives_its_code_and_its_output(): void
+    #[TestWith([0, 'core.engine.shell.process_observation.passed'])]
+    #[TestWith([7, 'core.engine.shell.process_observation.failed'])]
+    public function test_a_process_that_ended_gives_its_result_its_code_and_its_output(int $code, string $label): void
     {
         $this->workingAgent();
 
@@ -53,17 +56,18 @@ final class ReadProcessToolTest extends AgentContainerTestCase
         $this->dispatch(
             new RecordShellSegmentSignalCommand(
                 $process->id,
-                RecordShellSegmentSignalData::new(ShellSegmentSignal::Stopped, 1.0, 7),
+                RecordShellSegmentSignalData::new(ShellSegmentSignal::Stopped, 1.0, $code),
             ),
         );
 
         $this->writeOutput($process, '');
 
-        $this->assertSame(7, Process::query()->findOrFail($process->id)->exit_code->get());
+        $this->assertSame($code, Process::query()->findOrFail($process->id)->exit_code->get());
 
         JournalServer::tool(ReadProcessTool::class, ['process' => $process->id])
             ->assertHasNoErrors()
             ->assertSee(ProcessStatus::Finished->value)
+            ->assertSee(__($label))
             ->assertSee('one-failed');
     }
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Mcp\Tools;
 
+use App\Mcp\Attributes\UseWords;
 use Domain\Documents\Commands\HandInReport\HandInReportCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
@@ -14,6 +15,7 @@ use Override;
  * Hands in the report of an agent on its work.
  */
 #[Name('reports_hand_in')]
+#[UseWords('documents.mcp.tools.hand_in_report.done')]
 #[Description('documents.mcp.tools.hand_in_report.description')]
 final class HandInReportTool extends DocumentWritingTool
 {

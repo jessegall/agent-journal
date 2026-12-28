@@ -176,6 +176,8 @@ final readonly class MessageMenu implements LazyMenu
         $delete = PageActionData::post(__('core.frontend.words.delete'), $address)
             ->withConfirm(__('chat.message_menu.delete_question'))
             ->withConfirmLine(__('chat.message_menu.delete_line'))
+            ->withIcon(Icon::Delete)
+            ->asDangerous()
             ->removing($message->id);
 
         return [MenuGroupData::items('own', [$edit]), MenuGroupData::ofActions('delete', [$delete])];

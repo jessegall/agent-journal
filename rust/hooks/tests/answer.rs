@@ -51,6 +51,23 @@ async fn a_tool_is_answered_from_the_card_and_waits_for_php(app: Application) ->
 
 #[ignore = "needs a Postgres"]
 #[laravel::test(app = common::at_postgres)]
+async fn the_line_for_changed_tools_stays_open_for_a_known_agent(app: Application) -> laravel::Result<()> {
+    let agent = Agent::open().await;
+    let asked = json!({ "id": 1, "method": "subscriptions/listen", "params": { "notifications": {} } });
+    let listen = |token: &str, body: Value| app.post("/agent/mcp/v1").token(token).json(body);
+
+    let line = tokio::time::timeout(Duration::from_millis(300), listen(&agent.token, asked.clone())).await;
+
+    assert!(line.is_err(), "an answer that ends has the driver come back at once");
+
+    listen("unknown", asked).await.assert_unauthorized();
+    listen(&agent.token, json!({ "method": "subscriptions/listen" })).await.assert_bad_request();
+
+    Ok(())
+}
+
+#[ignore = "needs a Postgres"]
+#[laravel::test(app = common::at_postgres)]
 async fn the_report_of_a_line_stands_behind_the_hooks_of_its_agent(app: Application) -> laravel::Result<()> {
     let php = php_answers();
     let agent = Agent::open().await;
@@ -323,6 +340,8 @@ async fn a_line_that_waits_or_ends_programs_is_refused_with_its_own_words(app: A
     let lines = [
         ("sleep 30", "Do not wait."),
         ("until curl -s example.com; do sleep 1; done", "Do not wait."),
+        ("for i in 1 2; do ls; perl -e 'select(undef,undef,undef,4)'; done", "Do not wait."),
+        ("until [ -f a ]; do read -t 4 line; done", "Do not wait."),
         ("pkill node", "Name each program."),
         ("kill $(pgrep node)", "Name each program."),
         ("for name in a b; do pkill $name; done", "Name each program."),

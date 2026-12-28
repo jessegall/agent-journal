@@ -91,7 +91,7 @@ describe("DockedCard", () => {
         const value = {
             text: "Waits",
             elapsedMs: null,
-            isCounting: false,
+            runningSince: null,
             phrase: null,
             tone: "quiet" as const,
             progress: null,

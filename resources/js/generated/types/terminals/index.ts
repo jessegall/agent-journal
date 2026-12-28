@@ -189,6 +189,7 @@ readonly name: string,
 readonly status: string,
 readonly remove: PageActionData,
 readonly room: MachineRoomData,
+readonly roomLine: string,
 readonly changeLimit: PageActionData | null,
 };
 export type MachineRunNotice = object;

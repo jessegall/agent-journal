@@ -34,6 +34,7 @@ function mountAddresses(addresses: ProfileAddressData[]) {
         grants: {},
         addresses,
         canOpenAddresses: false,
+        onlyReads: false,
     };
 
     return mountInProfile(ProfileAddresses, { access }).view;

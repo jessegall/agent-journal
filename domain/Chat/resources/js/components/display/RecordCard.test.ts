@@ -53,7 +53,7 @@ describe("RecordCard", () => {
             value: {
                 text: "3 of 5",
                 elapsedMs: null,
-                isCounting: false,
+                runningSince: null,
                 phrase: null,
                 tone: "quiet" as const,
                 progress: null,

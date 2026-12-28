@@ -7,6 +7,8 @@ namespace Domain\Tasks\Http\Layouts;
 use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Domains\Contracts\ListSource;
 use App\Engine\Domains\ListQuery;
+use App\Engine\Domains\ModelQuery;
+use App\Engine\Domains\QueryLimit;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -171,13 +173,26 @@ abstract class TasksPageLayout extends ListPageLayout
     }
 
     /**
+     * Who has one of the tasks, each once and however many there are.
+     *
+     * @param  ModelQuery<Task>  $tasks
+     * @return list<string>
+     */
+    private function holderIdsOf(ModelQuery $tasks): array
+    {
+        $holders = $tasks->holderIds()->reorder('holder_actor_id')->toBase()->lazy(QueryLimit::MOST_RECORDS);
+
+        return $holders->pluck('holder_actor_id')->collect()->values()->all();
+    }
+
+    /**
      * All, the user, anyone, those that need somebody, and each other that has a task.
      *
      * @return array<string, string>
      */
     private function holderChoices(): array
     {
-        $holderIds = $this->scoped(Task::query())->holderIds()->toBase()->pluck('holder_actor_id')->all();
+        $holderIds = $this->holderIdsOf($this->scoped(Task::query()));
         $names = $this->names->namesOf(array_values(array_diff($holderIds, [$this->choices->viewerId()])));
 
         asort($names);

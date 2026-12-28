@@ -2,6 +2,7 @@
 
 mod answer;
 pub mod card;
+pub mod changes;
 pub mod databases;
 mod digest;
 mod endings;
@@ -15,8 +16,10 @@ mod private;
 pub mod reach;
 mod read;
 pub mod reply;
+mod run;
 mod run_text;
 pub mod shell_line;
+mod subscription;
 pub mod tool;
 mod waiting;
 mod whole_line;
@@ -52,6 +55,7 @@ pub fn configure() -> ApplicationBuilder {
 fn routes(route: &mut Router) {
     route.post("/hooks/{provider}", answer::answer);
     route.post("/shell-segments/line", line_report::keep);
+    route.post("/agent/mcp/v1", subscription::listen);
     route.post("/read", read::read);
     route.post("/wrap", read::wrap);
 }

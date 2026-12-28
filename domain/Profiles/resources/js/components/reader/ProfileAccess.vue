@@ -1,19 +1,23 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import AddEntry from "@components/form/AddEntry.vue";
+import SettingLine from "@components/form/SettingLine.vue";
+import Toggle from "@components/form/Toggle.vue";
+import SaveMark from "@components/feedback/SaveMark.vue";
 import TitledSection from "@components/display/TitledSection.vue";
 import IconText from "@components/text/IconText.vue";
 import type { RequestPayload } from "@inertiajs/core";
 import { translate } from "@shared/translate";
 import type { AddressRequestData, ProfileAccessChoicesData, ProfileAccessData } from "@generated/types/profiles";
+import { useProfileSave } from "@domain/profiles/composables/profileSaves";
 import ProfileAddresses from "./ProfileAddresses.vue";
+import ProfileError from "./ProfileError.vue";
 import ProfileNameList from "./ProfileNameList.vue";
 import ProfilePicker from "./ProfilePicker.vue";
 
 /**
- * What a profile's agents may use: the driver's tools, the journal's tools and the folders they may change, each all or
- * a list, the addresses they may reach and what they may use of each grant. A change gives the whole access with that
- * one list changed. The shell writes anywhere, so a list of folders says so while the shell is allowed.
+ * What a profile's agents may use: tools, folders, addresses and grants, each all or a list. A change gives the whole
+ * access with that one list changed. The shell writes anywhere, which a list of folders names while it is allowed.
  */
 
 // ----------[ Setup ]----------
@@ -36,11 +40,19 @@ const FOLDER = [
     },
 ];
 
+// ----------[ Composables ]----------
+
+const { status, error, save } = useProfileSave("access.onlyReads");
+
 // ----------[ Computed ]----------
 
 const isShellAllowed = computed(() => props.access.tools.length === 0 || props.access.tools.includes("shell"));
 
 // ----------[ Methods ]----------
+
+function flipReading(isOn: boolean): void {
+    save({ access: { ...props.access, onlyReads: isOn } });
+}
 
 function accessWith(field: "tools" | "journalTools" | "folders"): (values: string[]) => RequestPayload {
     return (values) => ({ access: { ...props.access, [field]: values } });
@@ -54,6 +66,18 @@ function grantWith(key: string): (values: string[]) => RequestPayload {
 <template>
     <div class="px-6 py-4" data-profile-access>
         <TitledSection :title="translate('profiles.frontend.profile_access.title')" :level="3" compact>
+            <template #aside><SaveMark :status="status" /></template>
+            <div class="-mx-2">
+                <SettingLine :label="translate('profiles.frontend.profile_access.only_reads')">
+                    <Toggle
+                        :label="translate('profiles.frontend.profile_access.only_reads')"
+                        :model-value="access.onlyReads"
+                        data-profile-only-reads
+                        @update:model-value="flipReading"
+                    />
+                </SettingLine>
+            </div>
+            <ProfileError :text="error" />
             <ProfileNameList
                 :title="translate('profiles.frontend.profile_access.tools')"
                 :chosen="access.tools"
@@ -89,6 +113,7 @@ function grantWith(key: string): (values: string[]) => RequestPayload {
                 </template>
             </ProfileNameList>
             <ProfileNameList
+                v-if="!access.onlyReads"
                 :title="translate('profiles.frontend.profile_access.folders')"
                 :chosen="access.folders"
                 :options="[]"

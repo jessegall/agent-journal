@@ -11,9 +11,11 @@ use App\Engine\Docker\Dto\ContainerResult;
 use App\Engine\Docker\Dto\ShortLivedContainer;
 use App\Engine\Drivers\Contracts\ToolIndex;
 use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Models\DriverRun;
+use App\Http\Support\WaitingRequests;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Plugins\Enums\RunReach;
 use Domain\Plugins\Mcp\PluginToolExtension;
@@ -127,6 +129,23 @@ final class PluginToolExtensionTest extends EngineTestCase
         $this->assertStringContainsString('two words', (string) $given->content());
         $this->assertSame(['sh', 'tools/count.sh', '/tmp/input.json'], $started[0]->command);
         $this->assertTrue($this->responseOf($tool, [])->isError());
+    }
+
+    public function test_a_tool_while_others_wait_starts_no_container_and_says_to_try_again(): void
+    {
+        $containers = $this->createMock(ShortLivedContainerRunner::class);
+
+        $containers->expects($this->never())->method('run');
+
+        $this->app->instance(ShortLivedContainerRunner::class, $containers);
+
+        $waiting = $this->app->make(WaitingRequests::class);
+        $tool = $this->toolsIn(self::PROJECT)[self::IMPORTED_KEY.'_count'];
+        $call = fn (): Response => $this->responseOf($tool, ['text' => 'two words']);
+        $given = $waiting->run(static fn (): Option => $waiting->run($call))->get()->get();
+
+        $this->assertTrue($given->isError());
+        $this->assertSame(__('plugins.mcp.declared_tool.busy'), (string) $given->content());
     }
 
     /**

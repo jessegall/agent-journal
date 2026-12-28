@@ -3361,6 +3361,7 @@ readonly compoundRedirects: undefined[],
 readonly actions: Action[],
 readonly isKnown: boolean,
 readonly isReadOnly: boolean,
+readonly changesFiles: boolean,
 readonly isSingleCommand: boolean,
 readonly hasTokens: boolean,
 readonly unfilledTokens: string[],
@@ -3733,7 +3734,7 @@ readonly key: string | null,
 readonly reach: FolderReachData | null,
 readonly lineRefusals: LineRefusalsData | null,
 };
-export type ToolRuleType = 'allow' | 'deny' | 'stop' | 'text' | 'shell_line' | 'stays_in_folder' | 'leave_to_states';
+export type ToolRuleType = 'allow' | 'deny' | 'stop' | 'text' | 'shell_line' | 'stays_in_folder' | 'only_reads' | 'leave_to_states';
 export type ToolSnapshotData = {
 readonly version: string,
 readonly toolVersions: Record<string, string>,

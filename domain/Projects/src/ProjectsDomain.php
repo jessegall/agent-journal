@@ -85,7 +85,6 @@ use Domain\Projects\Commands\UnlinkProjectStorage\UnlinkProjectStorageCommand;
 use Domain\Projects\Commands\UpdateProject\UpdateProjectCommand;
 use Domain\Projects\Commands\UpdateProjectTransfer\UpdateProjectTransferCommand;
 use Domain\Projects\Commands\UpdateStorageOperation\UpdateStorageOperationCommand;
-use Domain\Projects\Commands\WriteFolderFile\WriteFolderFileCommand;
 use Domain\Projects\Files\PrivateFilesFile;
 use Domain\Projects\Files\ProjectMachineFileSource;
 use Domain\Projects\Http\AgentProjectSetting;
@@ -200,7 +199,6 @@ use Override;
         GiveProjectToChatCommand::class,
         AllowFolderAgentsCommand::class,
         StopFolderAgentsCommand::class,
-        WriteFolderFileCommand::class,
         StartFolderWorkCommand::class,
         StopFolderWorkCommand::class,
         KeepLinkedFilesCommand::class,

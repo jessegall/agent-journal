@@ -31,19 +31,24 @@ final readonly class GroupSliceTable
      */
     public function groupNumbersIn(Builder $query): array
     {
-        if ($this->slices === []) {
+        $slices = array_values(array_filter($this->slices, static fn (GroupSlice $slice): bool => $slice->size > 0));
+
+        if ($slices === []) {
             return [];
         }
 
-        $largestSize = max(array_column($this->slices, 'size'));
+        $largestSize = max(array_column($slices, 'size'));
 
-        $numbered = self::joinSlices($query->toBase(), $this->columns, $this->slices)
+        $numbered = self::joinSlices($query->toBase(), $this->columns, $slices)
             ->select([$query->qualifyColumn('id'), 'list_slices.list_group', 'list_slices.list_size'])
             ->groupLimit($largestSize, 'list_slices.list_group');
 
         return $numbered->newQuery()
             ->fromSub($numbered, 'numbered')
+            ->select(['id', 'list_group'])
             ->whereColumn('laravel_row', '<=', 'list_size')
+            ->orderBy('id')
+            ->lazy(QueryLimit::MOST_RECORDS)
             ->pluck('list_group', 'id')
             ->map(static fn (int|string $group): int => (int) $group)
             ->all();

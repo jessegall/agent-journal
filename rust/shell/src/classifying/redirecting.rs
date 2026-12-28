@@ -33,6 +33,15 @@ pub(super) fn redirect_actions(redirect: &Redirect<'_>) -> Actions {
     }
 }
 
+impl Redirect<'_> {
+    /// Whether it writes to a file, also to one whose name is only known once the line runs.
+    pub fn writes_file(&self) -> bool {
+        let reaches_file = matches!(target_of(self), Target::File | Target::Dynamic | Target::UnknownDevice);
+
+        reaches_file && file_actions_of(self).has(Action::Write)
+    }
+}
+
 /// Why it is not known what the redirect does.
 pub(super) fn redirect_doubts(redirect: &Redirect<'_>) -> Option<Unresolved> {
     let touches_files = !file_actions_of(redirect).is_empty();

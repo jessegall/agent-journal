@@ -41,10 +41,16 @@ struct Place {
 /// The commands of the line, begun in the folder. What stands after a group of commands opens before the group runs, in a
 /// folder the line stood in by then: it comes as a command without a program in each of those.
 pub fn commands_of(line: &ShellLine<'_>, start: &str) -> Vec<Command> {
+    commands_knowing(line, start, &[])
+}
+
+/// The same commands, with these variables known from the start by their names and values.
+pub fn commands_knowing(line: &ShellLine<'_>, start: &str, known: &[(&str, &str)]) -> Vec<Command> {
     let source = line.source.as_bytes();
     // The home folder and the current one are written the short way.
-    let short = [("HOME", "~"), ("PWD", ".")].map(|(name, value)| (name.to_owned(), value.to_owned()));
-    let mut variables = Variables { source, values: HashMap::from(short) };
+    let short = [("HOME", "~"), ("PWD", ".")];
+    let values = short.iter().chain(known).map(|(name, value)| ((*name).to_owned(), (*value).to_owned()));
+    let mut variables = Variables { source, values: values.collect() };
     let mut place = Place { folder: start.to_owned(), outside: Vec::new() };
     let mut before: Option<&Segment<'_>> = None;
 

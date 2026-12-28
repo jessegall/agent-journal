@@ -191,7 +191,7 @@ final readonly class ProcessObservation
             ProcessStage::Starting => __('core.engine.shell.process_observation.starting'),
             ProcessStage::Running => $this->runningLabel($now),
             ProcessStage::Stopping => __('core.engine.shell.process_observation.stopping'),
-            ProcessStage::Finished => __('core.engine.shell.process_observation.finished'),
+            ProcessStage::Finished => $this->finishedLabel(),
             ProcessStage::Stopped => $this->stoppedLabel(),
         };
     }
@@ -210,6 +210,18 @@ final readonly class ProcessObservation
         }
 
         return __('core.engine.shell.process_observation.running', ['time' => $time]);
+    }
+
+    /**
+     * Whether an ended process passed or failed by its exit code, or that nobody knows.
+     */
+    private function finishedLabel(): string
+    {
+        return $this->process->exitCode
+            ->map(static fn (int $code): string => $code === 0
+                ? __('core.engine.shell.process_observation.passed')
+                : __('core.engine.shell.process_observation.failed'))
+            ->getOrElse(__('core.engine.shell.process_observation.finished'));
     }
 
     /**
