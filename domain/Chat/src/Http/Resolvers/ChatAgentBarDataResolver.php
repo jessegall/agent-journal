@@ -149,7 +149,7 @@ final class ChatAgentBarDataResolver implements PageResolver
 
         return ChatAgentBarData::builder()
             ->restingLabel($status->label())
-            ->agent($foundAgent->map($this->chatAgentOf(...)))
+            ->agentActorId($foundAgent->map(static fn (AgentContract $agent): string => $agent->actorId))
             ->workingLabel($workingLabel)
             ->thinkingLabel($thinkingLabel)
             ->waitingLabel(__('chat.agent_bar.waiting_label'))

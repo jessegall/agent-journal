@@ -10,7 +10,6 @@ use App\Engine\Data\ValueBuilding;
 use App\Engine\Options\Option;
 use Domain\Chat\Data\AgentChangeData;
 use Domain\Chat\Data\ChatAgentBarData;
-use Domain\Chat\Data\ChatAgentData;
 use Domain\Chat\Data\ProjectLocationData;
 
 /**
@@ -36,14 +35,14 @@ final class ChatAgentBarDataBuilding extends ValueBuilding
     }
 
     /**
-     * The builder with the agent set.
+     * The builder with the agent actor id set.
      *
-     * @param  Option<ChatAgentData>|ChatAgentData  $agent
+     * @param  Option<string>|string  $agentActorId
      * @return self
      */
-    public function agent(mixed $agent): self
+    public function agentActorId(mixed $agentActorId): self
     {
-        return $this->with('agent', $agent);
+        return $this->with('agentActorId', $agentActorId);
     }
 
     /**

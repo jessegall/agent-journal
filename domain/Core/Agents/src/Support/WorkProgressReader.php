@@ -230,6 +230,8 @@ final readonly class WorkProgressReader
         $newestRuns = $this->newestRunsOf($assignments);
         $parentIds = Agent::query()->whereIn('parent_id', $agentIds)->distinct()->toBase()->pluck('parent_id')->all();
 
+        $starting = $this->startingAmong($assignments, $newestRuns);
+
         $progress = [];
         $runIds = [];
 
@@ -240,7 +242,14 @@ final readonly class WorkProgressReader
 
             $isParent = in_array($childId, $parentIds, true);
 
-            $progress[$childId] = $this->assignmentProgress($assignment, $byId[$childId], $run, $mayWait, $isParent);
+            $progress[$childId] = $this->assignmentProgress(
+                $assignment,
+                $byId[$childId],
+                $run,
+                $mayWait,
+                $isParent,
+                in_array($assignment->id, $starting, true),
+            );
 
             foreach ($run->filter(static fn (): bool => $progress[$childId]->isRunning()) as $working) {
                 $runIds[$childId] = $working->id;
@@ -330,6 +339,7 @@ final readonly class WorkProgressReader
      * @param  Option<DriverRunContract>  $run
      * @param  bool  $mayWait  whether the child waits for a process or a user anywhere
      * @param  bool  $isParent  whether the child started agents itself
+     * @param  bool  $isStarting  whether a child without a run and a report still comes
      * @return WorkProgress
      */
     private function assignmentProgress(
@@ -338,11 +348,12 @@ final readonly class WorkProgressReader
         Option $run,
         bool $mayWait,
         bool $isParent,
+        bool $isStarting,
     ): WorkProgress {
         $subject = InboxSubject::of($assignment->inbox_id);
         $messageAt = self::newestMessageAt($assignment);
         $waitingFor = $this->waitingFor($assignment, $child, $subject, $run, $mayWait, $isParent);
-        $status = $this->assignmentStatus($assignment, $run, $waitingFor->isDefined());
+        $status = $this->assignmentStatus($assignment, $run, $waitingFor->isDefined(), $isStarting);
 
         $changedAt = $run->map(static fn (DriverRunContract $run): CarbonImmutable => $run->lastActiveAt())
             ->getOrElse($messageAt->toImmutable());
@@ -356,10 +367,15 @@ final readonly class WorkProgressReader
      * @param  AgentAssignment  $assignment
      * @param  Option<DriverRunContract>  $run
      * @param  bool  $isWaiting
+     * @param  bool  $isStarting  whether a child without a run and a report still comes
      * @return WorkStatus
      */
-    private function assignmentStatus(AgentAssignment $assignment, Option $run, bool $isWaiting): WorkStatus
-    {
+    private function assignmentStatus(
+        AgentAssignment $assignment,
+        Option $run,
+        bool $isWaiting,
+        bool $isStarting,
+    ): WorkStatus {
         if ($isWaiting) {
             return WorkStatus::Waiting;
         }
@@ -389,15 +405,38 @@ final readonly class WorkProgressReader
             return WorkStatus::Stopped;
         }
 
-        if ($this->starts->hasFailed($assignment->child_actor_id, $assignment->inbox_id)) {
-            return WorkStatus::Interrupted;
-        }
-
-        if ($this->assignments->isOpen($assignment->asResource())) {
+        if ($isStarting) {
             return WorkStatus::Starting;
         }
 
         return WorkStatus::Interrupted;
+    }
+
+    /**
+     * The ids of the assignments that have no run and no report yet and whose child still comes: its start did not fail
+     * and the work stands. Read for all of them at once, as many children often start together.
+     *
+     * @param  Collection<int, AgentAssignment>  $assignments
+     * @param  array<string, array<string, DriverRunContract>>  $newestRuns
+     * @return list<string>
+     */
+    private function startingAmong(Collection $assignments, array $newestRuns): array
+    {
+        $unstarted = $assignments
+            ->filter(static fn (AgentAssignment $work): bool => self::runOf($work, $newestRuns)->isEmpty())
+            ->filter(static fn (AgentAssignment $work): bool => $work->result()->isEmpty());
+
+        $actorIds = $unstarted->pluck('child_actor_id')->values()->all();
+        $inboxIds = $unstarted->pluck('inbox_id')->values()->all();
+        $failed = $this->starts->failedAmong($actorIds, $inboxIds);
+
+        $tried = $unstarted->reject(
+            static fn (AgentAssignment $work): bool => Option::fromArraysValue($failed, $work->child_actor_id)
+                ->filter(static fn (array $inboxIds): bool => in_array($work->inbox_id, $inboxIds, true))
+                ->isDefined(),
+        );
+
+        return $this->assignments->openAmong($tried);
     }
 
     /**

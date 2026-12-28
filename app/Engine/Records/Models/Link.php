@@ -32,6 +32,7 @@ use Override;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> amongIds(list<string> $ids, list<string> $otherIds)
  * @method static \App\Engine\Domains\ModelQuery<static> between(\App\Engine\Records\RecordReference $one, \App\Engine\Records\RecordReference $different)
  * @method static \App\Engine\Domains\ModelQuery<static> endingAt(\App\Engine\Records\RecordReference $record, string $type)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
@@ -292,6 +293,22 @@ final class Link extends RootModel
                     ->whereIn('target_id', $ids)
                     ->where('source_type', $linkedType),
             );
+    }
+
+    /**
+     * Limits the links to those that join one of the records and one of the others, by their ids, whichever end each is
+     * on.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $ids
+     * @param  list<string>  $otherIds
+     */
+    #[Scope]
+    protected function amongIds(Builder $query, array $ids, array $otherIds): void
+    {
+        $query
+            ->where(static fn (Builder $links) => $links->whereIn('source_id', $ids)->whereIn('target_id', $otherIds))
+            ->orWhere(static fn (Builder $links) => $links->whereIn('target_id', $ids)->whereIn('source_id', $otherIds));
     }
 
     /**

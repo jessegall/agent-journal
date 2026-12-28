@@ -72,7 +72,7 @@ export function useChatTurns({ props, list, text, writing }: ChatTurnsOptions) {
     const firstUntakenId = computed(() => {
         if (props.agentBar.change === null) return undefined;
 
-        const agentId = props.agentBar.agent?.actorId;
+        const agentId = props.agentBar.agentActorId;
 
         return turns.value.find(({ entry }) => isMessage(entry) && entry.actorId !== agentId && !entry.delivery.isRead)
             ?.entry.id;

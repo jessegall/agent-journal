@@ -90,7 +90,7 @@ final class ChatShowPageOfDomainsTest extends EngineTestCase
 
             $page->reloadOnly(
                 'agentBar',
-                static fn (AssertableInertia $bar) => $bar->has('agentBar.agent.settings', 2)->etc(),
+                static fn (AssertableInertia $bar) => $bar->has('agentBar.agentActorId')->etc(),
             );
 
             DB::disableQueryLog();
@@ -120,12 +120,12 @@ final class ChatShowPageOfDomainsTest extends EngineTestCase
         $modelCount = count(new ClaudeAccountProvider()->models()->all());
 
         $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->has('agentBar.agent.settings', 2)
-            ->has('agentBar.agent.choices.accounts', 1)
-            ->has('agentBar.agent.choices.accounts.0.models', $modelCount)
-            ->where('agentBar.agent.choices.model', 'haiku')
-            ->where('agentBar.agent.choices.effort', 'low')
-            ->where('agentBar.agent.choices.saveHref', route('chats.agent.update', $chat->id)));
+            ->has('agentMenu.agent.settings', 2)
+            ->has('agentMenu.agent.choices.accounts', 1)
+            ->has('agentMenu.agent.choices.accounts.0.models', $modelCount)
+            ->where('agentMenu.agent.choices.model', 'haiku')
+            ->where('agentMenu.agent.choices.effort', 'low')
+            ->where('agentMenu.agent.choices.saveHref', route('chats.agent.update', $chat->id)));
     }
 
     public function test_a_tool_mark_reads_in_the_words_of_its_owner(): void

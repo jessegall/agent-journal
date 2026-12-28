@@ -11,11 +11,13 @@ use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Tasks\Models\Task;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(LinkReader::class)]
 final class LinkReaderTest extends EngineTestCase
 {
+    use CountsDatabaseQueries;
     use SeedsInbox;
 
     private const string TASK_ID = '01JAAAAAAAAAAAAAAAAAAAAAAA';
@@ -94,5 +96,27 @@ final class LinkReaderTest extends EngineTestCase
 
         $this->assertEqualsCanonicalizing([$first, $second], $reader->idsLinkedToAny(Task::class, $ids, Inbox::class));
         $this->assertSame([], $reader->idsLinkedToAny(Task::class, [], Inbox::class));
+    }
+
+    public function test_the_links_among_records_are_read_in_one_query_whichever_way_they_go(): void
+    {
+        $this->actor();
+
+        $task = new RecordReference('task', self::TASK_ID);
+        $different = new RecordReference('task', self::DIFFERENT_TASK_ID);
+        $plan = RecordReference::fromText(self::PLAN);
+
+        $this->dispatch(new CreateLinkCommand($task->toText(), self::PLAN));
+
+        $reader = $this->app->make(LinkReader::class);
+        $linked = [];
+
+        $queries = $this->queriesOn('record_links', static function () use (&$linked, $reader, $task, $different, $plan): void {
+            $linked = $reader->linkedAmong([$plan, $different], [$task]);
+        });
+
+        $this->assertCount(1, $queries);
+        $this->assertSame([$task->toText()], $linked[self::PLAN]);
+        $this->assertArrayNotHasKey($different->toText(), $linked);
     }
 }

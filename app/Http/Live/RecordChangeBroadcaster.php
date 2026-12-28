@@ -6,6 +6,7 @@ namespace App\Http\Live;
 
 use App\Engine\Actors\UserReader;
 use App\Engine\Bus\Contracts\BusMessage;
+use App\Engine\Bus\DeferredDisplays;
 use Illuminate\Contracts\Events\Dispatcher;
 
 /**
@@ -24,6 +25,7 @@ final readonly class RecordChangeBroadcaster
         private LiveGroupCollector $pending,
         private RaisedGroupCollector $raised,
         private UserReader $users,
+        private DeferredDisplays $displays,
     ) {}
 
     /**
@@ -40,10 +42,14 @@ final readonly class RecordChangeBroadcaster
 
     /**
      * Broadcasts the change of each noted group to every user, in one request for all of them, once however many events
-     * changed it.
+     * changed it. The commands of one batch of hooks share a broadcast at its end.
      */
     public function broadcast(): void
     {
+        if ($this->displays->keepForLast(self::class, $this->broadcast(...))) {
+            return;
+        }
+
         $groups = $this->pending->pullAll();
 
         if ($groups === []) {

@@ -14,6 +14,7 @@ use Domain\Core\Agents\Enums\AgentStartStatus;
 use Domain\Core\Agents\Models\AgentStart;
 use Domain\Core\Agents\Resources\AgentStartResource;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Collection;
 
 /**
  * Reads the current start of an agent in an inbox.
@@ -69,6 +70,30 @@ final readonly class AgentStartsReader
             ->inInbox($inboxId)
             ->withStatus(AgentStartStatus::Failed)
             ->exists();
+    }
+
+    /**
+     * Which of the agents could not start for one of the inboxes and were not tried again since: the inboxes of each, by
+     * its actor.
+     *
+     * @param  list<string>  $actorIds
+     * @param  list<string>  $inboxIds
+     * @return array<string, list<string>>
+     */
+    public function failedAmong(array $actorIds, array $inboxIds): array
+    {
+        if ($actorIds === []) {
+            return [];
+        }
+
+        return AgentStart::query()
+            ->whereIn('actor_id', $actorIds)
+            ->whereIn('inbox_id', $inboxIds)
+            ->withStatus(AgentStartStatus::Failed)
+            ->get(['actor_id', 'inbox_id'])
+            ->groupBy('actor_id')
+            ->map(static fn (Collection $failed): array => $failed->pluck('inbox_id')->values()->all())
+            ->all();
     }
 
     /**

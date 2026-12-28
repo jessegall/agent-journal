@@ -65,9 +65,14 @@ final readonly class HookEventRunner
      */
     private function handle(string $actorId): int
     {
-        $handled = $this->commands->dispatch(new HandleHookEventsCommand($actorId));
+        try {
+            $handled = $this->commands->dispatch(new HandleHookEventsCommand($actorId));
 
-        $this->displays->runHeld();
+            $this->displays->runHeld();
+        } finally {
+            // What was saved before a failure still has to reach the pages.
+            $this->displays->runLast();
+        }
 
         $this->timer->save();
 

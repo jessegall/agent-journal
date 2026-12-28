@@ -47,6 +47,7 @@ use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Domain\Core\Agents\WorkProgresses;
 use Domain\Core\Agents\WorkToolCalls;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\TestWith;
@@ -348,6 +349,37 @@ final class WorkProgressReaderTest extends EngineTestCase
         $this->assertSame(WorkStatus::Waiting, $progress->status);
         $this->assertSame(__('agents.work_status.wait.agent', ['name' => $nested->name]), $progress->label());
         $this->assertSame(IconStatus::Resting, $progress->iconStatus());
+    }
+
+    public function test_children_that_start_together_are_read_at_once(): void
+    {
+        Queue::fake();
+
+        $reader = $this->app->make(WorkProgressReader::class);
+        $children = [];
+
+        $queriesOf = function (int $count) use (&$children, $reader): int {
+            while (count($children) < $count) {
+                [, $child] = $this->assignedFamily();
+
+                $children[] = $child->id;
+            }
+
+            $agents = Agent::query()->whereKey($children)->get();
+            $queries = 0;
+
+            DB::listen(static function () use (&$queries): void {
+                $queries++;
+            });
+
+            foreach ($reader->progressOf($agents) as $progress) {
+                $this->assertSame(WorkStatus::Starting, $progress->status);
+            }
+
+            return $queries;
+        };
+
+        $this->assertSame($queriesOf(1), $queriesOf(4));
     }
 
     public function test_an_agent_that_is_no_child_is_left_out(): void

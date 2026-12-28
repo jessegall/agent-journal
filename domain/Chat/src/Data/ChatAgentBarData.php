@@ -24,7 +24,7 @@ final class ChatAgentBarData extends JournalData
 
     /**
      * @param  string  $restingLabel
-     * @param  Option<ChatAgentData>  $agent  the chat's agent; none for a chat without one
+     * @param  Option<string>  $agentActorId  the chat's agent; none for a chat without one
      * @param  string  $workingLabel
      * @param  string  $thinkingLabel
      * @param  string  $waitingLabel
@@ -39,7 +39,7 @@ final class ChatAgentBarData extends JournalData
      */
     public function __construct(
         public readonly string $restingLabel,
-        public readonly Option $agent,
+        public readonly Option $agentActorId,
         public readonly string $workingLabel,
         public readonly string $thinkingLabel,
         public readonly string $waitingLabel,

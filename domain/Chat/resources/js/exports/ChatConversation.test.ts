@@ -90,7 +90,7 @@ const conversation = {
 
 const agentBar: ChatAgentBarData = {
     restingLabel: "Idle",
-    agent: null,
+    agentActorId: null,
     workingLabel: "Working",
     thinkingLabel: "Thinking",
     waitingLabel: "Waiting",

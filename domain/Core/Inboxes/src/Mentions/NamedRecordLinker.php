@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Inboxes\Mentions;
 
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Options\Option;
 use App\Engine\Records\Commands\CreateLink\CreateLinkCommand;
 use App\Engine\Records\Contracts\LinkReader;
 use App\Engine\Records\RecordReference;
@@ -30,9 +31,16 @@ final readonly class NamedRecordLinker implements Contracts\NamedRecordLinker
     #[Override]
     public function linkNamedIn(string $text, array $holders): void
     {
-        foreach ($this->mentions->recordsIn($text) as $record) {
+        $records = $this->mentions->recordsIn($text);
+        $linked = $this->links->linkedAmong($records, $holders);
+
+        foreach ($records as $record) {
             foreach ($holders as $holder) {
-                if ($this->isLinkable($record, $holder)) {
+                $isLinked = Option::fromArraysValue($linked, $record->toText())
+                    ->filter(static fn (array $texts): bool => in_array($holder->toText(), $texts, true))
+                    ->isDefined();
+
+                if (! $isLinked && $record->doesNotEqual($holder)) {
                     $this->commands->dispatch(self::linkBetween($record, $holder));
                 }
             }
@@ -52,13 +60,5 @@ final readonly class NamedRecordLinker implements Contracts\NamedRecordLinker
         }
 
         return new CreateLinkCommand($record->toText(), $holder->toText());
-    }
-
-    /**
-     * Whether the record is another one than the holder, and not linked to it yet.
-     */
-    private function isLinkable(RecordReference $record, RecordReference $holder): bool
-    {
-        return $record->doesNotEqual($holder) && ! $this->links->isLinked($record, $holder);
     }
 }

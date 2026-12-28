@@ -24,6 +24,15 @@ final class DeferredDisplays
     private bool $isGathering = false;
 
     /**
+     * What runs once after all held ones, by a key; none are kept outside a batch.
+     *
+     * @var array<string, Closure(): void>
+     */
+    private array $last = [];
+
+    private bool $keepsLast = false;
+
+    /**
      * @var array<array-key, Closure(): void>
      */
     private array $held = [];
@@ -44,6 +53,40 @@ final class DeferredDisplays
     public function gatherFromNow(): void
     {
         $this->isGathering = true;
+        $this->keepsLast = true;
+    }
+
+    /**
+     * Keeps the delivery until every held one ran, in place of an earlier one with the key; false outside a batch, where
+     * it has to run at once.
+     *
+     * @param  string  $key
+     * @param  Closure(): void  $deliver
+     * @return bool
+     */
+    public function keepForLast(string $key, Closure $deliver): bool
+    {
+        if ($this->keepsLast) {
+            $this->last[$key] = $deliver;
+        }
+
+        return $this->keepsLast;
+    }
+
+    /**
+     * Ends the batch and runs what was kept for last.
+     */
+    public function runLast(): void
+    {
+        $this->keepsLast = false;
+
+        $last = $this->last;
+
+        $this->last = [];
+
+        foreach ($last as $deliver) {
+            $deliver();
+        }
     }
 
     /**

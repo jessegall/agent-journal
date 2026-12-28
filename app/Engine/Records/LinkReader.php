@@ -115,4 +115,28 @@ final readonly class LinkReader implements Contracts\LinkReader
     {
         return Link::query()->between($one, $different)->exists();
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function linkedAmong(array $records, array $others): array
+    {
+        if ($records === [] || $others === []) {
+            return [];
+        }
+
+        $links = Link::query()->amongIds(array_column($records, 'id'), array_column($others, 'id'))->get();
+        $linked = [];
+
+        foreach ($links as $link) {
+            $source = $link->source()->toText();
+            $target = $link->target()->toText();
+
+            $linked[$source][] = $target;
+            $linked[$target][] = $source;
+        }
+
+        return $linked;
+    }
 }

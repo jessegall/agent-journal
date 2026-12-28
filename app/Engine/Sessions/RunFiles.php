@@ -45,12 +45,9 @@ final readonly class RunFiles
     {
         $folder = $this->run->working_folder->map(self::folderPrefixOf(...));
 
-        return $this->run->allFileChangesInOrder()
-            ->pluck('path')
-            ->unique()
-            ->map(self::pathWithin(?, $folder))
-            ->values()
-            ->all();
+        $paths = $this->run->fileChanges()->groupBy('path')->orderByRaw('min(id)')->textsOf('path');
+
+        return array_values(array_unique(array_map(self::pathWithin(?, $folder), $paths)));
     }
 
     /**
@@ -93,7 +90,9 @@ final readonly class RunFiles
         RecordFileChangesData $data,
         Option $nativeKey = new None(),
     ): RecordFileChangesData {
-        $request = $data->call->flatMap(fn (string $id): Option => $this->run->toolCallsWithDriverIds([$id])->option());
+        $request = $data->call->flatMap(
+            fn (string $id): Option => $this->run->toolCallsWithDriverIds([$id])->select(['id', 'created_at'])->option(),
+        );
 
         foreach ($request as $call) {
             $others = DriverRunFileChange::queryUnder(DriverRun::query()->inHostRun($this->run->machineRun()->id))

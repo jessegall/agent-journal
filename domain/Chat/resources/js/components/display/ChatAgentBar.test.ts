@@ -33,20 +33,7 @@ const modelAction = {
 
 const bar = {
     restingLabel: "Idle",
-    agent: {
-        actorId: "01JACTORAAAAAAAAAAAAAAAAAA",
-        name: "Ada",
-        mark: { label: "Claude", markUrl: "/claude.svg", hasBrandColours: true },
-        line: "Claude · sonnet",
-        href: "/agents/a1",
-        contextMenu: { mark: "record/agent:a1" },
-        settings: [
-            {
-                title: "Model",
-                choices: [{ label: "sonnet", action: modelAction, isCurrent: true }],
-            },
-        ],
-    },
+    agentActorId: "actor-1",
     workingLabel: "Working",
     thinkingLabel: "Thinking",
     waitingLabel: "Waiting",
@@ -71,7 +58,7 @@ it("shows what the agent is doing, with no menu of its own", () => {
 });
 
 it("says in one quiet colour that the turn stops, with no command and nothing to click", () => {
-    const started = { key: "seg_1", actorId: bar.agent.actorId, title: "npm", subject: "test" };
+    const started = { key: "seg_1", actorId: bar.agentActorId, title: "npm", subject: "test" };
     const stopping = { ...usingTool, stop: { ...stop, isRequested: true } };
     const view = mount(hosted(ChatAgentBar), { props: { bar, turn: stopping, activity: [started] } });
 
@@ -91,7 +78,7 @@ it("says that its agent is offline", () => {
 it("rolls each command the agent starts into place, title and subject apart, and never says it thinks meanwhile", async () => {
     vi.useFakeTimers();
     const view = mount(hosted(ChatAgentBar), { props: { bar, turn: thinking }, attachTo: document.body });
-    const started = { key: "seg_1", actorId: bar.agent.actorId, title: "npm", subject: "test --watch" };
+    const started = { key: "seg_1", actorId: bar.agentActorId, title: "npm", subject: "test --watch" };
 
     await view.setProps({ activity: [started], turn: usingTool });
     await nextTick();
@@ -107,7 +94,7 @@ it("rolls each command the agent starts into place, title and subject apart, and
 
 it("says that the agent thinks once the server does, after the last command settled", async () => {
     vi.useFakeTimers();
-    const started = { key: "seg_1", actorId: bar.agent.actorId, title: "npm", subject: "test" };
+    const started = { key: "seg_1", actorId: bar.agentActorId, title: "npm", subject: "test" };
     const view = mount(hosted(ChatAgentBar), { props: { bar, turn: usingTool, activity: [started] } });
 
     await view.setProps({ turn: thinking });
@@ -154,8 +141,8 @@ it("shows the words of a start as the server gives them, also when they are thos
 });
 
 it("shows what a turn already runs when the page opens", () => {
-    const earlier = { key: "seg_1", actorId: bar.agent.actorId, title: "ls", subject: null };
-    const latest = { key: "tool_2", actorId: bar.agent.actorId, title: "Read", subject: "app/Agent.php" };
+    const earlier = { key: "seg_1", actorId: bar.agentActorId, title: "ls", subject: null };
+    const latest = { key: "tool_2", actorId: bar.agentActorId, title: "Read", subject: "app/Agent.php" };
     const opened = mount(hosted(ChatAgentBar), { props: { bar, turn: usingTool, activity: [earlier, latest] } });
 
     expect(opened.get("[data-chat-activity-title]").text()).toBe("Read");
@@ -163,7 +150,7 @@ it("shows what a turn already runs when the page opens", () => {
 });
 
 it("leaves the last command once the turn ends, for what the agent waits for or its rest", async () => {
-    const started = { key: "seg_1", actorId: bar.agent.actorId, title: "npm", subject: "test" };
+    const started = { key: "seg_1", actorId: bar.agentActorId, title: "npm", subject: "test" };
     const view = mount(hosted(ChatAgentBar), { props: { bar, turn: usingTool, activity: [started] } });
 
     await view.setProps({ bar: { ...bar, waitingFor: "the test suite" }, turn: resting });

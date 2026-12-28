@@ -78,7 +78,7 @@ queueNew(props.activity);
 
 function queueNew(activities: ChatAgentActivityData[]): void {
     for (const activity of activities) {
-        const isNew = activity.actorId === props.bar.agent?.actorId && !queuedKeys.has(activity.key);
+        const isNew = activity.actorId === props.bar.agentActorId && !queuedKeys.has(activity.key);
 
         if (isNew) {
             queuedKeys.add(activity.key);

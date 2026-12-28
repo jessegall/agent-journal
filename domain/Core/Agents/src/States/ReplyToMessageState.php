@@ -46,6 +46,21 @@ final class ReplyToMessageState extends OwedReplyState
      */
     public bool $isGivenAgain = false;
 
+    /**
+     * Whether the two values below were read, which happens once, as a message never changes its writer.
+     */
+    public bool $isWriterRead = false;
+
+    /**
+     * Whether a user wrote the message.
+     */
+    public bool $isOfUser = false;
+
+    /**
+     * Whether an agent of this journal wrote it and needs the answer to go on.
+     */
+    public bool $isAnswerNeeded = false;
+
     public function __construct(
         private readonly WalkedAgentReader $walked,
         private readonly TaggedReply $replies,
@@ -172,9 +187,9 @@ final class ReplyToMessageState extends OwedReplyState
      */
     private function isOwedToUser(): bool
     {
-        return $this->owedMessage()
-            ->filter(fn (MessageContract $message): bool => $this->triggers->isUser($message->actorId))
-            ->isDefined();
+        $this->readWriter();
+
+        return $this->isOfUser;
     }
 
     /**
@@ -182,10 +197,25 @@ final class ReplyToMessageState extends OwedReplyState
      */
     private function isReplyRequested(): bool
     {
-        return $this->owedMessage()
-            ->filter(static fn (MessageContract $message): bool => $message->requestsAnswer)
-            ->filter(fn (MessageContract $message): bool => $this->triggers->isFromHere($message->actorId))
-            ->isDefined();
+        $this->readWriter();
+
+        return $this->isAnswerNeeded;
+    }
+
+    /**
+     * Keeps who wrote the message and whether the answer is needed, so each later stop and prompt asks nothing for it.
+     */
+    private function readWriter(): void
+    {
+        if ($this->isWriterRead) {
+            return;
+        }
+
+        foreach ($this->owedMessage() as $message) {
+            $this->isWriterRead = true;
+            $this->isOfUser = $this->triggers->isUser($message->actorId);
+            $this->isAnswerNeeded = $message->requestsAnswer && $this->triggers->isFromHere($message->actorId);
+        }
     }
 
     /**

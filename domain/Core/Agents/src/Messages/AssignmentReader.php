@@ -18,6 +18,8 @@ use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\MessageFilters;
+use Domain\Core\Inboxes\Models\Message;
+use Illuminate\Support\Collection;
 use Override;
 
 /**
@@ -112,6 +114,51 @@ final readonly class AssignmentReader implements Contracts\AssignmentReader
             ->isDefined();
 
         return ! $isArchived && $this->isActive($assignment);
+    }
+
+    /**
+     * The ids of the assignments that stand in an inbox that was not archived, so their children still go on with them,
+     * read for all of them at once.
+     *
+     * @param  Collection<int, AgentAssignment>  $assignments  with their brief
+     * @return list<string>
+     */
+    public function openAmong(Collection $assignments): array
+    {
+        if ($assignments->isEmpty()) {
+            return [];
+        }
+
+        $inboxIds = $assignments->pluck('inbox_id')->unique()->values()->all();
+        $inboxes = $this->inboxes->findMany(InboxFilters::all()->only($inboxIds)->withMembers())->keyBy('id');
+
+        $children = Agent::query()->whereKey($assignments->pluck('child_id')->all());
+        $parentIds = $children->toBase()->pluck('parent_id', 'id');
+
+        return $assignments
+            ->filter(static fn (AgentAssignment $work): bool => $work->getRelation('message') instanceof Message)
+            ->filter(static fn (AgentAssignment $work): bool => $parentIds->get($work->child_id) === $work->parent_id)
+            ->filter(self::standsIn(?, $inboxes))
+            ->pluck('id')
+            ->values()
+            ->all();
+    }
+
+    /**
+     * Whether the inbox of the work is among the inboxes, was not archived and still has both agents.
+     *
+     * @param  AgentAssignment  $work
+     * @param  Collection<string, InboxContract>  $inboxes  by their id
+     * @return bool
+     */
+    private static function standsIn(AgentAssignment $work, Collection $inboxes): bool
+    {
+        $actorIds = [$work->parent_actor_id, $work->child_actor_id];
+
+        return Option::fromValue($inboxes->get($work->inbox_id))
+            ->filterNot(static fn (InboxContract $inbox): bool => $inbox->isArchived)
+            ->filter(static fn (InboxContract $inbox): bool => array_diff($actorIds, $inbox->memberActorIds()) === [])
+            ->isDefined();
     }
 
     /**

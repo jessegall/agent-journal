@@ -189,7 +189,7 @@ readonly subject: string | null,
 };
 export type ChatAgentBarData = {
 readonly restingLabel: string,
-readonly agent: ChatAgentData | null,
+readonly agentActorId: string | null,
 readonly workingLabel: string,
 readonly thinkingLabel: string,
 readonly waitingLabel: string,

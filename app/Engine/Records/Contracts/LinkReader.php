@@ -76,4 +76,13 @@ interface LinkReader
      * Whether a link joins the two records, either way round.
      */
     public function isLinked(RecordReference $one, RecordReference $different): bool;
+
+    /**
+     * The records each of these is linked to among the others, read at once: the texts of both ends, by either of them.
+     *
+     * @param  list<RecordReference>  $records
+     * @param  list<RecordReference>  $others
+     * @return array<string, list<string>>
+     */
+    public function linkedAmong(array $records, array $others): array;
 }

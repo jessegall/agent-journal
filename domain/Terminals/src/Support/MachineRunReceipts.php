@@ -13,6 +13,7 @@ use Domain\Terminals\Enums\MachinePreparationResult;
 use Domain\Terminals\Models\MachineAgent;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Resources\MachineResource;
+use Illuminate\Support\Collection;
 
 /**
  * Matches a worker's running and stopped launchers to its own reservations.
@@ -31,6 +32,12 @@ final readonly class MachineRunReceipts
     public function confirmStops(MachineResource $machine, MachineReadingData $reading): array
     {
         $stopped = $reading->stoppedRunIds();
+
+        // A machine reports every few seconds, mostly with nothing new.
+        if ($stopped === []) {
+            return [];
+        }
+
         $runs = MachineAgent::query()->onMachine($machine->id)->whereIn('run_id', $stopped)->get();
 
         foreach ($runs as $run) {
@@ -52,8 +59,11 @@ final readonly class MachineRunReceipts
         $running = $reading->runningRunIds();
         $onMachine = MachineAgent::query()->onMachine($machine->id);
 
-        $stillRunning = (clone $onMachine)->whereIn('run_id', $running)->whereNotNull('ended_at')
-            ->pluck('run_id');
+        $stillRunning = new Collection();
+
+        if ($running !== []) {
+            $stillRunning = (clone $onMachine)->whereIn('run_id', $running)->whereNotNull('ended_at')->pluck('run_id');
+        }
 
         $wanted = $onMachine->where('state', MachineAgentState::Stopping)->oldest('id')->limit(100)->pluck('run_id');
 
@@ -78,6 +88,10 @@ final readonly class MachineRunReceipts
     public function confirmReturns(MachineResource $machine, MachineReadingData $reading): void
     {
         $running = $reading->runningRunIds();
+
+        if ($running === []) {
+            return;
+        }
 
         $runs = MachineAgent::query()->onMachine($machine->id)->usingRoom()
             ->whereIn('run_id', $running)->whereNotNull('wait_reported_at')->get();
@@ -104,6 +118,10 @@ final readonly class MachineRunReceipts
      */
     public function preparationsOf(MachineResource $machine, MachineReadingData $reading): array
     {
+        if ($reading->preparations === []) {
+            return [];
+        }
+
         $reports = collect($reading->preparations)->keyBy(static fn (MachinePreparationData $data): string => strtolower($data->runId));
         $runs = MachineAgent::query()->onMachine($machine->id)->whereIn('run_id', $reports->keys()->all())->get();
 
