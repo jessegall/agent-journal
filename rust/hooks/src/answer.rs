@@ -482,7 +482,7 @@ fn milliseconds_now() -> u64 {
 }
 
 /// Lets the worker of PHP that has the agent know that a hook of it waits.
-fn signal_waiting(actor_id: &str) {
+pub fn signal_waiting(actor_id: &str) {
     let mut agents = TO_SIGNAL.lock().unwrap_or_else(PoisonError::into_inner);
     let is_on_its_way = !agents.is_empty();
 

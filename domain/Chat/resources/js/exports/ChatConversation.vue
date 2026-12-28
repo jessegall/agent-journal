@@ -10,7 +10,6 @@ import { useChatEntries } from "../composables/useChatEntries";
 import { useChatTurns } from "../composables/useChatTurns";
 import { useChatWriting } from "../composables/useChatWriting";
 import { useChildStates } from "../composables/useChildStates";
-import { useDraft } from "../composables/useDraft";
 import { useStartShow } from "../composables/useStartShow";
 import { isOthersMessage, type ChatEntry } from "../chatEntries";
 import { mayWriteInChat, quoteInChat } from "../chatWriting";
@@ -83,7 +82,7 @@ const writing = useChatWriting({
     onSend: () => emit("send"),
 });
 
-const { body: draftBody, isProcessing, send, sendUnsent, addFiles, takeReply, quoteText, saveChange } = writing;
+const { isProcessing, send, sendUnsent, addFiles, takeReply, quoteText, saveChange } = writing;
 const turns = useChatTurns({ props, list, text, writing });
 
 const {
@@ -133,7 +132,6 @@ provide(
 );
 
 provide(quoteInChat, quoteText);
-useDraft(() => props.conversation.key, draftBody);
 onMounted(openChat);
 
 // ----------[ Methods ]----------

@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace Domain\Automation\Tests\Jobs;
 
 use Domain\Automation\Commands\BeginCheck\BeginCheckCommand;
+use Domain\Automation\Commands\DeleteAutomation\DeleteAutomationCommand;
+use Domain\Automation\Commands\SwitchAutomation\SwitchAutomationCommand;
 use Domain\Automation\Data\CheckResultData;
+use Domain\Automation\Data\SwitchAutomationData;
 use Domain\Automation\Dto\BoundedCheck;
 use Domain\Automation\Enums\CheckStatus;
 use Domain\Automation\Jobs\PerformCheck;
@@ -85,6 +88,42 @@ final class PerformCheckTest extends EngineTestCase
 
         $this->assertSame($next->check_attempt->get(), $kept->check_attempt->get());
         $this->assertSame((string) $next->check_at->get(), (string) $kept->check_at->get());
+    }
+
+    public function test_a_check_that_was_switched_off_while_it_waited_runs_no_command(): void
+    {
+        $check = $this->dueCheck();
+        $attempt = $this->attemptOf($check);
+        $version = $this->stored($check->id)->version;
+
+        $this->dispatch(new SwitchAutomationCommand($check->id, SwitchAutomationData::new(false, $version)));
+
+        $this->app->instance(DeskCheckRunner::class, new DeskCheckRunner(
+            fn (): CheckResultData => $this->fail('The command ran.'),
+        ));
+
+        $this->perform($check, $attempt);
+
+        $this->assertTrue($this->stored($check->id)->check_attempt->isEmpty());
+    }
+
+    public function test_a_check_of_an_automation_that_was_deleted_meanwhile_ends_quietly(): void
+    {
+        $check = $this->dueCheck();
+        $attempt = $this->attemptOf($check);
+        $version = $this->stored($check->id)->edited_version;
+        $job = new PerformCheck($check->id, $attempt, $version);
+
+        $this->dispatch(new DeleteAutomationCommand($check->id));
+
+        $this->app->instance(DeskCheckRunner::class, new DeskCheckRunner(
+            fn (): CheckResultData => $this->fail('The command ran.'),
+        ));
+
+        $this->app->call([$job, 'handle']);
+        $job->failed();
+
+        $this->assertDatabaseEmpty('automations');
     }
 
     /**

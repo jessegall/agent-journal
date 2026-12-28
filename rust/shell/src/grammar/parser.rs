@@ -6,7 +6,7 @@ use crate::grammar::construct::{Construct, is_closer, starts_command};
 use crate::grammar::draft::Draft;
 use crate::grammar::node::{List, Node};
 use crate::lexing::{Operator, Token};
-use crate::{Limit, Reason, Redirect, Refusal, Value};
+use crate::{Argument, Limit, Reason, Redirect, Refusal, Value};
 
 /// A place between the tokens of a line that moves on while its commands are read.
 pub(super) struct Parser<'t, 'a> {
@@ -141,7 +141,11 @@ impl<'t, 'a> Parser<'t, 'a> {
         close(self)?;
         self.depth -= 1;
 
-        Ok(Node::Compound(list, self.redirects()?))
+        let redirects = self.redirects()?;
+        let values = redirects.iter().flat_map(Redirect::arguments).flat_map(Argument::substitutions);
+        let lists = values.map(|value| self.substitution(value)).collect::<Result<_, _>>()?;
+
+        Ok(Node::Compound(list, redirects, lists))
     }
 
     /// A program with its arguments and redirects, or the definition of a function.

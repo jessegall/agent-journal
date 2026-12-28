@@ -15,10 +15,15 @@ use App\Engine\Sessions\Dto\HookEvent;
 use App\Engine\Sessions\HookEventLog;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Contracts\ShellLineReader;
+use App\Engine\Shell\Events\LineSegmentsStopped;
+use App\Engine\Shell\Lines\Data\WrappedSegmentData;
+use App\Engine\Shell\Segments\ShellSegmentCache;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\Models\ActorFrame;
 use App\Engine\States\Models\ToolCard;
+use Carbon\CarbonImmutable;
 use Domain\Chat\Models\ChatMark;
+use Illuminate\Contracts\Encryption\StringEncrypter;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -162,6 +167,36 @@ final class HandleHookEventsTest extends EngineTestCase
         $this->assertSame($before + $finished, $this->toolUsesOf($run));
     }
 
+    public function test_the_report_of_a_line_that_came_right_behind_its_hook_is_recorded_once(): void
+    {
+        [$run, $other] = $this->openRuns();
+
+        $hook = array_find(self::hooksOf($run), static fn (array $hook): bool => $hook['tool_name'] === 'Bash');
+        $part = (string) Str::ulid();
+
+        $segments = [WrappedSegmentData::from([
+            'id' => $part,
+            'text' => $hook['tool_input']['command'],
+        ])];
+
+        $event = new HookEvent((string) Str::ulid(), $run->id, $hook, HookResponse::neutral(), segments: $segments);
+
+        $this->app->make(HookEventLog::class)->add($run->actor_id, $event);
+        $this->addReport($run, $part);
+
+        // One about a line of another agent says nothing.
+        $this->addReport($other, $part);
+        $this->recordEvents();
+
+        $this->assertSame(1, $this->dispatch(new HandleHookEventsCommand($other->actor_id)));
+        $this->assertNotRaised(LineSegmentsStopped::class);
+
+        $this->assertSame(2, $this->dispatch(new HandleHookEventsCommand($run->actor_id)));
+        $this->assertRaisedTimes(LineSegmentsStopped::class, 1);
+        $this->assertDatabaseEmpty('hook_events');
+        $this->assertFalse($this->app->make(ShellSegmentCache::class)->segment($part)->get()->isRunning());
+    }
+
     public function test_a_hook_of_a_run_that_is_gone_is_let_go_of(): void
     {
         [$run] = $this->openRuns();
@@ -172,6 +207,30 @@ final class HandleHookEventsTest extends EngineTestCase
         $this->assertSame(1, $this->dispatch(new HandleHookEventsCommand($run->actor_id)));
         $this->assertDatabaseEmpty('hook_events');
         $this->assertSame([], $this->callsOf($run));
+    }
+
+    /**
+     * Adds the report that a part of a shell line ran and ended well, behind the hooks of the run's agent.
+     */
+    #[WritesRecords('A report as the program in Rust keeps it (rust/hooks/src/line_report.rs).')]
+    private function addReport(DriverRun $run, string $segmentId): void
+    {
+        $now = CarbonImmutable::now();
+
+        $report = ['runs' => [[
+            'segment' => $segmentId,
+            'startedAt' => $now->getPreciseTimestamp() / 1_000_000 - 1,
+            'stoppedAt' => $now->getPreciseTimestamp() / 1_000_000,
+            'exitCode' => 0,
+        ]]];
+
+        DB::table('hook_events')->insert([
+            'hook_id' => (string) Str::ulid(),
+            'run_id' => $run->id,
+            'actor_id' => $run->actor_id,
+            'payload' => $this->app->make(StringEncrypter::class)->encryptString(json_encode(['report' => $report])),
+            'created_at' => $now,
+        ]);
     }
 
     /**

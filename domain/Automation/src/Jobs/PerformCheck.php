@@ -12,6 +12,7 @@ use Domain\Automation\Commands\CheckAutomationReach\CheckAutomationReachCommand;
 use Domain\Automation\Commands\FinishCheck\FinishCheckCommand;
 use Domain\Automation\Data\CheckResultData;
 use Domain\Automation\Dto\BoundedCheck;
+use Domain\Automation\Enums\AutomationStatus;
 use Domain\Automation\Enums\CheckStatus;
 use Domain\Automation\Models\Automation;
 use Domain\Automation\Support\CheckRunnerRegistry;
@@ -83,6 +84,10 @@ final class PerformCheck implements Job, ShouldBeUnique, ShouldQueue
         WorkAccess $access,
         CheckRunnerRegistry $runners,
     ): void {
+        if ($this->isGone()) {
+            return;
+        }
+
         $commands->dispatch(new BeginCheckCommand($this->automationId, $this->attempt));
 
         foreach (Automation::findById($this->automationId) as $automation) {
@@ -92,7 +97,7 @@ final class PerformCheck implements Job, ShouldBeUnique, ShouldQueue
 
             $result = CheckResultData::from(['status' => CheckStatus::Waiting]);
 
-            if ($automation->edited_version === $this->version && $automation->decision->permitsWork()) {
+            if ($this->isWanted($automation)) {
                 if ($access->allows($automation)) {
                     $result = $this->run($automation, $actors, $runners);
                 } else {
@@ -108,8 +113,34 @@ final class PerformCheck implements Job, ShouldBeUnique, ShouldQueue
                 $this->manual,
             );
 
-            $commands->dispatch($finish);
+            // It may have been deleted while its command ran.
+            if (! $this->isGone()) {
+                $commands->dispatch($finish);
+            }
         }
+    }
+
+    /**
+     * Whether the check may still run: on the automation as it was when it was reserved, and not once that was switched off,
+     * unless a user asks for it now.
+     */
+    private function isWanted(Automation $automation): bool
+    {
+        return ($this->manual || $automation->status->is(AutomationStatus::On))
+            && $automation->edited_version === $this->version
+            && $automation->decision->permitsWork();
+    }
+
+    /**
+     * Whether the automation was deleted since its check was started, which can change at any moment.
+     *
+     * @phpstan-impure
+     *
+     * @return bool
+     */
+    private function isGone(): bool
+    {
+        return Automation::findById($this->automationId)->isEmpty();
     }
 
     /**
@@ -117,6 +148,10 @@ final class PerformCheck implements Job, ShouldBeUnique, ShouldQueue
      */
     public function failed(): void
     {
+        if ($this->isGone()) {
+            return;
+        }
+
         $result = CheckResultData::from([
             'status' => CheckStatus::CouldNotRun,
             'reason' => __('automation.check.reason.cannot_start'),

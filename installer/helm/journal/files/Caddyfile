@@ -165,6 +165,21 @@
 		}
 	}
 
+	# The report of a shell line stands behind the hooks of its agent.
+	handle /shell-segments/line {
+		reverse_proxy hooks:54711 {
+			import forwarded
+			health_uri /up
+			health_interval 1s
+			health_timeout 2s
+			health_status 200
+			lb_try_duration 0s
+			transport http {
+				dial_timeout 2s
+			}
+		}
+	}
+
 	# The files an agent changed go to Rust too (rust/file-edits), which hands the lines that differ to the app.
 	handle /file-edits {
 		reverse_proxy file-edits:54712 {

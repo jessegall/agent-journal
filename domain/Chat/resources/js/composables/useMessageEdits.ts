@@ -72,6 +72,15 @@ export function useMessageEdits({ changeHref, entries, changeMessage, body, focu
         resume();
     }
 
+    /** Ends the edit without its words and without the draft it stood in for, as the reader goes to another chat. */
+    function dropEdit(): void {
+        if (editing.value === null) return;
+
+        editing.value = null;
+
+        resume();
+    }
+
     function saveEdit(entry: ChatMessageEntryData, body: string): void {
         const restore = (): void => changeMessage(entry.id, { text: entry.text, isEdited: entry.isEdited });
 
@@ -87,5 +96,5 @@ export function useMessageEdits({ changeHref, entries, changeMessage, body, focu
         });
     }
 
-    return { editingKey, isEditing, startEdit, editLast, saveChange, endEdit };
+    return { editingKey, isEditing, startEdit, editLast, saveChange, endEdit, dropEdit };
 }

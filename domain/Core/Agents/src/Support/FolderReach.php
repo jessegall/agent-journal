@@ -7,7 +7,6 @@ namespace Domain\Core\Agents\Support;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use App\Engine\Shell\Lines\Dto\CommandSegment;
 use App\Engine\Shell\Lines\Dto\ShellLine;
 use App\Engine\Shell\Lines\Enums\LineOutcome;
 use Closure;
@@ -114,7 +113,15 @@ final readonly class FolderReach
         $folders = LineFolderReader::read($resolved, $this->currentFolder);
 
         foreach ($resolved->segments as $index => $segment) {
-            $outside = [...$outside, ...$this->outsideIn($segment, $folders[$index], $isReadable)];
+            $words = PathWordReader::read($segment);
+            $outside = [...$outside, ...$this->outsideAmong($words, $folders[$index], $isReadable)];
+        }
+
+        // What stands after a group of commands opens before the group runs, in a folder the line stood in by then.
+        foreach (PathWordReader::targetsOf($resolved->compoundRedirects) as $target) {
+            foreach (array_unique([$this->currentFolder, ...$folders]) as $folder) {
+                $outside = [...$outside, ...$this->outsideAmong([$target], $folder, $isReadable)];
+            }
         }
 
         return array_values(array_unique($outside));
@@ -160,20 +167,20 @@ final readonly class FolderReach
     }
 
     /**
-     * The paths of one command outside the folder, as the line wrote them.
+     * The paths among the words of one command that lie outside the folder, as the line wrote them.
      *
-     * @param  CommandSegment  $segment
+     * @param  list<string>  $words
      * @param  string  $folder  the folder the command runs in
      * @param  Closure(string): bool  $isReadable
      * @return list<string>
      */
-    private function outsideIn(CommandSegment $segment, string $folder, Closure $isReadable): array
+    private function outsideAmong(array $words, string $folder, Closure $isReadable): array
     {
         $wholeFolder = $this->wholeOf($folder);
         $runsOutside = ! $this->mayReach($wholeFolder) && $isReadable($wholeFolder);
         $outside = [];
 
-        foreach (PathWordReader::read($segment) as $word) {
+        foreach ($words as $word) {
             foreach ($this->pathIn($word, $folder, $runsOutside) as $path) {
                 if (! $this->mayReach($path) && ! $isReadable($path)) {
                     $outside[] = $word;

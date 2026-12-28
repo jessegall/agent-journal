@@ -249,6 +249,35 @@ final class HeadlessScriptTest extends EngineTestCase
         $this->assertSame("ended\ntwo never starts\nnothing left\n", $result->output(), $result->errorOutput());
     }
 
+    public function test_a_launcher_that_is_stopped_ends_the_turn_it_runs_with_all_it_started(): void
+    {
+        $folder = sys_get_temp_dir().'/stopped-turn-'.Str::random(8);
+
+        $script = <<<'SH'
+            mkdir -p "$1/bundle/lib"
+            cp "$2/resources/terminal/lib/end-programs.sh" "$1/bundle/lib/"
+            JOURNAL_BUNDLE="$1/bundle"
+            . "$2/domain/Terminals/resources/terminal/lib/headless.sh"
+            sh -c 'sleep 60 & echo "$!" > "$1/child"; wait' - "$1" > /dev/null 2>&1 &
+            HEADLESS_TURN=$!
+            turn=$!
+            until [ -s "$1/child" ]; do :; done
+            end_headless_turn
+            wait "$turn" 2> /dev/null
+            kill -0 "$turn" 2> /dev/null || echo 'the turn ended'
+            kill -0 "$(cat "$1/child")" 2> /dev/null || echo 'what it started ended'
+            end_headless_turn && echo 'nothing left'
+            SH;
+
+        $result = Process::timeout(20)->run(['sh', '-c', $script, 'sh', $folder, base_path()]);
+
+        $this->assertSame(
+            "the turn ended\nwhat it started ended\nnothing left\n",
+            $result->output(),
+            $result->errorOutput(),
+        );
+    }
+
     /**
      * The turns the mock driver took, with why the child agent ended after them.
      *

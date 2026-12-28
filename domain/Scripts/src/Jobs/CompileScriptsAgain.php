@@ -20,7 +20,7 @@ use Domain\Scripts\Models\Script;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Collection;
 
 /**
  * Once the words the journal holds changed, compiles again, as its writer, each script whose words it no longer or again
@@ -108,7 +108,9 @@ final class CompileScriptsAgain implements ShouldQueue
      */
     private static function changedScripts(ScriptVocabulary $vocabulary): Collection
     {
-        return Script::query()->newestFirst()->get()->load('newestRevision')->filter(self::hasChanged(?, $vocabulary));
+        return Script::query()->with('newestRevision')->newestFirst()->inParts()
+            ->filter(self::hasChanged(?, $vocabulary))
+            ->collect();
     }
 
     /**

@@ -11,6 +11,7 @@ use Domain\Tasks\Commands\ChooseTaskProjects\ChooseTaskProjectsCommand;
 use Domain\Tasks\Commands\UndoTaskProjects\UndoTaskProjectsCommand;
 use Domain\Tasks\Data\ChooseTaskProjectsData;
 use Domain\Tasks\Enums\TaskPlace;
+use Domain\Tasks\Events\TaskUpdated;
 use Domain\Tasks\Exceptions\TaskRefused;
 use Domain\Tasks\Models\TaskProjectChoice;
 use Domain\Tasks\Tests\Support\SeedsOldTasks;
@@ -40,7 +41,14 @@ final class UndoTaskProjectsTest extends EngineTestCase
         );
         $this->assertSame($project->id, $task->refresh()->project_id->get());
 
+        $this->recordEvents();
         $this->dispatch($undo);
+
+        // The page of the project they leave counts its tasks again.
+        $this->assertRaised(
+            TaskUpdated::class,
+            static fn (TaskUpdated $updated): bool => $updated->projectIds === [$project->id],
+        );
 
         $this->assertTrue($task->refresh()->project_id->isEmpty());
         $this->assertSame(TaskPlace::Unknown, $task->place);

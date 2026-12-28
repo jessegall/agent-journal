@@ -14,6 +14,7 @@ use App\Engine\Options\Some;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\Dto\MessageCopy;
+use Domain\Core\Inboxes\InboxFilters;
 use Domain\JournalLinks\Commands\EndJournalLink\EndJournalLinkCommand;
 use Domain\JournalLinks\Commands\SyncRemoteMembers\SyncRemoteMembersCommand;
 use Domain\JournalLinks\Data\Contract\ChangeData;
@@ -24,6 +25,7 @@ use Domain\JournalLinks\Dto\LinkFile;
 use Domain\JournalLinks\Enums\LinkChangeType;
 use Domain\JournalLinks\Models\JournalLink;
 use Domain\JournalLinks\Models\LinkedMessage;
+use Domain\JournalLinks\Models\RemoteMember;
 use Domain\JournalLinks\Support\ChangeTypeFilter;
 use Domain\JournalLinks\Support\ExchangeWriter;
 use Domain\JournalLinks\Support\FileNameText;
@@ -90,7 +92,9 @@ final readonly class ReceiveExchangeHandler extends CommandHandler
     private function write(JournalLink $link, ChangeData $change): void
     {
         foreach (IncomingMessage::of($change) as $message) {
-            foreach ($link->memberWithRemoteId($message->writerId) as $writer) {
+            $writers = $link->memberWithRemoteId($message->writerId)->filter($this->isInChat($link, ?));
+
+            foreach ($writers as $writer) {
                 $this->current->actingAs(
                     $writer->actor_id,
                     fn (): MessageHeader => $this->send($link, $message),
@@ -107,6 +111,14 @@ final readonly class ReceiveExchangeHandler extends CommandHandler
     }
 
     /**
+     * Whether the member is still in the chat, as somebody here can take one out.
+     */
+    private function isInChat(JournalLink $link, RemoteMember $member): bool
+    {
+        return $this->inboxes->exists(InboxFilters::forActor($member)->only($link->inbox_id->get()));
+    }
+
+    /**
      * Sends the message in the chat, once for each version of its words, with its files. One that did not cross is
      * named in the text.
      */
@@ -114,7 +126,9 @@ final readonly class ReceiveExchangeHandler extends CommandHandler
     {
         $repliesTo = $message->repliesTo
             ->flatMap($link->messageWithSharedId(...))
-            ->map(static fn (LinkedMessage $original): string => $original->message_id);
+            ->map(static fn (LinkedMessage $original): string => $original->message_id)
+            // One that was deleted here meanwhile is answered by nothing any more.
+            ->filter(fn (string $originalId): bool => $this->inboxes->findMessageById($originalId)->isDefined());
 
         $key = hash('sha256', "{$link->id}:{$message->sharedId}");
 

@@ -182,8 +182,9 @@ final readonly class FindingReader
             ->selectRaw('(array_agg(id order by line, position))[1] as first_id')
             ->groupBy('path', 'folder')
             ->orderByRaw($order)
-            ->limit($limit)
-            ->get();
+            ->lazy(QueryLimit::MOST_RECORDS)
+            ->take($limit)
+            ->collect();
 
         $rules = $this->rulesIn($run, $filter, $files->pluck('path')->values()->all());
 

@@ -129,11 +129,7 @@ final readonly class SessionRunner implements Contracts\SessionRunner
     #[Override]
     public function request(Actor $agent, SessionSettings $settings, string $prompt, PromptDelivery $delivery): Option
     {
-        $collector = $this->collectTurn(new RequestedTurn($agent, $settings, $prompt, $delivery));
-
-        $this->recordUsageLimits($settings, $collector);
-
-        return $collector->turnReply();
+        return $this->collectTurn(new RequestedTurn($agent, $settings, $prompt, $delivery))->turnReply();
     }
 
     /**
@@ -194,8 +190,9 @@ final readonly class SessionRunner implements Contracts\SessionRunner
                 $this->runTurn($turn, $fallback->withInstructions($folder), $collector);
             }
         } finally {
-            // A turn that failed used its tokens all the same.
+            // A turn that failed used its tokens all the same, and often failed on a limit it reported.
             $this->recordUsage($turn->settings, $collector);
+            $this->recordUsageLimits($turn->settings, $collector);
         }
 
         return $collector;

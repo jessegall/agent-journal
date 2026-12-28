@@ -70,6 +70,11 @@ final readonly class AppServerMessage
 
     private const array TURN_STATUS = ['params', 'turn', 'status'];
 
+    /**
+     * Why a turn failed.
+     */
+    private const array TURN_ERROR = ['params', 'turn', 'error', 'message'];
+
     private const string COMPLETED_STATUS = 'completed';
 
     /**
@@ -186,6 +191,16 @@ final readonly class AppServerMessage
     public function threadId(): Option
     {
         return $this->line->text(...self::THREAD_ID);
+    }
+
+    /**
+     * Why the turn failed, in the words of the driver.
+     *
+     * @return Option<string>
+     */
+    public function turnError(): Option
+    {
+        return $this->line->text(...self::TURN_ERROR);
     }
 
     /**

@@ -40,17 +40,27 @@ final readonly class ShellSegmentTokenValidator implements SegmentOwnerReader
      */
     public function acceptsAll(array $segmentIds, #[SensitiveParameter] string $token): bool
     {
+        return $this->runs->findFirst(DriverRunFilters::byToken($token))
+            ->filter($this->acceptsRun($segmentIds, ?))
+            ->isDefined();
+    }
+
+    /**
+     * Whether the run brings the calls of the actors who run the segments: the agent's own, and those of its native agents.
+     *
+     * @param  list<string>  $segmentIds
+     * @param  DriverRunContract  $run
+     * @return bool
+     */
+    public function acceptsRun(array $segmentIds, DriverRunContract $run): bool
+    {
         $actorIds = $this->segments->actorsOf($segmentIds);
 
         if ($actorIds === [] || array_diff($segmentIds, array_keys($actorIds)) !== []) {
             return false;
         }
 
-        $callerIds = array_values(array_unique($actorIds));
-
-        return $this->runs->findFirst(DriverRunFilters::byToken($token))
-            ->filter(self::bringsCallsOf(?, $callerIds))
-            ->isDefined();
+        return self::bringsCallsOf($run, array_values(array_unique($actorIds)));
     }
 
     /**

@@ -66,16 +66,26 @@ final readonly class PathWordReader
     public static function read(CommandSegment $segment): array
     {
         $words = array_map(static fn (Argument $argument): Option => $argument->literal(), $segment->arguments);
-        $targets = array_map(
-            static fn (Redirect $redirect): Option => $redirect->target->literal(),
-            $segment->redirects,
-        );
         $carried = self::carriedCommandIn($segment, $words);
         $command = $carried->flatMap(static fn (int $index): Option => $words[$index])->orElse($segment->programName());
 
         $arguments = self::argumentsOf($words, $command, $carried);
 
-        return [...$arguments, ...self::literalsOf($targets)];
+        return [...$arguments, ...self::targetsOf($segment->redirects)];
+    }
+
+    /**
+     * The files the redirects name; one that is only known when the line runs is left out.
+     *
+     * @param  list<Redirect>  $redirects
+     * @return list<string>
+     */
+    public static function targetsOf(array $redirects): array
+    {
+        return self::literalsOf(array_map(
+            static fn (Redirect $redirect): Option => $redirect->target->literal(),
+            $redirects,
+        ));
     }
 
     /**

@@ -187,7 +187,7 @@ final readonly class ReplacedImageCleaner
     {
         $found = [];
 
-        foreach (DriverRun::query()->notEnded()->onImages($digests)->get() as $run) {
+        foreach (DriverRun::query()->notEnded()->onImages($digests)->inPartsById() as $run) {
             foreach ($run->driver_image as $image) {
                 $found[] = $image->imageDigest;
             }
@@ -206,7 +206,7 @@ final readonly class ReplacedImageCleaner
     {
         $found = [];
 
-        foreach (AgentSession::query()->onImages($digests)->get() as $session) {
+        foreach (AgentSession::query()->onImages($digests)->inPartsById() as $session) {
             foreach ($session->driver_image as $image) {
                 $found[] = $image->imageDigest;
             }

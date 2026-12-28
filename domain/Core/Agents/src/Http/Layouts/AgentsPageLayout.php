@@ -62,7 +62,7 @@ abstract class AgentsPageLayout extends ListPageLayout
     {
         $agents = $this->mainAgents()->withActivity($this->drivers->containerKeys());
 
-        return new ListQuery(Agent::query()->fromSub($agents, 'agents')->newestNumberFirst());
+        return new ListQuery(Agent::query()->fromSub($agents, 'agents')->with('account')->newestNumberFirst());
     }
 
     /**

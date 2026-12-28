@@ -57,6 +57,14 @@ final class FinishIntegrationChangeData extends CommandData
     }
 
     /**
+     * What is known of a change whose request was lost with its worker: nothing.
+     */
+    public static function ofLost(): self
+    {
+        return self::ofRefusal(ActionRefused::unreachable());
+    }
+
+    /**
      * What came of a change that got no answer the agent may read.
      */
     public static function ofRefusal(ActionRefused $refused): self

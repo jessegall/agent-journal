@@ -498,11 +498,13 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
      */
     private function siblingScripts(): Collection
     {
-        if (! $this->exists) {
-            return self::query()->get();
+        $others = self::query();
+
+        if ($this->exists) {
+            $others->whereKeyNot($this->id);
         }
 
-        return self::query()->whereKeyNot($this->id)->get();
+        return new Collection($others->inPartsById()->all());
     }
 
     /**

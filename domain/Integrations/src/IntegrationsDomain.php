@@ -106,6 +106,7 @@ use Domain\Integrations\Http\RepositoryRequestCard;
 use Domain\Integrations\Http\Setups\GithubSetupOption;
 use Domain\Integrations\Jobs\DeleteOldIntegrationChange;
 use Domain\Integrations\Jobs\FindServiceIcons;
+use Domain\Integrations\Jobs\FinishLostIntegrationChange;
 use Domain\Integrations\Jobs\NoteEndingKeys;
 use Domain\Integrations\Jobs\UpdateUseRequester;
 use Domain\Integrations\JournalLinks\SharedChatWorkSource;
@@ -281,6 +282,7 @@ use Override;
         IntegrationProposalCard::class,
         RepositoryRequestCard::class,
         DeleteOldIntegrationChange::class,
+        FinishLostIntegrationChange::class,
         IntegrationProposal::class,
         IntegrationCall::class,
         RepositoryRefusal::class,

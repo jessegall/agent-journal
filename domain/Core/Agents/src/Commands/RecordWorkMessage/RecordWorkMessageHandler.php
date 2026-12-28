@@ -52,7 +52,7 @@ final readonly class RecordWorkMessageHandler extends CommandHandler
         // The job, what the parent asks later, and words written while the work goes on never end it.
         $mayBeEnd = $command->words->type->isOneOf(WorkMessageType::Report, WorkMessageType::End);
 
-        if ($mayBeEnd && $agent->findParent()->isDefined()) {
+        if ($mayBeEnd) {
             yield new CloseReportedWork($agent->id);
         }
 

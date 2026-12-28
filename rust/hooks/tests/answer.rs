@@ -51,6 +51,32 @@ async fn a_tool_is_answered_from_the_card_and_waits_for_php(app: Application) ->
 
 #[ignore = "needs a Postgres"]
 #[laravel::test(app = common::at_postgres)]
+async fn the_report_of_a_line_stands_behind_the_hooks_of_its_agent(app: Application) -> laravel::Result<()> {
+    let php = php_answers();
+    let agent = Agent::open().await;
+    let report = json!({ "runs": [{ "segment": "01JSEGMENT", "startedAt": 1.5, "stoppedAt": 2.25, "exitCode": 0 }] });
+
+    agent.prepare(json!([]), false).await;
+    agent.send(&app, "PreToolUse", "one").await.assert_ok();
+    app.post("/shell-segments/line").token(&agent.token).json(report.clone()).await.assert_no_content();
+
+    let waiting = agent.waiting().await;
+
+    assert_eq!(waiting.len(), 2);
+    assert_eq!(waiting[1], json!({ "report": report }));
+    php.assert_nothing_sent();
+
+    // PHP says what is wrong with a report of another shape, or of a run that is not open.
+    app.post("/shell-segments/line").token(&agent.token).json(json!({ "runs": [{}] })).await.assert_ok();
+    app.post("/shell-segments/line").token("unknown").json(report).await.assert_ok();
+
+    assert_eq!(agent.waiting().await.len(), 2);
+
+    Ok(())
+}
+
+#[ignore = "needs a Postgres"]
+#[laravel::test(app = common::at_postgres)]
 async fn a_refusal_ends_with_the_code_that_stops_the_tool(app: Application) -> laravel::Result<()> {
     let agent = Agent::open().await;
 

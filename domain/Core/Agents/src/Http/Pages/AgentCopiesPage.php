@@ -54,7 +54,7 @@ final class AgentCopiesPage extends ListPageLayout
     #[Override]
     protected function query(): ListSource
     {
-        return new ListQuery(Agent::query()->withCopy()->largestCopyFirst());
+        return new ListQuery(Agent::query()->withCopy()->with('account')->largestCopyFirst());
     }
 
     /**

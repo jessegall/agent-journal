@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Search;
 
+use App\Engine\Domains\QueryLimit;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -42,13 +43,16 @@ final readonly class SearchMatchReader
     public function __construct(private string $words, private array $attributes) {}
 
     /**
-     * The relations to load with a record, each with only its parts that hold the words.
+     * The relations to load with this many records, each with only its parts that hold the words. The records share what
+     * one query may give, so the parts of many are fewer each.
      *
+     * @param  int  $records
      * @return array<string, Closure(Builder): mixed>
      */
-    public function loadedSections(): array
+    public function loadedSections(int $records): array
     {
         $literal = addcslashes($this->words, '%_\\');
+        $most = min(self::SECTION_LIMIT, intdiv(QueryLimit::MOST_RECORDS, max(1, $records)));
         $relations = [];
 
         foreach ($this->columnsByRelation() as $relation => $columns) {
@@ -58,7 +62,7 @@ final readonly class SearchMatchReader
                     $sections->getModel() instanceof SearchedPart,
                     static fn (Builder $parts) => $parts->orderByDesc('id'),
                 )
-                ->limit(self::SECTION_LIMIT);
+                ->limit($most);
         }
 
         return $relations;

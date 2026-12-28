@@ -13,8 +13,9 @@ use crate::{Argument, Dialect, Join, Limit, Outcome, Segment, ShellLine, ValueTy
 /// The folders of the programs of the machine itself; one of the same name elsewhere can be any program.
 const MACHINE_FOLDERS: [&str; 2] = ["/bin", "/usr/bin"];
 
-/// The expansions in which a line can hold a command that is not read out of it.
-const HIDING_EXPANSIONS: [&str; 2] = ["$((", "$["];
+/// The expansions in which a line can hold a command that is not read out of it. A shell leaves a backslash with a newline
+/// out, so what follows it belongs to the `$`.
+const HIDING_EXPANSIONS: [&str; 3] = ["$((", "$[", "$\\\n"];
 
 /// What can stand in a parameter such as `${FOLDER:-/tmp}` that starts a command, or has the shell read its value as one.
 const HIDING_IN_PARAMETER: [char; 7] = ['$', '`', '(', '@', '!', '[', '='];
@@ -26,7 +27,12 @@ pub(super) fn classify_line<'r>(rules: &'r Rules, line: &ShellLine<'_>, depth: u
         syntax_actions: syntax_actions_of(line),
     };
 
-    if HIDING_EXPANSIONS.iter().any(|expansion| line.source.contains(expansion)) || has_hiding_parameter(line.source) {
+    let hides_command =
+        HIDING_EXPANSIONS.iter().any(|expansion| line.source.contains(expansion)) || has_hiding_parameter(line.source);
+    // A file that is only known when the line runs, or that is a device, can be written as well.
+    let writes_unknown = line.compound_redirects.iter().any(|redirect| redirect_doubts(redirect).is_some());
+
+    if hides_command || writes_unknown {
         return classification.without_proof();
     }
 

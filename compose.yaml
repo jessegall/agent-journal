@@ -138,11 +138,12 @@ services:
             journal.role: Machine connections
         image: ${COMPOSE_PROJECT_NAME}-web
         restart: unless-stopped
-        command: [caddy, run, --config, /etc/caddy/ConnectCaddyfile, --adapter, caddyfile]
+        # The folder and not the one file: an update puts a new file in its place, which a mounted file never shows.
+        command: [caddy, run, --config, /etc/caddy/ConnectCaddyfile, --adapter, caddyfile, --watch]
         ports:
             - "${MACHINE_CONNECT_IPV4:-127.0.0.1}:54719:54719"
         volumes:
-            - ./.docker/web/ConnectCaddyfile:/etc/caddy/ConnectCaddyfile:ro
+            - ./.docker/web:/etc/caddy:ro
             - ./storage/connect-certificate:/connect:ro
         depends_on:
             - web
@@ -154,12 +155,12 @@ services:
             journal.role: Home network
         image: ${COMPOSE_PROJECT_NAME}-web
         restart: unless-stopped
-        command: [caddy, run, --config, /etc/caddy/NetworkCaddyfile, --adapter, caddyfile]
+        command: [caddy, run, --config, /etc/caddy/NetworkCaddyfile, --adapter, caddyfile, --watch]
         ports:
             - "${NETWORK_ADDRESS_IPV4:-127.0.0.1}:80:80"
             - "${NETWORK_ADDRESS_IPV4:-127.0.0.1}:443:443"
         volumes:
-            - ./.docker/web/NetworkCaddyfile:/etc/caddy/NetworkCaddyfile:ro
+            - ./.docker/web:/etc/caddy:ro
             - ./storage/network-address:/certificate:ro
             - ./storage/installation/updates/network:/network:ro
         depends_on:

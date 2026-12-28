@@ -178,6 +178,18 @@ final class FrontDoorTest extends EngineTestCase
 
     #[TestWith([self::CUSTOM_SERVER])]
     #[TestWith([self::CLUSTER])]
+    public function test_the_report_of_a_shell_line_goes_to_rust_and_never_straight_to_the_app(string $file): void
+    {
+        $settings = File::get(base_path($file));
+
+        $this->assertMatchesRegularExpression(
+            '/(reverse_proxy \/shell-segments\/line|handle \/shell-segments\/line \{\s+reverse_proxy) hooks:54711 \{/',
+            $settings,
+        );
+    }
+
+    #[TestWith([self::CUSTOM_SERVER])]
+    #[TestWith([self::CLUSTER])]
     public function test_the_files_an_agent_changed_go_to_rust_and_never_straight_to_the_app(string $file): void
     {
         $settings = File::get(base_path($file));

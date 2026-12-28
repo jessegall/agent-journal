@@ -7,11 +7,13 @@ namespace App\Engine\Sessions\Dto;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
+use App\Engine\Shell\Data\RecordShellSegmentRunsData;
 use App\Engine\Shell\Lines\Data\WrappedSegmentData;
 use App\Engine\Shell\Lines\Dto\ShellLine;
 
 /**
- * A hook that got its response and still has to be handled.
+ * A hook that got its response and still has to be handled, or the report of a shell line that ran since.
  */
 final readonly class HookEvent
 {
@@ -24,6 +26,7 @@ final readonly class HookEvent
      * @param  list<WrappedSegmentData>  $segments  the parts of its shell line that run in the wrapper
      * @param  Option<HookWait>  $wait  how long the agent waited for the response; none when that was counted already
      * @param  Option<ShellLine>  $line  its shell line as the program that answered it read it; none for a tool without one
+     * @param  Option<RecordShellSegmentRunsData>  $report  how the parts of a shell line ran; none for a hook
      */
     public function __construct(
         public string $hookId,
@@ -34,5 +37,22 @@ final readonly class HookEvent
         public array $segments = [],
         public Option $wait = new None(),
         public Option $line = new None(),
+        public Option $report = new None(),
     ) {}
+
+    /**
+     * The report of a shell line that ran, which waits behind the hooks of its agent.
+     */
+    public static function ofLineReport(string $hookId, string $runId, RecordShellSegmentRunsData $report): self
+    {
+        return new self($hookId, $runId, [], HookResponse::neutral(), report: new Some($report));
+    }
+
+    /**
+     * Whether it is a hook, and not the report of a shell line.
+     */
+    public function isHook(): bool
+    {
+        return $this->report->isEmpty();
+    }
 }

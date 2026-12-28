@@ -41,8 +41,7 @@ final class UnusedSnapshotCleaner implements ShouldQueue
 
         $named = PluginCheckRun::queryUnder(Plugin::query())
             ->whereIn('snapshot_folder', $old)
-            ->pluck('snapshot_folder')
-            ->all();
+            ->textsOf('snapshot_folder');
 
         $unused = array_values(array_diff($old, $named));
 

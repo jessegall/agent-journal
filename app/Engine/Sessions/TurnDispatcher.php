@@ -236,7 +236,8 @@ final class TurnDispatcher
         $running = count($this->workers);
         $taken = $this->queues->connection(TurnQueue::CONNECTION)->reservedSize();
 
-        $this->lostTurns = max($this->lostTurns, $taken - $running);
+        // No more are lost than are taken, as a claim that was cleared later is not there any more.
+        $this->lostTurns = min($taken, max($this->lostTurns, $taken - $running));
 
         return $running - ($taken - $this->lostTurns);
     }

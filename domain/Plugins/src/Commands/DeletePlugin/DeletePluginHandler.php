@@ -11,7 +11,6 @@ use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
 use Domain\Plugins\Jobs\DeleteCheckMemory;
 use Domain\Plugins\Jobs\DeletePluginFiles;
 use Domain\Plugins\Models\Plugin;
-use Domain\Plugins\Models\PluginCheckRun;
 use Domain\Plugins\Models\PluginRelease;
 use Domain\Plugins\Support\ReviewStopper;
 use Generator;
@@ -42,13 +41,13 @@ final readonly class DeletePluginHandler extends CommandHandler
         $digests = $plugin->releases()->get(['digest'])
             ->map(static fn (PluginRelease $release): string => $release->digest);
 
-        $runs = $plugin->checkRuns()->get(['id', 'snapshot_folder']);
-        $runIds = $runs->map(static fn (PluginCheckRun $run): string => $run->id);
-        $snapshots = $runs->pluck('snapshot_folder')->filter()->values()->all();
+        $foldersByRun = $plugin->checkRuns()->valuesByKey('snapshot_folder');
+        $runIds = array_map(strval(...), array_keys($foldersByRun->all()));
+        $snapshots = $foldersByRun->filter()->values()->all();
 
         $plugin->remove($actor);
 
-        yield new DeletePluginFiles($digests->values()->all(), $runIds->values()->all(), $snapshots);
+        yield new DeletePluginFiles($digests->values()->all(), $runIds, $snapshots);
 
         foreach ($projects as $projectId) {
             yield new DeleteCheckMemory($projectId);

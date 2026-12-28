@@ -7,6 +7,7 @@ mod digest;
 mod endings;
 mod given;
 pub mod hook;
+mod line_report;
 mod lint;
 mod pauses;
 mod places;
@@ -50,6 +51,7 @@ pub fn configure() -> ApplicationBuilder {
 /// The addresses the program answers at.
 fn routes(route: &mut Router) {
     route.post("/hooks/{provider}", answer::answer);
+    route.post("/shell-segments/line", line_report::keep);
     route.post("/read", read::read);
     route.post("/wrap", read::wrap);
 }

@@ -43,7 +43,10 @@ final class LineVariableResolver
     {
         $resolver = new self($line->source);
 
-        return $line->withSegments(array_map($resolver->resolveSegment(...), $line->segments));
+        $segments = array_map($resolver->resolveSegment(...), $line->segments);
+        $redirects = array_map($resolver->resolveRedirect(...), $line->compoundRedirects);
+
+        return $line->withSegments($segments)->withCompoundRedirects($redirects);
     }
 
     /**

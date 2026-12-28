@@ -175,6 +175,19 @@ print_wanted_words() {
     quote_words "$@"
 }
 
+# Ends what a run that is stopped from outside left behind: its turn, its processes and its commands. The commits of the
+# turn come home from another machine all the same.
+end_stopped_run() {
+    end_headless_turn
+    if [ "${JOURNAL_HEADLESS:-}" = yes ] && [ -n "${JOURNAL_MACHINE_RUN:-}" ]; then
+        return_machine_branch "$JOURNAL_MACHINE_RUN" || :
+    fi
+    end_left_processes "$1"
+    forget_run "$1"
+    end_commands_beside "$1"
+    end_chat_run
+}
+
 # Runs the driver until it ends. The web flag, blank for an agent that opens web pages, stays apart from the flags the
 # driver's file gets, as that one counts them:
 # run_driver <driver> <chat folder> <token> <model> <effort> <skip flag> <web flag> [the user's flags...]
@@ -211,8 +224,7 @@ run_driver() {
     enter_temporary_folder "$config"
     # Ctrl-C belongs to the driver; a closed terminal or a stop still ends the chat's run.
     trap ':' INT
-    trap 'end_left_processes "$config"; forget_run "$config"; end_commands_beside "$config"; end_chat_run; exit 129' \
-        HUP TERM
+    trap 'end_stopped_run "$config"; exit 129' HUP TERM
     if [ "${JOURNAL_HEADLESS:-}" = yes ]; then
         if [ -n "${JOURNAL_MACHINE_RUN:-}" ]; then
             : > "$JOURNAL_MACHINE_RUN/started"

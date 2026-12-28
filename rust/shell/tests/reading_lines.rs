@@ -45,7 +45,16 @@ const READING: [&str; 36] = [
 ];
 
 /// What looks the same and writes a file, starts a program or cannot be told.
-const UNPROVEN: [&str; 43] = [
+const UNPROVEN: [&str; 52] = [
+    "{ git log -3; } > \"$OUT\"",
+    "(cat a) >> ${TMPDIR:-/tmp}/x",
+    "{ ls; } > /dev/disk0",
+    "(ls) > \"$(rm a.txt; echo out)\"",
+    "{ cat a; } < <(rm -rf build)",
+    "{ cat; } <<EOF\n$(rm a.txt)\nEOF",
+    "echo 'a; rm x' | xargs -I{} /bin/sh -c 'echo {}'",
+    "echo 'a; rm x' | xargs -I{} command sh -c 'echo {}'",
+    "echo \"$\\\n(rm a.txt)\"",
     "git diff --output=changes.txt",
     "git log --ext-diff -p",
     "git grep -O less words",

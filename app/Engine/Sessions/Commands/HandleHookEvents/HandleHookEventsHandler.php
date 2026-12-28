@@ -11,6 +11,7 @@ use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\ShellCall;
 use App\Engine\Drivers\ToolUseReader;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Commands\RecordHookCalls\RecordHookCallsCommand;
 use App\Engine\Sessions\Contracts\CurrentRun;
@@ -19,9 +20,13 @@ use App\Engine\Sessions\Dto\ObservedHookCall;
 use App\Engine\Sessions\HookEventLog;
 use App\Engine\Sessions\Hours\HandledHookTimer;
 use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\Resources\DriverRunResource;
+use App\Engine\Shell\Commands\RecordShellSegmentRuns\RecordShellSegmentRunsCommand;
+use App\Engine\Shell\Data\RecordShellSegmentRunsData;
 use App\Engine\Shell\Lines\Data\WrappedSegmentData;
 use App\Engine\Shell\Lines\HookLineCache;
 use App\Engine\Shell\Segments\ShellSegmentCache;
+use App\Engine\Shell\Segments\ShellSegmentTokenValidator;
 use App\Engine\States\Commands\ListenHooks\ListenHooksCommand;
 use Generator;
 
@@ -41,15 +46,17 @@ final readonly class HandleHookEventsHandler extends CommandHandler
         private HandledHookTimer $timer,
         private HookLineCache $lines,
         private ShellSegmentCache $segments,
+        private ShellSegmentTokenValidator $reporters,
     ) {}
 
     /**
      * Gives the hooks of the first run that waits to the states of the actor, lets go of them, and has them recorded
-     * after the commit. A hook whose run is gone is only let go of.
+     * after the commit. The reports of its shell lines are recorded once the hooks of those lines are known. What came from
+     * a run that is gone is only let go of.
      *
      * @param  HandleHookEventsCommand  $command
      * @param  Actor  $actor
-     * @return Generator<int, RecordHookCallsCommand, mixed, int>
+     * @return Generator<int, RecordHookCallsCommand|RecordShellSegmentRunsCommand, mixed, int>
      */
     public function handle(HandleHookEventsCommand $command, Actor $actor): Generator
     {
@@ -62,12 +69,25 @@ final readonly class HandleHookEventsHandler extends CommandHandler
         $this->keepLines($events);
 
         // All of them came from one run.
-        $records = DriverRun::findById($events[0]->runId)->map($this->listen(?, $events));
+        $run = DriverRun::findById($events[0]->runId);
+        $hooks = array_values(array_filter($events, static fn (HookEvent $event): bool => $event->isHook()));
+        $records = new None();
+
+        if ($hooks !== []) {
+            $records = $run->map($this->listen(?, $hooks));
+        }
+
+        $reports = $run->map(fn (DriverRun $found): array => $this->reportsOf($found->asResource(), $events));
 
         $this->events->forget($events);
 
         foreach ($records as $record) {
             yield $record;
+        }
+
+        // After the commit, as this one can be done again and what a report says counts once.
+        foreach ($reports->getOrElse([]) as $report) {
+            yield new RecordShellSegmentRunsCommand($report);
         }
 
         return count($events);
@@ -93,6 +113,28 @@ final readonly class HandleHookEventsHandler extends CommandHandler
         $this->commands->dispatch(new ListenHooksCommand($run->actor_id, array_column($observed, 'call')));
 
         return new RecordHookCallsCommand($run->id, $observed);
+    }
+
+    /**
+     * The reports on the shell lines of the run, without one about a line of another.
+     *
+     * @param  DriverRunResource  $run
+     * @param  list<HookEvent>  $events
+     * @return list<RecordShellSegmentRunsData>
+     */
+    private function reportsOf(DriverRunResource $run, array $events): array
+    {
+        $reports = [];
+
+        foreach ($events as $event) {
+            foreach ($event->report as $report) {
+                if ($this->reporters->acceptsRun($report->segmentIds(), $run)) {
+                    $reports[] = $report;
+                }
+            }
+        }
+
+        return $reports;
     }
 
     /**

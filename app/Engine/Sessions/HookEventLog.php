@@ -12,6 +12,7 @@ use App\Engine\Sessions\Data\HookEventData;
 use App\Engine\Sessions\Dto\HookEvent;
 use App\Engine\Sessions\Dto\HookWait;
 use App\Engine\Sessions\Dto\WorkerShare;
+use App\Engine\Shell\Data\RecordShellSegmentRunsData;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Encryption\StringEncrypter;
 use Illuminate\Database\ConnectionInterface;
@@ -99,7 +100,8 @@ final readonly class HookEventLog
             ->limit($most)
             ->get()
             ->lazy()
-            ->map($this->eventIn(...));
+            ->map($this->eventIn(...))
+            ->filter(static fn (HookEvent $event): bool => $event->isHook());
     }
 
     /**
@@ -195,7 +197,15 @@ final readonly class HookEventLog
     private function eventIn(stdClass $record): HookEvent
     {
         $payload = $this->encrypter->decryptString($record->payload);
-        $stored = HookEventData::from(json_decode($payload, true, flags: JSON_THROW_ON_ERROR));
+        $values = json_decode($payload, true, flags: JSON_THROW_ON_ERROR);
+
+        if (isset($values['report'])) {
+            $runs = RecordShellSegmentRunsData::validateAndCreate($values['report']);
+
+            return HookEvent::ofLineReport($record->hook_id, $record->run_id, $runs);
+        }
+
+        $stored = HookEventData::from($values);
 
         return new HookEvent(
             $record->hook_id,

@@ -1,7 +1,7 @@
 //! What a program does that runs another one, such as `sudo`, `env`, `timeout` or `xargs`.
 
 use crate::classifying::assignment::{doubt_of, is_assignment};
-use crate::classifying::call::{Call, only_word};
+use crate::classifying::call::{Call, folder_and_name, only_word};
 use crate::classifying::rule::WrapperRule;
 use crate::classifying::words::{Word, Words, is_one_of};
 use crate::classifying::{ReadOnlyProof, SegmentClassification, Unresolved};
@@ -63,9 +63,7 @@ fn with_command<'r>(
     command: &[Word<'_>],
 ) -> SegmentClassification<'r> {
     let adds_arguments = rule.runs_echo_without_command;
-    let runs_shell = command.first().and_then(Option::as_deref).is_some_and(|program| is_one_of(program, &SHELLS));
-
-    if adds_arguments && runs_shell {
+    if adds_arguments && runs_shell(call, command) {
         return call.unknown(Unresolved::InterpretedSource);
     }
 
@@ -81,6 +79,19 @@ fn with_command<'r>(
     }
 
     own.with_children([ran])
+}
+
+/// Whether the command is a shell, also one named by its path or run by another program, as in `command sh`.
+fn runs_shell(call: &Call<'_, '_, '_>, command: &[Word<'_>]) -> bool {
+    let is_shell = |word: &Word<'_>| word.as_deref().is_some_and(|word| is_one_of(folder_and_name(word).1, &SHELLS));
+
+    let Some((Some(written), arguments)) = command.split_first() else {
+        return false;
+    };
+    let name = String::from_utf8_lossy(folder_and_name(written).1);
+
+    command.first().is_some_and(is_shell)
+        || (call.rules.wrapper_of(&name, arguments).is_some() && arguments.iter().any(is_shell))
 }
 
 /// Whether the command is a program that runs another one and names none, so the first argument that is added names it.

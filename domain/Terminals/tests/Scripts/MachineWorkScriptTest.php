@@ -47,6 +47,7 @@ final class MachineWorkScriptTest extends EngineTestCase
             export JOURNAL_TLS_PIN=test
             note_machine_process() { return 0; }
             install_machine_client() { return 0; }
+            install_missing_driver() { return 0; }
             prepare_machine_copy() { return 0; }
             admit_machine_start() { return 0; }
             start_on_machine "$2/offer" "$2" https://localhost || :

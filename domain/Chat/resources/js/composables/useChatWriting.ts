@@ -4,6 +4,7 @@ import type { ChatShowPage } from "@generated/types/chat";
 import type { ChatEntry } from "../chatEntries";
 import { useConversationHost } from "../conversationHost";
 import type { useChatEntries } from "./useChatEntries";
+import { useDraft } from "./useDraft";
 import { useMessageDraft } from "./useMessageDraft";
 import { useMessageEdits } from "./useMessageEdits";
 import { useMessageReactions } from "./useMessageReactions";
@@ -56,6 +57,14 @@ export function useChatWriting({ props, entries, changeMessage, hasReply, focus,
         body,
         focus,
         queue,
+    });
+
+    useDraft(() => props.conversation.key, {
+        body,
+        files,
+        replyingTo: draft.replyingTo,
+        isEditing: edits.isEditing,
+        dropEdit: edits.dropEdit,
     });
 
     const { react } = useMessageReactions(() => props.conversation, changeMessage, focus);

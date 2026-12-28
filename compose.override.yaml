@@ -231,6 +231,14 @@ services:
         volumes:
             - ${JOURNAL_SOURCE_FOLDER:-.}/.docker/web:/etc/caddy:ro
 
+    machine-connect:
+        volumes:
+            - ${JOURNAL_SOURCE_FOLDER:-.}/.docker/web:/etc/caddy:ro
+
+    network-door:
+        volumes:
+            - ${JOURNAL_SOURCE_FOLDER:-.}/.docker/web:/etc/caddy:ro
+
     # Development only: keeps the updates folder the way the host updater keeps an installation's, with the commit the
     # checkout points to as the newest version. Update now in the settings migrates the database and starts the
     # services again on that commit.

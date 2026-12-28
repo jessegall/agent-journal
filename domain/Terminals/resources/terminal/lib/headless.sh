@@ -275,6 +275,7 @@ run_headless_turn() {
     command -v setsid > /dev/null 2>&1 || set -m
     run_turn "$@" < "$config/prompt" > "$config/turn.jsonl" 2> "$config/turn.errors" &
     turn=$!
+    HEADLESS_TURN=$turn
     set +m
     rm -f -- "$JOURNAL_DISPLAY_FOLDER/interrupt"
     while kill -0 "$turn" 2> /dev/null; do
@@ -291,7 +292,16 @@ run_headless_turn() {
     done
     wait "$turn" 2> /dev/null
     status=$?
+    HEADLESS_TURN=
     [ -n "$stopped" ] || [ "$status" -eq 0 ]
+}
+
+# Ends the turn that runs with all it started, for a launcher that is stopped itself: its driver stands in a process group
+# of its own and would go on.
+end_headless_turn() {
+    [ -n "${HEADLESS_TURN:-}" ] || return 0
+    sh -c '. "$1" && end_tree "$2"' - "$JOURNAL_BUNDLE/lib/end-programs.sh" "$HEADLESS_TURN"
+    HEADLESS_TURN=
 }
 
 # Runs the driver in the place of this shell, as the first of a new process group: run_in_new_group <command...>

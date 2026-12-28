@@ -42,6 +42,11 @@ final readonly class StartedAgentConversationResolver implements PageResolver
      */
     private const int INBOX_LIMIT = 20;
 
+    /**
+     * How many of the newest messages with its parent the tab shows.
+     */
+    private const int MOST_MESSAGES = 200;
+
     public function __construct(
         private ChatRequest $chat,
         private StartedAgentRequest $child,
@@ -62,7 +67,7 @@ final readonly class StartedAgentConversationResolver implements PageResolver
     {
         $inbox = $this->chat->record();
         $agent = $this->child->record();
-        $filters = WorkMessageFilters::withChild($agent->id);
+        $filters = WorkMessageFilters::withChild($agent->id)->last(self::MOST_MESSAGES);
         $ids = $this->agents->findWorkMessages($filters, $this->contents)->keys()->values()->all();
 
         if ($ids === []) {

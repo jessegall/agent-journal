@@ -6,8 +6,8 @@ use crate::{Join, Redirect, Segment};
 pub(crate) enum Node<'a> {
     /// A program with its arguments, and the lists its substitutions run.
     Command(Box<Segment<'a>>, Vec<List<'a>>),
-    /// A subshell or a group with the redirects after it.
-    Compound(List<'a>, Vec<Redirect<'a>>),
+    /// A subshell or a group with the redirects after it, and the lists the substitutions in those run.
+    Compound(List<'a>, Vec<Redirect<'a>>, Vec<List<'a>>),
     /// Commands joined to each other.
     Joined(List<'a>),
     /// A construct that is not read, such as a loop.
@@ -49,7 +49,14 @@ impl<'a> List<'a> {
                         list.push_segments(Join::End, segments);
                     }
                 }
-                Node::Compound(list, _) | Node::Joined(list) => list.push_segments(join, segments),
+                Node::Compound(list, _, lists) => {
+                    list.push_segments(join, segments);
+
+                    for list in lists {
+                        list.push_segments(Join::End, segments);
+                    }
+                }
+                Node::Joined(list) => list.push_segments(join, segments),
                 Node::Unsupported => {}
             }
         }
@@ -64,9 +71,13 @@ impl<'a> List<'a> {
                         list.push_compound_redirects(redirects);
                     }
                 }
-                Node::Compound(list, own) => {
+                Node::Compound(list, own, lists) => {
                     redirects.extend_from_slice(own);
                     list.push_compound_redirects(redirects);
+
+                    for list in lists {
+                        list.push_compound_redirects(redirects);
+                    }
                 }
                 Node::Joined(list) => list.push_compound_redirects(redirects),
                 Node::Unsupported => {}
@@ -78,7 +89,8 @@ impl<'a> List<'a> {
     pub fn is_supported(&self) -> bool {
         self.nodes.iter().all(|(node, _)| match node {
             Node::Command(_, lists) => lists.iter().all(List::is_supported),
-            Node::Compound(list, _) | Node::Joined(list) => list.is_supported(),
+            Node::Compound(list, _, lists) => list.is_supported() && lists.iter().all(List::is_supported),
+            Node::Joined(list) => list.is_supported(),
             Node::Unsupported => false,
         })
     }

@@ -1,7 +1,7 @@
 //! The words of a line as a shell reads them: with the variables the line sets itself filled in, and with the folder each
 //! command runs in. The same as PHP finds (Domain\Core\Agents\Support\LineVariableResolver and LineFolderReader).
 
-use std::collections::HashMap;
+use std::collections::{BTreeSet, HashMap};
 
 use shell::{Argument, Segment, ShellLine, Value, ValueType};
 
@@ -38,7 +38,8 @@ struct Place {
     outside: Vec<String>,
 }
 
-/// The commands of the line, begun in the folder.
+/// The commands of the line, begun in the folder. What stands after a group of commands opens before the group runs, in a
+/// folder the line stood in by then: it comes as a command without a program in each of those.
 pub fn commands_of(line: &ShellLine<'_>, start: &str) -> Vec<Command> {
     let source = line.source.as_bytes();
     // The home folder and the current one are written the short way.
@@ -48,15 +49,28 @@ pub fn commands_of(line: &ShellLine<'_>, start: &str) -> Vec<Command> {
     let mut before: Option<&Segment<'_>> = None;
 
     let mut commands = Vec::with_capacity(line.segments.len());
+    let mut folders = vec![(0, start.to_owned())];
 
     for segment in &line.segments {
         place.follow_parentheses(source, before, segment);
+        folders.push((segment.span.start, place.folder.clone()));
 
         let command = Command { folder: place.folder.clone(), ..variables.resolve(segment) };
 
         place.follow(&command);
         commands.push(command);
         before = Some(segment);
+    }
+
+    for redirect in &line.compound_redirects {
+        let stood_in = folders.iter().filter(|(at, _)| *at < redirect.span.start).map(|(_, folder)| folder);
+        let stood_in: BTreeSet<_> = stood_in.collect();
+
+        commands.extend(stood_in.into_iter().map(|folder| Command {
+            targets: vec![variables.text_of(&redirect.target)],
+            folder: folder.clone(),
+            ..Command::default()
+        }));
     }
 
     commands

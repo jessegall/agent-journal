@@ -64,6 +64,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> sending()
  * @method static \App\Engine\Domains\ModelQuery<static> sendingInTime()
+ * @method static \App\Engine\Domains\ModelQuery<static> sendingTooLong()
  * @method static \App\Engine\Domains\ModelQuery<static> waiting()
  *
  * @mixin \Eloquent
@@ -339,6 +340,18 @@ final class IntegrationChange extends RootModel implements ActionableRecord, Rea
     protected function sendingInTime(Builder $query): void
     {
         $query->sending()->where('updated_at', '>', now()->subMinutes(self::SENDING_MINUTES));
+    }
+
+    /**
+     * Limits the query to the changes that were allowed so long ago that they are never sent any more, and still have no
+     * outcome.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function sendingTooLong(Builder $query): void
+    {
+        $query->sending()->where('updated_at', '<=', now()->subMinutes(self::SENDING_MINUTES));
     }
 
     /**

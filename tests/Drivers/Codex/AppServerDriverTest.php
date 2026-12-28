@@ -103,6 +103,21 @@ final class AppServerDriverTest extends EngineTestCase
         $this->assertSame([DriverOutputType::TurnFailed], $events->turnEnds);
     }
 
+    public function test_a_turn_that_failed_says_why_and_never_gives_its_last_words_as_the_reason(): void
+    {
+        $events = new EventRecorder();
+
+        $run = new AppServerDriver(FailedTurnRecording::endingWith('You are out of usage.'))->start(
+            new DriverStartOptions('01JACTORAAAAAAAAAAAAAAAAAA', Model::Luna, 'fake-cwd', 'unused'),
+            $events,
+        );
+
+        $run->send('Reply with exactly the word: apple', PromptDelivery::unfollowed());
+
+        $this->assertSame([DriverOutputType::TurnFailed], $events->turnEnds);
+        $this->assertSame('You are out of usage.', array_last($events->texts));
+    }
+
     public function test_the_subscription_of_the_account_its_limits_and_the_context_are_passed_on(): void
     {
         $events = new EventRecorder();

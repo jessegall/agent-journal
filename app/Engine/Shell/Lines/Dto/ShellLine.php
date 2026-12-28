@@ -53,6 +53,17 @@ final class ShellLine extends JournalDto
     }
 
     /**
+     * The line with these redirects after its subshells and groups.
+     *
+     * @param  list<Redirect>  $redirects
+     * @return self
+     */
+    public function withCompoundRedirects(array $redirects): self
+    {
+        return clone ($this, ['compoundRedirects' => $redirects]);
+    }
+
+    /**
      * The text of the line a segment covers.
      */
     public function textOf(CommandSegment $segment): string

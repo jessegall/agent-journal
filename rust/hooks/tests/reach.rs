@@ -84,6 +84,16 @@ fn refused(reads_outside: bool, sort: &str, input: Value) -> Vec<String> {
 }
 
 #[test]
+fn what_stands_after_a_group_of_commands_reaches_its_files_too() {
+    let rules = Rules::from_json(&fs::read_to_string(RULES).unwrap()).unwrap();
+
+    assert_eq!(paths_in(&rules, "{ echo x; } > /Users/other/file"), ["/Users/other/file"]);
+    assert_eq!(paths_in(&rules, "(true) > \"$(rm /Users/other/file)\""), ["/Users/other/file"]);
+    assert_eq!(paths_in(&rules, "OUT=/Users/other/file; { echo x; } >> $OUT"), ["/Users/other/file"]);
+    assert!(paths_in(&rules, "{ echo x; } > notes.txt").is_empty());
+}
+
+#[test]
 fn a_tool_that_reads_or_changes_files_reaches_the_files_it_names() {
     let inside = format!("{FOLDER}/app/a.php");
 

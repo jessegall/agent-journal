@@ -383,6 +383,8 @@ final class Task extends RootModel implements
      */
     public function forgetProject(): void
     {
+        $leftIds = $this->projectIds();
+
         $this->project_id->clear();
 
         $this->place = TaskPlace::Unknown;
@@ -390,7 +392,7 @@ final class Task extends RootModel implements
 
         unset($this->selectedProject);
 
-        $this->saveChange();
+        $this->saveChange($leftIds);
     }
 
     /**

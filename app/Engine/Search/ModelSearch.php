@@ -101,8 +101,9 @@ final readonly class ModelSearch
             }
         }
 
-        $sections = $matches->loadedSections();
+        $records = $found->limit($query->limit)->get();
+        $sections = $matches->loadedSections($records->count());
 
-        return $found->limit($query->limit)->get()->load($sections)->loadCount($sections);
+        return $records->load($sections)->loadCount($sections);
     }
 }

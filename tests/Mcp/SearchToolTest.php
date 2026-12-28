@@ -22,7 +22,10 @@ use Domain\Notifications\Tests\Support\SeedsNotifications;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Models\Task;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(SearchTool::class)]
@@ -129,6 +132,38 @@ final class SearchToolTest extends EngineTestCase
                 '"part":2',
             ])
             ->assertDontSee(['Hello.', 'Another socket.']);
+    }
+
+    #[WritesRecords('more messages with one common word than a test has time to send')]
+    public function test_a_common_word_finds_its_chats_however_many_messages_hold_it(): void
+    {
+        $actor = $this->actor();
+        $inboxIds = [];
+
+        foreach (range(1, 11) as $chat) {
+            $inboxIds[] = $this->openInbox("Talk {$chat}", [$actor])->id;
+
+            $this->domain(InboxesApi::class)->send($inboxIds[$chat - 1], 'The socket drops.');
+
+            $sent = (array) DB::table('messages')->where('inbox_id', $inboxIds[$chat - 1])->first();
+
+            DB::table('messages')->insert(array_map(static fn (int $number): array => [
+                ...$sent,
+                'id' => strtolower((string) Str::ulid()),
+                'number' => $number,
+                'send_key' => null,
+            ], range(1_001, 1_050)));
+        }
+
+        $response = JournalServer::tool(SearchTool::class, [
+            'words' => 'socket',
+            'type' => 'inbox',
+        ]);
+
+        $response->assertHasNoErrors()->assertSee(array_map(
+            static fn (string $inboxId): string => route('inboxes.show', $inboxId, absolute: false),
+            $inboxIds,
+        ));
     }
 
     public function test_a_chat_says_how_many_messages_hold_the_words_and_who_wrote_each(): void

@@ -40,6 +40,7 @@ use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
 use App\Engine\Sessions\Contracts\CurrentRun;
 use App\Engine\Sessions\Events\DriverRunEnded;
 use App\Engine\Sessions\Exceptions\TurnBrokenOff;
+use App\Engine\Sessions\Exceptions\TurnFailed;
 use App\Engine\Sessions\GitIdentityReader;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\SessionRunner;
@@ -52,6 +53,7 @@ use App\Engine\States\Enums\HookType;
 use App\Models\User;
 use Closure;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Illuminate\Support\Facades\File;
 use Override;
 use PHPUnit\Framework\Attributes\TestWith;
 use RuntimeException;
@@ -60,6 +62,7 @@ use Tests\Drivers\ContainerRecordedLauncher;
 use Tests\Drivers\CountedDelivery;
 use Tests\Drivers\SeenDocker;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\Dto\RecordedLine;
 use Tests\Support\RecordedDriver;
 use Tests\Support\WorkingLauncher;
 
@@ -209,6 +212,50 @@ final class SessionRunnerTest extends AgentContainerTestCase
         $this->assertSame(4, DriverRun::query()->sole()->context_percent->get());
         $this->assertSame('Max', $account->subscription->get());
         $this->assertSame(99, $account->usage_limits->toCollection()->sole()->usedPercent);
+    }
+
+    public function test_a_limit_the_driver_reports_in_a_turn_that_fails_is_kept_with_its_account(): void
+    {
+        $failing = $this->launcherAfter(self::failingRecording(), static fn (): null => null);
+
+        $this->app->instance(DriverLauncher::class, $failing);
+
+        $accountId = $this->accountId();
+        $folder = WorkingFolderReader::SCRATCH_FOLDER;
+        $settings = new SessionSettings(StreamJsonDriver::class, $accountId, Model::Haiku, Effort::Low, $folder, 'chat');
+        $prompt = 'Reply with exactly the word: apple';
+
+        $this->assertThrows(
+            fn () => $this->app->make(SessionRunner::class)
+                ->request($this->actor(), $settings, $prompt, PromptDelivery::unfollowed()),
+            TurnFailed::class,
+        );
+
+        $limits = Account::query()->findOrFail($accountId)->usage_limits;
+
+        $this->assertSame(99, $limits->toCollection()->sole()->usedPercent);
+    }
+
+    /**
+     * The recorded turn of Claude as it goes when the turn fails at its end.
+     */
+    private static function failingRecording(): RecordedDriver
+    {
+        $path = base_path('tests/Recordings/Drivers/claude-stream-json-effort-low.jsonl');
+        $lines = [];
+
+        foreach (File::lines($path)->filter() as $text) {
+            $entry = json_decode($text, true);
+            $message = json_decode($entry['line'], true);
+
+            if (data_get($message, 'type') === 'result') {
+                $entry['line'] = json_encode([...$message, 'is_error' => true]);
+            }
+
+            $lines[] = RecordedLine::ofJson(json_encode($entry));
+        }
+
+        return new RecordedDriver($lines);
     }
 
     #[TestWith([600_000, '600000'])]
