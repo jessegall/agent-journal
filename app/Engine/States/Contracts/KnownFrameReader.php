@@ -34,6 +34,17 @@ interface KnownFrameReader
     public function holdersOf(string $state, array $actorIds): array;
 
     /**
+     * The state of the class on the stack of each of the actors that has one, by the id of its actor.
+     *
+     * @template TState of ActorState
+     *
+     * @param  class-string<TState>  $state
+     * @param  list<string>  $actorIds
+     * @return array<string, TState>
+     */
+    public function heldBy(string $state, array $actorIds): array;
+
+    /**
      * The actors holding the state with any one of the given sets of values.
      *
      * @param  class-string<ActorState>  $state

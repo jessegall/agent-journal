@@ -45,6 +45,11 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  */
 final readonly class StartedAgentDataResolver implements PageResolver
 {
+    /**
+     * How many of the newest messages are looked at for the last words, as one that was deleted says nothing.
+     */
+    private const int NEWEST_MESSAGES = 5;
+
     public function __construct(
         private StartedAgentRequest $request,
         private AgentsApi $agents,
@@ -106,7 +111,7 @@ final readonly class StartedAgentDataResolver implements PageResolver
         $calls = $this->agents->findMany($filters, $this->calls->newest())->sole();
 
         $messages = $this->agents->findWorkMessages(
-            WorkMessageFilters::withChild($agent->id),
+            WorkMessageFilters::withChild($agent->id)->last(self::NEWEST_MESSAGES),
             $this->contents,
         );
 

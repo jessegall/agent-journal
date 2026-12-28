@@ -6,10 +6,9 @@ namespace Domain\Core\Inboxes\Models\Concerns\Api;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Attributes\Generated;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use Carbon\CarbonInterface;
 use Domain\Core\Inboxes\Data\CreateMessageData;
+use Domain\Core\Inboxes\Dto\MessageOrigin;
 use Domain\Core\Inboxes\Models\Message;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -106,15 +105,15 @@ trait InboxMessagesApi
      * @param  Actor  $actor
      * @param  Option<Message>  $repliesTo
      * @param  CreateMessageData  $data
-     * @param  Option<CarbonInterface>  $writtenAt  when it was written, for one that arrives later
+     * @param  MessageOrigin  $origin
      * @return Message
      */
     protected function createMessage(
         Actor $actor,
         Option $repliesTo,
         CreateMessageData $data,
-        Option $writtenAt = new None(),
+        MessageOrigin $origin = new MessageOrigin(),
     ): Message {
-        return Message::create($this, $actor, $repliesTo, $data, $writtenAt);
+        return Message::create($this, $actor, $repliesTo, $data, $origin);
     }
 }

@@ -1,5 +1,13 @@
-import { PageActionData, CreationFormData, Icon, IconStatus, MenuReferenceData, MenuData, ReaderFieldData, ReaderSettingData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, BadgeData, ReaderTitleExtensionData, RecordReaderData, ScrollListData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, BreadcrumbData } from '../core';
+import { PageActionData, CreationFormData, Icon, IconStatus, MenuReferenceData, MenuData, ReaderFieldData, ReaderSettingData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, BadgeData, ReaderTitleExtensionData, RecordReaderData, ScrollListData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, BreadcrumbData, ChainData } from '../core';
 export type ArchiveFilter = 'active' | 'archived';
+export type AwaitedReaderResource = {
+readonly id: string,
+readonly messageId: string,
+readonly inboxId: string,
+readonly actorId: string,
+readonly createdAt: string,
+readonly root: MessageResource | null,
+};
 export type CreateInboxData = {
 readonly label: string,
 };
@@ -158,6 +166,13 @@ readonly createdAt: string,
 readonly version: number,
 };
 export type MessageListFilter = 'all' | 'replies';
+export type MessageOrigin = {
+readonly workSubjects: string[],
+readonly chain: ChainData | null,
+readonly revision: number,
+readonly sendKey: string | null,
+readonly writtenAt: undefined | null,
+};
 export type MessageReactionData = {
 readonly reaction: Reaction,
 };
@@ -202,6 +217,7 @@ readonly requestsAnswer: boolean,
 readonly repliesByOthersCount: number | null,
 readonly awaitedReadersCount: number | null,
 readonly inboxMembers: InboxMemberResource[] | null,
+readonly pendingReaders: AwaitedReaderResource[] | null,
 readonly reactions: MessageReactionResource[] | null,
 readonly readers: MessageReaderResource[] | null,
 readonly receipts: MessageReceiptResource[] | null,

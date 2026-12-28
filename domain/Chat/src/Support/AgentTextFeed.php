@@ -112,7 +112,7 @@ final readonly class AgentTextFeed implements TurnTextReceiver
      */
     private function shownOf(WrittenTextData $written): WrittenTextData
     {
-        return $written->mapTexts($this->numbers->textOf(...));
+        return $written->mapTexts($this->numbers->textsOf(...));
     }
 
     /**

@@ -110,7 +110,7 @@ final readonly class OwnerLandingReader
         Closure $filter,
         Closure $itemsOf,
     ): ReaderSectionData {
-        $records = self::lastChangedOf($source, $filter);
+        $records = $source->lastChanged(self::LAST_CHANGED, $filter);
         $items = $itemsOf($records);
         $chatNames = $this->chatNamesOf($records, $ownerColumn);
         $lines = array_map(self::lineOf(...), $items, $chatNames);
@@ -119,34 +119,6 @@ final readonly class OwnerLandingReader
             'title' => __('core.list.owner_landing.last_changed'),
             'lines' => $lines,
         ]);
-    }
-
-    /**
-     * The records changed last.
-     *
-     * @template TRecord of object
-     *
-     * @param  ListSource<TRecord>  $source
-     * @param  Closure(Builder<covariant Model>): void  $filter
-     * @return list<TRecord&Model>
-     */
-    private static function lastChangedOf(ListSource $source, Closure $filter): array
-    {
-        $page = $source->paginate(self::LAST_CHANGED, static function (Builder $query) use ($filter): void {
-            $filter($query);
-
-            $query->reorder()->latest('updated_at')->latest('id');
-        });
-
-        $records = [];
-
-        foreach ($page->items() as $record) {
-            if ($record instanceof Model) {
-                $records[] = $record;
-            }
-        }
-
-        return $records;
     }
 
     /**

@@ -60,6 +60,21 @@ final readonly class ShellSegmentTokenValidator implements SegmentOwnerReader
     }
 
     /**
+     * Whether a segment is not known yet, while the token is of an open run: the report was quicker than the hook of the
+     * tool that runs the line.
+     *
+     * @param  list<string>  $segmentIds
+     * @param  string  $token
+     * @return bool
+     */
+    public function isTooEarly(array $segmentIds, #[SensitiveParameter] string $token): bool
+    {
+        $hasUnknown = array_any($segmentIds, fn (string $id): bool => $this->segments->actorOf($id)->isEmpty());
+
+        return $hasUnknown && $this->runs->exists(DriverRunFilters::byToken($token)->open());
+    }
+
+    /**
      * {@inheritDoc}
      */
     #[Override]

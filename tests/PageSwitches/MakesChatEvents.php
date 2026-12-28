@@ -25,9 +25,12 @@ use Domain\Chat\Data\CreateChatPinData;
 use Domain\Chat\Data\CreateDockItemData;
 use Domain\Chat\Data\UndockItemData;
 use Domain\Chat\Enums\ChatMarkType;
+use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
+use Domain\Core\Inboxes\Commands\DeleteMessage\DeleteMessageCommand;
 use Domain\Core\Inboxes\Commands\ReadMessage\ReadMessageCommand;
 use Domain\Core\Inboxes\Commands\UpdateMessage\UpdateMessageCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Data\UpdateMessageData;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\MessageFilters;
@@ -41,6 +44,7 @@ use Domain\Integrations\Data\RequestedRepositoryData;
 use Domain\Integrations\Dto\RepositoryAddress;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Generator;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Str;
 
 /**
@@ -91,6 +95,24 @@ trait MakesChatEvents
         $this->inboxes()->send($chatId, 'Go on with the next.');
 
         yield 'a user writes again';
+    }
+
+    /**
+     * A file that is sent in the chat and deleted with its message.
+     *
+     * @return Generator<int, string>
+     */
+    private function uploadEvents(PageEvent $event): Generator
+    {
+        $chatId = $this->chatOf($event);
+        $data = CreateMessageData::new('Look at this.', files: [UploadedFile::fake()->create('plan.txt', 1)]);
+        $message = $this->dispatch(new CreateMessageCommand($chatId, $data));
+
+        yield 'a user sends a file';
+
+        $this->dispatch(new DeleteMessageCommand($chatId, $message->id));
+
+        yield 'a user deletes it';
     }
 
     /**

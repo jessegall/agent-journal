@@ -15,7 +15,11 @@ use Illuminate\Contracts\Queue\ShouldQueue;
  */
 final readonly class TaskMentionLinker implements Job, ShouldQueue
 {
-    public function __construct(public string $taskId) {}
+    /**
+     * @param  string  $taskId
+     * @param  list<string>  $texts
+     */
+    public function __construct(public string $taskId, public array $texts) {}
 
     /**
      * Links the records; nothing for a task that is gone.
@@ -25,10 +29,8 @@ final readonly class TaskMentionLinker implements Job, ShouldQueue
         foreach (Task::findById($this->taskId) as $task) {
             $holder = RecordReference::to(Task::class, $task->id);
 
-            foreach ([$task->brief, $task->outcome] as $text) {
-                foreach ($text as $words) {
-                    $mentions->linkNamedIn($words, [$holder]);
-                }
+            foreach ($this->texts as $text) {
+                $mentions->linkNamedIn($text, [$holder]);
             }
         }
     }

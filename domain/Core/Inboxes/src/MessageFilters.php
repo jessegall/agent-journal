@@ -73,9 +73,7 @@ final readonly class MessageFilters extends ResourceFilters
      */
     public function waitingFor(Actor $actor): self
     {
-        return $this->unreadBy($actor)->where(
-            static fn (ModelQuery $query): ModelQuery => $query->writtenSinceJoinedBy($actor),
-        );
+        return $this->where(static fn (ModelQuery $query): ModelQuery => $query->awaitedBy($actor));
     }
 
     /**

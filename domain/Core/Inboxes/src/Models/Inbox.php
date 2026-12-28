@@ -40,6 +40,7 @@ use Domain\Core\Inboxes\Data\InboxListItemData;
 use Domain\Core\Inboxes\Data\InboxMemberRow;
 use Domain\Core\Inboxes\Data\InboxReaderData;
 use Domain\Core\Inboxes\Data\RenameInboxData;
+use Domain\Core\Inboxes\Dto\MessageOrigin;
 use Domain\Core\Inboxes\Enums\ColumnMatch;
 use Domain\Core\Inboxes\Enums\InboxAccess;
 use Domain\Core\Inboxes\Events\InboxArchived;
@@ -319,7 +320,11 @@ final class Inbox extends RootModel implements
     public function removeMember(Actor $actor): void
     {
         $this->assertMember($actor);
+
         $this->members()->forActor($actor)->delete();
+
+        new AwaitedReader()->newQuery()->forActor($actor)->where('inbox_id', $this->id)->delete();
+
         $this->raise(new InboxMemberRemoved($this->id, $actor->actorId()));
     }
 
@@ -378,15 +383,20 @@ final class Inbox extends RootModel implements
      * Adds the answer a run's final words gave to the message with the reply command, as a reply to it; a message the
      * actor already replied to in that run keeps that one reply, and the dropped answer is announced.
      */
-    public function addTaggedReply(Actor $actor, DriverRun $run, Message $target, CreateMessageData $data): Message
-    {
+    public function addTaggedReply(
+        Actor $actor,
+        DriverRun $run,
+        Message $target,
+        CreateMessageData $data,
+        MessageOrigin $origin = new MessageOrigin(),
+    ): Message {
         foreach ($target->firstRepliesOfRun($actor, $run) as $reply) {
             $this->raise(new TaggedReplyDropped($this->id, $target->id, $actor->actorId()));
 
             return $reply;
         }
 
-        return $this->addMessage($actor, Some::create($target), $data);
+        return $this->addMessage($actor, Some::create($target), $data, $origin);
     }
 
     /**
@@ -396,11 +406,17 @@ final class Inbox extends RootModel implements
      * @param  DriverRun  $run
      * @param  Option<Message>  $repliesTo
      * @param  CreateMessageData  $data
+     * @param  MessageOrigin  $origin
      * @return Message
      */
-    public function addTurnReply(Actor $actor, DriverRun $run, Option $repliesTo, CreateMessageData $data): Message
-    {
-        $message = $this->addMessage($actor, $repliesTo, $data);
+    public function addTurnReply(
+        Actor $actor,
+        DriverRun $run,
+        Option $repliesTo,
+        CreateMessageData $data,
+        MessageOrigin $origin = new MessageOrigin(),
+    ): Message {
+        $message = $this->addMessage($actor, $repliesTo, $data, $origin);
 
         $this->raise(new TurnReplyWritten($this->id, $run->origin(), $message->id));
 
@@ -414,14 +430,14 @@ final class Inbox extends RootModel implements
      * @param  Actor  $actor
      * @param  Option<Message>  $repliesTo
      * @param  CreateMessageData  $data
-     * @param  Option<CarbonInterface>  $shownAt  where it stands between the others; none for the end
+     * @param  MessageOrigin  $origin
      * @return Message
      */
     public function addMessage(
         Actor $actor,
         Option $repliesTo,
         CreateMessageData $data,
-        Option $shownAt = new None(),
+        MessageOrigin $origin = new MessageOrigin(),
     ): Message {
         $uploads = [];
 
@@ -429,7 +445,7 @@ final class Inbox extends RootModel implements
             $uploads[] = $this->createUpload($actor, $upload);
         }
 
-        $message = $this->createMessage($actor, $repliesTo, $data, $shownAt);
+        $message = $this->createMessage($actor, $repliesTo, $data, $origin);
 
         foreach ($uploads as $upload) {
             $upload->assignMessage($message);

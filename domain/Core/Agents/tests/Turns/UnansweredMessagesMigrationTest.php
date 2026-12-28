@@ -75,7 +75,7 @@ final class UnansweredMessagesMigrationTest extends EngineTestCase
 
         $migration->up();
 
-        $waiting = $inboxes->findMessages(MessageFilters::inInbox($inboxId)->waitingFor($agent));
+        $waiting = $inboxes->findMessages(MessageFilters::inInbox($inboxId)->unreadBy($agent));
 
         $this->assertSame($isStuck ? $askedIds : [], $waiting->pluck('id')->sort()->values()->all());
         $this->assertSame($isStuck, DriverRun::query()->findOrFail($runId)->is_to_go_on);

@@ -17,7 +17,6 @@ use App\Engine\Domains\Contracts\ApiRecordProvider;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use App\Engine\Search\Contracts\SearchedPart;
 use App\Engine\Search\Dto\SearchPart;
@@ -27,6 +26,7 @@ use Carbon\CarbonInterface;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Data\MessageReactionData;
 use Domain\Core\Inboxes\Data\UpdateMessageData;
+use Domain\Core\Inboxes\Dto\MessageOrigin;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\Events\MessageCreated;
 use Domain\Core\Inboxes\Events\MessageDeleted;
@@ -71,6 +71,8 @@ use Override;
  * @property array<array-key, mixed>|null $work_subjects
  * @property-read Collection<int, InboxMember> $inboxMembers
  * @property-read int|null $inbox_members_count
+ * @property-read Collection<int, AwaitedReader> $pendingReaders
+ * @property-read int|null $pending_readers_count
  * @property-read Collection<int, MessageReaction> $reactions
  * @property-read int|null $reactions_count
  * @property-read Collection<int, MessageReader> $readers
@@ -88,6 +90,7 @@ use Override;
  *
  * @method static \App\Engine\Domains\ModelQuery<static> addressedTo(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> answering(string $messageId)
+ * @method static \App\Engine\Domains\ModelQuery<static> awaitedBy(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> causedAndReadSince(\App\Engine\Actors\Contracts\Actor $actor, \Carbon\CarbonInterface $since)
  * @method static \App\Engine\Domains\ModelQuery<static> changedSince(\Carbon\CarbonInterface $time)
  * @method static \App\Engine\Domains\ModelQuery<static> closingMessageOf(string $column)
@@ -122,7 +125,6 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> writtenByOthersThan(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> writtenFrom(\Carbon\CarbonInterface $start)
  * @method static \App\Engine\Domains\ModelQuery<static> writtenSince(\Carbon\CarbonInterface $since)
- * @method static \App\Engine\Domains\ModelQuery<static> writtenSinceJoinedBy(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> writtenWith(string $actorId, string $text)
  *
  * @mixin \Eloquent
@@ -180,7 +182,7 @@ final class Message extends ChildModel implements ApiRecordProvider, SearchedPar
      * @param  Actor  $actor
      * @param  Option<Message>  $repliesTo
      * @param  CreateMessageData  $data
-     * @param  Option<CarbonInterface>  $writtenAt  when it was written, for one that arrives later
+     * @param  MessageOrigin  $origin
      * @return self
      */
     public static function create(
@@ -188,7 +190,7 @@ final class Message extends ChildModel implements ApiRecordProvider, SearchedPar
         Actor $actor,
         Option $repliesTo,
         CreateMessageData $data,
-        Option $writtenAt = new None(),
+        MessageOrigin $origin = new MessageOrigin(),
     ): self {
         $message = new self();
 
@@ -199,11 +201,24 @@ final class Message extends ChildModel implements ApiRecordProvider, SearchedPar
 
         $message->fillFromData($data);
 
-        foreach ($writtenAt as $moment) {
+        $message->chain = $origin->chain;
+
+        if ($origin->workSubjects !== []) {
+            $message->work_subjects = $origin->workSubjects;
+        }
+
+        foreach ($origin->sendKey as $key) {
+            $message->send_key = $key;
+            $message->send_revision = $origin->revision;
+        }
+
+        foreach ($origin->writtenAt as $moment) {
             $message->created_at = Carbon::instance($moment);
         }
 
         $message->save();
+
+        $message->awaitReaders($inbox->memberActorIds());
 
         $writerId = $actor->actorId();
         $repliesToMessageId = $repliesTo->map(self::idOf(...));
@@ -236,9 +251,15 @@ final class Message extends ChildModel implements ApiRecordProvider, SearchedPar
             $this->readers()->delete();
         }
 
+        $isNewVersion = $this->isDirty('version');
+
         $this->save();
 
         $memberActorIds = $this->root->memberActorIds();
+
+        if ($isNewVersion) {
+            $this->awaitReaders($memberActorIds);
+        }
 
         $this->raise(new MessageUpdated($this->inbox_id, $this->id, $this->actor_id, $memberActorIds));
     }
@@ -262,44 +283,6 @@ final class Message extends ChildModel implements ApiRecordProvider, SearchedPar
         $memberActorIds = $this->root->memberActorIds();
 
         $this->raise(new MessageGrown($this->inbox_id, $this->id, $this->actor_id, $memberActorIds));
-    }
-
-    /**
-     * Names the message by the key its browser gave it, at the version it was written in.
-     */
-    public function keepSendKey(string $key, int $revision): void
-    {
-        $this->send_key = $key;
-        $this->send_revision = $revision;
-
-        $this->save();
-    }
-
-    /**
-     * Keeps what led to the message, for one the journal or an agent wrote because of an automation.
-     */
-    public function keepChain(ChainData $chain): void
-    {
-        $this->chain = new Some($chain);
-
-        $this->save();
-    }
-
-    /**
-     * Keeps what its writer worked for, so whoever gets the message works for that too;
-     * nothing for a user, who works in no turn.
-     *
-     * @param  list<string>  $subjects
-     */
-    public function keepWork(array $subjects): void
-    {
-        if ($subjects === []) {
-            return;
-        }
-
-        $this->work_subjects = $subjects;
-
-        $this->save();
     }
 
     /**
@@ -358,6 +341,8 @@ final class Message extends ChildModel implements ApiRecordProvider, SearchedPar
 
         $this->createReader($actor);
 
+        $this->pendingReaders()->forActor($actor)->delete();
+
         $viewerIds = new PageViewerReader()->idsAmong([$this->actor_id, $actor->actorId()]);
 
         $this->raise($this->readEventOf($actor, $viewerIds));
@@ -395,6 +380,8 @@ final class Message extends ChildModel implements ApiRecordProvider, SearchedPar
 
         new MessageReader()->newQuery()->fillAndInsert($readers);
 
+        new AwaitedReader()->newQuery()->forActor($actor)->whereIn('message_id', $messages->modelKeys())->delete();
+
         new MessageReceipt()->newQuery()->fillAndInsertOrIgnore($receipts);
     }
 
@@ -408,6 +395,9 @@ final class Message extends ChildModel implements ApiRecordProvider, SearchedPar
         }
 
         $this->readingsBy($actor)->delete();
+
+        $this->awaitReaders([$actor->actorId()]);
+
         $this->touch();
 
         $viewerIds = new PageViewerReader()->idsAmong([$this->actor_id, $actor->actorId()]);
@@ -507,6 +497,16 @@ final class Message extends ChildModel implements ApiRecordProvider, SearchedPar
     public function readers(): HasMany
     {
         return $this->hasMany(MessageReader::class);
+    }
+
+    /**
+     * The members who still have to read the message.
+     *
+     * @return HasMany<AwaitedReader, $this>
+     */
+    public function pendingReaders(): HasMany
+    {
+        return $this->hasMany(AwaitedReader::class);
     }
 
     /**
@@ -701,6 +701,30 @@ final class Message extends ChildModel implements ApiRecordProvider, SearchedPar
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * Notes which of the actors still have to read the message: the members who were there when it was written, but for its
+     * writer.
+     *
+     * @param  list<string>  $actorIds
+     */
+    private function awaitReaders(array $actorIds): void
+    {
+        $awaited = $this->root->members
+            ->whereIn('actor_id', array_diff($actorIds, [$this->actor_id]))
+            ->filter($this->isWrittenSinceJoinedBy(...));
+
+        AwaitedReader::createFor($this, $awaited->pluck('actor_id')->values()->all());
+    }
+
+    /**
+     * Whether the member was in the inbox when the message was written.
+     */
+    private function isWrittenSinceJoinedBy(InboxMember $member): bool
+    {
+        // A message keeps whole seconds, so one sent in the second of the joining counts as sent after it.
+        return $member->created_at->startOfSecond()->lessThanOrEqualTo($this->created_at);
+    }
 
     /**
      * That the actor read the message for the first time.
@@ -1108,21 +1132,15 @@ final class Message extends ChildModel implements ApiRecordProvider, SearchedPar
     }
 
     /**
-     * Keeps the messages written in an inbox since the actor joined it.
+     * Limits the query to the messages that wait for the actor: unread, and written since it joined their inbox.
      *
      * @param  Builder<self>  $query
      * @param  Actor  $actor
      */
     #[Scope]
-    protected function writtenSinceJoinedBy(Builder $query, Actor $actor): void
+    protected function awaitedBy(Builder $query, Actor $actor): void
     {
-        $memberships = $query->getQuery()->getConnection()->table('inbox_members')
-            ->whereColumn('inbox_members.inbox_id', 'messages.inbox_id')
-            ->where('inbox_members.actor_id', $actor->actorId())
-            // A message keeps whole seconds, so one sent in the second of the joining counts as sent after it.
-            ->whereRaw("date_trunc('second', inbox_members.created_at) <= messages.created_at");
-
-        $query->whereExists($memberships);
+        $query->whereIn('id', new AwaitedReader()->newQuery()->forActor($actor)->select('message_id'));
     }
 
     /**

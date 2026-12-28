@@ -26,13 +26,13 @@ final class InboxesApiTest extends EngineTestCase
     /**
      * The queries of one message in a chat of a user alone.
      */
-    private const int QUERIES_ALONE = 10;
+    private const int QUERIES_ALONE = 9;
 
     /**
      * The queries of one message to an agent, with the card for its next tool, and without the
      * reply and the links the workers make afterwards.
      */
-    private const int QUERIES_WITH_AGENT = 33;
+    private const int QUERIES_WITH_AGENT = 32;
 
     /**
      * The queries of the search for the records one message names, which a worker makes.

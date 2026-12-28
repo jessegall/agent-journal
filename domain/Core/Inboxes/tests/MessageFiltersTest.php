@@ -278,6 +278,38 @@ final class MessageFiltersTest extends EngineTestCase
         $this->assertSame([$second->id], $inboxes->findMessages($filters, new MessageHeaders())->keys()->all());
     }
 
+    public function test_a_message_waits_again_once_it_is_changed_or_made_unread_and_no_more_for_one_who_left(): void
+    {
+        $inboxes = $this->domain(InboxesApi::class);
+        $agent = $this->newActor();
+        $inbox = $this->inboxWith($this->actor(), $agent);
+        $message = $inboxes->send($inbox->id, 'First');
+        $filters = MessageFilters::inInbox($inbox->id)->waitingFor($agent);
+        $read = fn (int $version) => $this->asActor(
+            $agent,
+            static fn () => $inboxes->read($inbox->id, [$message->id => $version]),
+        );
+
+        $read($message->version);
+
+        $this->assertFalse($inboxes->messageExists($filters));
+
+        $this->asActor($agent, fn () => $this->dispatch(new RemoveMessageReaderCommand($inbox->id, $message->id)));
+
+        $this->assertTrue($inboxes->messageExists($filters));
+
+        $read($message->version);
+
+        $this->dispatch(new UpdateMessageCommand($inbox->id, $message->id, UpdateMessageData::new('Second')));
+
+        $this->assertTrue($inboxes->messageExists($filters));
+
+        $inboxes->removeMember($inbox->id, $agent->actorId());
+
+        $this->assertFalse($inboxes->messageExists($filters));
+        $this->assertDatabaseCount('awaited_readers', 0);
+    }
+
     public function test_the_newest_message_an_actor_has_seen_comes_once_for_each_inbox_it_is_in(): void
     {
         $inboxes = $this->domain(InboxesApi::class);

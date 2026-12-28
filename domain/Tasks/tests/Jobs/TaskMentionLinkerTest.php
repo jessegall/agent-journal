@@ -10,9 +10,13 @@ use App\Engine\Records\RecordReference;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
+use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
+use Domain\Tasks\Data\UpdateTaskData;
+use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Jobs\TaskMentionLinker;
 use Domain\Tasks\Models\Task;
+use Illuminate\Support\Facades\Queue;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
@@ -35,6 +39,26 @@ final class TaskMentionLinkerTest extends EngineTestCase
 
         $this->assertSame([], $links->subjectsOf($chat));
         $this->assertTrue($links->isLinked($chat, $task));
+    }
+
+    public function test_only_words_the_task_did_not_have_yet_are_searched_for_names(): void
+    {
+        $this->chat();
+
+        $task = $this->taskThat('Report to Harbour planning.');
+
+        Queue::fake([TaskMentionLinker::class]);
+
+        $this->dispatch(new UpdateTaskCommand($task->id, UpdateTaskData::fromTaskStatus(TaskStatus::Started)));
+
+        Queue::assertNothingPushed();
+
+        $done = UpdateTaskData::new(status: TaskStatus::Completed, outcome: 'Reported.');
+
+        $this->dispatch(new UpdateTaskCommand($task->id, $done));
+
+        Queue::assertPushedTimes(TaskMentionLinker::class, 1);
+        Queue::assertPushed(static fn (TaskMentionLinker $job): bool => $job->texts === ['Reported.']);
     }
 
     public function test_the_links_made_before_are_turned_and_a_chat_opened_about_a_task_stays_about_it(): void

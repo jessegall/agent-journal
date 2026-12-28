@@ -74,10 +74,7 @@ final class IndexMessagesTool extends IndexTool
     {
         $actor = $this->current->actor();
 
-        return Message::queryUnder(Inbox::query())
-            ->inInboxOf($actor)
-            ->unreadBy($actor)
-            ->writtenSinceJoinedBy($actor);
+        return Message::queryUnder(Inbox::query())->inInboxOf($actor)->awaitedBy($actor);
     }
 
     /**

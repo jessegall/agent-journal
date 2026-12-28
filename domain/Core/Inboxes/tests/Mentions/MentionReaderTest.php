@@ -124,6 +124,24 @@ final class MentionReaderTest extends EngineTestCase
         $this->compareNames([$bookmark], 'Read the bookmark harbour opening notes');
     }
 
+    public function test_a_long_text_still_names_a_record_and_is_held_against_the_names_it_shares_words_with_alone(): void
+    {
+        $this->actor();
+
+        $bookmark = $this->bookmark('Harbour opening notes');
+        $short = $this->bookmark('Map');
+
+        $this->bookmark('Rules for the ferry');
+
+        $text = str_repeat('We looked at the wall and painted it again. ', 30);
+
+        $this->compareNames([$bookmark, $short], "{$text} Read the harbour opening notes and the bookmark Map.");
+
+        $kept = Bookmark::query()->resemblingWordsOfLongText('title', 'read the harbour opening notes and the map', 9);
+
+        $this->assertEqualsCanonicalizing(['Harbour opening notes', 'Map'], $kept->pluck('title')->all());
+    }
+
     public function test_the_names_of_every_kind_of_record_are_asked_for_in_one_query(): void
     {
         $this->actor();

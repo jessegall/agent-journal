@@ -27,7 +27,7 @@ use Domain\Chat\Http\Menus\FileMenu;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\UploadContract;
 use Domain\Core\Inboxes\Enums\FileFilter;
-use Domain\Core\Inboxes\Events\MessageEvent;
+use Domain\Core\Inboxes\Events\UploadEvent;
 use Domain\Core\Inboxes\UploadFilters;
 use Illuminate\Support\Number;
 use Override;
@@ -85,7 +85,7 @@ abstract class FilesPageLayout extends ListPageLayout
     #[Override]
     final protected function resultReloadSignals(): array
     {
-        return [MessageEvent::class];
+        return [UploadEvent::class];
     }
 
     /**

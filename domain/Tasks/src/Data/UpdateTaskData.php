@@ -53,4 +53,17 @@ final class UpdateTaskData extends CommandData
     {
         return self::new(status: $status);
     }
+
+    /**
+     * The brief and the outcome given here, but for one that is among the texts.
+     *
+     * @param  list<string>  $texts
+     * @return list<string>
+     */
+    public function textsBeside(array $texts): array
+    {
+        $given = array_filter([$this->brief, $this->outcome], is_string(...));
+
+        return array_values(array_diff($given, $texts));
+    }
 }

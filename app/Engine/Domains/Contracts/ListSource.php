@@ -29,6 +29,16 @@ interface ListSource
     public function paginate(int $size, callable $filter): LengthAwarePaginator;
 
     /**
+     * The records the filter leaves that changed last, at most this many, the last first; empty where the source cannot
+     * say.
+     *
+     * @param  int  $most
+     * @param  callable(Builder<covariant Model>): void  $filter
+     * @return list<TRecord&Model>
+     */
+    public function lastChanged(int $most, callable $filter): array;
+
+    /**
      * How many records the filter leaves; none where the source cannot say.
      *
      * @param  callable(Builder<covariant Model>): void  $filter

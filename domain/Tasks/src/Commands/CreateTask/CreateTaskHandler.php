@@ -73,7 +73,7 @@ final readonly class CreateTaskHandler extends CommandHandler
         }
 
         yield new LinkMessagesToTask($task->id, $data->messages);
-        yield new TaskMentionLinker($task->id);
+        yield new TaskMentionLinker($task->id, [...$task->brief]);
 
         if ($command->inboxId->isEmpty()) {
             yield new MarkNewTask($task->id, $this->run->origin());

@@ -295,12 +295,25 @@ abstract class TasksPageLayout extends ListPageLayout
     #[Override]
     final protected function landingLine(): Option
     {
-        $counts = [
-            __('tasks.landing.line.working', ['count' => $this->countOf(TaskStatus::Started)]),
-            __('tasks.landing.line.testing', ['count' => $this->countOf(TaskStatus::Testing)]),
-            __('tasks.landing.line.blocked', ['count' => $this->countOf(TaskStatus::Blocked)]),
-            __('tasks.landing.line.open', ['count' => $this->countOf(TaskStatus::Open)]),
+        $lines = [
+            'tasks.landing.line.working' => TaskStatus::Started,
+            'tasks.landing.line.testing' => TaskStatus::Testing,
+            'tasks.landing.line.blocked' => TaskStatus::Blocked,
+            'tasks.landing.line.open' => TaskStatus::Open,
         ];
+
+        $totals = $this->scoped(Task::query())
+            ->withStatuses(...array_values($lines))
+            ->toBase()
+            ->selectRaw('status, count(*) as total')
+            ->groupBy('status')
+            ->pluck('total', 'status');
+
+        $counts = [];
+
+        foreach ($lines as $line => $status) {
+            $counts[] = __($line, ['count' => $totals->get($status->value, 0)]);
+        }
 
         return new Some(implode(' · ', $counts));
     }
@@ -390,14 +403,6 @@ abstract class TasksPageLayout extends ListPageLayout
     final protected function listHref(): string
     {
         return route('tasks.index');
-    }
-
-    /**
-     * How many tasks are in the status.
-     */
-    private function countOf(TaskStatus $status): int
-    {
-        return $this->scoped(Task::query())->withStatuses($status)->count();
     }
 
     /**

@@ -32,4 +32,15 @@ final readonly class WorkMessageFilters extends ResourceFilters
     {
         return self::all()->whereBounded(static fn (ModelQuery $query): ModelQuery => $query->withChild($agentId));
     }
+
+    /**
+     * Only the newest, at most this many, the first written first.
+     */
+    public function last(int $most): self
+    {
+        return $this->limit($most)->inOrder(
+            static fn (ModelQuery $query): ModelQuery => $query->latest('id'),
+            isReversed: true,
+        );
+    }
 }

@@ -90,16 +90,18 @@ final class WrittenTextData extends JournalData
     }
 
     /**
-     * The same texts with each one changed.
+     * The same texts as the change gives them back, which gets all of them at once.
      *
-     * @param  Closure(string): string  $change
+     * @param  Closure(list<string>): array<int, string>  $change
      * @return self
      */
     public function mapTexts(Closure $change): self
     {
+        $changed = $change([$this->words, ...$this->previousReplies]);
+
         return clone ($this, [
-            'words' => $change($this->words),
-            'previousReplies' => array_map($change, $this->previousReplies),
+            'words' => $changed[0],
+            'previousReplies' => array_slice($changed, 1),
         ]);
     }
 

@@ -6,6 +6,7 @@ namespace Domain\Chat\Http\Resolvers;
 
 use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Records\RecordReference;
 use App\Enums\Icon;
 use App\Http\Data\RecordReaderData;
 use App\Http\Menus\Contracts\ContextMenuRegistry;
@@ -13,12 +14,14 @@ use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\Data\MenuReferenceData;
 use App\Http\Menus\MenuRequest;
 use App\Http\Pages\Contracts\PageResolver;
+use App\Http\Pages\Contracts\PlacedResolver;
 use Domain\Chat\Enums\FilePreviewType;
 use Domain\Chat\Http\Menus\FileMenu;
 use Domain\Chat\Http\Requests\UploadRequest;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\UploadContract;
+use Domain\Core\Inboxes\Models\Inbox;
 use Illuminate\Support\Number;
 use Override;
 
@@ -28,7 +31,7 @@ use Override;
  *
  * @implements PageResolver<RecordReaderData>
  */
-final readonly class FileReaderDataResolver implements PageResolver
+final readonly class FileReaderDataResolver implements PageResolver, PlacedResolver
 {
     public function __construct(
         private UploadRequest $request,
@@ -55,6 +58,15 @@ final readonly class FileReaderDataResolver implements PageResolver
             ->withTimeField(__('chat.files.reader.uploaded'), $upload->createdAt->toImmutable())
             ->withField(__('chat.files.reader.used_in'), $this->locationOf($upload))
             ->withContextMenu($reference, $this->menuOf($upload));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function place(): RecordReference
+    {
+        return RecordReference::to(Inbox::class, $this->request->record()->inboxId);
     }
 
     /**

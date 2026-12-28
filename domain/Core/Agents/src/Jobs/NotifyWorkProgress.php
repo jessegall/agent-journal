@@ -6,6 +6,7 @@ namespace Domain\Core\Agents\Jobs;
 
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Domains\Attributes\RunEvery;
+use App\Engine\Options\Option;
 use App\Engine\Settings\Contracts\Settings;
 use App\Engine\States\Contracts\KnownFrameReader;
 use App\Engine\States\EventDelivery;
@@ -24,8 +25,8 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 final class NotifyWorkProgress implements BusMessage, ShouldQueue
 {
     /**
-     * Reports each assignment that stopped or fell silent, and one that finished to a parent that still holds a notice.
-     * Of any other nothing is due, so the parent's stack is left alone.
+     * Reports each assignment that stopped or fell silent since its parent was last warned of it, and one that finished
+     * to a parent that still holds a notice of it. Of any other nothing is due, so the parent's stack is left alone.
      */
     public function handle(
         WorkProgressReader $progress,
@@ -45,13 +46,21 @@ final class NotifyWorkProgress implements BusMessage, ShouldQueue
         $children = $assignments->map(static fn (AgentAssignment $assignment): Agent => $assignment->child)->values();
 
         $parentIds = $assignments->pluck('parent_actor_id')->unique()->values()->all();
-        $noticeHolders = $frames->holdersOf(SilentAgentsState::class, $parentIds);
+        $warnings = $frames->heldBy(SilentAgentsState::class, $parentIds);
 
         foreach ($progress->progressOf($children) as $childId => $state) {
             $assignment = $assignments[$childId];
-            $endsNotice = $state->isFinished() && in_array($assignment->parent_actor_id, $noticeHolders, true);
+            $warned = Option::fromArraysValue($warnings, $assignment->parent_actor_id);
 
-            if (! $endsNotice && ! $state->needsNotice($silentSince)) {
+            $endsNotice = $state->isFinished()
+                && $warned->filter(static fn (SilentAgentsState $held): bool => $held->hasNoticeOf($childId))->isDefined();
+
+            $isNews = $state->needsNotice($silentSince)
+                && $warned->filter(
+                    static fn (SilentAgentsState $held): bool => $held->hasWarnedOf($childId, $state->changedAt),
+                )->isEmpty();
+
+            if (! $endsNotice && ! $isNews) {
                 continue;
             }
 

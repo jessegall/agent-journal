@@ -43,6 +43,17 @@ final readonly class ListQuery implements ListSource
      * {@inheritDoc}
      */
     #[Override]
+    public function lastChanged(int $most, callable $filter): array
+    {
+        $changed = $this->narrowedBy($filter)->reorder()->latest('updated_at')->latest('id')->limit($most)->get();
+
+        return $changed->values()->all();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function count(callable $filter): Option
     {
         $count = $this->narrowedBy($filter)->count();

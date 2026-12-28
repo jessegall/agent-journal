@@ -10,6 +10,7 @@ use App\Engine\Settings\Contracts\Settings;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\ForActor;
 use App\Engine\States\Attributes\State;
+use Carbon\CarbonImmutable;
 use Domain\Core\Agents\AgentActorType;
 use Domain\Core\Agents\Commands\HoldAgentNotice\HoldAgentNoticeCommand;
 use Domain\Core\Agents\Data\HoldAgentNoticeData;
@@ -47,6 +48,22 @@ final class SilentAgentsState extends ActorState
     public function isFinished(): bool
     {
         return $this->lastNotice === [];
+    }
+
+    /**
+     * Whether the agent was warned of the child agent as it is since that moment.
+     */
+    public function hasWarnedOf(string $agentId, CarbonImmutable $changedAt): bool
+    {
+        return isset($this->lastNotice[$agentId]) && $this->lastNotice[$agentId] >= $changedAt->getTimestamp();
+    }
+
+    /**
+     * Whether a warning of the child agent still stands.
+     */
+    public function hasNoticeOf(string $agentId): bool
+    {
+        return isset($this->lastNotice[$agentId]);
     }
 
     // ----------[ Events ]----------
@@ -111,14 +128,12 @@ final class SilentAgentsState extends ActorState
      */
     private function warnIfDue(WorkProgressReported $event): Generator
     {
-        $stamp = $event->changedAt->getTimestamp();
-
-        if (isset($this->lastNotice[$event->agentId]) && $this->lastNotice[$event->agentId] >= $stamp) {
+        if ($this->hasWarnedOf($event->agentId, $event->changedAt)) {
             return;
         }
 
         foreach ($this->warningsFor($event) as $text) {
-            $this->lastNotice[$event->agentId] = $stamp;
+            $this->lastNotice[$event->agentId] = $event->changedAt->getTimestamp();
 
             yield new AtomicCommandBatch($this->holdWarning($event, $text));
         }

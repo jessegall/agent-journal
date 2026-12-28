@@ -228,6 +228,7 @@ final readonly class WorkProgressReader
         $waiting = $this->waitingActorIds($assignments->pluck('child_actor_id')->values()->all());
 
         $newestRuns = $this->newestRunsOf($assignments);
+        $parentIds = Agent::query()->whereIn('parent_id', $agentIds)->distinct()->toBase()->pluck('parent_id')->all();
 
         $progress = [];
         $runIds = [];
@@ -237,7 +238,9 @@ final readonly class WorkProgressReader
             $run = self::runOf($assignment, $newestRuns);
             $mayWait = in_array($assignment->child_actor_id, $waiting, true);
 
-            $progress[$childId] = $this->assignmentProgress($assignment, $byId[$childId], $run, $mayWait);
+            $isParent = in_array($childId, $parentIds, true);
+
+            $progress[$childId] = $this->assignmentProgress($assignment, $byId[$childId], $run, $mayWait, $isParent);
 
             foreach ($run->filter(static fn (): bool => $progress[$childId]->isRunning()) as $working) {
                 $runIds[$childId] = $working->id;
@@ -326,6 +329,7 @@ final readonly class WorkProgressReader
      * @param  Agent  $child
      * @param  Option<DriverRunContract>  $run
      * @param  bool  $mayWait  whether the child waits for a process or a user anywhere
+     * @param  bool  $isParent  whether the child started agents itself
      * @return WorkProgress
      */
     private function assignmentProgress(
@@ -333,10 +337,11 @@ final readonly class WorkProgressReader
         Agent $child,
         Option $run,
         bool $mayWait,
+        bool $isParent,
     ): WorkProgress {
         $subject = InboxSubject::of($assignment->inbox_id);
         $messageAt = self::newestMessageAt($assignment);
-        $waitingFor = $this->waitingFor($assignment, $child, $subject, $run, $mayWait);
+        $waitingFor = $this->waitingFor($assignment, $child, $subject, $run, $mayWait, $isParent);
         $status = $this->assignmentStatus($assignment, $run, $waitingFor->isDefined());
 
         $changedAt = $run->map(static fn (DriverRunContract $run): CarbonImmutable => $run->lastActiveAt())
@@ -411,6 +416,7 @@ final readonly class WorkProgressReader
      * @param  string  $subject
      * @param  Option<DriverRunContract>  $run
      * @param  bool  $mayWait  whether the child waits for a process or a user anywhere
+     * @param  bool  $isParent  whether the child started agents itself
      * @return Option<WorkWait>
      */
     private function waitingFor(
@@ -419,6 +425,7 @@ final readonly class WorkProgressReader
         string $subject,
         Option $run,
         bool $mayWait,
+        bool $isParent,
     ): Option {
         // Nobody starts a child agent of a closed terminal for the news.
         $isClosed = $run
@@ -441,7 +448,7 @@ final readonly class WorkProgressReader
             }
         }
 
-        if ($assignment->result()->isDefined()) {
+        if (! $isParent || $assignment->result()->isDefined()) {
             return new None();
         }
 

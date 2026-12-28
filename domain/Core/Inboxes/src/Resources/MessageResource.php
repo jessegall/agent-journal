@@ -12,6 +12,7 @@ use App\Engine\Options\Option;
 use App\Http\Pages\Contracts\ActionNotice;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\Contracts\MessageReactionContract;
+use Domain\Core\Inboxes\Models\AwaitedReader;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Models\InboxMember;
 use Domain\Core\Inboxes\Models\Message;
@@ -47,6 +48,7 @@ final class MessageResource extends JournalResource implements ActionNotice, Mes
      * @param  Option<int>  $repliesByOthersCount
      * @param  Option<int>  $awaitedReadersCount
      * @param  Option<Collection<int, InboxMemberResource>>  $inboxMembers
+     * @param  Option<Collection<int, AwaitedReaderResource>>  $pendingReaders
      * @param  Option<Collection<int, MessageReactionResource>>  $reactions
      * @param  Option<Collection<int, MessageReaderResource>>  $readers
      * @param  Option<Collection<int, MessageReceiptResource>>  $receipts
@@ -70,6 +72,8 @@ final class MessageResource extends JournalResource implements ActionNotice, Mes
         public readonly Option $awaitedReadersCount,
         #[RelatedResourceOf(InboxMember::class)]
         public readonly Option $inboxMembers,
+        #[RelatedResourceOf(AwaitedReader::class)]
+        public readonly Option $pendingReaders,
         #[RelatedResourceOf(MessageReaction::class)]
         public readonly Option $reactions,
         #[RelatedResourceOf(MessageReader::class)]

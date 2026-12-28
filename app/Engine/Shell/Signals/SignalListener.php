@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Engine\Shell\Signals;
 
 use App\Engine\Bus\Contracts\CommandBus;
-use App\Engine\Shell\Commands\RecordShellSegmentRuns\RecordShellSegmentRunsCommand;
 use App\Engine\Shell\Commands\RecordShellSegmentSignal\RecordShellSegmentSignalCommand;
 use App\Engine\Shell\Data\RecordShellSegmentRunsData;
 use App\Engine\Shell\Data\RecordShellSegmentSignalData;
+use App\Engine\Shell\Segments\LineReportRecorder;
 use App\Engine\Shell\Segments\ShellSegmentTokenValidator;
 use App\Engine\Shell\Signals\Dto\ReceivedReport;
 use App\Engine\Shell\Signals\Dto\ReceivedSignal;
@@ -23,6 +23,7 @@ final readonly class SignalListener
     public function __construct(
         private SignalStream $signals,
         private ShellSegmentTokenValidator $tokens,
+        private LineReportRecorder $reports,
         private CommandBus $commands,
         private ExceptionHandler $exceptions,
     ) {}
@@ -74,9 +75,7 @@ final readonly class SignalListener
     {
         $data = RecordShellSegmentRunsData::ofReport($received->report);
 
-        if ($this->tokens->acceptsAll($data->segmentIds(), $received->token)) {
-            $this->commands->dispatch(new RecordShellSegmentRunsCommand($data));
-        }
+        $this->reports->takes($data, $received->token);
     }
 
     /**

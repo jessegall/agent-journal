@@ -25,6 +25,11 @@ final class ModelQuery extends Builder
     private const float LEAST_SIMILARITY = 0.4;
 
     /**
+     * Which part of the words of a record has to stand in a long text as they are.
+     */
+    private const float SHARED_WORDS = 0.6;
+
+    /**
      * The first record the query finds; none when it finds none.
      *
      * @return Option<TModel>
@@ -95,6 +100,37 @@ final class ModelQuery extends Builder
         return $this
             ->whereRaw("{$similarity} >= ?", [$text, self::LEAST_SIMILARITY])
             ->orderByRaw("{$similarity} desc", [$text])
+            ->limit($limit);
+    }
+
+    /**
+     * Does what resemblingWordsOf does for a long text in plain words, at a fraction of the work: only a record of which
+     * enough words stand in the text as they are is held against it. Words of up to three letters stand in every text, so
+     * they count only for a record without a longer one.
+     *
+     * @param  literal-string  $column
+     * @param  string  $text  in small letters, a space between two words
+     * @param  int  $limit
+     * @return $this
+     */
+    public function resemblingWordsOfLongText(string $column, string $text, int $limit): static
+    {
+        $words = array_unique(explode(' ', $text));
+        $given = json_encode(array_values($words), JSON_THROW_ON_ERROR);
+
+        return $this
+            ->whereRaw(<<<SQL
+                case when (
+                    select coalesce(
+                        avg((word = any(array(select jsonb_array_elements_text(?::jsonb))))::int)
+                            filter (where length(word) > 3),
+                        avg((word = any(array(select jsonb_array_elements_text(?::jsonb))))::int)
+                    )
+                    from regexp_split_to_table(lower({$column}), '[^[:alnum:]]+') as word
+                    where word <> ''
+                ) >= ? then word_similarity({$column}, ?) >= ? else false end
+                SQL, [$given, $given, self::SHARED_WORDS, $text, self::LEAST_SIMILARITY])
+            ->orderByRaw("word_similarity({$column}, ?) desc", [$text])
             ->limit($limit);
     }
 

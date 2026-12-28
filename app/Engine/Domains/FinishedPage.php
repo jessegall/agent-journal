@@ -38,6 +38,15 @@ final readonly class FinishedPage implements ListSource
      * {@inheritDoc}
      */
     #[Override]
+    public function lastChanged(int $most, callable $filter): array
+    {
+        return [];
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function count(callable $filter): Option
     {
         return None::create();

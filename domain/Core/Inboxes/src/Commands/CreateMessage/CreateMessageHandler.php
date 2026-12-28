@@ -15,6 +15,7 @@ use App\Engine\Sessions\RunDeliveries;
 use Carbon\CarbonInterface;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Data\UpdateMessageData;
+use Domain\Core\Inboxes\Dto\MessageOrigin;
 use Domain\Core\Inboxes\Jobs\MentionLinker;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Models\Message;
@@ -63,19 +64,17 @@ final readonly class CreateMessageHandler extends CommandHandler
             }
         }
 
-        $message = $inbox->addMessage($actor, $repliesToMessage, $data, self::shownAt($command, $inbox, $actor));
-
-        $message->keepWork($this->work->subjects());
-
         $answered = $repliesToMessage->flatMap(static fn (Message $given): Option => $given->chain);
 
-        foreach ($this->causes->causeOf($actor, [...$answered]) as $chain) {
-            $message->keepChain($chain);
-        }
+        $origin = new MessageOrigin(
+            workSubjects: $this->work->subjects(),
+            chain: $this->causes->causeOf($actor, [...$answered]),
+            revision: $command->sendRevision,
+            sendKey: $command->sendKey,
+            writtenAt: self::shownAt($command, $inbox, $actor),
+        );
 
-        foreach ($command->sendKey as $key) {
-            $message->keepSendKey($key, $command->sendRevision);
-        }
+        $message = $inbox->addMessage($actor, $repliesToMessage, $data, $origin);
 
         $delivery = $command->deliveryRequestId
             ->filterNot(static fn (): bool => self::leavesNewestOpen($inbox, $actor, $repliesToMessage));

@@ -28,6 +28,11 @@ final readonly class CloseText implements MentionMatch
     private const int NAME_LIMIT = 50;
 
     /**
+     * From how many characters on a text is long.
+     */
+    private const int LONG_TEXT_LENGTH = 600;
+
+    /**
      * How close a name has to be when nothing beside it says what it names.
      */
     private const int PERCENT_ALONE = 92;
@@ -57,7 +62,14 @@ final readonly class CloseText implements MentionMatch
             return None::create();
         }
 
-        return new Some($records->resemblingWordsOf($this->column, $text->plain(), self::NAME_LIMIT));
+        $plain = $text->plain();
+
+        // Holding a name against a text costs more the longer the text is.
+        if (strlen($plain) > self::LONG_TEXT_LENGTH) {
+            return new Some($records->resemblingWordsOfLongText($this->column, $plain, self::NAME_LIMIT));
+        }
+
+        return new Some($records->resemblingWordsOf($this->column, $plain, self::NAME_LIMIT));
     }
 
     /**

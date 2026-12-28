@@ -13,6 +13,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Models\DriverRun;
 use Domain\Core\Inboxes\Data\CreateMessageData;
+use Domain\Core\Inboxes\Dto\MessageOrigin;
 use Domain\Core\Inboxes\Dto\TaggedReplyBody;
 use Domain\Core\Inboxes\Dto\TaggedReplyText;
 use Domain\Core\Inboxes\Jobs\MentionLinker;
@@ -52,12 +53,21 @@ final readonly class WriteTurnReplyHandler extends CommandHandler
             ->getOrCall($command->taggedText(...));
 
         $named = self::messagesNamedBy($tagged->replies);
-        $writtenReplies = $this->writtenRepliesTo($tagged->replies, $named, $inbox, $run, $actor, $repliesToMessage);
 
-        $chain = $this->causes->causeInRun($actor, $command->runId, self::chainsOf([$repliesToMessage, ...$named]));
+        $origin = new MessageOrigin(
+            workSubjects: $run->subjects(),
+            chain: $this->causes->causeInRun($actor, $command->runId, self::chainsOf([$repliesToMessage, ...$named])),
+        );
 
-        self::keepChain($writtenReplies, $chain);
-        self::keepWork($writtenReplies, $run);
+        $writtenReplies = $this->writtenRepliesTo(
+            $tagged->replies,
+            $named,
+            $inbox,
+            $run,
+            $actor,
+            $origin,
+            $repliesToMessage,
+        );
 
         $body = $this->turnBodyOf($tagged, $writtenReplies);
 
@@ -69,10 +79,7 @@ final readonly class WriteTurnReplyHandler extends CommandHandler
 
         $reply = CreateMessageData::new($body, files: $data->files);
 
-        $message = $inbox->addTurnReply($actor, $run, $repliesToMessage, $reply);
-
-        self::keepChain([$message], $chain);
-        self::keepWork([$message], $run);
+        $message = $inbox->addTurnReply($actor, $run, $repliesToMessage, $reply, $origin);
 
         yield from self::mentionsOf([...$writtenReplies, $message]);
 
@@ -94,38 +101,6 @@ final readonly class WriteTurnReplyHandler extends CommandHandler
         }
 
         return $causes;
-    }
-
-    /**
-     * Keeps with each of the messages what led to them; nothing when a person started it all.
-     *
-     * @param  array<array-key, Message>  $messages
-     * @param  Option<ChainData>  $found
-     */
-    private static function keepChain(array $messages, Option $found = new None()): void
-    {
-        foreach ($found as $cause) {
-            foreach ($messages as $message) {
-                if ($message->wasRecentlyCreated) {
-                    $message->keepChain($cause);
-                }
-            }
-        }
-    }
-
-    /**
-     * Keeps with each of the messages every subject the turn counted for.
-     *
-     * @param  array<array-key, Message>  $messages
-     * @param  DriverRun  $run
-     */
-    private static function keepWork(array $messages, DriverRun $run): void
-    {
-        foreach ($messages as $message) {
-            if ($message->wasRecentlyCreated) {
-                $message->keepWork($run->subjects());
-            }
-        }
     }
 
     /**
@@ -162,6 +137,7 @@ final readonly class WriteTurnReplyHandler extends CommandHandler
      * @param  Inbox  $inbox
      * @param  DriverRun  $run
      * @param  Actor  $actor
+     * @param  MessageOrigin  $origin
      * @param  Option<Message>  $given
      * @return array<int, Message>
      */
@@ -171,13 +147,14 @@ final readonly class WriteTurnReplyHandler extends CommandHandler
         Inbox $inbox,
         DriverRun $run,
         Actor $actor,
+        MessageOrigin $origin,
         Option $given = new None(),
     ): array {
         $writtenReplies = [];
 
         foreach ($replies as $position => $reply) {
-            foreach ($this->writtenReplyOf($reply, $named[$position], $inbox, $run, $actor, $given) as $writtenReply) {
-                $writtenReplies[$position] = $writtenReply;
+            foreach ($this->writtenReplyOf($reply, $named[$position], $inbox, $run, $actor, $origin, $given) as $written) {
+                $writtenReplies[$position] = $written;
             }
         }
 
@@ -207,6 +184,7 @@ final readonly class WriteTurnReplyHandler extends CommandHandler
      * @param  Inbox  $inbox
      * @param  DriverRun  $run
      * @param  Actor  $actor
+     * @param  MessageOrigin  $origin
      * @param  Option<Message>  $given
      * @return Option<Message>
      */
@@ -216,6 +194,7 @@ final readonly class WriteTurnReplyHandler extends CommandHandler
         Inbox $inbox,
         DriverRun $run,
         Actor $actor,
+        MessageOrigin $origin,
         Option $given = new None(),
     ): Option {
         $message = $named->filterNot(
@@ -225,7 +204,7 @@ final readonly class WriteTurnReplyHandler extends CommandHandler
         $data = CreateMessageData::new($words->body);
 
         return $message->map(
-            static fn (Message $named): Message => $named->root->addTaggedReply($actor, $run, $named, $data),
+            static fn (Message $named): Message => $named->root->addTaggedReply($actor, $run, $named, $data, $origin),
         );
     }
 

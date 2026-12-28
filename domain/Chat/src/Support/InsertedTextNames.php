@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Support;
 
 use App\Engine\Domains\Contracts\Journal;
+use App\Engine\Options\Option;
 use Domain\Chat\Contracts\ComposerInsertion;
 
 /**
@@ -38,6 +39,11 @@ final readonly class InsertedTextNames
      */
     public function textsOf(array $texts): array
     {
+        // Every step of an agent comes here without a text, and nothing has to be looked up for none.
+        if (! array_any($texts, static fn (string $text): bool => Option::fromValue($text)->isDefined())) {
+            return $texts;
+        }
+
         $names = $this->all();
 
         return array_map(strtr(?, $names), $texts);

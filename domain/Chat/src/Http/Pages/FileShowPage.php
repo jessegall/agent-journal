@@ -17,7 +17,7 @@ use Domain\Chat\Http\Requests\FileShowRequest;
 use Domain\Chat\Http\Requests\UploadRequest;
 use Domain\Chat\Http\Resolvers\FilePreviewDataResolver;
 use Domain\Chat\Http\Resolvers\FileReaderDataResolver;
-use Domain\Core\Inboxes\Events\MessageEvent;
+use Domain\Core\Inboxes\Events\UploadEvent;
 use Inertia\DeferProp;
 use Inertia\LiveProp;
 use Override;
@@ -39,7 +39,7 @@ final class FileShowPage extends FilesPageLayout
     #[Hidden, FromContainer(UploadRequest::class)]
     public UploadRequest $request;
 
-    #[DataResolver(FileReaderDataResolver::class, reloadSignals: [MessageEvent::class])]
+    #[DataResolver(FileReaderDataResolver::class, reloadSignals: [UploadEvent::class])]
     public LiveProp|RecordReaderData $reader;
 
     #[DataResolver(FilePreviewDataResolver::class)]

@@ -61,6 +61,7 @@ trait MakesPageEvents
             'TaskEvent' => $this->taskEvents($event),
             'TerminalSettingsEvent' => $this->terminalSettingsEvents($event),
             'TerminalWaitEvent' => $this->terminalWaitEvents($event),
+            'UploadEvent' => $this->uploadEvents($event),
         };
     }
 }

@@ -12,8 +12,10 @@ use App\Engine\Sessions\Commands\OpenObservedRun\OpenObservedRunCommand;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Commands\RecordShellSegments\RecordShellSegmentsCommand;
 use App\Engine\Shell\Events\ShellSegmentStopped;
+use App\Engine\Shell\Jobs\RecordEarlyLineReport;
 use App\Engine\Shell\Lines\Data\WrappedSegmentData;
 use App\Http\Controllers\Hooks\ShellLineReportController;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Testing\TestResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Tests\Support\Attributes\TestSubject;
@@ -53,9 +55,31 @@ final class ShellLineReportControllerTest extends EngineTestCase
 
         $this->report('wrong', self::SEGMENT_ID)->assertUnauthorized();
         $this->report('line-token', self::SEGMENT_ID, self::OUTSIDE_SEGMENT_ID)->assertUnauthorized();
-        $this->report('line-token', self::SEGMENT_ID, 'never-kept')->assertUnauthorized();
 
         $this->assertNotRaised(ShellSegmentStopped::class);
+    }
+
+    public function test_a_report_that_comes_before_the_hook_of_its_tool_is_recorded_once_the_line_is_known(): void
+    {
+        Queue::fake([RecordEarlyLineReport::class]);
+
+        $actor = $this->actor();
+
+        $this->runWithSegment($actor, self::SEGMENT_ID, 'line-token');
+        $this->recordEvents();
+
+        $this->report('line-token', self::OUTSIDE_SEGMENT_ID)->assertNoContent();
+        $this->report('wrong', self::OUTSIDE_SEGMENT_ID)->assertUnauthorized();
+
+        $this->assertNotRaised(ShellSegmentStopped::class);
+
+        $this->runWithSegment($actor, self::OUTSIDE_SEGMENT_ID, 'next-token');
+        $this->app->call([Queue::pushed(RecordEarlyLineReport::class)->sole(), 'handle']);
+
+        $this->assertRaised(
+            ShellSegmentStopped::class,
+            static fn (ShellSegmentStopped $event): bool => $event->segmentId === self::OUTSIDE_SEGMENT_ID,
+        );
     }
 
     public function test_the_report_of_a_run_records_the_line_of_a_child_its_driver_started(): void

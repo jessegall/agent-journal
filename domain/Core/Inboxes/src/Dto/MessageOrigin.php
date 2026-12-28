@@ -1,0 +1,32 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Core\Inboxes\Dto;
+
+use App\Engine\Bus\Data\ChainData;
+use App\Engine\Data\JournalDto;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use Carbon\CarbonInterface;
+
+/**
+ * Where a new message comes from: what led to it, what its writer worked for, and when and under which key it was sent.
+ */
+final class MessageOrigin extends JournalDto
+{
+    /**
+     * @param  list<string>  $workSubjects  what its writer worked for; empty for a user, who works in no turn
+     * @param  Option<ChainData>  $chain  what led to it, for one the journal or an agent wrote because of an automation
+     * @param  int  $revision  the version it was written in, for one with a key
+     * @param  Option<string>  $sendKey  the same each time it is sent, so it is written once
+     * @param  Option<CarbonInterface>  $writtenAt  when it was written, for one that arrives later
+     */
+    public function __construct(
+        public readonly array $workSubjects = [],
+        public readonly Option $chain = new None(),
+        public readonly int $revision = 0,
+        public readonly Option $sendKey = new None(),
+        public readonly Option $writtenAt = new None(),
+    ) {}
+}

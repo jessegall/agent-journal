@@ -24,6 +24,7 @@ use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
@@ -121,6 +122,27 @@ final class SilentAgentsStateTest extends EngineTestCase
         $this->app->call([new NotifyWorkProgress(), 'handle']);
 
         $this->assertCount(1, $this->noticesOf($parent->actorId()));
+    }
+
+    public function test_the_stack_of_a_parent_that_was_warned_is_left_alone_until_the_child_changes(): void
+    {
+        Queue::fake();
+
+        [$parent] = $this->assignedFamily();
+
+        $this->sessionStartOf($parent);
+        $this->travel(11)->minutes();
+        $this->app->call([new NotifyWorkProgress(), 'handle']);
+
+        $this->assertCount(1, $this->noticesOf($parent->actorId()));
+
+        DB::enableQueryLog();
+
+        $this->app->call([new NotifyWorkProgress(), 'handle']);
+
+        $written = preg_grep('/^(insert|update|delete)/', array_column(DB::getQueryLog(), 'query'));
+
+        $this->assertSame([], $written);
     }
 
     public function test_a_child_that_reported_is_no_reason_for_a_notice(): void
@@ -236,20 +258,15 @@ final class SilentAgentsStateTest extends EngineTestCase
     }
 
     /**
-     * The queries of the work that read a whole stack, as a walk under its lock does.
+     * The queries of the work that read the whole stack of an actor, as a walk does.
      *
      * @param  Closure(): mixed  $work
      * @return list<string>
      */
     private function stackReadsOf(Closure $work): array
     {
-        $queries = $this->queriesOn('actor_frames', $work);
+        $readsStack = '/^select \* from "actor_frames" where "actor_id" = \?/';
 
-        return array_values(
-            array_filter(
-                $queries,
-                static fn (string $sql): bool => str_starts_with($sql, 'select * from "actor_frames"'),
-            ),
-        );
+        return array_values(preg_grep($readsStack, $this->queriesOn('actor_frames', $work)));
     }
 }

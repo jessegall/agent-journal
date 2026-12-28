@@ -570,14 +570,6 @@ final class Task extends RootModel implements
     }
 
     /**
-     * Whether the values give the task a brief or an outcome.
-     */
-    public function isRewrittenWith(UpdateTaskData $data): bool
-    {
-        return is_string($data->brief) || is_string($data->outcome);
-    }
-
-    /**
      * Whether the task has ended, completed or cancelled.
      */
     public function hasEnded(): bool

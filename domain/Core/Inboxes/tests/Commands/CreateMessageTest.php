@@ -15,6 +15,7 @@ use Domain\Core\Inboxes\Dto\MessageCopy;
 use Domain\Core\Inboxes\Events\MessageCreated;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
@@ -59,6 +60,27 @@ final class CreateMessageTest extends EngineTestCase
         $this->assertSame($first, $again);
         $this->assertDatabaseCount('messages', 1);
         $this->assertDatabaseHas('messages', ['id' => $first, 'actor_id' => JournalActor::ID]);
+    }
+
+    public function test_a_message_with_a_key_is_written_once_and_not_changed_afterwards(): void
+    {
+        $inbox = $this->inboxWith($this->actor());
+        $data = CreateMessageData::new('I look at the folder.');
+
+        DB::enableQueryLog();
+
+        $this->dispatch(new CreateMessageCommand($inbox->id, $data, sendKey: new Some('text-1'), sendRevision: 21));
+
+        $queries = array_column(DB::getQueryLog(), 'query');
+
+        $this->assertCount(1, preg_grep('/^insert into "messages"/', $queries));
+        $this->assertSame([], preg_grep('/^update "messages"/', $queries));
+
+        $this->assertDatabaseHas('messages', [
+            'inbox_id' => $inbox->id,
+            'send_key' => 'text-1',
+            'send_revision' => 21,
+        ]);
     }
 
     public function test_a_message_that_arrives_late_stands_before_a_message_written_after_it(): void

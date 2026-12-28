@@ -59,7 +59,7 @@ final readonly class UpdateTaskHandler extends CommandHandler
             $this->holds->assertMayStart($task);
         }
 
-        $hasNewText = $task->isRewrittenWith($data);
+        $texts = $data->textsBeside([...$task->brief, ...$task->outcome]);
 
         if ($task->updateWith($data, new Some($actor))) {
             $subject = RecordReference::of($task);
@@ -74,8 +74,8 @@ final readonly class UpdateTaskHandler extends CommandHandler
             yield from WithdrawTaskNotice::whenStarted($task);
         }
 
-        if ($hasNewText) {
-            yield new TaskMentionLinker($command->taskId);
+        if ($texts !== []) {
+            yield new TaskMentionLinker($command->taskId, $texts);
         }
 
         return $task;
