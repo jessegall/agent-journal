@@ -315,11 +315,14 @@ final class DriverRun extends RootModel implements ApiRecordProvider
             $this->createFileChange(CreateDriverRunFileChangeData::of($change, $nativeKey));
         }
 
+        $paths = array_column($data->changes, 'path');
+
         $this->raise(new FileChangesRecorded(
             $this->id,
             $this->actor_id,
             $this->subject,
             $this->machineRun()->actor_id,
+            array_any($paths, FileChangesRecorded::isInstruction(...)),
         ));
     }
 
@@ -977,6 +980,19 @@ final class DriverRun extends RootModel implements ApiRecordProvider
      */
     public function requestIdOf(string $toolName, string $callId): Option
     {
+        $requests = $this->requestsOfDriverCall($toolName, $callId)->get(['id', 'event', 'decision']);
+
+        if ($requests->count() !== 1) {
+            return new None();
+        }
+
+        // Only a failure that was reported twice needs all the calls hold, such as what the tool printed.
+        if ($this->countFinishesOfDriverCall($toolName, $callId) === 1) {
+            return Option::fromValue($requests->first())
+                ->filter(static fn (DriverRunHookCall $request): bool => $request->isAllowedRequest())
+                ->map(self::idOf(...));
+        }
+
         return $this->matcherFor($toolName, $callId)->requestOf($toolName, $callId)->map(self::idOf(...));
     }
 

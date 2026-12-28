@@ -7,7 +7,7 @@ namespace Domain\Tasks\Http\Extensions;
 use App\Http\Data\ReaderFieldData;
 use Domain\Projects\Contracts\ProjectPagePart;
 use Domain\Projects\Data\ProjectPageData;
-use Domain\Tasks\Events\TaskEvent;
+use Domain\Tasks\Events\TaskRecordEvent;
 use Domain\Tasks\Models\Task;
 use Override;
 
@@ -43,6 +43,6 @@ final readonly class ProjectTasksPart implements ProjectPagePart
     #[Override]
     public function reloadSignals(): array
     {
-        return [TaskEvent::class];
+        return [TaskRecordEvent::class];
     }
 }

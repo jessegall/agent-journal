@@ -14,6 +14,7 @@ use App\Engine\States\ContextLine;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\OnDelivery;
 use App\Engine\States\StateResponse;
+use Domain\Core\Agents\Commands\ReadShownMessages\ReadShownMessagesCommand;
 use Generator;
 
 /**
@@ -40,7 +41,7 @@ final class TurnMessagesState extends NewMessagesState
             $written = $this->written($messageIds);
 
             yield new ContextLine(self::textAfter(__('agents.prompts.message_while_working'), $written));
-            yield new OnDelivery(fn (): Generator => $this->read($written->versions));
+            yield new OnDelivery(fn (): Generator => $this->handOver($written->versions));
         }
     }
 
@@ -63,5 +64,21 @@ final class TurnMessagesState extends NewMessagesState
             yield $reason;
             yield new OnDelivery(fn (): Generator => $this->read($written->versions), Option::fromValue($reason));
         }
+    }
+
+    // ----------[ Internals ]----------
+
+    /**
+     * Lets go of the messages the agent was given and records them read. Tools that finish together are handled in one
+     * go, so the next of them finds nothing left to give.
+     *
+     * @param  array<string, int>  $versions
+     * @return Generator<mixed, ReadShownMessagesCommand>
+     */
+    private function handOver(array $versions): Generator
+    {
+        $this->numbers = array_diff_key($this->numbers, $versions);
+
+        yield from $this->read($versions);
     }
 }

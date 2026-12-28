@@ -9,7 +9,7 @@ use App\Engine\Options\Option;
 /**
  * A task went from one holder to another, or to or from nobody.
  */
-final readonly class TaskHolderChanged implements TaskEvent
+final readonly class TaskHolderChanged implements TaskRecordEvent
 {
     /**
      * @param  string  $taskId

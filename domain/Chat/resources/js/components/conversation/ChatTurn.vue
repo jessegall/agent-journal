@@ -41,8 +41,8 @@ const props = defineProps<{
         isNewest: boolean;
     };
     conversation: ChatShowPage["conversation"];
-    agentMessageStates: AgentMessageStateData[];
-    childStates: StartedAgentStateData[];
+    agentMessageStates?: AgentMessageStateData[];
+    childStates?: StartedAgentStateData[];
     newestChildIds?: ReadonlySet<string>;
     arrivedIds?: ReadonlySet<string>;
     cardPlaces?: CardPlaces;
@@ -61,6 +61,8 @@ const emit = defineEmits<{
 }>();
 
 const WAITING = translate("chat.frontend.connection.waiting");
+const NO_AGENT_STATES: AgentMessageStateData[] = [];
+const NO_CHILD_STATES: StartedAgentStateData[] = [];
 
 const NO_PLACES: CardPlaces = {
     emptyIds: new Set(),
@@ -106,12 +108,12 @@ function momentsOf(entries: ChatMomentEntryData[]) {
             <component :is="pageComponent(item.moment.component)" :entries="momentsOf(alike(item))" />
         </template>
         <template #agent-message="{ item }">
-            <AgentMessageBoxes :entries="alike(item)" :states="agentMessageStates" />
+            <AgentMessageBoxes :entries="alike(item)" :states="agentMessageStates ?? NO_AGENT_STATES" />
         </template>
         <template #work-message="{ item }">
             <StartedAgentBoxes
                 :entries="alike(item)"
-                :states="childStates"
+                :states="childStates ?? NO_CHILD_STATES"
                 :newest-ids="newestChildIds ?? NONE"
                 :arrived-ids="arrivedIds ?? NONE"
             />

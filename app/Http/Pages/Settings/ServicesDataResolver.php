@@ -102,7 +102,7 @@ final readonly class ServicesDataResolver implements PageResolver
             ->name($name)
             ->role($container->role())
             ->isRunning($container->isRunning())
-            ->statusLabel($this->stateLabel($container->state))
+            ->statusLabel(self::stateLabel($container->state))
             ->health($container->health)
             ->startedAt($container->startedAt)
             ->restarts($container->restarts)
@@ -127,7 +127,14 @@ final readonly class ServicesDataResolver implements PageResolver
 
         $shown = array_filter($containers, self::isShown(...));
 
-        return new Some(array_values(array_map($this->agentItemOf(...), $shown)));
+        $ownerIds = array_merge([], ...array_map(
+            static fn (ContainerSummary $container): array => [...$container->actorId()],
+            array_values($shown),
+        ));
+
+        $names = $this->names->namesOf(array_values(array_unique($ownerIds)));
+
+        return new Some(array_values(array_map(self::agentItemOf(?, $names), $shown)));
     }
 
     /**
@@ -140,8 +147,12 @@ final readonly class ServicesDataResolver implements PageResolver
 
     /**
      * The item of one of the agent daemon's containers.
+     *
+     * @param  ContainerSummary  $container
+     * @param  array<string, string>  $names  of the agents, by their actor id
+     * @return AgentContainerItemData
      */
-    private function agentItemOf(ContainerSummary $container): AgentContainerItemData
+    private static function agentItemOf(ContainerSummary $container, array $names): AgentContainerItemData
     {
         $name = $container->name();
         $createdAt = CarbonImmutable::createFromTimestamp($container->created)->toIso8601String();
@@ -149,9 +160,9 @@ final readonly class ServicesDataResolver implements PageResolver
         return AgentContainerItemData::from([
             'container' => $name,
             'purpose' => self::purposeOf($container)->label(),
-            'owner' => $this->ownerOf($container),
+            'owner' => self::ownerOf($container, $names),
             'isRunning' => $container->isRunning(),
-            'statusLabel' => $this->stateLabel($container->state),
+            'statusLabel' => self::stateLabel($container->state),
             'createdAt' => $createdAt,
             'logHref' => route('settings.services.log', [
                 'container' => $name,
@@ -185,17 +196,18 @@ final readonly class ServicesDataResolver implements PageResolver
      * The name of the agent whose driver the container runs; none for a container of no agent.
      *
      * @param  ContainerSummary  $container
+     * @param  array<string, string>  $names
      * @return Option<string>
      */
-    private function ownerOf(ContainerSummary $container): Option
+    private static function ownerOf(ContainerSummary $container, array $names): Option
     {
-        return $container->actorId()->map($this->names->nameOf(...));
+        return $container->actorId()->map(static fn (string $actorId): string => $names[$actorId] ?? $actorId);
     }
 
     /**
      * The words for a container's state, or the state as Docker writes it when the journal has none.
      */
-    private function stateLabel(string $state): string
+    private static function stateLabel(string $state): string
     {
         return match ($state) {
             'running' => __('core.pages.settings.services.states.running'),

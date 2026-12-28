@@ -256,7 +256,7 @@ final class Book extends RootModel implements ActionableRecord, AddressedRecord,
      */
     public function chapters(): HasMany
     {
-        return $this->hasMany(BookChapter::class);
+        return $this->hasMany(BookChapter::class)->chaperone('root');
     }
 
     /**

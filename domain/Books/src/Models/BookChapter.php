@@ -188,7 +188,7 @@ final class BookChapter extends ChildModel
      */
     public function pages(): HasMany
     {
-        return $this->hasMany(BookPage::class, 'chapter_id');
+        return $this->hasMany(BookPage::class, 'chapter_id')->chaperone('chapter');
     }
 
     /**

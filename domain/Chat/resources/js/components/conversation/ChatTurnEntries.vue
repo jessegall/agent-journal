@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { ChatShowPage } from "@generated/types/chat";
-import { isMessage } from "../../chatEntries";
+import { isMessage, type ChatEntry } from "../../chatEntries";
 import type { ChatTurnsState } from "../../composables/useChatTurns";
 import type { ChatWritingState } from "../../composables/useChatWriting";
 import ChatAgentText from "../display/ChatAgentText.vue";
@@ -67,6 +67,27 @@ const {
     startEdit,
     react,
 } = props.writing;
+
+// ----------[ Methods ]----------
+
+function factsFor({ type }: ChatEntry) {
+    switch (type) {
+        case "work-message":
+            return {
+                childStates: props.childStates,
+                newestChildIds: newestChildIds.value,
+                arrivedIds: arrivedIds.value,
+            };
+        case "agent-message":
+            return { agentMessageStates: props.agentMessageStates };
+        case "card":
+            return { cardPlaces: cardPlaces.value };
+        case "message":
+            return { waitingIds: props.connection?.waitingIds, held: props.connection?.held };
+        default:
+            return {};
+    }
+}
 </script>
 
 <template>
@@ -95,13 +116,7 @@ const {
                     @open-mark="openMark"
                     :turn="turn"
                     :conversation="conversation"
-                    :agent-message-states="agentMessageStates"
-                    :child-states="childStates"
-                    :newest-child-ids="newestChildIds"
-                    :arrived-ids="arrivedIds"
-                    :card-places="cardPlaces"
-                    :waiting-ids="connection?.waitingIds"
-                    :held="connection?.held"
+                    v-bind="factsFor(turn.entry)"
                     @toggle-card="toggleCard"
                     @read-again="readAgain"
                     @reply-to="replyTo"

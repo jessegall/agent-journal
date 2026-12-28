@@ -10,7 +10,7 @@ use Domain\Tasks\Enums\TaskStatus;
 /**
  * A task's title, brief, status or outcome changed.
  */
-final readonly class TaskUpdated implements TaskEvent
+final readonly class TaskUpdated implements TaskRecordEvent
 {
     /**
      * @param  string  $taskId

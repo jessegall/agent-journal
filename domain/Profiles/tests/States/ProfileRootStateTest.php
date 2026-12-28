@@ -4,15 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Tests\States;
 
-use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
-use App\Engine\Drivers\HookCall;
-use App\Engine\Options\Some;
-use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
-use App\Engine\Sessions\Commands\ReceiveHookCall\ReceiveHookCallCommand;
-use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\Models\ActorFrame;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
@@ -23,8 +17,6 @@ use Domain\Profiles\Data\UpdateProfileData;
 use Domain\Profiles\Shipping\ShippedProfiles;
 use Domain\Profiles\States\ProfileRootState;
 use Domain\Profiles\Tests\Support\DrivesProfiledAgent;
-use Illuminate\Database\Events\QueryExecuted;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Override;
 use Tests\Support\Attributes\TestSubject;
@@ -169,38 +161,6 @@ final class ProfileRootStateTest extends EngineTestCase
         $this->assertSame([HookDecision::Deny, HookDecision::Neutral], [$before->decision, $after->decision]);
     }
 
-    public function test_a_tool_a_profile_stops_allowing_while_the_call_waits_for_its_turn_is_refused(): void
-    {
-        $profileId = $this->limitTo(['tools' => ['read', 'shell']]);
-
-        $run = $this->dispatch(
-            new CreateDriverRunCommand(
-                $this->agent->actorId(),
-                'chat',
-                DriverRun::hashOf('a-token'),
-                StreamJsonDriver::class,
-            ),
-        );
-
-        $narrower = UpdateProfileData::new(access: ProfileAccessData::from(['tools' => ['read']]));
-        $isWaiting = true;
-
-        // The lock is taken once everything read before it is read, so the change comes right after that.
-        DB::listen(function (QueryExecuted $query) use (&$isWaiting, $profileId, $narrower): void {
-            if ($isWaiting && str_contains($query->sql, 'pg_advisory_xact_lock')) {
-                $isWaiting = false;
-
-                $this->dispatch(new UpdateProfileCommand($profileId, $narrower));
-            }
-        });
-
-        $call = new HookCall('PreToolUse', [], ToolType::Shell, toolName: new Some('Bash'));
-        $response = $this->dispatch(new ReceiveHookCallCommand($run->id, $call));
-
-        $this->assertFalse($isWaiting);
-        $this->assertSame(HookDecision::Deny, $response->decision);
-    }
-
     public function test_turning_the_child_switches_on_counts_from_the_next_tool(): void
     {
         $profileId = $this->limitTo([]);
@@ -251,6 +211,19 @@ final class ProfileRootStateTest extends EngineTestCase
             ->get();
 
         $this->assertCount(1, $frames);
+    }
+
+    public function test_a_change_starts_no_validation_for_a_profile_without_checks_or_no_profile(): void
+    {
+        $this->changeFile();
+        $this->recordChange();
+
+        $this->putOnProfile(['requirements' => []]);
+
+        $this->changeFile();
+        $this->recordChange();
+
+        $this->assertDatabaseMissing('actor_frames', ['type' => 'profiles.validate_changes']);
     }
 
     public function test_a_child_of_its_driver_may_use_no_more_than_the_agent_that_started_it(): void

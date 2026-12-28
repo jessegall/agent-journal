@@ -47,7 +47,7 @@ final readonly class DockerService implements Contracts\DockerService
      */
     private const int BUILD_CACHE_BYTES_LIMIT = 10737418240;
 
-    public function __construct(private DockerClient $client) {}
+    public function __construct(private DockerClient $client, private ImageBuildLog $builds) {}
 
     /**
      * {@inheritDoc}
@@ -55,8 +55,13 @@ final readonly class DockerService implements Contracts\DockerService
     #[Override]
     public function buildImage(DockerImage $image): void
     {
-        $deadline = CarbonImmutable::now()->addSeconds(self::BUILD_SECONDS_LIMIT);
         $replacedImage = $this->client->inspectImage($image->name());
+
+        if ($this->builds->isCurrent($image, $replacedImage)) {
+            return;
+        }
+
+        $deadline = CarbonImmutable::now()->addSeconds(self::BUILD_SECONDS_LIMIT);
 
         ExecutionLimit::during(
             self::BUILD_SECONDS_LIMIT,
@@ -65,6 +70,10 @@ final readonly class DockerService implements Contracts\DockerService
 
         foreach ($replacedImage as $replaced) {
             $this->client->removeNamelessImage($replaced->id);
+        }
+
+        foreach ($this->client->inspectImage($image->name()) as $built) {
+            $this->builds->note($image, $built);
         }
     }
 

@@ -12,13 +12,17 @@ use Domain\Books\Enums\BookPageStatus;
 use Domain\Books\Http\Pages\BookPageShowPage;
 use Domain\Books\Models\BookPage;
 use Domain\Books\Tests\Support\SeedsBooks;
+use Illuminate\Testing\TestResponse;
 use Inertia\Testing\AssertableInertia;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(BookPageShowPage::class)]
 final class BookPageShowPageTest extends EngineTestCase
 {
+    use CountsDatabaseQueries;
     use SeedsBooks;
 
     public function test_a_page_shows_its_text_between_the_one_before_and_the_one_after_it(): void
@@ -36,6 +40,29 @@ final class BookPageShowPageTest extends EngineTestCase
             ->where('article.outline.0.text', 'Minutes on a day')
             ->where('article.previous', null)
             ->where('article.next.href', $next->address()));
+    }
+
+    #[TestWith(['books'])]
+    #[TestWith(['book_chapters'])]
+    public function test_a_page_of_a_long_book_asks_as_much_as_one_of_a_short_book(string $table): void
+    {
+        $this->actor();
+
+        $open = function (int $pageCount) use ($table): int {
+            $book = $this->book();
+
+            foreach (range(1, $pageCount) as $number) {
+                $page = $this->page($book, 'Bookings', "Page {$number}");
+            }
+
+            $address = $page->fresh()->address();
+
+            return count($this->queriesOn($table, fn (): TestResponse => $this->get($address)->assertOk()));
+        };
+
+        $open(2);
+
+        $this->assertSame($open(2), $open(9));
     }
 
     public function test_the_only_page_of_a_book_stands_under_its_project(): void

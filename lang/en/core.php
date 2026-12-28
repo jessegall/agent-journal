@@ -1181,6 +1181,8 @@ return [
     'pages.settings.services.roles.hooks' => 'Hooks of agents',
     'pages.settings.services.roles.images' => 'Image worker',
     'pages.settings.services.roles.long' => 'Long jobs',
+    'pages.settings.services.roles.machine_connect' => 'Machine connections',
+    'pages.settings.services.roles.network_door' => 'Home network',
     'pages.settings.services.roles.postgres' => 'Database',
     'pages.settings.services.roles.queue' => 'Job worker',
     'pages.settings.services.roles.redis' => 'Cache and queues',

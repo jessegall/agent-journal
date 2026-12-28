@@ -9,19 +9,29 @@ use App\Engine\Domains\RecordTally;
 use App\Http\Dto\OwnerGroup;
 use App\Http\Pages\Contracts\OwnerGroupSource;
 use App\Models\User;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Finds the group the records of each owner stand under: the users together, what nobody has together, and the others as
  * the enabled domains say, such as under the chat they work in.
  */
-final readonly class OwnerGroupReader
+#[Scoped]
+final class OwnerGroupReader
 {
     /**
      * The key of the records nobody has, which no owner's id can be.
      */
     public const string NOBODY = 'nobody';
 
-    public function __construct(private Journal $journal) {}
+    /**
+     * The groups that were asked for in this request, by the id of the owner: a list, its filter and its landing page ask
+     * for the same ones.
+     *
+     * @var array<string, OwnerGroup>
+     */
+    private array $known = [];
+
+    public function __construct(private readonly Journal $journal) {}
 
     /**
      * The group of each owner, by its id.
@@ -30,6 +40,23 @@ final readonly class OwnerGroupReader
      * @return array<string, OwnerGroup>
      */
     public function groupsOf(array $ownerIds): array
+    {
+        $unknown = array_values(array_diff($ownerIds, array_keys($this->known)));
+
+        if ($unknown !== []) {
+            $this->known += $this->readGroupsOf($unknown);
+        }
+
+        return array_intersect_key($this->known, array_flip($ownerIds));
+    }
+
+    /**
+     * The group of each owner as the domains know it.
+     *
+     * @param  list<string>  $ownerIds
+     * @return array<string, OwnerGroup>
+     */
+    private function readGroupsOf(array $ownerIds): array
     {
         $groups = in_array(self::NOBODY, $ownerIds, true) ? [self::NOBODY => OwnerGroup::unassigned()] : [];
         $userIds = User::query()->whereKey($ownerIds)->pluck('id')->map(strval(...))->all();

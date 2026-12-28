@@ -1,9 +1,10 @@
 # Reads how much memory the programs of a command hold, here and in the containers it reached. Reads end-programs.sh and
 # command-times.sh of the same folder, which go into a container with it, and container-programs.sh for the rest.
 
-# The most seconds between two looks. The first come sooner, each after twice the pause before it, as a short command is
-# over by then and one look starts many programs.
+# The most seconds between two looks, while the command takes more and once it no longer does. The first come sooner, each
+# after twice the pause before it, as a short command is over by then and one look starts many programs.
 MEMORY_SECONDS=15
+STEADY_SECONDS=60
 
 # Programs that do the work of others and may run already, so no mark says whose work it is. Each line holds the words of
 # the one that asks for the work and, behind a tab, the words of the one that does it.
@@ -19,19 +20,23 @@ BUILDS_IMAGE="$BUILDS_IMAGE (build|bake|up( [^ ]+)* --build)( |\$)"
 # when a part of its work was not measured.
 #   keep_most_memory <folder of the records> <command id> <id of the first program> <file>
 keep_most_memory() {
-    local look most=0 is_incomplete=no is_built_elsewhere=no pause=1
+    local look most=0 is_incomplete=no is_built_elsewhere=no pause=1 steady=0 longest
     while kill -0 "$3" 2> /dev/null; do
         look=$(print_memory_of_command "$1" "$2" "$3")
         case "$look" in *' built') is_built_elsewhere=yes ;; esac
+        steady=$((steady + 1))
         if [ "${look%% *}" -gt "$most" ]; then
             most=${look%% *}
             is_incomplete=${look#* }
+            steady=0
         fi
         [ "$is_built_elsewhere" = no ] || is_incomplete=yes
         printf '%s %s\n' "$most" "$is_incomplete" > "$4.next" && mv -f -- "$4.next" "$4"
         sleep "$pause"
         pause=$((pause * 2))
-        [ "$pause" -le "$MEMORY_SECONDS" ] || pause=$MEMORY_SECONDS
+        longest=$MEMORY_SECONDS
+        [ "$steady" -lt 2 ] || longest=$STEADY_SECONDS
+        [ "$pause" -le "$longest" ] || pause=$longest
     done
 }
 

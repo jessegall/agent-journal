@@ -76,7 +76,7 @@ final readonly class BookReader
     {
         $news = $this->news->newsIn($book);
 
-        return $book->allChaptersWithPages()->toBase()
+        return self::chaptersOf($book)->toBase()
             ->map(BookCoverChapterData::ofChapter(?, $news))
             ->values()
             ->all();
@@ -94,7 +94,7 @@ final readonly class BookReader
             return [];
         }
 
-        return $book->allChaptersWithPages()->toBase()
+        return self::chaptersOf($book)->toBase()
             ->map(self::outlineEntryOf(...))
             ->values()
             ->all();
@@ -221,7 +221,7 @@ final readonly class BookReader
      */
     public function contentsOf(Book $book): ReadingContentsData
     {
-        $chapters = array_map($this->entryOf(...), $book->allChaptersWithPages()->values()->all());
+        $chapters = array_map($this->entryOf(...), self::chaptersOf($book)->values()->all());
 
         return ReadingContentsData::ofChapters($chapters);
     }
@@ -314,6 +314,23 @@ final readonly class BookReader
     }
 
     /**
+     * The chapters of the book with their pages, each of which has the book at hand.
+     *
+     * @param  Book  $book
+     * @return Collection<int, BookChapter>
+     */
+    private static function chaptersOf(Book $book): Collection
+    {
+        $chapters = $book->allChaptersWithPages();
+
+        foreach ($chapters as $chapter) {
+            $chapter->pagesInOrder->each->setRelation('book', $book);
+        }
+
+        return $chapters;
+    }
+
+    /**
      * Every page of the book in the order they are read.
      *
      * @param  Book  $book
@@ -321,7 +338,7 @@ final readonly class BookReader
      */
     private static function pagesOf(Book $book): array
     {
-        return $book->allChaptersWithPages()->toBase()
+        return self::chaptersOf($book)->toBase()
             ->flatMap(static fn (BookChapter $chapter): Collection => $chapter->pagesInOrder)
             ->values()
             ->all();

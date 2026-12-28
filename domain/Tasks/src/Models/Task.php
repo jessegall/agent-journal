@@ -50,9 +50,9 @@ use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Events\TaskCreated;
 use Domain\Tasks\Events\TaskDeleted;
 use Domain\Tasks\Events\TaskEnded;
-use Domain\Tasks\Events\TaskEvent;
 use Domain\Tasks\Events\TaskHolderChanged;
 use Domain\Tasks\Events\TaskRead;
+use Domain\Tasks\Events\TaskRecordEvent;
 use Domain\Tasks\Events\TaskUpdated;
 use Domain\Tasks\Exceptions\TaskRefused;
 use Domain\Tasks\Http\Dialogs\ChooseTaskProjectsDialog;
@@ -155,7 +155,7 @@ use ValueError;
 #[TakesComments]
 #[Table('tasks')]
 #[SequenceNumber('number')]
-#[ReloadSignal(TaskEvent::class)]
+#[ReloadSignal(TaskRecordEvent::class)]
 #[ListedByOwner('holder_actor_id', isPassedDown: false)]
 #[Searchable('title', 'brief', 'outcome', 'logs.text')]
 #[TakesTags('tasks.index', 'tasks.title', 'tasks.landing.count')]

@@ -10,8 +10,11 @@ use App\Engine\Docker\Exceptions\ImageBuildFailed;
 use App\Engine\Docker\Exceptions\ImageFetchFailed;
 use App\Engine\Docker\Exceptions\IncompleteDockerReply;
 use Carbon\CarbonImmutable;
+use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
@@ -167,6 +170,35 @@ final class DockerServiceTest extends EngineTestCase
         Http::assertSent(static fn (Request $request): bool => self::isRemovalOf($request, 'sha256:older'));
     }
 
+    public function test_an_image_is_built_again_only_once_its_files_changed_or_it_is_gone(): void
+    {
+        $folder = sys_get_temp_dir().'/journal-image-'.Str::random(8);
+        $image = new DockerImage('journal-record-ok:1', "{$folder}/Dockerfile");
+        $held = $this->inspectionNamed('sha256:built', ['journal-record-ok:1']);
+
+        File::ensureDirectoryExists($folder);
+        File::put($image->dockerfile(), "FROM alpine:3.21\n");
+
+        $this->fakeBuildReplacing($held);
+
+        $this->docker()->buildImage($image);
+        $this->docker()->buildImage($image);
+        $this->assertSame(1, $this->countBuilds());
+
+        File::put("{$folder}/start.sh", "echo one\n");
+
+        $this->docker()->buildImage($image);
+        $this->docker()->buildImage($image);
+        $this->assertSame(2, $this->countBuilds());
+
+        $this->app->make(Repository::class)->forever('docker.image-build:journal-record-ok:1', 'sha256:another@older');
+
+        $this->docker()->buildImage($image);
+        $this->assertSame(3, $this->countBuilds());
+
+        File::deleteDirectory($folder);
+    }
+
     public function test_a_replaced_build_that_has_another_name_stays(): void
     {
         $older = $this->inspectionNamed('sha256:older', ['alpine:3.20']);
@@ -217,6 +249,15 @@ final class DockerServiceTest extends EngineTestCase
     private function docker(): DockerService
     {
         return $this->app->make(DockerService::class);
+    }
+
+    /**
+     * How many builds Docker was asked for so far.
+     */
+    private function countBuilds(): int
+    {
+        return Http::recorded(static fn (Request $request): bool => $request->method() === 'POST'
+            && str_contains($request->url(), 'docker/build?'))->count();
     }
 
     /**

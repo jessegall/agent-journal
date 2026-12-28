@@ -26,14 +26,27 @@ final readonly class ReturnTasksOfEndedWork
     ) {}
 
     /**
-     * Looks at each agent that has a task to do, as a deleted inbox no longer says whose it was.
+     * Looks at the agents that got their work in the inbox and have a task to do.
      */
     public function handle(InboxArchived|InboxDeleted|InboxMemberRemoved $closed): void
     {
-        $holderIds = Task::query()->notEnded()->holderIds()->toBase()->pluck('holder_actor_id')->values()->all();
-        $filters = AgentFilters::forActors($holderIds);
+        $workerIds = $this->agents->findMany(AgentFilters::givenWorkIn($closed->inboxId))->pluck('actorId')->all();
 
-        foreach ($this->agents->findMany($filters, $this->closedWork) as $holderId) {
+        if ($workerIds === []) {
+            return;
+        }
+
+        $holderIds = Task::query()->notEnded()->whereIn('holder_actor_id', $workerIds)->holderIds()
+            ->toBase()
+            ->pluck('holder_actor_id')
+            ->values()
+            ->all();
+
+        if ($holderIds === []) {
+            return;
+        }
+
+        foreach ($this->agents->findMany(AgentFilters::forActors($holderIds), $this->closedWork) as $holderId) {
             foreach ($this->agents->findMany(AgentFilters::parentOf($holderId)) as $parent) {
                 $this->commands->dispatch(new ReturnTasksCommand($holderId, $parent->actorId));
             }

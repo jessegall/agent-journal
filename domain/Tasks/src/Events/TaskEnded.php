@@ -11,7 +11,7 @@ use Domain\Tasks\Enums\TaskStatus;
 /**
  * A task became completed or cancelled; a change of one that had ended raises nothing.
  */
-final readonly class TaskEnded implements TaskEvent
+final readonly class TaskEnded implements TaskRecordEvent
 {
     /**
      * @param  string  $taskId

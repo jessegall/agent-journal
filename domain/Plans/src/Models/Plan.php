@@ -50,7 +50,7 @@ use Domain\Plans\Support\PlanProgressReader;
 use Domain\Tags\Attributes\TakesTags;
 use Domain\Tasks\Contracts\TaskContract;
 use Domain\Tasks\Enums\TaskStatus;
-use Domain\Tasks\Events\TaskEvent;
+use Domain\Tasks\Events\TaskRecordEvent;
 use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -98,7 +98,7 @@ use Override;
 #[TakesComments]
 #[Table('plans')]
 #[SequenceNumber('number')]
-#[ReloadSignal(PlanEvent::class, TaskEvent::class)]
+#[ReloadSignal(PlanEvent::class, TaskRecordEvent::class)]
 #[Searchable('title', 'brief', 'phases.title', 'phases.goal')]
 #[TakesTags('plans.index', 'plans.title', 'plans.landing.count')]
 #[Mentionable(['plan'], [

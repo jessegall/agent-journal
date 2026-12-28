@@ -13,7 +13,7 @@ use Override;
 /**
  * A task was deleted with its log.
  */
-final readonly class TaskDeleted implements RecordDeletedEvent, TaskEvent
+final readonly class TaskDeleted implements RecordDeletedEvent, TaskRecordEvent
 {
     /**
      * @param  string  $taskId

@@ -33,7 +33,8 @@ use Closure;
 interface DockerService
 {
     /**
-     * Builds the image from its Dockerfile, with the Dockerfile's folder as the build's context.
+     * Builds the image from its Dockerfile, with the Dockerfile's folder as the build's context. One that Docker holds
+     * already, built from the same files, stays.
      */
     public function buildImage(DockerImage $image): void;
 

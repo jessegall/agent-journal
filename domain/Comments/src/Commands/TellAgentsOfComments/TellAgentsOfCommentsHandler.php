@@ -14,6 +14,7 @@ use Domain\Comments\Models\Comment;
 use Domain\Comments\Support\CommentAudienceReader;
 use Domain\Comments\Support\CommentTalks;
 use Generator;
+use Illuminate\Support\Arr;
 
 /**
  * Records which agents are told about open comments.
@@ -37,22 +38,12 @@ final readonly class TellAgentsOfCommentsHandler extends CommandHandler
     public function handle(TellAgentsOfCommentsCommand $command): Generator
     {
         $record = RecordReference::fromText($command->record);
-        $talks = CommentTalks::onRecord($record)->open();
 
-        foreach ($talks as $talk) {
-            $newest = $talk[array_key_last($talk)];
-
-            if ($newest->receipts->isNotEmpty()) {
-                continue;
-            }
-
+        foreach ($this->untoldTalksOn($record) as $talk) {
+            $newest = array_last($talk);
             $writerIds = array_map(static fn (Comment $comment): string => $comment->actor_id, array_reverse($talk));
             $audienceIds = $this->audience->agentsFor($newest->asResource());
             $agentIds = $this->audience->agentsAmong([...$writerIds, ...$audienceIds]);
-
-            if (in_array($newest->actor_id, $agentIds, true)) {
-                continue;
-            }
 
             foreach ($this->toldOf($newest, $agentIds) as $agentId) {
                 $agent = $this->actors->actorOf($agentId);
@@ -62,6 +53,30 @@ final readonly class TellAgentsOfCommentsHandler extends CommandHandler
                 $newest->tell($agent);
             }
         }
+    }
+
+    /**
+     * The open talks whose newest comment is of a user and was told to nobody yet.
+     *
+     * @param  RecordReference  $record
+     * @return list<non-empty-list<Comment>>
+     */
+    private function untoldTalksOn(RecordReference $record): array
+    {
+        $talks = CommentTalks::onRecord($record)->open();
+        $untold = array_filter($talks, static fn (array $talk): bool => array_last($talk)->receipts->isEmpty());
+
+        if ($untold === []) {
+            return [];
+        }
+
+        $newestWriterIds = array_map(static fn (array $talk): string => array_last($talk)->actor_id, $untold);
+        $agentIds = $this->audience->agentsAmong(array_values(array_unique($newestWriterIds)));
+
+        return array_values(Arr::reject(
+            $untold,
+            static fn (array $talk): bool => in_array(array_last($talk)->actor_id, $agentIds, true),
+        ));
     }
 
     /**

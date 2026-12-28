@@ -45,6 +45,7 @@ use App\Engine\Publishing\Attributes\Publishes;
 use App\Engine\Publishing\Jobs\CompareEachPublication;
 use App\Engine\Publishing\Listeners\CompareChange;
 use App\Engine\Publishing\Listeners\PublishChange;
+use App\Engine\Publishing\Listeners\SendEditedInstructions;
 use App\Engine\Publishing\Listeners\UpdateFilesAtStart;
 use App\Engine\Queue\RecordWorkerHeartbeat;
 use App\Engine\Queue\UniqueJobDispatcher;
@@ -171,7 +172,7 @@ final class EngineServiceProvider extends ServiceProvider
         DriverRunStarted::class => [RecordRunStartSign::class, UpdateFilesAtStart::class, CompareChange::class],
         DriverRunStopRequested::class => [StopProcessesOfStoppedAgent::class],
         DriverRunEnded::class => [StopProcessesOfEndedRun::class],
-        FileChangesRecorded::class => [PublishChange::class, CompareChange::class],
+        FileChangesRecorded::class => [SendEditedInstructions::class],
         SettingUpdated::class => [WriteUpdateSwitch::class, DivideMemory::class, FillRaisedProcessLine::class],
         ResourcesApplied::class => [DivideMemory::class],
         ActorLeft::class => [GiveAccountsOfDeletedUser::class],
@@ -412,7 +413,7 @@ final class EngineServiceProvider extends ServiceProvider
             ->withoutOverlapping();
 
         $schedule->call(UpdatedInstructionSender::class)->everyMinute()->name('send-updated-instructions');
-        $schedule->call(CompareEachPublication::dispatch(...))->everyFiveMinutes()->name('compare-publications');
+        $schedule->call(CompareEachPublication::dispatch(...))->hourly()->name('compare-publications');
 
         $extensions = $this->app->make(Domains\Contracts\Journal::class)->extensions();
 

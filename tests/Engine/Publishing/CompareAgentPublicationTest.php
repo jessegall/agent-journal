@@ -62,7 +62,13 @@ final class CompareAgentPublicationTest extends EngineTestCase
      */
     private function raiseChangeOf(Actor $agent): void
     {
-        event(new FileChangesRecorded('run', $agent->actorId(), 'inbox:chat', $agent->actorId()));
+        event(new FileChangesRecorded(
+            'run',
+            $agent->actorId(),
+            'inbox:chat',
+            $agent->actorId(),
+            touchesInstructions: true,
+        ));
     }
 
     /**

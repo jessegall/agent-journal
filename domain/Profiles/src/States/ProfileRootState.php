@@ -70,7 +70,7 @@ final class ProfileRootState extends ActorState implements ToolRuleSource
     public function onToolFinished(HookCall $call): Generator
     {
         if ($call->targetFiles !== [] && $call->canHoldStop) {
-            yield $this->validateChanges();
+            yield from $this->validateChanges();
         }
     }
 
@@ -86,7 +86,7 @@ final class ProfileRootState extends ActorState implements ToolRuleSource
     public function onFileChangesRecorded(FileChangesRecorded $event): Generator
     {
         if ($event->responsibleActorId === $this->actorId) {
-            yield $this->validateChanges();
+            yield from $this->validateChanges();
         }
     }
 
@@ -125,10 +125,15 @@ final class ProfileRootState extends ActorState implements ToolRuleSource
     }
 
     /**
-     * The checks of the agent's changes, which make every requirement due again when they run already.
+     * The checks of the agent's changes, which make every requirement due again when they run already; none for an agent
+     * whose profile asks for no check.
+     *
+     * @return Generator<mixed, ActorState>
      */
-    private function validateChanges(): ActorState
+    private function validateChanges(): Generator
     {
-        return $this->states->build(ValidateChangesState::class, [], $this->actorId);
+        if ($this->access->accessOf((string) $this->actorId)->hasRequirements()) {
+            yield $this->states->build(ValidateChangesState::class, [], $this->actorId);
+        }
     }
 }

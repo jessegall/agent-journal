@@ -41,6 +41,14 @@ final readonly class AgentAccess
     }
 
     /**
+     * Whether its own profile has commands that must pass after a change.
+     */
+    public function hasRequirements(): bool
+    {
+        return $this->isOnProfile && $this->profiles[0]->requirements->count() > 0;
+    }
+
+    /**
      * Whether it may use the web.
      */
     public function allowsWeb(): bool

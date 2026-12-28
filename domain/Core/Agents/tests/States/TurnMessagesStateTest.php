@@ -134,6 +134,37 @@ final class TurnMessagesStateTest extends EngineTestCase
         $this->assertStringContainsString(self::TEXT, $stop->reason->getOrElse(''));
     }
 
+    public function test_tools_that_finish_together_give_a_message_once(): void
+    {
+        $this->startTurnIn($this->inboxId);
+
+        $messageId = $this->write($this->inboxId);
+        $run = DriverRun::query()->where('actor_id', $this->agent->actorId())->latest('id')->firstOrFail();
+
+        foreach (['toolu_1', 'toolu_2', 'toolu_3'] as $toolUseId) {
+            $payload = [
+                'hook_event_name' => HookType::ToolFinished->value,
+                'tool_name' => 'Read',
+                'tool_input' => ['file_path' => '/app/a.php'],
+                'tool_use_id' => $toolUseId,
+            ];
+
+            $event = new HookEvent((string) Str::ulid(), $run->id, $payload, HookResponse::neutral());
+
+            $this->app->make(HookEventLog::class)->add($run->actor_id, $event);
+        }
+
+        $this->app->make(CurrentActor::class)->withoutActor(
+            fn (): int => $this->app->make(HookEventRunner::class)->run($run->actor_id),
+        );
+
+        $lines = ActorFrame::query()->forActor($run->actor_id)->forTypes(['engine.tool_lines'])->sole()->data['lines'];
+        $given = array_filter($lines, static fn (string $line): bool => str_contains($line, self::TEXT));
+
+        $this->assertCount(1, $given);
+        $this->assertDatabaseHas('message_readers', ['message_id' => $messageId]);
+    }
+
     public function test_a_message_read_before_it_reached_the_turn_is_not_given_again(): void
     {
         $this->startTurnIn($this->inboxId);
