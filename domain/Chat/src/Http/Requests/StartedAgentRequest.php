@@ -9,7 +9,9 @@ use Domain\Chat\Http\Requests\Concerns\ReadsOpenedKeys;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Core\Agents\Dto\WorkProgress;
 use Domain\Core\Agents\InboxSubject;
+use Domain\Core\Agents\WorkProgresses;
 use Illuminate\Container\Attributes\Scoped;
 use Override;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -38,6 +40,20 @@ final class StartedAgentRequest extends RecordRequest
 
         return $this->child ??= $this->makeApi(AgentsApi::class)->findFirst($filters)
             ->getOrCall(static fn (): never => throw new NotFoundHttpException());
+    }
+
+    /**
+     * How far the child agent is, worked out once for all that the page reads about it.
+     */
+    public function progress(): WorkProgress
+    {
+        return once(function (): WorkProgress {
+            $filters = AgentFilters::all()->only($this->record()->id);
+            $progresses = $this->container->make(WorkProgresses::class);
+            $found = $this->makeApi(AgentsApi::class)->findMany($filters, $progresses);
+
+            return $found->first() ?? throw new NotFoundHttpException();
+        });
     }
 
     /**

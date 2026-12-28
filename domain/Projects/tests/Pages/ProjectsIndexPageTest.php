@@ -5,10 +5,14 @@ declare(strict_types=1);
 namespace Domain\Projects\Tests\Pages;
 
 use App\Http\Data\DialogReferenceData;
+use App\Http\Live\LiveGroup;
 use App\Http\Menus\Actions\OpenSearchMenuActionData;
 use App\Http\Menus\Data\MenuGroupData;
 use App\Http\Menus\PageMenu;
 use Domain\Projects\Commands\RequestFolderAccess\RequestFolderAccessCommand;
+use Domain\Projects\Events\ProjectCheckoutCreated;
+use Domain\Projects\Events\ProjectUpdated;
+use Domain\Projects\Events\StorageLockCreated;
 use Domain\Projects\Http\Dialogs\AddProjectDialog;
 use Domain\Projects\Http\Dialogs\FolderProjectDialog;
 use Domain\Projects\Http\Dialogs\NewProjectDialog;
@@ -20,10 +24,12 @@ use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
+use Tests\Support\ReadsLiveEvents;
 
 #[TestSubject(ProjectsIndexPage::class)]
 final class ProjectsIndexPageTest extends EngineTestCase
 {
+    use ReadsLiveEvents;
     use SeedsLinks;
     use SeedsProjects;
 
@@ -38,6 +44,20 @@ final class ProjectsIndexPageTest extends EngineTestCase
             ->where('frame.title', 'Projects')
             ->has('results.items', 2)
             ->where('results.items.0.key', $newest->id));
+    }
+
+    public function test_the_list_is_read_again_for_a_project_that_changed_and_not_for_the_copies_agents_work_in(): void
+    {
+        $projectId = $this->project()->id;
+
+        $isHeard = fn (object $event): bool => array_intersect(
+            $this->liveEventsOf('/projects', 'results'),
+            LiveGroup::broadcastNamesOf($event),
+        ) !== [];
+
+        $this->assertTrue($isHeard(new ProjectUpdated($projectId, 1)));
+        $this->assertFalse($isHeard(new ProjectCheckoutCreated($projectId, 1, 'checkout', 'actor')));
+        $this->assertFalse($isHeard(new StorageLockCreated('lock', 'storage', 'actor')));
     }
 
     public function test_the_list_reads_the_database_as_often_for_one_project_as_for_three(): void

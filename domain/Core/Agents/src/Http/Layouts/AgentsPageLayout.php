@@ -10,8 +10,10 @@ use App\Engine\Domains\ModelQuery;
 use App\Engine\Drivers\Contracts\DriverRegistry;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Events\DriverRunShownEvent;
 use App\Enums\Icon;
+use App\Http\Attributes\DataResolver;
 use App\Http\Attributes\Dialog;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageActionSetData;
@@ -35,6 +37,11 @@ use Spatie\LaravelData\Attributes\Hidden;
 #[Dialog(AddAccountDialog::class)]
 abstract class AgentsPageLayout extends ListPageLayout
 {
+    /**
+     * The most agents whose runs the page follows, the newest.
+     */
+    private const int FOLLOWED_LIMIT = 100;
+
     #[Hidden, FromContainer(DriverRegistry::class)]
     public DriverRegistry $drivers;
 
@@ -68,12 +75,19 @@ abstract class AgentsPageLayout extends ListPageLayout
     }
 
     /**
-     * {@inheritDoc}
+     * The broadcasts of the list, with those of the runs of the agents it can show: a child at work changes nothing.
      */
     #[Override]
-    final protected function resultReloadSignals(): array
+    final protected function resultReloadEvents(): array
     {
-        return [...parent::resultReloadSignals(), DriverRunShownEvent::class];
+        $actors = $this->mainAgents()->newestNumberFirst()->limit(self::FOLLOWED_LIMIT)->pluck('actor_id')
+            ->map(RecordReference::toActor(...))
+            ->values()
+            ->all();
+
+        $ofRuns = DataResolver::broadcastNamesAt([DriverRunShownEvent::class], $actors);
+
+        return [...parent::resultReloadEvents(), ...$ofRuns];
     }
 
     /**

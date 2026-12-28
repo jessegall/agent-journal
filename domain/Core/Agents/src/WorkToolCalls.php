@@ -37,11 +37,11 @@ final readonly class WorkToolCalls implements ResultFormat
     ) {}
 
     /**
-     * Only the newest tool of each agent.
+     * Only the newest tool of each agent, or this many of them.
      */
-    public function newest(): self
+    public function newest(int $count = 1): self
     {
-        return clone ($this, ['limit' => 1]);
+        return clone ($this, ['limit' => $count]);
     }
 
     /**

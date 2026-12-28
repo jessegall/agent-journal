@@ -15,10 +15,8 @@ use Domain\Chat\Support\StartedAgentActivityReader;
 use Domain\Chat\Support\StartedAgentWorkReader;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
-use Domain\Core\Agents\WorkProgresses;
 use Domain\Core\Agents\WorkToolCalls;
 use Override;
-use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * Reads the overview of the child agent open in the panel beside a chat.
@@ -32,11 +30,15 @@ final readonly class StartedAgentOverviewDataResolver implements PageResolver
      */
     private const int NEWEST_ACTIVITY = 3;
 
+    /**
+     * How many of the newest tools those lines are made from, as one line can stand for several.
+     */
+    private const int NEWEST_CALLS = 15;
+
     public function __construct(
         private StartedAgentRequest $request,
         private AgentsApi $agents,
         private WorkToolCalls $calls,
-        private WorkProgresses $progress,
         private StartedAgentActivityReader $activities,
         private StartedAgentWorkReader $work,
     ) {}
@@ -59,8 +61,7 @@ final readonly class StartedAgentOverviewDataResolver implements PageResolver
     {
         $agent = $this->request->record();
 
-        $progress = $this->agents->findMany(AgentFilters::all()->only($agent->id), $this->progress)->first()
-            ?? throw new NotFoundHttpException();
+        $progress = $this->request->progress();
 
         $inboxId = (string) $this->request->route('inbox');
         $report = $progress->result->map(SafeMarkdown::htmlOf(...));
@@ -90,7 +91,8 @@ final readonly class StartedAgentOverviewDataResolver implements PageResolver
             return [];
         }
 
-        $calls = $this->agents->findMany(AgentFilters::all()->only($agentId), $this->calls)->sole();
+        $newest = $this->calls->newest(self::NEWEST_CALLS);
+        $calls = $this->agents->findMany(AgentFilters::all()->only($agentId), $newest)->sole();
 
         return array_slice($this->activities->linesOf($calls), 0, self::NEWEST_ACTIVITY);
     }

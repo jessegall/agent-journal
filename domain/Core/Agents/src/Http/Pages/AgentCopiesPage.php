@@ -21,7 +21,8 @@ use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
 use Domain\Core\Agents\Commands\CleanUpFreeAgents\CleanUpFreeAgentsCommand;
 use Domain\Core\Agents\Data\AgentCopyListItemData;
-use Domain\Core\Agents\Events\AgentEvent;
+use Domain\Core\Agents\Events\AgentChangeEvent;
+use Domain\Core\Agents\Events\AgentCopyEvent;
 use Domain\Core\Agents\Http\Requests\AgentCopiesRequest;
 use Domain\Core\Agents\Models\Agent;
 use Override;
@@ -80,12 +81,21 @@ final class AgentCopiesPage extends ListPageLayout
     }
 
     /**
+     * The size of a copy, and what an agent is called and does.
+     */
+    #[Override]
+    protected function resultReloadSignals(): array
+    {
+        return [AgentCopyEvent::class, AgentChangeEvent::class];
+    }
+
+    /**
      * {@inheritDoc}
      */
     #[Override]
     protected function frameReloadSignals(): array
     {
-        return [AgentEvent::class];
+        return $this->resultReloadSignals();
     }
 
     /**
@@ -128,7 +138,7 @@ final class AgentCopiesPage extends ListPageLayout
     #[Override]
     protected function pendingActionReloadSignals(): array
     {
-        return [AgentEvent::class];
+        return $this->resultReloadSignals();
     }
 
     /**

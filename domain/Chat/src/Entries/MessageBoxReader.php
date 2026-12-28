@@ -49,6 +49,7 @@ final readonly class MessageBoxReader
         $all = ChatMark::query()
             ->inInbox($boxes->firstOrFail()->inbox_id)
             ->messageBoxesOf($subjects)
+            ->where('id', '>=', $boxes->min('id'))
             ->newestFirst()
             ->get()
             ->groupBy(static fn (ChatMark $box): string => $box->boxedInboxId());

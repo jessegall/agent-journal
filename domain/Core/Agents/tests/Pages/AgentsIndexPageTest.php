@@ -8,8 +8,11 @@ use App\Drivers\Claude\StreamJsonDriver;
 use App\Drivers\Claude\TerminalDriver;
 use App\Drivers\Codex\AppServerDriver;
 use App\Engine\Options\None;
+use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
+use App\Engine\Sessions\Events\DriverRunShownEvent;
 use App\Engine\Sessions\Models\DriverRun;
+use App\Http\Live\LiveGroup;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
 use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
@@ -31,11 +34,13 @@ use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\FillsListPages;
+use Tests\Support\ReadsLiveEvents;
 
 #[TestSubject(AgentsIndexPage::class)]
 final class AgentsIndexPageTest extends EngineTestCase
 {
     use FillsListPages;
+    use ReadsLiveEvents;
     use RecordsNativeChildren;
     use SeedsAssignments;
 
@@ -64,6 +69,23 @@ final class AgentsIndexPageTest extends EngineTestCase
             ->has('results.items', 2)
             ->where('results.items.0.key', $newest->id)
             ->where('results.items.0.href', route('agents.show', $newest->id)));
+    }
+
+    public function test_the_list_follows_the_runs_of_its_own_agents_and_not_those_of_a_subagent(): void
+    {
+        $this->actor();
+
+        [$parent, $child] = $this->assignedFamily();
+
+        $events = $this->liveEventsOf(route('agents.index'), 'results');
+        $runsOf = static fn (AgentResource $agent): string => LiveGroup::listenedNameAt(
+            DriverRunShownEvent::class,
+            RecordReference::toActor($agent->actorId),
+        );
+
+        $this->assertContains($runsOf($parent), $events);
+        $this->assertNotContains($runsOf($child), $events);
+        $this->assertNotContains(LiveGroup::listenedNameOf(DriverRunShownEvent::class), $events);
     }
 
     public function test_no_agents_shows_the_empty_list(): void

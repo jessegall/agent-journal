@@ -10,6 +10,7 @@ use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Resources\DriverRunResource;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
+use Domain\Terminals\Events\TerminalUpdateChanged;
 use Domain\Terminals\Files\TerminalBundle;
 use Domain\Terminals\Http\Controllers\SignTerminalChatController;
 use Domain\Terminals\Http\Requests\TerminalSignRequest;
@@ -52,6 +53,17 @@ final class SignTerminalChatControllerTest extends EngineTestCase
 
         $this->signWith('a-terminal-token', [TerminalSignRequest::ENDED_ASKING_HEADER => 'yes']);
         $this->assertTrue($chat->fresh()->open_question->isEmpty());
+    }
+
+    public function test_a_terminal_that_stands_as_at_its_last_sign_changes_nothing_in_its_chat(): void
+    {
+        $this->startedChat(self::TOKEN);
+        $this->recordEvents();
+
+        $this->signWith(self::TOKEN, self::olderFiles('always'));
+        $this->signWith(self::TOKEN, self::olderFiles('always'));
+
+        $this->assertRaisedTimes(TerminalUpdateChanged::class, 1);
     }
 
     public function test_a_sign_without_a_live_run_is_refused(): void

@@ -39,10 +39,13 @@ final class ResumeCutOffTurns implements BusMessage, ShouldQueue
     {
         $line = $queues->connection(TurnQueue::CONNECTION);
 
+        // Looked at one by one, so it stops once enough free agents are found.
         $runIds = $runs->findMany(DriverRunFilters::toGoOn())
+            ->lazy()
             ->reject(static fn (DriverRunContract $run): bool => $lock->isTaken($run->actorId))
             ->take(self::MOST_AGENTS)
-            ->keys();
+            ->keys()
+            ->all();
 
         foreach ($runIds as $place => $runId) {
             $line->later($place * self::SECONDS_BETWEEN, new ResumeCutOffTurn($runId));

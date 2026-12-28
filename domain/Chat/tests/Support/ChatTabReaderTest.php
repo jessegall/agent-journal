@@ -22,7 +22,7 @@ final class ChatTabReaderTest extends EngineTestCase
     use SeedsAccounts;
     use SeedsInbox;
 
-    public function test_only_the_messages_of_the_chats_beside_the_open_one_are_counted(): void
+    public function test_the_unread_messages_of_the_chats_beside_the_open_one_are_counted_without_reading_them(): void
     {
         $viewer = $this->actor();
         $writer = $this->newActor();
@@ -44,7 +44,7 @@ final class ChatTabReaderTest extends EngineTestCase
         });
 
         $this->assertEquals([$open->id => 0, $beside->id => 2], $counts);
-        $this->assertSame(2, $read);
+        $this->assertSame(0, $read, 'The list of who still has to read says how many wait.');
     }
 
     public function test_only_an_agent_in_a_container_is_followed_by_whether_it_is_online(): void

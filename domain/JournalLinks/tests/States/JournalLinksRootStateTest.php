@@ -14,12 +14,17 @@ use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
+use App\Engine\States\Data\ToolCardData;
+use App\Engine\States\Models\ToolCard;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
+use Domain\JournalLinks\Events\LinkedMessagesDelivered;
+use Domain\JournalLinks\Events\LinkWorkChanged;
 use Domain\JournalLinks\Models\JournalLink;
 use Domain\JournalLinks\States\JournalLinksRootState;
 use Domain\JournalLinks\Tests\Support\SeedsJournalLinks;
+use Illuminate\Support\Facades\Event;
 use Override;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
@@ -50,6 +55,23 @@ final class JournalLinksRootStateTest extends EngineTestCase
         $this->link = $this->hostLink($this->user);
 
         $this->domain(InboxesApi::class)->addMember($this->inboxId(), $this->agent->actorId());
+    }
+
+    public function test_a_message_that_reached_the_other_journal_leaves_the_rules_of_an_agent_as_they_are(): void
+    {
+        ToolCard::create($this->agent, new ToolCardData('run-1', []));
+
+        $isStale = fn (): bool => ToolCard::query()->forActor($this->agent)->sole()->is_stale;
+        $linkId = $this->link->id;
+        $actorId = $this->user->actorId();
+
+        Event::dispatch(new LinkedMessagesDelivered($linkId, $actorId));
+
+        $this->assertFalse($isStale());
+
+        Event::dispatch(new LinkWorkChanged($linkId, $actorId));
+
+        $this->assertTrue($isStale());
     }
 
     public function test_a_turn_about_other_work_is_free(): void

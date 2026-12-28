@@ -90,19 +90,19 @@ final class IndexMessagesTool extends IndexTool
     {
         $actor = $this->current->actor();
         $skipped = ($page - 1) * $size;
-        $unreadIds = $query->clone()->unreadBy($actor)->oldest()->newestNumberFirst()->pluck('id');
-        $shownIds = $unreadIds->slice($skipped, $size);
+        $unread = $query->clone()->unreadBy($actor);
+        $unreadCount = $unread->count();
         $messages = new Collection();
 
-        if ($shownIds->isNotEmpty()) {
-            $messages = $query->clone()->whereKey($shownIds->all())->oldest()->newestNumberFirst()->get();
+        if ($unreadCount > $skipped) {
+            $messages = $unread->clone()->oldest()->newestNumberFirst()->offset($skipped)->limit($size)->get();
         }
 
         $remaining = $size - $messages->count();
 
         if ($remaining > 0) {
-            $skippedOthers = max(0, $skipped - $unreadIds->count());
-            $others = $query->clone()->whereKeyNot($unreadIds->all())->newestNumberFirst();
+            $skippedOthers = max(0, $skipped - $unreadCount);
+            $others = $query->clone()->whereNotIn('id', $unread->select('id'))->newestNumberFirst();
             $shownOthers = $others->offset($skippedOthers)->limit($remaining)->get();
 
             $messages = $messages->concat($shownOthers);

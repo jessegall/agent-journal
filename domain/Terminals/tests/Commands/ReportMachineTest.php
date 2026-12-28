@@ -15,11 +15,13 @@ use Domain\Terminals\Tests\Concerns\OffersMachines;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(ReportMachineCommand::class)]
 final class ReportMachineTest extends EngineTestCase
 {
+    use CountsDatabaseQueries;
     use OffersMachines;
     use StartsTerminalChats;
 
@@ -43,6 +45,16 @@ final class ReportMachineTest extends EngineTestCase
         $this->travel(2)->minutes();
 
         $this->assertSame(MachineStatus::Offline, $stored->status());
+    }
+
+    public function test_an_idle_machine_counts_its_open_terminals_only_for_what_it_shows(): void
+    {
+        $this->actor();
+        $machine = $this->connectedMachine();
+
+        $queries = $this->queriesOn('driver_runs', fn () => $this->dispatch($this->poll($machine)));
+
+        $this->assertCount(2, $queries);
     }
 
     public function test_a_second_worker_holds_both_workers_until_its_lease_expires(): void

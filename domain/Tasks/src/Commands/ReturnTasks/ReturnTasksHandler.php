@@ -26,7 +26,7 @@ final readonly class ReturnTasksHandler extends CommandHandler
     public function __construct(private AgentsApi $agents, private ActorResolver $actors) {}
 
     /**
-     * Gives back each task the child agent still has; nothing when the agent above it is gone too.
+     * Gives back each task the child agent still has, as one piece of news; none when the agent above it is gone.
      *
      * @param  ReturnTasksCommand  $command
      * @return Generator<int, NotifyTaskChange|TellWorkerOfComments|WithdrawTaskNotice>
@@ -42,7 +42,10 @@ final readonly class ReturnTasksHandler extends CommandHandler
 
         foreach ($tasks as $task) {
             yield from $this->handOver($task, new Some($parent));
-            yield new NotifyTaskChange($task->id, $parent->actorId(), $command->childId, TaskNews::WorkOver);
         }
+
+        $taskIds = $tasks->modelKeys();
+
+        yield from NotifyTaskChange::forTasks($taskIds, $parent->actorId(), $command->childId, TaskNews::WorkOver);
     }
 }

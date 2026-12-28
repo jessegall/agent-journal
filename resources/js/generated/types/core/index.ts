@@ -2292,6 +2292,7 @@ readonly step: number,
 export type ProcessProgressListData = {
 readonly progress: Record<string, ProcessProgressData>,
 readonly memory: Record<string, ProcessMemoryData>,
+readonly lines: Record<string, string>,
 };
 export type ProcessReadiness = {
 readonly refusal: string | null,

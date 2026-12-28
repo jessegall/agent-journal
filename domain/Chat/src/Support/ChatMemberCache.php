@@ -38,7 +38,8 @@ final readonly class ChatMemberCache
     {
         $version = (int) $this->cache->get(self::versionKeyOf($inboxId), 0);
 
-        return $this->cache->remember(
+        // The list goes with its version, so one read of it is enough for a request or a batch of hooks.
+        return $this->cache->memo()->remember(
             "chat-members:{$inboxId}:{$version}",
             self::KEPT_SECONDS_LIMIT,
             fn (): array => $this->readMembers($inboxId),

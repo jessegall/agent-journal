@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Layouts\Concerns;
 
+use App\Engine\Options\Some;
 use Domain\Chat\Data\StartedAgentOverviewData;
 use Domain\Chat\Http\Layouts\StartedAgentPageLayout;
 use Domain\Chat\Http\Resolvers\StartedAgentOverviewDataResolver;
@@ -19,6 +20,11 @@ use Spatie\LaravelData\Attributes\Hidden;
  */
 trait HasStartedAgentOverview
 {
+    /**
+     * The least time between two reads of the overview, as a quick tool starts and ends within it.
+     */
+    private const int OVERVIEW_PAUSE_MILLISECONDS = 3000;
+
     #[Hidden, FromContainer(StartedAgentOverviewDataResolver::class)]
     public StartedAgentOverviewDataResolver $overviews;
 
@@ -27,6 +33,10 @@ trait HasStartedAgentOverview
      */
     #[Computed]
     public LiveProp|StartedAgentOverviewData $childOverview {
-        get => $this->liveOfChild($this->overviews->resolve(...), $this->overviews->reloadSignals());
+        get => $this->liveOfChild(
+            $this->overviews->resolve(...),
+            $this->overviews->reloadSignals(),
+            new Some(self::OVERVIEW_PAUSE_MILLISECONDS),
+        );
     }
 }

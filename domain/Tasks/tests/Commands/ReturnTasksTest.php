@@ -11,8 +11,11 @@ use Domain\Tasks\Commands\ReturnTasks\ReturnTasksCommand;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Data\UpdateTaskData;
+use Domain\Tasks\Enums\TaskNews;
 use Domain\Tasks\Enums\TaskStatus;
+use Domain\Tasks\Jobs\NotifyTaskChange;
 use Domain\Tasks\Models\Task;
+use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Queue;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
@@ -37,6 +40,28 @@ final class ReturnTasksTest extends EngineTestCase
 
         $this->assertTrue(Task::query()->findOrFail($open)->isHeldBy($parent));
         $this->assertTrue(Task::query()->findOrFail($done)->isHeldBy($child));
+    }
+
+    public function test_all_tasks_that_come_back_are_one_piece_of_news(): void
+    {
+        Queue::fake([StartWithNotice::class]);
+
+        $jobs = Bus::fake([NotifyTaskChange::class]);
+
+        $this->actor();
+
+        [$parent, $child] = $this->assignedFamily();
+
+        foreach (range(1, 3) as $number) {
+            $this->newTask("Fix socket {$number}", $child->id);
+        }
+
+        $this->dispatch(new ReturnTasksCommand($child->actorId, $parent->actorId));
+
+        $reports = $jobs->dispatched(NotifyTaskChange::class)->where('news', TaskNews::WorkOver);
+
+        $this->assertCount(1, $reports);
+        $this->assertCount(2, $reports->sole()->withTaskIds);
     }
 
     public function test_nothing_moves_to_a_parent_that_is_gone(): void

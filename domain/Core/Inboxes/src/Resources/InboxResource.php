@@ -11,6 +11,7 @@ use App\Engine\Domains\Exceptions\RelationNotSelected;
 use App\Engine\Options\Option;
 use App\Http\Pages\Contracts\ActionNotice;
 use Domain\Core\Inboxes\Contracts\InboxContract;
+use Domain\Core\Inboxes\Models\AwaitedReader;
 use Domain\Core\Inboxes\Models\InboxMember;
 use Domain\Core\Inboxes\Models\Message;
 use Domain\Core\Inboxes\Models\MessageReaction;
@@ -37,6 +38,7 @@ final class InboxResource extends JournalResource implements ActionNotice, Inbox
      * @param  bool  $isArchived
      * @param  int  $labelRevision
      * @param  Option<int>  $unreadCount
+     * @param  Option<Collection<int, AwaitedReaderResource>>  $awaitedReaders
      * @param  Option<Collection<int, InboxMemberResource>>  $members
      * @param  Option<Collection<int, MessageResource>>  $messages
      * @param  Option<Collection<int, MessageResource>>  $newestMessages
@@ -53,6 +55,8 @@ final class InboxResource extends JournalResource implements ActionNotice, Inbox
         public readonly bool $isArchived,
         public readonly int $labelRevision,
         public readonly Option $unreadCount,
+        #[RelatedResourceOf(AwaitedReader::class)]
+        public readonly Option $awaitedReaders,
         #[RelatedResourceOf(InboxMember::class)]
         public readonly Option $members,
         #[RelatedResourceOf(Message::class)]

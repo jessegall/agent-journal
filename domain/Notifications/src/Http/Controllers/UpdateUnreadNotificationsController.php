@@ -19,6 +19,11 @@ use Illuminate\Http\RedirectResponse;
  */
 final readonly class UpdateUnreadNotificationsController
 {
+    /**
+     * How many notifications one command marks.
+     */
+    private const int MARKED_AT_ONCE = 100;
+
     public function __construct(
         private PageCommandDispatcher $commands,
         private CurrentActor $current,
@@ -31,11 +36,10 @@ final readonly class UpdateUnreadNotificationsController
     public function __invoke(NotificationUnreadUpdateRequest $request): RedirectResponse
     {
         $mailbox = $this->current->actor()->actorId();
-        $notificationIds = Notification::query()->unreadFor($mailbox)->pluck('id')->map(strval(...))->values()->all();
+        $notificationIds = Notification::query()->unreadFor($mailbox)->textsOf('id');
 
-        if ($notificationIds !== []) {
-            $this->markAsRead($notificationIds);
-        }
+        // One command names a bounded number of records, so many of them go in parts.
+        array_map($this->markAsRead(...), array_chunk($notificationIds, self::MARKED_AT_ONCE));
 
         $count = count($notificationIds);
 

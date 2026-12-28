@@ -38,11 +38,17 @@ final readonly class TerminalUpdateLog
     }
 
     /**
-     * Whether the terminal of the run stood the same at its last sign.
+     * Whether the terminal of the run stands as at its last sign, which is then kept for longer.
      */
-    public function holds(string $runId, TerminalUpdateData $state): bool
+    public function hasRenewed(string $runId, TerminalUpdateData $state): bool
     {
-        return $this->cache->get(self::keyOf($runId)) === $state->toJson();
+        if ($this->cache->get(self::keyOf($runId)) !== $state->toJson()) {
+            return false;
+        }
+
+        $this->note($runId, $state);
+
+        return true;
     }
 
     /**

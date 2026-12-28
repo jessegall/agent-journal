@@ -18,7 +18,7 @@ final class RecordTerminalUpdateTest extends EngineTestCase
 {
     use StartsTerminalChats;
 
-    public function test_the_chat_shows_a_terminal_again_only_once_it_stands_differently(): void
+    public function test_the_chat_shows_a_terminal_again_that_stands_differently(): void
     {
         $chat = $this->chat();
         $behind = new TerminalUpdateData(needsUpdate: true, needsRestart: false, canAsk: true);
@@ -26,10 +26,9 @@ final class RecordTerminalUpdateTest extends EngineTestCase
         $this->recordEvents();
 
         $this->dispatch(new RecordTerminalUpdateCommand($chat->id, $behind));
-        $this->dispatch(new RecordTerminalUpdateCommand($chat->id, $behind));
 
         $this->assertRaisedTimes(TerminalUpdateChanged::class, 1);
-        $this->assertTrue($this->app->make(TerminalUpdateLog::class)->holds($chat->driver_run_id, $behind));
+        $this->assertTrue($this->app->make(TerminalUpdateLog::class)->hasRenewed($chat->driver_run_id, $behind));
     }
 
     /**

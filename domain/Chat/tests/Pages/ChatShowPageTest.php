@@ -461,7 +461,7 @@ final class ChatShowPageTest extends EngineTestCase
 
         $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('layout.tabs.0.agent.status', ChatAgentStatus::Offline->value)
-            ->where('agentBar.agent.line', __('chat.agent_bar.local_line', [
+            ->where('agentMenu.agent.line', __('chat.agent_bar.local_line', [
                 'driver' => new ClaudeAccountProvider()->label(),
                 'model' => Claude\Model::Haiku->label(),
             ])));
@@ -1074,15 +1074,15 @@ final class ChatShowPageTest extends EngineTestCase
         );
 
         $this->get("/chats/{$terminalChat['chat']}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->has('agentBar.agent.settings', 1)
-            ->where('agentBar.agent.settings.0.title', __('chat.agent_compaction.title'))
-            ->where('agentBar.agent.settings.0.choices.0.isCurrent', true)
-            ->has('agentBar.agent.choices.accounts', 1)
-            ->where('agentBar.agent.settingsNote', null));
+            ->has('agentMenu.agent.settings', 1)
+            ->where('agentMenu.agent.settings.0.title', __('chat.agent_compaction.title'))
+            ->where('agentMenu.agent.settings.0.choices.0.isCurrent', true)
+            ->has('agentMenu.agent.choices.accounts', 1)
+            ->where('agentMenu.agent.settingsNote', null));
 
         $this->get("/chats/{$headlessChat['chat']}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->has('agentBar.agent.choices.accounts')
-            ->where('agentBar.agent.settingsNote', null));
+            ->has('agentMenu.agent.choices.accounts')
+            ->where('agentMenu.agent.settingsNote', null));
     }
 
     /**

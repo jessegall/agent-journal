@@ -6,10 +6,12 @@ namespace Domain\Integrations\Http\Resolvers;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Records\RecordReference;
 use App\Http\Data\ListFiltersData;
 use App\Http\Data\ListPagePagerData;
 use App\Http\Data\PageLinkData;
 use App\Http\Pages\Contracts\PageResolver;
+use App\Http\Pages\Contracts\PlacedResolver;
 use App\Http\Support\ListPageAddress;
 use Domain\Integrations\Data\IntegrationCallListData;
 use Domain\Integrations\Enums\CallFilter;
@@ -23,7 +25,7 @@ use Override;
  *
  * @implements PageResolver<IntegrationCallListData>
  */
-final readonly class IntegrationCallsResolver implements PageResolver
+final readonly class IntegrationCallsResolver implements PageResolver, PlacedResolver
 {
     /**
      * How many calls a page holds.
@@ -45,6 +47,15 @@ final readonly class IntegrationCallsResolver implements PageResolver
         private IntegrationCallReader $calls,
         private ListPageAddress $address,
     ) {}
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function place(): RecordReference
+    {
+        return RecordReference::of($this->request->account());
+    }
 
     /**
      * The calls, the newest first.

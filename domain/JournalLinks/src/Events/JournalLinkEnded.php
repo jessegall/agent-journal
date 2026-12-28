@@ -10,7 +10,7 @@ use App\Engine\Options\Option;
 /**
  * A chat is shared with the other journal no longer.
  */
-final readonly class JournalLinkEnded implements JournalLinkEvent, SharedChatEvent
+final readonly class JournalLinkEnded implements JournalLinkEvent, LinkReachEvent, SharedChatEvent
 {
     /**
      * @param  string  $linkId

@@ -20,7 +20,7 @@ use App\Engine\States\Dto\ToolCaller;
 use Domain\Core\Agents\AgentActorType;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Events\MessageRead;
-use Domain\JournalLinks\Events\JournalLinkEvent;
+use Domain\JournalLinks\Events\LinkReachEvent;
 use Domain\JournalLinks\Support\LinkedJournalsCache;
 use Domain\JournalLinks\Support\OnlyTalk;
 use Generator;
@@ -30,7 +30,7 @@ use Override;
  * Holds an agent to talking in a chat with another journal, unless its user lets it work there: in each turn about that
  * chat, and in a terminal for the turn in which it read a message of it.
  */
-#[StaleAfter(JournalLinkEvent::class)]
+#[StaleAfter(LinkReachEvent::class)]
 #[State(AgentActorType::class, 'journal_links.root', isRoot: true)]
 final class JournalLinksRootState extends ActorState implements ToolRuleSource
 {

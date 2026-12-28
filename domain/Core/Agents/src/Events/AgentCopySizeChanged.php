@@ -10,7 +10,7 @@ use App\Engine\Options\Option;
 /**
  * An agent's own copy of a project takes another number of bytes, or is gone.
  */
-final readonly class AgentCopySizeChanged implements AgentEvent
+final readonly class AgentCopySizeChanged implements AgentCopyEvent, AgentEvent
 {
     /**
      * @param  string  $agentId

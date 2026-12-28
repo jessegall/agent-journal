@@ -192,13 +192,32 @@ final readonly class ChatAccountReader
 
         $grants = RepositoryGrant::query()->holdingIn($chatIds[0])->get()->load('account');
 
-        foreach ($grants as $grant) {
-            if ($lines->push($grant->address())->contains($this->opensIn($chatIds, $grant->account, ?))) {
-                $lent[$grant->account_id] = $grant->account;
+        foreach ($grants->groupBy('account_id') as $given) {
+            $account = $given->firstOrFail()->account;
+            $granted = $given->map(static fn (RepositoryGrant $grant): RepositoryAddress => $grant->address());
+            $addresses = $lines->concat($granted);
+
+            $isOpen = $this->opensIn($chatIds, $account, ?);
+
+            if ($this->canOpenAny($chatIds, $account, $lines) && $addresses->contains($isOpen)) {
+                $lent[] = $account;
             }
         }
 
-        return array_values($lent);
+        return $lent;
+    }
+
+    /**
+     * Whether the chats can open anything to the account: with nothing on the list, only one that opens all there.
+     *
+     * @param  non-empty-list<string>  $chatIds
+     * @param  IntegrationAccount  $account
+     * @param  Collection<int, RepositoryAddress>  $lines
+     * @return bool
+     */
+    private function canOpenAny(array $chatIds, IntegrationAccount $account, Collection $lines): bool
+    {
+        return $lines->isNotEmpty() || $this->leastIn($chatIds, $account)->is(ChatAccountAccess::All);
     }
 
     /**

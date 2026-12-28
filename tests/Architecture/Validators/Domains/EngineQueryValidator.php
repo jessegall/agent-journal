@@ -30,7 +30,6 @@ final readonly class EngineQueryValidator extends CodeValidator
         'domain/Chat/src/Http/Menus/ProcessMenuExtension.php' => 1,
         'domain/Chat/src/Http/Resolvers/ChatProcessesDataResolver.php' => 1,
         'domain/Core/Agents/src/Commands/AwaitProcess/AwaitProcessHandler.php' => 1,
-        'domain/Core/Agents/src/Commands/MoveAgentsToAccount/MoveAgentsToAccountHandler.php' => 1,
         'domain/Core/Agents/src/Data/AgentReaderData.php' => 2,
         'domain/Core/Agents/src/Http/AgentAccountForm.php' => 1,
         'domain/Core/Agents/src/Http/AgentCommandGuard.php' => 2,

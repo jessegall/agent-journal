@@ -460,6 +460,32 @@ final class JournalHookScriptTest extends EngineTestCase
         $this->assertSame(0, $this->relayInCheckout('PreToolUse', self::shellCall('ls'), ['stdout' => 5])->exitCode());
     }
 
+    public function test_in_a_panic_a_journal_that_is_away_is_asked_once_and_only_before_a_tool(): void
+    {
+        $folder = "{$this->checkout}/bin";
+        $asked = "{$folder}/asked";
+
+        File::ensureDirectoryExists($folder);
+        File::put("{$folder}/curl", "#!/bin/sh\necho asked >> '{$asked}'\nexit 7\n");
+        File::chmod("{$folder}/curl", 0755);
+
+        $relay = fn (string $hookType, string $command): int => $this->relay(
+            ['exitCode' => 2],
+            $hookType,
+            self::shellCall($command),
+            checkout: $this->checkout,
+            environment: ['PATH' => "{$folder}:".getenv('PATH')],
+        )->exitCode();
+
+        $this->assertSame(0, $relay('PreToolUse', 'journal panic "why"'));
+        $this->assertSame(0, $relay('PreToolUse', 'ls'));
+        $this->assertCount(2, File::lines($asked)->filter());
+
+        foreach (['PostToolUse', 'PostToolUseFailure', 'UserPromptSubmit', 'Stop'] as $hookType) {
+            $this->assertSame(0, $relay($hookType, 'ls'), $hookType);
+        }
+    }
+
     #[TestWith([502])]
     #[TestWith([503])]
     #[TestWith([504])]

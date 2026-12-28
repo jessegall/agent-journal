@@ -10,12 +10,17 @@ use App\Engine\Drivers\Accounts\Contracts\LoginFileWriter;
 use App\Engine\Drivers\Accounts\Models\Account;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Support\AgentAccountAccess;
+use Domain\Core\Agents\Support\AgentsWithoutAccount;
 use Illuminate\Support\Collection;
 
 #[Handles(MoveAgentsToAccountCommand::class)]
 final readonly class MoveAgentsToAccountHandler extends CommandHandler
 {
-    public function __construct(private LoginFileWriter $logins, private AgentAccountAccess $access) {}
+    public function __construct(
+        private LoginFileWriter $logins,
+        private AgentAccountAccess $access,
+        private AgentsWithoutAccount $agents,
+    ) {}
 
     /**
      * Moves each agent left without an account whose users may all use this one, with the sessions it resumes.
@@ -26,10 +31,7 @@ final readonly class MoveAgentsToAccountHandler extends CommandHandler
      */
     public function handle(MoveAgentsToAccountCommand $command, Account $account): Collection
     {
-        $accountIds = Account::query()->pluck('id')->values()->all();
-
-        $agents = Agent::query()
-            ->outsideAccounts($accountIds)
+        $agents = $this->agents->query()
             ->get()
             ->filter(fn (Agent $agent): bool => $agent->runsOn($account) && $this->isAllowed($agent, $account));
 

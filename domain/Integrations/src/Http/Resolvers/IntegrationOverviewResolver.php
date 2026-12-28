@@ -8,9 +8,11 @@ use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Records\RecordReference;
 use App\Engine\SignIns\Data\SavedKeyLinkData;
 use App\Engine\SignIns\SavedKeyReader;
 use App\Http\Pages\Contracts\PageResolver;
+use App\Http\Pages\Contracts\PlacedResolver;
 use Domain\Integrations\Data\IntegrationActionLineData;
 use Domain\Integrations\Data\IntegrationDefinitionData;
 use Domain\Integrations\Data\IntegrationOverviewData;
@@ -29,7 +31,7 @@ use Override;
  *
  * @implements PageResolver<Option<IntegrationOverviewData>>
  */
-final readonly class IntegrationOverviewResolver implements PageResolver
+final readonly class IntegrationOverviewResolver implements PageResolver, PlacedResolver
 {
     /**
      * How many of the last calls stand on the page.
@@ -44,6 +46,15 @@ final readonly class IntegrationOverviewResolver implements PageResolver
         private IntegrationAccountPolicy $policy,
         private CurrentActor $current,
     ) {}
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function place(): RecordReference
+    {
+        return RecordReference::of($this->request->account());
+    }
 
     /**
      * The integration; none for one whose service has a file in the journal.

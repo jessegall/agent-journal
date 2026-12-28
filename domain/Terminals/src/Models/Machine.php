@@ -256,11 +256,9 @@ final class Machine extends RootModel
 
         $this->acknowledgeStarts($reading);
 
-        if (! $this->room()->hasMemory()) {
-            return new None();
-        }
-
+        // The room is worked out only for a run that waits, as an idle machine reports every few seconds.
         return $this->readyRuns()->oldest('id')->option()
+            ->filter(fn (): bool => $this->room()->hasMemory())
             ->map(static fn (MachineAgent $run): TerminalAgentStartData => $run->startData());
     }
 
@@ -354,6 +352,10 @@ final class Machine extends RootModel
     private function acknowledgeStarts(MachineReadingData $reading): void
     {
         $ids = $reading->startedRunIds();
+
+        if ($ids === []) {
+            return;
+        }
 
         foreach ($this->readyRuns()->whereIn('run_id', $ids)->get() as $run) {
             $run->confirmStart();

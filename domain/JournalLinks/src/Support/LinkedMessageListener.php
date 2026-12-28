@@ -19,11 +19,12 @@ use Domain\Core\Inboxes\Events\MessageRead;
 use Domain\Core\Inboxes\Events\MessageUpdated;
 use Domain\JournalLinks\Enums\LinkChangeType;
 use Domain\JournalLinks\Jobs\RecordLinkChange;
+use Domain\JournalLinks\Models\JournalLink;
 use Illuminate\Container\Attributes\Scoped;
 use Override;
 
 /**
- * Has a worker keep what happened to a message for the other journal, when this journal shares any chat at all.
+ * Has a worker keep what happened to a message for the other journal, when its chat is shared with one.
  */
 #[Scoped]
 final readonly class LinkedMessageListener implements EventJobSource
@@ -38,11 +39,19 @@ final readonly class LinkedMessageListener implements EventJobSource
     {
         $isOfMessage = $event instanceof MessageEvent || $event instanceof MessageReactionEvent;
 
-        if (! $isOfMessage || ! $this->links->isAnyLinked()) {
+        if (! $isOfMessage || ! $this->links->isAnyLinked() || ! $this->isShared($event->inboxId)) {
             return new None();
         }
 
         return self::recordingOf($event);
+    }
+
+    /**
+     * Whether the chat is shared with another journal, looked up once for all messages of a request or a batch.
+     */
+    private function isShared(string $inboxId): bool
+    {
+        return once(static fn (): bool => JournalLink::query()->notEnded()->forInbox($inboxId)->exists());
     }
 
     /**

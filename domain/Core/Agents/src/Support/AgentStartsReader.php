@@ -30,13 +30,7 @@ final readonly class AgentStartsReader
      */
     public function runningStartOf(string $actorId, string $inboxId): Option
     {
-        return AgentStart::query()
-            ->forActorId($actorId)
-            ->inInbox($inboxId)
-            ->withStatus(AgentStartStatus::Running)
-            ->option()
-            ->map(static fn (AgentStart $start): AgentStartResource => $start->asResource())
-            ->filterNot(static fn (AgentStartResource $start): bool => $start->isReadingPrompt());
+        return Option::fromValue(self::startingIn(AgentStart::query()->forActorId($actorId), $inboxId)->first());
     }
 
     /**
@@ -48,16 +42,28 @@ final readonly class AgentStartsReader
      */
     public function startingAmong(ModelQuery $agents, string $inboxId): array
     {
-        return AgentStart::query()
-            ->forAgents($agents)
-            ->inInbox($inboxId)
-            ->withStatus(AgentStartStatus::Running)
-            ->get()
-            ->map(static fn (AgentStart $start): AgentStartResource => $start->asResource())
-            ->reject(static fn (AgentStartResource $start): bool => $start->isReadingPrompt())
+        return self::startingIn(AgentStart::query()->forAgents($agents), $inboxId)
             ->map(static fn (AgentStartResource $start): string => $start->actorId)
             ->values()
             ->all();
+    }
+
+    /**
+     * Those of the starts that run for the inbox now and do not read its message yet.
+     *
+     * @param  ModelQuery<AgentStart>  $starts
+     * @param  string  $inboxId
+     * @return Collection<int, AgentStartResource>
+     */
+    private static function startingIn(ModelQuery $starts, string $inboxId): Collection
+    {
+        return $starts->inInbox($inboxId)
+            ->withStatus(AgentStartStatus::Running)
+            ->get()
+            ->toBase()
+            ->map(static fn (AgentStart $start): AgentStartResource => $start->asResource())
+            ->reject(static fn (AgentStartResource $start): bool => $start->isReadingPrompt())
+            ->values();
     }
 
     /**
@@ -65,11 +71,7 @@ final readonly class AgentStartsReader
      */
     public function hasFailed(string $actorId, string $inboxId): bool
     {
-        return AgentStart::query()
-            ->forActorId($actorId)
-            ->inInbox($inboxId)
-            ->withStatus(AgentStartStatus::Failed)
-            ->exists();
+        return $this->failedAmong([$actorId], [$inboxId]) !== [];
     }
 
     /**

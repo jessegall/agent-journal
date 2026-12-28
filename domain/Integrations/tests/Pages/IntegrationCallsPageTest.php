@@ -5,18 +5,22 @@ declare(strict_types=1);
 namespace Domain\Integrations\Tests\Pages;
 
 use App\Engine\Options\Some;
+use App\Http\Live\LiveGroup;
 use Domain\Integrations\Commands\CreateIntegrationCall\CreateIntegrationCallCommand;
 use Domain\Integrations\Data\CreateIntegrationCallData;
 use Domain\Integrations\Enums\CallOutcome;
+use Domain\Integrations\Events\IntegrationCallCreated;
 use Domain\Integrations\Http\Pages\IntegrationCallsPage;
 use Domain\Integrations\Tests\Support\SeedsChanges;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
+use Tests\Support\ReadsLiveEvents;
 
 #[TestSubject(IntegrationCallsPage::class)]
 final class IntegrationCallsPageTest extends EngineTestCase
 {
+    use ReadsLiveEvents;
     use SeedsChanges;
 
     public function test_the_calls_stand_newest_first_and_one_outcome_narrows_them(): void
@@ -43,6 +47,19 @@ final class IntegrationCallsPageTest extends EngineTestCase
             ->has('callList.calls', 1)
             ->where('callList.calls.0.action', 'Call 2')
             ->where('callList.filters.choices.2.isCurrent', true));
+    }
+
+    public function test_the_calls_are_read_again_for_a_call_of_this_integration_alone(): void
+    {
+        $this->startCalls();
+
+        $place = "IntegrationCallEvent@integration:{$this->account->id}";
+
+        $this->assertSame([$place], $this->liveEventsOf(route('integrations.calls', $this->account->id), 'callList'));
+
+        $sentNames = LiveGroup::broadcastNamesOf(new IntegrationCallCreated('call', 'actor', $this->account->id));
+
+        $this->assertContains($place, $sentNames);
     }
 
     public function test_only_who_may_read_the_integration_sees_its_calls(): void

@@ -69,6 +69,24 @@ final class ResumeCutOffTurnsTest extends EngineTestCase
         $this->assertSame([$run->id], $this->resumedRunIds());
     }
 
+    public function test_a_look_stops_once_it_found_twelve_free_agents(): void
+    {
+        foreach (range(1, 14) as $number) {
+            $this->cutOff($this->workInRun($this->agentActor(), "chat-{$number}"));
+        }
+
+        DB::enableQueryLog();
+
+        $this->assertCount(12, $this->resumedRunIds());
+
+        $tries = array_filter(
+            array_column(DB::getQueryLog(), 'query'),
+            static fn (string $query): bool => str_contains($query, 'pg_try_advisory_lock'),
+        );
+
+        $this->assertCount(12, $tries);
+    }
+
     /**
      * Cuts the run off in its turn.
      */

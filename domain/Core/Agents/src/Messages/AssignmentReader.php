@@ -74,7 +74,7 @@ final readonly class AssignmentReader implements Contracts\AssignmentReader
     }
 
     /**
-     * Whether the child agent said it waits for a command in the work, and has not been given its end yet.
+     * Whether the child agent waits for a command in the work, and has not been given its end yet.
      */
     public function isWaitingForCommand(AgentAssignment $work): bool
     {
@@ -102,18 +102,6 @@ final readonly class AssignmentReader implements Contracts\AssignmentReader
                 ->withAnyOf([$assignment->parentActorId])
                 ->withAnyOf([$assignment->childActorId]),
         );
-    }
-
-    /**
-     * Whether the work stands and its inbox was not archived, so the child still goes on with it.
-     */
-    public function isOpen(AgentAssignmentResource $assignment): bool
-    {
-        $isArchived = $this->inboxes->findById($assignment->inboxId)
-            ->filter(static fn (InboxContract $inbox): bool => $inbox->isArchived)
-            ->isDefined();
-
-        return ! $isArchived && $this->isActive($assignment);
     }
 
     /**

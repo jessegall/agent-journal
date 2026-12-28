@@ -83,12 +83,11 @@ use Domain\Projects\Events\ProjectCopyChanged;
 use Domain\Projects\Events\ProjectCreated;
 use Domain\Projects\Events\ProjectDeleted;
 use Domain\Projects\Events\ProjectDockerAccessChanged;
-use Domain\Projects\Events\ProjectEvent;
 use Domain\Projects\Events\ProjectFolderLinked;
 use Domain\Projects\Events\ProjectFolderReleased;
 use Domain\Projects\Events\ProjectGivenToChat;
+use Domain\Projects\Events\ProjectRecordEvent;
 use Domain\Projects\Events\ProjectUpdated;
-use Domain\Projects\Events\StorageLockEvent;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Http\Dialogs\CloneRepositoryDialog;
 use Domain\Projects\Http\Dialogs\DeleteProjectDialog;
@@ -213,7 +212,7 @@ use Override;
 #[Table('projects')]
 #[Searchable('name')]
 #[SequenceNumber('number')]
-#[ReloadSignal(ProjectEvent::class, StorageLockEvent::class)]
+#[ReloadSignal(ProjectRecordEvent::class)]
 #[Mentionable(['project'], [
     'number' => ColumnMatch::Number,
     'name' => ColumnMatch::CloseText,

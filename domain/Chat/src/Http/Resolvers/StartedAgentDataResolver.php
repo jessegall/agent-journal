@@ -32,11 +32,9 @@ use Domain\Core\Agents\Dto\WorkProgress;
 use Domain\Core\Agents\Enums\WorkStatus;
 use Domain\Core\Agents\WorkMessageContents;
 use Domain\Core\Agents\WorkMessageFilters;
-use Domain\Core\Agents\WorkProgresses;
 use Domain\Core\Agents\WorkToolCalls;
 use Illuminate\Support\Collection;
 use Override;
-use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * Reads the head of the child agent open in the panel beside a chat: what it is and what it does now.
@@ -55,7 +53,6 @@ final readonly class StartedAgentDataResolver implements PageResolver
         private AgentsApi $agents,
         private WorkToolCalls $calls,
         private AgentStatuses $statuses,
-        private WorkProgresses $progress,
         private WorkMessageContents $contents,
         private DriverRegistry $drivers,
         private DriverRunStore $runs,
@@ -72,8 +69,7 @@ final readonly class StartedAgentDataResolver implements PageResolver
     {
         $agent = $this->request->record();
 
-        $progress = $this->agents->findMany(AgentFilters::all()->only($agent->id), $this->progress)->first()
-            ?? throw new NotFoundHttpException();
+        $progress = $this->request->progress();
 
         $parentName = $this->parentNameOf($agent);
         $run = $this->runOf($agent, $progress);

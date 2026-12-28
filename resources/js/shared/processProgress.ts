@@ -9,24 +9,26 @@ import { AUTOMATIC, CAUSE_HEADER } from "@shared/automaticRequests";
  */
 export const READ_AGAIN_MILLISECONDS = 2000;
 
-/** How many places on the page show each running process. */
+/** How many places on the page show each running process, and how many of them what it prints. */
 const places = new Map<string, number>();
+const openPlaces = new Map<string, number>();
 
 /** What was read last of each. */
 const progressById = shallowRef<Record<string, ProcessProgressData>>({});
 const memoryById = shallowRef<Record<string, ProcessMemoryData>>({});
+const linesById = shallowRef<Record<string, string>>({});
 
 let timer: number | undefined;
 
 /**
  * How far the running process is: what the page came with, and then what is read again while it stands on the page, as
- * no event tells what a process prints. All places share one request, and a page nobody looks at asks for nothing.
+ * no event brings what a process prints. All places share one request, and a page nobody looks at asks for nothing.
  */
 export function useProcessProgress(
     processId: () => string | null,
     given: () => ProcessProgressData | null,
 ): ComputedRef<ProcessProgressData | null> {
-    useFollowed(processId);
+    useFollowed(processId, places);
 
     return computed(() => progressById.value[processId() ?? ""] ?? given());
 }
@@ -38,17 +40,27 @@ export function useProcessMemory(
     processId: () => string | null,
     given: () => ProcessMemoryData | null,
 ): ComputedRef<ProcessMemoryData | null> {
-    useFollowed(processId);
+    useFollowed(processId, places);
 
     return computed(() => memoryById.value[processId() ?? ""] ?? given());
 }
 
-function useFollowed(processId: () => string | null): void {
+/**
+ * The last lines of a running process whose output is open, read again in the same way.
+ */
+export function useProcessLines(processId: () => string | null, given: () => string | null): ComputedRef<string | null> {
+    useFollowed(processId, places);
+    useFollowed(processId, openPlaces);
+
+    return computed(() => linesById.value[processId() ?? ""] ?? given());
+}
+
+function useFollowed(processId: () => string | null, counted: Map<string, number>): void {
     let followedId: string | null = null;
 
     function follow(id: string | null): void {
-        if (followedId !== null) leave(followedId);
-        if (id !== null) enter(id);
+        if (followedId !== null) leave(followedId, counted);
+        if (id !== null) enter(id, counted);
 
         followedId = id;
     }
@@ -57,25 +69,26 @@ function useFollowed(processId: () => string | null): void {
     onBeforeUnmount(() => follow(null));
 }
 
-function enter(id: string): void {
-    places.set(id, (places.get(id) ?? 0) + 1);
+function enter(id: string, counted: Map<string, number>): void {
+    counted.set(id, (counted.get(id) ?? 0) + 1);
 
     readLater();
 }
 
-function leave(id: string): void {
-    const left = (places.get(id) ?? 1) - 1;
+function leave(id: string, counted: Map<string, number>): void {
+    const left = (counted.get(id) ?? 1) - 1;
 
     if (left > 0) {
-        places.set(id, left);
+        counted.set(id, left);
 
         return;
     }
 
-    places.delete(id);
+    counted.delete(id);
 
-    progressById.value = onlyShown(progressById.value);
-    memoryById.value = onlyShown(memoryById.value);
+    progressById.value = onlyShown(progressById.value, places);
+    memoryById.value = onlyShown(memoryById.value, places);
+    linesById.value = onlyShown(linesById.value, openPlaces);
 }
 
 function readLater(): void {
@@ -95,16 +108,17 @@ async function read(processes: string[]): Promise<void> {
 
     const response = await http.getClient().request({
         method: "get",
-        url: progressRoute({ query: { processes } }).url,
+        url: progressRoute({ query: { processes, open: [...openPlaces.keys()] } }).url,
         headers: { Accept: "application/json", [CAUSE_HEADER]: AUTOMATIC },
     });
 
-    const { progress, memory } = JSON.parse(response.data) as ProcessProgressListData;
+    const { progress, memory, lines } = JSON.parse(response.data) as ProcessProgressListData;
 
-    progressById.value = onlyShown({ ...progressById.value, ...progress });
-    memoryById.value = onlyShown({ ...memoryById.value, ...memory });
+    progressById.value = onlyShown({ ...progressById.value, ...progress }, places);
+    memoryById.value = onlyShown({ ...memoryById.value, ...memory }, places);
+    linesById.value = onlyShown({ ...linesById.value, ...lines }, openPlaces);
 }
 
-function onlyShown<T>(byId: Record<string, T>): Record<string, T> {
-    return Object.fromEntries(Object.entries(byId).filter(([id]) => places.has(id)));
+function onlyShown<T>(byId: Record<string, T>, counted: Map<string, number>): Record<string, T> {
+    return Object.fromEntries(Object.entries(byId).filter(([id]) => counted.has(id)));
 }

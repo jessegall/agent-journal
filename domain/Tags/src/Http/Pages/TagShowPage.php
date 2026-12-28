@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Tags\Http\Pages;
 
 use App\Engine\Options\Option;
-use App\Engine\Records\RecordReference;
 use App\Http\Attributes\DataResolver;
 use App\Http\Attributes\RecordReader;
 use App\Http\Data\RecordReaderData;
@@ -17,7 +16,6 @@ use Domain\Tags\Http\Layouts\TagsPageLayout;
 use Domain\Tags\Http\Requests\TagRequest;
 use Domain\Tags\Http\Requests\TagShowRequest;
 use Domain\Tags\Http\TagGroupReader;
-use Domain\Tags\Models\Tag;
 use Inertia\LiveProp;
 use Override;
 use Spatie\LaravelData\Attributes\Computed;
@@ -46,7 +44,7 @@ final class TagShowPage extends TagsPageLayout
     public LiveProp|RecordReaderData $reader;
 
     /**
-     * The records with the tag by their sort, read again when a tag or one of such records changes.
+     * The records with the tag by their sort, read again when this tag or a record shown here changes.
      *
      * @var LiveProp|list<TagGroupData>
      */
@@ -55,20 +53,8 @@ final class TagShowPage extends TagsPageLayout
     public LiveProp|array $groups {
         get => DataResolver::liveReadWithLateEvents(
             fn (): array => $this->groupReader->groupsOf($this->request->record(), $this->viewer->actor()),
-            $this->groupEvents(...),
+            fn (): array => $this->groupReader->reloadEvents($this->request->record(), $this->viewer->actor()),
         );
-    }
-
-    /**
-     * The changes of this tag alone, and those of every record that can have it.
-     *
-     * @return list<string>
-     */
-    private function groupEvents(): array
-    {
-        $tag = RecordReference::to(Tag::class, $this->request->recordId());
-
-        return array_map(DataResolver::broadcastNameAt(?, $tag), $this->groupReader->reloadSignals());
     }
 
     /**

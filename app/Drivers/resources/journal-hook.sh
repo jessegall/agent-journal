@@ -49,6 +49,10 @@ REPLY_FACTS='if length == 1 then .[0] else empty end
 PANIC_TOOL_USES=10
 IN_PANIC=no
 
+# The most seconds a tool waits for the journal in a panic, as only its answer says that the user pressed Stop. Every
+# other hook waits for nothing then.
+PANIC_SECONDS=2
+
 # How many seconds a hook waits for a journal that is starting, such as after an update.
 START_SECONDS=${JOURNAL_START_SECONDS:-40}
 
@@ -64,9 +68,9 @@ MANIFEST_BYTES=65536
 LAG_FILES=20
 
 main() {
-    local protocol hook_type failure=1 blocking limit=$HOOK_SECONDS origin folder status
+    local protocol hook_type failure=1 blocking limit=$HOOK_SECONDS folder
     HOOK_MOMENT='' HOOK_AGENT='' HOOK_SESSION='' HOOK_TRANSCRIPT='' HOOK_FOLDER='' HOOK_TOOL='' HOOK_CALL=''
-    HOOK_NAMES_OUTPUT=false HOOK_NAMES_PANIC=false
+    HOOK_NAMES_OUTPUT=false HOOK_NAMES_PANIC=false SENT_FOLDER=''
     REPLY_CODE='' REPLY_IS_READ_ONLY=false REPLY_PRINTS=false REPLY_WARNS=false
     protocol=$1
     hook_type=$2
@@ -87,9 +91,30 @@ main() {
     forget_question
     if follow_panic "$hook_type" "$folder/received"; then
         IN_PANIC=yes
+        START_SECONDS=0
         failure=0
-        limit=10
+        limit=$PANIC_SECONDS
     fi
+    if [ "$IN_PANIC" = yes ] && [ "$hook_type" != PreToolUse ]; then
+        trap - EXIT
+        relay_afterwards "$protocol" "$hook_type" "$folder" < /dev/null > /dev/null 2>&1 &
+        exit 0
+    fi
+    answer_hook "$protocol" "$hook_type" "$folder" "$limit" "$failure" "$blocking"
+}
+
+# Sends a hook that nobody waits for, in half a minute at most, and removes its folder:
+#   relay_afterwards <protocol> <type> <folder>
+relay_afterwards() {
+    SENT_FOLDER=$3
+    trap 'rm -rf -- "$SENT_FOLDER"' EXIT
+    answer_hook "$1" "$2" "$SENT_FOLDER" 30 0 0
+}
+
+# Has the journal answer the hook, and gives its answer to the driver:
+#   answer_hook <protocol> <type> <folder> <the most seconds of one try> <the code of a failure> <the code that blocks>
+answer_hook() {
+    local protocol=$1 hook_type=$2 folder=$3 limit=$4 failure=$5 blocking=$6 origin status
     if [ "$hook_type" = MessageDisplay ]; then
         relay_shown_text "$folder"
         exit 0

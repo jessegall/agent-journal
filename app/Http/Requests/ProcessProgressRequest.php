@@ -31,6 +31,16 @@ final class ProcessProgressRequest extends FormRequest
     }
 
     /**
+     * The ids of those whose card is open, which shows what they print.
+     *
+     * @return list<string>
+     */
+    public function openIds(): array
+    {
+        return array_values((array) $this->validated('open'));
+    }
+
+    /**
      * The ids, no more than a page shows.
      *
      * @return array<string, mixed>
@@ -40,6 +50,8 @@ final class ProcessProgressRequest extends FormRequest
         return [
             'processes' => ['required', 'array', 'max:100'],
             'processes.*' => ['string', 'ulid'],
+            'open' => ['array', 'max:20'],
+            'open.*' => ['string', 'ulid'],
         ];
     }
 }

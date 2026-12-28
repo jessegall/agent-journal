@@ -14,7 +14,7 @@ use App\Engine\States\Data\ToolRuleData;
 use App\Engine\States\Dto\ToolCaller;
 use App\Engine\States\Enums\HookType;
 use Domain\Core\Agents\AgentActorType;
-use Domain\JournalLinks\Events\JournalLinkEvent;
+use Domain\JournalLinks\Events\LinkReachEvent;
 use Domain\JournalLinks\Support\OnlyTalk;
 use Override;
 
@@ -22,7 +22,7 @@ use Override;
  * Holds an agent in a terminal to talking for the rest of the turn in which it read a message of a chat with another
  * journal. Its next prompt starts a turn of its own.
  */
-#[StaleAfter(JournalLinkEvent::class)]
+#[StaleAfter(LinkReachEvent::class)]
 #[State(AgentActorType::class, 'journal_links.outsider_turn', uniqueBy: new Some(['inboxId']))]
 final class OutsiderTurnState extends ActorState implements ToolRuleSource
 {

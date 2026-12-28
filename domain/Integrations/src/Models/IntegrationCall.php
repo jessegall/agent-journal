@@ -103,7 +103,7 @@ final class IntegrationCall extends RootModel implements Prunable
 
         $call->save();
 
-        $call->raise(new IntegrationCallCreated($call->id, $call->actor_id));
+        $call->raise(new IntegrationCallCreated($call->id, $call->actor_id, $account->id));
 
         return $call;
     }

@@ -9,5 +9,5 @@ namespace Domain\Integrations\Events;
  */
 final readonly class IntegrationCallCreated implements IntegrationCallEvent
 {
-    public function __construct(public string $callId, public string $actorId) {}
+    public function __construct(public string $callId, public string $actorId, public string $accountId) {}
 }

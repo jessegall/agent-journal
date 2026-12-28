@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents;
 
+use App\Engine\Domains\ActorIds;
 use App\Engine\Domains\Contracts\ResultFormat;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\ResourceFilters;
@@ -37,23 +38,44 @@ final readonly class ClosedWorkActorIds implements ResultFormat
          */
         $agents = $filters->recordsOf($query);
 
-        return $agents->filter($this->isOver(...))
-            ->map(static fn (Agent $agent): string => $agent->actor_id)
-            ->values()
-            ->all();
+        [$natives, $others] = $agents->toBase()->partition(static fn (Agent $agent): bool => $agent->isNative());
+
+        return [
+            ...$this->endedAmong($natives->pluck('actor_id')->values()->all()),
+            ...$this->closedAmong($others->pluck('id')->values()->all()),
+        ];
     }
 
     /**
-     * Whether the work of the child agent is over; an agent that was given none has nothing to end.
+     * Those that ran in the driver of another agent and have no open run any more.
+     *
+     * @param  list<string>  $actorIds
+     * @return list<string>
      */
-    private function isOver(Agent $agent): bool
+    private function endedAmong(array $actorIds): array
     {
-        if ($agent->isNative()) {
-            return ! $this->runs->exists(DriverRunFilters::byActors($agent->actor_id)->open());
+        if ($actorIds === []) {
+            return [];
         }
 
-        return AgentAssignment::query()->forChildActor($agent->actor_id)->option()
-            ->filterNot(fn (AgentAssignment $work): bool => $this->assignments->isOpen($work->asResource()))
-            ->isDefined();
+        $openActorIds = $this->runs->findMany(DriverRunFilters::byActors(...$actorIds)->open(), new ActorIds());
+
+        return array_values(array_diff($actorIds, $openActorIds));
+    }
+
+    /**
+     * Those whose work does not stand any more; an agent that was given none has nothing to end.
+     *
+     * @param  list<string>  $childIds
+     * @return list<string>  their actors
+     */
+    private function closedAmong(array $childIds): array
+    {
+        $works = AgentAssignment::query()->forChildren($childIds)->get()->load('message');
+
+        return $works->whereNotIn('id', $this->assignments->openAmong($works))
+            ->pluck('child_actor_id')
+            ->values()
+            ->all();
     }
 }

@@ -18,21 +18,28 @@ final class ProcessProgressListData extends JournalData
     /**
      * @param  array<string, ProcessProgressData>  $progress
      * @param  array<string, ProcessMemoryData>  $memory
+     * @param  array<string, string>  $lines  what those whose card is open printed last
      */
-    public function __construct(public readonly array $progress, public readonly array $memory) {}
+    public function __construct(
+        public readonly array $progress,
+        public readonly array $memory,
+        public readonly array $lines,
+    ) {}
 
     /**
-     * The bars of the progress of each process, and the words of its memory.
+     * The bars of the progress of each process, the words of its memory and the lines of those that are open.
      *
      * @param  array<string, ProcessProgress>  $progress
      * @param  array<string, ProcessMemory>  $memory
+     * @param  array<string, string>  $lines
      * @return self
      */
-    public static function ofProcesses(array $progress, array $memory): self
+    public static function ofProcesses(array $progress, array $memory, array $lines): self
     {
         return new self(
             array_map(ProcessProgressData::ofProgress(...), $progress),
             array_map(ProcessMemoryData::ofMemory(...), $memory),
+            $lines,
         );
     }
 }

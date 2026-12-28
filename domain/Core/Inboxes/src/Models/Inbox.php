@@ -81,6 +81,8 @@ use Override;
  * @property ClearableOption<string> $owner_actor_id
  * @property int $label_revision
  * @property list<string> $work_subjects
+ * @property-read Collection<int, AwaitedReader> $awaitedReaders
+ * @property-read int|null $awaited_readers_count
  * @property-read Collection<int, InboxMember> $members
  * @property-read int|null $members_count
  * @property-read Collection<int, Message> $messages
@@ -555,6 +557,16 @@ final class Inbox extends RootModel implements
     }
 
     /**
+     * Who still has to read which message of the inbox.
+     *
+     * @return HasMany<AwaitedReader, $this>
+     */
+    public function awaitedReaders(): HasMany
+    {
+        return $this->hasMany(AwaitedReader::class);
+    }
+
+    /**
      * The inbox's uploads.
      *
      * @return HasMany<Upload, $this>
@@ -740,15 +752,15 @@ final class Inbox extends RootModel implements
     }
 
     /**
-     * Limits the messages to those the actor has not read.
+     * Limits what still has to be read in the inbox to what the actor has to read.
      *
-     * @param  Builder<Message>  $messages
+     * @param  Builder<AwaitedReader>  $readers
      * @param  Actor  $actor
-     * @return Builder<Message>
+     * @return Builder<AwaitedReader>
      */
-    private static function unreadMessagesOf(Builder $messages, Actor $actor): Builder
+    private static function readingsOf(Builder $readers, Actor $actor): Builder
     {
-        return $messages->unreadBy($actor);
+        return $readers->forActor($actor);
     }
 
     /**
@@ -1093,7 +1105,7 @@ final class Inbox extends RootModel implements
             ->forActor($actor);
 
         $query->withCount([
-            'messages as unread_count' => static fn (Builder $messages) => self::unreadMessagesOf($messages, $actor)
+            'awaitedReaders as unread_count' => static fn (Builder $readers) => self::readingsOf($readers, $actor)
                 ->whereExists($membership->toBase()),
         ]);
     }

@@ -157,7 +157,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> onAccount(string $accountId)
- * @method static \App\Engine\Domains\ModelQuery<static> outsideAccounts(list<string> $accountIds)
+ * @method static \App\Engine\Domains\ModelQuery<static> onAccounts(list<string> $accountIds)
  * @method static \App\Engine\Domains\ModelQuery<static> ownedBy(string $ownerActorId)
  * @method static \App\Engine\Domains\ModelQuery<static> parentOf(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> possiblyAtWork(list<string> $waitingActorIds)
@@ -584,7 +584,7 @@ final class Agent extends RootModel implements
     public function delete(): bool
     {
         $parentActorId = $this->findParent()->map(static fn (Agent $parent): string => $parent->actor_id);
-        $childActorIds = $this->allChildren()->pluck('actor_id')->values()->all();
+        $childActorIds = $this->children()->getQuery()->textsOf('actor_id');
 
         $deleted = (bool) parent::delete();
 
@@ -1593,15 +1593,15 @@ final class Agent extends RootModel implements
     }
 
     /**
-     * Limits the query to the agents whose account is none of these, such as one that was deleted.
+     * Limits the query to the agents that work on one of the accounts.
      *
      * @param  Builder<self>  $query
      * @param  list<string>  $accountIds
      */
     #[Scope]
-    protected function outsideAccounts(Builder $query, array $accountIds): void
+    protected function onAccounts(Builder $query, array $accountIds): void
     {
-        $query->whereNotIn('account_id', $accountIds);
+        $query->whereIn('account_id', $accountIds);
     }
 
     /**

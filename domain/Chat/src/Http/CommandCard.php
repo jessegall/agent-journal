@@ -11,6 +11,7 @@ use App\Engine\Shell\Dto\ProcessObservation;
 use App\Engine\Shell\Dto\ProcessOrigin;
 use App\Engine\Shell\Events\ProcessEvent;
 use App\Engine\Shell\Models\Process;
+use App\Http\Support\ProcessProgressReader;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Domain\Chat\Attributes\CardOf;
@@ -26,11 +27,6 @@ use Override;
 #[CardOf(Process::class, CommandCardData::class, showsOnlyWhereMarked: true)]
 final readonly class CommandCard extends RecordCard
 {
-    /**
-     * How many lines of its output a card shows at most.
-     */
-    private const int LINES_LIMIT = 100;
-
     public function __construct(private ProcessReader $processes) {}
 
     /**
@@ -71,6 +67,8 @@ final readonly class CommandCard extends RecordCard
             ->map(self::addressOf(?, $observation->process->id))
             ->getOrCall(static fn (): string => route('chats.index'));
 
-        return CommandCardData::ofObservation($observation->withLastLines(self::LINES_LIMIT), $href, $now);
+        $shown = $observation->withLastLines(ProcessProgressReader::LINES_LIMIT);
+
+        return CommandCardData::ofObservation($shown, $href, $now);
     }
 }

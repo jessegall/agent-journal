@@ -9,6 +9,9 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\Contracts\ReloadSignalReader;
+use App\Engine\Records\RecordReference;
+use App\Engine\Search\SearchHit;
+use App\Http\Attributes\DataResolver;
 use App\Http\Data\PageLinkData;
 use App\Http\Data\ReaderLineData;
 use App\Http\Data\ReaderSectionData;
@@ -47,28 +50,76 @@ final readonly class TagGroupReader
      */
     public function groupsOf(Tag $tag, Actor $viewer): array
     {
-        $use = $this->uses->useOf([$tag->id], $viewer)[$tag->id] ?? new TagUse($tag->id, []);
+        $use = $this->useOf($tag, $viewer);
         $groups = [];
 
-        foreach ($this->types->all() as $type) {
-            if ($use->countOf($type) > 0) {
-                $groups[] = $this->groupOf($tag, $type, $use->countOf($type), $viewer);
-            }
+        foreach ($this->usedTypes($tag, $viewer) as $type) {
+            $groups[] = $this->groupOf($tag, $type, $use->countOf($type), $viewer);
         }
 
         return $groups;
     }
 
     /**
-     * The event groups that change what stands on the page of a tag.
+     * The broadcasts that change what stands on the page of a tag: those of the tag, such as a record that gets it, and
+     * those of the records shown there.
      *
-     * @return list<class-string>
+     * @param  Tag  $tag
+     * @param  Actor  $viewer
+     * @return list<string>
      */
-    public function reloadSignals(): array
+    public function reloadEvents(Tag $tag, Actor $viewer): array
     {
-        $models = array_column($this->types->all(), 'model');
+        $types = $this->usedTypes($tag, $viewer);
+        $hits = array_merge(...array_map($this->hitsOf($tag, ?, $viewer), $types));
 
-        return [TagEvent::class, ...$this->signals->signalsOf(...$models)];
+        return [
+            DataResolver::broadcastNameAt(TagEvent::class, RecordReference::of($tag)),
+            ...DataResolver::broadcastNamesAt(
+                $this->signals->signalsOf(...array_column($types, 'model')),
+                array_column($hits, 'record'),
+            ),
+        ];
+    }
+
+    /**
+     * The sorts of which the viewer finds a record with the tag.
+     *
+     * @param  Tag  $tag
+     * @param  Actor  $viewer
+     * @return list<TaggableType>
+     */
+    private function usedTypes(Tag $tag, Actor $viewer): array
+    {
+        $use = $this->useOf($tag, $viewer);
+
+        return array_values(array_filter(
+            $this->types->all(),
+            static fn (TaggableType $type): bool => $use->countOf($type) > 0,
+        ));
+    }
+
+    /**
+     * How often the tag is used among what the viewer finds, read once for a page.
+     */
+    private function useOf(Tag $tag, Actor $viewer): TagUse
+    {
+        return once(
+            fn (): TagUse => $this->uses->useOf([$tag->id], $viewer)[$tag->id] ?? new TagUse($tag->id, []),
+        );
+    }
+
+    /**
+     * The newest records of the sort with the tag, read once for a page.
+     *
+     * @param  Tag  $tag
+     * @param  TaggableType  $type
+     * @param  Actor  $viewer
+     * @return list<SearchHit>
+     */
+    private function hitsOf(Tag $tag, TaggableType $type, Actor $viewer): array
+    {
+        return once(fn (): array => $this->content->hitsOf($tag->id, $type, $viewer, self::SHOWN_LIMIT));
     }
 
     /**
@@ -76,8 +127,7 @@ final readonly class TagGroupReader
      */
     private function groupOf(Tag $tag, TaggableType $type, int $count, Actor $viewer): TagGroupData
     {
-        $hits = $this->content->hitsOf($tag->id, $type, $viewer, self::SHOWN_LIMIT);
-        $lines = array_values(ReaderLineData::collect($hits));
+        $lines = array_values(ReaderLineData::collect($this->hitsOf($tag, $type, $viewer)));
 
         return TagGroupData::from([
             'section' => ReaderSectionData::withTotal($type->title(), $lines, $count),

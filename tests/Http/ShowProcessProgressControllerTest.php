@@ -29,7 +29,23 @@ final class ShowProcessProgressControllerTest extends EngineTestCase
             ->assertExactJson([
                 'progress' => [$processId => ['percentage' => 45, 'step' => 1]],
                 'memory' => [$processId => ['words' => '1.2 GB', 'source' => __('core.process.memory.measured')]],
+                'lines' => [],
             ]);
+    }
+
+    public function test_what_a_process_printed_comes_along_for_a_card_that_is_open(): void
+    {
+        $processId = $this->printingProcessOf($this->ownedAgent());
+        $address = route('processes.progress', ['processes' => [$processId], 'open' => [$processId]]);
+
+        $lines = $this->getJson($address)->assertOk()->json('lines');
+
+        $this->assertSame([$processId], array_keys($lines));
+        $this->assertStringContainsString('[ 45%] second', $lines[$processId]);
+
+        $this->actor();
+
+        $this->assertSame([], $this->getJson($address)->assertOk()->json('lines'));
     }
 
     public function test_a_process_the_viewer_may_not_see_is_left_out_and_ids_are_needed(): void
@@ -40,7 +56,7 @@ final class ShowProcessProgressControllerTest extends EngineTestCase
 
         $this->getJson(route('processes.progress', ['processes' => [$processId]]))
             ->assertOk()
-            ->assertExactJson(['progress' => [], 'memory' => []]);
+            ->assertExactJson(['progress' => [], 'memory' => [], 'lines' => []]);
 
         $this->withExceptionHandling();
 

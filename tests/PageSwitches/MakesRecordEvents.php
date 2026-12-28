@@ -30,8 +30,11 @@ use Domain\Plans\Commands\CreatePhase\CreatePhaseCommand;
 use Domain\Plans\Commands\UpdatePlan\UpdatePlanCommand;
 use Domain\Plans\Data\CreatePhaseData;
 use Domain\Plans\Data\UpdatePlanData;
+use Domain\Projects\Commands\CreateStorageLock\CreateStorageLockCommand;
 use Domain\Projects\Commands\UpdateProject\UpdateProjectCommand;
+use Domain\Projects\Data\CreateStorageLockData;
 use Domain\Projects\Data\UpdateProjectData;
+use Domain\Projects\Models\Project;
 use Domain\Questions\Commands\AnswerQuestion\AnswerQuestionCommand;
 use Domain\Questions\Commands\UpdateQuestion\UpdateQuestionCommand;
 use Domain\Questions\Data\AnswerQuestionData;
@@ -313,6 +316,22 @@ trait MakesRecordEvents
         $this->dispatch(new UpdateProjectCommand($projectId, UpdateProjectData::new(name: 'Another project')));
 
         yield 'a project gets another name';
+    }
+
+    /**
+     * Files of a project that another agent takes to write in.
+     *
+     * @return Generator<int, string>
+     */
+    private function storageLockEvents(PageEvent $event): Generator
+    {
+        $projectId = $event->idOf('project')->getOrCall($this->project(...));
+        $storage = Project::query()->findOrFail($projectId)->getFolderStorage();
+        $data = CreateStorageLockData::new('Ada');
+
+        $this->dispatch(new CreateStorageLockCommand($projectId, $storage->id, $this->newActor()->actorId(), $data));
+
+        yield 'another agent writes in the files of a project';
     }
 
     /**

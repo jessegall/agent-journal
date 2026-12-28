@@ -11,10 +11,12 @@ use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
+use Tests\Support\ReadsLiveEvents;
 
 #[TestSubject(TagShowPage::class)]
 final class TagShowPageTest extends EngineTestCase
 {
+    use ReadsLiveEvents;
     use SeedsTags;
 
     public function test_a_tag_shows_its_newest_records_and_the_way_to_all_of_them(): void
@@ -34,6 +36,19 @@ final class TagShowPageTest extends EngineTestCase
             ->has('groups.0.section.lines', 8)
             ->where('groups.0.section.lines.0.href', route('bookmarks.show', $latestId))
             ->where('groups.0.all.href', route('bookmarks.index', ['tag' => $tag->id])));
+    }
+
+    public function test_the_records_are_read_again_for_this_tag_and_for_the_records_shown(): void
+    {
+        $this->actor();
+
+        $bookmark = $this->bookmarkReference();
+        $this->bookmarkReference('Without the tag');
+        $tag = $this->tag('stock', $bookmark);
+
+        $events = $this->liveEventsOf("/tags/{$tag->id}", 'groups');
+
+        $this->assertSame(["TagEvent@tag:{$tag->id}", 'BookmarkEvent'], $events);
     }
 
     public function test_a_tag_whose_records_are_all_gone_still_opens(): void

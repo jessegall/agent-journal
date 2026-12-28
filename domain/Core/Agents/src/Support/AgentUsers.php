@@ -10,7 +10,7 @@ use Domain\Core\Agents\Models\Agent;
 use Override;
 
 /**
- * Tells which user an agent works for.
+ * Reads which user an agent works for.
  */
 final readonly class AgentUsers implements ActorUserSource
 {
@@ -29,6 +29,6 @@ final readonly class AgentUsers implements ActorUserSource
     #[Override]
     public function actorIdsOf(string $userId): array
     {
-        return Agent::query()->ownedBy($userId)->pluck('actor_id')->values()->all();
+        return Agent::query()->ownedBy($userId)->textsOf('actor_id');
     }
 }

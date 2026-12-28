@@ -152,7 +152,7 @@ abstract readonly class ResourceFilters
         $this->assertBounded();
         $this->assertLoadsNothing();
 
-        $texts = $this->applyTo($query)->pluck($column, $query->getModel()->getKeyName());
+        $texts = $this->applyTo($query)->valuesByKey($column);
 
         return $this->inRequestedOrder($texts)->values()->all();
     }

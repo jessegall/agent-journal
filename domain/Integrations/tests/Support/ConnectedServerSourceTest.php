@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Integrations\Tests\Support;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
@@ -16,11 +17,13 @@ use Domain\Integrations\Models\ChatRepository;
 use Domain\Integrations\Models\RepositoryGrant;
 use Domain\Integrations\Support\ConnectedServerSource;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(ConnectedServerSource::class)]
 final class ConnectedServerSourceTest extends EngineTestCase
 {
+    use CountsDatabaseQueries;
     use PlaysGitServer;
     use SeedsAccounts;
 
@@ -62,6 +65,35 @@ final class ConnectedServerSourceTest extends EngineTestCase
 
         $this->seedAsCommand(static fn () => RepositoryGrant::create($account, $address, new Some($chatId)));
         $this->seedAsCommand(static fn () => ChatRepository::create($chatId, $bob->actorId(), $address));
+
+        $this->assertSame([self::SERVER], $this->serversIn($chatId));
+    }
+
+    public function test_ten_repositories_given_to_every_chat_cost_a_chat_that_lists_nothing_as_little_as_one(): void
+    {
+        $bob = $this->newActor();
+        $account = $this->accountOnServer($this->ada);
+        $chatId = $this->chatOf($bob);
+
+        $give = function (int $number) use ($account): void {
+            $address = RepositoryAddress::on(self::SERVER, "team/part-{$number}")->get();
+
+            $this->seedAsCommand(static fn () => RepositoryGrant::create($account, $address, new None()));
+        };
+
+        $lookUp = fn () => $this->assertSame([], $this->serversIn($chatId));
+
+        $give(1);
+
+        $queriesForOne = $this->queriesOn('chat_accounts', $lookUp);
+
+        array_map($give, range(2, 10));
+
+        $this->assertCount(count($queriesForOne), $this->queriesOn('chat_accounts', $lookUp));
+
+        $listed = RepositoryAddress::on(self::SERVER, 'team/part-7')->get();
+
+        $this->seedAsCommand(static fn () => ChatRepository::create($chatId, $bob->actorId(), $listed));
 
         $this->assertSame([self::SERVER], $this->serversIn($chatId));
     }

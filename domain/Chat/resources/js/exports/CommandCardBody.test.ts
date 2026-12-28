@@ -1,17 +1,17 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import { nextTick, ref } from "vue";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { http } from "@inertiajs/vue3";
+import { ref } from "vue";
+import { READ_AGAIN_MILLISECONDS } from "@shared/processProgress";
 import { shell } from "@shared/testing/shellTesting";
 import type { CommandCardData } from "@generated/types/chat";
 
-const poll = { start: vi.fn(), stop: vi.fn() };
-const usePoll = vi.fn((..._asked: unknown[]) => poll);
+const request = vi.fn();
 
 vi.mock("@inertiajs/vue3", async (load) => ({
     ...(await load<object>()),
     usePage: () => ({ props: { shell } }),
-    usePoll,
 }));
 
 const { default: CommandCardBody } = await import("./CommandCardBody.vue");
@@ -28,35 +28,42 @@ const card = {
 } as CommandCardData;
 
 describe("CommandCardBody", () => {
-    beforeEach(() => vi.clearAllMocks());
+    beforeEach(() => {
+        vi.useFakeTimers();
+        request.mockReset();
+        vi.spyOn(http, "getClient").mockReturnValue({ request } as never);
+    });
 
-    it("reads what the command printed again while its card is open and it runs", async () => {
+    afterEach(() => {
+        vi.useRealTimers();
+        vi.restoreAllMocks();
+    });
+
+    it("shows what the command prints while its card is open and it runs, without asking for a value of the page", async () => {
         const isOpen = ref(false);
-        const running = { ...card, isRunning: true };
+        const running = { ...card, isRunning: true, value: { processId: "one" } } as CommandCardData;
+
+        request.mockResolvedValue({ data: JSON.stringify({ progress: {}, memory: {}, lines: { one: "half way" } }) });
+
         const shown = mount(CommandCardBody, {
             props: { card: running },
             global: { provide: { [recordCardOpenKey as symbol]: isOpen } },
         });
 
-        expect(poll.start).not.toHaveBeenCalled();
+        await vi.advanceTimersByTimeAsync(READ_AGAIN_MILLISECONDS * 2);
+        expect(request).not.toHaveBeenCalled();
 
         isOpen.value = true;
-        await nextTick();
+        await vi.advanceTimersByTimeAsync(READ_AGAIN_MILLISECONDS);
 
-        expect(usePoll.mock.calls[0][1]).toMatchObject({ only: ["dock", "newestEntries"] });
-        expect(poll.start).toHaveBeenCalledOnce();
+        expect(decodeURIComponent(request.mock.calls[0][0].url)).toContain("open[]=one");
+        expect(shown.find("[data-command-output]").text()).toBe("half way");
 
-        vi.clearAllMocks();
         await shown.setProps({ card });
+        await vi.advanceTimersByTimeAsync(READ_AGAIN_MILLISECONDS * 2);
 
-        expect(poll.stop).toHaveBeenCalledOnce();
-        expect(poll.start).not.toHaveBeenCalled();
-    });
-
-    it("reads nothing again on a card that never folds", () => {
-        mount(CommandCardBody, { props: { card: { ...card, isRunning: true } } });
-
-        expect(poll.start).not.toHaveBeenCalled();
+        expect(shown.find("[data-command-output]").text()).toBe("ok");
+        expect(request).toHaveBeenCalledTimes(1);
     });
 
     it("shows the command and what it printed as a terminal, and says so while nothing was printed", () => {

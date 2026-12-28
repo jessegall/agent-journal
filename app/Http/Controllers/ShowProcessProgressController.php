@@ -19,10 +19,12 @@ final readonly class ShowProcessProgressController
     public function __invoke(ProcessProgressRequest $request): ProcessProgressListData
     {
         $processes = $request->processes();
+        $ends = $this->progress->endsOf($processes);
 
         return ProcessProgressListData::ofProcesses(
-            $this->progress->progressOf($processes),
+            ProcessProgressReader::progressIn($ends),
             $this->memory->memoriesOf($processes),
+            ProcessProgressReader::linesIn($ends, $request->openIds()),
         );
     }
 }

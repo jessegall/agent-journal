@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Layouts;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
@@ -122,18 +123,31 @@ abstract class StartedAgentPageLayout extends ChatPanelPageLayout
      *
      * @param  Closure  $read
      * @param  list<class-string>  $furtherSignals
+     * @param  Option<int>  $pauseMilliseconds  the least time between two reads
      * @return LiveProp
      */
-    final protected function liveOfChild(Closure $read, array $furtherSignals = []): LiveProp
-    {
-        return DataResolver::liveReadWithLateEvents($read, function () use ($furtherSignals): array {
-            $actor = RecordReference::toActor($this->childRequest->record()->actorId);
+    final protected function liveOfChild(
+        Closure $read,
+        array $furtherSignals = [],
+        Option $pauseMilliseconds = new None(),
+    ): LiveProp {
+        return DataResolver::liveReadWithLateEvents($read, $this->eventsWith($furtherSignals, ...), $pauseMilliseconds);
+    }
 
-            return [
-                ...$this->childEvents(),
-                ...array_map(DataResolver::broadcastNameAt(?, $actor), $furtherSignals),
-            ];
-        });
+    /**
+     * What changes the child agent, with the further event groups as they happen to it.
+     *
+     * @param  list<class-string>  $furtherSignals
+     * @return list<string>
+     */
+    private function eventsWith(array $furtherSignals): array
+    {
+        $actor = RecordReference::toActor($this->childRequest->record()->actorId);
+
+        return [
+            ...$this->childEvents(),
+            ...array_map(DataResolver::broadcastNameAt(?, $actor), $furtherSignals),
+        ];
     }
 
     /**

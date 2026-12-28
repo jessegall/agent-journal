@@ -12,7 +12,7 @@ use Override;
 /**
  * A project was deleted.
  */
-final readonly class ProjectDeleted implements ProjectEvent, RecordDeletedEvent
+final readonly class ProjectDeleted implements ProjectRecordEvent, RecordDeletedEvent
 {
     public function __construct(public string $projectId, public int $number) {}
 

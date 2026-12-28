@@ -20,5 +20,6 @@ trait InboxRelationApi
     use InboxNewestMessagesApi;
     use InboxMessagesUnreadByApi;
     use InboxUnreadMessagesApi;
+    use InboxAwaitedReadersApi;
     use InboxUploadsApi;
 }

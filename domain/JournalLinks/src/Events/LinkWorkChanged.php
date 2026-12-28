@@ -10,7 +10,7 @@ use App\Engine\Options\Option;
 /**
  * The user let the agents here work in a chat with another journal, or only talk.
  */
-final readonly class LinkWorkChanged implements JournalLinkEvent, SharedChatEvent
+final readonly class LinkWorkChanged implements JournalLinkEvent, LinkReachEvent, SharedChatEvent
 {
     /**
      * @param  string  $linkId

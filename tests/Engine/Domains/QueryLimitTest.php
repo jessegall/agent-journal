@@ -66,6 +66,20 @@ final class QueryLimitTest extends EngineTestCase
         $this->assertSame(range(1, $count), $records->pluck('id')->map(intval(...))->all());
     }
 
+    public function test_the_ids_of_more_records_than_one_query_gives_come_in_their_order_each_once(): void
+    {
+        $this->dispatch(new UpdateSettingCommand(QueryLimit::SWITCH, true));
+
+        $count = QueryLimit::MOST_RECORDS * 2 + 1;
+        $numbers = DB::table(DB::raw("generate_series(1, {$count}) as id"))->selectRaw('id, id / 10 as place');
+        $query = HealthPoint::query()->fromSub($numbers, 'health_points');
+
+        $this->assertCount($count, array_unique($query->clone()->orderBy('place')->textsOf('id')));
+        $this->assertCount($count, $query->clone()->orderBy('place')->valuesByKey('id'));
+        $this->assertSame(array_map(strval(...), range($count, 1)), $query->clone()->orderByDesc('id')->textsOf('id'));
+        $this->assertCount(3, $query->clone()->limit(3)->textsOf('id'));
+    }
+
     public function test_the_switch_is_on_by_default_only_in_a_local_environment(): void
     {
         $this->assertFalse($this->defaultIn('production'));
