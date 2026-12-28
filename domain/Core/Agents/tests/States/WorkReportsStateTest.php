@@ -4,7 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Tests\States;
 
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Drivers\Enums\ToolType;
+use App\Engine\Drivers\HookCall;
+use App\Engine\Drivers\HookResponse;
+use App\Engine\Options\None;
 use App\Engine\Options\Some;
+use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\States\WorkReportsState;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
@@ -119,6 +125,7 @@ final class WorkReportsStateTest extends EngineTestCase
             'actor_id' => $parent->actorId(),
             'created_at' => now(),
         ]);
+        DB::table('awaited_readers')->where('message_id', $replyId)->delete();
 
         $this->openRun($parent, self::INBOX_ID);
 
@@ -175,5 +182,44 @@ final class WorkReportsStateTest extends EngineTestCase
         $this->assertStringNotContainsString('Answer 26.', $first);
         $this->assertStringContainsString('Answer 26.', $second);
         $this->assertStringNotContainsString('Answer 25.', $second);
+    }
+
+    public function test_long_answers_come_with_their_start_and_as_many_at_once_as_a_driver_passes_on(): void
+    {
+        [$parent, $child, $inboxId] = $this->assignedFamily();
+
+        foreach (['a', 'b', 'c'] as $letter) {
+            $this->asActor($child, fn (): string => $this->write($inboxId, str_repeat($letter, 9_000)));
+        }
+
+        $this->openRun($parent, '7');
+
+        $answers = [$this->contextOfPrompt($parent), $this->contextOfPrompt($parent), $this->contextOfPrompt($parent)];
+
+        foreach (['a', 'b', 'c'] as $place => $letter) {
+            $this->assertLessThan(10_000, strlen($answers[$place]));
+            $this->assertSame([$place], array_keys(array_filter(
+                $answers,
+                static fn (string $answer): bool => str_contains($answer, str_repeat($letter, 4_000)),
+            )));
+        }
+    }
+
+    /**
+     * What the agent reads with a prompt.
+     */
+    private function contextOfPrompt(Actor $agent): string
+    {
+        $call = new HookCall(
+            'UserPromptSubmit',
+            ['prompt' => 'Go on.'],
+            ToolType::Other,
+            shellCall: None::create(),
+            toolSummary: None::create(),
+        );
+
+        $command = new ListenHookCommand($agent->actorId(), $call);
+
+        return $this->asActor($agent, fn (): HookResponse => $this->dispatch($command))->context->getOrElse('');
     }
 }

@@ -9,6 +9,7 @@ use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Sessions\CurrentRun;
 use Domain\Documents\Data\CreateDocumentData;
+use Domain\Documents\Enums\DocumentType;
 use Domain\Documents\Jobs\DockNewDocument;
 use Domain\Documents\Jobs\MarkNewDocument;
 use Domain\Documents\Models\Document;
@@ -24,7 +25,7 @@ final readonly class CreateDocumentHandler extends CommandHandler
      */
     public function handle(Actor $actor, CreateDocumentData $data): Generator
     {
-        $document = Document::create($actor, $data);
+        $document = Document::create($actor, DocumentType::Document, $data);
 
         yield new DockNewDocument($document->id);
         yield new MarkNewDocument($document->id, $this->run->origin());

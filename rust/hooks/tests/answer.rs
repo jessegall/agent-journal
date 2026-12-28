@@ -421,6 +421,32 @@ async fn tools_of_one_moment_wait_for_no_lock_and_bring_a_text_once(app: Applica
     Ok(())
 }
 
+#[ignore = "needs a Postgres"]
+#[laravel::test(app = common::at_postgres)]
+async fn texts_too_long_for_one_tool_come_with_the_next(app: Application) -> laravel::Result<()> {
+    let php = php_answers();
+    let agent = Agent::open().await;
+    let texts = ["a", "b", "c"].map(|letter| letter.repeat(3_000));
+    let rules = texts.iter().map(|text| {
+        let mut rule = rule("text", Some(text))[0].take();
+
+        rule["key"] = text.chars().take(1).collect::<String>().into();
+
+        rule
+    });
+
+    agent.prepare(rules.collect(), false).await;
+
+    let first = agent.send(&app, "PreToolUse", "one").await.json().to_string();
+    let second = agent.send(&app, "PreToolUse", "two").await.json().to_string();
+
+    assert_eq!(texts.each_ref().map(|text| first.contains(text)), [true, true, false]);
+    assert_eq!(texts.each_ref().map(|text| second.contains(text)), [false, false, true]);
+    php.assert_nothing_sent();
+
+    Ok(())
+}
+
 /// The rules for the shell of an agent that stays in its folder.
 fn folder_rules() -> Value {
     let mut stays = rule("stays_in_folder", Some("Stay in <<folder>>, not <<paths>>."));

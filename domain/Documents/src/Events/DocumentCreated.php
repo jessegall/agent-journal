@@ -7,7 +7,7 @@ namespace Domain\Documents\Events;
 /**
  * A document was created.
  */
-final readonly class DocumentCreated implements DocumentEvent
+final readonly class DocumentCreated implements DocumentWriterEvent
 {
     /**
      * @param  string  $documentId

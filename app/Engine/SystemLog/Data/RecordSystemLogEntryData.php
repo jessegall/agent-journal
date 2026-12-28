@@ -15,6 +15,11 @@ use Spatie\LaravelData\Attributes\Validation\Max;
 final class RecordSystemLogEntryData extends CommandData
 {
     /**
+     * An id, a quoted value, the values of a key and a number.
+     */
+    private const array VALUE_PATTERNS = ['/\b[0-9a-z]{26}\b/i', "/'[^']*'/", '/=\([^()]*\)/', '/\d+/'];
+
+    /**
      * @param  LogSeverity  $severity
      * @param  string  $message
      * @param  Option<string>  $source  the route or the command it came from
@@ -51,14 +56,23 @@ final class RecordSystemLogEntryData extends CommandData
     }
 
     /**
-     * What makes two entries the same: the place an exception was thrown, else the severity and the message.
+     * What makes two entries the same: the place an exception was thrown with what it says, else the severity and the
+     * message.
      */
     public function fingerprint(): string
     {
         foreach ($this->exception as $exception) {
-            return md5("{$exception->class}|{$exception->file}|{$exception->line}");
+            return md5("{$exception->class}|{$exception->file}|{$exception->line}|{$this->messageWithoutValues()}");
         }
 
         return md5("{$this->severity->value}|{$this->message}");
+    }
+
+    /**
+     * The message with a question mark for what differs each time.
+     */
+    private function messageWithoutValues(): string
+    {
+        return (string) preg_replace(self::VALUE_PATTERNS, '?', $this->message);
     }
 }

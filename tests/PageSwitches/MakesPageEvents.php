@@ -36,6 +36,7 @@ trait MakesPageEvents
             'DialogDraftEvent' => $this->dialogDraftEvents(),
             'DockItemEvent' => $this->dockItemEvents($event),
             'DocumentEvent' => $this->documentEvents($event),
+            'DocumentWriterEvent' => $this->reportEvents($event),
             'DriverRunEvent', 'DriverRunShownEvent', 'DriverRunStateEvent' => $this->runEvents($event),
             'FileChangeEvent' => $this->fileChangeEvents($event),
             'HealthEvent' => $this->healthEvents(),

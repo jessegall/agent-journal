@@ -9,7 +9,7 @@ use Domain\Plugins\Enums\ReviewStatus;
 /**
  * A review of a check started or ended.
  */
-final readonly class PluginReviewChanged implements PluginEvent
+final readonly class PluginReviewChanged implements PluginRunEvent
 {
     public function __construct(
         public string $pluginId,

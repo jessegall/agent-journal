@@ -60,10 +60,15 @@ final readonly class MessageTextWriter
      * @param  string  $inboxId
      * @param  list<string>  $messageIds
      * @param  Actor  $reader
+     * @param  Option<HookRoom>  $room  for the answer of a hook, which holds the first that fit; none for all of them, whole
      * @return MessageBatch
      */
-    public function textsOf(string $inboxId, array $messageIds, Actor $reader): MessageBatch
-    {
+    public function textsOf(
+        string $inboxId,
+        array $messageIds,
+        Actor $reader,
+        Option $room = new None(),
+    ): MessageBatch {
         $filters = MessageFilters::inInbox($inboxId)->only($messageIds)->withQuoteAndFiles();
         $messages = $this->inboxes->findMessages($filters);
 
@@ -71,9 +76,12 @@ final readonly class MessageTextWriter
         $writers = $this->writersOf($messages);
         $files = $this->filesOf($messages, $writers, $reader);
 
-        $texts = $messages->map(static function (MessageContract $message) use ($writers, $files, $subject): string {
-            return self::textOf($message, $writers, $files, $subject);
-        });
+        $texts = $messages->map(self::textOf(?, $writers, $files, $subject, $room));
+
+        foreach ($room as $hook) {
+            $texts = new Collection($hook->fitting($texts->all()));
+            $messages = $messages->intersectByKeys($texts);
+        }
 
         $newest = Option::fromValue($messages->last());
 
@@ -109,6 +117,7 @@ final readonly class MessageTextWriter
      * @param  array<string, MessageWriter>  $writers
      * @param  array<string, string>  $files  each file as the agent reads it, by the upload's id
      * @param  Option<string>  $subject
+     * @param  Option<HookRoom>  $room
      * @return string
      */
     private static function textOf(
@@ -116,6 +125,7 @@ final readonly class MessageTextWriter
         array $writers,
         array $files,
         Option $subject = new None(),
+        Option $room = new None(),
     ): string {
         $writer = $writers[$message->actorId];
         $details = [...$subject->map(
@@ -135,6 +145,8 @@ final readonly class MessageTextWriter
 
         $uploadIds = $message->attachedUploads()->pluck('id')->flip()->all();
 
+        $words = $room->map(static fn (HookRoom $hook): string => $hook->wordsOf($message))->getOrElse($message->body);
+
         $texts = array_filter([
             $origin,
             ...Option::when(
@@ -144,7 +156,7 @@ final readonly class MessageTextWriter
             ...$message->quotedMessage()->map(
                 static fn (MessageContract $quoted): string => self::quoteOf($quoted, $writers[$quoted->actorId]),
             ),
-            $writer->wordsOf($message->body),
+            $writer->wordsOf($words),
             ...array_values(array_intersect_key($files, $uploadIds)),
         ], static fn (string $text): bool => Option::fromValue($text)->isDefined());
 

@@ -26,7 +26,8 @@ together per 3 to 5, and reports once per batch.
   project your user owns in `project`. Give a `commit` to start the copy at a particular revision.
 - Say in `role` what it is there for, such as "Route reviewer". For a subagent of your own driver, its description becomes
   its role. The journal gives each a name of its own.
-- Its answer comes in your shared inbox. Correct or add to the work there. Check the answer before you pass it on.
+- Its answer comes in your shared inbox: a message, or for a long one a line that names its report. Read that one with
+  `documents_read`. Correct or add to the work in the inbox, and check the answer before you pass it on.
 
 ## The model of a subagent
 

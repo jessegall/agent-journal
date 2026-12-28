@@ -12,9 +12,14 @@ use Override;
 /**
  * A document was deleted.
  */
-final readonly class DocumentDeleted implements DocumentEvent, RecordDeletedEvent
+final readonly class DocumentDeleted implements DocumentWriterEvent, RecordDeletedEvent
 {
-    public function __construct(public string $documentId, public int $number) {}
+    /**
+     * @param  string  $documentId
+     * @param  int  $number
+     * @param  string  $actorId  the actor who wrote it
+     */
+    public function __construct(public string $documentId, public int $number, public string $actorId) {}
 
     /**
      * {@inheritDoc}

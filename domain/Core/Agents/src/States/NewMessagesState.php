@@ -6,11 +6,13 @@ namespace Domain\Core\Agents\States;
 
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Domains\Ids;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Events\DriverRunEnded;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\ForActor;
 use Domain\Core\Agents\Commands\ReadShownMessages\ReadShownMessagesCommand;
 use Domain\Core\Agents\Dto\MessageBatch;
+use Domain\Core\Agents\Messages\HookRoom;
 use Domain\Core\Agents\Messages\MessageTextWriter;
 use Domain\Core\Agents\States\Concerns\ForgetsLeftInboxes;
 use Domain\Core\Agents\States\Concerns\ForgetsReadMessages;
@@ -138,7 +140,9 @@ abstract class NewMessagesState extends ActorState
      */
     protected function written(array $messageIds): MessageBatch
     {
-        return $this->writer->textsOf($this->inboxId, $messageIds, $this->actors->actorOf($this->actorId));
+        $reader = $this->actors->actorOf($this->actorId);
+
+        return $this->writer->textsOf($this->inboxId, $messageIds, $reader, new Some(new HookRoom()));
     }
 
     /**

@@ -7,7 +7,7 @@ namespace Domain\Documents\Events;
 /**
  * A draft was published as a document.
  */
-final readonly class DocumentPublished implements DocumentEvent
+final readonly class DocumentPublished implements DocumentWriterEvent
 {
     /**
      * @param  string  $documentId

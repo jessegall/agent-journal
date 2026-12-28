@@ -61,6 +61,36 @@ conversation: ChatConversationData,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
+export type ChatReportsPage = {
+items: PanelListData,
+wordsOffers: WordsOfferData[],
+messageExtensions: MessageExtensionData[],
+chatSwitcher?: ChatSwitcherData,
+pins: ChatPinData[],
+layout: ChatLayoutData,
+cards: ChildCardData[],
+cardBadges: Record<string, ChildCardBadgeData>,
+cardContents?: Record<string, Record<string, unknown> | undefined>,
+panel: PagePanelData,
+openPanel: ChatPanelData | null,
+agentBar: ChatAgentBarData,
+agentTurn: ChatAgentTurnData,
+agentStarts: AgentStartsData | null,
+entries: ChatEntryListData,
+newestEntries: ChatEntryChangesData | null,
+missedReplies: MissedReplyData[],
+agentMessageStates: AgentMessageStateData[],
+childStates: StartedAgentStateData[],
+agentActivity: ChatAgentActivityData[],
+agentText: ChatAgentTextData | null,
+dock: ChatDockData,
+agentMenu: ChatAgentMenuData | null,
+agentUsage: ChatAgentUsageData | null,
+connection: ChatConnectionData | null,
+conversation: ChatConversationData,
+breadcrumbs: BreadcrumbData[],
+hasTopBar: boolean,
+};
 export type CreateDocumentData = {
 readonly title: string,
 readonly abstract: string | null,
@@ -144,7 +174,7 @@ panel: PagePanelData,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
-export type DocumentListFilter = 'all' | 'open' | 'settled';
+export type DocumentListFilter = 'all' | 'open' | 'settled' | 'reports';
 export type DocumentListItemData = {
 readonly key: string,
 readonly label: string,
@@ -256,6 +286,7 @@ readonly status: DocumentStatus,
 readonly createdAt: string,
 readonly updatedAt: string,
 readonly textVersion: number,
+readonly type: DocumentType,
 readonly revisions: DocumentRevisionResource[],
 };
 export type DocumentRevisionLineData = {
@@ -300,6 +331,7 @@ breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type DocumentStatus = 'open' | 'settled';
+export type DocumentType = 'document' | 'report';
 export type DocumentsIndexPage = {
 results: ListResultsData,
 frame: ListFrameData,
@@ -324,6 +356,11 @@ selectedKey: string | null,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
+export type HandInReportData = {
+readonly title: string,
+readonly abstract: string,
+readonly body: string,
+};
 export type ReadDocumentData = {
 readonly scope: DocumentScope,
 readonly chapter: string | null,
@@ -346,6 +383,10 @@ readonly status?: DocumentStatus,
 readonly textVersion?: number,
 };
 export const createDocumentLimits = {
+    "title": 200,
+    "abstract": 400
+}
+export const handInReportLimits = {
     "title": 200,
     "abstract": 400
 }

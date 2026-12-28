@@ -7,7 +7,7 @@ namespace Domain\Documents\Events;
 /**
  * A document got the text of an earlier revision again.
  */
-final readonly class DocumentRestored implements DocumentEvent
+final readonly class DocumentRestored implements DocumentWriterEvent
 {
     /**
      * @param  string  $documentId

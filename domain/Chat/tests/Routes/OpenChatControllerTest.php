@@ -11,7 +11,10 @@ use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\MessageHeaders;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(OpenChatController::class)]
@@ -51,6 +54,39 @@ final class OpenChatControllerTest extends EngineTestCase
         $this->withoutHeader('Purpose')->post("/chats/{$chat->id}/open")->assertNoContent();
 
         $this->assertSame(0, $this->unreadCountOf($chat->id, $viewer));
+    }
+
+    #[WritesRecords('more messages than a query may give, which take long to send one by one')]
+    public function test_a_chat_with_more_unread_messages_than_a_query_may_give_opens(): void
+    {
+        $viewer = $this->actor();
+        $writer = $this->newActor();
+        $chat = $this->openInbox('Talk', [$viewer, $writer]);
+
+        $messages = array_map(static fn (int $number): array => [
+            'id' => strtolower((string) Str::ulid()),
+            'inbox_id' => $chat->id,
+            'actor_id' => $writer->actorId(),
+            'number' => $number,
+            'body' => "Line {$number}",
+            'created_at' => now(),
+            'updated_at' => now(),
+        ], range(1, 501));
+
+        $waiting = array_map(static fn (array $message): array => [
+            'id' => strtolower((string) Str::ulid()),
+            'message_id' => $message['id'],
+            'inbox_id' => $chat->id,
+            'actor_id' => $viewer->actorId(),
+            'created_at' => now(),
+        ], $messages);
+
+        DB::table('messages')->insert($messages);
+        DB::table('awaited_readers')->insert($waiting);
+
+        $this->post("/chats/{$chat->id}/open")->assertNoContent();
+
+        $this->assertSame(0, DB::table('awaited_readers')->where('actor_id', $viewer->actorId())->count());
     }
 
     private function unreadCountOf(string $chatId, Actor $reader): int

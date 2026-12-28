@@ -18,6 +18,7 @@ use Domain\Core\Inboxes\InboxesDomain;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Commands\DeleteDocument\DeleteDocumentCommand;
 use Domain\Documents\Commands\DraftDocument\DraftDocumentCommand;
+use Domain\Documents\Commands\HandInReport\HandInReportCommand;
 use Domain\Documents\Commands\PublishDocument\PublishDocumentCommand;
 use Domain\Documents\Commands\ReadDocument\ReadDocumentCommand;
 use Domain\Documents\Commands\RestoreDocument\RestoreDocumentCommand;
@@ -27,6 +28,7 @@ use Domain\Documents\Http\DocumentCard;
 use Domain\Documents\Http\DocumentPanelItemSource;
 use Domain\Documents\Http\Pages\ChatDocumentPage;
 use Domain\Documents\Http\Pages\ChatDocumentsPage;
+use Domain\Documents\Http\Pages\ChatReportsPage;
 use Domain\Documents\Http\Pages\DocumentCommentsPage;
 use Domain\Documents\Http\Pages\DocumentDetailsPage;
 use Domain\Documents\Http\Pages\DocumentHistoryPage;
@@ -36,6 +38,7 @@ use Domain\Documents\Http\Pages\DocumentsIndexPage;
 use Domain\Documents\Marks\CreatedDocumentMark;
 use Domain\Documents\Mcp\Tools\CreateDocumentTool;
 use Domain\Documents\Mcp\Tools\DeleteDocumentTool;
+use Domain\Documents\Mcp\Tools\HandInReportTool;
 use Domain\Documents\Mcp\Tools\IndexDocumentsTool;
 use Domain\Documents\Mcp\Tools\ReadDocumentTool;
 use Domain\Documents\Mcp\Tools\UpdateDocumentTool;
@@ -50,6 +53,7 @@ use Override;
     models: ['document' => Document::class],
     commands: [
         CreateDocumentCommand::class,
+        HandInReportCommand::class,
         DraftDocumentCommand::class,
         PublishDocumentCommand::class,
         ReadDocumentCommand::class,
@@ -61,6 +65,7 @@ use Override;
         IndexDocumentsTool::class,
         ReadDocumentTool::class,
         CreateDocumentTool::class,
+        HandInReportTool::class,
         UpdateDocumentTool::class,
         DeleteDocumentTool::class,
     ],
@@ -72,6 +77,7 @@ use Override;
         DocumentDetailsPage::class,
         DocumentRevisionPage::class,
         ChatDocumentsPage::class,
+        ChatReportsPage::class,
         ChatDocumentPage::class,
     ],
     extensions: [

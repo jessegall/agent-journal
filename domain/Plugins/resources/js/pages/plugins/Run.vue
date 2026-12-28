@@ -53,7 +53,7 @@ const action = useForm({});
 // ----------[ Composables ]----------
 
 const refusal = usePluginRefusal();
-const poll = usePoll(POLL_MS, { only: ["run", "findings"] }, { autoStart: false });
+const poll = usePoll(POLL_MS, { only: ["run"] }, { autoStart: false });
 
 const selection = useFindingSelection(
     () => props.findings?.runId ?? props.run.runId,

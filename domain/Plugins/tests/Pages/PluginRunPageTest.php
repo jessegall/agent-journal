@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Tests\Pages;
 
+use App\Engine\Records\RecordReference;
+use App\Http\Live\LiveGroup;
 use Domain\Plugins\Data\SkippedRuleData;
 use Domain\Plugins\Enums\WaitReason;
+use Domain\Plugins\Events\PluginRunEvent;
 use Domain\Plugins\Http\Pages\PluginRunPage;
 use Domain\Plugins\Models\PluginCheckRun;
 use Domain\Plugins\Resources\ProjectPluginResource;
@@ -14,10 +17,13 @@ use Inertia\Testing\AssertableInertia;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\ReadsLiveEvents;
 
 #[TestSubject(PluginRunPage::class)]
 final class PluginRunPageTest extends PluginPageTestCase
 {
+    use ReadsLiveEvents;
+
     private ProjectPluginResource $choice;
 
     /**
@@ -54,6 +60,18 @@ final class PluginRunPageTest extends PluginPageTestCase
             ->where('run.actions.cancelHref', null)
             ->whereNot('run.actions.retryHref', null)
             ->etc());
+    }
+
+    public function test_the_findings_follow_their_own_check_and_no_other_of_the_plugin(): void
+    {
+        $run = $this->checkRunOf($this->choice);
+
+        $events = $this->liveEventsOf($this->addressOf($run), 'findings');
+
+        $this->assertSame(
+            [LiveGroup::listenedNameAt(PluginRunEvent::class, RecordReference::to(PluginCheckRun::class, $run->id))],
+            $events,
+        );
     }
 
     public function test_the_overview_counts_the_findings_by_rule_and_folder_and_names_a_few(): void

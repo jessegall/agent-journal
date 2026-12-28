@@ -16,7 +16,7 @@ use Override;
  * A check run ended with its one outcome, for the actor that started it, on the snapshot it read under the grant
  * revision it started with.
  */
-final readonly class PluginCheckEnded implements JournalWorkEnded, PluginEvent
+final readonly class PluginCheckEnded implements JournalWorkEnded, PluginRunEvent
 {
     /**
      * @param  string  $pluginId

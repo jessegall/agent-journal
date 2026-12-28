@@ -30,9 +30,14 @@ final class BuildEveryAgentImage implements BusMessage, ShouldQueue
     public int $timeout = 1800;
 
     /**
-     * A build runs once: the next update or install builds again.
+     * A build that a restart of its worker cut off starts again.
      */
-    public int $tries = 1;
+    public int $tries = 3;
+
+    /**
+     * One that fails by itself is not tried again: the next update or install builds anew.
+     */
+    public int $maxExceptions = 1;
 
     /**
      * Builds the image of each provider.

@@ -19,7 +19,9 @@ use Domain\Comments\Commands\UpdateComment\UpdateCommentCommand;
 use Domain\Comments\Data\CreateCommentData;
 use Domain\Comments\Data\UpdateCommentData;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Documents\Commands\HandInReport\HandInReportCommand;
 use Domain\Documents\Commands\UpdateDocument\UpdateDocumentCommand;
+use Domain\Documents\Data\HandInReportData;
 use Domain\Documents\Data\UpdateDocumentData;
 use Domain\Documents\Enums\DocumentStatus;
 use Domain\Memory\Commands\UpdateMemory\UpdateMemoryCommand;
@@ -119,6 +121,21 @@ trait MakesRecordEvents
         $this->asActor($actorId, fn () => $this->dispatch(new UpdateDocumentCommand($documentId, $settled)));
 
         yield 'a document is settled';
+    }
+
+    /**
+     * A report the agent hands in.
+     *
+     * @return Generator<int, string>
+     */
+    private function reportEvents(PageEvent $event): Generator
+    {
+        $actorId = $event->actorId()->getOrCall($this->viewer()->actorId(...));
+        $data = HandInReportData::new('What a hook costs', 'Two queries can go.', 'All of it.');
+
+        $this->asActor($actorId, fn () => $this->dispatch(new HandInReportCommand($data)));
+
+        yield 'an agent hands in a report';
     }
 
     /**

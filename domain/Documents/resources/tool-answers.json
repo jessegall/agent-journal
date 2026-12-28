@@ -230,6 +230,40 @@
                 "status",
                 "revision"
             ]
+        },
+        "reports_hand_in": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "number": {
+                    "type": "integer"
+                },
+                "title": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "string",
+                    "enum": [
+                        "open",
+                        "settled"
+                    ]
+                },
+                "revision": {
+                    "type": "integer"
+                }
+            },
+            "required": [
+                "id",
+                "number",
+                "title",
+                "status",
+                "revision"
+            ]
         }
     }
 }

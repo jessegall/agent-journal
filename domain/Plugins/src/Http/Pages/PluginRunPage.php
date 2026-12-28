@@ -7,6 +7,7 @@ namespace Domain\Plugins\Http\Pages;
 use App\Authorization\Authorize;
 use App\Authorization\Policy;
 use App\Engine\Options\Option;
+use App\Engine\Records\RecordReference;
 use App\Engine\Shell\Events\ProcessLineEvent;
 use App\Http\Attributes\DataResolver;
 use App\Http\Screens\Attributes\PageRequest;
@@ -17,6 +18,7 @@ use Domain\Plugins\Data\OpenedFindingFileData;
 use Domain\Plugins\Data\PluginRunPageData;
 use Domain\Plugins\Data\PluginRunReviewData;
 use Domain\Plugins\Events\PluginEvent;
+use Domain\Plugins\Events\PluginRunEvent;
 use Domain\Plugins\Http\Layouts\PluginsPageLayout;
 use Domain\Plugins\Http\Pages\Concerns\HasPluginSteps;
 use Domain\Plugins\Http\Requests\PluginCheckRunRequest;
@@ -90,8 +92,8 @@ final class PluginRunPage extends PluginsPageLayout
     public LiveProp|FindingOverviewData|null $findings {
         get => DataResolver::liveReadInRecord(
             fn (): Option => $this->overview->read($this->request->record()),
-            [PluginEvent::class],
-            $this->request->place(),
+            [PluginRunEvent::class],
+            RecordReference::to(PluginCheckRun::class, $this->request->recordId()),
         );
     }
 
@@ -102,8 +104,8 @@ final class PluginRunPage extends PluginsPageLayout
     public LiveProp|PluginRunReviewData|null $review {
         get => DataResolver::liveReadInRecord(
             fn (): Option => $this->reviews->read($this->request->record()),
-            [PluginEvent::class],
-            $this->request->place(),
+            [PluginRunEvent::class],
+            RecordReference::to(PluginCheckRun::class, $this->request->recordId()),
         );
     }
 

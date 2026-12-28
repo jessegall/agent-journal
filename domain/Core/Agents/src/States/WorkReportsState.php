@@ -21,6 +21,7 @@ use App\Engine\States\Dto\ToolCaller;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\OnDelivery;
 use Domain\Core\Agents\Commands\ReadShownMessages\ReadShownMessagesCommand;
+use Domain\Core\Agents\Messages\HookRoom;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\States\Concerns\ForgetsLeftInboxes;
 use Domain\Core\Agents\States\Concerns\ForgetsReadMessages;
@@ -171,14 +172,17 @@ final class WorkReportsState extends ActorState implements ToolTextSource
 
         $page = $this->page();
         $messages = $this->messagesOf($page);
+        $quotes = new HookRoom()->fitting($this->quotesOf($messages));
 
-        foreach ($this->quotesOf($messages) as $quote) {
+        foreach ($quotes as $quote) {
             yield new ContextLine($quote);
         }
 
         $this->forgetGone($page, $messages);
 
-        yield new OnDelivery(fn (): array => $this->readingOf($messages->pluck('version', 'id')->all()));
+        $versions = array_intersect_key($messages->pluck('version', 'id')->all(), $quotes);
+
+        yield new OnDelivery(fn (): array => $this->readingOf($versions));
     }
 
     /**
@@ -279,7 +283,7 @@ final class WorkReportsState extends ActorState implements ToolTextSource
         $values = [
             'inbox' => $message->inboxId,
             'message' => $message->id,
-            'body' => $message->body,
+            'body' => new HookRoom()->wordsOf($message),
         ];
 
         $isAnswer = $message->repliesToMessageId->isDefined();

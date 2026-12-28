@@ -12,6 +12,7 @@ use App\Http\Pages\Contracts\ActionNotice;
 use App\Http\Pages\Contracts\CreatedAddress;
 use App\Http\Pages\Contracts\CreatedNotice;
 use Domain\Documents\Enums\DocumentStatus;
+use Domain\Documents\Enums\DocumentType;
 use Domain\Documents\Models\DocumentRevision;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -39,6 +40,7 @@ final class DocumentResource extends JournalResource implements ActionNotice, Cr
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
      * @param  int  $textVersion
+     * @param  DocumentType  $type
      * @param  Collection<int, DocumentRevisionResource>  $revisions
      */
     public function __construct(
@@ -53,6 +55,7 @@ final class DocumentResource extends JournalResource implements ActionNotice, Cr
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
         public readonly int $textVersion,
+        public readonly DocumentType $type,
         #[RelatedResourceOf(DocumentRevision::class)]
         #[DataCollectionOf(DocumentRevisionResource::class)]
         public readonly Collection $revisions,

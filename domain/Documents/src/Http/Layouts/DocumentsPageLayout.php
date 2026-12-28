@@ -13,6 +13,7 @@ use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageNoticeData;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Documents\Commands\DraftDocument\DraftDocumentCommand;
+use Domain\Documents\Enums\DocumentType;
 use Domain\Documents\Models\Document;
 use Override;
 
@@ -32,7 +33,7 @@ abstract class DocumentsPageLayout extends ListPageLayout
     #[Override]
     final protected function query(): ListSource
     {
-        return new ListQuery(Document::reachableQuery()->withoutBody()->written()->newestNumberFirst());
+        return new ListQuery(Document::reachableQuery()->forType(DocumentType::Document)->withoutBody()->written()->newestNumberFirst());
     }
 
     #[Override]

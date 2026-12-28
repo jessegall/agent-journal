@@ -7,7 +7,7 @@ namespace Domain\Documents\Events;
 /**
  * A document changed.
  */
-final readonly class DocumentUpdated implements DocumentEvent
+final readonly class DocumentUpdated implements DocumentWriterEvent
 {
     /**
      * @param  string  $documentId

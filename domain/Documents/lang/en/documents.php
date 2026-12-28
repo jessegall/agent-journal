@@ -58,6 +58,10 @@ return [
     'mcp.tools.create.title.description' => 'The title, in one line.',
     'mcp.tools.delete.description' => 'Deletes a document.',
     'mcp.tools.delete.document.description' => 'The id of the document.',
+    'mcp.tools.hand_in_report.abstract.description' => 'What came out of the work, in one sentence. The agent that gave you the work reads this first.',
+    'mcp.tools.hand_in_report.body.description' => 'The whole report, in Markdown.',
+    'mcp.tools.hand_in_report.description' => 'Hands in the report on your work. The agent that gave it gets one line with the title and the summary, and reads the rest when it needs it.',
+    'mcp.tools.hand_in_report.title.description' => 'The title, in one line.',
     'mcp.tools.update.abstract.description' => 'What it says, in one line.',
     'mcp.tools.update.body.description' => 'The whole text, in Markdown.',
     'mcp.tools.update.description' => 'Changes a document; what is left out stays.',
@@ -122,6 +126,7 @@ return [
 
     'filters.list.label.all' => 'All',
     'filters.list.label.open' => 'Open',
+    'filters.list.label.reports' => 'Reports',
     'filters.list.label.settled' => 'Final',
 
     // ----------[ Chat Panel ]----------
@@ -129,4 +134,14 @@ return [
     'chat_panel.label' => 'Documents',
     'chat_panel.empty_notice.title' => 'No documents here',
     'chat_panel.empty_notice.text' => 'Documents in this chat',
+
+    // ----------[ Report Line ]----------
+
+    'report_line' => 'Report: :title. :summary Read it with documents_read, document :report.',
+
+    // ----------[ Reports Panel ]----------
+
+    'reports_panel.empty_notice.text' => 'Reports of the agents in this chat',
+    'reports_panel.empty_notice.title' => 'No reports here',
+    'reports_panel.label' => 'Reports',
 ];

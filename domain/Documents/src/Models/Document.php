@@ -39,6 +39,7 @@ use Domain\Documents\Data\DocumentListItemData;
 use Domain\Documents\Data\DocumentReaderData;
 use Domain\Documents\Data\UpdateDocumentData;
 use Domain\Documents\Enums\DocumentStatus;
+use Domain\Documents\Enums\DocumentType;
 use Domain\Documents\Events\DocumentCreated;
 use Domain\Documents\Events\DocumentDeleted;
 use Domain\Documents\Events\DocumentDrafted;
@@ -73,6 +74,7 @@ use Override;
  * @property Carbon|null $updated_at
  * @property ClearableOption<string> $drafter_id
  * @property int $text_version
+ * @property DocumentType $type
  * @property-read Collection<int, DocumentRevision> $revisions
  * @property-read int|null $revisions_count
  *
@@ -81,6 +83,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forPanelList()
+ * @method static \App\Engine\Domains\ModelQuery<static> forType(\Domain\Documents\Enums\DocumentType $type)
  * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> namedFirst(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
@@ -149,6 +152,7 @@ final class Document extends RootModel implements
     protected $attributes = [
         'status' => DocumentStatus::Open,
         'text_version' => 1,
+        'type' => DocumentType::Document,
     ];
 
     /**
@@ -159,6 +163,7 @@ final class Document extends RootModel implements
     {
         return [
             'status' => DocumentStatus::class,
+            'type' => DocumentType::class,
             'abstract' => ClearableOption::class,
             'body' => ClearableOption::class,
             'drafter_id' => ClearableOption::class,
@@ -170,12 +175,14 @@ final class Document extends RootModel implements
     /**
      * A new document with the next document number.
      */
-    public static function create(Actor $actor, CreateDocumentData $data): self
+    public static function create(Actor $actor, DocumentType $type, CreateDocumentData $data): self
     {
         $document = new self();
 
         $document->setActor($actor);
         $document->fillFromData($data);
+
+        $document->type = $type;
 
         $document->save();
         $document->createRevision($actor);
@@ -252,7 +259,7 @@ final class Document extends RootModel implements
     {
         $deleted = (bool) parent::delete();
 
-        $this->raise(new DocumentDeleted($this->id, $this->number));
+        $this->raise(new DocumentDeleted($this->id, $this->number, $this->actor_id));
 
         return $deleted;
     }
@@ -387,6 +394,18 @@ final class Document extends RootModel implements
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * Keeps the documents of the type.
+     *
+     * @param  Builder<self>  $query
+     * @param  DocumentType  $type
+     */
+    #[Scope]
+    protected function forType(Builder $query, DocumentType $type): void
+    {
+        $query->where('type', $type);
+    }
 
     /**
      * Limits the documents to those of the statuses.

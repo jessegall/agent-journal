@@ -6,7 +6,9 @@ namespace Domain\Documents\Tests\Mcp;
 
 use App\Mcp\JournalServer;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
+use Domain\Documents\Commands\HandInReport\HandInReportCommand;
 use Domain\Documents\Data\CreateDocumentData;
+use Domain\Documents\Data\HandInReportData;
 use Domain\Documents\Mcp\Tools\IndexDocumentsTool;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
@@ -24,11 +26,17 @@ final class IndexDocumentsToolTest extends EngineTestCase
             );
         }
 
+        $report = HandInReportData::new('What a hook costs', 'Two queries can go.', 'All of it.');
+
+        $this->dispatch(new HandInReportCommand($report));
+
         JournalServer::tool(IndexDocumentsTool::class, ['page_size' => 1])
             ->assertSee(['"title":"Minutes"', '"abstract":"Notes."', "\"owner\":\"{$user->name()}\"", '"total":2'])
             ->assertDontSee('"title":"Notes"');
 
         JournalServer::tool(IndexDocumentsTool::class, ['filter' => 'settled'])->assertSee('"total":0');
         JournalServer::tool(IndexDocumentsTool::class, ['filter' => 'open'])->assertSee('"total":2');
+        JournalServer::tool(IndexDocumentsTool::class, ['filter' => 'reports'])
+            ->assertSee(['"title":"What a hook costs"', '"total":1']);
     }
 }

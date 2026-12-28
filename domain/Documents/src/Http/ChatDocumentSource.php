@@ -22,6 +22,7 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Events\InboxEvent;
 use Domain\Core\Inboxes\InboxMemberFilters;
 use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Documents\Enums\DocumentType;
 use Domain\Documents\Events\DocumentEvent;
 use Domain\Documents\Models\Document;
 use Override;
@@ -46,7 +47,13 @@ final readonly class ChatDocumentSource implements ChatRecordSource
         $linked = $this->links->idsLinkedToAny(Agent::class, $agentIds, Document::class);
         $inbox = RecordReference::to(Inbox::class, $inboxId);
         $mentioned = $this->links->newestIdsLinkedTo($inbox, Document::class, self::LIMIT);
-        $written = Document::offeredQuery()->writtenBy($actorIds)->latest('id')->limit(self::LIMIT)->pluck('id');
+
+        $written = Document::offeredQuery()
+            ->forType(DocumentType::Document)
+            ->writtenBy($actorIds)
+            ->latest('id')
+            ->limit(self::LIMIT)
+            ->pluck('id');
 
         return $written->concat($linked)->concat($mentioned)->unique()->values()->all();
     }
