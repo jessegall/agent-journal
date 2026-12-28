@@ -39,6 +39,7 @@ use Domain\Projects\Jobs\PrepareProjectRepository;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\Support\WorktreeLayout;
+use Domain\Projects\Tests\Support\PreparesCheckouts;
 use Domain\Projects\Tests\Support\SeedsLinks;
 use Domain\Projects\Tests\Support\SeedsNativeHosts;
 use Illuminate\Contracts\Bus\Dispatcher;
@@ -51,14 +52,10 @@ use Tests\Support\EngineTestCase;
 #[TestSubject(StartAgentCheckoutCommand::class)]
 final class StartAgentCheckoutTest extends EngineTestCase
 {
+    use PreparesCheckouts;
     use SeedsInbox;
     use SeedsLinks;
     use SeedsNativeHosts;
-
-    /**
-     * The commit the parent stands on.
-     */
-    private const string COMMIT = 'abcdef0123456789abcdef0123456789abcdef01';
 
     /**
      * {@inheritDoc}
@@ -215,6 +212,44 @@ final class StartAgentCheckoutTest extends EngineTestCase
         }
 
         $this->assertSame($storages, $project->storages()->count());
+    }
+
+    public function test_children_that_only_read_share_one_set_of_git_settings_so_only_the_first_needs_containers(): void
+    {
+        $user = $this->actor();
+        $docker = $this->agentsDocker();
+
+        $this->dispatch(new CreateProjectCommand(CreateProjectData::new(name: 'Mentioned')));
+
+        $project = $this->clonedProject();
+        $runId = $this->terminalRunOn($user, $project);
+
+        $docker->output = 'commit '.self::COMMIT."\nbranch version-6\nsettings-ready\n";
+
+        $before = count($docker->startedContainers);
+        $folders = [];
+
+        foreach ([$this->childActor(), $this->childActor()] as $child) {
+            $this->createCheckout($runId, $child, $this->assignmentInbox($child), WorkspaceMode::Direct);
+
+            $folders[] = ProjectCheckout::query()->activeOf($child->actorId())->firstOrFail();
+        }
+
+        foreach ($folders as $folder) {
+            $this->runJob($project, $folder);
+        }
+
+        $started = array_slice($docker->startedContainers, $before);
+
+        $this->assertSame(['read', 'fetch', 'forward', 'settings'], self::modesOf($started));
+
+        foreach ($folders as $folder) {
+            $prepared = $folder->fresh();
+
+            $this->assertSame($folder->storage_id, $prepared->settingsId());
+            $this->assertTrue($prepared->has_git_settings);
+            $this->assertSame(ProjectCheckoutStatus::Ready, $prepared->status);
+        }
     }
 
     public function test_a_terminal_hears_who_can_share_a_folder_agents_cannot_reach(): void

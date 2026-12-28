@@ -115,8 +115,12 @@ final class ShowWorkMessageTest extends EngineTestCase
                 'entries.items.2.html',
                 str_contains(?, '<strong>five</strong>'),
             )
-            ->where('childStates.0.agentId', $this->child->id)
-            ->where('childStates.0.status', WorkStatus::Finished->value));
+            ->where('entries.items.0.message.state.status', WorkStatus::Finished->value)
+            ->missing('childStates')
+            ->reloadOnly('childStates', fn (AssertableInertia $reload) => $reload
+                ->where('childStates.0.agentId', $this->child->id)
+                ->where('childStates.0.status', WorkStatus::Finished->value)
+                ->etc()));
 
         $this->assertFalse(ChatMark::query()->messageBoxes()->exists());
     }
@@ -135,7 +139,7 @@ final class ShowWorkMessageTest extends EngineTestCase
 
     public function test_a_child_that_ran_and_wrote_nothing_is_no_longer_about_to_start(): void
     {
-        $status = fn (): string => $this->get("/chats/{$this->chatId}")->inertiaProps('childStates.0.status');
+        $status = fn (): string => $this->get("/chats/{$this->chatId}")->inertiaProps('entries.items.0.message.state.status');
 
         $this->assertSame(WorkStatus::Starting->value, $status());
 
@@ -240,7 +244,7 @@ final class ShowWorkMessageTest extends EngineTestCase
         $this->dismissChild();
 
         $this->get(route('chats.show', $this->chatId))->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('childStates.0.isDismissed', true)
+            ->where('entries.items.0.message.state.isDismissed', true)
             ->where('entries.items.1.message.type', 'report'));
     }
 

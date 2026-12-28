@@ -19,7 +19,7 @@ import ChatWriting from "../components/form/ChatWriting.vue";
 import ChatMarksAbove from "../components/conversation/ChatMarksAbove.vue";
 import ChatTurnList from "../components/conversation/ChatTurnList.vue";
 import { open as openedChat } from "@generated/routes/chats";
-import type { AgentStartsData, ChatShowPage } from "@generated/types/chat";
+import type { AgentStartsData, ChatShowPage, StartedAgentStateData } from "@generated/types/chat";
 
 /**
  * The conversation of one chat in any page or panel: its messages and marks in order, following the newest, with the
@@ -60,6 +60,8 @@ const emit = defineEmits<{
     send: [];
     startShow: [isAlone: boolean];
 }>();
+
+const NO_STATES: StartedAgentStateData[] = [];
 
 // ----------[ State ]----------
 
@@ -111,7 +113,7 @@ const {
 } = useStartShow(startsToShow, () => props.conversation.key);
 
 const { isFileAbove, dropEvents } = useFileDrop(addFiles);
-const shownChildStates = useChildStates(() => props.childStates);
+const shownChildStates = useChildStates(() => props.childStates ?? NO_STATES);
 const shownAgentMessageStates = useAgentMessageStates(() => props.agentMessageStates);
 
 // ----------[ Watchers ]----------

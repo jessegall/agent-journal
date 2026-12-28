@@ -25,6 +25,7 @@ use App\Engine\Docker\Exceptions\ImageBuildFailed;
 use App\Engine\Docker\Exceptions\ImageFetchFailed;
 use App\Engine\Docker\Exceptions\IncompleteDockerReply;
 use App\Engine\Docker\Support\BuildLineReader;
+use App\Engine\Docker\Support\ContainerDescriptor;
 use App\Engine\Docker\Support\DockerLogText;
 use App\Engine\Files\Contracts\TemporaryFolderSource;
 use App\Engine\Files\Dto\TemporaryFolder;
@@ -64,6 +65,21 @@ final readonly class DockerClient implements TemporaryFolderSource
      * How long Docker may take to measure every volume.
      */
     private const int MEASURE_SECONDS = 840;
+
+    /**
+     * How long, in seconds, Docker may take to make a container, which it does late while the disk is busy.
+     */
+    private const int CREATE_SECONDS = 120;
+
+    /**
+     * How often a container that is still being made is looked for.
+     */
+    private const int LOOKS_FOR_CONTAINER = 60;
+
+    /**
+     * The milliseconds between two of those looks.
+     */
+    private const int LOOK_MILLISECONDS = 1000;
 
     /**
      * The folder of the storage that holds what a build sends and answers.
@@ -287,7 +303,8 @@ final readonly class DockerClient implements TemporaryFolderSource
     }
 
     /**
-     * Creates the container under its name without starting it, and returns the id Docker gave it.
+     * Creates the container under its name without starting it, and returns the id Docker gave it. A busy Docker may make it
+     * later than this waits, and then it is the one that is used.
      */
     public function createContainer(ContainerStart $start): string
     {
@@ -297,22 +314,42 @@ final readonly class DockerClient implements TemporaryFolderSource
             return $this->findContainer($start->name)
                 ->map(static fn (ContainerInspection $made): string => $made->id)
                 ->getOrCall(fn (): string => $this->requestAgain($start));
+        } catch (RequestException $refusal) {
+            return $this->madeBefore($start, $refusal);
         }
     }
 
     /**
-     * Requests a container a busy Docker did not make in time once more. It may have made the first one in between, and then
-     * it refuses a second under that name.
+     * Requests a container a busy Docker did not make in time once more.
      */
     private function requestAgain(ContainerStart $start): string
     {
         try {
             return $this->requestContainer($start);
         } catch (RequestException $refusal) {
-            return $this->findContainer($start->name)
-                ->map(static fn (ContainerInspection $made): string => $made->id)
-                ->getOrThrow($refusal);
+            return $this->madeBefore($start, $refusal);
         }
+    }
+
+    /**
+     * The container an earlier request for the same start made under this name; the refusal when the name belongs to
+     * another container, or when Docker refused for another reason.
+     */
+    private function madeBefore(ContainerStart $start, RequestException $refusal): string
+    {
+        throw_unless($refusal->response->conflict(), $refusal);
+
+        $find = fn (): ContainerInspection => $this->findContainer($start->name)->getOrThrow($refusal);
+
+        // The name is taken from the moment Docker begins, and the container can be found once it is made.
+        $made = retry(self::LOOKS_FOR_CONTAINER, $find, self::LOOK_MILLISECONDS);
+
+        $label = ContainerDescriptor::LABEL;
+        $isOfSameStart = ($made->config->labels[$label] ?? null) === ($start->labels[$label] ?? null);
+
+        throw_unless($isOfSameStart, $refusal);
+
+        return $made->id;
     }
 
     /**
@@ -321,6 +358,7 @@ final readonly class DockerClient implements TemporaryFolderSource
     private function requestContainer(ContainerStart $start): string
     {
         $response = $this->containers()
+            ->timeout(self::CREATE_SECONDS)
             ->withQueryParameters(['name' => $start->name])
             ->post('create', ContainerConfigData::fromStart($start))
             ->throw();

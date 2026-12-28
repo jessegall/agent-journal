@@ -218,6 +218,7 @@ return [
     'engine.drivers.disposable_agents.settings.model' => 'Model',
     'engine.drivers.disposable_agents.settings.model_line' => 'Automatic takes the cheapest model.',
     'engine.drivers.driver_image_preparing.refusal' => 'The agent\'s image is being prepared. The message is sent once it is ready.',
+    'engine.drivers.container_not_made' => 'Docker is busy. The start is tried again.',
     'engine.drivers.driver_start_refused.ambiguous_image' => 'Two features provide toolkits for this agent. Turn one off.',
     'engine.drivers.driver_start_refused.image_unavailable' => 'The image this agent ran on is gone. Start a new session to run on the current one.',
     'engine.drivers.driver_start_refused.not_launchable' => 'This agent works in a terminal. Start it again from there.',

@@ -18,21 +18,27 @@ use App\Engine\Drivers\DriverProcessOptions;
 use App\Engine\Drivers\Enums\StartStep;
 use App\Engine\Drivers\Events\AgentContainerStarted;
 use App\Engine\Drivers\Exceptions\CommandsStillRunning;
+use App\Engine\Drivers\Exceptions\ContainerNotMade;
 use App\Engine\Drivers\Exceptions\DriverImagePreparing;
 use App\Engine\Drivers\Exceptions\DriverStartRefused;
 use App\Engine\Machine\MachineShares;
 use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Jobs\PrepareProviderImage;
 use App\Engine\Shell\Commands\CreateBackgroundProcess\CreateBackgroundProcessCommand;
 use App\Engine\Shell\Contracts\ProcessLauncher;
 use App\Engine\Shell\Data\CreateBackgroundProcessData;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use GuzzleHttp\Psr7;
+use Illuminate\Http\Client\RequestException;
+use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Queue;
 use LogicException;
 use Override;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
@@ -398,6 +404,26 @@ final class DockerDriverLauncherTest extends EngineTestCase
         Queue::assertPushed(PrepareProviderImage::class, 1);
     }
 
+    #[TestWith([409, ContainerNotMade::class])]
+    #[TestWith([500, ContainerNotMade::class])]
+    #[TestWith([400, RequestException::class])]
+    public function test_a_start_waits_while_docker_is_too_busy_to_make_the_container(int $status, string $failure): void
+    {
+        $response = new Response(new Psr7\Response($status));
+
+        $this->dockerMock(new Some(static fn (): never => throw new RequestException($response)));
+
+        $start = new DriverProcessOptions(
+            $this->actorId,
+            'claude',
+            ['--print'],
+            '/projects/scratch',
+            accountId: None::create(),
+        );
+
+        $this->assertThrows(fn () => $this->app->make(DockerDriverLauncher::class)->start($start), $failure);
+    }
+
     public function test_stopping_an_agents_container_removes_it(): void
     {
         $docker = $this->dockerMock();
@@ -556,9 +582,9 @@ final class DockerDriverLauncherTest extends EngineTestCase
     /**
      * @return SeenDocker
      */
-    private function dockerMock(): SeenDocker
+    private function dockerMock(Option $onStart = new None()): SeenDocker
     {
-        $docker = new SeenDocker();
+        $docker = new SeenDocker($onStart);
 
         $this->app->instance(DockerService::class, $docker);
         $this->app->instance(LockedFileSource::class, new SeenFileSource());

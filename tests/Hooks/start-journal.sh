@@ -17,17 +17,21 @@ main() {
     write_settings "$2"
     # Kept with the settings, so each later command on this journal leaves it closed.
     [ -z "${3:-}" ] || echo "HOOKS_CLOSED=true" >> "$2/.env"
+    # With STARTS=yes it starts agents in containers itself, in a Docker of its own.
+    [ "${STARTS:-no}" != yes ] || echo "HOOKS_STARTS=true" >> "$2/.env"
     run_compose "$2" up --detach --wait postgres redis
     [ -z "${3:-}" ] || copy_database "$2" "$3"
     run_compose "$2" run --rm --no-deps app php artisan migrate --force --quiet
     run_compose "$2" up --detach --wait app
-    run_compose "$2" up --detach hooks reverb queue background web scheduler turns signals signal-listener images long signins file-edits
+    # shellcheck disable=SC2046 # one name to a service
+    run_compose "$2" up --detach hooks reverb queue background web scheduler turns signals signal-listener images long signins \
+        file-edits $(! starts_agents "$2" || echo agent-docker copies)
     run_compose "$2" ps
 }
 
 stop_journal() {
     [ -d "$1" ] || return 0
-    HOOKS_SOURCE=$1 docker compose --file "$COMPOSE" down --volumes --remove-orphans --timeout 5 2> /dev/null || :
+    [ ! -f "$1/.env" ] || run_compose "$1" down --volumes --remove-orphans --timeout 5 2> /dev/null || :
     case "$1" in */journal-hooks | */journal-trial/agent-journal-6) rm -rf "$1" ;; esac
 }
 
@@ -89,9 +93,15 @@ write_settings() {
 }
 
 run_compose() {
-    local folder=$1
+    local folder=$1 agents=
     shift
-    HOOKS_SOURCE=$folder docker compose --file "$COMPOSE" --env-file "$folder/.env" "$@"
+    ! starts_agents "$folder" || agents="--file $HERE/compose.agents.yaml"
+    # shellcheck disable=SC2086 # no file is no argument, and the folder of this script holds no space
+    HOOKS_SOURCE=$folder docker compose --file "$COMPOSE" $agents --env-file "$folder/.env" "$@"
+}
+
+starts_agents() {
+    grep -qs '^HOOKS_STARTS=true' "$1/.env"
 }
 
 main "$@"

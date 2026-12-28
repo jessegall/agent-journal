@@ -62,6 +62,12 @@ final readonly class MachineShares
     public const int AGENT_BYTES = 768 * 1024 ** 2;
 
     /**
+     * The memory an agent takes in its first minutes, with room to spare: its container and its worker take some 150
+     * megabytes together. A test or a build it runs counts for itself.
+     */
+    public const int STARTING_AGENT_BYTES = 256 * 1024 ** 2;
+
+    /**
      * The connections the database takes, as compose.yaml and the chart start it.
      */
     private const int DATABASE_CONNECTIONS = 500;
@@ -72,7 +78,7 @@ final readonly class MachineShares
     private const int SERVICE_CONNECTIONS = 100;
 
     /**
-     * How many agents work at once on a machine that tells nothing about itself.
+     * How many agents work at once on a machine that says nothing about itself.
      */
     private const int AGENTS_AT_ONCE_UNKNOWN = 6;
 
@@ -82,27 +88,27 @@ final readonly class MachineShares
     public const int TOTAL_STEP_BYTES = 512 * 1024 ** 2;
 
     /**
-     * The part of somebody's own computer that Docker may use, so their other programs keep the most of it.
+     * The part of somebody's own machine that Docker may use, so their other programs keep the most of it.
      */
     private const float OWN_COMPUTER_PART = 5 / 12;
 
     /**
-     * The least Docker needs on somebody's own computer to run the journal at all.
+     * The least Docker needs on somebody's own machine to run the journal at all.
      */
     private const int OWN_COMPUTER_LEAST_BYTES = 4 * self::GIGABYTE;
 
     /**
-     * What somebody's own computer always keeps for its other programs.
+     * What somebody's own machine always keeps for its other programs.
      */
     private const int OWN_PROGRAMS_BYTES = 4 * self::GIGABYTE;
 
     /**
-     * The least part of somebody's own computer that can be chosen for Docker.
+     * The least part of somebody's own machine that can be chosen for Docker.
      */
     private const float OWN_COMPUTER_LEAST_PART = 0.25;
 
     /**
-     * The part of somebody's own computer past which Docker leaves little for their other programs.
+     * The part of somebody's own machine past which Docker leaves little for their other programs.
      */
     private const float OWN_COMPUTER_COMFORTABLE_PART = 2 / 3;
 
@@ -144,7 +150,7 @@ final readonly class MachineShares
     ) {}
 
     /**
-     * All the memory of the computer the journal runs on; none where nothing tells it.
+     * All the memory of the machine the journal runs on; none where it is not known.
      *
      * @return Option<int>
      */
@@ -189,8 +195,8 @@ final readonly class MachineShares
     }
 
     /**
-     * What Docker may use when nobody chose it: nearly all of a server, and a part of somebody's own computer. Before
-     * that computer reported its size, all that Docker has.
+     * What Docker may use when nobody chose it: nearly all of a server, and a part of somebody's own machine. Before
+     * that machine reported its size, all that Docker has.
      *
      * @return Option<int>
      */
@@ -218,7 +224,7 @@ final readonly class MachineShares
     }
 
     /**
-     * What Docker should have: what a user chose, up to all the computer has, or else what is calculated.
+     * What Docker should have: what a user chose, up to all the machine has, or else what is calculated.
      *
      * @return Option<int>
      */
@@ -232,7 +238,7 @@ final readonly class MachineShares
     }
 
     /**
-     * What the machine of Docker was given. It tells a little less than that, as its system keeps some.
+     * What the machine of Docker was given. It is a little less than that, as its system keeps some.
      *
      * @return Option<int>
      */
@@ -253,15 +259,15 @@ final readonly class MachineShares
     public function totalRange(): Option
     {
         return $this->computerBytes()->map(function (int $computer): TotalRange {
-            $calculated = $this->calculatedTotalBytes()->getOrElse($computer);
+            $mostBytes = $this->calculatedTotalBytes()->getOrElse($computer);
 
             if ($this->isOnServer) {
-                return new TotalRange(min(self::OWN_COMPUTER_LEAST_BYTES, $calculated), $calculated, new None());
+                return new TotalRange(min(self::OWN_COMPUTER_LEAST_BYTES, $mostBytes), $mostBytes, new None());
             }
 
             return new TotalRange(
                 max(self::OWN_COMPUTER_LEAST_BYTES, self::wholeSteps((int) ($computer * self::OWN_COMPUTER_LEAST_PART))),
-                max($calculated, self::wholeSteps($computer - self::OWN_PROGRAMS_BYTES)),
+                max($mostBytes, self::wholeSteps($computer - self::OWN_PROGRAMS_BYTES)),
                 new Some((int) ($computer * self::OWN_COMPUTER_COMFORTABLE_PART)),
             );
         });
@@ -282,8 +288,8 @@ final readonly class MachineShares
     }
 
     /**
-     * The most one container may use that an agent starts on this computer: as much as all agents together, so it never
-     * takes what the journal and other programs need. None on a server, whose agents work on computers of their own.
+     * The most one container may use that an agent starts on this machine: as much as all agents together, so it never
+     * takes what the journal and other programs need. None on a server, whose agents work on machines of their own.
      *
      * @return Option<int>
      */
@@ -293,7 +299,15 @@ final readonly class MachineShares
             return None::create();
         }
 
-        return $this->agentBytes()->map(static fn (int $bytes): int => max($bytes, self::GIGABYTE));
+        return $this->agentBytes()->map(self::atLeastOneGigabyte(...));
+    }
+
+    /**
+     * The memory of a container that needs a gigabyte to work at all.
+     */
+    private static function atLeastOneGigabyte(int $bytes): int
+    {
+        return max($bytes, self::GIGABYTE);
     }
 
     /**
@@ -354,9 +368,11 @@ final readonly class MachineShares
      */
     public function agentsAtOnce(): int
     {
+        $unmeasured = $this->givenAgents ?: self::AGENTS_AT_ONCE_UNKNOWN;
+
         return $this->agentBytes()
             ->flatMap($this->agentsWithin(...))
-            ->getOrElse($this->givenAgents ?: self::AGENTS_AT_ONCE_UNKNOWN);
+            ->getOrElse($unmeasured);
     }
 
     /**
@@ -402,7 +418,7 @@ final readonly class MachineShares
     }
 
     /**
-     * What Docker may use of somebody's own computer with this much memory.
+     * What Docker may use of somebody's own machine with this much memory.
      */
     private static function ownComputerBytes(int $totalBytes): int
     {

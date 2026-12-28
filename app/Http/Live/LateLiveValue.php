@@ -9,7 +9,6 @@ use App\Engine\Options\Option;
 use Closure;
 use Illuminate\Broadcasting\PrivateChannel;
 use Inertia\LiveProp;
-use Override;
 
 /**
  * A live prop whose events depend on what it shows, such as those of the records that are docked: they are worked out
@@ -17,12 +16,7 @@ use Override;
  */
 final class LateLiveValue extends LiveProp
 {
-    /**
-     * The names of the events after which it is read again.
-     *
-     * @var list<string>
-     */
-    private array $eventNames;
+    use WorksOutEventsLate;
 
     /**
      * @param  Closure  $value
@@ -32,42 +26,14 @@ final class LateLiveValue extends LiveProp
      */
     public function __construct(
         Closure $value,
-        private readonly Closure $events,
-        private readonly PrivateChannel $channel,
-        private readonly Option $pauseMilliseconds = new None(),
+        Closure $events,
+        PrivateChannel $channel,
+        Option $pauseMilliseconds = new None(),
     ) {
+        $this->events = $events;
+        $this->channel = $channel;
+        $this->pauseMilliseconds = $pauseMilliseconds;
+
         parent::__construct($value);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function isLive(): bool
-    {
-        return $this->eventNames() !== [];
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function liveListeners(): array
-    {
-        $this->liveDeclarations = [];
-
-        $this->live($this->eventNames(), $this->channel, $this->pauseMilliseconds->getOrElse(null));
-
-        return parent::liveListeners();
-    }
-
-    /**
-     * The names of the events, worked out once.
-     *
-     * @return list<string>
-     */
-    private function eventNames(): array
-    {
-        return $this->eventNames ??= ($this->events)();
     }
 }

@@ -25,7 +25,11 @@ use Illuminate\Http\Client\Factory;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
 use Illuminate\Session\SessionManager;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Sleep;
 use Illuminate\Support\Str;
+use Tests\Support\Attributes\WritesRecords;
 
 /**
  * Plays a recording of MinuteRecorder on a second journal with a copy of the database it was made in: each agent does what
@@ -66,6 +70,11 @@ final class MinutePlayer
     private const int STREAM_SECONDS_LIMIT = 900;
 
     /**
+     * How often it looks whether the agents that were started are done, in milliseconds.
+     */
+    private const int LOOK_MILLISECONDS = 250;
+
+    /**
      * The milliseconds each kind of request took, in the order they were answered.
      *
      * @var array<string, list<int>>
@@ -78,6 +87,13 @@ final class MinutePlayer
      * @var array<string, int>
      */
     private array $refusals = [];
+
+    /**
+     * The key of the run of each agent that started others, by its actor.
+     *
+     * @var array<string, string>
+     */
+    private array $dispatcherTokens = [];
 
     private float $startedAt = 0.0;
 
@@ -124,20 +140,33 @@ final class MinutePlayer
 
         $this->current->actAs($user);
 
+        // An agent the journal starts for real is not played beside it as well.
+        $starts = $this->startsOf($recording);
+        $startedIds = array_column($starts['agents'] ?? [], 'actor');
+
+        $recording['agents'] = array_values(array_filter(
+            $recording['agents'],
+            static fn (array $agent): bool => ! in_array($agent['actor'], $startedIds, true),
+        ));
+
         // Before the agents get runs of their own, of which some are in a terminal too.
         $key = $this->keyOfTerminal(array_column($recording['agents'], 'actor'));
         $tokens = array_map(fn (array $agent): string => $this->openRunOf($agent['actor']), $recording['agents']);
 
         $cookie = $this->signIn($user);
+        $dispatches = array_map($this->dispatchToPlay(...), $starts['dispatches'] ?? []);
 
         $this->startedAt = microtime(true);
 
         $played = [
+            $this->playInOrder($dispatches, $this->startAgents(...)),
             ...array_map($this->playAgent(...), $recording['agents'], $tokens),
             ...$this->playBeside($recording, $cookie, $key),
         ];
 
         Each::of($played)->wait();
+
+        $this->awaitStartedAgents($starts['agents'] ?? []);
 
         ksort($this->waits);
 
@@ -149,11 +178,152 @@ final class MinutePlayer
     }
 
     /**
+     * The starts of the recording this journal does itself: those in containers, when it has a Docker for agents.
+     *
+     * @param  array<string, mixed>  $recording
+     * @return array{dispatches?: list<array<string, mixed>>, agents?: list<array<string, mixed>>}
+     */
+    private function startsOf(array $recording): array
+    {
+        if (! isset($recording['starts']) || getenv('HOOKS_STARTS') !== 'true') {
+            return [];
+        }
+
+        $agents = array_filter($recording['starts']['agents'], static fn (array $agent): bool => $agent['isInContainer']);
+        $actorIds = array_column($agents, 'actor', 'role');
+
+        return [
+            'agents' => array_values($agents),
+            'dispatches' => array_map(static fn (array $dispatch): array => [
+                ...$dispatch,
+                'input' => [
+                    ...$dispatch['input'],
+                    'jobs' => self::jobsToPlay($dispatch['input']['jobs'], $actorIds),
+                ],
+            ], $recording['starts']['dispatches']),
+        ];
+    }
+
+    /**
+     * The jobs of the agents that are started here, each with the line by which its container finds what it did. A key or a
+     * task belongs to one agent, which is the recorded one.
+     *
+     * @param  list<array<string, mixed>>  $jobs
+     * @param  array<string, string>  $actorIds  the recorded agents by their role
+     * @return list<array<string, mixed>>
+     */
+    private static function jobsToPlay(array $jobs, array $actorIds): array
+    {
+        $played = [];
+
+        foreach ($jobs as $job) {
+            if (! isset($actorIds[$job['role']])) {
+                continue;
+            }
+
+            $played[] = [
+                ...Arr::except($job, ['task']),
+                'requestKey' => 'played-'.Str::random(12),
+                'work' => "[recorded:{$actorIds[$job['role']]}]
+
+{$job['work']}",
+            ];
+        }
+
+        return $played;
+    }
+
+    /**
+     * The call that started agents, with the key of a new run of the agent that made it: one run for all its calls, as
+     * another one would end it.
+     *
+     * @param  array{actor: string, at: int, input: array<string, mixed>}  $dispatch
+     * @return array{actor: string, token: string, at: int, input: array<string, mixed>}
+     */
+    private function dispatchToPlay(array $dispatch): array
+    {
+        return [
+            ...$dispatch,
+            'token' => $this->dispatcherTokens[$dispatch['actor']] ??= $this->openRunOf($dispatch['actor']),
+        ];
+    }
+
+    /**
+     * Has the journal start the agents of one call, as the agent did that made it.
+     *
+     * @param  array{actor: string, token: string, at: int, input: array<string, mixed>}  $dispatch
+     */
+    private function startAgents(array $dispatch): PromiseInterface
+    {
+        if ($dispatch['input']['jobs'] === []) {
+            return Create::promiseFor(null);
+        }
+
+        return $this->ask($dispatch['token'], 'tools/call', [
+            'name' => 'agents_dispatch_many',
+            'arguments' => $dispatch['input'],
+        ], $dispatch['at'])->then(static function (mixed $answer): void {
+            $said = $answer instanceof Response ? $answer->status().' '.substr($answer->body(), 0, 1500) : 'no answer';
+
+            fwrite(STDERR, $said.PHP_EOL);
+        });
+    }
+
+    /**
+     * Stays until each agent the journal started did all its recorded one did, and notes how long its start took: from the
+     * moment it was made to its first hook.
+     *
+     * @param  list<array{role: string, actor: string}>  $agents
+     */
+    private function awaitStartedAgents(array $agents): void
+    {
+        $left = array_column($agents, 'role');
+
+        Sleep::for(self::LOOK_MILLISECONDS)->milliseconds()->while(function () use (&$left): bool {
+            foreach ($left === [] ? [] : $this->endedAmong($left) as $role => $took) {
+                $this->waits['start    '.Str::before($role, ',')][] = $took;
+
+                $left = array_values(array_diff($left, [$role]));
+            }
+
+            return $left !== [] && ! $this->isOverIn(0);
+        });
+
+        foreach ($left as $role) {
+            $this->countRefusal('start    '.Str::before($role, ','), 'never done');
+        }
+    }
+
+    /**
+     * The played agents of the roles whose turn is over, each with the milliseconds its start took.
+     *
+     * @param  list<string>  $roles
+     * @return array<string, int>
+     */
+    private function endedAmong(array $roles): array
+    {
+        $places = implode(', ', array_fill(0, count($roles), '?'));
+
+        $rows = DB::select(<<<SQL
+            select a.role, (extract(epoch from min(h.created_at) - a.created_at) * 1000)::int as took
+            from agents a
+            join driver_runs r on r.actor_id = a.actor_id
+            join driver_run_hook_calls h on h.driver_run_id = r.id
+            where a.created_at >= to_timestamp(?) and a.role in ({$places})
+            group by a.id
+            having bool_or(h.event = 'Stop') and not bool_or(r.is_in_turn)
+            SQL, [floor($this->startedAt), ...$roles]);
+
+        return array_column($rows, 'took', 'role');
+    }
+
+    /**
      * A key of the terminal of the user that stayed open, which asks for its work all the time; none of the agents played.
      *
      * @param  list<string>  $playedIds
      * @return string
      */
+    #[WritesRecords('a terminal that stayed open in a copy of a database in which every run has ended')]
     private function keyOfTerminal(array $playedIds): string
     {
         $token = Str::random(40);

@@ -160,13 +160,13 @@ final class PrepareProjectCheckoutTest extends EngineTestCase
         Bus::fake([PrepareProjectCheckout::class]);
 
         $checkout = $this->createCheckoutFor($project, FolderMode::ProjectFolder);
-        $key = "projects.moved-to-newest:{$checkout->storage_id}";
+        $key = "projects.moved-to-newest:{$checkout->storage_id}:writers";
 
         Cache::put("{$key}:moving", true, 60);
         Sleep::fake();
 
         Sleep::whenFakingSleep(static function () use ($key): void {
-            Cache::put($key, [self::COMMIT, 'version-6'], 60);
+            Cache::put($key, [self::COMMIT, 'version-6', false], 60);
             Cache::forget("{$key}:moving");
         });
 

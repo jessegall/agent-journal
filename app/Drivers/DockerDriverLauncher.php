@@ -28,6 +28,7 @@ use App\Engine\Drivers\Enums\StartStep;
 use App\Engine\Drivers\Events\AgentContainerStarted;
 use App\Engine\Drivers\Events\AgentContainerStopped;
 use App\Engine\Drivers\Exceptions\CommandsStillRunning;
+use App\Engine\Drivers\Exceptions\ContainerNotMade;
 use App\Engine\Drivers\Exceptions\DriverImagePreparing;
 use App\Engine\Drivers\Exceptions\DriverStartRefused;
 use App\Engine\Machine\MachineShares;
@@ -42,6 +43,8 @@ use App\Engine\Shell\Resources\ProcessResource;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Filesystem\Filesystem;
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Str;
 use Override;
 
@@ -253,6 +256,7 @@ final readonly class DockerDriverLauncher implements DriverLauncher
         ];
 
         $name = self::CONTAINER_PREFIX.$startId;
+
         $containerStart = $this->journalContainerOf($image, $name, self::TERMINAL_COMMAND, $mounts, $start)
             ->withPurpose(ContainerPurpose::Driver);
 
@@ -290,7 +294,11 @@ final readonly class DockerDriverLauncher implements DriverLauncher
 
         $this->stopAgentContainer($start->actorId);
 
-        $containerId = $this->docker->startContainer($wanted)->id;
+        try {
+            $containerId = $this->docker->startContainer($wanted)->id;
+        } catch (ConnectionException|RequestException $failure) {
+            throw ContainerNotMade::after($failure);
+        }
 
         $this->events->dispatch(new AgentContainerStarted($start->actorId));
 

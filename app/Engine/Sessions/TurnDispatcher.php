@@ -259,7 +259,7 @@ final class TurnDispatcher
 
         $growing = array_filter($this->workers, static fn (TurnWorker $worker): bool => $worker->isGrowing());
 
-        return $this->memory->hasCapacityFor((count($growing) + 1) * MachineShares::AGENT_BYTES);
+        return $this->memory->hasCapacityFor((count($growing) + 1) * MachineShares::STARTING_AGENT_BYTES);
     }
 
     /**

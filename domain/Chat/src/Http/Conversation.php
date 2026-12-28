@@ -7,6 +7,7 @@ namespace Domain\Chat\Http;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Actors\Contracts\UserReader;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Presence\Events\PresenceEvent;
 use App\Engine\Records\RecordReference;
@@ -14,6 +15,7 @@ use App\Engine\Sessions\Events\DriverRunShownEvent;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\DialogReferenceData;
+use App\Http\Live\LateOptionalValue;
 use App\Http\Live\LiveValueShown;
 use App\Http\Pages\Contracts\PageResolver;
 use Closure;
@@ -26,6 +28,7 @@ use Domain\Chat\Data\ChatAgentTurnData;
 use Domain\Chat\Data\ChatAgentUsageData;
 use Domain\Chat\Data\ChatConversationData;
 use Domain\Chat\Data\ChatEntryListData;
+use Domain\Chat\Entries\ChatEntryPager;
 use Domain\Chat\Events\DockItemEvent;
 use Domain\Chat\Events\MessageBoxEvent;
 use Domain\Chat\Events\StartedAgentGoneEvent;
@@ -77,6 +80,11 @@ final class Conversation
      */
     private array $resolvers = [];
 
+    /**
+     * Whether the viewer takes part in the chat, once it was looked up.
+     */
+    private bool $mayWrite;
+
     public function __construct(
         private readonly ConversationChat $chat,
         private readonly Container $container,
@@ -89,6 +97,7 @@ final class Conversation
         private readonly ChatNoticeReader $notices,
         private readonly PendingChangeReader $changes,
         private readonly UserReader $users,
+        private readonly ChatEntryPager $pager,
     ) {}
 
     /**
@@ -161,11 +170,12 @@ final class Conversation
     }
 
     /**
-     * How the child agents are doing that the agent of the chat wrote with last.
+     * How the child agents are doing that the agent of the chat wrote with last. The entries hold that of each they show, so
+     * it is read only once something changed.
      */
-    public function childStates(): LiveProp
+    public function childStates(): LateOptionalValue
     {
-        return DataResolver::liveReadWithLateEvents(
+        return DataResolver::optionalReadWithLateEvents(
             $this->valueOf(StartedAgentStatesResolver::class),
             $this->childStateEvents(...),
         );
@@ -262,7 +272,7 @@ final class Conversation
     }
 
     /**
-     * The resolver of this conversation, made for its chat.
+     * The resolver of this conversation, made for its chat; all of them read its entries through one pager.
      *
      * @template TResolver of PageResolver<mixed>
      *
@@ -274,7 +284,10 @@ final class Conversation
         /**
          * @var TResolver
          */
-        return $this->resolvers[$class] ??= $this->container->make($class, ['chat' => $this->chat]);
+        return $this->resolvers[$class] ??= $this->container->make($class, [
+            'chat' => $this->chat,
+            'pager' => $this->pager,
+        ]);
     }
 
     /**
@@ -301,7 +314,19 @@ final class Conversation
     private function agentMenuOf(): Option
     {
         // Someone who reads along has nothing to choose for the agent.
-        return $this->agentBars()->menu()->filter(fn (): bool => $this->policy->write($this->chat->recordId()));
+        if (! $this->mayWrite()) {
+            return new None();
+        }
+
+        return $this->agentBars()->menu();
+    }
+
+    /**
+     * Whether the viewer takes part in the chat, looked up once for the page.
+     */
+    private function mayWrite(): bool
+    {
+        return $this->mayWrite ??= $this->policy->write($this->chat->recordId());
     }
 
     /**
@@ -312,7 +337,7 @@ final class Conversation
     private function agentUsageOf(): Option
     {
         return $this->agentBars()->agentInChat()
-            ->filter(fn (): bool => $this->policy->write($this->chat->recordId()))
+            ->filter($this->mayWrite(...))
             ->flatMap($this->agentUsages->usageOf(...));
     }
 
@@ -481,7 +506,7 @@ final class Conversation
     private function textsOf(): ChatConversationData
     {
         $inbox = $this->chat->record();
-        $mayWrite = $this->policy->write($inbox->id);
+        $mayWrite = $this->mayWrite();
 
         $changeHref = ReaderActionAddress::of(UpdateMessageCommand::class, $inbox->id, ReaderActionAddress::QUIET);
 

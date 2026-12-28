@@ -17,8 +17,10 @@ use GuzzleHttp\Promise\PromiseInterface;
 use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request;
+use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Sleep;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\TestSubject;
@@ -130,13 +132,17 @@ final class DockerServiceTest extends EngineTestCase
         $this->assertSame(2, $asked);
     }
 
-    public function test_a_container_a_busy_docker_made_between_two_requests_is_the_one_that_is_used(): void
+    /**
+     * What Docker says of a container that was made and never started.
+     *
+     * @param  array<string, string>  $labels
+     * @return array<string, mixed>
+     */
+    private static function madeContainer(array $labels): array
     {
-        $asked = 0;
-
         $never = '0001-01-01T00:00:00Z';
 
-        $made = [
+        return [
             'Id' => 'made-first',
             'State' => [
                 'Status' => 'created',
@@ -145,9 +151,33 @@ final class DockerServiceTest extends EngineTestCase
                 'StartedAt' => $never,
                 'FinishedAt' => $never,
             ],
-            'Config' => ['Image' => 'journal', 'Cmd' => null, 'WorkingDir' => '/', 'Labels' => []],
+            'Config' => ['Image' => 'journal', 'Cmd' => null, 'WorkingDir' => '/', 'Labels' => $labels],
             'Mounts' => [],
         ];
+    }
+
+    public function test_a_container_an_earlier_start_left_unstarted_is_used_and_one_of_another_start_is_not(): void
+    {
+        $start = ContainerStart::shortLived('journal-checkout', new EnvironmentVariableBag(), [])->withDigestLabel();
+        $made = self::madeContainer($start->labels);
+
+        Http::fake([
+            'docker/containers/create*' => Http::response(['message' => 'The container name is already in use'], 409),
+            'docker/containers/*/json*' => Http::sequence()
+                ->push($made)
+                ->push(self::madeContainer(['journal.digest' => 'another'])),
+        ]);
+
+        $client = $this->app->make(DockerClient::class);
+
+        $this->assertSame('made-first', $client->createContainer($start));
+        $this->assertThrows(static fn (): string => $client->createContainer($start), RequestException::class);
+    }
+
+    public function test_a_container_a_busy_docker_made_between_two_requests_is_the_one_that_is_used(): void
+    {
+        $asked = 0;
+        $made = self::madeContainer([]);
 
         Http::fake([
             'docker/containers/create*' => static function () use (&$asked): PromiseInterface {
@@ -159,13 +189,17 @@ final class DockerServiceTest extends EngineTestCase
             },
             'docker/containers/*/json*' => Http::sequence()
                 ->push(['message' => 'No such container'], 404)
+                ->push(['message' => 'No such container'], 404)
                 ->push($made),
         ]);
+
+        Sleep::fake();
 
         $start = ContainerStart::shortLived('journal-checkout', new EnvironmentVariableBag(), []);
 
         $this->assertSame('made-first', $this->app->make(DockerClient::class)->createContainer($start));
         $this->assertSame(2, $asked);
+        Sleep::assertSleptTimes(1);
     }
 
     public function test_a_build_hands_on_what_it_printed_and_ends_with_its_image(): void

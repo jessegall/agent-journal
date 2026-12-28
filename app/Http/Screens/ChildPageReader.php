@@ -12,6 +12,7 @@ use App\Engine\Reflection\Reflector;
 use App\Http\Attributes\DiffersPerPage;
 use App\Http\Attributes\Scoped;
 use App\Http\Dialogs\OpenDialogReader;
+use App\Http\Live\LateOptionalValue;
 use App\Http\Screens\Contracts\RootPageLayout;
 use App\Http\Screens\Dto\PageAddress;
 use Inertia\DeferProp;
@@ -70,7 +71,8 @@ final readonly class ChildPageReader
 
     /**
      * The names of the props the browser drops: those only the page shown has, the dialog open over it, and what is read
-     * after a page opened, as it is of the page shown.
+     * after a page opened, as it is of the page shown. A live value that is read later stays, as the browser would let go of
+     * what it listens for with it.
      *
      * @param  PageAddress  $shown
      * @param  PageAddress  $destination
@@ -78,7 +80,8 @@ final readonly class ChildPageReader
      */
     public function droppedNamesBetween(PageAddress $shown, PageAddress $destination): array
     {
-        $openedLater = $this->typedNamesOf($destination->page, self::LATER_TYPES);
+        $listening = $this->typedNamesOf($destination->page, [LateOptionalValue::class]);
+        $openedLater = array_diff($this->typedNamesOf($destination->page, self::LATER_TYPES), $listening);
         $opened = array_diff(self::namesOf($this->propsOf($destination->page)), $openedLater);
         $dropped = array_diff(self::namesOf($this->propsOf($shown->page)), $opened);
 
@@ -354,6 +357,7 @@ final readonly class ChildPageReader
     private static function isNarrowedBelow(Reflector $above, Reflector $page): bool
     {
         $sharedTypes = $above->typeNames();
+
         $scoped = array_filter(
             $page->classAndParents(),
             static fn (Reflector $class): bool => $class->hasAttribute(Scoped::class),

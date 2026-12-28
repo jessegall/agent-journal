@@ -66,6 +66,7 @@ use Override;
  * @property bool $is_remote_unread
  * @property bool $has_git_settings
  * @property ClearableOption<string> $settings_generation
+ * @property ClearableOption<string> $settings_id
  * @property-read Inbox|null $assignmentInbox
  * @property-read Project $project
  * @property-read ProjectCheckout|null $sharedFrom
@@ -138,6 +139,7 @@ final class ProjectCheckout extends RootModel
             'is_remote_unread' => 'boolean',
             'has_git_settings' => 'boolean',
             'settings_generation' => ClearableOption::class,
+            'settings_id' => ClearableOption::class,
             'chosen_at' => 'immutable_datetime',
         ];
     }
@@ -233,6 +235,7 @@ final class ProjectCheckout extends RootModel
         }
 
         $this->has_git_settings = $data->hasGitSettings;
+        $this->settings_id = $data->settingsId;
         $this->settings_generation = new Some($this->repositoryStorage()->generation);
 
         $this->status = ProjectCheckoutStatus::Ready;
@@ -427,11 +430,12 @@ final class ProjectCheckout extends RootModel
     // ----------[ Getters ]----------
 
     /**
-     * The checkout whose Git settings this one uses: its own, or those of the one whose folder it shares.
+     * The name of the Git settings this one uses: its own, those of the checkout whose folder it shares, or those all readers
+     * of a folder have together.
      */
     public function settingsId(): string
     {
-        return $this->shared_from_id->getOrElse($this->id);
+        return $this->settings_id->orElse($this->shared_from_id)->getOrElse($this->id);
     }
 
     /**

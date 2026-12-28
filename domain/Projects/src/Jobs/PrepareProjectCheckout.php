@@ -9,6 +9,7 @@ use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Data\VolumeInspectionData;
 use App\Engine\Docker\Exceptions\VolumeRefused;
 use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\TurnQueue;
 use App\Engine\Settings\InstallationId;
@@ -99,7 +100,15 @@ final class PrepareProjectCheckout extends StorageJob
                 $folder = $folders->gitFolderOf($storage->asResource());
                 $remote = $project->keptRemote();
 
-                $start = $newest->moveToNewest($folder, $storage->id, $checkout->actor_id, $remote);
+                $settings = Option::when($checkout->isReadOnly(), fn (): CheckoutSettings => self::settingsOfReaders($checkout));
+
+                $start = $newest->moveToNewest(
+                    $folder,
+                    $storage->id,
+                    $checkout->actor_id,
+                    $remote,
+                    $settings,
+                );
 
                 $this->moved = [$start];
                 $this->isRemoteUnread = $start->isRemoteUnread;
@@ -128,16 +137,37 @@ final class PrepareProjectCheckout extends StorageJob
      */
     private static function settingsOf(ProjectCheckout $checkout): CheckoutSettings
     {
-        $others = ProjectCheckout::query()->inRepositoryOf($checkout->repositoryStorage())->notEnded()->inPartsById();
-
-        $settingsIds = $others->map(static fn (ProjectCheckout $other): string => $other->settingsId())
-            ->unique()
-            ->values()
-            ->all();
-
         $isNew = $checkout->settingsId() === $checkout->id && $checkout->settings_generation->isEmpty();
 
-        return new CheckoutSettings($checkout->settingsId(), $isNew, array_values($settingsIds));
+        return new CheckoutSettings($checkout->settingsId(), $isNew, self::settingsInUse($checkout));
+    }
+
+    /**
+     * The Git settings all readers of the folder have together under the name of its storage, as none of them can change
+     * what is in it.
+     */
+    private static function settingsOfReaders(ProjectCheckout $checkout): CheckoutSettings
+    {
+        $checkoutIds = [...self::settingsInUse($checkout), $checkout->storage_id];
+
+        return new CheckoutSettings($checkout->storage_id, false, $checkoutIds);
+    }
+
+    /**
+     * The names of the Git settings the agents in the repository of the checkout use now.
+     *
+     * @param  ProjectCheckout  $checkout
+     * @return list<string>
+     */
+    private static function settingsInUse(ProjectCheckout $checkout): array
+    {
+        $others = ProjectCheckout::query()->inRepositoryOf($checkout->repositoryStorage())->notEnded()->inPartsById();
+
+        $names = $others->map(static fn (ProjectCheckout $other): string => $other->settingsId())
+            ->unique()
+            ->all();
+
+        return array_values($names);
     }
 
     /**
@@ -155,7 +185,7 @@ final class PrepareProjectCheckout extends StorageJob
         $checkout = self::checkoutOf($operation);
         $storage = $project->getStorage($checkout->storage_id);
         $folder = $folders->gitFolderOf($storage->asResource());
-        $settings = self::settingsOf($checkout);
+        $settingsId = new None();
 
         if ($checkout->mode->is(FolderMode::Worktree)) {
             $base = self::startOf($checkout, $folders, $git, $newest);
@@ -163,11 +193,14 @@ final class PrepareProjectCheckout extends StorageJob
 
             $this->isRemoteUnread = $base->isRemoteUnread;
 
-            $start = $git->addWorktree($folder, $commit, $settings);
+            $start = $git->addWorktree($folder, $commit, self::settingsOf($checkout));
             $hasSettings = $start->hasSettings;
         } else {
             $start = array_first($this->moved) ?? $git->read($folder);
-            $hasSettings = $git->layOutSettings($folder, $settings);
+            // Laid out with the move, and only for an agent that reads.
+            $sharesSettings = array_any($this->moved, static fn (CheckoutStart $moved): bool => $moved->hasSettings);
+            $hasSettings = $sharesSettings || $git->layOutSettings($folder, self::settingsOf($checkout));
+            $settingsId = Option::when($sharesSettings, $checkout->storage_id);
         }
 
         $prepared = PreparedCheckoutData::from([
@@ -175,6 +208,7 @@ final class PrepareProjectCheckout extends StorageJob
             'branch' => $start->branch,
             'isRemoteUnread' => $this->isRemoteUnread,
             'hasGitSettings' => $hasSettings,
+            'settingsId' => $settingsId,
         ]);
 
         if ($checkout->mode->is(FolderMode::ProjectFolder)) {

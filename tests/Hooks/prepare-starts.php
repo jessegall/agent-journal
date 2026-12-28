@@ -1,0 +1,55 @@
+<?php
+
+declare(strict_types=1);
+
+/*
+ * Has a trial journal know the images of agents its own Docker holds, and gives each account a made-up sign-in, as real
+ * ones are never copied; prepare-starts.sh gives it what it needs:
+ *   php tests/Hooks/prepare-starts.php <file with the tag and the id of each image> <notes on built images>
+ *       <file with the name of each volume and when it was made>
+ */
+
+use App\Engine\Docker\DockerClient;
+use App\Engine\Drivers\Accounts\LoginFileWriter;
+use App\Engine\Drivers\Accounts\Models\Account;
+use App\Engine\Sessions\Models\DriverImage;
+use Illuminate\Contracts\Console\Kernel;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+
+$root = dirname(__DIR__, 2);
+
+require $root.'/vendor/autoload.php';
+
+$application = require $root.'/bootstrap/app.php';
+$application->make(Kernel::class)->bootstrap();
+
+$machine = $application->make(DockerClient::class)->imageMachine();
+
+foreach (file($_SERVER['argv'][1], FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) as $line) {
+    [$tag, $digest] = explode(' ', $line);
+
+    $known = DriverImage::query()->where('private_tag', $tag)
+        ->update(['machine' => $machine->id, 'platform' => $machine->platform(), 'image_digest' => $digest]);
+
+    echo "{$tag}: {$known}", PHP_EOL;
+}
+
+$logins = $application->make(LoginFileWriter::class);
+
+// A folder is recognised by when its volume was made, which is later for a copy.
+foreach (file($_SERVER['argv'][3], FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) as $line) {
+    [$name, $madeAt] = explode(' ', $line);
+
+    DB::table('project_storage')->where('location', $name)->whereNotNull('volume')->update(['volume->createdAt' => $madeAt]);
+}
+
+if (is_file($_SERVER['argv'][2])) {
+    foreach (json_decode((string) file_get_contents($_SERVER['argv'][2]), true, flags: JSON_THROW_ON_ERROR) as $key => $note) {
+        Cache::forever($key, $note);
+    }
+}
+
+foreach (Account::query()->get() as $account) {
+    $logins->write($account->id, $account->provider, '{"token":"made-up"}');
+}

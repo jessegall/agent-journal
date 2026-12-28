@@ -84,8 +84,8 @@ final class ShowWorkMessageOfDomainsTest extends EngineTestCase
         $this->sendChildQuestion();
 
         $this->get(route('chats.show', $this->chatId))->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('childStates.0.status', WorkStatus::Waiting->value)
-            ->where('childStates.0.label', $this->waitLabel())
+            ->where('entries.items.0.message.state.status', WorkStatus::Waiting->value)
+            ->where('entries.items.0.message.state.label', $this->waitLabel())
             ->where('cardBadges.subagents.count', 1)
             ->where('cardBadges.subagents.needsViewer', true));
     }

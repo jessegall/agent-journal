@@ -45,7 +45,8 @@ final class WindowConversationsResolverTest extends EngineTestCase
         $page = $this->get(route('chats.show', $chat->id))->viewData('page')['props'];
         $conversation = $this->tabValues("openConversations.{$chat->id}")['props']['openConversations'][$chat->id];
 
-        $this->assertSame([], array_diff(array_keys($conversation), array_keys($page)));
+        // The page starts without the states its entries hold already.
+        $this->assertSame(['childStates'], array_values(array_diff(array_keys($conversation), array_keys($page))));
         $this->assertEquals($page['conversation'], $conversation['conversation']);
         $this->assertEquals($page['agentBar'], $conversation['agentBar']);
     }

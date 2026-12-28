@@ -170,7 +170,7 @@ trait SwitchesPages
         $shown['liveProps'] = array_intersect_key($shown['liveProps'] ?? [], $kept);
 
         foreach (['props', ...self::VALUE_FACTS] as $fact) {
-            $sent[$fact] = array_diff_key([...($shown[$fact] ?? []), ...($sent[$fact] ?? [])], $dropped);
+            $sent[$fact] = [...array_diff_key($shown[$fact] ?? [], $dropped), ...($sent[$fact] ?? [])];
         }
 
         return $sent;

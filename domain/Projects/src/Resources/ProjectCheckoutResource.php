@@ -34,6 +34,7 @@ final class ProjectCheckoutResource extends JournalResource implements ProjectCh
      * @param  string  $operationId
      * @param  Option<string>  $sharedFromId
      * @param  Option<string>  $assignmentInboxId
+     * @param  Option<string>  $settingsId
      * @param  FolderMode  $mode
      * @param  ProjectCheckoutStatus  $status
      * @param  string  $generation
@@ -63,6 +64,7 @@ final class ProjectCheckoutResource extends JournalResource implements ProjectCh
         public readonly string $operationId,
         public readonly Option $sharedFromId,
         public readonly Option $assignmentInboxId,
+        public readonly Option $settingsId,
         public readonly FolderMode $mode,
         public readonly ProjectCheckoutStatus $status,
         public readonly string $generation,

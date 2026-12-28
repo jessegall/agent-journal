@@ -10,6 +10,7 @@ use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use App\Http\Data\Contracts\ScrollMetadataProvider;
 use App\Http\Live\LateLiveValue;
+use App\Http\Live\LateOptionalValue;
 use App\Http\Live\LiveGroup;
 use App\Http\Live\ViewerChannel;
 use App\Http\Pages\Contracts\PageResolver;
@@ -161,6 +162,21 @@ final readonly class DataResolver implements InjectsPropertyValue
         $value = static fn (): mixed => Option::plainValueOf($read());
 
         return new LateLiveValue($value, $events, self::viewerChannel(), $pauseMilliseconds);
+    }
+
+    /**
+     * A prop the page starts without, as what it shows first holds the same, and that is read whenever one of the events
+     * comes.
+     *
+     * @param  Closure(): mixed  $read
+     * @param  Closure(): list<string>  $events  the names of the events, worked out when the page is sent
+     * @return LateOptionalValue
+     */
+    public static function optionalReadWithLateEvents(Closure $read, Closure $events): LateOptionalValue
+    {
+        $value = static fn (): mixed => Option::plainValueOf($read());
+
+        return new LateOptionalValue($value, $events, self::viewerChannel());
     }
 
     /**

@@ -53,7 +53,6 @@ final class LiveValueShownTest extends EngineTestCase
             'missedReplies' => ['MessageEvent'],
             'agentMessageStates' => ['MessageBoxEvent'],
             // An agent that is gone has no state to send.
-            'childStates' => ['StartedAgentGoneEvent'],
             'dock' => ['DockItemEvent'],
             'agentMenu' => ['InboxEvent'],
             'agentUsage' => ['InboxEvent'],

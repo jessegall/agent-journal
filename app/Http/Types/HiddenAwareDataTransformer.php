@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Types;
 
+use App\Http\Live\LateOptionalValue;
 use Inertia\AlwaysProp;
 use Inertia\DeferProp;
 use Inertia\LiveProp;
@@ -35,6 +36,7 @@ final class HiddenAwareDataTransformer extends DataClassTransformer
      */
     private const array INERTIA_PROPERTY_TYPES = [
         OptionalProp::class,
+        LateOptionalValue::class,
         DeferProp::class,
         OnceProp::class,
         AlwaysProp::class,
@@ -45,7 +47,12 @@ final class HiddenAwareDataTransformer extends DataClassTransformer
     /**
      * The prop types that omit the initial value, even in a union with other types.
      */
-    private const array MISSING_TYPES = [OptionalProp::class, DeferProp::class, Optional::class];
+    private const array MISSING_TYPES = [
+        OptionalProp::class,
+        LateOptionalValue::class,
+        DeferProp::class,
+        Optional::class,
+    ];
 
     public function __construct()
     {

@@ -25,7 +25,7 @@ use Illuminate\Support\Collection;
  * Reads a chat a page at a time, its messages and marks as one row in the order they happened; a mark is read without
  * the sealed content its dialog opens.
  */
-final readonly class ChatEntryPager
+final class ChatEntryPager
 {
     /**
      * How many entries a page holds.
@@ -37,14 +37,26 @@ final readonly class ChatEntryPager
      */
     private const int ENTRIES_ABOVE = 10;
 
-    public function __construct(private InboxesApi $inboxes, private CurrentActor $current) {}
+    /**
+     * The newest page of each chat that was read, by the id of the chat: a page shows it and listens for its records too.
+     *
+     * @var array<string, ChatEntryPage>
+     */
+    private array $newest = [];
+
+    public function __construct(private readonly InboxesApi $inboxes, private readonly CurrentActor $current) {}
 
     /**
-     * The newest entries of the chat.
+     * The newest entries of the chat, read once by each pager.
      */
     public function newest(InboxContract $inbox): ChatEntryPage
     {
-        return $this->olderThan($inbox, self::PAGE_SIZE, position: None::create(), hasNewer: false);
+        return $this->newest[$inbox->id] ??= $this->olderThan(
+            $inbox,
+            self::PAGE_SIZE,
+            position: None::create(),
+            hasNewer: false,
+        );
     }
 
     /**

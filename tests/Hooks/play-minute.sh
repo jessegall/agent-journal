@@ -13,10 +13,12 @@ main() {
     local copy=$2 reports=$5 name=$6 earlier=${7:-} before=
     sh "$HERE/start-journal.sh" "$1" "$copy" "$3"
     # An earlier version plays with the player of this one.
-    cp "$HERE"/Minute*.php "$HERE/play-minute.php" "$copy/tests/Hooks/"
+    cp "$HERE"/Minute*.php "$HERE/play-minute.php" "$HERE/prepare-starts.php" "$copy/tests/Hooks/"
     cp "$4" "$copy/storage/minute.json"
     [ -z "$earlier" ] || { cp "$reports/$earlier.json" "$copy/storage/before.json" && before=storage/before.json; }
     in_app composer dump-autoload --quiet --no-scripts
+    # With STARTS=yes the journal starts the agents in containers itself, and what they did plays in there.
+    [ "${STARTS:-no}" != yes ] || sh "$HERE/prepare-starts.sh" "$copy" "$NAME" "$4"
     echo "== playing the minute"
     play_and_count "$copy"
     mkdir -p "$reports"
@@ -34,6 +36,7 @@ play_and_count() {
     watch_locks "$1/storage/locks" &
     watch=$!
     [ "${COPIES:-no}" != yes ] || write_copies "$1" &
+    [ "${STARTS:-no}" != yes ] || list_containers > "$1/storage/containers" &
     if ! run_player "${PACE:-stream}" storage/minute.json > "$1/storage/played.json"; then
         kill "$watch" 2> /dev/null || :
         echo "== the player stopped:" && head -c 2000 "$1/storage/played.json"
@@ -48,10 +51,24 @@ play_and_count() {
         echo "commands done again=$(count_lines postgres 'could not serialize')"
         echo "workers killed=$(count_lines app 'unexpected termination')"
         echo "tool hooks PHP answered=$(count_lines hooks 'PHP answers')"
+        [ "${STARTS:-no}" != yes ] || count_containers "$1/storage/containers"
         { echo "$before"; read_processor_use; } | jq -Rrs '
             split("\n") | map(select(. != "") | split(" ") | {name: .[0], used: (.[1] | tonumber)}) | group_by(.name)[]
             | "seconds of processor, \(.[0].name)=\(((.[1].used - .[0].used) / 1000000) | round)"'
     } > "$1/storage/counts.ini"
+}
+
+# Each container the journal makes for its agents, by its image, for as long as the trial lasts.
+list_containers() {
+    docker exec "$NAME-agent-docker-1" docker events --filter type=container --filter event=create \
+        --format '{{.Actor.Attributes.image}}' 2> /dev/null || :
+}
+
+# What was made for the agents, and what they wrote on the disk of their Docker: count_containers <file with the images>
+count_containers() {
+    sed 's/:.*//; s/^sha256$/an agent/' "$1" | sort | uniq -c | sed 's/^ *\([0-9]*\) \(.*\)/containers made, \2=\1/'
+    echo "megabytes the agents wrote=$(docker exec "$NAME-agent-docker-1" cat /sys/fs/cgroup/io.stat |
+        tr ' ' '\n' | sed -n 's/^wbytes=//p' | jq -s 'add / 1048576 | round')"
 }
 
 # Writes a copy of the project for each agent, some seconds before it begins, as its start waits for it.

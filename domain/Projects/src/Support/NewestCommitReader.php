@@ -6,6 +6,7 @@ namespace Domain\Projects\Support;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use Domain\Projects\Dto\CheckoutSettings;
 use Domain\Projects\Dto\CheckoutStart;
 use Domain\Projects\Dto\GitFolder;
 use Illuminate\Contracts\Cache\Repository;
@@ -74,13 +75,15 @@ final readonly class NewestCommitReader
     }
 
     /**
-     * Moves the repository to its newest commit and gives where it stands then. Agents that start together share one move:
-     * while one of them moves it, the others wait in the worker of their own start.
+     * Moves the repository to its newest commit and gives where it stands then, with the Git settings its readers share when
+     * those are given. Agents that start together share one move: while one of them moves it, the others wait in the worker of
+     * their own start.
      *
      * @param  GitFolder  $repository
      * @param  string  $storageId  where the journal keeps the repository
      * @param  string  $actorId
      * @param  Option<string>  $remote  none for a project without one
+     * @param  Option<CheckoutSettings>  $settings  none for an agent that writes, which has settings of its own
      * @return CheckoutStart
      */
     public function moveToNewest(
@@ -88,23 +91,27 @@ final readonly class NewestCommitReader
         string $storageId,
         string $actorId,
         Option $remote = new None(),
+        Option $settings = new None(),
     ): CheckoutStart {
-        $key = "projects.moved-to-newest:{$storageId}";
+        $use = $settings->isDefined() ? 'readers' : 'writers';
+        $key = "projects.moved-to-newest:{$storageId}:{$use}";
         $moving = "{$key}:moving";
 
         if (! $this->cache->has($key) && ! $this->cache->add($moving, true, self::MOVING_SECONDS)) {
             Sleep::for(self::LOOK_MILLISECONDS)->milliseconds()->while(fn (): bool => $this->cache->has($moving));
         }
 
-        foreach (Option::fromValue($this->cache->get($key)) as [$commit, $branch]) {
-            return new CheckoutStart(Option::fromValue($commit), Option::fromValue($branch));
+        foreach (Option::fromValue($this->cache->get($key)) as [$commit, $branch, $hasSettings]) {
+            return new CheckoutStart(Option::fromValue($commit), Option::fromValue($branch), hasSettings: $hasSettings);
         }
 
         try {
-            $start = $this->git->forward($repository, $actorId, $remote);
+            $moved = $this->git->forward($repository, $actorId, $remote);
+            $hasSettings = $settings->map($this->git->layOutSettings($repository, ?))->getOrElse(false);
+            $start = $moved->withSettings($hasSettings);
 
             if (! $start->isRemoteUnread) {
-                $known = [$start->commit->getOrElse(null), $start->branch->getOrElse(null)];
+                $known = [$start->commit->getOrElse(null), $start->branch->getOrElse(null), $hasSettings];
 
                 $this->cache->put($key, $known, self::MOVED_SECONDS);
             }

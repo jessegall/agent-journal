@@ -296,7 +296,7 @@ final class TurnDispatcherTest extends EngineTestCase
     {
         Process::fake(['*' => Process::describe()->runsFor(self::LONG_RUN)]);
 
-        $this->writeMachine(16, 0.5);
+        $this->writeMachine(16, 0.3);
 
         $this->turns->pending = 5;
 
@@ -309,7 +309,7 @@ final class TurnDispatcherTest extends EngineTestCase
     {
         Process::fake(['*' => Process::describe()->runsFor(self::LONG_RUN)]);
 
-        $this->writeMachine(16, 1.6);
+        $this->writeMachine(16, 0.6);
 
         $this->turns->pending = 5;
 

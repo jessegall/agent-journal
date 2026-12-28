@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Layouts\Concerns;
 
 use App\Engine\Options\Option;
+use App\Http\Live\LateOptionalValue;
 use Domain\Chat\Data\AgentMessageStateData;
 use Domain\Chat\Data\AgentStartsData;
 use Domain\Chat\Data\ChatAgentActivityData;
@@ -119,7 +120,7 @@ trait HasConversation
     #[Computed]
     #[DataCollectionOf(StartedAgentStateData::class)]
     #[TypeScriptType('list<'.StartedAgentStateData::class.'>')]
-    public LiveProp|array $childStates {
+    public LateOptionalValue|array $childStates {
         get => $this->shownConversation->childStates();
     }
 

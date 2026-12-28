@@ -13,10 +13,12 @@ main() {
     trap "rm -rf '$folder'" EXIT
     list_hooks "$database" "$role" "$from" "$seconds" > "$folder/hooks.json"
     { [ -z "${6:-}" ] || cat "$6"; docker logs --since "$from" "$door" 2>&1; } | sort -u > "$folder/door.log"
+    sh "$HERE/record-starts.sh" "$database" "$role" "$from" "$seconds" > "$folder/starts.json"
     docker run --rm -e JOURNAL_WITHOUT_DATABASE=yes -e APP_ENV=production -e CACHE_STORE=array \
         -e APP_KEY=base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA= -v "$HERE/../..:/app" -v "$folder:/recorded:ro" \
         -w /app --entrypoint php "${JOURNAL_IMAGE:-agent-journal-6-development}" -d memory_limit=4G -d display_errors=stderr \
-        tests/Hooks/record-minute.php /recorded/hooks.json /recorded/door.log "$from" "$seconds"
+        tests/Hooks/record-minute.php /recorded/hooks.json /recorded/door.log "$from" "$seconds" |
+        jq --compact-output --slurpfile starts "$folder/starts.json" '. + {starts: $starts[0]}'
 }
 
 # Every hook of each agent in its order, with the milliseconds since the one before it.

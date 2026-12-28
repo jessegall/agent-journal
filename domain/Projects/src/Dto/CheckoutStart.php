@@ -42,6 +42,14 @@ final class CheckoutStart extends JournalDto
     ) {}
 
     /**
+     * The same start, of which it is known whether Git settings were laid out for it.
+     */
+    public function withSettings(bool $hasSettings): self
+    {
+        return new self($this->commit, $this->branch, $this->isRemoteUnread, $hasSettings);
+    }
+
+    /**
      * The start at a commit that is known already.
      */
     public static function atCommit(string $commit): self
