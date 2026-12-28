@@ -49,7 +49,7 @@ abstract readonly class LightRecords implements ResultFormat
         /**
          * @var Collection<string, TModel> $models
          */
-        $models = $filters->recordsOf($query->select($this->columns()));
+        $models = $filters->everyRecordOf($query->select($this->columns()));
 
         return $models->map($this->lightRecordOf(...));
     }

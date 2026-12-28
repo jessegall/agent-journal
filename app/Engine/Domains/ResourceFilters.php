@@ -129,10 +129,25 @@ abstract readonly class ResourceFilters
 
         $this->assertBounded();
 
-        $records = $this->applyTo($query)->get()->toBase();
-        $found = $records->keyBy(static fn (Model $record): string => $record->getKey());
+        return $this->byIdInOrder($this->applyTo($query)->get()->toBase());
+    }
 
-        return $this->inRequestedOrder($found);
+    /**
+     * The same records for a format that reads a few columns of each, however many there are: read in parts, so no query
+     * gives back more than the journal allows.
+     *
+     * @param  ModelQuery<TModel>  $query
+     * @return Collection<string, TModel>
+     */
+    final public function everyRecordOf(ModelQuery $query): Collection
+    {
+        if ($this->matchesNothing()) {
+            return new Collection();
+        }
+
+        $this->assertBounded();
+
+        return $this->byIdInOrder($this->applyTo($query)->inParts()->collect());
     }
 
     /**
@@ -166,6 +181,17 @@ abstract readonly class ResourceFilters
     final public function matchesAnyOf(ModelQuery $query): bool
     {
         return ! $this->matchesNothing() && $this->applyTo($query)->exists();
+    }
+
+    /**
+     * The records by their id, in the order of the chain.
+     *
+     * @param  Collection<int, TModel>  $records
+     * @return Collection<string, TModel>
+     */
+    private function byIdInOrder(Collection $records): Collection
+    {
+        return $this->inRequestedOrder($records->keyBy(static fn (Model $record): string => $record->getKey()));
     }
 
     /**

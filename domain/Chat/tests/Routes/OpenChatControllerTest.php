@@ -5,14 +5,17 @@ declare(strict_types=1);
 namespace Domain\Chat\Tests\Routes;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\QueryLimit;
+use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use Domain\Chat\Http\Controllers\OpenChatController;
+use Domain\Chat\Tests\Support\SeedsUnreadMessages;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\MessageHeaders;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
+use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
@@ -21,6 +24,7 @@ use Tests\Support\EngineTestCase;
 final class OpenChatControllerTest extends EngineTestCase
 {
     use SeedsInbox;
+    use SeedsUnreadMessages;
 
     public function test_opening_a_chat_shows_its_closed_tab_again(): void
     {
@@ -63,28 +67,26 @@ final class OpenChatControllerTest extends EngineTestCase
         $writer = $this->newActor();
         $chat = $this->openInbox('Talk', [$viewer, $writer]);
 
-        $messages = array_map(static fn (int $number): array => [
-            'id' => strtolower((string) Str::ulid()),
-            'inbox_id' => $chat->id,
-            'actor_id' => $writer->actorId(),
-            'number' => $number,
-            'body' => "Line {$number}",
-            'created_at' => now(),
-            'updated_at' => now(),
-        ], range(1, 501));
-
-        $waiting = array_map(static fn (array $message): array => [
-            'id' => strtolower((string) Str::ulid()),
-            'message_id' => $message['id'],
-            'inbox_id' => $chat->id,
-            'actor_id' => $viewer->actorId(),
-            'created_at' => now(),
-        ], $messages);
-
-        DB::table('messages')->insert($messages);
-        DB::table('awaited_readers')->insert($waiting);
+        $this->writeUnread($chat->id, $writer, $viewer, 501);
+        $this->dispatch(new UpdateSettingCommand(QueryLimit::SWITCH, true));
 
         $this->post("/chats/{$chat->id}/open")->assertNoContent();
+
+        $this->assertSame(0, DB::table('awaited_readers')->where('actor_id', $viewer->actorId())->count());
+    }
+
+    #[WritesRecords('more messages than a query may give, which take long to send one by one')]
+    public function test_the_page_of_such_a_chat_opens_too_and_its_messages_count_as_read(): void
+    {
+        $viewer = $this->actor();
+        $writer = $this->newActor();
+        $chat = $this->openInbox('Talk', [$viewer, $writer]);
+
+        $this->writeUnread($chat->id, $writer, $viewer, 501);
+        $this->dispatch(new UpdateSettingCommand(QueryLimit::SWITCH, true));
+
+        $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('entries.items.24.text', 'Line 501'));
 
         $this->assertSame(0, DB::table('awaited_readers')->where('actor_id', $viewer->actorId())->count());
     }

@@ -13,6 +13,7 @@ use App\Engine\Data\DataCollection;
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\Contracts\ApiRecordProvider;
 use App\Engine\Domains\ModelQuery;
+use App\Engine\Domains\QueryLimit;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
@@ -375,11 +376,15 @@ final class Inbox extends RootModel implements
      */
     public function readMessages(Actor $actor, array $versions): void
     {
-        $unread = $this->getMessagesUnreadBy($actor, array_keys($versions));
+        foreach (array_chunk($versions, QueryLimit::MOST_RECORDS, preserve_keys: true) as $part) {
+            $unread = $this->getMessagesUnreadBy($actor, array_keys($part));
 
-        $shown = $unread->filter(static fn (Message $message): bool => $message->version === $versions[$message->id]);
+            $shown = $unread->filter(
+                static fn (Message $message): bool => $message->version === $part[$message->id],
+            );
 
-        Message::readAll($shown, $actor);
+            Message::readAll($shown, $actor);
+        }
     }
 
     /**
