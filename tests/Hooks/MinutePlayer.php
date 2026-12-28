@@ -124,6 +124,8 @@ final class MinutePlayer
 
         $this->current->actAs($user);
 
+        // Before the agents get runs of their own, of which some are in a terminal too.
+        $key = $this->keyOfTerminal(array_column($recording['agents'], 'actor'));
         $tokens = array_map(fn (array $agent): string => $this->openRunOf($agent['actor']), $recording['agents']);
 
         $cookie = $this->signIn($user);
@@ -132,7 +134,7 @@ final class MinutePlayer
 
         $played = [
             ...array_map($this->playAgent(...), $recording['agents'], $tokens),
-            ...$this->playBeside($recording, $cookie),
+            ...$this->playBeside($recording, $cookie, $key),
         ];
 
         Each::of($played)->wait();
@@ -147,14 +149,19 @@ final class MinutePlayer
     }
 
     /**
-     * A key of the terminal of the user that stayed open, which asks for its work all the time.
+     * A key of the terminal of the user that stayed open, which asks for its work all the time; none of the agents played.
+     *
+     * @param  list<string>  $playedIds
+     * @return string
      */
-    private function keyOfTerminal(): string
+    private function keyOfTerminal(array $playedIds): string
     {
         $token = Str::random(40);
 
-        DriverRun::query()->notEnded()->where('type', DriverRunType::Terminal)->newestFirst()->firstOrFail()
-            ->forceFill(['token_hash' => DriverRun::hashOf($token)])->save();
+        // In the copy of the database every run has ended.
+        DriverRun::query()->where('type', DriverRunType::Terminal)->whereNotIn('actor_id', $playedIds)
+            ->newestFirst()->firstOrFail()
+            ->forceFill(['token_hash' => DriverRun::hashOf($token), 'is_ended' => false])->save();
 
         return $token;
     }
@@ -166,12 +173,11 @@ final class MinutePlayer
      * @param  array<string, mixed>  $recording
      * @return list<PromiseInterface>
      */
-    private function playBeside(array $recording, string $cookie): array
+    private function playBeside(array $recording, string $cookie, string $key): array
     {
         $pages = $recording['pages'] ?? [];
         $openPage = fn (array $page): PromiseInterface => $this->openChat($page, $cookie);
 
-        $key = $this->keyOfTerminal();
         $isOfTerminal = static fn (array $sent): bool => ! in_array($sent['path'], self::OF_ONE_AGENT, true);
         $machine = array_values(array_filter($recording['machine'], $isOfTerminal));
         $sendOfMachine = fn (array $sent): PromiseInterface => $this->sendOfMachine($sent, $key);
@@ -438,7 +444,7 @@ final class MinutePlayer
     }
 
     /**
-     * Sends what the machine of the user sent, with what it said about itself.
+     * Sends what the machine of the user sent, with the headers it sent.
      *
      * @param  array{at: int, method: string, path: string, length: int, headers?: array<string, string>}  $sent
      */

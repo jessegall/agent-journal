@@ -102,8 +102,14 @@ final readonly class ShellSegmentTokenValidator implements SegmentOwnerReader
      */
     private static function bringsCallsOf(DriverRunContract $run, array $actorIds): bool
     {
-        $known = DriverRun::query()->inHostRun($run->id)->forActors($actorIds);
+        $nativeIds = array_values(array_diff($actorIds, [$run->actorId]));
 
-        return $known->distinct()->count('actor_id') === count($actorIds);
+        if ($nativeIds === []) {
+            return true;
+        }
+
+        $known = DriverRun::query()->inHostRun($run->id)->forActors($nativeIds);
+
+        return $known->distinct()->count('actor_id') === count($nativeIds);
     }
 }

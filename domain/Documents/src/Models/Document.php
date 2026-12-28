@@ -180,6 +180,7 @@ final class Document extends RootModel implements
         $document = new self();
 
         $document->setActor($actor);
+
         $document->fillFromData($data);
 
         $document->type = $type;

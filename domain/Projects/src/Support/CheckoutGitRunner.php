@@ -407,7 +407,7 @@ final readonly class CheckoutGitRunner
 
     /**
      * What the container gave, run again when Git failed for a reason of the moment, such as a busy disk; the script goes on
-     * with what it finds. What Git said goes in the log, as the user only reads that it failed.
+     * with what it finds. What Git printed goes in the log, as the user only reads that it failed.
      */
     private function runUntilDone(ShortLivedContainer $container, string $mode, int $triesLeft): ContainerResult
     {

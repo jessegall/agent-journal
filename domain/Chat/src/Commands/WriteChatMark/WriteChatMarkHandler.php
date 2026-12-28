@@ -11,6 +11,7 @@ use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\DriverRunFilters;
 use Domain\Chat\Dto\MarkWriteContext;
@@ -36,10 +37,10 @@ final readonly class WriteChatMarkHandler extends CommandHandler
     public function handle(WriteChatMarkCommand $command, Actor $actor, Option $inbox = new None()): Generator
     {
         foreach ($inbox as $chat) {
-            $filters = DriverRunFilters::ofOrigin($command->write->origin);
-            $isRunKnown = $this->runs->exists($filters);
-            $isRunUnstopped = $this->runs->exists($filters->unstopped());
-            $conditions = new MarkWriteContext($isRunKnown, $isRunUnstopped);
+            $run = $this->runs->findFirst(DriverRunFilters::ofOrigin($command->write->origin));
+            $unstopped = $run->filterNot(static fn (DriverRunContract $found): bool => $found->isStopRequested);
+
+            $conditions = new MarkWriteContext($run->isDefined(), $unstopped->isDefined());
 
             $mark = ChatMark::recordOnce($actor, $chat, $conditions, $command->write);
 

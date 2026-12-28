@@ -488,7 +488,7 @@ final class AgentsRootState extends ActorState implements ToolRuleSource
      */
     private function isWaitingFor(string $processId): bool
     {
-        $states = $this->frames->statesOf($this->actors->actorOf($this->actorId));
+        $states = $this->frames->statesLike($this->actors->actorOf($this->actorId), WaitingState::class);
 
         return array_any(
             $states,

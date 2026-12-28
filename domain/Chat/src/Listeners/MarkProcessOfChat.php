@@ -7,10 +7,6 @@ namespace Domain\Chat\Listeners;
 use App\Engine\Bus\Attributes\DisplayOnly;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Bus\Contracts\DisplayDelivery;
-use App\Engine\Options\Option;
-use App\Engine\Sessions\Contracts\DriverRunContract;
-use App\Engine\Sessions\Contracts\DriverRunStore;
-use App\Engine\Sessions\DriverRunFilters;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Shell\Contracts\ProcessReader;
 use App\Engine\Shell\Events\ProcessCreated;
@@ -18,6 +14,7 @@ use Domain\Chat\Dto\MarkContent;
 use Domain\Chat\Dto\MarkSource;
 use Domain\Chat\Enums\MarkStep;
 use Domain\Chat\Support\MarkPreviewFilter;
+use Domain\Chat\Support\ShellCallOrigins;
 use Domain\Chat\Support\ToolMarkReader;
 
 /**
@@ -29,7 +26,7 @@ final readonly class MarkProcessOfChat
 {
     public function __construct(
         private CommandBus $commands,
-        private DriverRunStore $runs,
+        private ShellCallOrigins $origins,
         private ToolMarkReader $marks,
         private ProcessReader $processes,
         private MarkPreviewFilter $previews,
@@ -45,7 +42,7 @@ final readonly class MarkProcessOfChat
             return;
         }
 
-        foreach ($this->originOf($created->processId) as $origin) {
+        foreach ($this->origins->originOf($created->processId) as $origin) {
             $this->delivery->attempt(self::class, fn () => $this->mark($origin, $created->processId));
         }
     }
@@ -62,17 +59,5 @@ final readonly class MarkProcessOfChat
         foreach ($this->marks->commandOf($source, ToolMarkReader::PROCESS, $content) as $command) {
             $this->commands->dispatch($command);
         }
-    }
-
-    /**
-     * Where the run that made the shell call works; none for a process of no run.
-     *
-     * @param  string  $callId
-     * @return Option<RunOrigin>
-     */
-    private function originOf(string $callId): Option
-    {
-        return $this->runs->findFirst(DriverRunFilters::byShellCall($callId))
-            ->map(static fn (DriverRunContract $run): RunOrigin => $run->origin());
     }
 }

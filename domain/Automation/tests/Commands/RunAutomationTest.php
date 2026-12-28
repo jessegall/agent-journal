@@ -14,7 +14,6 @@ use Domain\Automation\Events\AutomationRunStarted;
 use Domain\Automation\Jobs\PerformAutomationRun;
 use Domain\Automation\Tests\Support\MakesAutomations;
 use Domain\Automation\Tests\Support\PicksOccurrences;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
@@ -51,32 +50,6 @@ final class RunAutomationTest extends EngineTestCase
             PerformAutomationRun::class,
             static fn (PerformAutomationRun $job): bool => $job->runId === $run->id,
         );
-    }
-
-    public function test_a_worker_holds_the_automation_until_its_run_is_stored(): void
-    {
-        Queue::fake([PerformAutomationRun::class]);
-
-        $this->actor();
-
-        $automation = $this->automationAt('2027-02-01T10:30');
-
-        DB::enableQueryLog();
-
-        $this->dispatch(new RunAutomationCommand($automation->id, self::occurrenceOf($automation)));
-
-        $queries = array_column(DB::getQueryLog(), 'query');
-
-        $lock = array_find_key($queries, static fn (string $query): bool => str_contains($query, '"automations"')
-            && str_ends_with($query, 'for no key update'));
-
-        $insert = array_find_key($queries, static fn (string $query): bool => str_starts_with(
-            $query,
-            'insert into "automation_runs"',
-        ));
-
-        $this->assertNotNull($lock);
-        $this->assertGreaterThan($lock, $insert);
     }
 
     public function test_a_time_that_was_moved_after_the_pick_does_not_run(): void

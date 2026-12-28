@@ -55,7 +55,7 @@ final readonly class CopyLagPrompt
     }
 
     /**
-     * The notice for the parent of the agent when both sides changed files: one for the parent, naming every subagent
+     * The notice for the parent of the agent when both sides changed files: one for the parent, naming every child
      * whose copy misses commits and shares a changed file with its branch. None for an agent without a parent, or whose
      * copy is behind on purpose.
      *
@@ -81,8 +81,8 @@ final readonly class CopyLagPrompt
     }
 
     /**
-     * The notice the parent holds for its subagents: the copy of the agent asking takes the lag given here, and every
-     * other subagent of the parent the lag it last reported.
+     * The notice the parent holds for its children: the copy of the agent asking takes the lag given here, and every
+     * other child of the parent the lag it last reported.
      */
     private function parentNoticeOf(Agent $parent, AgentContract $agent, CopyLagData $lag): HoldAgentNoticeData
     {
@@ -108,6 +108,7 @@ final readonly class CopyLagPrompt
 
             foreach ($shared as $childLag) {
                 $names[] = $child->name;
+
                 $files = [...$files, ...$childLag->files];
             }
         }
@@ -118,7 +119,7 @@ final readonly class CopyLagPrompt
     }
 
     /**
-     * The words of the parent's notice about the copies of its subagents, with the first files they share.
+     * The words of the parent's notice about the copies of its children, with the first files they share.
      *
      * @param  list<string>  $names
      * @param  CopyLagData  $lag

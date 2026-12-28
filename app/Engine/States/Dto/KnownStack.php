@@ -31,6 +31,19 @@ final readonly class KnownStack
      */
     public function framesOfType(string $type): array
     {
-        return array_values(array_filter($this->frames, static fn (ActorFrame $frame): bool => $frame->type === $type));
+        return $this->framesOfTypes([$type]);
+    }
+
+    /**
+     * The known frames of any of the types, in the same order.
+     *
+     * @param  list<string>  $types
+     * @return list<ActorFrame>
+     */
+    public function framesOfTypes(array $types): array
+    {
+        $isOfOne = static fn (ActorFrame $frame): bool => in_array($frame->type, $types, true);
+
+        return array_values(array_filter($this->frames, $isOfOne));
     }
 }

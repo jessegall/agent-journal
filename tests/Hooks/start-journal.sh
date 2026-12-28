@@ -47,7 +47,8 @@ copy_checkout() {
 
 # Has the copy add up its queries, records and use of the cache, in the same way for every version.
 count_work() {
-    cp "$HERE/CountWorkProvider.php" "$1/tests/Hooks/"
+    sed "s/ASKED_TABLES = 'none'/ASKED_TABLES = '${ASKED_TABLES:-none}'/" "$HERE/CountWorkProvider.php" \
+        > "$1/tests/Hooks/CountWorkProvider.php"
     sed -i.bak 's|^return \[|require_once __DIR__."/../tests/Hooks/CountWorkProvider.php";\
 \
 &\

@@ -7,6 +7,7 @@ namespace App\Engine\States\Models;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
+use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\States\Data\ToolCardData;
@@ -27,6 +28,7 @@ use Override;
  * @property bool $is_stale
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property ClearableOption<string> $source_digest
  *
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
@@ -54,6 +56,7 @@ final class ToolCard extends RootModel
         return [
             'card' => ToolCardData::class,
             'is_stale' => 'boolean',
+            'source_digest' => ClearableOption::class,
         ];
     }
 
@@ -61,14 +64,19 @@ final class ToolCard extends RootModel
 
     /**
      * The first card of the actor, for the run it has open.
+     *
+     * @param  Actor  $actor
+     * @param  ToolCardData  $card
+     * @param  Option<string>  $digest  of what it was written from
+     * @return self
      */
-    public static function create(Actor $actor, ToolCardData $card): self
+    public static function create(Actor $actor, ToolCardData $card, Option $digest = new None()): self
     {
         $created = new self();
 
         $created->setActor($actor);
 
-        $created->rewrite($card);
+        $created->rewrite($card, $digest);
 
         return $created;
     }
@@ -76,40 +84,33 @@ final class ToolCard extends RootModel
     // ----------[ Mutations ]----------
 
     /**
-     * Writes what holds now in place of what the card held; one that says the same already stays as it is.
+     * Writes what holds now in place of what the card held, with what it was written from.
+     *
+     * @param  ToolCardData  $card
+     * @param  Option<string>  $digest
      */
-    public function rewrite(ToolCardData $card): void
+    public function rewrite(ToolCardData $card, Option $digest = new None()): void
     {
         if (! $this->exists) {
             $this->card = $card;
             $this->is_stale = false;
+            $this->source_digest = $digest;
 
             $this->save();
 
             return;
         }
 
-        if (! $this->is_stale && $this->says($card)) {
-            return;
-        }
-
         $written = [
             'card' => $card->toJson(),
             'is_stale' => false,
+            'source_digest' => $digest->getOrElse(null),
         ];
 
         // Written as text: saving the model would make both cards anew to compare them once more.
         self::query()->whereKey($this->id)->update($written);
 
         $this->setRawAttributes([...$this->getAttributes(), ...$written], sync: true);
-    }
-
-    /**
-     * Whether the card holds the same rules already. The database gives the keys back in an order of its own.
-     */
-    private function says(ToolCardData $card): bool
-    {
-        return $this->fromJson($this->getRawOriginal('card')) == $this->fromJson($card->toJson());
     }
 
     /**
@@ -129,6 +130,14 @@ final class ToolCard extends RootModel
     }
 
     // ----------[ Predicates ]----------
+
+    /**
+     * Whether the card still holds and was written from the same run and states.
+     */
+    public function isWrittenFrom(string $digest): bool
+    {
+        return ! $this->is_stale && $this->source_digest->select($digest)->isDefined();
+    }
 
     /**
      * Whether the card is of the run and still holds.

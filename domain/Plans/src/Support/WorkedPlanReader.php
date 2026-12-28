@@ -11,7 +11,6 @@ use App\Engine\States\Contracts\KnownFrameReader;
 use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\States\PlansRootState;
-use Domain\Tasks\Contracts\TaskContract;
 use Domain\Tasks\Contracts\TasksApi;
 use Domain\Tasks\TaskFilters;
 use Illuminate\Support\Collection;
@@ -51,7 +50,7 @@ final readonly class WorkedPlanReader
      */
     private function focusedIdOf(Actor $actor): Option
     {
-        foreach ($this->frames->statesOf($actor) as $state) {
+        foreach ($this->frames->statesLike($actor, PlansRootState::class) as $state) {
             if ($state instanceof PlansRootState) {
                 return $state->focusedPlanId;
             }
@@ -69,18 +68,19 @@ final readonly class WorkedPlanReader
      */
     private function planWithTaskOf(Actor $actor, Collection $plans): Option
     {
-        $taskIds = $plans->flatMap(static fn (Plan $plan): array => $plan->taskIds())->values()->all();
-        $tasks = $this->tasks->findMany(TaskFilters::all()->only($taskIds)->notEnded());
+        if ($plans->isEmpty()) {
+            return new None();
+        }
 
-        $actorId = $actor->actorId();
+        // A plan holds many tasks and an agent few, so the plans are asked for those of the agent.
+        $held = $this->tasks->findMany(TaskFilters::heldBy($actor->actorId())->notEnded());
 
-        $ownIds = $tasks
-            ->filter(static fn (TaskContract $task): bool => $task->holderActorId->select($actorId)->isDefined())
-            ->map(static fn (TaskContract $task): string => $task->id)
+        $planIds = Plan::query()
+            ->withStatuses(PlanStatus::Started)
+            ->holdingTask(...$held->pluck('id')->values()->all())
+            ->pluck('id')
             ->all();
 
-        return Option::fromValue(
-            $plans->first(static fn (Plan $plan): bool => array_intersect($plan->taskIds(), $ownIds) !== []),
-        );
+        return Option::fromValue($plans->whereIn('id', $planIds)->first());
     }
 }

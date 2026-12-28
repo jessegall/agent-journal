@@ -26,7 +26,8 @@ final readonly class AgentRunWork implements RunWorkSource
     #[Override]
     public function hasWorkFor(DriverRun $run): bool
     {
-        $states = $this->frames->statesOf($this->actors->actorOf($run->actor_id));
+        $actor = $this->actors->actorOf($run->actor_id);
+        $states = $this->frames->statesLike($actor, WaitingState::class, HeldNoticesState::class);
 
         return array_any($states, self::isStillToCome(...));
     }

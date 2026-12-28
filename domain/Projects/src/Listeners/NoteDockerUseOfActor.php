@@ -23,6 +23,11 @@ final readonly class NoteDockerUseOfActor
      */
     public function handle(DriverRunEnded|ProcessFinished $ended): void
     {
+        // The end of the run it is a part of notes the use too.
+        if ($ended instanceof ProcessFinished && ! $ended->isInBackground) {
+            return;
+        }
+
         if (FolderDocker::queryUnder(Project::query())->forActorId($ended->actorId)->exists()) {
             $this->commands->dispatch(new NoteProjectDockerUseCommand($ended->actorId));
         }

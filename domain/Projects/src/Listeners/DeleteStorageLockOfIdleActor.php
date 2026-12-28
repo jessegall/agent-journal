@@ -26,6 +26,11 @@ final readonly class DeleteStorageLockOfIdleActor
      */
     public function handle(DriverRunEnded|ProcessFinished $ended): void
     {
+        // A command the turn waited for leaves its actor at work.
+        if ($ended instanceof ProcessFinished && ! $ended->isInBackground) {
+            return;
+        }
+
         if ($this->isDoneWriting($ended->actorId)) {
             $this->commands->dispatch(new DeleteStorageLocksCommand($ended->actorId));
         }

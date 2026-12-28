@@ -8,18 +8,22 @@ const ROW_SHOWN = ".StartedAgentRowShown";
 
 type RowShown = { inboxId: string; item: PanelItemData };
 
-/** The keys with the one of the item first in the group of the item; null while no other of that group shows. */
-function movedKeys(keys: string[], item: PanelItemData, groupOf: (key: string) => string | undefined): string[] | null {
-    const others = keys.filter((key) => key !== item.key);
-    const place = others.findIndex((key) => groupOf(key) === item.group?.key);
+type Group = PanelItemData["group"];
 
-    return place < 0 ? null : [...others.slice(0, place), item.key, ...others.slice(place)];
+/** The keys with the one of the item first in its group, which stands where its position puts it when it was empty. */
+function movedKeys(keys: string[], item: PanelItemData, groupOf: (key: string) => Group): string[] {
+    const others = keys.filter((key) => key !== item.key);
+    const own = others.findIndex((key) => groupOf(key)?.key === item.group?.key);
+    const next = others.findIndex((key) => (groupOf(key)?.position ?? 0) > (item.group?.position ?? 0));
+    const place = [own, next, others.length].find((found) => found >= 0);
+
+    return [...others.slice(0, place), item.key, ...others.slice(place)];
 }
 
 /**
- * The list of the child agents of a chat, with each row that came in a broadcast since in its place, so a step of one
- * agent asks the server nothing. A row the list does not know, or the first of its group, makes the list read itself anew,
- * once for each: one on an older page stays unknown.
+ * The list of the child agents of a chat, with each row that came in a broadcast since in its place, so a new agent and a
+ * step of one ask the server nothing. A row of an agent that is done and that the list does not know makes the list read
+ * itself anew, once for each: one on an older page stays unknown.
  */
 export function useStartedAgentRows(list: () => PanelListData, listName: string): ComputedRef<PanelListData> {
     const page = usePage();
@@ -34,23 +38,21 @@ export function useStartedAgentRows(list: () => PanelListData, listName: string)
 
         const { items, keys, olderCounts } = current.value;
         const known = items.find(({ key }) => key === item.key);
-        const groups = new Map(items.map(({ key, group }) => [key, group?.key]));
-        const isMoved = known?.group?.key !== item.group?.key;
-        const newKeys = isMoved ? movedKeys(keys, item, (key) => groups.get(key)) : keys;
 
-        if (known === undefined || newKeys === null) {
-            const place = `${item.key} ${item.group?.key}`;
+        if (known === undefined && item.hasEnded) {
+            if (!asked.has(item.key)) reloadProps({ only: [listName] });
 
-            if (!asked.has(place)) reloadProps({ only: [listName] });
-
-            asked.add(place);
+            asked.add(item.key);
 
             return;
         }
 
+        const groups = new Map(items.map(({ key, group }) => [key, group]));
+        const isMoved = known?.group?.key !== item.group?.key;
+
         changed.value = {
-            items: items.map((held) => (held.key === item.key ? item : held)),
-            keys: newKeys,
+            items: known ? items.map((held) => (held.key === item.key ? item : held)) : [...items, item],
+            keys: isMoved ? movedKeys(keys, item, (key) => groups.get(key) ?? null) : keys,
             olderCounts,
         };
     });

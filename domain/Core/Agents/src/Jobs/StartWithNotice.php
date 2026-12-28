@@ -53,7 +53,7 @@ final readonly class StartWithNotice implements BusMessage, ShouldQueue
         }
 
         $turns->run($this->actorId, $this, function () use ($runner, $frames, $actors, $queues): void {
-            $states = $frames->statesOf($actors->actorOf($this->actorId));
+            $states = $frames->statesLike($actors->actorOf($this->actorId), HeldNoticesState::class);
 
             if (array_any($states, $this->isHeldIn(...))) {
                 $this->start($runner, $queues);

@@ -26,6 +26,14 @@ final readonly class TaskFilters extends ResourceFilters
     }
 
     /**
+     * The tasks the actor has.
+     */
+    public static function heldBy(string $actorId): self
+    {
+        return self::all()->whereBounded(static fn (ModelQuery $query): ModelQuery => $query->heldBy($actorId));
+    }
+
+    /**
      * Keeps the tasks that have not ended.
      */
     public function notEnded(): self

@@ -13,24 +13,30 @@ use Illuminate\Contracts\Broadcasting\ShouldRescue;
 use Override;
 
 /**
- * The broadcast to one member of a chat that its agent did something, with the agent's latest activities, so an open
- * page of that chat shows them without asking; a list too big to send leaves them out, and the page reads them again.
+ * The broadcast to one member of a chat of what its agent did now, so an open page of that chat adds it without asking; one
+ * too big to send is left out, and the page reads the latest again.
  */
 final readonly class ChatAgentActivityShown implements ShouldBroadcast, ShouldRescue
 {
     use BroadcastsAfterAnswer;
 
     /**
-     * The most bytes the latest activities take in a broadcast; a broadcast service refuses bigger messages.
+     * The most bytes an activity takes in a broadcast; a broadcast service refuses bigger messages.
      */
-    public const int ACTIVITIES_BYTES_LIMIT = 8_000;
+    public const int ACTIVITY_BYTES_LIMIT = 8_000;
 
     /**
      * @param  string  $userId
      * @param  string  $inboxId
-     * @param  list<ChatAgentActivityData>  $activities
+     * @param  ChatAgentActivityData  $activity
+     * @param  bool  $isFirst  whether a run begins with it, so those the page still shows are of an earlier one
      */
-    public function __construct(public string $userId, public string $inboxId, public array $activities) {}
+    public function __construct(
+        public string $userId,
+        public string $inboxId,
+        public ChatAgentActivityData $activity,
+        public bool $isFirst = false,
+    ) {}
 
     /**
      * The channel of the user the change is sent to.
@@ -56,17 +62,14 @@ final readonly class ChatAgentActivityShown implements ShouldBroadcast, ShouldRe
      */
     public function broadcastWith(): array
     {
-        $activities = array_map(
-            static fn (ChatAgentActivityData $activity): array => $activity->toArray(),
-            $this->activities,
-        );
-
-        $fits = strlen((string) json_encode($activities)) <= self::ACTIVITIES_BYTES_LIMIT;
+        $activity = $this->activity->toArray();
+        $fits = strlen((string) json_encode($activity)) <= self::ACTIVITY_BYTES_LIMIT;
 
         if ($fits) {
             return [
                 'inboxId' => $this->inboxId,
-                'activities' => $activities,
+                'activity' => $activity,
+                'isFirst' => $this->isFirst,
             ];
         }
 

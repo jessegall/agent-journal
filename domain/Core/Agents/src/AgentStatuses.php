@@ -76,7 +76,7 @@ final readonly class AgentStatuses implements ResultFormat
         $inboxId = $this->inboxId->get();
         $isOnline = $this->presence->isOnline($actorId);
         $isAway = ! $isOnline && $this->runners->claimingRunnerOf($actorId)->isDefined();
-        $states = $this->frames->statesOf($agent);
+        $states = $this->frames->statesLike($agent, WaitingState::class, ReplyOwingState::class);
         $wait = array_find($states, static fn (ActorState $state): bool => $state instanceof WaitingState);
 
         $owesReply = array_any(

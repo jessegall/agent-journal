@@ -5,9 +5,8 @@ declare(strict_types=1);
 namespace App\Engine\States;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Reflection\Reflector;
-use App\Engine\States\Attributes\State;
 use App\Engine\States\Dto\FramePosition;
 use App\Engine\States\Dto\KnownStack;
 use App\Engine\States\Enums\HookType;
@@ -35,34 +34,40 @@ final readonly class KnownFrameReader implements Contracts\KnownFrameReader
      */
     public function framesOf(Actor $actor): array
     {
-        $frames = ActorFrame::query()->forActor($actor->actorId())->topFirst()->get()->reverse();
-
-        return $this->knownAmong($frames->values()->all());
+        return $this->stackOf($actor)->frames;
     }
 
     /**
      * The actor's known frames, with how many frames came from each and the depth above the top one, read once in a
-     * transaction while no frame comes or goes.
+     * transaction.
      */
     public function stackOf(Actor $actor): KnownStack
     {
-        return $this->memory->remember($actor->actorId(), fn (): KnownStack => $this->readStack($actor));
+        $read = static fn (): array => ActorFrame::query()
+            ->forActor($actor->actorId())
+            ->topFirst()
+            ->get()
+            ->reverse()
+            ->values()
+            ->all();
+
+        return $this->stackFrom($this->memory->remember($actor->actorId(), $read));
     }
 
     /**
-     * The actor's known frames as the database holds them, read in one query.
+     * The stack these frames make up.
+     *
+     * @param  list<ActorFrame>  $fromBottom
+     * @return KnownStack
      */
-    private function readStack(Actor $actor): KnownStack
+    private function stackFrom(array $fromBottom): KnownStack
     {
-        $frames = ActorFrame::query()->forActor($actor->actorId())->topFirst()->get()->reverse()->values();
+        $top = Option::fromValue(array_last($fromBottom))->map(static fn (ActorFrame $frame): int => $frame->depth);
 
-        $top = Option::fromValue($frames->last())->map(static fn (ActorFrame $frame): int => $frame->depth);
-
-        $fromBottom = $frames->values()->all();
-        $known = $this->knownAmong($fromBottom);
+        $frames = $this->knownAmong($fromBottom);
         $childCounts = self::childCountsAmong($fromBottom);
 
-        return new KnownStack($known, $childCounts, FramePosition::above($top));
+        return new KnownStack($frames, $childCounts, FramePosition::above($top));
     }
 
     /**
@@ -88,9 +93,39 @@ final readonly class KnownFrameReader implements Contracts\KnownFrameReader
      * {@inheritDoc}
      */
     #[Override]
+    public function statesLike(Actor $actor, string ...$kinds): array
+    {
+        $types = $this->types->stateNamesLike(...array_values($kinds));
+
+        if ($types === []) {
+            return [];
+        }
+
+        $frames = $this->recalledFor([$actor->actorId()])
+            ->map(static fn (KnownStack $stack): array => $stack->framesOfTypes($types))
+            ->getOrCall(static fn (): array => ActorFrame::query()
+                ->forActor($actor->actorId())
+                ->forTypes($types)
+                ->topFirst()
+                ->get()
+                ->all());
+
+        return array_values(array_map($this->stateOf(...), $frames));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function holdersOf(string $state, array $actorIds): array
     {
-        $type = Reflector::of($state)->attribute(State::class)->name;
+        $type = StateTypeRegistry::nameOfClass($state);
+
+        foreach ($this->recalledFor($actorIds) as $stack) {
+            $isHeld = $stack->framesOfType($type) !== [];
+
+            return array_values(array_filter($actorIds, static fn (): bool => $isHeld));
+        }
 
         return ActorFrame::query()
             ->forTypes([$type])
@@ -117,7 +152,11 @@ final readonly class KnownFrameReader implements Contracts\KnownFrameReader
         $type = StateTypeRegistry::nameOfClass($state);
         $held = [];
 
-        foreach (ActorFrame::query()->forTypes([$type])->forActors($actorIds)->get() as $frame) {
+        $frames = $this->recalledFor($actorIds)
+            ->map(static fn (KnownStack $stack): array => $stack->framesOfType($type))
+            ->getOrCall(static fn (): array => ActorFrame::query()->forTypes([$type])->forActors($actorIds)->get()->all());
+
+        foreach ($frames as $frame) {
             $found = $this->stateOf($frame);
 
             if ($found instanceof $state) {
@@ -157,12 +196,13 @@ final readonly class KnownFrameReader implements Contracts\KnownFrameReader
     #[Override]
     public function canAnswer(string $actorId, HookType $hook): bool
     {
-        $frames = ActorFrame::query()
-            ->forTypes($this->types->stateNamesHandling($hook))
-            ->forActors([$actorId])
-            ->get();
+        $types = $this->types->stateNamesHandling($hook);
 
-        return $frames->contains(fn (ActorFrame $frame): bool => $this->types->answers($this->stateOf($frame), $hook));
+        $frames = $this->recalledFor([$actorId])
+            ->map(static fn (KnownStack $stack): array => $stack->framesOfTypes($types))
+            ->getOrCall(static fn (): array => ActorFrame::query()->forTypes($types)->forActors([$actorId])->get()->all());
+
+        return array_any($frames, fn (ActorFrame $frame): bool => $this->types->answers($this->stateOf($frame), $hook));
     }
 
     /**
@@ -173,6 +213,21 @@ final readonly class KnownFrameReader implements Contracts\KnownFrameReader
         $class = $this->types->classOf($frame->type);
 
         return $this->builder->build($class, $frame->data, $frame->actor_id);
+    }
+
+    /**
+     * The stack this transaction read before of the one actor that is asked about; none for several, or when it read none.
+     *
+     * @param  list<string>  $actorIds
+     * @return Option<KnownStack>
+     */
+    private function recalledFor(array $actorIds): Option
+    {
+        if (count($actorIds) !== 1) {
+            return new None();
+        }
+
+        return $this->memory->recall($actorIds[0])->map($this->stackFrom(...));
     }
 
     /**

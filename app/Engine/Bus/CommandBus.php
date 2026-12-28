@@ -12,6 +12,8 @@ use App\Engine\Bus\Contracts\RecoverableMessage;
 use App\Engine\Bus\Exceptions\NestedCommandRefused;
 use App\Engine\Domains\DomainModel;
 use App\Engine\Domains\DomainRegistry;
+use App\Engine\Domains\IsolationLevel;
+use App\Engine\Domains\LimitedConnection;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -21,7 +23,6 @@ use Illuminate\Contracts\Bus;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Contracts\Events;
 use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\DeadlockException;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Pipeline\Pipeline;
@@ -50,10 +51,6 @@ final class CommandBus implements Contracts\CommandBus
      */
     private const int DONE_AGAIN_CODE = 40001;
 
-    private const string AGAINST_ROWS_READ = 'set transaction isolation level serializable';
-
-    private const string AGAINST_ROWS_CHANGED = 'set transaction isolation level repeatable read';
-
     /**
      * The command that runs now; none between commands.
      *
@@ -65,7 +62,7 @@ final class CommandBus implements Contracts\CommandBus
      * @param  Container  $container
      * @param  HandlerRegistry  $handlers
      * @param  MessageCollector  $messages
-     * @param  ConnectionInterface  $database
+     * @param  LimitedConnection  $database
      * @param  Events\Dispatcher  $events
      * @param  Bus\Dispatcher  $jobs
      * @param  ReflectorFactory  $reflectors
@@ -80,7 +77,7 @@ final class CommandBus implements Contracts\CommandBus
         private readonly Container $container,
         private readonly HandlerRegistry $handlers,
         private readonly MessageCollector $messages,
-        private readonly ConnectionInterface $database,
+        private readonly LimitedConnection $database,
         private readonly Events\Dispatcher $events,
         private readonly Bus\Dispatcher $jobs,
         private readonly ReflectorFactory $reflectors,
@@ -211,10 +208,14 @@ final class CommandBus implements Contracts\CommandBus
     {
         $this->running = new Some($command);
 
+        // Nothing is locked before it is written. Two commands that change what the other read cannot both commit: the
+        // database refuses one of them as it writes, and that one is done again.
+        $level = $this->levelOf($command);
+
         try {
             return retry(
                 self::ATTEMPTS,
-                fn (): array => $this->database->transaction(fn (): array => $this->attempt($command)),
+                fn (): array => $this->database->transactionAgainst($level, fn (): array => $this->attempt($command)),
                 self::pauseAfter(...),
                 $this->isDoneAgain(...),
             );
@@ -235,12 +236,6 @@ final class CommandBus implements Contracts\CommandBus
      */
     private function attempt(Command $command): array
     {
-        if ($this->database->transactionLevel() === 1) {
-            // Nothing is locked before it is written. Two commands that change what the other read cannot both commit:
-            // the database refuses one of them as it writes, and that one is done again.
-            $this->database->statement($this->isolationOf($command));
-        }
-
         $this->messages->clear();
 
         $this->messages->open();
@@ -259,18 +254,18 @@ final class CommandBus implements Contracts\CommandBus
     }
 
     /**
-     * The statement that says what the database holds the command against: every row it read, or only those it changes.
+     * What the database holds the command against: every row it read, or only those it changes.
      *
      * @param  Command<*>  $command
-     * @return string
+     * @return IsolationLevel
      */
-    private function isolationOf(Command $command): string
+    private function levelOf(Command $command): IsolationLevel
     {
         if ($this->reflectors->make($command)->hasAttribute(ChangesOwnRows::class)) {
-            return self::AGAINST_ROWS_CHANGED;
+            return IsolationLevel::RowsChanged;
         }
 
-        return self::AGAINST_ROWS_READ;
+        return IsolationLevel::RowsRead;
     }
 
     /**

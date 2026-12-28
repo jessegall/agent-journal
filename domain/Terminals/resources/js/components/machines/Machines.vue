@@ -18,7 +18,6 @@ const PRESENCE_INTERVAL = 10_000;
 
 // ----------[ Computed ]----------
 
-/** Whether the press for a line is on its way: the terminal waits with a spinner until the answer brings the line. */
 const isWaiting = computed(() => isAsked(props.connectMachine));
 
 // ----------[ Lifecycle ]----------

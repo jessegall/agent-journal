@@ -32,6 +32,16 @@ final class CompiledScriptCache
     public const string VERSION_KEY = 'scripts.compiled_version';
 
     /**
+     * The key that stands for a while after the number went up.
+     */
+    public const string RAISED_KEY = 'scripts.compiled_version_raised';
+
+    /**
+     * For how many seconds a transaction may still run that began before the number went up.
+     */
+    public const int RAISED_SECONDS = 120;
+
+    /**
      * The shared number the scripts were loaded at; none before the first load.
      *
      * @var Option<int>
@@ -87,8 +97,13 @@ final class CompiledScriptCache
             return;
         }
 
-        // Without a transaction it is called at once, so it comes before what the load says itself.
-        $this->database->afterCommit($this->doubt(...));
+        // A transaction that began before the last change does not see it, so one from around that time loads once more
+        // after it; one that is undone may have seen changes of its own. Without a transaction both are called at once, so
+        // they come before what the load says itself.
+        if ($this->cache->has(self::RAISED_KEY)) {
+            $this->database->afterCommit($this->doubt(...));
+        }
+
         $this->database->afterRollBack($this->doubt(...));
 
         $this->isUnsure = false;

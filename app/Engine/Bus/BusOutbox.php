@@ -49,6 +49,8 @@ final readonly class BusOutbox
         private StringEncrypter $encrypter,
         private Repository $context,
         private LoggerInterface $log,
+        private SentMessages $sent,
+        private DeferredDisplays $displays,
     ) {}
 
     /**
@@ -82,15 +84,29 @@ final readonly class BusOutbox
     }
 
     /**
-     * Lets go of the messages that were sent.
+     * Lets go of the messages that were sent; the commands of one batch of hooks do so together at its end.
      *
      * @param  list<string>  $ids
      */
     public function forget(array $ids): void
     {
-        if ($ids !== []) {
-            $this->database->table('bus_outbox')->whereIn('id', $ids)->delete();
+        if ($ids === []) {
+            return;
         }
+
+        $this->sent->add($ids);
+
+        if (! $this->displays->keepForLast(self::class, $this->forgetSent(...))) {
+            $this->forgetSent();
+        }
+    }
+
+    /**
+     * Deletes every message noted as sent.
+     */
+    private function forgetSent(): void
+    {
+        $this->database->table('bus_outbox')->whereIn('id', $this->sent->pullAll())->delete();
     }
 
     /**

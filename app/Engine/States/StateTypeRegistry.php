@@ -21,7 +21,9 @@ use App\Engine\States\Attributes\ForActor;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\StaleAfter;
 use App\Engine\States\Attributes\State;
+use App\Engine\States\Concerns\HasNoToolRules;
 use App\Engine\States\Contracts\AnyEventReceiver;
+use App\Engine\States\Contracts\ToolRuleSource;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\Exceptions\StateRefused;
 use Illuminate\Container\Container;
@@ -59,6 +61,20 @@ final class StateTypeRegistry
      * @var array<class-string, array<string, list<string>>>
      */
     private array $boundListeners = [];
+
+    /**
+     * Whether each state read so far can say something about the next tool, by its name.
+     *
+     * @var array<string, bool>
+     */
+    private array $ruling = [];
+
+    /**
+     * The names of the states of each set of kinds read so far, by those kinds.
+     *
+     * @var array<string, list<string>>
+     */
+    private array $ofKinds = [];
 
     /**
      * Whether each event read so far is one after which no card holds, by its class.
@@ -113,6 +129,29 @@ final class StateTypeRegistry
     public function knows(string $name): bool
     {
         return isset($this->statesByName()[$name]);
+    }
+
+    /**
+     * Whether a state stored under the name, or one of its behaviours, can say something about the next tool.
+     */
+    public function canRuleTools(string $name): bool
+    {
+        return $this->ruling[$name] ??= $this->isRuling($this->classOf($name));
+    }
+
+    /**
+     * Whether a state of the class, or one of its behaviours, can say something about the next tool, worked out anew.
+     *
+     * @param  class-string<ActorState>  $class
+     * @return bool
+     */
+    private function isRuling(string $class): bool
+    {
+        $reflector = $this->reflectors->make($class);
+        $givesRules = $reflector->implements(ToolRuleSource::class) && ! $reflector->uses(HasNoToolRules::class);
+        $hasBehaviours = $reflector->declaringClassOf('behaviours') !== ActorState::class;
+
+        return $givesRules || $hasBehaviours || $this->isHandledBy($class, HookType::ToolRequested);
     }
 
     /**
@@ -177,6 +216,17 @@ final class StateTypeRegistry
     public function stateNamesHandling(HookType $hook): array
     {
         return $this->answering[$hook->value] ??= $this->statesHandling($hook);
+    }
+
+    /**
+     * The names of the states that are one of these classes or fill in one of these contracts.
+     *
+     * @param  class-string  ...$kinds
+     * @return list<string>
+     */
+    public function stateNamesLike(string ...$kinds): array
+    {
+        return $this->ofKinds[implode('|', $kinds)] ??= $this->statesLike(array_values($kinds));
     }
 
     /**
@@ -441,6 +491,19 @@ final class StateTypeRegistry
         }
 
         return $listeners;
+    }
+
+    /**
+     * The names of the states of any of the kinds, worked out anew.
+     *
+     * @param  list<class-string>  $kinds
+     * @return list<string>
+     */
+    private function statesLike(array $kinds): array
+    {
+        $isLike = static fn (string $class): bool => array_any($kinds, Reflector::matchesType($class, ?));
+
+        return array_map(self::nameOfClass(...), array_values(array_filter($this->states()->names(), $isLike)));
     }
 
     /**

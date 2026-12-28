@@ -118,7 +118,7 @@ final class LogAgentShellSegmentTest extends EngineTestCase
         $this->assertSame(__('chat.mark_preview_filter.command'), $this->recentOf($runId)[0]->title);
     }
 
-    public function test_the_chat_s_members_are_sent_its_latest_activities(): void
+    public function test_the_chat_s_members_are_sent_the_command(): void
     {
         $runId = $this->startChatRun($this->agent, $this->chatId);
 
@@ -130,7 +130,7 @@ final class LogAgentShellSegmentTest extends EngineTestCase
             ChatAgentActivityShown $shown,
         ) => $shown->userId === $this->owner->actorId()
             && $shown->broadcastWith()['inboxId'] === $this->chatId
-            && count($shown->broadcastWith()['activities']) === 1);
+            && $shown->broadcastWith()['activity']['actorId'] === $this->agent->actorId());
     }
 
     public function test_a_segment_of_no_known_call_reaches_nobody(): void

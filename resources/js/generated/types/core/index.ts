@@ -1487,6 +1487,7 @@ readonly isFile: boolean,
 };
 export type InstructionSection = 1 | 2 | 3 | 4 | 5;
 export type Interpreter = 'php' | 'python' | 'node' | 'bun' | 'ruby' | 'perl' | 'lua' | 'Rscript' | 'osascript' | 'sh' | 'dash' | 'bash' | 'zsh';
+export type IsolationLevel = 'begin isolation level serializable' | 'begin isolation level repeatable read';
 export type Join = 'and' | 'or' | 'pipe' | 'pipe_with_errors' | 'sequence' | 'background' | 'end';
 export type JoinPage = {
 passwordLabel: string,
@@ -1618,6 +1619,7 @@ readonly handOver: PageActionData | null,
 export type ListItemGroupData = {
 readonly key: string,
 readonly label: string,
+readonly position: number,
 readonly isFolded: boolean,
 };
 export type ListLandingData = {
@@ -3675,6 +3677,7 @@ readonly card: ToolCardData,
 readonly isStale: boolean,
 readonly createdAt: string,
 readonly updatedAt: string,
+readonly sourceDigest: string | null,
 };
 export type ToolChoiceData = {
 readonly label: string,

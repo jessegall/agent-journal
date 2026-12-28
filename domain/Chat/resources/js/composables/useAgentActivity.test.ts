@@ -38,13 +38,25 @@ function shown(read: ChatAgentActivityData[] = [], provide = {}) {
     return { props, activity };
 }
 
-test("shows the activities a broadcast brings, without asking for them", () => {
+test("adds the activity a broadcast brings, without asking for the others", () => {
     const { activity } = shown([activityOf("one")]);
 
-    channel.take({ inboxId: "chat", activities: [activityOf("one"), activityOf("two")] });
+    channel.take({ inboxId: "chat", activity: activityOf("two") });
+
+    expect(activity.value.map(({ key }) => key)).toEqual(["one", "two"]);
+
+    channel.take({ inboxId: "chat", activity: activityOf("two") });
 
     expect(activity.value.map(({ key }) => key)).toEqual(["one", "two"]);
     expect(channel.gather).not.toHaveBeenCalled();
+});
+
+test("begins anew with the first activity of a run", () => {
+    const { activity } = shown([activityOf("one")]);
+
+    channel.take({ inboxId: "chat", activity: activityOf("two"), isFirst: true });
+
+    expect(activity.value.map(({ key }) => key)).toEqual(["two"]);
 });
 
 test("reads the activities again when a broadcast brings none", () => {
@@ -67,7 +79,7 @@ test("reads the activities of its own chat again in a window over another page",
 test("leaves a broadcast of another chat alone", () => {
     const { activity } = shown([activityOf("one")]);
 
-    channel.take({ inboxId: "other", activities: [activityOf("two")] });
+    channel.take({ inboxId: "other", activity: activityOf("two") });
 
     expect(activity.value.map(({ key }) => key)).toEqual(["one"]);
 });

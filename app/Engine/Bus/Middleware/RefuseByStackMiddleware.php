@@ -52,7 +52,7 @@ final readonly class RefuseByStackMiddleware implements Contracts\CommandMiddlew
      */
     private function assertAllowedBy(Actor $actor, CommandCall $call): void
     {
-        $states = $this->frames->statesOf($actor);
+        $states = $this->frames->statesLike($actor, CommandRequestReceiver::class);
         $result = $this->walk->requestStates($states, CommandRequestReceiver::METHOD, $call->command);
 
         if ($result->combined->decision()->is(HookDecision::Deny)) {

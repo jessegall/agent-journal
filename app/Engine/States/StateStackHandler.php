@@ -39,8 +39,8 @@ abstract readonly class StateStackHandler extends CommandHandler
     ) {}
 
     /**
-     * Writes down the rules of the stack, as it stands after this command, for the next tool of the actor; without an open
-     * run its card goes.
+     * Writes down the rules of the stack, as it stands after this command, for the next tool of the actor. A card written
+     * from the same states stays, and without an open run it goes.
      *
      * @param  Actor  $actor
      * @param  Option<list<ActorState>>  $states  those of the stack, top first; read when left out
@@ -48,21 +48,29 @@ abstract readonly class StateStackHandler extends CommandHandler
     protected function keepCard(Actor $actor, Option $states = new None()): void
     {
         $written = ToolCard::query()->forActor($actor)->option();
-        $card = $this->cards->cardFor($actor, $states);
+        $caller = $this->cards->callerOf($actor);
 
-        if ($card->isEmpty()) {
+        if ($caller->isEmpty()) {
             $written->map(static fn (ToolCard $left): mixed => $left->delete());
 
             return;
         }
 
+        $digest = $this->cards->digestFor($actor, $caller->get());
+
+        if ($written->filter(static fn (ToolCard $kept): bool => $kept->isWrittenFrom($digest))->isDefined()) {
+            return;
+        }
+
+        $card = $this->cards->cardFor($actor, $caller->get(), $states);
+
         foreach ($written as $kept) {
-            $kept->rewrite($card->get());
+            $kept->rewrite($card, new Some($digest));
 
             return;
         }
 
-        ToolCard::create($actor, $card->get());
+        ToolCard::create($actor, $card, new Some($digest));
     }
 
     /**

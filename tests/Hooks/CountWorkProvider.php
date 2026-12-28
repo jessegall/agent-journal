@@ -11,6 +11,7 @@ use Illuminate\Cache\Events\KeyWritten;
 use Illuminate\Console\Events\CommandFinished;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Contracts\Redis\Factory;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Foundation\Http\Events\RequestHandled;
 use Illuminate\Queue\Events\JobFailed;
@@ -18,6 +19,7 @@ use Illuminate\Queue\Events\JobProcessed;
 use Illuminate\Queue\Events\JobProcessing;
 use Illuminate\Queue\Events\JobQueued;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Str;
 
 /**
  * Adds up what the journal does while a recording plays: queries, records, the cache, jobs and answers. Only the copy of
@@ -41,13 +43,29 @@ final class CountWorkProvider extends ServiceProvider
     private const string ID = '/[0-9a-zA-Z]{26,}|\b\d+\b/';
 
     /**
+     * The tables whose queries and records are counted by the code that asked, with a comma between them, which
+     * start-journal.sh fills in; all counts the queries of every table, and none counts no code.
+     */
+    private const string ASKED_TABLES = 'none';
+
+    /**
+     * The files that ask for everybody, so whoever called them is meant.
+     */
+    private const array ASKING_FOR_OTHERS = ['app/Engine/Domains/', 'app/Engine/States/KnownFrameReader.php', 'app/Engine/States/StackMemory.php'];
+
+    /**
      * What was counted since it was last written down, by its name.
      *
      * @var array<string, int>
      */
     private array $counts = [];
 
-    private int $queries = 0;
+    /**
+     * How many queries this request, job or command sent, by their table.
+     *
+     * @var array<string, int>
+     */
+    private array $queries = [];
 
     private float $writtenAt = 0.0;
 
@@ -57,7 +75,7 @@ final class CountWorkProvider extends ServiceProvider
     public function boot(Dispatcher $events): void
     {
         $events->listen(QueryExecuted::class, $this->countQuery(...));
-        $events->listen('eloquent.retrieved: *', fn (string $event): int => $this->countModel('models loaded', $event));
+        $events->listen('eloquent.retrieved: *', $this->countLoaded(...));
         $events->listen('eloquent.saved: *', fn (string $event): int => $this->countModel('models written', $event));
         $events->listen(CacheHit::class, fn (CacheHit $hit): int => $this->countKey('cache hits', $hit->key));
         $events->listen(CacheMissed::class, fn (CacheMissed $miss): int => $this->countKey('cache misses', $miss->key));
@@ -66,7 +84,7 @@ final class CountWorkProvider extends ServiceProvider
         $events->listen(JobQueued::class, fn (): int => $this->add('jobs queued'));
 
         $events->listen(JobProcessing::class, function (): void {
-            $this->queries = 0;
+            $this->queries = [];
         });
 
         $events->listen(JobProcessed::class, fn (JobProcessed $done) => $this->finish('job '.class_basename($done->job->resolveName())));
@@ -77,20 +95,65 @@ final class CountWorkProvider extends ServiceProvider
 
     private function countQuery(QueryExecuted $query): void
     {
-        $this->queries++;
-
         preg_match('/^\s*\(?(select|insert|update|delete)\b.*?(?:from|into|update)\s+"?(\w+)/is', $query->sql, $found);
 
         $kind = strtolower($found[1] ?? 'other');
-        $table = $found[2] ?? 'none';
+        $table = $found[2] ?? substr((string) preg_replace('/\s+/', ' ', trim($query->sql)), 0, 40);
+
+        $this->queries[$table] = ($this->queries[$table] ?? 0) + 1;
 
         $this->add('queries');
         $this->add("queries, {$kind}");
         $this->add("queries on {$table}");
 
+        if (self::isAsked($table) || self::ASKED_TABLES === 'all') {
+            $this->add("asked, {$kind} {$table}: ".self::askingCode());
+        }
+
         if (microtime(true) - $this->writtenAt > self::KEPT_SECONDS) {
             $this->write();
         }
+    }
+
+    private static function isAsked(string $table): bool
+    {
+        return in_array($table, explode(',', self::ASKED_TABLES), true);
+    }
+
+    /**
+     * Counts the record that was read, with the code that asked for it when its table is one of those.
+     *
+     * @param  string  $event
+     * @param  array{Model}  $payload
+     */
+    private function countLoaded(string $event, array $payload): void
+    {
+        $this->countModel('models loaded', $event);
+
+        $table = $payload[0]->getTable();
+
+        if (self::isAsked($table)) {
+            $this->add("read, {$table}: ".self::askingCode());
+        }
+    }
+
+    /**
+     * The last three places in the journal's own code that led to the query, the nearest first.
+     */
+    private static function askingCode(): string
+    {
+        $folder = dirname(__DIR__, 2).'/';
+        $places = [];
+
+        foreach (debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS) as $frame) {
+            $path = Str::chopStart($frame['file'] ?? '', $folder);
+
+            if (Str::startsWith($path, ['app/', 'domain/']) && ! Str::startsWith($path, self::ASKING_FOR_OTHERS)) {
+                $places[] = Str::chopStart($path, ['app/Engine/', 'domain/Core/', 'domain/', 'app/']).':'.$frame['line'];
+            }
+        }
+
+        return implode(' < ', array_slice($places, 0, 3));
     }
 
     private function countModel(string $what, string $event): int
@@ -122,14 +185,18 @@ final class CountWorkProvider extends ServiceProvider
     }
 
     /**
-     * Counts one more of its kind with the queries it took.
+     * Counts one more of its kind with the queries it took, in all and of each table.
      */
     private function finish(string $kind): void
     {
         $this->add("{$kind}: times");
-        $this->add("{$kind}: queries", $this->queries);
+        $this->add("{$kind}: queries", array_sum($this->queries));
 
-        $this->queries = 0;
+        foreach ($this->queries as $table => $count) {
+            $this->add("in {$kind}: {$table}", $count);
+        }
+
+        $this->queries = [];
 
         $this->write();
     }

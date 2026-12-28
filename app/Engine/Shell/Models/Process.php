@@ -1412,7 +1412,7 @@ final class Process extends RootModel implements
 
         $this->save();
 
-        $this->raise(new ProcessFinished($this->id, $this->actor_id));
+        $this->raise(new ProcessFinished($this->id, $this->actor_id, $this->isInBackground()));
 
         if ($wasQueued) {
             $this->moveUpNextInLine();

@@ -331,17 +331,33 @@ final class EngineServiceProvider extends ServiceProvider
     }
 
     /**
-     * Has the stacks read again when a transaction begins or ends, and when a frame comes or goes.
+     * Has the stacks read again when a transaction begins or ends, and keeps them true when a frame comes or goes.
      */
     private static function renewStackMemory(Dispatcher $events): void
     {
-        $renew = static fn () => Container::getInstance()->make(StackMemory::class)->clear();
+        $memory = static fn (): StackMemory => Container::getInstance()->make(StackMemory::class);
 
-        $events->listen([TransactionBeginning::class, TransactionCommitted::class, TransactionRolledBack::class], $renew);
+        $events->listen(
+            [TransactionBeginning::class, TransactionCommitted::class, TransactionRolledBack::class],
+            static fn () => $memory()->clear(),
+        );
 
-        ActorFrame::created($renew);
+        ActorFrame::created(static function (ActorFrame $frame) use ($memory): void {
+            // The frame of a cleared stack stands in the place of all others.
+            if ($frame->isCleared()) {
+                $memory()->forget($frame->actor_id);
 
-        ActorFrame::deleted($renew);
+                return;
+            }
+
+            $memory()->change($frame->actor_id, static fn (array $frames): array => [...$frames, $frame]);
+        });
+
+        ActorFrame::deleted(static function (ActorFrame $frame) use ($memory): void {
+            $isOther = static fn (ActorFrame $kept): bool => $kept->id !== $frame->id;
+
+            $memory()->change($frame->actor_id, static fn (array $frames): array => array_filter($frames, $isOther));
+        });
     }
 
     /**
@@ -550,6 +566,8 @@ final class EngineServiceProvider extends ServiceProvider
         $this->app->alias(ActorResolver::class, Contracts\ActorResolver::class);
 
         $this->app->scoped(RefusableCommandRegistry::class);
+        $this->app->when(CommandBus::class)->needs(LimitedConnection::class)->give('db.connection');
+
         $this->app->scoped(CommandBus::class);
 
         $this->app->alias(CommandBus::class, Bus\Contracts\CommandBus::class);

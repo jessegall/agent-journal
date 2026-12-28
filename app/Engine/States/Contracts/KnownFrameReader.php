@@ -25,6 +25,15 @@ interface KnownFrameReader
     public function statesOf(Actor $actor): array;
 
     /**
+     * The states on the actor's stack that are of one of these kinds, top first; none of the others is read.
+     *
+     * @param  Actor  $actor
+     * @param  class-string  ...$kinds  state classes, or contracts they fill in
+     * @return list<ActorState>
+     */
+    public function statesLike(Actor $actor, string ...$kinds): array;
+
+    /**
      * Which of the actors have the state on their stack, by their ids.
      *
      * @param  class-string<ActorState>  $state

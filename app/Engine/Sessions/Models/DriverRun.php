@@ -188,11 +188,16 @@ final class DriverRun extends RootModel implements ApiRecordProvider
     protected $hidden = ['native_key', 'times_cut_off', 'is_to_go_on'];
 
     /**
-     * The newest hook call this record itself made, so the next one of a batch asks nothing; empty before its first.
+     * The newest hook call this record made or read, so the next one of a batch asks nothing; empty before its first.
      *
      * @var list<DriverRunHookCall>
      */
     private array $newestMade = [];
+
+    /**
+     * Whether the newest hook call was made or read here, also when the run has none yet.
+     */
+    private bool $isNewestKnown = false;
 
     /**
      * @column driver_image \App\Engine\Options\ClearableOption<\App\Engine\Drivers\Data\DriverImageData>
@@ -373,6 +378,7 @@ final class DriverRun extends RootModel implements ApiRecordProvider
         );
 
         $this->newestMade = [$hookCall];
+        $this->isNewestKnown = true;
 
         $this->linkStartedNative($call);
         $this->linkDispatchedNative($hookCall, $call);
@@ -992,14 +998,17 @@ final class DriverRun extends RootModel implements ApiRecordProvider
      */
     public function requestIdOf(string $toolName, string $callId): Option
     {
-        $requests = $this->requestsOfDriverCall($toolName, $callId)->get(['id', 'event', 'decision']);
+        $calls = $this->hookCalls()->withDriverCall($toolName, $callId)->get(['id', 'event', 'decision']);
+
+        $requests = $calls->filter(static fn (DriverRunHookCall $call): bool => $call->isToolRequest());
+        $finishes = $calls->filter(static fn (DriverRunHookCall $call): bool => $call->isToolFinish());
 
         if ($requests->count() !== 1) {
             return new None();
         }
 
         // Only a failure that was reported twice needs all the calls hold, such as what the tool printed.
-        if ($this->countFinishesOfDriverCall($toolName, $callId) === 1) {
+        if ($finishes->count() === 1) {
             return Option::fromValue($requests->first())
                 ->filter(static fn (DriverRunHookCall $request): bool => $request->isAllowedRequest())
                 ->map(self::idOf(...));
@@ -1496,11 +1505,12 @@ final class DriverRun extends RootModel implements ApiRecordProvider
      */
     private function newestCallMade(): Option
     {
-        foreach ($this->newestMade as $call) {
-            return new Some($call);
+        if (! $this->isNewestKnown) {
+            $this->newestMade = [...$this->newestHookCalls()->withoutPayload()->option()];
+            $this->isNewestKnown = true;
         }
 
-        return $this->newestHookCalls()->withoutPayload()->option();
+        return Option::fromValue(array_first($this->newestMade));
     }
 
     // ----------[ Scopes ]----------

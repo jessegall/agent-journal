@@ -79,7 +79,7 @@ final readonly class AssignmentReader implements Contracts\AssignmentReader
     public function isWaitingForCommand(AgentAssignment $work): bool
     {
         return array_any(
-            $this->frames->statesOf($this->actors->actorOf($work->child_actor_id)),
+            $this->frames->statesLike($this->actors->actorOf($work->child_actor_id), WaitingState::class),
             static fn (ActorState $state): bool => $state instanceof WaitingState
                 && $state->isWaitingIn($work->inbox_id),
         );

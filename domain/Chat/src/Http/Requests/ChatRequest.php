@@ -63,6 +63,14 @@ class ChatRequest extends RecordRequest implements ConversationChat
     }
 
     /**
+     * Whether the viewer is in the chat, rather than reading along.
+     */
+    public function isViewerMember(): bool
+    {
+        return in_array($this->user()->actorId(), $this->record()->memberActorIds(), true);
+    }
+
+    /**
      * The name of the route the chat's page was opened at.
      */
     public function routeName(): string

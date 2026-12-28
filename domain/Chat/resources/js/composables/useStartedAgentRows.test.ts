@@ -15,8 +15,12 @@ vi.mock("@shared/useViewerEvent", () => ({
 
 const { useStartedAgentRows } = await import("./useStartedAgentRows");
 
+const POSITIONS: Record<string, number> = { working: 1, waiting: 2, done: 3 };
+
 function row(key: string, group: string, line = "Reads"): PanelItemData {
-    return { key, line, group: { key: group, label: group } } as unknown as PanelItemData;
+    const hasEnded = group === "done";
+
+    return { key, line, hasEnded, group: { key: group, label: group, position: POSITIONS[group] } } as unknown as PanelItemData;
 }
 
 function listOf(...items: PanelItemData[]): PanelListData {
@@ -70,14 +74,27 @@ it("moves a row to the top of its new group", async () => {
     expect(reload).not.toHaveBeenCalled();
 });
 
-it("reads the list anew once for a row it does not know and for the first of a group", async () => {
+it("puts a new agent first in its group, and a group that was empty in its place", async () => {
+    const { shown } = listShown(listOf(row("ada", "working"), row("cid", "done")));
+
+    await show(row("dee", "working", "Starts"));
+    expect(shown.text()).toBe("dee:Starts ada:Reads cid:Reads");
+
+    await show(row("eva", "waiting", "Waits"));
+    expect(shown.text()).toBe("dee:Starts ada:Reads eva:Waits cid:Reads");
+
+    await show(row("ada", "done", "Done"));
+    expect(shown.text()).toBe("dee:Starts eva:Waits ada:Done cid:Reads");
+    expect(reload).not.toHaveBeenCalled();
+});
+
+it("reads the list anew once for an agent that is done and that it does not know", async () => {
     listShown(listOf(row("ada", "working")));
 
-    await show(row("dee", "working"));
-    await show(row("dee", "working", "Writes"));
-    await show(row("ada", "done"));
+    await show(row("old", "done"));
+    await show(row("old", "done", "Renamed"));
 
-    expect(reload).toHaveBeenCalledTimes(2);
+    expect(reload).toHaveBeenCalledTimes(1);
     expect(reload).toHaveBeenCalledWith({ only: ["items"] });
 });
 

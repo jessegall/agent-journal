@@ -45,7 +45,7 @@ final readonly class AssignedWorkSection implements OverviewSection
     {
         $lines = [];
 
-        foreach ($this->frames->statesOf($actor) as $state) {
+        foreach ($this->frames->statesLike($actor, GivenWorkState::class) as $state) {
             if ($state instanceof GivenWorkState && ! $state->isDone) {
                 array_push($lines, ...$this->linesOf($state));
             }

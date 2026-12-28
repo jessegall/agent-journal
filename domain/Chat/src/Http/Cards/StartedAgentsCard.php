@@ -43,13 +43,14 @@ final class StartedAgentsCard extends ChatCard
     public StartedAgentsBadgeResolver $childrenBadge;
 
     /**
-     * The child agents in the groups of their status, the newest first.
+     * The child agents in the groups of their status, the newest first. A member of the chat gets each row, also a new
+     * one, in a broadcast, and reads again only when one is gone.
      */
     #[Computed]
     public LiveProp|PanelListData $items {
         get => DataResolver::liveReadInRecord(
             $this->childItems->resolve(...),
-            self::badgeSignals(),
+            $this->itemSignals(),
             $this->chatRequest->place(),
         );
     }
@@ -70,5 +71,19 @@ final class StartedAgentsCard extends ChatCard
     public static function badgeSignals(): array
     {
         return [StartedAgentAddedEvent::class, StartedAgentGoneEvent::class];
+    }
+
+    /**
+     * The events after which the list is read again; whoever reads along gets no rows, so also when an agent was added.
+     *
+     * @return list<class-string>
+     */
+    private function itemSignals(): array
+    {
+        if ($this->chatRequest->isViewerMember()) {
+            return [StartedAgentGoneEvent::class];
+        }
+
+        return self::badgeSignals();
     }
 }

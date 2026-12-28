@@ -508,7 +508,7 @@ final readonly class WorkProgressReader
      */
     private function isWaitingForProcess(Agent $child, string $inboxId, bool $isClosed): bool
     {
-        foreach ($this->frames->statesOf($child) as $state) {
+        foreach ($this->frames->statesLike($child, WaitingState::class) as $state) {
             $isWait = $state instanceof WaitingState && $state->isWaitingIn($inboxId);
 
             if ($isWait && (! $state->hasProcessEnded || ! $isClosed)) {

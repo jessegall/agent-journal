@@ -35,7 +35,7 @@ final readonly class IdleAgentReader
             ->map(static fn (DriverRunContract $run): string => $run->actorId);
 
         $chats = TerminalChat::query()
-            ->forAgents(array_values($actorIds->unique()->all()))
+            ->forAgents($actorIds->unique()->values()->all())
             ->get()
             ->filter($this->isIdle(?, self::REST_MINUTES))
             ->keyBy('agent_actor_id');

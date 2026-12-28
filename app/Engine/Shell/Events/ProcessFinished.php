@@ -9,5 +9,14 @@ namespace App\Engine\Shell\Events;
  */
 final readonly class ProcessFinished implements ProcessEvent
 {
-    public function __construct(public string $processId, public string $actorId) {}
+    /**
+     * @param  string  $processId
+     * @param  string  $actorId
+     * @param  bool  $isInBackground  false for a command its turn waited for, which goes on after it
+     */
+    public function __construct(
+        public string $processId,
+        public string $actorId,
+        public bool $isInBackground = true,
+    ) {}
 }

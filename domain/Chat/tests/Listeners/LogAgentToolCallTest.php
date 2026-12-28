@@ -57,30 +57,30 @@ final class LogAgentToolCallTest extends EngineTestCase
         $this->chatId = $this->openInbox('Talk', $members)->id;
     }
 
-    public function test_a_requested_tool_sends_the_chat_s_members_its_latest_activities_without_its_input(): void
+    public function test_a_requested_tool_sends_the_chat_s_members_that_one_activity_without_its_input(): void
     {
         $runId = $this->startChatRun($this->agent, $this->chatId);
 
         Event::fake([ChatAgentActivityShown::class]);
 
         $this->requestTool($runId, 'Read', self::SECRET);
+        $this->requestTool($runId, 'Grep', self::SECRET);
 
-        Event::assertDispatched(ChatAgentActivityShown::class, function (ChatAgentActivityShown $shown): bool {
-            $sent = $shown->broadcastWith();
+        [$first, $second] = Event::dispatched(ChatAgentActivityShown::class)->flatten()->all();
 
-            return $shown->userId === $this->owner->actorId()
-                && $sent['inboxId'] === $this->chatId
-                && count($sent['activities']) === 1
-                && ! str_contains((string) json_encode($sent), self::SECRET);
-        });
+        $this->assertSame($this->owner->actorId(), $first->userId);
+        $this->assertSame($this->chatId, $first->broadcastWith()['inboxId']);
+        $this->assertStringNotContainsString(self::SECRET, (string) json_encode($first->broadcastWith()));
+        $this->assertSame([true, false], [$first->isFirst, $second->isFirst]);
+        $this->assertNotSame($first->activity->key, $second->activity->key);
     }
 
-    public function test_activities_too_big_to_send_are_left_out_so_the_page_reads_them_again(): void
+    public function test_an_activity_too_big_to_send_is_left_out_so_the_page_reads_them_again(): void
     {
-        $title = str_repeat('x', ChatAgentActivityShown::ACTIVITIES_BYTES_LIMIT);
+        $title = str_repeat('x', ChatAgentActivityShown::ACTIVITY_BYTES_LIMIT);
         $activity = new ChatAgentActivityData('one', $this->owner->actorId(), $title, new None());
 
-        $sent = new ChatAgentActivityShown($this->owner->actorId(), $this->chatId, [$activity])->broadcastWith();
+        $sent = new ChatAgentActivityShown($this->owner->actorId(), $this->chatId, $activity)->broadcastWith();
 
         $this->assertSame(['inboxId' => $this->chatId], $sent);
     }

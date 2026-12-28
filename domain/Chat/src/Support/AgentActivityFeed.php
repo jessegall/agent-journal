@@ -34,7 +34,7 @@ final readonly class AgentActivityFeed
     ) {}
 
     /**
-     * Adds the activity to its run's latest and sends those to the open pages of the run's chat.
+     * Adds the activity to its run's latest and sends it alone to the open pages of the run's chat, which hold the others.
      */
     public function add(RunOrigin $origin, ChatAgentActivityData $activity): void
     {
@@ -48,10 +48,8 @@ final readonly class AgentActivityFeed
 
         $this->cache->put(self::keyOf($origin, $number), $activity->toArray(), self::KEPT_SECONDS_LIMIT);
 
-        $recent = $this->recentOf($origin);
-
         foreach (InboxSubject::inboxIdOf($origin->subject) as $inboxId) {
-            $this->announce($inboxId, $origin->actorId, $recent);
+            $this->announce($inboxId, $activity, isFirst: $number === 1);
         }
     }
 
@@ -91,16 +89,12 @@ final readonly class AgentActivityFeed
     }
 
     /**
-     * Sends every member of the chat but the agent its latest activities.
-     *
-     * @param  string  $inboxId
-     * @param  string  $actorId
-     * @param  list<ChatAgentActivityData>  $recent
+     * Sends every member of the chat but the agent what it did now.
      */
-    private function announce(string $inboxId, string $actorId, array $recent): void
+    private function announce(string $inboxId, ChatAgentActivityData $activity, bool $isFirst): void
     {
-        foreach ($this->viewers->idsOf($inboxId, $actorId) as $viewerId) {
-            $this->events->dispatch(new ChatAgentActivityShown($viewerId, $inboxId, $recent));
+        foreach ($this->viewers->idsOf($inboxId, $activity->actorId) as $viewerId) {
+            $this->events->dispatch(new ChatAgentActivityShown($viewerId, $inboxId, $activity, $isFirst));
         }
     }
 

@@ -6,7 +6,6 @@ namespace App\Http\Data;
 
 use App\Engine\Data\JournalData;
 use BackedEnum;
-use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -19,7 +18,6 @@ final class ListItemGroupData extends JournalData
     public function __construct(
         public readonly string $key,
         public readonly string $label,
-        #[Hidden]
         public readonly int $position,
         public readonly bool $isFolded,
     ) {}

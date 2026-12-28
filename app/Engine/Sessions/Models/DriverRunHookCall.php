@@ -266,10 +266,9 @@ final class DriverRunHookCall extends ChildModel implements Prunable
      */
     public function isAllowedRequest(): bool
     {
-        $isRequest = HookType::ToolRequested->is(HookType::tryFrom($this->event));
         $isAllowed = Option::fromValue($this->decision)->filterNot(self::isRefusal(...))->isDefined();
 
-        return $isRequest && $isAllowed;
+        return $this->isToolRequest() && $isAllowed;
     }
 
     /**
@@ -304,6 +303,14 @@ final class DriverRunHookCall extends ChildModel implements Prunable
     public function isAboutTool(): bool
     {
         return $this->tool_name->isDefined();
+    }
+
+    /**
+     * Whether the call requested a tool.
+     */
+    public function isToolRequest(): bool
+    {
+        return HookType::ToolRequested->is(HookType::tryFrom($this->event));
     }
 
     /**

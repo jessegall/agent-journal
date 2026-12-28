@@ -33,6 +33,8 @@ final class RaiseCompiledScriptsVersion implements BusMessage, ShouldQueue
      */
     public function handle(Repository $cache): void
     {
+        $cache->put(CompiledScriptCache::RAISED_KEY, true, CompiledScriptCache::RAISED_SECONDS);
+
         $cache->increment(CompiledScriptCache::VERSION_KEY);
     }
 }
