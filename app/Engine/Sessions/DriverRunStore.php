@@ -43,9 +43,9 @@ final readonly class DriverRunStore implements Contracts\DriverRunStore, HookLog
      * {@inheritDoc}
      */
     #[Override]
-    public function toolCallsOf(DriverRunFilters $runs, array $types): array
+    public function toolCallsOf(DriverRunFilters $runs, array $types, int $limit = self::TOOL_CALLS_LIMIT): array
     {
-        return self::toolCallsAmong(self::newestAmong($runs), $types);
+        return self::toolCallsAmong(self::newestAmong($runs), $types, $limit);
     }
 
     /**
@@ -231,16 +231,17 @@ final readonly class DriverRunStore implements Contracts\DriverRunStore, HookLog
      *
      * @param  Collection<string, DriverRun>  $runs
      * @param  list<ToolType>  $types
+     * @param  int  $limit
      * @return list<DriverRunToolCall>
      */
-    private static function toolCallsAmong(Collection $runs, array $types): array
+    private static function toolCallsAmong(Collection $runs, array $types, int $limit): array
     {
         $calls = [];
 
         foreach ($runs as $run) {
-            $calls = [...$calls, ...$run->toolCallsOfTypes($types, self::READ_LIMIT - count($calls))];
+            $calls = [...$calls, ...$run->toolCallsOfTypes($types, $limit - count($calls))];
 
-            if (count($calls) >= self::READ_LIMIT) {
+            if (count($calls) >= $limit) {
                 break;
             }
         }

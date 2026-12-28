@@ -25,10 +25,19 @@ final readonly class ShellLineReader implements Contracts\ShellLineReader
     #[Override]
     public function read(string $line, ShellDialect $dialect = ShellDialect::Bash): ShellLine
     {
-        $ofHook = $this->hookLines->find($line)
-            ->filter(static fn (): bool => $dialect->is(ShellDialect::Bash));
+        if ($dialect->isNot(ShellDialect::Bash)) {
+            return $this->requestLine($line, $dialect);
+        }
 
-        return $ofHook->getOrCall(fn (): ShellLine => $this->requestLine($line, $dialect));
+        foreach ($this->hookLines->find($line) as $known) {
+            return $known;
+        }
+
+        $read = $this->requestLine($line, $dialect);
+
+        $this->hookLines->add($read);
+
+        return $read;
     }
 
     /**

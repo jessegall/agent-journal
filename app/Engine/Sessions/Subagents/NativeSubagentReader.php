@@ -8,6 +8,7 @@ use App\Engine\Domains\ModelQuery;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Models\DriverRunFileChange;
 use App\Engine\Sessions\Models\DriverRunHookCall;
@@ -55,12 +56,12 @@ final readonly class NativeSubagentReader implements Contracts\NativeSubagentRea
      * {@inheritDoc}
      */
     #[Override]
-    public function toolCallsOf(string $key): array
+    public function toolCallsOf(string $key, int $limit = DriverRunStore::TOOL_CALLS_LIMIT): array
     {
         $requests = self::hookCalls()
             ->byNatives([$key])
             ->toolRequestsNewestFirst()
-            ->limit(self::READ_LIMIT)
+            ->limit($limit)
             ->with('root')
             ->get();
 

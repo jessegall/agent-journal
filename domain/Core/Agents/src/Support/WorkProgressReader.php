@@ -126,16 +126,17 @@ final readonly class WorkProgressReader
      * work it did.
      *
      * @param  AgentResource  $agent
+     * @param  int  $limit  the most tools it gives
      * @return list<DriverRunToolCall>
      */
-    public function toolCallsOf(AgentResource $agent): array
+    public function toolCallsOf(AgentResource $agent, int $limit = DriverRunStore::TOOL_CALLS_LIMIT): array
     {
         foreach ($agent->nativeKey as $key) {
-            return $this->nativeAgents->toolCallsOf($key);
+            return $this->nativeAgents->toolCallsOf($key, $limit);
         }
 
         return self::workRunsOf($agent)
-            ->map($this->runs->toolCallsOf(?, ToolType::cases()))
+            ->map($this->runs->toolCallsOf(?, ToolType::cases(), $limit))
             ->getOrElse([]);
     }
 

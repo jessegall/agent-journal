@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support;
 
-use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Sessions\Contracts\DriverRunStore;
@@ -12,10 +11,9 @@ use App\Engine\Sessions\DriverRunFilters;
 use Domain\Chat\Data\ChatAgentTurnData;
 use Domain\Chat\Data\ChatStopData;
 use Domain\Core\Agents\AgentFilters;
-use Domain\Core\Agents\AgentStatuses;
 use Domain\Core\Agents\Contracts\AgentsApi;
-use Domain\Core\Agents\Dto\AgentStatus;
 use Domain\Core\Agents\InboxSubject;
+use Domain\Core\Agents\StartingAgents;
 
 /**
  * Reads the turn that runs for a chat now.
@@ -25,7 +23,7 @@ final readonly class ChatAgentTurnReader
     public function __construct(
         private DriverRunStore $runs,
         private AgentsApi $agents,
-        private AgentStatuses $statuses,
+        private StartingAgents $starting,
     ) {}
 
     /**
@@ -70,10 +68,8 @@ final readonly class ChatAgentTurnReader
      */
     private function isStarting(string $actorId, string $inboxId): bool
     {
-        $status = $this->agents->findMany(AgentFilters::forActors($actorId), $this->statuses->inInbox($inboxId))->first();
+        $starting = $this->agents->findMany(AgentFilters::forActors($actorId), $this->starting->forInbox($inboxId));
 
-        return Option::fromValue($status)
-            ->filter(static fn (AgentStatus $status): bool => $status->isStarting)
-            ->isDefined();
+        return $starting->isNotEmpty();
     }
 }

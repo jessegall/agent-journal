@@ -57,13 +57,13 @@ final class WaiterAbilities extends JournalDto
     }
 
     /**
-     * Whether it has to ask again soon: while its driver works for one that asks for lines elsewhere, and for one with
-     * a signal also while anything waits that changes no signal.
+     * Whether it has to ask again soon: one with a signal only while something waits that changes no signal, as a start,
+     * a stop and a line change it; one that asks for lines elsewhere while its driver works.
      */
     public function asksAgainSoon(bool $isWorking, bool $isWaitedFor): bool
     {
         if ($this->usesSignal) {
-            return $isWorking || $isWaitedFor || $this->isFull();
+            return $isWaitedFor || $this->isFull();
         }
 
         return $isWorking && $this->room->is(LineRoom::Elsewhere);

@@ -10,6 +10,7 @@ use App\Engine\Domains\ResourceFilters;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Dto\DriverRunToolCall;
 use Closure;
 use Domain\Core\Agents\Models\Agent;
@@ -27,11 +28,21 @@ final readonly class WorkToolCalls implements ResultFormat
     /**
      * @param  WorkProgressReader  $progress
      * @param  Option<string>  $requestId  the one request whose tool is read; none for the newest of all
+     * @param  int  $limit  the most tools of one agent
      */
     public function __construct(
         private WorkProgressReader $progress,
         private Option $requestId = new None(),
+        private int $limit = DriverRunStore::TOOL_CALLS_LIMIT,
     ) {}
+
+    /**
+     * Only the newest tool of each agent.
+     */
+    public function newest(): self
+    {
+        return clone ($this, ['limit' => 1]);
+    }
 
     /**
      * Only the tool of the request, however long ago it was used; no tool for a request of another agent.
@@ -69,6 +80,6 @@ final readonly class WorkToolCalls implements ResultFormat
             return [...$this->progress->toolCallOf($record, $requestId)];
         }
 
-        return $this->progress->toolCallsOf($record);
+        return $this->progress->toolCallsOf($record, $this->limit);
     }
 }

@@ -92,6 +92,11 @@ final readonly class CloseText implements MentionMatch
         $isNamedByType = $group->isBeside($words);
         $isPointedOut = $isNamedByType || $group->isQuoted();
 
+        // Most words differ so much in length that they need no comparison.
+        if (! $name->canBeCloseTo($group->text(), $this->percent)) {
+            return [];
+        }
+
         $percent = $name->closenessOf($group->text());
 
         if (! $this->isCloseEnough($group, $name, $isPointedOut)) {

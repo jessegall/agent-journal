@@ -9,7 +9,7 @@ use App\Engine\Shell\Lines\Dto\ShellLine;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
- * The shell lines of the hooks that are handled now, as they came read with those hooks.
+ * The shell lines of the hooks that are handled now, so each is read once however often the states get the hook.
  */
 #[Scoped]
 final class HookLineCache

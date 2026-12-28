@@ -31,7 +31,7 @@ final class WaiterAbilitiesTest extends EngineTestCase
     #[TestWith([[], true, false, true])]
     #[TestWith([[], false, true, false])]
     #[TestWith([['Journal-Takes-Wake' => 'yes'], true, true, false])]
-    #[TestWith([['Journal-Work-Signal' => 'yes', 'Journal-Takes-Wake' => 'yes'], true, false, true])]
+    #[TestWith([['Journal-Work-Signal' => 'yes', 'Journal-Takes-Wake' => 'yes'], true, false, false])]
     #[TestWith([['Journal-Work-Signal' => 'yes', 'Journal-Takes-Wake' => 'yes'], false, true, true])]
     #[TestWith([['Journal-Work-Signal' => 'yes', 'Journal-Takes-Wake' => 'no'], false, false, true])]
     #[TestWith([['Journal-Work-Signal' => 'yes', 'Journal-Takes-Wake' => 'yes'], false, false, false])]

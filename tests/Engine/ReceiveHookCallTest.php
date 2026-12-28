@@ -164,7 +164,7 @@ final class ReceiveHookCallTest extends EngineTestCase
      */
     #[TestWith([HookType::ToolRequested, 15])]
     #[TestWith([HookType::ToolFinished, 15])]
-    public function test_the_other_calls_of_the_agent_wait_for_few_queries_and_one_read_of_it(
+    public function test_the_other_calls_of_the_agent_wait_for_few_queries_and_at_most_one_read_of_it(
         HookType $type,
         int $most,
     ): void {
@@ -176,7 +176,7 @@ final class ReceiveHookCallTest extends EngineTestCase
         $agentReads = array_filter($queries, static fn (string $sql): bool => str_contains($sql, 'select * from "agents"'));
 
         $this->assertLessThanOrEqual($most, count($queries), implode("\n", $queries));
-        $this->assertCount(1, $agentReads, implode("\n", $agentReads));
+        $this->assertLessThanOrEqual(1, count($agentReads), implode("\n", $agentReads));
     }
 
     public function test_an_answer_no_hook_asks_for_any_more_is_let_go_after_an_hour(): void

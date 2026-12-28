@@ -31,6 +31,12 @@ final readonly class ListenHooksHandler extends StateStackHandler
      */
     public function handle(ListenHooksCommand $command, Actor $actor): Generator
     {
+        foreach ($this->quiet->resultsOf($actor, $command->calls) as $quiet) {
+            if ($this->linesOf($command->calls, $quiet) === []) {
+                return array_map(static fn (WalkResult $result): HookResponse => $result->response(), $quiet);
+            }
+        }
+
         $stack = yield from $this->pushMissingRootStates($actor);
         $results = yield from $this->walkCalls($actor, $stack, $command->calls);
 

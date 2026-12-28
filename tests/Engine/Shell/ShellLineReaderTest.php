@@ -89,6 +89,7 @@ final class ShellLineReaderTest extends EngineTestCase
 
         $this->actor();
         $this->dispatch(new LearnShellClassificationCommand($data));
+        $this->app->forgetScopedInstances();
 
         $known = $this->read('zork --fast build/out');
 

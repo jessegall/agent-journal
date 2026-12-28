@@ -36,6 +36,7 @@ abstract readonly class StateStackHandler extends CommandHandler
         private StackLock $lock,
         private PreparedStates $prepared,
         private ToolCardReader $cards,
+        protected QuietWalk $quiet,
     ) {}
 
     /**

@@ -6,6 +6,7 @@ namespace App\Engine\Sessions\Subagents\Contracts;
 
 use App\Engine\Options\Option;
 use App\Engine\Sessions;
+use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Dto\DriverRunToolCall;
 use App\Engine\Sessions\Resources\DriverRunFileChangeResource;
 use App\Engine\Sessions\Subagents\NativeSubagentReport;
@@ -29,9 +30,10 @@ interface NativeSubagentReader
      * The newest tools the native child used, the newest first, each with how it finished.
      *
      * @param  string  $key
+     * @param  int  $limit  the most tools it gives
      * @return list<DriverRunToolCall>
      */
-    public function toolCallsOf(string $key): array;
+    public function toolCallsOf(string $key, int $limit = DriverRunStore::TOOL_CALLS_LIMIT): array;
 
     /**
      * The one tool the native child used in the request, however long ago; none for a request of another.

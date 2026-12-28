@@ -64,6 +64,17 @@ final readonly class PlainName
     }
 
     /**
+     * Whether the written words can be that close to the name at all, by their lengths alone.
+     */
+    public function canBeCloseTo(string $written, int $percent): bool
+    {
+        $lengths = [strlen($written), strlen($this->text)];
+        $difference = max($lengths) - min($lengths);
+
+        return $difference <= 1 || 100 * $difference <= (100 - $percent) * max($lengths);
+    }
+
+    /**
      * How much of the written words and the name is the same, in percent; nothing when their numbers differ.
      */
     public function closenessOf(string $written): int

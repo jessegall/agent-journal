@@ -19,7 +19,6 @@ use App\Engine\Sessions\Hours\HandledHookTimer;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Lines\HookLineCache;
 use App\Engine\States\Commands\ListenHooks\ListenHooksCommand;
-use App\Engine\States\StackLock;
 use Generator;
 
 #[Handles(HandleHookEventsCommand::class)]
@@ -34,7 +33,6 @@ final readonly class HandleHookEventsHandler extends CommandHandler
         private CommandBus $commands,
         private CurrentRun $currentRun,
         private HookEventLog $events,
-        private StackLock $lock,
         private ToolUseReader $toolUses,
         private HandledHookTimer $timer,
         private HookLineCache $lines,
@@ -50,8 +48,6 @@ final readonly class HandleHookEventsHandler extends CommandHandler
      */
     public function handle(HandleHookEventsCommand $command, Actor $actor): Generator
     {
-        $this->lock->acquire($actor);
-
         $events = $this->events->waitingFor($command->actorId, self::MOST);
 
         if ($events === []) {

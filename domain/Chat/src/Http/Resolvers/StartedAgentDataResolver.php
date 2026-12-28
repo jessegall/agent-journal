@@ -103,7 +103,7 @@ final readonly class StartedAgentDataResolver implements PageResolver
         }
 
         $filters = AgentFilters::all()->only($agent->id);
-        $calls = $this->agents->findMany($filters, $this->calls)->sole();
+        $calls = $this->agents->findMany($filters, $this->calls->newest())->sole();
 
         $messages = $this->agents->findWorkMessages(
             WorkMessageFilters::withChild($agent->id),

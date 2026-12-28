@@ -11,7 +11,9 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\States\Data\ToolCardData;
 use App\Engine\States\Resources\ToolCardResource;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Override;
 
@@ -30,6 +32,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> notStale()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  *
  * @mixin \Eloquent
@@ -101,7 +104,7 @@ final class ToolCard extends RootModel
      */
     public static function markStale(Option $actorId = new None()): void
     {
-        $cards = self::query()->where('is_stale', false);
+        $cards = self::query()->notStale();
 
         foreach ($actorId as $id) {
             $cards->where('actor_id', $id);
@@ -129,5 +132,18 @@ final class ToolCard extends RootModel
     public function asResource(): ToolCardResource
     {
         return ToolCardResource::from($this);
+    }
+
+    // ----------[ Scopes ]----------
+
+    /**
+     * Limits the cards to those that still hold.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function notStale(Builder $query): void
+    {
+        $query->where('is_stale', false);
     }
 }

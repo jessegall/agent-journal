@@ -30,14 +30,20 @@ use Illuminate\Container\Attributes\Scoped;
 interface DriverRunStore extends ResourceApi
 {
     /**
+     * The most tool calls one read gives.
+     */
+    public const int TOOL_CALLS_LIMIT = 50;
+
+    /**
      * The newest tools of the types the runs used, such as the commands they ran, the newest first, each with how it
      * finished.
      *
      * @param  DriverRunFilters  $runs
      * @param  list<ToolType>  $types
+     * @param  int  $limit  the most tools it gives
      * @return list<DriverRunToolCall>
      */
-    public function toolCallsOf(DriverRunFilters $runs, array $types): array;
+    public function toolCallsOf(DriverRunFilters $runs, array $types, int $limit = self::TOOL_CALLS_LIMIT): array;
 
     /**
      * The one tool of the types a run among them used in the request, however long ago; none for a request of another
