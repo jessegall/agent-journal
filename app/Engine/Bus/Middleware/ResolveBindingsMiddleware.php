@@ -13,7 +13,7 @@ use App\Engine\Bus\Command;
 use App\Engine\Bus\CommandCall;
 use App\Engine\Bus\Contracts;
 use App\Engine\Bus\Exceptions\TargetUnresolved;
-use App\Engine\Bus\LockedRootRegistry;
+use App\Engine\Bus\RootRegistry;
 use App\Engine\Domains\Contracts\ApiRecordProvider;
 use App\Engine\Domains\DomainFolder;
 use App\Engine\Domains\DomainModel;
@@ -29,7 +29,7 @@ use Closure;
 use Override;
 
 /**
- * Turns a command into the arguments of its handler, as the last middleware of the bus. It loads and locks every root
+ * Turns a command into the arguments of its handler, as the last middleware of the bus. It loads every root
  * the command targets, finds every child through its root, makes the command's actor and every actor target, and binds
  * them, the Data and the command to the parameters of handle().
  */
@@ -81,7 +81,7 @@ final readonly class ResolveBindingsMiddleware implements Contracts\CommandMiddl
         $children = [];
         $targets = [];
         $root = new None();
-        $roots = LockedRootRegistry::of($this->rootIdsOf($command));
+        $roots = RootRegistry::of($this->rootIdsOf($command));
 
         foreach ($this->publicPropertiesOf($command) as $property) {
             foreach ($property->findAttribute(AuthenticatedActor::class) as $authenticated) {

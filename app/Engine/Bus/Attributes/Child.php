@@ -16,7 +16,7 @@ use App\Engine\Reflection\ReflectedParameter;
 use Attribute;
 
 /**
- * Marks a command's property as the id of a child, which the bus finds and locks under the command's root target, or
+ * Marks a command's property as the id of a child, which the bus finds under the command's root target, or
  * under the target of the property it names. An Option of an id gives an Option of the child, none when either is none.
  */
 #[Attribute(Attribute::TARGET_PROPERTY | Attribute::TARGET_PARAMETER)]
@@ -70,7 +70,7 @@ final class Child implements PropertyAttribute
     }
 
     /**
-     * The child the property's id names under the root, loaded and locked; an Option of it for an Option of an id or
+     * The child the property's id names under the root, loaded; an Option of it for an Option of an id or
      * of the root.
      *
      * @param  Command  $command
@@ -85,7 +85,7 @@ final class Child implements PropertyAttribute
             return $this->optionalChildIn(Option::ensure($root), Option::ensure($value));
         }
 
-        return $this->class::findLockedUnder($root, $value);
+        return $this->class::findUnder($root, $value);
     }
 
     /**
@@ -99,7 +99,7 @@ final class Child implements PropertyAttribute
     {
         foreach ($roots as $root) {
             foreach ($ids as $id) {
-                return new Some($this->class::findLockedUnder($root, $id));
+                return new Some($this->class::findUnder($root, $id));
             }
         }
 

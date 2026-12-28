@@ -443,7 +443,7 @@ final class DescribedService extends RootModel implements ConnectedService
      */
     private function lockedAccount(): IntegrationAccount
     {
-        return $this->account()->lockForUpdate()->firstOrFail();
+        return $this->account()->firstOrFail();
     }
 
     /**

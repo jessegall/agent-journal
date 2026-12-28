@@ -54,7 +54,7 @@ final class ServiceIcon extends RootModel
      */
     public static function keep(FoundIcon $found): self
     {
-        $kept = self::query()->where('host', $found->host)->lockForUpdate()->first();
+        $kept = self::query()->where('host', $found->host)->first();
 
         if ($kept?->content === $found->content) {
             return $kept;

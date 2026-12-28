@@ -27,9 +27,9 @@ final class ChildModelTest extends TestDomainTestCase
         $box = $this->dispatch(new StockBoxCommand('Winter'));
         $book = Book::create(Box::query()->findOrFail($box->id), 'Snow');
 
-        $this->assertTrue(Book::findLockedUnder($book->root, $book->id)->is($book));
+        $this->assertTrue(Book::findUnder($book->root, $book->id)->is($book));
         $this->assertSame([$book->id], Book::queryUnder(Box::query())->pluck('id')->all());
-        $this->assertThrows(static fn () => Book::findLockedUnder($book, $book->id), ChildModelReadRefused::class);
+        $this->assertThrows(static fn () => Book::findUnder($book, $book->id), ChildModelReadRefused::class);
         $this->assertThrows(static fn () => Book::queryUnder(Link::query()), ChildModelReadRefused::class);
     }
 }

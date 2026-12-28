@@ -40,6 +40,7 @@ final readonly class PinMessageLinks
         private PinSpaceReader $spaces,
         private CurrentActor $current,
         private CommandBus $commands,
+        private AgentActorType $agents,
     ) {}
 
     /**
@@ -47,7 +48,7 @@ final readonly class PinMessageLinks
      */
     public function handle(MessageCreated $created): void
     {
-        if (! new AgentActorType()->includesId($created->writerId) || ! $this->hasUser($created->inboxId)) {
+        if (! $this->agents->includesId($created->writerId) || ! $this->hasUser($created->inboxId)) {
             return;
         }
 

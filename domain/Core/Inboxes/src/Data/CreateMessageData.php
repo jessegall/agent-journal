@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Inboxes\Data;
 
 use App\Engine\Data\CommandData;
-use App\Engine\Data\Contracts\StagedBeforeLock;
+use App\Engine\Data\Contracts\StagedData;
 use App\Engine\Domains\ArgumentReader;
 use App\Engine\Domains\Attributes\ChildValue;
 use App\Engine\Options\None;
@@ -20,9 +20,9 @@ use Spatie\LaravelData\Attributes\Validation\RequiredWithout;
 
 /**
  * What a new message is written with: its body, which may be empty when files come with it, and its files, written to
- * the disk before its chat is locked.
+ * the disk before the command runs.
  */
-final class CreateMessageData extends CommandData implements StagedBeforeLock
+final class CreateMessageData extends CommandData implements StagedData
 {
     /**
      * The most characters the body of a message holds.
@@ -98,7 +98,7 @@ final class CreateMessageData extends CommandData implements StagedBeforeLock
     }
 
     /**
-     * An upload of each file sent with it, made once, so a file staged before the lock is the one stored.
+     * An upload of each file sent with it, made once, so a file staged before the command is the one stored.
      *
      * @return list<CreateUploadData>
      */

@@ -27,7 +27,7 @@ final readonly class AnswerOpenedRepositoriesHandler extends CommandHandler
      */
     public function handle(AnswerOpenedRepositoriesCommand $command): Generator
     {
-        $requests = RepositoryRequest::query()->forChat($command->inboxId)->waiting()->lockForChange()->get();
+        $requests = RepositoryRequest::query()->forChat($command->inboxId)->waiting()->get();
 
         foreach ($requests as $request) {
             foreach ($request->waitingRepositories() as $repository) {

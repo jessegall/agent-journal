@@ -6,6 +6,7 @@ namespace App\Engine\States\Commands\ListenHook;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Atomic;
+use App\Engine\Bus\Attributes\ChangesOwnRows;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Command;
 use App\Engine\Drivers\HookCall;
@@ -17,6 +18,7 @@ use App\Engine\Drivers\HookResponse;
  * @extends Command<HookResponse>
  */
 #[Atomic]
+#[ChangesOwnRows]
 final readonly class ListenHookCommand extends Command
 {
     public function __construct(

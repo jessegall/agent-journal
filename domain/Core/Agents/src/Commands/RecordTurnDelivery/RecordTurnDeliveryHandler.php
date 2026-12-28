@@ -18,8 +18,8 @@ final readonly class RecordTurnDeliveryHandler extends CommandHandler
     public function __construct(private InboxesApi $inboxes) {}
 
     /**
-     * Records the observation on the agent's delivery of the batch, locked first; a batch taken reads its messages as they were shown and keeps the earlier
-     * waiting deliveries that held its messages to the ones it did not take.
+     * Records the observation on the agent's delivery of the batch. A batch taken reads its messages as they were shown
+     * and keeps the earlier waiting deliveries that held its messages to the ones it did not take.
      */
     public function handle(RecordTurnDeliveryCommand $command, Actor $actor, InboxContract $inbox): TurnDelivery
     {
@@ -33,7 +33,6 @@ final readonly class RecordTurnDeliveryHandler extends CommandHandler
                 ->inInbox($command->inboxId)
                 ->waiting()
                 ->containingAny($observation->messageIds)
-                ->lockForUpdate()
                 ->get();
 
             foreach ($waitingDeliveries as $waiting) {

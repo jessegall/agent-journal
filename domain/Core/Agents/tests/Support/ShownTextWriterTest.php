@@ -118,9 +118,11 @@ final class ShownTextWriterTest extends EngineTestCase
     public function test_a_line_the_driver_tells_of_later_stands_where_it_was_written(): void
     {
         $agent = $this->agentActor();
+
         $this->runIn($agent, $this->actor());
 
         $this->freezeSecond();
+
         $this->toolRequestOf(
             $agent,
             ['journal_texts' => [['id' => 'a', 'text' => self::LINE, 'secondsAgo' => 6]]],
@@ -141,7 +143,9 @@ final class ShownTextWriterTest extends EngineTestCase
         $this->app->make(Repository::class)->flush();
 
         $this->travel(10)->seconds();
+
         $this->freezeSecond();
+
         $writtenAt = now()->subSeconds(6);
 
         foreach ([self::LINE, 'It is there.'] as $number => $line) {
@@ -163,13 +167,17 @@ final class ShownTextWriterTest extends EngineTestCase
         $texts = $this->app->make(RunTextLog::class);
 
         $this->travel(10)->seconds();
+
         $repliedAt = now();
 
         $this->travel(2)->seconds();
+
         $writtenAt = new Some(now()->toIso8601ZuluString('microsecond'));
 
         $this->travel(2)->seconds();
+
         $texts->noteReply($origin, [], new Some($repliedAt));
+
         $texts->add($origin, RunTextPieceData::new('after', 0, self::LINE, $writtenAt));
 
         $this->assertSame([self::LINE], $texts->textsOf($origin));
@@ -186,6 +194,7 @@ final class ShownTextWriterTest extends EngineTestCase
 
         $this->travel(2)->seconds();
         $this->freezeSecond();
+
         $stoppedAt = now();
 
         $this->show($origin, 1, self::LINE);
@@ -235,6 +244,7 @@ final class ShownTextWriterTest extends EngineTestCase
         $origin = $this->runIn($agent, $this->actor());
 
         $this->freezeSecond();
+
         $stoppedAt = now();
 
         $this->dispatch(new StopDriverRunCommand($origin->runId));
@@ -270,6 +280,7 @@ final class ShownTextWriterTest extends EngineTestCase
     public function test_a_tool_goes_on_while_another_writes_the_texts_and_the_next_one_writes_the_line(): void
     {
         Sleep::fake(syncWithCarbon: true);
+
         $this->beforeApplicationDestroyed(static fn () => Sleep::fake(false));
 
         $agent = $this->agentActor();
@@ -349,6 +360,7 @@ final class ShownTextWriterTest extends EngineTestCase
 
         $this->assertSame([], $this->bodies());
         $this->assertSame([], $this->app->make(RunTextLog::class)->textsOf($origin));
+
         $this->assertSame(
             ['text-1' => 21, 'text-2' => 12],
             $this->app->make(RunTextLog::class)->lengthsInMessagesOf($origin),
@@ -384,6 +396,7 @@ final class ShownTextWriterTest extends EngineTestCase
         $origin = $this->runIn($agent, $this->actor());
 
         $this->freezeSecond();
+
         $writtenAt = now();
 
         $this->show($origin, 1, self::LINE);
@@ -429,8 +442,10 @@ final class ShownTextWriterTest extends EngineTestCase
         $payload = ['tool_input' => ['to' => $recipient]];
 
         $this->show($origin, 1, self::LINE);
+
         $this->journalHookOf($agent, 'PreToolUse', 'messages_create', $payload);
         $this->journalHookOf($agent, $event, 'messages_create', $payload, $isFailed);
+
         $this->toolRequestOf($agent);
 
         $this->assertSame([self::LINE], $this->bodies());
@@ -443,16 +458,21 @@ final class ShownTextWriterTest extends EngineTestCase
         $texts = $this->app->make(RunTextLog::class);
 
         $this->freezeSecond();
+
         $beforeWork = now()->toIso8601String();
 
         $this->travel(5)->seconds();
         $this->toolRequestOf($agent);
         $this->travel(5)->seconds();
+
         $beforeReply = now()->toIso8601String();
+
         $this->travel(5)->seconds();
         $this->replyIn($agent, $origin);
         $this->travel(5)->seconds();
+
         $afterReply = now()->toIso8601String();
+
         $this->travel(5)->seconds();
 
         $texts->add($origin, RunTextPieceData::new('replaced', 0, 'I reply.', new Some($beforeReply)));
@@ -461,6 +481,7 @@ final class ShownTextWriterTest extends EngineTestCase
 
         $texts->add($origin, RunTextPieceData::new('worked', 0, self::LINE, new Some($beforeWork)));
         $texts->add($origin, RunTextPieceData::new('after', 0, 'It is there.', new Some($afterReply)));
+
         $this->replyIn($agent, $origin);
 
         $message = DB::table('messages')->sole();
@@ -496,6 +517,7 @@ final class ShownTextWriterTest extends EngineTestCase
     private function shellRequestOf(Actor $agent, string $line): HookResponse
     {
         $shell = ShellCall::requested((string) Str::ulid(), $line);
+
         $call = new HookCall(
             'PreToolUse',
             [],
@@ -526,7 +548,7 @@ final class ShownTextWriterTest extends EngineTestCase
         $event = new HookEvent((string) Str::ulid(), $origin->runId, $payload, HookResponse::neutral());
 
         $this->app->make(HookEventLog::class)->add($origin->actorId, $event);
-        $this->app->make(HookEventRunner::class)->finishAll($origin->actorId);
+        $this->app->make(HookEventRunner::class)->handleWaiting($origin->actorId);
     }
 
     /**
@@ -555,8 +577,10 @@ final class ShownTextWriterTest extends EngineTestCase
         $finish = [...$payload, 'tool_use_id' => $callId];
 
         $this->journalHookOf($agent, 'PreToolUse', 'messages_create', $finish);
+
         $record = new RecordHookCallCommand($origin->runId, $request, HookResponse::neutral());
         $requestId = $this->dispatch($record)->id;
+
         $this->asActor($agent, fn () => $this->app->make(RunDeliveries::class)->record($requestId, $origin->subject));
 
         $this->journalHookOf($agent, 'PostToolUse', 'messages_create', $finish);

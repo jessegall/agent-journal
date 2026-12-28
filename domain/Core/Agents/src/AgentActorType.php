@@ -8,6 +8,7 @@ use App\Engine\Actors\Attributes\ActorKey;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorType;
 use Domain\Core\Agents\Models\Agent;
+use Illuminate\Cache\CacheManager;
 use Override;
 
 /**
@@ -16,6 +17,13 @@ use Override;
 #[ActorKey('Agent')]
 final readonly class AgentActorType implements ActorType
 {
+    /**
+     * How long it is remembered that an actor is an agent, in seconds.
+     */
+    private const int KEPT_SECONDS = 86400;
+
+    public function __construct(private CacheManager $cache) {}
+
     /**
      * {@inheritDoc}
      */
@@ -30,6 +38,35 @@ final readonly class AgentActorType implements ActorType
      */
     public function includesId(string $actorId): bool
     {
-        return Agent::query()->forActorIds([$actorId])->exists();
+        $known = $this->cache->memo();
+
+        if ($known->has(self::keyOf($actorId))) {
+            return true;
+        }
+
+        $isAgent = Agent::query()->forActorIds([$actorId])->exists();
+
+        // An agent stays one until it is deleted. Whoever is none may be made one a moment later, so that is not kept.
+        if ($isAgent) {
+            $known->put(self::keyOf($actorId), true, self::KEPT_SECONDS);
+        }
+
+        return $isAgent;
+    }
+
+    /**
+     * Has a deleted agent looked for again.
+     */
+    public function forget(string $actorId): void
+    {
+        $this->cache->memo()->forget(self::keyOf($actorId));
+    }
+
+    /**
+     * The cache key of whether the actor is an agent.
+     */
+    private static function keyOf(string $actorId): string
+    {
+        return "agent-actor:{$actorId}";
     }
 }

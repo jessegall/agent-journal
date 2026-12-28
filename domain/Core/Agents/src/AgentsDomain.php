@@ -29,6 +29,7 @@ use App\Engine\Settings\SettingDeclaration;
 use App\Engine\Shell\Events\BackgroundProcessEnded;
 use App\Engine\Shell\Events\ProcessLineMeasured;
 use App\Enums\Icon;
+use App\Events\ActorRetired;
 use Domain\Core\Agents\Commands\AnswerWaitingMessages\AnswerWaitingMessagesCommand;
 use Domain\Core\Agents\Commands\AssignAgent\AssignAgentCommand;
 use Domain\Core\Agents\Commands\AwaitProcess\AwaitProcessCommand;
@@ -93,6 +94,7 @@ use Domain\Core\Agents\Listeners\FinishAbandonedStart;
 use Domain\Core\Agents\Listeners\FinishStartAtFirstTool;
 use Domain\Core\Agents\Listeners\FollowCutOffTurn;
 use Domain\Core\Agents\Listeners\ForgetClosingText;
+use Domain\Core\Agents\Listeners\ForgetRetiredAgent;
 use Domain\Core\Agents\Listeners\ForgetStoppedText;
 use Domain\Core\Agents\Listeners\KeepRefusedText;
 use Domain\Core\Agents\Listeners\KeepStoppedText;
@@ -320,6 +322,7 @@ final readonly class AgentsDomain implements Domain
     {
         return [
             AccountEvent::class => [MoveAgentsWithoutAccount::class],
+            ActorRetired::class => [ForgetRetiredAgent::class],
             BackgroundProcessEnded::class => [ReplyAfterCommandsEnded::class],
             ProcessLineMeasured::class => [NoticeProcessLine::class],
             AgentCopyMeasured::class => [RecordCopySize::class],

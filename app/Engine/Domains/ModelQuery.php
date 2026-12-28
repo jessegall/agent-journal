@@ -37,17 +37,6 @@ final class ModelQuery extends Builder
     }
 
     /**
-     * Holds the rows for a change by the running command: another one that changes them waits for it. A new row that only
-     * refers to one of them goes on, where lockForUpdate() makes it wait, and two commands then wait for each other.
-     *
-     * @return $this
-     */
-    public function lockForChange(): static
-    {
-        return $this->lock('for no key update');
-    }
-
-    /**
      * The records in their order, read in parts, so no query gives back more than the journal allows.
      *
      * @return LazyCollection<int, TModel>
@@ -64,7 +53,7 @@ final class ModelQuery extends Builder
      */
     public function inPartsForChange(): LazyCollection
     {
-        return $this->lockForUpdate()->lazyById(QueryLimit::MOST_RECORDS);
+        return $this->lazyById(QueryLimit::MOST_RECORDS);
     }
 
     /**

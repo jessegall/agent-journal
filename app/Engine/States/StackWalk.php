@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\States;
 
 use App\Engine\Bus\Contracts\BusMessage;
+use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -16,7 +17,6 @@ use App\Engine\States\Contracts\ToolRuleSource;
 use App\Engine\States\Contracts\ToolTextSource;
 use App\Engine\States\Dto\ToolCaller;
 use App\Engine\States\Enums\HookType;
-use App\Engine\States\Enums\ToolRuleType;
 
 /**
  * Walks an actor's states from the top for one hook or event, each frame's state first and then its behaviours, down to
@@ -43,7 +43,8 @@ final class StackWalk
      */
     public function requestStates(array $states, string|HookType $handler, object $input): WalkResult
     {
-        $result = new WalkResult();
+        $given = $input instanceof HookCall ? $input->givenDecision : HookDecision::Neutral;
+        $result = new WalkResult($given);
 
         $this->walk->during(fn () => $this->callFrames($result, $states, $handler, $input));
 
@@ -166,6 +167,11 @@ final class StackWalk
         StateReceiver&ToolRuleSource $receiver,
         HookCall $call,
     ): void {
+        // The decision was given with the response, and so were the texts: only whoever has some of those is asked.
+        if ($call->hasResponse() && ! ($receiver instanceof ToolTextSource && $call->hasGivenTexts())) {
+            return;
+        }
+
         $keys = [];
 
         foreach ($receiver->toolRules(ToolCaller::ofCall($call)) as $rule) {
@@ -175,8 +181,7 @@ final class StackWalk
 
             $keys = [...$keys, ...$rule->key];
 
-            // The agent got the texts there were with the response before.
-            if (! $call->hasResponse() || $rule->type->isNot(ToolRuleType::Text)) {
+            if (! $call->hasResponse()) {
                 $result->applyRule($rule, $call);
             }
         }

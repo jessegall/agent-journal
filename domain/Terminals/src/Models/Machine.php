@@ -6,7 +6,6 @@ namespace Domain\Terminals\Models;
 
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Actors\Models;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
@@ -432,8 +431,6 @@ final class Machine extends RootModel
         if (strtolower($name) === 'any') {
             throw MachineRefused::nameTaken();
         }
-
-        Models\Actor::query()->whereKey($this->actor_id)->lockForUpdate()->value('id');
 
         if (self::query()->forActorId($this->actor_id)->where('name', $name)->exists()) {
             throw MachineRefused::nameTaken();

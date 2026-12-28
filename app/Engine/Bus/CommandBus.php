@@ -5,14 +5,13 @@ declare(strict_types=1);
 namespace App\Engine\Bus;
 
 use App\Engine\Bus\Attributes\Atomic;
-use App\Engine\Bus\Attributes\SerializedBy;
+use App\Engine\Bus\Attributes\ChangesOwnRows;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\CommandMiddleware;
 use App\Engine\Bus\Contracts\RecoverableMessage;
 use App\Engine\Bus\Exceptions\NestedCommandRefused;
 use App\Engine\Domains\DomainModel;
 use App\Engine\Domains\DomainRegistry;
-use App\Engine\Domains\TransactionLock;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -23,8 +22,11 @@ use Illuminate\Contracts\Container\Container;
 use Illuminate\Contracts\Events;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Database\ConnectionInterface;
+use Illuminate\Database\DeadlockException;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Pipeline\Pipeline;
 use Override;
+use PDOException;
 use Throwable;
 
 /**
@@ -33,6 +35,20 @@ use Throwable;
  */
 final class CommandBus implements Contracts\CommandBus
 {
+    /**
+     * How often a command is done at most, when others keep changing what it read.
+     */
+    private const int ATTEMPTS = 10;
+
+    /**
+     * The code of a failure after which Laravel does a transaction again.
+     */
+    private const int DONE_AGAIN_CODE = 40001;
+
+    private const string AGAINST_ROWS_READ = 'set transaction isolation level serializable';
+
+    private const string AGAINST_ROWS_CHANGED = 'set transaction isolation level repeatable read';
+
     /**
      * The command that runs now; none between commands.
      *
@@ -184,32 +200,92 @@ final class CommandBus implements Contracts\CommandBus
     {
         $this->running = new Some($command);
 
-        $this->messages->open();
-
         try {
-            return $this->database->transaction(function () use ($command): array {
-                $result = $this->sendThroughMiddleware($command);
-
-                return [$result, $this->outbox->keep($this->messages->pending())];
-            });
+            return $this->database->transaction(fn (): array => $this->attempt($command), self::ATTEMPTS);
         } catch (Throwable $failure) {
             $this->messages->clear();
 
-            throw $failure;
+            throw self::causeOf($failure);
         } finally {
             $this->running = new None();
         }
     }
 
     /**
-     * Passes the command through the middleware to its handler, after taking its lock when it runs one at a time.
+     * Runs the command once in the transaction that is open, from the beginning: what an earlier try collected goes.
+     *
+     * @param  Command<*>  $command
+     * @return array{mixed, array<int, string>}
+     */
+    private function attempt(Command $command): array
+    {
+        if ($this->database->transactionLevel() === 1) {
+            // Nothing is locked before it is written. Two commands that change what the other read cannot both commit:
+            // the database refuses one of them as it writes, and that one is done again.
+            $this->database->statement($this->isolationOf($command));
+        }
+
+        $this->messages->clear();
+
+        $this->messages->open();
+
+        try {
+            $result = $this->sendThroughMiddleware($command);
+        } catch (PDOException $failure) {
+            if (self::isMetByAnother($failure)) {
+                throw new DeadlockException($failure->getMessage(), self::DONE_AGAIN_CODE, $failure);
+            }
+
+            throw $failure;
+        }
+
+        return [$result, $this->outbox->keep($this->messages->pending())];
+    }
+
+    /**
+     * The statement that says what the database holds the command against: every row it read, or only those it changes.
+     *
+     * @param  Command<*>  $command
+     * @return string
+     */
+    private function isolationOf(Command $command): string
+    {
+        if ($this->reflectors->make($command)->hasAttribute(ChangesOwnRows::class)) {
+            return self::AGAINST_ROWS_CHANGED;
+        }
+
+        return self::AGAINST_ROWS_READ;
+    }
+
+    /**
+     * Whether the command failed on what another did meanwhile: it changed what this one read, or added the same row,
+     * such as a message with that number.
+     */
+    private static function isMetByAnother(PDOException $failure): bool
+    {
+        $cause = self::causeOf($failure);
+
+        return $cause instanceof UniqueConstraintViolationException
+            || (int) $cause->getCode() === self::DONE_AGAIN_CODE;
+    }
+
+    /**
+     * The failure itself, out of those Laravel wraps around it in a transaction inside another.
+     */
+    private static function causeOf(Throwable $failure): Throwable
+    {
+        while ($failure instanceof DeadlockException && $failure->getPrevious() !== null) {
+            $failure = $failure->getPrevious();
+        }
+
+        return $failure;
+    }
+
+    /**
+     * Passes the command through the middleware to its handler.
      */
     private function sendThroughMiddleware(Command $command): mixed
     {
-        foreach ($this->reflectors->make($command)->inheritedAttributes(SerializedBy::class) as $serialized) {
-            TransactionLock::named($this->database, $serialized->subject)->acquire();
-        }
-
         $handler = $this->handlers->handlerOf($command::class);
         $call = new CommandCall($command, $handler);
 

@@ -26,7 +26,7 @@ final readonly class DeleteStorageLocksHandler extends CommandHandler
      */
     public function handle(DeleteStorageLocksCommand $command, Actor $actor): array
     {
-        $projects = Project::query()->lockedByActor($command->actorId)->lockForUpdate()->get();
+        $projects = Project::query()->lockedByActor($command->actorId)->get();
 
         if ($this->work->isWorking($command->actorId)) {
             return [];

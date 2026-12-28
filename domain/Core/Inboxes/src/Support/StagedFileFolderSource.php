@@ -10,7 +10,7 @@ use Domain\Core\Inboxes\Models\Upload;
 use Override;
 
 /**
- * The folders of the sent files that were written before their chat was locked.
+ * The folders of the sent files that were written before their command ran.
  */
 final readonly class StagedFileFolderSource implements TemporaryFolderSource
 {

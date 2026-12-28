@@ -6,7 +6,6 @@ namespace Domain\Integrations\Models;
 
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Actors\Models;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
@@ -132,9 +131,6 @@ final class IntegrationProposal extends RootModel implements ActionableRecord, P
      */
     public static function create(Actor $agent, NewProposal $new): self
     {
-        // Two proposals of one agent at once wait for each other on the agent's row, so only one is left waiting.
-        Models\Actor::query()->whereKey($agent->actorId())->lockForUpdate()->value('id');
-
         foreach (self::query()->forActor($agent)->waiting()->get() as $waiting) {
             $waiting->makePlaceFor($new);
         }

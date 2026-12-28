@@ -20,14 +20,11 @@ use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Models\DriverRunHookCall;
 use App\Engine\Shell\Models\Process;
 use App\Engine\States\Enums\HookType;
-use Closure;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
-use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Database\Events\TransactionCommitted;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
-use PHPUnit\Framework\Attributes\TestWith;
 use RuntimeException;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
@@ -65,10 +62,13 @@ final class ReceiveHookCallTest extends EngineTestCase
         $this->actor();
 
         $actorId = $this->agentActor()->actorId();
+
         $run = $this->dispatch(
             new CreateDriverRunCommand($actorId, 'chat', DriverRun::hashOf('a-token'), StreamJsonDriver::class),
         );
+
         $call = HookCall::ofHookType(HookType::PromptSubmitted);
+
         $receive = static fn (string $key): ReceiveHookCallCommand => new ReceiveHookCallCommand(
             $run->id,
             $call,
@@ -77,6 +77,7 @@ final class ReceiveHookCallTest extends EngineTestCase
 
         try {
             $this->dispatch($receive(str_repeat('too long', 20)));
+
             $this->fail('A call whose answer cannot be kept went through.');
         } catch (QueryException) {
             $this->assertDatabaseCount('driver_run_hook_calls', 0);
@@ -100,6 +101,7 @@ final class ReceiveHookCallTest extends EngineTestCase
         Event::listen(TransactionCommitted::class, static function () use (&$steps): void {
             $steps[] = 'committed';
         });
+
         DriverRunHookCall::creating(static function () use (&$steps): void {
             $steps[] = 'recording with '.DB::table('hook_receipts')->count().' kept';
         });
@@ -151,6 +153,7 @@ final class ReceiveHookCallTest extends EngineTestCase
         $this->assertSame(['PreToolUse one'], $this->recordedCalls($runId));
 
         $this->travel(2)->minutes();
+
         $this->app->call($this->app->make(LeftMessageSender::class)(...));
 
         $this->assertDatabaseCount('driver_run_hook_calls', 1);
@@ -158,32 +161,12 @@ final class ReceiveHookCallTest extends EngineTestCase
         $this->assertDatabaseCount('bus_outbox', 0);
     }
 
-    /**
-     * Eight calls side by side each wait for this work of the seven before them, the card for the next tool
-     * included.
-     */
-    #[TestWith([HookType::ToolRequested, 15])]
-    #[TestWith([HookType::ToolFinished, 15])]
-    public function test_the_other_calls_of_the_agent_wait_for_few_queries_and_at_most_one_read_of_it(
-        HookType $type,
-        int $most,
-    ): void {
-        $runId = $this->startRun();
-
-        $this->receiveShell($runId, 'first', $type);
-
-        $queries = $this->queriesUnderLock(fn (): HookResponse => $this->receiveShell($runId, 'second', $type));
-        $agentReads = array_filter($queries, static fn (string $sql): bool => str_contains($sql, 'select * from "agents"'));
-
-        $this->assertLessThanOrEqual($most, count($queries), implode("\n", $queries));
-        $this->assertLessThanOrEqual(1, count($agentReads), implode("\n", $agentReads));
-    }
-
     public function test_an_answer_no_hook_asks_for_any_more_is_let_go_after_an_hour(): void
     {
         $this->actor();
 
         $actorId = $this->agentActor()->actorId();
+
         $run = $this->dispatch(
             new CreateDriverRunCommand($actorId, 'chat', DriverRun::hashOf('a-token'), StreamJsonDriver::class),
         );
@@ -268,33 +251,5 @@ final class ReceiveHookCallTest extends EngineTestCase
             ->map(static fn (DriverRunHookCall $call): string => "{$call->event} {$call->detail->getOrElse('')}")
             ->values()
             ->all();
-    }
-
-    /**
-     * The queries a call makes from the lock of its agent to the commit that frees it.
-     *
-     * @param  Closure(): HookResponse  $receive
-     * @return list<string>
-     */
-    private function queriesUnderLock(Closure $receive): array
-    {
-        $queries = [];
-        $isLocked = false;
-        $isCommitted = false;
-
-        Event::listen(QueryExecuted::class, static function (QueryExecuted $query) use (&$queries, &$isLocked, &$isCommitted): void {
-            if ($isLocked && ! $isCommitted) {
-                $queries[] = $query->sql;
-            }
-
-            $isLocked = $isLocked || str_contains($query->sql, 'advisory_xact_lock');
-        });
-        Event::listen(TransactionCommitted::class, static function () use (&$isCommitted, &$isLocked): void {
-            $isCommitted = $isCommitted || $isLocked;
-        });
-
-        $receive();
-
-        return $queries;
     }
 }

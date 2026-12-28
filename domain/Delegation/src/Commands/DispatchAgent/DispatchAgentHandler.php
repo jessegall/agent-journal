@@ -341,7 +341,7 @@ final readonly class DispatchAgentHandler extends CommandHandler
     }
 
     /**
-     * The run of the origin, locked, while it has not ended and nobody requested it to stop.
+     * The run of the origin, while it has not ended and nobody requested it to stop.
      *
      * @param  RunOrigin  $origin
      * @return Option<DriverRunContract>
@@ -350,6 +350,6 @@ final readonly class DispatchAgentHandler extends CommandHandler
     {
         $filters = DriverRunFilters::ofOrigin($origin)->open()->unstopped();
 
-        return $this->runs->findFirst($filters->withMachineRun()->locked());
+        return $this->runs->findFirst($filters->withMachineRun());
     }
 }

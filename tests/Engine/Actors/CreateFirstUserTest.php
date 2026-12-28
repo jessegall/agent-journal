@@ -6,8 +6,6 @@ namespace Tests\Engine\Actors;
 
 use App\Engine\Actors\Commands\CreateFirstUser\CreateFirstUserCommand;
 use App\Engine\Actors\Exceptions\SetupClosed;
-use App\Engine\Bus\Attributes\SerializedBy;
-use App\Engine\Reflection\Reflector;
 use App\Events\UserCreated;
 use App\Models\User;
 use Tests\Support\Attributes\TestSubject;
@@ -39,7 +37,6 @@ final class CreateFirstUserTest extends EngineTestCase
     {
         $this->dispatch(new CreateFirstUserCommand('Ada', 'Lovelace', 'ada@example.com', 'secret-words'));
 
-        $this->assertTrue(Reflector::of(CreateFirstUserCommand::class)->hasAttribute(SerializedBy::class));
         $this->expectException(SetupClosed::class);
 
         $this->dispatch(new CreateFirstUserCommand('Grace', 'Hopper', 'grace@example.com', 'secret-words'));

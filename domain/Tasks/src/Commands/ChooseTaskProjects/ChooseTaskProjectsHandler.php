@@ -93,6 +93,6 @@ final readonly class ChooseTaskProjectsHandler extends CommandHandler
      */
     private static function undecidedOf(array $taskIds): Collection
     {
-        return Task::query()->whereKey($taskIds)->ofUnknownProject()->lowestNumberFirst()->lockForUpdate()->get();
+        return Task::query()->whereKey($taskIds)->ofUnknownProject()->lowestNumberFirst()->get();
     }
 }

@@ -534,14 +534,14 @@ final class DriverRunHookCall extends ChildModel implements Prunable
     }
 
     /**
-     * Limits the calls to those of runs that ended.
+     * Limits the calls to those of runs that ended: all but those of the few that go on, so no call looks up its run.
      *
      * @param  Builder<self>  $query
      */
     #[Scope]
     protected function forEndedRuns(Builder $query): void
     {
-        $query->whereExists(self::endedRunOfCall(...));
+        $query->whereNotIn('driver_run_id', DriverRun::query()->notEnded()->select('id'));
     }
 
     /**

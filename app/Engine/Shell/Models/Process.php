@@ -494,7 +494,7 @@ final class Process extends RootModel implements
      */
     public static function prune(array $ids): array
     {
-        $endedIds = self::query()->ended()->whereKey($ids)->lockForUpdate()->pluck('id')->values()->all();
+        $endedIds = self::query()->ended()->whereKey($ids)->pluck('id')->values()->all();
 
         self::query()->whereKey($endedIds)->delete();
 

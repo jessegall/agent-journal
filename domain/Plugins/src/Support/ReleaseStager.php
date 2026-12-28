@@ -74,13 +74,13 @@ final readonly class ReleaseStager
         $package = $staged->package;
 
         foreach ($update as $checked) {
-            $plugin = Plugin::query()->whereKey($checked->pluginId)->lockForUpdate()->option()
+            $plugin = Plugin::query()->whereKey($checked->pluginId)->option()
                 ->getOrThrow(PluginRefused::revisionMoved());
 
             return $plugin->stageUpdate($checked, $staged, $digest);
         }
 
-        $plugin = Plugin::query()->where('key', $package->manifest->key)->lockForUpdate()->first()
+        $plugin = Plugin::query()->where('key', $package->manifest->key)->first()
             ?? Plugin::install($actor, $package->manifest->key, $source->origin());
 
         return $plugin->stage($source, $package->manifest, $digest);

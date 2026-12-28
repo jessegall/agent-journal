@@ -25,9 +25,9 @@ final readonly class TransactionSqlScan extends CodeValidator
     private const string WORDS = '/\b(SET\s+TRANSACTION|SET\s+LOCAL|lock_timeout|statement_timeout|transaction_isolation|pg_advisory\w*|pg_try_advisory\w*)\b/i';
 
     /**
-     * The lock by name a connection holds until it releases it, and the one a transaction holds until it commits.
+     * The lock by name a connection holds until it releases it, and the bus, which has each command run on its own.
      */
-    private const array LOCK_FILES = ['app/Engine/Domains/ConnectionLock.php', 'app/Engine/Domains/TransactionLock.php'];
+    private const array LOCK_FILES = ['app/Engine/Domains/ConnectionLock.php', 'app/Engine/Bus/CommandBus.php'];
 
     // ----------[ Rule ]----------
 

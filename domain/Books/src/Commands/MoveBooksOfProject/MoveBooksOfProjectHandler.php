@@ -17,7 +17,7 @@ final readonly class MoveBooksOfProjectHandler extends CommandHandler
      */
     public function handle(MoveBooksOfProjectCommand $command, ProjectContract $destination): void
     {
-        $books = Book::query()->forProject($command->projectId)->newestNumberFirst()->lockForUpdate()->get();
+        $books = Book::query()->forProject($command->projectId)->newestNumberFirst()->get();
 
         foreach ($books as $book) {
             $book->assignProject($destination);

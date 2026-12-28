@@ -23,12 +23,6 @@ final readonly class AgentActivityFeed
     private const int RECENT_LIMIT = 20;
 
     /**
-     * How long one activity may hold, and wait for, the run's list, in seconds; the commands of one pipeline start
-     * together.
-     */
-    private const int LOCK_SECONDS_LIMIT = 5;
-
-    /**
      * How long a run's latest activities are kept, in seconds.
      */
     private const int KEPT_SECONDS_LIMIT = 3600;
@@ -44,9 +38,17 @@ final readonly class AgentActivityFeed
      */
     public function add(RunOrigin $origin, ChatAgentActivityData $activity): void
     {
-        $lock = $this->cache->lock(self::keyOf($origin).':lock', self::LOCK_SECONDS_LIMIT);
+        $count = self::countKeyOf($origin);
 
-        $recent = $lock->block(self::LOCK_SECONDS_LIMIT, fn (): array => $this->append($origin, $activity));
+        // Each activity gets a number of its own, so the commands of one pipeline, which start together, never replace
+        // one another.
+        $this->cache->add($count, 0, self::KEPT_SECONDS_LIMIT);
+
+        $number = (int) $this->cache->increment($count);
+
+        $this->cache->put(self::keyOf($origin, $number), $activity->toArray(), self::KEPT_SECONDS_LIMIT);
+
+        $recent = $this->recentOf($origin);
 
         foreach (InboxSubject::inboxIdOf($origin->subject) as $inboxId) {
             $this->announce($inboxId, $origin->actorId, $recent);
@@ -61,12 +63,23 @@ final readonly class AgentActivityFeed
      */
     public function recentOf(RunOrigin $origin): array
     {
-        /**
-         * @var list<array{key: string, actorId: string, title: string, subject: string|null}> $kept
-         */
-        $kept = $this->cache->get(self::keyOf($origin), []);
+        $newest = (int) $this->cache->get(self::countKeyOf($origin), 0);
 
-        return array_values(ChatAgentActivityData::collect($kept));
+        if ($newest === 0) {
+            return [];
+        }
+
+        $keys = array_map(
+            self::keyOf($origin, ?),
+            range(max(1, $newest - self::RECENT_LIMIT + 1), $newest),
+        );
+
+        /**
+         * @var array<string, array{key: string, actorId: string, title: string, subject: string|null}|null> $kept
+         */
+        $kept = $this->cache->many($keys);
+
+        return array_values(ChatAgentActivityData::collect(array_values(array_filter($kept))));
     }
 
     /**
@@ -74,24 +87,7 @@ final readonly class AgentActivityFeed
      */
     public function clear(RunOrigin $origin): void
     {
-        $this->cache->forget(self::keyOf($origin));
-    }
-
-    /**
-     * Adds an activity to the run's kept latest ones, for a caller that holds the run's lock, and gives those.
-     *
-     * @param  RunOrigin  $origin
-     * @param  ChatAgentActivityData  $activity
-     * @return list<ChatAgentActivityData>
-     */
-    private function append(RunOrigin $origin, ChatAgentActivityData $activity): array
-    {
-        $recent = array_slice([...$this->recentOf($origin), $activity], -self::RECENT_LIMIT);
-        $stored = array_map(self::arrayOf(...), $recent);
-
-        $this->cache->put(self::keyOf($origin), $stored, self::KEPT_SECONDS_LIMIT);
-
-        return $recent;
+        $this->cache->forget(self::countKeyOf($origin));
     }
 
     /**
@@ -109,21 +105,18 @@ final readonly class AgentActivityFeed
     }
 
     /**
-     * An activity as the cache keeps it: plain values, since the cache restores no objects.
-     *
-     * @param  ChatAgentActivityData  $activity
-     * @return array<string, mixed>
+     * The cache key of how many activities the run had.
      */
-    private static function arrayOf(ChatAgentActivityData $activity): array
+    private static function countKeyOf(RunOrigin $origin): string
     {
-        return $activity->toArray();
+        return "activity:v3:{$origin->subject}:{$origin->actorId}:{$origin->runId}";
     }
 
     /**
-     * The cache key of a run's latest activities, the same for adding, reading, locking and clearing them.
+     * The cache key of one activity of the run, by its number.
      */
-    private static function keyOf(RunOrigin $origin): string
+    private static function keyOf(RunOrigin $origin, int $number): string
     {
-        return "activity:v2:{$origin->subject}:{$origin->actorId}:{$origin->runId}";
+        return self::countKeyOf($origin).":{$number}";
     }
 }

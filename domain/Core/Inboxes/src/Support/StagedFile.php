@@ -9,13 +9,13 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Str;
 
 /**
- * A sent file already written to the uploads disk, in a folder of its own, before its chat is locked; the upload
+ * A sent file already written to the uploads disk, in a folder of its own, before the command runs; the upload
  * moves it into place.
  */
 final readonly class StagedFile
 {
     /**
-     * The folder of the uploads disk that holds the files written before their chat was locked.
+     * The folder of the uploads disk that holds the files written before their command ran.
      */
     public const string FOLDER = 'staging';
 

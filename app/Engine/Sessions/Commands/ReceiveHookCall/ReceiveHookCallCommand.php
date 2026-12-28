@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Sessions\Commands\ReceiveHookCall;
 
 use App\Engine\Bus\Attributes\Atomic;
+use App\Engine\Bus\Attributes\ChangesOwnRows;
 use App\Engine\Bus\Attributes\InternalCommand;
 use App\Engine\Bus\Command;
 use App\Engine\Drivers\HookCall;
@@ -20,6 +21,7 @@ use App\Engine\Sessions\Dto\HookRequest;
  * @extends Command<HookResponse>
  */
 #[Atomic]
+#[ChangesOwnRows]
 #[InternalCommand]
 final readonly class ReceiveHookCallCommand extends Command
 {

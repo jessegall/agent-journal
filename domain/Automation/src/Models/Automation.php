@@ -13,7 +13,6 @@ use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Contracts\ApiRecordProvider;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\RootModel;
-use App\Engine\Domains\TransactionLock;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -272,9 +271,6 @@ final class Automation extends RootModel implements ApiRecordProvider
     ): self {
         foreach ($data->requestKey as $key) {
             $actorId = $actor->actorId();
-            $lock = "automation-create:{$actorId}:{$data->place}:{$key}";
-
-            TransactionLock::named(self::query()->getConnection(), $lock)->acquire();
 
             $stored = self::query()->forActorId($actorId)
                 ->where('place', $data->place)
@@ -771,6 +767,7 @@ final class Automation extends RootModel implements ApiRecordProvider
         $run->cancel();
 
         $this->raiseEndOf($run);
+
         $this->keepNewestRuns($kept);
     }
 

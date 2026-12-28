@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Sessions;
 
+use App\Engine\Sessions\Dto\WorkerShare;
 use App\Engine\Shell\Exceptions\HookProgramAway;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Contracts\Foundation\Application;
@@ -24,11 +25,12 @@ final readonly class HookEventWorker
     ) {}
 
     /**
-     * Handles the hooks of the first actor no other worker has, and returns how many there were.
+     * Handles the hooks of the first actor of the share that no other worker has, and returns how many there were. Another
+     * has one only while the workers are renewed, when an old and a new one work beside each other.
      */
-    public function handleNext(): int
+    public function handleNext(WorkerShare $share = new WorkerShare()): int
     {
-        foreach ($this->events->waitingActorIds() as $actorId) {
+        foreach ($this->events->waitingActorIds($share) as $actorId) {
             $handled = $this->handleAlone($actorId);
 
             if ($handled > 0) {
@@ -40,11 +42,11 @@ final readonly class HookEventWorker
     }
 
     /**
-     * Sleeps until a hook is reported, or for a second.
+     * Sleeps until a hook of the share is reported, or for a second.
      */
-    public function sleep(): void
+    public function sleep(WorkerShare $share = new WorkerShare()): void
     {
-        $this->signal->wait();
+        $this->signal->wait($share);
     }
 
     /**

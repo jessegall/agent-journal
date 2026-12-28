@@ -38,7 +38,7 @@ final readonly class ReturnTasksHandler extends CommandHandler
         }
 
         $parent = $this->actors->actorOf($command->parentActorId);
-        $tasks = Task::query()->heldBy($command->childId)->notEnded()->lowestNumberFirst()->lockForUpdate()->get();
+        $tasks = Task::query()->heldBy($command->childId)->notEnded()->lowestNumberFirst()->get();
 
         foreach ($tasks as $task) {
             yield from $this->handOver($task, new Some($parent));

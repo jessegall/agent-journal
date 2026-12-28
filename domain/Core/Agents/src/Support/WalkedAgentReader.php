@@ -15,8 +15,8 @@ use Domain\Core\Agents\Models\AgentAssignment;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
- * Reads an agent and its open run once for all states of one walk, under the lock of its stack. The next walk reads it again, as its
- * driver, account and parent can change, and what it may do depends on them.
+ * Reads an agent and its open run once for all states of one walk. The next walk reads it again, as its driver, account
+ * and parent can change, and what it may do depends on them.
  */
 #[Scoped]
 final class WalkedAgentReader

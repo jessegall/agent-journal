@@ -13,7 +13,6 @@ use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\Contracts\AddressedRecord;
 use App\Engine\Domains\Contracts\ApiRecordProvider;
 use App\Engine\Domains\RootModel;
-use App\Engine\Domains\TransactionLock;
 use App\Engine\Installers\Dto\InstallerCode;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
@@ -243,16 +242,6 @@ final class Project extends RootModel implements
      * The relations that say how the project is connected: the folder it is linked to and its newest copy.
      */
     public const array CONNECTION = ['link', 'newestVolumeStorage'];
-
-    /**
-     * The lock every project takes, one at a time, to reserve capacity on the installation's disk.
-     */
-    public const string DISK_CAPACITY_LOCK = 'projects-disk-capacity';
-
-    /**
-     * The name of the lock under which a project chooses its letters.
-     */
-    private const string LETTERS_LOCK = 'project-letters';
 
     protected const string WORDS_COLUMN = 'name';
 
@@ -1907,8 +1896,6 @@ final class Project extends RootModel implements
      */
     private static function assertCapacityFor(VolumeRoom $room): void
     {
-        self::holdDiskCapacity();
-
         $kept = (int) self::query()->withSum('runningOperations', 'reserved_bytes')
             ->get()
             ->sum('running_operations_sum_reserved_bytes');
@@ -2008,25 +1995,13 @@ final class Project extends RootModel implements
     }
 
     /**
-     * The letters of all other projects, read while no other project chooses its own.
+     * The letters of all other projects.
      *
      * @return list<string>
      */
     private function takenLetters(): array
     {
-        TransactionLock::named(self::query()->getConnection(), self::LETTERS_LOCK)->acquire();
-
         return self::query()->whereKeyNot($this->id)->pluck('short_name')->values()->all();
-    }
-
-    /**
-     * Waits until no other project reserves disk capacity, and keeps that turn until this command's work is written down.
-     */
-    private static function holdDiskCapacity(): void
-    {
-        $database = self::query()->getConnection();
-
-        TransactionLock::named($database, self::DISK_CAPACITY_LOCK)->acquire();
     }
 
     /**

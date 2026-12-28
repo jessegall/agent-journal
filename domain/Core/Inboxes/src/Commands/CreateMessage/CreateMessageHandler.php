@@ -48,7 +48,7 @@ final readonly class CreateMessageHandler extends CommandHandler
         Option $repliesToMessage = new None(),
     ): Generator {
         foreach ($command->sendKey as $key) {
-            $sent = $inbox->messages()->sentAs($actor->actorId(), $key)->lockForUpdate()->option();
+            $sent = $inbox->messages()->sentAs($actor->actorId(), $key)->option();
 
             foreach ($sent as $message) {
                 $text = UpdateMessageData::new($data->body);

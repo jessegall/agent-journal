@@ -16,19 +16,21 @@ use App\Engine\States\Models\ActorFrame;
 use App\Engine\States\Models\ToolCard;
 
 /**
- * Gives hook calls to the states of an actor without its lock, for calls that change nothing, as most reads do not.
+ * Gives hook calls to the states of an actor and saves its counts alone, for calls that change nothing else, as most
+ * do.
  */
 final readonly class QuietWalk
 {
     public function __construct(
-        private PreparedStates $prepared,
+        private StateTypeRegistry $types,
+        private StackMemory $memory,
         private StateBuilder $builder,
         private StackWalk $walk,
         private KnownFrameReader $knownFrames,
     ) {}
 
     /**
-     * What the states answer to each call; none when a call changes something, which then has to happen under the lock.
+     * What the states answer to each call; none when a call changes something, and the whole stack has to be saved.
      *
      * @param  Actor  $actor
      * @param  list<HookCall>  $calls
@@ -50,6 +52,8 @@ final readonly class QuietWalk
         }
 
         $states->map($this->saveCounts(...));
+
+        $this->memory->forget($actor->actorId());
 
         return new Some($results);
     }
@@ -110,7 +114,7 @@ final readonly class QuietWalk
     private function missesRoot(Actor $actor, KnownStack $stack): bool
     {
         $held = array_map(static fn (ActorFrame $frame): string => $frame->type, $stack->frames);
-        $roots = array_map(StateTypeRegistry::nameOfClass(...), $this->prepared->rootsOf($actor));
+        $roots = array_map(StateTypeRegistry::nameOfClass(...), $this->types->rootsOf($actor));
 
         return array_diff($roots, $held) !== [];
     }

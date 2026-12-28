@@ -4,12 +4,10 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Commands\CreateBackgroundProcess;
 
-use App\Engine\Bus\Attributes\SerializedBy;
 use App\Engine\Bus\Command;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
 use App\Engine\Shell\Data\CreateBackgroundProcessData;
-use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\Resources\ProcessResource;
 
 /**
@@ -17,7 +15,6 @@ use App\Engine\Shell\Resources\ProcessResource;
  *
  * @extends Command<ProcessResource>
  */
-#[SerializedBy(Process::class)]
 final readonly class CreateBackgroundProcessCommand extends Command implements AuthenticatedCommand
 {
     use HasAuthenticatedActor;

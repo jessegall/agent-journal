@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace App\Engine\Data\Contracts;
 
 /**
- * Data whose slow part, such as writing a file, is done before its command takes its locks.
+ * Data whose slow part, such as writing a file, is done once, before its command runs.
  */
-interface StagedBeforeLock
+interface StagedData
 {
     /**
-     * Does the slow part now, before the command reads and locks its records.
+     * Does the slow part now, before the command reads its records.
      */
     public function stage(): void;
 

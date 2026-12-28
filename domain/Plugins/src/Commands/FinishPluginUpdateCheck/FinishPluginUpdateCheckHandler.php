@@ -11,7 +11,7 @@ use App\Engine\Options\Option;
 use Domain\Plugins\Models\Plugin;
 
 /**
- * Records the latest update result while holding the plugin's lock.
+ * Records the latest update result.
  */
 #[Handles(FinishPluginUpdateCheckCommand::class)]
 final readonly class FinishPluginUpdateCheckHandler extends CommandHandler

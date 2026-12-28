@@ -6,6 +6,7 @@ namespace App\Engine\States;
 
 use App\Engine\Bus\AtomicCommandBatch;
 use App\Engine\Bus\Contracts\BusMessage;
+use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Options\None;
@@ -105,11 +106,14 @@ final class WalkResult
      */
     private Option $statesLeft;
 
-    public function __construct()
+    /**
+     * @param  HookDecision  $given  what the call was answered with before; neutral for one that waits for its answer
+     */
+    public function __construct(HookDecision $given = HookDecision::Neutral)
     {
         $this->statesLeft = new None();
         $this->shellCommand = None::create();
-        $this->combined = new CombinedResponse();
+        $this->combined = new CombinedResponse($given);
     }
 
     /**

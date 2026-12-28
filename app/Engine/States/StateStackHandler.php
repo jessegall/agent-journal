@@ -33,8 +33,6 @@ abstract readonly class StateStackHandler extends CommandHandler
         protected StateBuilder $builder,
         protected StackWalk $walk,
         protected KnownFrameReader $knownFrames,
-        private StackLock $lock,
-        private PreparedStates $prepared,
         private ToolCardReader $cards,
         protected QuietWalk $quiet,
     ) {}
@@ -77,8 +75,6 @@ abstract readonly class StateStackHandler extends CommandHandler
      */
     protected function walkStack(Actor $actor, string|HookType $handler, object $input): Generator
     {
-        $this->lock->acquire($actor);
-
         return yield from $this->walkKnownStack($actor, $this->knownFrames->stackOf($actor), $handler, $input);
     }
 
@@ -87,7 +83,7 @@ abstract readonly class StateStackHandler extends CommandHandler
      * something that can change it.
      *
      * @param  Actor  $actor
-     * @param  KnownStack  $stack  read under the actor's lock
+     * @param  KnownStack  $stack  as it was read
      * @param  string|HookType  $handler
      * @param  object  $input
      * @return Generator<int, BusMessage|AtomicCommandBatch, mixed, WalkResult>
@@ -123,7 +119,7 @@ abstract readonly class StateStackHandler extends CommandHandler
      * the stack is read again only after a call that can have changed it.
      *
      * @param  Actor  $actor
-     * @param  KnownStack  $stack  read under the actor's lock
+     * @param  KnownStack  $stack  as it was read
      * @param  list<HookCall>  $calls
      * @return Generator<int, BusMessage|AtomicCommandBatch, mixed, list<WalkResult>>
      */
@@ -236,8 +232,6 @@ abstract readonly class StateStackHandler extends CommandHandler
      */
     protected function push(Actor $actor, ActorState $state): Generator
     {
-        $this->lock->acquire($actor);
-
         yield from $this->pushFrom($actor, $state);
     }
 
@@ -250,13 +244,11 @@ abstract readonly class StateStackHandler extends CommandHandler
      */
     protected function pushMissingRootStates(Actor $actor): Generator
     {
-        $this->lock->acquire($actor);
-
         $stack = $this->knownFrames->stackOf($actor);
         $held = array_map(static fn (ActorFrame $frame): string => $frame->type, $stack->frames);
         $pushedAny = false;
 
-        foreach (array_reverse($this->prepared->rootsOf($actor)) as $class) {
+        foreach (array_reverse($this->types->rootsOf($actor)) as $class) {
             if (in_array(StateTypeRegistry::nameOfClass($class), $held, true)) {
                 continue;
             }

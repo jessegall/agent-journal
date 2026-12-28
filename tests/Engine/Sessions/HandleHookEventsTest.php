@@ -37,6 +37,11 @@ final class HandleHookEventsTest extends EngineTestCase
     private const string TOOL_LINES = 'engine.tool_lines';
 
     /**
+     * The queries one hook costs at most, with the shell commands it records and all it shows. It only goes down.
+     */
+    private const int MOST_QUERIES = 36;
+
+    /**
      * How many hooks of work a run gets: enough for a shell command, a tool of the journal and a file read.
      */
     private const int WORK_HOOKS = 11;
@@ -111,7 +116,7 @@ final class HandleHookEventsTest extends EngineTestCase
         $this->assertDatabaseEmpty('hook_events');
     }
 
-    public function test_the_tools_of_an_agent_at_work_never_lock_its_stack_and_are_counted_all_the_same(): void
+    public function test_the_tools_of_an_agent_at_work_are_counted_and_cost_few_queries(): void
     {
         [$run] = $this->openRuns();
         $agent = new PlayedAgent($run->id, 7);
@@ -121,16 +126,17 @@ final class HandleHookEventsTest extends EngineTestCase
         }
 
         $this->endOpening($run);
+
         $this->receive($run, $agent->nextHook());
 
         $finished = 0;
         $before = $this->toolUsesOf($run);
-        $locks = [];
+        $tables = [];
 
-        DB::listen(static function (QueryExecuted $query) use (&$locks): void {
-            if (str_contains($query->sql, 'advisory')) {
-                $locks[] = $query->bindings[0];
-            }
+        DB::listen(static function (QueryExecuted $query) use (&$tables): void {
+            preg_match('/(?:from|into|update) "(\w+)"/', $query->sql, $table);
+
+            $tables[] = $table[1] ?? $query->sql;
         });
 
         $hooks = array_map(static fn (): array => $agent->nextHook(), range(1, self::WORK_HOOKS));
@@ -142,10 +148,17 @@ final class HandleHookEventsTest extends EngineTestCase
             $finished += (int) ($payload['hook_event_name'] === HookType::ToolFinished->value);
 
             $this->add($run, $payload, HookResponse::neutral());
+
             $this->dispatch(new HandleHookEventsCommand($run->actor_id));
         }
 
-        $this->assertNotContains("actor-stack:{$run->actor_id}", $locks);
+        $asked = array_count_values($tables);
+        $perHook = intdiv(count($tables), count($ofOwnTools));
+
+        arsort($asked);
+
+        $this->assertLessThanOrEqual(self::MOST_QUERIES, $perHook, json_encode($asked, JSON_PRETTY_PRINT));
+        $this->assertArrayNotHasKey('profiles', $asked);
         $this->assertSame($before + $finished, $this->toolUsesOf($run));
     }
 
@@ -168,6 +181,7 @@ final class HandleHookEventsTest extends EngineTestCase
     private function endOpening(DriverRun $run): void
     {
         ActorFrame::query()->forActor($run->actor_id)->forTypes(['agents.read_overview', 'skills.read'])->delete();
+
         ToolCard::markStale(new Some($run->actor_id));
     }
 

@@ -22,7 +22,6 @@ final readonly class UpdateStaleActorPresencesHandler extends CommandHandler
 
         $stale = ActorPresence::query()->onlineWithoutSignSince($since)
             ->exceptActors($command->workingActorIds)
-            ->lockForUpdate()
             ->get();
 
         foreach ($stale as $presence) {

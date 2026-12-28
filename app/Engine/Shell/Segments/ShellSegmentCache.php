@@ -4,15 +4,12 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Segments;
 
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Options\Some;
 use App\Engine\Shell\Contracts;
 use App\Engine\Shell\Lines\Data\WrappedSegmentData;
 use App\Engine\Shell\Segments\Dto\ShellCallProgress;
 use App\Engine\Shell\Segments\Dto\ShellSegmentTime;
 use Carbon\CarbonInterface;
-use Closure;
 use Illuminate\Cache\CacheManager;
 use Illuminate\Support\Arr;
 use Override;
@@ -39,11 +36,6 @@ final readonly class ShellSegmentCache implements Contracts\ShellSegmentReader, 
      * The most segments kept per actor for telling whether one of them still runs.
      */
     private const int ACTOR_SEGMENTS_LIMIT = 50;
-
-    /**
-     * How long one change of a segment waits for another, in seconds.
-     */
-    private const int LOCK_SECONDS_LIMIT = 5;
 
     public function __construct(private CacheManager $cache) {}
 
@@ -102,7 +94,7 @@ final readonly class ShellSegmentCache implements Contracts\ShellSegmentReader, 
 
         $this->register($actorId, $processId, [$segment]);
 
-        $this->change($processId, ['tokenHash' => self::hashOf($token)]);
+        $this->cache->put(self::tokenKey($processId), self::hashOf($token), self::KEPT_SECONDS_LIMIT);
     }
 
     /**
@@ -110,9 +102,7 @@ final readonly class ShellSegmentCache implements Contracts\ShellSegmentReader, 
      */
     public function acceptsToken(string $segmentId, string $token): bool
     {
-        $record = $this->cache->get($this->segmentKey($segmentId));
-
-        $kept = Option::fromValue($record['tokenHash'] ?? null);
+        $kept = Option::fromValue($this->cache->get(self::tokenKey($segmentId)));
 
         return $kept->filter(static fn (string $hash): bool => hash_equals($hash, self::hashOf($token)))->isDefined();
     }
@@ -158,18 +148,20 @@ final readonly class ShellSegmentCache implements Contracts\ShellSegmentReader, 
      */
     public function start(string $segmentId, float $at): void
     {
-        $this->changeRecord($segmentId, static function (array $record) use ($at): array {
-            $isAgain = ! isset($record['tokenHash']) && isset($record['stoppedAt']) && $at >= $record['stoppedAt'];
+        if (! $this->cache->has($this->segmentKey($segmentId))) {
+            return;
+        }
 
-            if ($isAgain) {
-                unset($record['stoppedAt'], $record['exitCode']);
-            }
+        $this->cache->put(self::startKey($segmentId), $at, self::KEPT_SECONDS_LIMIT);
 
-            return [
-                ...$record,
-                'startedAt' => $at,
-            ];
-        });
+        $isAgain = Option::fromValue($this->cache->get(self::endKey($segmentId)))
+            ->filter(static fn (array $end): bool => $at >= $end['stoppedAt'])
+            ->filterNot(fn (): bool => $this->cache->has(self::tokenKey($segmentId)))
+            ->isDefined();
+
+        if ($isAgain) {
+            $this->cache->forget(self::endKey($segmentId));
+        }
     }
 
     /**
@@ -177,42 +169,16 @@ final readonly class ShellSegmentCache implements Contracts\ShellSegmentReader, 
      */
     public function stop(string $segmentId, float $at, int $exitCode): void
     {
-        $this->change($segmentId, [
-            'stoppedAt' => $at,
-            'exitCode' => $exitCode,
-        ]);
-    }
-
-    /**
-     * Writes values into a kept segment's record; a segment no longer kept stays unknown.
-     *
-     * @param  string  $segmentId
-     * @param  array<string, float|int|string|bool>  $values
-     */
-    private function change(string $segmentId, array $values): void
-    {
-        $this->changeRecord($segmentId, static fn (array $record): array => [...$record, ...$values]);
-    }
-
-    /**
-     * Writes a kept segment's record as the change gives it back, one change at a time; a segment no longer kept stays
-     * unknown.
-     *
-     * @param  string  $segmentId
-     * @param  Closure(array<string, float|int|string|bool>): array<string, float|int|string|bool>  $change
-     */
-    private function changeRecord(string $segmentId, Closure $change): void
-    {
-        $key = $this->segmentKey($segmentId);
-
-        if (! $this->cache->has($key)) {
+        if (! $this->cache->has($this->segmentKey($segmentId))) {
             return;
         }
 
-        $this->cache->lock("{$key}:lock", self::LOCK_SECONDS_LIMIT)->block(
-            self::LOCK_SECONDS_LIMIT,
-            fn () => $this->cache->put($key, $change($this->cache->get($key)), self::KEPT_SECONDS_LIMIT),
-        );
+        $end = [
+            'stoppedAt' => $at,
+            'exitCode' => $exitCode,
+        ];
+
+        $this->cache->put(self::endKey($segmentId), $end, self::KEPT_SECONDS_LIMIT);
     }
 
     /**
@@ -221,39 +187,44 @@ final readonly class ShellSegmentCache implements Contracts\ShellSegmentReader, 
     #[Override]
     public function segment(string $segmentId): Option
     {
-        $record = $this->cache->get($this->segmentKey($segmentId), []);
+        $times = $this->timesOf([$segmentId]);
 
-        if (! Arr::has($record, self::RECORD_KEYS)) {
-            return new None();
-        }
-
-        $startedAt = Option::fromValue($record['startedAt'] ?? null);
-        $stoppedAt = Option::fromValue($record['stoppedAt'] ?? null);
-        $exitCode = Option::fromValue($record['exitCode'] ?? null);
-
-        return new Some(new ShellSegmentTime(
-            $segmentId,
-            $record['callId'],
-            $record['text'],
-            $startedAt,
-            $stoppedAt,
-            $exitCode,
-            $record['isOfNative'],
-        ));
+        return Option::fromArraysValue($times, 0);
     }
 
     /**
-     * The times of the segments that are still kept.
+     * The times of the segments that are still kept, read from the cache at once.
      *
      * @param  array<string>  $segmentIds
      * @return list<ShellSegmentTime>
      */
     private function timesOf(array $segmentIds): array
     {
+        $keys = array_map(
+            fn (string $id): array => [$this->segmentKey($id), self::startKey($id), self::endKey($id)],
+            array_values($segmentIds),
+        );
+
+        $kept = $this->cache->many(array_merge(...$keys));
         $times = [];
 
         foreach ($segmentIds as $segmentId) {
-            array_push($times, ...$this->segment($segmentId));
+            $record = Option::fromValue($kept[$this->segmentKey($segmentId)] ?? null)
+                ->filter(Arr::has(?, self::RECORD_KEYS));
+
+            foreach ($record as $segment) {
+                $end = Option::fromValue($kept[self::endKey($segmentId)] ?? null);
+
+                $times[] = new ShellSegmentTime(
+                    $segmentId,
+                    $segment['callId'],
+                    $segment['text'],
+                    Option::fromValue($kept[self::startKey($segmentId)] ?? null),
+                    $end->map(static fn (array $found): float => $found['stoppedAt']),
+                    $end->map(static fn (array $found): int => $found['exitCode']),
+                    $segment['isOfNative'],
+                );
+            }
         }
 
         return $times;
@@ -281,6 +252,30 @@ final readonly class ShellSegmentCache implements Contracts\ShellSegmentReader, 
     private function segmentKey(string $segmentId): string
     {
         return "shell-call-segment:{$segmentId}";
+    }
+
+    /**
+     * The cache key of when one segment started.
+     */
+    private static function startKey(string $segmentId): string
+    {
+        return "shell-call-segment:{$segmentId}:start";
+    }
+
+    /**
+     * The cache key of when one segment stopped, and of its exit code.
+     */
+    private static function endKey(string $segmentId): string
+    {
+        return "shell-call-segment:{$segmentId}:end";
+    }
+
+    /**
+     * The cache key of the hash of the token a background process reports with.
+     */
+    private static function tokenKey(string $segmentId): string
+    {
+        return "shell-call-segment:{$segmentId}:token";
     }
 
     /**

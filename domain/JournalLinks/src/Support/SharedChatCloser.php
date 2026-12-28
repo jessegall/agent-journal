@@ -23,11 +23,11 @@ final readonly class SharedChatCloser
      */
     public function closeAll(): Generator
     {
-        foreach (JournalInvite::query()->open()->lockForUpdate()->get() as $invite) {
+        foreach (JournalInvite::query()->open()->get() as $invite) {
             $invite->cancel();
         }
 
-        foreach (JournalLink::query()->openAs(JournalLinkRole::Host)->lockForUpdate()->get() as $link) {
+        foreach (JournalLink::query()->openAs(JournalLinkRole::Host)->get() as $link) {
             $references = $link->key_reference;
 
             $link->end(LinkEnding::Moved);

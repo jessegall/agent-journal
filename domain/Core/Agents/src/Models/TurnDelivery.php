@@ -124,7 +124,7 @@ final class TurnDelivery extends RootModel implements Prunable
         InboxContract $inbox,
         DeliveryObservation $observation,
     ): self {
-        $previous = self::query()->forActor($actor)->forCause($observation->causeKey)->lockForUpdate()->option();
+        $previous = self::query()->forActor($actor)->forCause($observation->causeKey)->option();
 
         foreach ($previous as $delivery) {
             $delivery->moveTo($observation);

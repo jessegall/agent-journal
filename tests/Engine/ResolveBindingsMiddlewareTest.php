@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Engine;
 
-use App\Engine\Bus\LockedRootRegistry;
+use App\Engine\Bus\RootRegistry;
 use App\Engine\Bus\Middleware\ResolveBindingsMiddleware;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\DB;
@@ -59,15 +59,15 @@ final class ResolveBindingsMiddlewareTest extends TestDomainTestCase
         $first = $this->dispatch(new StockBoxCommand('Fiction'))->id;
         $second = $this->dispatch(new StockBoxCommand('History'))->id;
 
-        $this->assertSame([$first, $second], Box::lockMany([$second, $first, $second])->keys()->all());
+        $this->assertSame([$first, $second], Box::findReachable([$second, $first, $second])->keys()->all());
 
-        $roots = LockedRootRegistry::of([Box::class => [$second, $first, 'gone']]);
+        $roots = RootRegistry::of([Box::class => [$second, $first, 'gone']]);
 
         $this->assertSame($second, $roots->findOrFail(Box::class, $second)->getKey());
         $this->assertTrue($roots->find(Box::class, 'gone')->isEmpty());
     }
 
-    public function test_a_held_root_or_child_lets_a_row_through_that_only_refers_to_it(): void
+    public function test_what_a_command_works_on_is_read_without_a_lock(): void
     {
         $this->actor();
 
@@ -76,11 +76,12 @@ final class ResolveBindingsMiddlewareTest extends TestDomainTestCase
 
         DB::enableQueryLog();
 
-        $held = Box::lockMany([$box->id])->sole();
-        Book::findLockedUnder($held, $book->id);
+        $held = Box::findReachable([$box->id])->sole();
+
+        Book::findUnder($held, $book->id);
 
         foreach (array_column(DB::getQueryLog(), 'query') as $query) {
-            $this->assertStringEndsWith('for no key update', $query);
+            $this->assertStringNotContainsString(' for ', $query);
         }
     }
 }

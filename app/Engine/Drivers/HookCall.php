@@ -9,6 +9,7 @@ use App\Engine\Drivers\Accounts\Data\UsageLimitData;
 use App\Engine\Drivers\Attributes\ToolUse;
 use App\Engine\Drivers\Data\CopyLagData;
 use App\Engine\Drivers\Dto\ToolFailure;
+use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -149,6 +150,7 @@ final readonly class HookCall
      * @param  list<string>  $filePaths  the files and folders a tool that reads or changes them is given, as named
      * @param  Option<list<string>>  $givenTextKeys  the texts the agent got with the response that was given before; none while the call still waits for one
      * @param  list<WrappedSegmentData>  $givenSegments  the parts of its shell line that run in the wrapper since that response
+     * @param  HookDecision  $givenDecision  what the response that was given before decided; neutral without one
      * @param  Option<CarbonInterface>  $cameAt  when it reached the journal; none for one that is handled at once
      * @param  list<ToolFailure>  $toolFailures  results reported without a finish hook
      * @param  Option<string>  $question  what the driver itself asks its user with the tool, in the terminal
@@ -174,6 +176,7 @@ final readonly class HookCall
         public array $filePaths = [],
         public Option $givenTextKeys = new None(),
         public array $givenSegments = [],
+        public HookDecision $givenDecision = HookDecision::Neutral,
         public Option $cameAt = new None(),
         public array $toolFailures = [],
         public Option $question = new None(),
@@ -231,18 +234,23 @@ final readonly class HookCall
     }
 
     /**
-     * The call as one that got its response before, with the texts the agent got then and the parts of its shell line that
-     * run in the wrapper.
+     * The call as one that got its response before, with the texts the agent got then, the parts of its shell line that
+     * run in the wrapper and what was decided.
      *
      * @param  list<string>  $textKeys  as the rules of the states named them
      * @param  list<WrappedSegmentData>  $segments
+     * @param  HookDecision  $decision
      * @return self
      */
-    public function withGivenResponse(array $textKeys, array $segments = []): self
-    {
+    public function withGivenResponse(
+        array $textKeys,
+        array $segments = [],
+        HookDecision $decision = HookDecision::Neutral,
+    ): self {
         return clone ($this, [
             'givenTextKeys' => new Some($textKeys),
             'givenSegments' => $segments,
+            'givenDecision' => $decision,
         ]);
     }
 
@@ -252,6 +260,14 @@ final readonly class HookCall
     public function hasResponse(): bool
     {
         return $this->givenTextKeys->isDefined();
+    }
+
+    /**
+     * Whether the agent got texts with the response that was given before.
+     */
+    public function hasGivenTexts(): bool
+    {
+        return $this->givenTextKeys->filterNot(static fn (array $keys): bool => $keys === [])->isDefined();
     }
 
     /**

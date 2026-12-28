@@ -4,13 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Support;
 
-use App\Engine\Domains\TransactionLock;
 use App\Engine\Files\Contracts\TemporaryFolderSource;
 use App\Engine\Files\Dto\TemporaryFolder;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginRelease;
 use Illuminate\Container\Attributes\Config;
-use Illuminate\Database\ConnectionInterface;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Str;
 use Override;
@@ -29,7 +27,6 @@ final readonly class PluginReleaseDisk implements TemporaryFolderSource
 
     public function __construct(
         private Filesystem $disk,
-        private ConnectionInterface $database,
         #[Config('plugins.releases_folder')]
         private string $folder,
     ) {}
@@ -60,8 +57,6 @@ final readonly class PluginReleaseDisk implements TemporaryFolderSource
      */
     public function keep(string $staging, string $digest): string
     {
-        $this->lockOf($digest)->acquire();
-
         $kept = $this->folderOf($digest);
 
         if ($this->disk->isDirectory($kept)) {
@@ -122,23 +117,9 @@ final readonly class PluginReleaseDisk implements TemporaryFolderSource
      */
     public function deleteIfUnused(string $digest): void
     {
-        $this->database->transaction(function () use ($digest): void {
-            $this->lockOf($digest)->acquire();
-
-            if (PluginRelease::queryUnder(Plugin::query())->where('digest', $digest)->doesntExist()) {
-                $this->delete($digest);
-            }
-        });
-    }
-
-    /**
-     * The lock that keeps staging and deletion of the same installed copy apart.
-     */
-    private function lockOf(string $digest): TransactionLock
-    {
-        $name = "plugin-release:{$digest}";
-
-        return TransactionLock::named($this->database, $name);
+        if (PluginRelease::queryUnder(Plugin::query())->where('digest', $digest)->doesntExist()) {
+            $this->delete($digest);
+        }
     }
 
     /**

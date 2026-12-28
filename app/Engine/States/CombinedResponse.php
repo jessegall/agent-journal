@@ -15,14 +15,17 @@ use App\Engine\Options\Some;
  */
 final class CombinedResponse
 {
-    private HookDecision $decision = HookDecision::Neutral;
-
     /**
      * The responses the agent is shown.
      *
      * @var list<StateResponse>
      */
     private array $shown = [];
+
+    /**
+     * @param  HookDecision  $decision  what was decided before the walk; neutral when nothing was
+     */
+    public function __construct(private HookDecision $decision = HookDecision::Neutral) {}
 
     /**
      * Takes the responses of the next frame down. Nothing counts below a frame that allowed, and a stop stands alone.

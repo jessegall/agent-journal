@@ -31,7 +31,8 @@ services:
             POSTGRES_USER: journal
             POSTGRES_DB: journal
             POSTGRES_HOST_AUTH_METHOD: trust
-        command: ["postgres", "-c", "max_connections=500"]
+        # The counts of each query stay readable in pg_stat_statements.
+        command: ["postgres", "-c", "max_connections=500", "-c", "shared_preload_libraries=pg_stat_statements"]
         healthcheck:
             test: ["CMD", "pg_isready", "--quiet", "--username", "journal"]
             interval: 1s
@@ -115,5 +116,8 @@ volumes:
     uploads:
 
 networks:
+    # Closed to the outside for a copy of a real journal, so nothing in it can reach a service or a machine.
+    default:
+        internal: ${HOOKS_CLOSED:-false}
     hooks:
         internal: true

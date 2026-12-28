@@ -235,14 +235,6 @@ final readonly class DriverRunFilters extends ResourceFilters
     }
 
     /**
-     * Locks the runs for the rest of the transaction, so none ends or stops meanwhile.
-     */
-    public function locked(): self
-    {
-        return $this->where(static fn (ModelQuery $query): ModelQuery => $query->lockForUpdate());
-    }
-
-    /**
      * Gives each run with the run whose container or terminal runs its programs.
      */
     public function withMachineRun(): self

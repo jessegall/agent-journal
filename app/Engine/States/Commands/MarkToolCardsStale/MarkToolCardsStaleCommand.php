@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\States\Commands\MarkToolCardsStale;
 
+use App\Engine\Bus\Attributes\ChangesOwnRows;
 use App\Engine\Bus\Command;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -13,6 +14,7 @@ use App\Engine\Options\Option;
  *
  * @extends Command<void>
  */
+#[ChangesOwnRows]
 final readonly class MarkToolCardsStaleCommand extends Command
 {
     /**

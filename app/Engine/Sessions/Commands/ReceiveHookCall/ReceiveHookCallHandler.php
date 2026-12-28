@@ -23,9 +23,7 @@ use App\Engine\Sessions\Hours\HookTimer;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Enums\HookType;
-use App\Engine\States\PreparedStates;
 use App\Engine\States\QuietWalk;
-use App\Engine\States\StackLock;
 use Generator;
 
 #[Handles(ReceiveHookCallCommand::class)]
@@ -35,15 +33,12 @@ final readonly class ReceiveHookCallHandler extends CommandHandler
         private CommandBus $commands,
         private HookReceiptLog $receipts,
         private ActorResolver $actors,
-        private StackLock $lock,
-        private PreparedStates $prepared,
         private HookTimer $timer,
         private QuietWalk $quiet,
     ) {}
 
     /**
-     * Decides on the call, one call of the actor at a time, and keeps the response with the order to record the call.
-     * The recording runs after the commit, so the actor's other calls wait for the decision alone.
+     * Decides on the call, and keeps the response with the order to record the call, which runs after the commit.
      *
      * @param  ReceiveHookCallCommand  $command
      * @return Generator<int, RecordHookCallCommand, mixed, HookResponse>
@@ -52,10 +47,11 @@ final readonly class ReceiveHookCallHandler extends CommandHandler
     {
         $this->timer->startWalk();
 
-        // The row of the run stays free: its lock would make the actor's calls wait for each other's recording.
         $run = DriverRun::query()->findOrFail($command->runId);
 
-        $call = $command->call->fromRun($run->id, canHoldStop: ! $run->isObserved())->withoutTextsBefore($run->created_at);
+        $call = $command->call->fromRun($run->id, canHoldStop: ! $run->isObserved())
+            ->withoutTextsBefore($run->created_at);
+
         $receipt = $this->receiptFor($run, $call, $command->request);
 
         $this->timer->endWalk($run, $call, $receipt->response);
@@ -66,8 +62,8 @@ final readonly class ReceiveHookCallHandler extends CommandHandler
     }
 
     /**
-     * The response to the call with the id of its hook: the one it got when it was sent before, or what the states decide
-     * now, one call of the actor at a time.
+     * The response to the call with the id of its hook: the one it got when it was sent before, or what the states
+     * decide now.
      *
      * @param  DriverRun  $run
      * @param  HookCall  $call
@@ -86,22 +82,13 @@ final readonly class ReceiveHookCallHandler extends CommandHandler
             return $quiet;
         }
 
-        // The states are built before the lock, so the actor's other calls do not wait for that. What they decide on is
-        // read under it.
-        $this->prepared->prepareFor($actor);
-
-        $this->lock->acquireAsOneOfFew($actor);
-
         $kept = $request->flatMap($this->receipts->receiptOf($run->id, ?));
-        $receipt = $kept->getOrCall(fn (): HookReceipt => $this->decide($run, $actor, $call, $request));
 
-        $this->prepared->clear();
-
-        return $receipt;
+        return $kept->getOrCall(fn (): HookReceipt => $this->decide($run, $actor, $call, $request));
     }
 
     /**
-     * The response to a call that changes nothing in the states of the actor, which needs no lock; none for another.
+     * The response to a call that changes nothing in the states of the actor but their counts; none for another.
      *
      * @param  DriverRun  $run
      * @param  Actor  $actor

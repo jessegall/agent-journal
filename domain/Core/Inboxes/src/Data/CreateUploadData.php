@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Inboxes\Data;
 
 use App\Engine\Data\CommandData;
-use App\Engine\Data\Contracts\StagedBeforeLock;
+use App\Engine\Data\Contracts\StagedData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -14,9 +14,9 @@ use Illuminate\Http\UploadedFile;
 use Override;
 
 /**
- * The file a new upload stores, written to the disk before its chat is locked.
+ * The file a new upload stores, written to the disk before the command runs.
  */
-final class CreateUploadData extends CommandData implements StagedBeforeLock
+final class CreateUploadData extends CommandData implements StagedData
 {
     /**
      * The file once it is written to the disk; none before.

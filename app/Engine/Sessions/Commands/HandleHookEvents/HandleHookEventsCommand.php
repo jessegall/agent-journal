@@ -6,6 +6,7 @@ namespace App\Engine\Sessions\Commands\HandleHookEvents;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Atomic;
+use App\Engine\Bus\Attributes\ChangesOwnRows;
 use App\Engine\Bus\Attributes\InternalCommand;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Command;
@@ -16,6 +17,7 @@ use App\Engine\Bus\Command;
  * @extends Command<int>
  */
 #[Atomic]
+#[ChangesOwnRows]
 #[InternalCommand]
 final readonly class HandleHookEventsCommand extends Command
 {

@@ -43,7 +43,7 @@ interface KnownFrameReader
     public function holdersMatching(string $state, array $values): array;
 
     /**
-     * Whether a state on the actor's stack can answer the hook, without the lock a walk of the stack takes.
+     * Whether a state on the actor's stack can answer the hook.
      */
     public function canAnswer(string $actorId, HookType $hook): bool;
 }

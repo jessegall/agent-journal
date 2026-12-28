@@ -18,7 +18,6 @@ final readonly class EndNativeCheckoutHandler extends CommandHandler
     {
         $shares = ProjectCheckout::query()
             ->sharedForOccurrence($command->childActorId, $command->occurrence)
-            ->lockForUpdate()
             ->get();
 
         foreach ($shares->filter->isActive() as $share) {

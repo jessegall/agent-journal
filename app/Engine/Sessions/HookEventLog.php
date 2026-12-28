@@ -10,6 +10,7 @@ use App\Engine\Options\Option;
 use App\Engine\Sessions\Data\HookEventData;
 use App\Engine\Sessions\Dto\HookEvent;
 use App\Engine\Sessions\Dto\HookWait;
+use App\Engine\Sessions\Dto\WorkerShare;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Encryption\StringEncrypter;
 use Illuminate\Database\ConnectionInterface;
@@ -32,11 +33,6 @@ final readonly class HookEventLog
      * How often a hook is tried before it is set aside.
      */
     private const int MOST_ATTEMPTS = 3;
-
-    /**
-     * How many hooks are looked at for the actors that wait.
-     */
-    private const int MOST_LOOKED_AT = 1000;
 
     /**
      * How long a hook that was set aside is kept, in days, so its cause can be found.
@@ -93,15 +89,16 @@ final readonly class HookEventLog
     }
 
     /**
-     * The actors of the hooks that wait longest, the one that waits longest first.
+     * The actors of the share whose hooks wait, the one that waits longest first.
      *
+     * @param  WorkerShare  $share
      * @return list<string>
      */
-    public function waitingActorIds(): array
+    public function waitingActorIds(WorkerShare $share = new WorkerShare()): array
     {
-        $actorIds = $this->waiting()->orderBy('id')->limit(self::MOST_LOOKED_AT)->pluck('actor_id');
+        $actorIds = $this->waiting()->groupBy('actor_id')->orderByRaw('min(id)')->pluck('actor_id');
 
-        return $actorIds->unique()->values()->all();
+        return $actorIds->filter($share->has(...))->values()->all();
     }
 
     /**

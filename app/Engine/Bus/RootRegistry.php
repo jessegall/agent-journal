@@ -10,10 +10,9 @@ use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Collection;
 
 /**
- * The roots one command works on, locked in one order for every command: by their class, then by their id. Two commands
- * that name the same roots in another order never wait on each other.
+ * The roots one command works on, read together: one query for each class.
  */
-final readonly class LockedRootRegistry
+final readonly class RootRegistry
 {
     /**
      * @param  array<class-string<RootModel>, Collection<string, covariant RootModel>>  $roots
@@ -21,7 +20,7 @@ final readonly class LockedRootRegistry
     private function __construct(private array $roots) {}
 
     /**
-     * Locks the roots with the ids, one query for each class; an id no root has is left out.
+     * The roots with the ids; an id no root has is left out.
      *
      * @param  array<class-string<RootModel>, list<string>>  $idsByClass
      * @return self
@@ -33,14 +32,14 @@ final readonly class LockedRootRegistry
         $roots = [];
 
         foreach ($idsByClass as $class => $ids) {
-            $roots[$class] = $class::lockMany($ids);
+            $roots[$class] = $class::findReachable($ids);
         }
 
         return new self($roots);
     }
 
     /**
-     * The locked root with the id; none when there is none.
+     * The root with the id; none when there is none.
      *
      * @param  class-string<RootModel>  $class
      * @param  string  $id
@@ -52,7 +51,7 @@ final readonly class LockedRootRegistry
     }
 
     /**
-     * The locked root with the id; refused when there is none.
+     * The root with the id; refused when there is none.
      *
      * @param  class-string<RootModel>  $class
      * @param  string  $id

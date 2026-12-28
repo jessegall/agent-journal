@@ -6,7 +6,6 @@ namespace Domain\Core\Inboxes\Commands\OpenDirectInbox;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorNameReader;
-use App\Engine\Actors\Models;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use Domain\Core\Inboxes\Data\CreateInboxData;
@@ -26,7 +25,7 @@ final readonly class OpenDirectInboxHandler extends CommandHandler
     ) {}
 
     /**
-     * Locks both actors in the same order every time, then looks again for their shared inbox before making one.
+     * The inbox the two actors share, made when they have none.
      *
      * @param  list<Actor>  $members
      * @return Inbox
@@ -36,11 +35,6 @@ final readonly class OpenDirectInboxHandler extends CommandHandler
         $this->places->assertNoneOf($members);
 
         [$actor, $other] = $members;
-
-        Models\Actor::query()->whereKey([$actor->actorId(), $other->actorId()])
-            ->orderBy('id')
-            ->lockForUpdate()
-            ->pluck('id');
 
         return Inbox::query()->onlyBetween($actor, $other)->notArchived()->newestFirst()->option()
             ->getOrCall(function () use ($members, $actor, $other): Inbox {

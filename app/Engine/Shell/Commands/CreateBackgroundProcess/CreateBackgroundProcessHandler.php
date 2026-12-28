@@ -54,7 +54,7 @@ final readonly class CreateBackgroundProcessHandler extends CommandHandler
     }
 
     /**
-     * The run of the origin, locked, while it has not ended and nobody requested it to stop.
+     * The run of the origin, while it has not ended and nobody requested it to stop.
      *
      * @param  RunOrigin  $origin
      * @return Option<DriverRun>
@@ -65,7 +65,6 @@ final readonly class CreateBackgroundProcessHandler extends CommandHandler
             ->whereKey($origin->runId)
             ->forOrigin($origin->actorId, $origin->subject)
             ->active()
-            ->lockForUpdate()
             ->option();
     }
 }

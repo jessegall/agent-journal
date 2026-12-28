@@ -16,7 +16,7 @@ final readonly class ForgetAgentSessionsHandler extends CommandHandler
      */
     public function handle(ForgetAgentSessionsCommand $command): void
     {
-        foreach (AgentSession::query()->forActorId($command->actorId)->lockForUpdate()->get() as $session) {
+        foreach (AgentSession::query()->forActorId($command->actorId)->get() as $session) {
             $session->forget();
         }
     }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Commands\RecordUsedCompactWindow;
 
+use App\Engine\Bus\Attributes\ChangesOwnRows;
 use App\Engine\Bus\Attributes\InternalCommand;
 use App\Engine\Bus\Attributes\Target;
 use Domain\Core\Agents\Commands\AgentCommand;
@@ -14,6 +15,7 @@ use Domain\Core\Agents\Models\Agent;
  *
  * @extends AgentCommand<null>
  */
+#[ChangesOwnRows]
 #[InternalCommand]
 final readonly class RecordUsedCompactWindowCommand extends AgentCommand
 {

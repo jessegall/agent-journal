@@ -18,7 +18,7 @@ final readonly class WriteShippedSkillHandler extends CommandHandler
      */
     public function handle(Actor $actor, ShippedSkillData $data): void
     {
-        $written = Skill::query()->shippedAs($data->key)->lockForUpdate()->option();
+        $written = Skill::query()->shippedAs($data->key)->option();
 
         foreach ($written as $skill) {
             $skill->updateShipped($actor, $data);

@@ -10,7 +10,7 @@ use App\Engine\Bus\Attributes\Concerns\AccessesCommandProperty;
 use App\Engine\Bus\Command;
 use App\Engine\Bus\CommandBuilder;
 use App\Engine\Bus\Exceptions\TargetUnresolved;
-use App\Engine\Bus\LockedRootRegistry;
+use App\Engine\Bus\RootRegistry;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -22,7 +22,7 @@ use App\Engine\Reflection\Reflector;
 use Attribute;
 
 /**
- * Marks a command's property as a target: the id of a root, which the bus loads and locks, or the id of an actor, a list
+ * Marks a command's property as a target: the id of a root, which the bus loads, or the id of an actor, a list
  * of either, or an Option of one, which gives an Option of the record: none when no id is given or no record has it,
  * unless a given id must be found. The handle() parameter named for the property without its Id ending receives it.
  */
@@ -103,9 +103,9 @@ final class Target implements PropertyAttribute
     }
 
     /**
-     * The locked root or the actor the property's id stands for in the command, or a list of them for a list of ids.
+     * The root or the actor the property's id stands for in the command, or a list of them for a list of ids.
      */
-    public function targetIn(Command $command, LockedRootRegistry $roots, ActorResolver $actors): mixed
+    public function targetIn(Command $command, RootRegistry $roots, ActorResolver $actors): mixed
     {
         $value = $this->valueIn($command);
 
@@ -121,12 +121,12 @@ final class Target implements PropertyAttribute
     }
 
     /**
-     * The locked root or the actor an id given as an Option stands for; none when no record has it, which is refused when
+     * The root or the actor an id given as an Option stands for; none when no record has it, which is refused when
      * it must be found.
      *
      * @param  Command  $command
      * @param  mixed  $id
-     * @param  LockedRootRegistry  $roots
+     * @param  RootRegistry  $roots
      * @param  ActorResolver  $actors
      * @return Option<object>
      *
@@ -135,7 +135,7 @@ final class Target implements PropertyAttribute
     private function givenTargetOf(
         Command $command,
         mixed $id,
-        LockedRootRegistry $roots,
+        RootRegistry $roots,
         ActorResolver $actors,
     ): Option {
         $target = $this->foundTargetOf($command, $id, $roots, $actors);
@@ -148,18 +148,18 @@ final class Target implements PropertyAttribute
     }
 
     /**
-     * The locked root or the actor the id stands for; none when no record has the id.
+     * The root or the actor the id stands for; none when no record has the id.
      *
      * @param  Command  $command
      * @param  mixed  $id
-     * @param  LockedRootRegistry  $roots
+     * @param  RootRegistry  $roots
      * @param  ActorResolver  $actors
      * @return Option<object>
      */
     private function foundTargetOf(
         Command $command,
         mixed $id,
-        LockedRootRegistry $roots,
+        RootRegistry $roots,
         ActorResolver $actors,
     ): Option {
         if (Reflector::isStrictSubtype($this->class, RootModel::class)) {
@@ -174,9 +174,9 @@ final class Target implements PropertyAttribute
     }
 
     /**
-     * The locked root or the actor the id stands for.
+     * The root or the actor the id stands for.
      */
-    private function targetOf(Command $command, mixed $id, LockedRootRegistry $roots, ActorResolver $actors): object
+    private function targetOf(Command $command, mixed $id, RootRegistry $roots, ActorResolver $actors): object
     {
         if (Reflector::isStrictSubtype($this->class, RootModel::class)) {
             return $roots->findOrFail($this->class, (string) $id);

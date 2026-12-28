@@ -56,7 +56,7 @@ final readonly class DispatchedTasks implements DispatchExtension
      */
     private function textOf(string $name, Actor $parent): string
     {
-        $task = Task::query()->lockForUpdate()->findOrFail($this->types->idOf(Task::class, $name));
+        $task = Task::query()->findOrFail($this->types->idOf(Task::class, $name));
 
         $this->access->assertMayGive($parent, $task);
 

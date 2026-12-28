@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\States\Commands\RestoreRootStates;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Bus\Attributes\ChangesOwnRows;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Command;
 
@@ -13,6 +14,7 @@ use App\Engine\Bus\Command;
  *
  * @extends Command<null>
  */
+#[ChangesOwnRows]
 final readonly class RestoreRootStatesCommand extends Command
 {
     public function __construct(

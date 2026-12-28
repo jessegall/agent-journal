@@ -16,7 +16,7 @@ final readonly class JoinAsUserHandler extends CommandHandler
      */
     public function handle(JoinAsUserCommand $command): User
     {
-        $user = User::query()->lockForUpdate()->findOrFail($command->userId);
+        $user = User::query()->findOrFail($command->userId);
 
         $user->join($command->password);
 

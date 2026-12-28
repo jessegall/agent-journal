@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Sessions\Console;
 
+use App\Engine\Sessions\Dto\WorkerShare;
 use App\Engine\Sessions\HookEventWorker;
 use Illuminate\Console\Command;
 use Illuminate\Contracts\Cache\Repository;
@@ -23,7 +24,7 @@ final class HookEventListener extends Command
     /**
      * {@inheritDoc}
      */
-    protected $name = 'journal:handle-hook-events';
+    protected $signature = 'journal:handle-hook-events {--place=0} {--workers=1}';
 
     /**
      * Whether a stop was requested, after which no new round starts.
@@ -58,11 +59,12 @@ final class HookEventListener extends Command
      */
     private function runUntilStopped(HookEventWorker $worker, Repository $cache): void
     {
+        $share = new WorkerShare((int) $this->option('place'), (int) $this->option('workers'));
         $restart = $cache->get(self::RESTART_KEY);
 
         while (! $this->isStopping && $cache->get(self::RESTART_KEY) === $restart) {
-            if ($worker->handleNext() === 0) {
-                $worker->sleep();
+            if ($worker->handleNext($share) === 0) {
+                $worker->sleep($share);
             }
         }
     }

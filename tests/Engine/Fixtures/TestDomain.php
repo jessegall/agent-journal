@@ -34,7 +34,6 @@ use Override;
         StockBoxesTogetherCommand::class,
         StockThenFailTogetherCommand::class,
         NestCommand::class,
-        StockBoxAloneCommand::class,
     ],
     states: [
         BoxRootState::class,

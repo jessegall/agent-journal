@@ -6,7 +6,6 @@ namespace Domain\Integrations\Models;
 
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Actors\Models;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
@@ -121,9 +120,6 @@ final class IntegrationChange extends RootModel implements ActionableRecord, Rea
      */
     public static function create(IntegrationAccount $account, Actor $actor, CreateIntegrationChangeData $data): self
     {
-        // Changes through two accounts at once wait for each other on the actor's row, so only one is left waiting.
-        Models\Actor::query()->whereKey($actor->actorId())->lockForUpdate()->value('id');
-
         foreach (self::query()->forActor($actor)->waiting()->option() as $waiting) {
             $waiting->assertSameAs($data);
 

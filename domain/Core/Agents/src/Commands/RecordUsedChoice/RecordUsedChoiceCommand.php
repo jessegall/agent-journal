@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Commands\RecordUsedChoice;
 
+use App\Engine\Bus\Attributes\ChangesOwnRows;
 use App\Engine\Bus\Attributes\InternalCommand;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Options\None;
@@ -17,6 +18,7 @@ use Domain\Core\Agents\Models\Agent;
  *
  * @extends AgentCommand<null>
  */
+#[ChangesOwnRows]
 #[InternalCommand]
 final readonly class RecordUsedChoiceCommand extends AgentCommand
 {

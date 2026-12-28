@@ -163,9 +163,9 @@ final readonly class AppLayerValidator extends CodeValidator
                         $folder,
                         "{$folder}/Engine/Shelf.php",
                     ], [
-                        '7\tuses App\Drivers\Claude\StreamJsonDriver',
-                        '9\tuses App\Http\Pages\PageObject',
-                        '10\tuses App\Mcp\JournalTool',
+                        "7\tuses App\\Drivers\\Claude\\StreamJsonDriver",
+                        "9\tuses App\\Http\\Pages\\PageObject",
+                        "10\tuses App\\Mcp\\JournalTool",
                     ]),
                     new FixtureCase('a tool uses a driver and the engine', [
                         $folder,

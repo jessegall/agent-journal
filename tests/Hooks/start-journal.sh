@@ -1,8 +1,7 @@
 #!/bin/sh
-# Starts a second journal on this machine for the trials of the hooks, from the commit a checkout stands at, or stops it
-# with all it wrote. The journal beside it is never touched.
-#   sh tests/Hooks/start-journal.sh <checkout> <folder for its files>
-#   sh tests/Hooks/start-journal.sh stop <folder for its files>
+# Starts a second journal here for the trials of the hooks, from the commit a checkout stands at, or stops it with all it
+# wrote. The journal beside it is never touched, also when its database is copied:
+#   start-journal.sh <checkout> <folder for its files> [container of the database to copy], or stop <folder>
 set -eu
 
 COMPOSE="$(cd "$(dirname "$0")" && pwd)/compose.yaml"
@@ -15,7 +14,10 @@ main() {
     stop_journal "$2"
     copy_checkout "$1" "$2"
     write_settings "$2"
+    # Kept with the settings, so each later command on this journal leaves it closed.
+    [ -z "${3:-}" ] || echo "HOOKS_CLOSED=true" >> "$2/.env"
     run_compose "$2" up --detach --wait postgres redis
+    [ -z "${3:-}" ] || copy_database "$2" "$3"
     run_compose "$2" run --rm --no-deps app php artisan migrate --force --quiet
     run_compose "$2" up --detach --wait app
     run_compose "$2" up --detach hooks reverb queue background web
@@ -37,6 +39,32 @@ copy_checkout() {
 \1metrics|" "$2/.docker/app/Caddyfile"
     mkdir -p "$2/bootstrap/cache" "$2/storage/framework/cache" "$2/storage/framework/sessions" \
         "$2/storage/framework/views" "$2/storage/logs"
+}
+
+# Copies a real database, straight from one container to the other: copy_database <folder> <container>
+# What waited to be done there is left out and what ran there ends, so the copy does nothing by itself. Its keys cannot be
+# read, as this journal has a key of its own.
+copy_database() {
+    echo "== copying the database of $2"
+    run_compose "$1" exec -T postgres createdb --username journal journal_shell
+    copy_tables "$1" "$2" journal_shell
+    copy_tables "$1" "$2" journal \
+        --exclude-table-data=hook_events --exclude-table-data=bus_outbox --exclude-table-data=account_logins
+    run_compose "$1" exec -T postgres psql --quiet --username journal --dbname journal --set ON_ERROR_STOP=1 << 'SQL'
+update driver_runs set is_ended = true, is_in_turn = false where not is_ended;
+update processes set status = 'stopped' where status in ('queued', 'starting', 'running', 'stopping');
+update automations set status = 'off';
+analyze;
+SQL
+}
+
+# copy_tables <folder> <container> <database> [options of pg_dump]
+copy_tables() {
+    local folder=$1 container=$2 database=$3
+    shift 3
+    docker exec "$container" pg_dump --username journal --dbname "$database" --no-owner --no-privileges "$@" |
+        run_compose "$folder" exec -T postgres \
+            psql --quiet --username journal --dbname "$database" --set ON_ERROR_STOP=1 > /dev/null
 }
 
 write_settings() {

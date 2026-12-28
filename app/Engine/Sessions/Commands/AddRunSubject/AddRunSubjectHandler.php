@@ -19,7 +19,7 @@ final readonly class AddRunSubjectHandler extends CommandHandler
     {
         $run->addSubject($command->subject);
 
-        foreach (Process::query()->pendingInTurnOf($run)->orderBy('id')->lockForChange()->get() as $process) {
+        foreach (Process::query()->pendingInTurnOf($run)->orderBy('id')->get() as $process) {
             $process->addSubject($command->subject);
         }
     }

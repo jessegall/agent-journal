@@ -16,7 +16,7 @@ abstract readonly class Command implements BusMessage
 {
     /**
      * The ids, by their class, of the roots the command changes without a target for them, such as the inboxes its text
-     * names: the bus locks them together with its targets, and skips one that is gone.
+     * names: the bus reads them together with its targets, and skips one that is gone.
      *
      * @return array<class-string<RootModel>, list<string>>
      */

@@ -24,9 +24,17 @@ final class AgentsNetworkScriptTest extends EngineTestCase
     private const string MACHINE_SIGN_IN = '/terminal/sessions/login';
 
     /**
-     * What only the launcher of a child agent on the user's own machine asks for.
+     * What only a launcher on a user's own machine asks for: for a child agent there, and to bring work to another machine.
      */
-    private const array MACHINE_ADDRESSES = [self::MACHINE_SIGN_IN, '/terminal/sessions/context-window'];
+    private const array MACHINE_ADDRESSES = [
+        self::MACHINE_SIGN_IN,
+        '/terminal/sessions/context-window',
+        '/projects/bundles/work',
+        '/projects/bundles/{project}/{bundle}/parts/{part}',
+        '/projects/bundles/{project}/{bundle}/finish',
+        '/projects/bundles/{project}/{bundle}/published',
+        '/machines/snapshots',
+    ];
 
     private const string SCRIPT = 'installer/helm/journal/files/lib/agents-network.sh';
 

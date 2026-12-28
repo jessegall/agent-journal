@@ -23,6 +23,7 @@ final readonly class KnownFrameReader implements Contracts\KnownFrameReader
     public function __construct(
         private StateTypeRegistry $types,
         private StateBuilder $builder,
+        private StackMemory $memory,
     ) {}
 
     /**
@@ -40,9 +41,18 @@ final readonly class KnownFrameReader implements Contracts\KnownFrameReader
     }
 
     /**
-     * The actor's known frames, with how many frames came from each and the depth above the top one, read in one query.
+     * The actor's known frames, with how many frames came from each and the depth above the top one, read once in a
+     * transaction while no frame comes or goes.
      */
     public function stackOf(Actor $actor): KnownStack
+    {
+        return $this->memory->remember($actor->actorId(), fn (): KnownStack => $this->readStack($actor));
+    }
+
+    /**
+     * The actor's known frames as the database holds them, read in one query.
+     */
+    private function readStack(Actor $actor): KnownStack
     {
         $frames = ActorFrame::query()->forActor($actor->actorId())->topFirst()->get()->reverse()->values();
 

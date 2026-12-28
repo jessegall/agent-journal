@@ -236,6 +236,7 @@ final class MessagesStateTest extends EngineTestCase
         $this->assertReplyQueued($this->agent, $fellowReplyId);
 
         $replyTo = new Some($fellowReplyId);
+
         $this->asActor($this->agent, fn () => $this->inboxes()->send($inboxId, self::TEXT, $replyTo));
 
         Queue::assertPushed(ReplyToMessage::class, 2);
@@ -252,6 +253,7 @@ final class MessagesStateTest extends EngineTestCase
         Queue::assertPushed(ReplyToMessage::class, 2);
 
         $replyTo = new Some($questionId);
+
         $this->asActor($fellow, fn () => $this->inboxes()->send($this->inboxId, self::SECOND_TEXT, $replyTo));
 
         Queue::assertPushed(ReplyToMessage::class, 2);
@@ -324,10 +326,12 @@ final class MessagesStateTest extends EngineTestCase
 
         $messages = $this->inboxes()->findMessages(MessageFilters::inInbox($inboxId));
         $request = $messages->last();
+
         $this->assertTrue($request->requestsAnswer);
         $this->assertReplyQueued($this->agent, $request->id);
 
         $prompt = $this->app->make(MessageTextWriter::class)->textsOf($inboxId, [$request->id], $this->agent)->text;
+
         $this->assertStringContainsString(__('agents.messages.text.answer_requested'), $prompt);
         $this->assertStringNotContainsString(__('agents.messages.text.for_your_user'), $prompt);
 
@@ -399,6 +403,7 @@ final class MessagesStateTest extends EngineTestCase
 
         $this->asActor($outsider, function () use ($inboxId, $agentMessageId): void {
             $this->write($inboxId);
+
             $this->inboxes()->addReaction($inboxId, $agentMessageId, Reaction::ThumbsUp);
         });
 
@@ -408,6 +413,7 @@ final class MessagesStateTest extends EngineTestCase
         $frames = ActorFrame::query()->forActor($this->agent->actorId());
 
         $this->assertTrue($frames->clone()->forTypes(['agents.reply_to_message'])->exists());
+
         $this->assertFalse(
             $frames->clone()->forTypes(['agents.reply_during_turn', 'agents.turn_messages'])->exists(),
         );
@@ -715,7 +721,7 @@ final class MessagesStateTest extends EngineTestCase
     }
 
     /**
-     * The actors whose stacks the work locks, one for each command on a stack.
+     * The actors whose stacks the work reads.
      *
      * @param  Closure(): mixed  $work
      * @return list<string>
@@ -725,16 +731,14 @@ final class MessagesStateTest extends EngineTestCase
         $actorIds = [];
 
         DB::listen(static function (QueryExecuted $query) use (&$actorIds): void {
-            $name = (string) array_first($query->bindings);
-
-            if (str_starts_with($name, 'actor-stack:')) {
-                $actorIds[] = Str::after($name, 'actor-stack:');
+            if (str_starts_with($query->sql, 'select * from "actor_frames" where "actor_id" = ?')) {
+                $actorIds[] = (string) array_first($query->bindings);
             }
         });
 
         $work();
 
-        return $actorIds;
+        return array_values(array_unique($actorIds));
     }
 
     /**

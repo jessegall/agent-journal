@@ -42,7 +42,7 @@ final readonly class DeletePluginHandler extends CommandHandler
         $digests = $plugin->releases()->get(['digest'])
             ->map(static fn (PluginRelease $release): string => $release->digest);
 
-        $runs = $plugin->checkRuns()->lockForUpdate()->get(['id', 'snapshot_folder']);
+        $runs = $plugin->checkRuns()->get(['id', 'snapshot_folder']);
         $runIds = $runs->map(static fn (PluginCheckRun $run): string => $run->id);
         $snapshots = $runs->pluck('snapshot_folder')->filter()->values()->all();
 

@@ -31,7 +31,7 @@ final readonly class UndoTaskProjectsHandler extends CommandHandler
 
         $tasks = Task::query()->whereKey(
             array_keys($choice->task_changes),
-        )->lowestNumberFirst()->lockForUpdate()->get();
+        )->lowestNumberFirst()->get();
 
         foreach ($tasks->filter($choice->stillHolds(...)) as $task) {
             $task->forgetProject();

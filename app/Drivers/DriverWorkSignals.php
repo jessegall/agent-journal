@@ -136,17 +136,15 @@ final readonly class DriverWorkSignals
     }
 
     /**
-     * Keeps creation and replacement ordered with the run's end. An absent file means the waiter has not asked for one.
+     * Writes the signal of a run that goes on. An absent file means the waiter has not asked for one.
      *
      * @return Option<string>
      */
     private function signalFor(string $runId, bool $offer = false): Option
     {
-        return $this->database->transaction(function () use ($runId, $offer): Option {
-            $run = self::terminalRuns()->whereKey($runId)->notEnded()->lockForUpdate()->option();
+        $run = self::terminalRuns()->whereKey($runId)->notEnded()->option();
 
-            return $run->flatMap($this->writeSignal(?, $offer));
-        });
+        return $run->flatMap($this->writeSignal(?, $offer));
     }
 
     /**
@@ -191,7 +189,9 @@ final readonly class DriverWorkSignals
         }
 
         $revision = (string) max(1 + (int) $previous, (int) (microtime(true) * 1_000_000));
+
         $this->files->ensureDirectoryExists($this->folder);
+
         $this->files->replace($path, $revision, 0644);
 
         return new Some($name.':'.$revision);
@@ -205,6 +205,7 @@ final readonly class DriverWorkSignals
         foreach (self::terminalRuns()->whereKey($runId)->option() as $run) {
             $name = $run->workSignal();
             $path = $this->folder.'/'.$name;
+
             $this->files->delete($path);
         }
     }

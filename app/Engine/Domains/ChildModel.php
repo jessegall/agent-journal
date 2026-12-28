@@ -59,16 +59,15 @@ abstract class ChildModel extends DomainModel
     // ----------[ Getters ]----------
 
     /**
-     * The child with this id under the root, locked for the running command; refused when the root has none.
+     * The child with this id under the root; refused when the root has none.
      */
-    public static function findLockedUnder(DomainModel $root, string $id): static
+    public static function findUnder(DomainModel $root, string $id): static
     {
         $link = self::linkTo($root);
 
         return new static()->newQuery()
             ->where($link->getForeignKeyName(), $root->getAttribute($link->getOwnerKeyName()))
             ->whereKey($id)
-            ->lockForChange()
             ->firstOrFail();
     }
 

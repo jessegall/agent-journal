@@ -47,8 +47,7 @@ final readonly class AwaitProcessHandler extends CommandHandler
     }
 
     /**
-     * The process the command names among those the agent started in the background, locked so it does not end
-     * meanwhile.
+     * The process the command names among those the agent started in the background.
      *
      * @param  AwaitProcessCommand  $command
      * @return Option<Process>
@@ -56,7 +55,6 @@ final readonly class AwaitProcessHandler extends CommandHandler
     private function processOf(AwaitProcessCommand $command): Option
     {
         return Process::query()->forActor($command->authenticatedActorId)->withReference($command->processId)
-            ->lockForUpdate()
             ->option()
             ->filter(static fn (Process $process): bool => $process->isInBackground());
     }

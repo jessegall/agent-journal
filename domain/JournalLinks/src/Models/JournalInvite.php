@@ -6,7 +6,6 @@ namespace Domain\JournalLinks\Models;
 
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Actors\Models;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
@@ -89,9 +88,6 @@ final class JournalInvite extends RootModel
      */
     public static function create(Actor $actor, NewInvite $invite): self
     {
-        // Two invites made at once wait for each other on the actor's row, so the limit holds.
-        Models\Actor::query()->whereKey($actor->actorId())->lockForUpdate()->value('id');
-
         self::assertBelowLimit($actor);
 
         $created = new self();

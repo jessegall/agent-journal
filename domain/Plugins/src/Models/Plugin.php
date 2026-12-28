@@ -179,7 +179,7 @@ final class Plugin extends RootModel
      */
     public function switchOffFor(string $projectId, int $seenRevision): void
     {
-        foreach ($this->projectPlugins()->forProject($projectId)->lockForUpdate()->get() as $choice) {
+        foreach ($this->projectPlugins()->forProject($projectId)->get() as $choice) {
             $choice->switchOff($seenRevision);
         }
     }
@@ -225,7 +225,7 @@ final class Plugin extends RootModel
     {
         $release->revoke();
 
-        $users = $this->projectPlugins()->where('release_id', $release->id)->lockForUpdate()->get();
+        $users = $this->projectPlugins()->where('release_id', $release->id)->get();
 
         foreach ($users as $choice) {
             $choice->switchOff($choice->grant_revision);
@@ -491,7 +491,7 @@ final class Plugin extends RootModel
     ): ProjectPlugin {
         $release->assertApproved();
 
-        $choice = $this->projectPlugins()->forProject($workingFolder->projectId)->lockForUpdate()->first()
+        $choice = $this->projectPlugins()->forProject($workingFolder->projectId)->first()
             ?? ProjectPlugin::chosenFor($this, $workingFolder->projectId);
 
         $choice->switchOn($release, $workingFolder, $seenRevision);

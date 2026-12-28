@@ -21,6 +21,7 @@ use Tests\Architecture\Validators\Architecture\GuessedStatusValidator;
 use Tests\Architecture\Validators\Architecture\HttpContainerAccessScan;
 use Tests\Architecture\Validators\Architecture\JournalCallScan;
 use Tests\Architecture\Validators\Architecture\ListenerRecordWriteValidator;
+use Tests\Architecture\Validators\Architecture\LockFreeValidator;
 use Tests\Architecture\Validators\Architecture\MenuActionParityValidator;
 use Tests\Architecture\Validators\Architecture\MethodEffectScan;
 use Tests\Architecture\Validators\Architecture\ParserMakingScan;
@@ -642,6 +643,7 @@ final class CodeValidatorRegistry
         CommentValidator::class,
         ScriptCommentValidator::class,
         TransactionSqlScan::class,
+        LockFreeValidator::class,
         AccessorReadValidator::class,
         CodeReadScan::class,
         ArrayCastValidator::class,

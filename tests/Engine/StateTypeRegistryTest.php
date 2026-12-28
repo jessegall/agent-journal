@@ -90,7 +90,7 @@ final class StateTypeRegistryTest extends EngineTestCase
         $this->assertNotContains('scripts.root', $registry->stateNamesListeningTo(DriverRunStarted::class));
     }
 
-    public function test_the_roots_of_an_agent_read_its_actor_type_once(): void
+    public function test_the_roots_of_a_known_agent_read_nothing_to_tell_its_actor_type(): void
     {
         $this->actor();
 
@@ -106,7 +106,7 @@ final class StateTypeRegistryTest extends EngineTestCase
             static fn (array $query): bool => str_contains($query['query'], 'from "agents"'),
         );
 
-        $this->assertCount(1, $agentReads);
+        $this->assertCount(0, $agentReads);
     }
 
     /**

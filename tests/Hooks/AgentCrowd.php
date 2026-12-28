@@ -74,6 +74,11 @@ final class AgentCrowd
     private const string MESSAGE_WORD = 'Trial-';
 
     /**
+     * How many of the newest runs are read to find the agents that worked last.
+     */
+    private const int RUNS_READ = 400;
+
+    /**
      * @var list<PlayedAgent>
      */
     private array $agents = [];
@@ -163,6 +168,32 @@ final class AgentCrowd
 
         for ($number = 1; $number <= $count; $number++) {
             $this->agents[] = $this->newAgent($user, $accountId, $number, $seed);
+        }
+    }
+
+    /**
+     * Takes the agents of Claude that worked last in a journal whose database was copied, each with a new run on the
+     * chat it worked in.
+     */
+    public function gatherKnown(int $count, int $seed): void
+    {
+        $this->current->actAs(User::query()->oldest()->firstOrFail());
+
+        $newest = DriverRun::query()->where('driver', 'like', 'claude.%')->latest()->limit(self::RUNS_READ)->get();
+
+        foreach ($newest->unique('actor_id')->take($count)->values() as $place => $run) {
+            $token = Str::random(40);
+            $inboxId = Str::afterLast($run->subject, ':');
+
+            $this->commands->dispatch(new CreateDriverRunCommand(
+                $run->actor_id,
+                $inboxId,
+                DriverRun::hashOf($token),
+                PrintDriver::class,
+                workingFolder: new Some('/projects/current'),
+            ));
+
+            $this->agents[] = new PlayedAgent($token, $seed * 1000 + $place, new Some($inboxId));
         }
     }
 

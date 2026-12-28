@@ -88,7 +88,7 @@ final class AgentStart extends RootModel
      */
     public static function record(Actor $actor, InboxContract $inbox, StartObservation $observation): void
     {
-        $last = self::query()->forActor($actor)->inInbox($inbox->id)->lockForUpdate()->option();
+        $last = self::query()->forActor($actor)->inInbox($inbox->id)->option();
 
         foreach ($last->filterNot(self::isFinished(...)) as $start) {
             $start->moveTo($observation);

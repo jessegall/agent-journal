@@ -20,7 +20,6 @@ use App\Engine\Publishing\Enums\PublicationMode;
 use App\Engine\Publishing\Exceptions\PublicationRefused;
 use App\Engine\Publishing\Models\AgentPublication;
 use ErrorException;
-use Illuminate\Cache\CacheManager;
 
 /**
  * Builds the files an agent gets now, writes them as a version beside its earlier ones, and points its next turn at the
@@ -28,16 +27,10 @@ use Illuminate\Cache\CacheManager;
  */
 final readonly class AgentFileInstaller
 {
-    /**
-     * How long one delivery may hold, and wait for, the agent's turn to put a version in use, in seconds.
-     */
-    private const int SELECT_LOCK_SECONDS = 10;
-
     public function __construct(
         private AgentFileGatherer $gatherer,
         private CommandBus $commands,
         private FilePublisher $publisher,
-        private CacheManager $cache,
         private AutomaticPublishing $automatic,
     ) {}
 
@@ -159,9 +152,10 @@ final readonly class AgentFileInstaller
 
         $this->commands->dispatch($command);
 
-        $lock = $this->cache->lock("publication-select:{$agent->actorId()}", self::SELECT_LOCK_SECONDS);
-
-        $lock->block(self::SELECT_LOCK_SECONDS, fn (): Option => $this->selectChosenVersion($agent->actorId()));
+        // A delivery that chose another version meanwhile is seen by the second look, so the newest choice always wins.
+        do {
+            $selected = $this->selectChosenVersion($agent->actorId());
+        } while (! $selected->isSameAs($this->chosenDigestOf($agent->actorId())));
 
         return $this->publisher->folderOf($agent->actorId());
     }
@@ -175,14 +169,26 @@ final readonly class AgentFileInstaller
      */
     private function selectChosenVersion(string $actorId): Option
     {
-        $publication = AgentPublication::query()->forActor($actorId)->option();
-        $chosen = $publication->flatMap(static fn (AgentPublication $found): Option => $found->selectedDigest());
+        $chosen = $this->chosenDigestOf($actorId);
 
         foreach ($chosen as $digest) {
             $this->publisher->select($actorId, $digest);
         }
 
         return $chosen;
+    }
+
+    /**
+     * The digest of the version the agent's publication holds as chosen now; none before any was chosen.
+     *
+     * @param  string  $actorId
+     * @return Option<string>
+     */
+    private function chosenDigestOf(string $actorId): Option
+    {
+        $publication = AgentPublication::query()->forActor($actorId)->option();
+
+        return $publication->flatMap(static fn (AgentPublication $found): Option => $found->selectedDigest());
     }
 
     /**

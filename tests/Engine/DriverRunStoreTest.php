@@ -43,6 +43,7 @@ final class DriverRunStoreTest extends EngineTestCase
         $runId = $this->startRun('chat', 'token');
 
         $working = $this->runs()->findFirst(DriverRunFilters::bySubjects('inbox:chat')->working());
+
         $subjects = $this->runs()
             ->findMany(DriverRunFilters::bySubjects('inbox:chat', 'inbox:other')->working())
             ->pluck('subject')
@@ -68,6 +69,7 @@ final class DriverRunStoreTest extends EngineTestCase
         ], range(1, 1000));
 
         DB::table('driver_runs')->insert($runs);
+
         DB::statement('analyze driver_runs');
 
         $ofSubject = DriverRun::query()->withSubject('inbox:500');
@@ -92,9 +94,11 @@ final class DriverRunStoreTest extends EngineTestCase
     public function test_a_headless_turn_that_is_silent_for_long_still_runs_until_its_end(): void
     {
         $this->app->instance(DockerService::class, new SeenDocker());
+
         $this->startRun('chat', 'lost');
 
         $this->travel(16)->minutes();
+
         $this->app->make(SetStaleActorsOffline::class)();
 
         $this->assertTrue($this->runs()->findFirst(DriverRunFilters::bySubjects('inbox:chat')->working())->isDefined());
@@ -192,6 +196,7 @@ final class DriverRunStoreTest extends EngineTestCase
         $this->recordRead($runId, 'PreToolUse', ['tool_use_id' => 'long']);
         $this->recordRead($runId, 'PreToolUse', ['tool_use_id' => 'short']);
         $this->recordRead($runId, 'PostToolUse', ['tool_use_id' => 'short']);
+
         $this->assertTrue($this->runs()->findFirst($usingTool)->isDefined());
 
         $this->recordRead($runId, 'PostToolUse', ['tool_use_id' => 'long']);
@@ -203,6 +208,7 @@ final class DriverRunStoreTest extends EngineTestCase
         $actorId = $this->actor()->actorId();
 
         $this->changeIn($this->startRunOf($actorId, 'chat', 'first'), 'notes.md');
+
         $this->travel(1)->hours();
 
         $since = now();
@@ -224,11 +230,12 @@ final class DriverRunStoreTest extends EngineTestCase
     public function test_a_stopping_run_is_no_longer_active(): void
     {
         $this->app->instance(DockerService::class, new SeenDocker());
+
         $runId = $this->startRun('chat', 'token');
         $actorId = DriverRun::query()->findOrFail($runId)->actor_id;
         $origin = new RunOrigin($runId, $actorId, 'inbox:chat');
 
-        $active = DriverRunFilters::ofOrigin($origin)->open()->unstopped()->locked();
+        $active = DriverRunFilters::ofOrigin($origin)->open()->unstopped();
         $elsewhere = DriverRunFilters::ofOrigin(new RunOrigin($runId, $actorId, 'inbox:other'));
 
         $this->assertTrue($this->runs()->findFirst($active)->isDefined());
@@ -251,6 +258,7 @@ final class DriverRunStoreTest extends EngineTestCase
         $this->assertTrue($this->runs()->startOfTurn($runId)->equalTo($begun));
 
         $resumed = now();
+
         $this->recordUnknown($runId, 'UserPromptSubmit', ['prompt' => 'apple']);
         $this->travel(5)->minutes();
 
@@ -340,7 +348,9 @@ final class DriverRunStoreTest extends EngineTestCase
     public function test_the_changes_of_one_run_are_read_without_those_of_the_runs_before_it(): void
     {
         $this->changeIn($this->startRun('chat', 'first'), 'first.md');
+
         $newest = $this->startRun('chat', 'second');
+
         $this->changeIn($newest, 'second.md');
 
         DB::enableQueryLog();

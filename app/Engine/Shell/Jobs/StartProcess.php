@@ -19,7 +19,6 @@ use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Contracts\Encryption\Encrypter;
 use Illuminate\Contracts\Queue\Queue;
-use Illuminate\Database\ConnectionInterface;
 use Throwable;
 
 /**
@@ -52,12 +51,10 @@ final readonly class StartProcess implements Job
         ShellSegmentCache $segments,
         ProcessMachineResolver $machines,
         CommandBus $commands,
-        ConnectionInterface $database,
         Encrypter $encrypter,
         Queue $queue,
     ): void {
-        $start = $this->start($segments, $machines, $encrypter, ...);
-        $reason = self::failureOf(static fn (): bool => $database->transaction($start));
+        $reason = self::failureOf(fn (): bool => $this->start($segments, $machines, $encrypter));
 
         if ($reason->isEmpty()) {
             return;
@@ -96,14 +93,14 @@ final readonly class StartProcess implements Job
     }
 
     /**
-     * Starts the reserved process while a stop cannot take its row.
+     * Starts the reserved process, and stops it again when it was stopped while it started.
      */
     private function start(
         ShellSegmentCache $segments,
         ProcessMachineResolver $machines,
         Encrypter $encrypter,
     ): bool {
-        $process = Process::query()->lockForUpdate()->findOrFail($this->processId);
+        $process = Process::query()->findOrFail($this->processId);
 
         if ($process->status->isNot(ProcessStatus::Running)) {
             return true;
@@ -126,7 +123,13 @@ final readonly class StartProcess implements Job
 
         $segments->start($this->processId, CarbonImmutable::now()->getTimestampMs() / 1000);
 
-        return $machine->start($process->command, $token);
+        $hasStarted = $machine->start($process->command, $token);
+
+        if ($process->refresh()->status->isNot(ProcessStatus::Running)) {
+            $machine->stop();
+        }
+
+        return $hasStarted;
     }
 
     /**

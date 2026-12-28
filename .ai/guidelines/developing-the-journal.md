@@ -123,6 +123,8 @@ Otherwise leave the Api alone. Never call a third domain inside it. Return recor
 
 ## 5. Add and name a class
 
+**First look whether Laravel already has it.** Before you write any new class, helper, script or setting, search the documentation of Laravel and of its packages here (Octane, Reverb, Inertia, MCP) with `search-docs`, then their code in `vendor`. When one of them does it, use that, also when it does it a little differently. Write your own only when none does, and say in the commit what you looked for. Four that were built for nothing: a buffer for broadcasts, where a queue connection named `deferred` sends them after the answer; a script that adds and removes workers, where Octane has `--workers`; a retry of our own, where `DB::transaction` takes `attempts`; and live values sent by hand, where `Inertia::broadcastProps` does it.
+
 **Choice of home**
 
 1. **Can the intended caller already do this with existing code?** Reuse it. Let callers supply differences. Never branch on who called.
@@ -166,7 +168,7 @@ The chat makes words for a tool from its name. When those are wrong, give the to
 
 **Do all of these**
 
-1. Give each action one command. Put ids on the command with `#[Target]` or `#[Child]`. Let the bus bind and lock records. Use `AuthenticatedCommand` when the actor matters. Keep input values and validation in Data.
+1. Give each action one command. Put ids on the command with `#[Target]` or `#[Child]`. Let the bus bind records. Lock nothing before it is written: a command that meets another is done again, so a handler does nothing outside the database. Use `AuthenticatedCommand` when the actor matters. Keep input values and validation in Data.
 2. Use `Option` for absence, never `null`. Wrap vendor values on entry. Put optional `Option` parameters last and default them to `new None()`. For an optional column, use `ClearableOption` and empty it with `clear()`. Use an enum for a third answer to a yes or no.
 3. Put the command first when `handle` takes it. The handler calls the model. Never repeat a check or a lookup the model or bus already performs. Put records first and Data last in model constructors, as in `Note::create`. Let the model check its rules, change its own rows and raise one event. Parents create their children. Reuse relations and scopes for reads. Use generated link setters and getters. Store a foreign id only on the side that requires its owner.
 4. Keep one action in one transaction. If several domains must succeed together, mark the joint command `#[Atomic]` like `DispatchAgentCommand`. Its handler calls the other Apis. Send jobs and events after commit.

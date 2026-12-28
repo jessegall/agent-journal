@@ -26,7 +26,6 @@ final readonly class ResumeTurnDeliveryHandler extends CommandHandler
             ->forActorId($delivery->actor_id)
             ->inInbox($delivery->inbox_id)
             ->withStatus(AgentStartStatus::Failed)
-            ->lockForUpdate()
             ->option();
 
         $failedStart->forAll(static fn (AgentStart $start) => $start->resume());

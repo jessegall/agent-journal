@@ -46,7 +46,7 @@ final readonly class ObserveNativeAgentHandler extends CommandHandler
         }
 
         $runIds = $this->runs->findMany(DriverRunFilters::inHostRun($command->runId), new Ids());
-        $children = Agent::query()->runningInRuns($runIds)->lockForUpdate()->get();
+        $children = Agent::query()->runningInRuns($runIds)->get();
 
         foreach ($children as $child) {
             $occurrence = $child->interruptNativeOccurrence();
@@ -67,8 +67,8 @@ final readonly class ObserveNativeAgentHandler extends CommandHandler
     {
         $change = OccurrenceChange::of($report);
 
-        foreach (Agent::query()->forActorId($run->actor_id)->lockForUpdate()->option() as $host) {
-            foreach (Agent::query()->withNativeKey($report->key)->lockForUpdate()->option() as $child) {
+        foreach (Agent::query()->forActorId($run->actor_id)->option() as $host) {
+            foreach (Agent::query()->withNativeKey($report->key)->option() as $child) {
                 foreach ($child->recordNativeReport($run, $change) as $occurrence) {
                     if (! $occurrence->isRunning()) {
                         yield RecordNativeAgentTurn::forOccurrence($child, $occurrence);

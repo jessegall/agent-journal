@@ -8,7 +8,6 @@ use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Contracts\ApiRecordProvider;
 use App\Engine\Domains\RootModel;
-use App\Engine\Domains\TransactionLock;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ReloadSignal;
@@ -125,11 +124,7 @@ final class AutomationDraft extends RootModel implements ApiRecordProvider
         EditorAccess $access,
     ): self {
         foreach ($requestKey as $key) {
-            $actorId = $actor->actorId();
-
-            TransactionLock::named(self::query()->getConnection(), "automation-draft:{$actorId}:{$key}")->acquire();
-
-            $started = self::query()->forActorId($actorId)->startedWith($place, $key)->option();
+            $started = self::query()->forActorId($actor->actorId())->startedWith($place, $key)->option();
 
             foreach ($started as $draft) {
                 return $draft;
@@ -245,7 +240,7 @@ final class AutomationDraft extends RootModel implements ApiRecordProvider
     public function lockedTrial(): Option
     {
         return $this->automation_id->flatMap(
-            static fn (string $id): Option => Automation::query()->whereKey($id)->lockForUpdate()->option(),
+            static fn (string $id): Option => Automation::query()->whereKey($id)->option(),
         );
     }
 

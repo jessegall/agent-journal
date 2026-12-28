@@ -108,7 +108,7 @@ final readonly class TerminalProcessQueue implements Contracts\TerminalProcessQu
     #[Override]
     public function take(string $runId, array $liveIds, array $startedIds): TerminalProcessWorkData
     {
-        // Most polls find nothing: they read one index and take no lock.
+        // Most polls find nothing: they read one index.
         if (! $this->hasWork($runId)) {
             return TerminalProcessWorkData::from([
                 'starts' => [],
@@ -116,9 +116,7 @@ final readonly class TerminalProcessQueue implements Contracts\TerminalProcessQu
             ]);
         }
 
-        return $this->database->transaction(
-            fn (): TerminalProcessWorkData => $this->lend($runId, $liveIds, $startedIds),
-        );
+        return $this->lend($runId, $liveIds, $startedIds);
     }
 
     /**
@@ -170,6 +168,19 @@ final readonly class TerminalProcessQueue implements Contracts\TerminalProcessQu
     }
 
     /**
+     * Lends the work to this waiter, unless another got it since it was read: only one of them changes the row.
+     */
+    private function hasLent(stdClass $row): bool
+    {
+        $lent = $this->table()->where('id', $row->id)->where('sends', $row->sends)->update([
+            'lent_at' => CarbonImmutable::now(),
+            'sends' => $row->sends + 1,
+        ]);
+
+        return $lent === 1;
+    }
+
+    /**
      * Lets go of the work the terminal has, and lends the waiter what of the rest is due. The parts of shell lines go
      * once: the journal sees by itself whether they ended.
      *
@@ -180,22 +191,17 @@ final readonly class TerminalProcessQueue implements Contracts\TerminalProcessQu
      */
     private function lend(string $runId, array $liveIds, array $startedIds): TerminalProcessWorkData
     {
-        $rows = $this->workOf($runId)->orderBy('id')->lockForUpdate()->get();
+        $rows = $this->workOf($runId)->orderBy('id')->get();
         $arrived = [...$liveIds, ...$startedIds];
 
         [$done, $kept] = $rows->partition(
             static fn (stdClass $row): bool => self::hasArrived($row, $liveIds, $arrived) || self::isGivenUp($row),
         );
 
-        $due = $kept->filter(self::isDue(...));
+        $due = $kept->filter(self::isDue(...))->filter($this->hasLent(...));
         $lost = $done->concat($due->where('type', TerminalWorkType::SegmentStop->value));
 
         $this->table()->whereIn('id', $lost->pluck('id'))->delete();
-
-        $this->table()->whereIn('id', $due->pluck('id'))->update([
-            'lent_at' => CarbonImmutable::now(),
-            'sends' => $this->database->raw('sends + 1'),
-        ]);
 
         $starts = $due->where('type', TerminalWorkType::Start->value);
         $stops = $due->where('type', TerminalWorkType::Stop->value);

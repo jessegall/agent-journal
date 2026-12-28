@@ -95,16 +95,36 @@ final readonly class LocalAgentQueue
      */
     public function take(string $parentActorId): array
     {
-        return $this->database->transaction(function () use ($parentActorId): array {
-            $waiting = $this->waitingFor($parentActorId)->where('is_taken', false)->lockForUpdate()->get();
+        $waiting = $this->waitingFor($parentActorId)->where('is_taken', false)->get();
 
-            $this->table()->whereIn('id', $waiting->pluck('id'))->update([
-                'is_taken' => true,
-                'told_at' => CarbonImmutable::now(),
-            ]);
+        return $this->handedOver($waiting->filter($this->hasTaken(...))->filter($this->isAwaited(...)));
+    }
 
-            return $this->handedOver($waiting->filter($this->isAwaited(...)));
-        });
+    /**
+     * Takes the start for this terminal, unless another took it since it was read: only one of them changes the row.
+     */
+    private function hasTaken(stdClass $row): bool
+    {
+        $taken = $this->table()->where('id', $row->id)->where('is_taken', false)->update([
+            'is_taken' => true,
+            'told_at' => CarbonImmutable::now(),
+        ]);
+
+        return $taken === 1;
+    }
+
+    /**
+     * Puts the lost start back in line, unless another did so since it was read.
+     */
+    private function hasPutBack(stdClass $row): bool
+    {
+        $putBack = $this->table()->where('id', $row->id)->where('tries', $row->tries)->update([
+            'is_taken' => false,
+            'tries' => $row->tries + 1,
+            'told_at' => CarbonImmutable::now(),
+        ]);
+
+        return $putBack === 1;
     }
 
     /**
@@ -136,12 +156,12 @@ final readonly class LocalAgentQueue
      */
     public function sendAgainWhenLost(string $parentActorId): array
     {
-        // Most polls of a terminal find nothing: they read one index and take no lock.
+        // Most polls of a terminal find nothing: they read one index.
         if (! $this->hasWaiting($parentActorId)) {
             return [];
         }
 
-        [$again, $givenUp] = $this->database->transaction(fn (): array => $this->sortLost($parentActorId));
+        [$again, $givenUp] = $this->sortLost($parentActorId);
 
         if ($again !== []) {
             $this->tellTerminal($parentActorId);
@@ -160,7 +180,7 @@ final readonly class LocalAgentQueue
     private function sortLost(string $parentActorId): array
     {
         $before = CarbonImmutable::now()->subSeconds(self::ANSWER_SECONDS_LIMIT);
-        $rows = $this->waitingFor($parentActorId)->lockForUpdate()->get();
+        $rows = $this->waitingFor($parentActorId)->get();
 
         [$awaited, $arrived] = $rows->partition($this->isAwaited(...));
 
@@ -172,13 +192,7 @@ final readonly class LocalAgentQueue
 
         $this->table()->whereIn('id', $arrived->concat($givenUp)->pluck('id'))->delete();
 
-        $this->table()->whereIn('id', $again->pluck('id'))->update([
-            'is_taken' => false,
-            'tries' => $this->database->raw('tries + 1'),
-            'told_at' => CarbonImmutable::now(),
-        ]);
-
-        return [$this->startsIn($again), $this->startsIn($givenUp)];
+        return [$this->startsIn($again->filter($this->hasPutBack(...))), $this->startsIn($givenUp)];
     }
 
     /**

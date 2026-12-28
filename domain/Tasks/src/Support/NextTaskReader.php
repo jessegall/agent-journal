@@ -50,7 +50,7 @@ final readonly class NextTaskReader
      */
     public function lockStartableBy(string $actorId): Option
     {
-        return $this->handedOutFrom($this->nextTasksOf($actorId)->lockForUpdate(), $actorId);
+        return $this->handedOutFrom($this->nextTasksOf($actorId), $actorId);
     }
 
     /**

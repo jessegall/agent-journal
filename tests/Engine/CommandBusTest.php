@@ -8,9 +8,11 @@ use App\Engine\Bus\CommandBus;
 use App\Engine\Bus\Exceptions\CommandRefusedByState;
 use App\Engine\Bus\Exceptions\NestedCommandRefused;
 use App\Engine\States\Commands\PushRootStates\PushRootStatesCommand;
+use Closure;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Schema;
 use LogicException;
 use RuntimeException;
 use Tests\Engine\Fixtures\Box;
@@ -18,14 +20,16 @@ use Tests\Engine\Fixtures\BoxResource;
 use Tests\Engine\Fixtures\BoxRootState;
 use Tests\Engine\Fixtures\BoxStocked;
 use Tests\Engine\Fixtures\FailAfterStockingCommand;
+use Tests\Engine\Fixtures\LabelBoxCommand;
+use Tests\Engine\Fixtures\LabelBoxData;
 use Tests\Engine\Fixtures\NestCommand;
-use Tests\Engine\Fixtures\StockBoxAloneCommand;
 use Tests\Engine\Fixtures\StockBoxCommand;
 use Tests\Engine\Fixtures\StockBoxesTogetherCommand;
 use Tests\Engine\Fixtures\StockBoxesTogetherHandler;
 use Tests\Engine\Fixtures\StockThenFailTogetherCommand;
 use Tests\Engine\Fixtures\StockTwoBoxesCommand;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\Attributes\WritesRecords;
 
 #[TestSubject(CommandBus::class)]
 final class CommandBusTest extends TestDomainTestCase
@@ -61,21 +65,36 @@ final class CommandBusTest extends TestDomainTestCase
         $this->assertRaised(BoxStocked::class);
     }
 
-    public function test_a_command_that_runs_alone_takes_its_lock_before_its_handler_writes(): void
+    public function test_a_command_whose_record_another_changed_meanwhile_is_done_again_and_locks_nothing_before(): void
     {
         $queries = [];
+        $tries = 0;
 
-        DB::listen(static function (QueryExecuted $query) use (&$queries): void {
-            $queries[] = $query->sql;
+        $this->outsideTestTransaction(function () use (&$queries, &$tries): void {
+            $box = $this->dispatch(new StockBoxCommand('Fiction'));
+            $other = DB::connectUsing('other_request', DB::connection()->getConfig());
+
+            Box::updating(static function (Box $updated) use (&$tries, $other): void {
+                $tries++;
+
+                if ($tries === 1) {
+                    $other->table('engine_boxes')->where('id', $updated->id)->update(['label' => 'Changed by another']);
+                }
+            });
+
+            DB::listen(static function (QueryExecuted $query) use (&$queries): void {
+                $queries[] = $query->sql;
+            });
+
+            $this->dispatch(new LabelBoxCommand($box->id, LabelBoxData::from(['label' => 'History'])));
+
+            $this->assertSame('History', Box::query()->findOrFail($box->id)->label);
+
+            $other->disconnect();
         });
 
-        $this->dispatch(new StockBoxAloneCommand('Fiction'));
-
-        $lockAt = array_key_first(array_filter($queries, self::takesLock(...)));
-        $insertAt = array_key_first(array_filter($queries, self::insertsBox(...)));
-
-        $this->assertNotNull($lockAt);
-        $this->assertLessThan($insertAt, $lockAt);
+        $this->assertSame(2, $tries);
+        $this->assertSame([], preg_grep('/advisory|for (no key )?update|for share/i', $queries));
     }
 
     public function test_a_failing_handler_rolls_back_and_sends_nothing(): void
@@ -109,6 +128,7 @@ final class CommandBusTest extends TestDomainTestCase
             CommandRefusedByState::class,
             BoxRootState::REFUSED_LABEL,
         );
+
         $this->assertDatabaseCount('engine_boxes', 0);
     }
 
@@ -153,18 +173,26 @@ final class CommandBusTest extends TestDomainTestCase
     }
 
     /**
-     * Whether the query takes a transaction lock.
+     * Does the work in transactions of its own, as a request does, and leaves nothing behind.
+     *
+     * @param  Closure(): void  $work
      */
-    private static function takesLock(string $sql): bool
+    #[WritesRecords('the tables of the trial domain, which exist outside the transaction of a test for a moment')]
+    private function outsideTestTransaction(Closure $work): void
     {
-        return str_contains($sql, 'pg_advisory_xact_lock');
-    }
+        DB::commit();
 
-    /**
-     * Whether the query writes a box.
-     */
-    private static function insertsBox(string $sql): bool
-    {
-        return str_starts_with($sql, 'insert into "engine_boxes"');
+        try {
+            $work();
+        } finally {
+            Box::flushEventListeners();
+
+            Schema::drop('engine_books');
+            Schema::drop('engine_boxes');
+
+            DB::table('bus_outbox')->delete();
+
+            DB::beginTransaction();
+        }
     }
 }

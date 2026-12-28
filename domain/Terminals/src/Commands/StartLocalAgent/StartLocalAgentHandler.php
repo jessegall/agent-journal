@@ -43,7 +43,7 @@ final readonly class StartLocalAgentHandler extends CommandHandler
      */
     public function handle(StartLocalAgentCommand $command): Generator
     {
-        $hostChat = TerminalChat::query()->forAgent($command->hostActorId)->connected()->lockForUpdate()->option()
+        $hostChat = TerminalChat::query()->forAgent($command->hostActorId)->connected()->option()
             ->getOrThrow(TerminalChatRefused::notConnected());
 
         $conversation = $this->startConversation($hostChat, $command->options);

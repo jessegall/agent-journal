@@ -110,11 +110,11 @@ final readonly class RunWorker
     }
 
     /**
-     * Whether the run of the origin has not ended and nobody requested it to stop, which stays so while it is locked.
+     * Whether the run of the origin has not ended and nobody requested it to stop.
      */
     private function isActive(RunOrigin $origin): bool
     {
-        $filters = DriverRunFilters::ofOrigin($origin)->open()->unstopped()->locked();
+        $filters = DriverRunFilters::ofOrigin($origin)->open()->unstopped();
 
         return $this->runs->findFirst($filters)->isDefined();
     }

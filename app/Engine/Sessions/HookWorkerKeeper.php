@@ -42,7 +42,7 @@ final class HookWorkerKeeper implements BackgroundWork
     /**
      * The workers started that may still run.
      *
-     * @var list<InvokedProcess|FakeInvokedProcess>
+     * @var array<int, InvokedProcess|FakeInvokedProcess>  by the place of their share
      */
     private array $workers = [];
 
@@ -82,10 +82,14 @@ final class HookWorkerKeeper implements BackgroundWork
      */
     private function startMissingWorkers(): void
     {
-        $this->workers = array_values(array_filter($this->workers, self::isRunning(...)));
+        $this->workers = array_filter($this->workers, self::isRunning(...));
 
-        for ($missing = $this->wantedWorkers() - count($this->workers); $missing > 0; $missing--) {
-            $this->workers[] = $this->processes->newPendingProcess()->forever()->start(self::WORKER_COMMAND);
+        $wanted = $this->wantedWorkers();
+
+        for ($place = 0; $place < $wanted; $place++) {
+            $command = [...self::WORKER_COMMAND, "--place={$place}", "--workers={$wanted}"];
+
+            $this->workers[$place] ??= $this->processes->newPendingProcess()->forever()->start($command);
         }
     }
 

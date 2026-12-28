@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\JournalLinks\Commands\StartJoining;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Actors\Models;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Secrets\Contracts\SecretStorage;
@@ -25,9 +24,6 @@ final readonly class StartJoiningHandler extends CommandHandler
      */
     public function handle(StartJoiningCommand $command, Actor $actor): JournalLink
     {
-        // Two clicks at once wait for each other on the actor's row, so an invite never gets two keys.
-        Models\Actor::query()->whereKey($actor->actorId())->lockForUpdate()->value('id');
-
         $known = JournalLink::query()->forActor($actor)->withCode($command->invite->code)->option();
 
         return $known->getOrCall(fn (): JournalLink => $this->newLink($actor, $command->invite));

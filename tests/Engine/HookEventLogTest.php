@@ -8,6 +8,7 @@ use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Dto\HookEvent;
+use App\Engine\Sessions\Dto\WorkerShare;
 use App\Engine\Sessions\HookEventLog;
 use App\Engine\Shell\Contracts\ShellLineReader;
 use Illuminate\Support\Facades\DB;
@@ -40,6 +41,22 @@ final class HookEventLogTest extends EngineTestCase
 
         $this->assertEquals([$second], $log->waitingFor('actor-1', 10));
         $this->assertSame(['actor-2', 'actor-1'], $log->waitingActorIds());
+    }
+
+    public function test_every_actor_falls_to_the_share_of_one_worker(): void
+    {
+        $log = $this->app->make(HookEventLog::class);
+        $actorIds = array_map(static fn (int $number): string => "actor-{$number}", range(1, 12));
+
+        foreach ($actorIds as $actorId) {
+            $log->add($actorId, self::eventOf('cargo test'));
+        }
+
+        $shares = array_map(static fn (int $place): WorkerShare => new WorkerShare($place, workers: 3), range(0, 2));
+        $found = array_map($log->waitingActorIds(...), $shares);
+
+        $this->assertNotContains([], $found);
+        $this->assertEqualsCanonicalizing($actorIds, array_merge(...$found));
     }
 
     public function test_the_hooks_of_a_later_run_wait_until_those_of_the_first_are_handled(): void

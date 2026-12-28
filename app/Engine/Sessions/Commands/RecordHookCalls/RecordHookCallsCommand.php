@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Sessions\Commands\RecordHookCalls;
 
+use App\Engine\Bus\Attributes\ChangesOwnRows;
 use App\Engine\Bus\Attributes\InternalCommand;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Command;
@@ -16,6 +17,7 @@ use App\Engine\Sessions\Models\DriverRun;
  *
  * @extends Command<int>
  */
+#[ChangesOwnRows]
 #[InternalCommand]
 final readonly class RecordHookCallsCommand extends Command implements CompletingCommand
 {

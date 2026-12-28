@@ -57,19 +57,18 @@ abstract class RootModel extends DomainModel
     }
 
     /**
-     * The roots with these ids by their id, locked for the running command in the order of their ids; an id no root has
+     * The roots with these ids by their id, in the order of their ids; an id no root has
      * or that the actor may not open is left out.
      *
      * @param  list<string>  $ids
      * @return Collection<string, static>
      */
-    public static function lockMany(array $ids): Collection
+    public static function findReachable(array $ids): Collection
     {
         $query = static::reachableQuery();
 
         return $query->whereKey($ids)
             ->orderBy($query->getModel()->getKeyName())
-            ->lockForChange()
             ->get()
             ->toBase()
             ->keyBy(static fn (self $root): string => $root->getKey());

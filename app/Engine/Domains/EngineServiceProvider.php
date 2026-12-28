@@ -85,6 +85,8 @@ use App\Engine\Shell\Listeners\StopProcessesOfStoppedAgent;
 use App\Engine\Shell\ProcessSupervisor;
 use App\Engine\Shell\UnreportedProcessFinisher;
 use App\Engine\States;
+use App\Engine\States\Models\ActorFrame;
+use App\Engine\States\StackMemory;
 use App\Engine\States\StateEventListener;
 use App\Engine\States\StateTypeRegistry;
 use App\Engine\Updates\Console\BuildCacheChoiceWriter;
@@ -96,6 +98,7 @@ use App\Events\ActorLeft;
 use App\Events\ActorRetired;
 use Closure;
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Container\Container;
 use Illuminate\Contracts\Bus\QueueingDispatcher;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -103,6 +106,9 @@ use Illuminate\Database\Connection;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Database\Events\MigrationsEnded;
 use Illuminate\Database\Events\NoPendingMigrations;
+use Illuminate\Database\Events\TransactionBeginning;
+use Illuminate\Database\Events\TransactionCommitted;
+use Illuminate\Database\Events\TransactionRolledBack;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Queue\Events\Looping;
 use Illuminate\Support\Facades\Route;
@@ -297,6 +303,8 @@ final class EngineServiceProvider extends ServiceProvider
 
         $this->listenForPublishedChanges($events);
 
+        self::renewStackMemory($events);
+
         $this->callAfterResolving(Schedule::class, $this->scheduleEngineJobs(...));
 
         AuthServerDiscovery::resolveHostsUsing($this->addressesOf(...));
@@ -313,6 +321,20 @@ final class EngineServiceProvider extends ServiceProvider
                 UpdateChangeNotifier::class,
             ]);
         }
+    }
+
+    /**
+     * Has the stacks read again when a transaction begins or ends, and when a frame comes or goes.
+     */
+    private static function renewStackMemory(Dispatcher $events): void
+    {
+        $renew = static fn () => Container::getInstance()->make(StackMemory::class)->clear();
+
+        $events->listen([TransactionBeginning::class, TransactionCommitted::class, TransactionRolledBack::class], $renew);
+
+        ActorFrame::created($renew);
+
+        ActorFrame::deleted($renew);
     }
 
     /**

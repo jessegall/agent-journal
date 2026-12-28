@@ -3,8 +3,8 @@
 //! It is given here when all it needs lies ready: the agent has a card that holds now, and PHP has handled every tool
 //! before this one. In every other case the hook goes to PHP, which answers it as it always did.
 
-use std::collections::HashMap;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::collections::{BTreeSet, HashMap};
+use std::sync::{Mutex, PoisonError};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use laravel::http::{IntoResponse, Json, Request, Response as HttpResponse};
@@ -37,8 +37,8 @@ const UNRESTRICTED_MODE: &str = "bypassPermissions";
 /// How long the signal that a hook waits is held back, so one signal does for all that come in meanwhile.
 const SIGNAL_DELAY: Duration = Duration::from_millis(2);
 
-/// Whether a signal is on its way.
-static IS_SIGNALLING: AtomicBool = AtomicBool::new(false);
+/// The agents whose hooks the next signal names.
+static TO_SIGNAL: Mutex<BTreeSet<String>> = Mutex::new(BTreeSet::new());
 
 /// The run of an agent whose program sent the hook.
 #[derive(Debug, db::FromRow)]
@@ -114,11 +114,7 @@ pub async fn answer(request: Request) -> laravel::Result<HttpResponse> {
     let provider = request.route("provider").or_abort(404)?;
 
     match ready_answer(&request, provider, body).await {
-        Ok(Ok(reply)) => {
-            signal_waiting();
-
-            return Ok(Json(reply).into_response());
-        }
+        Ok(Ok(reply)) => return Ok(Json(reply).into_response()),
         Ok(Err(reason)) => tracing::info!(?reason, event = request.header(MOMENT_HEADER), "PHP answers a hook."),
         // PHP can always answer, also a hook that was saved here already: it finds the receipt.
         Err(fault) => tracing::error!(%fault, "A hook could not be answered here and goes to PHP."),
@@ -345,6 +341,8 @@ impl Sending<'_> {
             .await?;
         }
 
+        signal_waiting(actor_id);
+
         Ok(())
     }
 
@@ -425,17 +423,26 @@ fn milliseconds_now() -> u64 {
     u64::try_from(since.as_millis()).unwrap_or_default()
 }
 
-/// Lets the workers of PHP know that a hook waits.
-fn signal_waiting() {
-    if IS_SIGNALLING.swap(true, Ordering::AcqRel) {
+/// Lets the worker of PHP that has the agent know that a hook of it waits.
+fn signal_waiting(actor_id: &str) {
+    let mut agents = TO_SIGNAL.lock().unwrap_or_else(PoisonError::into_inner);
+    let is_on_its_way = !agents.is_empty();
+
+    agents.insert(actor_id.to_owned());
+
+    if is_on_its_way {
         return;
     }
 
     task::spawn(async {
         tokio::time::sleep(SIGNAL_DELAY).await;
-        IS_SIGNALLING.store(false, Ordering::Release);
 
-        if let Err(fault) = db::query!("NOTIFY hook_events").statement().await {
+        let agents = std::mem::take(&mut *TO_SIGNAL.lock().unwrap_or_else(PoisonError::into_inner));
+        let names = agents.into_iter().collect::<Vec<_>>().join(",");
+        let signal =
+            db::query!("SELECT pg_notify('hook_events', name) FROM unnest(string_to_array({names}, ',')) AS name");
+
+        if let Err(fault) = signal.statement().await {
             tracing::warn!(%fault, "The signal that a hook waits was not sent; PHP looks by itself within a second.");
         }
     });

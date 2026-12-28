@@ -305,7 +305,7 @@ final readonly class ScriptTriggerRunner
         $scriptId = $store->scriptIdFor($cached->scriptId);
         $actorId = $store->actorIdFor($actor);
 
-        return ScriptStoreValue::query()->of($store->name, $scriptId, $actorId)->lockForUpdate()->option();
+        return ScriptStoreValue::query()->of($store->name, $scriptId, $actorId)->option();
     }
 
     /**

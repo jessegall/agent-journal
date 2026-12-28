@@ -118,8 +118,8 @@ final class DriverImage extends RootModel
      */
     public static function record(ImageChange $change): self
     {
-        $current = self::query()->withTag($change->tag->get())->lockForUpdate()->option();
-        $winner = self::query()->winnerFor($change)->lockForUpdate()->option();
+        $current = self::query()->withTag($change->tag->get())->option();
+        $winner = self::query()->winnerFor($change)->option();
 
         $isNew = $change->operation->is(ImageOperation::Reserve) && $current->isEmpty();
 
