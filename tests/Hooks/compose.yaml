@@ -7,7 +7,6 @@ x-app: &app
     image: ${HOOKS_IMAGE:-agent-journal-6-development}
     env_file: ${HOOKS_SOURCE:?the folder with the journal to try}/.env
     environment: &environment
-        OCTANE_MAX_THREADS: "32"
         REVERB_PORT: "54705"
         LOG_STACK: stderr
     volumes:

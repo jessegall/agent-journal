@@ -7,6 +7,8 @@ namespace App\Engine\States\Models;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\States\Data\ToolCardData;
 use App\Engine\States\Resources\ToolCardResource;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -93,11 +95,19 @@ final class ToolCard extends RootModel
     }
 
     /**
-     * Marks every card as stale, so none is used until it is written again.
+     * Marks the card of the actor as stale, or every card without one, so none is used until it is written again.
+     *
+     * @param  Option<string>  $actorId
      */
-    public static function markAllStale(): void
+    public static function markStale(Option $actorId = new None()): void
     {
-        self::query()->where('is_stale', false)->update(['is_stale' => true]);
+        $cards = self::query()->where('is_stale', false);
+
+        foreach ($actorId as $id) {
+            $cards->where('actor_id', $id);
+        }
+
+        $cards->update(['is_stale' => true]);
     }
 
     // ----------[ Predicates ]----------

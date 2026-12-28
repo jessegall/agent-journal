@@ -7,11 +7,8 @@
 	# next server from starting, and an update has sent every request it could on already.
 	grace_period 3s
 
-	# Octane's own Caddyfile with one addition: FrankenPHP adds worker threads under load, up to max_threads, and
-	# removes them when idle, so the journal serves about one thread per two active actors without a reload.
+	# As in Octane's own Caddyfile: the workers it starts with stay, and none comes or goes under load.
 	frankenphp {
-		max_threads {$OCTANE_MAX_THREADS}
-
 		# The threads share compiled code in memory. The copies on disk are for the console: two threads that write the
 		# first of them at once crash PHP 8.6, in zend_serialize_opcode_handler, which every new container could meet.
 		php_ini opcache.file_cache ""

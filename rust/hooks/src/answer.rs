@@ -158,8 +158,8 @@ async fn ready_answer(request: &Request, provider: &str, body: &[u8]) -> laravel
             return Ok(ready);
         }
 
-        // While PHP handles what the agent did before, the answer may still change. When that takes too long the rules
-        // as they stand decide: PHP has too much to do then, and gets nothing more.
+        // While PHP handles what the agent did before, a refusal may still change. When that takes too long the rules as
+        // they stand decide: PHP has too much to do then, and gets nothing more.
         waits_for_php = until_handled(&run.actor_id).await;
     }
 }
@@ -238,7 +238,8 @@ impl Sending<'_> {
         // After a tool nobody waits for a word of the journal: what its states say comes with the next tool.
         let response = if hook.event == Event::ToolFinished { Response::default() } else { response };
 
-        if hook.event == Event::ToolRequested && is_behind {
+        // A tool the card lets through goes on at once: only a refusal may still change.
+        if hook.event == Event::ToolRequested && is_behind && response.decision >= Decision::Deny {
             return Ok(Err(LeftToPhp::Behind));
         }
 

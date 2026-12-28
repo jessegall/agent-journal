@@ -17,7 +17,6 @@ use Domain\Terminals\Support\WaiterReportRecorder;
 use Domain\Terminals\Support\WaiterRunReader;
 use Domain\Terminals\Support\WakeLineTaker;
 use Illuminate\Http\Response;
-use Illuminate\Support\Sleep;
 
 /**
  * Gives the waiter beside a driver in a terminal the line that starts a turn of the driver, an interrupt when the user
@@ -25,11 +24,6 @@ use Illuminate\Support\Sleep;
  */
 final readonly class WakeTerminalDriverController
 {
-    /**
-     * The longest time an idle waiter waits for work in one request.
-     */
-    private const int WAIT_SECONDS = 25;
-
     public function __construct(
         private TerminalProcessQueue $processes,
         private WaiterReportRecorder $reports,
@@ -39,7 +33,8 @@ final readonly class WakeTerminalDriverController
     ) {}
 
     /**
-     * Waits for a wake line, a new turn or pending process work.
+     * Answers with a wake line, a new turn or pending process work. It never waits for one: a request that waits keeps a
+     * worker of the web server.
      */
     public function __invoke(TerminalWakeRequest $request): Response
     {
@@ -47,38 +42,26 @@ final readonly class WakeTerminalDriverController
 
         $this->reports->record($run, $request);
 
-        for ($second = 0; $second <= self::WAIT_SECONDS; $second++) {
-            if ($run->isEnded) {
-                return new Response(status: Response::HTTP_UNAUTHORIZED);
-            }
-
-            if ($this->interrupts->takeFor($run)) {
-                return self::interruptReply();
-            }
-
-            if ($run->isWorkingOnTurn() || $this->processes->hasWork($run->id)) {
-                return new Response(
-                    status: Response::HTTP_NO_CONTENT,
-                    headers: [WaiterHeader::PollSoon->value => 'yes'],
-                );
-            }
-
-            if ($this->isMoving($run->id)) {
-                return self::noLine();
-            }
-
-            foreach ($this->lines->takeFor($run) as $line) {
-                return self::lineReply($line);
-            }
-
-            if ($second < self::WAIT_SECONDS) {
-                Sleep::for(1)->second();
-
-                $run = $this->runs->read($run->id);
-            }
+        if ($run->isEnded) {
+            return new Response(status: Response::HTTP_UNAUTHORIZED);
         }
 
-        return self::noLine();
+        if ($this->interrupts->takeFor($run)) {
+            return self::interruptReply();
+        }
+
+        if ($run->isWorkingOnTurn() || $this->processes->hasWork($run->id)) {
+            return new Response(
+                status: Response::HTTP_NO_CONTENT,
+                headers: [WaiterHeader::PollSoon->value => 'yes'],
+            );
+        }
+
+        if ($this->isMoving($run->id)) {
+            return self::noLine();
+        }
+
+        return $this->lines->takeFor($run)->map(self::lineReply(...))->getOrElse(self::noLine());
     }
 
     /**
@@ -86,8 +69,6 @@ final readonly class WakeTerminalDriverController
      *
      * @param  WakeTerminalDriverOnceRequest  $request
      * @return Response
-     *
-     * @deprecated New terminal bundles use the long poll.
      */
     public function once(WakeTerminalDriverOnceRequest $request): Response
     {

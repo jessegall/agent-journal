@@ -82,11 +82,31 @@ async fn a_hook_sent_again_gets_the_same_answer_and_is_written_down_once(app: Ap
 
 #[ignore = "needs a Postgres"]
 #[laravel::test(app = common::at_postgres)]
-async fn a_tool_waits_until_php_is_done_with_the_one_before(app: Application) -> laravel::Result<()> {
+async fn a_tool_the_card_lets_through_never_waits_for_php(app: Application) -> laravel::Result<()> {
     let php = php_answers();
     let agent = Agent::open().await;
 
     agent.prepare(json!([]), false).await;
+
+    for key in ["one", "two", "three"] {
+        let reply = agent.send(&app, "PreToolUse", key).await;
+
+        assert_eq!(reply.assert_ok().json(), json!({ "exitCode": 0 }));
+    }
+
+    assert_eq!(agent.waiting().await.len(), 3);
+    php.assert_nothing_sent();
+
+    Ok(())
+}
+
+#[ignore = "needs a Postgres"]
+#[laravel::test(app = common::at_postgres)]
+async fn a_refusal_waits_until_php_is_done_with_the_tool_before(app: Application) -> laravel::Result<()> {
+    let php = php_answers();
+    let agent = Agent::open().await;
+
+    agent.prepare(rule("deny", Some("Not now.")), false).await;
     agent.send(&app, "PreToolUse", "one").await.assert_ok();
 
     // The end of a tool is never held up.
@@ -101,6 +121,7 @@ async fn a_tool_waits_until_php_is_done_with_the_one_before(app: Application) ->
         assert_eq!(agent.waiting().await.len(), 2);
 
         agent.handle().await;
+        agent.prepare(json!([]), false).await;
     };
     let (next, ()) = tokio::join!(next, handled);
 

@@ -53,7 +53,7 @@ final class ProjectFolderAgent extends ChildModel
 
         $agent->save();
 
-        $agent->raise(new ProjectFolderAgentCreated($project->id, $project->number));
+        $agent->raise(new ProjectFolderAgentCreated($project->id, $project->number, $actor->actorId()));
 
         return $agent;
     }

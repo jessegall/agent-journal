@@ -450,7 +450,7 @@ final class AgentAssignment extends RootModel
     protected function withoutReport(Builder $query): void
     {
         $query->whereDoesntHave('messages', static function (Builder $messages): void {
-            $newest = 'select max(newest.number) from messages newest where newest.inbox_id = messages.inbox_id';
+            $newest = 'select max(newest.number) from messages newest where newest.inbox_id = agent_assignments.inbox_id';
 
             $messages
                 ->whereRaw("messages.number = ({$newest})")

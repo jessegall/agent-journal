@@ -8,7 +8,6 @@ use Domain\Terminals\Commands\RemoveMachine\RemoveMachineCommand;
 use Domain\Terminals\Http\Controllers\ReportMachineController;
 use Domain\Terminals\Models\Machine;
 use Domain\Terminals\Tests\Concerns\OffersMachines;
-use Illuminate\Support\Sleep;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
@@ -16,25 +15,6 @@ use Tests\Support\EngineTestCase;
 final class ReportMachineControllerTest extends EngineTestCase
 {
     use OffersMachines;
-
-    public function test_an_idle_worker_waits_in_one_bounded_request(): void
-    {
-        $this->actor();
-        $machine = $this->connectedMachine();
-        $report = $this->machineReading(str_repeat('a', 32));
-        $key = $this->machineKey($machine->id);
-
-        Sleep::fake();
-        $this->beforeApplicationDestroyed(static fn () => Sleep::fake(false));
-
-        $this->withToken($key)->postJson('/machines/next', [
-            'machine' => $machine->id,
-            'reading' => $report,
-            'wait' => true,
-        ])->assertOk()->assertJsonPath('status', 'online');
-
-        Sleep::assertSleptTimes(25);
-    }
 
     public function test_a_worker_can_report_with_its_own_key_and_no_browser_session(): void
     {

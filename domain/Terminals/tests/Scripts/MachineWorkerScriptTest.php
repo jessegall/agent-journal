@@ -77,18 +77,15 @@ final class MachineWorkerScriptTest extends EngineTestCase
         $this->assertSame(File::get($folder.'/before'), File::get($folder.'/after'));
     }
 
-    public function test_the_first_question_after_a_start_or_a_lost_connection_is_answered_at_once(): void
+    public function test_the_machine_pauses_itself_between_two_questions_so_the_journal_never_has_to(): void
     {
         $folder = $this->connectedMachine();
-        File::put($folder.'/codes', "200\n000\n200\n401\n");
-        $this->addProgram($folder, 'sleep', 'exit 0');
+        File::put($folder.'/codes', "200\n000\n401\n");
+        $this->addProgram($folder, 'sleep', 'printf "%s\n" "$1" >> pauses');
         $this->addProgram($folder, 'curl', <<<'SH'
             cat > /dev/null
             while [ "$#" -gt 0 ]; do
-                case "$1" in
-                    --output) printf '%s\n' '{"name":"Laptop 2","status":"online","label":"Online"}' > "$2" ;;
-                    --data-binary) printf '%s\n' "$2" | jq .wait >> asked ;;
-                esac
+                [ "$1" != --output ] || printf '%s\n' '{"name":"Laptop 2","status":"online","label":"Online"}' > "$2"
                 shift
             done
             sed -n 1p codes | tr -d '\n'
@@ -99,7 +96,7 @@ final class MachineWorkerScriptTest extends EngineTestCase
         Process::path($folder)->env(['PATH' => $folder.':'.getenv('PATH')])
             ->run(['sh', $folder.'/connect-worker.sh', $folder.'/machine.json']);
 
-        $this->assertSame("false\ntrue\nfalse\ntrue\n", File::get($folder.'/asked'));
+        $this->assertSame("5\n5\n", File::get($folder.'/pauses'));
     }
 
     /**

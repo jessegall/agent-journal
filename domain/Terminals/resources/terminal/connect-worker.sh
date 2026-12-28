@@ -13,7 +13,7 @@ free_disk() {
 }
 
 reading() {
-    local machine=$1 worker=$2 folder=$3 drivers disk running stopped limit preparations wants=false wait=false
+    local machine=$1 worker=$2 folder=$3 drivers disk running stopped limit preparations wants=false
     drivers=$(installed_drivers | jq -Rsc 'split("\n") | map(select(length > 0))')
     disk=$(free_disk "$folder")
     running=$(machine_run_ids "$state" running)
@@ -23,13 +23,12 @@ reading() {
     if [ -f "$state/update-requested" ] || [ "$(cat "$state/update-answer" 2> /dev/null)" = always ]; then
         wants=true
     fi
-    [ "$mode" = --once ] || wait=$is_waiting
     set -- $(machine_memory values)
     jq -nc --arg machine "$machine" --arg workerId "$worker" --argjson drivers "$drivers" --arg started "$started" \
         --argjson memory "$(( ${1:-0} / 1048576 ))" --argjson free "$(( ${2:-0} / 1048576 ))" \
         --argjson running "$running" --argjson stopped "$stopped" --arg limit "$limit" --arg workerDigest "$worker_digest" \
         --argjson wantsUpdate "$wants" --argjson preparations "$preparations" \
-        --argjson disk "$disk" --argjson wait "$wait" '{machine: $machine, wait: $wait,
+        --argjson disk "$disk" '{machine: $machine,
             reading: ({workerId: $workerId, drivers: $drivers,
             memoryMegabytes: $memory, freeMemoryMegabytes: $free, freeDiskMegabytes: $disk,
             started: ([$started] | map(select(length > 0))), running: $running, stopped: $stopped,
@@ -129,8 +128,8 @@ replace_machine_worker() {
 main() {
     local file=$1 mode=${2:-} window=${3:-} machine worker body
     local folder=${file%/*}
-    local key address code status name offline last_status='' started='' state="$folder/state" asked_at
-    local worker_lock="$folder/worker" worker_digest is_waiting=false
+    local key address code status name offline last_status='' started='' state="$folder/state"
+    local worker_lock="$folder/worker" worker_digest
     umask 077
     # The installer brought the programs this machine lacked; the agents it starts find them too.
     PATH="$folder/bin:$PATH:$HOME/.local/bin:$HOME/.claude/local:/opt/homebrew/bin:/usr/local/bin"
@@ -163,7 +162,6 @@ main() {
 
     while [ "$mode" != --window ] || kill -0 "$window" 2> /dev/null || [ -f "$state/background" ]; do
         body=$(reading "$machine" "$worker" "$folder")
-        asked_at=$(date +%s)
         code=$(report "$body") || code=000
         case "$code" in
             200)
@@ -185,14 +183,7 @@ main() {
             last_status=$status
         fi
         [ "$mode" != --once ] || exit 0
-        # The first question is answered at once, so the window knows it is online; the next ones wait for work.
-        if [ "$code" = 200 ] && [ "$is_waiting" = false ]; then
-            is_waiting=true
-            continue
-        fi
-        [ "$code" = 200 ] || is_waiting=false
-        [ "$code" != 200 ] || [ "$(($(date +%s) - asked_at))" -lt 20 ] || continue
-        sleep 10 &
+        sleep 5 &
         wait "$!" || :
     done
     exit 0

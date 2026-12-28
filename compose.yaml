@@ -1,8 +1,5 @@
 # The journal's own settings, the same in every service that runs the application image.
 x-journal-environment: &journal-environment
-    # The most worker threads FrankenPHP grows to under load: about one per two active actors. The threads started at
-    # boot (two per processor) are the floor and are never removed.
-    OCTANE_MAX_THREADS: ${OCTANE_MAX_THREADS:-32}
     # Every port the journal listens on is in its own range from 54700: the web server 54700, Reverb 54705 and the
     # app 54706, set here over any older .env.
     REVERB_PORT: "54705"

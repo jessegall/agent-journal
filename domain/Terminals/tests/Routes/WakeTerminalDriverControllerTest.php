@@ -72,7 +72,6 @@ final class WakeTerminalDriverControllerTest extends EngineTestCase
         );
 
         $this->withToken(self::TOKEN)->post(route('terminals.wake'))->assertNoContent();
-        Sleep::assertSleptTimes(25);
 
         $data = HoldAgentNoticeData::new('message:7', 'Message 7 waits for you.');
 
@@ -203,29 +202,17 @@ final class WakeTerminalDriverControllerTest extends EngineTestCase
         $this->withToken('no-such-run')->post(route('terminals.wake'))->assertUnauthorized();
     }
 
-    public function test_the_idle_request_returns_when_work_arrives_during_the_long_poll(): void
-    {
-        $run = $this->startedChat(self::TOKEN);
-        $data = HoldAgentNoticeData::new('message:7', 'Message 7 waits for you.');
-
-        Sleep::whenFakingSleep(fn () => $this->dispatch(new HoldAgentNoticeCommand($run->actorId, $data)));
-
-        $this->withToken(self::TOKEN)->post(route('terminals.wake'))->assertOk();
-        Sleep::assertSleptTimes(1);
-    }
-
     public function test_an_idle_waiter_switches_to_process_polling_to_pick_up_a_start(): void
     {
         $run = $this->startedChat(self::TOKEN);
         $start = new ProcessStartOptions('process-1', $run->actorId, $run->id, 'npm test', 'process-token');
         $launcher = $this->domain(TerminalProcessLauncher::class);
 
-        Sleep::whenFakingSleep(fn () => $launcher->start($start));
+        $launcher->start($start);
 
         $this->withToken(self::TOKEN)->post(route('terminals.wake'))
             ->assertNoContent()
             ->assertHeader(WaiterHeader::PollSoon->value, 'yes');
-        Sleep::assertSleptTimes(1);
 
         $this->withToken(self::TOKEN)->post(route('terminals.processes'))
             ->assertOk()

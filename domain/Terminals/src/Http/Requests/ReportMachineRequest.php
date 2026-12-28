@@ -24,7 +24,6 @@ final class ReportMachineRequest extends FormRequest
         return [
             'machine' => ['required', 'ulid'],
             'reading' => ['required', 'array'],
-            'wait' => ['sometimes', 'boolean'],
         ];
     }
 

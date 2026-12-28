@@ -26,7 +26,6 @@ data:
   REVERB_ALLOWED_ORIGINS: {{ .Values.ingress.host | default (urlParse .Values.address).hostname | quote }}
   REVERB_APP_KEY: journal6
   OCTANE_SERVER: frankenphp
-  OCTANE_MAX_THREADS: "32"
   LOG_CHANNEL: stderr
   JOURNAL_ON_SERVER: "yes"
   JOURNAL_SYSTEM_BRIDGE: "off"

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Chat\Support;
 
 use App\Engine\Actors\Contracts\ActorResolver;
-use App\Engine\Domains\Ids;
 use Domain\Chat\Models\ChatSettings;
 use Domain\Core\Agents\Contracts\OutsideReachRule;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -25,9 +24,9 @@ final readonly class ChatReachRule implements OutsideReachRule
     #[Override]
     public function letsReadOutside(string $mainActorId): bool
     {
-        $filters = InboxFilters::forActor($this->actors->actorOf($mainActorId));
-        $chatIds = $this->inboxes->findMany($filters, new Ids());
+        $openIds = ChatSettings::query()->lettingReadOutside()->pluck('inbox_id')->all();
+        $actor = $this->actors->actorOf($mainActorId);
 
-        return ChatSettings::query()->inChats($chatIds)->lettingReadOutside()->exists();
+        return $openIds !== [] && $this->inboxes->exists(InboxFilters::forActor($actor)->only(...$openIds));
     }
 }

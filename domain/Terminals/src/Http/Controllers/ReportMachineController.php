@@ -8,7 +8,6 @@ use App\Engine\Bus\Contracts\CommandBus;
 use Domain\Terminals\Commands\ReportMachine\ReportMachineCommand;
 use Domain\Terminals\Exceptions\MachineRefused;
 use Domain\Terminals\Http\Requests\ReportMachineRequest;
-use Domain\Terminals\Support\IdleMachineWaiter;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\JsonResponse;
 
@@ -17,7 +16,7 @@ use Illuminate\Http\JsonResponse;
  */
 final readonly class ReportMachineController
 {
-    public function __construct(private CommandBus $commands, private IdleMachineWaiter $idle) {}
+    public function __construct(private CommandBus $commands) {}
 
     /**
      * Uses the machine key alone, without a browser session.
@@ -35,10 +34,6 @@ final readonly class ReportMachineController
 
         try {
             $reply = $this->commands->dispatch($command);
-
-            if ($request->boolean('wait')) {
-                $reply = $this->idle->wait($command, $reply);
-            }
         } catch (ModelNotFoundException|MachineRefused) {
             return $this->refused();
         }

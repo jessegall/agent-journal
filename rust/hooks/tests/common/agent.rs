@@ -49,7 +49,8 @@ impl Agent {
         db::query!(
             php,
             "INSERT INTO tool_cards (id, actor_id, card, is_stale, created_at, updated_at)
-            VALUES ({id}, {actor_id}, {card}, {is_stale}, now(), now())"
+            VALUES ({id}, {actor_id}, {card}, {is_stale}, now(), now())
+            ON CONFLICT (actor_id) DO UPDATE SET card = excluded.card, is_stale = excluded.is_stale"
         )
         .insert()
         .await

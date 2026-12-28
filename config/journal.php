@@ -332,9 +332,9 @@ return [
     'updates' => [
         'folder' => env('JOURNAL_UPDATES_FOLDER', storage_path('installation/updates')),
         'hand_over_file' => storage_path('framework/handed-over'),
-        // Half of the requests the app serves at once may wait for Redis, so the app goes on serving the others.
+        // Half of the four workers of the app may wait for Redis, so it goes on serving the other requests.
         'waiting_folder' => storage_path('framework/waiting'),
-        'waiting_limit' => intdiv((int) env('OCTANE_MAX_THREADS', 32), 2),
+        'waiting_limit' => 2,
     ],
 
     /*

@@ -60,6 +60,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Query;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Override;
 
@@ -1590,10 +1591,10 @@ final class DriverRun extends RootModel implements ApiRecordProvider
     #[Scope]
     protected function forShellCall(Builder $query, string $callId): void
     {
-        $query->withHookCall($callId)->orWhereIn(
-            'id',
-            static fn (Query\Builder $processes) => $processes->from('processes')->where('id', $callId)->select('run_id'),
-        );
+        $ofProcess = DB::table('processes')->where('id', $callId)->select('run_id');
+        $runIds = DB::table('driver_run_hook_calls')->where('id', $callId)->select('driver_run_id')->unionAll($ofProcess);
+
+        $query->whereIn('id', $runIds);
     }
 
     /**
