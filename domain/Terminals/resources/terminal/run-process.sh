@@ -20,7 +20,7 @@ export JOURNAL_BUNDLE="$BUNDLE"
 . "$BUNDLE/lib/signed-request.sh"
 
 main() {
-    local origin folder process root key log pid measurer code
+    local origin folder process root key log pid measurer poster code
     origin=$1
     folder=$2
     process=$3
@@ -62,15 +62,20 @@ main() {
         keep_most_memory "$JOURNAL_COMMANDS_FOLDER" "$process" "$pid" "$log.memory"
     ) > /dev/null 2>&1 < /dev/null &
     measurer=$!
-    post_output_while_running "$origin" "$process" "$key" "$pid" "$log"
+    # Beside this script too, which itself waits for the command and so sees its end at once.
+    post_output_while_running "$origin" "$process" "$key" "$pid" "$log" > /dev/null 2>&1 < /dev/null &
+    poster=$!
     wait "$pid"
     code=$?
-    kill "$measurer" 2> /dev/null
+    kill "$measurer" "$poster" 2> /dev/null
+    wait "$poster" 2> /dev/null
+    [ ! -f "$log.started" ] || start_report=
     end_group "$pid"
     end_until_gone "$JOURNAL_COMMANDS_FOLDER" "$process"
     rm -f -- "$JOURNAL_COMMANDS_FOLDER/$process"
     post_end "$origin" "$process" "$key" "$log" "$code"
-    rm -f -- "$log.pid" "$log.end" "$log.origin" "$log.runner" "$log.stop" "$log.memory" "$log.memory.next"
+    rm -f -- "$log.pid" "$log.end" "$log.origin" "$log.runner" "$log.stop" "$log.memory" "$log.memory.next" \
+        "$log.started"
 }
 
 log_file() {
@@ -120,26 +125,21 @@ run_in_group() {
     exec "$@"
 }
 
-# What the command printed goes to the journal every two seconds, only when it grew since it last went.
+# What the command printed goes to the journal every two seconds, only when it grew since it last went. A file says that
+# the journal took the start, as this runs beside the script that sends the end.
 post_output_while_running() {
-    local sent size
-    sent=-1
-    while kill -0 "$4" 2> /dev/null; do
-        post_start "$1" "$2" "$3"
-        size=$(wc -c < "$5" 2> /dev/null | tr -d ' ')
-        if [ "${size:-0}" != "$sent" ]; then
-            post_output "$1" "$2" "$3" "$5" && sent=${size:-0}
+    local sent=none size
+    trap - HUP TERM
+    # The start just went, and a short command is over before its first look.
+    while sleep 2 && kill -0 "$4" 2> /dev/null; do
+        if [ -n "$start_report" ]; then
+            post_start "$1" "$2" "$3"
+            [ -n "$start_report" ] || : > "$5.started"
         fi
-        wait_two_seconds "$4"
-    done
-}
-
-# Waits until the next look at the output, but no longer than the command runs.
-wait_two_seconds() {
-    local tries=0
-    while [ "$tries" -lt 4 ] && kill -0 "$1" 2> /dev/null; do
-        sleep 0.5
-        tries=$((tries + 1))
+        size=$(wc -c < "$5")
+        if [ "$size" != "$sent" ]; then
+            post_output "$1" "$2" "$3" "$5" && sent=$size
+        fi
     done
 }
 

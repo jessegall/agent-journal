@@ -15,11 +15,11 @@ final readonly class FinishStartAtFirstTool
     public function __construct(private StartRecorder $starts) {}
 
     /**
-     * Records the end when the call requests a tool.
+     * Records the end when the call requests a tool and the call before it was about none, such as a prompt.
      */
     public function handle(HookCalled $called): void
     {
-        if ($called->isToolRequest()) {
+        if ($called->isToolRequest() && ! $called->followsTool) {
             $this->starts->finishAll($called->actorId);
         }
     }

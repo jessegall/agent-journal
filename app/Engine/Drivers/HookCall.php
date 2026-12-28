@@ -343,6 +343,17 @@ final readonly class HookCall
     }
 
     /**
+     * Whether the journal gave the call one of the ids.
+     *
+     * @param  list<string>  $hookIds
+     * @return bool
+     */
+    public function isAmong(array $hookIds): bool
+    {
+        return $this->hookId->filter(in_array(?, $hookIds, true))->isDefined();
+    }
+
+    /**
      * The call with the id the journal gave it; a shell command it requests to run carries that id as its tool call's.
      */
     public function withHookId(string $hookId): self

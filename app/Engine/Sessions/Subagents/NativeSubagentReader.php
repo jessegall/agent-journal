@@ -33,6 +33,10 @@ final readonly class NativeSubagentReader implements Contracts\NativeSubagentRea
     #[Override]
     public function reportsOf(array $keys): array
     {
+        if ($keys === []) {
+            return [];
+        }
+
         $dispatches = self::hookCalls()->dispatchingNatives($keys)->with('root')->get()
             ->keyBy(static fn (DriverRunHookCall $call): string => $call->dispatched_native_key->get());
 

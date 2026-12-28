@@ -21,10 +21,12 @@ main() {
     digest=$(print_script_digest "$scripts")
     while :; do
         divide_memory "$1" "$2"
-        [ $((round % ROUNDS_PER_REPORT)) -ne 0 ] || write_service_report "$1" "$2"
-        write_found_sign_ins "$1" "$2" || :
-        update_machine_network "$1" "$2" || :
-        update_network_address "$1" "$2" || :
+        if [ $((round % ROUNDS_PER_REPORT)) -eq 0 ]; then
+            write_service_report "$1" "$2"
+            write_found_sign_ins "$1" "$2" || :
+            update_machine_network "$1" "$2" || :
+            update_network_address "$1" "$2" || :
+        fi
         [ "${3:-}" != once ] || return 0
         round=$((round + 1))
         sleep 10

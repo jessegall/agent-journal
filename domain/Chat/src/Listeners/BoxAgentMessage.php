@@ -7,13 +7,13 @@ namespace Domain\Chat\Listeners;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Actors\CurrentActor;
-use App\Engine\Actors\UserActorType;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\ActorIds;
 use App\Engine\Domains\ChronologicalPosition;
 use App\Engine\Options\Option;
 use Domain\Chat\Commands\BoxMessages\BoxMessagesCommand;
 use Domain\Chat\Models\ChatMark;
+use Domain\Chat\Support\ChatMemberCache;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Contracts\AgentUserChat;
@@ -39,6 +39,7 @@ final readonly class BoxAgentMessage
         private CurrentInbox $currentInbox,
         private CurrentActor $current,
         private CommandBus $commands,
+        private ChatMemberCache $members,
     ) {}
 
     /**
@@ -46,11 +47,13 @@ final readonly class BoxAgentMessage
      */
     public function handle(MessageCreated $created): void
     {
+        if ($this->members->idsOf($created->inboxId) !== []) {
+            return;
+        }
+
         $memberIds = $this->inboxes->findMembers(InboxMemberFilters::inInbox($created->inboxId), new ActorIds());
 
-        if (count($memberIds) < 2
-            || new UserActorType()->includesAnyOf($memberIds)
-            || $this->isShownAsChild($created->inboxId)) {
+        if (count($memberIds) < 2 || $this->isShownAsChild($created->inboxId)) {
             return;
         }
 

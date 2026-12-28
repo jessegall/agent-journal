@@ -148,8 +148,10 @@ abstract readonly class StateStackHandler extends CommandHandler
         $states = array_map($this->stateOf(...), $stack->frames);
         $results = [];
 
+        $this->walk->begin();
+
         foreach ($calls as $call) {
-            $result = $this->walk->requestStates($states, HookType::from($call->event), $call);
+            $result = $this->walk->requestNext($states, $call);
 
             $results[] = $result;
 
@@ -163,6 +165,8 @@ abstract readonly class StateStackHandler extends CommandHandler
 
             $stack = $this->knownFrames->stackOf($actor);
             $states = array_map($this->stateOf(...), $stack->frames);
+
+            $this->walk->begin();
         }
 
         $hasSettled = $this->quiet->hasSettled($actor, new ReadStack($stack, $states), $results);

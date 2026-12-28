@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Sessions\Contracts\DriverRunStore;
@@ -31,11 +33,30 @@ final readonly class ChatAgentTurnReader
      */
     public function turnIn(string $inboxId): ChatAgentTurnData
     {
-        $filters = DriverRunFilters::bySubjects(InboxSubject::of($inboxId))->working();
+        return $this->turnWith($inboxId, $this->runIn($inboxId));
+    }
 
-        return $this->runs->findFirst($filters)
-            ->map($this->turnOf(?, $inboxId))
-            ->getOrCall(ChatAgentTurnData::none(...));
+    /**
+     * The run that works for the chat; none while no turn runs.
+     *
+     * @param  string  $inboxId
+     * @return Option<DriverRunContract>
+     */
+    public function runIn(string $inboxId): Option
+    {
+        return $this->runs->findFirst(DriverRunFilters::bySubjects(InboxSubject::of($inboxId))->working());
+    }
+
+    /**
+     * The turn of the run that works for the chat; one of an agent that rests for none.
+     *
+     * @param  string  $inboxId
+     * @param  Option<DriverRunContract>  $run
+     * @return ChatAgentTurnData
+     */
+    public function turnWith(string $inboxId, Option $run = new None()): ChatAgentTurnData
+    {
+        return $run->map($this->turnOf(?, $inboxId))->getOrCall(ChatAgentTurnData::none(...));
     }
 
     /**

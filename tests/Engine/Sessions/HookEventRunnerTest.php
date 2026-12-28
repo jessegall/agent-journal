@@ -28,11 +28,14 @@ use Tests\Hooks\AgentCrowd;
 use Tests\Hooks\PlayedAgent;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(HookEventRunner::class)]
 final class HookEventRunnerTest extends EngineTestCase
 {
+    use CountsDatabaseQueries;
+
     public function test_a_request_of_the_agent_comes_after_the_tools_it_used_before(): void
     {
         $run = $this->openRun();
@@ -86,6 +89,24 @@ final class HookEventRunnerTest extends EngineTestCase
             'hooks' => 1,
             'replied_ms' => 7,
         ]);
+    }
+
+    public function test_the_states_read_their_agent_once_for_all_hooks_of_a_batch(): void
+    {
+        $run = $this->openRun();
+        $events = $this->app->make(HookEventRunner::class);
+
+        // What is made once for each program that runs is made here.
+        $this->addTools($run, 2);
+
+        $events->run($run->actor_id);
+
+        $this->addTools($run, 12);
+
+        $queries = $this->queriesOn('agents', static fn () => $events->run($run->actor_id));
+
+        // One in the walk and one after it at most; what the chat reads for each step it shows is apart.
+        $this->assertLessThan(3, count(preg_grep('/"actor_id" = \? limit 1/', $queries)));
     }
 
     public function test_the_hooks_of_each_run_are_handled_inside_that_run(): void

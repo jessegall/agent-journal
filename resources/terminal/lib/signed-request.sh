@@ -29,7 +29,8 @@ ask_curl() {
 
 # The journal's address comes from a file the image or launcher writes, never from the agent's environment.
 read_origin() {
-    local file=${JOURNAL_ORIGIN_FILE:-/etc/journal/origin}
+    local file=${JOURNAL_ORIGIN_FILE:-/etc/journal/origin} origin=
     [ -s "$file" ] || return 1
-    head -n 1 "$file"
+    read -r origin < "$file" || [ -n "$origin" ] || return 1
+    printf '%s\n' "$origin"
 }

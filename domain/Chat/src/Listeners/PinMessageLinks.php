@@ -13,13 +13,13 @@ use Domain\Chat\Commands\CreateChatPin\CreateChatPinCommand;
 use Domain\Chat\Commands\DeleteChatPin\DeleteChatPinCommand;
 use Domain\Chat\Data\CreateChatPinData;
 use Domain\Chat\Models\ChatPin;
+use Domain\Chat\Support\ChatMemberCache;
 use Domain\Chat\Support\MessageLinkReader;
 use Domain\Chat\Support\PinSpaceReader;
 use Domain\Core\Agents\AgentActorType;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\Events\MessageCreated;
-use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\MessageFilters;
 use Illuminate\Support\LazyCollection;
 
@@ -41,6 +41,7 @@ final readonly class PinMessageLinks
         private CurrentActor $current,
         private CommandBus $commands,
         private AgentActorType $agents,
+        private ChatMemberCache $members,
     ) {}
 
     /**
@@ -71,7 +72,7 @@ final readonly class PinMessageLinks
      */
     private function hasUser(string $inboxId): bool
     {
-        return $this->inboxes->exists(InboxFilters::all()->withUsers()->only($inboxId));
+        return $this->members->idsOf($inboxId) !== [];
     }
 
     /**

@@ -41,12 +41,14 @@ const SIGNAL_DELAY: Duration = Duration::from_millis(2);
 /// The agents whose hooks the next signal names.
 static TO_SIGNAL: Mutex<BTreeSet<String>> = Mutex::new(BTreeSet::new());
 
-/// The run of an agent whose program sent the hook.
+/// The run of an agent whose program sent the hook, with the card of that agent as it stood then.
 #[derive(Debug, db::FromRow)]
 struct Run {
     id: String,
     actor_id: String,
     working_folder: Option<String>,
+    #[db(json)]
+    card: Option<Value>,
 }
 
 /// The card of an agent as PHP wrote it.
@@ -161,7 +163,7 @@ async fn ready_answer(request: &Request, provider: &str, body: &[u8]) -> laravel
     let mut refusal = Refusal::Unsure;
 
     loop {
-        let ready = db::transaction(async |_| sending.answer_for(&run, refusal).await).await?;
+        let ready = sending.answer_for(&run, refusal).await?;
 
         if !matches!(ready, Err(LeftToPhp::Behind)) {
             return Ok(ready);
@@ -211,12 +213,14 @@ async fn whole_line_of(hook: &Hook) -> laravel::Result<Option<WholeLine>> {
     Ok(Some(WholeLine::read(rules, command, Dialect::Bash, learned_shapes().await?.as_ref())))
 }
 
-/// The open run the token belongs to, its newest when an earlier one had the same.
+/// The open run the token belongs to, its newest when an earlier one had the same, with the card that holds now.
 async fn run_of(token_hash: &str) -> laravel::Result<Option<Run>> {
     let run = db::query!(
-        "SELECT id::text, actor_id::text, working_folder FROM driver_runs
-        WHERE NOT is_ended AND (token_hash = {token_hash} OR reused_token_hash = {token_hash})
-        ORDER BY created_at DESC, id DESC LIMIT 1"
+        "SELECT run.id::text, run.actor_id::text, run.working_folder, prepared.card
+        FROM driver_runs AS run
+        LEFT JOIN tool_cards AS prepared ON prepared.actor_id = run.actor_id AND NOT prepared.is_stale
+        WHERE NOT run.is_ended AND (run.token_hash = {token_hash} OR run.reused_token_hash = {token_hash})
+        ORDER BY run.created_at DESC, run.id DESC LIMIT 1"
     )
     .select_one_as()
     .await?;
@@ -225,8 +229,8 @@ async fn run_of(token_hash: &str) -> laravel::Result<Option<Run>> {
 }
 
 impl Sending<'_> {
-    /// Answers for the run, and writes down what PHP has to handle; in one transaction, and without a lock: the card is
-    /// only read, and PHP writes it together with letting go of the tools it handled.
+    /// Answers for the run, and writes down what PHP has to handle, in one write and without a lock: the card is only
+    /// read, and PHP writes it together with letting go of the tools it handled.
     async fn answer_for(&self, run: &Run, refusal: Refusal) -> laravel::Result<Ready> {
         // Asked before the card is read, so a card read after it holds all PHP was done with.
         let may_change = match refusal {
@@ -234,7 +238,9 @@ impl Sending<'_> {
             Refusal::WhenHandled => is_behind(run).await?,
             Refusal::Final => false,
         };
-        let Some((card, digest)) = card_of(run).await? else {
+        // The card came with the run, and is read again once PHP handled more.
+        let prepared = if refusal == Refusal::Unsure { run.card.clone() } else { newest_card_of(run).await? };
+        let Some((card, digest)) = prepared.and_then(|prepared| card_in(prepared, run)) else {
             return Ok(Err(LeftToPhp::NoCard));
         };
         let root = run.working_folder.as_deref();
@@ -244,10 +250,6 @@ impl Sending<'_> {
 
         if hook.is_of_native() {
             return Ok(Err(LeftToPhp::OfNative));
-        }
-
-        if let Some(earlier) = self.earlier_reply(run, &hook, &card).await? {
-            return Ok(earlier);
         }
 
         let refused_paths = self.refused_paths(run, &hook, &card).await?;
@@ -263,13 +265,20 @@ impl Sending<'_> {
 
         // A tool the card lets through goes on at once: only a refusal may still change.
         if hook.event == Event::ToolRequested && may_change && response.decision >= Decision::Deny {
-            return Ok(Err(LeftToPhp::Behind));
+            // One that is sent again got its answer before, and waits for nothing.
+            let earlier = self.earlier_reply(run, &hook, &card).await?;
+
+            return Ok(earlier.unwrap_or(Err(LeftToPhp::Behind)));
         }
 
         let response = without_given(&run.id, &digest, response);
         let line = self.running_line().filter(|_| response.decision < Decision::Deny);
 
-        self.save(run, &hook, &response, line).await?;
+        if !self.is_new(run, &hook, &response, line).await? {
+            let earlier = self.earlier_reply(run, &hook, &card).await?;
+
+            return Ok(earlier.unwrap_or(Err(LeftToPhp::ReusedKey)));
+        }
 
         let reply = Reply::to(&hook, &response, line.and_then(|line| line.source.as_deref()));
         let reply = if card.shows_lines { reply.shown_to_user(&hook, &response) } else { reply };
@@ -302,7 +311,7 @@ impl Sending<'_> {
         self.line.as_ref().map(|line| &line.running)
     }
 
-    /// What this sending got before; none when it is new.
+    /// What this hook got when it was sent before; none when it was not.
     async fn earlier_reply(&self, run: &Run, hook: &Hook, card: &Card) -> laravel::Result<Option<Ready>> {
         let (Some(key), run_id) = (self.key, &run.id) else {
             return Ok(None);
@@ -332,42 +341,57 @@ impl Sending<'_> {
         Ok(Some(Ok(if stored.is_read_only { reply.of_read_only() } else { reply })))
     }
 
-    /// Writes down the hook with its response for PHP to handle, and the response for when the hook is sent again.
-    async fn save(
+    /// Writes down the hook with its response for PHP to handle, and the response for when the hook is sent again; all in
+    /// one statement. Says whether the hook is new: one that was written down before stays as it is.
+    async fn is_new(
         &self,
         run: &Run,
         hook: &Hook,
         response: &Response,
         line: Option<&RunningLine>,
-    ) -> laravel::Result<()> {
+    ) -> laravel::Result<bool> {
         let hook_id = str::ulid().to_string();
         let (run_id, actor_id) = (&run.id, &run.actor_id);
         let stored = serde_json::to_value(StoredResponse::of(response, line))?;
         let event = self.event_of(hook, response, &stored, line);
         let payload = crypt::encrypt_string(&event.to_string())?;
 
-        db::query!(
-            "INSERT INTO hook_events (hook_id, run_id, actor_id, payload, created_at)
-            VALUES ({hook_id}, {run_id}, {actor_id}, {payload}, now())"
-        )
-        .insert()
-        .await?;
-
-        if let Some(key) = self.key {
-            let digest = &self.digest;
-            let answer = crypt::encrypt_string(&stored.to_string())?;
-
+        let Some(key) = self.key else {
             db::query!(
-                "INSERT INTO hook_receipts (id, run_id, request_key, digest, response, created_at)
-                VALUES ({hook_id}, {run_id}, {key}, {digest}, {answer}, now())"
+                "INSERT INTO hook_events (hook_id, run_id, actor_id, payload, created_at)
+                VALUES ({hook_id}, {run_id}, {actor_id}, {payload}, now())"
             )
             .insert()
             .await?;
+
+            signal_waiting(actor_id);
+
+            return Ok(true);
+        };
+
+        let digest = &self.digest;
+        let answer = crypt::encrypt_string(&stored.to_string())?;
+        let is_new = db::query!(
+            "WITH receipt AS (
+                INSERT INTO hook_receipts (id, run_id, request_key, digest, response, created_at)
+                VALUES ({hook_id}, {run_id}, {key}, {digest}, {answer}, now())
+                ON CONFLICT (run_id, request_key) DO NOTHING
+                RETURNING run_id
+            ), event AS (
+                INSERT INTO hook_events (hook_id, run_id, actor_id, payload, created_at)
+                SELECT {hook_id}, run_id, {actor_id}, {payload}, now() FROM receipt
+            )
+            SELECT EXISTS (SELECT 1 FROM receipt)"
+        )
+        .select_one_as::<bool>()
+        .await?
+            == Some(true);
+
+        if is_new {
+            signal_waiting(actor_id);
         }
 
-        signal_waiting(actor_id);
-
-        Ok(())
+        Ok(is_new)
     }
 
     /// The hook as PHP reads it back (App\Engine\Sessions\HookEventLog).
@@ -400,19 +424,21 @@ impl StoredResponse {
     }
 }
 
-/// The card that holds for the run now, with its digest; none when there is none, or one that is stale or that cannot be
-/// read here.
-async fn card_of(run: &Run) -> laravel::Result<Option<(Card, String)>> {
+/// The card of the agent as it stands now; none when there is none, or one that is stale.
+async fn newest_card_of(run: &Run) -> laravel::Result<Option<Value>> {
     let actor_id = &run.actor_id;
     let prepared: Option<Prepared> =
         db::query!("SELECT card FROM tool_cards WHERE actor_id = {actor_id} AND NOT is_stale").select_one_as().await?;
-    let card = prepared.and_then(|prepared| {
-        let digest = hash_of(prepared.card.to_string().as_bytes());
 
-        Some((serde_json::from_value::<Card>(prepared.card).ok()?, digest))
-    });
+    Ok(prepared.map(|prepared| prepared.card))
+}
 
-    Ok(card.filter(|(card, _)| card.run_id == run.id))
+/// The card with its digest; none for one of another run, or one that cannot be read here.
+fn card_in(prepared: Value, run: &Run) -> Option<(Card, String)> {
+    let digest = hash_of(prepared.to_string().as_bytes());
+    let card = serde_json::from_value::<Card>(prepared).ok()?;
+
+    (card.run_id == run.id).then_some((card, digest))
 }
 
 /// Whether the run is one of the agent, so what its tools gave is open to it.

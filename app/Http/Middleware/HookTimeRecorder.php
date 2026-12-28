@@ -63,9 +63,7 @@ final readonly class HookTimeRecorder
         try {
             $doorMs = self::doorMsOf($request, $cameAt);
 
-            foreach ($this->timer->timingOf($cameAt, $repliedAt, $doorMs) as $hook) {
-                $this->hours->add($hook);
-            }
+            $this->hours->add([...$this->timer->timingOf($cameAt, $repliedAt, $doorMs)]);
         } catch (Throwable $failure) {
             $this->exceptions->report($failure);
         }

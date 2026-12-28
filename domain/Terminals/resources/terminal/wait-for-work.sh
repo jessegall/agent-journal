@@ -33,6 +33,7 @@ MEMORY_SECONDS=20
 COMMANDS_LIMIT=100
 # A missed file change is picked up by the next full check.
 FULL_POLL_SECONDS=30
+PROCESS_POLL_SECONDS=10
 # The seconds without a key after which a terminal may start again.
 RESTART_QUIET_SECONDS=10
 # The journal can retry a line that did not start a turn after sixty seconds.
@@ -60,32 +61,46 @@ wait_for_work() {
     local origin="$1" folder="$2" root="$3" driver_pid="$4" client_digest="$5" needs_restart="$6"
     local response="$2/wake.response" delay=2 signal= poll_fast=no times_reader=
     local last_sign=0 last_times=0 last_memory=0 last_poll=0 next_probe=0 wake_retry=0
-    local now status live times memory takes_wake interval
+    local now=0 status live times memory takes_wake interval revision has_slept=no updates
     shift 6
+    updates=$(print_updates_folder "$origin")
     while is_driver_running "$driver_pid" && [ -d "$folder" ]; do
-        now=$(date +%s)
+        # A round without news starts two programs, the look at the signal and the sleep: it counts its second itself.
+        if [ "$has_slept" = yes ]; then now=$((now + 1)); else now=$(date +%s); fi
+        has_slept=no
         ! follow_question "$folder" || last_sign=0
         if is_due "$now" "$last_sign" "$SIGN_SECONDS"; then
+            now=$(date +%s)
             sign_connection "$origin" "$folder" "$client_digest" "$needs_restart"
             last_sign=$now
             take_sign_reply "$origin" "$folder/sign.headers" "$client_digest"
             ! restart_terminal "$folder/sign.headers" "$folder" "$driver_pid" || exit 0
         fi
 
-        [ "$wake_retry" -ne 0 ] || take_newer_files "$times_reader" "$origin" "$@"
+        if [ "$wake_retry" -eq 0 ] && { has_newer_files "$updates" || has_newer_files "${JOURNAL_BUNDLE%/*}"; }; then
+            take_newer_files "$times_reader" "$origin" "$@"
+        fi
 
         # A waiting line leaves room only for process work and interrupts.
         takes_wake=yes
         ! has_line_to_type || takes_wake=no
-        live=$(live_processes "$folder")
-        interval=$(poll_seconds "$poll_fast" "$takes_wake" "$live")
+        # Sooner while a process runs, whose life the journal follows, and at once while it asks for that or a line waits.
+        interval=$FULL_POLL_SECONDS
+        ! has_processes "$folder" || interval=$PROCESS_POLL_SECONDS
+        if [ "$poll_fast" = yes ] || [ "$takes_wake" = no ]; then interval=2; fi
 
         if [ -n "$signal" ] && [ "$now" -ge "$next_probe" ] && ! is_due "$now" "$last_poll" "$interval" &&
             { [ "$wake_retry" -eq 0 ] || [ "$now" -lt "$wake_retry" ]; }; then
-            case "$(look_at_signal "$origin" "$signal")" in
-                same) sleep 1; continue ;;
-                unread) next_probe=$(( now + FULL_POLL_SECONDS )) ;;
-            esac
+            # Read without the bearer of the run.
+            if revision=$(curl -q -sf -m 1 --max-redirs 0 "$origin/hooks/journal/terminal-work/${signal%:*}"); then
+                if [ "$revision" = "${signal#*:}" ]; then
+                    sleep 1
+                    has_slept=yes
+                    continue
+                fi
+            else
+                next_probe=$(( now + FULL_POLL_SECONDS ))
+            fi
         fi
 
         if is_due "$now" "$last_times" "$TIMES_SECONDS"; then
@@ -108,6 +123,7 @@ wait_for_work() {
         fi
 
         last_poll=$now
+        live=$(live_processes "$folder")
         status=$(post_with_token "$origin/hooks/journal/processes" "$response" "$response.headers" \
             "$live" "$times" "$takes_wake" "$(live_commands "$folder")" "$memory" "$client_digest") || status=000
         case "$status" in
@@ -146,21 +162,14 @@ is_reading_times() {
     [ -n "$1" ] && kill -0 "$1" 2> /dev/null
 }
 
-# The seconds until the next full check, few while the journal asks for that, a line waits or a process runs:
-#   poll_seconds <whether the journal asks for it> <whether a line can be taken> <the processes that run>
-poll_seconds() {
-    if [ "$1" = yes ] || [ "$2" = no ] || [ "$3" != ids= ]; then
-        printf '2\n'
-        return
-    fi
-    printf '%s\n' "$FULL_POLL_SECONDS"
-}
-
-# Whether the signal has the revision of the last answer: same, new, or unread when it cannot be read: <origin> <signal>
-look_at_signal() {
-    local revision
-    revision=$(read_signal "$1" "${2%:*}") || { printf 'unread\n'; return; }
-    if [ "$revision" = "${2#*:}" ]; then printf 'same\n'; else printf 'new\n'; fi
+# Whether a process of the chat left a file that says it runs, ended or could not be ended: has_processes <chat folder>
+has_processes() {
+    local file
+    for file in "$1"/processes/*.log.runner "$1"/processes/*.log.pid "$1"/processes/*.log.exit \
+        "$1"/processes/*.log.left; do
+        [ ! -f "$file" ] || return 0
+    done
+    return 1
 }
 
 # Whether the answer asks to look at the processes often: asks_fast_polls <headers>
@@ -171,6 +180,13 @@ asks_fast_polls() {
 # Whether this terminal can start again, and has files that only a new start replaces: has_old_start_files <chat folder>
 has_old_start_files() {
     can_start_again "$1" && needs_new_start "$(cat "$1/started-with")" "$JOURNAL_BUNDLE" "$(print_start_files)"
+}
+
+# Whether the folder of clients names another one than this as the newest: has_newer_files <folder of the clients>
+has_newer_files() {
+    local newest=
+    [ -f "$1/current" ] && read -r newest < "$1/current" || return 1
+    [ -n "$newest" ] && [ "$1/$newest" != "$JOURNAL_BUNDLE" ]
 }
 
 # Goes on as the waiter of the newest client for this journal when that is another than this one's, so a terminal that
@@ -258,11 +274,6 @@ asks_updates() {
 read_header() {
     tr -d '\r' < "$1" 2> /dev/null | jq -Rrn --arg name "$2" \
         '[inputs | capture("^(?<name>[^:]+): *(?<value>.*)$") | select((.name | ascii_downcase) == ($name | ascii_downcase))][0].value // empty'
-}
-
-# Reads the file without sending the run's bearer.
-read_signal() {
-    curl -q --silent --fail --max-time 1 --max-redirs 0 -- "$1/hooks/journal/terminal-work/$2"
 }
 
 # Keeps how many bytes one container of the agent may use, for the journal's docker: <headers> <folder>

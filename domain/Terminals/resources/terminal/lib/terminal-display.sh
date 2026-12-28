@@ -7,6 +7,7 @@ set -u
 . "$(dirname "$0")/switch-key.sh"
 
 SWITCH_KEY=$(switch_key_bytes "${JOURNAL_SWITCH_KEY:-F12}")
+# So many reads without a key within one second are of a terminal that is gone: they come back at once.
 EMPTY_READS_OF_LOST_TERMINAL=6
 PASTE_START=$(printf '\033[200~')
 PASTE_END=$(printf '\033[201~')
@@ -137,7 +138,9 @@ show_driver() {
 
 # Shows the driver again once something else stopped the process that writes its output to the terminal.
 keep_driver_shown() {
-    [ -s "$1/reader" ] && kill -0 "$(cat "$1/reader")" 2>/dev/null && return 0
+    local reader=
+    [ ! -s "$1/reader" ] || read -r reader < "$1/reader" || [ -n "$reader" ] || return 0
+    [ -n "$reader" ] && kill -0 "$reader" 2>/dev/null && return 0
     rm -f "$1/reader"
     show_driver "$1"
 }
@@ -185,16 +188,16 @@ stty_of() {
     esac
 }
 
-# Each key arrives as it is typed; a read without one ends after half a second, so the loop sees that the driver ended.
+# Each key arrives as it is typed; a read without one ends after a second, so the loop sees that the driver ended.
 use_raw_keys() {
-    stty raw -echo min 0 time 5 < /dev/tty
+    stty raw -echo min 0 time 10 < /dev/tty
 }
 
 # Reads what is typed until the driver ends and passes it on; the switch key shows the settings in its place until
 # they are left.
 # Large reads and the shell's own matching keep a long paste fast.
 read_keys() {
-    local folder=$1 driver_pid=$2 saved_mode=$3 is_pasting=no empty_reads=0 empty_second='' text typed
+    local folder=$1 driver_pid=$2 saved_mode=$3 is_pasting=no empty_reads=0 empty_since='' text typed
     while kill -0 "$driver_pid" 2>/dev/null; do
         keep_driver_shown "$folder"
         dd bs=65536 count=1 < /dev/tty > "$folder/chunk" 2>/dev/null || break
@@ -205,13 +208,15 @@ read_keys() {
             keep_unsent_text "$folder"
             mark_interruption "$folder" "$text"
             pass_to_driver "$folder" "$typed"
-        elif [ "$(date +%s)" = "$empty_second" ]; then
-            # A read without a key waits half a second; one of a terminal that is gone comes back at once.
-            empty_reads=$((empty_reads + 1))
-            [ "$empty_reads" -lt "$EMPTY_READS_OF_LOST_TERMINAL" ] || break
+            empty_reads=0
         else
-            empty_second=$(date +%s)
-            empty_reads=1
+            empty_reads=$((empty_reads + 1))
+            if [ "$empty_reads" -ge "$EMPTY_READS_OF_LOST_TERMINAL" ]; then
+                typed=$(date +%s)
+                [ "$typed" != "$empty_since" ] || break
+                empty_since=$typed
+                empty_reads=0
+            fi
         fi
         press_requested_escape "$folder"
         type_waiting_line "$folder"

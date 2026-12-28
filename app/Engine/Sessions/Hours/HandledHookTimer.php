@@ -60,8 +60,6 @@ final class HandledHookTimer
 
         $this->timings = [];
 
-        foreach ($timings as $timing) {
-            $this->hours->add($timing);
-        }
+        $this->hours->add($timings);
     }
 }

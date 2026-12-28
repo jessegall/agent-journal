@@ -6,6 +6,7 @@ namespace Domain\Chat\Tests\Listeners;
 
 use App\Engine\Drivers\Enums\StartStep;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
+use App\Engine\Sessions\Events\DriverRunStopRequested;
 use Domain\Chat\Broadcasts\ChatAgentTurnShown;
 use Domain\Chat\Listeners\ShowAgentTurn;
 use Domain\Chat\Support\ChatMemberCache;
@@ -13,6 +14,7 @@ use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Core\Agents\Dto\StartObservation;
 use Domain\Core\Agents\Enums\StartCause;
 use Domain\Core\Agents\Tests\Support\SeedsStarts;
+use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\URL;
@@ -49,6 +51,19 @@ final class ShowAgentTurnTest extends EngineTestCase
         $this->dispatch(new EndDriverRunCommand($runId));
 
         $this->assertCount(1, $this->queriesOn('inbox_members', static fn () => $members->idsOf($chatId)));
+    }
+
+    public function test_the_run_of_the_chat_is_read_once_for_its_turn_and_its_text(): void
+    {
+        $agent = $this->newActor();
+        $chatId = $this->openInbox('Talk', [$this->actor(), $agent])->id;
+        $runId = $this->startChatRun($agent, $chatId);
+        $listener = $this->app->make(ShowAgentTurn::class);
+        $changed = new DriverRunStopRequested($runId, $agent->actorId(), InboxSubject::of($chatId));
+
+        $runs = $this->queriesOn('driver_runs', static fn () => $listener->handle($changed));
+
+        $this->assertCount(1, preg_grep('/"subject" in/', $runs));
     }
 
     public function test_the_stop_button_works_in_the_browser_when_the_agent_reaches_the_journal_by_another_name(): void

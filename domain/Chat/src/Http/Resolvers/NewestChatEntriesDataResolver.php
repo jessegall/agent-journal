@@ -16,8 +16,6 @@ use Domain\Chat\Entries\ChatChangeCursor;
 use Domain\Chat\Entries\ChatEntryPager;
 use Domain\Chat\Entries\ChatEntryReader;
 use Domain\Chat\Entries\Dto\ChatEntryPage;
-use Domain\Chat\Enums\ChatMarkType;
-use Domain\Chat\Events\StartedAgentWorkEvent;
 use Domain\Chat\Http\Layouts\ChatPageLayout;
 use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Support\RecordCardRegistry;
@@ -102,10 +100,6 @@ final class NewestChatEntriesDataResolver implements PageResolver
 
         foreach ($boxed as $inboxId) {
             $events[] = DataResolver::broadcastNameAt(MessageEvent::class, RecordReference::to(Inbox::class, $inboxId));
-        }
-
-        if ($marks->contains(static fn (ChatMark $mark): bool => $mark->type->is(ChatMarkType::WorkMessage))) {
-            $events[] = DataResolver::broadcastNameAt(StartedAgentWorkEvent::class, $place);
         }
 
         $records = $this->newestPage()->shownRecords();

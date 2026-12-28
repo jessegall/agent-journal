@@ -122,7 +122,7 @@ final class HookHourLogTest extends EngineTestCase
     ): void {
         $cameAt = CarbonImmutable::now()->startOfHour()->getTimestamp() + $cameAfterMs / 1000;
 
-        $this->app->make(HookHourLog::class)->add(new HookTiming(
+        $this->app->make(HookHourLog::class)->add([new HookTiming(
             actorId: $actorId,
             driver: 'claude.print',
             hookType: 'PostToolUse',
@@ -136,7 +136,7 @@ final class HookHourLogTest extends EngineTestCase
             afterMs: $afterMs,
             lineMs: $lineMs === 0 ? new None() : new Some($lineMs),
             doorMs: $doorMs,
-        ));
+        )]);
     }
 
     /**

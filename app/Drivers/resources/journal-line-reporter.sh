@@ -7,10 +7,6 @@ set -u
 
 # A segment runs this many tenths of a second before it is reported as running.
 LONG_TENTHS=20
-# The tenths of a second between two looks: a line is new for a short while, and watched less often after that.
-QUICK_LOOK=1
-SLOW_LOOK=5
-QUICK_TENTHS=30
 # The exit code of a segment that was killed, as that of any command the journal stops.
 KILLED_CODE=143
 # How often a report is sent before it is given up, with twice the pause after each time.
@@ -20,12 +16,20 @@ SEND_TRIES=6
 # A line that ends soon is reported once, at its end; while it lasts, each segment that runs for a while is reported too.
 main() {
     local folder="$1" runs='' tenths=0 look note notes killed is_over is_aside=no
+    local segment process stopped _type _started _rest
     exec 6< "$folder/notes" || return 1
     while :; do
         # The shell and the processes are looked at before the notes, so nothing they noted last is missed.
         is_over=no
         kill -0 "$2" 2> /dev/null || is_over=yes
-        killed=$(list_killed "$runs")
+        # A stop for each run whose process is gone; it counts only when the segment noted none itself.
+        killed=
+        while read -r _type segment process _started stopped _rest; do
+            [ "$stopped" != - ] || kill -0 "$process" 2> /dev/null || killed="${killed}stop $segment $process $KILLED_CODE
+"
+        done << RUNS
+$runs
+RUNS
         notes=
         while read -r note <&6; do
             notes="$notes$note
@@ -47,9 +51,10 @@ main() {
             send_report "$(print_report "$runs")" 6<&- &
             runs=$(mark_reported "$runs")
         fi
-        look=$SLOW_LOOK
-        [ "$tenths" -ge "$QUICK_TENTHS" ] || look=$QUICK_LOOK
-        sleep "0.$look"
+        # A look starts a program, the sleep: a line is watched less often the longer it runs.
+        case "$tenths" in ? | ??) look=2 ;; ???) look=5 ;; *) look=10 ;; esac
+        [ "$tenths" -ge 10 ] || look=1
+        sleep "$((look / 10)).$((look % 10))"
         tenths=$((tenths + look))
     done
     rm -rf "$folder"
@@ -75,17 +80,6 @@ update_runs() {
             else . end)
         | (.ended + .running)[] | join(" ")
     '
-}
-
-# Prints a stop for each run whose process is gone; it counts only when the segment noted none itself.
-list_killed() {
-    local segment process stopped _type _started _rest
-    while read -r _type segment process _started stopped _rest; do
-        [ "$stopped" = - ] || continue
-        kill -0 "$process" 2> /dev/null || printf 'stop %s %s %s\n' "$segment" "$process" "$KILLED_CODE"
-    done << RUNS
-$1
-RUNS
 }
 
 # Whether a segment still runs.

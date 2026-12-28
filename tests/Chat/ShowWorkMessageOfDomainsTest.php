@@ -102,6 +102,7 @@ final class ShowWorkMessageOfDomainsTest extends EngineTestCase
         $viewerId = $this->current()->actor()->actorId();
 
         $this->assertContains('.'.$signal, $page['liveProps']['cardBadges']['listeners'][0]['events']);
+        $this->assertNotContains('.'.$signal, $page['liveProps']['newestEntries']['listeners'][0]['events']);
 
         Event::assertDispatched(
             ChildStateShown::class,

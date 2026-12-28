@@ -58,8 +58,6 @@ final readonly class HookEventWorker
             return 0;
         }
 
-        $this->lock->commitAtOnce();
-
         try {
             return $this->handle($actorId);
         } finally {

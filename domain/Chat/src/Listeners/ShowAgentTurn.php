@@ -112,7 +112,11 @@ final readonly class ShowAgentTurn implements NewestDisplay
 
         $subject = InboxSubject::of($inboxId);
 
-        $this->events->dispatch(new ChatAgentTurnShown($viewerIds, $subject, $this->turns->turnIn($inboxId)));
-        $this->events->dispatch(new ChatAgentTextShown($viewerIds, $subject, $this->texts->textIn($inboxId)));
+        $run = $this->turns->runIn($inboxId);
+        $turn = $this->turns->turnWith($inboxId, $run);
+        $text = $this->texts->textWith($run);
+
+        $this->events->dispatch(new ChatAgentTurnShown($viewerIds, $subject, $turn));
+        $this->events->dispatch(new ChatAgentTextShown($viewerIds, $subject, $text));
     }
 }

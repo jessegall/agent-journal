@@ -187,6 +187,13 @@ final class DriverRun extends RootModel implements ApiRecordProvider
     protected $hidden = ['native_key', 'times_cut_off', 'is_to_go_on'];
 
     /**
+     * The newest hook call this record itself made, so the next one of a batch asks nothing; empty before its first.
+     *
+     * @var list<DriverRunHookCall>
+     */
+    private array $newestMade = [];
+
+    /**
      * @column driver_image \App\Engine\Options\ClearableOption<\App\Engine\Drivers\Data\DriverImageData>
      * @column driver class-string<\App\Engine\Drivers\Contracts\Driver>
      * @column context_percent \App\Engine\Options\ClearableOption<int>
@@ -349,6 +356,8 @@ final class DriverRun extends RootModel implements ApiRecordProvider
             $observedInRun,
             CreateDriverRunHookCallData::of($observed, $turnId, $nativeKey),
         );
+
+        $this->newestMade = [$hookCall];
 
         $this->linkStartedNative($call);
         $this->linkDispatchedNative($hookCall, $call);
@@ -1077,6 +1086,14 @@ final class DriverRun extends RootModel implements ApiRecordProvider
     }
 
     /**
+     * Whether the newest hook call of the run was about a tool.
+     */
+    public function isAfterTool(): bool
+    {
+        return $this->newestCallMade()->filter(static fn (DriverRunHookCall $call): bool => $call->isAboutTool())->isDefined();
+    }
+
+    /**
      * The number of the newest hook call of the run; 0 before its first.
      */
     public function newestHookCallNumber(): int
@@ -1221,7 +1238,7 @@ final class DriverRun extends RootModel implements ApiRecordProvider
      */
     private function isBeforeNewest(HookCall $call): bool
     {
-        return $this->firstNewestHookCall()
+        return $this->newestCallMade()
             ->filter(static fn (DriverRunHookCall $newest): bool => $newest->isNewerThan($call))
             ->isDefined();
     }
@@ -1414,6 +1431,10 @@ final class DriverRun extends RootModel implements ApiRecordProvider
      */
     private function newestCallMade(): Option
     {
+        foreach ($this->newestMade as $call) {
+            return new Some($call);
+        }
+
         return $this->newestHookCalls()->withoutPayload()->option();
     }
 

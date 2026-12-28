@@ -30,4 +30,20 @@ final readonly class RecordHookCallsCommand extends Command implements Completin
         public string $runId,
         public array $observed,
     ) {}
+
+    /**
+     * The ids the journal gave the calls.
+     *
+     * @return list<string>
+     */
+    public function callIds(): array
+    {
+        $ids = [];
+
+        foreach ($this->observed as $observed) {
+            array_push($ids, ...$observed->call->hookId);
+        }
+
+        return $ids;
+    }
 }

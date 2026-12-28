@@ -159,9 +159,13 @@ final class DriverRunHookCall extends ChildModel implements Prunable
     public static function create(DriverRun $run, ObservedHookCall $observed, CreateDriverRunHookCallData $data): self
     {
         $hookCall = new self();
+        $followsTool = $run->isAfterTool();
 
         $hookCall->setDriverRun($run);
+
         $hookCall->fillFromData($data);
+
+        $hookCall->number = $run->newestHookCallNumber() + 1;
 
         $hookCall->save();
 
@@ -202,6 +206,7 @@ final class DriverRunHookCall extends ChildModel implements Prunable
             question: $observed->keptQuestion(),
             changesWhatShows: self::changesWhatShows($run, $call),
             changesTurn: $run->wasChanged(['is_in_turn', 'current_turn_id']),
+            followsTool: $followsTool,
         );
 
         $hookCall->raise($event);
@@ -291,6 +296,14 @@ final class DriverRunHookCall extends ChildModel implements Prunable
     public function hasDispatched(string $nativeKey): bool
     {
         return $this->dispatched_native_key->select($nativeKey)->isDefined();
+    }
+
+    /**
+     * Whether the call is about a tool: its request or its end.
+     */
+    public function isAboutTool(): bool
+    {
+        return $this->tool_name->isDefined();
     }
 
     /**

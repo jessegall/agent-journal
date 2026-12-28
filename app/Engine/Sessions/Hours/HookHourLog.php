@@ -11,6 +11,8 @@ use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\Query\Expression;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
 /**
@@ -57,13 +59,31 @@ final readonly class HookHourLog
     public function __construct(private ConnectionInterface $database, private Repository $cache) {}
 
     /**
-     * Adds the hook to its hour, in a transaction of its own.
+     * Adds the hooks, in the order they came, to the sums of their hours: one write for all of them, in a transaction of
+     * its own.
+     *
+     * @param  list<HookTiming>  $hooks
      */
-    public function add(HookTiming $hook): void
+    public function add(array $hooks): void
     {
-        $values = $this->valuesOf($hook, $this->gapBefore($hook));
+        $rows = [];
 
-        $this->database->transaction(fn (): int => $this->write($values));
+        $byActor = new Collection($hooks)->groupBy(static fn (HookTiming $hook): string => $hook->actorId);
+
+        foreach ($byActor as $actorId => $ofActor) {
+            foreach ($this->valuesOfActor((string) $actorId, $ofActor->values()->all()) as $values) {
+                $key = implode(' ', Arr::only($values, self::KEY_COLUMNS));
+
+                $rows[$key] = self::sumOf($values, Option::fromArraysValue($rows, $key));
+            }
+        }
+
+        // In the same order for every worker, so two that write the same rows never wait for each other in a circle.
+        ksort($rows);
+
+        if ($rows !== []) {
+            $this->database->transaction(fn (): int => $this->write(array_values($rows)));
+        }
     }
 
     /**
@@ -77,17 +97,17 @@ final readonly class HookHourLog
     }
 
     /**
-     * Adds the values to the row of their hour, in one statement, as many hooks add to it at once.
+     * Adds the values to the rows of their hours, in one statement, as many hooks add to them at once.
      *
-     * @param  array<literal-string, string|int|CarbonImmutable>  $values
+     * @param  non-empty-list<array<literal-string, string|int|CarbonImmutable>>  $rows
      * @return int
      */
-    private function write(array $values): int
+    private function write(array $rows): int
     {
         $table = self::TABLE;
         $updates = [];
 
-        foreach (array_diff(array_keys($values), ['id', ...self::KEY_COLUMNS]) as $column) {
+        foreach (array_diff(array_keys($rows[0]), ['id', ...self::KEY_COLUMNS]) as $column) {
             $updates[$column] = new Expression("{$table}.{$column} + excluded.{$column}");
         }
 
@@ -95,7 +115,60 @@ final readonly class HookHourLog
             $updates[$column] = new Expression("greatest({$table}.{$column}, excluded.{$column})");
         }
 
-        return $this->database->table($table)->upsert($values, self::KEY_COLUMNS, $updates);
+        return $this->database->table($table)->upsert($rows, self::KEY_COLUMNS, $updates);
+    }
+
+    /**
+     * The values each hook of one agent adds to its row, and remembers the last of them for the hook after it.
+     *
+     * @param  string  $actorId
+     * @param  list<HookTiming>  $hooks
+     * @return list<array<literal-string, string|int|CarbonImmutable>>
+     */
+    private function valuesOfActor(string $actorId, array $hooks): array
+    {
+        $key = "hook-hours.{$actorId}";
+        $before = Option::fromValue($this->cache->get($key));
+        $values = [];
+
+        foreach ($hooks as $hook) {
+            $gap = $before->map(
+                static fn (array $last): HookGap => HookGap::between($last['repliedAt'], $last['workMs'], $hook->cameAt),
+            );
+
+            $values[] = $this->valuesOf($hook, $gap);
+
+            $before = new Some([
+                'repliedAt' => $hook->repliedAt,
+                'workMs' => $hook->recordedMs + $hook->afterMs,
+            ]);
+        }
+
+        foreach ($before as $last) {
+            $this->cache->put($key, $last, self::REMEMBERED_SECONDS);
+        }
+
+        return $values;
+    }
+
+    /**
+     * The values of a hook together with those of the hooks before it in the same row.
+     *
+     * @param  array<literal-string, string|int|CarbonImmutable>  $values
+     * @param  Option<array<literal-string, string|int|CarbonImmutable>>  $before  none for the first of the row
+     * @return array<literal-string, string|int|CarbonImmutable>
+     */
+    private static function sumOf(array $values, Option $before = new None()): array
+    {
+        foreach ($before as $earlier) {
+            foreach (array_diff(array_keys($values), ['id', ...self::KEY_COLUMNS]) as $column) {
+                $values[$column] = in_array($column, self::LARGEST, true)
+                    ? max($values[$column], $earlier[$column])
+                    : $values[$column] + $earlier[$column];
+            }
+        }
+
+        return $values;
     }
 
     /**
@@ -163,27 +236,5 @@ final readonly class HookHourLog
         }
 
         return $counts;
-    }
-
-    /**
-     * The time between the answer to the hook the agent sent before and this one, and remembers this one for the next;
-     * none for the first in a long while.
-     *
-     * @param  HookTiming  $hook
-     * @return Option<HookGap>
-     */
-    private function gapBefore(HookTiming $hook): Option
-    {
-        $key = "hook-hours.{$hook->actorId}";
-
-        $gap = Option::fromValue($this->cache->get($key))
-            ->map(static fn (array $last): HookGap => HookGap::between($last['repliedAt'], $last['workMs'], $hook->cameAt));
-
-        $this->cache->put($key, [
-            'repliedAt' => $hook->repliedAt,
-            'workMs' => $hook->recordedMs + $hook->afterMs,
-        ], self::REMEMBERED_SECONDS);
-
-        return $gap;
     }
 }

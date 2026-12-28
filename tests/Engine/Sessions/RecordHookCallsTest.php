@@ -16,6 +16,7 @@ use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Models\DriverRunHookCall;
 use App\Engine\States\Enums\HookType;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
@@ -46,6 +47,44 @@ final class RecordHookCallsTest extends EngineTestCase
             [HookType::ToolRequested->value, HookType::ToolFinished->value],
             $events->values()->all(),
         );
+    }
+
+    public function test_a_long_batch_asks_as_much_of_the_calls_before_it_as_a_short_one(): void
+    {
+        $this->actor();
+
+        $actorId = $this->agentActor()->actorId();
+        $created = $this->dispatch(
+            new CreateDriverRunCommand($actorId, 'chat', DriverRun::hashOf('a-token'), StreamJsonDriver::class),
+        );
+
+        $short = $this->readsOfRecording($created->id, 1);
+        $long = $this->readsOfRecording($created->id, 6);
+
+        $this->assertSame($short, $long);
+
+        $numbers = DriverRun::query()->findOrFail($created->id)->allHookCalls()->pluck('number')->sort()->values()->all();
+
+        $this->assertSame(range(1, 7), $numbers);
+    }
+
+    /**
+     * How often the calls of runs are read while so many of them are recorded together.
+     */
+    private function readsOfRecording(string $runId, int $count): int
+    {
+        $observed = array_map(static fn (): ObservedHookCall => self::editOf(HookType::ToolRequested), range(1, $count));
+
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+
+        $this->dispatch(new RecordHookCallsCommand($runId, $observed));
+
+        $queries = array_column(DB::getQueryLog(), 'query');
+
+        DB::disableQueryLog();
+
+        return count(preg_grep('/^select .*"driver_run_hook_calls"/', $queries));
     }
 
     /**

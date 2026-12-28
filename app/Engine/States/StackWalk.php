@@ -17,6 +17,7 @@ use App\Engine\States\Contracts\ToolRuleSource;
 use App\Engine\States\Contracts\ToolTextSource;
 use App\Engine\States\Dto\ToolCaller;
 use App\Engine\States\Enums\HookType;
+use Closure;
 
 /**
  * Walks an actor's states from the top for one hook or event, each frame's state first and then its behaviours, down to
@@ -43,14 +44,27 @@ final class StackWalk
      */
     public function requestStates(array $states, string|HookType $handler, object $input): WalkResult
     {
-        $given = $input instanceof HookCall ? $input->givenDecision : HookDecision::Neutral;
-        $result = new WalkResult($given);
+        return $this->requestWithin($this->walk->during(...), $states, $handler, $input);
+    }
 
-        $this->walk->during(fn () => $this->callFrames($result, $states, $handler, $input));
+    /**
+     * Begins a walk for hook calls that come one after the other, so the states read what they need once for all of them.
+     */
+    public function begin(): void
+    {
+        $this->walk->begin();
+    }
 
-        $result->settle();
-
-        return $result;
+    /**
+     * Gives the states the next hook call of the walk that began.
+     *
+     * @param  list<ActorState>  $states  the newest first
+     * @param  HookCall  $call
+     * @return WalkResult
+     */
+    public function requestNext(array $states, HookCall $call): WalkResult
+    {
+        return $this->requestWithin($this->walk->goOn(...), $states, HookType::from($call->event), $call);
     }
 
     /**
@@ -81,6 +95,31 @@ final class StackWalk
         $result = new WalkResult();
 
         $this->addYields($result, $state, $state->onExit());
+
+        return $result;
+    }
+
+    /**
+     * Passes the input to every state within the walk that the method runs, and gives what they answered.
+     *
+     * @param  Closure(Closure(): void): mixed  $walk
+     * @param  list<ActorState>  $states
+     * @param  string|HookType  $handler
+     * @param  object  $input
+     * @return WalkResult
+     */
+    private function requestWithin(
+        Closure $walk,
+        array $states,
+        string|HookType $handler,
+        object $input,
+    ): WalkResult {
+        $given = $input instanceof HookCall ? $input->givenDecision : HookDecision::Neutral;
+        $result = new WalkResult($given);
+
+        $walk(fn () => $this->callFrames($result, $states, $handler, $input));
+
+        $result->settle();
 
         return $result;
     }

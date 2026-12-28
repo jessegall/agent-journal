@@ -50,7 +50,7 @@ abstract readonly class HookCallRecordHandler extends CommandHandler
      * command it lets through becomes a process only while the run works and nobody requested it to stop, and a
      * terminal's driver that ends its session ends the run when it says so.
      */
-    private function recordNew(DriverRun $run, HookCall $call, HookResponse $response): DriverRunHookCall
+    protected function recordNew(DriverRun $run, HookCall $call, HookResponse $response): DriverRunHookCall
     {
         $hookCall = $run->listen(new ObservedHookCall($call, $response, $this->sensitiveTools->isSensitive($call)));
         $shells = $hookCall->startedShell($call)->filter($run->isActive(...));

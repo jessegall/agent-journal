@@ -12,12 +12,6 @@ use Illuminate\Database\ConnectionInterface;
  */
 final readonly class HookEventLock
 {
-    /**
-     * Has the connection commit without waiting for the disk. A hook that is lost with the database waits again, as it
-     * leaves in the transaction that handles it.
-     */
-    private const string COMMIT_AT_ONCE = "select set_config('synchronous_commit', 'off', false)";
-
     public function __construct(private ConnectionInterface $database) {}
 
     /**
@@ -26,14 +20,6 @@ final readonly class HookEventLock
     public function hasTaken(string $actorId): bool
     {
         return $this->lockOf($actorId)->tryAcquire();
-    }
-
-    /**
-     * Has the connection of a worker commit without waiting for the disk from now on.
-     */
-    public function commitAtOnce(): void
-    {
-        $this->database->select(self::COMMIT_AT_ONCE);
     }
 
     /**

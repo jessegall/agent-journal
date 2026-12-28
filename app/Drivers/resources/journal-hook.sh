@@ -64,14 +64,17 @@ MANIFEST_BYTES=65536
 LAG_FILES=20
 
 main() {
-    local protocol hook_type failure limit origin folder status
+    local protocol hook_type failure=1 blocking limit=$HOOK_SECONDS origin folder status
     HOOK_MOMENT='' HOOK_AGENT='' HOOK_SESSION='' HOOK_TRANSCRIPT='' HOOK_FOLDER='' HOOK_TOOL='' HOOK_CALL=''
     HOOK_NAMES_OUTPUT=false HOOK_NAMES_PANIC=false
     REPLY_CODE='' REPLY_IS_READ_ONLY=false REPLY_PRINTS=false REPLY_WARNS=false
     protocol=$1
     hook_type=$2
-    failure=$(choose_failure_code "$hook_type")
-    limit=$(choose_reply_limit "$hook_type")
+    # Drivers run a tool unless its hook ends 2; elsewhere 2 would block a stop, so other moments fail with 1. A tool waits
+    # on its hook, so its first try is given a minute; any other may take most of the time a hook has.
+    [ "$hook_type" != PreToolUse ] || { failure=2 && limit=60; }
+    [ "$limit" -lt "$HOOK_SECONDS" ] || limit=$((HOOK_SECONDS * 8 / 9 + 1))
+    blocking=$failure
     if is_nested "$hook_type" || is_unused "$hook_type"; then
         cat > /dev/null
         exit 0
@@ -79,10 +82,10 @@ main() {
     command -v jq > /dev/null 2>&1 || fail "jq is missing, so the hook cannot be relayed" "$failure"
     folder=$(mktemp -d "${TMPDIR:-/tmp}/journal.XXXXXX")
     trap 'rm -rf "$folder"' EXIT
-    cat > "$folder/payload"
-    read_facts "$folder/payload"
+    cat > "$folder/received"
+    read_facts "$folder/received"
     forget_question
-    if follow_panic "$hook_type" "$folder/payload"; then
+    if follow_panic "$hook_type" "$folder/received"; then
         IN_PANIC=yes
         failure=0
         limit=10
@@ -91,7 +94,7 @@ main() {
         relay_shown_text "$folder"
         exit 0
     fi
-    if is_settings_command "$hook_type" "$folder/payload"; then
+    if is_settings_command "$hook_type" "$folder/received"; then
         open_settings "$protocol"
         exit 0
     fi
@@ -102,18 +105,19 @@ main() {
             fail "the machine is waiting for the journal" "$failure"
     fi
     load_driver_facts
-    add_context_usage "$folder/payload"
-    add_driver_facts "$folder/payload"
-    add_lag "$folder/payload"
-    add_manifests "$folder/payload"
-    merge_facts "$folder/payload"
+    read_transcript "$folder/received"
+    add_driver_facts "$folder/received"
+    add_lag "$folder/received"
+    add_manifests "$folder/received"
+    merge_facts "$folder/received" "$folder/payload"
     keep_session
     ! is_journal_tool || failure=0
-    status=$(relay_until_answered "$origin" "$protocol" "$folder" "$limit") || explain_curl_exit "$?" "$failure"
+    relay_until_answered "$origin" "$protocol" "$folder" "$limit" || explain_curl_exit "$?" "$failure"
+    read -r status < "$folder/status" || [ -n "$status" ] || status=000
     # A closed session stays closed, also in a panic and for the journal's own tools.
-    [ "$status" != 401 ] || failure=$(choose_failure_code "$hook_type")
+    [ "$status" != 401 ] || failure=$blocking
     verify_status "$status" "$failure"
-    keep_driver_facts "$folder/payload"
+    keep_driver_facts "$folder/received"
     read_reply "$folder/reply" || fail "the journal's reply was unreadable" "$failure"
     follow_files "$hook_type" "$folder/payload"
     play_reply "$folder/reply"
@@ -152,16 +156,35 @@ read_facts() {
     eval "$(jq -r "$HOOK_FACTS" "$1" 2> /dev/null)"
 }
 
-# Puts all that was found about the hook in its payload in one go: the files beside it named with-<what>, the branch, and
-# what the driver reports elsewhere. A context is full at the size the driver was started with, or at the window its own
-# reader found when that is smaller.
+# Puts all that was found about the hook in one payload in one go: the files beside what was received named with-<what>,
+# what the driver's own reader finds in the end of the transcript, the branch, and what the driver reports elsewhere. A
+# context is full at the size the driver was started with, or at the window that reader found when that is smaller:
+#   merge_facts <what was received> <payload>
 merge_facts() {
-    set -- "$1" "$(find_reported_window)" "$(read_branch)" "$1".with-*
-    local payload=$1 reported=$2 branch=$3
-    shift 3
+    local received=$1 payload=$2 branch='' reader transcript=/dev/null reported line find_usage=''
+    reader=${JOURNAL_CONTEXT_USAGE_READER:-/etc/journal/context-usage.jq}
+    if [ -s "$received.transcript" ] && [ -f "$reader" ]; then
+        transcript=$received.transcript
+        # A driver that looks in another one for the rest keeps that of the session here.
+        [ ! -f "$received.session" ] || transcript=$received.session
+        while IFS= read -r line || [ -n "$line" ]; do
+            find_usage="$find_usage$line
+"
+        done < "$reader"
+    fi
+    # A driver that reports its model, its effort, its context and its limits elsewhere, such as Claude in its status line,
+    # leaves them in a file per session.
+    reported=${JOURNAL_CONTEXT_FOLDER:-$HOME/.journal-context}/$HOOK_SESSION.json
+    [ -n "$HOOK_SESSION" ] && [ -f "$reported" ] || reported=/dev/null
+    # When a tool may have switched it, and at the start of a turn.
+    case "$HOOK_MOMENT" in PostToolUse | UserPromptSubmit) branch=$(print_branch) ;; esac
+    set -- "$received".with-*
     [ -f "$1" ] || shift
-    jq -s --arg window "${JOURNAL_CONTEXT_WINDOW:-}" --arg branch "$branch" --rawfile reported "${reported:-/dev/null}" '
-        (reduce .[] as $facts ({}; . + $facts))
+    jq -s --arg window "${JOURNAL_CONTEXT_WINDOW:-}" --arg branch "$branch" --rawfile reported "$reported" \
+        --rawfile transcript "$transcript" "
+        ([try (\$transcript | split(\"\\n\")[-101:] | map(fromjson? // empty) | (${find_usage:-empty}
+            ) | $CONTEXT_FACTS) catch empty] | first // {}) as \$usage | "'
+        (reduce .[] as $facts ({}; . + $facts)) + $usage
         + ($reported | fromjson? // {} | {
               journal_context_percent: .percent,
               journal_context_window: .window,
@@ -172,8 +195,8 @@ merge_facts() {
           } | with_entries(select(.value != null)))
         + (if $branch == "" then {} else {journal_branch: $branch} end)
         | ([.journal_context_window, ($window | tonumber? // null)] | map(select(. != null)) | min) as $full
-        | if $full == null then . else .journal_context_window = $full end' "$payload" "$@" > "$payload.merged" 2> /dev/null &&
-        mv "$payload.merged" "$payload" || :
+        | if $full == null then . else .journal_context_window = $full end' "$received" "$@" > "$payload" 2> /dev/null ||
+        cp "$received" "$payload"
 }
 
 # Starts the panic the agent asks for, or counts the tool use of the one that runs. Each use is a line of its own, so
@@ -213,7 +236,7 @@ relay_shown_text() {
     local origin
     [ -z "$HOOK_AGENT" ] || return 0
     origin=$(read_origin) || return 0
-    jq '{textId: .message_id, index: .index, words: .delta}' "$1/payload" > "$1/shown" 2> /dev/null || return 0
+    jq '{textId: .message_id, index: .index, words: .delta}' "$1/received" > "$1/shown" 2> /dev/null || return 0
     send_shown_text "$origin" "$1/shown" || :
 }
 
@@ -263,25 +286,9 @@ request_display_settings() {
     print_text hook.settings_opening
 }
 
-# Drivers run a tool unless its hook ends 2; elsewhere 2 would block a stop, so other moments fail with 1.
-choose_failure_code() {
-    case "$1" in
-        PreToolUse) printf '2\n' ;;
-        *) printf '1\n' ;;
-    esac
-}
-
-# A tool waits on its hook, so one try is given a minute; the rest may take all the time a hook has.
-choose_reply_limit() {
-    case "$1" in
-        PreToolUse) printf '60\n' ;;
-        *) printf '%s\n' "$HOOK_SECONDS" ;;
-    esac
-}
-
 # What no hook of a driver holds is read by a script of its own beside its context reader, which replaces these three.
-# Before the transcript is read, such as to wait for its newest line: follow_transcript <payload> <transcript>
-follow_transcript() { :; }
+# Whether the end of the transcript that was read is new enough; otherwise it is read again: is_transcript_ready <file>
+is_transcript_ready() { :; }
 # Adds to the payload what the driver wrote elsewhere: add_driver_facts <payload>
 add_driver_facts() { :; }
 # Once the journal has the payload: keep_driver_facts <payload>
@@ -294,21 +301,21 @@ load_driver_facts() {
     [ ! -f "$facts" ] || . "$facts"
 }
 
-# The tokens the agent's context holds, and its window when the reader finds one, read by the driver's own reader from
-# the transcript's last 100 lines, ride along with the hook; without a reader or a transcript nothing is added.
-add_context_usage() {
-    local reader
-    reader=${JOURNAL_CONTEXT_USAGE_READER:-/etc/journal/context-usage.jq}
-    [ -f "$reader" ] && [ -n "$HOOK_TRANSCRIPT" ] && [ -f "$HOOK_TRANSCRIPT" ] || return 0
-    follow_transcript "$1" "$HOOK_TRANSCRIPT"
-    keep_last_lines "$HOOK_TRANSCRIPT" "$1.transcript"
-    jq -n -c -R "[inputs | fromjson? // empty] | ($(cat "$reader")
-        ) | $CONTEXT_FACTS" "$1.transcript" > "$1.with-usage" 2> /dev/null || rm -f "$1.with-usage"
+# Keeps the end of the transcript beside what was received, read once for all that needs it. A driver may write the line of
+# a tool a moment after its hook, so it is read again for half a second at most, with a longer rest each time.
+read_transcript() {
+    local rest
+    [ -n "$HOOK_TRANSCRIPT" ] && [ -f "$HOOK_TRANSCRIPT" ] || return 0
+    for rest in 0.05 0.15 0.3 0; do
+        keep_last_lines "$HOOK_TRANSCRIPT" "$1.transcript"
+        ! is_transcript_ready "$1.transcript" || return 0
+        [ "$rest" = 0 ] || sleep "$rest"
+    done
 }
 
-# Keeps the last 100 lines of a transcript, of which only the end is read: keep_last_lines <transcript> <file>
+# Keeps the last lines of a transcript, of which only the end is read: keep_last_lines <transcript> <file>
 keep_last_lines() {
-    tail -c 262144 "$1" | tail -n 100 > "$2"
+    tail -c 262144 "$1" > "$2"
 }
 
 # Adds a list or an object that holds something: add_facts <key> <facts as JSON> <payload>
@@ -317,19 +324,25 @@ add_facts() {
     printf '{"%s": %s}\n' "$1" "$2" > "$3.with-$1"
 }
 
-# A driver that reports its model, its effort, its context and its limits elsewhere, such as Claude in its status line,
-# leaves them in a file per session.
-find_reported_window() {
-    local window="${JOURNAL_CONTEXT_FOLDER:-$HOME/.journal-context}/$HOOK_SESSION.json"
-    [ -z "$HOOK_SESSION" ] || [ ! -f "$window" ] || printf '%s\n' "$window"
-}
-
-# The Git branch of the folder the agent works in, or the short commit of a copy on none, when a tool may have switched it
-# and at the start of a turn. The folder may belong to another user, as in a container.
-read_branch() {
-    case "$HOOK_MOMENT" in PostToolUse | UserPromptSubmit) ;; *) return 0 ;; esac
-    [ -z "$HOOK_AGENT" ] && [ -n "$HOOK_FOLDER" ] && command -v git > /dev/null 2>&1 || return 0
-    git_in "$HOOK_FOLDER" symbolic-ref --quiet --short HEAD || git_in "$HOOK_FOLDER" rev-parse --short HEAD || :
+# The Git branch of the folder the agent works in, or the short commit of a copy on none. The branch stands in a file of
+# the repository, so only a copy on none needs Git, which the folder of another user may not stop, as in a container.
+print_branch() {
+    local folder=$HOOK_FOLDER git head=
+    [ -z "$HOOK_AGENT" ] && [ -n "$folder" ] || return 0
+    while [ ! -e "$folder/.git" ]; do
+        case "$folder" in /?*) folder=${folder%/*} ;; *) return 0 ;; esac
+    done
+    git=$folder/.git
+    if [ -f "$git" ]; then
+        read -r git < "$git" || return 0
+        git=${git#gitdir: }
+        case "$git" in /*) ;; *) git=$folder/$git ;; esac
+    fi
+    [ ! -f "$git/HEAD" ] || read -r head < "$git/HEAD" || :
+    case "$head" in
+        'ref: refs/heads/'*) printf '%s\n' "${head#ref: refs/heads/}" ;;
+        ?*) ! command -v git > /dev/null 2>&1 || git_in "$HOOK_FOLDER" rev-parse --short HEAD || : ;;
+    esac
 }
 
 # How far the agent's own copy lies behind the branch it was made from, at the start of a turn: the commits it misses, and
@@ -498,24 +511,28 @@ relay_hook() {
 }
 
 # While a journal starts it refuses the connection, breaks it off or answers 502, 503 or 504. The hook asks again every
-# second until the journal is there or the time of the hook is over by the clock; the last try gets what is left of it:
-# relay_until_answered <origin> <protocol> <folder> <the most seconds of one try>
+# second until the journal is there or the time of the hook is over by the clock; the last try gets what is left of it. The
+# status stands in a file of the folder: relay_until_answered <origin> <protocol> <folder> <the most seconds of one try>
 relay_until_answered() {
-    local end left limit=$4 status='' code=28 attempt=0
-    end=$(($(date +%s) + HOOK_SECONDS))
-    while left=$((end - $(date +%s))) && [ "$left" -gt 0 ]; do
-        [ "$limit" -le "$left" ] || limit=$left
+    local end='' left limit=$4 status code attempt=0
+    while :; do
         code=0
-        status=$(relay_hook "$1" "$2" "$3" "$limit") || code=$?
+        status=
+        relay_hook "$1" "$2" "$3" "$limit" > "$3/status" || code=$?
+        read -r status < "$3/status" || :
         case "$code:$status" in
             1:* | 7:* | 52:* | 56:* | 0:502 | 0:503 | 0:504) ;;
             *) break ;;
         esac
+        # Most hooks are answered at once, so the clock is read only from here on; the first try may have taken its time.
+        [ -n "$end" ] || end=$(($(date +%s) + HOOK_SECONDS - limit))
         attempt=$((attempt + 1))
         [ "$attempt" -le "$START_SECONDS" ] || break
         sleep 1
+        left=$((end - $(date +%s)))
+        [ "$left" -gt 0 ] || break
+        [ "$limit" -le "$left" ] || limit=$left
     done
-    printf '%s' "$status"
     return "$code"
 }
 
@@ -541,7 +558,14 @@ verify_status() {
 
 # Reads what the journal answered, and fails when that is no reply.
 read_reply() {
-    eval "$(jq -r --slurp "$REPLY_FACTS" "$1" 2> /dev/null)"
+    local reply=
+    # Most tools go on without a word, and then the reply needs no program to be read.
+    IFS= read -r reply < "$1" || :
+    case "$reply" in
+        '{"exitCode":0}') REPLY_CODE=0 ;;
+        '{"exitCode":0,"isReadOnly":true}') REPLY_CODE=0 REPLY_IS_READ_ONLY=true ;;
+        *) eval "$(jq -r --slurp "$REPLY_FACTS" "$1" 2> /dev/null)" ;;
+    esac
     [ -n "$REPLY_CODE" ]
 }
 

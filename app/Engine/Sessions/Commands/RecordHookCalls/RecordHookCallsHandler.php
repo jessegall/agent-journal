@@ -16,8 +16,13 @@ final readonly class RecordHookCallsHandler extends HookCallRecordHandler
      */
     public function handle(RecordHookCallsCommand $command, DriverRun $run): int
     {
+        $recorded = $run->hookCalls()->whereKey($command->callIds())->pluck('id');
+        $recordedIds = $recorded->map(strval(...))->values()->all();
+
         foreach ($command->observed as $observed) {
-            $this->record($run, $observed->call, $observed->response);
+            if (! $observed->call->isAmong($recordedIds)) {
+                $this->recordNew($run, $observed->call, $observed->response);
+            }
         }
 
         return count($command->observed);

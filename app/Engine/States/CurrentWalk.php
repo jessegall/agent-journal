@@ -64,6 +64,16 @@ final class CurrentWalk implements Contracts\CurrentWalk
     }
 
     /**
+     * Begins a walk of several parts, each run by goOn, which share what they read.
+     */
+    public function begin(): void
+    {
+        $this->walks++;
+
+        $this->isClosed = false;
+    }
+
+    /**
      * Runs the work as a part of the last walk, so it shares what that read, and gives its result; in a walk of its own
      * once that one is closed.
      *

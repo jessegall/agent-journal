@@ -1,9 +1,9 @@
 # Reads how much memory the programs of a command hold, here and in the containers it reached. Reads end-programs.sh and
 # command-times.sh of the same folder, which go into a container with it, and container-programs.sh for the rest.
 
-# The seconds between two looks, and how many looks come sooner, as a short command is over by then.
-MEMORY_SECONDS=5
-EARLY_COUNT=10
+# The most seconds between two looks. The first come sooner, each after twice the pause before it, as a short command is
+# over by then and one look starts many programs.
+MEMORY_SECONDS=15
 
 # Programs that do the work of others and may run already, so no mark says whose work it is. Each line holds the words of
 # the one that asks for the work and, behind a tab, the words of the one that does it.
@@ -19,7 +19,7 @@ BUILDS_IMAGE="$BUILDS_IMAGE (build|bake|up( [^ ]+)* --build)( |\$)"
 # when a part of its work was not measured.
 #   keep_most_memory <folder of the records> <command id> <id of the first program> <file>
 keep_most_memory() {
-    local look most=0 is_incomplete=no is_built_elsewhere=no count=0
+    local look most=0 is_incomplete=no is_built_elsewhere=no pause=1
     while kill -0 "$3" 2> /dev/null; do
         look=$(print_memory_of_command "$1" "$2" "$3")
         case "$look" in *' built') is_built_elsewhere=yes ;; esac
@@ -29,12 +29,9 @@ keep_most_memory() {
         fi
         [ "$is_built_elsewhere" = no ] || is_incomplete=yes
         printf '%s %s\n' "$most" "$is_incomplete" > "$4.next" && mv -f -- "$4.next" "$4"
-        count=$((count + 1))
-        if [ "$count" -le "$EARLY_COUNT" ]; then
-            sleep 1
-        else
-            sleep "$MEMORY_SECONDS"
-        fi
+        sleep "$pause"
+        pause=$((pause * 2))
+        [ "$pause" -le "$MEMORY_SECONDS" ] || pause=$MEMORY_SECONDS
     done
 }
 

@@ -12,11 +12,13 @@ use Domain\Core\Agents\Enums\AgentStartStatus;
 use Domain\Core\Agents\Listeners\FinishStartAtFirstTool;
 use Domain\Core\Agents\Tests\Support\SeedsStarts;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(FinishStartAtFirstTool::class)]
 final class FinishStartAtFirstToolTest extends EngineTestCase
 {
+    use CountsDatabaseQueries;
     use SeedsStarts;
 
     public function test_the_start_ends_when_the_agent_uses_a_tool_and_at_no_other_call(): void
@@ -33,10 +35,19 @@ final class FinishStartAtFirstToolTest extends EngineTestCase
         $this->assertSame(AgentStartStatus::Finished, $this->startOf($agent)->status);
     }
 
+    public function test_a_tool_after_another_tool_asks_for_no_start(): void
+    {
+        $agent = $this->agentStartingAt(StartStep::ReadPrompt, $this->actor());
+        $listener = $this->app->make(FinishStartAtFirstTool::class);
+        $next = self::callOf(HookType::ToolRequested, $agent->actorId(), followsTool: true);
+
+        $this->assertSame([], $this->queriesOn('agent_starts', static fn () => $listener->handle($next)));
+    }
+
     /**
      * A call of the hook by the agent.
      */
-    private static function callOf(HookType $hook, string $actorId): HookCalled
+    private static function callOf(HookType $hook, string $actorId, bool $followsTool = false): HookCalled
     {
         return new HookCalled(
             runId: 'run',
@@ -47,6 +58,7 @@ final class FinishStartAtFirstToolTest extends EngineTestCase
             decision: HookDecision::Allow,
             wasStopped: false,
             changesContext: false,
+            followsTool: $followsTool,
         );
     }
 }

@@ -1,40 +1,50 @@
 #!/bin/sh
 # What Claude Code writes in its transcript and tells no hook of: longer texts between two tools, commands in the
 # background that ended with what they printed, and calls that were refused after the journal allowed them.
-# journal-hook.sh reads this script and calls its first three functions, once it read the facts of the hook in HOOK_...
+# journal-hook.sh reads this script and calls its first functions, once it read the facts of the hook in HOOK_...
 
 # The most bytes sent of what a command in the background printed, from its end.
 OUTPUT_BYTES=32768
+# The words by which Claude marks a line: of a text that was kept, of a command in the background that ended, and of a call
+# that failed.
+KEPT_TEXT=staysIfReplyIsCut
+NOTICE='<task-notification>'
+FAILED_CALL='"is_error":true'
 
-follow_transcript() {
-    await_tool_line "$2"
-    relay_kept_texts "$1" "$2" || :
+# Claude writes the line of a tool in its transcript about when it asks for the tool, after what the agent wrote before
+# it, so that line has to be there, or what the agent wrote would be missed. A subagent writes in a transcript of its own.
+is_transcript_ready() {
+    find_marks "$1"
+    [ "$HOOK_MOMENT" = PreToolUse ] && [ -z "$HOOK_AGENT" ] || return 0
+    case "$HOOK_CALL" in toolu_*) has_mark "$1" "$HOOK_CALL" ;; esac
 }
 
 add_driver_facts() {
+    [ -n "$HOOK_AGENT" ] || relay_kept_texts "$1" || :
     keep_transcript_end "$1"
     add_background_ends "$1"
     add_background_outputs "$1"
     add_refused_calls "$1"
 }
 
-keep_driver_facts() {
-    keep_sent_outputs "$1"
+# Leaves which of the marks that all below looks for stand in a transcript in a file beside it. One look for all of them,
+# as most hooks find none and each look starts a program.
+find_marks() {
+    grep -oF -e "${HOOK_CALL:-$KEPT_TEXT}" -e "$KEPT_TEXT" -e "$NOTICE" -e "$FAILED_CALL" "$1" > "$1.marks" || :
 }
 
-# Claude writes the line of a tool in its transcript about when it asks for the tool, after what the agent wrote before
-# it: half a second is given for that line, so what the agent wrote is not missed. A subagent writes in a transcript of
-# its own.
-await_tool_line() {
-    local attempt=0
-    [ "$HOOK_MOMENT" = PreToolUse ] && [ -z "$HOOK_AGENT" ] || return 0
-    case "$HOOK_CALL" in toolu_*) ;; *) return 0 ;; esac
-    # The tool's line is among the newest: tail reads only the last lines from the end of the file, not the whole tail.
-    until tail -n 20 "$1" | grep -qF -- "$HOOK_CALL"; do
-        attempt=$((attempt + 1))
-        [ "$attempt" -lt 10 ] || return 0
-        sleep 0.05
-    done
+# Whether the mark stands in the transcript: has_mark <transcript> <mark>
+has_mark() {
+    local mark
+    [ -f "$1.marks" ] || return 1
+    while IFS= read -r mark; do
+        [ "$mark" != "$2" ] || return 0
+    done < "$1.marks"
+    return 1
+}
+
+keep_driver_facts() {
+    keep_sent_outputs "$1"
 }
 
 # Claude Code shows a longer text its agent writes between two tools and tells no hook of it. It keeps only a summary, as a
@@ -44,14 +54,18 @@ await_tool_line() {
 relay_kept_texts() {
     local origin told text id
     [ -n "${JOURNAL_BUNDLE:-}" ] && [ -n "${CLAUDE_CONFIG_DIR:-}" ] && [ -d "$CLAUDE_CONFIG_DIR" ] || return 0
-    [ -z "$HOOK_AGENT" ] || return 0
+    [ -f "$1.transcript" ] || return 0
     told=$CLAUDE_CONFIG_DIR/texts-told
     # Only the lines that name the mark are read as JSON, each text with its id before it.
-    tail -c 262144 "$2" | grep -F staysIfReplyIsCut | jq -rR 'fromjson? // empty
+    if ! has_mark "$1.transcript" "$KEPT_TEXT" || ! grep -F "$KEPT_TEXT" "$1.transcript" > "$1.cut"; then
+        [ -f "$told" ] || : > "$told"
+        return 0
+    fi
+    jq -rR 'fromjson? // empty
         | select(.type == "assistant" and .staysIfReplyIsCut == true and .isSidechain != true)
         | {textId: .uuid, index: 0, writtenAt: .timestamp,
             words: ([.message.content[]? | select(.type == "thinking") | .thinking] | join("\n"))}
-        | select(.words != "") | "\(.textId)\t\(tojson)"' > "$1.texts" 2> /dev/null || return 0
+        | select(.words != "") | "\(.textId)\t\(tojson)"' "$1.cut" > "$1.texts" 2> /dev/null || return 0
     if [ ! -f "$told" ] || [ "$HOOK_MOMENT" = SessionStart ]; then
         cut -f 1 "$1.texts" > "$told" 2> /dev/null || :
         return 0
@@ -71,17 +85,19 @@ relay_kept_texts() {
 keep_transcript_end() {
     local transcript
     [ -n "$HOOK_AGENT" ] || return 0
-    rm -f "$1.transcript"
+    [ ! -f "$1.transcript" ] || mv "$1.transcript" "$1.session"
     case "$HOOK_AGENT" in *[!A-Za-z0-9_-]*) return 0 ;; esac
     transcript="${HOOK_TRANSCRIPT%.jsonl}/subagents/agent-$HOOK_AGENT.jsonl"
-    [ ! -f "$transcript" ] || keep_last_lines "$transcript" "$1.transcript"
+    [ -f "$transcript" ] || return 0
+    keep_last_lines "$transcript" "$1.transcript"
+    find_marks "$1.transcript"
 }
 
 # Claude notifies an agent at work that a command in the background ended by a line in the agent's transcript, and no
 # hook reports it. The notices ride along with the hook, each with the end of its summary, where the exit code stands.
 add_background_ends() {
     local ends
-    grep -F '<task-notification>' "$1.transcript" > "$1.notices" 2> /dev/null || return 0
+    has_mark "$1.transcript" "$NOTICE" && grep -F "$NOTICE" "$1.transcript" > "$1.notices" || return 0
     ends=$(jq -n -c -R '[inputs | fromjson? // empty | .attachment? | select(.type? == "queued_command") | .prompt | strings
         | capture("<tool-use-id>(?<call>[^<]+)</tool-use-id>.*?<status>(?<status>[^<]*)</status>.*?<summary>(?<summary>[^<]*)"; "p")
         | "<task-notification><tool-use-id>\(.call)</tool-use-id><status>\(.status)</status>"
@@ -139,7 +155,7 @@ name_sent_outputs() {
 # user did. Their ids ride along with the hook; the answer of a command that ran and failed opens with its exit code.
 add_refused_calls() {
     local calls
-    grep -F '"is_error":true' "$1.transcript" > "$1.errors" 2> /dev/null || return 0
+    has_mark "$1.transcript" "$FAILED_CALL" && grep -F "$FAILED_CALL" "$1.transcript" > "$1.errors" || return 0
     calls=$(jq -n -c -R '[inputs | fromjson? // empty | .message?.content? | arrays | .[]
         | select(.type? == "tool_result" and .is_error? == true)
         | select([.content | strings, (arrays | .[].text?)] | map(strings) | join("") | startswith("Exit code") | not)

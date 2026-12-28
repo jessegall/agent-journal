@@ -21,6 +21,11 @@ final class HookEventSignal
     private const string LISTEN_QUERY = 'listen hook_events';
 
     /**
+     * Has a connection commit without waiting for the disk: a hook that is lost with the machine is no loss.
+     */
+    private const string COMMIT_AT_ONCE_QUERY = "select set_config('synchronous_commit', 'off', false)";
+
+    /**
      * The longest time to sleep, in milliseconds.
      */
     private const int SLEEP_MILLISECONDS = 1000;
@@ -51,13 +56,25 @@ final class HookEventSignal
             $notice = $connection->getNotify(PDO::FETCH_ASSOC, $left);
 
             if ($notice === false || $share->has($notice['payload'])) {
+                $this->forgetNotices($connection);
+
                 return;
             }
         }
     }
 
     /**
-     * The connection once it listens, which it is told again only after it was made anew.
+     * Drops the notices that came with the one that woke the worker: their hooks are saved, so its next look finds them.
+     */
+    private function forgetNotices(Pgsql $connection): void
+    {
+        do {
+            $notice = $connection->getNotify(PDO::FETCH_ASSOC, 0);
+        } while ($notice !== false);
+    }
+
+    /**
+     * The connection of a worker once it is set up, which happens again only after it was made anew.
      */
     private function listen(): PDO
     {
@@ -65,6 +82,7 @@ final class HookEventSignal
 
         if (! $this->listening->isSameAs(new Some($connection))) {
             $this->database->unprepared(self::LISTEN_QUERY);
+            $this->database->unprepared(self::COMMIT_AT_ONCE_QUERY);
 
             $this->listening = new Some($connection);
         }
