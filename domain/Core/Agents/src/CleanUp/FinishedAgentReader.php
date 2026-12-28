@@ -17,6 +17,11 @@ use Domain\Core\Inboxes\InboxFilters;
  */
 final readonly class FinishedAgentReader
 {
+    /**
+     * How many agents are looked up at once.
+     */
+    private const int READ_AT_ONCE = 200;
+
     public function __construct(private InboxesApi $inboxes, private DriverRunStore $runs) {}
 
     /**
@@ -26,6 +31,19 @@ final readonly class FinishedAgentReader
      * @return list<string>
      */
     public function finishedAmong(array $actorIds): array
+    {
+        $parts = array_map($this->finishedIn(...), array_chunk($actorIds, self::READ_AT_ONCE));
+
+        return array_merge(...$parts);
+    }
+
+    /**
+     * Those of the actors of the part that need their files no more.
+     *
+     * @param  list<string>  $actorIds
+     * @return list<string>
+     */
+    private function finishedIn(array $actorIds): array
     {
         $retainedActorIds = Agent::query()->forActorIds($actorIds)->retained()->textsOf('actor_id');
 

@@ -32,6 +32,7 @@ use Domain\Core\Agents\Events\AgentStartCreated;
 use Domain\Core\Agents\Events\AgentStartEvent;
 use Domain\Core\Agents\Events\AgentStartMoved;
 use Domain\Core\Agents\Exceptions\AgentRefused;
+use Domain\Core\Agents\Jobs\DeliverMessage;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Messages\MessageTextWriter;
 use Domain\Core\Agents\Models\AgentStart;
@@ -212,7 +213,7 @@ final class ReplyToMessageTest extends AgentContainerTestCase
         $sharedId = $this->openInbox('Fruit', [$this->agent, $other])->id;
         $queue = Queue::getFacadeRoot();
 
-        Queue::fake();
+        Queue::fakeExcept([DeliverMessage::class]);
 
         $question = $this->asActor($this->agent, static fn () => $inboxes->send($sharedId, 'Which fruit?'));
         $questionId = new Some($question->id);
@@ -302,7 +303,7 @@ final class ReplyToMessageTest extends AgentContainerTestCase
     {
         $job = $this->sendMessage(self::QUESTION);
 
-        Queue::fake();
+        Queue::fakeExcept([DeliverMessage::class]);
 
         $this->app->call([$job, 'handle']);
 
@@ -331,7 +332,7 @@ final class ReplyToMessageTest extends AgentContainerTestCase
     {
         $job = $this->sendMessage(self::QUESTION);
 
-        Queue::fake();
+        Queue::fakeExcept([DeliverMessage::class]);
 
         $this->app->call([$job, 'handle']);
 
@@ -366,7 +367,7 @@ final class ReplyToMessageTest extends AgentContainerTestCase
     {
         $job = $this->sendMessage(self::QUESTION);
 
-        Queue::fake();
+        Queue::fakeExcept([DeliverMessage::class]);
 
         $this->app->call([$job, 'handle']);
 
@@ -386,7 +387,7 @@ final class ReplyToMessageTest extends AgentContainerTestCase
         $inboxes = $this->domain(InboxesApi::class);
         $sharedId = $this->openInbox('Fruit', [$this->agent, $other])->id;
 
-        Queue::fake();
+        Queue::fakeExcept([DeliverMessage::class]);
 
         $this->asActor($other, static fn () => $inboxes->send($sharedId, 'Which fruit?'));
 
@@ -407,7 +408,7 @@ final class ReplyToMessageTest extends AgentContainerTestCase
         $inboxes = $this->domain(InboxesApi::class);
         $sharedId = $this->openInbox('Fruit', [$this->agent, $other])->id;
 
-        Queue::fake();
+        Queue::fakeExcept([DeliverMessage::class]);
 
         $server = CommandsStillRunning::named(['the server']);
         $build = CommandsStillRunning::named(['the build']);

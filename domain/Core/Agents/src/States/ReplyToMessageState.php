@@ -19,6 +19,7 @@ use App\Engine\States\OnDelivery;
 use App\Engine\States\StateResponse;
 use Domain\Core\Agents\Contracts\TurnQuestionReader;
 use Domain\Core\Agents\InboxSubject;
+use Domain\Core\Agents\Jobs\DeliverMessage;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Messages\ReplyTriggerResolver;
 use Domain\Core\Agents\Support\WalkedAgentReader;
@@ -243,13 +244,15 @@ final class ReplyToMessageState extends OwedReplyState
     /**
      * Has the agent get the message once more, after which the debt ends with the turn that has it.
      *
-     * @return Generator<mixed, ReplyToMessage>
+     * @return Generator<mixed, DeliverMessage>
      */
     private function giveAgain(): Generator
     {
         $this->isGivenAgain = true;
 
-        yield new ReplyToMessage($this->actorId, $this->inboxId, $this->messageId, isOwed: true);
+        $reply = new ReplyToMessage($this->actorId, $this->inboxId, $this->messageId, isOwed: true);
+
+        yield new DeliverMessage($reply);
     }
 
     /**

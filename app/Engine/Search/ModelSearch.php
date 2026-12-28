@@ -77,7 +77,7 @@ final readonly class ModelSearch
         /**
          * @var ModelQuery<TModel> $found
          */
-        $found = $this->model::offeredQuery()->scopes([
+        $found = $this->model::searchedQuery()->scopes([
             'holdingWordsIn' => [$attributes, $query->words],
             'namedFirst' => [$query->words],
         ]);

@@ -12,11 +12,13 @@ use Domain\Core\Agents\Tests\Support\StartsBackgroundProcesses;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Queue;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(IndexProcessesTool::class)]
 final class IndexProcessesToolTest extends EngineTestCase
 {
+    use CountsDatabaseQueries;
     use SeedsAccounts;
     use SeedsInbox;
     use StartsBackgroundProcesses;
@@ -46,5 +48,14 @@ final class IndexProcessesToolTest extends EngineTestCase
                 ->assertSee(['Frontend tests', 'Old build'])
                 ->assertDontSee('Work of another');
         });
+
+        $lists = $this->queriesOn('processes', fn () => $this->asActor(
+            $agent,
+            static fn () => JournalServer::tool(IndexProcessesTool::class),
+        ));
+
+        $whole = array_filter($lists, static fn (string $sql): bool => str_contains($sql, 'select * from'));
+
+        $this->assertSame([], $whole, 'A list shows nothing of what a process printed, so it loads none of it.');
     }
 }

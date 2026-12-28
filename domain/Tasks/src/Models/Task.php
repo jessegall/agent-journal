@@ -259,7 +259,7 @@ final class Task extends RootModel implements
 
         $task->save();
 
-        $task->raise(new TaskCreated($task->id, $task->number));
+        $task->raise(new TaskCreated($task->id, $task->number, $task->projectIds()));
 
         return $task;
     }
@@ -414,7 +414,7 @@ final class Task extends RootModel implements
     {
         $deleted = (bool) parent::delete();
 
-        $this->raise(new TaskDeleted($this->id, $this->number, $this->holder_actor_id));
+        $this->raise(new TaskDeleted($this->id, $this->number, $this->projectIds(), $this->holder_actor_id));
 
         return $deleted;
     }
@@ -826,23 +826,39 @@ final class Task extends RootModel implements
      */
     private function putIn(Option $projectId): void
     {
+        $leftIds = $this->projectIds();
+
         $this->setProject($projectId);
 
         $this->project_changes += 1;
 
         unset($this->selectedProject);
 
-        $this->saveChange();
+        $this->saveChange($leftIds);
     }
 
     /**
      * Saves the task and says that it changed.
+     *
+     * @param  list<string>  $leftIds  the project it was moved out of
      */
-    private function saveChange(): void
+    private function saveChange(array $leftIds = []): void
     {
         $this->save();
 
-        $this->raise(new TaskUpdated($this->id, $this->holder_actor_id, $this->status));
+        $projectIds = array_values(array_unique([...$this->projectIds(), ...$leftIds]));
+
+        $this->raise(new TaskUpdated($this->id, $this->status, $projectIds, $this->holder_actor_id));
+    }
+
+    /**
+     * The project of the task; empty for one outside every project.
+     *
+     * @return list<string>
+     */
+    private function projectIds(): array
+    {
+        return [...$this->project_id];
     }
 
     /**

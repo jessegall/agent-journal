@@ -22,7 +22,7 @@ return [
 
     // ----------[ Domain ]----------
 
-    'domain.description' => 'Agents remember what matters between conversations, and you can read and weigh what they keep.',
+    'domain.description' => 'Agents remember what matters between chats, and you can read and weigh what they keep.',
     'domain.title' => 'Memory',
 
     // ----------[ Empty Notice ]----------

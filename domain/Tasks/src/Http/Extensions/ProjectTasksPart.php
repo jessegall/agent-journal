@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Http\Extensions;
 
+use App\Engine\Records\RecordReference;
+use App\Http\Attributes\DataResolver;
 use App\Http\Data\ReaderFieldData;
-use Domain\Projects\Contracts\ProjectPagePart;
+use Domain\Projects\Contracts\PlacedProjectPagePart;
 use Domain\Projects\Data\ProjectPageData;
+use Domain\Projects\Models\Project;
 use Domain\Tasks\Events\TaskRecordEvent;
 use Domain\Tasks\Models\Task;
 use Override;
@@ -14,7 +17,7 @@ use Override;
 /**
  * Says on the page of a project how many tasks it has and how many are still to do.
  */
-final readonly class ProjectTasksPart implements ProjectPagePart
+final readonly class ProjectTasksPart implements PlacedProjectPagePart
 {
     /**
      * {@inheritDoc}
@@ -43,6 +46,17 @@ final readonly class ProjectTasksPart implements ProjectPagePart
     #[Override]
     public function reloadSignals(): array
     {
-        return [TaskRecordEvent::class];
+        return [];
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function reloadEvents(string $projectId): array
+    {
+        $project = RecordReference::to(Project::class, $projectId);
+
+        return DataResolver::broadcastNamesAt([TaskRecordEvent::class], [$project]);
     }
 }

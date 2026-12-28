@@ -5,7 +5,7 @@
         {
             "type": "header",
             "title": "Connect this machine",
-            "line": "Your agents can run commands here with your rights.",
+            "line": "Your agents can run commands here with your permissions.",
             "isDone": false
         },
         {

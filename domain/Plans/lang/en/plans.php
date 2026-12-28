@@ -151,7 +151,7 @@ return [
 
     // ----------[ Refused ]----------
 
-    'refused.ended' => 'Plan :number is finished and cannot be changed to :status.',
+    'refused.ended' => 'Plan :number is done and cannot be changed to :status.',
     'refused.no_such_step' => 'Plan :number is :status and cannot become :next. A plan goes from draft to awaiting approval; a user approves it, and it starts with its first task.',
     'refused.not_approved' => 'This task belongs to plan :number, which is not approved yet.',
     'refused.not_draft' => 'Plan :number is :status and cannot be changed now. Set it back to draft first; it then needs approval again.',

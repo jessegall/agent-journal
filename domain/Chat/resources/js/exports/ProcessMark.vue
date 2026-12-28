@@ -9,9 +9,9 @@ import { useDialog } from "@shared/useDialog";
 import type { ProcessMarkData } from "@generated/types/chat";
 
 /**
- * A command as its chat mark opens it: the command line, the last lines it printed, how long it ran,
- * counting on each second while it runs, and its exit code once known. While it runs the dialog is read again, as no
- * event tells of what it prints or of its end.
+ * A command as its chat mark opens it: the command line, the last lines it printed, how long it ran, counting on
+ * each second while it runs, and its exit code once known. While it runs the dialog is read again, as no event comes
+ * for its lines or its end, and each time only after the read before it ended, which a new one would cancel.
  */
 
 // ----------[ Setup ]----------
@@ -54,7 +54,7 @@ function tick(): void {
     elapsed.value += TICK_MS;
     ticks += 1;
 
-    if (ticks % TICKS_PER_READ === 0) dialog.reload({ headers: { [CAUSE_HEADER]: AUTOMATIC } });
+    if (ticks % TICKS_PER_READ === 0 && !dialog.isReading.value) dialog.reload({ headers: { [CAUSE_HEADER]: AUTOMATIC } });
 }
 
 function exitLine(code: number): string {

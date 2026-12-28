@@ -36,7 +36,7 @@ final class ReadProcessTool extends JournalTool
     {
         $lines = min($request->integer('lines', self::DEFAULT_LINES), self::LINES_LIMIT);
 
-        $process = Process::query()->withReference($request->string('process')->toString())->option()
+        $process = Process::query()->withReference($request->string('process')->toString())->withoutOutput()->option()
             ->filter($this->allows(...));
 
         return $process

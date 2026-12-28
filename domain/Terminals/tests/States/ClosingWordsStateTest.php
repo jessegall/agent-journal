@@ -23,6 +23,7 @@ use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Models\ActorFrame;
 use App\Mcp\JournalServer;
+use Domain\Core\Agents\Jobs\DeliverMessage;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Agents\Tests\Support\SeedsOutsiders;
@@ -620,7 +621,7 @@ final class ClosingWordsStateTest extends EngineTestCase
     #[TestWith([false, false])]
     public function test_delivery_elsewhere_leaves_the_closing_words(bool $usesClaude, bool $usesAgentNumber): void
     {
-        Queue::fake();
+        Queue::fakeExcept([DeliverMessage::class]);
 
         $run = $usesClaude ? $this->startedClaudeChat() : $this->startedChat();
         $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();

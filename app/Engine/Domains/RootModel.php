@@ -37,6 +37,16 @@ abstract class RootModel extends DomainModel
     }
 
     /**
+     * The records a search goes over, with what a hit shows of them.
+     *
+     * @return ModelQuery<static>
+     */
+    public static function searchedQuery(): ModelQuery
+    {
+        return static::offeredQuery();
+    }
+
+    /**
      * The records the actor who acts now is shown: those offered, and any the model keeps for that actor alone.
      *
      * @return ModelQuery<static>

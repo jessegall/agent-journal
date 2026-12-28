@@ -4,24 +4,18 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Jobs;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Bus\Contracts\Job;
 use App\Engine\Bus\Exceptions\DomainRefusal;
-use App\Engine\Domains\Ids;
 use App\Engine\Drivers\Exceptions\StartNotReady;
 use App\Engine\Sessions\TurnQueue;
-use Domain\Core\Agents\Contracts\AgentRunner;
 use Domain\Core\Agents\Data\StartFailureData;
-use Domain\Core\Agents\Dto\InboxMessageNotice;
 use Domain\Core\Agents\Exceptions\AgentRefused;
 use Domain\Core\Agents\Messages\MessageTextWriter;
 use Domain\Core\Agents\Models\Agent;
-use Domain\Core\Agents\Models\TurnDelivery;
-use Domain\Core\Agents\Support\AgentRunnerResolver;
+use Domain\Core\Agents\Support\WaitingMessageReader;
 use Domain\Core\Agents\Turns\InboxTurnRunner;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
-use Domain\Core\Inboxes\MessageFilters;
+use Domain\Core\Agents\Turns\MessageHandover;
 use Illuminate\Contracts\Queue\Factory;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Queue\Attributes\Connection;
@@ -74,80 +68,20 @@ final readonly class ReplyToMessage implements Job, ShouldQueue
      * instead.
      */
     public function handle(
-        InboxesApi $inboxes,
+        WaitingMessageReader $waiting,
+        MessageHandover $handover,
         ActorResolver $actors,
         TurnQueue $turns,
         MessageTextWriter $writer,
         InboxTurnRunner $runner,
-        AgentRunnerResolver $runners,
         Factory $queues,
     ): void {
-        if ($this->isAgentGone()) {
+        // The agent may have opened a terminal since this was put in line.
+        if ($handover->handOver($this)) {
             return;
         }
 
-        foreach ($runners->claimingRunnerOf($this->actorId) as $claimingRunner) {
-            $this->deliverWaiting($claimingRunner, $inboxes, $actors, $writer);
-
-            return;
-        }
-
-        $turns->run($this->actorId, $this, fn () => $this->reply($inboxes, $actors, $writer, $runner, $queues));
-    }
-
-    /**
-     * Hands the message to the runner that claims the agent, while it still waits for the agent.
-     */
-    private function deliverWaiting(
-        AgentRunner $runner,
-        InboxesApi $inboxes,
-        ActorResolver $actors,
-        MessageTextWriter $writer,
-    ): void {
-        $actor = $actors->actorOf($this->actorId);
-        $waitingIds = $this->waitingIds($inboxes, $actor);
-
-        if (in_array($this->messageId, $waitingIds, true)) {
-            $written = $writer->textsOf($this->inboxId, [$this->messageId], $actor);
-
-            foreach ($written->versions as $messageId => $version) {
-                $runner->deliver(
-                    InboxMessageNotice::of($this->actorId, $this->inboxId, $messageId, $written->text, $version),
-                );
-            }
-        }
-    }
-
-    /**
-     * The messages that wait for the agent in the inbox and may be handed over, the oldest first.
-     *
-     * @param  InboxesApi  $inboxes
-     * @param  Actor  $actor
-     * @return list<string>
-     */
-    private function waitingIds(InboxesApi $inboxes, Actor $actor): array
-    {
-        $filters = MessageFilters::inInbox($this->inboxId)->unreadBy($actor);
-
-        $waitingIds = $inboxes->findMessages($filters, new Ids());
-
-        if ($this->isStillOwed($inboxes, $actor)) {
-            $waitingIds = array_values(array_unique([$this->messageId, ...$waitingIds]));
-        }
-
-        return $this->deliverableIdsOf($waitingIds);
-    }
-
-    /**
-     * Whether the agent read the message and wrote no answer to it since; not for one that was deleted.
-     */
-    private function isStillOwed(InboxesApi $inboxes, Actor $actor): bool
-    {
-        $filters = MessageFilters::inInbox($this->inboxId);
-
-        return $this->isOwed
-            && $inboxes->messageExists($filters->only($this->messageId))
-            && ! $inboxes->messageExists($filters->answering($this->messageId)->writtenBy($actor));
+        $turns->run($this->actorId, $this, fn () => $this->reply($waiting, $actors, $writer, $runner, $queues));
     }
 
     /**
@@ -156,7 +90,7 @@ final readonly class ReplyToMessage implements Job, ShouldQueue
      * start that failed meanwhile. Why it could not start stands in the chat.
      */
     private function reply(
-        InboxesApi $inboxes,
+        WaitingMessageReader $waiting,
         ActorResolver $actors,
         MessageTextWriter $writer,
         InboxTurnRunner $runner,
@@ -167,7 +101,7 @@ final readonly class ReplyToMessage implements Job, ShouldQueue
         }
 
         $actor = $actors->actorOf($this->actorId);
-        $waitingIds = $this->waitingIds($inboxes, $actor);
+        $waitingIds = $waiting->idsFor($this);
 
         if (! in_array($this->messageId, $waitingIds, true)) {
             $this->leaveWhenNothingWaits($runner, $waitingIds);
@@ -181,7 +115,7 @@ final readonly class ReplyToMessage implements Job, ShouldQueue
 
         try {
             $settings = $runner->settingsOf($this->actorId, $this->inboxId);
-            $takenIds = $this->waitingIds($inboxes, $actor);
+            $takenIds = $waiting->idsFor($this);
 
             if (! in_array($this->messageId, $takenIds, true)) {
                 $this->leaveWhenNothingWaits($runner, $takenIds);
@@ -195,33 +129,12 @@ final readonly class ReplyToMessage implements Job, ShouldQueue
         } catch (StartNotReady $refusal) {
             $this->tryAgain($runner, $queues, $refusal, $waitingIds);
         } catch (DomainRefusal $refusal) {
-            $this->giveUp($runner, $refusal, $this->waitingIds($inboxes, $actor));
+            $this->giveUp($runner, $refusal, $waiting->idsFor($this));
         } catch (Throwable $error) {
             report($error);
 
-            $this->giveUp($runner, AgentRefused::turnBroken(), $this->waitingIds($inboxes, $actor));
+            $this->giveUp($runner, AgentRefused::turnBroken(), $waiting->idsFor($this));
         }
-    }
-
-    /**
-     * The waiting messages a turn may hand over: none that an earlier turn left being handed over, as the driver may
-     * have taken them already.
-     *
-     * @param  list<string>  $waitingIds
-     * @return list<string>
-     */
-    private function deliverableIdsOf(array $waitingIds): array
-    {
-        $uncertain = TurnDelivery::query()
-            ->forActorId($this->actorId)
-            ->inInbox($this->inboxId)
-            ->sending()
-            ->containingAny($waitingIds)
-            ->pluck('message_ids')
-            ->flatten()
-            ->all();
-
-        return array_values(array_diff($waitingIds, $uncertain));
     }
 
     /**

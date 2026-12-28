@@ -9,6 +9,7 @@ use App\Engine\Options\Some;
 use App\Mcp\JournalServer;
 use Domain\Core\Agents\Commands\AwaitProcess\AwaitProcessCommand;
 use Domain\Core\Agents\Enums\AwaitOutcome;
+use Domain\Core\Agents\Jobs\DeliverMessage;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Messages\AssignmentAnswer;
 use Domain\Core\Agents\Resources\AgentResource;
@@ -43,7 +44,7 @@ final class AssignmentAnswerTest extends EngineTestCase
         $this->asActor($parent, fn () => $this->dispatch(new UpdateMessageCommand($inboxId, $received, $edited)));
         $this->asActor($parent, fn (): string => $this->write($inboxId, 'And the docs.'));
 
-        Queue::fake();
+        Queue::fakeExcept([DeliverMessage::class]);
 
         $this->report($child, $inboxId);
 
@@ -65,7 +66,7 @@ final class AssignmentAnswerTest extends EngineTestCase
         $await = new AwaitProcessCommand($processId, new Some($inboxId));
         $this->asActor($child, fn (): AwaitOutcome => $this->dispatch($await));
 
-        Queue::fake();
+        Queue::fakeExcept([DeliverMessage::class]);
 
         $this->report($child, $inboxId);
 

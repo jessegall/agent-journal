@@ -8,6 +8,7 @@ use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dto\Mount;
 use App\Engine\Projects\Dto\WorkingFolder;
 use App\Engine\Sessions\Contracts\SessionRunner;
+use Domain\Core\Agents\Jobs\DeliverMessage;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -59,7 +60,7 @@ final class ProjectFolderSourceTest extends EngineTestCase
 
     public function test_a_waiting_message_is_queued_again_when_the_folder_lock_is_released(): void
     {
-        Queue::fake();
+        Queue::fakeExcept([DeliverMessage::class]);
 
         $user = $this->actor();
         $project = $this->readyProject();

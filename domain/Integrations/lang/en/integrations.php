@@ -590,7 +590,7 @@ return [
     'pages.setups.github_repository_preview.title' => 'Clone :repository?',
     'pages.setups.github_token.connecting_label' => 'Connecting',
     'pages.setups.github_token.limit_hint' => 'Limits every agent and this journal: choose Only select repositories there',
-    'pages.setups.github_token.limit_label' => 'Make a limited token at GitHub',
+    'pages.setups.github_token.limit_label' => 'Create a limited token at GitHub',
     'pages.setups.github_token.limit_name' => 'Agent journal',
     'pages.setups.github_token.line' => 'Paste a token from GitHub.',
     'pages.setups.github_token.name_hint' => 'Such as Build checker',

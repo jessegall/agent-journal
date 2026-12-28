@@ -27,6 +27,11 @@ final readonly class FinishedChatReader
      */
     private const int SETTLE_MINUTES = 5;
 
+    /**
+     * How many runs are looked up at once, as a machine names all it has a folder of.
+     */
+    private const int READ_AT_ONCE = 200;
+
     public function __construct(
         private AgentsApi $agents,
         private InboxesApi $inboxes,
@@ -53,6 +58,20 @@ final readonly class FinishedChatReader
      * @return array<string, FinishedChatType>
      */
     public function typesAmong(array $runIds, array $copyBranches): array
+    {
+        $parts = array_map($this->typesIn(?, $copyBranches), array_chunk($runIds, self::READ_AT_ONCE));
+
+        return array_merge(...$parts);
+    }
+
+    /**
+     * Why each run of the part is done, by its id.
+     *
+     * @param  list<string>  $runIds
+     * @param  list<string>  $copyBranches  the branches of the copies on the machine
+     * @return array<string, FinishedChatType>
+     */
+    private function typesIn(array $runIds, array $copyBranches): array
     {
         $runs = $this->runs->findManyById($runIds);
         $actorIds = $runs->pluck('actorId')->unique()->values()->all();

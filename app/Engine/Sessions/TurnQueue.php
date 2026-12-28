@@ -36,6 +36,11 @@ final readonly class TurnQueue
         if (! $this->lock->hasTaken($actorId)) {
             $this->waiting->add($actorId, $job);
 
+            // The turn before it may have ended in between, and then nothing else lets this one go.
+            if (! $this->lock->isTaken($actorId)) {
+                $this->waiting->moveFirst($actorId);
+            }
+
             return;
         }
 
@@ -43,6 +48,8 @@ final readonly class TurnQueue
             $this->current->actingAs($actorId, $turn);
         } finally {
             $this->lock->release($actorId);
+
+            $this->waiting->moveFirst($actorId);
         }
     }
 }

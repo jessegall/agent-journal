@@ -7,13 +7,14 @@ import ProcessMark from "./ProcessMark.vue";
 import type { ProcessMarkData } from "@generated/types/chat";
 
 const reload = vi.hoisted(() => vi.fn());
+const isReading = vi.hoisted(() => ({ value: false }));
 
 vi.mock("@inertiajs/vue3", async (load) => ({
     ...(await load<object>()),
     usePage: () => ({ props: { shell } }),
 }));
 
-vi.mock("@shared/useDialog", () => ({ useDialog: () => ({ reload }) }));
+vi.mock("@shared/useDialog", () => ({ useDialog: () => ({ reload, isReading }) }));
 
 function contentOf(given: Partial<ProcessMarkData> = {}): ProcessMarkData {
     return {
@@ -28,6 +29,8 @@ function contentOf(given: Partial<ProcessMarkData> = {}): ProcessMarkData {
 }
 
 afterEach(() => {
+    isReading.value = false;
+    reload.mockClear();
     vi.useRealTimers();
 });
 
@@ -48,6 +51,24 @@ it("counts on each second while the command runs and settles on the time it is g
 
     expect(view.get("[data-process-elapsed]").text()).toBe("4 s");
     expect(view.find("[data-process-exit]").exists()).toBe(true);
+    expect(reload).toHaveBeenCalledOnce();
+
+    view.unmount();
+});
+
+it("waits for an answer that takes long before it asks again", async () => {
+    vi.useFakeTimers();
+
+    const view = mount(ProcessMark, { props: { content: contentOf() } });
+
+    isReading.value = true;
+    vi.advanceTimersByTime(12_000);
+
+    expect(reload).not.toHaveBeenCalled();
+
+    isReading.value = false;
+    vi.advanceTimersByTime(3000);
+
     expect(reload).toHaveBeenCalledOnce();
 
     view.unmount();

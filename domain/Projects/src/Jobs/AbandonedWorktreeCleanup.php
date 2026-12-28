@@ -25,12 +25,13 @@ final class AbandonedWorktreeCleanup implements BusMessage, ShouldQueue
      */
     public function handle(AgentsApi $agents, AgentCleaner $cleaner): void
     {
-        $checkouts = ProjectCheckout::query()->agentWorktrees()->notEnded()->get();
-        $actorIds = $checkouts->toBase()->map(static fn (ProjectCheckout $checkout): string => $checkout->actor_id);
-        $filters = AgentFilters::forActors($actorIds->values()->all())->undismissed();
-        $shownActorIds = $agents->findMany($filters, new ActorIds());
+        $actorIds = array_values(array_unique(
+            ProjectCheckout::query()->agentWorktrees()->notEnded()->textsOf('actor_id'),
+        ));
 
-        foreach ($actorIds->unique()->diff($shownActorIds) as $actorId) {
+        $shownActorIds = $agents->findMany(AgentFilters::forActors($actorIds)->undismissed(), new ActorIds());
+
+        foreach (array_diff($actorIds, $shownActorIds) as $actorId) {
             rescue(static function () use ($cleaner, $actorId): void {
                 if ($cleaner->statusFor($actorId)->isFree()) {
                     $cleaner->cleanUp($actorId);

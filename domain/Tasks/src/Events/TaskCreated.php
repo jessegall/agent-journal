@@ -9,5 +9,10 @@ namespace Domain\Tasks\Events;
  */
 final readonly class TaskCreated implements TaskRecordEvent
 {
-    public function __construct(public string $taskId, public int $number) {}
+    /**
+     * @param  string  $taskId
+     * @param  int  $number
+     * @param  list<string>  $projectIds  the project of the task; empty for one outside every project
+     */
+    public function __construct(public string $taskId, public int $number, public array $projectIds) {}
 }

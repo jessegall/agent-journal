@@ -7,6 +7,7 @@ namespace Domain\Core\Agents\Listeners;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Shell\Contracts\ProcessReader;
 use App\Engine\Shell\Events\BackgroundProcessEnded;
+use Domain\Core\Agents\Jobs\DeliverMessage;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Messages\ReplyTriggerResolver;
 use Domain\Core\Agents\Models\Agent;
@@ -38,7 +39,9 @@ final readonly class ReplyAfterCommandsEnded
         $actor = $this->actors->actorOf($ended->actorId);
 
         foreach ($this->triggers->triggersFor($actor) as $trigger) {
-            $this->jobs->dispatch(new ReplyToMessage($actor->actorId(), $trigger->inboxId, $trigger->id));
+            $reply = new ReplyToMessage($actor->actorId(), $trigger->inboxId, $trigger->id);
+
+            $this->jobs->dispatch(new DeliverMessage($reply));
         }
     }
 

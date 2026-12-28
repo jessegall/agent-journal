@@ -6,6 +6,7 @@ namespace Tests\Engine;
 
 use App\Engine\Sessions\TurnLock;
 use App\Engine\Sessions\TurnQueue;
+use Domain\Core\Agents\Jobs\DeliverMessage;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
@@ -34,7 +35,7 @@ final class TurnQueueTest extends EngineTestCase
 
     public function test_a_turn_of_an_agent_at_work_waits_and_one_of_another_agent_does_not(): void
     {
-        Queue::fake();
+        Queue::fakeExcept([DeliverMessage::class]);
 
         $lock = $this->lockOfAnotherWorker();
 

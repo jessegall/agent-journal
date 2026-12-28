@@ -1,0 +1,83 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Core\Agents\Support;
+
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\Contracts\ActorResolver;
+use App\Engine\Domains\Ids;
+use Domain\Core\Agents\Jobs\ReplyToMessage;
+use Domain\Core\Agents\Models\TurnDelivery;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\MessageFilters;
+
+/**
+ * Reads which messages of an inbox still wait for an agent.
+ */
+final readonly class WaitingMessageReader
+{
+    public function __construct(private InboxesApi $inboxes, private ActorResolver $actors) {}
+
+    /**
+     * Whether the message of the reply still waits for the agent.
+     */
+    public function isWaiting(ReplyToMessage $reply): bool
+    {
+        return in_array($reply->messageId, $this->idsFor($reply), true);
+    }
+
+    /**
+     * The messages that wait for the agent in the inbox and may be handed over, the oldest first.
+     *
+     * @param  ReplyToMessage  $reply
+     * @return list<string>
+     */
+    public function idsFor(ReplyToMessage $reply): array
+    {
+        $actor = $this->actors->actorOf($reply->actorId);
+        $filters = MessageFilters::inInbox($reply->inboxId)->unreadBy($actor);
+
+        $waitingIds = $this->inboxes->findMessages($filters, new Ids());
+
+        if ($this->isStillOwed($reply, $actor)) {
+            $waitingIds = array_values(array_unique([$reply->messageId, ...$waitingIds]));
+        }
+
+        return self::deliverableIdsOf($reply, $waitingIds);
+    }
+
+    /**
+     * Whether the agent read the message and wrote no answer to it since; not for one that was deleted.
+     */
+    private function isStillOwed(ReplyToMessage $reply, Actor $actor): bool
+    {
+        $filters = MessageFilters::inInbox($reply->inboxId);
+
+        return $reply->isOwed
+            && $this->inboxes->messageExists($filters->only($reply->messageId))
+            && ! $this->inboxes->messageExists($filters->answering($reply->messageId)->writtenBy($actor));
+    }
+
+    /**
+     * The waiting messages a turn may hand over: none that an earlier turn left being handed over, as the driver may
+     * have taken them already.
+     *
+     * @param  ReplyToMessage  $reply
+     * @param  list<string>  $waitingIds
+     * @return list<string>
+     */
+    private static function deliverableIdsOf(ReplyToMessage $reply, array $waitingIds): array
+    {
+        $uncertain = TurnDelivery::query()
+            ->forActorId($reply->actorId)
+            ->inInbox($reply->inboxId)
+            ->sending()
+            ->containingAny($waitingIds)
+            ->pluck('message_ids')
+            ->flatten()
+            ->all();
+
+        return array_values(array_diff($waitingIds, $uncertain));
+    }
+}

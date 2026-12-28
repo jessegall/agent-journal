@@ -11,6 +11,7 @@ use App\Engine\Drivers\Contracts\DriverLauncher;
 use Closure;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
+use Domain\Core\Agents\Jobs\DeliverMessage;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -75,7 +76,7 @@ trait LetsAgentReply
 
         $queue = Queue::getFacadeRoot();
 
-        Queue::fake();
+        Queue::fakeExcept([DeliverMessage::class]);
 
         $this->domain(InboxesApi::class)->send($this->inboxId, $body);
 

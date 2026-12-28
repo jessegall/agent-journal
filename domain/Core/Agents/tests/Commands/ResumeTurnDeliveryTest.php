@@ -12,6 +12,7 @@ use Domain\Core\Agents\Dto\DeliveryObservation;
 use Domain\Core\Agents\Enums\TurnDeliveryStatus;
 use Domain\Core\Agents\Events\TurnDeliveryResumed;
 use Domain\Core\Agents\Exceptions\AgentRefused;
+use Domain\Core\Agents\Jobs\DeliverMessage;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Models\TurnDelivery;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
@@ -32,7 +33,7 @@ final class ResumeTurnDeliveryTest extends EngineTestCase
 
     public function test_pressing_resume_twice_queues_the_reply_of_the_waiting_messages_once(): void
     {
-        Queue::fake();
+        Queue::fakeExcept([DeliverMessage::class]);
 
         $delivery = $this->waitingDelivery();
         $data = DeliveryVersionData::new(1);

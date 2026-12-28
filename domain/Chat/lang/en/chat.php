@@ -36,7 +36,7 @@ return [
     'agent_change.account' => 'Account',
     'agent_change.effort' => 'Effort',
     'agent_change.model' => 'Model',
-    'agent_change.new_session' => 'New session · Earlier conversation not found',
+    'agent_change.new_session' => 'New session · Earlier session not found',
     'agent_change.not_started' => 'Not started',
     'agent_change.queued' => 'Queued',
     'agent_change.reading' => 'Reading the chat',
@@ -62,7 +62,7 @@ return [
 
     // ----------[ Agent Message ]----------
 
-    'agent_message.finished' => 'Finished',
+    'agent_message.finished' => 'Done',
     'agent_message.names_between' => ' and ',
     'agent_message.working' => ':name is working',
 
@@ -149,11 +149,11 @@ return [
 
     'command_card.failed' => 'Failed · Exit :code · :time',
     'command_card.failed_at' => 'Failed at :percentage% · Exit :code · :time',
-    'command_card.finished' => 'Finished · :time',
-    'command_card.label' => 'Command',
+    'command_card.finished' => 'Done · :time',
+    'command_card.label' => 'Process',
     'command_card.nothing_printed' => 'No output',
     'command_card.numbered_label' => ':type · #:number',
-    'command_card.output_when_ended' => 'Output available when finished',
+    'command_card.output_when_ended' => 'Output when done',
     'command_card.passed' => 'Passed · :time',
     'command_card.running' => 'Running · :time',
     'command_card.running_now' => 'Running now: :processes',
@@ -170,7 +170,7 @@ return [
 
     // ----------[ Dock ]----------
 
-    'dock.close_finished_label' => 'Close finished',
+    'dock.close_finished_label' => 'Close done',
     'dock.close_label' => 'Close card',
     'dock.from_label' => 'From: :chat',
     'dock.label' => 'Dock',
@@ -199,7 +199,7 @@ return [
 
     // ----------[ Domain ]----------
 
-    'domain.description' => 'Talk with your agents in conversations, share files with them and follow their work as it happens.',
+    'domain.description' => 'Talk with your agents in chats, share files with them and follow their work as it happens.',
     'domain.title' => 'Chat',
 
     // ----------[ Empty Notice ]----------
@@ -289,7 +289,7 @@ return [
     'frontend.display.activity_panel.one_line_each' => 'Compact',
     'frontend.display.activity_panel.show' => 'Show',
     'frontend.display.agent_bar.reconnecting' => 'Reconnecting…',
-    'frontend.display.done_cards_toggle.count' => ':count finished',
+    'frontend.display.done_cards_toggle.count' => ':count done',
     'frontend.display.file_edit_view.changed_lines' => 'Changed lines',
     'frontend.display.file_edit_view.closed' => 'Closed by default',
     'frontend.display.file_edit_view.files' => 'Files',
@@ -303,7 +303,7 @@ return [
     'frontend.display.started_agent_overview.finished_of' => ':finished of :total done',
     'frontend.display.started_agent_overview.log' => 'Log',
     'frontend.display.started_agent_overview.report' => 'Report',
-    'frontend.display.started_agent_overview.show_finished' => 'Show :number finished',
+    'frontend.display.started_agent_overview.show_finished' => 'Show :number done',
     'frontend.display.started_agent_overview.show_older' => 'Show :number older',
     'frontend.display.started_agent_overview.tasks' => 'Tasks',
     'frontend.display.terminal_line.load_failed' => 'Couldn\'t load',
@@ -416,7 +416,7 @@ return [
     'frontend.project_menu.none' => 'No project',
     'frontend.project_menu.none_found' => 'No matching projects',
     'frontend.project_menu.search' => 'Search',
-    'frontend.project_menu.workspace' => 'Workspace',
+    'frontend.project_menu.workspace' => 'Folder',
     'frontend.reader.code_preview.copied' => 'Copied',
     'frontend.reader.code_preview.language_lines' => ':language · :count lines',
     'frontend.reader.code_preview.lines' => ':count lines',
@@ -441,7 +441,7 @@ return [
 
     // ----------[ Landing ]----------
 
-    'landing.way_line' => 'Start a conversation with an agent',
+    'landing.way_line' => 'Start a chat with an agent',
 
     // ----------[ Layout ]----------
 
@@ -643,7 +643,7 @@ return [
     // ----------[ Process Outcome ]----------
 
     'process_outcome.failed' => 'Failed',
-    'process_outcome.finished' => 'Finished',
+    'process_outcome.finished' => 'Ended · Result unknown',
     'process_outcome.queued' => 'Queued',
     'process_outcome.running' => 'Running',
     'process_outcome.starting' => 'Starting',
@@ -666,7 +666,7 @@ return [
 
     // ----------[ Settings ]----------
 
-    'settings.closed_command_cards_kept.description' => 'The newest closed cards of commands in all chats together. Older ones are deleted.',
+    'settings.closed_command_cards_kept.description' => 'The newest closed cards of processes in all chats together. Older ones are deleted.',
     'settings.closed_command_cards_kept.label' => 'Closed cards kept',
     'settings.closed_command_cards_kept.unit' => 'cards',
     'settings.steps_kept.description' => 'The newest steps of agents in all chats together. Older ones are deleted; messages and cards always stay.',
@@ -710,7 +710,7 @@ return [
     'tool_action.asked.rename' => 'Rename :record',
     'tool_action.asked.reset' => 'Reset :record',
     'tool_action.asked.restore' => 'Restore :record',
-    'tool_action.asked.retry' => 'Retry :record',
+    'tool_action.asked.retry' => 'Try :record again',
     'tool_action.asked.save' => 'Save :record',
     'tool_action.asked.start' => 'Start :record',
     'tool_action.asked.stop' => 'Stop :record',
@@ -729,7 +729,7 @@ return [
     'tool_action.done.rename' => 'Renamed :record',
     'tool_action.done.reset' => 'Reset :record',
     'tool_action.done.restore' => 'Restored :record',
-    'tool_action.done.retry' => 'Retried :record',
+    'tool_action.done.retry' => 'Tried :record again',
     'tool_action.done.save' => 'Saved :record',
     'tool_action.done.start' => 'Started :record',
     'tool_action.done.stop' => 'Stopped :record',

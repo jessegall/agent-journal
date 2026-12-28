@@ -46,11 +46,12 @@ final readonly class ScreenTextValidator extends CodeValidator
     private const string LANGUAGE_FOLDER = '/lang/en/';
 
     /**
-     * The words a screen says in another way: Your machine for what is local or native, and Built-in for what is
-     * shipped. A keyword of a script, written in capitals, is none of them.
+     * The words a screen says in another way: Your machine for what is local or native, Built-in for what is shipped,
+     * Done for completed, Try again for a retry and Folder for a workspace. A keyword of a script, written in capitals,
+     * is none of them.
      */
     private const string REFUSED_WORDS = '/(?<!:)\b(?:[Ll]ocal(?:ly)?|[Nn]ative(?:ly)?'
-        .'|[Ss]hipped|[Ss]hips with|[Cc]omes with the journal)\b/';
+        .'|[Ss]hipped|[Ss]hips with|[Cc]omes with the journal|[Rr]etr(?:y|ied)|[Ww]orkspace|Completed)\b/';
 
     /**
      * What the keys of the texts for an agent hold.
@@ -122,7 +123,8 @@ final readonly class ScreenTextValidator extends CodeValidator
     {
         return 'Read each screen text aloud, rewrite what a user would not say (a label is the short word a dashboard '
             .'shows, an explanation a plain sentence), then record them with: php tools/refactor accept-screen-texts. '
-            .'In a language file say Your machine, not local or native, and Built-in, not shipped.';
+            .'In a language file say Your machine, not local or native, Built-in, not shipped, Done, not completed, '
+            .'Try again, not retry, and Folder, not workspace.';
     }
 
     /**
@@ -321,11 +323,14 @@ final readonly class ScreenTextValidator extends CodeValidator
             {
                 return [
                     new FixtureCase(
-                        'a text that says local or shipped is found, and a keyword or a text for an agent is not',
+                        'a second word for a thing is found, and a keyword or a text for an agent is not',
                         ['tests/Fixtures/ScreenTextWords/lang/en/crates.php'],
                         [
                             "8\tOn a local machine",
                             "9\tShipped with the journal",
+                            "12\tCompleted",
+                            "13\tRetry the crate",
+                            "14\tWorkspace",
                         ],
                     ),
                 ];

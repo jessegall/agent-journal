@@ -20,6 +20,7 @@ use Domain\Core\Agents\Commands\RecordAgentStart\RecordAgentStartCommand;
 use Domain\Core\Agents\Dto\StartObservation;
 use Domain\Core\Agents\Events\AgentAssigned;
 use Domain\Core\Agents\InboxSubject;
+use Domain\Core\Agents\Jobs\DeliverMessage;
 use Domain\Core\Agents\Jobs\DeliverNotice;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Messages\AssignmentReader;
@@ -64,7 +65,7 @@ final class MessagesState extends ActorState
      * first start the reply brings is recorded before it, so the chat shows it from its first moment.
      *
      * @param  MessageCreated  $event
-     * @return Generator<mixed, ActorState|RecordAgentStartCommand|ReplyToMessage>
+     * @return Generator<mixed, ActorState|DeliverMessage|RecordAgentStartCommand>
      */
     #[ForActor('memberActorIds')]
     public function onMessageCreated(MessageCreated $event): Generator
@@ -99,7 +100,7 @@ final class MessagesState extends ActorState
                 yield new RecordAgentStartCommand($this->actorId, $event->inboxId, StartObservation::expected());
             }
 
-            yield new ReplyToMessage($this->actorId, $event->inboxId, $event->messageId);
+            yield new DeliverMessage(new ReplyToMessage($this->actorId, $event->inboxId, $event->messageId));
         }
     }
 
@@ -121,13 +122,13 @@ final class MessagesState extends ActorState
      * Queues the reply to a message whose text changed, which does nothing once the agent read the new text.
      *
      * @param  MessageUpdated  $event
-     * @return Generator<mixed, ReplyToMessage>
+     * @return Generator<mixed, DeliverMessage>
      */
     #[ForActor('memberActorIds')]
     public function onMessageUpdated(MessageUpdated $event): Generator
     {
         if ($event->writerId !== $this->actorId && $this->owesReplyTo($event)) {
-            yield new ReplyToMessage($this->actorId, $event->inboxId, $event->messageId);
+            yield new DeliverMessage(new ReplyToMessage($this->actorId, $event->inboxId, $event->messageId));
         }
     }
 

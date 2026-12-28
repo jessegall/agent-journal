@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Tests\Jobs;
 
 use App\Engine\States\Models\ActorFrame;
+use Domain\Core\Agents\Jobs\DeliverMessage;
 use Domain\Core\Agents\Jobs\FinishedAgentStateCleanup;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Models\Agent;
@@ -20,7 +21,7 @@ final class FinishedAgentStateCleanupTest extends EngineTestCase
 
     public function test_the_states_of_a_cleaned_up_agent_go_an_hour_after_their_last_change(): void
     {
-        Queue::fake();
+        Queue::fakeExcept([DeliverMessage::class]);
 
         [$parent, $child] = $this->assignedFamily();
 
@@ -39,7 +40,7 @@ final class FinishedAgentStateCleanupTest extends EngineTestCase
 
     public function test_a_message_still_starts_an_agent_whose_states_were_cleared(): void
     {
-        Queue::fake();
+        Queue::fakeExcept([DeliverMessage::class]);
 
         [$parent, $child, $inboxId] = $this->assignedFamily();
 

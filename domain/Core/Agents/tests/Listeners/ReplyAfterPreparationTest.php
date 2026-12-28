@@ -9,6 +9,7 @@ use App\Engine\Drivers\Enums\StartStep;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Events\DriverImagePublished;
+use Domain\Core\Agents\Jobs\DeliverMessage;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Listeners\ReplyAfterPreparation;
 use Domain\Core\Agents\Resources\AgentResource;
@@ -26,7 +27,7 @@ final class ReplyAfterPreparationTest extends EngineTestCase
 
     public function test_only_an_agent_that_waits_for_something_to_be_made_is_tried_at_once(): void
     {
-        Queue::fake();
+        Queue::fakeExcept([DeliverMessage::class]);
 
         $user = $this->actor();
         $waiting = $this->agentStartingAt(StartStep::BuildImage, $user);
@@ -45,7 +46,7 @@ final class ReplyAfterPreparationTest extends EngineTestCase
 
     public function test_a_copy_that_is_ready_wakes_the_agent_it_is_for_and_no_other(): void
     {
-        Queue::fake();
+        Queue::fakeExcept([DeliverMessage::class]);
 
         $user = $this->actor();
         $agents = array_map(fn (): AgentResource => $this->agentStartingAt(StartStep::CopyProject, $user), range(1, 3));

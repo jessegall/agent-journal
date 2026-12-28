@@ -18,6 +18,7 @@ use App\Engine\States\Models\ActorFrame;
 use Domain\Core\Agents\Commands\RecordTurnDelivery\RecordTurnDeliveryCommand;
 use Domain\Core\Agents\Dto\DeliveryObservation;
 use Domain\Core\Agents\Enums\TurnDeliveryStatus;
+use Domain\Core\Agents\Jobs\DeliverMessage;
 use Domain\Core\Agents\Jobs\DeliverNotice;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Jobs\ReplyToNotice;
@@ -74,7 +75,12 @@ final class TerminalAgentRunnerTest extends EngineTestCase
         $run = $this->dispatch($command);
         $chat = TerminalChat::query()->forAgent($run->actorId)->firstOrFail();
         $inboxes = $this->domain(InboxesApi::class);
+
+        Queue::fake([ReplyToMessage::class]);
+
         $message = $inboxes->send($chat->inbox_id, self::WORDS);
+
+        Queue::assertNotPushed(ReplyToMessage::class);
 
         $this->app->call([new ReplyToMessage($run->actorId, $chat->inbox_id, $message->id), 'handle']);
         $this->app->call([new ReplyToMessage($run->actorId, $chat->inbox_id, $message->id), 'handle']);
@@ -276,7 +282,7 @@ final class TerminalAgentRunnerTest extends EngineTestCase
         $chat = TerminalChat::query()->forAgent($run->actorId)->firstOrFail();
         $inboxes = $this->domain(InboxesApi::class);
 
-        Queue::fake([ReplyToMessage::class]);
+        Queue::fake([DeliverMessage::class, ReplyToMessage::class]);
 
         $message = $inboxes->send($chat->inbox_id, self::WORDS);
 

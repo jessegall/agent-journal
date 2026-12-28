@@ -46,18 +46,17 @@ final class TurnDispatcher
     private const int LOOK_MILLISECONDS = 250;
 
     /**
+     * How many rounds go between two looks at the turns that wait for an agent. The end of a turn lets the next one go at
+     * once, so this only finds those whose worker was killed.
+     */
+    private const int ROUNDS_BETWEEN_LOOKS = 20;
+
+    /**
      * The workers started that may still run.
      *
      * @var list<TurnWorker>
      */
     private array $workers = [];
-
-    /**
-     * The rounds in which an agent got its next waiting turn back, by its actor.
-     *
-     * @var array<string, int>
-     */
-    private array $movedRounds = [];
 
     /**
      * How many rounds have run.
@@ -99,30 +98,20 @@ final class TurnDispatcher
     }
 
     /**
-     * Gives each agent that is free again its next waiting turn: one at a time, as the worker that takes it needs a few
-     * rounds to hold the agent's lock.
+     * Gives each agent that is free again its next waiting turn: one at a time, as the worker that takes it needs a while
+     * to hold the agent's lock.
      */
     private function moveWaitingTurns(): void
     {
-        $this->movedRounds = array_filter($this->movedRounds, $this->isRecent(...));
-
-        foreach (array_diff($this->waiting->agents(), array_keys($this->movedRounds)) as $actorId) {
-            if ($this->lock->isTaken($actorId)) {
-                continue;
-            }
-
-            $this->waiting->moveFirst($actorId);
-
-            $this->movedRounds[$actorId] = $this->round;
+        if ($this->round % self::ROUNDS_BETWEEN_LOOKS !== 1) {
+            return;
         }
-    }
 
-    /**
-     * Whether a worker started in the round may still be on its way to its turn.
-     */
-    private function isRecent(int $round): bool
-    {
-        return $this->round - $round < TurnWorker::CLAIMING_ROUNDS;
+        foreach ($this->waiting->agents() as $actorId) {
+            if (! $this->lock->isTaken($actorId)) {
+                $this->waiting->moveFirst($actorId);
+            }
+        }
     }
 
     /**

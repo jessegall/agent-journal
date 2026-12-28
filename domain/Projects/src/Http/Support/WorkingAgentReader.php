@@ -8,6 +8,9 @@ use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Options\Some;
+use App\Engine\Records\RecordReference;
+use App\Engine\Sessions\Events\DriverRunShownEvent;
+use App\Http\Attributes\DataResolver;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\ReaderStateData;
@@ -109,6 +112,22 @@ final class WorkingAgentReader
         }
 
         return $groups;
+    }
+
+    /**
+     * The broadcasts of the turns of the agents that work in the project.
+     *
+     * @param  Project  $project
+     * @return list<string>
+     */
+    public function reloadEvents(Project $project): array
+    {
+        $actors = array_map(
+            static fn (WorkingAgent $agent): RecordReference => RecordReference::toActor($agent->actorId),
+            $this->agentsOf($project),
+        );
+
+        return DataResolver::broadcastNamesAt([DriverRunShownEvent::class], $actors);
     }
 
     /**

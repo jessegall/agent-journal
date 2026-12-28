@@ -22,22 +22,22 @@ return [
 
     // ----------[ Automation ]----------
 
-    'automation.completed' => 'Task completed',
+    'automation.completed' => 'Task done',
     'automation.example.packages.brief' => "Update what is safe, one package at a time.\nRun the tests after each one.",
     'automation.example.packages.line' => 'A monthly task to update packages',
     'automation.example.packages.name' => 'Update packages',
     'automation.example.packages.title' => 'Update the packages',
     'automation.example.packages.when' => 'Every month',
     'automation.example.review.line' => 'A second agent looks at the work',
-    'automation.example.review.name' => 'Review finished tasks',
+    'automation.example.review.name' => 'Review done tasks',
     'automation.example.review.profile' => 'Reviewer',
     'automation.example.review.role' => 'Reviewer',
-    'automation.example.review.when' => 'Task completed',
+    'automation.example.review.when' => 'Task done',
     'automation.example.review.work' => "Read the task and what was changed for it.\nWrite what is wrong or missing in the log of the task.",
     'automation.for' => 'for',
     'automation.in' => 'in',
     'automation.made' => 'Task created',
-    'automation.make' => 'Make task',
+    'automation.make' => 'Create task',
     'automation.needs_chat' => 'Choose a chat.',
     'automation.outside' => 'Makes a task in another project',
 
@@ -50,7 +50,7 @@ return [
     'chat_panel.empty_notice.text' => 'Tasks in this chat',
     'chat_panel.empty_notice.title' => 'No tasks here',
     'chat_panel.ended_notice.text' => 'New tasks appear here',
-    'chat_panel.ended_notice.title' => 'All tasks are completed',
+    'chat_panel.ended_notice.title' => 'All tasks are done',
     'chat_panel.label' => 'Tasks',
 
     // ----------[ Complexity ]----------
@@ -246,7 +246,7 @@ return [
 
     // ----------[ Project Records ]----------
 
-    'project_records.question' => '{1} Move its unfinished task to|[2,*] Move its :count unfinished tasks to',
+    'project_records.question' => '{1} Move its open task to|[2,*] Move its :count open tasks to',
 
     // ----------[ Reader ]----------
 
@@ -277,7 +277,7 @@ return [
 
     'refused.blocked' => 'Task :number is blocked and needs an assignee. Clear the block first, or assign it.',
     'refused.chat_unavailable' => 'Chat unavailable',
-    'refused.ended' => 'Task :number is finished and cannot be changed to :status.',
+    'refused.ended' => 'Task :number is done and cannot be changed to :status.',
     'refused.given_from_above' => 'Task :number was given to you, so you cannot hand it on or delete it. Ask the agent that started you.',
     'refused.held_by_another' => 'Task :task is assigned to :holder.',
     'refused.needs_holder' => 'Task :number lost its assignee. Only the user can assign it.',
@@ -285,7 +285,7 @@ return [
     'refused.only_users' => 'Only a user can choose the projects of older tasks.',
     'refused.other_project' => 'Task :task is for :project, and you do not work there now. An agent that works there can do it.',
     'refused.project_gone' => 'There is no such project.',
-    'refused.project_in_use' => '{1} This project still has an unfinished task. Only a user can delete it, and chooses where the task goes.|[2,*] This project still has :count unfinished tasks. Only a user can delete it, and chooses where they go.',
+    'refused.project_in_use' => '{1} This project still has an open task. Only a user can delete it, and chooses where the task goes.|[2,*] This project still has :count open tasks. Only a user can delete it, and chooses where they go.',
     'refused.project_unknown' => 'The user has not chosen the project of task :number yet, so nobody can take it.',
     'refused.receiver_done' => 'The work of :name is over, so it cannot get a task. Give it to another agent.',
     'refused.receiver_gone' => 'There is no such agent or user.',

@@ -301,8 +301,10 @@ final class TurnDispatcherTest extends EngineTestCase
 
         $lock->release(self::AGENT);
 
-        $dispatcher->dispatch(self::ignoreOutput(...));
-        $dispatcher->dispatch(self::ignoreOutput(...));
+        // Nothing told of the end of that turn, as when its worker was killed.
+        foreach (range(1, 20) as $round) {
+            $dispatcher->dispatch(self::ignoreOutput(...));
+        }
 
         Process::assertRanTimes(self::isTurnWorker(...), 1);
         $this->assertStringContainsString('first', (string) $queue->pop()?->getRawBody());

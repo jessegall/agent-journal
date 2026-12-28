@@ -909,6 +909,17 @@ final class Process extends RootModel implements
     // ----------[ Getters ]----------
 
     /**
+     * The processes without what they printed, as a hit of a search shows none of it.
+     *
+     * @return ModelQuery<static>
+     */
+    #[Override]
+    public static function searchedQuery(): ModelQuery
+    {
+        return self::query()->withoutOutput();
+    }
+
+    /**
      * Every command that ended, those kept longest first; one that runs or waits in the queue is kept, as is one with a
      * number for a day. Commands with a name and plain shell lines take turns, so shell lines never push out the others.
      *

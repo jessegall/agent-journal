@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Tests\Support;
 
+use App\Engine\Domains\QueryLimit;
 use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
 use Domain\Core\Agents\Data\UpdateAgentData;
 use Domain\Core\Inboxes\Commands\DeleteInbox\DeleteInboxCommand;
@@ -13,11 +14,13 @@ use Domain\Terminals\Support\FinishedChatReader;
 use Domain\Terminals\Tests\Concerns\DispatchesLocalAgents;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(FinishedChatReader::class)]
 final class FinishedChatReaderTest extends EngineTestCase
 {
+    use CountsDatabaseQueries;
     use DispatchesLocalAgents;
 
     #[WritesRecords('a terminal that is open again, which only its program on a machine says')]
@@ -61,5 +64,25 @@ final class FinishedChatReaderTest extends EngineTestCase
         $this->dispatch(new DeleteInboxCommand($chat->inbox_id));
         $this->travel(6)->minutes();
         $this->assertSame($runIds, $reader->doneAmong($runIds, []));
+    }
+
+    public function test_a_machine_with_more_folders_than_one_query_may_give_back_has_them_looked_up_in_parts(): void
+    {
+        $chat = $this->startedParent();
+        $reader = $this->app->make(FinishedChatReader::class);
+        $names = array_map(static fn (int $number): string => "folder-{$number}", range(1, QueryLimit::MOST_RECORDS));
+
+        $this->dispatch(new DisconnectTerminalChatCommand($chat->id));
+        $this->dispatch(new DeleteInboxCommand($chat->inbox_id));
+        $this->travel(6)->minutes();
+
+        $done = [];
+
+        $queries = $this->queriesOn('driver_runs', function () use ($reader, $names, $chat, &$done): void {
+            $done = $reader->doneAmong([...$names, $chat->driver_run_id], []);
+        });
+
+        $this->assertSame([$chat->driver_run_id], $done);
+        $this->assertGreaterThan(2, count($queries));
     }
 }

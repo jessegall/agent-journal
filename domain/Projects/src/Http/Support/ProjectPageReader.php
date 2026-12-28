@@ -101,7 +101,7 @@ final readonly class ProjectPageReader
     public function reloadEvents(Project $project): array
     {
         $groups = $this->agents->reloadSignals();
-        $placed = [];
+        $placed = $this->agents->reloadEvents($project);
 
         foreach ($this->parts() as $part) {
             array_push($groups, ...$part->reloadSignals());

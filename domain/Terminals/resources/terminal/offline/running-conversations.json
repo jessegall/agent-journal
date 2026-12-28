@@ -30,7 +30,7 @@
         {
             "type": "text",
             "lines": [
-                "Choose a conversation"
+                "Choose a chat"
             ],
             "look": "note"
         },

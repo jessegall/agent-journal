@@ -274,7 +274,7 @@ return [
     'refused.argument' => 'An argument of :pin is longer than 256 bytes or holds a control character.',
     'refused.build_failed' => 'The programs of :toolkits could not be installed. Build them again or turn off those toolkits.',
     'refused.build_pending' => 'The programs of this agent are being installed. The message is sent once they are ready.',
-    'refused.build_ready' => 'This build passed every check. There is nothing to retry.',
+    'refused.build_ready' => 'This build passed every check. There is nothing to try again.',
     'refused.catalogue_collision' => 'This release has a built-in :key, and one of your own uses that key. Copy yours under another key and archive it.',
     'refused.catalogue_damaged' => 'The built-in catalogue is damaged at :key. Install the release again.',
     'refused.cycle' => ':path contains itself. Remove the last one.',

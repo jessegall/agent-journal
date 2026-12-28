@@ -18,6 +18,7 @@ use App\Engine\Shell\Events\BackgroundProcessEnded;
 use App\Engine\Shell\Models\Process;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
+use Domain\Core\Agents\Jobs\DeliverMessage;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Listeners\ReplyAfterCommandsEnded;
 use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
@@ -62,7 +63,7 @@ final class ReplyAfterCommandsEndedTest extends EngineTestCase
             return $this->dispatch(new CreateBackgroundProcessCommand($data));
         });
 
-        Queue::fake();
+        Queue::fakeExcept([DeliverMessage::class]);
 
         $inboxes = $this->domain(InboxesApi::class);
         $inbox = $this->openInbox('Talk', [$user, $agent]);
@@ -107,7 +108,7 @@ final class ReplyAfterCommandsEndedTest extends EngineTestCase
         $inboxes = $this->domain(InboxesApi::class);
         $older = $this->openInbox('Older', [$user, $agent]);
 
-        Queue::fake();
+        Queue::fakeExcept([DeliverMessage::class]);
 
         $message = $inboxes->send($older->id, 'Still there?');
 
@@ -125,7 +126,7 @@ final class ReplyAfterCommandsEndedTest extends EngineTestCase
 
     public function test_another_agents_answer_to_a_user_starts_no_reply_when_commands_end(): void
     {
-        Queue::fake();
+        Queue::fakeExcept([DeliverMessage::class]);
 
         $agent = $this->agentActor();
         $fellow = $this->agentActor();

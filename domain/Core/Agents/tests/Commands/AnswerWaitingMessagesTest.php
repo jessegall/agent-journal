@@ -7,6 +7,7 @@ namespace Domain\Core\Agents\Tests\Commands;
 use App\Engine\Actors\Contracts\Actor;
 use App\Http\Actions\ReaderActionAddress;
 use Domain\Core\Agents\Commands\AnswerWaitingMessages\AnswerWaitingMessagesCommand;
+use Domain\Core\Agents\Jobs\DeliverMessage;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Agents\Tests\Support\SeedsOutsiders;
@@ -31,7 +32,7 @@ final class AnswerWaitingMessagesTest extends EngineTestCase
 
         $newestId = $this->writeAs($outsider, $inboxId);
 
-        Queue::fake();
+        Queue::fakeExcept([DeliverMessage::class]);
 
         $this->from("/chats/{$inboxId}")
             ->post(ReaderActionAddress::of(AnswerWaitingMessagesCommand::class, $inboxId))

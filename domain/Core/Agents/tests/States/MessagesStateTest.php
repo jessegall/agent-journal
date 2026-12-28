@@ -26,6 +26,7 @@ use Domain\Core\Agents\Enums\StartCause;
 use Domain\Core\Agents\Enums\StartStepStatus;
 use Domain\Core\Agents\Enums\TurnDeliveryStatus;
 use Domain\Core\Agents\InboxSubject;
+use Domain\Core\Agents\Jobs\DeliverMessage;
 use Domain\Core\Agents\Jobs\DeliverNotice;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Jobs\ReplyToNotice;
@@ -435,7 +436,7 @@ final class MessagesStateTest extends EngineTestCase
         $inboxes = $this->domain(InboxesApi::class);
         $inbox = $this->openInbox('Talk', [$user, $agentActor]);
 
-        Queue::fake();
+        Queue::fakeExcept([DeliverMessage::class]);
 
         $question = $inboxes->send($inbox->id, self::QUESTION);
         $prompt = self::presented($inbox->id, $question->id, self::QUESTION);
@@ -477,7 +478,7 @@ final class MessagesStateTest extends EngineTestCase
     {
         $this->letRepliesRun();
 
-        Queue::fake();
+        Queue::fakeExcept([DeliverMessage::class]);
 
         $launcher = RecordedDriver::fromFile(
             base_path('tests/Recordings/Drivers/claude-stream-json-effort-low.jsonl'),
@@ -501,7 +502,7 @@ final class MessagesStateTest extends EngineTestCase
     {
         [, $inboxId, $messageIds] = $this->agentWithTwoMessages();
 
-        Queue::fake();
+        Queue::fakeExcept([DeliverMessage::class]);
 
         $this->dispatch(new UpdateMessageCommand($inboxId, $messageIds[0], UpdateMessageData::new('Goodbye')));
 
@@ -512,7 +513,7 @@ final class MessagesStateTest extends EngineTestCase
     {
         $this->letRepliesRun();
 
-        Queue::fake();
+        Queue::fakeExcept([DeliverMessage::class]);
 
         $launcher = RecordedDriver::fromFile(
             base_path('tests/Recordings/Drivers/claude-stream-json-effort-low.jsonl'),
@@ -536,7 +537,7 @@ final class MessagesStateTest extends EngineTestCase
     {
         $this->letRepliesRun();
 
-        Queue::fake();
+        Queue::fakeExcept([DeliverMessage::class]);
 
         $launcher = RecordedDriver::fromFile(
             base_path('tests/Recordings/Drivers/claude-stream-json-effort-low.jsonl'),
@@ -762,7 +763,7 @@ final class MessagesStateTest extends EngineTestCase
      */
     private function agentWithTwoMessages(): array
     {
-        Queue::fake();
+        Queue::fakeExcept([DeliverMessage::class]);
 
         $user = $this->actor();
 
@@ -805,7 +806,7 @@ final class MessagesStateTest extends EngineTestCase
         $recorded = '> Which fruit?'."\n\n".self::QUESTION;
         $quoted = "> In answer to message:{$replied->id}: Which fruit?\n\n".self::QUESTION;
 
-        Queue::fake();
+        Queue::fakeExcept([DeliverMessage::class]);
 
         $question = $inboxes->send($inbox->id, self::QUESTION, new Some($replied->id));
         $prompt = self::presented($inbox->id, $question->id, $quoted);

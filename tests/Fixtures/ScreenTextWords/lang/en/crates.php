@@ -9,4 +9,7 @@ return [
     'crate.origin' => 'Shipped with the journal',
     'crate.keyword' => 'Put LOCAL SCOPE above its handler',
     'crate.mcp.time' => 'Local time of the crate',
+    'crate.status' => 'Completed',
+    'crate.again' => 'Retry the crate',
+    'crate.folder' => 'Workspace',
 ];

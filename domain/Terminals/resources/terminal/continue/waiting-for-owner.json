@@ -13,7 +13,7 @@
             "lines": [
                 "In its chat, allow the terminal with code {state.code}:",
                 "{state.address}",
-                "Conversation resumes here after approval"
+                "Chat resumes here after approval"
             ],
             "look": "lead"
         },

@@ -31,7 +31,9 @@ final class IndexProcessesTool extends IndexTool
     #[Override]
     protected function query(Request $request): Builder
     {
-        return Process::query()->forActor($this->current->actor()->actorId())->startedByTool()->newestFirst();
+        return Process::query()->forActor($this->current->actor()->actorId())->startedByTool()
+            ->withoutOutput()
+            ->newestFirst();
     }
 
     #[Override]

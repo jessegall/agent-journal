@@ -12,6 +12,7 @@ use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Data\StartProgressData;
 use Domain\Core\Agents\Enums\StartStepStatus;
+use Domain\Core\Agents\Jobs\DeliverMessage;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\MessageFilters;
@@ -45,7 +46,7 @@ final class FolderPreparingTest extends EngineTestCase
 
     public function test_an_agent_whose_folder_is_being_prepared_writes_nothing_in_the_chat_and_keeps_the_message_unread(): void
     {
-        Queue::fake();
+        Queue::fakeExcept([DeliverMessage::class]);
 
         $user = $this->actor();
         $project = $this->readyProject();
@@ -77,7 +78,7 @@ final class FolderPreparingTest extends EngineTestCase
 
     public function test_a_reply_refused_while_the_folder_is_prepared_is_tried_again_without_a_line_in_the_chat(): void
     {
-        Queue::fake();
+        Queue::fakeExcept([DeliverMessage::class]);
 
         $user = $this->actor();
         $project = $this->readyProject();
@@ -105,7 +106,7 @@ final class FolderPreparingTest extends EngineTestCase
 
     public function test_a_reply_is_tried_less_often_after_a_minute_and_no_more_once_the_wait_is_over(): void
     {
-        Queue::fake();
+        Queue::fakeExcept([DeliverMessage::class]);
 
         $user = $this->actor();
         $agentActor = $this->agentWithCopyOf($this->readyProject());
@@ -127,7 +128,7 @@ final class FolderPreparingTest extends EngineTestCase
 
     public function test_a_copy_and_an_image_are_made_side_by_side_and_the_reply_is_tried_once_the_copy_is_there(): void
     {
-        Queue::fake();
+        Queue::fakeExcept([DeliverMessage::class]);
 
         $user = $this->actor();
         $project = $this->readyProject();

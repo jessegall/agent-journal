@@ -39,15 +39,18 @@ final class WorktreeMeasurement implements BusMessage, ShouldQueue
      */
     public function handle(StorageContentsReader $reader, Repository $cache, Dispatcher $events): void
     {
-        $checkoutsByActor = ProjectCheckout::query()
-            ->agentWorktrees()
-            ->notEnded()
+        $worktrees = ProjectCheckout::query()->agentWorktrees()->notEnded();
+
+        $dueActorIds = new Collection($worktrees->clone()->textsOf('actor_id'))
+            ->unique()
+            ->reject(static fn (string $actorId): bool => $cache->has(self::keyOf($actorId)))
+            ->take(self::LIMIT);
+
+        $checkoutsByActor = $worktrees->whereIn('actor_id', $dueActorIds->values()->all())
             ->get()
             ->load('storage')
             ->toBase()
-            ->groupBy('actor_id')
-            ->reject(static fn (Collection $checkouts, string $actorId): bool => $cache->has(self::keyOf($actorId)))
-            ->take(self::LIMIT);
+            ->groupBy('actor_id');
 
         foreach ($checkoutsByActor as $actorId => $checkouts) {
             $cache->put(self::keyOf($actorId), true, now()->addHours(self::HOURS));

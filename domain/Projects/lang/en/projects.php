@@ -632,7 +632,7 @@ return [
     'refused.no_repository' => 'This project has no repository that can be cloned over HTTPS. Send the files instead.',
     'refused.not_linked' => 'No folder on your machine is linked yet.',
     'refused.not_reconnectable' => 'This folder is connected. Nothing to reconnect.',
-    'refused.operation_ended' => 'This has already finished.',
+    'refused.operation_ended' => 'This is done already.',
     'refused.repository_cloning' => 'The repository of :project is being cloned for the agents. Dispatch again in a minute.',
     'refused.repository_not_started' => 'The Git repository could not be made. A repository to clone must be public over HTTPS. Try again.',
     'refused.restore_key_missing' => 'This backup cannot be restored because its encryption key is unreadable.',
@@ -722,7 +722,7 @@ return [
 
     // ----------[ Storage Job ]----------
 
-    'storage_job.cut_off' => 'Stopped by the server · Not finished',
+    'storage_job.cut_off' => 'Stopped by the server · Not done',
     'storage_job.gave_up' => 'Stopped after it failed several times: :error',
     'storage_job.trying_again' => 'Server error · Trying again in a minute',
 
@@ -861,7 +861,7 @@ return [
     // ----------[ Volume Fault ]----------
 
     'volume_fault.label.agent_deleted' => 'Agent deleted · Review files before deleting',
-    'volume_fault.label.left_after_work' => 'Finished work · Deleted automatically later',
+    'volume_fault.label.left_after_work' => 'Work done · Deleted automatically later',
     'volume_fault.label.not_current' => 'Unsaved work · Review on the project page before deleting',
     'volume_fault.label.not_recorded' => 'No project uses it',
     'volume_fault.label.other_journal' => 'Made by another journal, or by an earlier install of this one',
