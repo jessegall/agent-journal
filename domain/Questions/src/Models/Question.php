@@ -167,8 +167,8 @@ final class Question extends RootModel implements
 
         $question->fillFromData($data);
 
-        $question->inbox_id = $origin->inboxId();
         $question->shown_inbox_id = $origin->shownInboxId;
+        $question->inbox_id = $origin->inboxId();
 
         $question->save();
 
@@ -259,7 +259,7 @@ final class Question extends RootModel implements
             $this,
             'questions.show',
             "#{$this->number} {$this->title}",
-        )->withLine($this->status->value);
+        )->withLine($this->status->label());
     }
 
     /**

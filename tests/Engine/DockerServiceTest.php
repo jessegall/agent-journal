@@ -130,6 +130,44 @@ final class DockerServiceTest extends EngineTestCase
         $this->assertSame(2, $asked);
     }
 
+    public function test_a_container_a_busy_docker_made_between_two_requests_is_the_one_that_is_used(): void
+    {
+        $asked = 0;
+
+        $never = '0001-01-01T00:00:00Z';
+
+        $made = [
+            'Id' => 'made-first',
+            'State' => [
+                'Status' => 'created',
+                'Running' => false,
+                'ExitCode' => 0,
+                'StartedAt' => $never,
+                'FinishedAt' => $never,
+            ],
+            'Config' => ['Image' => 'journal', 'Cmd' => null, 'WorkingDir' => '/', 'Labels' => []],
+            'Mounts' => [],
+        ];
+
+        Http::fake([
+            'docker/containers/create*' => static function () use (&$asked): PromiseInterface {
+                $asked++;
+
+                throw_if($asked === 1, new ConnectionException('cURL error 28: Operation timed out'));
+
+                return Http::response(['message' => 'The container name is already in use'], 409);
+            },
+            'docker/containers/*/json*' => Http::sequence()
+                ->push(['message' => 'No such container'], 404)
+                ->push($made),
+        ]);
+
+        $start = ContainerStart::shortLived('journal-checkout', new EnvironmentVariableBag(), []);
+
+        $this->assertSame('made-first', $this->app->make(DockerClient::class)->createContainer($start));
+        $this->assertSame(2, $asked);
+    }
+
     public function test_a_build_hands_on_what_it_printed_and_ends_with_its_image(): void
     {
         Http::fake([

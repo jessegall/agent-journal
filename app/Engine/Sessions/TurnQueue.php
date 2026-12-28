@@ -15,7 +15,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 final readonly class TurnQueue
 {
     /**
-     * The queue connection whose workers run turns and nothing else, without a time limit.
+     * The queue connection whose workers run turns, and what the turn of an agent alone waits for, without a time limit.
      */
     public const string CONNECTION = 'turns';
 

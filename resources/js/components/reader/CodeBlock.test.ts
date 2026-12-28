@@ -18,7 +18,7 @@ const CODE = "first();\n  second();\n";
 const BLOCK: CodeBlockData = {
     key: "document:d1#1",
     code: CODE,
-    language: "",
+    language: null,
     menu: {
         key: "code",
         subject: "document:d1#1",

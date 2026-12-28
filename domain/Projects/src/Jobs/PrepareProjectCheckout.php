@@ -10,6 +10,7 @@ use App\Engine\Docker\Data\VolumeInspectionData;
 use App\Engine\Docker\Exceptions\VolumeRefused;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
+use App\Engine\Sessions\TurnQueue;
 use App\Engine\Settings\InstallationId;
 use Domain\Projects\Data\PreparedCheckoutData;
 use Domain\Projects\Data\StorageStepResultData;
@@ -47,6 +48,26 @@ final class PrepareProjectCheckout extends StorageJob
     private bool $isRemoteUnread = false;
 
     /**
+     * Where the project folder stands after it was moved to its newest commit, one at most; none for a copy.
+     *
+     * @var list<CheckoutStart>
+     */
+    private array $moved = [];
+
+    /**
+     * The job of an agent that only reads the project folder. It runs where the turn of that agent runs after it, so it
+     * never stands in line behind the copies of others.
+     */
+    public static function forReader(string $projectId, string $operationId): self
+    {
+        $job = new self($projectId, $operationId);
+
+        $job->connection = TurnQueue::CONNECTION;
+
+        return $job;
+    }
+
+    /**
      * {@inheritDoc}
      */
     #[Override]
@@ -78,7 +99,10 @@ final class PrepareProjectCheckout extends StorageJob
                 $folder = $folders->gitFolderOf($storage->asResource());
                 $remote = $project->keptRemote();
 
-                $this->isRemoteUnread = $newest->moveToNewest($folder, $storage->id, $checkout->actor_id, $remote);
+                $start = $newest->moveToNewest($folder, $storage->id, $checkout->actor_id, $remote);
+
+                $this->moved = [$start];
+                $this->isRemoteUnread = $start->isRemoteUnread;
             }
         }
 
@@ -142,7 +166,7 @@ final class PrepareProjectCheckout extends StorageJob
             $start = $git->addWorktree($folder, $commit, $settings);
             $hasSettings = $start->hasSettings;
         } else {
-            $start = $git->read($folder);
+            $start = array_first($this->moved) ?? $git->read($folder);
             $hasSettings = $git->layOutSettings($folder, $settings);
         }
 

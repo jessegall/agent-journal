@@ -4,8 +4,8 @@ import { WINDOW_EDGE } from "@shared/fixedPosition";
 import { keyLabel } from "@shared/keyLabel";
 
 /**
- * A short label on hover (after a delay) and on keyboard focus, on the page's top layer so no container clips it; it
- * hides on leaving and on Escape, and never past the window's edge. A shortcut stands fainter behind the label, and a
+ * A short label once the pointer moves over it (after a delay) and on keyboard focus, on the page's top layer so no
+ * container clips it; it hides on leaving and on Escape, and never past the window's edge. A shortcut stands fainter behind the label, and a
  * second line says more about it. The slot's trigger gets its id as describedBy: it never holds a control's only name.
  */
 
@@ -49,8 +49,10 @@ onBeforeUnmount(() => clearTimeout(timer));
 
 // ----------[ Methods ]----------
 
-function showSoon(): void {
-    timer = setTimeout(() => void show(), props.delay);
+function showSoon({ movementX, movementY }: MouseEvent): void {
+    const isMoved = movementX !== 0 || movementY !== 0;
+
+    if (isMoved) timer ??= setTimeout(() => void show(), props.delay);
 }
 
 function showAtOnce(event: FocusEvent): void {
@@ -114,6 +116,7 @@ function positionBy(box: DOMRect | undefined): CSSProperties {
 
 function hide(): void {
     clearTimeout(timer);
+    timer = undefined;
     shown.value = false;
 }
 </script>
@@ -122,7 +125,7 @@ function hide(): void {
     <span
         ref="trigger"
         class="inline-flex"
-        @mouseenter="showSoon"
+        @mousemove="showSoon"
         @mouseleave="hide"
         @focusin="showAtOnce"
         @focusout="hide"

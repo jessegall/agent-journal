@@ -26,14 +26,14 @@ final class MinuteRecorder
     ];
 
     /**
-     * The headers of a browser that say which values of a page it loads again.
+     * The headers of a browser that say which values of a page it loads again, and how far it has them.
      */
-    private const string PAGE_HEADERS = 'X-Inertia';
+    private const array PAGE_HEADERS = ['X-Inertia', 'Journal-'];
 
     /**
      * The headers of a machine that say what it has and takes, which decide what the journal does for it.
      */
-    private const string MACHINE_HEADERS = 'Journal-';
+    private const array MACHINE_HEADERS = ['Journal-'];
 
     public function __construct(private readonly Carbon $from, private readonly int $seconds) {}
 
@@ -99,16 +99,17 @@ final class MinuteRecorder
     }
 
     /**
-     * The headers of the request whose name begins with this; none of them holds a key, which the log leaves out.
+     * The headers of the request whose name begins so; none of them holds a key, which the log leaves out.
      *
      * @param  array<string, mixed>  $entry
+     * @param  list<string>  $beginnings
      * @return array<string, string>
      */
-    private function headersOf(array $entry, string $beginning): array
+    private function headersOf(array $entry, array $beginnings): array
     {
         $named = array_filter(
             $entry['request']['headers'],
-            static fn (string $name): bool => Str::startsWith($name, $beginning),
+            static fn (string $name): bool => Str::startsWith($name, $beginnings),
             ARRAY_FILTER_USE_KEY,
         );
 

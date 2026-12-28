@@ -10,6 +10,7 @@ use App\Engine\Search\SearchHit;
 use App\Http\Menus\Contracts\Contextual;
 use App\Http\Menus\Data\MenuReferenceData;
 use App\Http\Menus\RecordMenu;
+use App\Http\Support\SafeMarkdown;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -40,7 +41,7 @@ final class SearchResultData extends JournalData implements Contextual
     {
         return self::from([
             'key' => $hit->record->toText(),
-            'title' => $hit->title,
+            'title' => SafeMarkdown::plainTextOf($hit->title),
             'line' => $hit->line,
             'address' => $hit->address,
             'contextMenu' => RecordMenu::referenceTo($hit->record),

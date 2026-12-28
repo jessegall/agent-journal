@@ -41,6 +41,7 @@ use Illuminate\Filesystem\Filesystem;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Factory;
 use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Str;
 use Override;
@@ -293,12 +294,24 @@ final readonly class DockerClient implements TemporaryFolderSource
         try {
             return $this->requestContainer($start);
         } catch (ConnectionException) {
-            // A busy Docker may have made it after all, only later than this waited.
-            foreach ($this->findContainer($start->name) as $made) {
-                return $made->id;
-            }
+            return $this->findContainer($start->name)
+                ->map(static fn (ContainerInspection $made): string => $made->id)
+                ->getOrCall(fn (): string => $this->requestAgain($start));
+        }
+    }
 
+    /**
+     * Requests a container a busy Docker did not make in time once more. It may have made the first one in between, and then
+     * it refuses a second under that name.
+     */
+    private function requestAgain(ContainerStart $start): string
+    {
+        try {
             return $this->requestContainer($start);
+        } catch (RequestException $refusal) {
+            return $this->findContainer($start->name)
+                ->map(static fn (ContainerInspection $made): string => $made->id)
+                ->getOrThrow($refusal);
         }
     }
 

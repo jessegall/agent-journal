@@ -37,6 +37,10 @@ return [
 
     'landing.way_line' => 'Save a key or password',
 
+    // ----------[ List ]----------
+
+    'list.changed' => 'Updated :when',
+
     // ----------[ Navigation ]----------
 
     'navigation.label' => 'Secrets',

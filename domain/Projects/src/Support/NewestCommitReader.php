@@ -9,6 +9,7 @@ use App\Engine\Options\Option;
 use Domain\Projects\Dto\CheckoutStart;
 use Domain\Projects\Dto\GitFolder;
 use Illuminate\Contracts\Cache\Repository;
+use Illuminate\Support\Sleep;
 
 /**
  * Reads the newest commit of a repository the journal keeps. Agents that start together share one question to its remote.
@@ -19,6 +20,22 @@ final readonly class NewestCommitReader
      * How long, in seconds, a commit counts as the newest for the agents that start after the one that asked.
      */
     private const int SHARED_SECONDS = 15;
+
+    /**
+     * How long, in seconds, a repository that was moved counts as the newest, which is longer than agents that were started
+     * together take to get there.
+     */
+    private const int MOVED_SECONDS = 60;
+
+    /**
+     * How long, in seconds, a move may take before another agent does it.
+     */
+    private const int MOVING_SECONDS = 120;
+
+    /**
+     * How often an agent looks whether the move of another is done, in milliseconds.
+     */
+    private const int LOOK_MILLISECONDS = 250;
 
     public function __construct(private CheckoutGitRunner $git, private Repository $cache) {}
 
@@ -45,7 +62,11 @@ final readonly class NewestCommitReader
 
         $start = $this->git->newestOf($repository, $actorId, $remote);
 
-        foreach ($start->commit->filter(static fn (): bool => ! $start->isRemoteUnread) as $commit) {
+        if ($start->isRemoteUnread) {
+            return $start;
+        }
+
+        foreach ($start->commit as $commit) {
             $this->cache->put($key, $commit, self::SHARED_SECONDS);
         }
 
@@ -53,33 +74,44 @@ final readonly class NewestCommitReader
     }
 
     /**
-     * Moves the repository to its newest commit, unless that was done for another agent a moment ago; whether its remote
-     * could not be read.
+     * Moves the repository to its newest commit and gives where it stands then. Agents that start together share one move:
+     * while one of them moves it, the others wait in the worker of their own start.
      *
      * @param  GitFolder  $repository
      * @param  string  $storageId  where the journal keeps the repository
      * @param  string  $actorId
      * @param  Option<string>  $remote  none for a project without one
-     * @return bool
+     * @return CheckoutStart
      */
     public function moveToNewest(
         GitFolder $repository,
         string $storageId,
         string $actorId,
         Option $remote = new None(),
-    ): bool {
+    ): CheckoutStart {
         $key = "projects.moved-to-newest:{$storageId}";
+        $moving = "{$key}:moving";
 
-        if ($this->cache->has($key)) {
-            return false;
+        if (! $this->cache->has($key) && ! $this->cache->add($moving, true, self::MOVING_SECONDS)) {
+            Sleep::for(self::LOOK_MILLISECONDS)->milliseconds()->while(fn (): bool => $this->cache->has($moving));
         }
 
-        $start = $this->git->forward($repository, $actorId, $remote);
-
-        if (! $start->isRemoteUnread) {
-            $this->cache->put($key, true, self::SHARED_SECONDS);
+        foreach (Option::fromValue($this->cache->get($key)) as [$commit, $branch]) {
+            return new CheckoutStart(Option::fromValue($commit), Option::fromValue($branch));
         }
 
-        return $start->isRemoteUnread;
+        try {
+            $start = $this->git->forward($repository, $actorId, $remote);
+
+            if (! $start->isRemoteUnread) {
+                $known = [$start->commit->getOrElse(null), $start->branch->getOrElse(null)];
+
+                $this->cache->put($key, $known, self::MOVED_SECONDS);
+            }
+
+            return $start;
+        } finally {
+            $this->cache->forget($moving);
+        }
     }
 }

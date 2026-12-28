@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Support;
 
+use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Http\Data\OutlineEntryData;
 use Closure;
@@ -18,6 +19,7 @@ use League\CommonMark\Extension\CommonMark\Node\Inline\Link;
 use League\CommonMark\Extension\ExternalLink\ExternalLinkExtension;
 use League\CommonMark\Extension\GithubFlavoredMarkdownExtension;
 use League\CommonMark\Extension\HeadingPermalink\HeadingPermalinkExtension;
+use League\CommonMark\MarkdownConverter;
 use League\CommonMark\Node\Block\Document;
 use League\CommonMark\Node\Node;
 use League\CommonMark\Node\StringContainerHelper;
@@ -28,7 +30,7 @@ use League\CommonMark\Renderer\HtmlRenderer;
  * Markdown made into HTML that shows the text and runs nothing: raw HTML escaped, unsafe links dropped and an image of
  * another site shown as a link to it.
  */
-final readonly class SafeMarkdown
+final class SafeMarkdown
 {
     /**
      * How the text is made safe: HTML in it escaped and unsafe links refused; each heading gets an id an outline links to.
@@ -45,16 +47,18 @@ final readonly class SafeMarkdown
     ];
 
     /**
+     * The parsing setups made so far, by their way of breaking lines and the host of the journal.
+     *
+     * @var array<string, Environment>
+     */
+    private static array $environments = [];
+
+    /**
      * The text as safe HTML.
      */
     public static function htmlOf(string $markdown, LineBreakStyle $lineBreaks = LineBreakStyle::Joined): string
     {
-        return (string) str($markdown)->markdown(self::optionsWith($lineBreaks), [
-            new HeadingPermalinkExtension(),
-            new ExternalLinkExtension(),
-            new OutsideImageExtension(self::journalHost()),
-            new ScrollingTableExtension(),
-        ]);
+        return (string) new MarkdownConverter(self::environment($lineBreaks))->convert($markdown);
     }
 
     /**
@@ -122,7 +126,8 @@ final readonly class SafeMarkdown
      */
     public static function documentOf(string $markdown, Closure $addressOf): Document
     {
-        $environment = self::environment();
+        // A listener stays with its setup, so this text gets one of its own.
+        $environment = self::newEnvironment(LineBreakStyle::Joined);
 
         $environment->addEventListener(
             DocumentParsedEvent::class,
@@ -210,7 +215,7 @@ final readonly class SafeMarkdown
     private static function blockOf(HtmlRenderer $renderer, Node $node): MarkdownBlock
     {
         if ($node instanceof FencedCode) {
-            $language = strtolower($node->getInfoWords()[0] ?? '');
+            $language = Option::fromArraysValue($node->getInfoWords(), 0)->map(strtolower(...));
 
             return new MarkdownBlock(code: new Some($node->getLiteral()), language: $language);
         }
@@ -238,9 +243,20 @@ final readonly class SafeMarkdown
     }
 
     /**
-     * The parsing setup the HTML and the outline share, with an id on every heading.
+     * The parsing setup the HTML and the outline share, made once for each host and way of breaking lines, as making it takes
+     * longer than reading a message.
      */
     private static function environment(LineBreakStyle $lineBreaks = LineBreakStyle::Joined): Environment
+    {
+        $key = $lineBreaks->name.' '.self::journalHost();
+
+        return self::$environments[$key] ??= self::newEnvironment($lineBreaks);
+    }
+
+    /**
+     * A parsing setup nothing else uses, with an id on every heading.
+     */
+    private static function newEnvironment(LineBreakStyle $lineBreaks): Environment
     {
         $environment = new Environment(self::optionsWith($lineBreaks));
 

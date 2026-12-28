@@ -1,7 +1,7 @@
 #!/bin/sh
-# Records what the agents of a role did in a while, from the database and the log of the front door of a running journal:
-#   record-round.sh <container of the database> <container of the front door> <role, as LIKE takes it> <from> <seconds>
-# It prints the recording, which holds messages, so keep it out of Git. It only reads.
+# Prints a recording of what the agents of a role did, from the database and the front door's log; it only reads:
+#   record-round.sh <database's container> <door's container> <role, as LIKE takes it> <from> <seconds> [<earlier log>]
+# A round fills that log within half an hour, so keep its first part apart; a recording holds messages: never in Git.
 set -eu
 
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -12,7 +12,7 @@ main() {
     # shellcheck disable=SC2064 # the folder of this run, which is known now
     trap "rm -rf '$folder'" EXIT
     list_hooks "$database" "$role" "$from" "$seconds" > "$folder/hooks.json"
-    docker logs --since "$from" "$door" > "$folder/door.log" 2>&1
+    { [ -z "${6:-}" ] || cat "$6"; docker logs --since "$from" "$door" 2>&1; } | sort -u > "$folder/door.log"
     docker run --rm -e JOURNAL_WITHOUT_DATABASE=yes -e APP_ENV=production -e CACHE_STORE=array \
         -e APP_KEY=base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA= -v "$HERE/../..:/app" -v "$folder:/recorded:ro" \
         -w /app --entrypoint php "${JOURNAL_IMAGE:-agent-journal-6-development}" -d memory_limit=4G -d display_errors=stderr \

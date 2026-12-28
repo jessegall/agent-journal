@@ -184,7 +184,7 @@ final class Notification extends RootModel implements
             $this,
             'notifications.show',
             "#{$this->number} {$this->title}",
-        )->withLine($this->status->value);
+        )->withLine($this->status->label());
     }
 
     /**

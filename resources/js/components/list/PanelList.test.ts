@@ -21,8 +21,8 @@ vi.mock("@shared/usePageActions", () => ({ useHostedActions: () => ({ choose: vi
 
 const { default: PanelList } = await import("./PanelList.vue");
 
-const STARTED: ListItemGroupData = { key: "started", label: "Started", isFolded: false };
-const COMPLETED: ListItemGroupData = { key: "completed", label: "Completed", isFolded: true };
+const STARTED: ListItemGroupData = { key: "started", label: "Started", position: 0, isFolded: false };
+const COMPLETED: ListItemGroupData = { key: "completed", label: "Completed", position: 1, isFolded: true };
 
 function itemIn(group: ListItemGroupData | null, key: string): PanelItemData {
     return {

@@ -14,10 +14,12 @@ use Domain\Secrets\Models\Secret;
 final class SecretListItemData extends ListPageItemData
 {
     /**
-     * The secret with its token, linking to its page.
+     * The secret with when it was saved last, linking to its page.
      */
     public static function fromSecret(Secret $secret): ListPageItemData
     {
-        return self::atRoute($secret->id, $secret->name, Icon::Lock, 'secrets.show')->withLine($secret->token());
+        $line = __('secrets.list.changed', ['when' => $secret->updated_at->ago()]);
+
+        return self::atRoute($secret->id, $secret->name, Icon::Lock, 'secrets.show')->withLine($line);
     }
 }

@@ -17,6 +17,7 @@ use Domain\Skills\Tests\Support\SeedsSkills;
 use Illuminate\Support\Facades\Event;
 use Override;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(ReadLoadedSkill::class)]
@@ -62,15 +63,16 @@ final class ReadLoadedSkillTest extends EngineTestCase
         $this->assertSame([[$skill->id, $this->agent->actorId()]], $this->reads);
     }
 
+    #[WritesRecords('a stop of a run, which asks Docker to end its program')]
     public function test_a_skill_of_a_call_that_was_stopped_does_not_count_as_read(): void
     {
         $this->skill();
 
         $runId = $this->startChatRun($this->agent, $this->chatId);
 
-        DriverRun::findById($runId)->get()->requestStop();
+        DriverRun::query()->whereKey($runId)->update(['is_stop_requested' => true]);
 
-        $this->receive('Skill', ['skill' => 'releases']);
+        $this->record($runId, 'Skill', ['skill' => 'releases']);
 
         $this->assertSame([], $this->reads);
     }
@@ -84,8 +86,19 @@ final class ReadLoadedSkillTest extends EngineTestCase
      */
     private function receive(string $toolName, array $input, array $values = []): void
     {
-        $runId = $this->startChatRun($this->agent, $this->chatId);
+        $this->record($this->startChatRun($this->agent, $this->chatId), $toolName, $input, $values);
+    }
 
+    /**
+     * Records the request in this run.
+     *
+     * @param  string  $runId
+     * @param  string  $toolName
+     * @param  array<string, string>  $input
+     * @param  array<string, string>  $values
+     */
+    private function record(string $runId, string $toolName, array $input, array $values = []): void
+    {
         $call = $this->app->make(HookProtocol::class)->callOf([
             'hook_event_name' => 'PreToolUse',
             'tool_name' => $toolName,

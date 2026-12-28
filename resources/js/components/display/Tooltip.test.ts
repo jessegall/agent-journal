@@ -22,7 +22,7 @@ describe("the tooltip", () => {
         vi.useFakeTimers();
         const view = mountTooltip();
 
-        await view.trigger("mouseenter");
+        await view.trigger("mousemove", { movementX: 4 });
         await vi.advanceTimersByTimeAsync(20);
 
         const tip = document.body.querySelector<HTMLElement>(":scope > [role=tooltip]");
@@ -30,12 +30,22 @@ describe("the tooltip", () => {
         expect(view.element.querySelector("[role=tooltip]")).toBeNull();
     });
 
+    it("stays closed when its trigger comes to stand under a pointer that lies still", async () => {
+        vi.useFakeTimers();
+        const view = mountTooltip();
+
+        await view.trigger("mousemove", { movementX: 0, movementY: 0 });
+        await vi.advanceTimersByTimeAsync(20);
+
+        expect(document.body.querySelector("[role=tooltip]")).toBeNull();
+    });
+
     it("shows a shortcut behind its label", async () => {
         vi.useFakeTimers();
         const view = mountTooltip();
         await view.setProps({ shortcut: "Ctrl K" });
 
-        await view.trigger("mouseenter");
+        await view.trigger("mousemove", { movementX: 4 });
         await vi.advanceTimersByTimeAsync(20);
 
         const shortcut = document.body.querySelector<HTMLElement>("[role=tooltip] [data-shortcut]");
@@ -47,7 +57,7 @@ describe("the tooltip", () => {
         const view = mountTooltip();
         view.element.getBoundingClientRect = () => new DOMRect(100, 4, 24, 24);
 
-        await view.trigger("mouseenter");
+        await view.trigger("mousemove", { movementX: 4 });
         await vi.advanceTimersByTimeAsync(20);
 
         const tip = document.body.querySelector<HTMLElement>("[role=tooltip]");
@@ -58,7 +68,7 @@ describe("the tooltip", () => {
         vi.useFakeTimers();
         const view = mountTooltip("right");
 
-        await view.trigger("mouseenter");
+        await view.trigger("mousemove", { movementX: 4 });
         await vi.advanceTimersByTimeAsync(20);
         expect(document.body.querySelector<HTMLElement>("[role=tooltip]")?.style.transform).toBe("translateY(-50%)");
 
@@ -76,7 +86,7 @@ describe("the tooltip", () => {
         });
         mountTooltip();
 
-        await document.body.querySelector("span")?.dispatchEvent(new MouseEvent("mouseenter"));
+        await document.body.querySelector("span")?.dispatchEvent(new MouseEvent("mousemove", { movementX: 4 }));
         await vi.advanceTimersByTimeAsync(20);
 
         expect(document.body.querySelector<HTMLElement>("[role=tooltip]")?.style.marginLeft).toBe("-46px");

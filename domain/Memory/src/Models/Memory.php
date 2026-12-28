@@ -241,7 +241,13 @@ final class Memory extends RootModel implements
     #[Override]
     public function searchHit(): SearchHit
     {
-        return SearchHit::of($this, 'memories.show', "#{$this->number} {$this->text}")->withLine($this->status->value);
+        $hit = SearchHit::of($this, 'memories.show', "#{$this->number} {$this->text}");
+
+        if ($this->status->is(MemoryStatus::Active)) {
+            return $hit;
+        }
+
+        return $hit->withLine($this->status->label());
     }
 
     /**

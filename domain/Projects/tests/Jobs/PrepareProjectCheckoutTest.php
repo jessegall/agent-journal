@@ -6,6 +6,7 @@ namespace Domain\Projects\Tests\Jobs;
 
 use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Docker\Dto\MountSource;
+use App\Engine\Sessions\TurnQueue;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Projects\Enums\FolderMode;
 use Domain\Projects\Enums\ProjectCheckoutStatus;
@@ -21,7 +22,9 @@ use Domain\Projects\Tests\Support\PreparesCheckouts;
 use Domain\Projects\Tests\Support\SeedsLinks;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Facades\Bus;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Sleep;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Drivers\SeenDocker;
@@ -121,9 +124,65 @@ final class PrepareProjectCheckoutTest extends EngineTestCase
 
         $started = array_slice($docker->startedContainers, $before);
 
-        $this->assertSame(['read', 'fetch', 'forward', 'read', 'settings'], self::modesOf($started));
+        $this->assertSame(['read', 'fetch', 'forward', 'settings'], self::modesOf($started));
         $this->assertFalse($started[2]->mounts[0]->isReadOnly);
         $this->assertSame(self::COMMIT, $checkout->fresh()->start_commit->get());
+    }
+
+    public function test_agents_that_start_together_move_the_project_folder_once(): void
+    {
+        $docker = $this->agentsDocker();
+        $project = $this->clonedProject();
+
+        Bus::fake([PrepareProjectCheckout::class]);
+
+        $first = $this->createCheckoutFor($project, FolderMode::ProjectFolder);
+        $second = $this->createCheckoutFor($project, FolderMode::ProjectFolder);
+
+        $docker->output = 'commit '.self::COMMIT."\nbranch version-6\n";
+
+        $this->runJob($project, $first);
+
+        $before = count($docker->startedContainers);
+
+        $this->runJob($project, $second);
+
+        $this->assertSame(['settings'], self::modesOf(array_slice($docker->startedContainers, $before)));
+        $this->assertSame(self::COMMIT, $second->fresh()->start_commit->get());
+        $this->assertSame('version-6', $second->fresh()->branch->get());
+    }
+
+    public function test_an_agent_waits_for_the_move_another_is_busy_with(): void
+    {
+        $docker = $this->agentsDocker();
+        $project = $this->clonedProject();
+
+        Bus::fake([PrepareProjectCheckout::class]);
+
+        $checkout = $this->createCheckoutFor($project, FolderMode::ProjectFolder);
+        $key = "projects.moved-to-newest:{$checkout->storage_id}";
+
+        Cache::put("{$key}:moving", true, 60);
+        Sleep::fake();
+
+        Sleep::whenFakingSleep(static function () use ($key): void {
+            Cache::put($key, [self::COMMIT, 'version-6'], 60);
+            Cache::forget("{$key}:moving");
+        });
+
+        $before = count($docker->startedContainers);
+
+        $this->runJob($project, $checkout);
+
+        $this->assertSame(['settings'], self::modesOf(array_slice($docker->startedContainers, $before)));
+        $this->assertSame(self::COMMIT, $checkout->fresh()->start_commit->get());
+        Sleep::assertSleptTimes(1);
+    }
+
+    public function test_the_job_of_a_reader_runs_where_its_turn_does_and_a_copy_in_a_line_of_its_own(): void
+    {
+        $this->assertSame(TurnQueue::CONNECTION, PrepareProjectCheckout::forReader('project', 'operation')->connection);
+        $this->assertSame('copies', (new PrepareProjectCheckout('project', 'operation'))->connection);
     }
 
     #[TestWith([FolderMode::Worktree])]

@@ -70,7 +70,7 @@ useCodeColoring(
                 <template v-if="hasMoreActions">
                     <ItemMenuButton
                         :mark="blockTarget.mark"
-                        :subject="block.language || block.key"
+                        :subject="block.language ?? block.key"
                         :menu="block.menu"
                     />
                 </template>

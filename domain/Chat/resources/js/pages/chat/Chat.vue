@@ -7,6 +7,7 @@ import ChatConnectionLine from "../../components/layout/ChatConnectionLine.vue";
 import ChatPins from "../../components/pin/ChatPins.vue";
 import ChatConversation from "../../exports/ChatConversation.vue";
 import ChatPageLayout from "../../layouts/ChatPageLayout.vue";
+import { cardInPanel } from "../../cardInPanel";
 import { useArrivalPanel } from "../../composables/useArrivalPanel";
 import { useCardBadges } from "../../composables/useCardBadges";
 import { pageComponent } from "@layouts/pageComponents";
@@ -72,7 +73,7 @@ const shownBadges = useCardBadges(() => props.cardBadges);
 
 // ----------[ Computed ]----------
 
-const tabCard = computed(() => props.cards.find(({ key, place }) => place === "tabs" && key === props.panel.openKey));
+const tabCard = computed(() => cardInPanel(props.cards, props.panel));
 
 // ----------[ Methods ]----------
 

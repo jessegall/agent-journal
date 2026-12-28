@@ -176,7 +176,7 @@ it.each(SIZES)("is quiet in %s only once its record is over, whatever its fold, 
 
     const item = markedItem("working");
     const usual = lookOf(item);
-    const folded = { key: "finished", label: "Finished", isFolded: true };
+    const folded = { key: "finished", label: "Finished", position: 1, isFolded: true };
     const open = { ...folded, isFolded: false };
 
     expect(lookOf({ ...item, group: folded, iconStatus: "done", iconStatusLabel: "Finished" })).toEqual(usual);

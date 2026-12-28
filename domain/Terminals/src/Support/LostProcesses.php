@@ -105,13 +105,19 @@ final readonly class LostProcesses
      */
     private function endUnseen(string $runId, array $live): void
     {
-        $seen = [...$live, ...$this->queue->waitingStartsOf($runId)];
         $before = now()->subSeconds(self::START_SECONDS);
+        $unseen = Process::query()->runningUnseenBy($runId, $live, $before)->get();
 
-        foreach (Process::query()->runningUnseenBy($runId, $seen, $before)->get() as $process) {
-            if ($this->isGivenBefore($process, $before)) {
-                $this->end($process->id);
-            }
+        // Almost every report of a terminal names all that runs, and then nothing more is asked.
+        if ($unseen->isEmpty()) {
+            return;
+        }
+
+        $lost = $unseen->except($this->queue->waitingStartsOf($runId))
+            ->filter($this->isGivenBefore(?, $before));
+
+        foreach ($lost as $process) {
+            $this->end($process->id);
         }
     }
 

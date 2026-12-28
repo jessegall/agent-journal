@@ -72,9 +72,15 @@ final readonly class StartAgentCheckoutHandler extends CommandHandler
         if ($mounted->isEmpty()) {
             $project = $this->projectOfTerminal($run)->getOrThrow(ProjectRefused::noCheckout());
 
-            $copy = $data->mode->is(WorkspaceMode::Direct)
-                ? self::readingOf($project, $childActor, $command->inboxId)
-                : $this->copyOfProject($project, $childActor, $inbox);
+            if ($data->mode->is(WorkspaceMode::Direct)) {
+                $folder = self::readingOf($project, $childActor, $command->inboxId);
+
+                yield PrepareProjectCheckout::forReader($folder->project_id, $folder->operation_id);
+
+                return new Some($folder);
+            }
+
+            $copy = $this->copyOfProject($project, $childActor, $inbox);
 
             yield new PrepareProjectCheckout($copy->project_id, $copy->operation_id);
 

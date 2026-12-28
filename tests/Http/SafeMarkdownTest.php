@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Http;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Some;
 use App\Http\Support\LineBreakStyle;
 use App\Http\Support\MarkdownBlock;
 use App\Http\Support\SafeMarkdown;
@@ -31,7 +33,7 @@ final class SafeMarkdownTest extends EngineTestCase
     {
         $blocks = SafeMarkdown::blocksOf(implode("\n", ['```PHP title', 'echo 1;', '```', '', '```', 'plain', '```']));
 
-        $this->assertSame(['php', ''], array_map(static fn (MarkdownBlock $block): string => $block->language, $blocks));
+        $this->assertEquals([new Some('php'), new None()], array_column($blocks, 'language'));
     }
 
     public function test_a_table_stands_in_a_box_that_can_scroll(): void

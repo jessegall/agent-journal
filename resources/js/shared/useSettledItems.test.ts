@@ -5,8 +5,8 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { ListItemGroupData, PanelItemData } from "@/generated/types/core";
 import { useSettledItems } from "./useSettledItems";
 
-const STARTED: ListItemGroupData = { key: "started", label: "Started", isFolded: false };
-const COMPLETED: ListItemGroupData = { key: "completed", label: "Completed", isFolded: true };
+const STARTED: ListItemGroupData = { key: "started", label: "Started", position: 0, isFolded: false };
+const COMPLETED: ListItemGroupData = { key: "completed", label: "Completed", position: 1, isFolded: true };
 
 beforeEach(() => {
     vi.useFakeTimers();
