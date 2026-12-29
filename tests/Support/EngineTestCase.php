@@ -161,6 +161,15 @@ abstract class EngineTestCase extends TestCase
     }
 
     /**
+     * Forgets what making the database left shared, as the first test of a process has the bus from the migrations, which
+     * a later fake of the jobs would not reach.
+     */
+    protected function afterRefreshingDatabase(): void
+    {
+        $this->app->forgetScopedInstances();
+    }
+
+    /**
      * Runs the test. One that ran out of time fails as the timeout, also when the code it tests caught the timeout and
      * the test then failed on something else. The time limit a request got ends with the test, so it never cuts off a
      * later test in the same worker.

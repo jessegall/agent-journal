@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Support;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\PageMemory;
@@ -18,10 +17,12 @@ use App\Engine\Sessions\DriverRunFilters;
 use App\Engine\Sessions\Dto\DriverRunToolCall;
 use App\Engine\Sessions\Resources\DriverRunFileChangeResource;
 use App\Engine\Sessions\Subagents\Contracts\NativeSubagentReader;
+use App\Engine\States\ActorState;
 use App\Engine\States\Contracts\KnownFrameReader;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Domain\Core\Agents\Contracts\WorkWaitSource;
+use Domain\Core\Agents\Dto\AssignmentWaits;
 use Domain\Core\Agents\Dto\WorkProgress;
 use Domain\Core\Agents\Dto\WorkWait;
 use Domain\Core\Agents\Enums\WorkStatus;
@@ -31,9 +32,9 @@ use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Models\AgentAssignment;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\States\WaitingState;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Arr;
-use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Reads how far child agents are and what they did: a native child from the runs of its host, a journal child agent
@@ -269,20 +270,20 @@ final readonly class WorkProgressReader
             static fn (AgentAssignment $work): bool => self::mayWaitForChild($work, self::runOf($work, $newestRuns)),
         ));
 
+        $waits = $this->waitsOf($assignments->whereIn('child_actor_id', $waitingActorIds), $byId);
         $progress = [];
         $runIds = [];
 
         foreach ($assignments as $assignment) {
             $childId = $assignment->child_id;
             $run = self::runOf($assignment, $newestRuns);
-            $mayWait = in_array($assignment->child_actor_id, $waitingActorIds, true);
 
             $progress[$childId] = $this->assignmentProgress(
                 $assignment,
                 $byId[$childId],
-                $run,
-                $mayWait,
+                $waits,
                 in_array($assignment->id, $starting, true),
+                $run,
                 Option::fromArraysValue($workingChildren, $childId),
             );
 
@@ -391,22 +392,22 @@ final readonly class WorkProgressReader
      *
      * @param  AgentAssignment  $assignment
      * @param  Agent  $child
-     * @param  Option<DriverRunContract>  $run
-     * @param  bool  $mayWait  whether the child waits for a process or a user anywhere
+     * @param  AssignmentWaits  $waits  what those that may wait are waiting on
      * @param  bool  $isStarting  whether a child without a run and a report still comes
+     * @param  Option<DriverRunContract>  $run
      * @param  Option<string>  $workingChild  the name of an agent the child started for the work that is still at it
      * @return WorkProgress
      */
     private function assignmentProgress(
         AgentAssignment $assignment,
         Agent $child,
-        Option $run,
-        bool $mayWait,
+        AssignmentWaits $waits,
         bool $isStarting,
+        Option $run = new None(),
         Option $workingChild = new None(),
     ): WorkProgress {
         $messageAt = self::newestMessageAt($assignment);
-        $waitingFor = $this->waitingFor($assignment, $child, $run, $mayWait, $workingChild);
+        $waitingFor = $this->waitingFor($assignment, $child, $waits, $run, $workingChild);
         $status = $this->assignmentStatus($assignment, $run, $waitingFor->isDefined(), $isStarting);
 
         $changedAt = $run->map(static fn (DriverRunContract $run): CarbonImmutable => $run->lastActiveAt())
@@ -506,16 +507,16 @@ final readonly class WorkProgressReader
      *
      * @param  AgentAssignment  $assignment
      * @param  Agent  $child
+     * @param  AssignmentWaits  $waits  what those that may wait are waiting on
      * @param  Option<DriverRunContract>  $run
-     * @param  bool  $mayWait  whether the child waits for a process or a user anywhere
      * @param  Option<string>  $workingChild  the name of an agent the child started for the work that is still at it
      * @return Option<WorkWait>
      */
     private function waitingFor(
         AgentAssignment $assignment,
         Agent $child,
-        Option $run,
-        bool $mayWait,
+        AssignmentWaits $waits,
+        Option $run = new None(),
         Option $workingChild = new None(),
     ): Option {
         // Nobody starts a child agent of a closed terminal for the news.
@@ -523,7 +524,7 @@ final readonly class WorkProgressReader
             ->filter(static fn (DriverRunContract $last): bool => $last->isEnded && $last->spansItsWork())
             ->isDefined();
 
-        if ($mayWait && $this->isWaitingForProcess($child, $assignment->inbox_id, $isClosed)) {
+        if (self::isWaitingForProcess($child, $assignment->inbox_id, $isClosed, $waits)) {
             return new Some(new WorkWait(__('agents.work_status.wait.process')));
         }
 
@@ -531,12 +532,8 @@ final readonly class WorkProgressReader
             return new None();
         }
 
-        foreach ($mayWait ? $this->waitSources() : [] as $source) {
-            if ($source->waitsForUser($child, $assignment->inbox_id)) {
-                $words = $this->waitingForUser($child, $assignment->inbox_id);
-
-                return new Some(new WorkWait($words, isForUser: true));
-            }
+        if (self::isAsking($child, $assignment->inbox_id, $waits)) {
+            return new Some(new WorkWait(self::waitingForUser($child, $assignment->inbox_id, $waits), isForUser: true));
         }
 
         return $workingChild
@@ -590,38 +587,111 @@ final readonly class WorkProgressReader
     }
 
     /**
-     * Whether the child agent waits in the inbox for a process that goes on, or for the news of its end in an open
-     * terminal.
+     * What the agents of the assignments wait on, read for all of them at once.
+     *
+     * @param  Collection<int, AgentAssignment>  $assignments  those of the agents that may wait
+     * @param  Collection<string, Agent>  $children  by id
+     * @return AssignmentWaits
      */
-    private function isWaitingForProcess(Agent $child, string $inboxId, bool $isClosed): bool
+    private function waitsOf(Collection $assignments, Collection $children): AssignmentWaits
     {
-        foreach ($this->frames->statesLike($child, WaitingState::class) as $state) {
-            $isWait = $state instanceof WaitingState && $state->isWaitingIn($inboxId);
+        if ($assignments->isEmpty()) {
+            return new AssignmentWaits();
+        }
 
-            if ($isWait && (! $state->hasProcessEnded || ! $isClosed)) {
-                return true;
+        $actorIds = $assignments->pluck('child_actor_id')->unique()->values()->all();
+        $waitingStates = $this->frames->statesLikeEach($actorIds, WaitingState::class);
+        $processWaits = array_map(self::processWaitsAmong(...), $waitingStates);
+        $askedInboxIds = [];
+
+        foreach ($this->waitSources() as $source) {
+            foreach ($source->askedInboxIds($actorIds) as $actorId => $inboxIds) {
+                $askedInboxIds[$actorId] = [...$askedInboxIds[$actorId] ?? [], ...$inboxIds];
             }
         }
 
-        return false;
+        $asked = $assignments->filter(static fn (AgentAssignment $work): bool => in_array(
+            $work->inbox_id,
+            $askedInboxIds[$work->child_actor_id] ?? [],
+            true,
+        ));
+
+        $ownedInboxIds = [];
+
+        foreach ($asked as $work) {
+            $origin = self::originInboxOf($children[$work->child_id]);
+
+            array_push($ownedInboxIds, $work->inbox_id, ...$origin);
+        }
+
+        $ownerNames = $this->ownerInboxes->ownerNamesOf(array_values(array_unique($ownedInboxIds)));
+
+        return new AssignmentWaits($processWaits, $askedInboxIds, $ownerNames);
+    }
+
+    /**
+     * Those of the states that wait for a process.
+     *
+     * @param  list<ActorState>  $states
+     * @return list<WaitingState>
+     */
+    private static function processWaitsAmong(array $states): array
+    {
+        return array_values(array_filter(
+            $states,
+            static fn (ActorState $state): bool => $state instanceof WaitingState,
+        ));
+    }
+
+    /**
+     * The inbox the child was started from; none for one started elsewhere.
+     *
+     * @param  Agent  $child
+     * @return Option<string>
+     */
+    private static function originInboxOf(Agent $child): Option
+    {
+        return $child->origin_subject->flatMap(InboxSubject::inboxIdOf(...));
+    }
+
+    /**
+     * Whether the child agent waits in the inbox for a process that goes on, or for the news of its end in an open
+     * terminal.
+     */
+    private static function isWaitingForProcess(
+        Agent $child,
+        string $inboxId,
+        bool $isClosed,
+        AssignmentWaits $waits,
+    ): bool {
+        return array_any(
+            $waits->processWaits[$child->actorId()] ?? [],
+            static fn (WaitingState $state): bool => $state->isWaitingIn($inboxId)
+                && (! $state->hasProcessEnded || ! $isClosed),
+        );
+    }
+
+    /**
+     * Whether a user owes the child an answer in the inbox.
+     */
+    private static function isAsking(Agent $child, string $inboxId, AssignmentWaits $waits): bool
+    {
+        return in_array($inboxId, $waits->askedInboxIds[$child->actorId()] ?? [], true);
     }
 
     /**
      * Who can answer a question that came from the assignment.
      */
-    private function waitingForUser(Agent $child, string $inboxId): string
+    private static function waitingForUser(Agent $child, string $inboxId, AssignmentWaits $waits): string
     {
-        $owner = $child->origin_subject
-            ->flatMap(InboxSubject::inboxIdOf(...))
-            ->flatMap($this->ownerInboxes->inboxOwnerOf(...));
+        $owner = self::originInboxOf($child)
+            ->flatMap(static fn (string $origin): Option => Option::fromArraysValue($waits->ownerNames, $origin));
 
         if ($owner->isEmpty()) {
-            $owner = $this->ownerInboxes->inboxOwnerOf($inboxId);
+            $owner = Option::fromArraysValue($waits->ownerNames, $inboxId);
         }
 
-        return $owner->map(static fn (Actor $actor): string => __('agents.work_status.wait.agent', [
-            'name' => $actor->name(),
-        ]))
+        return $owner->map(static fn (string $name): string => __('agents.work_status.wait.agent', ['name' => $name]))
             ->getOrElse(__('agents.work_status.wait.user'));
     }
 

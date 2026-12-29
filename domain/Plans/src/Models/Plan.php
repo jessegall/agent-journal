@@ -18,9 +18,11 @@ use App\Engine\Records\Attributes\ListedByOwner;
 use App\Engine\Records\Attributes\ReloadSignal;
 use App\Engine\Records\Concerns\TransfersToActor;
 use App\Engine\Records\Contracts\TransferableRecord;
+use App\Engine\Search\Attributes\FoundAs;
 use App\Engine\Search\Attributes\Searchable;
 use App\Engine\Search\Contracts\SearchableRecord;
 use App\Engine\Search\SearchHit;
+use App\Enums\Icon;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
@@ -104,6 +106,7 @@ use Override;
 #[Table('plans')]
 #[SequenceNumber('number')]
 #[ReloadSignal(PlanEvent::class, TaskRecordEvent::class)]
+#[FoundAs(Icon::Flag, 'plans.search.plan')]
 #[Searchable('title', 'brief', 'phases.title', 'phases.goal')]
 #[TakesTags('plans.index', 'plans.title', 'plans.landing.count')]
 #[Mentionable(['plan'], [

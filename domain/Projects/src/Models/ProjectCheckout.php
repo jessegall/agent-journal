@@ -82,6 +82,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> forAssignment(string $inboxId)
  * @method static \App\Engine\Domains\ModelQuery<static> forProjects(list<string> $projectIds)
  * @method static \App\Engine\Domains\ModelQuery<static> forRun(\App\Engine\Sessions\Contracts\DriverRunContract $run)
+ * @method static \App\Engine\Domains\ModelQuery<static> forRuns(list<\App\Engine\Sessions\Contracts\DriverRunContract> $runs)
  * @method static \App\Engine\Domains\ModelQuery<static> forStorage(string $storageId)
  * @method static \App\Engine\Domains\ModelQuery<static> inFolderOfOthers()
  * @method static \App\Engine\Domains\ModelQuery<static> inRepositoryOf(ProjectStorage $storage)
@@ -109,7 +110,7 @@ final class ProjectCheckout extends RootModel
     /**
      * What stands between the checkout and the generation in a run's folder key.
      */
-    private const string GENERATION_MARK = '@';
+    public const string GENERATION_MARK = '@';
 
     /**
      * The values a new row starts with.
@@ -619,6 +620,28 @@ final class ProjectCheckout extends RootModel
             ->whereKey($checkoutId)
             ->withStatus(ProjectCheckoutStatus::Ready)
             ->whereHas('storage', static fn (Builder $storage): Builder => $storage->readyAs($generation));
+    }
+
+    /**
+     * Limits the query to the checkouts the runs mounted, each while it and the files the run mounted are still there.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<DriverRunContract>  $runs
+     */
+    #[Scope]
+    protected function forRuns(Builder $query, array $runs): void
+    {
+        if ($runs === []) {
+            $query->whereKey([]);
+
+            return;
+        }
+
+        $query->where(static function (Builder $any) use ($runs): void {
+            foreach ($runs as $run) {
+                $any->orWhere(static fn (Builder $one): Builder => $one->forRun($run));
+            }
+        });
     }
 
     /**

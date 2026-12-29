@@ -5,6 +5,9 @@ import PageComponent from "@components/layout/PageComponent.vue";
 import Reader from "@components/reader/Reader.vue";
 import RecordActions from "@components/reader/RecordActions.vue";
 import RecordHeader from "@components/reader/RecordHeader.vue";
+import ShippedComparison from "@components/shipped/ShippedComparison.vue";
+import ShippedMark from "@components/shipped/ShippedMark.vue";
+import { useShippedView } from "@components/shipped/useShippedView";
 import { provideReaderPart } from "@components/reader/readerPart";
 import { provideActionScope } from "@shared/usePageActions";
 import type { ProfileShowPage } from "@generated/types/profiles";
@@ -24,7 +27,9 @@ import { useProfileWords } from "../../composables/profileWords";
 
 const props = defineProps<
     Pick<ProfileShowPage, "profile"> &
-        Partial<Pick<ProfileShowPage, "reader" | "panel" | "tabs" | "tab" | "formActions" | "formSections">>
+        Partial<
+            Pick<ProfileShowPage, "reader" | "panel" | "tabs" | "tab" | "formActions" | "formSections" | "originals">
+        >
 >();
 
 defineOptions({
@@ -36,6 +41,7 @@ const LATEST = provideProfileSaves(() => props.profile.updateHref);
 // ----------[ Composables ]----------
 
 const word = useProfileWords();
+const shipped = useShippedView(() => props.profile.shipped);
 
 // ----------[ Lifecycle ]----------
 
@@ -45,7 +51,15 @@ provideActionScope(() => props.reader?.menu?.forms ?? []);
 
 <template>
     <OptionalPagePanel :panel="panel">
-        <Reader>
+        <template v-if="shipped.isOpen.value && profile.shipped">
+            <ShippedComparison
+                :name="profile.top.name"
+                :state="profile.shipped"
+                :parts="originals"
+                @close="shipped.close"
+            />
+        </template>
+        <Reader v-else>
             <template #header>
                 <RecordHeader
                     :title="word('profile_reader.type')"
@@ -55,6 +69,9 @@ provideActionScope(() => props.reader?.menu?.forms ?? []);
                     title-on-page="none"
                 >
                     <SaveMark :status="LATEST" />
+                    <template v-if="profile.shipped">
+                        <ShippedMark :state="profile.shipped" @view="shipped.open" />
+                    </template>
                     <RecordActions v-if="reader" :reader="reader" />
                     <PageActionButton v-for="action in formActions" :key="action.label" :action="action" />
                 </RecordHeader>
@@ -64,11 +81,7 @@ provideActionScope(() => props.reader?.menu?.forms ?? []);
                 <ProfileTabs :tabs="tabs ?? []" :tab="tab ?? 'all'" :profile="profile" />
                 <template v-if="reader?.sectionPart">
                     <div class="px-6 pt-4">
-                        <PageComponent
-                            :named="reader.sectionPart.component"
-                            :part="reader.sectionPart"
-                            :text="null"
-                        />
+                        <PageComponent :named="reader.sectionPart.component" :part="reader.sectionPart" :text="null" />
                     </div>
                 </template>
                 <div v-for="section in formSections" :key="section.path" class="px-6 pt-4">

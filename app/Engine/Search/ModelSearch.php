@@ -10,6 +10,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Records\Dto\OwnerFacts;
 use App\Engine\Records\RecordOwnerFilter;
+use App\Engine\Search\Attributes\FoundAs;
 use App\Engine\Search\Contracts\PrivateRecord;
 use App\Engine\Search\Contracts\SearchableRecord;
 use App\Engine\Search\Dto\SearchQuery;
@@ -29,6 +30,7 @@ final readonly class ModelSearch
      * @param  RecordOwnerFilter  $owners
      * @param  bool  $isLeading  whether its records are found before all else when their name holds the words
      * @param  bool  $isTrailing  whether its records are found after those of the others
+     * @param  Option<FoundAs>  $foundAs  what the search shows its records as
      */
     public function __construct(
         private string $model,
@@ -36,6 +38,7 @@ final readonly class ModelSearch
         private RecordOwnerFilter $owners,
         private bool $isLeading = false,
         private bool $isTrailing = false,
+        private Option $foundAs = new None(),
     ) {}
 
     /**
@@ -70,6 +73,7 @@ final readonly class ModelSearch
         return $this->recordsOf($query, $attributes, $matches, $facts)
             ->map(fn (RootModel&SearchableRecord $record): SearchHit => $record
                 ->searchHit()
+                ->withFoundAs($this->foundAs)
                 ->withMatches($matches->matchesIn($record), $this->attributes[0])
                 ->withPartCount($matches->partCountIn($record)))
             ->values()

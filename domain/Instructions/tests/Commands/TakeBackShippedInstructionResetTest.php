@@ -27,6 +27,8 @@ final class TakeBackShippedInstructionResetTest extends EngineTestCase
         $this->dispatch(new ResetShippedInstructionCommand($instruction->id, ShippedPartsData::new(['text'])));
         $this->dispatch(new TakeBackShippedInstructionResetCommand($instruction->id));
 
-        $this->assertSame('Mine.', ShippedInstruction::query()->findOrFail($instruction->id)->body);
+        $body = ShippedInstruction::query()->findOrFail($instruction->id)->body;
+
+        $this->assertStringEndsWith("\n\nMine.", $body);
     }
 }

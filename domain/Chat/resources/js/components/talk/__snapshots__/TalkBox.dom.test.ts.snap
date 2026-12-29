@@ -81,7 +81,7 @@ exports[`draws a box the same: delivered 1`] = `
       "style=--shown-lines: 6;",
     ],
     [
-      "class=group/text relative",
+      "class=relative",
       "data-code-scheme=",
       "style=--scheme-code-bg: #191a1c; --scheme-code-text: #bcbec4; --script-raised: #27282b; --script-active-line: rgb(255 255 255 / 0.03); --script-line-number: #4b5059; --script-keyword: #cf8e6d; --script-condition: #16baac; --script-string: #6aab73; --script-number: #2aacb8; --script-member: #c77dbb; --script-comment: #7a7e85;",
     ],
@@ -283,7 +283,7 @@ exports[`draws a box the same: earlier 1`] = `
       "style=--shown-lines: 6;",
     ],
     [
-      "class=group/text relative",
+      "class=relative",
       "data-code-scheme=",
       "style=--scheme-code-bg: #191a1c; --scheme-code-text: #bcbec4; --script-raised: #27282b; --script-active-line: rgb(255 255 255 / 0.03); --script-line-number: #4b5059; --script-keyword: #cf8e6d; --script-condition: #16baac; --script-string: #6aab73; --script-number: #2aacb8; --script-member: #c77dbb; --script-comment: #7a7e85;",
     ],
@@ -439,7 +439,7 @@ exports[`draws a box the same: question 1`] = `
       "style=--shown-lines: 6;",
     ],
     [
-      "class=group/text relative",
+      "class=relative",
       "data-code-scheme=",
       "style=--scheme-code-bg: #191a1c; --scheme-code-text: #bcbec4; --script-raised: #27282b; --script-active-line: rgb(255 255 255 / 0.03); --script-line-number: #4b5059; --script-keyword: #cf8e6d; --script-condition: #16baac; --script-string: #6aab73; --script-number: #2aacb8; --script-member: #c77dbb; --script-comment: #7a7e85;",
     ],
@@ -605,7 +605,7 @@ exports[`draws a box the same: report 1`] = `
       "style=--shown-lines: 4;",
     ],
     [
-      "class=group/text relative",
+      "class=relative",
       "data-code-scheme=",
       "style=--scheme-code-bg: #191a1c; --scheme-code-text: #bcbec4; --script-raised: #27282b; --script-active-line: rgb(255 255 255 / 0.03); --script-line-number: #4b5059; --script-keyword: #cf8e6d; --script-condition: #16baac; --script-string: #6aab73; --script-number: #2aacb8; --script-member: #c77dbb; --script-comment: #7a7e85;",
     ],

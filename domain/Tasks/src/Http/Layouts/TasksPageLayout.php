@@ -38,6 +38,7 @@ use Domain\Tasks\Support\TaskChoiceReader;
 use Domain\Tasks\Support\TaskPriorityReader;
 use Domain\Tasks\Support\TaskProjectReader;
 use Domain\Tasks\Support\TaskReceivers;
+use Domain\Tasks\Support\TaskUserNeeds;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
@@ -89,6 +90,9 @@ abstract class TasksPageLayout extends ListPageLayout
 
     #[Hidden, FromContainer(UnknownProjectReader::class)]
     public UnknownProjectReader $unknownProjects;
+
+    #[Hidden, FromContainer(TaskUserNeeds::class)]
+    public TaskUserNeeds $userNeeds;
 
     /**
      * The first started tasks with their last log line, once they were read.
@@ -345,7 +349,7 @@ abstract class TasksPageLayout extends ListPageLayout
     final protected function landingLine(): Option
     {
         $lines = [
-            'tasks.landing.line.working' => TaskStatus::Started,
+            'tasks.landing.line.started' => TaskStatus::Started,
             'tasks.landing.line.testing' => TaskStatus::Testing,
             'tasks.landing.line.blocked' => TaskStatus::Blocked,
             'tasks.landing.line.open' => TaskStatus::Open,
@@ -373,7 +377,9 @@ abstract class TasksPageLayout extends ListPageLayout
     #[Override]
     final protected function landingSections(): array
     {
-        $waiting = $this->firstWith(TaskStatus::Blocked, TaskStatus::Testing);
+        $needingUser = $this->scoped(Task::query())->needingUser($this->userNeeds->viewerId())->notLost();
+        $waitingTotal = $needingUser->count();
+        $waiting = $this->priorities->mostUrgentFirst($needingUser->nextFirst()->limit(self::LANDING_MAXIMUM)->get());
         $working = $this->startedWithLastLog();
         $next = $this->firstWith(TaskStatus::Open);
 
@@ -406,10 +412,10 @@ abstract class TasksPageLayout extends ListPageLayout
             ReaderSectionData::withTotal(
                 __('tasks.landing.waiting'),
                 $waitingLines,
-                $this->tasksWith(TaskStatus::Blocked, TaskStatus::Testing)->count(),
+                $waitingTotal,
             ),
             ReaderSectionData::withTotal(
-                __('tasks.landing.working'),
+                __('tasks.landing.started'),
                 $workingLines,
                 $this->tasksWith(TaskStatus::Started)->count(),
             ),

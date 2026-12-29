@@ -816,11 +816,12 @@ abstract class ListPageLayout extends PageObject implements Screen
         $pager = ListPagePagerData::fromPaginator($paginator);
         $total = $paginator->total();
         $sections = array_values(array_filter($this->sections($total), self::holdsItems(...)));
+        $counted = $this->countedRecords()->flatMap($this->countIn(...))->getOrElse($total);
 
         return ListResultsData::from([
             'items' => $this->besideList([...$onTop, ...$listed]),
             'pager' => $pager,
-            'total' => $this->countedRecords()->flatMap($this->countIn(...))->getOrElse($total),
+            'total' => $counted + $this->countedOnTop(),
             'isBlank' => $onTop === [] && $this->isBlank($total),
             'sections' => $sections,
         ]);
@@ -838,11 +839,21 @@ abstract class ListPageLayout extends PageObject implements Screen
     }
 
     /**
-     * Whether the list holds no records at all, with no search or filter narrowing it.
+     * Whether the page has nothing to show: a list without records that no search or filter narrows, and nothing beside
+     * it.
      */
     private function isBlank(int $total): bool
     {
-        return $total === 0 && ! $this->isNarrowed();
+        return $total === 0 && ! $this->isNarrowed() && ! $this->hasMoreThanRecords();
+    }
+
+    /**
+     * Whether the page shows something beside a list without records, such as what the journal ships; not unless the page
+     * says so.
+     */
+    protected function hasMoreThanRecords(): bool
+    {
+        return false;
     }
 
     /**
@@ -854,14 +865,22 @@ abstract class ListPageLayout extends PageObject implements Screen
     }
 
     /**
-     * Items of another sort that stand above the records of the first page, such as drafts, and count in no total; none
-     * unless the page has them.
+     * Items of another sort that stand above the records of the first page, such as drafts; none unless the page has
+     * them.
      *
      * @return list<ListPageItemData>
      */
     protected function itemsOnTop(): array
     {
         return [];
+    }
+
+    /**
+     * How many of the items on top the head of the list counts too; none unless the page says so.
+     */
+    protected function countedOnTop(): int
+    {
+        return 0;
     }
 
     /**

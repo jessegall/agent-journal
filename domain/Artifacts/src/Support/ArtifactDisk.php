@@ -9,6 +9,7 @@ use Carbon\CarbonImmutable;
 use Closure;
 use Domain\Artifacts\Dto\HeldFile;
 use Domain\Artifacts\Exceptions\ArtifactRefused;
+use GuzzleHttp\Psr7\Utils;
 use Illuminate\Contracts\Filesystem\Factory;
 use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Support\Str;
@@ -68,6 +69,27 @@ final readonly class ArtifactDisk
         }
 
         return new HeldFile($path, hash_final($hash), $size, $this->files->startOf($path, self::START));
+    }
+
+    /**
+     * Writes the text to a file beside the kept ones, and stops before it holds more than the limit.
+     *
+     * @param  string  $content
+     * @param  int  $limit
+     * @param  string  $name  the name of the file in the artifact, for the refusal
+     * @return HeldFile
+     */
+    public function holdText(string $content, int $limit, string $name): HeldFile
+    {
+        $source = Utils::streamFor($content)->detach();
+
+        assert(is_resource($source));
+
+        $held = $this->hold($source, $limit, $name);
+
+        fclose($source);
+
+        return $held;
     }
 
     /**

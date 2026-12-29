@@ -197,7 +197,7 @@ final class SettingDeclarationRegistry
     }
 
     /**
-     * The level of each model a provider has, which each model declares itself.
+     * The level and the reach of each model a provider has, which each model declares itself.
      *
      * @return list<SettingDeclaration>
      */
@@ -208,6 +208,7 @@ final class SettingDeclarationRegistry
         foreach ($this->providers->all() as $provider) {
             foreach ($provider->models()->leveled() as $model) {
                 $settings[] = $model->levelSetting();
+                $settings[] = $model->reachSetting();
             }
         }
 

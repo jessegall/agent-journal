@@ -19,6 +19,7 @@ final class TaskWaitTarget extends JournalDto
      * @param  string  $overLine  such as Task 2468 is done
      * @param  bool  $isOver  whether there is nothing to wait for any more
      * @param  Option<string>  $address  where the record is shown
+     * @param  Option<TaskUserStep>  $userStep  what a user has to do before the wait can end
      */
     public function __construct(
         public readonly string $subjectId,
@@ -26,5 +27,6 @@ final class TaskWaitTarget extends JournalDto
         public readonly string $overLine,
         public readonly bool $isOver,
         public readonly Option $address = new None(),
+        public readonly Option $userStep = new None(),
     ) {}
 }

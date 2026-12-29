@@ -10,15 +10,15 @@ use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * Who a record can go to or be shared with, in a dialog that finds one by its name. Of several each choice is saved at
- * once; of one the button at the end sends it.
+ * Whom or what a record can go to, in a dialog that finds one by its name. Of several each choice is saved at once; of
+ * one the button at the end sends it.
  */
 #[TypeScript]
 final class RecordReceiversData extends JournalData
 {
     /**
      * @param  string  $title
-     * @param  string  $line  which record it is about
+     * @param  Option<string>  $line  which record it is about
      * @param  string  $searchLabel
      * @param  list<ReceiverGroupData>  $groups
      * @param  string  $emptyLabel  what stands there when the words find nobody
@@ -27,10 +27,12 @@ final class RecordReceiversData extends JournalData
      * @param  Option<string>  $submitLabel  the button that sends the one that is chosen
      * @param  Option<string>  $clearLabel  the button that takes every choice away
      * @param  Option<string>  $keepLabel  the box that has the one who had it still find it
+     * @param  string  $field  the name under which the one choice is sent
+     * @param  bool  $searchesServer  whether the server searches, and gives only some of the choices
      */
     public function __construct(
         public readonly string $title,
-        public readonly string $line,
+        public readonly Option $line,
         public readonly string $searchLabel,
         #[DataCollectionOf(ReceiverGroupData::class)]
         public readonly array $groups,
@@ -40,5 +42,7 @@ final class RecordReceiversData extends JournalData
         public readonly Option $submitLabel,
         public readonly Option $clearLabel,
         public readonly Option $keepLabel,
+        public readonly string $field = 'receiver',
+        public readonly bool $searchesServer = false,
     ) {}
 }

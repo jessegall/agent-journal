@@ -322,7 +322,9 @@ impl Sending<'_> {
         };
         let response = response.unwrap_or_else(|| Response {
             decision: Decision::Deny,
-            reason: Some("The Journal could not check this tool. Try a simpler command or name the target file.".into()),
+            reason: Some(
+                "The Journal could not check this tool. Try a simpler command or name the target file.".into(),
+            ),
             ..Response::default()
         });
 

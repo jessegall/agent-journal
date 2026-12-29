@@ -16,6 +16,7 @@ use App\Engine\Shell\Commands\RecordShellSegmentSignal\RecordShellSegmentSignalC
 use App\Engine\Shell\Contracts\ProcessReader;
 use App\Engine\Shell\Data\CreateBackgroundProcessData;
 use App\Engine\Shell\Data\RecordShellSegmentSignalData;
+use App\Engine\Shell\Dto\LinePlace;
 use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Enums\ProcessType;
 use App\Engine\Shell\Enums\ShellSegmentSignal;
@@ -64,6 +65,9 @@ final class LineWaitsTest extends AgentContainerTestCase
 
         $this->assertSame(__('core.engine.shell.process_observation.queued', $position), $receipt['statusLabel']);
         $this->assertSame(__('core.engine.shell.memory_wait.containers', $amounts), $receipt['waitReason']);
+        $place = LinePlace::of(Process::query()->findOrFail($second->id));
+
+        $this->assertTrue($this->app->make(LineWaits::class)->isShortOfMemory($place));
         Queue::assertPushed(TryProcessLineAgain::class, 1);
 
         $this->travel(30)->seconds();
@@ -101,7 +105,7 @@ final class LineWaitsTest extends AgentContainerTestCase
         $this->assertSame(ProcessStatus::Queued, $this->statusOf($second));
         $this->assertSame(ProcessStatus::Running, $this->statusOf($short));
 
-        $details = $this->domain(ProcessReader::class)->read($second->id, 1)->detailsAt(now());
+        $details = $this->detailsOf($second->id);
         $this->assertSame(__('core.engine.shell.memory_wait.computer'), $details['waitReason']);
 
         // With the first gone it is the only long one, so it starts whatever the machine has.
@@ -125,7 +129,7 @@ final class LineWaitsTest extends AgentContainerTestCase
         $this->assertSame(ProcessStatus::Running, $this->statusOf($first));
         $this->assertSame(ProcessStatus::Queued, $this->statusOf($second));
 
-        $details = $this->domain(ProcessReader::class)->read($second->id, 1)->detailsAt(now());
+        $details = $this->detailsOf($second->id);
         $this->assertSame(__('core.engine.shell.memory_wait.computer'), $details['waitReason']);
 
         $this->recordEnd($first, 0);
@@ -181,7 +185,7 @@ final class LineWaitsTest extends AgentContainerTestCase
         $this->assertSame(ProcessStatus::Queued, $this->statusOf($third));
         $this->assertSame(ProcessStatus::Running, $this->statusOf($short));
 
-        $details = $this->domain(ProcessReader::class)->read($second->id, 1)->detailsAt(now());
+        $details = $this->detailsOf($second->id);
         $this->assertSame(__('core.engine.shell.memory_wait.processor'), $details['waitReason']);
 
         $this->measureProcessor(10);
@@ -232,6 +236,18 @@ final class LineWaitsTest extends AgentContainerTestCase
         $data = CreateBackgroundProcessData::new('tests', 'npm test', ProcessType::Test, isShort: $isShort);
 
         return $this->dispatch(new CreateBackgroundProcessCommand($data));
+    }
+
+    /**
+     * What processes_read says of the process, with its last line.
+     *
+     * @return array<string, mixed>
+     */
+    private function detailsOf(string $processId): array
+    {
+        $process = Process::query()->withOutputEnd()->whereKey($processId)->firstOrFail();
+
+        return $this->domain(ProcessReader::class)->observationOf($process, 1)->detailsAt(now());
     }
 
     private function statusOf(ProcessResource $process): ProcessStatus

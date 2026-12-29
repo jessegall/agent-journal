@@ -90,9 +90,10 @@ final class StartedAgentFactWriter
     {
         return $agent->copyLag
             ->filter(static fn (CopyLagData $lag): bool => $lag->isBehind())
-            ->map(static fn (CopyLagData $lag): string => __('chat.pages.started_agents.behind', [
-                'count' => $lag->commits,
-            ]));
+            ->map(static fn (CopyLagData $lag): string => trans_choice(
+                'chat.pages.started_agents.behind',
+                $lag->commits,
+            ));
     }
 
     /**

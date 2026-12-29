@@ -1,5 +1,5 @@
 import { CommentPanelData } from '../comments';
-import { EditorTextData, ReaderTitleExtensionData, ChildScreenTabData, TextWordsOfferData, PagePanelData, BreadcrumbData, EditorDetailData, EditorVersionData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, PageActionData, ListDetailData, CreationFormData, ShippedPartData, Icon, IconStatus, MenuReferenceData, DriverMarkData, MenuData, ReaderFieldData, ReaderSettingData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, BadgeData } from '../core';
+import { EditorTextData, ShippedStateData, ReaderTitleExtensionData, ChildScreenTabData, TextWordsOfferData, PagePanelData, BreadcrumbData, EditorDetailData, EditorVersionData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, PageActionData, ListDetailData, CreationFormData, ShippedPartData, Icon, IconStatus, MenuReferenceData, DriverMarkData, MenuData, ReaderFieldData, ReaderSettingData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, BadgeData } from '../core';
 export type CreateUserInstructionData = {
 readonly body: string,
 readonly name: string,
@@ -8,6 +8,7 @@ readonly isEnabled: boolean,
 export type InstructionCommentsPage = {
 comments: CommentPanelData,
 text: EditorTextData,
+shipped: ShippedStateData | null,
 titleExtensions: ReaderTitleExtensionData[],
 title: string,
 panels: ChildScreenTabData[],
@@ -20,6 +21,7 @@ hasTopBar: boolean,
 export type InstructionDetailsPage = {
 details: EditorDetailData[],
 text: EditorTextData,
+shipped: ShippedStateData | null,
 titleExtensions: ReaderTitleExtensionData[],
 title: string,
 panels: ChildScreenTabData[],
@@ -31,6 +33,7 @@ hasTopBar: boolean,
 };
 export type InstructionEditorPageLayout = {
 text: EditorTextData,
+shipped: ShippedStateData | null,
 titleExtensions: ReaderTitleExtensionData[],
 title: string,
 panels: ChildScreenTabData[],
@@ -43,6 +46,7 @@ hasTopBar: boolean,
 export type InstructionHistoryPage = {
 versions: EditorVersionData[],
 text: EditorTextData,
+shipped: ShippedStateData | null,
 titleExtensions: ReaderTitleExtensionData[],
 title: string,
 panels: ChildScreenTabData[],
@@ -55,6 +59,7 @@ hasTopBar: boolean,
 export type InstructionListFilter = 'all' | 'active' | 'proposed';
 export type InstructionPanelPageLayout = {
 text: EditorTextData,
+shipped: ShippedStateData | null,
 titleExtensions: ReaderTitleExtensionData[],
 title: string,
 panels: ChildScreenTabData[],
@@ -67,6 +72,7 @@ hasTopBar: boolean,
 export type InstructionRevisionPage = {
 versions: EditorVersionData[],
 text: EditorTextData,
+shipped: ShippedStateData | null,
 titleExtensions: ReaderTitleExtensionData[],
 title: string,
 panels: ChildScreenTabData[],
@@ -78,6 +84,7 @@ hasTopBar: boolean,
 };
 export type InstructionShowPage = {
 text: EditorTextData,
+shipped: ShippedStateData | null,
 titleExtensions: ReaderTitleExtensionData[],
 title: string,
 panels: ChildScreenTabData[],
@@ -120,7 +127,9 @@ readonly delete: PageActionData | null,
 };
 export type ShippedInstructionDetailsPage = {
 details: EditorDetailData[],
+originals?: ShippedPartData[],
 text: EditorTextData,
+shipped: ShippedStateData | null,
 titleExtensions: ReaderTitleExtensionData[],
 title: string,
 panels: ChildScreenTabData[],
@@ -131,7 +140,9 @@ breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type ShippedInstructionPageLayout = {
+originals?: ShippedPartData[],
 text: EditorTextData,
+shipped: ShippedStateData | null,
 titleExtensions: ReaderTitleExtensionData[],
 title: string,
 panels: ChildScreenTabData[],
@@ -142,7 +153,9 @@ breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type ShippedInstructionPanelPageLayout = {
+originals?: ShippedPartData[],
 text: EditorTextData,
+shipped: ShippedStateData | null,
 titleExtensions: ReaderTitleExtensionData[],
 title: string,
 panels: ChildScreenTabData[],
@@ -166,9 +179,10 @@ readonly createdAt: string,
 readonly updatedAt: string,
 };
 export type ShippedInstructionShowPage = {
-originals?: ShippedPartData[],
 shippedActions?: ShippedInstructionActionsData[],
+originals?: ShippedPartData[],
 text: EditorTextData,
+shipped: ShippedStateData | null,
 titleExtensions: ReaderTitleExtensionData[],
 title: string,
 panels: ChildScreenTabData[],

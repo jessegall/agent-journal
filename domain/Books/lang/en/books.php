@@ -221,4 +221,9 @@ return [
     // ----------[ Page Resource ]----------
 
     'page_resource.action_notice' => 'Page saved',
+
+    // ----------[ Search ]----------
+
+    'search.book' => 'Book',
+    'search.page' => 'Book page',
 ];

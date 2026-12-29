@@ -41,6 +41,16 @@ final class ProcessMemoryData extends JournalData
     }
 
     /**
+     * The words of the memory a process waits for, as too little is free for it now.
+     */
+    public static function ofShortage(ProcessMemory $memory): self
+    {
+        $size = SizeWords::of($memory->bytes);
+
+        return new self(__('core.process.memory.short', ['size' => $size]), self::sourceOf($memory));
+    }
+
+    /**
      * Where the number comes from.
      */
     private static function sourceOf(ProcessMemory $memory): string

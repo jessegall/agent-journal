@@ -88,6 +88,7 @@ use Domain\Core\Agents\Jobs\FailEachLostStart;
 use Domain\Core\Agents\Jobs\FinishedAgentFileCleanup;
 use Domain\Core\Agents\Jobs\FinishedAgentStateCleanup;
 use Domain\Core\Agents\Jobs\InterruptQuietAgents;
+use Domain\Core\Agents\Jobs\LeftReadingCommandCleanup;
 use Domain\Core\Agents\Jobs\NotifyWorkProgress;
 use Domain\Core\Agents\Jobs\RemoveFolderOfDeletedAccount;
 use Domain\Core\Agents\Jobs\ResumeCutOffTurns;
@@ -170,6 +171,7 @@ use Domain\Core\Agents\Support\CopySizeGauge;
 use Domain\Core\Agents\Support\NativeAgentRunner;
 use Domain\Core\Agents\Support\NativeParticipantSource;
 use Domain\Core\Agents\Support\ServerStartDriver;
+use Domain\Core\Agents\Support\SpentAgents;
 use Domain\Core\Agents\Turns\FirstWordsReceiver;
 use Domain\Core\Inboxes\Events\MessageCreated;
 use Domain\Core\Inboxes\Events\MessageRead;
@@ -264,9 +266,11 @@ use Override;
         AccountsSetupPage::class,
     ],
     extensions: [
+        SpentAgents::class,
         TurnDelivery::class,
         InterruptQuietAgents::class,
         DoneAgentRetirement::class,
+        LeftReadingCommandCleanup::class,
         FinishedAgentFileCleanup::class,
         FinishedAgentStateCleanup::class,
         NotifyWorkProgress::class,

@@ -5,8 +5,11 @@ declare(strict_types=1);
 namespace App\Http\AppContext;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Search\Attributes\FoundAs;
 use App\Engine\Search\SearchHit;
+use App\Enums\Icon;
 use App\Http\Menus\Contracts\Contextual;
 use App\Http\Menus\Data\MenuReferenceData;
 use App\Http\Menus\RecordMenu;
@@ -14,7 +17,8 @@ use App\Http\Support\SafeMarkdown;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * One record the search palette lists: its reference, its title, a line about it when it has one and its address.
+ * One record the search palette lists: its reference, what it is, its title, a line about it when it has one and its
+ * address.
  */
 #[TypeScript]
 final class SearchResultData extends JournalData implements Contextual
@@ -25,6 +29,8 @@ final class SearchResultData extends JournalData implements Contextual
      * @param  Option<string>  $line
      * @param  string  $address
      * @param  Option<MenuReferenceData>  $contextMenu
+     * @param  Option<Icon>  $icon
+     * @param  Option<string>  $sort  the word for what it is, such as Task
      */
     public function __construct(
         public readonly string $key,
@@ -32,6 +38,8 @@ final class SearchResultData extends JournalData implements Contextual
         public readonly Option $line,
         public readonly string $address,
         public readonly Option $contextMenu,
+        public readonly Option $icon = new None(),
+        public readonly Option $sort = new None(),
     ) {}
 
     /**
@@ -45,6 +53,20 @@ final class SearchResultData extends JournalData implements Contextual
             'line' => $hit->line,
             'address' => $hit->address,
             'contextMenu' => RecordMenu::referenceTo($hit->record),
+            'icon' => $hit->foundAs->map(static fn (FoundAs $found): Icon => $found->icon),
+            'sort' => $hit->foundAs->map(static fn (FoundAs $found): string => __(self::wordOf($hit, $found))),
         ]);
+    }
+
+    /**
+     * The text that names the hit, the one for a part when only a part of the record holds the words.
+     */
+    private static function wordOf(SearchHit $hit, FoundAs $found): string
+    {
+        if ($hit->isNamed || $hit->partCount === 0) {
+            return $found->word;
+        }
+
+        return $found->partWord->getOrElse($found->word);
     }
 }

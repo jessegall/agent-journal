@@ -34,6 +34,8 @@ final readonly class SettingDeclaration
      * @param  Closure(): list<SettingChoiceData>  $choices  the values it can be given, read when they are needed
      * @param  Option<string>  $unit
      * @param  Option<array{int, int}>  $range  the lowest and highest number it takes
+     * @param  Option<string>  $notBelow  the key of the setting whose number it may not go below
+     * @param  Option<string>  $notAbove  the key of the setting whose number it may not go above
      */
     public function __construct(
         public string $key,
@@ -48,6 +50,8 @@ final readonly class SettingDeclaration
         },
         public Option $unit = new None(),
         public Option $range = new None(),
+        public Option $notBelow = new None(),
+        public Option $notAbove = new None(),
     ) {}
 
     /**
@@ -150,6 +154,20 @@ final readonly class SettingDeclaration
             default: $isOnByDefault,
             isForUsers: true,
         );
+    }
+
+    /**
+     * The default of a setting that holds a number; none for any other.
+     *
+     * @return Option<int>
+     */
+    public function defaultNumber(): Option
+    {
+        if (is_int($this->default)) {
+            return new Some($this->default);
+        }
+
+        return new None();
     }
 
     /**

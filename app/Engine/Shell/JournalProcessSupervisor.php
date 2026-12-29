@@ -18,8 +18,8 @@ use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Enums\ShellSegmentSignal;
 use App\Engine\Shell\Exceptions\ProcessRefused;
 use App\Engine\Shell\Models\Process;
-use Override;
 use Illuminate\Container\Attributes\Scoped;
+use Override;
 
 /**
  * Reads and changes the processes that do work of the journal itself.
@@ -40,7 +40,7 @@ final readonly class JournalProcessSupervisor implements Contracts\JournalProces
     public function observationOf(RecordReference $work): Option
     {
         return Process::query()->withOutputEnd()->forWork($work)->option()
-            ->map(fn (Process $process): ProcessObservation => $this->processes->progressOf($process->asResource()));
+            ->map(fn (Process $process): ProcessObservation => $this->processes->progressOfRecord($process));
     }
 
     /**

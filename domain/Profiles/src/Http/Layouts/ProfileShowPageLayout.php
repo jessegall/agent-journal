@@ -8,10 +8,12 @@ use App\Engine\Data\PageComponentData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Http\Attributes\DataResolver;
 use App\Http\Attributes\Dialog;
 use App\Http\Attributes\RecordReader;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Data\RecordReaderData;
+use App\Http\Data\ShippedPartData;
 use App\Http\Layouts\Concerns\HasRecordReader;
 use App\Http\Pages\Concerns\HasPublicationReview;
 use App\Http\Screens\Contracts\ChildScreenRegistry;
@@ -19,9 +21,12 @@ use App\Http\Screens\Data\PagePanelData;
 use Domain\Profiles\Http\Dialogs\ProfileReviewDialog;
 use Domain\Profiles\Http\Layouts\Concerns\HasProfileForm;
 use Domain\Profiles\Http\Requests\ProfileRequest;
+use Domain\Profiles\Http\Resolvers\ProfileOriginalsResolver;
 use Inertia\LiveProp;
+use Inertia\OptionalProp;
 use Override;
 use Spatie\LaravelData\Attributes\Computed;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Lazy;
@@ -46,6 +51,15 @@ abstract class ProfileShowPageLayout extends ProfilesPageLayout
 
     #[RecordReader(ProfileRequest::class)]
     public LiveProp|RecordReaderData $reader;
+
+    /**
+     * The changed parts of a shipped profile beside the original, read when a user asks to see it.
+     *
+     * @var OptionalProp|list<ShippedPartData>
+     */
+    #[DataCollectionOf(ShippedPartData::class)]
+    #[DataResolver(ProfileOriginalsResolver::class)]
+    public OptionalProp|array $originals;
 
     /**
      * The parts of the profile's page, each with its own address.

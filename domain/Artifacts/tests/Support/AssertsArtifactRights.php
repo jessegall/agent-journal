@@ -31,6 +31,7 @@ trait AssertsArtifactRights
             $gate = $this->app->make(Gate::class)->forUser($actor);
 
             $expected[$who] = [$reads, $changes, $deletes];
+
             $found[$who] = [
                 $gate->allows(Authorize::Read, $artifact),
                 $gate->allows(Authorize::Update, $artifact),

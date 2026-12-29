@@ -26,8 +26,8 @@ defineProps<{
                 <DriverIcon :mark="driver.mark" />
                 <b class="text-field font-medium text-text">{{ driver.driver }}</b>
             </div>
-            <template v-for="level in driver.levels" :key="level.key">
-                <ModelLevelRow :setting="level" :words="settingsBlock.words" />
+            <template v-for="level in driver.levels" :key="level.from.key">
+                <ModelLevelRow :level="level" :words="settingsBlock.words" />
             </template>
         </template>
     </section>

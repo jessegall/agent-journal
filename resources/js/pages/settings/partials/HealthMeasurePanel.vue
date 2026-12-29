@@ -94,6 +94,12 @@ const footerAction = computed(() =>
         : translate("core.frontend.pages.settings.health.undo"),
 );
 
+const endsLine = computed(() =>
+    measure.value.isNoneAllowed
+        ? translate("core.frontend.pages.settings.health.ends_at_none")
+        : translate("core.frontend.pages.settings.health.ends_below", { limit: measure.value.limit }),
+);
+
 // ----------[ Methods ]----------
 
 function restart(href: string): void {
@@ -155,7 +161,7 @@ function restart(href: string): void {
                 data-health-footer
             >
                 <span class="min-w-0 flex-1 truncate">
-                    {{ translate("core.frontend.pages.settings.health.ends_below", { limit: measure.limit }) }}
+                    {{ endsLine }}
                 </span>
                 <SecondaryButton size="touch" :pending="isSending" data-health-quiet @click="send(footerHref)">
                     {{ footerAction }}

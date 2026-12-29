@@ -147,3 +147,26 @@ it("plays once per chat, and again for another chat", async () => {
 
     expect(show.isAlone.value).toBe(true);
 });
+
+it("calls the agent ready only once the last step is drawn as done", async () => {
+    const given = shallowRef<AgentStartsData | null>({
+        ...startsWith("done", "running"),
+        title: "Ada is getting ready",
+        readyTitle: "Ada is ready",
+    });
+    const show = scope.run(() =>
+        useStartShow(
+            () => given.value,
+            () => "chat",
+        ),
+    )!;
+
+    given.value = null;
+    await nextTick();
+
+    expect(show.shown.value?.title).toBe("Ada is getting ready");
+
+    vi.advanceTimersByTime(600);
+
+    expect(show.shown.value?.title).toBe("Ada is ready");
+});

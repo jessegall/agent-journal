@@ -12,6 +12,7 @@ return [
     'actions.label' => 'New task',
     'actions.move' => 'Move to…',
     'actions.remove_wait' => 'Stop waiting',
+    'actions.unblock' => 'Unblock',
 
     // ----------[ Addressed Record ]----------
 
@@ -102,9 +103,12 @@ return [
 
     // ----------[ Frontend ]----------
 
-    'frontend.model_levels.hint' => 'The simplest task for each model. An agent is asked first when a task is far simpler.',
-    'frontend.model_levels.level_of' => 'Level of :model',
+    'frontend.model_levels.from' => 'From',
+    'frontend.model_levels.hint' => 'The simplest and hardest task for each model. An agent is asked first when a task is simpler.',
+    'frontend.model_levels.level_of' => ':word level of :model',
+    'frontend.model_levels.range' => ':from up to :upTo',
     'frontend.model_levels.title' => 'Model levels',
+    'frontend.model_levels.up_to' => 'Up to',
     'frontend.words.from' => 'From :record',
     'frontend.words.task' => 'Task',
 
@@ -126,14 +130,14 @@ return [
     'landing.finished' => 'Recently done',
     'landing.line.blocked' => ':count blocked',
     'landing.line.open' => ':count open',
+    'landing.line.started' => ':count started',
     'landing.line.testing' => ':count testing',
-    'landing.line.working' => ':count working',
     'landing.needs_holder' => 'Needs an assignee',
     'landing.next' => 'Next',
     'landing.open' => 'Open',
+    'landing.started' => 'Started',
     'landing.task_line' => 'Task :number · :detail',
     'landing.waiting' => 'Needs you',
-    'landing.working' => 'In progress',
     'landing.write.label' => 'New task',
     'landing.write.line' => 'Add a title and success criteria',
 
@@ -209,6 +213,11 @@ return [
     // ----------[ Navigation ]----------
 
     'navigation.label' => 'Tasks',
+
+    // ----------[ Needs User ]----------
+
+    'needs_user.open' => 'Your turn',
+    'needs_user.testing' => 'Ready for you to check',
 
     // ----------[ Old Tasks ]----------
 
@@ -391,6 +400,8 @@ return [
 
     'waits.by_hand' => 'Starts by hand',
     'waits.no_agent' => 'No agent online',
+    'waits.stronger_model' => 'Needs a stronger model',
+    'waits.takes_no_new' => 'Takes no new tasks',
     'waits.agent.line' => 'Waits for :name',
     'waits.agent_done' => 'the agent is done',
     'waits.agent.over' => ':name is done',
@@ -405,4 +416,8 @@ return [
     'waits.task.over' => 'Task :number is done',
     'waits.time.line' => 'Waits until :time',
     'waits.time_came' => 'the time came',
+
+    // ----------[ Search ]----------
+
+    'search.task' => 'Task',
 ];

@@ -6,6 +6,7 @@ namespace Domain\Tasks\Support\Waits;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\UserActorType;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Shell\Contracts\ProcessReader;
 use App\Engine\Shell\Dto\ProcessObservation;
@@ -69,6 +70,15 @@ final readonly class ProcessWaitSource implements TaskWaitSource
         }
 
         return $targets;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function waitingForUser(): Option
+    {
+        return new None();
     }
 
     /**

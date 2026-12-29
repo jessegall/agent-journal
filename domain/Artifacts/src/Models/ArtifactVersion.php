@@ -8,10 +8,13 @@ use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\ChildModel;
 use App\Engine\Domains\ModelQuery;
+use App\Engine\Options\Some;
 use App\Engine\Pruning\Attributes\KeepsNewest;
 use App\Engine\Pruning\Contracts\Prunable;
+use Domain\Artifacts\Dto\ScreenPlan;
 use Domain\Artifacts\Models\Concerns\Api\ArtifactVersionRelationApi;
 use Domain\Artifacts\Resources\ArtifactVersionResource;
+use Domain\Artifacts\Support\ArtifactLimits;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -75,6 +78,49 @@ final class ArtifactVersion extends ChildModel implements Prunable
         return $version;
     }
 
+    // ----------[ Mutations ]----------
+
+    /**
+     * Gives the new version its screens, one made before taken over and the others waiting; true when they have to be
+     * asked for, as some wait and its actor had none waiting.
+     *
+     * @param  list<ScreenPlan>  $plans
+     * @param  string  $rules  the number of the writer as it is now
+     * @return bool
+     */
+    public function addScreens(array $plans, string $rules): bool
+    {
+        $wasPending = ArtifactScreen::query()->pendingFor($this->actor_id)->exists();
+        $sources = array_map(static fn (ScreenPlan $plan): string => $plan->sourceDigest, $plans);
+
+        $made = ArtifactScreen::query()->forArtifact($this->artifact_id)
+            ->madeFrom($sources, $rules)
+            ->limit(ArtifactLimits::SCREEN_LIMIT * 2)
+            ->get()
+            ->keyBy('source_digest');
+
+        $waits = false;
+
+        foreach ($plans as $plan) {
+            $screen = ArtifactScreen::create($this, $plan);
+            $same = $made->get($plan->sourceDigest);
+
+            if ($same === null) {
+                $waits = true;
+
+                continue;
+            }
+
+            $screen->copyOutcomeOf($same);
+
+            $this->keepFileOf($screen);
+        }
+
+        ArtifactScreen::supersede($this);
+
+        return $waits && ! $wasPending;
+    }
+
     // ----------[ Relations ]----------
 
     /**
@@ -104,6 +150,38 @@ final class ArtifactVersion extends ChildModel implements Prunable
     public function asResource(): ArtifactVersionResource
     {
         return ArtifactVersionResource::from($this);
+    }
+
+    /**
+     * The plans of the screens of the version, to make them again for another.
+     *
+     * @return list<ScreenPlan>
+     */
+    public function screenPlans(): array
+    {
+        return ArtifactScreen::query()->forVersion($this->id)->limit(ArtifactLimits::SCREEN_LIMIT)->get()
+            ->map(static fn (ArtifactScreen $screen): ScreenPlan => new ScreenPlan(
+                $screen->name,
+                $screen->title,
+                $screen->width,
+                $screen->height,
+                $screen->position,
+                $screen->source_digest,
+            ))
+            ->values()
+            ->all();
+    }
+
+    // ----------[ Internals ]----------
+
+    /**
+     * Keeps the finished file of a screen taken over for as long as the version is kept.
+     */
+    private function keepFileOf(ArtifactScreen $screen): void
+    {
+        foreach ($screen->file_digest as $digest) {
+            ArtifactFile::finished($this->actor_id, $digest, (int) $screen->file_size, new Some($this));
+        }
     }
 
     // ----------[ Scopes ]----------

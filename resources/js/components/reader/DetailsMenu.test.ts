@@ -58,10 +58,20 @@ async function choose(menu: string, place: string): Promise<void> {
 
 function fitsColumn(isRoomy: boolean): void {
     vi.spyOn(Element.prototype, "getClientRects").mockImplementation(function (this: Element) {
-        const isShown = this.closest(COLUMN) !== null ? isRoomy : !isRoomy || view.find(COLUMN).exists() === false;
+        const isInColumn = this.closest(COLUMN) !== null;
+        const isProbe = this.matches("[data-column-room]");
+        const isShown = isProbe || isInColumn ? isRoomy : !isRoomy || view.find(COLUMN).exists() === false;
 
         return (isShown ? [new DOMRect()] : []) as unknown as DOMRectList;
     });
+}
+
+async function placesIn(menu: string): Promise<[string, string | undefined][]> {
+    await view.get(`${menu} button`).trigger("click");
+
+    return view
+        .findAll(`${menu} [data-details-place]`)
+        .map((place) => [place.text(), place.attributes("aria-checked")]);
 }
 
 beforeEach(() => window.localStorage.clear());
@@ -74,12 +84,9 @@ afterEach(() => {
 describe("DetailsMenu", () => {
     it("starts beside the text, with the present place ticked in the column", async () => {
         open({});
+        fitsColumn(true);
 
-        await view.get(`${COLUMN} [data-details-menu] button`).trigger("click");
-
-        const places = view.findAll(`${COLUMN} [data-details-place]`);
-
-        expect(places.map((place) => [place.text(), place.attributes("aria-checked")])).toEqual([
+        expect(await placesIn(COLUMN)).toEqual([
             ["At the side", "true"],
             ["On top", "false"],
             ["Hidden", "false"],
@@ -98,8 +105,24 @@ describe("DetailsMenu", () => {
         expect(view.get(COLUMN).classes()).toEqual(expect.arrayContaining(["hidden", "@3xl:flex"]));
     });
 
+    it("offers no column without room for it, ticks what is shown and keeps what the viewer chose", async () => {
+        open({});
+        fitsColumn(false);
+
+        expect(await placesIn(HEADER_MENU)).toEqual([
+            ["On top", "true"],
+            ["Hidden", "false"],
+        ]);
+
+        await view.get(`${HEADER_MENU} [data-details-place="top"]`).trigger("click");
+
+        expect(view.find(COLUMN).exists()).toBe(true);
+        expect(window.localStorage.getItem(KEY)).not.toBe("top");
+    });
+
     it("stands on top at every width once the viewer wants it there", async () => {
         open({});
+        fitsColumn(true);
         await choose(COLUMN, "top");
 
         expect(view.find(COLUMN).exists()).toBe(false);
@@ -110,6 +133,7 @@ describe("DetailsMenu", () => {
 
     it("says the priority and the assignee on one line once hidden, and shows all of it on a phone", async () => {
         open({});
+        fitsColumn(true);
         await choose(COLUMN, "hidden");
 
         expect(view.find(COLUMN).exists()).toBe(false);
@@ -120,6 +144,7 @@ describe("DetailsMenu", () => {
 
     it("opens every record at the place this browser keeps, from the first drawing on", async () => {
         open({});
+        fitsColumn(true);
         await choose(COLUMN, "hidden");
         expect(window.localStorage.getItem(KEY)).toBe("hidden");
         view.unmount();
@@ -132,6 +157,7 @@ describe("DetailsMenu", () => {
 
     it("changes the place in every record of the page at once", async () => {
         open({ title: "On the page" }, { title: "In the panel" });
+        fitsColumn(true);
         await choose(COLUMN, "top");
 
         expect(view.findAll("[data-reader]")).toHaveLength(2);

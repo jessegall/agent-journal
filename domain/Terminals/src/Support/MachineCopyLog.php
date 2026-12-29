@@ -7,12 +7,13 @@ namespace Domain\Terminals\Support;
 use App\Engine\Options\Option;
 use Domain\Terminals\Data\CopyRemovalData;
 use Domain\Terminals\Data\CopyStateData;
-use Illuminate\Contracts\Cache\Repository;
+use Domain\Terminals\Data\CopyWishData;
 use Illuminate\Container\Attributes\Scoped;
+use Illuminate\Contracts\Cache\Repository;
 
 /**
- * Keeps what the copies of child agents on users' machines hold, as those machines sent lately, and which of them are
- * to be removed. The journal cannot reach such a machine: both ways go with the round of its terminals.
+ * Keeps what the copies of child agents on users' machines hold, which of them are to be removed and which somebody
+ * asked to remove before a look.
  */
 #[Scoped]
 final readonly class MachineCopyLog
@@ -31,6 +32,16 @@ final readonly class MachineCopyLog
      * How long a machine that is off has to remove a copy.
      */
     private const int REMOVAL_DAYS = 7;
+
+    /**
+     * How long a copy somebody asked to remove waits for a look.
+     */
+    private const int WISH_DAYS = 30;
+
+    /**
+     * The cache key of the branches a machine gets in its round of every minute.
+     */
+    private const string WANTED_KEY = 'machine-copy-wanted';
 
     /**
      * How long it is known that a copy is gone, so nobody waits for a look at it.
@@ -113,6 +124,56 @@ final readonly class MachineCopyLog
     }
 
     /**
+     * Notes that somebody asked to remove the copy, which is looked at first.
+     */
+    public function noteWish(string $branch, CopyWishData $wish): void
+    {
+        $this->cache->put(self::wishKeyOf($branch), $wish->toJson(), now()->addDays(self::WISH_DAYS));
+
+        $this->want($branch);
+    }
+
+    /**
+     * Who asked to remove the copy on the branch, and what may be lost; none when nobody did.
+     *
+     * @param  string  $branch
+     * @return Option<CopyWishData>
+     */
+    public function wishOf(string $branch): Option
+    {
+        return Option::fromValue($this->cache->get(self::wishKeyOf($branch)))->map(CopyWishData::from(?));
+    }
+
+    /**
+     * Forgets that somebody asked to remove the copy on the branch.
+     */
+    public function dropWish(string $branch): void
+    {
+        $this->cache->forget(self::wishKeyOf($branch));
+    }
+
+    /**
+     * The branches of the copies somebody asked to remove or that are to be removed, of every owner.
+     *
+     * @return list<string>
+     */
+    public function wantedBranches(): array
+    {
+        $noted = $this->cache->get(self::WANTED_KEY, []);
+
+        $wanted = array_values(array_filter(
+            $noted,
+            fn (string $branch): bool => $this->wishOf($branch)->isDefined() || $this->removalOf($branch)->isDefined(),
+        ));
+
+        if ($wanted !== $noted) {
+            $this->cache->put(self::WANTED_KEY, $wanted, now()->addDays(self::WISH_DAYS));
+        }
+
+        return $wanted;
+    }
+
+    /**
      * Notes that the copy is to be removed.
      */
     public function noteRemoval(CopyRemovalData $removal): void
@@ -120,6 +181,8 @@ final readonly class MachineCopyLog
         $key = self::removalKeyOf($removal->branch);
 
         $this->cache->put($key, $removal->toJson(), now()->addDays(self::REMOVAL_DAYS));
+
+        $this->want($removal->branch);
     }
 
     /**
@@ -163,6 +226,7 @@ final readonly class MachineCopyLog
         $this->cache->put(self::goneKeyOf($branch), true, now()->addDays(self::GONE_DAYS));
 
         $this->dropRemoval($branch);
+        $this->dropWish($branch);
     }
 
     /**
@@ -181,6 +245,24 @@ final readonly class MachineCopyLog
     public function isGone(string $branch): bool
     {
         return $this->cache->has(self::goneKeyOf($branch));
+    }
+
+    /**
+     * Notes that machines get the branch in their round of every minute.
+     */
+    private function want(string $branch): void
+    {
+        $wanted = array_values(array_unique([...$this->cache->get(self::WANTED_KEY, []), $branch]));
+
+        $this->cache->put(self::WANTED_KEY, $wanted, now()->addDays(self::WISH_DAYS));
+    }
+
+    /**
+     * The cache key of the wish to remove the copy on the branch.
+     */
+    private static function wishKeyOf(string $branch): string
+    {
+        return "machine-copy-wish:{$branch}";
     }
 
     /**

@@ -27,6 +27,7 @@ final class SystemLogEntryPageTest extends EngineTestCase
             ->where('panel.component.path', 'pages/settings/partials/SystemLogEntryPanel')
             ->where('panel.closeHref', route('settings.system-log'))
             ->where('systemLogEntry.entry.message', 'broken')
+            ->has('systemLogEntry.entry.loggedTimes', 1)
             ->where('systemLog.items.0.href', route('settings.system-log.show', $entryId))
             ->etc());
     }

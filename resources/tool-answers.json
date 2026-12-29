@@ -573,6 +573,12 @@
                 },
                 "createdAt": {
                     "type": "string"
+                },
+                "loggedTimes": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
                 }
             },
             "required": [
@@ -583,7 +589,8 @@
                 "fingerprint",
                 "timesLogged",
                 "lastLoggedAt",
-                "createdAt"
+                "createdAt",
+                "loggedTimes"
             ]
         },
         "tool_descriptions_read": {

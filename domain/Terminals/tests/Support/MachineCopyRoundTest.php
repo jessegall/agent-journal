@@ -5,14 +5,27 @@ declare(strict_types=1);
 namespace Domain\Terminals\Tests\Support;
 
 use App\Engine\Actors\Contracts\ActorNameReader;
+use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Drivers\CleanUp\AgentCleaner;
 use App\Engine\Drivers\CleanUp\Exceptions\CleanUpRefused;
 use App\Engine\Drivers\CleanUp\Reasons\CopyUnread;
 use App\Engine\Drivers\CleanUp\Reasons\LooseFileReason;
 use App\Engine\Drivers\CleanUp\Reasons\UnmergedCommitReason;
+use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
+use App\Http\Menus\ContextMenuRegistry;
+use App\Http\Menus\MenuRequest;
+use App\Mcp\JournalServer;
+use Domain\Core\Agents\Commands\CleanUpAgent\CleanUpAgentCommand;
 use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
+use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Core\Agents\Data\CleanUpAgentData;
 use Domain\Core\Agents\Data\DeleteAgentData;
+use Domain\Core\Agents\Events\AgentNoticeHeld;
+use Domain\Core\Agents\Http\Menus\StartedAgentMenu;
+use Domain\Core\Agents\Mcp\Tools\CleanUpAgentTool;
 use Domain\Core\Agents\Models\Agent;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Notifications\Models\Notification;
 use Domain\Terminals\Commands\DisconnectTerminalChat\DisconnectTerminalChatCommand;
 use Domain\Terminals\Data\CopyStateData;
 use Domain\Terminals\Models\TerminalChat;
@@ -20,7 +33,10 @@ use Domain\Terminals\Support\MachineCopyLog;
 use Domain\Terminals\Support\MachineCopyRound;
 use Domain\Terminals\Tests\Concerns\DispatchesLocalAgents;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
+use Laravel\Mcp\Server\Testing\TestResponse;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
@@ -33,6 +49,8 @@ final class MachineCopyRoundTest extends EngineTestCase
     private const string TOKEN = 'a-terminal-token';
 
     private const string HEAD = '0123456789abcdef0123456789abcdef01234567';
+
+    private TerminalChat|null $parent = null;
 
     public function test_a_machine_looks_at_the_copy_of_a_child_that_stopped_once_in_a_while(): void
     {
@@ -271,6 +289,153 @@ final class MachineCopyRoundTest extends EngineTestCase
         $this->assertEquals([new CopyUnread()], $this->statusFor($child));
     }
 
+    public function test_a_clean_up_of_a_copy_nobody_looked_at_is_noted_and_goes_without_a_second_call(): void
+    {
+        [$parent, $child] = $this->doneWriter();
+        $branch = $child->copy_branch->get();
+        $other = $this->doneWriter()[1]->copy_branch->get();
+
+        $this->cleanUpBy($parent, $child)->assertHasNoErrors()->assertSee(__('terminals.copies.wished'));
+
+        $this->assertSame([$branch], $this->minuteRound()['copiesToRead']);
+        $this->assertFalse($this->agentOf($child)->is_dismissed);
+
+        $this->sendState($branch);
+
+        $round = $this->minuteRound();
+
+        $this->assertSame([], $round['copiesToRead']);
+        $this->assertSame([$branch], array_column($round['copyRemovals'], 'branch'));
+        $this->assertNotSame($other, $branch);
+        $this->assertTrue($this->agentOf($child)->is_dismissed);
+
+        $this->send(['removedCopy' => $branch]);
+        $this->assertSame([], $this->minuteRound()['copyRemovals']);
+    }
+
+    public function test_a_copy_with_a_commit_merged_nowhere_stays_and_who_asked_hears_it_once(): void
+    {
+        [$parent, $child] = $this->doneWriter();
+        $branch = $child->copy_branch->get();
+
+        $this->cleanUpBy($parent, $child)->assertHasNoErrors();
+
+        $told = new Collection();
+
+        Event::listen(AgentNoticeHeld::class, $told->push(...));
+
+        $this->sendState($branch, commits: ['abc123 Own work']);
+        $this->sendState($branch, commits: ['abc123 Own work']);
+
+        $this->assertCount(1, $told);
+        $this->assertSame($parent->agent_actor_id, $told->sole()->actorId);
+        $this->assertStringContainsString('Own work', $told->sole()->text);
+        $this->assertSame([], $this->minuteRound()['copiesToRead']);
+        $this->assertSame([], $this->minuteRound()['copyRemovals']);
+        $this->assertFalse($this->agentOf($child)->is_dismissed);
+    }
+
+    public function test_a_user_who_asked_gets_a_notification_of_what_keeps_the_copy(): void
+    {
+        [, $child] = $this->doneWriter();
+        $userId = $child->owner_id;
+        $user = $this->app->make(ActorResolver::class)->actorOf($userId);
+        $request = new MenuRequest(StartedAgentMenu::KEY, $this->agentOf($child)->id, $user);
+        $items = $this->app->make(ContextMenuRegistry::class)->open($request)->get()->toArray()['groups'][0]['items'];
+        $menu = json_encode($items, JSON_THROW_ON_ERROR);
+
+        $this->assertStringContainsString('notice='.rawurlencode(__('terminals.copies.wished_notice')), $menu);
+
+        $this->asActor($userId, fn (): mixed => $this->dispatch($this->cleanUpOf($child)));
+        $this->sendState($child->copy_branch->get(), ['notes.txt']);
+
+        $notification = Notification::query()->latest('id')->firstOrFail();
+
+        $this->assertSame(__('terminals.copies.kept_title'), $notification->title);
+        $this->assertStringContainsString('notes.txt', $notification->text);
+    }
+
+    public function test_the_answer_says_when_the_machine_is_not_connected_and_the_wish_waits(): void
+    {
+        [$parent, $child] = $this->doneWriter();
+
+        $this->dispatch(new DisconnectTerminalChatCommand($parent->id));
+
+        $this->cleanUpBy($parent, $child)->assertHasNoErrors()->assertSee(__('terminals.copies.wished_away'));
+        $this->travel(2)->days();
+
+        $this->assertSame([$child->copy_branch->get()], $this->minuteRound()['copiesToRead']);
+    }
+
+    public function test_a_round_of_every_minute_asks_nothing_about_copies_while_nobody_waits(): void
+    {
+        [, $child] = $this->doneWriter();
+
+        $answer = $this->minuteRound();
+
+        $this->assertSame([], $answer['copiesToRead']);
+        $this->assertSame([], $answer['copyRemovals']);
+        $this->assertSame([], $this->app->make(MachineCopyLog::class)->wantedBranches());
+    }
+
+    /**
+     * The chat of a child agent with a copy that reported and whose program ended, behind that of its parent.
+     *
+     * @return array{TerminalChat, TerminalChat}
+     */
+    private function doneWriter(): array
+    {
+        $this->parent ??= $this->startedParent();
+        $assigned = $this->dispatchedBy($this->parent, ['read', 'write']);
+        $inboxes = $this->domain(InboxesApi::class);
+        $actorId = $this->domain(AgentsApi::class)->findById($assigned->agentId)->get()->actorId;
+        $chat = TerminalChat::query()->forAgent($actorId)->sole();
+
+        $this->asActor($actorId, static fn () => $inboxes->send($assigned->inboxId, 'The work is done.'));
+        $this->dispatch(new EndDriverRunCommand($chat->driver_run_id));
+
+        return [$this->parent, $chat->refresh()];
+    }
+
+    /**
+     * The agent of the chat.
+     */
+    private function agentOf(TerminalChat $chat): Agent
+    {
+        return Agent::query()->forActorId($chat->agent_actor_id)->sole();
+    }
+
+    /**
+     * The clean-up of the agent of the chat.
+     */
+    private function cleanUpOf(TerminalChat $chat): CleanUpAgentCommand
+    {
+        return new CleanUpAgentCommand($this->agentOf($chat)->id, CleanUpAgentData::new());
+    }
+
+    /**
+     * What the parent reads when it calls the clean-up of the child.
+     */
+    private function cleanUpBy(TerminalChat $parent, TerminalChat $child): TestResponse
+    {
+        $arguments = ['agent' => $this->agentOf($child)->id];
+
+        return $this->asActor(
+            $parent->agent_actor_id,
+            static fn (): TestResponse => JournalServer::tool(CleanUpAgentTool::class, $arguments),
+        );
+    }
+
+    /**
+     * What the journal answers to the round of every minute of a machine on which a command runs.
+     *
+     * @return array{copyRemovals: list<array<string, mixed>>, copiesToRead: list<string>}
+     */
+    private function minuteRound(): array
+    {
+        return $this->send(['running' => (string) Str::ulid()]);
+    }
+
     /**
      * Deletes the agent of the chat.
      */
@@ -282,7 +447,7 @@ final class MachineCopyRoundTest extends EngineTestCase
     /**
      * Checks what the Cleanup page notes above its list.
      */
-    private function assertCleanupNotes(?string $note): void
+    private function assertCleanupNotes(string|null $note): void
     {
         $this->flushHeaders();
 

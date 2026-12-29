@@ -38,6 +38,7 @@ const COLOURS: Record<IconStatus, string> = {
     loading: "",
     working: "text-tone-work",
     testing: "text-tone-work",
+    checking: "text-tone-work",
     done: "text-text-3",
     cancelled: "text-text-4",
     faint: "text-text-4 opacity-65",

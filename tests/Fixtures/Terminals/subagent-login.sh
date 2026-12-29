@@ -35,6 +35,7 @@ cp "$root/resources/terminal-drivers/claude/lib/claude-settings.sh" "$JOURNAL_BU
 cat > "$JOURNAL_BUNDLE/wait-for-work.sh" <<'MOCK'
 printf 'the work' > "$JOURNAL_DISPLAY_FOLDER/wake-line.next"
 mv "$JOURNAL_DISPLAY_FOLDER/wake-line.next" "$JOURNAL_DISPLAY_FOLDER/wake-line"
+printf '\n' 1<> "$JOURNAL_DISPLAY_FOLDER/wake"
 while [ ! -e "$SEEN.done" ]; do sleep 0.1; done
 : > "$2/disconnected"
 MOCK

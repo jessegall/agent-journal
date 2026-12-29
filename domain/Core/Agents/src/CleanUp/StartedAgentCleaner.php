@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\CleanUp;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\CleanUp\AgentCleaner;
 use App\Engine\Drivers\CleanUp\CleanUpStatus;
 use App\Engine\Drivers\CleanUp\Contracts\CleanUpReason;
@@ -17,8 +18,8 @@ use Domain\Core\Agents\CleanUp\Reasons\Kept;
 use Domain\Core\Agents\Dto\WorkProgress;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Support\WorkProgressReader;
-use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Container\Attributes\Scoped;
+use Illuminate\Database\Eloquent\Collection;
 
 /**
  * Cleans up after child agents: checks what holds for every driver, and leaves the rest to the driver.
@@ -47,7 +48,8 @@ final readonly class StartedAgentCleaner
     }
 
     /**
-     * Cleans up after the child agent and takes it out of the lists; its chat, tasks and records stay.
+     * Cleans up after the child agent and takes it out of the lists, once nothing keeps it; its chat, tasks and records
+     * stay.
      *
      * @param  Agent  $agent
      * @param  list<string>  $lostFiles
@@ -61,6 +63,29 @@ final readonly class StartedAgentCleaner
         $this->drivers->cleanUp($agent->actor_id, $lostFiles);
 
         $agent->dismiss($this->progressOf($agent));
+    }
+
+    /**
+     * Asks for a look at the child agent's copy when nothing else keeps it, and says whether it did.
+     *
+     * @param  Agent  $agent
+     * @param  Actor  $asker
+     * @param  list<string>  $lostFiles
+     * @return bool
+     */
+    public function askForLook(Agent $agent, Actor $asker, array $lostFiles = []): bool
+    {
+        if (! $this->statusFor($agent, $lostFiles)->awaitsOnlyALook()) {
+            return false;
+        }
+
+        foreach ($this->drivers->awaitedCopyOf($agent->actor_id) as $copy) {
+            $copy->askToRemove($asker->actorId(), $lostFiles);
+
+            return true;
+        }
+
+        return false;
     }
 
     /**

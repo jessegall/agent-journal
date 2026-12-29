@@ -6,12 +6,14 @@ namespace App\Engine\Search;
 
 use App\Engine\Actors\ActorUserReader;
 use App\Engine\Domains\Contracts\Journal;
+use App\Engine\Domains\JournalClass;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\Dto\OwnerFacts;
 use App\Engine\Records\RecordOwnerFilter;
+use App\Engine\Search\Attributes\FoundAs;
 use App\Engine\Search\Attributes\FoundFirst;
 use App\Engine\Search\Attributes\FoundLast;
 use App\Engine\Search\Attributes\Searchable;
@@ -245,10 +247,26 @@ final readonly class Search
                 $this->owners,
                 $model->hasAttribute(FoundFirst::class),
                 $model->hasAttribute(FoundLast::class),
+                self::foundAsOf($model),
             );
         }
 
         return $searches;
+    }
+
+    /**
+     * What the search shows the records of the model as; none for a model that does not say.
+     *
+     * @param  JournalClass<*>  $model
+     * @return Option<FoundAs>
+     */
+    private static function foundAsOf(JournalClass $model): Option
+    {
+        if (! $model->hasAttribute(FoundAs::class)) {
+            return new None();
+        }
+
+        return new Some($model->attribute(FoundAs::class));
     }
 
     /**

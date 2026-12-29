@@ -132,6 +132,20 @@ final readonly class LineWaits
     }
 
     /**
+     * Whether the line holds the process up because too little memory is free for it.
+     */
+    public function isShortOfMemory(LinePlace $place): bool
+    {
+        if ($place->status->isNot(ProcessStatus::Queued)) {
+            return false;
+        }
+
+        return $this->waitBeside($place)
+            ->filter(static fn (LineWait $wait): bool => $wait->shortage->cause->isNot(LineShortageCause::Processor))
+            ->isDefined();
+    }
+
+    /**
      * The wait of the command; none when it does not wait.
      *
      * @param  LinePlace  $place

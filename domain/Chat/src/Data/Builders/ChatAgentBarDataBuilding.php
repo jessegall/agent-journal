@@ -10,6 +10,7 @@ use App\Engine\Data\ValueBuilding;
 use App\Engine\Options\Option;
 use Domain\Chat\Data\AgentChangeData;
 use Domain\Chat\Data\ChatAgentBarData;
+use Domain\Chat\Data\ChatRunMomentData;
 use Domain\Chat\Data\ProjectLocationData;
 
 /**
@@ -164,6 +165,17 @@ final class ChatAgentBarDataBuilding extends ValueBuilding
     public function change(mixed $change): self
     {
         return $this->with('change', $change);
+    }
+
+    /**
+     * The builder with the moment set.
+     *
+     * @param  Option<ChatRunMomentData>|ChatRunMomentData  $moment
+     * @return self
+     */
+    public function moment(mixed $moment): self
+    {
+        return $this->with('moment', $moment);
     }
 
     /**

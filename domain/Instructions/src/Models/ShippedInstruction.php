@@ -113,7 +113,17 @@ final class ShippedInstruction extends RootModel implements ShippedRecord
         $this->assertUserChanges($actor);
 
         $this->rememberShipped();
+
+        $heading = (string) strtok(ltrim($this->body), "\n");
+
         $this->fillFromData($data);
+
+        $isTitled = str_starts_with($heading, Instruction::TITLE);
+
+        // The page shows the title line apart from the text, so a text written under it gets it back.
+        if ($isTitled && strtok(ltrim($this->body), "\n") !== $heading) {
+            $this->body = "{$heading}\n\n{$this->body}";
+        }
 
         $this->keepChange();
     }

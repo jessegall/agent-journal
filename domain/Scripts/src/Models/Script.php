@@ -15,9 +15,11 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\Attributes\ReloadSignal;
 use App\Engine\Records\RecordReference;
+use App\Engine\Search\Attributes\FoundAs;
 use App\Engine\Search\Attributes\Searchable;
 use App\Engine\Search\Contracts\SearchableRecord;
 use App\Engine\Search\SearchHit;
+use App\Enums\Icon;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
@@ -101,6 +103,7 @@ use Override;
 #[Table('scripts')]
 #[Searchable('name', 'source')]
 #[ReloadSignal(ScriptEvent::class)]
+#[FoundAs(Icon::Command, 'scripts.search.script')]
 #[Mentionable(['script'], ['name' => ColumnMatch::CloseText])]
 final class Script extends RootModel implements ActionableRecord, ListedRecord, ReadableRecord, SearchableRecord
 {

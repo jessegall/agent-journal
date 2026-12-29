@@ -221,6 +221,17 @@ final class EditorTextDataBuilding extends ValueBuilding
     }
 
     /**
+     * The builder with the is title fixed set.
+     *
+     * @param  bool  $isTitleFixed
+     * @return self
+     */
+    public function isTitleFixed(bool $isTitleFixed): self
+    {
+        return $this->with('isTitleFixed', $isTitleFixed);
+    }
+
+    /**
      * The EditorTextData of the values set; refused while a required value is missing.
      *
      * @return EditorTextData

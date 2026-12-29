@@ -113,7 +113,6 @@ final class ChangingRouteAccessTest extends EngineTestCase
             'POST projects/transfers',
             'POST projects/transfers/{transfer}/done',
             'POST projects/transfers/{transfer}/files',
-            'POST secret-values/{secret}',
             'POST shell-segments/line',
             'POST shell-segments/{segment}',
             'POST shell-segments/{segment}/output',

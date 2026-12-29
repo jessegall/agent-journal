@@ -130,12 +130,6 @@ Route::withoutMiddleware([
         ->middleware('cache.headers:no_store')
         ->name('machines.snapshots');
 
-    /**
-     * @deprecated Older terminal bundles keep using these addresses until their chats close.
-     */
-    Route::post('/hooks/journal/terminal-processes', [TakeTerminalProcessWorkController::class, 'legacy'])
-        ->defaults(PolledRoute::DEFAULT, PolledRoute::BY_TERMINAL);
-
     Route::post('/hooks/journal/terminal-subagents', TakeWaitingAgentsController::class)
         ->defaults(PolledRoute::DEFAULT, PolledRoute::BY_TERMINAL)
         ->name('terminals.subagents');

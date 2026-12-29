@@ -946,4 +946,8 @@ return [
     'unavailable_action.path' => 'Has a path the journal cannot fill in.',
     'unavailable_action.sign_in' => 'Needs a sign-in type the journal does not support.',
     'unavailable_action.too_large' => 'Takes too many values.',
+
+    // ----------[ Search ]----------
+
+    'search.account' => 'Connection',
 ];

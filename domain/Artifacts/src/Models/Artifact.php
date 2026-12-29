@@ -24,6 +24,7 @@ use Domain\Artifacts\Events\ArtifactDeleted;
 use Domain\Artifacts\Events\ArtifactEvent;
 use Domain\Artifacts\Events\ArtifactPublished;
 use Domain\Artifacts\Events\ArtifactRenamed;
+use Domain\Artifacts\Events\ArtifactScreensMade;
 use Domain\Artifacts\Models\Concerns\Api\ArtifactRelationApi;
 use Domain\Artifacts\Resources\ArtifactResource;
 use Domain\Artifacts\Support\ArtifactViewerFilter;
@@ -155,6 +156,14 @@ final class Artifact extends RootModel implements PrivateRecord
     public function announceVersion(): void
     {
         $this->raise(new ArtifactPublished($this->id, $this->number, $this->actor_id, $this->version));
+    }
+
+    /**
+     * Raises that the screens of a version are all made or given up.
+     */
+    public function announceScreens(ArtifactVersion $version): void
+    {
+        $this->raise(new ArtifactScreensMade($this->id, $this->number, $this->actor_id, $version->actor_id, $version->id));
     }
 
     /**

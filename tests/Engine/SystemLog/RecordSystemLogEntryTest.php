@@ -28,7 +28,34 @@ final class RecordSystemLogEntryTest extends EngineTestCase
 
         $this->assertSame(2, $entry->times_logged);
         $this->assertSame('{"try":2}', $entry->data->get());
+        $this->assertCount(2, $entry->logged_times);
         $this->assertRaised(SystemLogEntryRecorded::class);
+    }
+
+    public function test_messages_that_differ_in_ids_and_numbers_are_one_entry_with_the_newest_times_first(): void
+    {
+        $this->freezeSecond();
+        $this->record('Container 3f2a9c1d77b0 of run 01maxrhhb4d8tw6jxh4fbyshz0 stopped after 12 seconds');
+        $first = now()->toIso8601String();
+
+        $this->travel(1)->minutes();
+        $this->record('Container 9b07e4a2c5f1 of run 01maxrhhb26r8ghyqgjryyxt5a stopped after 3 seconds');
+
+        $entry = SystemLogEntry::query()->sole();
+
+        $this->assertSame([now()->toIso8601String(), $first], $entry->logged_times);
+    }
+
+    public function test_only_the_newest_times_of_an_entry_are_kept(): void
+    {
+        foreach (range(0, SystemLogEntry::TIMES_KEPT) as $ignored) {
+            $this->record('refused');
+        }
+
+        $entry = SystemLogEntry::query()->sole();
+
+        $this->assertSame(SystemLogEntry::TIMES_KEPT + 1, $entry->times_logged);
+        $this->assertCount(SystemLogEntry::TIMES_KEPT, $entry->logged_times);
     }
 
     /**

@@ -16,6 +16,16 @@ final readonly class TaskWaitSources
     public function __construct(private Journal $journal) {}
 
     /**
+     * The sources of the domains that are on.
+     *
+     * @return list<TaskWaitSource>
+     */
+    public function all(): array
+    {
+        return $this->journal->extensions()->implementing(TaskWaitSource::class)->make();
+    }
+
+    /**
      * The source of the type; none when no domain that is on brings it.
      *
      * @param  string  $type
@@ -23,10 +33,8 @@ final readonly class TaskWaitSources
      */
     public function of(string $type): Option
     {
-        $sources = $this->journal->extensions()->implementing(TaskWaitSource::class)->make();
-
         return Option::fromValue(array_find(
-            $sources,
+            $this->all(),
             static fn (TaskWaitSource $source): bool => $source->type() === $type,
         ));
     }

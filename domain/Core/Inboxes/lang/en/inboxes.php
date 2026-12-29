@@ -134,4 +134,9 @@ return [
     // ----------[ Title ]----------
 
     'title' => 'Inboxes',
+
+    // ----------[ Search ]----------
+
+    'search.chat' => 'Chat',
+    'search.message' => 'Message',
 ];

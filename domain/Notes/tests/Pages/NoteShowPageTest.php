@@ -25,6 +25,7 @@ final class NoteShowPageTest extends EngineTestCase
 
         $this->get("/notes/{$note->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('selectedKey', $note->id)
+            ->where('title', 'Test server')
             ->where('reader.title', 'Test server')
             ->where('reader.meta', __('notes.reader.meta', ['number' => $note->number]))
             ->where('reader.bodyHtml', str_contains(?, '<code>'))

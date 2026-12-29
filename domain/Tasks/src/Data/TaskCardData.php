@@ -69,7 +69,7 @@ final class TaskCardData extends RecordCardData
 
         return $card
             ->withValue(RecordCardValueData::text($task->status->label()))
-            ->withIconStatus($task->status->iconStatus());
+            ->withIconStatus($task->iconStatus());
     }
 
     /**

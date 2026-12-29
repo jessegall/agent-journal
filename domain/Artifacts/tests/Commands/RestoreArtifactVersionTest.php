@@ -34,13 +34,24 @@ final class RestoreArtifactVersionTest extends EngineTestCase
         $agent = $this->agentActor();
         $id = $this->artifactOf($agent)->id;
 
-        $this->publish($agent, $id, 0, [['path' => 'screens/home.html', 'text' => 'first']]);
-        $this->publish($agent, $id, 1, [['path' => 'screens/home.html', 'text' => 'second']]);
+        $this->publish($agent, $id, 0, [
+            $this->index('home'),
+            [
+                'path' => 'screens/home.html',
+                'text' => 'first',
+            ],
+        ]);
+
+        $this->publish($agent, $id, 1, [[
+            'path' => 'screens/home.html',
+            'text' => 'second',
+        ]]);
 
         $this->asActor($agent, fn () => $this->dispatch(new RestoreArtifactVersionCommand($id, 1, 2)));
 
         $this->assertSame(3, Artifact::query()->findOrFail($id)->version);
         $this->assertSame($this->contentsOf($id, 1), $this->contentsOf($id, 3));
-        $this->assertSame(2, $this->filesOnDisk());
+        $this->assertSame(3, $this->filesOnDisk());
+        $this->assertCount(2, $this->containers);
     }
 }

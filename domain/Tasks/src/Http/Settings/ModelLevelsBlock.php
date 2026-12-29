@@ -7,8 +7,8 @@ namespace Domain\Tasks\Http\Settings;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Data\PageComponentData;
 use App\Engine\Drivers\Accounts\AccountFilters;
-use App\Engine\Drivers\Accounts\Contracts\AccountsApi;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
+use App\Engine\Drivers\Accounts\Contracts\AccountsApi;
 use App\Engine\Drivers\Accounts\Events\AccountEvent;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Contracts\DriverModel;
@@ -18,13 +18,14 @@ use App\Engine\Options\Some;
 use App\Engine\Settings\Contracts\Settings;
 use App\Engine\Settings\Events\SettingEvent;
 use App\Http\Pages\Contracts\DomainSettingsBlock;
+use Domain\Tasks\Data\ModelLevelData;
 use Domain\Tasks\Data\ModelLevelDriverData;
 use Domain\Tasks\Data\ModelLevelsData;
 use Domain\Tasks\Enums\TaskComplexity;
 use Override;
 
 /**
- * The level of each model a task may go to, for the drivers somebody is signed in to, above the settings of tasks.
+ * The level and the reach of each model a task may go to, for the drivers somebody is signed in to, above the settings of tasks.
  */
 final readonly class ModelLevelsBlock implements DomainSettingsBlock
 {
@@ -95,11 +96,18 @@ final readonly class ModelLevelsBlock implements DomainSettingsBlock
      */
     private function driverOf(AccountProvider $provider): ModelLevelDriverData
     {
-        $declarations = array_map(
-            static fn (DriverModel $model) => $model->levelSetting(),
-            $provider->models()->leveled(),
-        );
+        $levels = array_map($this->levelOf(...), $provider->models()->leveled());
 
-        return new ModelLevelDriverData($provider->label(), $provider->mark(), $this->settings->of($declarations));
+        return new ModelLevelDriverData($provider->label(), $provider->mark(), $levels);
+    }
+
+    /**
+     * The two settings of the model, as they stand.
+     */
+    private function levelOf(DriverModel $model): ModelLevelData
+    {
+        [$from, $upTo] = $this->settings->of([$model->levelSetting(), $model->reachSetting()]);
+
+        return new ModelLevelData($from, $upTo);
     }
 }

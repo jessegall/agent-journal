@@ -44,7 +44,8 @@ final readonly class ShowChatTabStanding implements NewestDisplay
                 return;
             }
 
-            $standing = $this->tabs->standingOf($inboxId, $members['actors']);
+            $agentActorIds = array_values(array_diff($members['actors'], $members['users']));
+            $standing = $this->tabs->standingOf($inboxId, $agentActorIds);
 
             $this->events->dispatch(new ChatTabStandingShown($members['users'], $inboxId, $standing));
         }

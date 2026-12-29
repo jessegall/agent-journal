@@ -382,4 +382,13 @@ return [
     'update_failure.unreached' => 'Journal unreachable',
     'update_failure.unstarted' => 'Agent did not start',
     'update_failure.unwritten' => 'Files not saved',
+
+    // ----------[ Copies ]----------
+
+    'copies.kept' => ':name\'s copy stays: :reasons',
+    'copies.kept_title' => 'A copy stays',
+    'copies.wished' => 'Its copy goes once its machine looked at it, within minutes. You hear only if something keeps it.',
+    'copies.wished_away' => 'Its machine is not connected. The copy goes once it looked at it; you hear only if something keeps it.',
+    'copies.wished_away_notice' => 'Waiting for machine',
+    'copies.wished_notice' => 'Cleaning up',
 ];

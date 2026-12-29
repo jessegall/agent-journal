@@ -10,8 +10,10 @@ use Domain\Tasks\Enums\TaskPlace;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Jobs\HandOutNextTask;
 use Domain\Tasks\Jobs\SettleFreeAgent;
+use Domain\Tasks\Support\NextTaskReader;
 use Domain\Tasks\Tests\Support\SeedsOnlineAgents;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
@@ -28,6 +30,7 @@ final class HandOutNextTaskTest extends EngineTestCase
     {
         $this->holdHandOuts();
         $this->actor();
+        $this->shareOneAccount();
         $first = $this->onlineAgent();
         $this->fillWithTasks([$first], 5, 1000);
         $few = $this->queriesOfTurnEnd($first);
@@ -37,6 +40,59 @@ final class HandOutNextTaskTest extends EngineTestCase
         $many = $this->queriesOfTurnEnd($agents[0]);
 
         $this->assertSame($few, $many);
+    }
+
+    public function test_a_strong_agent_leaves_an_easy_task_to_a_cheaper_one_with_nothing_to_do(): void
+    {
+        $this->holdHandOuts();
+        $this->actor();
+        $strong = $this->onlineAgent('gpt-6.3-astra');
+        $cheap = $this->onlineAgent('gpt-6-luna');
+        $taskId = $this->unassignedTask(complexity: 1)->id;
+
+        $this->assertTrue($this->app->make(NextTaskReader::class)->openTaskOf($strong->actorId())->isEmpty());
+
+        $this->handOutNextTo($strong);
+
+        $this->assertTrue($this->taskNow($taskId)->isHeldBy($cheap));
+    }
+
+    public function test_a_strong_agent_takes_the_easy_task_when_nobody_cheaper_has_nothing_to_do(): void
+    {
+        $this->holdHandOuts();
+        $this->actor();
+        $strong = $this->onlineAgent('gpt-6.3-astra');
+        $cheap = $this->onlineAgent('gpt-6-luna');
+        $first = $this->unassignedTask(complexity: 1)->id;
+        $this->handOutNextTo($cheap);
+        $second = $this->unassignedTask(complexity: 1)->id;
+
+        $this->handOutNextTo($strong);
+
+        $this->assertTrue($this->taskNow($first)->isHeldBy($cheap));
+        $this->assertTrue($this->taskNow($second)->isHeldBy($strong));
+    }
+
+    public function test_an_agent_that_gets_nothing_wakes_the_cheaper_one_once(): void
+    {
+        $this->holdHandOuts();
+        $this->actor();
+        $strong = $this->onlineAgent('gpt-6.3-astra');
+        $this->onlineAgent('gpt-6-luna');
+        $this->unassignedTask(complexity: 1);
+        Queue::fake([HandOutNextTask::class]);
+
+        $this->handOutNextTo($strong);
+
+        Queue::assertPushed(HandOutNextTask::class, 1);
+    }
+
+    /**
+     * Hands the agent its next task as the queue does.
+     */
+    private function handOutNextTo(Actor $agent): void
+    {
+        $this->app->call([new HandOutNextTask($agent->actorId()), 'handle']);
     }
 
     /**

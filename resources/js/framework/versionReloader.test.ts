@@ -1,13 +1,14 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-type Listener = (event: { detail: { versionChange: boolean } }) => void;
+type Visit = { url: URL; async: boolean; prefetch: boolean };
+type Listener = (event: { detail: { url?: URL; versionChange?: boolean; visit?: Visit } }) => void;
 
-const listeners = vi.hoisted(() => [] as Listener[]);
+const listeners = vi.hoisted(() => new Map<string, Listener>());
 const reload = vi.fn();
 
 vi.mock("@inertiajs/vue3", () => ({
-    router: { on: (_name: string, listener: Listener) => listeners.push(listener) },
+    router: { on: (name: string, listener: Listener) => listeners.set(name, listener) },
 }));
 
 const { versionReloader } = await import("./versionReloader");
@@ -16,8 +17,16 @@ const { useRouterMiddleware } = await import("./routerMiddleware");
 versionReloader.watchTyping();
 useRouterMiddleware([versionReloader]);
 
-function answerFromNewVersion(): void {
-    listeners.forEach((listener) => listener({ detail: { versionChange: true } }));
+function answerFromNewVersion(url = new URL(window.location.href)): void {
+    listeners.get("location")?.({ detail: { url, versionChange: true } });
+}
+
+function startVisit(address: string, async: boolean, prefetch = false): URL {
+    const url = new URL(address, window.location.href);
+
+    listeners.get("before")?.({ detail: { visit: { url, async, prefetch } } });
+
+    return url;
 }
 
 function typeInField(text: string): HTMLInputElement {
@@ -48,7 +57,30 @@ describe("version reloader", () => {
     });
 
     it("leaves a visit to another address to Inertia", () => {
-        listeners.forEach((listener) => listener({ detail: { versionChange: false } }));
+        listeners.get("location")?.({ detail: { url: new URL(window.location.href), versionChange: false } });
+
+        expect(reload).not.toHaveBeenCalled();
+    });
+
+    it("leaves the open page alone when a visit to another address finds another version", () => {
+        answerFromNewVersion(new URL("/elsewhere", window.location.href));
+        vi.advanceTimersByTime(10_000);
+
+        expect(reload).not.toHaveBeenCalled();
+    });
+
+    it("loads the open page anew when the search palette's background read finds another version", () => {
+        startVisit("?search=checkout&page=2", true);
+        answerFromNewVersion(new URL("?page=2&search=checkout", window.location.href));
+
+        expect(reload).toHaveBeenCalledOnce();
+    });
+
+    it("leaves a pressed link to Inertia, also one that was prefetched or read in the background before", () => {
+        startVisit("/artifacts/1", true);
+        startVisit("/artifacts/1", true, true);
+        answerFromNewVersion(startVisit("/artifacts/1", false));
+        vi.advanceTimersByTime(10_000);
 
         expect(reload).not.toHaveBeenCalled();
     });

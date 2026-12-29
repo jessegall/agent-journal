@@ -45,4 +45,20 @@ final class SettingRefused extends DomainRefusal
             'type' => $type,
         ]), 'value');
     }
+
+    /**
+     * Refuses a number lower than the setting it may not go below.
+     */
+    public static function below(int $least): self
+    {
+        return new self('setting.below', __('core.engine.settings.refused.below', ['least' => $least]), 'value');
+    }
+
+    /**
+     * Refuses a number higher than the setting it may not go above.
+     */
+    public static function above(int $most): self
+    {
+        return new self('setting.above', __('core.engine.settings.refused.above', ['most' => $most]), 'value');
+    }
 }

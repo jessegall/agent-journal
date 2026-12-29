@@ -14,8 +14,7 @@ use App\Engine\Sessions\Events\HookCalled;
 use Domain\Chat\Broadcasts\ChatAgentUsageShown;
 use Domain\Chat\Support\ChatAgentUsageReader;
 use Domain\Chat\Support\ChatViewerReader;
-use Domain\Core\Agents\AgentFilters;
-use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Chat\Support\KnownAgents;
 use Domain\Core\Agents\InboxSubject;
 use Illuminate\Contracts\Events\Dispatcher;
 use Override;
@@ -29,7 +28,7 @@ final readonly class ShowAgentUsage implements NewestDisplay
 {
     public function __construct(
         private ChatViewerReader $viewers,
-        private AgentsApi $agents,
+        private KnownAgents $agents,
         private ChatAgentUsageReader $usage,
         private Dispatcher $events,
     ) {}
@@ -50,7 +49,7 @@ final readonly class ShowAgentUsage implements NewestDisplay
                 continue;
             }
 
-            foreach ($this->agents->findMany(AgentFilters::forActors($event->actorId)) as $agent) {
+            foreach ($this->agents->among([$event->actorId]) as $agent) {
                 $usage = $this->usage->usageOf($agent, self::reportedPercentOf($event));
 
                 $this->events->dispatch(new ChatAgentUsageShown($viewerIds, $event->subject, $usage));

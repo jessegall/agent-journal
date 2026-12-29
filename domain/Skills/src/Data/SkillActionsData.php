@@ -67,7 +67,7 @@ final class SkillActionsData extends RecordActionsData
     /**
      * The commands of the shipped parts of a skill.
      */
-    private static function shippedCommands(): ShippedCommands
+    public static function shippedCommands(): ShippedCommands
     {
         return new ShippedCommands(
             ResetSkillCommand::class,

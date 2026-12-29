@@ -52,12 +52,17 @@ export class VersionReloader implements RouterMiddleware {
 
     private isPlanned = false;
 
+    private readonly backgroundAddresses = new Set<string>();
+
     private lastTypedAt = 0;
 
     private readonly typedFields = new Set<HTMLElement>();
 
     handlers(): RouterHandlers {
-        return { location: ({ versionChange }) => this.noteLocation(versionChange) };
+        return {
+            before: ({ visit }) => this.noteVisit(visit),
+            location: ({ url, versionChange }) => this.noteLocation(url, versionChange),
+        };
     }
 
     /**
@@ -87,11 +92,30 @@ export class VersionReloader implements RouterMiddleware {
         this.lastTypedAt = Date.now();
     }
 
-    private noteLocation(isVersionChange: boolean): void {
-        if (!isVersionChange || this.isPlanned) return;
+    /**
+     * Notes which addresses are read in the background: nothing loads those anew when they find another version.
+     */
+    private noteVisit({ url, async, prefetch }: { url: URL; async: boolean; prefetch: boolean }): void {
+        if (prefetch) return;
+
+        if (async) this.backgroundAddresses.add(addressOf(url));
+        else this.backgroundAddresses.delete(addressOf(url));
+    }
+
+    /**
+     * A pressed link to another address loads it anew by itself; the open page is loaded again for everything else.
+     */
+    private noteLocation(url: URL, isVersionChange: boolean): void {
+        if (!isVersionChange || this.isPlanned || this.isLeftToInertia(url)) return;
 
         this.isPlanned = true;
         this.reloadOnceNothingIsLost();
+    }
+
+    private isLeftToInertia(url: URL): boolean {
+        const address = addressOf(url);
+
+        return address !== addressOf(new URL(window.location.href)) && !this.backgroundAddresses.has(address);
     }
 
     private reloadOnceNothingIsLost(): void {
@@ -121,6 +145,17 @@ export class VersionReloader implements RouterMiddleware {
 
         return document.querySelector<HTMLElement>(UNSAVED)?.dataset.unsaved ?? null;
     }
+}
+
+/**
+ * The path and query of the address, the query in one order, as the server may give it back in another.
+ */
+function addressOf(url: URL): string {
+    const query = new URLSearchParams(url.search);
+
+    query.sort();
+
+    return `${url.pathname}?${query}`;
 }
 
 /**

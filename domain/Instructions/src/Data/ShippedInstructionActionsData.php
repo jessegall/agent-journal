@@ -21,13 +21,21 @@ final class ShippedInstructionActionsData extends RecordActionsData
      */
     public static function fromShippedInstruction(ShippedInstruction $instruction): self
     {
-        $commands = new ShippedCommands(
+        $commands = self::shippedCommands();
+
+        return self::of([])->withShippedActions($instruction, $instruction->id, $commands, self::partLabels());
+    }
+
+    /**
+     * The commands of the shipped text of an instruction.
+     */
+    public static function shippedCommands(): ShippedCommands
+    {
+        return new ShippedCommands(
             ResetShippedInstructionCommand::class,
             KeepShippedInstructionTextCommand::class,
             TakeBackShippedInstructionResetCommand::class,
         );
-
-        return self::of([])->withShippedActions($instruction, $instruction->id, $commands, self::partLabels());
     }
 
     /**

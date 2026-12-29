@@ -23,6 +23,11 @@ enum ArtifactFileType: string
     case Font = 'font';
 
     /**
+     * A finished still screen, which the journal writes and no publish can name.
+     */
+    case Finished = 'finished';
+
+    /**
      * The folder whose files are pictures, which an artifact does not take.
      */
     public const string PICTURES = 'pictures/';
@@ -58,6 +63,7 @@ enum ArtifactFileType: string
             self::Part => '/\Aparts\/[A-Za-z0-9][A-Za-z0-9_-]{0,99}\.html\z/',
             self::Data => '/\Adata\/[A-Za-z0-9][A-Za-z0-9._-]{0,99}\z/',
             self::Font => '/\Afonts\/[A-Za-z0-9][A-Za-z0-9_-]{0,99}\.woff2\z/',
+            self::Finished => '/(?!)/',
         };
     }
 }

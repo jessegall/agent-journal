@@ -79,13 +79,28 @@ final class ProcessItemData extends JournalData
             $process->command,
             $observation->waitReason->getOrElse(__('core.process.no_output')),
             $observation->lane->map(static fn (ProcessLane $lane): string => $lane->label()),
-            $observation->memory->map(ProcessMemoryData::ofMemory(...)),
+            self::memoryOf($observation),
             $facts,
             $state,
             self::iconStatusOf($observation),
             ! $isPending,
             $stop,
         );
+    }
+
+    /**
+     * The memory of the process, marked short while the line holds the process up for it.
+     *
+     * @param  ProcessObservation  $observation
+     * @return Option<ProcessMemoryData>
+     */
+    private static function memoryOf(ProcessObservation $observation): Option
+    {
+        if ($observation->isShortOfMemory) {
+            return $observation->memory->map(ProcessMemoryData::ofShortage(...));
+        }
+
+        return $observation->memory->map(ProcessMemoryData::ofMemory(...));
     }
 
     /**

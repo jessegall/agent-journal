@@ -24,6 +24,7 @@ give() {
     while [ -e "$JOURNAL_DISPLAY_FOLDER/wake-line" ] || [ "$(grep -c . "$2/done")" != "$3" ]; do sleep 0.1; done
     printf '%s' "$1" > "$JOURNAL_DISPLAY_FOLDER/wake-line.next"
     mv "$JOURNAL_DISPLAY_FOLDER/wake-line.next" "$JOURNAL_DISPLAY_FOLDER/wake-line"
+    printf '\n' 1<> "$JOURNAL_DISPLAY_FOLDER/wake"
 }
 [ "$3" != "$JOURNAL_PROJECT_ROOT" ] || : > "$2/waiter-in-project"
 : > "$2/done"

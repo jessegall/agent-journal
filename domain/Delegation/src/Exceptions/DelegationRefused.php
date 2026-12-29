@@ -12,14 +12,6 @@ use App\Engine\Bus\Exceptions\DomainRefusal;
 final class DelegationRefused extends DomainRefusal
 {
     /**
-     * The journal has no provider that starts agents on a named machine.
-     */
-    public static function machinesUnavailable(): self
-    {
-        return new self('machines_unavailable', __('delegation.refused.machines_unavailable'), 'machine');
-    }
-
-    /**
      * An image requires a server rather than a connected machine.
      */
     public static function machineHasNoImages(): self

@@ -7,6 +7,7 @@ namespace App\Http\Middleware;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Http\Support\WalledRoute;
 use Closure;
 use Illuminate\Cache\MemoizedStore;
 use Illuminate\Cache\Repository;
@@ -76,11 +77,22 @@ final class StartSession extends Middleware\StartSession
     }
 
     /**
-     * Whether a page that is open makes the request, and only to read.
+     * Keeps the address of a walled answer, such as a frame, from being one to go back to.
+     */
+    #[Override]
+    protected function storeCurrentUrl(Request $request, $session)
+    {
+        if (! WalledRoute::isReached($request)) {
+            parent::storeCurrentUrl($request, $session);
+        }
+    }
+
+    /**
+     * Whether a page that is open, or a frame on one, makes the request, and only to read.
      */
     private function isPageRead(Request $request): bool
     {
-        return $request->isMethodSafe() && $request->ajax();
+        return $request->isMethodSafe() && ($request->ajax() || WalledRoute::isReached($request));
     }
 
     /**
@@ -157,7 +169,7 @@ final class StartSession extends Middleware\StartSession
      */
     private function showsFlashed(Request $request): bool
     {
-        if ($request->prefetch() || RecordActorSign::isAutomatic($request)) {
+        if ($request->prefetch() || RecordActorSign::isAutomatic($request) || WalledRoute::isReached($request)) {
             return false;
         }
 

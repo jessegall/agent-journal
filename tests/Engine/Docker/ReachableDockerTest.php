@@ -73,7 +73,7 @@ final class ReachableDockerTest extends EngineTestCase
         $this->assertSame([], $this->warnings);
     }
 
-    public function test_one_that_should_be_there_gets_one_line_each_time_it_is_lost_and_is_used_once_back(): void
+    public function test_one_that_should_be_there_gets_one_line_once_it_stays_lost_and_is_used_once_back(): void
     {
         $socket = storage_path('framework/testing/docker.sock');
         File::ensureDirectoryExists(dirname($socket));
@@ -84,13 +84,19 @@ final class ReachableDockerTest extends EngineTestCase
         $list = $this->app->make(DockerService::class)->containers(...);
 
         $this->assertSame([], $reachable->listed($list));
+        $this->assertSame([], $this->warnings);
+
+        $this->travel(1)->minutes();
         $this->assertSame([], $reachable->listed($list));
+        $reachable->listed($list);
         $this->assertCount(1, $this->warnings);
 
         $this->isUp = true;
         $this->assertCount(1, $reachable->listed($list));
 
         $this->isUp = false;
+        $reachable->listed($list);
+        $this->travel(1)->minutes();
         $reachable->listed($list);
         $this->assertCount(2, $this->warnings);
 

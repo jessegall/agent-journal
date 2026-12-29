@@ -37,7 +37,6 @@ final class FrontDoorTest extends EngineTestCase
         '/machines/connect',
         '/machines/next',
         '/projects/docker',
-        '/secret-values/*',
         '/setup',
         '/setup/code',
         '/setup/email',
@@ -63,6 +62,29 @@ final class FrontDoorTest extends EngineTestCase
         $limit = '/^\ttimeouts \{\s*read_timeout [1-9]\d*s [1-9]\d*\s*\}/m';
 
         $this->assertMatchesRegularExpression($limit, self::blockOf('(visitors)', $settings));
+    }
+
+    #[TestWith([self::CUSTOM_SERVER, ':54707', '/^\s*respond 404$/m'])]
+    #[TestWith([self::CUSTOM_SERVER, ':54701', '/^\s*respond @other 404$/m'])]
+    #[TestWith([self::CUSTOM_SERVER, ':54716', '/^\s*respond @other 404$/m'])]
+    #[TestWith([self::CLUSTER, ':54707', '/^\s*respond 404$/m'])]
+    #[TestWith([self::CLUSTER, ':54700', '/^\s*respond 404$/m'])]
+    #[TestWith([self::MACHINES, 'https://:54719', '/^\s*respond 404$/m'])]
+    public function test_no_other_door_leads_to_the_screens_of_artifacts(
+        string $file,
+        string $port,
+        string $refusal,
+    ): void {
+        $door = self::blockOf($port, File::get(base_path($file)));
+
+        preg_match_all('/^\s*(?:@\w+ (?:not )?)?path (.+)$/m', $door, $named);
+
+        $this->assertNotEmpty($named[1]);
+        $this->assertMatchesRegularExpression($refusal, $door);
+
+        foreach ($named[1] as $paths) {
+            $this->assertFalse(Str::is(explode(' ', $paths), '/artifact-screens/01screen'), $paths);
+        }
     }
 
     #[TestWith([self::CUSTOM_SERVER])]

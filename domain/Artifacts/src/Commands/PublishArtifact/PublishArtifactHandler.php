@@ -8,20 +8,32 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use Domain\Artifacts\Data\NextVersionData;
+use Domain\Artifacts\Jobs\MakeStillScreens;
 use Domain\Artifacts\Models\Artifact;
 use Domain\Artifacts\Models\ArtifactFile;
 use Domain\Artifacts\Support\ArtifactVersionFiles;
 use Domain\Artifacts\Support\ArtifactVersionWriter;
+use Domain\Artifacts\Support\StillRules;
+use Generator;
 
 #[Handles(PublishArtifactCommand::class)]
 final readonly class PublishArtifactHandler extends CommandHandler
 {
-    public function __construct(private ArtifactVersionWriter $versions, private ArtifactVersionFiles $files) {}
+    public function __construct(
+        private ArtifactVersionWriter $versions,
+        private ArtifactVersionFiles $files,
+        private StillRules $rules,
+    ) {}
 
     /**
      * Makes the next version from the files of the one it is based on and those of the command.
+     *
+     * @param  PublishArtifactCommand  $command
+     * @param  Artifact  $artifact
+     * @param  Actor  $actor
+     * @return Generator<int, MakeStillScreens, mixed, Artifact>
      */
-    public function handle(PublishArtifactCommand $command, Artifact $artifact, Actor $actor): Artifact
+    public function handle(PublishArtifactCommand $command, Artifact $artifact, Actor $actor): Generator
     {
         $base = $artifact->filesAt($command->basedOn)->all();
         $next = new NextVersionData($command->basedOn, $command->change);
@@ -32,6 +44,10 @@ final readonly class PublishArtifactHandler extends CommandHandler
         ArtifactFile::carry($carried, $version, $attached);
 
         $artifact->announceVersion();
+
+        if ($version->addScreens($command->screens, $this->rules->number())) {
+            yield new MakeStillScreens($version->actor_id);
+        }
 
         return $artifact;
     }

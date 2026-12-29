@@ -30,37 +30,4 @@ TakeTerminalProcessWorkController.post = (options?: RouteQueryOptions): RouteDef
     method: 'post',
 })
 
-/**
-* @see \Domain\Terminals\Http\Controllers\TakeTerminalProcessWorkController::legacy
-* @route '/hooks/journal/terminal-processes'
-*/
-export const legacy = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: legacy.url(options),
-    method: 'post',
-})
-
-legacy.definition = {
-    methods: ["post"],
-    url: '/hooks/journal/terminal-processes',
-} satisfies RouteDefinition<["post"]>
-
-/**
-* @see \Domain\Terminals\Http\Controllers\TakeTerminalProcessWorkController::legacy
-* @route '/hooks/journal/terminal-processes'
-*/
-legacy.url = (options?: RouteQueryOptions) => {
-    return legacy.definition.url + queryParams(options)
-}
-
-/**
-* @see \Domain\Terminals\Http\Controllers\TakeTerminalProcessWorkController::legacy
-* @route '/hooks/journal/terminal-processes'
-*/
-legacy.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: legacy.url(options),
-    method: 'post',
-})
-
-TakeTerminalProcessWorkController.legacy = legacy
-
 export default TakeTerminalProcessWorkController

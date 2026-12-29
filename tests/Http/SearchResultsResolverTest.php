@@ -4,7 +4,16 @@ declare(strict_types=1);
 
 namespace Tests\Http;
 
+use App\Engine\Domains\Contracts\Journal;
+use App\Engine\Domains\JournalClass;
+use App\Engine\Search\Attributes\FoundAs;
+use App\Engine\Search\Attributes\Searchable;
+use App\Enums\Icon;
 use App\Http\AppContext\Resolvers\SearchResultsResolver;
+use Domain\Core\Inboxes\Commands\CreateInbox\CreateInboxCommand;
+use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
+use Domain\Core\Inboxes\Data\CreateInboxData;
+use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Instructions\Commands\CreateUserInstruction\CreateUserInstructionCommand;
 use Domain\Instructions\Data\CreateUserInstructionData;
 use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
@@ -61,6 +70,37 @@ final class SearchResultsResolverTest extends EngineTestCase
                     return $lines['#1 Close the socket first'] === null
                         && $lines['#1 Which socket?'] === QuestionStatus::Open->label();
                 })));
+    }
+
+    public function test_each_result_says_what_it_is_and_a_chat_found_by_its_message_says_message(): void
+    {
+        $actorId = $this->actor()->actorId();
+
+        $task = $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Cobalt task', brief: '')));
+        $room = $this->dispatch(new CreateInboxCommand(CreateInboxData::new('Cobalt room'), [$actorId]));
+        $team = $this->dispatch(new CreateInboxCommand(CreateInboxData::new('Team'), [$actorId]));
+        $this->dispatch(new CreateMessageCommand($team->id, CreateMessageData::new('Cobalt update.')));
+
+        $this->get('/tasks?search=cobalt')->assertInertia(fn (AssertableInertia $page) => $page
+            ->reloadOnly('searchResults', fn (AssertableInertia $reload) => $reload
+                ->where('searchResults', static function (Collection $results) use ($task, $room, $team): bool {
+                    $sorts = $results->pluck('sort', 'key');
+                    $icons = $results->pluck('icon', 'key');
+
+                    return $sorts["task:{$task->id}"] === __('tasks.search.task')
+                        && $icons["task:{$task->id}"] === Icon::Todos->value
+                        && $sorts["inbox:{$room->id}"] === __('inboxes.search.chat')
+                        && $sorts["inbox:{$team->id}"] === __('inboxes.search.message');
+                })));
+    }
+
+    public function test_every_record_a_search_finds_says_what_it_is(): void
+    {
+        $searched = $this->app->make(Journal::class)->models()->withAttribute(Searchable::class)->all();
+        $silent = array_filter($searched, static fn (JournalClass $model): bool => ! $model->hasAttribute(FoundAs::class));
+
+        $this->assertNotEmpty($searched);
+        $this->assertSame([], array_column($silent, 'name'));
     }
 
     public function test_no_words_find_nothing(): void

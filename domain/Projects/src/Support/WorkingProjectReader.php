@@ -9,15 +9,18 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Contracts\DriverRunContract;
+use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Contracts\OpenRunReader;
+use App\Engine\Sessions\DriverRunFilters;
 use App\Engine\States\Contracts\CurrentWalk;
 use Closure;
 use Domain\Projects\Contracts;
 use Domain\Projects\Contracts\WorkingProjectSource;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectCheckout;
-use Override;
 use Illuminate\Container\Attributes\Scoped;
+use Illuminate\Support\Str;
+use Override;
 
 /**
  * Finds the project an agent works in now.
@@ -29,6 +32,7 @@ final readonly class WorkingProjectReader implements Contracts\WorkingProjectRea
         private Journal $journal,
         private OpenRunReader $runs,
         private CurrentWalk $walk,
+        private DriverRunStore $store,
     ) {}
 
     /**
@@ -38,6 +42,26 @@ final readonly class WorkingProjectReader implements Contracts\WorkingProjectRea
     public function projectOf(string $actorId): Option
     {
         return $this->walk->remember("working-project:{$actorId}", fn (): Option => $this->readProjectOf($actorId));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function projectsOf(array $actorIds): array
+    {
+        $found = [];
+        $sources = $this->journal->extensions()->implementing(WorkingProjectSource::class)->make();
+
+        foreach ($sources as $source) {
+            $left = self::leftOf($actorIds, $found);
+            $found += $left === [] ? [] : $source->projectIdsOf($left);
+        }
+
+        $found += $this->projectsOfRunsOf(self::leftOf($actorIds, $found));
+        $found += self::linkedProjectsOf(self::leftOf($actorIds, $found));
+
+        return self::holdingIdsOf($found);
     }
 
     /**
@@ -92,6 +116,100 @@ final readonly class WorkingProjectReader implements Contracts\WorkingProjectRea
         return $this->elsewhere(static fn (WorkingProjectSource $source): Option => $source->projectIdOfRun($run))
             ->orElse(self::checkoutProjectOf($run))
             ->flatMap(self::holdingIdOf(...));
+    }
+
+    /**
+     * Those of the actors nothing was found for yet.
+     *
+     * @param  list<string>  $actorIds
+     * @param  array<string, string>  $found
+     * @return list<string>
+     */
+    private static function leftOf(array $actorIds, array $found): array
+    {
+        return array_values(array_diff($actorIds, array_keys($found)));
+    }
+
+    /**
+     * The project of the folder each agent's run has open, by its actor.
+     *
+     * @param  list<string>  $actorIds
+     * @return array<string, string>
+     */
+    private function projectsOfRunsOf(array $actorIds): array
+    {
+        if ($actorIds === []) {
+            return [];
+        }
+
+        $filters = DriverRunFilters::byActors($actorIds)->open()->withMachineRun();
+        $runs = $this->store->findMany($filters)->unique('actorId');
+        $checkouts = ProjectCheckout::query()->forRuns($runs->values()->all())->get()->keyBy('id');
+        $projects = [];
+
+        foreach ($runs as $run) {
+            foreach ($run->folderKey as $folderKey) {
+                $checkout = $checkouts->get(Str::before($folderKey, ProjectCheckout::GENERATION_MARK));
+
+                if ($checkout !== null) {
+                    $projects[$run->actorId] = $checkout->project_id;
+                }
+            }
+        }
+
+        return $projects;
+    }
+
+    /**
+     * The project of the linked folder each agent may work in, by its actor.
+     *
+     * @param  list<string>  $actorIds
+     * @return array<string, string>
+     */
+    private static function linkedProjectsOf(array $actorIds): array
+    {
+        if ($actorIds === []) {
+            return [];
+        }
+
+        $projects = Project::query()->withFolderAgents($actorIds)->newestNumberFirst()->with('folderAgents')->get();
+        $linked = [];
+
+        foreach ($projects as $project) {
+            foreach ($project->folderAgents->whereIn('actor_id', $actorIds) as $agent) {
+                $linked[$agent->actor_id] ??= $project->id;
+            }
+        }
+
+        return $linked;
+    }
+
+    /**
+     * Each project in place of the one that holds its folder; an agent of a project that is gone is left out.
+     *
+     * @param  array<string, string>  $projectIds  by the agent's actor id
+     * @return array<string, string>
+     */
+    private static function holdingIdsOf(array $projectIds): array
+    {
+        if ($projectIds === []) {
+            return [];
+        }
+
+        $projects = Project::query()->with('joinedProject')->findMany(array_values(array_unique($projectIds)))
+            ->keyBy('id');
+
+        $holding = [];
+
+        foreach ($projectIds as $actorId => $projectId) {
+            $project = $projects->get($projectId);
+
+            if ($project !== null) {
+                $holding[$actorId] = $project->holdingProject()->id;
+            }
+        }
+
+        return $holding;
     }
 
     /**

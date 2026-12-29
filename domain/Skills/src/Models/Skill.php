@@ -25,10 +25,12 @@ use App\Engine\Domains\RootModel;
 use App\Engine\Domains\ShippedText;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Records\Attributes\ReloadSignal;
+use App\Engine\Search\Attributes\FoundAs;
 use App\Engine\Search\Attributes\Searchable;
 use App\Engine\Search\Contracts\SearchableRecord;
 use App\Engine\Search\SearchHit;
 use App\Engine\States\Contracts\KnownFrameReader;
+use App\Enums\Icon;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
@@ -137,6 +139,7 @@ use Symfony\Component\Yaml\Yaml;
 #[Table('skills')]
 #[SequenceNumber('number')]
 #[ReloadSignal(SkillEvent::class)]
+#[FoundAs(Icon::Book, 'skills.search.skill')]
 #[Searchable('name', 'description', 'body')]
 #[TextColumns('name', 'body', 'description')]
 #[Mentionable(['skill'], [

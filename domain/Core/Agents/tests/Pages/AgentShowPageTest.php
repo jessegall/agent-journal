@@ -77,7 +77,10 @@ final class AgentShowPageTest extends EngineTestCase
             ->where('reader.meta', __('agents.from_agent.with_meta', ['number' => $agent->number]))
             ->where('reader.title', 'Ada')
             ->where('reader.icon', 'agents')
-            ->has('reader.settings', 2)
+            ->has('reader.settings', 3)
+            ->where('reader.settings.2.isSwitch', true)
+            ->where('reader.settings.2.title', __('agents.reader.takes_tasks'))
+            ->where('reader.settings.2.choices.0.isCurrent', true)
             ->where('reader.settings.0.title', __('agents.reader_model'))
             ->where(
                 'reader.settings.0.choices',

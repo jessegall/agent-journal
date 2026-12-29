@@ -327,6 +327,46 @@ developer.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/appearance'
+*/
+export const appearance = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: appearance.url(options),
+    method: 'get',
+})
+
+appearance.definition = {
+    methods: ["get","head"],
+    url: '/settings/appearance',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/appearance'
+*/
+appearance.url = (options?: RouteQueryOptions) => {
+    return appearance.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/appearance'
+*/
+appearance.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: appearance.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/appearance'
+*/
+appearance.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: appearance.url(options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/settings/services'
 */
 export const services = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -588,6 +628,7 @@ const settings = {
     processes: Object.assign(processes, processes4c5c32),
     requestLog: Object.assign(requestLog, requestLog127614),
     developer: Object.assign(developer, developer),
+    appearance: Object.assign(appearance, appearance),
     services: Object.assign(services, services11ad26),
     resources: Object.assign(resources, resources),
     health: Object.assign(health, healthC4695b),

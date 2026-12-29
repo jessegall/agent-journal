@@ -112,4 +112,8 @@ return [
     // ----------[ Parts ]----------
 
     'parts.text' => 'Text',
+
+    // ----------[ Search ]----------
+
+    'search.skill' => 'Skill',
 ];

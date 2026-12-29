@@ -1,4 +1,4 @@
-import { RecordReaderData, PagePanelData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, PageActionData, ListDetailData, BreadcrumbData, PageComponentData, ListPageItemData, CreationFormData, Icon, IconStatus, MenuReferenceData, DriverMarkData, MenuData, ReaderFieldData, ReaderSettingData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, BadgeData, ReaderTitleExtensionData, DomainSwitchData, SettingGroupData, SectionLinkGroupData, SettingSearchSectionData } from '../core';
+import { RecordReaderData, PagePanelData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, PageActionData, ListDetailData, BreadcrumbData, ShippedPartData, PageComponentData, ListPageItemData, CreationFormData, Icon, IconStatus, MenuReferenceData, DriverMarkData, MenuData, ReaderFieldData, ReaderSettingData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, BadgeData, ReaderTitleExtensionData, DomainSwitchData, SettingGroupData, SectionLinkGroupData, SettingSearchSectionData } from '../core';
 import { ProfilePageData } from '../profiles';
 import { ChatAgentBarData, ChatAgentTurnData, AgentStartsData, ChatEntryListData, ChatEntryChangesData, MissedReplyData, StartedAgentStateData, ChatAgentActivityData, ChatAgentTextData, ChatDockData, DockItemData, ChatAgentMenuData, ChatAgentUsageData, ChatConnectionData, ChatConversationData, ChatStartData } from '../chat';
 export type ActorPayload = {
@@ -221,6 +221,7 @@ type: string,
 export type ProfileScriptsPage = {
 scripts: ProfileScriptsPanelData,
 reader: RecordReaderData,
+originals?: ShippedPartData[],
 tabs: {
 label: string,
 href: string,

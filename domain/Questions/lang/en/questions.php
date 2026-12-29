@@ -123,6 +123,11 @@ return [
 
     // ----------[ Task Wait ]----------
 
+    'task_wait.answer' => 'Answer',
     'task_wait.line' => 'Waits for your answer',
     'task_wait.over' => 'Question :number is answered',
+
+    // ----------[ Search ]----------
+
+    'search.question' => 'Question',
 ];

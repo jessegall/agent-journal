@@ -4,17 +4,22 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Data;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Enums\Icon;
-use App\Http\Data\ReaderSettingData;
-use App\Http\Data\RecordReaderData;
-use Domain\Tasks\Enums\TaskStatus;
-use Domain\Tasks\Http\TaskSettings;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\PageActionData;
 use App\Http\Data\ReaderLineData;
+use App\Http\Data\ReaderNoticeData;
+use App\Http\Data\ReaderSettingData;
+use App\Http\Data\ReaderStateData;
+use App\Http\Data\RecordReaderData;
 use Domain\Tasks\Commands\RemoveTaskWait\RemoveTaskWaitCommand;
+use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
 use Domain\Tasks\Dto\TaskWaitLine;
+use Domain\Tasks\Enums\TaskStatus;
+use Domain\Tasks\Http\TaskSettings;
 use Domain\Tasks\Models\Task;
 
 /**
@@ -28,13 +33,18 @@ final class TaskReaderData extends RecordReaderData
      */
     public static function fromTask(Task $task): RecordReaderData
     {
-        $reader = self::ofStatus($task->title, Icon::Todos, $task->status->iconStatus(), self::metaOf($task))
+        $reader = self::ofStatus($task->title, Icon::Todos, $task->iconStatus(), self::metaOf($task))
+            ->withState(ReaderStateData::of($task->status->label(), $task->status->tone()))
             ->withMarkdownBodyWhenSet($task->brief)
             ->withBodyTitle(__('tasks.reader.brief'))
             ->withFoldedBody()
             ->withLeadingSectionWhenSet(self::outcomeLabel($task), $task->outcome)
             ->withSectionWhenSet(__('tasks.reader.waits'), self::waitsOf($task))
             ->withSettings(self::settingsOf($task));
+
+        foreach (self::needOf($task) as $notice) {
+            $reader = $reader->withNotice($notice);
+        }
 
         foreach ($task->decidedPriority() as $decided) {
             $reader = $reader->withPills([TaskSettings::pillOf($decided)]);
@@ -49,6 +59,71 @@ final class TaskReaderData extends RecordReaderData
         }
 
         return $reader;
+    }
+
+    /**
+     * Why the task needs a user, with the button that solves it; none for one that needs nobody.
+     *
+     * @param  Task  $task
+     * @return Option<ReaderNoticeData>
+     */
+    private static function needOf(Task $task): Option
+    {
+        if (! $task->needsUser()) {
+            return new None();
+        }
+
+        foreach ($task->waitLines() as $wait) {
+            foreach ($wait->userStep as $step) {
+                $action = $wait->address->map(static fn (string $address): PageActionData => PageActionData::visit(
+                    $step->action,
+                    $address,
+                ));
+
+                return new Some(self::needNotice($step->about, $action));
+            }
+        }
+
+        return new Some(match (true) {
+            $task->status->is(TaskStatus::Blocked) => self::needNotice(
+                $task->blocked_reason->getOrElse($task->status->label()),
+                new Some(self::unblockOf($task)),
+            ),
+            $task->status->is(TaskStatus::Testing) => self::needNotice(__('tasks.needs_user.testing')),
+            default => self::needNotice(__('tasks.needs_user.open')),
+        });
+    }
+
+    /**
+     * The notice at the top of a task that needs a user.
+     *
+     * @param  string  $text
+     * @param  Option<PageActionData>  $action
+     * @return ReaderNoticeData
+     */
+    private static function needNotice(string $text, Option $action = new None()): ReaderNoticeData
+    {
+        $notice = [
+            'isDanger' => false,
+            'title' => __('tasks.landing.waiting'),
+            'text' => $text,
+        ];
+
+        foreach ($action as $offered) {
+            $notice['action'] = $offered;
+        }
+
+        return ReaderNoticeData::from($notice);
+    }
+
+    /**
+     * The button that opens a blocked task again.
+     */
+    private static function unblockOf(Task $task): PageActionData
+    {
+        $address = ReaderActionAddress::of(UpdateTaskCommand::class, $task->id, ['status' => TaskStatus::Open]);
+
+        return PageActionData::post(__('tasks.actions.unblock'), $address);
     }
 
     /**

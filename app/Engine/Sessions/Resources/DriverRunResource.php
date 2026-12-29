@@ -11,6 +11,7 @@ use App\Engine\Domains\Exceptions\RelationNotSelected;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Data\DriverImageData;
 use App\Engine\Drivers\Enums\RunLifetime;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Sessions\Dto\RunOrigin;
@@ -72,6 +73,7 @@ final class DriverRunResource extends JournalResource implements DriverRunContra
      * @param  Option<Collection<int, DriverRunHookCallResource>>  $refusedStops
      * @param  bool  $isActivityRead
      * @param  Option<Carbon>  $newestCallAt
+     * @param  Option<int>  $newestCallNumber
      */
     public function __construct(
         public readonly string $id,
@@ -117,6 +119,7 @@ final class DriverRunResource extends JournalResource implements DriverRunContra
         public readonly Option $refusedStops,
         public readonly bool $isActivityRead,
         public readonly Option $newestCallAt,
+        public readonly Option $newestCallNumber = new None(),
     ) {}
 
     /**

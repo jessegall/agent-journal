@@ -10,6 +10,7 @@ use App\Engine\Bus\Contracts\CommandBus;
 use Domain\Artifacts\Commands\PublishArtifact\PublishArtifactCommand;
 use Domain\Artifacts\Data\PublishArtifactData;
 use Domain\Artifacts\Models\Artifact;
+use Domain\Artifacts\Models\ArtifactFile;
 use Domain\Artifacts\Resources\ArtifactResource;
 use Illuminate\Contracts\Auth\Access\Gate;
 
@@ -23,6 +24,7 @@ final readonly class ArtifactPublisher
         private CommandBus $commands,
         private CurrentActor $current,
         private Gate $gate,
+        private ScreenPlanner $planner,
     ) {}
 
     /**
@@ -35,7 +37,18 @@ final readonly class ArtifactPublisher
         $this->gate->forUser($actor)->authorize(Authorize::Update, $artifact);
 
         $files = $this->staging->stage($artifact, $actor, $data->basedOn, $data->files);
-        $command = new PublishArtifactCommand($artifact->id, $data->basedOn, $files, $data->removed, $data->change);
+
+        $base = $artifact->filesAt($data->basedOn)->map(static fn (ArtifactFile $file): string => $file->digest)->all();
+        $resource = $artifact->asResource();
+
+        $command = new PublishArtifactCommand(
+            $artifact->id,
+            $data->basedOn,
+            $files,
+            $data->removed,
+            $data->change,
+            $this->planner->plan($resource, $base, $files, $data->removed),
+        );
 
         return $this->commands->dispatch($command);
     }

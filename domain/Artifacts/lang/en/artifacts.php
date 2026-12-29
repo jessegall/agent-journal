@@ -8,6 +8,18 @@ return [
     'domain.description' => 'Designs and reports your agents make, to look at in your journal.',
     'domain.title' => 'Artifacts',
 
+    // ----------[ Page ]----------
+
+    'page.gone' => 'No longer here',
+    'page.made_by' => 'Made by :name · Version :version',
+
+    // ----------[ Screen ]----------
+
+    'screen.getting_ready' => 'Getting ready',
+    'screen.not_shown' => 'Not shown',
+    'screen.refused' => 'Not available',
+    'screen.reload' => 'Reload the page to see this screen',
+
     // ----------[ Refused ]----------
 
     'refused.call_too_large' => 'One call takes :limit bytes of text. Publish the files in more than one call.',
@@ -16,6 +28,11 @@ return [
     'refused.file_missing' => 'The version has no file :path.',
     'refused.file_too_large' => ':path is larger than the :limit bytes a file may hold. It was stopped after :written bytes.',
     'refused.font' => ':path is not a WOFF2 font. Fonts go in as WOFF2 only.',
+    'refused.index' => 'artifact.json names no screen. Give it rows with screens, each with a name, a title and a size.',
+    'refused.report_screens' => 'A report has one screen.',
+    'refused.screen_missing' => 'artifact.json names the screen :screen, and screens/:screen.html is not there.',
+    'refused.screen_size' => 'The size of :screen is not one. Take desktop, laptop, phone, report or two numbers.',
+    'refused.screen_twice' => 'artifact.json names the screen :screen twice.',
     'refused.name' => ':path is no name of an artifact. Use artifact.json, style.css, screens/, parts/, data/ or fonts/.',
     'refused.old_words' => 'The old words stand :count times in :path, and must stand there exactly once.',
     'refused.one_content' => ':path takes exactly one of text, edits and upload.',

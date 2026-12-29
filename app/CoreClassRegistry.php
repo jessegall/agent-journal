@@ -50,6 +50,7 @@ use App\Engine\Health\Gauges\QueueGauge;
 use App\Engine\Health\Gauges\SecondJournalGauge;
 use App\Engine\Health\Gauges\ServiceMemoryGauge;
 use App\Engine\Health\Gauges\SetAsideHookGauge;
+use App\Engine\Health\Gauges\StoppedServiceGauge;
 use App\Engine\Health\Gauges\TerminalHookGauge;
 use App\Engine\Health\Gauges\TerminalRequestGauge;
 use App\Engine\Health\HealthMeter;
@@ -170,6 +171,7 @@ use App\Http\Pages\Login\AppCodeChallengePage;
 use App\Http\Pages\Login\BackupCodeChallengePage;
 use App\Http\Pages\Login\LoginPage;
 use App\Http\Pages\PageObject;
+use App\Http\Pages\Settings\AppearanceSettingsPage;
 use App\Http\Pages\Settings\DeveloperSettingsPage;
 use App\Http\Pages\Settings\DomainSettingsPage;
 use App\Http\Pages\Settings\HealthMeasurePage;
@@ -311,6 +313,7 @@ final class CoreClassRegistry
         ProcessorGauge::class,
         DatabaseSizeGauge::class,
         SecondJournalGauge::class,
+        StoppedServiceGauge::class,
         ServiceMemoryGauge::class,
         PageGauge::class,
         AgentStepGauge::class,
@@ -481,6 +484,7 @@ final class CoreClassRegistry
         RequestLogSettingsPage::class,
         RequestLogEntryPage::class,
         DeveloperSettingsPage::class,
+        AppearanceSettingsPage::class,
         UsersPage::class,
         JoinPage::class,
         ServicesSettingsPage::class,

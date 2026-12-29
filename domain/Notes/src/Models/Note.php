@@ -18,9 +18,11 @@ use App\Engine\Records\Attributes\ListedByOwner;
 use App\Engine\Records\Attributes\ReloadSignal;
 use App\Engine\Records\Concerns\TransfersToActor;
 use App\Engine\Records\Contracts\TransferableRecord;
+use App\Engine\Search\Attributes\FoundAs;
 use App\Engine\Search\Attributes\Searchable;
 use App\Engine\Search\Contracts\SearchableRecord;
 use App\Engine\Search\SearchHit;
+use App\Enums\Icon;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
@@ -86,6 +88,7 @@ use Override;
 #[ListedByOwner]
 #[Table('notes')]
 #[SequenceNumber('number')]
+#[FoundAs(Icon::Note, 'notes.search.note')]
 #[Searchable('title', 'text')]
 #[ReloadSignal(NoteEvent::class)]
 #[TakesTags('notes.index', 'notes.title', 'notes.landing.count')]

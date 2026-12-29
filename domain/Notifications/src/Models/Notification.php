@@ -13,10 +13,12 @@ use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\RootModel;
 use App\Engine\Records\Attributes\ReloadSignal;
+use App\Engine\Search\Attributes\FoundAs;
 use App\Engine\Search\Attributes\Searchable;
 use App\Engine\Search\Contracts\PrivateRecord;
 use App\Engine\Search\Contracts\SearchableRecord;
 use App\Engine\Search\SearchHit;
+use App\Enums\Icon;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
@@ -73,6 +75,7 @@ use Override;
  */
 #[Table('notifications')]
 #[SequenceNumber('number')]
+#[FoundAs(Icon::Bell, 'notifications.search.notification')]
 #[Searchable('title', 'text')]
 #[ReloadSignal(NotificationEvent::class)]
 final class Notification extends RootModel implements

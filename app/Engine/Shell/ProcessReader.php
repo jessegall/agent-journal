@@ -6,7 +6,6 @@ namespace App\Engine\Shell;
 
 use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Options\Option;
-use App\Engine\Records\Exceptions\RecordMissing;
 use App\Engine\Shell\Dto\LinePlace;
 use App\Engine\Shell\Dto\ProcessObservation;
 use App\Engine\Shell\Dto\ProcessProgress;
@@ -32,6 +31,11 @@ final readonly class ProcessReader implements Contracts\ProcessReader
 
     private const int LINES_LIMIT = 200;
 
+    /**
+     * What stands for the journal among the machines that run processes.
+     */
+    private const string OF_THE_JOURNAL = 'journal';
+
     public function __construct(
         private ActorNameReader $names,
         private ProcessMachineResolver $machines,
@@ -47,22 +51,20 @@ final readonly class ProcessReader implements Contracts\ProcessReader
      * {@inheritDoc}
      */
     #[Override]
-    public function read(string $processId, int $linesLimit): ProcessObservation
+    public function progressOf(ProcessResource $process): ProcessObservation
     {
-        $process = Process::query()->withOutputEnd()->withReference($processId)->option();
+        $found = Process::query()->withoutOutput()->whereKey($process->id)->firstOrFail();
 
-        return $this->observationOf($process->getOrThrow(RecordMissing::of(Process::class)), $linesLimit);
+        return $this->seenAs($found, $process);
     }
 
     /**
      * {@inheritDoc}
      */
     #[Override]
-    public function progressOf(ProcessResource $process): ProcessObservation
+    public function progressOfRecord(Process $process): ProcessObservation
     {
-        $found = Process::query()->withoutOutput()->whereKey($process->id)->firstOrFail();
-
-        return $this->seenAs($found, $process);
+        return $this->seenAs($process, $process->asResource());
     }
 
     /**
@@ -91,14 +93,11 @@ final readonly class ProcessReader implements Contracts\ProcessReader
     #[Override]
     public function endsOf(array $processIds): array
     {
-        $processes = Process::query()->withOutputEnd()->withMachineRuns()->findMany($processIds);
-        $ends = [];
+        $processes = Process::query()->withOutputEnd()->withMachineRuns()->findMany($processIds)->toBase();
+        $resources = $processes->keyBy('id')->map($this->withOutput(...));
+        $seen = $this->seenTogether($processes, $resources);
 
-        foreach ($processes as $process) {
-            $ends[] = $this->observationWithOutput($process)->withOutputEnd();
-        }
-
-        return $ends;
+        return array_map(static fn (ProcessObservation $observation): ProcessObservation => $observation->withOutputEnd(), $seen);
     }
 
     /**
@@ -156,6 +155,15 @@ final readonly class ProcessReader implements Contracts\ProcessReader
      * {@inheritDoc}
      */
     #[Override]
+    public function pendingOfAgents(): array
+    {
+        return Process::query()->inRuns()->pendingInBackground()->oldest('id')->get()->map->asResource()->values()->all();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function startedInBackgroundOf(string $actorId): array
     {
         return Process::query()->forActor($actorId)->inRuns()->pendingInBackground()->get()
@@ -171,19 +179,21 @@ final readonly class ProcessReader implements Contracts\ProcessReader
         return Process::query()
             ->inBackgroundOf($subject)
             ->withOutputEnd()
+            ->withMachineRuns()
             ->newestFirst()
             ->limit(self::PROCESSES_LIMIT)
             ->get()
-            ->map($this->observationOf(...))
-            ->map(static fn (ProcessObservation $observation): ProcessResource => $observation->process)
+            ->toBase()
+            ->map($this->shownEndOf(...))
             ->values()
             ->all();
     }
 
     /**
-     * The process as it stands now, with the last lines it printed.
+     * {@inheritDoc}
      */
-    private function observationOf(Process $process, int $linesLimit = self::LINES_LIMIT): ProcessObservation
+    #[Override]
+    public function observationOf(Process $process, int $linesLimit = self::LINES_LIMIT): ProcessObservation
     {
         return $this->observationWithOutput($process)->withOutputEnd()->withLastLines($linesLimit);
     }
@@ -197,31 +207,84 @@ final readonly class ProcessReader implements Contracts\ProcessReader
     }
 
     /**
-     * The process in this form, with its place in the line, what runs before it, the name of who stopped it and how far
-     * its output says it is.
+     * The process in this form, with all that is seen of it.
      */
     private function seenAs(Process $process, ProcessResource $resource): ProcessObservation
     {
-        $queuePosition = $process->queuePosition();
-        $slotHolders = $queuePosition === 0 ? [] : $this->slots->holders($process->execution_host);
-        $shortSlots = $this->queue->shortSlotHolderIds($process->execution_host);
-        $stopperName = $process->stopper_actor_id->map($this->names->nameOrGone(...));
-        $memories = $this->memory->memoriesOf(new Collection([$process]));
+        $resources = new Collection([$process->id => $resource]);
 
-        $place = LinePlace::of($process);
+        return $this->seenTogether(new Collection([$process]), $resources)[0];
+    }
 
-        return new ProcessObservation(
-            $this->withoutSequences($resource),
-            $process->tool_call_id,
-            $queuePosition,
-            $slotHolders,
-            $stopperName,
-            $this->waits->reasonFor($place),
-            $process->origin(),
-            $this->progressOfOutput($resource),
-            $process->laneBeside($shortSlots),
-            Option::fromArraysValue($memories, $process->id),
-        );
+    /**
+     * The processes in these forms, each with its place in the line, what runs before it, the name of who stopped it and
+     * how far its output says it is. What several of them share is read once.
+     *
+     * @param  Collection<int, Process>  $processes
+     * @param  Collection<string, ProcessResource>  $resources  by the id of the process
+     * @return list<ProcessObservation>
+     */
+    private function seenTogether(Collection $processes, Collection $resources): array
+    {
+        $queuedIds = $processes
+            ->filter(static fn (Process $process): bool => $process->status->is(ProcessStatus::Queued))
+            ->pluck('id')
+            ->values()
+            ->all();
+
+        $positions = Process::queuePositions($queuedIds);
+
+        $stopperIds = $processes
+            ->flatMap(static fn (Process $process): array => [...$process->stopper_actor_id])
+            ->unique()
+            ->values()
+            ->all();
+
+        $stopperNames = $stopperIds === [] ? [] : $this->names->namesOrGone($stopperIds);
+        $memories = $this->memory->memoriesOf($processes);
+        $shortSlots = [];
+        $holders = [];
+        $seen = [];
+
+        foreach ($processes as $process) {
+            $host = $process->execution_host->getOrElse(self::OF_THE_JOURNAL);
+            $queuePosition = Option::fromArraysValue($positions, $process->id)->getOrElse(0);
+
+            $shortSlots[$host] ??= $this->queue->shortSlotHolderIds($process->execution_host);
+
+            if ($queuePosition > 0) {
+                $holders[$host] ??= $this->slots->holders($process->execution_host);
+            }
+
+            $slotHolders = $queuePosition > 0 ? $holders[$host] : [];
+            $resource = $resources[$process->id];
+            $place = LinePlace::of($process);
+
+            $seen[] = new ProcessObservation(
+                $this->withoutSequences($resource),
+                $process->tool_call_id,
+                $queuePosition,
+                $slotHolders,
+                stopperName: $process->stopper_actor_id->map(static fn (string $id): string => $stopperNames[$id]),
+                waitReason: $this->waits->reasonFor($place),
+                origin: $process->origin(),
+                progress: $this->progressOfOutput($resource),
+                lane: $process->laneBeside($shortSlots[$host]),
+                memory: Option::fromArraysValue($memories, $process->id),
+            );
+        }
+
+        return $seen;
+    }
+
+    /**
+     * The process as a list shows it: the last lines it printed until now, as a person reads them.
+     */
+    private function shownEndOf(Process $process): ProcessResource
+    {
+        return $this->withoutSequences($this->withOutput($process))
+            ->withOutputEnd(Process::OUTPUT_END_CHARACTER_LIMIT)
+            ->withLastLines(self::LINES_LIMIT);
     }
 
     /**

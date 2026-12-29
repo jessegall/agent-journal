@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects\Tests\Jobs;
 
 use App\Engine\Actors\Contracts\ActorNameReader;
+use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dto\VolumeInspection;
 use App\Engine\Projects\ScratchVolumeResolver;
 use Domain\Core\Agents\AgentFilters;
@@ -23,10 +24,12 @@ use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Support\Collection;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
+use Tests\Support\RunsWhileDockerIsAway;
 
 #[TestSubject(InspectInstallationStorage::class)]
 final class InspectInstallationStorageTest extends EngineTestCase
 {
+    use RunsWhileDockerIsAway;
     use SeedsAccounts;
     use SeedsStorage;
 
@@ -95,6 +98,21 @@ final class InspectInstallationStorageTest extends EngineTestCase
         );
 
         $this->assertSame(self::EVERY_HALF_HOUR, $inspection->expression);
+    }
+
+    public function test_the_job_waits_while_nothing_answers_at_docker_and_then_inspects(): void
+    {
+        $this->actor();
+
+        $docker = $this->agentsDocker();
+        $docker->volumes = [$this->volumeOfInstallation('journal-left')];
+
+        $waiting = $this->leftInLineBy(new InspectInstallationStorage());
+
+        $this->app->instance(DockerService::class, $docker);
+        $this->app->make(Dispatcher::class)->dispatchNow($waiting);
+
+        $this->assertDatabaseCount('unused_volumes', 1);
     }
 
     public function test_a_volume_that_is_gone_is_forgotten(): void

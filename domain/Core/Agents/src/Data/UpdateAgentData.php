@@ -15,7 +15,8 @@ use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Optional;
 
 /**
- * What changes of an agent: its name, model, effort and size of context, and whether it stays once its work is over.
+ * What changes of an agent: its name, model, effort and size of context, whether it stays once its work is over, and
+ * whether it takes new tasks.
  */
 final class UpdateAgentData extends CommandData
 {
@@ -25,6 +26,7 @@ final class UpdateAgentData extends CommandData
      * @param  string|Optional  $effort
      * @param  int|Optional  $compactWindow  how many tokens its context holds before it is compacted; 0 leaves it to the driver
      * @param  bool|Optional  $isKept  whether a child agent stays with its copy of the project once its work is over
+     * @param  bool|Optional  $takesNewTasks  whether the journal hands the agent tasks by itself
      */
     public function __construct(
         #[Trimmed]
@@ -37,6 +39,7 @@ final class UpdateAgentData extends CommandData
         #[Between(0, 1_000_000)]
         public readonly int|Optional $compactWindow = new Optional(),
         public readonly bool|Optional $isKept = new Optional(),
+        public readonly bool|Optional $takesNewTasks = new Optional(),
     ) {}
 
     /**
@@ -48,6 +51,7 @@ final class UpdateAgentData extends CommandData
         string|Optional $effort = new Optional(),
         int|Optional $compactWindow = new Optional(),
         bool|Optional $isKept = new Optional(),
+        bool|Optional $takesNewTasks = new Optional(),
     ): static {
         return self::validateAndCreate(get_defined_vars());
     }

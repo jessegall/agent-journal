@@ -12,6 +12,7 @@ const { default: SettingMenu } = await import("./SettingMenu.vue");
 const setting: ReaderSettingData = {
     title: "Priority",
     mark: "priority",
+    isSwitch: false,
     choices: ["High", "Low"].map((label, index) => ({
         label,
         action: { label } as PageActionData,
@@ -33,5 +34,18 @@ describe("SettingMenu", () => {
         await view.findAll('[role="menuitemradio"]')[1]!.trigger("click");
 
         expect(choose).toHaveBeenCalledWith(setting.choices[1]!.action);
+    });
+
+    it("turns a switch with the choice that is not the value now", async () => {
+        const choices = setting.choices.map((choice) => ({ ...choice, level: null }));
+        const switched = { ...setting, title: "Takes new tasks", mark: null, isSwitch: true, choices };
+        const view = mount(SettingMenu, { props: { setting: switched } });
+        const button = view.get('[role="switch"]');
+
+        expect(button.attributes("aria-checked")).toBe("true");
+
+        await button.trigger("click");
+
+        expect(choose).toHaveBeenCalledWith(choices[1]!.action);
     });
 });

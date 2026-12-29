@@ -6,8 +6,8 @@ namespace Domain\Tasks\Http;
 
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\None;
-use App\Engine\Options\Some;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Records\Attributes\ForRecord;
 use App\Http\Data\ReaderStateData;
 use App\Http\Support\PanelListEntry;
@@ -18,6 +18,7 @@ use Domain\Tasks\Data\TaskPanelItemData;
 use Domain\Tasks\Dto\ChatFocus;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Models\Task;
+use Domain\Tasks\Support\TaskUserNeeds;
 use Override;
 
 /**
@@ -34,7 +35,7 @@ final readonly class TaskPanelItemSource implements ChatAwareItemSource
      */
     private Option $inboxId;
 
-    public function __construct(private ChatFocusReader $focus)
+    public function __construct(private ChatFocusReader $focus, private TaskUserNeeds $needs)
     {
         $this->inboxId = new None();
     }
@@ -71,10 +72,13 @@ final readonly class TaskPanelItemSource implements ChatAwareItemSource
         $tasks = Task::query()->forPanelList()->withDecidedPriorities()->findMany($recordIds)
             ->sortBy(static fn (Task $task): int => $places[$task->id] ?? count($places));
 
+        $this->needs->load($tasks);
+
         foreach ($tasks as $task) {
             $facts = $task->getAttributes();
 
             $facts['counted'] = $task->priorityThatCounts();
+            $facts['needsUser'] = $task->needsUser();
 
             foreach (Option::fromArraysValue($focus, $task->id) as $held) {
                 $facts['focus'] = [$held->since->getOrElse('unknown'), $held->isWorking];
@@ -92,7 +96,8 @@ final readonly class TaskPanelItemSource implements ChatAwareItemSource
     #[Override]
     public function itemsOf(array $recordIds): array
     {
-        $tasks = Task::query()->withDecidedPriorities()->findMany($recordIds)->load(['holder', 'lastLog'])
+        $tasks = Task::query()->withDecidedPriorities()->withUserNeeds()->findMany($recordIds)
+            ->load(['holder', 'lastLog'])
             ->sortBy(self::positionOf(...));
 
         $focus = $this->focusInChat();

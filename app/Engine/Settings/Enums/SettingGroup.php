@@ -26,6 +26,7 @@ enum SettingGroup: string
     case Domain = 'domain';
     case DisposableAgents = 'disposable-agents';
     case Developer = 'developer';
+    case Appearance = 'appearance';
 
     /**
      * Whether the setting shows in this group.
@@ -51,6 +52,7 @@ enum SettingGroup: string
             self::Domain => __('core.engine.settings.group.domain.label'),
             self::DisposableAgents => __('core.engine.settings.group.disposable_agents.label'),
             self::Developer => __('core.engine.settings.group.developer.label'),
+            self::Appearance => __('core.engine.settings.group.appearance.label'),
         };
     }
 
@@ -70,6 +72,7 @@ enum SettingGroup: string
             self::Domain => __('core.engine.settings.group.domain.line'),
             self::DisposableAgents => __('core.engine.settings.group.disposable_agents.line'),
             self::Developer => __('core.engine.settings.group.developer.line'),
+            self::Appearance => __('core.engine.settings.group.appearance.line'),
         };
     }
 }

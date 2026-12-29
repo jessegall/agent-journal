@@ -24,6 +24,6 @@ final class WriteShippedInstructionTest extends EngineTestCase
         $this->rewrite($instruction, 'Mine.');
         $this->dispatch(new WriteShippedInstructionCommand('access'));
 
-        $this->assertSame('Mine.', ShippedInstruction::query()->shippedAs('access')->sole()->body);
+        $this->assertStringEndsWith("\n\nMine.", ShippedInstruction::query()->shippedAs('access')->sole()->body);
     }
 }

@@ -38,11 +38,11 @@ final class ReadProcessTool extends JournalTool
     {
         $lines = min($request->integer('lines', self::DEFAULT_LINES), self::LINES_LIMIT);
 
-        $process = Process::query()->withReference($request->string('process')->toString())->withoutOutput()->option()
+        $process = Process::query()->withReference($request->string('process')->toString())->withOutputEnd()->option()
             ->filter($this->allows(...));
 
         return $process
-            ->map(static fn (Process $found): ProcessObservation => $processes->read($found->id, $lines))
+            ->map(static fn (Process $found): ProcessObservation => $processes->observationOf($found, $lines))
             ->map(static fn (ProcessObservation $seen): Response => Response::json($seen->detailsAt(now())))
             ->getOrCall(static fn (): Response => Response::error(RecordMissing::of(Process::class)->getMessage()));
     }

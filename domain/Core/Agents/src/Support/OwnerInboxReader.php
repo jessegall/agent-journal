@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Support;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Options\Option;
 use Domain\Core\Agents\Models\Agent;
@@ -22,7 +23,11 @@ use Illuminate\Container\Attributes\Scoped;
 #[Scoped]
 final readonly class OwnerInboxReader
 {
-    public function __construct(private InboxesApi $inboxes, private ActorResolver $actors) {}
+    public function __construct(
+        private InboxesApi $inboxes,
+        private ActorResolver $actors,
+        private ActorNameReader $names,
+    ) {}
 
     /**
      * The active inbox the agent shares with its owner; none for an agent without an owner or such an inbox.
@@ -55,16 +60,31 @@ final readonly class OwnerInboxReader
     }
 
     /**
-     * The owner of the inbox; none for an inbox that has none.
+     * The name of the owner of each of the inboxes, by its id; one without an owner is left out.
      *
-     * @param  string  $inboxId
-     * @return Option<Actor>
+     * @param  list<string>  $inboxIds
+     * @return array<string, string>
      */
-    public function inboxOwnerOf(string $inboxId): Option
+    public function ownerNamesOf(array $inboxIds): array
     {
-        return $this->inboxes->findById($inboxId)
-            ->flatMap(static fn (InboxContract $inbox): Option => $inbox->ownerActorId)
-            ->map($this->actors->actorOf(...));
+        if ($inboxIds === []) {
+            return [];
+        }
+
+        $ownerIds = [];
+
+        foreach ($this->inboxes->findManyById($inboxIds) as $inbox) {
+            foreach ($inbox->ownerActorId as $ownerId) {
+                $ownerIds[$inbox->id] = $ownerId;
+            }
+        }
+
+        $names = $this->names->namesOf(array_values($ownerIds));
+
+        return array_map(
+            static fn (string $ownerId): string => $names[$ownerId],
+            array_filter($ownerIds, static fn (string $ownerId): bool => isset($names[$ownerId])),
+        );
     }
 
     /**

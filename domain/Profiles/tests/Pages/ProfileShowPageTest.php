@@ -9,17 +9,18 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Accounts\Commands\RecordUsageLimits\RecordUsageLimitsCommand;
 use App\Engine\Drivers\Accounts\Data\RecordUsageLimitsData;
 use App\Engine\Drivers\Accounts\Data\UsageLimitData;
-use Carbon\CarbonImmutable;
 use App\Engine\Presence\Commands\MarkActorOffline\MarkActorOfflineCommand;
 use App\Engine\Presence\Commands\RecordActorPresence\RecordActorPresenceCommand;
 use App\Engine\Publishing\Commands\ComparePublication\ComparePublicationCommand;
 use App\Engine\Publishing\Commands\CreatePublicationVersion\CreatePublicationVersionCommand;
 use App\Engine\Publishing\Data\CreatePublicationVersionData;
 use App\Http\Data\DialogReferenceData;
+use Carbon\CarbonImmutable;
 use Domain\Core\Agents\Enums\AgentStartType;
 use Domain\Core\Agents\Jobs\StartWithNotice;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
 use Domain\Profiles\Commands\UpdateProfile\UpdateProfileCommand;
 use Domain\Profiles\Commands\WriteShippedProfile\WriteShippedProfileCommand;
@@ -34,6 +35,7 @@ use Domain\Profiles\Http\Pages\ProfileShowPage;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Resources\ProfileResource;
 use Domain\Profiles\Tests\Support\SeedsAddressRequests;
+use Domain\Profiles\Tests\Support\ShipsProfiles;
 use Domain\Toolkits\Tests\Support\SeedsToolkitImages;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Queue;
@@ -47,7 +49,9 @@ final class ProfileShowPageTest extends EngineTestCase
 {
     use SeedsAccounts;
     use SeedsAddressRequests;
+    use SeedsAssignments;
     use SeedsToolkitImages;
+    use ShipsProfiles;
 
     public function test_the_profile_shows_beside_the_list_to_be_edited_in_place(): void
     {
@@ -76,6 +80,22 @@ final class ProfileShowPageTest extends EngineTestCase
             ->where('profile.top.description', null)
             ->has('profile.agent.drivers')
             ->etc());
+    }
+
+    public function test_an_agent_whose_work_is_over_is_not_counted(): void
+    {
+        $profile = $this->profile();
+        $profiles = $this->domain(ProfilesApi::class);
+        [$parent, $child, $inboxId] = $this->assignedFamily();
+
+        foreach ([$parent, $child] as $agent) {
+            $profiles->addAgent($profile->id, $agent->actorId());
+        }
+
+        $this->asActor($child, fn (): string => $this->write($inboxId, 'The work is done.'));
+
+        $this->get("/profiles/{$profile->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('profile.top.agentsLabel', trans_choice('profiles.profile_page.agents', 1)));
     }
 
     public function test_the_number_of_agents_is_that_of_the_list_behind_it_with_the_children_apart(): void
@@ -138,6 +158,7 @@ final class ProfileShowPageTest extends EngineTestCase
     public function test_the_page_lists_only_the_drivers_the_user_has(): void
     {
         $profile = $this->profile();
+
         $drivers = function () use ($profile): array {
             // Each request reads the accounts anew.
             $this->app->forgetScopedInstances();
@@ -327,6 +348,64 @@ final class ProfileShowPageTest extends EngineTestCase
         $shipped = Profile::query()->where('name', 'Coordinator')->sole();
 
         $this->assertStringNotContainsString('DeleteProfileCommand', $menuOf($shipped->id));
+    }
+
+    public function test_a_shipped_profile_shows_no_mark_while_it_stands_as_shipped(): void
+    {
+        $this->actingOwner();
+
+        $profile = $this->reviewer();
+
+        $this->get("/profiles/{$profile->id}")->assertInertia(static fn (AssertableInertia $page) => $page
+            ->where('profile.shipped', null)
+            ->missing('originals')
+            ->reloadOnly('originals', static fn (AssertableInertia $read) => $read->where('originals', [])));
+    }
+
+    public function test_a_changed_shipped_profile_offers_its_original_and_a_reset(): void
+    {
+        $this->actingOwner();
+
+        $profile = $this->reviewer();
+        $shipped = strtok($profile->brief, "\n");
+
+        $this->rewrite($profile, 'Mine.');
+
+        $this->get("/profiles/{$profile->id}")->assertInertia(static fn (AssertableInertia $page) => $page
+            ->where('profile.shipped.isNewVersion', false)
+            ->has('profile.shipped.reset')
+            ->where('profile.shipped.take', null)
+            ->where('profile.shipped.keep', null)
+            ->missing('originals')
+            ->reloadOnly('originals', static fn (AssertableInertia $read) => $read
+                ->has('originals', 1)
+                ->where('originals.0.part', 'brief')
+                ->where('originals.0.hasNewVersion', false)
+                ->where('originals.0.take', null)
+                ->where('originals.0.mine.0.lines.0.text', 'Mine.')
+                ->where('originals.0.mine.0.lines.0.isDifferent', true)
+                ->where('originals.0.original.0.lines.0.text', $shipped)));
+    }
+
+    public function test_a_new_version_of_a_changed_profile_can_be_taken_or_kept_part_by_part(): void
+    {
+        $this->actingOwner();
+
+        $profile = $this->reviewer();
+
+        $this->rewrite($profile, 'Mine.');
+
+        $this->ship('Newer.', 'reviewer');
+
+        $this->get("/profiles/{$profile->id}/brief")->assertInertia(static fn (AssertableInertia $page) => $page
+            ->where('profile.shipped.isNewVersion', true)
+            ->where('profile.shipped.reset', null)
+            ->has('profile.shipped.take')
+            ->has('profile.shipped.keep')
+            ->reloadOnly('originals', static fn (AssertableInertia $read) => $read
+                ->where('originals.0.hasNewVersion', true)
+                ->has('originals.0.take')
+                ->has('originals.0.keep')));
     }
 
     public function test_an_unknown_profile_is_not_found(): void

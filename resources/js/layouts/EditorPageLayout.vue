@@ -5,9 +5,16 @@ import IconButton from "@components/button/IconButton.vue";
 import PageActionButton from "@components/button/PageActionButton.vue";
 import PagesButton from "@components/layout/PagesButton.vue";
 import PageBar from "@components/layout/PageBar.vue";
+import ShippedMark from "@components/shipped/ShippedMark.vue";
 import ItemMenuButton from "@components/list/ItemMenuButton.vue";
 import PagePanelLayout from "@layouts/PagePanelLayout.vue";
-import type { BreadcrumbData, ChildScreenTabData, EditorTextData, PagePanelData } from "@generated/types/core";
+import type {
+    BreadcrumbData,
+    ChildScreenTabData,
+    EditorTextData,
+    PagePanelData,
+    ShippedStateData,
+} from "@generated/types/core";
 
 /**
  * The full page of one text: the way back to its list, its name and menu, the buttons of its panels at the right, and one
@@ -21,6 +28,11 @@ defineProps<{
     text: EditorTextData;
     panels: ChildScreenTabData[];
     panel: PagePanelData;
+    shipped: ShippedStateData | null;
+}>();
+
+const emit = defineEmits<{
+    compare: [];
 }>();
 
 const PANEL_WIDTH = 340;
@@ -42,6 +54,9 @@ const page = usePage<{ breadcrumbs: BreadcrumbData[] }>();
                     <ItemMenuButton :mark="text.contextMenu.mark" :subject="title" />
                 </template>
                 <span class="flex-1" />
+                <template v-if="shipped">
+                    <ShippedMark :state="shipped" @view="emit('compare')" />
+                </template>
                 <template v-if="text.primaryAction">
                     <PageActionButton
                         :action="text.primaryAction"

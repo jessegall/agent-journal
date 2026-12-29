@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Support\Waits;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\ClosedWorkActorIds;
@@ -66,6 +67,15 @@ final readonly class AgentWaitSource implements TaskWaitSource
         }
 
         return $targets;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function waitingForUser(): Option
+    {
+        return new None();
     }
 
     /**

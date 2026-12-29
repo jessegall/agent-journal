@@ -125,6 +125,7 @@ readonly taggedRecords: TaggedRecordResource[],
 export type TagSection = 'used' | 'once';
 export type TagShowPage = {
 reader: RecordReaderData,
+title: string,
 groups: TagGroupData[],
 results: ListResultsData,
 frame: ListFrameData,

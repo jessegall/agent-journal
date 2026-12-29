@@ -41,7 +41,7 @@ const { showOlder } = usePanelListPages(() => [], "processes");
             </template>
         </ul>
         <template v-if="processes.items.length === 0">
-            <EmptyState density="panel" icon="command" :title="processes.emptyText" />
+            <EmptyState density="panel" icon="term" :title="processes.emptyText" />
         </template>
         <template v-if="processes.hasOlder">
             <LoadMoreButton data-process-list-older @click="showOlder(ENDED)" />

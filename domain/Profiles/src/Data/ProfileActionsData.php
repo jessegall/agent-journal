@@ -83,7 +83,7 @@ final class ProfileActionsData extends RecordActionsData
     /**
      * The commands of the shipped parts of a profile.
      */
-    private static function shippedCommands(): ShippedCommands
+    public static function shippedCommands(): ShippedCommands
     {
         return new ShippedCommands(
             ResetProfileCommand::class,

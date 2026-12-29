@@ -1,4 +1,4 @@
-import { PageActionData, CreationFormData, EditorTextData, ReaderTitleExtensionData, ChildScreenTabData, TextWordsOfferData, PagePanelData, BreadcrumbData, EditorDetailData, ShippedPartData, EditorVersionData, Icon, IconStatus, MenuReferenceData, DriverMarkData, MenuData, ReaderFieldData, ReaderSettingData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, BadgeData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData } from '../core';
+import { PageActionData, CreationFormData, ShippedPartData, EditorTextData, ShippedStateData, ReaderTitleExtensionData, ChildScreenTabData, TextWordsOfferData, PagePanelData, BreadcrumbData, EditorDetailData, EditorVersionData, Icon, IconStatus, MenuReferenceData, DriverMarkData, MenuData, ReaderFieldData, ReaderSettingData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, BadgeData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData } from '../core';
 import { CommentPanelData } from '../comments';
 export type CreateSkillData = {
 readonly name: string,
@@ -18,7 +18,9 @@ readonly delete: PageActionData | null,
 };
 export type SkillCommentsPage = {
 comments: CommentPanelData,
+originals?: ShippedPartData[],
 text: EditorTextData,
+shipped: ShippedStateData | null,
 titleExtensions: ReaderTitleExtensionData[],
 title: string,
 panels: ChildScreenTabData[],
@@ -32,6 +34,7 @@ export type SkillDetailsPage = {
 details: EditorDetailData[],
 originals?: ShippedPartData[],
 text: EditorTextData,
+shipped: ShippedStateData | null,
 titleExtensions: ReaderTitleExtensionData[],
 title: string,
 panels: ChildScreenTabData[],
@@ -42,7 +45,9 @@ breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type SkillEditorPageLayout = {
+originals?: ShippedPartData[],
 text: EditorTextData,
+shipped: ShippedStateData | null,
 titleExtensions: ReaderTitleExtensionData[],
 title: string,
 panels: ChildScreenTabData[],
@@ -54,7 +59,9 @@ hasTopBar: boolean,
 };
 export type SkillHistoryPage = {
 versions: EditorVersionData[],
+originals?: ShippedPartData[],
 text: EditorTextData,
+shipped: ShippedStateData | null,
 titleExtensions: ReaderTitleExtensionData[],
 title: string,
 panels: ChildScreenTabData[],
@@ -89,7 +96,9 @@ export type SkillMarkData = {
 readonly html: string,
 };
 export type SkillPanelPageLayout = {
+originals?: ShippedPartData[],
 text: EditorTextData,
+shipped: ShippedStateData | null,
 titleExtensions: ReaderTitleExtensionData[],
 title: string,
 panels: ChildScreenTabData[],
@@ -164,6 +173,8 @@ readonly shippedDigest: string | null,
 export type SkillRevisionPage = {
 versions: EditorVersionData[],
 text: EditorTextData,
+originals?: ShippedPartData[],
+shipped: ShippedStateData | null,
 titleExtensions: ReaderTitleExtensionData[],
 title: string,
 panels: ChildScreenTabData[],
@@ -186,7 +197,9 @@ readonly updatedAt: string,
 readonly root: SkillResource | null,
 };
 export type SkillShowPage = {
+originals?: ShippedPartData[],
 text: EditorTextData,
+shipped: ShippedStateData | null,
 titleExtensions: ReaderTitleExtensionData[],
 title: string,
 panels: ChildScreenTabData[],

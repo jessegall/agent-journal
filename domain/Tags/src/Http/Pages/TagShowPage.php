@@ -22,6 +22,8 @@ use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
+use Spatie\LaravelData\Lazy;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -42,6 +44,14 @@ final class TagShowPage extends TagsPageLayout
 
     #[RecordReader(TagRequest::class)]
     public LiveProp|RecordReaderData $reader;
+
+    /**
+     * The tag's own name, for the browser's tab.
+     */
+    #[Computed]
+    public ClosureLazy|string $title {
+        get => Lazy::closure(fn (): string => $this->request->record()->name);
+    }
 
     /**
      * The records with the tag by their sort, read again when this tag or a record shown here changes.

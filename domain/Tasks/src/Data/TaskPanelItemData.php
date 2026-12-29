@@ -27,7 +27,7 @@ final class TaskPanelItemData extends PanelItemData
     public static function fromTask(Task $task): PanelItemData
     {
         $item = self::atRoute($task->id, $task->title, Icon::Todos, 'tasks.show')
-            ->withIconStatus($task->status->iconStatus(), $task->status->label())
+            ->withIconStatus($task->iconStatus(), $task->status->label())
             ->withContextMenu(RecordMenu::referenceTo(RecordReference::of($task)))
             ->inGroup($task->status->group())
             ->endedWhen($task->hasEnded())

@@ -12,11 +12,11 @@ use App\Http\Screens\PageAboveReader;
 use App\Http\Support\SafeMarkdown;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Tasks\Commands\BlockTask\BlockTaskCommand;
-use Domain\Tasks\Data\BlockTaskData;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\CreateTaskLog\CreateTaskLogCommand;
 use Domain\Tasks\Commands\DeleteTask\DeleteTaskCommand;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
+use Domain\Tasks\Data\BlockTaskData;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Data\CreateTaskLogData;
 use Domain\Tasks\Data\UpdateTaskData;
@@ -112,7 +112,7 @@ final class TaskShowPageTest extends EngineTestCase
             ->where('detail.component.path', 'components/reader/TaskReader')
             ->where('reader.meta', __('tasks.from_task.with_meta', ['number' => $task->number]))
             ->where('reader.title', 'Fix the socket')
-            ->missing('reader.state')
+            ->where('reader.state.label', __('tasks.status.label.open'))
             ->where('reader.menu.groups.0.items.0.label', 'Start')
             ->where(
                 'reader.menu.groups.0.items.0.action.page.href',

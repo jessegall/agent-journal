@@ -31,6 +31,6 @@ final class TaskListItemData extends ListPageItemData
 
         $item = self::of($task->id, $label, Icon::Todos, $href)->withLine($standing);
 
-        return $item->withIconStatus($task->status->iconStatus(), $task->status->label());
+        return $item->withIconStatus($task->iconStatus(), $task->status->label());
     }
 }

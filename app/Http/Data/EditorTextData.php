@@ -58,6 +58,7 @@ final class EditorTextData extends JournalData implements Contextual
      * @param  array<string, string>  $placeholders  what can be written between {{ and }}, with what stands there later
      * @param  array<string, RecordNameData>  $recordNames  what stands in the text for each record it names by its id
      * @param  Option<string>  $previousBody  the text before this version, to mark what the version changed
+     * @param  bool  $isTitleFixed  whether only the body can be written, such as for a text the journal names
      */
     public function __construct(
         public readonly string $key,
@@ -78,5 +79,6 @@ final class EditorTextData extends JournalData implements Contextual
         #[LiteralTypeScriptType('Record<string, RecordNameData>')]
         public readonly array $recordNames,
         public readonly Option $previousBody,
+        public readonly bool $isTitleFixed = false,
     ) {}
 }

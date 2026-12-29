@@ -7,6 +7,7 @@ namespace Domain\Chat\Data;
 use App\Casts\OptionCast;
 use App\Engine\Data\Attributes\Buildable;
 use App\Engine\Data\JournalData;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Chat\Data\Builders\ChatAgentBarDataBuilder;
 use Spatie\LaravelData\Attributes\WithCastAndTransformer;
@@ -36,6 +37,7 @@ final class ChatAgentBarData extends JournalData
      * @param  Option<ProjectLocationData>  $location  the project the agent works in; none while it works in none
      * @param  Option<string>  $branch  the Git branch the agent works on; none outside Git
      * @param  Option<AgentChangeData>  $change  the change of the agent its next turn runs on; none when it goes on as it was
+     * @param  Option<ChatRunMomentData>  $moment  how far the chat's runs were; none for a chat without one
      */
     public function __construct(
         public readonly string $restingLabel,
@@ -52,5 +54,7 @@ final class ChatAgentBarData extends JournalData
         public readonly Option $location,
         public readonly Option $branch,
         public readonly Option $change,
+        #[WithCastAndTransformer(OptionCast::class, ChatRunMomentData::class)]
+        public readonly Option $moment = new None(),
     ) {}
 }

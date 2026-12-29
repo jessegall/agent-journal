@@ -20,8 +20,8 @@ use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
 /**
- * Queues a hand-out for each free agent a task may wait for, the one with nothing to do the longest first: the holder of
- * the one task it is for, or else the agents of its project.
+ * Queues a hand-out for each free agent a task may wait for: the holder of the one task it is for, or else the agents of
+ * its project. The model of the least reach comes first, and then the one with nothing to do the longest.
  */
 final readonly class HandOutTasks implements Job, ShouldQueue
 {
@@ -65,15 +65,51 @@ final readonly class HandOutTasks implements Job, ShouldQueue
             return;
         }
 
-        $filters = AgentFilters::forActors($actorIds)->listed()->undismissed();
+        $filters = AgentFilters::forActors($actorIds)->listed()->undismissed()->takingNewTasks();
+        $handOuts = [];
 
-        foreach ($agents->findMany($filters->limit(self::AGENTS_LIMIT), $free) as $actorId) {
-            if ($this->projectId->isDefined() && ! $this->projectId->isSameAs($projects->projectOf($actorId))) {
+        $freeIds = $agents->findMany($filters->limit(self::AGENTS_LIMIT), $free);
+        $working = $this->projectId->isDefined() ? $projects->projectsOf($freeIds) : [];
+
+        foreach (self::cheapestFirst($agents, $freeIds, $settings) as $actorId) {
+            $isElsewhere = ! $this->projectId->isSameAs(Option::fromArraysValue($working, $actorId));
+
+            if ($this->projectId->isDefined() && $isElsewhere) {
                 continue;
             }
 
-            $jobs->dispatch(new HandOutNextTask($actorId));
+            $handOuts[] = new HandOutNextTask($actorId);
         }
+
+        // One after another, so a stronger model is offered only what a cheaper one left.
+        if ($handOuts !== []) {
+            $jobs->chain($handOuts)->dispatch();
+        }
+    }
+
+    /**
+     * The free agents with the model of the least reach first; equal ones stay in their order.
+     *
+     * @param  AgentsApi  $agents
+     * @param  list<string>  $actorIds
+     * @param  Settings  $settings
+     * @return list<string>
+     */
+    private static function cheapestFirst(AgentsApi $agents, array $actorIds, Settings $settings): array
+    {
+        if ($actorIds === []) {
+            return [];
+        }
+
+        $reaches = [];
+
+        foreach ($agents->findMany(AgentFilters::forActors($actorIds)->limit(self::AGENTS_LIMIT)) as $agent) {
+            $reaches[$agent->actorId] = $agent->model->reach($settings);
+        }
+
+        usort($actorIds, static fn (string $one, string $other): int => $reaches[$one] <=> $reaches[$other]);
+
+        return $actorIds;
     }
 
     /**
@@ -90,6 +126,7 @@ final readonly class HandOutTasks implements Job, ShouldQueue
 
         return Task::query()->heldByAnyOf($actorIds)->withStatuses(TaskStatus::Open)->holderIds()->toBase()
             ->pluck('holder_actor_id')
+            ->values()
             ->all();
     }
 }

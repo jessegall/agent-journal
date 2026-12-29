@@ -1,7 +1,7 @@
-# Runs the driver of a subagent on the user's machine without a window: one turn for each line the waiter beside it hands
+# Runs the driver of a child agent on the user's machine without a window: one turn for each line the waiter hands
 # over, as it hands a line to a terminal's display, all on one session.
 
-# Starts every subagent that waits for this terminal's agent, each apart from this command, so it stays when this ends,
+# Starts every child that waits for this terminal's agent, each apart from this command, so it stays when this ends,
 # and reports to the journal which it started. The journal gives one again when that word is lost; it starts once. One that
 # was claimed but whose start is not known, as after a crash, is neither started again nor told to have started.
 start_waiting_subagents() {
@@ -9,7 +9,7 @@ start_waiting_subagents() {
     driver=$(print_parent_of "$(print_parent_of "$PPID")")
     started="$JOURNAL_SERVER_FOLDER/subagents-started"
     mkdir -p "$started"
-    # This command signs a subagent in with a login the journal holds; an older one starts it on the user's own.
+    # This command signs a child in with a login the journal holds; an older one starts it on the user's own.
     send_signed "${JOURNAL_TOKEN:-}" --fail --max-time 30 --data logins=1 "$1/hooks/journal/terminal-subagents" |
         jq -r '.subagents[] | .session, tojson' | while read -r session && read -r values; do
             if mkdir "$started/$session" 2> /dev/null; then
@@ -47,7 +47,7 @@ shorten_subagents_log() {
     tail -n 1000 "$log" > "$log.new" && mv "$log.new" "$log"
 }
 
-# The subagent gets nothing of the session it is started from: neither its key nor what its driver says of itself.
+# The child gets nothing of the session it is started from: neither its key nor what its driver says of itself.
 start_apart() (
     JOURNAL_PARENT_PID=$1
     export JOURNAL_PARENT_PID
@@ -65,7 +65,7 @@ start_apart() (
     fi
 )
 
-# Reads the values its parent's terminal passes on, as JSON on the standard input, and starts the subagent with them.
+# Reads the values its parent's terminal passes on, as JSON on the standard input, and starts the child with them.
 start_subagent() {
     local values driver branch
     values=$(cat)
@@ -174,7 +174,7 @@ snapshot_before_move() {
     fi
 }
 
-# Ends the subagent before its first turn, with the reason for its parent: refuse_subagent <values> <reason>
+# Ends the child before its first turn, with the reason for its parent: refuse_subagent <values> <reason>
 refuse_subagent() {
     JOURNAL_TOKEN=$(start_value "$1" token)
     JOURNAL_ORIGIN_FILE="$JOURNAL_SERVER_FOLDER/origin"
@@ -182,10 +182,10 @@ refuse_subagent() {
     exit 1
 }
 
-# The turns of the subagent until its parent's driver ends, the journal ends its run, or a turn fails:
+# The turns of the child until its parent's driver ends, the journal ends its run, or a turn fails:
 # run_headless <driver> <chat folder> <model> <effort> [the driver's flags...]
 run_headless() {
-    local driver=$1 config=$2 model=$3 effort=$4 waiter session failure=''
+    local driver=$1 config=$2 model=$3 effort=$4 waiter='' session wake failure=''
     shift 4
     JOURNAL_DISPLAY_FOLDER="$config/display"
     export JOURNAL_DISPLAY_FOLDER
@@ -193,12 +193,19 @@ run_headless() {
     session=$(cat "$config/resumed" 2> /dev/null)
     # Only a first turn starts at once; one that goes on an earlier session gives way.
     [ -z "$session" ] || STARTS_AT_ONCE=
-    sh "$JOURNAL_BUNDLE/wait-for-work.sh" "$driver" "$config" "$JOURNAL_PROJECT_ROOT" > /dev/null 2>&1 &
-    waiter=$!
+    # Open for reading and writing at once, so neither side waits for the other and no line is lost before it is read.
+    wake="$JOURNAL_DISPLAY_FOLDER/wake"
+    [ -p "$wake" ] || failure=$(mkfifo "$wake" 2>&1)
+    if [ -z "$failure" ]; then
+        # Not 3, which carries the login of a turn.
+        exec 7<> "$wake"
+        keep_waiter "$driver" "$config" "$$" > /dev/null 2>&1 &
+        waiter=$!
+    fi
     while [ -z "$failure" ] && is_subagent_wanted "$config"; do
         snapshot_before_move
         if [ -n "${JOURNAL_MACHINE_RUN:-}" ] && [ -f "$JOURNAL_MACHINE_RUN/snapshot-requested" ]; then
-            sleep 1
+            read -r _ <&7 || :
         elif [ -s "$JOURNAL_DISPLAY_FOLDER/wake-line" ]; then
             mv "$JOURNAL_DISPLAY_FOLDER/wake-line" "$config/prompt"
             await_journal "$config"
@@ -217,12 +224,29 @@ run_headless() {
             fi
             SUBAGENT_LOGIN=
         else
-            sleep 1
+            read -r _ <&7 || :
         fi
     done
-    kill "$waiter" 2> /dev/null
-    rm -f -- "$config/disconnected"
+    [ -z "$waiter" ] || kill "$waiter" 2> /dev/null
+    rm -f -- "$config/disconnected" "$wake"
     HEADLESS_FAILURE=$failure
+}
+
+# Runs the waiter and writes a line when it ends, however it ends; it starts again while the agent is still wanted.
+#   keep_waiter <driver> <chat folder> <id of the shell that waits>
+keep_waiter() {
+    local child=''
+    trap 'kill "$child" 2> /dev/null; exit 0' TERM
+    while :; do
+        sh "$JOURNAL_BUNDLE/wait-for-work.sh" "$1" "$2" "$JOURNAL_PROJECT_ROOT" "$3" 7>&- &
+        child=$!
+        wait "$child"
+        printf '\n' >&7
+        is_subagent_wanted "$2" && kill -0 "$3" 2> /dev/null || return 0
+        sleep 30 7>&- &
+        child=$!
+        wait "$child"
+    done
 }
 
 # Whether its parent's driver still runs and the journal still knows its run.
@@ -243,7 +267,7 @@ await_journal() {
     done
 }
 
-# Keeps the login of the subagent's account for one turn in SUBAGENT_LOGIN, as the journal gives it; blank for the user's
+# Keeps the login of the child's account for one turn in SUBAGENT_LOGIN, as the journal gives it; blank for the user's
 # own. It asks with the run's token and the key only this shell has, and writes neither down. Fails without a login.
 pull_turn_login() {
     SUBAGENT_LOGIN=
@@ -270,7 +294,7 @@ print_login_value() {
     printf '%s' "${SUBAGENT_LOGIN:-}" | jq -r --arg name "$1" '.[$name] // ""' 2> /dev/null
 }
 
-# Why the subagent has no login to work with, in the words of the journal.
+# Why the child has no login to work with, in the words of the journal.
 read_login_refusal() {
     local refusal
     refusal=$(print_login_value refusal)
@@ -282,7 +306,7 @@ run_headless_turn() {
     local config=$1 turn stopped='' status
     # A Mac has no setsid; its shell makes the group itself, which one on Linux does only in a terminal.
     command -v setsid > /dev/null 2>&1 || set -m
-    run_turn "$@" < "$config/prompt" > "$config/turn.jsonl" 2> "$config/turn.errors" &
+    run_turn "$@" < "$config/prompt" > "$config/turn.jsonl" 2> "$config/turn.errors" 7>&- &
     turn=$!
     HEADLESS_TURN=$turn
     set +m
@@ -355,8 +379,8 @@ read_turn_failure() {
     printf '%s' "${reason:-$(print_text launcher.turn_failed)}" | cut -c1-1000
 }
 
-# The folder the subagent works in: its parent's when it has no branch, or a copy of the project of its own, which stays
-# as it is between two runs. Only the check of every minute takes it away, once the subagent is dismissed or deleted.
+# The folder the child works in: its parent's when it has no branch, or a copy of the project of its own, which stays
+# as it is between two runs. Only the check of every minute takes it away, once the child is dismissed or deleted.
 #   prepare_subagent_folder <branch> <branch its parent works on>
 prepare_subagent_folder() {
     local branch=$1 copy

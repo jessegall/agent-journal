@@ -24,7 +24,7 @@ use Tests\Support\EngineTestCase;
 #[TestSubject(TaskCard::class)]
 final class TaskCardTest extends EngineTestCase
 {
-    public function test_three_tasks_get_their_title_status_and_address_from_two_queries(): void
+    public function test_three_tasks_get_their_title_status_and_address_from_three_queries(): void
     {
         $this->actor();
 
@@ -34,7 +34,7 @@ final class TaskCardTest extends EngineTestCase
 
         $cards = $this->domain(RecordCardRegistry::class)->cardsOf($references);
 
-        $this->assertCount(2, DB::getQueryLog());
+        $this->assertCount(3, DB::getQueryLog());
         $this->assertCount(3, $cards);
 
         $card = $cards[$references[1]->toText()];
@@ -80,7 +80,7 @@ final class TaskCardTest extends EngineTestCase
 
         $cards = $this->domain(RecordCardRegistry::class)->cardsOf($records);
 
-        $this->assertCount(3, DB::getQueryLog());
+        $this->assertCount(4, DB::getQueryLog());
         $this->assertEquals($labels, array_map(static fn (TaskCardData $card): string => $card->label, $cards));
     }
 

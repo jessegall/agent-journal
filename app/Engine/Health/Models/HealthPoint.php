@@ -69,7 +69,7 @@ final class HealthPoint extends RootModel
     /**
      * The part of a limit from which a value is near it.
      */
-    private const float NEAR_SHARE = 0.75;
+    private const float NEAR_SHARE = 0.9;
 
     /**
      * {@inheritDoc}

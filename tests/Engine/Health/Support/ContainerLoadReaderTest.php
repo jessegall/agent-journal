@@ -26,9 +26,9 @@ final class ContainerLoadReaderTest extends AgentContainerTestCase
         $this->dispatch(new CreateBackgroundProcessCommand($data));
 
         $loads = [
-            new ContainerLoad('first', 'container-one', true, 0, 400 * 1024 ** 2),
-            new ContainerLoad('second', 'container-two', true, 0, 300 * 1024 ** 2),
-            new ContainerLoad('third', 'container-three', true, 0, 200 * 1024 ** 2),
+            new ContainerLoad('first', 'container-one', true, 40, 0),
+            new ContainerLoad('second', 'container-two', true, 30, 0),
+            new ContainerLoad('third', 'container-three', true, 20, 0),
         ];
         $reader = $this->app->make(ContainerLoadReader::class);
 
@@ -44,7 +44,7 @@ final class ContainerLoadReaderTest extends AgentContainerTestCase
                 $actorQueries = $this->queriesOn(
                     'actors',
                     function () use ($reader, $loads, &$reading): void {
-                        $reading = $reader->heaviestInMemory($loads);
+                        $reading = $reader->heaviestOnProcessor($loads, 1);
                     },
                 );
             },

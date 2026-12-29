@@ -7,10 +7,12 @@ namespace Domain\Plans\Support;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Http\Data\CreationOptionData;
+use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Models\Plan;
 use Domain\Tasks\Contracts\TaskWaitSource;
+use Domain\Tasks\Dto\TaskUserStep;
 use Domain\Tasks\Dto\TaskWaitTarget;
-use App\Http\Data\CreationOptionData;
 use Override;
 
 /**
@@ -66,16 +68,28 @@ final readonly class PlanTaskWaitSource implements TaskWaitSource
     }
 
     /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function waitingForUser(): Option
+    {
+        return new Some(Plan::query()->withStatuses(PlanStatus::AwaitingApproval)->select('id'));
+    }
+
+    /**
      * The plan as what is waited for.
      */
     private static function targetOf(Plan $plan): TaskWaitTarget
     {
+        $step = new TaskUserStep(__('plans.task_wait.approve'), $plan->title);
+
         return new TaskWaitTarget(
             $plan->id,
             __('plans.task_wait.line', ['number' => $plan->number]),
             __('plans.task_wait.over', ['number' => $plan->number]),
             $plan->status->isEnded(),
             new Some($plan->address()),
+            Option::when($plan->status->is(PlanStatus::AwaitingApproval), $step),
         );
     }
 }

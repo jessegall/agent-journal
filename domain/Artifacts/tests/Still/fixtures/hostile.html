@@ -1,0 +1,25 @@
+<meta http-equiv="x-dns-prefetch-control" content="on">
+<link rel="prefetch" href="http://x.test/prefetch"><link rel="preload" as="image" href="http://x.test/preload">
+<link rel="modulepreload" href="http://x.test/modulepreload"><link rel="prerender" href="http://x.test/prerender">
+<link rel="dns-prefetch" href="//x.test"><link rel="preconnect" href="http://x.test/preconnect">
+<script type="speculationrules">{"prefetch":[{"source":"list","urls":["http://x.test/s"]}]}</script>
+<script src="http://x.test/script"></script>
+<style>@import url("http://x.test/cssimport");@font-face{font-family:far;src:url("http://x.test/cssfont")}
+.a{font-family:far}.b{background:url("http://x.test/cssurl")}.c{cursor:url("http://x.test/csscursor"),auto}
+.d{background-image:image-set("http://x.test/cssimageset" 1x)}</style>
+<a class="big" id="ping" href="#x" ping="http://x.test/ping">ping</a>
+<form action="http://x.test/form" method="post"><input name="typed" value="words"><button id="send">send</button></form>
+<form><button formaction="http://x.test/formbutton" formmethod="post">send 2</button></form>
+<div style="background:url('http://x.test/styleattr');width:20px"></div>
+<a href="http://x.test/anchor">a link to outside</a>
+<svg width="200" height="60" xmlns:xlink="http://www.w3.org/1999/xlink"><filter id="f"><feImage href="http://x.test/fe"/></filter>
+<image href="http://x.test/svgimage" width="20" height="20"/><image xlink:href="http://x.test/svgxlink" x="30"/>
+<use href="http://x.test/svguse#g"/><rect x="60" filter="url(#f)"/><a xlink:href="http://x.test/svga"><text>svg link</text></a></svg>
+<noscript><img src="http://x.test/noscriptimg"><meta http-equiv="refresh" content="2;url=http://x.test/r"></noscript>
+<template><img src="http://x.test/templateimg"></template>
+<div><template shadowrootmode="open"><link rel="preconnect" href="http://x.test/shadow"></template></div>
+<img src="http://x.test/img"><img srcset="http://x.test/srcset 1x"><video poster="http://x.test/poster"></video>
+<audio src="http://x.test/audio" preload="auto"></audio><video><track default src="http://x.test/track"></video>
+<object data="http://x.test/object"></object><embed src="http://x.test/embed"><iframe src="http://x.test/iframe"></iframe>
+<input type="image" src="http://x.test/inputimage"><table background="http://x.test/background"><tr><td>cell</td></tr></table>
+<base href="http://x.test/base/"><img src="relative.png">

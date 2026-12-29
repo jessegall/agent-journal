@@ -25,6 +25,7 @@ use Domain\Core\Agents\Data\StartedConversationData;
 use App\Engine\Drivers\Dto\AgentChoice;
 use Domain\Core\Agents\Dto\ObservedInRun;
 use Domain\Core\Agents\Dto\OccurrenceChange;
+use Domain\Core\Agents\Dto\OnMachine;
 use Domain\Core\Agents\Dto\OnServer;
 use Domain\Core\Agents\Dto\StartedAgent;
 use Domain\Core\Agents\Exceptions\AgentRefused;
@@ -209,6 +210,18 @@ final class StartAgentTest extends EngineTestCase
         $data = $this->newAgent(new Some($this->codexAccount('Work')));
 
         $this->assertRefused('agent.place_unavailable', fn () => $this->dispatch(new StartAgentCommand($place, $data)));
+    }
+
+    public function test_a_named_machine_is_refused_by_name_while_no_part_of_the_journal_has_machines(): void
+    {
+        $this->actor();
+        $place = new OnMachine('Studio');
+        $data = $this->newAgent(new Some($this->codexAccount('Work')));
+
+        $start = new StartAgentCommand($place, $data);
+
+        $this->assertRefused('agent.machines_unavailable', fn () => $this->dispatch($start));
+        $this->assertDatabaseCount('driver_runs', 0);
     }
 
     public function test_what_was_chosen_is_given_to_the_new_agent_and_never_to_one_that_goes_on(): void

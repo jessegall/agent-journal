@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Instructions\Tests\Pages;
 
+use App\Engine\Domains\ShippedText;
 use Domain\Instructions\Http\Pages\ShippedInstructionShowPage;
+use Domain\Instructions\Models\ShippedInstruction;
 use Domain\Instructions\Tests\Support\ShipsInstructions;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(ShippedInstructionShowPage::class)]
@@ -15,7 +18,7 @@ final class ShippedInstructionShowPageTest extends EngineTestCase
 {
     use ShipsInstructions;
 
-    public function test_a_shipped_piece_is_only_read_on_its_full_page(): void
+    public function test_a_piece_without_a_record_is_only_read_on_its_full_page(): void
     {
         $this->actor();
 
@@ -46,5 +49,76 @@ final class ShippedInstructionShowPageTest extends EngineTestCase
             ->where('text.body', fn (string $body): bool => trim($body) === 'Mine.')
             ->reloadOnly('originals', static fn (AssertableInertia $read) => $read->has('originals', 1))
             ->reloadOnly('shippedActions', static fn (AssertableInertia $read) => $read->has('shippedActions', 1)));
+    }
+
+    public function test_a_shipped_piece_shows_no_mark_while_it_stands_as_shipped(): void
+    {
+        $this->actingOwner();
+
+        $this->access();
+
+        $this->get(route('instructions.built-in', 'access'))->assertInertia(static fn (AssertableInertia $page) => $page
+            ->where('shipped', null)
+            ->missing('originals')
+            ->reloadOnly('originals', static fn (AssertableInertia $read) => $read->where('originals', [])));
+    }
+
+    public function test_a_changed_piece_offers_its_original_and_a_reset(): void
+    {
+        $this->actingOwner();
+
+        $this->rewrite($this->access(), 'Mine.');
+
+        $this->get(route('instructions.built-in', 'access'))->assertInertia(static fn (AssertableInertia $page) => $page
+            ->where('shipped.isNewVersion', false)
+            ->has('shipped.reset')
+            ->where('shipped.take', null)
+            ->reloadOnly('originals', static fn (AssertableInertia $read) => $read
+                ->where('originals.0.mine.0.lines.0.text', 'Mine.')
+                ->where('originals.0.mine.0.lines.0.isDifferent', true)
+                ->where('originals.0.hasNewVersion', false)));
+    }
+
+    #[WritesRecords('A newer text of a piece comes only with another version of the journal.')]
+    public function test_a_new_version_of_a_changed_piece_can_be_taken_or_kept(): void
+    {
+        $this->actingOwner();
+
+        $instruction = $this->access();
+
+        $this->rewrite($instruction, 'Mine.');
+
+        $older = ['text' => ShippedText::digestOf('Older.')];
+
+        ShippedInstruction::query()->whereKey($instruction->id)->update(['shipped_digests' => $older]);
+
+        $this->get(route('instructions.built-in', 'access'))->assertInertia(static fn (AssertableInertia $page) => $page
+            ->where('shipped.isNewVersion', true)
+            ->where('shipped.reset', null)
+            ->has('shipped.take')
+            ->has('shipped.keep')
+            ->reloadOnly('originals', static fn (AssertableInertia $read) => $read
+                ->where('originals.0.hasNewVersion', true)
+                ->has('originals.0.take')
+                ->has('originals.0.keep')));
+    }
+
+    public function test_a_user_writes_their_own_text_of_a_piece_under_its_title(): void
+    {
+        $this->actingOwner();
+
+        $instruction = $this->access();
+        $href = route('instructions.built-in', 'access');
+
+        $page = $this->get($href)->assertInertia(static fn (AssertableInertia $page) => $page
+            ->where('text.isTitleFixed', true));
+
+        $this->from($href)->post($page->inertiaProps('text.saveHref'), ['name' => 'Access', 'body' => 'Ask first.']);
+
+        $this->assertSame("# Access\n\nAsk first.", ShippedInstruction::query()->findOrFail($instruction->id)->body);
+
+        $this->get($href)->assertInertia(static fn (AssertableInertia $page) => $page
+            ->where('text.body', 'Ask first.')
+            ->where('shipped.isNewVersion', false));
     }
 }

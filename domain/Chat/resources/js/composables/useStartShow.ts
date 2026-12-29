@@ -16,9 +16,9 @@ type Phase = "none" | "playing" | "finishing" | "lingering" | "fading";
 const ALONE: readonly Phase[] = ["playing", "finishing", "lingering"];
 
 /**
- * The start of an agent as the chat plays it, once per chat: from the first frame it stands alone, plays to its end even
- * when the agent is ready sooner, drawing the steps still to come one by one, stays a moment, and fades while the chat
- * comes in. A start that failed is no show: it stays in the chat with what can be done about it.
+ * The start of an agent as the chat plays it under its messages, once per chat: it plays to its end even when the agent
+ * is ready sooner, stays a moment, and fades while the rest of the chat comes in. A start that failed is no show: it stays
+ * in the chat with what can be done about it.
  */
 export function useStartShow(
     given: () => AgentStartsData | null,
@@ -78,6 +78,8 @@ export function useStartShow(
         const next = starts === null ? null : withNextStepDone(starts);
 
         if (next === null) {
+            if (starts !== null) held.value = { ...starts, title: starts.readyTitle ?? starts.title };
+
             phase.value = "lingering";
             timer = window.setTimeout(fade, LINGER_MS);
 

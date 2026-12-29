@@ -245,8 +245,11 @@ async fn a_pending_folder_keeps_changes_inside_the_reported_folder(app: Applicat
 
     assert_eq!(write("inside", "notes.txt").await.assert_ok().json(), json!({ "exitCode": 0 }));
     assert_eq!(
-        agent.send_tool(&app, "PreToolUse", "read", "Read", json!({ "file_path": "/Users/ada/outside" }))
-            .await.assert_ok().json(),
+        agent
+            .send_tool(&app, "PreToolUse", "read", "Read", json!({ "file_path": "/Users/ada/outside" }))
+            .await
+            .assert_ok()
+            .json(),
         json!({ "exitCode": 0 }),
     );
     assert_eq!(write("outside", "../outside").await.assert_ok().json()["exitCode"], 2);

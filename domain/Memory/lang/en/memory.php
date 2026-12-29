@@ -134,4 +134,8 @@ return [
     // ----------[ Title ]----------
 
     'title' => 'Memories',
+
+    // ----------[ Search ]----------
+
+    'search.memory' => 'Memory',
 ];

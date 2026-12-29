@@ -22,18 +22,22 @@ const props = defineProps<
             turns: ChatTurnsState;
             writing: ChatWritingState;
             isStartShowing: boolean;
+            startShown: ChatShowPage["agentStarts"];
+            isStartFading: boolean;
         }
 >();
 
-/** How far ahead older turns are read, in pixels: a quick scroll never waits at the top for them. */
 const SCROLL_BUFFER = 2_000;
+
+// ----------[ State ]----------
+
+const nothingToHold = useTemplateRef("nothingToHold");
 
 // ----------[ Composables ]----------
 
 const { generation, messageLog, keptHeight, followReplyLine, isBlank, authorIdOf } = props.turns;
 const { quoteWords } = props.writing;
 const { nameOf } = useConversationHost();
-const nothingToHold = useTemplateRef("nothingToHold");
 </script>
 
 <template>
@@ -65,6 +69,8 @@ const nothingToHold = useTemplateRef("nothingToHold");
                 :connection="connection"
                 :message-extensions="messageExtensions"
                 :is-start-showing="isStartShowing"
+                :start-shown="startShown"
+                :is-start-fading="isStartFading"
             />
         </PageScroll>
         <template v-if="conversation.mayWrite">

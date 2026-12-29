@@ -1,65 +1,51 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import SettingItem from "@components/display/SettingItem.vue";
-import SegmentedControl from "@components/tabs/SegmentedControl.vue";
-import SettingStatus from "@/pages/settings/partials/SettingStatus.vue";
-import { useSettingList, useSettingSave } from "@/pages/settings/partials/settingList";
-import type { SettingData } from "@/generated/types/core";
+import { useSettingList } from "@/pages/settings/partials/settingList";
+import type { ModelLevelData } from "@generated/types/tasks";
 import { translate } from "@shared/translate";
+import ModelLevelChoice from "./ModelLevelChoice.vue";
 
 /**
- * One model's level: its name with the word for the level, the five levels to press, and the reset of a changed one.
+ * One model's levels: its name with the simplest and hardest task in words, and the two rows of levels.
  */
 
 // ----------[ Setup ]----------
 
 const props = defineProps<{
-    setting: SettingData;
+    level: ModelLevelData;
     words: string[];
 }>();
 
 // ----------[ Composables ]----------
 
 const settings = useSettingList();
-const { status, error, save, resetToDefault } = useSettingSave(() => props.setting);
 
 // ----------[ Computed ]----------
 
-const items = computed(() =>
-    props.words.map((word, index) => ({
-        value: String(index + 1),
-        label: String(index + 1),
-        hint: `${index + 1} · ${word}`,
-    })),
+const range = computed(() =>
+    translate("tasks.frontend.model_levels.range", {
+        from: props.words[Number(props.level.from.value) - 1] ?? "",
+        upTo: props.words[Number(props.level.upTo.value) - 1] ?? "",
+    }),
 );
 
-const word = computed(() => props.words[Number(props.setting.value) - 1]);
-
-const level = computed({
-    get: () => String(props.setting.value),
-    set: (value: string) => save(value),
-});
+const isChanged = computed(() => props.level.from.isChanged || props.level.upTo.isChanged);
 </script>
 
 <template>
-    <SettingItem
-        :title="setting.label"
-        :hint="word"
-        :change-label="setting.isChanged ? settings.changed : undefined"
-        :data-setting="setting.key"
-    >
+    <SettingItem :title="level.from.label" :hint="range" :change-label="isChanged ? settings.changed : undefined">
         <div class="flex flex-col items-end gap-1.5">
-            <div class="flex items-center gap-2">
-                <SettingStatus :status="status" :setting="setting" @reset="resetToDefault" />
-                <SegmentedControl
-                    v-model="level"
-                    :items="items"
-                    :label="translate('tasks.frontend.model_levels.level_of', { model: setting.label })"
-                />
-            </div>
-            <template v-if="error">
-                <p role="alert" class="text-badge text-danger">{{ error }}</p>
-            </template>
+            <ModelLevelChoice
+                :setting="level.from"
+                :words="words"
+                :word="translate('tasks.frontend.model_levels.from')"
+            />
+            <ModelLevelChoice
+                :setting="level.upTo"
+                :words="words"
+                :word="translate('tasks.frontend.model_levels.up_to')"
+            />
         </div>
     </SettingItem>
 </template>

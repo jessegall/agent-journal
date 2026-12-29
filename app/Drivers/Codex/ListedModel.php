@@ -105,6 +105,35 @@ final readonly class ListedModel implements DriverModel
     }
 
     /**
+     * That of its family; any work for a family the journal does not know, so nothing is left out by accident.
+     */
+    #[Override]
+    public function reach(Settings $settings): int
+    {
+        return $this->familyModel()
+            ->map(static fn (Model $model): int => $model->reach($settings))
+            ->getOrElse(SettingDeclaration::LEVELS[1]);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function reachSetting(): SettingDeclaration
+    {
+        return $this->familyModel()
+            ->map(static fn (Model $model): SettingDeclaration => $model->reachSetting())
+            ->getOrElse(new SettingDeclaration(
+                "models.codex.{$this->family}.reach",
+                $this->label(),
+                __('core.engine.drivers.model_reach.description'),
+                SettingGroup::Domain,
+                SettingType::Number,
+                default: SettingDeclaration::LEVELS[1],
+            ));
+    }
+
+    /**
      * The model the journal ships of the same family.
      *
      * @return Option<Model>

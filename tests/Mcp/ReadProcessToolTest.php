@@ -20,10 +20,13 @@ use App\Mcp\Tools\ReadProcessTool;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Drivers\AgentContainerTestCase;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\CountsDatabaseQueries;
 
 #[TestSubject(ReadProcessTool::class)]
 final class ReadProcessToolTest extends AgentContainerTestCase
 {
+    use CountsDatabaseQueries;
+
     public function test_a_running_process_is_read_by_its_last_lines(): void
     {
         $this->workingAgent();
@@ -94,6 +97,29 @@ final class ReadProcessToolTest extends AgentContainerTestCase
         $label = __('core.engine.shell.stop_reason.requested', ['name' => $stopperName]);
 
         $read()->assertHasNoErrors()->assertSee('"status":"stopped"')->assertSee($label);
+    }
+
+    public function test_the_access_check_and_the_answer_use_one_read_of_the_process(): void
+    {
+        $this->workingAgent();
+
+        $process = $this->startProcess('npm test');
+        $this->recordStart($process);
+        $this->writeOutput($process, 'all green');
+
+        $number = Process::query()->findOrFail($process->id)->number->get();
+
+        foreach ([$process->id, $number] as $reference) {
+            $queries = $this->queriesOn('processes', static fn () => JournalServer::tool(
+                ReadProcessTool::class,
+                ['process' => $reference],
+            )->assertHasNoErrors()->assertSee('all green'));
+
+            $reads = array_filter($queries, static fn (string $query): bool => str_contains($query, ' as output'));
+
+            $this->assertCount(1, $reads);
+            $this->assertStringContainsString('right(output, 32768) as output', array_first($reads));
+        }
     }
 
     public function test_a_process_that_is_gone_is_answered_in_words(): void

@@ -292,6 +292,14 @@ class RecordReaderData extends JournalData implements ActionOffer, Contextual
     }
 
     /**
+     * The reader with one more notice at the top of its page.
+     */
+    public function withNotice(ReaderNoticeData $notice): static
+    {
+        return $this->withAppended('notices', $notice);
+    }
+
+    /**
      * The reader with the action in front of its menu's leading actions, which its header draws as buttons.
      */
     public function withLeadingAction(PageActionData $action): static

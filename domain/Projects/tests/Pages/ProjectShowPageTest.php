@@ -165,7 +165,10 @@ final class ProjectShowPageTest extends EngineTestCase
 
         $project = $this->readyProject();
         $backup = $this->writtenBackup($project, $this->fakeSecrets());
-        $note = __('projects.reader.backup_not_tested').' '.BackupDisk::Other->label();
+        $note = __('projects.reader.backup_line', [
+            'test' => __('projects.reader.backup_not_tested'),
+            'disk' => BackupDisk::Other->label(),
+        ]);
 
         $this->get("/projects/{$project->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('sections.backups.title', __('projects.reader.backups'))

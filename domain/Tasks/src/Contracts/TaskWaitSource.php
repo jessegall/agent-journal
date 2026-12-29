@@ -8,6 +8,8 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\Option;
 use App\Http\Data\CreationOptionData;
 use Domain\Tasks\Dto\TaskWaitTarget;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 
 /**
  * One sort of record a blocked task can wait for, such as a question; its events carry the record that settled.
@@ -43,4 +45,11 @@ interface TaskWaitSource
      * @return array<string, TaskWaitTarget>
      */
     public function targets(array $subjectIds): array;
+
+    /**
+     * The ids of the records that wait for a user, as a query; none for a type that never waits for one.
+     *
+     * @return Option<Builder<covariant Model>>
+     */
+    public function waitingForUser(): Option;
 }

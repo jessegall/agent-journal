@@ -11,11 +11,13 @@ use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\RootModel;
 use App\Engine\Records\Attributes\ReloadSignal;
 use App\Engine\Records\RecordReference;
+use App\Engine\Search\Attributes\FoundAs;
 use App\Engine\Search\Attributes\FoundFirst;
 use App\Engine\Search\Attributes\Searchable;
 use App\Engine\Search\Contracts\PrivateRecord;
 use App\Engine\Search\Contracts\SearchableRecord;
 use App\Engine\Search\SearchHit;
+use App\Enums\Icon;
 use App\Http\Attributes\Dialog;
 use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
@@ -83,6 +85,7 @@ use Override;
  */
 #[FoundFirst]
 #[Table('tags')]
+#[FoundAs(Icon::Tag, 'tags.search.tag')]
 #[Searchable('name')]
 #[ReloadSignal(TagEvent::class)]
 #[Dialog(RenameTagDialog::class, JoinTagDialog::class)]
@@ -236,7 +239,7 @@ final class Tag extends RootModel implements ActionableRecord, PrivateRecord, Re
     #[Override]
     public function searchHit(): SearchHit
     {
-        return SearchHit::of($this, 'tags.show', $this->name)->withLine(__('tags.search.line'));
+        return SearchHit::of($this, 'tags.show', $this->name);
     }
 
     /**

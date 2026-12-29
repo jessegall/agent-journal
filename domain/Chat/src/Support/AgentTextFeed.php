@@ -85,6 +85,14 @@ final readonly class AgentTextFeed implements TurnTextReceiver
     }
 
     /**
+     * Whether the agent wrote anything in the run, also what was taken off the pages again.
+     */
+    public function hasWritten(RunOrigin $origin): bool
+    {
+        return $this->writtenIn($origin)->isDefined();
+    }
+
+    /**
      * The text the agent is writing in the run, as far as it got; none when it wrote nothing yet.
      *
      * @param  RunOrigin  $origin

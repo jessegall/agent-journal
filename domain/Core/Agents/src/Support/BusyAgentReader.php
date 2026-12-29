@@ -48,6 +48,19 @@ final readonly class BusyAgentReader
     }
 
     /**
+     * Those of the agents that gave a child agent work that still stands in the lists, read together.
+     *
+     * @param  list<string>  $agentIds
+     * @return list<string>
+     */
+    public function parentsAmong(array $agentIds): array
+    {
+        $parentIds = Agent::query()->whereIn('parent_id', $agentIds)->withWork()->undismissed()->toBase();
+
+        return $parentIds->pluck('parent_id')->values()->all();
+    }
+
+    /**
      * Those that wrote lately and are not among the ones at work, the oldest first.
      *
      * @param  string  $parentId

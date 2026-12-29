@@ -9,9 +9,11 @@ use App\Engine\Bus\Contracts\NewestDisplay;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Events\DriverRunShownEvent;
 use App\Engine\Sessions\Events\HookCalled;
 use Domain\Chat\Broadcasts\ChatAgentTextShown;
+use Domain\Chat\Support\AgentTextFeed;
 use Domain\Chat\Support\ChatAgentTextReader;
 use Domain\Chat\Support\ChatViewerReader;
 use Domain\Core\Agents\InboxSubject;
@@ -28,15 +30,16 @@ final readonly class ShowAgentText implements NewestDisplay
     public function __construct(
         private ChatAgentTextReader $texts,
         private ChatViewerReader $viewers,
+        private AgentTextFeed $feed,
         private Dispatcher $events,
     ) {}
 
     /**
-     * Sends the text as the chat reads it on a visit; nothing to a chat without viewers.
+     * Sends the text as the chat reads it on a visit; nothing to a chat without viewers, nor for a call that leaves it as it is.
      */
     public function handle(DriverRunShownEvent $event): void
     {
-        if (self::shownBy($event)->isEmpty()) {
+        if (self::shownBy($event)->isEmpty() || $this->leavesTextAsIs($event)) {
             return;
         }
 
@@ -62,6 +65,24 @@ final readonly class ShowAgentText implements NewestDisplay
         }
 
         return new Some("{$event->subject} {$event->actorId}");
+    }
+
+    /**
+     * Whether the call starts and ends no turn in a run that wrote nothing, so there is no text to show or to take away.
+     */
+    private function leavesTextAsIs(DriverRunShownEvent $event): bool
+    {
+        return $event instanceof HookCalled
+            && ! $event->changesTurn
+            && ! $this->feed->hasWritten(self::originOf($event));
+    }
+
+    /**
+     * The run the event is about.
+     */
+    private static function originOf(DriverRunShownEvent $event): RunOrigin
+    {
+        return new RunOrigin($event->runId, $event->actorId, $event->subject);
     }
 
     /**

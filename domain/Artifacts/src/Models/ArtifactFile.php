@@ -130,6 +130,32 @@ final class ArtifactFile extends RootModel
     }
 
     /**
+     * The file of a finished screen of the version, which has no name and goes when the version does; without a version
+     * it waits to be removed.
+     *
+     * @param  string  $actorId
+     * @param  string  $digest
+     * @param  int  $size
+     * @param  Option<ArtifactVersion>  $version
+     */
+    public static function finished(string $actorId, string $digest, int $size, Option $version = new None()): void
+    {
+        $file = new self();
+
+        $file->actor_id = $actorId;
+        $file->digest = $digest;
+        $file->size = $size;
+        $file->type = ArtifactFileType::Finished;
+
+        foreach ($version as $owner) {
+            $file->setAttribute('artifact_id', $owner->artifact_id);
+            $file->setAttribute('version_id', $owner->id);
+        }
+
+        $file->save();
+    }
+
+    /**
      * The same files in another version, whose bytes stay where they are; refused when the version then holds more
      * than one may.
      *
@@ -186,6 +212,26 @@ final class ArtifactFile extends RootModel
     public static function release(array $ids): void
     {
         self::query()->whereKey($ids)->whereNull('version_id')->delete();
+    }
+
+    /**
+     * Takes the version off one finished file of it with the digest, so it waits to be removed.
+     */
+    public static function detachFinished(string $versionId, string $digest): void
+    {
+        $file = self::query()->where('version_id', $versionId)->where('digest', $digest)
+            ->where('type', ArtifactFileType::Finished)
+            ->orderBy('id')
+            ->first();
+
+        if ($file === null) {
+            return;
+        }
+
+        self::query()->whereKey($file->id)->update([
+            'artifact_id' => null,
+            'version_id' => null,
+        ]);
     }
 
     // ----------[ Getters ]----------
@@ -249,7 +295,7 @@ final class ArtifactFile extends RootModel
     // ----------[ Scopes ]----------
 
     /**
-     * Limits the files to those of the version.
+     * Limits the files to those the version names, without the finished screens.
      *
      * @param  Builder<self>  $query
      * @param  string  $versionId
@@ -257,7 +303,7 @@ final class ArtifactFile extends RootModel
     #[Scope]
     protected function forVersion(Builder $query, string $versionId): void
     {
-        $query->where('version_id', $versionId);
+        $query->where('version_id', $versionId)->whereNotNull('name');
     }
 
     /**

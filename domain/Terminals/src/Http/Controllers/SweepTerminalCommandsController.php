@@ -19,6 +19,7 @@ use Domain\Terminals\Support\MachineCopyRound;
 use Domain\Terminals\Support\MachineSizeCache;
 use Domain\Terminals\Support\SweepLog;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Collection;
 
 /**
  * Says which of the commands that run on a user's machine are over, and which of the agents with a container or a copy
@@ -68,6 +69,8 @@ final readonly class SweepTerminalCommandsController
         $this->recordSizes($request, $actorId);
 
         $copies = $this->copies->chatsOf($actorId, $request->copyBranches());
+        // Only the round of every minute names running commands, and it gets the copies somebody waits for.
+        $wanted = $runningIds === [] ? new Collection() : $this->copies->wantedChatsOf($actorId);
         $endedRunIds = $this->children->endedAmong($request->runIds());
 
         [$children, $agents] = $this->idleAgents
@@ -83,8 +86,10 @@ final readonly class SweepTerminalCommandsController
             ],
             'idle' => $children->keys(),
             'idleTests' => $agents->keys(),
-            'copyRemovals' => $this->copies->removalsAmong($copies),
-            'copiesToRead' => $this->copies->pendingBranches($copies),
+            'copyRemovals' => $this->copies->removalsAmong($copies->union($wanted)),
+            'copiesToRead' => $runningIds === []
+                ? $this->copies->pendingBranches($copies)
+                : $this->copies->wishedBranches($wanted),
             'doneChats' => $this->chats->doneAmong($request->chatRunIds(), $request->copyBranches()),
         ]);
     }

@@ -16,7 +16,7 @@ use App\Engine\Options\Some;
 use Override;
 
 /**
- * Reads how much memory of the machine is in use, by the journal and by everything beside it.
+ * Reads how much memory of the machine is in use, and what it belongs to.
  */
 final readonly class MemoryGauge implements HealthGauge
 {
@@ -37,7 +37,7 @@ final readonly class MemoryGauge implements HealthGauge
     }
 
     /**
-     * The reading of the memory, with the containers of the journal that take most of it.
+     * The reading of the memory, with what takes it.
      */
     private function readingOf(MachineMemory $memory): HealthReading
     {
@@ -45,7 +45,7 @@ final readonly class MemoryGauge implements HealthGauge
 
         $used = $memory->totalBytes - $memory->availableBytes;
         $limit = $memory->totalBytes * self::LIMIT_SHARE;
-        $causes = $loads->map($this->loads->heaviestInMemory(...))->getOrElse([]);
+        $causes = $loads->map($this->loads->groupsInMemory(?, $used))->getOrElse([]);
         $total = new Some((float) $memory->totalBytes);
         $journalShare = $loads->map(ContainerLoad::memoryOf(...));
 

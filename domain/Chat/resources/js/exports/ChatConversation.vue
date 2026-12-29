@@ -203,18 +203,10 @@ defineExpose({
             :connection="connection"
             :message-extensions="messageExtensions"
             :words-offers="wordsOffers"
-            :class="isStartAlone ? 'invisible opacity-0' : 'opacity-100'"
+            :start-shown="startShown"
+            :is-start-fading="isStartFading"
             :is-start-showing="isStartShowing"
         />
-        <template v-if="startShown">
-            <div
-                class="absolute inset-0 flex items-center justify-center px-[clamp(12px,4%,24px)] transition-opacity duration-[600ms]"
-                :class="isStartFading ? 'pointer-events-none opacity-0' : 'opacity-100'"
-                data-chat-start-show
-            >
-                <div class="w-full max-w-[460px]"><AgentStarts :starts="startShown" /></div>
-            </div>
-        </template>
         <div
             class="relative flex flex-col gap-1.5 pb-1.5 transition-opacity duration-[600ms]"
             :class="isStartAlone ? 'invisible opacity-0' : 'opacity-100'"
@@ -239,7 +231,6 @@ defineExpose({
                 :conversation="conversation"
                 :connection="connection"
                 :words-offers="wordsOffers"
-                :agent-bar="agentBar"
                 :agent-menu="agentMenu"
                 :agent-usage="agentUsage"
                 :activity="activity"

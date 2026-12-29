@@ -7,6 +7,8 @@ import TextEditor from "@components/editor/TextEditor.vue";
 import { useTextSaving } from "@components/editor/useTextSaving";
 import FloatingNotice from "@components/feedback/FloatingNotice.vue";
 import ActorAvatar from "@components/icon/ActorAvatar.vue";
+import ShippedComparison from "@components/shipped/ShippedComparison.vue";
+import { useShippedView } from "@components/shipped/useShippedView";
 import TextWordsOffers from "@components/text/TextWordsOffers.vue";
 import PageComponent from "@components/layout/PageComponent.vue";
 import EditorPageLayout from "@layouts/EditorPageLayout.vue";
@@ -21,6 +23,8 @@ import type {
     EditorTextData,
     PagePanelData,
     ReaderTitleExtensionData,
+    ShippedPartData,
+    ShippedStateData,
     TextWordsOfferData,
 } from "@generated/types/core";
 
@@ -37,6 +41,8 @@ const props = defineProps<{
     quotePanel: ChildScreenTabData | null;
     wordsOffers: TextWordsOfferData[];
     panel: PagePanelData;
+    shipped: ShippedStateData | null;
+    originals?: ShippedPartData[];
 }>();
 
 defineOptions({
@@ -54,6 +60,7 @@ const filesLine = ref<string | null>(null);
 // ----------[ Composables ]----------
 
 const viewer = useViewer();
+const comparison = useShippedView(() => props.shipped);
 const { title, body, state, refusal, save, keepTyped, loadSaved } = useTextSaving(() => props.text);
 
 // ----------[ Computed ]----------
@@ -140,7 +147,18 @@ function loadSavedText(): void {
 </script>
 
 <template>
-    <EditorPageLayout :title="shownTitle" :text="text" :panels="panels" :panel="panel">
+    <template v-if="comparison.isOpen.value && shipped">
+        <ShippedComparison :name="shownTitle" :state="shipped" :parts="originals" @close="comparison.close" />
+    </template>
+    <EditorPageLayout
+        v-else
+        :title="shownTitle"
+        :text="text"
+        :panels="panels"
+        :panel="panel"
+        :shipped="shipped"
+        @compare="comparison.open"
+    >
         <template v-if="isComparing">
             <CompareView :yours="typedText" :other="other" @keep-yours="saveTypedText" @keep-other="loadSavedText" />
         </template>
@@ -154,6 +172,7 @@ function loadSavedText(): void {
                 :title-limit="text.titleLimit"
                 :body-placeholder="text.bodyPlaceholder"
                 :is-readonly="!text.saveHref"
+                :is-title-fixed="text.isTitleFixed"
                 :quote-label="quotePanel?.label"
                 :placeholders="text.placeholders"
                 :record-names="text.recordNames"

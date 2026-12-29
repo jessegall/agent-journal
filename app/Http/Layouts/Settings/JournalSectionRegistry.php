@@ -12,7 +12,7 @@ use App\Http\Support\OwnerCheck;
 
 /**
  * The journal's own sections of the settings, in the order they show, by the name of their page's route: Health only for
- * an owner, and Developer only while the journal is developed.
+ * an owner, Developer only while the journal is developed, and Appearance last.
  */
 final readonly class JournalSectionRegistry
 {
@@ -41,6 +41,8 @@ final readonly class JournalSectionRegistry
         if ($this->environment->isDevelopment()) {
             $sections['settings.developer'] = SettingGroup::Developer;
         }
+
+        $sections['settings.appearance'] = SettingGroup::Appearance;
 
         return $sections;
     }

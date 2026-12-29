@@ -17,10 +17,12 @@ final class TaskWaitLine extends JournalDto
      * @param  string  $text
      * @param  Option<string>  $address  where what it waits for is shown
      * @param  Option<string>  $waitId  the wait a user can take away
+     * @param  Option<TaskUserStep>  $userStep  what a user has to do with it
      */
     public function __construct(
         public readonly string $text,
         public readonly Option $address = new None(),
         public readonly Option $waitId = new None(),
+        public readonly Option $userStep = new None(),
     ) {}
 }

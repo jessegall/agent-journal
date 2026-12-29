@@ -74,7 +74,7 @@ final class StopAgentProcessesTool extends CommandTool
     /**
      * The number and name of the process, and how far it is.
      */
-    private static function lineOf(ProcessObservation $observation): string
+    public static function lineOf(ProcessObservation $observation): string
     {
         $process = $observation->process;
 

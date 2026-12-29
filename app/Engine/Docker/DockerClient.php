@@ -58,6 +58,11 @@ use Psr\Http\Message\StreamInterface;
 final readonly class DockerClient implements TemporaryFolderSource
 {
     /**
+     * The host name of a request's address, which the socket stands in for.
+     */
+    public const string HOST = 'docker';
+
+    /**
     /**
      * The longest a read of an attached output waits for bytes, so a silent command does not block its reader.
      */
@@ -830,7 +835,7 @@ final readonly class DockerClient implements TemporaryFolderSource
     private function endpoint(): PendingRequest
     {
         return $this->http
-            ->baseUrl('http://docker')
+            ->baseUrl('http://'.self::HOST)
             ->withOptions(['curl' => [CURLOPT_UNIX_SOCKET_PATH => $this->socket]]);
     }
 
@@ -839,7 +844,7 @@ final readonly class DockerClient implements TemporaryFolderSource
      */
     private function endpointUnder(string $path): PendingRequest
     {
-        return $this->endpoint()->baseUrl("http://docker/{$path}");
+        return $this->endpoint()->baseUrl('http://'.self::HOST."/{$path}");
     }
 
     /**

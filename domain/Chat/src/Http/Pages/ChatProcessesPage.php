@@ -26,7 +26,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[PageRequest(ChatProcessesRequest::class)]
 #[PanelComponent('components/list/ProcessList', ProcessesPageLayout::class)]
 #[EmptyNotice('chat.pages.processes.empty_notice.title', 'chat.pages.processes.empty_notice.text')]
-#[ChildScreen('processes', 'chats.processes', 'chat.pages.processes.label', Icon::Command, 40, isTab: false)]
+#[ChildScreen('processes', 'chats.processes', 'chat.pages.processes.label', Icon::Terminal, 40, isTab: false)]
 final class ChatProcessesPage extends ChatPanelPageLayout
 {
     /**

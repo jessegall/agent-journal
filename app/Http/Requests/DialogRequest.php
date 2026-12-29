@@ -58,6 +58,14 @@ final class DialogRequest extends FormRequest
     }
 
     /**
+     * The words searched for in the open dialog; empty while none are typed.
+     */
+    public function searchWords(): string
+    {
+        return $this->string('words')->trim()->toString();
+    }
+
+    /**
      * Whether the read before this one asked for the dialog and was refused.
      */
     private function isRefused(string $key): bool

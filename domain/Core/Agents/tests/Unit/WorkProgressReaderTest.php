@@ -396,6 +396,41 @@ final class WorkProgressReaderTest extends EngineTestCase
         $this->assertSame($counts[0], $counts[2]);
     }
 
+    public function test_children_that_wait_for_a_command_are_read_at_once_each_in_its_own_inbox(): void
+    {
+        Queue::fake();
+
+        $reader = $this->app->make(WorkProgressReader::class);
+        $children = [];
+        $counts = [];
+
+        foreach (range(1, 3) as $number) {
+            [, $child, $inboxId] = $this->assignedFamily();
+
+            $waitsIn = $number === 2 ? $this->openInbox('Elsewhere', [$child])->id : $inboxId;
+            $wait = new AgentWaitStarted($child->actorId(), 'process', 'Tests', new Some($waitsIn));
+
+            $this->dispatch(new ListenEventCommand($child->actorId(), $wait));
+
+            $children[] = $child->id;
+            $agents = Agent::query()->whereKey($children)->get();
+            $progress = [];
+
+            $this->app->forgetScopedInstances();
+            $reader = $this->app->make(WorkProgressReader::class);
+
+            $counts[] = count($this->tablesAskedBy(function () use (&$progress, $reader, $agents): void {
+                $progress = $reader->progressOf($agents);
+            }));
+        }
+
+        $this->assertSame($counts[0], $counts[2]);
+        $this->assertSame(
+            [WorkStatus::Waiting, WorkStatus::Starting, WorkStatus::Waiting],
+            array_map(static fn (string $id): WorkStatus => $progress[$id]->status, $children),
+        );
+    }
+
     public function test_children_that_start_together_are_read_at_once(): void
     {
         Queue::fake();

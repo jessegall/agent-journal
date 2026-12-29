@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Health\Support;
 
 use App\Engine\Data\JournalDto;
+use App\Engine\Health\Enums\MemoryGroup;
 
 /**
  * What one container of the journal takes of the machine now.
@@ -18,6 +19,7 @@ final class ContainerLoad extends JournalDto
      * @param  float  $processorPercent  of one core
      * @param  int  $memoryBytes
      * @param  bool  $isOfJournal  whether it is one of the journal itself
+     * @param  MemoryGroup  $group  what its memory belongs to
      */
     public function __construct(
         public readonly string $name,
@@ -26,6 +28,7 @@ final class ContainerLoad extends JournalDto
         public readonly float $processorPercent,
         public readonly int $memoryBytes,
         public readonly bool $isOfJournal = true,
+        public readonly MemoryGroup $group = MemoryGroup::Journal,
     ) {}
 
     /**

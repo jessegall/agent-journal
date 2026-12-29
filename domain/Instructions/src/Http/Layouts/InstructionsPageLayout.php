@@ -139,7 +139,16 @@ abstract class InstructionsPageLayout extends ListPageLayout
     }
 
     /**
-     * That every agent reads the shipped pieces before the user's own, and that they cannot be changed here.
+     * {@inheritDoc}
+     */
+    #[Override]
+    final protected function hasMoreThanRecords(): bool
+    {
+        return true;
+    }
+
+    /**
+     * That every agent reads the shipped pieces before the user's own.
      *
      * @return Option<string>
      */
@@ -150,7 +159,7 @@ abstract class InstructionsPageLayout extends ListPageLayout
     }
 
     /**
-     * The pieces the journal and its domains ship, read only, each with what it is for and the way to its text.
+     * The pieces the journal and its domains ship, each with what it is for and the way to its text.
      *
      * @return list<ReaderSectionData>
      */

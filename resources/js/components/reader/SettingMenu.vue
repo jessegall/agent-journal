@@ -1,15 +1,20 @@
 <script setup lang="ts">
 import { computed } from "vue";
+import BaseButton from "@components/button/BaseButton.vue";
 import LevelMark from "@components/display/LevelMark.vue";
+import SwitchMark from "@components/form/SwitchMark.vue";
 import Icon from "@components/icon/Icon.vue";
 import Menu from "@components/menu/Menu.vue";
 import SettingChoices from "@components/reader/SettingChoices.vue";
+import { READER_BUTTON } from "@components/reader/readerFacts";
+import { useSettingSwitch } from "@/composables/useSettingSwitch";
 import { chosenAmong } from "@shared/askedActions";
 import { translate } from "@shared/translate";
 import type { ReaderSettingData } from "@/generated/types/core";
 
 /**
- * One setting of a record as a button with its name and value on it, and a menu of its values.
+ * One setting of a record as a button with its name and value on it and a menu of its values, or as a button that
+ * turns it on or off.
  */
 
 // ----------[ Setup ]----------
@@ -18,6 +23,10 @@ const props = defineProps<{
     setting: ReaderSettingData;
 }>();
 
+// ----------[ Composables ]----------
+
+const { isOn, turn } = useSettingSwitch(() => props.setting);
+
 // ----------[ Computed ]----------
 
 const current = computed(() => chosenAmong(props.setting.choices));
@@ -25,7 +34,20 @@ const value = computed(() => current.value?.label ?? translate("core.frontend.re
 </script>
 
 <template>
+    <template v-if="setting.isSwitch">
+        <BaseButton
+            role="switch"
+            :aria-checked="isOn"
+            :class="READER_BUTTON"
+            :data-setting-switch="setting.title.toLowerCase()"
+            @click="turn"
+        >
+            {{ setting.title }}
+            <SwitchMark :checked="isOn" />
+        </BaseButton>
+    </template>
     <Menu
+        v-else
         :label="`${setting.title}: ${value}`"
         align="left"
         :keeps-mounted="false"

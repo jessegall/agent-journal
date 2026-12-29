@@ -9,7 +9,7 @@ import type { SystemLogEntryPanelData } from "@/generated/types/core";
 
 /**
  * The details of one entry of the system log, in the panel beside it: what it says, where it came from, how often it was
- * logged, its data as a tree and the trace of its exception.
+ * logged and when, its data as a tree and the trace of its exception.
  */
 
 // ----------[ Setup ]----------
@@ -54,6 +54,11 @@ const exceptionFacts = computed(() => {
         <FactItem :term="systemLogEntry.timesLabel">{{ entry.timesLogged }}</FactItem>
         <FactItem :term="systemLogEntry.firstLabel">{{ dateTime(entry.createdAt) }}</FactItem>
         <FactItem :term="systemLogEntry.lastLabel">{{ dateTime(entry.lastLoggedAt) }}</FactItem>
+        <template v-if="entry.timesLogged > 1">
+            <FactItem :term="systemLogEntry.eachTimeLabel">
+                <span v-for="time in entry.loggedTimes" :key="time" class="block">{{ dateTime(time) }}</span>
+            </FactItem>
+        </template>
         <template v-for="fact in exceptionFacts" :key="fact.term">
             <FactItem :term="fact.term">
                 <span class="font-mono wrap-anywhere">{{ fact.text }}</span>

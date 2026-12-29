@@ -1,0 +1,87 @@
+// @vitest-environment happy-dom
+import { mount } from "@vue/test-utils";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import ScreenFrame from "./ScreenFrame.vue";
+
+const ADDRESS = "/artifact-screens/01screen";
+
+function mounted(height: number | null = 800) {
+    const frame = { address: ADDRESS, title: "Checkout", width: 1280, height };
+
+    return mount(ScreenFrame, { props: { frame }, attachTo: document.body });
+}
+
+function iframe(screen: ReturnType<typeof mounted>): HTMLIFrameElement {
+    return screen.element as HTMLIFrameElement;
+}
+
+function showPage(persisted: boolean): void {
+    window.dispatchEvent(Object.assign(new Event("pageshow"), { persisted }));
+}
+
+describe("ScreenFrame", () => {
+    afterEach(() => {
+        vi.restoreAllMocks();
+        document.body.innerHTML = "";
+    });
+
+    it("shows the screen in a frame that may do nothing and names no address of the page", () => {
+        const frame = iframe(mounted());
+
+        expect(frame.tagName).toBe("IFRAME");
+        expect(frame.getAttribute("sandbox")).toBe("");
+        expect(frame.getAttribute("referrerpolicy")).toBe("no-referrer");
+        expect(frame.getAttribute("src")).toBe(ADDRESS);
+        expect(frame.getAttribute("width")).toBe("1280");
+        expect(frame.getAttribute("height")).toBe("800");
+        expect(frame.hasAttribute("allow")).toBe(false);
+    });
+
+    it("takes the height that is left for a screen without one", () => {
+        const frame = iframe(mounted(null));
+
+        expect(frame.hasAttribute("height")).toBe(false);
+        expect(frame.classList.contains("h-full")).toBe(true);
+    });
+
+    it("puts a new frame in place at a new address when the browser shows the page again", async () => {
+        const screen = mounted();
+        const first = iframe(screen);
+
+        showPage(false);
+        await screen.vm.$nextTick();
+
+        expect(iframe(screen)).toBe(first);
+
+        showPage(true);
+        await screen.vm.$nextTick();
+
+        expect(iframe(screen)).not.toBe(first);
+        expect(iframe(screen).getAttribute("src")).toMatch(new RegExp(`^${ADDRESS}\\?visit=\\d+$`));
+    });
+
+    it("puts the frame at a new address after Back and Forward", async () => {
+        vi.spyOn(performance, "getEntriesByType").mockReturnValue([{ type: "back_forward" } as PerformanceEntry & { type: string }]);
+        const screen = mounted();
+        await screen.vm.$nextTick();
+        const reached = iframe(screen).getAttribute("src");
+
+        window.dispatchEvent(new Event("popstate"));
+        await screen.vm.$nextTick();
+
+        expect(reached).not.toBe(ADDRESS);
+        expect(iframe(screen).getAttribute("src")).not.toBe(reached);
+    });
+
+    it("is not changed by a message", async () => {
+        const screen = mounted();
+        const before = screen.html();
+        const first = iframe(screen);
+
+        window.dispatchEvent(new MessageEvent("message", { data: { height: 1, src: "https://elsewhere.test" } }));
+        await screen.vm.$nextTick();
+
+        expect(iframe(screen)).toBe(first);
+        expect(screen.html()).toBe(before);
+    });
+});

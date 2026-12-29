@@ -28,6 +28,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Override;
@@ -57,6 +58,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> withoutActorsOf(\Illuminate\Database\Eloquent\Builder<covariant \Illuminate\Database\Eloquent\Model> $actorIds)
  *
  * @mixin \Eloquent
  */
@@ -409,6 +411,19 @@ final class AgentPublication extends RootModel
     protected function forActors(Builder $query, array $actorIds): void
     {
         $query->whereIn('actor_id', $actorIds);
+    }
+
+    /**
+     * Leaves out the publications of the actors the query gives.
+     *
+     * @param  Builder<self>  $query
+     * @param  Builder<covariant Model>  $actorIds
+     * @return void
+     */
+    #[Scope]
+    protected function withoutActorsOf(Builder $query, Builder $actorIds): void
+    {
+        $query->whereNotIn('actor_id', $actorIds);
     }
 
     /**

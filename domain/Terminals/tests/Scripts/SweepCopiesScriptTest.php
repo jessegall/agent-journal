@@ -8,6 +8,8 @@ use Domain\Terminals\Data\CopyRemovalData;
 use Domain\Terminals\Data\CopyStateData;
 use Domain\Terminals\Tests\Concerns\SweepsCopies;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Process;
+use Illuminate\Support\Str;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
@@ -202,6 +204,35 @@ final class SweepCopiesScriptTest extends EngineTestCase
         touch($changes, now()->subDays(9)->getTimestamp());
         $this->look([]);
         $this->assertFileDoesNotExist($changes);
+    }
+
+    public function test_between_two_hourly_rounds_it_reads_and_removes_only_the_copies_the_journal_names(): void
+    {
+        $this->copyOf('ada-1');
+        $asked = $this->copyOf('bob-2');
+        $gone = $this->copyOf('eve-3');
+        $head = $this->git($gone, 'rev-parse', 'HEAD');
+
+        $this->look([]);
+        File::delete("{$this->folder}/requests");
+
+        // A command that runs, so the round of every minute asks the journal which commands are over.
+        $command = Process::env([...$this->environment, 'JOURNAL_SEGMENT' => (string) Str::ulid()])
+            ->start('exec sleep 600');
+
+        $named = ['copiesToRead' => ['journal/bob-2'], 'copyRemovals' => [$this->removalOf('journal/eve-3', $head)]];
+
+        $this->look([], hourPassed: false, minuteReply: $named);
+
+        $command->signal(SIGKILL);
+
+        $sent = $this->requestsAboutCopies();
+
+        $this->assertDirectoryDoesNotExist($gone);
+        $this->assertDirectoryExists($asked);
+        $this->assertCount(2, $sent);
+        $this->assertStringStartsWith('removedCopy=journal/eve-3 ', $sent[0]);
+        $this->assertStringStartsWith('copy=journal/bob-2 ', $sent[1]);
     }
 
     /**

@@ -142,7 +142,7 @@ final readonly class OwnerLandingReader
 
     /**
      * The record as a line that opens it when it has an address, with its chat before what stands under its name in the
-     * list.
+     * list, unless that starts with the same name.
      *
      * @param  ListPageItemData  $item
      * @param  Option<string>  $chatName
@@ -150,10 +150,23 @@ final readonly class OwnerLandingReader
      */
     private static function lineOf(ListPageItemData $item, Option $chatName = new None()): ReaderLineData
     {
-        $words = implode(' · ', [...$chatName, ...$item->line]);
+        $named = $chatName->filterNot(self::startsWithName(?, $item->line));
+        $words = implode(' · ', [...$named, ...$item->line]);
 
         return $item->href
             ->map(ReaderLineData::linkingTo($item->label, $words, ?))
             ->getOrElse(ReaderLineData::withLineUnder($item->label, $words));
+    }
+
+    /**
+     * Whether the first of the line's parts is the name.
+     *
+     * @param  string  $name
+     * @param  Option<string>  $line
+     * @return bool
+     */
+    private static function startsWithName(string $name, Option $line = new None()): bool
+    {
+        return $line->filter(static fn (string $words): bool => str_starts_with("{$words} · ", "{$name} · "))->isDefined();
     }
 }

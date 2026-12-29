@@ -16,6 +16,7 @@ use Domain\Tasks\Contracts\TaskEndGuard;
 use Domain\Tasks\Contracts\TasksApi;
 use Domain\Tasks\Contracts\TaskStartGuard;
 use Domain\Tasks\Dto\TaskHold;
+use Illuminate\Support\Collection;
 use Override;
 
 /**
@@ -62,8 +63,11 @@ final readonly class PlanTaskGuard implements TaskEndGuard, TaskStartGuard
     #[Override]
     public function heldIds(array $taskIds): array
     {
+        // The same tasks in one order are one query for a page that asks about them in several places.
+        $sortedIds = new Collection($taskIds)->sort()->values()->all();
+
         $plans = Plan::query()
-            ->holdingTask(...$taskIds)
+            ->holdingTask(...$sortedIds)
             ->withStatuses(PlanStatus::Draft, PlanStatus::AwaitingApproval)
             ->with('phaseTasks')
             ->get();

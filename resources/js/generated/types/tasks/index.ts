@@ -1,4 +1,4 @@
-import { ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, PageActionData, ListDetailData, BreadcrumbData, ReaderSectionData, RecordReaderData, ChildCardData, ChildCardBadgeData, PagePanelData, PanelListData, DialogReferenceData, PageComponentData, DriverMarkData, SettingData, CreationFormData, Icon, ReaderStateData, MenuReferenceData, IconStatus, PageLinkData, ListItemGroupData, PanelItemSettingData, PanelItemMarkData, PanelItemFocusData, MenuData, ReaderFieldData, ReaderSettingData, ReaderPillData, TextBlockData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, BadgeData, ReaderTitleExtensionData } from '../core';
+import { ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, PageActionData, ListDetailData, BreadcrumbData, ReaderSectionData, RecordReaderData, ChildCardData, ChildCardBadgeData, PagePanelData, PanelListData, DialogReferenceData, PageComponentData, SettingData, DriverMarkData, CreationFormData, Icon, ReaderStateData, MenuReferenceData, IconStatus, PageLinkData, ListItemGroupData, PanelItemSettingData, PanelItemMarkData, PanelItemFocusData, MenuData, ReaderFieldData, ReaderSettingData, ReaderPillData, TextBlockData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, BadgeData, ReaderTitleExtensionData } from '../core';
 import { WordsOfferData, MessageExtensionData, ChatSwitcherData, ChatPinData, ChatLayoutData, ChatPanelData, ChatAgentBarData, ChatAgentTurnData, AgentStartsData, ChatEntryListData, ChatEntryChangesData, MissedReplyData, StartedAgentStateData, ChatAgentActivityData, ChatAgentTextData, ChatDockData, DockItemData, ChatAgentMenuData, ChatAgentUsageData, ChatConnectionData, ChatConversationData, RecordCardStatus, RecordCardValueData } from '../chat';
 export type ActorTasksPage = {
 results: ListResultsData,
@@ -115,6 +115,11 @@ readonly line: string,
 readonly decider: string,
 readonly address: string,
 };
+export type IdleAgent = {
+readonly actorId: string,
+readonly reach: number,
+readonly projectId: string | null,
+};
 export type MakeTaskData = {
 readonly title: string,
 readonly brief: string,
@@ -130,10 +135,14 @@ readonly task: undefined,
 readonly model: string,
 readonly holder: string | null,
 };
+export type ModelLevelData = {
+readonly from: SettingData,
+readonly upTo: SettingData,
+};
 export type ModelLevelDriverData = {
 readonly driver: string,
 readonly mark: DriverMarkData,
-readonly levels: SettingData[],
+readonly levels: ModelLevelData[],
 };
 export type ModelLevelsData = {
 readonly drivers: ModelLevelDriverData[],
@@ -360,10 +369,15 @@ hasTopBar: boolean,
 export type TaskStart = 'by-itself' | 'by-choice';
 export type TaskStatus = 'open' | 'started' | 'blocked' | 'testing' | 'completed' | 'cancelled';
 export type TaskStatusAction = 'start' | 'finish' | 'block' | 'open' | 'cancel';
+export type TaskUserStep = {
+readonly action: string,
+readonly about: string,
+};
 export type TaskWaitLine = {
 readonly text: string,
 readonly address: string | null,
 readonly waitId: string | null,
+readonly userStep: TaskUserStep | null,
 };
 export type TaskWaitResource = {
 readonly id: string,
@@ -384,6 +398,7 @@ readonly line: string,
 readonly overLine: string,
 readonly isOver: boolean,
 readonly address: string | null,
+readonly userStep: TaskUserStep | null,
 };
 export type TasksIndexPage = {
 results: ListResultsData,

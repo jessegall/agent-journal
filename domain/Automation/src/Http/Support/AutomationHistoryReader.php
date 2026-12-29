@@ -6,6 +6,7 @@ namespace Domain\Automation\Http\Support;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\CurrentActor;
+use App\Engine\Domains\QueryLimit;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
@@ -51,29 +52,38 @@ final readonly class AutomationHistoryReader
         $trigger = $automation->trigger;
         $actions = $this->actions->all();
         $items = [];
+        $readable = [];
+        $allowedTargets = [];
 
-        foreach ($automation->runs()->latest('id')->get() as $run) {
-            if (! $run->reachIsReadableBy($viewer, $this->places)) {
-                continue;
+        $batches = $automation->runs()->lazyByIdDesc(QueryLimit::MOST_RECORDS)->chunk(QueryLimit::MOST_RECORDS);
+
+        foreach ($batches as $batch) {
+            $readable = $this->withPlacesOf($batch->values()->all(), $viewer, $readable);
+
+            foreach ($batch as $run) {
+                if (! self::isReadable($run, $readable)) {
+                    continue;
+                }
+
+                $actionKey = $run->action_key->getOrElse($automation->action->key);
+                $action = Option::fromArraysValue($actions, $actionKey);
+                $isTriable = $canChange && $automation->canTryAgain($run);
+
+                $outcome = self::outcomeOf($run, $action);
+                $address = self::addressOf($automation, $run, $action);
+                $tryAgain = Option::when($isTriable, static fn (): PageActionData => self::tryAgain($run));
+                $output = new None();
+
+                if ($run->cause->is(RunCause::Check)) {
+                    foreach ($run->event_subject as $subject) {
+                        $allowedTargets[$subject] ??= $this->checks->allowsTarget($viewer, RecordReference::fromText($subject));
+
+                        $output = $allowedTargets[$subject] ? $run->check_output : new None();
+                    }
+                }
+
+                $items[] = AutomationRunItemData::ofRun($run, $outcome, $address, $tryAgain, $output);
             }
-
-            $actionKey = $run->action_key->getOrElse($automation->action->key);
-            $action = Option::fromArraysValue($actions, $actionKey);
-            $isTriable = $canChange && $automation->canTryAgain($run);
-
-            $outcome = self::outcomeOf($run, $action);
-            $address = self::addressOf($automation, $run, $action);
-            $tryAgain = Option::when($isTriable, static fn (): PageActionData => self::tryAgain($run));
-            $output = new None();
-
-            if ($run->cause->is(RunCause::Check)) {
-                $target = $run->event_subject->map(RecordReference::fromText(...));
-
-                $output = $target->filter($this->checks->allowsTarget($viewer, ?))
-                    ->flatMap(static fn (): Option => $run->check_output);
-            }
-
-            $items[] = AutomationRunItemData::ofRun($run, $outcome, $address, $tryAgain, $output);
         }
 
         $runNow = Option::when(
@@ -85,6 +95,47 @@ final readonly class AutomationHistoryReader
             'runs' => $items,
             'runNow' => $runNow,
         ]);
+    }
+
+    /**
+     * Which places the viewer may read, with those of these runs that were not asked about before.
+     *
+     * @param  array<int, AutomationRun>  $runs
+     * @param  Actor  $viewer
+     * @param  array<string, bool>  $known  whether the viewer may read, by the place as text
+     * @return array<string, bool>
+     */
+    private function withPlacesOf(array $runs, Actor $viewer, array $known): array
+    {
+        $unknown = [];
+
+        foreach ($runs as $run) {
+            foreach ($run->involvedPlaces() as $place) {
+                if (! isset($known[$place->toText()])) {
+                    $unknown[$place->toText()] = $place;
+                }
+            }
+        }
+
+        $allowed = $this->places->readableAmong($viewer, array_values($unknown));
+
+        foreach (array_keys($unknown) as $place) {
+            $known[$place] = in_array($place, $allowed, true);
+        }
+
+        return $known;
+    }
+
+    /**
+     * Whether the viewer may read every place the run reaches.
+     *
+     * @param  AutomationRun  $run
+     * @param  array<string, bool>  $readable
+     * @return bool
+     */
+    private static function isReadable(AutomationRun $run, array $readable): bool
+    {
+        return array_all($run->involvedPlaces(), static fn (RecordReference $place): bool => $readable[$place->toText()]);
     }
 
     /**

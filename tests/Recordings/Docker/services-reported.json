@@ -14,11 +14,11 @@
         "arguments": [
             "inspect",
             "--format",
-            "{{.Name}}\t{{index .Config.Labels \"com.docker.compose.service\"}}\t{{index .Config.Labels \"com.docker.compose.container-number\"}}\t{{.State.Status}}\t{{if .State.Health}}{{.State.Health.Status}}{{end}}\t{{.State.StartedAt}}\t{{.RestartCount}}",
+            "{{.Name}}\t{{index .Config.Labels \"com.docker.compose.service\"}}\t{{index .Config.Labels \"com.docker.compose.container-number\"}}\t{{.State.Status}}\t{{if .State.Health}}{{.State.Health.Status}}{{end}}\t{{.State.StartedAt}}\t{{.RestartCount}}\t{{.State.ExitCode}}\t{{if .State.OOMKilled}}memory{{else}}-{{end}}\t{{if .State.Error}}failed{{else}}-{{end}}",
             "1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b",
             "2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c"
         ],
-        "output": "/journal-fake-app-1\tapp\t1\trunning\thealthy\t2026-12-15T02:33:51.19496546Z\t0\n/journal-fake-web-1\tweb\t1\trunning\thealthy\t2026-12-14T21:41:02.071500809Z\t0\n",
+        "output": "/journal-fake-app-1\tapp\t1\trunning\thealthy\t2026-12-15T02:33:51.19496546Z\t0\t0\t-\t-\n/journal-fake-web-1\tweb\t1\trunning\thealthy\t2026-12-14T21:41:02.071500809Z\t0\t0\t-\t-\n",
         "error": "",
         "exit": 0
     },

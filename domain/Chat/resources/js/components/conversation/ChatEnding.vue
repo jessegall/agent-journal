@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
+import ChatClosedLine from "./ChatClosedLine.vue";
 import type { ChatEndingData } from "@generated/types/chat";
 import { messageTime } from "@shared/format";
 import { useDialog } from "@shared/useDialog";
@@ -29,14 +30,9 @@ const line = computed(() =>
 </script>
 
 <template>
-    <div class="flex flex-col items-center gap-5 pt-2 pb-6" data-chat-ending>
-        <p
-            class="m-0 flex w-full items-center gap-3 text-small text-text-3 before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line"
-        >
-            {{ line }}
-        </p>
+    <ChatClosedLine :text="line" data-chat-ending>
         <SecondaryButton @click="open(ending.dialog, { title: ending.actionLabel })">
             {{ ending.actionLabel }}
         </SecondaryButton>
-    </div>
+    </ChatClosedLine>
 </template>

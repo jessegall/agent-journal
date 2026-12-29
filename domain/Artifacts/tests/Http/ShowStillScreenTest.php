@@ -1,0 +1,256 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Artifacts\Tests\Http;
+
+use Domain\Artifacts\Enums\ScreenState;
+use Domain\Artifacts\Http\Controllers\ShowStillScreenController;
+use Domain\Artifacts\Jobs\MakeStillScreens;
+use Domain\Artifacts\Models\ArtifactScreen;
+use Domain\Artifacts\Support\ArtifactDisk;
+use Domain\Artifacts\Tests\Support\ShowsScreens;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Illuminate\Testing\TestResponse;
+use Override;
+use PHPUnit\Framework\Attributes\TestWith;
+use Tests\Support\Attributes\TestSubject;
+use Tests\Support\Attributes\WritesRecords;
+use Tests\Support\EngineTestCase;
+
+#[TestSubject(ShowStillScreenController::class)]
+final class ShowStillScreenTest extends EngineTestCase
+{
+    use SeedsAccounts;
+    use ShowsScreens;
+
+    private const array FRAMED = [
+        'Sec-Fetch-Dest' => 'iframe',
+        'Sec-Fetch-Site' => 'same-origin',
+    ];
+
+    private const string POLICY = "sandbox; default-src 'none'; style-src 'unsafe-inline'; font-src data:; "
+        ."base-uri 'none'; form-action 'none'; frame-ancestors 'self'";
+
+    #[Override]
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        Storage::fake('artifacts');
+
+        $this->actor();
+        $this->withExceptionHandling();
+    }
+
+    public function test_our_frame_gets_exactly_the_kept_bytes_behind_the_second_wall(): void
+    {
+        [, , $screen] = $this->publishedScreen();
+
+        $response = $this->open($screen->id)->assertOk();
+
+        $kept = $this->app->make(ArtifactDisk::class)->read($screen->file_digest->get());
+
+        $this->assertSame($kept, $response->getContent());
+        $this->assertWalled($response);
+    }
+
+    public function test_only_a_frame_of_our_own_page_gets_the_screen(): void
+    {
+        [, $id, $screen] = $this->publishedScreen();
+
+        foreach (['iframe', 'document', 'frame', 'embed', 'object', 'image', 'script', 'empty', null] as $destination) {
+            foreach (['same-origin', 'same-site', 'cross-site', 'none', null] as $site) {
+                $headers = array_filter(['Sec-Fetch-Dest' => $destination, 'Sec-Fetch-Site' => $site]);
+                $pair = "{$destination} from {$site}";
+
+                $this->flushHeaders();
+
+                $response = $this->get("/artifact-screens/{$screen->id}", $headers);
+
+                $this->assertWalled($response);
+
+                if ($destination === 'document') {
+                    $response->assertRedirect(route('artifacts.show', $id));
+
+                    continue;
+                }
+
+                $expected = match (true) {
+                    $destination !== 'iframe' => 'Not available',
+                    $site !== 'same-origin' => 'Reload the page to see this screen',
+                    default => 'Orders',
+                };
+
+                $this->assertStringContainsString($expected, (string) $response->getContent(), $pair);
+                $this->assertSame($expected === 'Orders' ? 200 : 404, $response->getStatusCode(), $pair);
+                $this->assertFalse($response->headers->has('Location'), $pair);
+            }
+        }
+    }
+
+    public function test_hidden_missing_and_signed_out_get_the_same_line_without_a_word_of_the_artifact(): void
+    {
+        [, , $screen] = $this->publishedScreen();
+
+        $missing = $this->open(Str::lower((string) Str::ulid()));
+        $unknown = $this->open('nothing-here');
+        $deeper = $this->open("{$screen->id}/more");
+
+        $this->actor();
+
+        $hidden = $this->open($screen->id);
+        $visit = $this->visit($screen->id);
+
+        $this->signOut();
+
+        $signedOut = $this->open($screen->id);
+
+        foreach ([$missing, $unknown, $deeper, $hidden, $visit, $signedOut] as $response) {
+            $response->assertNotFound();
+
+            $this->assertSame($missing->getContent(), $response->getContent());
+            $this->assertFalse($response->headers->has('Location'));
+            $this->assertWalled($response);
+        }
+
+        $this->assertStringNotContainsString('Payment', (string) $missing->getContent());
+    }
+
+    public function test_a_fault_gives_the_fixed_line(): void
+    {
+        [, , $screen] = $this->publishedScreen();
+
+        Storage::disk('artifacts')->deleteDirectory(substr($screen->file_digest->get(), 0, 2));
+
+        $response = $this->open($screen->id)->assertNotFound();
+
+        $this->assertStringContainsString('Not available', (string) $response->getContent());
+        $this->assertWalled($response);
+    }
+
+    public function test_an_answer_made_before_the_address_is_reached_passes_the_wall_too(): void
+    {
+        [, , $screen] = $this->publishedScreen();
+
+        $this->app->maintenanceMode()->activate(['status' => 503]);
+
+        try {
+            $held = $this->open($screen->id);
+        } finally {
+            $this->app->maintenanceMode()->deactivate();
+        }
+
+        $posted = $this->post("/artifact-screens/{$screen->id}", [], self::FRAMED);
+        $bare = $this->get('/artifact-screens', self::FRAMED);
+
+        foreach ([$held, $posted, $bare] as $response) {
+            $response->assertNotFound();
+
+            $this->assertStringContainsString('Not available', (string) $response->getContent());
+            $this->assertWalled($response);
+        }
+    }
+
+    public function test_the_screen_keeps_the_second_wall_on_an_address_without_one(): void
+    {
+        [, , $screen] = $this->publishedScreen();
+
+        Route::middleware('web')->get('/unwalled/{screen}', ShowStillScreenController::class);
+
+        $this->flushHeaders();
+
+        $response = $this->get("/unwalled/{$screen->id}", self::FRAMED)->assertOk();
+
+        $this->assertStringContainsString('Orders', (string) $response->getContent());
+        $this->assertWalled($response);
+    }
+
+    #[TestWith([ScreenState::Shown, 'another number', 'Getting ready', true])]
+    #[TestWith([ScreenState::NotShown, 'another number', 'Getting ready', true])]
+    #[TestWith([ScreenState::Unmade, null, 'Getting ready', true])]
+    #[TestWith([ScreenState::Waiting, null, 'Getting ready', false])]
+    #[TestWith([ScreenState::NotShown, null, 'Not shown', false])]
+    #[WritesRecords('a screen as a writer before an update, or one that gave up, leaves it')]
+    public function test_the_number_is_compared_before_a_file_is_given(
+        ScreenState $state,
+        string|null $rules,
+        string $line,
+        bool $isMadeAnew,
+    ): void {
+        [, , $screen] = $this->publishedScreen();
+        $queued = Queue::fake();
+
+        ArtifactScreen::query()->whereKey($screen->id)->update([
+            'state' => $state,
+            'rules' => $rules,
+            'file_digest' => $state === ScreenState::Shown ? $screen->file_digest->get() : null,
+        ]);
+
+        $first = $this->open($screen->id)->assertOk();
+        $second = $this->open($screen->id)->assertOk();
+
+        foreach ([$first, $second] as $response) {
+            $this->assertStringContainsString($line, (string) $response->getContent());
+            $this->assertStringNotContainsString('Orders', (string) $response->getContent());
+            $this->assertWalled($response);
+        }
+
+        $queued->assertPushedTimes(MakeStillScreens::class, $isMadeAnew ? 1 : 0);
+    }
+
+    public function test_a_frame_is_no_page_to_go_back_to(): void
+    {
+        [, , $screen] = $this->publishedScreen();
+
+        $this->open($screen->id)->assertOk();
+
+        $this->assertStringNotContainsString('artifact-screens', (string) session()->previousUrl());
+    }
+
+    /**
+     * The address as our own frame asks it.
+     */
+    private function open(string $path): TestResponse
+    {
+        $this->flushHeaders();
+
+        return $this->get("/artifact-screens/{$path}", self::FRAMED);
+    }
+
+    /**
+     * The address as somebody opens it themselves.
+     */
+    private function visit(string $path): TestResponse
+    {
+        $this->flushHeaders();
+
+        return $this->get("/artifact-screens/{$path}", [
+            'Sec-Fetch-Dest' => 'document',
+            'Sec-Fetch-Site' => 'none',
+        ]);
+    }
+
+    /**
+     * Every header of the second wall, word for word.
+     */
+    private function assertWalled(TestResponse $response): void
+    {
+        $response->assertHeader('Content-Security-Policy', self::POLICY);
+        $response->assertHeader('Connection-Allowlist', '()');
+        $response->assertHeader('Content-Type', 'text/html; charset=utf-8');
+        $response->assertHeader('Cache-Control', 'no-store, no-transform, private');
+        $response->assertHeader('Referrer-Policy', 'no-referrer');
+        $response->assertHeader('X-DNS-Prefetch-Control', 'off');
+        $response->assertHeader(
+            'Permissions-Policy',
+            'camera=(), microphone=(), clipboard-read=(), clipboard-write=(), fullscreen=()',
+        );
+        $response->assertHeader('X-Content-Type-Options', 'nosniff');
+        $response->assertHeader('X-Frame-Options', 'SAMEORIGIN');
+    }
+}

@@ -22,11 +22,24 @@ final readonly class SecurityHeaderMiddleware
      */
     private const int HTTPS_SECONDS = 31536000;
 
+    /**
+     * The request attribute that holds what a page may show in a frame, when that is not the usual.
+     */
+    private const string FRAMES = 'security.frames';
+
     public function __construct(
         private Vite $vite,
         private Filesystem $files,
         private FirstColorScript $firstColors,
     ) {}
+
+    /**
+     * Lets the page of the request show only what comes from the source in a frame.
+     */
+    public static function frameOnly(Request $request, string $source): void
+    {
+        $request->attributes->set(self::FRAMES, $source);
+    }
 
     /**
      * Answers the request with the headers; an answer with a policy of its own, such as a file somebody gave, keeps it.
@@ -57,7 +70,7 @@ final readonly class SecurityHeaderMiddleware
         }
 
         if (! $response->headers->has('Content-Security-Policy') && self::isPage($response)) {
-            $response->headers->set('Content-Security-Policy', $this->policyFor($request->getHttpHost()));
+            $response->headers->set('Content-Security-Policy', $this->policyFor($request));
         }
     }
 
@@ -70,10 +83,12 @@ final readonly class SecurityHeaderMiddleware
     }
 
     /**
-     * What a page at the host may load, with the lines that choose its colours as the only script in the page itself. The editor and the terminal write their styles into the page themselves.
+     * What the page of the request may load, with the lines that choose its colours as the only script in the page itself. The editor and the terminal write their styles into the page themselves.
      */
-    private function policyFor(string $host): string
+    private function policyFor(Request $request): string
     {
+        $host = $request->getHttpHost();
+        $frames = $request->attributes->get(self::FRAMES, implode(' ', ["'self'", 'blob:']));
         $journal = implode(' ', ["'self'", ...$this->developmentSources()]);
 
         return implode('; ', [
@@ -84,7 +99,7 @@ final readonly class SecurityHeaderMiddleware
             "font-src {$journal} data:",
             "connect-src {$journal} ws://{$host} wss://{$host}",
             "media-src 'self' blob:",
-            "frame-src 'self' blob:",
+            "frame-src {$frames}",
             "object-src 'none'",
             "base-uri 'self'",
             "form-action 'self'",

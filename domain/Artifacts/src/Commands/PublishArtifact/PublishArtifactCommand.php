@@ -8,6 +8,7 @@ use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
 use Domain\Artifacts\Commands\ArtifactCommand;
+use Domain\Artifacts\Dto\ScreenPlan;
 use Domain\Artifacts\Dto\StagedFile;
 use Domain\Artifacts\Models\Artifact;
 use Domain\Artifacts\Resources\ArtifactResource;
@@ -27,6 +28,7 @@ final readonly class PublishArtifactCommand extends ArtifactCommand implements A
      * @param  list<StagedFile>  $files
      * @param  list<string>  $removed
      * @param  string  $change
+     * @param  list<ScreenPlan>  $screens
      */
     public function __construct(
         #[Target(Artifact::class)]
@@ -35,5 +37,6 @@ final readonly class PublishArtifactCommand extends ArtifactCommand implements A
         public array $files,
         public array $removed,
         public string $change,
+        public array $screens,
     ) {}
 }

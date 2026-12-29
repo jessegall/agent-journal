@@ -27,6 +27,7 @@ use App\Engine\Pruning\Contracts\PrunedByCommand;
 use App\Engine\Records\Contracts\NumberedReference;
 use App\Engine\Records\Exceptions\RecordMissing;
 use App\Engine\Records\RecordReference;
+use App\Engine\Search\Attributes\FoundAs;
 use App\Engine\Search\Attributes\FoundLast;
 use App\Engine\Search\Attributes\Searchable;
 use App\Engine\Search\Contracts\PrivateRecord;
@@ -72,6 +73,7 @@ use App\Engine\Shell\Exceptions\ProcessRefused;
 use App\Engine\Shell\JournalHost;
 use App\Engine\Shell\Models\Concerns\Api\ProcessRelationApi;
 use App\Engine\Shell\Resources\ProcessResource;
+use App\Enums\Icon;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -199,6 +201,7 @@ use Override;
 #[FoundLast]
 #[Table('processes')]
 #[KeepsNewest(self::KEPT)]
+#[FoundAs(Icon::Terminal, 'core.process.search_type')]
 #[Searchable('name', 'command')]
 #[SequenceNumber('number', isAutomatic: false)]
 #[SequenceNumber('queue_order', isAutomatic: false)]

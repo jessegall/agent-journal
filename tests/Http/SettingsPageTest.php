@@ -75,7 +75,7 @@ final class SettingsPageTest extends EngineTestCase
         $this->get('/settings')->assertInertia(fn (AssertableInertia $page) => $page
             ->has('sectionGroups', 3)
             ->where('sectionGroups.0.label', __('core.pages.settings.groups.journal'))
-            ->has('sectionGroups.0.links', 3)
+            ->has('sectionGroups.0.links', 4)
             ->where('sectionGroups.0.links.0.label', SettingGroup::System->label())
             ->where('sectionGroups.0.links.1.label', SettingGroup::Resources->label())
             ->where('sectionGroups.0.links.0.href', route('settings'))

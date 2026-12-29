@@ -53,6 +53,15 @@ interface KnownFrameReader
     public function allHoldersOf(string $state): array;
 
     /**
+     * The states of the kinds on the stack of each of the actors, top first, by the id of the actor, read at once.
+     *
+     * @param  list<string>  $actorIds
+     * @param  class-string  ...$kinds
+     * @return array<string, list<ActorState>>
+     */
+    public function statesLikeEach(array $actorIds, string ...$kinds): array;
+
+    /**
      * The state of the class on the stack of each of the actors that has one, by the id of its actor.
      *
      * @template TState of ActorState

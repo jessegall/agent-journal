@@ -1,0 +1,17 @@
+[package]
+name = "wire"
+description = "What a journal and a machine say to each other: the requests, the signed text and the four words."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+# The provider the TLS of every program here uses, so no second one comes in.
+aws-lc-rs = { version = "1", default-features = false, features = ["aws-lc-sys"] }
+base64 = "0.23"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

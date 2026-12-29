@@ -29,6 +29,18 @@ final readonly class TerminalWorkingProject implements WorkingProjectSource
      * {@inheritDoc}
      */
     #[Override]
+    public function projectIdsOf(array $actorIds): array
+    {
+        return TerminalChat::query()->forAgents($actorIds)->connected()->get()
+            ->unique('agent_actor_id')
+            ->mapWithKeys(static fn (TerminalChat $chat): array => [$chat->agent_actor_id => $chat->project_id])
+            ->all();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function isInLinkedFolder(string $actorId): bool
     {
         return TerminalChat::query()->forAgent($actorId)->connected()->inLinkedFolder()->exists();

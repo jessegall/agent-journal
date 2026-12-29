@@ -1,7 +1,7 @@
 #!/bin/sh
 # Waits beside a driver in a terminal until work waits for its agent, then reaches the driver the way its owner chose,
-# or the driver's own way from its wake file. One waiter lives for each chat, until its driver ends or its folder goes.
-# Usage: wait-for-work.sh <driver> <chat folder> <project folder>
+# or the driver's own way. One waits for each chat, until its driver ends, its folder goes or a windowless agent stops.
+# Usage: wait-for-work.sh <driver> <chat folder> <project folder> [id of the driver, else its parent]
 set -u
 
 JOURNAL_BUNDLE=$(cd "$(dirname "$0")" && pwd)
@@ -15,6 +15,7 @@ JOURNAL_BUNDLE=$(cd "$(dirname "$0")" && pwd)
 . "$(dirname "$0")/lib/signed-request.sh"
 . "$(dirname "$0")/lib/left-ends.sh"
 . "$(dirname "$0")/lib/journal-updates.sh"
+. "$(dirname "$0")/lib/headless.sh"
 if [ -f "$JOURNAL_BUNDLE/lib/bundle-work.sh" ]; then
     . "$JOURNAL_BUNDLE/lib/private-paths.sh"
     . "$JOURNAL_BUNDLE/lib/branch-bundle.sh"
@@ -43,7 +44,7 @@ RESTART_QUIET_SECONDS=10
 WAKE_RETRY_SECONDS=61
 
 main() {
-    local driver="$1" folder="$2" driver_pid="$PPID" root origin client_digest needs_restart=no
+    local driver="$1" folder="$2" driver_pid="${4:-$PPID}" root origin client_digest needs_restart=no
     root=$(real_folder "${3:-}")
     load_wake_file "$driver" || exit 0
     origin=$(read_origin) || exit 0
@@ -67,9 +68,10 @@ wait_for_work() {
     local now=0 status live times memory takes_wake interval revision has_slept=no updates wait before
     shift 6
     updates=$(print_updates_folder "$origin")
-    while is_driver_running "$driver_pid" && [ -d "$folder" ]; do
+    while is_waiting_for "$driver_pid" "$folder"; do
         if [ "$has_slept" = yes ]; then now=$((now + 1)); else now=$(date +%s); fi
         has_slept=no
+        poke_headless
         ! follow_question "$folder" || last_sign=0
         if is_due "$now" "$last_sign" "$SIGN_SECONDS"; then
             now=$(date +%s)
@@ -114,7 +116,7 @@ wait_for_work() {
                 now=$(date +%s)
                 [ "$status" -eq 28 ] || next_probe=$((now + FULL_POLL_SECONDS))
             fi
-            is_driver_running "$driver_pid" && [ -d "$folder" ] || return 0
+            is_waiting_for "$driver_pid" "$folder" || return 0
         fi
 
         if is_due "$now" "$last_times" "$TIMES_SECONDS"; then
@@ -164,6 +166,25 @@ wait_for_work() {
     done
 }
 
+# Whether the driver still runs and, for an agent without a window, that agent is still wanted:
+#   is_waiting_for <driver id> <chat folder>
+is_waiting_for() {
+    is_driver_running "$1" && [ -d "$2" ] || return 1
+    [ "${JOURNAL_HEADLESS:-}" != yes ] || is_subagent_wanted "$2"
+}
+
+# Writes a line to the pipe an agent without a window reads while it rests, when a line or a move waits for it.
+poke_headless() {
+    [ "${JOURNAL_HEADLESS:-}" = yes ] && [ -p "${JOURNAL_DISPLAY_FOLDER:-}/wake" ] || return 0
+    has_line_to_type || is_snapshot_pending || return 0
+    printf '\n' 1<> "$JOURNAL_DISPLAY_FOLDER/wake"
+}
+
+# Whether this run on a connected machine has still to send its work before it moves.
+is_snapshot_pending() {
+    [ -f "${JOURNAL_MACHINE_RUN:-}/snapshot-requested" ] && [ ! -f "$JOURNAL_MACHINE_RUN/move-snapshot-sent" ]
+}
+
 # Whether so many seconds went by since the last time: is_due <now> <last time> <seconds>
 is_due() {
     [ $(( $1 - $2 )) -ge "$3" ]
@@ -208,6 +229,8 @@ take_newer_files() {
     local newest
     newest=$(print_newest_client "$2" "$JOURNAL_BUNDLE") || return 0
     [ "$newest" != "$JOURNAL_BUNDLE" ] && [ -f "$newest/wait-for-work.sh" ] || return 0
+    # An older waiter writes no line to the pipe, so an agent without a window would never wake.
+    [ "${JOURNAL_HEADLESS:-}" != yes ] || grep -qs poke_headless "$newest/wait-for-work.sh" || return 0
     [ -z "$1" ] || kill "$1" 2> /dev/null
     shift 2
     release_lock "$2"
@@ -600,6 +623,7 @@ leave_line_for_display() {
     target="$JOURNAL_DISPLAY_FOLDER/${2:-wake-line}"
     cp "$1" "$target.next"
     mv "$target.next" "$target"
+    poke_headless
 }
 
 # The display presses Escape in the driver, which stops its turn as a user's Escape would; the mark stays until the next

@@ -9,14 +9,14 @@ use Closure;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
- * What the parts of a page read or worked out while it is made, so each of them uses what another one had already. A
- * write lets go of all of it, and apart from a page nothing is kept.
+ * What the parts of one go of work read or worked out, so each of them uses what another one had already: the parts of a
+ * page, or the listeners that draw a hook call. A write lets go of all of it, and apart from such a go nothing is kept.
  */
 #[Scoped]
 final class PageMemory
 {
     /**
-     * Whether a page is being read.
+     * Whether what is read is kept now.
      */
     private bool $isKept = false;
 
@@ -42,7 +42,7 @@ final class PageMemory
     public function __construct(private readonly QueryMemory $queries) {}
 
     /**
-     * Keeps what is read while the work runs.
+     * Keeps what is read while the work runs. Work inside other such work leaves what is kept for it to read anew.
      *
      * @template TResult
      *
@@ -51,12 +51,14 @@ final class PageMemory
      */
     public function during(Closure $work): mixed
     {
+        $wasKept = $this->isKept;
+
         $this->isKept = true;
 
         try {
             return $work();
         } finally {
-            $this->isKept = false;
+            $this->isKept = $wasKept;
             $this->values = [];
             $this->found = [];
         }

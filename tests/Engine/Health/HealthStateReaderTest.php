@@ -23,7 +23,7 @@ final class HealthStateReaderTest extends EngineTestCase
     {
         $this->showAlert(HealthMeasure::Queue);
 
-        $this->measure(HealthMeasure::Processor, 80);
+        $this->measure(HealthMeasure::Processor, 95);
         $this->measure(HealthMeasure::FailedJobs, 10);
 
         $states = $this->states();

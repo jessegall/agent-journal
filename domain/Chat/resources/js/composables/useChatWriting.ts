@@ -8,10 +8,11 @@ import { useDraft } from "./useDraft";
 import { useMessageDraft } from "./useMessageDraft";
 import { useMessageEdits } from "./useMessageEdits";
 import { useMessageReactions } from "./useMessageReactions";
+import { useNewestState } from "./useNewestState";
 import { useSendQueue } from "./useSendQueue";
 
 type ChatWritingOptions = {
-    props: Pick<ChatShowPage, "conversation" | "agentTurn">;
+    props: Pick<ChatShowPage, "conversation" | "agentTurn" | "agentBar">;
     entries: () => readonly ChatEntry[];
     changeMessage: ReturnType<typeof useChatEntries>["changeMessage"];
     focus: () => void;
@@ -70,18 +71,27 @@ export function useChatWriting({ props, entries, changeMessage, focus, onSend }:
 
     const { react } = useMessageReactions(() => props.conversation, changeMessage, focus);
 
+    const shownBar = useNewestState(
+        () => props.conversation.key,
+        () => props.agentBar,
+    );
+    const newestTurn = useNewestState(
+        () => props.conversation.key,
+        () => props.agentTurn,
+    );
+
     const shownStop = computed(() => {
-        const { stop } = props.agentTurn;
+        const { stop } = newestTurn.value;
 
         return stop && { ...stop, isRequested: stop.isRequested || stopping.processing };
     });
 
-    const shownTurn = computed(() => ({ ...props.agentTurn, stop: shownStop.value }));
+    const shownTurn = computed(() => ({ ...newestTurn.value, stop: shownStop.value }));
     const typedWords = computed(() => (edits.isEditing.value || files.value.length > 0 ? "" : body.value));
     const hasUnkeptFiles = computed(() => losesFiles.value || losesUnsent.value);
 
     function stopTurn(): void {
-        const { stop } = props.agentTurn;
+        const { stop } = newestTurn.value;
 
         if (!stop) return;
 
@@ -104,6 +114,7 @@ export function useChatWriting({ props, entries, changeMessage, focus, onSend }:
         ...draft,
         ...edits,
         react,
+        shownBar,
         shownStop,
         shownTurn,
         typedWords,

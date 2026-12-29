@@ -19,6 +19,9 @@ use App\Engine\RequestLog\Data\RecordServedRequestData;
 use App\Engine\RequestLog\Models\RequestLogEntry;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Http\Help\HelpFronts;
+use Domain\Artifacts\Commands\CreateArtifact\CreateArtifactCommand;
+use Domain\Artifacts\Data\CreateArtifactData;
+use Domain\Artifacts\Enums\ArtifactType;
 use Domain\Automation\Commands\CreateAutomation\CreateAutomationCommand;
 use Domain\Automation\Commands\CreateAutomationDraft\CreateAutomationDraftCommand;
 use Domain\Automation\Data\ChosenActionData;
@@ -192,6 +195,7 @@ trait MakesPageRecords
         return match ($address) {
             'accounts/{account}' => $this->codexAccount("Account {$this->made}"),
             'agents/{agent}' => $this->agentOn($this->codexAccount("Agent {$this->made}"))->id,
+            'artifacts/{artifact}' => $this->artifact(),
             'automations/{automation}' => $this->automation(),
             'automations/{draft}' => $this->automationDraft(),
             'books/new/{type}' => BookType::FunctionalDesign->value,
@@ -377,6 +381,16 @@ trait MakesPageRecords
         $this->asActor($agent, fn () => $this->domain(InboxesApi::class)->send($shared, 'Do the tests pass?'));
 
         return $shared;
+    }
+
+    /**
+     * A design of the viewer that has no version yet, by its id.
+     */
+    private function artifact(): string
+    {
+        $data = CreateArtifactData::new(type: ArtifactType::Design, title: "Screens {$this->made}");
+
+        return $this->dispatch(new CreateArtifactCommand($data))->id;
     }
 
     /**

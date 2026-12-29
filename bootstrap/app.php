@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Engine\Bus\Exceptions\DomainRefusal;
+use App\Engine\Docker\LostDockerConnection;
 use App\Engine\Git\RepositoryAddress;
 use App\Engine\Options\Option;
 use App\Http\Middleware\ActAsSignedInUser;
@@ -20,6 +21,7 @@ use App\Http\Middleware\ResumeUnfinishedSetup;
 use App\Http\Middleware\SecurityHeaderMiddleware;
 use App\Http\Middleware\ServedRequestRecorder;
 use App\Http\Middleware\StartSession;
+use App\Http\Middleware\WallRoutes;
 use App\Http\Responses\DriverFailureResponder;
 use App\Http\Responses\FieldLabeller;
 use App\Http\Responses\NotFoundResponder;
@@ -32,9 +34,11 @@ use Illuminate\Foundation\Http\Middleware\ConvertEmptyStringsToNull;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Foundation\Http\Middleware\PreventRequestsDuringMaintenance;
 use Illuminate\Foundation\Http\Middleware\TrimStrings;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Request;
 use Illuminate\Session;
 use Illuminate\Validation\ValidationException;
+use Symfony\Component\Console\Exception\CommandNotFoundException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 // A shipped migration still names a class that moved.
@@ -66,6 +70,9 @@ return Application::configure(basePath: dirname(__DIR__))
         // A request made while an update holds the journal waits for it, in place of a refusal.
         $middleware->replace(PreventRequestsDuringMaintenance::class, HoldRequestsDuringUpdate::class);
 
+        // Outermost, so whatever answers a walled address passes its wall.
+        $middleware->prepend(WallRoutes::class);
+
         $middleware->append(SecurityHeaderMiddleware::class);
         $middleware->append(RequestQueryRecorder::class);
 
@@ -95,6 +102,12 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // A refusal is an answer to whoever asked, not a failure of the journal.
         $exceptions->dontReport(DomainRefusal::class);
+
+        // A command that does not exist is a mistake of whoever typed or set it up, who reads it on their own screen.
+        $exceptions->dontReport(CommandNotFoundException::class);
+
+        // A Docker that cannot be reached gets one warning from the work of the clock, never an error for each call.
+        $exceptions->report(static fn (ConnectionException $failure): bool => ! LostDockerConnection::is($failure));
 
         $exceptions->render(static fn (DomainRefusal $refusal, Request $request) => app(RefusalResponder::class)->responseTo($refusal, $request));
 

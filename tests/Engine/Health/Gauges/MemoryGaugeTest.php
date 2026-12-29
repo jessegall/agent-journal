@@ -17,7 +17,7 @@ final class MemoryGaugeTest extends EngineTestCase
     use WritesMachineFiles;
     use WritesUpdaterReports;
 
-    public function test_it_reads_the_memory_in_use_with_the_containers_that_take_most(): void
+    public function test_it_reads_the_memory_in_use_by_what_it_belongs_to(): void
     {
         $this->writeMachine(16, 1);
 
@@ -32,8 +32,36 @@ final class MemoryGaugeTest extends EngineTestCase
         $this->assertTrue($reading->isOverLimit());
         $this->assertSame(15.0 * 1024 ** 3, $reading->value);
         $this->assertSame(16.0 * 1024 ** 3, $reading->total->get());
-        $this->assertSame(['6 GB', '0.5 GB'], array_column($reading->causes, 'value'));
-        $this->assertSame('journal-fake-agent-docker-1', $reading->causes[0]->facts[0]->value);
+        $this->assertSame(['Other', 'Agents', 'Journal'], array_column($reading->causes, 'name'));
+        $this->assertSame(['8.5 GB', '6 GB', '0.5 GB'], array_column($reading->causes, 'value'));
+    }
+
+    public function test_the_groups_of_every_container_add_up_to_what_is_used(): void
+    {
+        $this->writeMachine(16, 2);
+
+        $this->writeServices([
+            'agent-docker' => ['1.00%', '2GiB'],
+            'app' => ['1.00%', '1GiB'],
+            'postgres' => ['1.00%', '1GiB'],
+        ]);
+        $this->writeOutsideContainers([
+            'copy-test-php' => ['3GiB', '', '/home/ada/.local/share/journal/worktrees/one/shop,cache'],
+            'copy-test-postgres' => ['2GiB', '', ''],
+            'copy-web-1' => ['1GiB', '/home/ada/.local/share/journal/worktrees/two/shop', ''],
+            'shop-app-1' => ['2GiB', '/home/ada/projects/shop', '/home/ada/projects/shop'],
+            'bare' => ['1GiB', '', ''],
+        ]);
+
+        $causes = $this->reading()->causes;
+        $taken = array_column($causes, 'value', 'name');
+
+        $this->assertSame(['Tests', 'Agents', 'Other projects', 'Journal', 'Other'], array_column($causes, 'name'));
+        $this->assertSame(
+            ['Tests' => '5 GB', 'Agents' => '3 GB', 'Other projects' => '3 GB', 'Journal' => '2 GB', 'Other' => '1 GB'],
+            $taken,
+        );
+        $this->assertSame(14.0, array_sum(array_map(floatval(...), $taken)));
     }
 
     public function test_it_reads_the_memory_also_where_no_updater_reports(): void

@@ -24,7 +24,7 @@ use Illuminate\Container\Container;
 final class AgentActionsData extends RecordActionsData
 {
     /**
-     * Opening the agent, renaming it, putting it on another driver, taking it offline while it is online, then deleting
+     * Opening the agent, renaming it, putting it on another driver, switching its new tasks, taking it offline while it is online, then deleting
      * it; the page it opens is added by the domain that holds it.
      */
     public static function fromAgent(Agent $agent): self
@@ -42,7 +42,21 @@ final class AgentActionsData extends RecordActionsData
             $actions = $actions->withForm(__('agents.account_form.label'), $accountForm);
         }
 
+        $actions = $actions->withAction(self::tasksSwitchOf($agent));
+
         return self::withGoOffline($agent, $actions)->withDeleteAction(self::deleteOf($agent));
+    }
+
+    /**
+     * The item that stops the agent taking new tasks, or lets it take them again.
+     */
+    private static function tasksSwitchOf(Agent $agent): PageActionData
+    {
+        $textKey = $agent->takes_new_tasks ? 'agents.actions.take_no_tasks' : 'agents.actions.take_tasks';
+
+        return PageActionData::ofCommand(__($textKey), UpdateAgentCommand::class, $agent->id, [
+            'takesNewTasks' => (int) ! $agent->takes_new_tasks,
+        ]);
     }
 
     /**

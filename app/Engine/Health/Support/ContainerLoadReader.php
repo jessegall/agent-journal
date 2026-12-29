@@ -6,12 +6,16 @@ namespace App\Engine\Health\Support;
 
 use App\Engine\Health\Data\HealthCauseData;
 use App\Engine\Health\Enums\HealthUnit;
+use App\Engine\Health\Enums\MemoryGroup;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Updates\Contracts\UpdateFolder;
+use App\Engine\Updates\Dto\ContainerOrigin;
 use App\Engine\Updates\Dto\ContainerUsage;
 use App\Engine\Updates\Dto\ReportedContainer;
+use Illuminate\Container\Attributes\Config;
+use Illuminate\Support\Collection;
 
 /**
  * Reads what each container on the machine takes of it, from what the updater wrote down outside the journal.
@@ -30,7 +34,17 @@ final readonly class ContainerLoadReader
 
     private const int LEAST_BYTES = 50 * 1024 ** 2;
 
-    public function __construct(private UpdateFolder $folder, private RunningCommandReader $commands) {}
+    /**
+     * What the name of a container for tests holds, as the journal asks agents to name one.
+     */
+    private const string TEST_NAME = 'test';
+
+    public function __construct(
+        private UpdateFolder $folder,
+        private RunningCommandReader $commands,
+        #[Config('journal.copies_folder')]
+        private string $copiesFolder,
+    ) {}
 
     /**
      * The load of every container that runs; none while the updater does not report.
@@ -52,7 +66,13 @@ final readonly class ContainerLoadReader
             }
         }
 
-        return new Some([...$loads, ...array_map(self::outsideLoadOf(...), $this->folder->outsideUsages())]);
+        $origins = $this->folder->origins();
+
+        foreach ($this->folder->outsideUsages() as $usage) {
+            $loads[] = $this->outsideLoadOf($usage, Option::fromArraysValue($origins, $usage->name));
+        }
+
+        return new Some($loads);
     }
 
     /**
@@ -70,16 +90,81 @@ final readonly class ContainerLoadReader
     }
 
     /**
-     * The containers that take most memory, the heaviest first.
+     * The memory in use by what it belongs to, the largest first. What no container takes is a group of its own, so the
+     * groups add up to what is used.
      *
      * @param  list<ContainerLoad>  $loads
+     * @param  int  $usedBytes
      * @return list<HealthCauseData>
      */
-    public function heaviestInMemory(array $loads): array
+    public function groupsInMemory(array $loads, int $usedBytes): array
     {
-        $bytes = array_map(floatval(...), array_column($loads, 'memoryBytes'));
+        $members = array_fill_keys(array_column(MemoryGroup::cases(), 'value'), []);
 
-        return $this->heaviest($loads, $bytes, self::LEAST_BYTES, HealthUnit::Bytes);
+        foreach ($loads as $load) {
+            $members[$load->group->value][] = $load;
+        }
+
+        $totals = array_map(self::bytesOf(...), $members);
+
+        $totals = array_filter($totals, static fn (int $bytes): bool => $bytes >= self::LEAST_BYTES);
+        $other = $usedBytes - array_sum($totals);
+
+        if ($other >= self::LEAST_BYTES) {
+            $totals[MemoryGroup::Other->value] = $other;
+        }
+
+        arsort($totals);
+
+        $commandFacts = isset($totals[MemoryGroup::Agents->value]) ? $this->commands->factsOfOldest() : [];
+        $causes = [];
+
+        foreach ($totals as $key => $bytes) {
+            $group = MemoryGroup::from($key);
+
+            $causes[] = self::groupCause($group, $bytes, $members[$key], $commandFacts);
+        }
+
+        return $causes;
+    }
+
+    /**
+     * The group as a cause, with the containers that take most of it.
+     *
+     * @param  MemoryGroup  $group
+     * @param  int  $bytes
+     * @param  list<ContainerLoad>  $members
+     * @param  array<string, string>  $commandFacts  what runs in the containers of the agents
+     * @return HealthCauseData
+     */
+    private static function groupCause(MemoryGroup $group, int $bytes, array $members, array $commandFacts): HealthCauseData
+    {
+        $facts = collect($members)
+            ->groupBy('name')
+            ->map(static fn (Collection $alike): int => (int) $alike->sum('memoryBytes'))
+            ->sortDesc()
+            ->take(self::NAMED_LIMIT)
+            ->map(static fn (int $taken): string => HealthUnit::Bytes->write($taken))
+            ->all();
+
+        if ($group->is(MemoryGroup::Agents)) {
+            $facts = [...$facts, ...$commandFacts];
+        }
+
+        $href = Option::when($group->is(MemoryGroup::Journal), static fn (): string => route('settings.services'));
+
+        return HealthCauseData::of($group->label(), HealthUnit::Bytes->write($bytes), $facts, $href);
+    }
+
+    /**
+     * The bytes the containers take together.
+     *
+     * @param  list<ContainerLoad>  $loads
+     * @return int
+     */
+    private static function bytesOf(array $loads): int
+    {
+        return array_sum(array_column($loads, 'memoryBytes'));
     }
 
     /**
@@ -134,8 +219,12 @@ final readonly class ContainerLoadReader
 
     /**
      * What a container takes that is not of the journal, under its own name.
+     *
+     * @param  ContainerUsage  $usage
+     * @param  Option<ContainerOrigin>  $origin
+     * @return ContainerLoad
      */
-    private static function outsideLoadOf(ContainerUsage $usage): ContainerLoad
+    private function outsideLoadOf(ContainerUsage $usage, Option $origin = new None()): ContainerLoad
     {
         return new ContainerLoad(
             name: $usage->name,
@@ -144,7 +233,30 @@ final readonly class ContainerLoadReader
             processorPercent: $usage->processorPercent(),
             memoryBytes: $usage->memoryBytes(),
             isOfJournal: false,
+            group: $this->outsideGroupOf($usage->name, $origin),
         );
+    }
+
+    /**
+     * A test by its name, else the work of an agent by a copy it was started from or mounts, else another project.
+     *
+     * @param  string  $name
+     * @param  Option<ContainerOrigin>  $origin
+     * @return MemoryGroup
+     */
+    private function outsideGroupOf(string $name, Option $origin = new None()): MemoryGroup
+    {
+        if (str_contains($name, self::TEST_NAME)) {
+            return MemoryGroup::Tests;
+        }
+
+        $isOfCopy = $origin->filter(fn (ContainerOrigin $found): bool => $found->isUnder($this->copiesFolder));
+
+        if ($isOfCopy->isDefined()) {
+            return MemoryGroup::Agents;
+        }
+
+        return MemoryGroup::Projects;
     }
 
     /**
@@ -154,6 +266,16 @@ final readonly class ContainerLoadReader
     {
         $name = $container->role()->getOrElse($container->service);
 
-        return new ContainerLoad($name, $container->name, $container->holdsAgents(), $percent, $memoryBytes);
+        $holdsAgents = $container->holdsAgents();
+        $group = $holdsAgents ? MemoryGroup::Agents : MemoryGroup::Journal;
+
+        return new ContainerLoad(
+            $name,
+            $container->name,
+            $holdsAgents,
+            $percent,
+            $memoryBytes,
+            group: $group,
+        );
     }
 }

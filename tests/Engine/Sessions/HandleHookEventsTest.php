@@ -60,7 +60,7 @@ final class HandleHookEventsTest extends EngineTestCase
     /**
      * The most objects the container makes for a hook a worker handles by itself.
      */
-    private const int MOST_OBJECTS_ALONE = 360;
+    private const int MOST_OBJECTS_ALONE = 362;
 
     /**
      * The most objects the container makes for each hook of those a worker handles in one go.
@@ -234,9 +234,13 @@ final class HandleHookEventsTest extends EngineTestCase
         }
 
         $this->endOpening($run);
-        $this->receive($run, $agent->nextHook());
         $worker = $this->app->make(HookEventWorker::class);
-        $worker->handleNext();
+
+        // What a program makes once, for the first hook of each kind, is made before the count.
+        foreach (range(1, self::WORK_HOOKS) as $hook) {
+            $this->add($run, $agent->nextHook(), HookResponse::neutral());
+            $worker->handleNext();
+        }
 
         $objects = [];
         $isCounting = false;

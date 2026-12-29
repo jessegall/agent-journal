@@ -15,7 +15,8 @@ use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * A setting of a record drawn as a dropdown, such as an agent's model; choosing a value saves it at once.
+ * A setting of a record drawn as a dropdown, such as an agent's model, or as a switch; choosing a value saves it at
+ * once.
  */
 #[TypeScript]
 final class ReaderSettingData extends JournalData implements ActionOffer
@@ -24,12 +25,14 @@ final class ReaderSettingData extends JournalData implements ActionOffer
      * @param  string  $title
      * @param  list<ReaderChoiceData>  $choices
      * @param  Option<ReaderMark>  $mark  how the value is drawn beside it; none for one that is only words
+     * @param  bool  $isSwitch  whether it is on or off, the choice that turns it on first
      */
     public function __construct(
         public readonly string $title,
         #[DataCollectionOf(ReaderChoiceData::class)]
         public readonly array $choices,
         public readonly Option $mark,
+        public readonly bool $isSwitch = false,
     ) {}
 
     /**

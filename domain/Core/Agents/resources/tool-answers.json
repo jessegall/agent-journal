@@ -1,93 +1,104 @@
 {
     "answers": {
         "agents_clean_up": {
-            "type": "object",
-            "properties": {
-                "id": {
-                    "type": "string",
-                    "examples": [
-                        "01J…"
+            "anyOf": [
+                {
+                    "type": "object",
+                    "properties": {
+                        "id": {
+                            "type": "string",
+                            "examples": [
+                                "01J…"
+                            ]
+                        },
+                        "actorId": {
+                            "type": "string",
+                            "examples": [
+                                "01J…"
+                            ]
+                        },
+                        "accountId": {
+                            "type": "string",
+                            "examples": [
+                                "01J…"
+                            ]
+                        },
+                        "parentId": {
+                            "type": "string",
+                            "examples": [
+                                "01J…"
+                            ]
+                        },
+                        "ownerActorId": {
+                            "type": "string",
+                            "examples": [
+                                "01J…"
+                            ]
+                        },
+                        "number": {
+                            "type": "integer"
+                        },
+                        "name": {
+                            "type": "string"
+                        },
+                        "driver": {
+                            "type": "string"
+                        },
+                        "model": {
+                            "type": "string"
+                        },
+                        "effort": {
+                            "type": "string"
+                        },
+                        "startType": {
+                            "type": "string"
+                        },
+                        "originSubject": {
+                            "type": "string"
+                        },
+                        "isDismissed": {
+                            "type": "boolean"
+                        },
+                        "compactWindow": {
+                            "type": "integer"
+                        },
+                        "isChoiceByHand": {
+                            "type": "boolean"
+                        },
+                        "takesNewTasks": {
+                            "type": "boolean"
+                        },
+                        "isNative": {
+                            "type": "boolean"
+                        },
+                        "worksInAgentContainer": {
+                            "type": "boolean"
+                        }
+                    },
+                    "required": [
+                        "id",
+                        "actorId",
+                        "accountId",
+                        "parentId",
+                        "ownerActorId",
+                        "number",
+                        "name",
+                        "driver",
+                        "model",
+                        "effort",
+                        "startType",
+                        "originSubject",
+                        "isDismissed",
+                        "compactWindow",
+                        "isChoiceByHand",
+                        "takesNewTasks",
+                        "isNative",
+                        "worksInAgentContainer"
                     ]
                 },
-                "actorId": {
-                    "type": "string",
-                    "examples": [
-                        "01J…"
-                    ]
-                },
-                "accountId": {
-                    "type": "string",
-                    "examples": [
-                        "01J…"
-                    ]
-                },
-                "parentId": {
-                    "type": "string",
-                    "examples": [
-                        "01J…"
-                    ]
-                },
-                "ownerActorId": {
-                    "type": "string",
-                    "examples": [
-                        "01J…"
-                    ]
-                },
-                "number": {
-                    "type": "integer"
-                },
-                "name": {
+                {
                     "type": "string"
-                },
-                "driver": {
-                    "type": "string"
-                },
-                "model": {
-                    "type": "string"
-                },
-                "effort": {
-                    "type": "string"
-                },
-                "startType": {
-                    "type": "string"
-                },
-                "originSubject": {
-                    "type": "string"
-                },
-                "isDismissed": {
-                    "type": "boolean"
-                },
-                "compactWindow": {
-                    "type": "integer"
-                },
-                "isChoiceByHand": {
-                    "type": "boolean"
-                },
-                "isNative": {
-                    "type": "boolean"
-                },
-                "worksInAgentContainer": {
-                    "type": "boolean"
                 }
-            },
-            "required": [
-                "id",
-                "actorId",
-                "accountId",
-                "parentId",
-                "ownerActorId",
-                "number",
-                "name",
-                "driver",
-                "model",
-                "effort",
-                "startType",
-                "originSubject",
-                "isDismissed",
-                "compactWindow",
-                "isChoiceByHand",
-                "isNative",
-                "worksInAgentContainer"
             ]
         },
         "agents_create": {
@@ -129,6 +140,9 @@
                 "isChoiceByHand": {
                     "type": "boolean"
                 },
+                "takesNewTasks": {
+                    "type": "boolean"
+                },
                 "isNative": {
                     "type": "boolean"
                 },
@@ -145,6 +159,7 @@
                 "isDismissed",
                 "compactWindow",
                 "isChoiceByHand",
+                "takesNewTasks",
                 "isNative",
                 "worksInAgentContainer"
             ]
@@ -281,6 +296,9 @@
                     "type": "integer"
                 },
                 "isChoiceByHand": {
+                    "type": "boolean"
+                },
+                "takesNewTasks": {
                     "type": "boolean"
                 },
                 "isNative": {

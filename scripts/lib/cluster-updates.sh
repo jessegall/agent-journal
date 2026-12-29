@@ -39,7 +39,7 @@ CODE
 share_reports() {
     local folder=$1 reports=$2 name files= done= listed=$1/.update/asked
     shift 2
-    [ $# -gt 0 ] || set -- status last.log reset.log docker-alone services usage logs reported
+    [ $# -gt 0 ] || set -- status last.log reset.log docker-alone services usage logs reported stopped-services
     for name in "$@"; do
         [ ! -e "$reports/$name" ] || files="$files $name"
     done
@@ -79,12 +79,13 @@ write_cluster_services() {
         done > "$updates/usage"
     write_cluster_logs "$updates" "$namespace"
     date +%s > "$updates/reported"
+    watch_stopped_services "$1" "$updates" report
 }
 
-# A container's name, service, number, state, health, start and restarts, as the updater writes them for Compose.
+# A container's name, service, number, state, health, start, restarts and last end, as the updater writes them for Compose.
 print_pod_format() {
     local container
-    container='{{$pod}}.{{.name}}{{"\t"}}{{.name}}{{"\t"}}1{{"\t"}}{{if .state.running}}running{{"\t"}}{{if .ready}}healthy{{else}}unhealthy{{end}}{{"\t"}}{{.state.running.startedAt}}{{else}}exited{{"\t\t"}}{{end}}{{"\t"}}{{.restartCount}}{{"\n"}}'
+    container='{{$pod}}.{{.name}}{{"\t"}}{{.name}}{{"\t"}}1{{"\t"}}{{if .state.running}}running{{"\t"}}{{if .ready}}healthy{{else}}unhealthy{{end}}{{"\t"}}{{.state.running.startedAt}}{{else}}exited{{"\t\t"}}{{end}}{{"\t"}}{{.restartCount}}{{"\t"}}{{if .lastState.terminated}}{{.lastState.terminated.exitCode}}{{"\t"}}{{if eq .lastState.terminated.reason "OOMKilled"}}memory{{else}}-{{end}}{{"\t"}}failed{{else}}0{{"\t"}}-{{"\t"}}-{{end}}{{"\n"}}'
     printf '%s' "{{range .items}}{{\$pod := .metadata.name}}{{range .status.initContainerStatuses}}{{if not .state.terminated}}$container{{end}}{{end}}"
     printf '%s' "{{range .status.containerStatuses}}$container{{end}}{{end}}"
 }

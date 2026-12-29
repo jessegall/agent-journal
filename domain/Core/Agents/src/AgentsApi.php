@@ -9,7 +9,7 @@ use App\Engine\Domains\ById;
 use App\Engine\Domains\Concerns\AccessesResources;
 use App\Engine\Domains\Contracts\ResultFormat;
 use App\Engine\Domains\ModelQuery;
-use App\Engine\Drivers\Accounts\Providers\AccountProvider;
+use App\Engine\Drivers\Dto\AgentChoice;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
@@ -18,6 +18,7 @@ use Domain\Core\Agents\Commands\HoldAgentNotice\HoldAgentNoticeCommand;
 use Domain\Core\Agents\Commands\LinkAgentToRecord\LinkAgentToRecordCommand;
 use Domain\Core\Agents\Commands\RecordAgentStart\RecordAgentStartCommand;
 use Domain\Core\Agents\Commands\ReportStoppedWork\ReportStoppedWorkCommand;
+use Domain\Core\Agents\Commands\RetireAgent\RetireAgentCommand;
 use Domain\Core\Agents\Commands\StartAgent\StartAgentCommand;
 use Domain\Core\Agents\Commands\StartWithNotice\StartWithNoticeCommand;
 use Domain\Core\Agents\Commands\SwitchAgentAccount\SwitchAgentAccountCommand;
@@ -25,8 +26,8 @@ use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
 use Domain\Core\Agents\Commands\WithdrawAgentNotice\WithdrawAgentNoticeCommand;
 use Domain\Core\Agents\Contracts\AgentNotice;
 use Domain\Core\Agents\Contracts\AgentPlace;
-use App\Engine\Drivers\Dto\AgentChoice;
 use Domain\Core\Agents\Data\AssignmentReceiptData;
+use Domain\Core\Agents\Data\CleanUpAgentData;
 use Domain\Core\Agents\Data\HoldAgentNoticeData;
 use Domain\Core\Agents\Data\NewAgentData;
 use Domain\Core\Agents\Data\ResumeAgentData;
@@ -46,11 +47,11 @@ use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\Resources\AgentStartResource;
 use Domain\Core\Agents\Resources\TurnDeliveryResource;
 use Domain\Core\Agents\Resources\WorkMessageResource;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Override;
 use Spatie\LaravelData\Optional;
-use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The reads and writes of the agents for other domains.
@@ -171,6 +172,15 @@ final readonly class AgentsApi implements Contracts\AgentsApi
         $notice = TextNotice::of($actorId, $inboxId, $text);
 
         $this->commands->dispatch(HoldAgentNoticeCommand::ofNotice($notice));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function retire(string $agentId, array $lostFiles = []): void
+    {
+        $this->commands->dispatch(new RetireAgentCommand($agentId, CleanUpAgentData::new($lostFiles)));
     }
 
     /**

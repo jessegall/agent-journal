@@ -80,7 +80,7 @@ final class ArtifactTest extends EngineTestCase
         $twelve = $this->questionsOf(fn () => $this->assertCount(12, $this->idsVisibleTo($agent)));
 
         $this->assertSame(count($one), count($twelve));
-        $this->assertCount(1, array_filter($twelve, static fn (string $sql): bool => str_contains($sql, '"artifacts"')));
+        $this->assertCount(1, array_filter($twelve, str_contains(?, '"artifacts"')));
     }
 
     public function test_with_the_domain_off_no_table_of_it_is_read(): void
@@ -97,9 +97,10 @@ final class ArtifactTest extends EngineTestCase
 
         $queries = $this->questionsOf(function (): void {
             $this->app->make(GoneRecordCleaner::class)();
+
             $this->app->make(RecordPruner::class)();
         });
 
-        $this->assertSame([], array_filter($queries, static fn (string $sql): bool => str_contains($sql, '"artifact')));
+        $this->assertSame([], array_filter($queries, str_contains(?, '"artifact')));
     }
 }

@@ -6,6 +6,7 @@ namespace Domain\Projects\Http\Support;
 
 use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Bus\Contracts\BusMessage;
+use App\Engine\Domains\ActorIds;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
@@ -15,6 +16,8 @@ use App\Http\Data\DialogReferenceData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\ReaderStateData;
 use App\Http\Enums\StateTone;
+use Domain\Core\Agents\AgentFilters;
+use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Projects\Contracts\ProjectAgentSource;
 use Domain\Projects\Dto\WorkingAgent;
 use Domain\Projects\Enums\ProjectCheckoutStatus;
@@ -31,7 +34,8 @@ use Illuminate\Support\Collection;
 use WeakMap;
 
 /**
- * Reads which agents work in a project, each with its folder, its branch and whether it edits files now. Several parts
+ * Reads which agents that can still work do so in a project, each with its folder, its branch and whether it edits
+ * files now. Several parts
  * of a page show them, so they are read once in a request.
  */
 #[Scoped]
@@ -48,6 +52,7 @@ final class WorkingAgentReader
         private readonly ActorNameReader $names,
         private readonly Journal $journal,
         private readonly Container $container,
+        private readonly AgentsApi $agents,
     ) {
         $this->read = new WeakMap();
     }
@@ -95,7 +100,24 @@ final class WorkingAgentReader
             $agents[] = new WorkingAgent($actorId, $name, __('projects.choices.local_start_label'));
         }
 
-        return [...$agents, ...$this->agentsElsewhereIn($project, array_column($agents, 'actorId'))];
+        return $this->ableToWork([...$agents, ...$this->agentsElsewhereIn($project, array_column($agents, 'actorId'))]);
+    }
+
+    /**
+     * The agents without those that can work no more.
+     *
+     * @param  list<WorkingAgent>  $agents
+     * @return list<WorkingAgent>
+     */
+    private function ableToWork(array $agents): array
+    {
+        $filters = AgentFilters::forActors(array_column($agents, 'actorId'))->spent();
+        $spentIds = $this->agents->findMany($filters, new ActorIds());
+
+        return new Collection($agents)
+            ->reject(static fn (WorkingAgent $agent): bool => in_array($agent->actorId, $spentIds, true))
+            ->values()
+            ->all();
     }
 
     /**

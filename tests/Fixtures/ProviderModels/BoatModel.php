@@ -51,4 +51,12 @@ enum BoatModel: string implements DriverModel
     {
         return 1;
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    private function shippedReach(): int
+    {
+        return 5;
+    }
 }

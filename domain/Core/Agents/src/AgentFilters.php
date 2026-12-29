@@ -160,6 +160,38 @@ final readonly class AgentFilters extends ResourceFilters
     }
 
     /**
+     * The agents that can still work, which every count of agents has.
+     */
+    public function ableToWork(): self
+    {
+        return $this->where(static fn (ModelQuery $query): ModelQuery => $query->ableToWork());
+    }
+
+    /**
+     * The agents that can work no more.
+     */
+    public function spent(): self
+    {
+        return $this->where(static fn (ModelQuery $query): ModelQuery => $query->spent());
+    }
+
+    /**
+     * The agents that take new tasks.
+     */
+    public function takingNewTasks(): self
+    {
+        return $this->where(static fn (ModelQuery $query): ModelQuery => $query->takingNewTasks());
+    }
+
+    /**
+     * The agents that take no new tasks.
+     */
+    public function takingNoNewTasks(): self
+    {
+        return $this->where(static fn (ModelQuery $query): ModelQuery => $query->takingNoNewTasks());
+    }
+
+    /**
      * The agents somebody still needs: those shown in the lists, and those their agent keeps.
      */
     public function retained(): self

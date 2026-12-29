@@ -45,6 +45,11 @@ readonly fileCount: number,
 readonly commits: string[],
 readonly commitCount: number,
 };
+export type CopyWishData = {
+readonly askerActorId: string,
+readonly lostFiles: string[],
+readonly askedAt: string,
+};
 export type CreateTerminalChatData = {
 readonly startCode: string,
 readonly tabChoices: Record<string, string>,

@@ -19,6 +19,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\Attributes\ReloadSignal;
+use App\Engine\Search\Attributes\FoundAs;
 use App\Engine\Search\Attributes\Searchable;
 use App\Engine\Search\Contracts\SearchableRecord;
 use App\Engine\Search\SearchHit;
@@ -206,6 +207,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> waitingOnLinkCode(string $code)
  * @method static \App\Engine\Domains\ModelQuery<static> withAssignment(string $inboxId)
  * @method static \App\Engine\Domains\ModelQuery<static> withFolderAgent(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> withFolderAgents(list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> withFolderAt(string $location)
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
  * @method static \App\Engine\Domains\ModelQuery<static> withReadySource()
@@ -215,6 +217,7 @@ use Override;
  */
 #[TakesComments]
 #[Table('projects')]
+#[FoundAs(Icon::Project, 'projects.search.project')]
 #[Searchable('name')]
 #[SequenceNumber('number')]
 #[ReloadSignal(ProjectRecordEvent::class)]
@@ -2297,6 +2300,18 @@ final class Project extends RootModel implements
     protected function withFolderAgent(Builder $query, string $actorId): void
     {
         $query->whereHas('folderAgents', static fn (Builder $agents): Builder => $agents->where('actor_id', $actorId));
+    }
+
+    /**
+     * Keeps the projects in whose linked folder one of the actors may work.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $actorIds
+     */
+    #[Scope]
+    protected function withFolderAgents(Builder $query, array $actorIds): void
+    {
+        $query->whereHas('folderAgents', static fn (Builder $agents): Builder => $agents->whereIn('actor_id', $actorIds));
     }
 
     /**

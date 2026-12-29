@@ -15,6 +15,7 @@ use Domain\Integrations\Support\UserAccess;
 use Domain\JournalLinks\Support\HostExchanger;
 use Domain\JournalLinks\Support\JournalJoiner;
 use Domain\JournalLinks\Tunnels\TunnelKeySafe;
+use Domain\Machines\Support\OrderKey;
 use Domain\Projects\Jobs\BackUpProjectStorage;
 use Domain\Projects\Jobs\RestoreBackupIntoVolume;
 use Domain\Projects\Support\BackupKeyReader;
@@ -66,6 +67,7 @@ final readonly class KeyPermitValidator extends CodeValidator
         BackUpProjectStorage::class => 'The key that locks the backups of one project.',
         RestoreBackupIntoVolume::class => 'The key that locks the backups of one project.',
         BackupKeyReader::class => 'The key that locks the backups of one project, for the user who asks for it.',
+        OrderKey::class => 'The key the journal signs with for its machines, which no agent works with.',
         Secret::class => 'A secret a user keeps, whose own policy decides who opens it.',
     ];
 

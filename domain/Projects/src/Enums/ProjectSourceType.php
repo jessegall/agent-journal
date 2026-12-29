@@ -28,8 +28,7 @@ enum ProjectSourceType
         return match ($this) {
             self::Repository => __('projects.source.git'),
             self::Machine => __('projects.source.local'),
-            self::Server => __('projects.source.server'),
-            self::Journal => __('projects.source.journal'),
+            self::Server, self::Journal => __('projects.source.server'),
         };
     }
 

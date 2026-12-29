@@ -87,6 +87,7 @@ const conversation = {
     composerPlaceholder: "Write a message",
     sendLabel: "Send",
     mayWrite: true,
+    unarchive: null,
 };
 
 const agentBar: ChatAgentBarData = {
@@ -103,6 +104,7 @@ const agentBar: ChatAgentBarData = {
     location: null,
     branch: null,
     change: null,
+    moment: null,
 };
 
 /** What the page sends of a chat in which nothing happens, beside its entries. */
@@ -110,7 +112,7 @@ const chat = {
     conversation,
     newestEntries: null,
     agentBar,
-    agentTurn: { isWorking: false, isThinking: false, stop: null },
+    agentTurn: { isWorking: false, isThinking: false, stop: null, moment: null },
     agentMenu: null,
     agentUsage: null,
     agentActivity: [],
@@ -452,7 +454,7 @@ it("lets go of a message the server took", async () => {
 it("says at once that the turn stops, before the server answers", async () => {
     const stop = { url: "/actions/StopDriverRunCommand/r1", label: "Stop", isRequested: false };
     const page = shallowMount(ChatConversation, {
-        props: { ...chat, entries: list(), agentTurn: { isWorking: true, isThinking: false, stop } },
+        props: { ...chat, entries: list(), agentTurn: { isWorking: true, isThinking: false, stop, moment: null } },
     });
 
     await page.findComponent(ChatComposer).vm.$emit("stop");
@@ -501,14 +503,57 @@ it("follows the turn that arrives on its own, also while the agent starts and th
     const stop = { url: "/actions/StopDriverRunCommand/r1", label: "Stop", isRequested: false };
 
     expect(line.props("turn").isWorking).toBe(false);
-    await page.setProps({ agentTurn: { isWorking: false, isThinking: false, stop } });
+    await page.setProps({ agentTurn: { isWorking: false, isThinking: false, stop, moment: null } });
     expect(line.props("turn").isWorking).toBe(false);
     expect(page.findComponent(ChatComposer).props("stop")).toEqual(stop);
-    await page.setProps({ agentTurn: { isWorking: true, isThinking: false, stop } });
+    await page.setProps({ agentTurn: { isWorking: true, isThinking: false, stop, moment: null } });
     expect(line.props("turn").isWorking).toBe(true);
     expect(page.findComponent(ChatComposer).props("stop")).toEqual(stop);
     await page.setProps({ agentTurn: chat.agentTurn });
     expect(line.props("turn").isWorking).toBe(false);
+});
+
+it("shows Idle once a turn ended, though the news of its start arrives after that", async () => {
+    const before = { ...agentBar, restingLabel: "Starting", moment: { runId: "r1", call: 4, isOver: true } };
+    const page = shallowMount(ChatConversation, { props: { ...chat, agentBar: before, entries: list() } });
+    const line = page.findComponent({ name: "ChatAgentLine" });
+    const stop = { url: "/actions/StopDriverRunCommand/r2", label: "Stop", isRequested: false };
+    const ended = { runId: "r2", call: 3, isOver: true };
+    const running = { runId: "r2", call: 0, isOver: false };
+
+    await page.setProps({
+        agentBar: { ...agentBar, moment: ended },
+        agentTurn: { isWorking: false, isThinking: false, stop: null, moment: ended },
+    });
+    await page.setProps({
+        agentBar: before,
+        agentTurn: { isWorking: true, isThinking: false, stop, moment: running },
+    });
+
+    expect(line.props("turn").isWorking).toBe(false);
+    expect(line.props("bar").restingLabel).toBe("Idle");
+
+    await page.setProps({ agentBar: { ...agentBar, restingLabel: "Starting", moment: ended } });
+
+    expect(line.props("bar").restingLabel).toBe("Starting");
+});
+
+it("keeps your message on the screen while the agent gets ready", async () => {
+    const starts = {
+        title: "Ada is getting ready",
+        readyTitle: "Ada is ready",
+        description: null,
+        starts: [{ id: "s", status: "running", secondsRunning: 0, failure: null, steps: [] }],
+    };
+    const page = shallowMount(ChatConversation, {
+        props: { ...chat, agentStarts: starts as never, entries: list([entry("m1", "message")]) },
+        global,
+    });
+
+    await nextTick();
+
+    expect(page.findComponent({ name: "ChatTurnList" }).classes()).not.toContain("invisible");
+    expect(page.find("[data-chat-start-show]").exists()).toBe(true);
 });
 
 it("draws the card of a record and reads its place in the chat again once the card changed the record", async () => {

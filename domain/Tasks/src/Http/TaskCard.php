@@ -25,6 +25,6 @@ final readonly class TaskCard extends RecordCard
     #[Override]
     protected function recordsOf(array $recordIds): iterable
     {
-        return Task::query()->with('lastLog')->withProject()->findMany($recordIds);
+        return Task::query()->with('lastLog')->withProject()->withUserNeeds()->findMany($recordIds);
     }
 }

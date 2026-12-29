@@ -68,9 +68,10 @@ final readonly class FreeAgentActorIds implements ResultFormat
 
         usort($ids, static fn (string $one, string $other): int => $idleSince[$one] <=> $idleSince[$other]);
 
-        return array_values(array_filter($ids, fn (string $id): bool => $this->busy
-            ->atWorkFor($agents[$id]->id)
-            ->isEmpty()));
+        $parentIds = $this->busy->parentsAmong($agents->only($ids)->pluck('id')->values()->all());
+
+        return array_values(array_filter($ids, fn (string $id): bool => ! in_array($agents[$id]->id, $parentIds, true)
+            || $this->busy->atWorkFor($agents[$id]->id)->isEmpty()));
     }
 
     /**

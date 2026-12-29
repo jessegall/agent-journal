@@ -7,10 +7,13 @@ namespace App\Engine\Drivers\CleanUp;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Drivers\CleanUp\Contracts\AgentCopy;
 use App\Engine\Drivers\CleanUp\Contracts\AgentCopySource;
+use App\Engine\Drivers\CleanUp\Contracts\AwaitsLook;
 use App\Engine\Drivers\CleanUp\Exceptions\CleanUpRefused;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Contracts\DriverRegistry;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Models\DriverRun;
 use Illuminate\Container\Attributes\Scoped;
 
@@ -76,6 +79,23 @@ final readonly class AgentCleaner
         }
 
         $copy->removeByForce();
+    }
+
+    /**
+     * The copy of the agent that is looked at on request; none for a copy the journal reads itself.
+     *
+     * @param  string  $actorId
+     * @return Option<AwaitsLook>
+     */
+    public function awaitedCopyOf(string $actorId): Option
+    {
+        $copy = $this->copyOf($actorId);
+
+        if (! $copy instanceof AwaitsLook) {
+            return new None();
+        }
+
+        return new Some($copy);
     }
 
     /**

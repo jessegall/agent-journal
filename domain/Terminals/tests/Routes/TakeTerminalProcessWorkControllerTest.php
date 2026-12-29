@@ -452,14 +452,6 @@ final class TakeTerminalProcessWorkControllerTest extends EngineTestCase
         $this->withToken('no-such-run')->post(route('terminals.processes'))->assertUnauthorized();
     }
 
-    public function test_the_legacy_process_poll_still_answers(): void
-    {
-        $this->startedChat(self::TOKEN);
-
-        $this->withToken(self::TOKEN)->post('/hooks/journal/terminal-processes')->assertNoContent();
-        Sleep::assertNeverSlept();
-    }
-
     public function test_the_signal_advances_only_after_a_notice_is_committed(): void
     {
         $run = $this->startedChat(self::TOKEN);

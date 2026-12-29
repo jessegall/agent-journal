@@ -5,12 +5,13 @@ declare(strict_types=1);
 namespace Domain\Tasks\Support\Waits;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Http\Data\CreationOptionData;
 use Domain\Tasks\Contracts\TaskWaitSource;
 use Domain\Tasks\Dto\TaskWaitTarget;
 use Domain\Tasks\Models\Task;
-use App\Http\Data\CreationOptionData;
 use Override;
 
 /**
@@ -63,6 +64,15 @@ final readonly class TaskEndWaitSource implements TaskWaitSource
     public function targets(array $subjectIds): array
     {
         return Task::query()->whereKey($subjectIds)->get()->keyBy('id')->map(self::targetOf(...))->all();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function waitingForUser(): Option
+    {
+        return new None();
     }
 
     /**

@@ -47,7 +47,7 @@ connection.leftover_logins	journal: earlier chats left logins inside this projec
 connection.logins_out_of_git	Remove them from Git with git rm --cached, and sign in to the driver again to replace the login.
 connection.out_of_git	Remove it from Git with git rm -r --cached .journal, link the folder again, then run journal.
 connection.removed	journal: removed. Sign in to the driver again to replace the login those folders held.
-docker.access_refused	No Docker access. Run sudo usermod -aG docker :user, log in again and retry.
+docker.access_refused	No Docker access. Run sudo usermod -aG docker :user, then log in and try again.
 docker.compose_failed	Docker Compose could not be installed: :reason
 docker.compose_password	Installing Docker Compose needs your password.
 docker.compose_text	Installing Docker Compose from Docker's package repository.
@@ -119,7 +119,7 @@ install.cluster_part_stopping	:part keeps stopping. See: kubectl -n :namespace l
 install.cluster_refused	The cluster refused namespace :namespace. Check your kubectl permissions.
 install.cluster_rights	Installing in this cluster needs administrator permissions.
 install.cluster_rights_refused	Installing in this cluster needs your password.
-install.cluster_silent	No Kubernetes cluster responds. Run kubectl config use-context and retry.
+install.cluster_silent	No Kubernetes cluster responds. Run kubectl config use-context and try again.
 install.cluster_stage_failed	The journal did not start. See: kubectl -n :namespace get pods
 install.cluster_step_data	Starting the database
 install.cluster_step_images	Building the journal
@@ -340,7 +340,7 @@ update.journal_silent	The journal does not answer at port :port after the update
 update.migration_failed	The migration failed. The database backup is in :folder.
 update.no_answer	The journal did not answer.
 update.no_installed_commit	This folder has no .installed-commit: it was not installed with install.sh.
-update.no_space	Only :free GB free, the update needs :needed GB. Free up space and retry.
+update.no_space	Only :free GB free, the update needs :needed GB. Free up space and try again.
 update.not_stopped	The journal could not pause new work, so nothing changed.
 update.old_release_back	Still on commit :commit. The old files were restored.
 update.overlap_memory	Memory during the switch: old server :old bytes, new server :next bytes.

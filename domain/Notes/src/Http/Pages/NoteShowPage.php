@@ -13,8 +13,11 @@ use Domain\Notes\Http\Layouts\NotesPageLayout;
 use Domain\Notes\Http\Requests\NoteRequest;
 use Domain\Notes\Http\Requests\NoteShowRequest;
 use Inertia\LiveProp;
+use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
+use Spatie\LaravelData\Lazy;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -32,4 +35,12 @@ final class NoteShowPage extends NotesPageLayout
 
     #[RecordReader(NoteRequest::class)]
     public LiveProp|RecordReaderData $reader;
+
+    /**
+     * The note's own name, for the browser's tab.
+     */
+    #[Computed]
+    public ClosureLazy|string $title {
+        get => Lazy::closure(fn (): string => $this->request->record()->title);
+    }
 }

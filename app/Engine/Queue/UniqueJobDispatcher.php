@@ -35,13 +35,19 @@ final class UniqueJobDispatcher extends Dispatcher
     }
 
     /**
-     * The dispatcher on the queues of the running application.
+     * The dispatcher on the queues of the running application, which keeps a job in line while Docker is away.
      */
     private static function on(Contracts\Container\Container $container): self
     {
-        return new self($container, static function (string|null $connection = null): Queue {
-            return Container::getInstance()->make(Factory::class)->connection($connection);
-        });
+        return new self($container, self::queueOn(...))->pipeThrough([ReturnWhileDockerIsAway::class]);
+    }
+
+    /**
+     * The queue on the connection, of the application that runs now; the default one when none is named.
+     */
+    private static function queueOn(mixed $connection): Queue
+    {
+        return Container::getInstance()->make(Factory::class)->connection($connection);
     }
 
     /**

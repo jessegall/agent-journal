@@ -9,6 +9,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
+use App\Engine\Search\Attributes\FoundAs;
 use App\Engine\Search\Dto\SearchMatch;
 
 /**
@@ -25,6 +26,7 @@ final readonly class SearchHit
      * @param  bool  $isNamed  whether the words stand in the name of the record
      * @param  Option<string>  $line
      * @param  int  $partCount  how many parts hold the words, such as messages, also those without a place here
+     * @param  Option<FoundAs>  $foundAs  what the search shows the record as
      */
     public function __construct(
         public RecordReference $record,
@@ -34,6 +36,7 @@ final readonly class SearchHit
         public bool $isNamed = false,
         public Option $line = new None(),
         public int $partCount = 0,
+        public Option $foundAs = new None(),
     ) {}
 
     /**
@@ -71,6 +74,17 @@ final readonly class SearchHit
     public function withPartCount(int $count): self
     {
         return clone ($this, ['partCount' => $count]);
+    }
+
+    /**
+     * The same hit with what the search shows its record as.
+     *
+     * @param  Option<FoundAs>  $foundAs
+     * @return self
+     */
+    public function withFoundAs(Option $foundAs = new None()): self
+    {
+        return clone ($this, ['foundAs' => $foundAs]);
     }
 
     /**

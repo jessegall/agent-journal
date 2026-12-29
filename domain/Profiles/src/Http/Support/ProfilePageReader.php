@@ -9,9 +9,6 @@ use App\Engine\Domains\ActorIds;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Domains\Contracts\WrittenText;
 use App\Engine\Drivers\Accounts\PresentProviders;
-use App\Http\Support\SafeMarkdown;
-use Carbon\CarbonImmutable;
-use Domain\Profiles\Support\ProfileRunsOn;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Contracts\DriverEffort;
 use App\Engine\Drivers\Contracts\DriverModel;
@@ -21,8 +18,13 @@ use App\Engine\Instructions\Contracts\InstructionComposer;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Http\Data\CreationOptionData;
+use App\Http\Data\ShippedStateData;
+use App\Http\Support\SafeMarkdown;
+use Carbon\CarbonImmutable;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Profiles\Contracts\ProfileSkillReader;
+use Domain\Profiles\Data\DriverChoiceData;
 use Domain\Profiles\Data\NewProfileData;
 use Domain\Profiles\Data\ProfileAccessChoicesData;
 use Domain\Profiles\Data\ProfileAccessData;
@@ -31,8 +33,6 @@ use Domain\Profiles\Data\ProfileAgentData;
 use Domain\Profiles\Data\ProfileChoiceData;
 use Domain\Profiles\Data\ProfileDriverData;
 use Domain\Profiles\Data\ProfileGrantChoicesData;
-use Domain\Profiles\Contracts\ProfileSkillReader;
-use Domain\Profiles\Data\DriverChoiceData;
 use Domain\Profiles\Data\ProfileImageChoiceData;
 use Domain\Profiles\Data\ProfileImageData;
 use Domain\Profiles\Data\ProfilePageData;
@@ -41,6 +41,7 @@ use Domain\Profiles\Data\ProfileTopData;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Support\AddressRequestReader;
 use Domain\Profiles\Support\ProfileGrantRegistry;
+use Domain\Profiles\Support\ProfileRunsOn;
 use Domain\Toolkits\Contracts\ToolkitsApi;
 use Domain\Toolkits\ImageFilters;
 use Illuminate\Support\Str;
@@ -90,7 +91,23 @@ final readonly class ProfilePageReader
             'skills' => $this->skillsOf($profile),
             'resetModels' => ProfileActionsData::resetOf($profile, 'choices'),
             'resetSkills' => ProfileActionsData::resetOf($profile, 'skills'),
+            'shipped' => $this->shippedOf($profile),
         ]);
+    }
+
+    /**
+     * The mark of a changed shipped profile; none for one that stands as shipped or was removed.
+     *
+     * @param  Profile  $profile
+     * @return Option<ShippedStateData>
+     */
+    private function shippedOf(Profile $profile): Option
+    {
+        if ($profile->isRemoved()) {
+            return new None();
+        }
+
+        return ShippedStateData::of($profile, $profile->id, ProfileActionsData::shippedCommands());
     }
 
     /**
@@ -222,7 +239,7 @@ final readonly class ProfilePageReader
      */
     private function agentsLabelOf(Profile $profile): string
     {
-        $filters = AgentFilters::forActors($profile->agentActorIds())->listed();
+        $filters = AgentFilters::forActors($profile->agentActorIds())->listed()->ableToWork();
         $total = count($this->agents->findMany($filters, new ActorIds()));
         $main = count($this->agents->findMany($filters->withoutStarted(), new ActorIds()));
         $children = $total - $main;
@@ -347,8 +364,7 @@ final readonly class ProfilePageReader
         array $efforts,
         string $model,
         string $effort,
-    ): ProfileDriverData
-    {
+    ): ProfileDriverData {
         return ProfileDriverData::from([
             'value' => $provider->key(),
             'label' => $provider->label(),

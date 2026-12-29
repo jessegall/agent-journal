@@ -9,11 +9,13 @@ use App\Engine\Actors\WorkerAccess;
 use App\Engine\Domains\ClassSelection;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Domains\JournalClass;
+use App\Engine\Settings\Contracts\Settings;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Projects\Contracts\WorkingProjectReader;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Contracts\TaskStartGuard;
 use Domain\Tasks\Data\CreateTaskData;
+use Domain\Tasks\Support\CheaperAgentReader;
 use Domain\Tasks\Support\NextTaskReader;
 use Domain\Tasks\Support\TaskPriorityReader;
 use Domain\Tasks\Support\TaskStartHolds;
@@ -53,6 +55,8 @@ final class NextTaskReaderTest extends EngineTestCase
             $this->app->make(AgentsApi::class),
             $this->app->make(ActorResolver::class),
             $this->app->make(WorkerAccess::class),
+            $this->app->make(Settings::class),
+            $this->app->make(CheaperAgentReader::class),
         );
 
         $queries = $this->queriesOn('tasks', function () use ($reader, $actorId, $ids): void {

@@ -11,7 +11,6 @@ use Domain\Secrets\Http\Requests\SecretOpenRequest;
 use Domain\Secrets\Models\Secret;
 use Domain\Secrets\Support\SecretAccess;
 use Illuminate\Http\Response;
-use Illuminate\Support\Str;
 
 /**
  * Gives the value of a secret to the program that runs an agent's command, which fills it in and masks it. The token in
@@ -41,12 +40,10 @@ final readonly class OpenSecretController
     ) {}
 
     /**
-     * The value as plain text; refused, with what the agent can do about it, for one that was not given the token. The
-     * id may come with the kind of its token in front.
+     * The value as plain text; refused, with what the agent can do about it, for one that was not given the token.
      */
-    public function __invoke(SecretOpenRequest $request, string $name): Response
+    public function __invoke(SecretOpenRequest $request, string $secretId): Response
     {
-        $secretId = Str::afterLast($name, ':');
         $segmentId = (string) $request->header(self::SEGMENT_HEADER);
         $agentId = $this->segments->ownerOf($segmentId, (string) $request->bearerToken());
         $secrets = Secret::query()->whereKey($secretId)->option();

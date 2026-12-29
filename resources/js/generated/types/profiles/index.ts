@@ -1,4 +1,4 @@
-import { Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, PageActionData, PageLinkData, ToolType, RecordReaderData, PagePanelData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, BreadcrumbData, CreationFormData, DriverMarkData, ShippedPartData } from '../core';
+import { Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, PageActionData, PageLinkData, ToolType, RecordReaderData, ShippedPartData, PagePanelData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, BreadcrumbData, CreationFormData, DriverMarkData, ShippedStateData } from '../core';
 import { RecordCardStatus, RecordCardValueData } from '../chat';
 export type AddressRequestCardData = {
 readonly request: AddressRequestData,
@@ -102,6 +102,7 @@ readonly onlyReads: boolean,
 };
 export type ProfileAccessPage = {
 reader: RecordReaderData,
+originals?: ShippedPartData[],
 tabs: {
 label: string,
 href: string,
@@ -154,6 +155,7 @@ hasTopBar: boolean,
 };
 export type ProfileBriefPage = {
 reader: RecordReaderData,
+originals?: ShippedPartData[],
 tabs: {
 label: string,
 href: string,
@@ -258,9 +260,11 @@ readonly resetModels: PageActionData | null,
 readonly resetSkills: PageActionData | null,
 readonly skills: ProfileSkillsData,
 readonly placeholders: ProfileChoiceData[],
+readonly shipped: ShippedStateData | null,
 };
 export type ProfilePanelPageLayout = {
 reader: RecordReaderData,
+originals?: ShippedPartData[],
 tabs: {
 label: string,
 href: string,
@@ -318,8 +322,8 @@ readonly agents: AgentProfileResource[] | null,
 readonly waitingAddressRequests: AddressRequestResource[] | null,
 };
 export type ProfileShowPage = {
-originals?: ShippedPartData[],
 reader: RecordReaderData,
+originals?: ShippedPartData[],
 tabs: {
 label: string,
 href: string,
@@ -344,6 +348,7 @@ hasTopBar: boolean,
 };
 export type ProfileShowPageLayout = {
 reader: RecordReaderData,
+originals?: ShippedPartData[],
 tabs: {
 label: string,
 href: string,

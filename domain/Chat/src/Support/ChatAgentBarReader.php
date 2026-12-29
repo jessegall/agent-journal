@@ -26,6 +26,7 @@ final readonly class ChatAgentBarReader
         private ProjectChoiceReader $projectChoices,
         private PendingChangeReader $changes,
         private ChatNoticeReader $notices,
+        private ChatAgentTurnReader $turns,
     ) {}
 
     /**
@@ -37,6 +38,8 @@ final readonly class ChatAgentBarReader
      */
     public function barOf(InboxContract $inbox, Option $foundAgent = new None()): ChatAgentBarData
     {
+        // Read before the rest, so what happens meanwhile makes this value the older one, never the newer one.
+        $moment = $this->turns->momentIn($inbox->id);
         $needsUser = $this->notices->waitingAmong([$inbox->id]) !== [];
 
         $agentStatus = $foundAgent->map(
@@ -74,6 +77,7 @@ final readonly class ChatAgentBarReader
             ->location($location)
             ->branch($foundAgent->flatMap(static fn (AgentContract $agent): Option => $agent->branch))
             ->change($foundAgent->flatMap($this->changes->changeOf(?, $inbox->id)))
+            ->moment($moment)
             ->build();
     }
 

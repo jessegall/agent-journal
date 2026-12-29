@@ -12,9 +12,11 @@ use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ReloadSignal;
+use App\Engine\Search\Attributes\FoundAs;
 use App\Engine\Search\Attributes\Searchable;
 use App\Engine\Search\Contracts\SearchableRecord;
 use App\Engine\Search\SearchHit;
+use App\Enums\Icon;
 use App\Http\Attributes\Dialog;
 use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
@@ -100,6 +102,7 @@ use Override;
 #[Table('toolkit_entries')]
 #[Searchable('name', 'key', 'words')]
 #[ReloadSignal(ToolkitEntryEvent::class)]
+#[FoundAs(Icon::Toolbox, 'toolkits.search.toolkit')]
 #[Dialog(CopyToolkitDialog::class, EditToolkitDialog::class)]
 #[Mentionable(['toolkit'], ['name' => ColumnMatch::ExactText])]
 final class ToolkitEntry extends RootModel implements ActionableRecord, ReadableRecord, SearchableRecord

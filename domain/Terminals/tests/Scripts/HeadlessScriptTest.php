@@ -166,6 +166,54 @@ final class HeadlessScriptTest extends EngineTestCase
         $this->assertSame('failure=Not signed in.', array_last($turns));
     }
 
+    public function test_a_child_at_rest_starts_no_program(): void
+    {
+        $this->assertSame(['started:', 'ended'], $this->restingChild(
+            sys_get_temp_dir().'/resting-'.Str::random(8),
+            'counts',
+        ));
+    }
+
+    #[TimeLimit(30, 'the waiter beside the child asks the journal once a second here, as it does for real')]
+    public function test_a_resting_child_takes_a_message_and_ends_with_its_parent(): void
+    {
+        $folder = sys_get_temp_dir().'/resting-'.Str::random(8);
+        File::ensureDirectoryExists($folder);
+        File::put("{$folder}/revision", '1');
+        $journal = MockServer::start(base_path('tests/Fixtures/Terminals/process-journal.php'), [
+            'REPORT_FILE' => "{$folder}/report.jsonl",
+            'SIGNAL_REVISION_FILE' => "{$folder}/revision",
+        ]);
+        File::put("{$folder}/origin", $journal->address()."\n");
+        $this->waiterIn($folder, 'codex');
+
+        $lines = $this->restingChild($folder, 'lives');
+
+        $journal->stop();
+
+        $this->assertSame(['turn: A message waits.', 'ended'], $lines);
+    }
+
+    /**
+     * What the script of a child at rest writes.
+     *
+     * @return list<string>
+     */
+    private function restingChild(string $folder, string $mode): array
+    {
+        $result = Process::timeout(25)->run([
+            'sh',
+            base_path('tests/Fixtures/Terminals/resting-subagent.sh'),
+            $folder,
+            base_path(),
+            $mode,
+        ]);
+
+        $this->assertTrue($result->successful(), $result->errorOutput());
+
+        return explode("\n", trim($result->output()));
+    }
+
     public function test_a_terminal_starts_a_child_with_the_newest_command_that_can_and_without_its_parents_session(): void
     {
         $folder = sys_get_temp_dir().'/subagent-'.Str::random(8);
@@ -181,6 +229,9 @@ final class HeadlessScriptTest extends EngineTestCase
         File::put("{$folder}/origin", $journal->address()."\n");
 
         $waiter = $this->waiterIn($folder, 'codex');
+
+        // The terminal is from before an update, so its own files cannot start a child.
+        File::replaceInFile('start_waiting_subagents', 'start_waiting_before', "{$folder}/bundle/lib/headless.sh");
 
         $newest = "{$folder}/.local/share/journal/newest";
 

@@ -6,6 +6,7 @@ namespace Domain\Instructions\Http\Resolvers;
 
 use App\Http\Data\ShippedPartData;
 use App\Http\Pages\Contracts\PageResolver;
+use Domain\Instructions\Support\InstructionPartTexts;
 use Domain\Instructions\Data\ShippedInstructionActionsData;
 use Domain\Instructions\Http\Requests\ShippedInstructionRequest;
 use Domain\Instructions\Models\ShippedInstruction;
@@ -19,7 +20,11 @@ use Override;
  */
 final readonly class ShippedInstructionOriginalsResolver implements PageResolver
 {
-    public function __construct(private ShippedInstructionRequest $request, private ShippedInstructions $shipped) {}
+    public function __construct(
+        private ShippedInstructionRequest $request,
+        private ShippedInstructions $shipped,
+        private InstructionPartTexts $texts,
+    ) {}
 
     /**
      * {@inheritDoc}
@@ -36,6 +41,9 @@ final readonly class ShippedInstructionOriginalsResolver implements PageResolver
                     $instruction,
                     ShippedInstruction::versionOf($piece),
                     ShippedInstructionActionsData::partLabels(),
+                    $this->texts,
+                    ShippedInstructionActionsData::shippedCommands(),
+                    $instruction->id,
                 );
             }
         }

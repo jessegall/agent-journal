@@ -15,7 +15,8 @@ import AgentChoiceItems from "./AgentChoiceItems.vue";
 
 /**
  * What an agent runs on: its account with a model, what other domains let you choose for a new one, and its effort, all
- * in one menu. With one account its models stand in the menu itself.
+ * in one menu. Its button names the model, then the effort, then the account when the driver has more than one. With one
+ * account its models stand in the menu itself.
  */
 
 // ----------[ Setup ]----------
@@ -65,7 +66,6 @@ const isAccountNamed = computed(
     () => props.accounts.filter((candidate) => candidate.driver === account.value?.driver).length > 1,
 );
 
-/** The chosen option that runs on a driver of its own, such as a profile; the button is named for it. */
 const chosenDetail = computed(() =>
     offered.value
         .flatMap((choice) => choice.options.filter((option) => option.value === props.chosenOptions[choice.key]))
@@ -75,7 +75,9 @@ const chosenDetail = computed(() =>
 const buttonNote = computed(() => {
     if (props.name) return undefined;
 
-    return chosenDetail.value ? `${modelLabel.value} · ${effortLabel.value}` : effortLabel.value;
+    if (chosenDetail.value) return `${modelLabel.value} · ${effortLabel.value}`;
+
+    return isAccountNamed.value ? `${effortLabel.value} · ${account.value?.label}` : effortLabel.value;
 });
 
 const buttonLabel = computed(() => {
@@ -83,7 +85,7 @@ const buttonLabel = computed(() => {
     if (chosenDetail.value) return chosenDetail.value.label;
     if (!account.value) return translate("chat.frontend.agent_menu.no_account");
 
-    return isAccountNamed.value ? `${account.value.label} ${modelLabel.value}` : (modelLabel.value ?? "");
+    return modelLabel.value ?? "";
 });
 
 const offered = computed(() => props.choices.filter((choice) => choice.options.length > 0));

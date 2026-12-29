@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Tests\Commands;
 
+use App\Engine\Docker\Contracts\DockerService;
+use App\Engine\Shell\Enums\StopReason;
+use App\Engine\Shell\Models\Process;
 use Domain\Core\Agents\Commands\CleanUpAgent\CleanUpAgentCommand;
 use Domain\Core\Agents\Commands\RecordWorkMessage\RecordWorkMessageCommand;
 use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
@@ -11,11 +14,14 @@ use Domain\Core\Agents\Data\CleanUpAgentData;
 use Domain\Core\Agents\Data\UpdateAgentData;
 use Domain\Core\Agents\Dto\WorkWords;
 use Domain\Core\Agents\InboxSubject;
+use Domain\Core\Agents\Jobs\DeliverNotice;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Tests\Support\AssertsRefusals;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
+use Domain\Core\Agents\Tests\Support\StartsBackgroundProcesses;
 use Illuminate\Support\Facades\Queue;
 use Override;
+use Tests\Drivers\SeenDocker;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
@@ -24,6 +30,7 @@ final class CleanUpAgentTest extends EngineTestCase
 {
     use AssertsRefusals;
     use SeedsAssignments;
+    use StartsBackgroundProcesses;
 
     #[Override]
     protected function setUp(): void
@@ -75,6 +82,23 @@ final class CleanUpAgentTest extends EngineTestCase
         $this->assertTrue(
             $this->asActor($parent, fn (): bool => $this->dispatch($this->commandFor($child->id))->isDismissed),
         );
+    }
+
+    public function test_what_it_still_runs_is_stopped_with_the_clean_up_and_gives_nobody_a_notice(): void
+    {
+        [$parent, $child, $inboxId] = $this->assignedFamily();
+        $processId = $this->backgroundProcessOf($child, $inboxId, 'search', 'grep -r routes app');
+        $this->endTurnsOf($child);
+        $this->app->instance(DockerService::class, new SeenDocker());
+
+        $this->asActor($child, fn (): string => $this->write($inboxId, 'The routes are ready.'));
+        $this->asActor($parent, fn (): mixed => $this->dispatch($this->commandFor($child->id)));
+
+        $process = Process::query()->findOrFail($processId);
+
+        $this->assertFalse($process->status->isPending());
+        $this->assertSame(StopReason::CleanedUp, $process->stop_reason->get());
+        Queue::assertNotPushed(DeliverNotice::class);
     }
 
     public function test_one_whose_turn_still_runs_is_not_cleaned_up(): void

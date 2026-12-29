@@ -282,4 +282,8 @@ return [
     'parts.name' => 'Name',
     'parts.requirements' => 'Checks',
     'parts.skills' => 'Skills',
+
+    // ----------[ Search ]----------
+
+    'search.profile' => 'Profile',
 ];

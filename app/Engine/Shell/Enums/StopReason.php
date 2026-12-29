@@ -24,6 +24,7 @@ enum StopReason: string
     case AgentStopped = 'agent-stopped';
     case AgentDeleted = 'agent-deleted';
     case Driver = 'driver';
+    case CleanedUp = 'cleaned-up';
 
     /**
      * Whether somebody requested the stop, of this process or of all of its agent.
@@ -31,6 +32,14 @@ enum StopReason: string
     public function isRequested(): bool
     {
         return in_array($this, [self::Requested, self::AllRequested], strict: true);
+    }
+
+    /**
+     * Whether the stop is one of several of an agent, sent for one that may have ended meanwhile.
+     */
+    public function isOfSeveral(): bool
+    {
+        return in_array($this, [self::AllRequested, self::CleanedUp], strict: true);
     }
 
     /**
@@ -51,6 +60,7 @@ enum StopReason: string
             self::AgentStopped => __('core.engine.shell.stop_reason.agent_stopped'),
             self::AgentDeleted => __('core.engine.shell.stop_reason.agent_deleted'),
             self::Driver => __('core.engine.shell.stop_reason.driver'),
+            self::CleanedUp => __('core.engine.shell.stop_reason.cleaned_up'),
         };
     }
 

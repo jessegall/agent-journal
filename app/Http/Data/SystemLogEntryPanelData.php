@@ -38,6 +38,7 @@ final class SystemLogEntryPanelData extends JournalData
         public readonly string $timesLabel,
         public readonly string $firstLabel,
         public readonly string $lastLabel,
+        public readonly string $eachTimeLabel,
         public readonly string $exceptionLabel,
         public readonly string $fileLabel,
         public readonly string $dataLabel,

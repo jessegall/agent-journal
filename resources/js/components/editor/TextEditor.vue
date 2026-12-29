@@ -32,6 +32,7 @@ const props = defineProps<{
     titleLimit?: number | null;
     bodyPlaceholder: string;
     isReadonly?: boolean;
+    isTitleFixed?: boolean;
     quoteLabel?: string;
     placeholders?: Record<string, string>;
     recordNames?: RecordNamesByReference;
@@ -162,7 +163,7 @@ defineExpose({
             v-model="title"
             rows="1"
             :maxlength="titleLimit ?? undefined"
-            :readonly="isReadonly"
+            :readonly="isReadonly || isTitleFixed"
             :placeholder="titlePlaceholder"
             :aria-label="titlePlaceholder"
             class="block w-full field-sizing-content resize-none bg-transparent outline-none placeholder:text-text-4"

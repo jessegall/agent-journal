@@ -13,13 +13,16 @@ use App\Engine\Domains\QueryLimit;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Settings\Contracts\Settings;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Projects\Contracts\WorkingProjectReader;
 use Domain\Tasks\Contracts\TaskPrecedence;
 use Domain\Tasks\Dto\DecidedPriority;
+use Domain\Tasks\Dto\IdleAgent;
 use Domain\Tasks\Dto\NextTask;
 use Domain\Tasks\Dto\TaskGroup;
+use Domain\Tasks\Enums\TaskComplexity;
 use Domain\Tasks\Enums\TaskPriority;
 use Domain\Tasks\Enums\TaskStart;
 use Domain\Tasks\Enums\TaskStatus;
@@ -40,11 +43,21 @@ final readonly class NextTaskReader
         private AgentsApi $agents,
         private ActorResolver $actors,
         private WorkerAccess $workers,
+        private Settings $settings,
+        private CheaperAgentReader $cheaper,
     ) {}
 
     /**
-     * The task the journal may hand the agent next; none while it has one started or when nothing is left for it where
-     * it works.
+     * Whether the journal may hand the actor tasks; no only for an agent that takes no new ones.
+     */
+    public function isTakingNewTasks(string $actorId): bool
+    {
+        return ! $this->agents->exists(AgentFilters::forActors($actorId)->takingNoNewTasks());
+    }
+
+    /**
+     * The task the journal may hand the agent next; none while it has one started, while it takes no new tasks, or when
+     * nothing is left for it where it works.
      *
      * @param  string  $actorId
      * @return Option<Task>
@@ -62,7 +75,9 @@ final readonly class NextTaskReader
      */
     public function openTaskOf(string $actorId): Option
     {
-        if (Task::query()->heldBy($actorId)->withStatuses(TaskStatus::Started)->exists()) {
+        $isBusy = Task::query()->heldBy($actorId)->withStatuses(TaskStatus::Started)->exists();
+
+        if ($isBusy || ! $this->isTakingNewTasks($actorId)) {
             return new None();
         }
 
@@ -78,6 +93,24 @@ final readonly class NextTaskReader
         return Option::fromValue(array_first($free))
             ->flatMap(Task::findById(...))
             ->map(static fn (Task $task): NextTask => new NextTask($task, self::sourceIn($groups, $task->id)));
+    }
+
+    /**
+     * The agents with nothing to do that a task nobody has is left to in place of this one, as their models are cheaper.
+     *
+     * @param  string  $actorId
+     * @return list<string>
+     */
+    public function cheaperFor(string $actorId): array
+    {
+        if (Task::query()->free()->doesntExist()) {
+            return [];
+        }
+
+        $projectId = $this->projects->projectOf($actorId);
+        [$priorities, $reach] = $this->freePoolOf($actorId, $projectId);
+
+        return array_values(array_unique($this->leftToCheaper($priorities, $reach)));
     }
 
     /**
@@ -113,8 +146,8 @@ final readonly class NextTaskReader
     }
 
     /**
-     * The priority of each open task nobody has that the agent may take, by its id; none for an agent that does work
-     * another one gave it, or one the journal uses for itself.
+     * The priority of each open task nobody has that the agent is to take, by its id: those no cheaper agent with nothing
+     * to do is left.
      *
      * @param  string  $actorId
      * @param  Option<string>  $projectId  the project the agent works in
@@ -122,16 +155,85 @@ final readonly class NextTaskReader
      */
     private function freePrioritiesOf(string $actorId, Option $projectId = new None()): Collection
     {
-        $filters = AgentFilters::forActors($actorId)->listed()->withoutHandedWork();
+        [$priorities, $reach] = $this->freePoolOf($actorId, $projectId);
 
-        if (! $this->agents->exists($filters)) {
-            return new Collection();
+        return $priorities->except(array_keys($this->leftToCheaper($priorities, $reach)));
+    }
+
+    /**
+     * The priority of each open task nobody has that the agent may take, by its id, and the hardest task its model
+     * reaches; none for an agent that does work another one gave it, or one the journal uses for itself, and none harder
+     * than it reaches.
+     *
+     * @param  string  $actorId
+     * @param  Option<string>  $projectId  the project the agent works in
+     * @return array{Collection<array-key, mixed>, int}
+     */
+    private function freePoolOf(string $actorId, Option $projectId = new None()): array
+    {
+        $filters = AgentFilters::forActors($actorId)->listed()->withoutHandedWork();
+        $agent = $this->agents->findFirst($filters);
+
+        // The model's reach is read only while there is something to weigh it against, as this runs at every turn's end.
+        if ($agent->isEmpty() || Task::query()->free()->doesntExist()) {
+            return [new Collection(), 0];
         }
 
-        $priorities = self::prioritiesOf(Task::query()->free()->workableOnlyIn($projectId));
+        $reach = $agent->get()->model->reach($this->settings);
+        $tasks = Task::query()->free()->workableOnlyIn($projectId)->noHarderThan($reach);
+        $priorities = self::prioritiesOf($tasks);
         $openIds = self::idsOf($this->openToAmong($actorId, $priorities));
 
-        return $priorities->only($openIds);
+        return [$priorities->only($openIds), $reach];
+    }
+
+    /**
+     * The tasks to leave to cheaper agents with nothing to do, one for each, the most important first: the agent's actor
+     * id by the task's id.
+     *
+     * @param  Collection<array-key, mixed>  $priorities  by the id of each task
+     * @param  int  $reach
+     * @return array<string, string>
+     */
+    private function leftToCheaper(Collection $priorities, int $reach): array
+    {
+        if ($priorities->isEmpty()) {
+            return [];
+        }
+
+        $agents = $this->cheaper->below($reach);
+
+        if ($agents === []) {
+            return [];
+        }
+
+        $tasks = Task::query()->whereKey(self::idsOf($priorities))->lowestNumberFirst()->get()
+            ->sortByDesc(static fn (Task $task): int => (int) $priorities[$task->id]);
+
+        $left = [];
+
+        foreach ($agents as $agent) {
+            $task = $tasks->first(fn (Task $open): bool => ! isset($left[$open->id]) && $this->isFitFor($open, $agent));
+
+            if ($task !== null) {
+                $left[$task->id] = $agent->actorId;
+            }
+        }
+
+        return $left;
+    }
+
+    /**
+     * Whether the agent reaches the task, works where it belongs and may be put to work by who gave it.
+     */
+    private function isFitFor(Task $task, IdleAgent $agent): bool
+    {
+        $isThere = $task->project_id->isEmpty() || $task->project_id->isSameAs($agent->projectId);
+        $senderId = $task->giver_actor_id->getOrElse($task->actor_id);
+
+        return $isThere
+            && $task->complexity->getOrElse(TaskComplexity::Normal->value) <= $agent->reach
+            && $this->isOpenTo($senderId, $agent->actorId);
     }
 
     /**

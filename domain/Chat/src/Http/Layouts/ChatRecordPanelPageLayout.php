@@ -36,8 +36,8 @@ abstract class ChatRecordPanelPageLayout extends ChatPanelPageLayout
     public PanelRecordReaderResolver $recordReader;
 
     /**
-     * The broadcasts that change the chats the menu of the record offers to dock it in; none for one that cannot be
-     * docked.
+     * The broadcasts that change whether the menu of the record can offer to dock it in a chat; none for one that
+     * cannot be docked.
      *
      * @return list<string>
      */

@@ -4,13 +4,18 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Data;
 
+use App\Casts\OptionCast;
 use App\Engine\Data\Attributes\Buildable;
 use App\Engine\Data\JournalData;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Http\Data\DialogReferenceData;
+use App\Http\Data\PageActionData;
 use App\Http\Menus\Data\MenuItemData;
 use Domain\Chat\Data\Builders\ChatConversationDataBuilder;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
+use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -34,6 +39,7 @@ final class ChatConversationData extends JournalData
      * @param  DialogReferenceData  $markDialog  opens one mark of the chat
      * @param  string  $changeMessageHref  where a changed message is sent, with its id in the form
      * @param  bool  $mayWrite
+     * @param  Option<PageActionData>  $unarchive  takes the chat out of the archive; none for a chat that is not in it
      */
     public function __construct(
         #[Ulid]
@@ -48,5 +54,7 @@ final class ChatConversationData extends JournalData
         public readonly DialogReferenceData $markDialog,
         public readonly string $changeMessageHref,
         public readonly bool $mayWrite = true,
+        #[WithCastAndTransformer(OptionCast::class, PageActionData::class)]
+        public readonly Option $unarchive = new None(),
     ) {}
 }

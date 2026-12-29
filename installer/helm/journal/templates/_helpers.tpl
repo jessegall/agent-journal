@@ -103,7 +103,7 @@ priorityClassName: {{ . | quote }}
 
 {{/* The folders of the work volume a worker and the agent daemon share, each at the path the agents' containers know. */}}
 {{- define "journal.sharedFolders" -}}
-{{- range $path := list "accounts" "session-skills" "uploads" "driver-stdio" "project-docker" "projects" "backups/projects" }}
+{{- range $path := list "accounts" "session-skills" "uploads" "artifact-work" "driver-stdio" "project-docker" "projects" "backups/projects" }}
 - {name: work-data, subPath: {{ $path }}, mountPath: /srv/journal/{{ $path }}}
 {{- end }}
 {{- end }}

@@ -8,12 +8,13 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Http\Data\CreationOptionData;
 use Domain\Questions\Enums\QuestionStatus;
 use Domain\Questions\Models\Question;
 use Domain\Tasks\Contracts\TaskWaitSource;
+use Domain\Tasks\Dto\TaskUserStep;
 use Domain\Tasks\Dto\TaskWaitTarget;
 use Domain\Tasks\TasksDomain;
-use App\Http\Data\CreationOptionData;
 use Override;
 
 /**
@@ -70,16 +71,29 @@ final readonly class QuestionTaskWaitSource implements TaskWaitSource
     }
 
     /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function waitingForUser(): Option
+    {
+        return new Some(Question::query()->open()->select('id'));
+    }
+
+    /**
      * The question as what is waited for.
      */
     private static function targetOf(Question $question): TaskWaitTarget
     {
+        $isOpen = $question->status->is(QuestionStatus::Open);
+        $step = new TaskUserStep(__('questions.task_wait.answer'), $question->title);
+
         return new TaskWaitTarget(
             $question->id,
             __('questions.task_wait.line'),
             __('questions.task_wait.over', ['number' => $question->number]),
-            $question->status->isNot(QuestionStatus::Open),
+            ! $isOpen,
             new Some(route('questions.show', $question->id)),
+            Option::when($isOpen, $step),
         );
     }
 }

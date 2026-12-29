@@ -58,7 +58,7 @@ final class StartNextTaskTest extends EngineTestCase
         $this->actor();
         $first = $this->agentActor();
         $second = $this->agentActor();
-        $data = CreateTaskData::new(title: 'Fix the lamp', holder: TaskReceivers::ANYONE, project: 'none');
+        $data = CreateTaskData::new(title: 'Fix the lamp', holder: TaskReceivers::ANYONE, project: 'none', complexity: 1);
         $taskId = $this->dispatch(new CreateTaskCommand($data))->id;
 
         $this->takeBesideAnother($first, $second, $taskId);

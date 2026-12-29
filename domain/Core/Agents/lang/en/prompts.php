@@ -5,11 +5,11 @@ declare(strict_types=1);
 return [
     // ----------[ Classify Commands ]----------
 
-    'classify_commands' => 'Classify within :limit tool uses with :tool, each as shown, with every action it takes: :commands',
+    'classify_commands' => 'Classify within :limit tool uses with :tool, each as shown, with every action it takes: :commands. Nobody reads this, so tell nobody: once you have answered, end with just `Done.`',
 
     // ----------[ Classify Commands First ]----------
 
-    'classify_commands_first' => 'Classify these first with :tool, each as shown: :commands.',
+    'classify_commands_first' => 'Classify these first with :tool, each as shown: :commands. Nobody reads this, so tell nobody.',
 
     // ----------[ Copy Anew ]----------
 
@@ -177,11 +177,11 @@ return [
 
     // ----------[ Read Overview ]----------
 
-    'read_overview' => 'Read your overview with :tool before anything else.',
+    'read_overview' => 'Read your overview with :tool before anything else: run no command and read no file or skill before it.',
 
     // ----------[ Read Overview First ]----------
 
-    'read_overview_first' => 'Read your overview with :tool first.',
+    'read_overview_first' => 'Read your overview with :tool first, before any command, file or skill.',
 
     // ----------[ Refused ]----------
 

@@ -37,6 +37,7 @@ final readonly class MachineCopyRound
         private AgentCleaner $cleaner,
         private SweepLog $sweepLog,
         private Dispatcher $events,
+        private CopyWishFulfiller $wishes,
     ) {}
 
     /**
@@ -55,6 +56,10 @@ final readonly class MachineCopyRound
 
         if ($isKept) {
             $this->log->dropRemoval($branch);
+        }
+
+        foreach ($this->log->wishOf($branch) as $wish) {
+            $this->wishes->fulfil($chat, $branch, $wish);
         }
 
         if ($this->children->unusedCopiesAmong([$branch]) !== []) {
@@ -125,6 +130,42 @@ final readonly class MachineCopyRound
     }
 
     /**
+     * The chats of the copies somebody waits for that have the same owner as the agent in the terminal, by branch. It
+     * asks the database nothing while nobody waits.
+     *
+     * @param  string  $actorId
+     * @return Collection<string, TerminalChat>
+     */
+    public function wantedChatsOf(string $actorId): Collection
+    {
+        $branches = $this->log->wantedBranches();
+
+        if ($branches === []) {
+            return new Collection();
+        }
+
+        return $this->chatsOf($actorId, $branches);
+    }
+
+    /**
+     * The branches of the copies somebody asked to remove whose program is gone, a few at a time.
+     *
+     * @param  Collection<string, TerminalChat>  $chats
+     * @return list<string>
+     */
+    public function wishedBranches(Collection $chats): array
+    {
+        return $chats
+            ->where('is_connected', false)
+            ->keys()
+            ->filter(fn (string $branch): bool => $this->log->wishOf($branch)->isDefined())
+            ->shuffle()
+            ->take(self::LOOK_LIMIT)
+            ->values()
+            ->all();
+    }
+
+    /**
      * The copies the machine is to remove: those somebody had cleaned up, and those of child agents that are dismissed
      * or deleted, once nothing keeps them. One that got new work keeps its copy; one that is removed by force goes once
      * its program is gone.
@@ -156,7 +197,7 @@ final readonly class MachineCopyRound
 
     /**
      * The branches of the copies the machine is to look at: of child agents whose program is gone, a few at a time. One
-     * whose last look no longer counts comes first, so with many copies each gets its turn.
+     * somebody asked to remove comes first, then one whose last look no longer counts, so each gets its turn.
      *
      * @param  Collection<string, TerminalChat>  $chats
      * @return list<string>
@@ -165,12 +206,15 @@ final readonly class MachineCopyRound
     {
         $settled = now()->subMinutes(self::SETTLE_MINUTES);
 
+        $wished = new Collection($this->wishedBranches($chats));
+
         return $chats
             ->filter(static fn (TerminalChat $chat): bool => $chat->isOfflineSince($settled))
             ->keys()
             ->filter($this->log->needsLook(?))
             ->reject(fn (string $branch): bool => $this->log->removalOf($branch)->isDefined())
             ->sortBy(fn (string $branch): bool => $this->log->stateOf($branch)->isDefined())
+            ->pipe(static fn (Collection $due): Collection => $wished->merge($due)->unique())
             ->take(self::LOOK_LIMIT)
             ->values()
             ->all();

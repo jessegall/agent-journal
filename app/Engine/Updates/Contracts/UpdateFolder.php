@@ -7,9 +7,11 @@ namespace App\Engine\Updates\Contracts;
 use App\Engine\Options\Option;
 use App\Engine\SignIns\Dto\FoundSignIn;
 use App\Engine\Updates;
+use App\Engine\Updates\Dto\ContainerOrigin;
 use App\Engine\Updates\Dto\ContainerUsage;
 use App\Engine\Updates\Dto\ReportedContainer;
 use App\Engine\Updates\Dto\SecondJournal;
+use App\Engine\Updates\Dto\StoppedService;
 use App\Engine\Updates\Dto\UpdateStatus;
 use Carbon\CarbonImmutable;
 use Illuminate\Container\Attributes\Bind;
@@ -84,6 +86,13 @@ interface UpdateFolder
     public function containers(): array;
 
     /**
+     * Every service that stopped on its own lately as the updater last reported it; none when all run.
+     *
+     * @return list<StoppedService>
+     */
+    public function stoppedServices(): array;
+
+    /**
      * What each container uses now, by its name, as the updater last reported it; none for a container it did not
      * report.
      *
@@ -97,6 +106,13 @@ interface UpdateFolder
      * @return list<ContainerUsage>
      */
     public function outsideUsages(): array;
+
+    /**
+     * Where each container that runs on the machine comes from, by its name, as the updater last reported it.
+     *
+     * @return array<string, ContainerOrigin>
+     */
+    public function origins(): array;
 
     /**
      * Every other complete journal that runs on this machine, as the updater last reported them.

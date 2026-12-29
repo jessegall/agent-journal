@@ -19,20 +19,25 @@ use Domain\Tasks\Enums\TaskNews;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\States\TasksRootState;
+use Domain\Tasks\Support\NextTaskReader;
 use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Foundation\Queue\Queueable;
 
 /**
  * Starts the next task of one agent that is free, while fewer agents work than may work at once.
  */
-final readonly class HandOutNextTask implements Job, ShouldQueue
+final class HandOutNextTask implements Job, ShouldQueue
 {
+    use Queueable;
+
     private const int AGENTS_LIMIT = 100;
 
-    public function __construct(public string $actorId) {}
+    public function __construct(public readonly string $actorId) {}
 
     /**
-     * Starts the task, notifies the agent, and looks again after a while whether the agent began.
+     * Starts the task, notifies the agent, looks again after a while whether the agent began, and hands what it left to
+     * cheaper agents to those.
      */
     public function handle(
         Settings $settings,
@@ -42,12 +47,13 @@ final readonly class HandOutNextTask implements Job, ShouldQueue
         DriverRunStore $runs,
         CommandBus $commands,
         Dispatcher $jobs,
+        NextTaskReader $tasks,
     ): void {
         if ($settings->isOn(TasksRootState::AGENTS_CHOOSE)) {
             return;
         }
 
-        $filters = AgentFilters::forActors($this->actorId)->listed()->undismissed();
+        $filters = AgentFilters::forActors($this->actorId)->listed()->undismissed()->takingNewTasks();
 
         if ($agents->findMany($filters, $free) === [] || ! self::hasPlace($settings, $agents, $presence, $runs)) {
             return;
@@ -59,6 +65,11 @@ final readonly class HandOutNextTask implements Job, ShouldQueue
             app()->call([$news, 'handle']);
 
             $jobs->dispatch(new ReturnUnbegunTask($task->id, $this->actorId, $task->holderRevision));
+        }
+
+        // Each of them reaches less than this agent, so the hand-outs that follow one another come to an end.
+        foreach ($tasks->cheaperFor($this->actorId) as $cheaperId) {
+            $jobs->dispatch(new self($cheaperId));
         }
     }
 

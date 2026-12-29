@@ -27,7 +27,7 @@ final readonly class ProcessEndPrompt
 
     /**
      * The notice of the end; none for a stop by the agent itself or work of the journal that it does not wait for, for a
-     * stop of all its processes at once, and for an end its driver reports.
+     * stop of several of its processes at once, and for an end its driver reports.
      *
      * @param  BackgroundProcessEnded  $event
      * @param  bool  $isWaitedFor  whether the agent goes on only after this end
@@ -47,7 +47,7 @@ final readonly class ProcessEndPrompt
      */
     private static function needsNotice(BackgroundProcessEnded $event, bool $isWaitedFor): bool
     {
-        if ($event->stopReason->select(StopReason::AllRequested)->isDefined()) {
+        if ($event->stopReason->filter(static fn (StopReason $reason): bool => $reason->isOfSeveral())->isDefined()) {
             return false;
         }
 
@@ -135,7 +135,7 @@ final readonly class ProcessEndPrompt
             StopReason::AgentStopped => __('agents.prompts.process_stopped.agent_stopped', $values),
             StopReason::ContainerGone => __('agents.prompts.process_stopped.container_gone', $values),
             StopReason::Driver => __('agents.prompts.process_stopped.driver', $values),
-            StopReason::AllRequested, StopReason::AgentDeleted => __('agents.prompts.process_stopped', $values),
+            StopReason::AllRequested, StopReason::AgentDeleted, StopReason::CleanedUp => __('agents.prompts.process_stopped', $values),
         };
     }
 

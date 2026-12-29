@@ -19,9 +19,11 @@ final class ArtifactUpgradeTest extends EngineTestCase
 
     public function test_an_upgrade_adds_the_tables_and_numbers_the_first_artifact_one(): void
     {
+        Schema::drop('artifact_screens');
         Schema::drop('artifact_files');
         Schema::drop('artifact_versions');
         Schema::drop('artifacts');
+
         DB::statement('DROP SEQUENCE IF EXISTS artifacts_number_seq');
 
         $this->actor();

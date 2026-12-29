@@ -59,6 +59,7 @@ final class AgentResource extends JournalResource implements ActionNotice, Agent
      * @param  Option<CopyLagData>  $copyLag  how far its own copy lies behind the branch it was made from
      * @param  Option<int>  $usedCompactWindow  the window its driver last reported; none when it never did
      * @param  bool  $isChoiceByHand
+     * @param  bool  $takesNewTasks
      * @param  Option<AgentAssignmentResource>  $assignment
      * @param  Option<Collection<int, AgentResource>>  $children
      * @param  Option<NativeOccurrenceResource>  $nativeOccurrence
@@ -94,6 +95,7 @@ final class AgentResource extends JournalResource implements ActionNotice, Agent
         #[Hidden]
         public readonly Option $usedCompactWindow,
         public readonly bool $isChoiceByHand,
+        public readonly bool $takesNewTasks,
         #[RelatedResourceOf(AgentAssignment::class)]
         public readonly Option $assignment,
         #[RelatedResourceOf(Agent::class)]

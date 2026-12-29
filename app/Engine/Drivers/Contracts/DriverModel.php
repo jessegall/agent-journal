@@ -31,4 +31,15 @@ interface DriverModel
      * The setting in which a user gives the model another level.
      */
     public function levelSetting(): SettingDeclaration;
+
+    /**
+     * The hardest work, from 1 to 5, the model is handed by itself: what a user chose, or else the model's own, and
+     * never below its level.
+     */
+    public function reach(Settings $settings): int;
+
+    /**
+     * The setting in which a user gives the model another reach.
+     */
+    public function reachSetting(): SettingDeclaration;
 }

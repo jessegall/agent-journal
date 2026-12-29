@@ -68,14 +68,14 @@ const cardMenu = useMenuTarget(() => ({
             <CardFact :label="translate('agents.frontend.account_card.models')" :title="account.models">
                 {{ account.models }}
             </CardFact>
+            <CardFact :label="translate('agents.frontend.account_card.this_week')">
+                {{ account.weeklyTokens }}
+            </CardFact>
             <template v-if="!account.sharing">
                 <CardFact :label="translate('agents.frontend.account_card.available_to')" :title="account.audience">
                     {{ account.audience }}
                 </CardFact>
             </template>
-            <CardFact :label="translate('agents.frontend.account_card.this_week')">
-                {{ account.weeklyTokens }}
-            </CardFact>
             <template v-if="account.sharing">
                 <div class="mt-2 grid gap-1 border-t border-line pt-2" data-account-sharing>
                     <ReaderSettingSelect :setting="account.sharing.everyone" data-account-everyone />

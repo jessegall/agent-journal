@@ -12,7 +12,6 @@ use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Enums\DriverRunType;
 use Domain\Core\Agents\Contracts\AgentPlace;
-use Domain\Core\Agents\Contracts\AgentStartDriver;
 use Domain\Core\Agents\Contracts\HostStartDriver;
 use Domain\Core\Agents\Dto\BesideRun;
 use Domain\Core\Agents\Dto\OnMachine;
@@ -29,15 +28,11 @@ final readonly class AgentPlaceChooser
     public function __construct(private Journal $journal) {}
 
     /**
-     * The machine that was named; refused while no part of the journal has machines.
+     * The machine that was named, with what the agent takes there.
      */
     public function onMachine(string $name, DispatchAgentData $data, RunOrigin $origin): OnMachine
     {
-        $place = new OnMachine($name, new Some($origin), $data->projectChoice(), $data->commitChoice());
-        $drivers = $this->journal->extensions()->implementing(AgentStartDriver::class)->make();
-        $isTaken = array_any($drivers, static fn (AgentStartDriver $driver): bool => $driver->accepts($place));
-
-        return Option::when($isTaken, $place)->getOrThrow(DelegationRefused::machinesUnavailable());
+        return new OnMachine($name, new Some($origin), $data->projectChoice(), $data->commitChoice());
     }
 
     /**

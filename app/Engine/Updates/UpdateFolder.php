@@ -7,17 +7,19 @@ namespace App\Engine\Updates;
 use App\Engine\Options\Option;
 use App\Engine\Settings\Contracts\Settings;
 use App\Engine\SignIns\Dto\FoundSignIn;
+use App\Engine\Updates\Dto\ContainerOrigin;
 use App\Engine\Updates\Dto\ContainerUsage;
 use App\Engine\Updates\Dto\PendingRequest;
 use App\Engine\Updates\Dto\ReportedContainer;
 use App\Engine\Updates\Dto\SecondJournal;
+use App\Engine\Updates\Dto\StoppedService;
 use App\Engine\Updates\Dto\UpdateStatus;
 use App\Engine\Updates\Exceptions\UpdateRefused;
 use Carbon\CarbonImmutable;
 use Illuminate\Container\Attributes\Config;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Filesystem\Filesystem;
 use Override;
-use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The folders the journal shares with the host updater (scripts/updater.sh): it reads the updater's reports in one and
@@ -225,6 +227,21 @@ final readonly class UpdateFolder implements Contracts\UpdateFolder
      * {@inheritDoc}
      */
     #[Override]
+    public function stoppedServices(): array
+    {
+        $services = [];
+
+        foreach ($this->reportLines('stopped-services') as $line) {
+            array_push($services, ...StoppedService::ofLine($line));
+        }
+
+        return $services;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function usages(): array
     {
         return array_column($this->usagesIn('usage'), null, 'name');
@@ -237,6 +254,21 @@ final readonly class UpdateFolder implements Contracts\UpdateFolder
     public function outsideUsages(): array
     {
         return $this->usagesIn('outside-usage');
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function origins(): array
+    {
+        $origins = [];
+
+        foreach ($this->reportLines('origins') as $line) {
+            array_push($origins, ...ContainerOrigin::ofLine($line));
+        }
+
+        return array_column($origins, null, 'name');
     }
 
     /**

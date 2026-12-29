@@ -36,7 +36,7 @@ final class KeepShippedInstructionTextTest extends EngineTestCase
 
         $kept = ShippedInstruction::query()->findOrFail($instruction->id);
 
-        $this->assertSame('Mine.', $kept->body);
+        $this->assertStringEndsWith("\n\nMine.", $kept->body);
         $this->assertSame([], $kept->partsWithNewVersion());
     }
 }

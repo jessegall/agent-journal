@@ -162,4 +162,44 @@ final class ArtifactRefused extends DomainRefusal
     {
         return new self('artifact.expired', __('artifacts.refused.expired', ['path' => $path]));
     }
+
+    /**
+     * The refusal for a version without an index that names a screen.
+     */
+    public static function index(): self
+    {
+        return new self('artifact.index', __('artifacts.refused.index'));
+    }
+
+    /**
+     * The refusal for a screen the index names twice.
+     */
+    public static function screenTwice(string $screen): self
+    {
+        return new self('artifact.screen_twice', __('artifacts.refused.screen_twice', ['screen' => $screen]));
+    }
+
+    /**
+     * The refusal for a size that is no name of one and not two numbers.
+     */
+    public static function screenSize(string $screen): self
+    {
+        return new self('artifact.screen_size', __('artifacts.refused.screen_size', ['screen' => $screen]));
+    }
+
+    /**
+     * The refusal for a screen the index names that the version has no file for.
+     */
+    public static function screenMissing(string $screen): self
+    {
+        return new self('artifact.screen_missing', __('artifacts.refused.screen_missing', ['screen' => $screen]));
+    }
+
+    /**
+     * The refusal for a report with more than one screen.
+     */
+    public static function reportScreens(): self
+    {
+        return new self('artifact.report_screens', __('artifacts.refused.report_screens'));
+    }
 }

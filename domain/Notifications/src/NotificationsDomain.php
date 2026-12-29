@@ -21,6 +21,7 @@ use Domain\Notifications\Commands\UpdateNotification\UpdateNotificationCommand;
 use Domain\Notifications\Http\Data\NotificationBellPropsData;
 use Domain\Notifications\Http\Pages\NotificationShowPage;
 use Domain\Notifications\Http\Pages\NotificationsIndexPage;
+use Domain\Notifications\Jobs\NotifyOwnersOfStoppedService;
 use Domain\Notifications\Mcp\Tools\CreateNotificationTool;
 use Domain\Notifications\Mcp\Tools\DeleteNotificationTool;
 use Domain\Notifications\Mcp\Tools\UpdateNotificationTool;
@@ -35,7 +36,7 @@ use Override;
     commands: [CreateNotificationCommand::class, UpdateNotificationCommand::class, DeleteNotificationCommand::class],
     tools: [CreateNotificationTool::class, UpdateNotificationTool::class, DeleteNotificationTool::class],
     pages: [NotificationsIndexPage::class, NotificationShowPage::class],
-    extensions: [NotifyRecipient::class, NoticeExamples::class],
+    extensions: [NotifyRecipient::class, NoticeExamples::class, NotifyOwnersOfStoppedService::class],
 )]
 final readonly class NotificationsDomain implements Domain, SharedPropsProvider
 {

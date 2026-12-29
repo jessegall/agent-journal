@@ -3,12 +3,12 @@ import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefa
 * @see \Domain\Secrets\Http\Controllers\OpenSecretController::__invoke
 * @route '/line-tokens/secret/{secret}'
 */
-const OpenSecretController7bbe0ce41247e953d6cb2776bacbf57c = (args: { secret: string | number } | [secret: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: OpenSecretController7bbe0ce41247e953d6cb2776bacbf57c.url(args, options),
+const OpenSecretController = (args: { secret: string | number } | [secret: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: OpenSecretController.url(args, options),
     method: 'post',
 })
 
-OpenSecretController7bbe0ce41247e953d6cb2776bacbf57c.definition = {
+OpenSecretController.definition = {
     methods: ["post"],
     url: '/line-tokens/secret/{secret}',
 } satisfies RouteDefinition<["post"]>
@@ -17,7 +17,7 @@ OpenSecretController7bbe0ce41247e953d6cb2776bacbf57c.definition = {
 * @see \Domain\Secrets\Http\Controllers\OpenSecretController::__invoke
 * @route '/line-tokens/secret/{secret}'
 */
-OpenSecretController7bbe0ce41247e953d6cb2776bacbf57c.url = (args: { secret: string | number } | [secret: string | number ] | string | number, options?: RouteQueryOptions) => {
+OpenSecretController.url = (args: { secret: string | number } | [secret: string | number ] | string | number, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { secret: args }
     }
@@ -34,7 +34,7 @@ OpenSecretController7bbe0ce41247e953d6cb2776bacbf57c.url = (args: { secret: stri
         secret: args.secret,
     }
 
-    return OpenSecretController7bbe0ce41247e953d6cb2776bacbf57c.definition.url
+    return OpenSecretController.definition.url
             .replace('{secret}', parsedArgs.secret.toString())
             .replace(/\/+$/, '') + queryParams(options)
 }
@@ -43,69 +43,9 @@ OpenSecretController7bbe0ce41247e953d6cb2776bacbf57c.url = (args: { secret: stri
 * @see \Domain\Secrets\Http\Controllers\OpenSecretController::__invoke
 * @route '/line-tokens/secret/{secret}'
 */
-OpenSecretController7bbe0ce41247e953d6cb2776bacbf57c.post = (args: { secret: string | number } | [secret: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: OpenSecretController7bbe0ce41247e953d6cb2776bacbf57c.url(args, options),
+OpenSecretController.post = (args: { secret: string | number } | [secret: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: OpenSecretController.url(args, options),
     method: 'post',
 })
-
-/**
-* @see \Domain\Secrets\Http\Controllers\OpenSecretController::__invoke
-* @route '/secret-values/{secret}'
-*/
-const OpenSecretController17c5f8616515efed4b7dbbf312a3ee4e = (args: { secret: string | number } | [secret: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: OpenSecretController17c5f8616515efed4b7dbbf312a3ee4e.url(args, options),
-    method: 'post',
-})
-
-OpenSecretController17c5f8616515efed4b7dbbf312a3ee4e.definition = {
-    methods: ["post"],
-    url: '/secret-values/{secret}',
-} satisfies RouteDefinition<["post"]>
-
-/**
-* @see \Domain\Secrets\Http\Controllers\OpenSecretController::__invoke
-* @route '/secret-values/{secret}'
-*/
-OpenSecretController17c5f8616515efed4b7dbbf312a3ee4e.url = (args: { secret: string | number } | [secret: string | number ] | string | number, options?: RouteQueryOptions) => {
-    if (typeof args === 'string' || typeof args === 'number') {
-        args = { secret: args }
-    }
-
-    if (Array.isArray(args)) {
-        args = {
-            secret: args[0],
-        }
-    }
-
-    args = applyUrlDefaults(args)
-
-    const parsedArgs = {
-        secret: args.secret,
-    }
-
-    return OpenSecretController17c5f8616515efed4b7dbbf312a3ee4e.definition.url
-            .replace('{secret}', parsedArgs.secret.toString())
-            .replace(/\/+$/, '') + queryParams(options)
-}
-
-/**
-* @see \Domain\Secrets\Http\Controllers\OpenSecretController::__invoke
-* @route '/secret-values/{secret}'
-*/
-OpenSecretController17c5f8616515efed4b7dbbf312a3ee4e.post = (args: { secret: string | number } | [secret: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: OpenSecretController17c5f8616515efed4b7dbbf312a3ee4e.url(args, options),
-    method: 'post',
-})
-
-/**
-* Multiple routes resolve to \Domain\Secrets\Http\Controllers\OpenSecretController::OpenSecretController, so this export is a
-* dictionary keyed by URI rather than a callable, with the verbs prefixed where two routes share a URI.
-* Call a specific route with `OpenSecretController['<key>'](...)`, or import the route by name from your
-* generated `routes/` directory.
-*/
-const OpenSecretController = {
-    '/line-tokens/secret/{secret}': OpenSecretController7bbe0ce41247e953d6cb2776bacbf57c,
-    '/secret-values/{secret}': OpenSecretController17c5f8616515efed4b7dbbf312a3ee4e,
-}
 
 export default OpenSecretController

@@ -376,4 +376,8 @@ return [
     'tool_review.name_needed' => 'Tool name required',
     'tool_review.name_taken' => ':name already exists · Choose another name',
     'tool_review.twice' => 'Duplicate command :name · Choose another command',
+
+    // ----------[ Search ]----------
+
+    'search.toolkit' => 'Toolkit',
 ];

@@ -133,4 +133,8 @@ return [
 
     'list_item.line' => 'Comment :number',
     'list_item.reply_line' => 'Comment :number · Reply',
+
+    // ----------[ Search ]----------
+
+    'search.comment' => 'Comment',
 ];

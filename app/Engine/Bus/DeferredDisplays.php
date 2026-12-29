@@ -6,6 +6,7 @@ namespace App\Engine\Bus;
 
 use App\Engine\Bus\Attributes\DisplayOnly;
 use App\Engine\Bus\Contracts\NewestDisplay;
+use App\Engine\Domains\PageMemory;
 use App\Engine\Reflection\ReflectorFactory;
 use App\Engine\Sessions\Events\HookCalled;
 use Closure;
@@ -37,7 +38,10 @@ final class DeferredDisplays
      */
     private array $held = [];
 
-    public function __construct(private readonly ReflectorFactory $reflectors) {}
+    public function __construct(
+        private readonly ReflectorFactory $reflectors,
+        private readonly PageMemory $page,
+    ) {}
 
     /**
      * Holds display-only listeners from now until the held ones run.
@@ -147,13 +151,21 @@ final class DeferredDisplays
     }
 
     /**
-     * Runs the held deliveries in their order, also those they raise themselves.
+     * Runs the held deliveries in their order, also those they raise themselves. What one of them read, the others use.
      */
     public function runHeld(): void
     {
         $this->isDeferring = false;
         $this->isGathering = false;
 
+        $this->page->during($this->deliverHeld(...));
+    }
+
+    /**
+     * Runs the held deliveries until none is left.
+     */
+    private function deliverHeld(): void
+    {
         while ($this->held !== []) {
             $deliver = array_shift($this->held);
 

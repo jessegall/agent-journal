@@ -22,6 +22,14 @@ interface WorkingProjectSource
     public function projectIdOf(string $actorId): Option;
 
     /**
+     * The same for several agents, read together; one that works elsewhere is left out.
+     *
+     * @param  list<string>  $actorIds
+     * @return array<string, string> the project's id by the agent's actor id
+     */
+    public function projectIdsOf(array $actorIds): array;
+
+    /**
      * Whether the agent works there now in the folder its project is linked to, and not in a copy of it.
      */
     public function isInLinkedFolder(string $actorId): bool;

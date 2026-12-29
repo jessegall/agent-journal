@@ -89,6 +89,7 @@ check_running_commands() {
     case "$plan" in 'keep '*) ;; *) return 1 ;; esac
     [ -n "$2" ] && [ -n "${plan#keep }" ] || return 0
     answer=$(request_journal "$2" "running=${plan#keep }")
+    sweep_wanted_copies "$2" "$answer"
     case "$answer" in
         '{}'|'{"ended":[],'*|'')
             return 0 ;;
@@ -244,10 +245,12 @@ LOAD
 # One the journal does not know is left alone, as is every program without the id of a command.
 #   sweep_commands <folder of the chats> <origin>
 sweep_commands() {
-    local ids id chat ended='' swept=''
+    local ids id chat answer ended='' swept=''
     ids=$(list_ids)
     [ -n "$ids" ] || return 0
-    for id in $(print_answer ended "$(request_journal "$2" "running=$(printf '%s' "$ids" | tr '\n' ',')")"); do
+    answer=$(request_journal "$2" "running=$(printf '%s' "$ids" | tr '\n' ',')")
+    sweep_wanted_copies "$2" "$answer"
+    for id in $(print_answer ended "$answer"); do
         # Only a command the journal was asked about can end.
         printf '%s\n' "$ids" | grep -Fqx -e "$id" || continue
         chat=$(chat_of "$1" "$id")

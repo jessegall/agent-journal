@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Engine\Domains;
 
 use App\Engine\Domains\ActorIds;
+use App\Engine\Domains\Counted;
 use App\Engine\Domains\Exceptions\InvalidSelection;
 use App\Engine\Domains\Ids;
 use Domain\Core\Agents\AgentFilters;
@@ -77,6 +78,29 @@ final class ResultFormatsTest extends EngineTestCase
         $found = $this->domain(AgentsApi::class)->findMany(AgentFilters::forActors($agent->actorId()), new ActorIds());
 
         $this->assertSame([$agent->actorId()], $found);
+    }
+
+    public function test_a_count_is_one_query_that_reads_no_record_and_no_member(): void
+    {
+        $inboxes = $this->domain(InboxesApi::class);
+        $actor = $this->actor();
+        $filters = InboxFilters::forActor($actor)->withMembers();
+
+        $this->assertSame(0, $inboxes->findMany($filters, new Counted())->sum());
+
+        $this->openInbox('First', $actor);
+        $this->openInbox('Second', $actor);
+
+        Inbox::retrieved(fn () => $this->fail('A record was built.'));
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+
+        $total = $inboxes->findMany($filters, new Counted())->sum();
+        $queries = array_column(DB::getQueryLog(), 'query');
+
+        $this->assertSame(2, $total);
+        $this->assertCount(1, $queries);
+        $this->assertStringStartsWith('select count(*) as "aggregate" from "inboxes"', $queries[0]);
     }
 
     public function test_exists_says_whether_one_record_fits_without_a_bound(): void

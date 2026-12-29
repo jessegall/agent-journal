@@ -41,6 +41,7 @@ const bar = {
     isOffline: false,
     waitingFor: null,
     isStarting: false,
+    moment: null,
     startLine: null,
 };
 

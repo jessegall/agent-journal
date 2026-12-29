@@ -31,6 +31,7 @@ final class SystemLogEntryResource extends JournalResource
      * @param  int  $timesLogged
      * @param  Carbon  $lastLoggedAt
      * @param  Carbon  $createdAt
+     * @param  list<string>  $loggedTimes
      */
     public function __construct(
         public readonly string $id,
@@ -43,5 +44,6 @@ final class SystemLogEntryResource extends JournalResource
         public readonly int $timesLogged,
         public readonly Carbon $lastLoggedAt,
         public readonly Carbon $createdAt,
+        public readonly array $loggedTimes,
     ) {}
 }

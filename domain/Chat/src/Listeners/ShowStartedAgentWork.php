@@ -18,6 +18,7 @@ use Domain\Chat\Events\StartedAgentGone;
 use Domain\Chat\Events\StartedAgentWorkChanged;
 use Domain\Chat\Events\StartedAgentWorkEvent;
 use Domain\Chat\Support\ChatMemberCache;
+use Domain\Chat\Support\KnownAgents;
 use Domain\Chat\Support\StartedAgentRowSender;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentContract;
@@ -48,6 +49,7 @@ final readonly class ShowStartedAgentWork implements NewestDisplay
 {
     public function __construct(
         private AgentsApi $agents,
+        private KnownAgents $known,
         private Dispatcher $events,
         private ChatMemberCache $members,
         private StartedAgentStateReader $states,
@@ -159,9 +161,11 @@ final readonly class ShowStartedAgentWork implements NewestDisplay
             );
         }
 
-        return InboxSubject::inboxIdOf($event->subject)->flatMap(fn (string $inboxId): Option => Option::fromValue(
-            $this->agents->findMany(AgentFilters::givenWorkIn($inboxId)->forActors($event->actorId))->first(),
-        ));
+        return InboxSubject::inboxIdOf($event->subject)
+            ->filter(fn (string $inboxId): bool => $this->agents->exists(
+                AgentFilters::givenWorkIn($inboxId)->forActors($event->actorId),
+            ))
+            ->flatMap(fn (): Option => Option::fromValue($this->known->among([$event->actorId])->first()));
     }
 
     /**

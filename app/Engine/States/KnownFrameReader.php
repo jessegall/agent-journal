@@ -11,9 +11,9 @@ use App\Engine\States\Dto\FramePosition;
 use App\Engine\States\Dto\KnownStack;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\Models\ActorFrame;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Database\Eloquent\Builder;
 use Override;
-use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Reads the frames of an actor's stack whose states a running domain registers, and builds their states.
@@ -119,6 +119,36 @@ final readonly class KnownFrameReader implements Contracts\KnownFrameReader
                 ->all());
 
         return array_values(array_map($this->stateOf(...), $frames));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function statesLikeEach(array $actorIds, string ...$kinds): array
+    {
+        $types = $this->types->stateNamesLike(...array_values($kinds));
+
+        if ($types === [] || $actorIds === []) {
+            return [];
+        }
+
+        $frames = $this->recalledFor($actorIds)
+            ->map(static fn (KnownStack $stack): array => $stack->framesOfTypes($types))
+            ->getOrCall(static fn (): array => ActorFrame::query()
+                ->forActors($actorIds)
+                ->forTypes($types)
+                ->topFirst()
+                ->get()
+                ->all());
+
+        $states = [];
+
+        foreach ($frames as $frame) {
+            $states[$frame->actor_id][] = $this->stateOf($frame);
+        }
+
+        return $states;
     }
 
     /**

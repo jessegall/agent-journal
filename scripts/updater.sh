@@ -14,6 +14,7 @@ set -eu
 . "$(dirname "$0")/lib/docker-memory.sh"
 . "$(dirname "$0")/lib/docker-start.sh"
 . "$(dirname "$0")/lib/docker-priority.sh"
+. "$(dirname "$0")/lib/stopped-services.sh"
 . "$(dirname "$0")/lib/service-report.sh"
 . "$(dirname "$0")/lib/found-sign-ins.sh"
 . "$(dirname "$0")/lib/ports.sh"

@@ -1,0 +1,19 @@
+{
+    "note": "Signed by PHP with keys made for the tests alone, each from the SHA-256 of \"the <order|journal|machine> key made for this test alone\". No secret half stands here.",
+    "order_key": "sBJ4LKZJ/O1zfUuDf8ElynRUGI/jSiBmcz1EJZeh5pA=",
+    "journal_key_digest": "54b14a7f115dc157ca313615d0430f173911641484636112c52cec2efd13bc63",
+    "machine_key_digest": "f089f2f615639f7594900dde0a661db9434519aaddc455708d44e1e60c086865",
+    "machine": "01hzmach1ne000000000000000",
+    "meeting": "01hzmeet1ng000000000000000",
+    "signed_at": 1798531200,
+    "version": "1.4.0",
+    "list_digest": "34d4e6513a0aa3774b2a0c0f1b902ed838e423b6c999d28b6b936a2baded703a",
+    "yes": "u2UWdYodLgfodAZi4tVpHyAsn0DdEMy+FqeaytcejWAU0pwyITE3Hz+F0rXpuNzdTCp/HJtZ0slR12dC1aEQAA==\n{\"machine\":\"01hzmach1ne000000000000000\",\"meeting\":\"01hzmeet1ng000000000000000\",\"key\":\"f089f2f615639f7594900dde0a661db9434519aaddc455708d44e1e60c086865\",\"signed_at\":1798531200}\n",
+    "program": "eUh07aKKT3P1pQ2A67/0yTBj5gbLwegC91mMK5SmY6Jvux/UGE8rKmL5U5GxY4YaQgOODod+M9yv27+0vM8WBQ==\n{\"machine\":\"01hzmach1ne000000000000000\",\"meeting\":\"01hzmeet1ng000000000000000\",\"version\":\"1.4.0\",\"list\":\"34d4e6513a0aa3774b2a0c0f1b902ed838e423b6c999d28b6b936a2baded703a\",\"signed_at\":1798531200}\nthe program, its seal and newer keys",
+    "words": [
+        "design",
+        "special",
+        "truth",
+        "donor"
+    ]
+}

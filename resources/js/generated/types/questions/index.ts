@@ -184,6 +184,7 @@ readonly takesSeveral: boolean,
 };
 export type QuestionShowPage = {
 reader: RecordReaderData,
+title: string,
 question: QuestionAnswerData,
 results: ListResultsData,
 frame: ListFrameData,

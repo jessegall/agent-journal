@@ -17,9 +17,11 @@ use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ListedWithin;
 use App\Engine\Records\Attributes\ReloadSignal;
 use App\Engine\Records\RecordReference;
+use App\Engine\Search\Attributes\FoundAs;
 use App\Engine\Search\Attributes\Searchable;
 use App\Engine\Search\Contracts\SearchableRecord;
 use App\Engine\Search\SearchHit;
+use App\Enums\Icon;
 use App\Http\Data\RecordReaderData;
 use App\Http\Pages\Contracts\ReadableRecord;
 use App\Http\Support\ReadingText;
@@ -102,6 +104,7 @@ use Override;
 #[TakesComments(isOnText: true)]
 #[ReloadSignal(BookPageEvent::class)]
 #[ListedWithin(Book::class, 'book_id')]
+#[FoundAs(Icon::Page, 'books.search.page')]
 final class BookPage extends RootModel implements AddressedRecord, ReadableRecord, SearchableRecord, WrittenText
 {
     use BookPageRelationApi;

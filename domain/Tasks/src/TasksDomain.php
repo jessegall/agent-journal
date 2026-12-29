@@ -25,6 +25,7 @@ use Domain\Chat\ChatDomain;
 use Domain\Comments\CommentsDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Agents\Events\AgentDeleted;
+use Domain\Core\Agents\Events\AgentTakesTasksAgain;
 use Domain\Core\Inboxes\Events\InboxArchived;
 use Domain\Core\Inboxes\Events\InboxDeleted;
 use Domain\Core\Inboxes\Events\InboxMemberRemoved;
@@ -287,6 +288,7 @@ final readonly class TasksDomain implements Domain
             ActorPresenceWentOffline::class => [ReleaseTasksOfAgentAway::class],
             HookCalled::class => [SettleAgentAtTurnEnd::class],
             ActorPresenceSigned::class => [SettleAgentAtTurnEnd::class],
+            AgentTakesTasksAgain::class => [SettleAgentAtTurnEnd::class],
             RecordSettledEvent::class => [OpenTasksWaitingForRecord::class],
             RecordDeletedEvent::class => [OpenTasksWaitingForRecord::class],
         ];

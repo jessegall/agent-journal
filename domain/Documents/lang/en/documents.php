@@ -145,4 +145,8 @@ return [
     'reports_panel.empty_notice.text' => 'Reports of the agents in this chat',
     'reports_panel.empty_notice.title' => 'No reports here',
     'reports_panel.label' => 'Reports',
+
+    // ----------[ Search ]----------
+
+    'search.document' => 'Document',
 ];

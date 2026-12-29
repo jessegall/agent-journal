@@ -6,7 +6,7 @@ namespace Domain\Chat\Support;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\CurrentActor;
-use App\Engine\Domains\Paginated;
+use App\Engine\Domains\Counted;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -61,7 +61,7 @@ final readonly class ChatChoiceReader
         return ChatSwitcherData::from([
             'groups' => $this->groupsOf($opened, $everyChat, $words, $openId),
             'previousKey' => $opened->reject(self::isOpenChat(?, $openId))->first()?->id,
-            'chatCount' => $this->inboxes->findMany($filters, new Paginated(1))->total(),
+            'chatCount' => $this->inboxes->findMany($filters, new Counted())->sum(),
             'newChatHref' => route('chats.new'),
             'listHref' => route('chats.index'),
         ]);

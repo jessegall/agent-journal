@@ -10,6 +10,7 @@ use Domain\Skills\Data\SkillActionsData;
 use Domain\Skills\Http\Requests\SkillRequest;
 use Domain\Skills\Models\Skill;
 use Domain\Skills\Shipping\ShippedSkillReader;
+use Domain\Skills\Support\SkillPartTexts;
 use Override;
 
 /**
@@ -19,7 +20,11 @@ use Override;
  */
 final readonly class SkillOriginalsResolver implements PageResolver
 {
-    public function __construct(private SkillRequest $request, private ShippedSkillReader $reader) {}
+    public function __construct(
+        private SkillRequest $request,
+        private ShippedSkillReader $reader,
+        private SkillPartTexts $texts,
+    ) {}
 
     /**
      * {@inheritDoc}
@@ -31,7 +36,14 @@ final readonly class SkillOriginalsResolver implements PageResolver
         $parts = [];
 
         foreach ($this->reader->of($skill) as $shipped) {
-            $parts = ShippedPartData::changedIn($skill, Skill::versionOf($shipped), SkillActionsData::partLabels());
+            $parts = ShippedPartData::changedIn(
+                $skill,
+                Skill::versionOf($shipped),
+                SkillActionsData::partLabels(),
+                $this->texts,
+                SkillActionsData::shippedCommands(),
+                $skill->id,
+            );
         }
 
         return $parts;

@@ -19,9 +19,19 @@ use Illuminate\Support\Facades\Log;
 final readonly class ReachableDocker
 {
     /**
-     * Marks that the loss of a Docker that should be there was written down.
+     * Holds when a Docker that should be there was first missed.
      */
     private const string AWAY_KEY = 'docker.agents-away';
+
+    /**
+     * Marks that its loss was written down.
+     */
+    private const string NOTED_KEY = 'docker.agents-away-noted';
+
+    /**
+     * How long it may be away, as at a restart, before a line says so.
+     */
+    private const int AWAY_SECONDS = 30;
 
     public function __construct(
         private UpdateFolder $folder,
@@ -50,16 +60,28 @@ final readonly class ReachableDocker
         }
 
         $this->cache->forget(self::AWAY_KEY);
+        $this->cache->forget(self::NOTED_KEY);
 
         return $listed;
     }
 
     /**
-     * Writes one line for each time a Docker that should be there is lost; one that was left out on purpose gets none.
+     * Writes one line for each time a Docker that should be there stays lost; one that was left out on purpose gets
+     * none.
      */
     private function noteAway(): void
     {
-        if ($this->isExpected() && $this->cache->add(self::AWAY_KEY, true)) {
+        if (! $this->isExpected()) {
+            return;
+        }
+
+        $now = now()->getTimestamp();
+
+        $this->cache->add(self::AWAY_KEY, $now);
+
+        $isStillAway = $now - $this->cache->get(self::AWAY_KEY, $now) >= self::AWAY_SECONDS;
+
+        if ($isStillAway && $this->cache->add(self::NOTED_KEY, true)) {
             Log::warning('The Docker of agents cannot be reached.');
         }
     }

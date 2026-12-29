@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import RichText from "./RichText.vue";
 
 describe("RichText", () => {
-    it("colours its code and offers the colour scheme once a code block is hovered", async () => {
+    it("colours its code and offers no colour scheme on a hovered code block", async () => {
         const wrapper = mount(RichText, {
             props: { html: '<p>Run:</p><pre><code class="language-sql">SELECT 1</code></pre>' },
             attachTo: document.body,
@@ -18,7 +18,7 @@ describe("RichText", () => {
 
         await wrapper.find("code").trigger("pointerover");
 
-        expect(wrapper.findComponent({ name: "Select" }).exists()).toBe(true);
+        expect(wrapper.findComponent({ name: "Select" }).exists()).toBe(false);
         expect(wrapper.find(".rich-text").text()).toBe("Run:SELECT 1");
 
         wrapper.unmount();

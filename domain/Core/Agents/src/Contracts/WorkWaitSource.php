@@ -4,17 +4,19 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Contracts;
 
-use App\Engine\Actors\Contracts\Actor;
-
 /**
  * A domain that tracks an answer a child agent is waiting for; its events are also events of what an agent waits for.
  */
 interface WorkWaitSource
 {
     /**
-     * Whether an answer from a user is still owed to this agent in its assignment inbox.
+     * The inboxes in which a user still owes each of the agents an answer, by their actors' ids; an agent that is owed
+     * none is left out.
+     *
+     * @param  list<string>  $actorIds
+     * @return array<string, list<string>>
      */
-    public function waitsForUser(Actor $agent, string $inboxId): bool;
+    public function askedInboxIds(array $actorIds): array;
 
     /**
      * Which of the agents a user still owes an answer in any inbox, by their actors' ids.

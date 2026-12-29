@@ -6,6 +6,7 @@ namespace App\Engine\Drivers\CleanUp;
 
 use App\Engine\Drivers\CleanUp\Contracts\CleanUpReason;
 use App\Engine\Drivers\CleanUp\Exceptions\CleanUpRefused;
+use App\Engine\Drivers\CleanUp\Reasons\CopyUnread;
 
 /**
  * Whether an agent can be cleaned up, with every reason that keeps it.
@@ -23,6 +24,15 @@ final readonly class CleanUpStatus
     public function isFree(): bool
     {
         return $this->reasons === [];
+    }
+
+    /**
+     * Whether all that keeps the agent is that nobody looked at its copy.
+     */
+    public function awaitsOnlyALook(): bool
+    {
+        return ! $this->isFree()
+            && array_all($this->reasons, static fn (CleanUpReason $reason): bool => $reason instanceof CopyUnread);
     }
 
     /**

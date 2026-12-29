@@ -9,17 +9,24 @@ use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Settings\SettingDeclaration;
+use Domain\Artifacts\Commands\ClaimStillScreens\ClaimStillScreensCommand;
 use Domain\Artifacts\Commands\CreateArtifact\CreateArtifactCommand;
 use Domain\Artifacts\Commands\DeleteArtifact\DeleteArtifactCommand;
+use Domain\Artifacts\Commands\GiveBackStillScreens\GiveBackStillScreensCommand;
 use Domain\Artifacts\Commands\PublishArtifact\PublishArtifactCommand;
+use Domain\Artifacts\Commands\RecordStillScreens\RecordStillScreensCommand;
+use Domain\Artifacts\Commands\RemakeStillScreen\RemakeStillScreenCommand;
 use Domain\Artifacts\Commands\RemoveArtifactFiles\RemoveArtifactFilesCommand;
 use Domain\Artifacts\Commands\RenameArtifact\RenameArtifactCommand;
 use Domain\Artifacts\Commands\ReserveArtifactFile\ReserveArtifactFileCommand;
 use Domain\Artifacts\Commands\RestoreArtifactVersion\RestoreArtifactVersionCommand;
+use Domain\Artifacts\Http\Pages\ArtifactShowPage;
+use Domain\Artifacts\Jobs\ResumeStillScreens;
 use Domain\Artifacts\Jobs\SweepArtifactFiles;
 use Domain\Artifacts\Models\Artifact;
 use Domain\Artifacts\Models\ArtifactFile;
 use Domain\Artifacts\Models\ArtifactVersion;
+use Domain\Artifacts\States\ArtifactsRootState;
 use Domain\Chat\ChatDomain;
 use Domain\Comments\CommentsDomain;
 use Domain\Core\Agents\AgentsDomain;
@@ -33,6 +40,7 @@ use Override;
  */
 #[Registers(
     models: ['artifact' => Artifact::class],
+    pages: [ArtifactShowPage::class],
     commands: [
         CreateArtifactCommand::class,
         RenameArtifactCommand::class,
@@ -40,9 +48,14 @@ use Override;
         ReserveArtifactFileCommand::class,
         PublishArtifactCommand::class,
         RestoreArtifactVersionCommand::class,
+        RemakeStillScreenCommand::class,
         RemoveArtifactFilesCommand::class,
+        ClaimStillScreensCommand::class,
+        RecordStillScreensCommand::class,
+        GiveBackStillScreensCommand::class,
     ],
-    extensions: [ArtifactVersion::class, SweepArtifactFiles::class],
+    states: [ArtifactsRootState::class],
+    extensions: [ArtifactVersion::class, SweepArtifactFiles::class, ResumeStillScreens::class],
 )]
 final readonly class ArtifactsDomain implements Domain
 {
@@ -82,7 +95,7 @@ final readonly class ArtifactsDomain implements Domain
     #[Override]
     public function routes(): array
     {
-        return [];
+        return [dirname(__DIR__).'/routes/web.php'];
     }
 
     #[Override]

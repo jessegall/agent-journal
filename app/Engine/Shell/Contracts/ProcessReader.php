@@ -21,14 +21,19 @@ use Illuminate\Container\Attributes\Scoped;
 interface ProcessReader
 {
     /**
-     * The process with what it printed so far, cut to its last lines; refused when it is gone.
+     * A process already read with the end of its output, as it stands now, cut to its last lines.
      */
-    public function read(string $processId, int $linesLimit): ProcessObservation;
+    public function observationOf(Process $process, int $linesLimit): ProcessObservation;
 
     /**
      * How far the process is that a command gave back, with its place in the line and who stopped it.
      */
     public function progressOf(ProcessResource $process): ProcessObservation;
+
+    /**
+     * How far a process already read is, as progressOf() says it of one a command gave back.
+     */
+    public function progressOfRecord(Process $process): ProcessObservation;
 
     /**
      * The process of the run and its actor with the last lines it printed, as it stands now; none for a process of
@@ -90,6 +95,13 @@ interface ProcessReader
      * @return list<ProcessResource>
      */
     public function runningInBackgroundOf(string $actorId): array;
+
+    /**
+     * The processes of every agent that are running or queued in the background.
+     *
+     * @return list<ProcessResource>
+     */
+    public function pendingOfAgents(): array;
 
     /**
      * Those of them that began; one that waits in the line, or whose start is still on its way, has nothing to lose.

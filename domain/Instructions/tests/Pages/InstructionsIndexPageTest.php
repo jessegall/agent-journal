@@ -52,6 +52,17 @@ final class InstructionsIndexPageTest extends EngineTestCase
             ->where('landing.sections.0.lines.0.href', route('instructions.built-in', 'access')));
     }
 
+    public function test_a_user_without_instructions_of_their_own_finds_the_built_in_ones(): void
+    {
+        $this->actor();
+
+        $this->get('/instructions')->assertInertia(static fn (AssertableInertia $page) => $page
+            ->has('results.items', 0)
+            ->where('results.isBlank', false)
+            ->where('landing.sections.0.title', __('instructions.shipped.title'))
+            ->where('landing.sections.0.lines.0.href', route('instructions.built-in', 'access')));
+    }
+
     public function test_what_needs_the_user_stands_above_what_holds_and_the_refused_are_folded(): void
     {
         $held = $this->instruction();

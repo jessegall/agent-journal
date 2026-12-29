@@ -7,6 +7,7 @@ import Integrations from './Integrations'
 import Automation from './Automation'
 import Instructions from './Instructions'
 import Profiles from './Profiles'
+import Artifacts from './Artifacts'
 import Scripts from './Scripts'
 import Machines from './Machines'
 import Terminals from './Terminals'
@@ -24,6 +25,7 @@ const Domain = {
     Automation: Object.assign(Automation, Automation),
     Instructions: Object.assign(Instructions, Instructions),
     Profiles: Object.assign(Profiles, Profiles),
+    Artifacts: Object.assign(Artifacts, Artifacts),
     Scripts: Object.assign(Scripts, Scripts),
     Machines: Object.assign(Machines, Machines),
     Terminals: Object.assign(Terminals, Terminals),

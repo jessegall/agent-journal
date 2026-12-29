@@ -30,6 +30,7 @@ use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ReloadSignal;
+use App\Engine\Search\Attributes\FoundAs;
 use App\Engine\Search\Attributes\Searchable;
 use App\Engine\Search\Contracts\SearchableRecord;
 use App\Engine\Search\SearchHit;
@@ -163,6 +164,7 @@ use Spatie\LaravelData\Optional;
 #[TakesComments]
 #[Table('profiles')]
 #[SequenceNumber('number')]
+#[FoundAs(Icon::IdCard, 'profiles.search.profile')]
 #[Searchable('name', 'brief')]
 #[ReloadSignal(ProfileEvent::class)]
 #[Dialog(ProfilePreviewDialog::class)]

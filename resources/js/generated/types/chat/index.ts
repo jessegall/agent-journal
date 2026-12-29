@@ -110,6 +110,7 @@ export type AgentStartsData = {
 readonly title: string,
 readonly description: string | null,
 readonly starts: AgentStartData[],
+readonly readyTitle: string | null,
 };
 export type BrowserChatsData = {
 readonly actorId: string,
@@ -214,6 +215,7 @@ readonly startLine: string | null,
 readonly location: ProjectLocationData | null,
 readonly branch: string | null,
 readonly change: AgentChangeData | null,
+readonly moment: ChatRunMomentData | null,
 };
 export type ChatAgentChoicesData = {
 readonly accounts: AgentAccountChoiceData[],
@@ -258,6 +260,7 @@ export type ChatAgentTurnData = {
 readonly isWorking: boolean,
 readonly isThinking: boolean,
 readonly stop: ChatStopData | null,
+readonly moment: ChatRunMomentData | null,
 };
 export type ChatAgentUsageData = {
 readonly context: UsageData | null,
@@ -327,6 +330,7 @@ readonly sendLabel: string,
 readonly markDialog: DialogReferenceData,
 readonly changeMessageHref: string,
 readonly mayWrite: boolean,
+readonly unarchive: PageActionData | null,
 };
 export type ChatDockData = {
 readonly chatKey: string,
@@ -822,6 +826,11 @@ readonly id: string,
 readonly authorName: string,
 readonly text: string,
 readonly isByViewer: boolean,
+};
+export type ChatRunMomentData = {
+readonly runId: string,
+readonly call: number,
+readonly isOver: boolean,
 };
 export type ChatSearchData = {
 readonly words: string,

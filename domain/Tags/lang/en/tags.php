@@ -114,7 +114,7 @@ return [
 
     // ----------[ Search ]----------
 
-    'search.line' => 'Tag',
+    'search.tag' => 'Tag',
 
     // ----------[ Title ]----------
 

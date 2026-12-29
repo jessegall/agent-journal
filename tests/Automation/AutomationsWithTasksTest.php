@@ -129,7 +129,9 @@ final class AutomationsWithTasksTest extends EngineTestCase
         $home = $this->inboxWith($user, $agent);
         $project = $this->dispatch(new CreateProjectCommand(CreateProjectData::new('Website')));
 
-        $this->mock(WorkingProjectReader::class)->shouldReceive('projectOf')->andReturn(new Some($project->id));
+        $working = $this->createStub(WorkingProjectReader::class);
+        $working->method('projectOf')->willReturn(new Some($project->id));
+        $this->app->instance(WorkingProjectReader::class, $working);
 
         $this->workInRun($agent, $home->id);
 

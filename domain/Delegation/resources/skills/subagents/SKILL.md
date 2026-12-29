@@ -67,4 +67,4 @@ yours. What you leave out follows the profile, not this ladder.
   `documents_read`, and check the answer before you pass it on.
 - Is its work merged? The journal cleans it up by itself a while after you read its report, with its copy and its
   branch. `agents_clean_up` does it at once, and names what keeps it: commit and merge that, or give the loose files
-  that may be lost. Keep one you need again with `isKept` in `agents_update`.
+  that may be lost. A copy on a machine not checked lately goes once checked: do not call again. Keep one you need again with `isKept` in `agents_update`.

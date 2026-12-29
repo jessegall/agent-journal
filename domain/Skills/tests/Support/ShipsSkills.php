@@ -18,15 +18,15 @@ use Domain\Skills\Shipping\ShippedSkillWriter;
 trait ShipsSkills
 {
     /**
-     * Writes a skill the journal ships under the key trial, with the body.
+     * Writes a skill the journal ships under the key, with the body.
      */
-    private function ship(string $body, bool $isRequired = false): Skill
+    private function ship(string $body, bool $isRequired = false, string $key = 'trial'): Skill
     {
         $skill = CreateSkillData::new(name: 'Trial', description: 'Read first.', body: $body, isRequired: $isRequired);
 
-        $this->dispatch(new WriteShippedSkillCommand(ShippedSkillData::new('trial', $skill)));
+        $this->dispatch(new WriteShippedSkillCommand(ShippedSkillData::new($key, $skill)));
 
-        return Skill::query()->withRemoved()->shippedAs('trial')->sole();
+        return Skill::query()->withRemoved()->shippedAs($key)->sole();
     }
 
     /**

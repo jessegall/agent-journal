@@ -12,6 +12,7 @@ use App\Engine\Records\Attributes\ForRecord;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
 use App\Engine\Records\RecordReference;
 use Domain\Automation\Contracts\ListsPlaceWriters;
+use Domain\Automation\Contracts\ListsReadablePlaces;
 use Domain\Automation\Contracts\PlaceAccess;
 use Domain\Automation\Exceptions\RegistrationConflict;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -52,6 +53,39 @@ final readonly class PlaceAccessRegistry
     public function mayReadAll(Actor $actor, array $places): bool
     {
         return array_all($places, $this->mayRead($actor, ?));
+    }
+
+    /**
+     * The places among them the actor may read in, as text; those of one type are asked together where its domain can.
+     *
+     * @param  Actor  $actor
+     * @param  list<RecordReference>  $places
+     * @return list<string>
+     */
+    public function readableAmong(Actor $actor, array $places): array
+    {
+        $byType = [];
+        $readable = [];
+
+        foreach ($places as $place) {
+            $byType[$place->type][$place->id] = $place;
+        }
+
+        foreach ($byType as $ofType) {
+            foreach ($this->accessOf(array_first($ofType)) as $access) {
+                $ids = array_keys($ofType);
+
+                $allowed = $access instanceof ListsReadablePlaces
+                    ? $access->readableAmong($actor, $ids)
+                    : array_filter($ids, static fn (string $id): bool => $access->mayRead($actor, $id));
+
+                foreach ($allowed as $id) {
+                    $readable[] = $ofType[$id]->toText();
+                }
+            }
+        }
+
+        return $readable;
     }
 
     /**

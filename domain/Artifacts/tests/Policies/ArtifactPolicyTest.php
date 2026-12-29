@@ -39,6 +39,7 @@ final class ArtifactPolicyTest extends EngineTestCase
         $secondUser = $this->newActor();
         $owner = $this->makeOwner($this->newActor());
         $artifact = $this->artifactOf($agent);
+
         $rows = [
             'its agent' => [$agent, true, true, false],
             'the agent above' => [$parent, true, true, false],
@@ -57,7 +58,10 @@ final class ArtifactPolicyTest extends EngineTestCase
 
         $this->asActor($agent, fn () => $this->dispatch(new ShareRecordCommand($record, $audience)));
 
-        $sharedRows = [...$rows, 'the agent it gets shared with' => [$shared, true, false, false]];
+        $sharedRows = [
+            ...$rows,
+            'the agent it gets shared with' => [$shared, true, false, false],
+        ];
 
         $this->assertRights($artifact->id, $sharedRows);
 
@@ -81,6 +85,7 @@ final class ArtifactPolicyTest extends EngineTestCase
 
             try {
                 $this->asActor($other, fn () => $this->dispatch($share));
+
                 $this->fail('The share was not refused.');
             } catch (ShareRefused $refused) {
                 $this->assertSame($refusal, $refused->getMessage());
@@ -100,6 +105,7 @@ final class ArtifactPolicyTest extends EngineTestCase
         $this->actor();
 
         $mine = $this->agentActor();
+
         $address = ReaderActionAddress::withoutRecord(ShareRecordWithOnlyCommand::class, [
             'record' => "artifact:{$artifact->id}",
         ]);

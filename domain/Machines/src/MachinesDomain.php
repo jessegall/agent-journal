@@ -13,6 +13,7 @@ use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Inboxes\InboxesDomain;
 use Domain\Machines\Commands\ChangeMachineLimit\ChangeMachineLimitCommand;
 use Domain\Machines\Commands\ConnectMachine\ConnectMachineCommand;
+use Domain\Machines\Commands\MakeMachineKeys\MakeMachineKeysCommand;
 use Domain\Machines\Commands\OfferMachine\OfferMachineCommand;
 use Domain\Machines\Commands\RecordMachineReport\RecordMachineReportCommand;
 use Domain\Machines\Commands\RemoveMachine\RemoveMachineCommand;
@@ -23,6 +24,7 @@ use Domain\Machines\Installers\MachineInstaller;
 use Domain\Machines\Listeners\WriteMachineNetwork;
 use Domain\Machines\Mcp\Tools\IndexMachinesTool;
 use Domain\Machines\Models\Machine;
+use Domain\Machines\Models\MachineKeys;
 use Domain\Machines\Support\MachineNetwork;
 use Domain\Machines\Support\MachineProviderSource;
 use Domain\Projects\ProjectsDomain;
@@ -32,9 +34,13 @@ use Override;
  * The Machines domain: the computers that may connect to this journal.
  */
 #[Registers(
-    models: ['machine' => Machine::class],
+    models: [
+        'machine' => Machine::class,
+        'machine-keys' => MachineKeys::class,
+    ],
     commands: [
         ChangeMachineLimitCommand::class,
+        MakeMachineKeysCommand::class,
         OfferMachineCommand::class,
         ConnectMachineCommand::class,
         RemoveMachineCommand::class,

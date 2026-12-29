@@ -16,6 +16,14 @@ return [
             'throw' => true,
         ],
 
+        // What a still writer's container reads and writes, one folder a run, at the path the agents' Docker knows too.
+        'artifact-work' => [
+            'driver' => 'local',
+            'root' => env('JOURNAL_ARTIFACT_WORK_ROOT', '/srv/journal/artifact-work'),
+            'serve' => false,
+            'throw' => true,
+        ],
+
     ],
 
 ];

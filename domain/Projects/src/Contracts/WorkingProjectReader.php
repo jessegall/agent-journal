@@ -27,6 +27,14 @@ interface WorkingProjectReader
     public function projectOf(string $actorId): Option;
 
     /**
+     * The project each of the agents works in, read together; an agent that works in none is left out.
+     *
+     * @param  list<string>  $actorIds
+     * @return array<string, string> the project's id by the agent's actor id
+     */
+    public function projectsOf(array $actorIds): array;
+
+    /**
      * The id of the checkout the agent works in now; none while it works in none.
      *
      * @param  string  $actorId

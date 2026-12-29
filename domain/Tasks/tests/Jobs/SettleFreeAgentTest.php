@@ -43,6 +43,25 @@ final class SettleFreeAgentTest extends EngineTestCase
         $this->assertSame(TaskStatus::Open, $this->taskNow($open)->status);
     }
 
+    public function test_an_agent_that_takes_no_new_tasks_is_neither_woken_nor_given_one(): void
+    {
+        $this->holdHandOuts();
+        $jobs = Bus::fake([NotifyTaskChange::class]);
+        $this->actor();
+        $agent = $this->onlineAgent();
+        $started = $this->taskFor($agent)->id;
+        $command = new UpdateTaskCommand($started, UpdateTaskData::fromTaskStatus(TaskStatus::Started));
+        $this->asActor($agent, fn () => $this->dispatch($command));
+        $open = $this->taskFor($agent, 'Fix the plug')->id;
+        $this->switchNewTasks($agent, false);
+
+        $this->settle($agent);
+
+        $this->assertCount(0, $jobs->dispatched(NotifyTaskChange::class)->where('news', TaskNews::StillStarted));
+        $this->assertSame(TaskStatus::Started, $this->taskNow($started)->status);
+        $this->assertSame(TaskStatus::Open, $this->taskNow($open)->status);
+    }
+
     public function test_a_free_agent_with_nothing_started_is_given_its_next_task(): void
     {
         $this->holdHandOuts();

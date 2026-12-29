@@ -5,11 +5,13 @@ import { useHostedActions } from "@shared/usePageActions";
 import LevelMark from "@components/display/LevelMark.vue";
 import QuietSelect from "@components/form/QuietSelect.vue";
 import SettingLine from "@components/form/SettingLine.vue";
+import Toggle from "@components/form/Toggle.vue";
+import { useSettingSwitch } from "@/composables/useSettingSwitch";
 import type { ReaderSettingData } from "@/generated/types/core";
 
 /**
- * One setting of a record, such as an agent's model, as a quiet choice at the end of its line; choosing a value
- * saves it at once.
+ * One setting of a record, such as an agent's model, as a quiet choice or a switch at the end of its line; choosing a
+ * value saves it at once.
  */
 
 // ----------[ Setup ]----------
@@ -21,6 +23,7 @@ const props = defineProps<{
 // ----------[ Composables ]----------
 
 const { choose: run } = useHostedActions();
+const { isOn, turn } = useSettingSwitch(() => props.setting);
 
 // ----------[ Computed ]----------
 
@@ -40,16 +43,21 @@ function choose(label: string): void {
 
 <template>
     <SettingLine :label="setting.title" :data-agent-setting="setting.title.toLowerCase()">
-        <span class="flex items-center">
-            <template v-if="setting.mark">
-                <LevelMark :mark="setting.mark" :level="chosen?.level ?? null" />
-            </template>
-            <QuietSelect
-                :label="setting.title"
-                :options="options"
-                :model-value="chosen?.label ?? ''"
-                @update:model-value="choose"
-            />
-        </span>
+        <template v-if="setting.isSwitch">
+            <Toggle :label="setting.title" :model-value="isOn" @update:model-value="turn" />
+        </template>
+        <template v-else>
+            <span class="flex items-center">
+                <template v-if="setting.mark">
+                    <LevelMark :mark="setting.mark" :level="chosen?.level ?? null" />
+                </template>
+                <QuietSelect
+                    :label="setting.title"
+                    :options="options"
+                    :model-value="chosen?.label ?? ''"
+                    @update:model-value="choose"
+                />
+            </span>
+        </template>
     </SettingLine>
 </template>

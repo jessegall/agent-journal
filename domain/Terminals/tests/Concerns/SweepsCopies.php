@@ -157,11 +157,15 @@ trait SweepsCopies
     /**
      * Looks once as a waiter does every minute, with a journal that gives the answer.
      *
-     * @param  array<string, list<string|CopyRemovalData>>  $reply
+     * @param  array<string, list<string|CopyRemovalData>>  $reply  what the hourly round about copies hears
+     * @param  bool  $hourPassed
+     * @param  array<string, list<string|CopyRemovalData>>  $minuteReply  what the round of every minute hears
+     * @return void
      */
-    private function look(array $reply, bool $hourPassed = true): void
+    private function look(array $reply, bool $hourPassed = true, array $minuteReply = []): void
     {
         File::put("{$this->folder}/answer.json", json_encode($reply, JSON_THROW_ON_ERROR));
+        File::put("{$this->folder}/minute.json", json_encode($minuteReply, JSON_THROW_ON_ERROR));
 
         File::put("{$this->folder}/machine/curl", <<<SH
             #!/bin/sh
@@ -179,6 +183,7 @@ trait SweepsCopies
             [ -z "\${AWAY:-}" ] || exit 22
             case " \$* " in
                 *' --write-out '*) printf '%s' "\${STATUS:-503}" ;;
+                *' running='*) cat {$this->folder}/minute.json ;;
                 *) cat {$this->folder}/answer.json ;;
             esac
             SH);

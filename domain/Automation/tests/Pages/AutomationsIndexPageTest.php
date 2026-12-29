@@ -150,7 +150,9 @@ final class AutomationsIndexPageTest extends EngineTestCase
         $this->draftIn("inbox:{$home->id}", self::completeFields('Draft 2'));
 
         $queries = $this->queriesOn('automation_drafts', fn () => $this->get('/automations')
-            ->assertInertia(static fn (AssertableInertia $page) => $page->has('results.items', 2)));
+            ->assertInertia(static fn (AssertableInertia $page) => $page
+                ->has('results.items', 2)
+                ->where('results.total', 2)));
 
         $draftReads = array_filter($queries, static fn (string $sql): bool => str_starts_with($sql, 'select *'));
 

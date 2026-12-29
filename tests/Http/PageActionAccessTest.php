@@ -117,7 +117,7 @@ final class PageActionAccessTest extends EngineTestCase
         $files = DialogReferenceData::to(AgentFilesDialog::class);
 
         $this->get($address)->assertInertia(fn (AssertableInertia $page) => $page
-            ->has('reader.settings', 2)
+            ->has('reader.settings', 3)
             ->where('reader.sections', self::holds(?, $files->key)));
 
         $this->actor();

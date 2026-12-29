@@ -110,7 +110,7 @@ final class NextTaskState extends ActorState
 
     /**
      * Refuses the stop while the agent has a task started or one it can start, unless it was refused for the same just
-     * before.
+     * before. An agent that takes no new tasks is left alone.
      *
      * @param  HookCall  $call
      * @return Generator<mixed, StateResponse|OnDelivery>
@@ -118,6 +118,10 @@ final class NextTaskState extends ActorState
     #[Hook(HookType::StopRequested)]
     public function onStopRequested(HookCall $call): Generator
     {
+        if (! $this->tasks->isTakingNewTasks($this->actorId)) {
+            return;
+        }
+
         $started = $this->startedTasks();
 
         if ($started !== []) {
@@ -295,7 +299,9 @@ final class NextTaskState extends ActorState
      */
     private function shouldHandOutTask(): bool
     {
-        return $this->needsNextTask && ! $this->settings->isOn(TasksRootState::AGENTS_CHOOSE);
+        return $this->needsNextTask
+            && ! $this->settings->isOn(TasksRootState::AGENTS_CHOOSE)
+            && $this->tasks->isTakingNewTasks($this->actorId);
     }
 
     /**

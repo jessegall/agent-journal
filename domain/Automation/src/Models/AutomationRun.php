@@ -275,12 +275,20 @@ final class AutomationRun extends RootModel
      */
     public function reachIsReadableBy(Actor $viewer, PlaceAccessRegistry $places): bool
     {
-        $involved = array_map(RecordReference::fromText(...), [...$this->source_place, ...$this->destination_place]);
-
-        return $places->mayReadAll($viewer, $involved);
+        return $places->mayReadAll($viewer, $this->involvedPlaces());
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * The places the run reaches besides the home of its automation.
+     *
+     * @return list<RecordReference>
+     */
+    public function involvedPlaces(): array
+    {
+        return array_map(RecordReference::fromText(...), [...$this->source_place, ...$this->destination_place]);
+    }
 
     /**
      * What the work of the run follows from: the chain that led to it with its automation, or a new one.

@@ -5,9 +5,12 @@ declare(strict_types=1);
 namespace App\Engine\Settings\Models;
 
 use App\Engine\Domains\RootModel;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Settings\Events\SettingUpdated;
 use App\Engine\Settings\Exceptions\SettingRefused;
 use App\Engine\Settings\Resources\SettingValueResource;
+use App\Engine\Settings\SettingBounds;
 use App\Engine\Settings\SettingDeclaration;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -52,11 +55,18 @@ final class SettingValue extends RootModel
     /**
      * Gives the declared setting this value, in place of its default or an earlier value.
      */
-    public static function store(SettingDeclaration $declaration, string|int|bool $value): self
-    {
+    public static function store(
+        SettingDeclaration $declaration,
+        string|int|bool $value,
+        SettingBounds $bounds = new SettingBounds(),
+    ): self {
         $typed = $declaration->type->valueFrom($value);
 
         self::assertTypeOf($declaration, $typed);
+
+        if (is_int($typed)) {
+            $bounds->assertHolds($typed);
+        }
 
         $stored = self::query()->withKey($declaration->key)->firstOrNew();
 
@@ -73,10 +83,19 @@ final class SettingValue extends RootModel
     // ----------[ Mutations ]----------
 
     /**
-     * Removes the setting's stored value, so its default answers again.
+     * Removes the setting's stored value, so its default answers again; refused when that default is out of bounds.
+     *
+     * @param  string  $key
+     * @param  SettingBounds  $bounds
+     * @param  Option<int>  $default  the number that holds once the value is gone
+     * @return void
      */
-    public static function reset(string $key): void
+    public static function reset(string $key, SettingBounds $bounds = new SettingBounds(), Option $default = new None()): void
     {
+        foreach ($default as $number) {
+            $bounds->assertHolds($number);
+        }
+
         self::query()->withKey($key)->delete();
     }
 

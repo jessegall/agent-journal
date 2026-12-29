@@ -87,28 +87,21 @@ class RecordActionsData extends JournalData
         $actions = $this;
 
         if ($newParts !== []) {
-            $values = ['parts' => $newParts];
-            $take = PageActionData::ofCommand(__('core.shipped.take'), $commands->reset, $recordId, $values);
-            $keep = PageActionData::ofCommand(__('core.shipped.keep'), $commands->keep, $recordId, $values);
+            $take = $commands->takeOf($recordId, $newParts);
 
-            $actions = $actions->withAction($take->withConfirm(__('core.shipped.reset_question')))->withAction($keep);
+            $actions = $actions->withAction($take)->withAction($commands->keepOf($recordId, $newParts));
         }
 
         $resetOneByOne = count($changed) > 1 ? $changed : [];
 
         foreach ($resetOneByOne as $part) {
             $label = __('core.shipped.reset_part', ['part' => $labels[$part]]);
-            $reset = PageActionData::ofCommand($label, $commands->reset, $recordId, ['parts' => [$part]]);
 
-            $actions = $actions->withAction($reset->withConfirm(__('core.shipped.reset_question')));
+            $actions = $actions->withAction($commands->resetOf($recordId, [$part], $label));
         }
 
         if ($changed !== []) {
-            $reset = PageActionData::ofCommand(__('core.shipped.reset'), $commands->reset, $recordId, [
-                'parts' => $changed,
-            ]);
-
-            $actions = $actions->withAction($reset->withConfirm(__('core.shipped.reset_question')));
+            $actions = $actions->withAction($commands->resetOf($recordId, $changed, __('core.shipped.reset')));
         }
 
         if ($record->replacedParts() !== []) {

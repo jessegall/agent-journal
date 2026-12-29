@@ -15,6 +15,7 @@ use App\Engine\Sessions\Events\DriverRunShownEvent;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\DialogReferenceData;
+use App\Http\Data\PageActionData;
 use App\Http\Live\LateOptionalValue;
 use App\Http\Live\LiveValueShown;
 use App\Http\Pages\Contracts\PageResolver;
@@ -24,6 +25,7 @@ use Domain\Chat\Broadcasts\ChatAgentTextShown;
 use Domain\Chat\Broadcasts\ChatAgentTurnShown;
 use Domain\Chat\Broadcasts\ChatAgentUsageShown;
 use Domain\Chat\Contracts\ConversationChat;
+use Domain\Chat\Data\ChatActionsData;
 use Domain\Chat\Data\ChatAgentMenuData;
 use Domain\Chat\Data\ChatAgentTurnData;
 use Domain\Chat\Data\ChatAgentUsageData;
@@ -508,6 +510,10 @@ final class Conversation
             ->markDialog(DialogReferenceData::to(MarkDialog::class))
             ->changeMessageHref($changeHref)
             ->mayWrite($mayWrite)
+            ->unarchive(Option::when(
+                $mayWrite && $inbox->isArchived,
+                static fn (): PageActionData => ChatActionsData::archivingOf($inbox),
+            ))
             ->build();
     }
 }

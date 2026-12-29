@@ -27,7 +27,7 @@ function start(id: string, given: Partial<AgentStartData> = {}): AgentStartData 
 }
 
 function startsOf(...starts: AgentStartData[]): AgentStartsData {
-    return { title: "Getting ready", description: "Only the first time", starts };
+    return { title: "Getting ready", readyTitle: null, description: "Only the first time", starts };
 }
 
 function areDetailsHidden(view: ReturnType<typeof shallowMount>): boolean {

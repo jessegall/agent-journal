@@ -46,7 +46,6 @@ use App\Http\Screens\PageRouteRegistrar;
 use Domain\Chat\Broadcasts\ChatAgentTurnShown;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Commands\PinChat\PinChatCommand;
-use Domain\Chat\Data\ChatAgentTurnData;
 use Domain\Chat\Data\ChatStopData;
 use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Enums\ChatAgentStatus;
@@ -79,6 +78,7 @@ use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Agents\Tests\Support\SeedsStarts;
 use Domain\Core\Agents\Tests\Support\StartsBackgroundProcesses;
 use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
+use Domain\Core\Inboxes\Commands\ArchiveInbox\ArchiveInboxCommand;
 use Domain\Core\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Enums\InboxAccess;
@@ -238,7 +238,8 @@ final class ChatShowPageTest extends EngineTestCase
         $end = Event::dispatched(ChatAgentTurnShown::class)->last()[0];
 
         $this->assertSame($signal, '.'.$end->broadcastAs());
-        $this->assertEquals(ChatAgentTurnData::none(), $end->turn);
+        $this->assertTrue($end->turn->isOver());
+        $this->assertTrue($end->turn->moment->get()->isOver);
     }
 
     public function test_a_new_message_invalidates_the_entries_of_its_chat_and_arrives_on_that_read(): void
@@ -272,6 +273,19 @@ final class ChatShowPageTest extends EngineTestCase
         ));
     }
 
+    public function test_an_archived_chat_offers_the_way_out_of_the_archive_in_place_of_its_message_box(): void
+    {
+        $chatId = $this->openInbox('Old talk', [$this->actor()])->id;
+
+        $this->get("/chats/{$chatId}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('conversation.unarchive', null));
+
+        $this->dispatch(new ArchiveInboxCommand($chatId));
+
+        $this->get("/chats/{$chatId}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('conversation.unarchive.label', __('chat.chat_actions.unarchive')));
+    }
+
     public function test_a_first_start_shows_its_steps_and_the_bar_what_it_is_at(): void
     {
         $agent = $this->agentStartingAt(StartStep::MakeContainer, $this->actor());
@@ -285,6 +299,8 @@ final class ChatShowPageTest extends EngineTestCase
             ->where('agentStarts.starts.0.steps.0.status', 'running')
             ->where('agentStarts.starts.0.steps.0.secondsRunning', 90)
             ->where('agentStarts.starts.0.steps.1.status', 'waiting')
+            ->where('agentStarts.title', __('agents.starts.title.preparing', ['name' => 'Ada']))
+            ->where('agentStarts.readyTitle', __('agents.starts.title.ready', ['name' => 'Ada']))
             ->where('agentBar.restingLabel', RestingStatus::Starting->label())
             ->where('agentBar.isStarting', true)
             ->where('agentBar.startLine', __('agents.starts.doing.container')));

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Support;
 
-use App\Engine\Actors\Contracts\Actor;
 use Domain\Core\Agents\Contracts\WorkWaitSource;
 use Domain\Questions\Models\Question;
 use Override;
@@ -15,9 +14,23 @@ use Override;
 final readonly class QuestionWaitSource implements WorkWaitSource
 {
     #[Override]
-    public function waitsForUser(Actor $agent, string $inboxId): bool
+    public function askedInboxIds(array $actorIds): array
     {
-        return Question::query()->forActor($agent)->inInbox($inboxId)->open()->exists();
+        $questions = Question::query()->open()->forActorIds($actorIds)
+            ->distinct()
+            ->toBase()
+            ->get(['actor_id', 'inbox_id', 'shown_inbox_id']);
+
+        $asked = [];
+
+        foreach ($questions as $question) {
+            $inboxIds = array_filter([$question->inbox_id, $question->shown_inbox_id]);
+            $actorId = (string) $question->actor_id;
+
+            $asked[$actorId] = array_values(array_unique([...$asked[$actorId] ?? [], ...$inboxIds]));
+        }
+
+        return $asked;
     }
 
     #[Override]

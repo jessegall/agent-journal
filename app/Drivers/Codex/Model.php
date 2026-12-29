@@ -58,4 +58,16 @@ enum Model: string implements DriverModel
             self::Astra => 5,
         };
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    private function shippedReach(): int
+    {
+        return match ($this) {
+            self::Luna => 2,
+            self::Terra => 4,
+            self::Sol, self::Astra => 5,
+        };
+    }
 }

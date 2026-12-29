@@ -33,6 +33,7 @@ final class SecretShowPageTest extends EngineTestCase
 
         $page = $this->get("/secrets/{$secret->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->has('results.items', 1)
+            ->where('title', $secret->name)
             ->where('reader.title', $secret->name));
 
         $content = (string) $page->getContent();

@@ -24,6 +24,7 @@ use App\Engine\Shell\Data\CreateBackgroundProcessData;
 use App\Engine\Shell\Data\FinishProcessData;
 use App\Engine\Shell\Data\RecordShellSegmentSignalData;
 use App\Engine\Shell\Data\UpdateProcessData;
+use App\Engine\Shell\Dto\ProcessObservation;
 use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Enums\ProcessType;
 use App\Engine\Shell\Enums\ShellSegmentSignal;
@@ -103,26 +104,25 @@ final class CreateBackgroundProcessTest extends AgentContainerTestCase
 
         $third = $this->startTerminalProcess('third');
 
-        $read = $this->domain(ProcessReader::class);
         $terminalWork = $this->domain(TerminalProcessQueue::class);
 
         $this->assertSame(ProcessStatus::Running, $first->status);
         $this->assertSame(ProcessStatus::Queued, $second->status);
         $this->assertSame(ProcessStatus::Queued, $third->status);
-        $this->assertSame(1, $read->read($second->id, 10)->queuePosition);
-        $this->assertSame(2, $read->read($third->id, 10)->queuePosition);
+        $this->assertSame(1, $this->seen($second->id)->queuePosition);
+        $this->assertSame(2, $this->seen($third->id)->queuePosition);
         $this->assertTrue($terminalWork->take($second->runId->get(), [], [])->isEmpty());
         $this->assertTrue($terminalWork->take($third->runId->get(), [], [])->isEmpty());
 
         $this->travelTo(now()->addMinutes(5)->startOfSecond());
         $this->dispatch(new FinishProcessCommand($first->id, FinishProcessData::new(0, 'passed')));
 
-        $running = $read->read($second->id, 10);
+        $running = $this->seen($second->id);
 
         $this->assertSame(ProcessStatus::Running, $running->process->status);
         $this->assertTrue($running->process->startedAt->isEmpty());
         $this->assertSame($second->id, $terminalWork->take($second->runId->get(), [], [])->starts[0]->process);
-        $this->assertSame(1, $read->read($third->id, 10)->queuePosition);
+        $this->assertSame(1, $this->seen($third->id)->queuePosition);
         $this->assertTrue($terminalWork->take($third->runId->get(), [], [])->isEmpty());
 
         $this->travel(10)->seconds();
@@ -133,15 +133,15 @@ final class CreateBackgroundProcessTest extends AgentContainerTestCase
         $this->travel(1)->minute();
         $this->dispatch(new RecordShellSegmentSignalCommand($second->id, $signal));
 
-        $this->assertSame(60_000, $read->read($second->id, 10)->elapsedMs(now()));
+        $this->assertSame(60_000, $this->seen($second->id)->elapsedMs(now()));
 
         $this->dispatch(new StopProcessCommand($second->id));
 
-        $this->assertSame(ProcessStatus::Queued, $read->read($third->id, 10)->process->status);
+        $this->assertSame(ProcessStatus::Queued, $this->seen($third->id)->process->status);
 
         $this->dispatch(new FinishProcessCommand($second->id, FinishProcessData::new(143, '')));
 
-        $this->assertSame(ProcessStatus::Running, $read->read($third->id, 10)->process->status);
+        $this->assertSame(ProcessStatus::Running, $this->seen($third->id)->process->status);
         $this->assertSame($third->id, $terminalWork->take($third->runId->get(), [], [])->starts[0]->process);
     }
 
@@ -192,6 +192,16 @@ final class CreateBackgroundProcessTest extends AgentContainerTestCase
         $this->dispatch(new UpdateProcessCommand($first->id, UpdateProcessData::new(ProcessType::Server)));
 
         $this->assertSame(ProcessStatus::Running, Process::query()->findOrFail($waiting->id)->status);
+    }
+
+    /**
+     * The process as it stands now.
+     */
+    private function seen(string $processId): ProcessObservation
+    {
+        $process = Process::query()->withOutputEnd()->findOrFail($processId);
+
+        return $this->domain(ProcessReader::class)->observationOf($process);
     }
 
     /**

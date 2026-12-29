@@ -49,7 +49,7 @@ final class HealthAlertItemData extends JournalData
         $value = $measure->unit()->write($state->point->value);
         $valueOfTotal = $state->point->total->map(self::valueOf(?, $state))->getOrElse($value);
         $title = self::titleOf($state);
-        $cause = $state->cause()->map(static fn (HealthCauseData $cause): string => $cause->name);
+        $cause = $state->cause()->map(self::causeOf(?, $measure));
         $ignoreHref = $state->alert->map(HealthActionAddress::ignore(...));
 
         return new self(
@@ -62,6 +62,18 @@ final class HealthAlertItemData extends JournalData
             href: route('settings.health.show', $measure, absolute: false),
             ignoreHref: $ignoreHref,
         );
+    }
+
+    /**
+     * The name of the cause; for the memory also how much it takes, as several share it.
+     */
+    private static function causeOf(HealthCauseData $cause, HealthMeasure $measure): string
+    {
+        if ($measure->is(HealthMeasure::Memory)) {
+            return "{$cause->name} {$cause->value}";
+        }
+
+        return $cause->name;
     }
 
     /**

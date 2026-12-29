@@ -36,7 +36,7 @@ final readonly class SettleFreeAgent implements Job, ShouldQueue
         CommandBus $commands,
         Dispatcher $jobs,
     ): void {
-        $filters = AgentFilters::forActors($this->actorId)->listed()->undismissed();
+        $filters = AgentFilters::forActors($this->actorId)->listed()->undismissed()->takingNewTasks();
 
         if ($agents->findMany($filters, $free) === [] || $questions->isWaitingOn($this->actorId)) {
             return;

@@ -9,6 +9,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Presence\Contracts\PresenceReader;
+use App\Engine\Settings\Contracts\Settings;
 use Carbon\CarbonImmutable;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
@@ -16,6 +17,7 @@ use Domain\Projects\Contracts\WorkingProjectReader;
 use Domain\Tasks\Contracts\TaskStartGuard;
 use Domain\Tasks\Dto\TaskWaitLine;
 use Domain\Tasks\Dto\TaskWaitTarget;
+use Domain\Tasks\Enums\TaskComplexity;
 use Domain\Tasks\Enums\TaskHolding;
 use Domain\Tasks\Enums\TaskPlace;
 use Domain\Tasks\Enums\TaskStart;
@@ -44,6 +46,7 @@ final class TaskWaitingReader
         private readonly AgentsApi $agents,
         private readonly PresenceReader $presence,
         private readonly WorkingProjectReader $projects,
+        private readonly Settings $settings,
     ) {}
 
     /**
@@ -152,6 +155,7 @@ final class TaskWaitingReader
             $found->line,
             $found->address,
             new Some($wait->id),
+            $found->userStep,
         ));
     }
 
@@ -210,6 +214,8 @@ final class TaskWaitingReader
         $agentIds = $this->listedAgentIds($holderIds);
         $online = $this->listedAgentIds($this->presence->onlineActorIds());
         $projectIds = $this->projectIdsOf($online);
+        $refusing = $this->refusingAmong($agentIds);
+        $reaches = $this->reachesAmong($open, $online);
 
         foreach ($open as $task) {
             $isOfUser = $task->holder_actor_id->filter(static fn (string $id): bool => ! in_array($id, $agentIds, true));
@@ -218,7 +224,10 @@ final class TaskWaitingReader
                 continue;
             }
 
-            foreach ($this->reasonOf($task, $held, $projectIds, $online !== []) as $reason) {
+            $isRefused = $task->holder_actor_id->filter(self::isAmong(?, $refusing))->isDefined();
+            $isTooHard = self::isTooHard($task, $reaches);
+
+            foreach ($this->reasonOf($task, $held, $projectIds, $online !== [], $isRefused, $isTooHard) as $reason) {
                 $lines[$task->id] = [new TaskWaitLine($reason)];
             }
         }
@@ -233,21 +242,32 @@ final class TaskWaitingReader
      * @param  array<string, string>  $held
      * @param  array<string, true>  $projectIds  the projects with an agent online
      * @param  bool  $isAnyoneOnline
+     * @param  bool  $isRefused  whether the agent that has it takes no new tasks
+     * @param  bool  $isTooHard  whether no agent online has a model that reaches it
      * @return Option<string>
      */
-    private function reasonOf(Task $task, array $held, array $projectIds, bool $isAnyoneOnline): Option
-    {
+    private function reasonOf(
+        Task $task,
+        array $held,
+        array $projectIds,
+        bool $isAnyoneOnline,
+        bool $isRefused,
+        bool $isTooHard,
+    ): Option {
         $reason = match (true) {
             $task->holding === TaskHolding::Lost => new Some(__('tasks.holder.needed')),
             $task->start === TaskStart::ByChoice => new Some(__('tasks.waits.by_hand')),
             $task->place === TaskPlace::Unknown => new Some(__('tasks.project.none')),
-            default => Option::fromArraysValue($held, $task->id),
+            default => Option::fromArraysValue($held, $task->id)
+                ->orElse(Option::when($isRefused, __('tasks.waits.takes_no_new'))),
         };
 
         $isAnyoneThere = $task->project_id->map(static fn (string $id): bool => isset($projectIds[$id]))
             ->getOrElse($isAnyoneOnline);
 
-        return $reason->orElse(Option::when(! $isAnyoneThere, __('tasks.waits.no_agent')));
+        return $reason
+            ->orElse(Option::when(! $isAnyoneThere, __('tasks.waits.no_agent')))
+            ->orElse(Option::when($isTooHard, __('tasks.waits.stronger_model')));
     }
 
     /**
@@ -264,6 +284,98 @@ final class TaskWaitingReader
     }
 
     /**
+     * How hard a task each agent online that may take one nobody has reaches, with the project it works in; empty while
+     * no task is nobody's.
+     *
+     * @param  Collection<int, Task>  $open
+     * @param  list<string>  $online
+     * @return list<array{reach: int, projectId: Option<string>}>
+     */
+    private function reachesAmong(Collection $open, array $online): array
+    {
+        if ($online === [] || ! $open->contains(self::isFree(...))) {
+            return [];
+        }
+
+        $filters = AgentFilters::forActors($this->presence->onlineActorIds())
+            ->listed()
+            ->undismissed()
+            ->takingNewTasks()
+            ->withoutHandedWork()
+            ->limit(self::AGENTS_LIMIT);
+
+        $reaches = [];
+
+        $agents = $this->agents->findMany($filters);
+        $working = $this->projects->projectsOf($agents->pluck('actorId')->values()->all());
+
+        foreach ($agents as $agent) {
+            $reaches[] = [
+                'reach' => $agent->model->reach($this->settings),
+                'projectId' => Option::fromArraysValue($working, $agent->actorId),
+            ];
+        }
+
+        return $reaches;
+    }
+
+    /**
+     * Whether nobody has the task.
+     */
+    private static function isFree(Task $task): bool
+    {
+        return $task->holder_actor_id->isEmpty();
+    }
+
+    /**
+     * Whether the task is nobody's and harder than every model that could take it reaches.
+     *
+     * @param  Task  $task
+     * @param  list<array{reach: int, projectId: Option<string>}>  $reaches
+     * @return bool
+     */
+    private static function isTooHard(Task $task, array $reaches): bool
+    {
+        if (! self::isFree($task)) {
+            return false;
+        }
+
+        $complexity = $task->complexity->getOrElse(TaskComplexity::Normal->value);
+
+        return ! array_any($reaches, static fn (array $one): bool => $one['reach'] >= $complexity
+            && ($task->project_id->isEmpty() || $task->project_id->isSameAs($one['projectId'])));
+    }
+
+    /**
+     * Whether the actor is one of those.
+     *
+     * @param  string  $actorId
+     * @param  list<string>  $actorIds
+     * @return bool
+     */
+    private static function isAmong(string $actorId, array $actorIds): bool
+    {
+        return in_array($actorId, $actorIds, true);
+    }
+
+    /**
+     * Those of the agents that take no new tasks.
+     *
+     * @param  list<string>  $agentIds
+     * @return list<string>
+     */
+    private function refusingAmong(array $agentIds): array
+    {
+        if ($agentIds === []) {
+            return [];
+        }
+
+        $filters = AgentFilters::forActors($agentIds)->takingNoNewTasks()->limit(self::AGENTS_LIMIT);
+
+        return $this->agents->findMany($filters)->pluck('actorId')->values()->all();
+    }
+
+    /**
      * The projects the agents work in, by their ids.
      *
      * @param  list<string>  $actorIds
@@ -271,14 +383,6 @@ final class TaskWaitingReader
      */
     private function projectIdsOf(array $actorIds): array
     {
-        $projectIds = [];
-
-        foreach ($actorIds as $actorId) {
-            foreach ($this->projects->projectOf($actorId) as $projectId) {
-                $projectIds[$projectId] = true;
-            }
-        }
-
-        return $projectIds;
+        return array_fill_keys(array_values($this->projects->projectsOf($actorIds)), true);
     }
 }

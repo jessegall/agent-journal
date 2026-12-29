@@ -38,12 +38,14 @@ use App\Engine\Publishing\InternalAgentReader;
 use App\Engine\Publishing\Models\AgentPublication;
 use App\Engine\Records\Attributes\ReloadSignal;
 use App\Engine\Reflection\Reflector;
+use App\Engine\Search\Attributes\FoundAs;
 use App\Engine\Search\Attributes\Searchable;
 use App\Engine\Search\Contracts\SearchableRecord;
 use App\Engine\Search\SearchHit;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\SessionSettings;
 use App\Engine\Shell\Models\Process;
+use App\Enums\Icon;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
@@ -79,6 +81,7 @@ use Domain\Core\Agents\Events\AgentMoved;
 use Domain\Core\Agents\Events\AgentProcessesStopped;
 use Domain\Core\Agents\Events\AgentReturned;
 use Domain\Core\Agents\Events\AgentSwitched;
+use Domain\Core\Agents\Events\AgentTakesTasksAgain;
 use Domain\Core\Agents\Events\AgentUpdated;
 use Domain\Core\Agents\Events\NativeAgentSettingsTaken;
 use Domain\Core\Agents\Exceptions\AgentRefused;
@@ -128,6 +131,7 @@ use Override;
  * @property ClearableOption<int> $copy_bytes
  * @property ClearableOption<int> $used_compact_window
  * @property bool $is_choice_by_hand
+ * @property bool $takes_new_tasks
  * @property-read Account $account
  * @property-read \App\Engine\Actors\Models\Actor $actor
  * @property-read AgentAssignment|null $assignment
@@ -141,6 +145,7 @@ use Override;
  * @property-read Collection<int, DriverRun> $runs
  * @property-read int|null $runs_count
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> ableToWork()
  * @method static \App\Engine\Domains\ModelQuery<static> above(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> below(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
@@ -170,8 +175,11 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> retained()
  * @method static \App\Engine\Domains\ModelQuery<static> runningInRuns(list<string> $runIds)
+ * @method static \App\Engine\Domains\ModelQuery<static> spent()
  * @method static \App\Engine\Domains\ModelQuery<static> started()
  * @method static \App\Engine\Domains\ModelQuery<static> startedBy(string $parentId)
+ * @method static \App\Engine\Domains\ModelQuery<static> takingNewTasks()
+ * @method static \App\Engine\Domains\ModelQuery<static> takingNoNewTasks()
  * @method static \App\Engine\Domains\ModelQuery<static> underSubject(string $subject)
  * @method static \App\Engine\Domains\ModelQuery<static> undismissed()
  * @method static \App\Engine\Domains\ModelQuery<static> withActivity(list<string> $onlineActorIds, list<string> $containerDriverKeys)
@@ -193,6 +201,7 @@ use Override;
 #[Table('agents')]
 #[Searchable('name')]
 #[SequenceNumber('number')]
+#[FoundAs(Icon::Agents, 'agents.search.agent')]
 #[ReloadSignal(AgentEvent::class, PublicationEvent::class)]
 #[Mentionable(['agent', 'subagent'], [
     'number' => ColumnMatch::Number,
@@ -227,6 +236,7 @@ final class Agent extends RootModel implements
         'is_choice_by_hand' => false,
         'is_dismissed' => false,
         'is_kept' => false,
+        'takes_new_tasks' => true,
     ];
 
     /**
@@ -264,6 +274,7 @@ final class Agent extends RootModel implements
             'used_compact_window' => ClearableOption::class,
             'is_dismissed' => 'boolean',
             'is_kept' => 'boolean',
+            'takes_new_tasks' => 'boolean',
         ];
     }
 
@@ -399,6 +410,10 @@ final class Agent extends RootModel implements
         $this->save();
 
         $this->raise(new AgentUpdated($this->id, $this->actor_id, $this->number, $this->name));
+
+        if ($this->wasChanged('takes_new_tasks') && $this->takes_new_tasks) {
+            $this->raise(new AgentTakesTasksAgain($this->id, $this->actor_id, $this->number));
+        }
 
         if ($this->wasChanged('compact_window')) {
             $this->announceSizeBelow();
@@ -1022,6 +1037,16 @@ final class Agent extends RootModel implements
     {
         $this->assertStoppableBy($stopper);
 
+        return $this->pendingProcesses();
+    }
+
+    /**
+     * Its background processes that run or wait in the line, those that wait first.
+     *
+     * @return Collection<int, Process>
+     */
+    public function pendingProcesses(): Collection
+    {
         return Process::query()->pendingWithRunsOf($this->actor_id)->get();
     }
 
@@ -1314,6 +1339,31 @@ final class Agent extends RootModel implements
     }
 
     /**
+     * Limits the query to the agents that can still work: those still listed that were given no work, or whose work may
+     * go on.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ableToWork(Builder $query): void
+    {
+        $query->undismissed()->where(static fn (Builder $agents): Builder => $agents
+            ->where(static fn (Builder $free): Builder => $free->doesntHave('nativeOccurrence')->doesntHave('assignment'))
+            ->orWhere(static fn (Builder $busy): Builder => $busy->possiblyAtWork([])));
+    }
+
+    /**
+     * Limits the query to the agents that can work no more.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function spent(Builder $query): void
+    {
+        $query->whereNot(static fn (Builder $agents): Builder => $agents->ableToWork());
+    }
+
+    /**
      * Limits the query to the agents nobody chose a size to compact at for.
      *
      * @param  Builder<self>  $query
@@ -1344,6 +1394,28 @@ final class Agent extends RootModel implements
     protected function undismissed(Builder $query): void
     {
         $query->where('is_dismissed', false);
+    }
+
+    /**
+     * Limits the query to the agents that take new tasks.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function takingNewTasks(Builder $query): void
+    {
+        $query->where('takes_new_tasks', true);
+    }
+
+    /**
+     * Limits the query to the agents that take no new tasks.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function takingNoNewTasks(Builder $query): void
+    {
+        $query->where('takes_new_tasks', false);
     }
 
     /**

@@ -82,6 +82,7 @@ readonly updatedAt: string,
 };
 export type SecretShowPage = {
 reader: RecordReaderData,
+title: string,
 results: ListResultsData,
 frame: ListFrameData,
 landing: ListLandingData | null,

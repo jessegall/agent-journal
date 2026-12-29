@@ -1,0 +1,49 @@
+<?php
+
+declare(strict_types=1);
+
+return [
+    // ----------[ Screens ]----------
+
+    'screens.left_out' => 'Artifact :artifact version :version does not show all you wrote. :lines',
+    'screens.line' => ':screen: :line',
+    'screens.more' => 'And :count more.',
+    'screens.not_shown' => 'Not shown, :reason.',
+
+    // ----------[ Left Out ]----------
+
+    'left_out.address' => ':what is not loaded. Nothing comes from outside.',
+    'left_out.attribute' => ':what on :where is not shown.',
+    'left_out.field_type' => 'A field of type :what is not shown.',
+    'left_out.from_outside' => ':what is not shown. Nothing comes from outside.',
+    'left_out.part_content' => 'What stands inside a journal-part is not shown.',
+    'left_out.part_depth' => 'Part :what is not shown: parts go five deep.',
+    'left_out.part_missing' => 'Part :what is not in this version.',
+    'left_out.picture' => 'img is not shown yet. Draw in SVG.',
+    'left_out.script' => ':what is not shown. A screen runs no script.',
+    'left_out.shape_function' => ':what with :where() is not shown. Name the shape on the element.',
+    'left_out.shape_in_sheet' => ':what is not shown in a style. Set it on the shape.',
+    'left_out.style_address' => 'A url() in a style is not loaded.',
+    'left_out.style_function' => ':what() in a style is not shown.',
+    'left_out.style_property' => ':what in a style is not shown.',
+    'left_out.style_unreadable' => 'Some CSS could not be read.',
+    'left_out.unlisted' => ':what is not shown.',
+    'left_out.use_address' => 'A use names only a symbol of this screen, such as #icon.',
+    'left_out.use_href' => 'xlink:href is not shown. Use href.',
+    'left_out.use_symbol' => 'A use names only a symbol of this screen, such as #icon.',
+
+    // ----------[ Reason ]----------
+
+    'reason.control_character' => 'it holds control characters',
+    'reason.draws_itself' => 'something in it draws itself',
+    'reason.file_too_large' => 'it is larger than 5 MB',
+    'reason.not_checked' => 'it could not be checked',
+    'reason.not_made' => 'it could not be made',
+    'reason.not_utf8' => 'it is not UTF-8',
+    'reason.page_too_large' => 'its size is over 20,000 pixels',
+    'reason.reads_differently' => 'a browser would read it differently',
+    'reason.stopped' => 'its writer did not finish within ten seconds or ran out of memory',
+    'reason.too_deep' => 'elements stand too deep',
+    'reason.too_much_drawn' => 'it draws too much',
+    'reason.took_too_long' => 'it took too long',
+];

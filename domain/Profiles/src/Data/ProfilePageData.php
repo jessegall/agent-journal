@@ -7,6 +7,7 @@ namespace Domain\Profiles\Data;
 use App\Engine\Data\JournalData;
 use App\Engine\Options\Option;
 use App\Http\Data\PageActionData;
+use App\Http\Data\ShippedStateData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -31,6 +32,7 @@ final class ProfilePageData extends JournalData
      * @param  Option<PageActionData>  $resetSkills  none unless the skills of a shipped profile were changed
      * @param  ProfileSkillsData  $skills
      * @param  list<ProfileChoiceData>  $placeholders  the words a brief can name
+     * @param  Option<ShippedStateData>  $shipped  none unless a shipped profile was changed
      */
     public function __construct(
         public readonly ProfileTopData $top,
@@ -49,5 +51,6 @@ final class ProfilePageData extends JournalData
         public readonly ProfileSkillsData $skills,
         #[DataCollectionOf(ProfileChoiceData::class)]
         public readonly array $placeholders,
+        public readonly Option $shipped,
     ) {}
 }

@@ -46,7 +46,7 @@ final class AgentReaderData extends RecordReaderData
             ->withMeta(__('agents.from_agent.with_meta', ['number' => $agent->number]))
             ->withBody(self::bodyOf($agent))
             ->withField(__('agents.reader.runs_on'), AgentFactWriter::lineOf($agent->asResource()))
-            ->withSettings(self::settingsOf($agent->asResource()));
+            ->withSettings([...self::settingsOf($agent->asResource()), ...self::tasksSwitchOf($agent)]);
 
         return self::withFiles($reader, $agent->findPublication())
             ->withSectionWhenSet(__('agents.reader.family'), self::familyLinesOf($agent))
@@ -136,6 +136,37 @@ final class AgentReaderData extends RecordReaderData
             self::settingOf(__('agents.reader_model'), $agent->id, 'model', $agent->model, $provider->models()->all()),
             self::settingOf(__('agents.reader_effort'), $agent->id, 'effort', $agent->effort, $provider->models()->efforts()),
         ];
+    }
+
+    /**
+     * The switch that says whether the agent takes new tasks; none for a native agent, which is never handed one.
+     *
+     * @param  Agent  $agent
+     * @return list<ReaderSettingData>
+     */
+    private static function tasksSwitchOf(Agent $agent): array
+    {
+        if ($agent->isNative()) {
+            return [];
+        }
+
+        $choices = [];
+
+        foreach ([true, false] as $isOn) {
+            $label = $isOn ? __('agents.reader.takes_tasks') : __('agents.reader.takes_no_tasks');
+
+            $action = PageActionData::ofCommand($label, UpdateAgentCommand::class, $agent->id, [
+                'takesNewTasks' => (int) $isOn,
+            ]);
+
+            $choices[] = ReaderChoiceData::ofAction($action, $isOn === $agent->takes_new_tasks);
+        }
+
+        return [ReaderSettingData::from([
+            'title' => __('agents.reader.takes_tasks'),
+            'choices' => $choices,
+            'isSwitch' => true,
+        ])];
     }
 
     /**

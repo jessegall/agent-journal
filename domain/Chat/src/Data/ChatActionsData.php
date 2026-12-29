@@ -202,7 +202,7 @@ final class ChatActionsData extends RecordActionsData
     /**
      * Archive for an active chat, Unarchive for one in the archive.
      */
-    private static function archivingOf(InboxContract $chat): PageActionData
+    public static function archivingOf(InboxContract $chat): PageActionData
     {
         if ($chat->isArchived) {
             return PageActionData::ofCommand(

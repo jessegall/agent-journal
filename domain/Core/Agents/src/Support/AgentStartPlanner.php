@@ -16,6 +16,7 @@ use Domain\Core\Agents\Contracts\AgentStartDriver;
 use Domain\Core\Agents\Data\NewAgentData;
 use App\Engine\Drivers\Dto\AgentChoice;
 use Domain\Core\Agents\Dto\AgentStartRequest;
+use Domain\Core\Agents\Dto\OnMachine;
 use Domain\Core\Agents\Dto\PreparedAgentStart;
 use Domain\Core\Agents\Exceptions\AgentRefused;
 use Domain\Core\Agents\Models\Agent;
@@ -34,7 +35,7 @@ final readonly class AgentStartPlanner
     ) {}
 
     /**
-     * The one start driver of the place; refused when the part of the journal that has it is off.
+     * The one start driver of the place; refused when no part of the journal that is on starts agents there.
      */
     public function driverFor(AgentPlace $place): AgentStartDriver
     {
@@ -45,7 +46,10 @@ final readonly class AgentStartPlanner
             throw new LogicException('Several start drivers accept the place '.$place::class.'.');
         }
 
-        return array_first($accepting) ?? throw AgentRefused::placeUnavailable();
+        return array_first($accepting) ?? throw match (true) {
+            $place instanceof OnMachine => AgentRefused::machinesUnavailable(),
+            default => AgentRefused::placeUnavailable(),
+        };
     }
 
     /**

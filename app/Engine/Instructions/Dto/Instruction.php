@@ -25,7 +25,7 @@ final class Instruction extends JournalDto
     /**
      * What a title of Markdown begins with.
      */
-    private const string TITLE = '# ';
+    public const string TITLE = '# ';
 
     /**
      * @param  string  $key

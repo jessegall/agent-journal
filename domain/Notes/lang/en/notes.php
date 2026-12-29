@@ -116,4 +116,8 @@ return [
     // ----------[ Title ]----------
 
     'title' => 'Notes',
+
+    // ----------[ Search ]----------
+
+    'search.note' => 'Note',
 ];

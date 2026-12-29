@@ -38,7 +38,7 @@ final class JournalSectionRegistryTest extends EngineTestCase
     }
 
     /**
-     * The keys of the levels of models, which the page of tasks shows for each driver.
+     * The keys of the level and the hardest task of each model, which the page of tasks shows for each driver.
      *
      * @return list<string>
      */
@@ -49,7 +49,10 @@ final class JournalSectionRegistryTest extends EngineTestCase
             array_values($this->app->make(AccountProviderRegistry::class)->all()),
         ));
 
-        return array_map(static fn (DriverModel $model): string => $model->levelSetting()->key, $models);
+        return [
+            ...array_map(static fn (DriverModel $model): string => $model->levelSetting()->key, $models),
+            ...array_map(static fn (DriverModel $model): string => $model->reachSetting()->key, $models),
+        ];
     }
 
     /**

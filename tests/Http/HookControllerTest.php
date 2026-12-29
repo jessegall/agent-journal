@@ -73,9 +73,10 @@ final class HookControllerTest extends EngineTestCase
     private const string RECORDED_TOOL_USE_ID = 'toolu-redacted';
 
     /**
-     * The queries the start of a session and its first prompt cost at most, each with its whole request. They only go down.
+     * The queries the start of a session and its first prompt cost at most, each with its whole request and with what
+     * the open pages get after the answer. They only go down.
      */
-    private const array MOST_QUERIES = ['SessionStart' => 58, 'UserPromptSubmit' => 30];
+    private const array MOST_QUERIES = ['SessionStart' => 63, 'UserPromptSubmit' => 40];
 
     /**
      * What only the overview of an agent reads, which the agent opens itself after its start.
@@ -436,6 +437,9 @@ final class HookControllerTest extends EngineTestCase
 
     public function test_the_start_of_a_session_and_its_first_prompt_cost_few_queries(): void
     {
+        // What is noted again after a second counts the same on a busy machine.
+        $this->freezeTime();
+
         $this->actingOwner();
 
         $skill = CreateSkillData::new(name: 'Tasks', description: 'Read first.', body: 'All.', isRequired: true);

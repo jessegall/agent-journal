@@ -18,15 +18,15 @@ use Domain\Profiles\Models\Profile;
 trait ShipsProfiles
 {
     /**
-     * Writes a profile the journal ships under the key trial, with the brief.
+     * Writes a profile the journal ships under the key, with the brief.
      */
-    private function ship(string $brief): Profile
+    private function ship(string $brief, string $key = 'trial'): Profile
     {
         $data = CreateProfileData::new(name: 'Trial', driver: new ClaudeAccountProvider(), model: 'sonnet', brief: $brief);
 
-        $this->dispatch(new WriteShippedProfileCommand('trial', $data));
+        $this->dispatch(new WriteShippedProfileCommand($key, $data));
 
-        return Profile::query()->withRemoved()->shippedAs('trial')->sole();
+        return Profile::query()->withRemoved()->shippedAs($key)->sole();
     }
 
     /**

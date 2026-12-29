@@ -26,6 +26,7 @@ final class SystemLogEntryPanelDataBuilding extends ValueBuilding
         'timesLabel',
         'firstLabel',
         'lastLabel',
+        'eachTimeLabel',
         'exceptionLabel',
         'fileLabel',
         'dataLabel',
@@ -78,6 +79,14 @@ final class SystemLogEntryPanelDataBuilding extends ValueBuilding
     public function lastLabel(string $lastLabel): self
     {
         return $this->with('lastLabel', $lastLabel);
+    }
+
+    /**
+     * The builder with the each time label set.
+     */
+    public function eachTimeLabel(string $eachTimeLabel): self
+    {
+        return $this->with('eachTimeLabel', $eachTimeLabel);
     }
 
     /**

@@ -48,6 +48,8 @@ return [
     'actions.go_offline_question' => 'Take :name offline? Running work stops.',
     'actions.gone_offline' => 'Agent offline',
     'actions.open' => 'Open agent',
+    'actions.take_no_tasks' => 'Take no new tasks',
+    'actions.take_tasks' => 'Take new tasks',
 
     // ----------[ Add Account Dialog ]----------
 
@@ -158,8 +160,9 @@ return [
     'mcp.tools.await_process.ended' => 'This process has ended already. Read what it printed with processes_read.',
     'mcp.tools.await_process.process.description' => 'The process number or id.',
     'mcp.tools.clean_up.agent.description' => 'The id of a subagent below you.',
-    'mcp.tools.clean_up.description' => 'Cleans up after a subagent below you that is done: its copy of the project with the branch goes, and it leaves the lists. Its chat and its tasks stay. While something keeps it, the answer names each reason.',
+    'mcp.tools.clean_up.description' => 'Cleans up after a subagent below you that is done: its copy of the project with the branch goes, and it leaves the lists. Its chat and its tasks stay. While something keeps it, the answer names each reason. A copy not checked lately goes once its machine checked it: do not call again.',
     'mcp.tools.clean_up.done' => 'Cleaned up after a subagent',
+    'mcp.tools.clean_up.stopped' => 'Cleaned up. It stopped what still ran:',
     'mcp.tools.clean_up.lost_files.description' => 'Loose files that may be lost, by the names a refusal gave. A patch of them is kept for 7 days. Commits that are not merged can never be given up here.',
     'mcp.tools.create.account.description' => 'The id of the account the agent runs on.',
     'mcp.tools.create.description' => 'Makes an existing actor an agent, with a name and the next agent number.',
@@ -190,9 +193,10 @@ return [
     'mcp.tools.stop_agent_processes.line' => 'Process :process · :name · :status',
     'mcp.tools.stop_agent_processes.none' => 'Nothing runs or waits in the line.',
     'mcp.tools.update.agent.description' => 'The id of the agent.',
-    'mcp.tools.update.description' => 'Changes an agent\'s name, or keeps a subagent once its work is over.',
+    'mcp.tools.update.description' => 'Changes an agent\'s name, keeps a finished subagent, or says whether it takes new tasks.',
     'mcp.tools.update.is_kept.description' => 'True keeps a subagent with its copy of the project once its work is over and merged; false lets the journal clean it up again.',
     'mcp.tools.update.name.description' => 'The agent\'s new name.',
+    'mcp.tools.update.takes_new_tasks.description' => 'False when the agent is told to take no more work: the journal hands it no tasks. True takes them again.',
 
     // ----------[ Messages ]----------
 
@@ -292,6 +296,8 @@ return [
     'reader.session_commands' => 'Commands: :names',
     'reader.session_used' => 'Last used :time',
     'reader.sessions' => 'Sessions',
+    'reader.takes_no_tasks' => 'Takes no new tasks',
+    'reader.takes_tasks' => 'Takes new tasks',
     'reader.start_fresh' => 'New session',
     'reader.start_fresh_confirm' => 'Start a new session on :driver? It forgets its current work. Chats and files stay.',
     'reader.version' => 'Version :number',
@@ -319,6 +325,7 @@ return [
     'refused.force_by_agent' => 'Only a user can force a clean-up.',
     'refused.invalid_parent' => 'This agent already belongs to a parent, or would be its own parent.',
     'refused.key_reused' => 'This key was used before for other work. Use a new key for new work.',
+    'refused.machines_unavailable' => 'This journal cannot start agents on connected machines.',
     'refused.message_to_dismissed' => 'This agent was dismissed.',
     'refused.observed_only' => ':name got its name and settings from the agent that started it. They cannot be changed here.',
     'refused.place_unavailable' => 'This agent cannot start there. Choose another place or account.',
@@ -459,4 +466,8 @@ return [
     'work_status.wait.agent' => 'Waiting for :name',
     'work_status.wait.process' => 'Waiting for a process',
     'work_status.wait.user' => 'Needs you',
+
+    // ----------[ Search ]----------
+
+    'search.agent' => 'Agent',
 ];

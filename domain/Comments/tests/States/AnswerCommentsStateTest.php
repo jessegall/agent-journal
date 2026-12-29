@@ -26,6 +26,7 @@ use Domain\Comments\Tests\Support\CommentsOnBookmark;
 use Domain\Core\Agents\Jobs\StartWithNotice;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Str;
 use Override;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
@@ -95,7 +96,7 @@ final class AnswerCommentsStateTest extends EngineTestCase
     public function test_an_answered_comment_holds_no_stop_when_its_talk_is_older_than_the_visible_comments(): void
     {
         $this->read();
-        $this->copyRecord('comments', $this->comment->id, 201);
+        $this->addReadComments(201);
 
         $lastNumber = (int) DB::table('comments')->max('number');
         DB::select("SELECT setval('comments_number_seq'::regclass, ?::bigint)", [$lastNumber]);
@@ -145,6 +146,22 @@ final class AnswerCommentsStateTest extends EngineTestCase
 
         $this->assertFalse($this->isRemindedAtStop());
         $this->assertSame([$this->agent->actorId()], $recipients->all());
+    }
+
+    /**
+     * Adds comments to the record that the agent read already, each a talk of its own.
+     */
+    #[WritesRecords('more comments than a test has time to make one by one, each read by the agent')]
+    private function addReadComments(int $count): void
+    {
+        $receipt = (array) DB::table('comment_receipts')->where('comment_id', $this->comment->id)->first();
+        $receipts = [];
+
+        foreach ($this->copyRecord('comments', $this->comment->id, $count) as $commentId) {
+            $receipts[] = [...$receipt, 'id' => strtolower((string) Str::ulid()), 'comment_id' => $commentId];
+        }
+
+        DB::table('comment_receipts')->insert($receipts);
     }
 
     /**

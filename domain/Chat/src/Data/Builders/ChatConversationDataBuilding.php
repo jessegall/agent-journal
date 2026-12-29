@@ -7,7 +7,9 @@ namespace Domain\Chat\Data\Builders;
 use App\Engine\Attributes\Generated;
 use App\Engine\Data\Exceptions\BuildIncomplete;
 use App\Engine\Data\ValueBuilding;
+use App\Engine\Options\Option;
 use App\Http\Data\DialogReferenceData;
+use App\Http\Data\PageActionData;
 use Domain\Chat\Data\ChatConversationData;
 
 /**
@@ -137,6 +139,17 @@ final class ChatConversationDataBuilding extends ValueBuilding
     public function mayWrite(bool $mayWrite): self
     {
         return $this->with('mayWrite', $mayWrite);
+    }
+
+    /**
+     * The builder with the unarchive set.
+     *
+     * @param  Option<PageActionData>|PageActionData  $unarchive
+     * @return self
+     */
+    public function unarchive(mixed $unarchive): self
+    {
+        return $this->with('unarchive', $unarchive);
     }
 
     /**

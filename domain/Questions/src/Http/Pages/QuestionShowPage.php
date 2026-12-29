@@ -23,8 +23,11 @@ use Domain\Questions\Http\Resolvers\QuestionAnswerResolver;
 use Domain\Questions\Models\Question;
 use Inertia\LiveProp;
 use Override;
+use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
+use Spatie\LaravelData\Lazy;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -43,6 +46,14 @@ final class QuestionShowPage extends QuestionsPageLayout
 
     #[RecordReader(QuestionRequest::class)]
     public LiveProp|RecordReaderData $reader;
+
+    /**
+     * The question's own name, for the browser's tab.
+     */
+    #[Computed]
+    public ClosureLazy|string $title {
+        get => Lazy::closure(fn (): string => $this->request->record()->title);
+    }
 
     /**
      * Why it was put and its answer, read again after each event of a question.

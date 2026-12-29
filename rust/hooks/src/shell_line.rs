@@ -133,8 +133,7 @@ pub fn answer_to(command: &str, learned: &LearnedShapes, running: Running<'_>) -
     let line = ShellLine::read(command, Dialect::Bash);
     let wrapping = Wrapping { token_types: &TOKEN_TYPES, fills_tokens: true, marks_line: running.is_unrestricted };
 
-    if wrapping.has_tokens(&line)
-        && (!running.takes_rewritten_lines || !wrapping.unfilled_tokens_of(&line).is_empty())
+    if wrapping.has_tokens(&line) && (!running.takes_rewritten_lines || !wrapping.unfilled_tokens_of(&line).is_empty())
     {
         return None;
     }

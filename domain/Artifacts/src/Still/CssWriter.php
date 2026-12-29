@@ -1,0 +1,161 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Artifacts\Still;
+
+/**
+ * Writes pieces of CSS anew, without a single `<` that is not followed by a space.
+ */
+final readonly class CssWriter
+{
+    /**
+     * @param  list<CssPiece>  $pieces
+     * @return string
+     */
+    public function write(array $pieces): string
+    {
+        $written = [];
+
+        foreach ($pieces as $at => $piece) {
+            $next = $pieces[$at + 1] ?? new CssPiece(CssType::Outside);
+
+            array_push($written, ...$this->piece($piece, $next));
+        }
+
+        return implode($written);
+    }
+
+    /**
+     * The name as it can be read again, with `<` and control characters as their numbers.
+     */
+    public function name(string $name): string
+    {
+        $written = [];
+
+        foreach (Utf8::characters($name) as $at => $character) {
+            $isDigitFirst = preg_match('/^[0-9]$/D', $character) === 1 && ($at === 0 || ($at === 1 && str_starts_with($name, '-')));
+
+            $written[] = match (true) {
+                $isDigitFirst, $character === '<', preg_match('/[\x00-\x1F\x7F]/', $character) === 1 => $this->numbered($character),
+                $name === '-' => '\\-',
+                strlen($character) > 1, preg_match('/[A-Za-z0-9_-]/', $character) === 1 => $character,
+                default => '\\'.$character,
+            };
+        }
+
+        return implode($written);
+    }
+
+    /**
+     * The text of the piece, or none for one that is never written.
+     *
+     * @param  CssPiece  $piece
+     * @param  CssPiece  $next
+     * @return list<string>
+     */
+    private function piece(CssPiece $piece, CssPiece $next): array
+    {
+        $isNeverWritten = in_array($piece->type, [CssType::BadText, CssType::BadUrl, CssType::Outside], true);
+
+        if ($isNeverWritten) {
+            return [];
+        }
+
+        return [match ($piece->type) {
+            CssType::Whitespace => ' ',
+            CssType::Comment => '/**/',
+            CssType::Ident => $this->name($piece->value),
+            CssType::Function => $this->name($piece->value).'('.$this->write($piece->inside).')',
+            CssType::AtKeyword => '@'.$this->name($piece->value),
+            CssType::Hash => '#'.$this->hashOf($piece),
+            CssType::Text => $this->text($piece->value),
+            CssType::Url => 'url('.$piece->value.')',
+            CssType::Number => $piece->value.$this->unit($piece),
+            CssType::Delim => $piece->value === '<' && $next->type !== CssType::Whitespace ? '< ' : $piece->value,
+            CssType::Colon => ':',
+            CssType::Semicolon => ';',
+            CssType::Comma => ',',
+            CssType::Paren => '('.$this->write($piece->inside).')',
+            CssType::Square => '['.$this->write($piece->inside).']',
+            CssType::Curly => '{'.$this->write($piece->inside).'}',
+            CssType::Close => $piece->value,
+        }];
+    }
+
+    /**
+     * What follows the `#`: a name on its own, or any run of name characters.
+     *
+     * @param  CssPiece  $piece
+     * @return string
+     */
+    private function hashOf(CssPiece $piece): string
+    {
+        if ($piece->isId) {
+            return $this->name($piece->value);
+        }
+
+        return $this->hashName($piece->value);
+    }
+
+    /**
+     * The value between quotes, with each sign that could end them written as its code.
+     */
+    private function text(string $value): string
+    {
+        $escaped = strtr($value, [
+            '\\' => '\\\\',
+            '"' => '\\"',
+            '<' => '\\3c ',
+            "\n" => '\\a ',
+            "\t" => '\\9 ',
+        ]);
+
+        return '"'.preg_replace_callback(
+            '/[\x00-\x1F\x7F]/',
+            fn (array $found): string => $this->numbered($found[0]),
+            $escaped,
+        ).'"';
+    }
+
+    /**
+     * @param  string  $name
+     * @return string
+     */
+    private function hashName(string $name): string
+    {
+        return (string) preg_replace_callback(
+            '/[^A-Za-z0-9_\-\x80-\xFF]/',
+            fn (array $found): string => $found[0] === '<' ? $this->numbered('<') : '\\'.$found[0],
+            $name,
+        );
+    }
+
+    /**
+     * @param  CssPiece  $number
+     * @return string
+     */
+    private function unit(CssPiece $number): string
+    {
+        if ($number->unit === '%' || strlen($number->unit) === 0) {
+            return $number->unit;
+        }
+
+        $readsAsPower = preg_match('/^[eE][+-]?\d/', $number->unit) === 1;
+
+        if ($readsAsPower) {
+            return $this->numbered($number->unit[0]).$this->name(substr($number->unit, 1));
+        }
+
+        return $this->name($number->unit);
+    }
+
+    /**
+     * @param  string  $character
+     * @return string
+     */
+    private function numbered(string $character): string
+    {
+        return '\\'.dechex(Utf8::number($character)).' ';
+    }
+}

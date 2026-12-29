@@ -21,6 +21,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\Attributes\ReloadSignal;
+use App\Engine\Search\Attributes\FoundAs;
 use App\Engine\Search\Attributes\Searchable;
 use App\Engine\Search\Contracts\PrivateRecord;
 use App\Engine\Search\Contracts\SearchableRecord;
@@ -165,6 +166,7 @@ use Override;
 #[SequenceNumber('number')]
 #[Table('integration_accounts')]
 #[ReloadSignal(IntegrationAccountEvent::class)]
+#[FoundAs(Icon::Connections, 'integrations.search.account')]
 #[Mentionable(['connection', 'integration'], ['number' => ColumnMatch::Number])]
 final class IntegrationAccount extends RootModel implements
     ActionableRecord,

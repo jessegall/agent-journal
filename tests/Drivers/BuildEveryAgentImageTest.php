@@ -9,13 +9,17 @@ use App\Drivers\Jobs\BuildEveryAgentImage;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Sessions\Models\DriverImage;
+use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Support\Facades;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
+use Tests\Support\RunsWhileDockerIsAway;
 
 #[TestSubject(BuildEveryAgentImage::class)]
 final class BuildEveryAgentImageTest extends EngineTestCase
 {
+    use RunsWhileDockerIsAway;
+
     public function test_the_job_builds_the_agent_image_of_every_provider(): void
     {
         $docker = new SeenDocker();
@@ -30,6 +34,19 @@ final class BuildEveryAgentImageTest extends EngineTestCase
         $this->assertCount(count($providers), $docker->builtImages);
         $this->assertCount(count($providers), DriverImage::query()->get());
 
+    }
+
+    public function test_the_job_waits_while_nothing_answers_at_docker_and_then_builds(): void
+    {
+        $this->app->instance(LockedFileSource::class, new SeenFileSource());
+
+        $waiting = $this->leftInLineBy(new BuildEveryAgentImage());
+        $docker = new SeenDocker();
+
+        $this->app->instance(DockerService::class, $docker);
+        $this->app->make(Dispatcher::class)->dispatchNow($waiting);
+
+        $this->assertCount(count($this->app->make(AccountProviderRegistry::class)->all()), $docker->builtImages);
     }
 
     public function test_the_job_outlasts_the_queue_workers_time_limit_and_starts_again_only_when_a_restart_cut_it_off(): void

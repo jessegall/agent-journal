@@ -558,6 +558,7 @@ return [
     // ----------[ Reader ]----------
 
     'reader.agents_allowed' => 'Agents on the server work in this folder on your machine',
+    'reader.backup_line' => ':test · :disk',
     'reader.backup_not_tested' => 'Not tested',
     'reader.backup_running' => 'Backing up',
     'reader.backup_tested' => 'Tested',
@@ -688,7 +689,6 @@ return [
     // ----------[ Source ]----------
 
     'source.git' => 'Git',
-    'source.journal' => 'Journal',
     'source.line' => ':type · :location',
     'source.local' => 'Your machine',
     'source.server' => 'Server',
@@ -869,4 +869,8 @@ return [
     'volume_fault.label.not_recorded' => 'No project uses it',
     'volume_fault.label.other_journal' => 'Made by another journal, or by an earlier install of this one',
     'volume_fault.label.other_labels' => 'Belongs to another project',
+
+    // ----------[ Search ]----------
+
+    'search.project' => 'Project',
 ];

@@ -103,7 +103,7 @@ return [
     'frontend.reader.not_kept_here' => 'Draft not saved',
     'frontend.reader.not_saved_yet' => 'Not saved yet',
     'frontend.reader.one_problem' => '1 problem',
-    'frontend.reader.problems.count' => ':count problems',
+    'frontend.reader.problems.count' => '{1} 1 problem|[2,*] :count problems',
     'frontend.reader.problems.line' => 'Line :line',
     'frontend.reader.saved' => 'Saved',
     'frontend.reader.script' => 'Script',
@@ -412,4 +412,8 @@ return [
     'versions_panel.current' => 'Current',
     'versions_panel.title' => 'Versions',
     'versions_panel.turn_back' => 'Restore',
+
+    // ----------[ Search ]----------
+
+    'search.script' => 'Script',
 ];

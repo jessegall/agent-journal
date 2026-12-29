@@ -11,7 +11,11 @@ use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Options\None;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
+use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Commands\AwaitProcess\AwaitProcessCommand;
+use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
+use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Core\Agents\Data\UpdateAgentData;
 use Domain\Core\Agents\Jobs\DeliverNotice;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Jobs\StartWithNotice;
@@ -55,6 +59,17 @@ final class NextTaskStateTest extends EngineTestCase
         $passed = $this->dispatch(new ListenHookCommand($agent->actorId(), $this->stopCall(true)));
 
         $this->assertSame(HookDecision::Deny, $refused->decision);
+        $this->assertNotSame(HookDecision::Deny, $passed->decision);
+    }
+
+    public function test_an_agent_that_takes_no_new_tasks_is_never_refused_its_stop(): void
+    {
+        $agent = $this->agentWithStartedTask();
+        $id = $this->domain(AgentsApi::class)->findMany(AgentFilters::forActors($agent->actorId()))->first()->id;
+        $this->dispatch(new UpdateAgentCommand($id, UpdateAgentData::new(takesNewTasks: false)));
+
+        $passed = $this->dispatch(new ListenHookCommand($agent->actorId(), $this->stopCall(false)));
+
         $this->assertNotSame(HookDecision::Deny, $passed->decision);
     }
 
@@ -367,7 +382,7 @@ final class NextTaskStateTest extends EngineTestCase
     }
 
     /**
-     * A task nobody has, outside every project.
+     * A task nobody has, outside every project, simple enough for every model.
      */
     private function freeTask(string $title, TaskPriority $priority = TaskPriority::Normal): TaskResource
     {
@@ -376,6 +391,7 @@ final class NextTaskStateTest extends EngineTestCase
             priority: $priority->value,
             holder: TaskReceivers::ANYONE,
             project: ProjectRecords::NO_PROJECT,
+            complexity: 1,
         );
 
         return $this->dispatch(new CreateTaskCommand($data));

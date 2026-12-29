@@ -34,6 +34,7 @@ const SETTING: PanelItemSettingData = {
 const VALUES: ReaderSettingData = {
     title: "Priority",
     mark: "priority",
+    isSwitch: false,
     choices: ["High", "Low"].map((label, index) => ({
         label,
         action: { label, href: `/set/${label}`, method: "post" } as PageActionData,

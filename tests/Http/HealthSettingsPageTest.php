@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Tests\Http;
 
 use App\Engine\Health\Commands\IgnoreHealthAlert\IgnoreHealthAlertCommand;
+use App\Engine\Health\Commands\RecordHealth\RecordHealthCommand;
 use App\Engine\Health\Data\HealthCauseData;
+use App\Engine\Health\Dto\HealthReading;
 use App\Engine\Health\Enums\HealthMeasure;
 use App\Engine\Health\Enums\HealthStatus;
 use App\Engine\Health\Events\HealthMeasureEvent;
@@ -30,7 +32,7 @@ final class HealthSettingsPageTest extends EngineTestCase
         $this->showAlert(HealthMeasure::Pages);
 
         $this->measure(HealthMeasure::Memory, 120);
-        $this->measure(HealthMeasure::Processor, 80);
+        $this->measure(HealthMeasure::Processor, 95);
         $this->measure(HealthMeasure::Queue, 3);
 
         $response = $this->get(route('settings.health'));
@@ -48,7 +50,7 @@ final class HealthSettingsPageTest extends EngineTestCase
             ->where('healthMeasures.groups.0.measures.1.name', HealthMeasure::Pages->label())
             ->where('healthMeasures.groups.0.measures.1.isLed', true)
             ->where('healthMeasures.groups.1.state', HealthStatus::Near->value)
-            ->where('healthMeasures.groups.1.measures.0.value', '80%')
+            ->where('healthMeasures.groups.1.measures.0.value', '95%')
             ->where('healthMeasures.groups.2.measures.0.value', '3')
             ->has('healthMeasures.groups.2.measures.0.points', 72)
             ->where('healthMeasures.groups.2.measures.0.points.71', 3)
@@ -59,6 +61,17 @@ final class HealthSettingsPageTest extends EngineTestCase
         $listeners = json_encode($response->viewData('page')['liveProps']['healthMeasures'], JSON_THROW_ON_ERROR);
 
         $this->assertStringContainsString('.'.LiveGroup::nameOf(HealthMeasureEvent::class), $listeners);
+    }
+
+    public function test_a_measure_that_allows_none_says_so_in_words(): void
+    {
+        $this->actingOwner();
+        $this->dispatch(new RecordHealthCommand([new HealthReading(HealthMeasure::SecondJournal, 0, 0)]));
+
+        $this->get(route('settings.health'))->assertInertia(static fn (AssertableInertia $page): AssertableInertia => $page
+            ->where('healthMeasures.groups.0.measures.0.value', 'None')
+            ->where('healthMeasures.groups.0.measures.0.limit', 'None allowed')
+            ->etc());
     }
 
     public function test_alerts_that_are_over_stay_in_the_list(): void

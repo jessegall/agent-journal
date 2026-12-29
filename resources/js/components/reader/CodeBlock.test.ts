@@ -78,14 +78,14 @@ describe("CodeBlock", () => {
         view.unmount();
     });
 
-    it("colours code in the language it names and offers the colour scheme", async () => {
+    it("colours code in the language it names and holds no control for its colours", async () => {
         const block = { ...BLOCK, code: "SELECT 1", language: "sql" };
         const view = mount(menuHosted(CodeBlock), { attachTo: document.body, props: { block } });
 
         await vi.waitFor(() => expect(view.find("code .tok-keyword").exists()).toBe(true));
 
         expect(view.find("code").text()).toBe("SELECT 1");
-        expect(view.find('[aria-label="Code colors"]').exists()).toBe(true);
+        expect(view.find('[aria-label="Code colors"]').exists()).toBe(false);
         view.unmount();
     });
 });

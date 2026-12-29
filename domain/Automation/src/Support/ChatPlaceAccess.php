@@ -6,8 +6,10 @@ namespace Domain\Automation\Support;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use App\Engine\Domains\Ids;
 use App\Engine\Records\Attributes\ForRecord;
 use Domain\Automation\Contracts\ListsPlaceWriters;
+use Domain\Automation\Contracts\ListsReadablePlaces;
 use Domain\Chat\ChatDomain;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
@@ -20,7 +22,7 @@ use Override;
  */
 #[ForRecord(Inbox::class)]
 #[RequiresOptionalDomain(ChatDomain::class)]
-final readonly class ChatPlaceAccess implements ListsPlaceWriters
+final readonly class ChatPlaceAccess implements ListsPlaceWriters, ListsReadablePlaces
 {
     public function __construct(private InboxesApi $inboxes) {}
 
@@ -31,6 +33,15 @@ final readonly class ChatPlaceAccess implements ListsPlaceWriters
     public function mayRead(Actor $actor, string $recordId): bool
     {
         return $this->inboxes->exists(InboxFilters::visibleTo($actor)->only($recordId));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function readableAmong(Actor $actor, array $recordIds): array
+    {
+        return $this->inboxes->findMany(InboxFilters::visibleTo($actor)->only($recordIds), new Ids());
     }
 
     /**

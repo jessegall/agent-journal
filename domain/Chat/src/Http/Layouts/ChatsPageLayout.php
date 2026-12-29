@@ -7,6 +7,7 @@ namespace Domain\Chat\Http\Layouts;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Data\PageComponentData;
 use App\Engine\Domains\Contracts\ListSource;
+use App\Engine\Domains\Counted;
 use App\Engine\Domains\FinishedPage;
 use App\Engine\Domains\Paginated;
 use App\Engine\Options\Option;
@@ -124,7 +125,7 @@ abstract class ChatsPageLayout extends ListPageLayout
         $favoriteIds = array_keys($this->favorites);
         $inboxes = InboxFilters::chatsVisibleTo($actor)->only($favoriteIds);
         $filters = $this->narrowed($inboxes);
-        $favoriteCount = $this->inboxes->findMany($filters, new Paginated(1))->total();
+        $favoriteCount = $this->inboxes->findMany($filters, new Counted())->sum();
 
         return [
             ListSectionData::of(ChatSection::Favorites, ChatSection::Favorites->label(), $favoriteCount),

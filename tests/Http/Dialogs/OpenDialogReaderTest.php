@@ -25,6 +25,7 @@ use App\Http\Middleware\OwnerGuard;
 use App\Http\Requests\DialogRequest;
 use App\Http\Screens\Attributes\Route;
 use Domain\Chat\Http\Dialogs\ChatUsersDialog;
+use Domain\Chat\Http\Dialogs\DockInChatDialog;
 use Domain\Chat\Http\Dialogs\MarkDialog;
 use Domain\Core\Agents\Http\Dialogs\AddAccountDialog;
 use Domain\Integrations\Http\Dialogs\ChangeReviewDialog;
@@ -86,6 +87,7 @@ final class OpenDialogReaderTest extends EngineTestCase
             MarkDialog::class,
             JoinTagDialog::class,
             ChatUsersDialog::class,
+            DockInChatDialog::class,
             RenameTagDialog::class,
             AddAccountDialog::class,
             ServiceSourceDialog::class,

@@ -8,12 +8,13 @@ use App\Engine\Domains\ById;
 use App\Engine\Domains\Contracts\ResourceApi;
 use App\Engine\Domains\Contracts\ResultFormat;
 use App\Engine\Domains\Paginated;
+use App\Engine\Drivers\CleanUp\Exceptions\CleanUpRefused;
 use App\Engine\Drivers\Contracts\Driver;
+use App\Engine\Drivers\Dto\AgentChoice;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use Domain\Core\Agents;
-use App\Engine\Drivers\Dto\AgentChoice;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\AgentStartFilters;
 use Domain\Core\Agents\AssignmentFilters;
@@ -120,6 +121,17 @@ interface AgentsApi extends ResourceApi
      * Holds work for the agent until its next hook, and starts a turn of it when it runs none.
      */
     public function startWith(AgentNotice $notice): void;
+
+    /**
+     * Cleans up after a child agent as the journal does, when these loose files may be lost.
+     *
+     * @param  string  $agentId
+     * @param  list<string>  $lostFiles
+     * @return void
+     *
+     * @throws CleanUpRefused while something keeps it
+     */
+    public function retire(string $agentId, array $lostFiles = []): void;
 
     /**
      * Takes back the held work of the source, such as that of a task another agent does now; nothing when the agent was

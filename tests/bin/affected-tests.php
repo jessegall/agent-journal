@@ -12,6 +12,7 @@ use Tests\Support\AffectedTests\ChangedSuites;
 use Tests\Support\AffectedTests\ConfigChange;
 use Tests\Support\AffectedTests\ListedTests;
 use Tests\Support\AffectedTests\PackageChange;
+use Tests\Support\AffectedTests\TraitFiles;
 use Tests\Support\AffectedTests\TypeChecks;
 
 /*
@@ -302,7 +303,9 @@ function checkTypes(array $files, array $environment, string $root): int
 
     $present = array_values(array_filter($files, static fn (string $file): bool => is_file("{$root}/{$file}")));
 
-    foreach (TypeChecks::commandsFor($present) as $subject => $command) {
+    $checked = [...$present, ...TraitFiles::usedBy($present, $root)];
+
+    foreach (TypeChecks::commandsFor($checked) as $subject => $command) {
         fwrite(STDOUT, "\nChecking {$subject}:\n");
 
         $exitCode = max($exitCode, (int) run($command, $environment, $root, false));

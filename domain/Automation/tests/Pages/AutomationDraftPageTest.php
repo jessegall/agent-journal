@@ -21,7 +21,7 @@ final class AutomationDraftPageTest extends EngineTestCase
     use MakesDrafts;
     use UsesAutomationTools;
 
-    public function test_the_drafts_stand_on_top_of_the_list_with_what_is_left_and_outside_the_count(): void
+    public function test_the_drafts_stand_on_top_of_the_list_with_what_is_left_and_in_the_count(): void
     {
         [, $home] = $this->workingHome();
 
@@ -33,7 +33,7 @@ final class AutomationDraftPageTest extends EngineTestCase
         $this->turnedOn($this->draftIn(self::chat($home), self::completeFields()));
 
         $this->get('/automations')->assertInertia(static fn (AssertableInertia $page) => $page
-            ->where('results.total', 1)
+            ->where('results.total', 2)
             ->has('results.items', 2)
             ->where('results.items.0.key', $draft->id)
             ->where('results.items.0.section', 'drafts')

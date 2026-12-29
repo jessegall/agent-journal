@@ -160,7 +160,7 @@
 		max_size 1GiB
 	}
 
-	@callback path /hooks/* /shell-segments/* /run-texts /projects/docker /secret-values/* /line-tokens/* /file-edits /agent/mcp/v1 /integrations/imports/credentials /git/github/* /git/server/* /up
+	@callback path /hooks/* /shell-segments/* /run-texts /projects/docker /line-tokens/* /file-edits /agent/mcp/v1 /integrations/imports/credentials /git/github/* /git/server/* /up
 	# When a hook came in, for the times of hooks: waiting for a free place in the app counts too.
 	request_header /hooks/* Journal-Came-At {time.now.unix_ms}
 

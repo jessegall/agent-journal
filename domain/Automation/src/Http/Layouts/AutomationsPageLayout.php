@@ -74,6 +74,11 @@ abstract class AutomationsPageLayout extends ListPageLayout
     private array $groups = [];
 
     /**
+     * @var list<ListPageItemData>
+     */
+    private array $readDrafts;
+
+    /**
      * {@inheritDoc}
      */
     #[Override]
@@ -212,21 +217,14 @@ abstract class AutomationsPageLayout extends ListPageLayout
     }
 
     /**
-     * The drafts, which no count or page of the automations holds; none while a search, a state or a maker narrows the
-     * list.
+     * The drafts, which no page of the automations holds; none while a search, a state or a maker narrows the list.
      *
      * @return list<ListPageItemData>
      */
     #[Override]
     final protected function itemsOnTop(): array
     {
-        $chosen = $this->chosenFilterValues();
-
-        if ($this->searchWords() !== '' || array_diff_key($chosen, ['chat' => true]) !== []) {
-            return [];
-        }
-
-        $items = $this->drafts->of($this->viewer->actor(), Option::fromArraysValue($chosen, 'chat'));
+        $items = $this->shownDrafts();
 
         if ($items !== []) {
             $label = __('automation.draft.group');
@@ -240,6 +238,15 @@ abstract class AutomationsPageLayout extends ListPageLayout
         }
 
         return $items;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    final protected function countedOnTop(): int
+    {
+        return count($this->shownDrafts());
     }
 
     /**
@@ -294,6 +301,26 @@ abstract class AutomationsPageLayout extends ListPageLayout
     }
 
     /**
+     * The drafts the search and the filters leave, read once.
+     *
+     * @return list<ListPageItemData>
+     */
+    private function shownDrafts(): array
+    {
+        if (isset($this->readDrafts)) {
+            return $this->readDrafts;
+        }
+
+        $chosen = $this->chosenFilterValues();
+
+        if (Option::fromValue($this->searchWords())->isDefined() || array_diff_key($chosen, ['chat' => true]) !== []) {
+            return $this->readDrafts = [];
+        }
+
+        return $this->readDrafts = $this->drafts->of($this->viewer->actor(), Option::fromArraysValue($chosen, 'chat'));
+    }
+
+    /**
      * The labels and references of the readable homes, shared by the results and filters.
      *
      * @return array<string, string>
@@ -334,7 +361,7 @@ abstract class AutomationsPageLayout extends ListPageLayout
         $checkType = TriggerType::Check->value;
 
         $targets = $this->visibleQuery()->where('trigger->type', $checkType)
-            ->selectRaw("trigger->>'target' as check_target")->distinct()->toBase()
+            ->select('trigger->target as check_target')->distinct()->toBase()
             ->pluck('check_target')->filter(is_string(?));
 
         $viewer = $this->viewer->actor();

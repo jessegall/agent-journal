@@ -120,7 +120,7 @@ final class OpenSecretControllerTest extends EngineTestCase
         return $segment->id;
     }
 
-    public function test_a_refused_agent_hears_what_it_can_do_and_a_wrapper_of_before_still_gets_the_value(): void
+    public function test_a_refused_agent_hears_what_it_can_do_and_gets_the_value_once_given_the_token(): void
     {
         $this->fakeSecrets();
         $this->withExceptionHandling();
@@ -142,10 +142,6 @@ final class OpenSecretControllerTest extends EngineTestCase
 
         Auth::logout();
 
-        $headers = ['Authorization' => 'Bearer '.self::TOKEN, 'Journal-Segment' => self::PROCESS_ID];
-
-        foreach (["/secret-values/{$secret->id}", "/secret-values/secret:{$secret->id}"] as $address) {
-            $this->assertSame(self::VALUE, $this->post($address, headers: $headers)->assertOk()->content());
-        }
+        $this->assertSame(self::VALUE, $this->open($secret->id)->assertOk()->content());
     }
 }

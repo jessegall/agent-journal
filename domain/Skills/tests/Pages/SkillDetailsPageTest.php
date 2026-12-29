@@ -58,4 +58,42 @@ final class SkillDetailsPageTest extends EngineTestCase
                 ->where('originals.0.part', Skill::TEXT_PART)
                 ->where('originals.0.hasNewVersion', false)));
     }
+
+    public function test_a_shipped_skill_shows_no_mark_while_it_stands_as_shipped(): void
+    {
+        $this->actingOwner();
+
+        $skill = $this->journalSkill();
+
+        $this->get(route('skills.show', $skill->id))->assertInertia(static fn (AssertableInertia $page) => $page
+            ->where('shipped', null)
+            ->missing('originals')
+            ->reloadOnly('originals', static fn (AssertableInertia $read) => $read->where('originals', [])));
+    }
+
+    public function test_a_changed_shipped_skill_offers_a_reset_and_a_new_version_can_be_taken_or_kept(): void
+    {
+        $this->actingOwner();
+
+        $skill = $this->journalSkill();
+
+        $this->rewrite($skill, 'Mine.');
+
+        $this->get(route('skills.show', $skill->id))->assertInertia(static fn (AssertableInertia $page) => $page
+            ->where('shipped.isNewVersion', false)
+            ->has('shipped.reset')
+            ->where('shipped.take', null));
+
+        $this->ship('Newer.', key: 'journal');
+
+        $this->get(route('skills.show', $skill->id))->assertInertia(static fn (AssertableInertia $page) => $page
+            ->where('shipped.isNewVersion', true)
+            ->where('shipped.reset', null)
+            ->has('shipped.take')
+            ->has('shipped.keep')
+            ->reloadOnly('originals', static fn (AssertableInertia $read) => $read
+                ->where('originals.0.hasNewVersion', true)
+                ->has('originals.0.take')
+                ->has('originals.0.keep')));
+    }
 }

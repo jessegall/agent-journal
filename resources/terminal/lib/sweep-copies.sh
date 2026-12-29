@@ -1,6 +1,6 @@
 # Looks at the copies of projects the journal made for its child agents on this machine, for the hourly check in
-# end-commands.sh. It sends what a copy holds that is in no other place, and removes one once the journal says so. It uses
-# copy-state.sh and copies-folder.sh.
+# end-commands.sh, and at those the journal names every minute. It sends what a copy holds that is in no other place, and
+# removes one once the journal says so. It uses copy-state.sh and copies-folder.sh.
 
 # The folder with the loose files of the copies that were removed.
 CHANGES_FOLDER="${HOME:-}/.local/share/journal/kept-changes"
@@ -11,20 +11,34 @@ NAME_LIMIT=20
 # alone.
 #   sweep_copies <origin>
 sweep_copies() {
-    local reply branch branches removal
+    local branches
     [ ! -d "$COPIES" ] || remove_empty_folders
     branches=",$(print_copy_branches)"
-    [ "$branches" = , ] || {
-        reply=$(request_journal "$1" "copies=${branches#,}")
-        printf '%s' "$reply" | jq -c '.copyRemovals // [] | .[]' 2> /dev/null | while IFS= read -r removal; do
-            branch=$(printf '%s' "$removal" | jq -r .branch)
-            is_named_copy "$branches" "$branch" && remove_copies_on "$1" "$branch" "$removal"
-        done
-        for branch in $(print_answer copiesToRead "$reply"); do
-            is_named_copy "$branches" "$branch" && send_copies_on "$1" "$branch"
-        done
-    }
+    [ "$branches" = , ] ||
+        handle_copies "$1" "$branches" "$(request_journal "$1" "copies=${branches#,}")"
     remove_old_changes "$CHANGES_FOLDER"
+}
+
+# Does the same for the copies somebody waits for, which the journal names in its answer to the round of every minute.
+# An answer that names none starts nothing.
+#   sweep_wanted_copies <origin> <answer of the journal>
+sweep_wanted_copies() {
+    case "$2" in
+        *'"copiesToRead":["'* | *'"copyRemovals":[{'*) handle_copies "$1" ",$(print_copy_branches)" "$2" ;;
+    esac
+}
+
+# Removes and looks at those of the copies that the answer names.
+#   handle_copies <origin> <branches on this machine> <answer of the journal>
+handle_copies() {
+    local branch removal
+    printf '%s' "$3" | jq -c '.copyRemovals // [] | .[]' 2> /dev/null | while IFS= read -r removal; do
+        branch=$(printf '%s' "$removal" | jq -r .branch)
+        is_named_copy "$2" "$branch" && remove_copies_on "$1" "$branch" "$removal"
+    done
+    for branch in $(print_answer copiesToRead "$3"); do
+        is_named_copy "$2" "$branch" && send_copies_on "$1" "$branch"
+    done
 }
 
 # Removes the folders that hold no copy, as after one that could not be made; the journal would take them for a copy. One

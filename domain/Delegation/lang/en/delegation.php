@@ -61,7 +61,6 @@ return [
     'refused.live_run' => 'Only an agent in a running turn can start a subagent. Dispatch from your turn.',
     'refused.tasks' => 'Tasks are turned off in this journal. Leave out task and say in work what is to be done.',
     'refused.terminal_away' => 'The journal cannot reach your terminal now, so no subagent can start in it. Try again in a minute.',
-    'refused.machines_unavailable' => 'This journal cannot start agents on connected machines.',
     'refused.machine_image' => 'Choose a machine or an image.',
     'refused.machine_needs_copy' => 'Use a separate copy on a connected machine.',
     'refused.writer_needs_tree' => 'A subagent that changes files cannot work in your folder. Leave out workspaceMode, or choose worktree.',

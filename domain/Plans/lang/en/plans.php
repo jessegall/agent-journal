@@ -198,6 +198,11 @@ return [
 
     // ----------[ Task Wait ]----------
 
+    'task_wait.approve' => 'Approve',
     'task_wait.line' => 'Waits for plan :number',
     'task_wait.over' => 'Plan :number ended',
+
+    // ----------[ Search ]----------
+
+    'search.plan' => 'Plan',
 ];

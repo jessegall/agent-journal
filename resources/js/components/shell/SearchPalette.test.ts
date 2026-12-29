@@ -27,7 +27,9 @@ const { useShellOverlays } = await import("@/composables/useShellOverlays");
 const { menuHosted } = await import("@shared/testing/pageActionHost");
 
 function hit(key: string, title: string, line: string | null = null): SearchResultData {
-    return { key, title, line, address: `/${key.replace(":", "/")}`, contextMenu: { mark: `record/${key}` } };
+    const address = `/${key.replace(":", "/")}`;
+
+    return { key, title, line, address, contextMenu: { mark: `record/${key}` }, icon: "todos", sort: null };
 }
 
 let mounted: VueWrapper | null = null;
@@ -162,5 +164,23 @@ describe("SearchPalette", () => {
         expect(dots?.getAttribute("aria-label")).toBe("More actions for #1 Fix the socket");
         expect(reload).toHaveBeenCalledTimes(1);
         expect(reload.mock.calls[0]?.[0]).toMatchObject({ data: { menuTarget: "record/note%3A1" } });
+    });
+
+    it("shows each record with the icon and the word of what it is, before its line", async () => {
+        open();
+        words.value = "socket";
+        results.value = [
+            { ...hit("task:1", "#1 Socket", "Open"), sort: "Task" },
+            { ...hit("note:2", "#2"), sort: "Note" },
+        ];
+        await nextTick();
+
+        const rows = Array.from(document.body.querySelectorAll('[role="option"]'));
+
+        expect(rows.map((row) => row.textContent?.replace(/\s+/g, " ").trim())).toEqual([
+            "#1 SocketTask · Open",
+            "#2Note",
+        ]);
+        expect(rows.every((row) => row.querySelector("[data-search-icon]") !== null)).toBe(true);
     });
 });

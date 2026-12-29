@@ -20,10 +20,12 @@ use App\Engine\Records\Attributes\ListedByOwner;
 use App\Engine\Records\Attributes\ReloadSignal;
 use App\Engine\Records\Concerns\TransfersToActor;
 use App\Engine\Records\Contracts\TransferableRecord;
+use App\Engine\Search\Attributes\FoundAs;
 use App\Engine\Search\Attributes\Searchable;
 use App\Engine\Search\Contracts\SearchableRecord;
 use App\Engine\Search\SearchHit;
 use App\Engine\Texts\MarkdownFileName;
+use App\Enums\Icon;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
@@ -109,6 +111,7 @@ use Override;
 #[SequenceNumber('number')]
 #[TakesComments(isOnText: true)]
 #[ReloadSignal(DocumentEvent::class)]
+#[FoundAs(Icon::Documents, 'documents.search.document')]
 #[Searchable('title', 'abstract', 'body')]
 #[TextColumns('title', 'body', 'abstract')]
 #[TakesTags('documents.index', 'documents.title', 'documents.landing.count')]

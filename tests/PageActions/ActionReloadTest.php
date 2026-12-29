@@ -36,6 +36,7 @@ final class ActionReloadTest extends PageTestCase
 {
     use DocksTasks;
     use MakesPageRecords;
+    use ShipsChangedRecords;
 
     /**
      * The most bytes one prop may take that comes back unchanged. One that is bigger has to be a live prop, which comes
@@ -97,6 +98,52 @@ final class ActionReloadTest extends PageTestCase
         $this->openWhole($shown);
 
         $before = $this->openWhole($shown);
+        $findings = $this->findingsOfActions($before, $shown, $address, $chatId);
+
+        self::$opened++;
+
+        $this->assertSame([], $findings);
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function changedShippedRecords(): array
+    {
+        return [
+            'a skill' => ['skills/{skill}'],
+            'a profile' => ['profiles/{profile}'],
+            'an instruction' => ['instructions/built-in/{piece}'],
+        ];
+    }
+
+    #[DataProvider('changedShippedRecords')]
+    public function test_an_action_on_a_changed_shipped_record_brings_back_what_it_changes(string $address): void
+    {
+        $this->openJournal($address);
+        $this->withExceptionHandling();
+        $this->keepSentValues();
+
+        $shown = $this->changedShippedAt($address);
+
+        $this->openWhole($shown);
+
+        $before = $this->openWhole($shown);
+
+        $this->assertSame([], $this->findingsOfActions($before, $shown, $address, null));
+    }
+
+    /**
+     * Presses each action of the page not pressed before, and gives what its response lacked.
+     *
+     * @param  array<string, mixed>  $before
+     * @param  string  $shown
+     * @param  string  $address
+     * @param  string|null  $chatId
+     * @return list<string>
+     */
+    private function findingsOfActions(array $before, string $shown, string $address, string|null $chatId): array
+    {
         $findings = [];
 
         foreach ([...self::writtenIn($before, $chatId), ...$this->actionsOf($before)] as $action) {
@@ -122,9 +169,7 @@ final class ActionReloadTest extends PageTestCase
             }
         }
 
-        self::$opened++;
-
-        $this->assertSame([], $findings);
+        return $findings;
     }
 
     /**
@@ -154,6 +199,7 @@ final class ActionReloadTest extends PageTestCase
     private function writingNames(): array
     {
         $access = $this->app->make(PageCommandAccess::class);
+
         $commands = array_filter(
             array_column($this->app->make(Journal::class)->commands()->all(), 'name'),
             $access->isForPages(...),
@@ -293,6 +339,7 @@ final class ActionReloadTest extends PageTestCase
         $findings = $this->findingsOf($action, $before);
 
         DB::statement('ROLLBACK TO SAVEPOINT pressed_action');
+
         Cache::flush();
 
         return $findings;
@@ -324,9 +371,11 @@ final class ActionReloadTest extends PageTestCase
         }
 
         $after = $this->openWhole($sent['url']);
+
         $shown = $isLeaving
             ? self::shownAfter($before, $sent)['props']
             : [...$before['props'], ...$sent['props']];
+
         $changed = self::differencesBetween($before['props'], $after['props']);
 
         $this->writeLine($action, $before, $after, $sent, $changed);

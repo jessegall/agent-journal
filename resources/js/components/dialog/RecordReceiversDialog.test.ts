@@ -22,6 +22,7 @@ vi.mock("@inertiajs/vue3", () => ({
 
 const { default: RecordReceiversDialog } = await import("./RecordReceiversDialog.vue");
 const { useDialog } = await import("@shared/useDialog");
+const { router } = await import("@inertiajs/vue3");
 
 const REFERENCE = { key: "core.share", recordId: "note:1", component: { path: "components/dialog/Receivers" } };
 
@@ -49,6 +50,8 @@ function content(given: Partial<RecordReceiversData> = {}): RecordReceiversData 
         submitLabel: null,
         clearLabel: "Stop sharing",
         keepLabel: null,
+        field: "receiver",
+        searchesServer: false,
         ...given,
     };
 }
@@ -123,6 +126,29 @@ it("finds an agent by its name or its chat, and says when nobody is found", asyn
     await nextTick();
 
     expect(find("[data-no-receivers]").textContent).toBe("No matches");
+});
+
+it("asks the server for the words and sends the choice under its field", async () => {
+    vi.useFakeTimers();
+    await open(content({ takesSeveral: false, submitLabel: "Dock in chat", field: "inbox", searchesServer: true }));
+    vi.mocked(router.reload).mockClear();
+    const search = find<HTMLInputElement>("[data-search-field] input");
+
+    search.value = "nobody";
+    search.dispatchEvent(new Event("input"));
+    await vi.runAllTimersAsync();
+
+    expect(vi.mocked(router.reload).mock.calls[0]?.[0]).toMatchObject({
+        only: ["dialog.groups"],
+        data: { words: "nobody" },
+    });
+    expect(shownReceivers()).toEqual(["project:1", "actor:1", "actor:2"]);
+
+    await press("[data-receiver='actor:2'] input");
+    await press("[data-hand-over]");
+
+    expect(posts.at(-1)?.values).toMatchObject({ inbox: "actor:2" });
+    vi.useRealTimers();
 });
 
 it("hands over to the one chosen, still shared with who had it unless that is taken off", async () => {

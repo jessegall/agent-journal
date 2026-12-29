@@ -26,6 +26,7 @@ final class HealthMeasureData extends JournalData
      * @param  bool  $isLed  whether it is part of the alert of the measure above it
      * @param  string  $value
      * @param  string  $limit
+     * @param  bool  $isNoneAllowed  whether the limit is that there is none
      * @param  Option<string>  $share  the part of the journal itself
      * @param  Option<string>  $since  an ISO 8601 time
      * @param  Option<string>  $ignoredUntil  an ISO 8601 time
@@ -42,6 +43,7 @@ final class HealthMeasureData extends JournalData
         public readonly bool $isLed,
         public readonly string $value,
         public readonly string $limit,
+        public readonly bool $isNoneAllowed,
         public readonly Option $share,
         public readonly Option $since,
         public readonly Option $ignoredUntil,
@@ -65,7 +67,12 @@ final class HealthMeasureData extends JournalData
         $measure = $state->measure();
         $unit = $measure->unit();
         $point = $state->point;
+        $isNoneAllowed = (float) $point->limit === 0.0;
+        $isNoneLeft = $isNoneAllowed && (float) $point->value === 0.0;
         $share = $point->journal_share->map(static fn (string|float $taken): string => $unit->write((float) $taken));
+
+        $value = $isNoneLeft ? __('core.engine.health.none') : $unit->write($point->value);
+        $limit = $isNoneAllowed ? __('core.engine.health.none_allowed') : $unit->write($point->limit);
 
         $ignored = $state->alert
             ->filter(static fn (HealthAlert $alert): bool => $alert->isIgnored())
@@ -76,8 +83,9 @@ final class HealthMeasureData extends JournalData
             name: $measure->label(),
             state: $state->state,
             isLed: $state->lead->isDefined(),
-            value: $unit->write($point->value),
-            limit: $unit->write($point->limit),
+            value: $value,
+            limit: $limit,
+            isNoneAllowed: $isNoneAllowed,
             share: $share,
             since: $state->since(),
             ignoredUntil: $ignored,

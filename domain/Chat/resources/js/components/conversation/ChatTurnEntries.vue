@@ -26,6 +26,8 @@ const props = defineProps<
             turns: ChatTurnsState;
             writing: ChatWritingState;
             isStartShowing: boolean;
+            startShown: ChatShowPage["agentStarts"];
+            isStartFading: boolean;
         }
 >();
 
@@ -169,6 +171,15 @@ function factsFor({ type }: ChatEntry) {
                 :time-line="null"
                 :is-first="false"
             />
+        </template>
+        <template v-if="startShown">
+            <div
+                class="mx-auto mb-9 w-full max-w-[460px] transition-opacity duration-[600ms]"
+                :class="isStartFading ? 'pointer-events-none opacity-0' : 'opacity-100'"
+                data-chat-start-show
+            >
+                <AgentStarts :starts="startShown" />
+            </div>
         </template>
         <Transition name="agent-starts" @before-leave="fadeWhereItStands">
             <template v-if="shownStarts && !isStartShowing">

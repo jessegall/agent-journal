@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Support;
 
+use App\Http\Contracts\KeepsPageApart;
 use App\Http\Middleware\LimitActionResponse;
 use App\Http\Middleware\LoadChildPage;
+use Illuminate\Http\Request;
+use Illuminate\Routing\Router;
 use Illuminate\Testing\TestResponse;
 use Inertia\Support\Header;
 use Symfony\Component\HttpFoundation\Response;
@@ -228,6 +231,19 @@ trait SwitchesPages
     }
 
     /**
+     * Whether the page at the address is kept a document of its own.
+     */
+    private function keepsApart(string $address): bool
+    {
+        $route = $this->app->make(Router::class)->getRoutes()->match(Request::create($address));
+
+        return array_any(
+            $route->gatherMiddleware(),
+            static fn (mixed $name): bool => is_string($name) && is_a($name, KeepsPageApart::class, true),
+        );
+    }
+
+    /**
      * Asserts that the page opened from the one shown is the same as the page opened whole.
      *
      * @param  array<string, mixed>  $shown
@@ -237,6 +253,16 @@ trait SwitchesPages
      */
     protected function assertSameFrom(array $shown, array $whole, string $address): array
     {
+        // A page with a version of its own is never put in place: the browser is told to load it whole.
+        if ($shown['version'] !== $whole['version']) {
+            $isApart = $this->keepsApart($shown['url']) || $this->keepsApart($address);
+
+            $this->assertTrue($isApart, "{$address} from {$shown['url']}: only a page kept apart has its own version.");
+            $this->switchTo($shown, $address)->assertStatus(Response::HTTP_CONFLICT);
+
+            return [];
+        }
+
         $sent = $this->switchTo($shown, $address)->assertOk()->json();
         $after = $this->withStaleReadAgain(self::shownAfter($shown, $sent), $sent);
 

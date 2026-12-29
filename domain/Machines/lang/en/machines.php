@@ -56,6 +56,10 @@ return [
 
     'key_refused' => 'Machine connection refused',
 
+    // ----------[ Keys Not Made ]----------
+
+    'keys_not_made' => 'Couldn’t make the keys · Try again',
+
     // ----------[ Line ]----------
 
     'line' => 'Machines connected to this journal',

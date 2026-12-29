@@ -28,6 +28,7 @@ final class TagShowPageTest extends EngineTestCase
         $latestId = Str::after($bookmarks[8], ':');
 
         $this->get("/tags/{$tag->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('title', 'stock')
             ->where('reader.title', 'stock')
             ->where('reader.facts.0', trans_choice('tags.landing.records', 9))
             ->has('groups', 1)

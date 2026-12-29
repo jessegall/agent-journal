@@ -8,16 +8,7 @@ import ChatTurnEntries from "./ChatTurnEntries.vue";
 let drawnAgain: string[] = [];
 
 const ChatTurn = defineComponent({
-    props: [
-        "turn",
-        "conversation",
-        "childStates",
-        "newestChildIds",
-        "arrivedIds",
-        "cardPlaces",
-        "waitingIds",
-        "held",
-    ],
+    props: ["turn", "conversation", "childStates", "newestChildIds", "arrivedIds", "cardPlaces", "waitingIds", "held"],
     updated() {
         drawnAgain.push(this.turn.entry.id);
     },
@@ -84,6 +75,8 @@ function draw() {
             turns,
             writing,
             isStartShowing: false,
+            startShown: null,
+            isStartFading: false,
         } as never,
         global: { stubs: { ChatTurn } },
     });

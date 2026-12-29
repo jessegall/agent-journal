@@ -40,7 +40,7 @@ final readonly class AccountCardsResolver implements PageResolver
     #[Override]
     public function resolve(): array
     {
-        $agentCounts = Agent::query()->listed()->countedByAccount()->pluck('agent_count', 'account_id');
+        $agentCounts = Agent::query()->listed()->ableToWork()->countedByAccount()->pluck('agent_count', 'account_id');
         $working = Agent::query()->listed()->working()->get()->groupBy('account_id');
         $cards = [];
 

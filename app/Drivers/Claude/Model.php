@@ -54,4 +54,16 @@ enum Model: string implements DriverModel
             self::Fable => 5,
         };
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    private function shippedReach(): int
+    {
+        return match ($this) {
+            self::Haiku => 2,
+            self::Sonnet => 4,
+            self::Opus, self::Fable => 5,
+        };
+    }
 }

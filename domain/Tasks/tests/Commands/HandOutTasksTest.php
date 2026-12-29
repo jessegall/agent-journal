@@ -24,7 +24,12 @@ use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Domain\Profiles\Commands\AddHiddenProfileAgent\AddHiddenProfileAgentCommand;
 use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\ProfilesDomain;
+use Domain\Projects\Commands\AddProjectFolderAgent\AddProjectFolderAgentCommand;
+use Domain\Projects\Models\Project;
+use Domain\Projects\Tests\Support\AllowsFolderAgents;
+use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\HandOutTasks\HandOutTasksCommand;
+use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Enums\TaskHolding;
 use Domain\Tasks\Enums\TaskPlace;
 use Domain\Tasks\Enums\TaskStatus;
@@ -36,14 +41,18 @@ use Domain\Tasks\Tests\Support\SeedsOnlineAgents;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 #[RequiresOptionalDomain(ProfilesDomain::class)]
 #[TestSubject(HandOutTasksCommand::class)]
 final class HandOutTasksTest extends EngineTestCase
 {
+    use AllowsFolderAgents;
+    use CountsDatabaseQueries;
     use RecordsNativeChildren;
     use SeedsOnlineAgents;
 
@@ -206,7 +215,11 @@ final class HandOutTasksTest extends EngineTestCase
 
         $this->handOut();
 
-        Queue::assertPushedTimes(HandOutNextTask::class, 2);
+        Queue::assertPushedTimes(HandOutNextTask::class, 1);
+        Queue::assertPushed(
+            HandOutNextTask::class,
+            static fn (HandOutNextTask $job): bool => count($job->chained) === 1,
+        );
     }
 
     public function test_an_agent_that_never_ran_comes_before_one_that_did(): void
@@ -287,6 +300,135 @@ final class HandOutTasksTest extends EngineTestCase
 
         $this->assertSame(3, $this->startedCount());
         Queue::assertPushed(StartWithNotice::class, 3);
+    }
+
+    public function test_an_agent_that_takes_no_new_tasks_gets_none_until_it_takes_them_again(): void
+    {
+        $this->holdHandOuts();
+        $this->actor();
+        $agent = $this->onlineAgent();
+        $this->switchNewTasks($agent, false);
+        $own = $this->taskFor($agent);
+        $free = $this->unassignedTask();
+
+        $this->handOut();
+
+        $this->assertSame(TaskStatus::Open, $this->taskNow($own->id)->status);
+        $this->assertTrue($this->taskNow($free->id)->holder_actor_id->isEmpty());
+        $this->assertSame([__('tasks.waits.takes_no_new')], array_column($this->taskNow($own->id)->waitLines(), 'text'));
+
+        $this->switchNewTasks($agent, true);
+        $this->handOut();
+
+        $this->assertSame(TaskStatus::Started, $this->taskNow($own->id)->status);
+    }
+
+    public function test_a_hard_task_waits_for_a_model_that_reaches_it(): void
+    {
+        $this->holdHandOuts();
+        $this->actor();
+        $this->onlineAgent('gpt-6-luna');
+        $hard = $this->unassignedTask(complexity: 5);
+
+        $this->handOut();
+
+        $this->assertSame(TaskStatus::Open, $this->taskNow($hard->id)->status);
+        $this->assertSame([__('tasks.waits.stronger_model')], array_column($this->taskNow($hard->id)->waitLines(), 'text'));
+
+        $strong = $this->onlineAgent('gpt-6.3-astra');
+        $this->handOut();
+
+        $this->assertTrue($this->taskNow($hard->id)->isHeldBy($strong));
+    }
+
+    #[TestWith([1, 'gpt-6-luna'])]
+    #[TestWith([null, 'gpt-6.1-terra'])]
+    #[TestWith([5, 'gpt-6.3-astra'])]
+    public function test_of_the_free_agents_the_model_of_the_least_reach_that_still_does_it_gets_a_task(
+        int|null $complexity,
+        string $model,
+    ): void {
+        $this->holdHandOuts();
+        $this->actor();
+        $agents = [];
+
+        foreach (['gpt-6.3-astra', 'gpt-6.1-terra', 'gpt-6-luna'] as $name) {
+            $agents[$name] = $this->onlineAgent($name);
+        }
+
+        $task = $this->unassignedTask(complexity: $complexity);
+
+        $this->handOut();
+
+        $this->assertTrue($this->taskNow($task->id)->isHeldBy($agents[$model]));
+    }
+
+    public function test_a_round_asks_no_more_with_twenty_agents_free_than_with_two(): void
+    {
+        $this->holdHandOuts();
+        $this->actor();
+        $this->onlineAgent();
+        $this->onlineAgent();
+        $this->unassignedTask();
+        Queue::fake([HandOutTasks::class, HandOutNextTask::class]);
+        $few = $this->questionsOfRound();
+
+        foreach (range(1, 18) as $number) {
+            $this->onlineAgent();
+        }
+
+        $this->assertSame($few, $this->questionsOfRound());
+    }
+
+    public function test_a_round_of_a_project_asks_no_more_with_twenty_agents_free_than_with_two(): void
+    {
+        $this->holdHandOuts();
+        $project = $this->projectWithFolderAgents($this->actor());
+        $first = $this->agentIn($project);
+        $this->agentIn($project);
+        $this->taskIn($project, $first);
+        Queue::fake([HandOutTasks::class, HandOutNextTask::class]);
+        $projectId = new Some($project->id);
+        $few = $this->questionsOfRound($projectId);
+
+        foreach (range(1, 18) as $number) {
+            $this->agentIn($project);
+        }
+
+        $this->assertSame($few, $this->questionsOfRound($projectId));
+        Queue::assertPushed(HandOutNextTask::class);
+    }
+
+    /**
+     * An agent that is online and works in the project.
+     */
+    private function agentIn(Project $project): Actor
+    {
+        $agent = $this->onlineAgent();
+
+        $this->asActor($agent, fn () => $this->dispatch(new AddProjectFolderAgentCommand($project->id)));
+
+        return $agent;
+    }
+
+    /**
+     * An open task of the project for the holder.
+     */
+    private function taskIn(Project $project, Actor $holder): void
+    {
+        $data = CreateTaskData::new(title: 'Fix the pipe', holder: $holder->actorId(), project: $project->id);
+
+        $this->dispatch(new CreateTaskCommand($data));
+    }
+
+    /**
+     * How many questions of the database one hand-out round takes.
+     */
+    private function questionsOfRound(Option $projectId = new None()): int
+    {
+        $this->handOut($projectId);
+
+        return count($this->questionsOf(fn () => $this->handOut($projectId)));
     }
 
     /**

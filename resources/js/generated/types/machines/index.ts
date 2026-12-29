@@ -10,6 +10,12 @@ export type ConnectMachineData = {
 readonly name: string,
 readonly keyDigest: string,
 };
+export type MachineKeysResource = {
+readonly id: string,
+readonly journalKeyDigest: string,
+readonly createdAt: string,
+readonly updatedAt: string,
+};
 export type MachineListFilter = 'all' | 'online';
 export type MachineReport = {
 readonly machine: undefined,
@@ -79,8 +85,32 @@ panel: PagePanelData,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
+export type MadeMachineKeys = {
+readonly journalKeyReference: string,
+readonly journalKeyDigest: string,
+readonly orderKeyReference: string,
+readonly orderKey: string,
+};
+export type ProgramChoiceData = {
+readonly machine: string,
+readonly meeting: string,
+readonly version: string,
+readonly list: string,
+readonly signed_at: number,
+};
 export type RenameMachineData = {
 readonly name: string,
+};
+export type SignedRequest = 'yes' | 'program';
+export type SignedText = {
+readonly text: string,
+readonly signature: string,
+};
+export type YesData = {
+readonly machine: string,
+readonly meeting: string,
+readonly key: string,
+readonly signed_at: number,
 };
 export const changeMachineLimitLimits = {
     "agentsAtOnce": 100

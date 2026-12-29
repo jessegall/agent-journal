@@ -13,7 +13,6 @@ use App\Http\Middleware\ActAsDriverRun;
 use Domain\Terminals\Dto\WaiterAbilities;
 use Domain\Terminals\Dto\WaiterReply;
 use Domain\Terminals\Enums\WaiterHeader;
-use Domain\Terminals\Http\Requests\TakeTerminalProcessWorkLegacyRequest;
 use Domain\Terminals\Http\Requests\TerminalProcessesRequest;
 use Domain\Terminals\Support\DriverLineTaker;
 use Domain\Terminals\Support\LocalAgentQueue;
@@ -47,16 +46,6 @@ final readonly class TakeTerminalProcessWorkController
      * The changes due for the run's waiter, or no content while nothing waits.
      */
     public function __invoke(TerminalProcessesRequest $request): Response|JsonResponse
-    {
-        return $this->takeWork($request);
-    }
-
-    /**
-     * The process work requested by an older terminal bundle.
-     *
-     * @deprecated New terminal bundles use the renamed route.
-     */
-    public function legacy(TakeTerminalProcessWorkLegacyRequest $request): Response|JsonResponse
     {
         return $this->takeWork($request);
     }

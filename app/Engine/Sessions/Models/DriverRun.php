@@ -1906,7 +1906,7 @@ final class DriverRun extends RootModel implements ApiRecordProvider
     }
 
     /**
-     * Adds to each run when its newest hook call came, as newest_call_at.
+     * Adds to each run when its newest hook call came and which number it has, as newest_call_at and newest_call_number.
      *
      * @param  Builder<self>  $query
      */
@@ -1919,7 +1919,13 @@ final class DriverRun extends RootModel implements ApiRecordProvider
                 ->whereColumn('driver_run_hook_calls.driver_run_id', 'driver_runs.id')
                 ->orderByDesc('driver_run_hook_calls.number')
                 ->limit(1),
-        ])->withCasts(['newest_call_at' => 'datetime']);
+            'newest_call_number' => static fn (Query\Builder $calls): Query\Builder => $calls->from('driver_run_hook_calls')
+                ->selectRaw('max(driver_run_hook_calls.number)')
+                ->whereColumn('driver_run_hook_calls.driver_run_id', 'driver_runs.id'),
+        ])->withCasts([
+            'newest_call_at' => 'datetime',
+            'newest_call_number' => 'integer',
+        ]);
     }
 
     /**

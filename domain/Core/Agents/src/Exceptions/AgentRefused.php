@@ -147,6 +147,14 @@ final class AgentRefused extends DomainRefusal
     }
 
     /**
+     * Refuses a start on a named machine while no enabled part of the journal has machines.
+     */
+    public static function machinesUnavailable(): self
+    {
+        return new self('agent.machines_unavailable', __('agents.refused.machines_unavailable'));
+    }
+
+    /**
      * Refuses a start in a place that cannot take the agent, or that no enabled part of the journal has.
      */
     public static function placeUnavailable(): self

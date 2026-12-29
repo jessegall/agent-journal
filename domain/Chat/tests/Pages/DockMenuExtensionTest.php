@@ -6,25 +6,25 @@ namespace Domain\Chat\Tests\Pages;
 
 use App\Engine\Records\RecordReference;
 use App\Engine\Shell\Models\Process;
-use App\Http\Actions\ReaderActionAddress;
-use App\Http\Data\CreationFormData;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Menus\ContextMenuRegistry;
 use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\MenuRequest;
 use App\Http\Menus\RecordMenu;
-use Domain\Chat\Commands\CreateDockItem\CreateDockItemCommand;
+use Domain\Chat\Http\Dialogs\DockInChatDialog;
 use Domain\Chat\Http\Menus\DockMenuExtension;
 use Domain\Chat\Tests\Support\SeedsDockItems;
 use Domain\Core\Inboxes\Commands\ChangeInboxAccess\ChangeInboxAccessCommand;
 use Domain\Core\Inboxes\Enums\InboxAccess;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(DockMenuExtension::class)]
 final class DockMenuExtensionTest extends EngineTestCase
 {
+    use CountsDatabaseQueries;
     use SeedsDockItems;
     use SeedsInbox;
 
@@ -33,60 +33,77 @@ final class DockMenuExtensionTest extends EngineTestCase
         $processId = $this->commandIn($this->workingChat(), 'toolu_1');
         $record = RecordReference::to(Process::class, $processId)->toText();
 
-        $this->assertSame([], $this->dockFormsOf($this->menuOf($record)));
+        $this->assertSame([], $this->dockItemsOf($this->menuOf($record), $record));
     }
 
-    public function test_the_form_offers_only_the_chats_the_viewer_writes_in(): void
+    public function test_the_item_opens_the_dialog_of_the_record_and_carries_no_chat(): void
     {
-        $writable = $this->dockChat();
-        $viewer = $this->current()->actor();
+        $this->dockChat();
+        $record = $this->bookmarkRecord();
+
+        $menu = $this->menuOf($record);
+        $items = $this->dockItemsOf($menu, $record);
+
+        $this->assertCount(1, $items);
+        $this->assertNull($items[0]['disabledReason']);
+        $this->assertSame([], $menu->forms);
+    }
+
+    public function test_a_viewer_who_only_reads_has_it_greyed_out(): void
+    {
+        $viewer = $this->actor();
         $reading = $this->inboxWith($viewer, $this->newActor())->id;
 
         $this->dispatch(new ChangeInboxAccessCommand($reading, $viewer->actorId(), InboxAccess::Read));
 
-        $forms = $this->dockFormsOf($this->menuOf($this->bookmarkRecord()));
-
-        $this->assertCount(1, $forms);
-        $offered = array_map(static fn ($chat): string => $chat->value, $forms[0]->fields[0]->options);
-
-        $this->assertSame([$writable], $offered);
-    }
-
-    public function test_the_form_docks_the_record_in_the_chosen_chat_and_names_it(): void
-    {
-        $chatId = $this->dockChat();
         $record = $this->bookmarkRecord();
-        $url = ReaderActionAddress::withoutRecord(CreateDockItemCommand::class, ['record' => $record]);
-        $notice = __('chat.dock_item.created_notice', ['chat' => 'Talk']);
+        $items = $this->dockItemsOf($this->menuOf($record), $record);
 
-        $this->from('/tasks')
-            ->post($url, ['inbox' => $chatId])
-            ->assertRedirect('/tasks')
-            ->assertInertiaFlash('notice', $notice);
+        $this->assertSame(__('chat.dock_form.no_chats'), $items[0]['disabledReason']);
+    }
 
-        $this->assertDatabaseHas('chat_dock_items', [
-            'inbox_id' => $chatId,
-            'record' => $record,
-        ]);
+    public function test_the_menu_is_as_large_and_as_costly_with_60_chats_as_with_1(): void
+    {
+        $this->dockChat();
+        $record = $this->bookmarkRecord();
+        [$oneQueries, $oneMenu] = $this->measuredMenuOf($record);
+
+        for ($number = 2; $number <= 60; $number++) {
+            $this->openInbox("Chat {$number}", [$this->current()->actor()]);
+        }
+
+        [$manyQueries, $manyMenu] = $this->measuredMenuOf($record);
+
+        $this->assertSame($oneQueries, $manyQueries);
+        $this->assertSame(strlen($oneMenu), strlen($manyMenu));
     }
 
     /**
-     * The dock forms of the menu.
+     * How many queries of inboxes opening the menu sends, and the menu as it is sent.
      *
-     * @param  MenuData  $menu
-     * @return list<CreationFormData>
+     * @return array{int, string}
      */
-    private function dockFormsOf(MenuData $menu): array
+    private function measuredMenuOf(string $record): array
     {
-        return array_values(array_filter($menu->forms, self::isDockForm(...)));
+        $menu = null;
+        $queries = $this->queriesOn('inboxes', function () use ($record, &$menu): void {
+            $menu = $this->menuOf($record);
+        });
+
+        return [count($queries), json_encode($menu?->toArray(), JSON_THROW_ON_ERROR)];
     }
 
     /**
-     * Whether the form is the dock's.
+     * The menu's items that open the dialog for the record.
+     *
+     * @return list<array<string, mixed>>
      */
-    private static function isDockForm(CreationFormData $form): bool
+    private function dockItemsOf(MenuData $menu, string $record): array
     {
-        return $form->dialog->key === DialogReferenceData::to(CreateDockItemCommand::class)->key;
+        $key = DialogReferenceData::forRecord(DockInChatDialog::class, $record)->key;
+        $items = array_merge([], ...array_column($menu->toArray()['groups'], 'items'));
+
+        return array_values(array_filter($items, static fn (array $item): bool => $item['key'] === $key));
     }
 
     /**

@@ -127,6 +127,14 @@ interface DriverRunContract extends ApiRecord
     public Option $executionHost { get; }
 
     /**
+     * The number of its newest hook call, which only goes up; none before the first one, or when its activity was not
+     * selected.
+     *
+     * @var Option<int>
+     */
+    public Option $newestCallNumber { get; }
+
+    /**
      * Where it works: its own id, its actor and its subject.
      */
     public function origin(): RunOrigin;

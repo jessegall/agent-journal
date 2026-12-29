@@ -26,6 +26,7 @@ use Domain\Core\Agents\Data\StartFailureData;
 use Domain\Core\Agents\Data\StartProgressData;
 use Domain\Core\Agents\Enums\AgentStartStatus;
 use Domain\Core\Agents\Enums\StartCause;
+use Domain\Core\Agents\Enums\StartStepStatus;
 use Domain\Core\Agents\Resources\AgentStartResource;
 use Domain\Core\Agents\Resources\TurnDeliveryResource;
 use Domain\Core\Agents\TurnDeliveryFilters;
@@ -92,8 +93,14 @@ final readonly class AgentStartsDataResolver implements PageResolver
         $title = self::titleOf($first, $name, $known->count(), $failed->count());
         $description = self::descriptionOf($known, $name);
 
+        $readyTitle = Option::when(
+            $known->count() === 1 && $failed->isEmpty(),
+            static fn (): string => __('agents.starts.title.ready', ['name' => $name]),
+        );
+
         $banner = AgentStartsData::from([
             'title' => $title,
+            'readyTitle' => $readyTitle,
             'description' => $description,
             'starts' => $data->values()->all(),
         ]);
@@ -215,11 +222,22 @@ final readonly class AgentStartsDataResolver implements PageResolver
 
         $key = match (true) {
             $failed > 0 => 'failed',
-            $first->isReadingPrompt() => 'ready',
+            self::isDone($first) => 'ready',
             default => 'preparing',
         };
 
         return __("agents.starts.title.{$key}", ['name' => $name]);
+    }
+
+    /**
+     * Whether every step of the start is done.
+     */
+    private static function isDone(AgentStartResource $start): bool
+    {
+        return array_all(
+            $start->steps,
+            static fn (StartProgressData $progress): bool => $progress->status->is(StartStepStatus::Done),
+        );
     }
 
     /**

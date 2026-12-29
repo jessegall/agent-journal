@@ -11,6 +11,7 @@ use App\Engine\Reflection\Reflector;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\EditorTextData;
 use App\Http\Data\ReaderTitleExtensionData;
+use App\Http\Data\ShippedStateData;
 use App\Http\Data\TextWordsOfferData;
 use App\Http\Pages\PageObject;
 use App\Http\Screens\Attributes\ChildScreen;
@@ -50,6 +51,22 @@ abstract class EditorPageLayout extends PageObject implements Screen
             }
 
             return DataResolver::liveReadWithLateEvents($this->textOf(...), $this->textEvents(...));
+        }
+    }
+
+    /**
+     * The mark of a changed shipped text, with its view of the original; none for any other.
+     *
+     * @var LiveProp|ClosureLazy|Option<ShippedStateData>
+     */
+    #[Computed]
+    public LiveProp|ClosureLazy|Option $shipped {
+        get {
+            if (! $this->canBeShipped() || $this->reloadSignals() === []) {
+                return DataResolver::lazyReadOf($this->shippedState(...));
+            }
+
+            return DataResolver::liveReadWithLateEvents($this->shippedState(...), $this->textEvents(...));
         }
     }
 
@@ -179,6 +196,24 @@ abstract class EditorPageLayout extends PageObject implements Screen
     final protected function textEvents(): array
     {
         return DataResolver::broadcastNamesAt($this->reloadSignals(), $this->textRecords());
+    }
+
+    /**
+     * Whether the text can be one the journal ships; not unless the page says so.
+     */
+    protected function canBeShipped(): bool
+    {
+        return false;
+    }
+
+    /**
+     * How a shipped text differs from what the journal ships; none unless the page has one.
+     *
+     * @return Option<ShippedStateData>
+     */
+    protected function shippedState(): Option
+    {
+        return new None();
     }
 
     /**

@@ -3,8 +3,8 @@ import BaseButton from "@components/button/BaseButton.vue";
 import Icon from "@components/icon/Icon.vue";
 
 /**
- * A round quiet button inside a message field that opens a menu: a mark, a name, a grey word and an arrow. Attributes land
- * on the button, such as disabled.
+ * A round quiet button inside a message field that opens a menu: a mark, a name, a grey word and an arrow. The grey word
+ * gives way before the name. Attributes land on the button, such as disabled.
  */
 
 // ----------[ Setup ]----------
@@ -28,7 +28,7 @@ defineProps<{
         <slot name="leading" />
         <span class="truncate">{{ label }}</span>
         <template v-if="note">
-            <span class="truncate text-text-3">{{ note }}</span>
+            <span class="shrink-[99] truncate text-text-3">{{ note }}</span>
         </template>
         <Icon name="chevron-down" :size="12" class="shrink-0 text-text-3" />
     </BaseButton>

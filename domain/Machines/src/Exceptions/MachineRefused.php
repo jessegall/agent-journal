@@ -28,6 +28,14 @@ final class MachineRefused extends DomainRefusal
     }
 
     /**
+     * The server could not make the keys of the journal.
+     */
+    public static function keysNotMade(): self
+    {
+        return new self('keys_not_made', __('machines.keys_not_made'));
+    }
+
+    /**
      * The same refusal for an unknown, expired or used line.
      */
     public static function lineExpired(): self

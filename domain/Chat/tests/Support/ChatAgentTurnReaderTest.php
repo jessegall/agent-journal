@@ -43,7 +43,22 @@ final class ChatAgentTurnReaderTest extends EngineTestCase
 
         $this->dispatch(new EndDriverRunCommand($this->runId));
 
-        $this->assertEquals(ChatAgentTurnData::none(), $this->turn());
+        $this->assertTrue($this->turn()->stop->isEmpty());
+    }
+
+    public function test_the_turn_tells_how_far_the_runs_of_the_chat_are_and_that_only_goes_up(): void
+    {
+        $this->openTurn();
+        $started = $this->turn()->moment->get();
+        $this->record(HookType::PromptSubmitted);
+        $working = $this->turn()->moment->get();
+
+        $this->dispatch(new EndDriverRunCommand($this->runId));
+        $ended = $this->turn()->moment->get();
+
+        $this->assertSame([$this->runId, 0, false], [$started->runId, $started->call, $started->isOver]);
+        $this->assertGreaterThan($started->call, $working->call);
+        $this->assertSame([$this->runId, $working->call, true], [$ended->runId, $ended->call, $ended->isOver]);
     }
 
     public function test_an_agent_whose_driver_tells_nothing_yet_works_and_does_not_think(): void

@@ -5,9 +5,13 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\CleanUp;
 
 use App\Engine\Options\Option;
+use App\Engine\Sessions\Contracts\DriverRunStore;
+use App\Engine\Sessions\DriverRunFilters;
+use App\Engine\States\Contracts\KnownFrameReader;
 use Carbon\CarbonInterface;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Models\AgentAssignment;
+use Domain\Core\Agents\States\WaitingState;
 use Domain\Core\Agents\Support\OpenWorkReader;
 use Domain\Core\Agents\Support\WorkProgressReader;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -24,6 +28,8 @@ final readonly class DoneAgentReader
         private InboxesApi $inboxes,
         private OpenWorkReader $openWork,
         private WorkProgressReader $progress,
+        private KnownFrameReader $frames,
+        private DriverRunStore $runs,
     ) {}
 
     /**
@@ -55,6 +61,49 @@ final readonly class DoneAgentReader
         return $children->filter(
             static fn (Agent $child): bool => isset($progress[$child->id]) && $progress[$child->id]->isFinished(),
         )->values();
+    }
+
+    /**
+     * Which of the actors are child agents that reported and wrote nothing since the time, with no turn running and
+     * nothing they wait for.
+     *
+     * @param  list<string>  $actorIds
+     * @param  CarbonInterface  $quietSince
+     * @return list<string>
+     */
+    public function restingAmong(array $actorIds, CarbonInterface $quietSince): array
+    {
+        $children = Agent::query()->forActorIds($actorIds)->get();
+
+        $reported = AgentAssignment::query()
+            ->forChildren($children->pluck('id')->values()->all())
+            ->reportedBefore($quietSince)
+            ->pluck('child_actor_id')
+            ->values()
+            ->all();
+
+        if ($reported === []) {
+            return [];
+        }
+
+        $waiting = $this->frames->holdersOf(WaitingState::class, $reported);
+        $inTurn = $this->turnsOf($reported);
+
+        return array_values(array_diff($reported, $waiting, $inTurn));
+    }
+
+    /**
+     * Which of the actors have a turn running.
+     *
+     * @param  list<string>  $actorIds
+     * @return list<string>
+     */
+    private function turnsOf(array $actorIds): array
+    {
+        return array_values(array_filter(
+            $actorIds,
+            fn (string $actorId): bool => $this->runs->exists(DriverRunFilters::byActors($actorId)->open()->inTurn()),
+        ));
     }
 
     /**

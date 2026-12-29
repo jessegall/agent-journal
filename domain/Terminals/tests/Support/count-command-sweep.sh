@@ -76,7 +76,7 @@ case "$name" in
             *) printf '%s 1 sh end-commands.sh --check\n' "$SWEEP_PID"
                exec /bin/cat "$SWEEP_FIXTURE/ps.txt" ;;
         esac ;;
-    curl) printf '{}\n' ;;
+    curl) printf '{"ended":[],"idle":[],"idleTests":[],"copyRemovals":[],"copiesToRead":[],"doneChats":[]}\n' ;;
     docker) : ;;
     sysctl) printf '{ %s.00 0.00 0.00 }\n8\n' "$SWEEP_LOAD" ;;
     *) exec "$SWEEP_FIXTURE/tools/$name" "$@" ;;

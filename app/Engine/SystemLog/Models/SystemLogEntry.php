@@ -22,7 +22,7 @@ use Illuminate\Support\Carbon;
 use Override;
 
 /**
- * Something the journal logged, with how often and when it was last logged.
+ * Something the journal logged, with how often and when it was logged.
  *
  * @property string $id
  * @property LogSeverity $severity
@@ -34,6 +34,7 @@ use Override;
  * @property int $times_logged
  * @property Carbon $last_logged_at
  * @property Carbon $created_at
+ * @property list<string> $logged_times
  *
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
@@ -64,6 +65,11 @@ final class SystemLogEntry extends RootModel implements Prunable
     public const int KEPT_DEFAULT = 1000;
 
     /**
+     * The most times of one entry that are kept, the newest.
+     */
+    public const int TIMES_KEPT = 100;
+
+    /**
      * The column a search looks in.
      */
     protected const string WORDS_COLUMN = 'message';
@@ -76,10 +82,15 @@ final class SystemLogEntry extends RootModel implements Prunable
     /**
      * @var array<string, mixed>
      */
-    protected $attributes = ['times_logged' => 0];
+    protected $attributes = [
+        'times_logged' => 0,
+        'logged_times' => '[]',
+    ];
 
     /**
-     * @return array<string, string>
+     * {@inheritDoc}
+     *
+     * @column logged_times list<string>
      */
     #[Override]
     protected function casts(): array
@@ -90,6 +101,7 @@ final class SystemLogEntry extends RootModel implements Prunable
             'data' => ClearableOption::class,
             'exception' => ClearableOption::asCast(LoggedExceptionData::class),
             'times_logged' => 'integer',
+            'logged_times' => 'array',
             'last_logged_at' => 'datetime',
         ];
     }
@@ -108,6 +120,10 @@ final class SystemLogEntry extends RootModel implements Prunable
         $entry->fingerprint = $data->fingerprint();
         $entry->times_logged++;
         $entry->last_logged_at = now();
+
+        $times = [$entry->last_logged_at->toIso8601String(), ...$entry->logged_times];
+
+        $entry->logged_times = array_slice($times, 0, self::TIMES_KEPT);
 
         $entry->save();
 

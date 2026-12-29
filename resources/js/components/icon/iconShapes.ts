@@ -158,7 +158,10 @@ export const STATE_SHAPES: Partial<Record<IconName, Partial<Record<IconStatus, s
             '<circle cx="8" cy="8" r="5.75"/><path d="M8 4.6A3.4 3.4 0 0 1 8 11.4Z" fill="currentColor" stroke="none"/>',
         testing:
             '<circle cx="8" cy="8" r="5.75"/><path d="M8 8V4.6A3.4 3.4 0 1 1 4.6 8Z" fill="currentColor" stroke="none"/>',
+        checking:
+            '<circle cx="8" cy="8" r="5.75"/><path d="M8 8V4.6A3.4 3.4 0 1 1 4.6 8Z" fill="currentColor" stroke="none"/>',
         waiting: '<circle cx="8" cy="8" r="5.75"/><path d="M5.7 8h4.6"/>',
+        resting: '<circle cx="8" cy="8" r="5.75"/><path d="M5.7 8h4.6"/>',
         done: '<circle cx="8" cy="8" r="6.45" fill="currentColor" stroke="none"/><path d="M5.3 8.2l1.9 1.9 3.5-3.9" stroke="var(--icon-cut, var(--chip))" stroke-width="1.7"/>',
         cancelled: '<circle cx="8" cy="8" r="5.75"/><path d="M4 12 12 4"/>',
     },

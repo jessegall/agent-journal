@@ -19,9 +19,12 @@ trait SeedsArtifacts
     /**
      * A new artifact of the actor.
      */
-    private function artifactOf(Actor $actor, string $title = 'Checkout screens'): ArtifactResource
-    {
-        $command = new CreateArtifactCommand(CreateArtifactData::new(type: ArtifactType::Design, title: $title));
+    private function artifactOf(
+        Actor $actor,
+        string $title = 'Checkout screens',
+        ArtifactType $type = ArtifactType::Design,
+    ): ArtifactResource {
+        $command = new CreateArtifactCommand(CreateArtifactData::new(type: $type, title: $title));
 
         return $this->asActor($actor, fn (): ArtifactResource => $this->dispatch($command));
     }
@@ -29,6 +32,7 @@ trait SeedsArtifacts
     /**
      * The ids of the artifacts the viewer may read.
      *
+     * @param  Actor  $viewer
      * @return list<string>
      */
     private function idsVisibleTo(Actor $viewer): array

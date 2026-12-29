@@ -18,9 +18,11 @@ use App\Engine\Records\Attributes\ReloadSignal;
 use App\Engine\Records\Concerns\TransfersToActor;
 use App\Engine\Records\Contracts\TransferableRecord;
 use App\Engine\Records\RecordReference;
+use App\Engine\Search\Attributes\FoundAs;
 use App\Engine\Search\Attributes\Searchable;
 use App\Engine\Search\Contracts\SearchableRecord;
 use App\Engine\Search\SearchHit;
+use App\Enums\Icon;
 use App\Http\Data\RecordActionsData;
 use App\Http\Pages\Contracts\ActionableRecord;
 use Domain\Books\Data\BookActionsData;
@@ -108,6 +110,7 @@ use Override;
 #[ListedByOwner]
 #[Table('books')]
 #[SequenceNumber('number')]
+#[FoundAs(Icon::Books, 'books.search.book')]
 #[Searchable('title', 'summary')]
 #[ReloadSignal(BookEvent::class, BookPageEvent::class)]
 #[Mentionable(['book'], [

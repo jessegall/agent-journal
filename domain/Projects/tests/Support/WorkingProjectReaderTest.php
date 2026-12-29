@@ -77,6 +77,25 @@ final class WorkingProjectReaderTest extends EngineTestCase
         $this->assertSame($project->id, $this->projectOf($agent));
     }
 
+    public function test_several_agents_are_read_together(): void
+    {
+        $this->actor();
+
+        $first = $this->readyProject('/projects/atlas');
+        $second = $this->readyProject('/projects/borealis');
+        $running = $this->agentWithProjects($first, $second);
+        $this->mountedRunOf($running, 'claude');
+        $linked = $this->agentActor();
+        $project = $this->projectWithFolderAgents($this->actor());
+        $this->asActor($linked, fn () => $this->dispatch(new AddProjectFolderAgentCommand($project->id)));
+        $nowhere = $this->agentActor();
+
+        $found = $this->app->make(WorkingProjectReader::class)
+            ->projectsOf([$running->actorId, $linked->actorId(), $nowhere->actorId()]);
+
+        $this->assertEquals([$running->actorId => $second->id, $linked->actorId() => $project->id], $found);
+    }
+
     private function projectOf(Actor $actor): string|null
     {
         return $this->app->make(WorkingProjectReader::class)->projectOf($actor->actorId())->getOrElse(null);

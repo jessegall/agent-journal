@@ -20,13 +20,16 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ListedByOwner;
 use App\Engine\Records\Attributes\ReloadSignal;
+use App\Engine\Search\Attributes\FoundAs;
 use App\Engine\Search\Attributes\Searchable;
 use App\Engine\Search\Contracts\SearchableRecord;
 use App\Engine\Search\SearchHit;
+use App\Enums\Icon;
 use App\Http\Attributes\Dialog;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
+use App\Http\Enums\IconStatus;
 use App\Http\Pages\Contracts\ActionableRecord;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
@@ -47,6 +50,7 @@ use Domain\Tasks\Dto\TaskHold;
 use Domain\Tasks\Dto\TaskLogView;
 use Domain\Tasks\Dto\TaskWaitLine;
 use Domain\Tasks\Enums\OpensWhen;
+use Domain\Tasks\Enums\TaskComplexity;
 use Domain\Tasks\Enums\TaskHolding;
 use Domain\Tasks\Enums\TaskPlace;
 use Domain\Tasks\Enums\TaskPriority;
@@ -71,6 +75,7 @@ use Domain\Tasks\Resources\TaskResource;
 use Domain\Tasks\Support\TaskAccess;
 use Domain\Tasks\Support\TaskPriorityReader;
 use Domain\Tasks\Support\TaskProjectReader;
+use Domain\Tasks\Support\TaskUserNeeds;
 use Domain\Tasks\Support\Waits\TaskWaitingReader;
 use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -80,6 +85,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support;
 use Illuminate\Support\Carbon;
 use Override;
 use ValueError;
@@ -148,10 +154,12 @@ use ValueError;
  * @method static \App\Engine\Domains\ModelQuery<static> namedFirst(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> namedOrHoldingWords(list<string> $attributes, string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> needingHolder()
+ * @method static \App\Engine\Domains\ModelQuery<static> needingUser(\App\Engine\Options\Option<string> $userId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> nextFirst()
+ * @method static \App\Engine\Domains\ModelQuery<static> noHarderThan(int $complexity)
  * @method static \App\Engine\Domains\ModelQuery<static> notEnded()
  * @method static \App\Engine\Domains\ModelQuery<static> notLost()
  * @method static \App\Engine\Domains\ModelQuery<static> notOfOtherProjects(\App\Engine\Options\Option<string> $projectId)
@@ -168,6 +176,7 @@ use ValueError;
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
  * @method static \App\Engine\Domains\ModelQuery<static> withProject()
  * @method static \App\Engine\Domains\ModelQuery<static> withStatuses(\Domain\Tasks\Enums\TaskStatus ...$statuses)
+ * @method static \App\Engine\Domains\ModelQuery<static> withUserNeeds()
  * @method static \App\Engine\Domains\ModelQuery<static> withWaitingLines()
  * @method static \App\Engine\Domains\ModelQuery<static> workableIn(\App\Engine\Options\Option<string> $projectId)
  * @method static \App\Engine\Domains\ModelQuery<static> workableOnlyIn(\App\Engine\Options\Option<string> $projectId)
@@ -179,6 +188,7 @@ use ValueError;
 #[SequenceNumber('number')]
 #[ReloadSignal(TaskRecordEvent::class)]
 #[ListedByOwner('holder_actor_id', isPassedDown: false)]
+#[FoundAs(Icon::Todos, 'tasks.search.task')]
 #[Searchable('title', 'brief', 'outcome', 'logs.text')]
 #[TakesTags('tasks.index', 'tasks.title', 'tasks.landing.count')]
 #[Mentionable(['task'], [
@@ -249,6 +259,11 @@ final class Task extends RootModel implements
      * @var list<TaskWaitLine>
      */
     private array $waitLines;
+
+    /**
+     * Whether the task needs a user, once read.
+     */
+    private bool $userNeed;
 
     /**
      * Who starts the task is the journal's own to know.
@@ -654,6 +669,16 @@ final class Task extends RootModel implements
     }
 
     /**
+     * Gives the task whether it needs a user, from a batch read.
+     *
+     * @param  Support\Collection<string, int>  $needing  keyed by the ids of the tasks that need one
+     */
+    public function withUserNeed(Support\Collection $needing): void
+    {
+        $this->userNeed = $needing->has($this->id);
+    }
+
+    /**
      * Gives the task the priority another domain decides, when one does.
      *
      * @param  Option<DecidedPriority>  $decided
@@ -773,6 +798,18 @@ final class Task extends RootModel implements
     public function isForAnyone(): bool
     {
         return $this->holding->is(TaskHolding::Anyone);
+    }
+
+    /**
+     * Whether the task needs the user who looks, or any user when nothing else can open it.
+     */
+    public function needsUser(): bool
+    {
+        if (! isset($this->userNeed)) {
+            Container::getInstance()->make(TaskUserNeeds::class)->loadOne($this);
+        }
+
+        return $this->userNeed;
     }
 
     /**
@@ -933,6 +970,22 @@ final class Task extends RootModel implements
         return $this->decidedPriority()
             ->map(static fn (DecidedPriority $decided): int => $decided->priority)
             ->getOrElse($this->priority);
+    }
+
+    /**
+     * The state its icon shows, with the yellow mark only while it needs a user.
+     */
+    public function iconStatus(): IconStatus
+    {
+        $needsUser = $this->needsUser();
+
+        return match (true) {
+            $needsUser && $this->status->is(TaskStatus::Testing) => IconStatus::Testing,
+            $needsUser => IconStatus::Waiting,
+            $this->status->is(TaskStatus::Testing) => IconStatus::Checking,
+            $this->status->is(TaskStatus::Blocked) => IconStatus::Resting,
+            default => $this->status->iconStatus(),
+        };
     }
 
     /**
@@ -1312,7 +1365,7 @@ final class Task extends RootModel implements
     #[Scope]
     protected function asListed(Builder $query): void
     {
-        $query->with('holder')->withProject()->withWaitingLines()->newestNumberFirst();
+        $query->with('holder')->withProject()->withWaitingLines()->withUserNeeds()->newestNumberFirst();
     }
 
     /**
@@ -1345,6 +1398,31 @@ final class Task extends RootModel implements
                 $waits->whereIn('subject_id', $subjectIds);
             }
         });
+    }
+
+    /**
+     * Keeps the tasks that need a user, the user who looks among them when there is one.
+     *
+     * @param  Builder<Task>  $query
+     * @param  Option<string>  $userId
+     */
+    #[Scope]
+    protected function needingUser(Builder $query, Option $userId = new None()): void
+    {
+        Container::getInstance()->make(TaskUserNeeds::class)->narrow($query, $userId);
+    }
+
+    /**
+     * Loads together whether each of the selected tasks needs a user.
+     *
+     * @param  Builder<Task>  $query
+     */
+    #[Scope]
+    protected function withUserNeeds(Builder $query): void
+    {
+        $needs = Container::getInstance()->make(TaskUserNeeds::class);
+
+        $query->afterQuery($needs->load(...));
     }
 
     /**
@@ -1584,6 +1662,21 @@ final class Task extends RootModel implements
     protected function free(Builder $query): void
     {
         $query->forAnyone()->where('status', TaskStatus::Open);
+    }
+
+    /**
+     * Limits the query to the tasks no harder than the complexity; one without a complexity counts as normal.
+     *
+     * @param  Builder<self>  $query
+     * @param  int  $complexity
+     */
+    #[Scope]
+    protected function noHarderThan(Builder $query, int $complexity): void
+    {
+        $query->where(static fn (Builder $easy): Builder => $easy
+            ->where('complexity', '<=', $complexity)
+            ->when($complexity >= TaskComplexity::Normal->value, static fn (Builder $unrated): Builder => $unrated
+                ->orWhereNull('complexity')));
     }
 
     /**

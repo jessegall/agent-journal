@@ -35,6 +35,26 @@ trait WritesUpdaterReports
     }
 
     /**
+     * Reports containers that are not of the journal, each with the memory it uses, the folder it was started from and
+     * what it mounts.
+     *
+     * @param  array<string, array{string, string, string}>  $containers  by their name
+     */
+    private function writeOutsideContainers(array $containers): void
+    {
+        $usage = '';
+        $origins = '';
+
+        foreach ($containers as $name => [$memory, $startedIn, $mounts]) {
+            $usage .= "{$name}\t1.00%\t{$memory} / 16GiB\n";
+            $origins .= "{$name}\t{$startedIn}\t{$mounts}\n";
+        }
+
+        $this->writeReport('outside-usage', $usage);
+        $this->writeReport('origins', $origins);
+    }
+
+    /**
      * Writes one file of the report.
      */
     private function writeReport(string $name, string $text): void

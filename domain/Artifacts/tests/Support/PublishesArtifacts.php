@@ -19,7 +19,27 @@ use Illuminate\Support\Facades\Storage;
  */
 trait PublishesArtifacts
 {
+    use FakesStillContainer;
     use SeedsArtifacts;
+
+    /**
+     * An artifact.json that names the screens, as one file of a publish.
+     *
+     * @param  string  ...$screens
+     * @return array{path: string, text: string}
+     */
+    private function index(string ...$screens): array
+    {
+        $named = array_map(static fn (string $name): array => [
+            'name' => $name,
+            'title' => ucfirst($name),
+        ], $screens);
+
+        return [
+            'path' => 'artifact.json',
+            'text' => json_encode(['rows' => [['screens' => $named]]], JSON_THROW_ON_ERROR),
+        ];
+    }
 
     /**
      * Publishes the files on the version, as the actor.
@@ -38,6 +58,10 @@ trait PublishesArtifacts
         array $files,
         array $removed = [],
     ): ArtifactResource {
+        if ($this->containers === []) {
+            $this->fakeStillContainer();
+        }
+
         $files = array_map(static fn (array $file): SentFileData => SentFileData::new(...$file), $files);
         $data = PublishArtifactData::new($basedOn, $files, 'Changed the screens.', $removed);
 
@@ -50,6 +74,8 @@ trait PublishesArtifacts
     /**
      * Each file of the version by its name, as the bytes it holds.
      *
+     * @param  string  $artifactId
+     * @param  int  $version
      * @return array<string, string>
      */
     private function contentsOf(string $artifactId, int $version): array
@@ -63,10 +89,15 @@ trait PublishesArtifacts
     }
 
     /**
-     * How many files the disk of artifacts holds.
+     * How many files the disk of artifacts holds, without the finished screens.
      */
     private function filesOnDisk(): int
     {
-        return count(Storage::disk('artifacts')->allFiles());
+        $disk = Storage::disk('artifacts');
+
+        return count(array_filter(
+            $disk->allFiles(),
+            static fn (string $path): bool => ! str_starts_with((string) $disk->get($path), '<!DOCTYPE html>'),
+        ));
     }
 }

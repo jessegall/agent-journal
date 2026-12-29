@@ -10,14 +10,17 @@ use Domain\Plugins\Jobs\DeleteCheckMemory;
 use Domain\Plugins\Jobs\UnusedSnapshotCleaner;
 use Domain\Plugins\Tests\Pages\PluginPageTestCase;
 use Domain\Plugins\Tests\Support\SeedsFindings;
+use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 use Tests\Drivers\SeenDocker;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\RunsWhileDockerIsAway;
 
 #[TestSubject(UnusedSnapshotCleaner::class)]
 final class UnusedSnapshotCleanerTest extends PluginPageTestCase
 {
+    use RunsWhileDockerIsAway;
     use SeedsFindings;
 
     public function test_a_copy_no_check_names_goes_and_one_of_a_kept_or_a_running_check_stays(): void
@@ -45,6 +48,23 @@ final class UnusedSnapshotCleanerTest extends PluginPageTestCase
         $this->dispatch(new ForgetProjectCommand($choice->projectId));
 
         $this->assertSame($copy, $this->removedOf($copy));
+    }
+
+    public function test_the_job_waits_while_nothing_answers_at_docker_and_then_removes(): void
+    {
+        $this->choiceWithRules();
+
+        $copy = $this->copyMade(hoursAgo: 5);
+        $waiting = $this->leftInLineBy(new UnusedSnapshotCleaner());
+        $docker = new SeenDocker();
+        $docker->output = $copy;
+
+        $this->app->instance(DockerService::class, $docker);
+        $this->app->make(Dispatcher::class)->dispatchNow($waiting);
+
+        $newest = $docker->startedContainers[count($docker->startedContainers) - 1];
+
+        $this->assertSame($copy, $newest->environment->valueOf('REMOVE')->getOrElse(''));
     }
 
     /**

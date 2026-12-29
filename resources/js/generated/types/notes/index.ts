@@ -185,6 +185,7 @@ readonly updatedAt: string,
 };
 export type NoteShowPage = {
 reader: RecordReaderData,
+title: string,
 results: ListResultsData,
 frame: ListFrameData,
 landing: ListLandingData | null,

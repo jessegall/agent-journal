@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Http\Menus;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Drivers\CleanUp\AgentCleaner;
+use App\Engine\Drivers\CleanUp\CleanUpStatus;
+use App\Engine\Drivers\CleanUp\Contracts\AwaitsLook;
 use App\Engine\Options\Option;
 use App\Http\Data\PageActionData;
 use App\Http\Menus\Attributes\ContextMenu;
@@ -18,6 +21,7 @@ use Domain\Core\Agents\Commands\CleanUpAgent\CleanUpAgentCommand;
 use Domain\Core\Agents\Commands\DismissAgent\DismissAgentCommand;
 use Domain\Core\Agents\Commands\ForceAgentCleanUp\ForceAgentCleanUpCommand;
 use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
+use Domain\Core\Agents\Data\UpdateAgentData;
 use Domain\Core\Agents\Dto\WorkProgress;
 use Domain\Core\Agents\Http\AgentCommandGuard;
 use Domain\Core\Agents\Models\Agent;
@@ -37,6 +41,7 @@ final readonly class StartedAgentMenu implements LazyMenu
         private WorkProgressReader $children,
         private StartedAgentCleaner $cleaner,
         private AgentCommandGuard $guard,
+        private AgentCleaner $drivers,
     ) {}
 
     /**
@@ -75,9 +80,31 @@ final readonly class StartedAgentMenu implements LazyMenu
         return MenuData::forSubject(self::KEY, $agent->id, [
             MenuGroupData::ofActions(MenuGroupData::RELATED, [
                 ...$actions,
+                ...$this->tasksSwitchOf($agent, $viewer),
                 ...$this->cleanUpActionsOf($agent, $viewer),
             ]),
         ]);
+    }
+
+    /**
+     * The item that switches whether the child agent takes new tasks. None for a child agent of the program itself,
+     * which is never handed one, and for a viewer who may not change it.
+     *
+     * @param  Agent  $agent
+     * @param  Actor  $viewer
+     * @return list<PageActionData>
+     */
+    private function tasksSwitchOf(Agent $agent, Actor $viewer): array
+    {
+        $textKey = $agent->takes_new_tasks ? 'agents.actions.take_no_tasks' : 'agents.actions.take_tasks';
+        $values = ['takesNewTasks' => (int) ! $agent->takes_new_tasks];
+        $isAllowed = $this->guard->allows(new UpdateAgentCommand($agent->id, UpdateAgentData::new()), $viewer);
+
+        if (! $isAllowed || $agent->native_key->isDefined()) {
+            return [];
+        }
+
+        return [PageActionData::ofCommand(__($textKey), UpdateAgentCommand::class, $agent->id, $values)];
     }
 
     /**
@@ -106,7 +133,7 @@ final readonly class StartedAgentMenu implements LazyMenu
             __('agents.started_agent_menu.clean_up'),
             CleanUpAgentCommand::class,
             $agent->id,
-            ['notice' => __('agents.started_agent_menu.cleaned_up', ['name' => $agent->name])],
+            ['notice' => $this->noticeOf($agent, $status)],
         );
 
         if ($status->isFree()) {
@@ -114,8 +141,25 @@ final readonly class StartedAgentMenu implements LazyMenu
         }
 
         $reasons = implode(' ', $status->texts());
+        $asked = $status->awaitsOnlyALook() ? $cleanUp : $cleanUp->withDisabledReason($reasons);
 
-        return [self::keepOf($agent), $cleanUp->withDisabledReason($reasons), self::forceOf($agent, $reasons)];
+        return [self::keepOf($agent), $asked, self::forceOf($agent, $reasons)];
+    }
+
+    /**
+     * What the page says once Clean up is chosen: that it is done, or what it waits for.
+     */
+    private function noticeOf(Agent $agent, CleanUpStatus $status): string
+    {
+        $done = __('agents.started_agent_menu.cleaned_up', ['name' => $agent->name]);
+
+        if (! $status->awaitsOnlyALook()) {
+            return $done;
+        }
+
+        return $this->drivers->awaitedCopyOf($agent->actor_id)
+            ->map(static fn (AwaitsLook $copy): string => $copy->waitNotice())
+            ->getOrElse($done);
     }
 
     /**

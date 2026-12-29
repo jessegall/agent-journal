@@ -29,6 +29,7 @@ final readonly class ProcessObservation
      * @param  string  $requestId
      * @param  int  $queuePosition
      * @param  list<QueueSlotHolder>  $slotHolders  what runs while the process waits in the line; none for any other
+     * @param  bool  $isShortOfMemory  whether the line holds it up as too little memory is free for it
      * @param  Option<string>  $stopperName  none for a process nobody asked to stop
      * @param  Option<string>  $waitReason  why the line waits for free memory; none for a process it does not hold up
      * @param  Option<ProcessOrigin>  $origin  whose it is and what it is shown with; none for one no chat shows
@@ -41,6 +42,7 @@ final readonly class ProcessObservation
         public string $requestId,
         public int $queuePosition,
         public array $slotHolders = [],
+        public bool $isShortOfMemory = false,
         public Option $stopperName = new None(),
         public Option $waitReason = new None(),
         public Option $origin = new None(),

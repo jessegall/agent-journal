@@ -189,9 +189,11 @@ return [
 
     // ----------[ Dock Form ]----------
 
-    'dock_form.chat_label' => 'Chat',
+    'dock_form.chats' => 'Chats',
     'dock_form.label' => 'Dock in chat',
     'dock_form.no_chats' => 'No chats yet',
+    'dock_form.none_found' => 'No matches',
+    'dock_form.search' => 'Find a chat',
 
     // ----------[ Dock Item ]----------
 
@@ -298,6 +300,7 @@ return [
     'frontend.display.activity_panel.one_line_each' => 'Compact',
     'frontend.display.activity_panel.show' => 'Show',
     'frontend.display.agent_bar.reconnecting' => 'Reconnecting…',
+    'frontend.display.chat_archived.archived' => 'Archived',
     'frontend.display.done_cards_toggle.count' => ':count done',
     'frontend.display.file_edit_view.changed_lines' => 'Changed lines',
     'frontend.display.file_edit_view.closed' => 'Closed by default',
@@ -433,8 +436,8 @@ return [
     'frontend.project_menu.search' => 'Search',
     'frontend.project_menu.workspace' => 'Folder',
     'frontend.reader.code_preview.copied' => 'Copied',
-    'frontend.reader.code_preview.language_lines' => ':language · :count lines',
-    'frontend.reader.code_preview.lines' => ':count lines',
+    'frontend.reader.code_preview.language_lines' => '{1} :language · 1 line|[2,*] :language · :count lines',
+    'frontend.reader.code_preview.lines' => '{1} 1 line|[2,*] :count lines',
     'frontend.reader.image_preview.actual_size' => 'Actual size',
     'frontend.reader.image_preview.fit' => 'Fit',
     'frontend.reader.image_preview.pixels' => ':width × :height',
@@ -602,7 +605,7 @@ return [
     'pages.processes.empty_notice.text' => 'Tests, builds and servers of the agents',
     'pages.processes.empty_notice.title' => 'No processes yet',
     'pages.processes.label' => 'Processes',
-    'pages.started_agents.behind' => ':count commits behind',
+    'pages.started_agents.behind' => '{1} 1 commit behind|[2,*] :count commits behind',
     'pages.started_agents.did.failed' => 'Failed',
     'pages.started_agents.did.named' => ':label: :detail',
     'pages.started_agents.did.read' => '{1} Read :name|[2,*] Read :count files',

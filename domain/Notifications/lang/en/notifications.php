@@ -91,4 +91,15 @@ return [
     // ----------[ Title ]----------
 
     'title' => 'Notifications',
+
+    // ----------[ Search ]----------
+
+    'search.notification' => 'Notification',
+
+    // ----------[ Service ]----------
+
+    'service.back' => ':service stopped (:reason) and runs again.',
+    'service.back_title' => 'A service came back',
+    'service.down' => ':service stopped (:reason) and did not come back.',
+    'service.down_title' => 'A service is down',
 ];

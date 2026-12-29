@@ -68,7 +68,7 @@ return [
     // ----------[ Shipped ]----------
 
     'shipped.title' => 'Built-in instructions',
-    'shipped.about' => 'Agents read this before your own instructions. It cannot be changed, but a profile can leave it out.',
+    'shipped.about' => 'Agents read this before your own instructions. A profile can leave it out.',
     'shipped.subtitle' => 'Read before yours',
 
     // ----------[ Landing ]----------
@@ -114,4 +114,8 @@ return [
     // ----------[ Parts ]----------
 
     'parts.text' => 'Text',
+
+    // ----------[ Search ]----------
+
+    'search.instruction' => 'Instruction',
 ];

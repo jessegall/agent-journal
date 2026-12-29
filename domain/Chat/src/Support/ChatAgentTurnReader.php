@@ -12,6 +12,7 @@ use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\DriverRunFilters;
 use Domain\Chat\Data\ChatAgentTurnData;
+use Domain\Chat\Data\ChatRunMomentData;
 use Domain\Chat\Data\ChatStopData;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
@@ -37,7 +38,31 @@ final readonly class ChatAgentTurnReader
      */
     public function turnIn(string $inboxId): ChatAgentTurnData
     {
-        return $this->turnWith($inboxId, $this->runIn($inboxId));
+        $newest = $this->newestRunIn($inboxId);
+        $moment = $newest->map($this->momentOf(...));
+
+        return $newest
+            ->filter(self::isInTurn(...))
+            ->map(fn (DriverRunContract $run): ChatAgentTurnData => $this->turnOf(
+                $run,
+                isWorking: ! $this->isStarting($run->actorId, $inboxId),
+                moment: $moment,
+            ))
+            ->getOrCall(static fn (): ChatAgentTurnData => ChatAgentTurnData::none($moment));
+    }
+
+    /**
+     * The turn that runs for the chat as its agent uses a tool, by which its start is over.
+     */
+    public function turnUsingToolsIn(string $inboxId): ChatAgentTurnData
+    {
+        $newest = $this->newestRunIn($inboxId);
+        $moment = $newest->map($this->momentOf(...));
+
+        return $newest
+            ->filter(self::isInTurn(...))
+            ->map($this->turnOf(?, isWorking: true, moment: $moment))
+            ->getOrCall(static fn (): ChatAgentTurnData => ChatAgentTurnData::none($moment));
     }
 
     /**
@@ -48,46 +73,62 @@ final readonly class ChatAgentTurnReader
      */
     public function runIn(string $inboxId): Option
     {
-        $filters = DriverRunFilters::bySubjects(InboxSubject::of($inboxId))->working();
+        return $this->newestRunIn($inboxId)->filter(self::isInTurn(...));
+    }
+
+    /**
+     * How far the runs of the chat are now; none for a chat without one.
+     *
+     * @param  string  $inboxId
+     * @return Option<ChatRunMomentData>
+     */
+    public function momentIn(string $inboxId): Option
+    {
+        return $this->newestRunIn($inboxId)->map($this->momentOf(...));
+    }
+
+    /**
+     * The newest run of the chat, which alone can be in a turn.
+     *
+     * @param  string  $inboxId
+     * @return Option<DriverRunContract>
+     */
+    private function newestRunIn(string $inboxId): Option
+    {
+        $filters = DriverRunFilters::bySubjects(InboxSubject::of($inboxId))->withActivity();
 
         return $this->page->remember(self::class.$inboxId, fn (): Option => $this->runs->findFirst($filters));
     }
 
     /**
-     * The turn of the run that works for the chat; one of an agent that rests for none.
-     *
-     * @param  string  $inboxId
-     * @param  Option<DriverRunContract>  $run
-     * @return ChatAgentTurnData
+     * Whether the run is in a turn.
      */
-    private function turnWith(string $inboxId, Option $run = new None()): ChatAgentTurnData
+    private static function isInTurn(DriverRunContract $run): bool
     {
-        return $run
-            ->map(fn (DriverRunContract $run): ChatAgentTurnData => $this->turnOf(
-                $run,
-                isWorking: ! $this->isStarting($run->actorId, $inboxId),
-            ))
-            ->getOrCall(ChatAgentTurnData::none(...));
+        return $run->isInTurn;
     }
 
     /**
-     * The turn that runs for the chat as its agent uses a tool, by which its start is over.
+     * How far the chat's runs are with this one as the newest.
      */
-    public function turnUsingToolsIn(string $inboxId): ChatAgentTurnData
+    private function momentOf(DriverRunContract $run): ChatRunMomentData
     {
-        return $this->runIn($inboxId)
-            ->map($this->turnOf(?, isWorking: true))
-            ->getOrCall(ChatAgentTurnData::none(...));
+        return new ChatRunMomentData($run->id, $run->newestCallNumber->getOrElse(0), ! $run->isInTurn);
     }
 
     /**
      * The turn the run works on for the chat.
+     *
+     * @param  DriverRunContract  $run
+     * @param  bool  $isWorking
+     * @param  Option<ChatRunMomentData>  $moment
+     * @return ChatAgentTurnData
      */
-    private function turnOf(DriverRunContract $run, bool $isWorking): ChatAgentTurnData
+    private function turnOf(DriverRunContract $run, bool $isWorking, Option $moment = new None()): ChatAgentTurnData
     {
         $stop = ChatStopData::ofRun($run);
 
-        return new ChatAgentTurnData($isWorking, $isWorking && $this->isThinking($run), new Some($stop));
+        return new ChatAgentTurnData($isWorking, $isWorking && $this->isThinking($run), new Some($stop), $moment);
     }
 
     /**

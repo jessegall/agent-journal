@@ -361,12 +361,15 @@ final readonly class ProjectPageReader
      */
     private static function lastBackupRowOf(ProjectBackup $backup): ProjectRowData
     {
-        $tested = self::restoreTestOf($backup);
+        $line = __('projects.reader.backup_line', [
+            'test' => self::restoreTestOf($backup),
+            'disk' => $backup->disk->label(),
+        ]);
 
         return ProjectRowData::from([
             'key' => $backup->id,
             'text' => __('projects.reader.last_backup', ['time' => $backup->created_at?->ago()]),
-            'line' => "{$tested} {$backup->disk->label()}",
+            'line' => $line,
             'actions' => [ProjectActionsData::restoreActionOf($backup)],
         ]);
     }

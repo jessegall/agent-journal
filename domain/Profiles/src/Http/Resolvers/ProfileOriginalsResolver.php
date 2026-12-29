@@ -9,6 +9,7 @@ use App\Http\Pages\Contracts\PageResolver;
 use Domain\Profiles\Data\ProfileActionsData;
 use Domain\Profiles\Http\Requests\ProfileRequest;
 use Domain\Profiles\Shipping\ShippedProfiles;
+use Domain\Profiles\Support\ProfilePartTexts;
 use Override;
 
 /**
@@ -18,7 +19,11 @@ use Override;
  */
 final readonly class ProfileOriginalsResolver implements PageResolver
 {
-    public function __construct(private ProfileRequest $request, private ShippedProfiles $shipped) {}
+    public function __construct(
+        private ProfileRequest $request,
+        private ShippedProfiles $shipped,
+        private ProfilePartTexts $texts,
+    ) {}
 
     /**
      * {@inheritDoc}
@@ -30,7 +35,14 @@ final readonly class ProfileOriginalsResolver implements PageResolver
         $parts = [];
 
         foreach ($this->shipped->versionOf($profile) as $version) {
-            $parts = ShippedPartData::changedIn($profile, $version, ProfileActionsData::partLabels());
+            $parts = ShippedPartData::changedIn(
+                $profile,
+                $version,
+                ProfileActionsData::partLabels(),
+                $this->texts->forProfile($profile->id),
+                ProfileActionsData::shippedCommands(),
+                $profile->id,
+            );
         }
 
         return $parts;
