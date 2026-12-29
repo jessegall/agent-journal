@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Http;
 
+use App\Engine\Domains\ActorIds;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use App\Engine\Domains\Ids;
 use App\Engine\Records\Attributes\ForRecord;
 use App\Engine\Records\Contracts\LinkReader;
 use App\Engine\Records\Events\LinkEvent;
@@ -21,7 +23,6 @@ use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Documents\Enums\DocumentType;
 use Domain\Documents\Events\DocumentEvent;
 use Domain\Documents\Models\Document;
-use Illuminate\Support\Collection;
 use Override;
 
 /**
@@ -39,9 +40,8 @@ final readonly class ChatDocumentSource implements ChatRecordSource
     #[Override]
     public function recordIdsIn(string $inboxId, Closure $dockedIds): array
     {
-        $agents = $this->agentsIn($inboxId);
-        $actorIds = $agents->map(static fn (AgentContract $agent): string => $agent->actorId)->values()->all();
-        $agentIds = $agents->map(static fn (AgentContract $agent): string => $agent->id)->values()->all();
+        $actorIds = $this->actorIdsIn($inboxId);
+        $agentIds = $this->agentIdsIn($inboxId);
         $inbox = RecordReference::to(Inbox::class, $inboxId);
 
         $linkedIds = [
@@ -68,9 +68,8 @@ final readonly class ChatDocumentSource implements ChatRecordSource
     #[Override]
     public function arrivalEventsIn(string $inboxId): array
     {
-        $agentsInChat = $this->agentsIn($inboxId);
-        $actors = $agentsInChat->pluck('actorId')->map(RecordReference::toActor(...))->values()->all();
-        $agents = $agentsInChat->pluck('id')->map(RecordReference::to(Agent::class, ?))->values()->all();
+        $actors = array_map(RecordReference::toActor(...), $this->actorIdsIn($inboxId));
+        $agents = array_map(RecordReference::to(Agent::class, ?), $this->agentIdsIn($inboxId));
 
         $chat = RecordReference::to(Inbox::class, $inboxId);
 
@@ -82,13 +81,34 @@ final readonly class ChatDocumentSource implements ChatRecordSource
     }
 
     /**
-     * The agents in the chat and those started in it.
+     * The ids of the agents in the chat and of those started in it.
      *
      * @param  string  $inboxId
-     * @return Collection<string, covariant AgentContract>
+     * @return list<string>
      */
-    private function agentsIn(string $inboxId): Collection
+    private function agentIdsIn(string $inboxId): array
     {
-        return $this->agents->membersIn($inboxId)->keyBy('id')->union($this->agents->startedIn($inboxId));
+        $memberIds = $this->agents->membersIn($inboxId)
+            ->map(static fn (AgentContract $agent): string => $agent->id)
+            ->values()
+            ->all();
+
+        return [...$memberIds, ...$this->agents->idsStartedIn($inboxId, new Ids())];
+    }
+
+    /**
+     * The actors of the agents in the chat and of those started in it.
+     *
+     * @param  string  $inboxId
+     * @return list<string>
+     */
+    private function actorIdsIn(string $inboxId): array
+    {
+        $memberIds = $this->agents->membersIn($inboxId)
+            ->map(static fn (AgentContract $agent): string => $agent->actorId)
+            ->values()
+            ->all();
+
+        return [...$memberIds, ...$this->agents->idsStartedIn($inboxId, new ActorIds())];
     }
 }

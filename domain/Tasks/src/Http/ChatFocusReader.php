@@ -19,7 +19,6 @@ use Domain\Chat\Events\StartedAgentAddedEvent;
 use Domain\Chat\Events\StartedAgentGoneEvent;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\AgentsAtWork;
-use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Inboxes\Events\InboxEvent;
 use Domain\Core\Inboxes\Models\Inbox;
@@ -177,9 +176,6 @@ final readonly class ChatFocusReader
      */
     private function childIdsIn(string $inboxId): array
     {
-        return $this->chatAgents->startedIn($inboxId)
-            ->map(static fn (AgentContract $agent): string => $agent->actorId)
-            ->values()
-            ->all();
+        return $this->chatAgents->idsStartedIn($inboxId, new ActorIds());
     }
 }

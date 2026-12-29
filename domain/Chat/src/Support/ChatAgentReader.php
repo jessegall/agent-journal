@@ -6,6 +6,7 @@ namespace Domain\Chat\Support;
 
 use App\Engine\Actors\Contracts\UserReader;
 use App\Engine\Domains\ActorIds;
+use App\Engine\Domains\Ids;
 use App\Engine\Domains\PageMemory;
 use App\Engine\Options\Option;
 use Domain\Chat\Contracts\ChatAgents;
@@ -88,13 +89,13 @@ final readonly class ChatAgentReader implements ChatAgents
      * {@inheritDoc}
      */
     #[Override]
-    public function startedIn(string $inboxId): Collection
+    public function idsStartedIn(string $inboxId, Ids|ActorIds $format): array
     {
         $filters = AgentFilters::startedIn(InboxSubject::of($inboxId));
 
         return $this->page->remember(
-            self::class.'.started.'.$inboxId,
-            fn (): Collection => $this->agents->findMany($filters),
+            self::class.'.started.'.$format::class.'.'.$inboxId,
+            fn (): array => $this->agents->findMany($filters, $format),
         );
     }
 

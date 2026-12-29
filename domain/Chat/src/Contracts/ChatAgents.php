@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Contracts;
 
+use App\Engine\Domains\ActorIds;
+use App\Engine\Domains\Ids;
 use App\Engine\Options\Option;
 use Domain\Chat\Support\ChatAgentReader;
 use Domain\Core\Agents\Contracts\AgentContract;
@@ -27,12 +29,14 @@ interface ChatAgents
     public function membersIn(string $inboxId): Collection;
 
     /**
-     * Agents started directly in the chat.
+     * The ids of the agents started directly in the chat, or those of their actors. Only ids, as a chat can have started
+     * more agents than one query may read.
      *
      * @param  string  $inboxId
-     * @return Collection<string, covariant AgentContract>
+     * @param  Ids|ActorIds  $format
+     * @return list<string>
      */
-    public function startedIn(string $inboxId): Collection;
+    public function idsStartedIn(string $inboxId, Ids|ActorIds $format): array;
 
     /**
      * The main agents whose oldest chat with a user is this chat.

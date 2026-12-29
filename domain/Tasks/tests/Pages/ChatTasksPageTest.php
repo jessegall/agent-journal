@@ -19,6 +19,7 @@ use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
+use Domain\Core\Agents\Tests\Support\SeedsManyStartedAgents;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Events\InboxEvent;
 use Domain\Core\Inboxes\Events\MessageEvent;
@@ -55,6 +56,7 @@ final class ChatTasksPageTest extends EngineTestCase
     use ReadsPanelLists;
     use RecordsNativeChildren;
     use SeedsInbox;
+    use SeedsManyStartedAgents;
     use SeedsToolCalls;
 
     public function test_the_tab_lists_the_docked_tasks_each_opening_in_the_panel(): void
@@ -460,6 +462,17 @@ final class ChatTasksPageTest extends EngineTestCase
 
         $this->assertSame(20, $wholeCount);
         $this->assertSame($queryCount, $queryCountOfMore);
+    }
+
+    public function test_the_tab_opens_in_a_chat_that_started_hundreds_of_agents(): void
+    {
+        $agent = $this->agentActor();
+        $chatId = $this->openInbox('Talk', [$this->actor(), $agent])->id;
+
+        $this->startManyAgentsIn($chatId, Agent::query()->findOrFail($agent->id));
+
+        $this->get(route('chats.tasks', ['inbox' => $chatId]))->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('items.items', 0));
     }
 
     public function test_the_tab_is_empty_for_a_chat_without_tasks(): void

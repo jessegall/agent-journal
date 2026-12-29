@@ -8,7 +8,9 @@ use App\Engine\Records\RecordReference;
 use App\Http\Screens\Attributes\ChildScreen;
 use App\Mcp\JournalServer;
 use Domain\Chat\Contracts\ChatApi;
+use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Domain\Core\Agents\Tests\Support\SeedsManyStartedAgents;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
@@ -32,6 +34,7 @@ final class ChatDocumentsPageTest extends EngineTestCase
     use CountsDatabaseQueries;
     use SeedsAccounts;
     use SeedsInbox;
+    use SeedsManyStartedAgents;
 
     public function test_the_tab_lists_the_docked_documents_each_opening_in_the_panel(): void
     {
@@ -50,6 +53,17 @@ final class ChatDocumentsPageTest extends EngineTestCase
             ->has('items.items.0.number')
             ->where('dock.items.0.card.href', $panelAddress)
             ->where('dock.items.0.card.contextMenu', null));
+    }
+
+    public function test_the_tab_opens_in_a_chat_that_started_hundreds_of_agents(): void
+    {
+        $agent = $this->agentActor();
+        $chatId = $this->openInbox('Talk', [$this->actor(), $agent])->id;
+
+        $this->startManyAgentsIn($chatId, Agent::query()->findOrFail($agent->id));
+
+        $this->get(route('chats.documents', ['inbox' => $chatId]))->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('items.items', 0));
     }
 
     public function test_the_tab_is_empty_for_a_chat_without_docked_documents(): void
