@@ -9,8 +9,8 @@ renew_built_services() {
     for service in $services; do
         case $service in
             credentials|hooks|web) set -- "$@" "$service" ;;
-            # It runs the image of the hooks, which is built above, so it only starts anew.
-            connections) started=$service ;;
+            # Connections run the image of the hooks and signals share the network of the front door, so both start anew.
+            connections|signals) started="$started $service" ;;
         esac
     done
     [ "$#" -gt 0 ] || return 0

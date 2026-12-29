@@ -4,13 +4,13 @@
             "compose", "--project-directory", ".", "-f", "./compose.yaml", "-f",
             "./compose.override.yaml", "config", "--services"
         ],
-        "output": "app\nweb\ncredentials\nhooks\nupdater\ncopies\n",
+        "output": "app\nweb\ncredentials\nhooks\nupdater\ncopies\nsignals\n",
         "error": "",
         "exit": 0
     },
     {
         "arguments": ["compose", "--project-directory", ".", "-f", "@ANY@", "-f", "@ANY@", "config", "--services"],
-        "output": "app\nweb\ncredentials\nhooks\nupdater\n",
+        "output": "app\nweb\ncredentials\nhooks\nupdater\nsignals\n",
         "error": "",
         "exit": 0
     },
@@ -35,7 +35,8 @@
     {
         "arguments": [
             "compose", "--project-directory", ".", "-f", "./compose.yaml", "-f",
-            "./compose.override.yaml", "up", "-d", "--no-deps", "--no-build", "web", "credentials", "hooks"
+            "./compose.override.yaml", "up", "-d", "--no-deps", "--no-build", "web", "credentials", "hooks",
+            "signals"
         ],
         "output": "",
         "error": "",

@@ -153,6 +153,8 @@ $2
         printf 'spent\n'
         return
     fi
-    (cd "$1" && docker compose up -d --no-deps --no-recreate "$2") > /dev/null 2>&1 < /dev/null || :
+    # One that cannot start as it is, such as after the container whose network it shares was replaced, is made anew.
+    (cd "$1" && { docker compose up -d --no-deps --no-recreate "$2" || docker compose up -d --no-deps "$2"; }) \
+        > /dev/null 2>&1 < /dev/null || :
     printf 'started\n'
 }

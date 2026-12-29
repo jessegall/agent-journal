@@ -39,7 +39,7 @@ abstract class IdColumnMigration extends Migration
 
     /**
      * Changes the columns of each table in one statement, so the table is written anew once. Running it again after a
-     * failure changes only what was left.
+     * failure changes only what was left. The table is counted after it, as a changed column has no statistics.
      */
     public function up(): void
     {
@@ -57,6 +57,7 @@ abstract class IdColumnMigration extends Migration
             $change = "alter table {$wrappedTable} {$joinedChanges}";
 
             DB::transaction(static fn (): bool => DB::statement($change), self::ATTEMPTS);
+            DB::statement("analyze {$wrappedTable}");
         }
     }
 }

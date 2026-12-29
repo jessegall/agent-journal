@@ -41,6 +41,7 @@ final class StoppedServicesScriptTest extends EngineTestCase
                 'compose config --services') cat "$HOME/config" ;;
                 'compose ps --all --quiet') echo 1a2b ;;
                 'inspect '*) cat "$HOME/inspect" ;;
+                *--no-recreate*) [ ! -e "$HOME/stuck" ] ;;
             esac
 
             SH);
@@ -75,6 +76,18 @@ final class StoppedServicesScriptTest extends EngineTestCase
 
         $this->assertContains(self::UP, $this->calls());
         $this->assertStringStartsWith("agent-docker\tdown\t", $this->stoppedReport());
+    }
+
+    public function test_a_service_that_cannot_start_as_it_is_gets_a_new_container(): void
+    {
+        touch("{$this->docker->home}/stuck");
+        $this->report(self::line('agent-docker', 'exited', 128, '-', 'failed'));
+
+        $this->watch(self::NOW);
+        $this->watch(self::NOW + 10);
+
+        $this->assertContains(self::UP, $this->calls());
+        $this->assertContains('compose up -d --no-deps agent-docker', $this->calls());
     }
 
     #[TestWith(['exited'], 'stopped by hand')]

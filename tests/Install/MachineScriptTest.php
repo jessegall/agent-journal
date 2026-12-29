@@ -198,7 +198,7 @@ final class MachineScriptTest extends EngineTestCase
 
         $compose = 'compose --project-directory . -f ./compose.yaml -f ./compose.override.yaml';
         $this->assertContains("{$compose} build web credentials hooks", $this->docker->calls());
-        $this->assertContains("{$compose} up -d --no-deps --no-build web credentials hooks", $this->docker->calls());
+        $this->assertContains("{$compose} up -d --no-deps --no-build web credentials hooks signals", $this->docker->calls());
     }
 
     /**

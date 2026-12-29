@@ -92,7 +92,7 @@ final class IdColumnMigrationTest extends EngineTestCase
         $this->assertSame($indexes, $this->indexesOf($tables));
     }
 
-    public function test_each_table_is_changed_in_a_transaction_of_its_own(): void
+    public function test_each_table_is_changed_in_a_transaction_of_its_own_and_counted_after_it(): void
     {
         $migration = new class extends IdColumnMigration
         {
@@ -105,7 +105,7 @@ final class IdColumnMigrationTest extends EngineTestCase
         $changes = [];
 
         Event::listen(static function (QueryExecuted $query) use (&$changes): void {
-            $changes[] = str_starts_with($query->sql, 'alter table') ? 'change' : 'other';
+            $changes[] = strtok($query->sql, ' ');
         });
         Event::listen(static function (TransactionCommitted $committed) use (&$changes): void {
             $changes[] = 'commit';
@@ -114,7 +114,7 @@ final class IdColumnMigrationTest extends EngineTestCase
         $migration->up();
 
         $this->assertFalse($migration->withinTransaction);
-        $this->assertSame(['change', 'commit', 'change', 'commit'], $changes);
+        $this->assertSame(['alter', 'commit', 'analyze', 'alter', 'commit', 'analyze'], $changes);
     }
 
     /**
