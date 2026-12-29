@@ -14,6 +14,7 @@ use App\Http\Controllers\Hooks\HookController;
 use App\Http\Middleware\InertiaMiddleware;
 use App\Models\User;
 use Closure;
+use Domain\Terminals\Models\TerminalChat;
 use GuzzleHttp\Handler\CurlMultiHandler;
 use GuzzleHttp\Promise\Create;
 use GuzzleHttp\Promise\Each;
@@ -404,9 +405,14 @@ final class MinutePlayer
         $token = Str::random(40);
 
         // In the copy of the database every run has ended.
-        DriverRun::query()->where('type', DriverRunType::Terminal)->whereNotIn('actor_id', $playedIds)
-            ->newestFirst()->firstOrFail()
-            ->forceFill(['token_hash' => DriverRun::hashOf($token), 'is_ended' => false])->save();
+        $run = DriverRun::query()->where('type', DriverRunType::Terminal)->whereNotIn('actor_id', $playedIds)
+            ->newestFirst()->firstOrFail();
+
+        $run->forceFill(['token_hash' => DriverRun::hashOf($token), 'is_ended' => false])->save();
+
+        // Else the round of every minute may end the run before its first sign.
+        TerminalChat::query()->where('driver_run_id', $run->id)->toBase()
+            ->update(['connected_until' => now()->addHour()]);
 
         return $token;
     }

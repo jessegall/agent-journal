@@ -113,13 +113,15 @@ final class CommandBus implements Contracts\CommandBus
     #[Override]
     public function dispatchAfterCommit(Command $command): void
     {
-        if ($this->running->isEmpty()) {
-            $this->dispatch($command);
+        $bus = $this->currentBus();
+
+        if ($bus->running->isEmpty()) {
+            $bus->dispatch($command);
 
             return;
         }
 
-        $this->messages->collect($command);
+        $bus->messages->collect($command);
     }
 
     /**
@@ -134,11 +136,25 @@ final class CommandBus implements Contracts\CommandBus
     #[Override]
     public function dispatch(Command $command): mixed
     {
-        if ($this->running->isDefined()) {
-            return $this->runInside($this->running->get(), $command);
+        $bus = $this->currentBus();
+
+        if ($bus->running->isDefined()) {
+            return $bus->runInside($bus->running->get(), $command);
         }
 
-        return self::receiptOf($this->run($command));
+        return self::receiptOf($bus->run($command));
+    }
+
+    /**
+     * The bus of the work that runs now: another one than this when a program kept this one from an earlier round.
+     */
+    private function currentBus(): self
+    {
+        if ($this->running->isDefined()) {
+            return $this;
+        }
+
+        return $this->container->make(self::class);
     }
 
     /**

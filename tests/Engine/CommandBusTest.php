@@ -10,6 +10,7 @@ use App\Engine\Bus\Exceptions\CommandRefusedByState;
 use App\Engine\Bus\Exceptions\NestedCommandRefused;
 use App\Engine\Domains\IsolationLevel;
 use App\Engine\Domains\LimitedConnection;
+use App\Engine\Domains\SharedServices;
 use App\Engine\Settings\Exceptions\SettingRefused;
 use App\Engine\States\Commands\PushRootStates\PushRootStatesCommand;
 use Closure;
@@ -100,6 +101,20 @@ final class CommandBusTest extends TestDomainTestCase
         ]);
 
         $this->assertRaised(BoxStocked::class);
+    }
+
+    public function test_a_bus_a_program_keeps_from_round_to_round_still_runs_commands_and_sends_their_events(): void
+    {
+        $kept = $this->app->make(CommandBus::class);
+
+        $this->app->make(SharedServices::class)->forget();
+
+        $this->recordEvents();
+
+        $kept->dispatch(new StockBoxCommand('Fiction'));
+        $kept->dispatchAfterCommit(new StockBoxCommand('History'));
+
+        $this->assertRaisedTimes(BoxStocked::class, 2);
     }
 
     public function test_a_command_whose_record_others_keep_changing_rests_and_is_done_again_and_locks_nothing_before(): void

@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Engine\Health;
 
+use App\Engine\Domains\SharedServices;
 use App\Engine\Health\Enums\HealthMeasure;
 use App\Engine\Health\HealthMeter;
+use App\Engine\Health\Models\HealthAlert;
 use App\Engine\Health\Models\HealthPoint;
 use Illuminate\Contracts\Queue\Factory;
 use Illuminate\Support\Facades\Exceptions;
@@ -39,6 +41,27 @@ final class HealthMeterTest extends EngineTestCase
 
         $this->travel(5)->seconds();
         $this->assertGreaterThan(0, $this->queriesOf($meter->run(...)));
+    }
+
+    public function test_it_shows_an_alert_in_a_later_round_of_the_same_program(): void
+    {
+        Exceptions::fake();
+        Process::fake();
+
+        $this->writeMachine(16, 0.1);
+
+        $meter = $this->app->make(HealthMeter::class);
+
+        foreach (range(1, 4) as $round) {
+            $this->app->make(SharedServices::class)->forget();
+
+            $meter->run();
+
+            $this->travel(10)->seconds();
+        }
+
+        Exceptions::assertNothingReported();
+        $this->assertTrue(HealthAlert::query()->firstOrFail()->shown_at->isDefined());
     }
 
     public function test_a_gauge_that_fails_leaves_the_others_alone(): void
