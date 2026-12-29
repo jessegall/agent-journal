@@ -4,8 +4,8 @@ import Icon from "@components/icon/Icon.vue";
 import Menu from "@components/menu/Menu.vue";
 import MenuItem from "@components/menu/MenuItem.vue";
 import MenuSearch from "@components/menu/MenuSearch.vue";
-import { translate } from "@shared/translate";
 import type { ProfileChoiceData } from "@generated/types/profiles";
+import { useProfileWords } from "../../composables/profileWords";
 
 /**
  * A quiet Add button that opens a searched menu of what a profile does not hold yet; choosing one adds it.
@@ -22,6 +22,10 @@ const props = defineProps<{
 const emit = defineEmits<{
     pick: [value: string];
 }>();
+
+// ----------[ Composables ]----------
+
+const word = useProfileWords();
 
 // ----------[ State ]----------
 
@@ -45,7 +49,7 @@ const offered = computed(() =>
             {{ label }}
         </template>
         <template #header>
-            <MenuSearch v-model="words" :label="translate('profiles.frontend.profile_names.search')" />
+            <MenuSearch v-model="words" :label="word('profile_names.search')" />
         </template>
         <template v-for="option in offered" :key="option.value">
             <MenuItem :data-profile-option="option.value" @click="emit('pick', option.value)">

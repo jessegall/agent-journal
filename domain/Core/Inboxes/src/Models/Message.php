@@ -14,7 +14,6 @@ use App\Engine\Domains\ChildModel;
 use App\Engine\Domains\Concerns\HasChronologicalOrder;
 use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Contracts\ApiRecordProvider;
-use App\Engine\Domains\ModelQuery;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -39,7 +38,6 @@ use Domain\Core\Inboxes\Events\MessageRead;
 use Domain\Core\Inboxes\Events\MessageReaderRemoved;
 use Domain\Core\Inboxes\Events\MessageReopened;
 use Domain\Core\Inboxes\Events\MessageUpdated;
-use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\Models\Concerns\Api\MessageRelationApi;
 use Domain\Core\Inboxes\Models\Concerns\BelongsToInbox;
 use Domain\Core\Inboxes\Resources\MessageResource;
@@ -101,14 +99,12 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> forActorIds(list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> inInbox(string $inboxId)
  * @method static \App\Engine\Domains\ModelQuery<static> inInboxOf(\App\Engine\Actors\Contracts\Actor $actor)
- * @method static \App\Engine\Domains\ModelQuery<static> lastOfEach(non-empty-list<\Domain\Core\Inboxes\MessageFilters> $selections, int $most)
  * @method static \App\Engine\Domains\ModelQuery<static> lastUpTo(int $limit)
  * @method static \App\Engine\Domains\ModelQuery<static> nearestAfter(\App\Engine\Domains\ChronologicalPosition $after, int $limit)
  * @method static \App\Engine\Domains\ModelQuery<static> nearestBefore(\App\Engine\Domains\ChronologicalPosition $before, int $limit)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
- * @method static \App\Engine\Domains\ModelQuery<static> newestPerInboxTo(\App\Engine\Actors\Contracts\Actor $actor, int $most)
  * @method static \App\Engine\Domains\ModelQuery<static> newestSeenPerInboxOf(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> notReplying()
  * @method static \App\Engine\Domains\ModelQuery<static> oldestFirst()
@@ -127,7 +123,6 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> writtenByColumn(string $column)
  * @method static \App\Engine\Domains\ModelQuery<static> writtenByOthersThan(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> writtenFrom(\Carbon\CarbonInterface $start)
- * @method static \App\Engine\Domains\ModelQuery<static> writtenFromPosition(\App\Engine\Domains\ChronologicalPosition $start)
  * @method static \App\Engine\Domains\ModelQuery<static> writtenSince(\Carbon\CarbonInterface $since)
  * @method static \App\Engine\Domains\ModelQuery<static> writtenWith(string $actorId, string $text)
  *
@@ -1101,39 +1096,6 @@ final class Message extends ChildModel implements ApiRecordProvider, SearchedPar
             'readers',
             static fn (Builder $readers) => $readers->where('actor_id', $actorId)->where('created_at', '>=', $time),
         );
-    }
-
-    /**
-     * Keeps of each selection the last messages, at most this many of each.
-     *
-     * @param  Builder<self>  $query
-     * @param  non-empty-list<MessageFilters>  $selections
-     * @param  int  $most
-     */
-    #[Scope]
-    protected function lastOfEach(Builder $query, array $selections, int $most): void
-    {
-        $messages = self::queryUnder(Inbox::query())->select('id');
-
-        $last = array_map(
-            static fn (MessageFilters $selection): ModelQuery => $selection->last($most)->applyTo($messages->clone()),
-            $selections,
-        );
-
-        $query->whereIn($this->qualifyColumn('id'), ModelQuery::allOf(...$last));
-    }
-
-    /**
-     * Limits the messages to the newest that others wrote in each inbox of the actor, at most this many of each.
-     *
-     * @param  Builder<self>  $query
-     * @param  Actor  $actor
-     * @param  int  $most
-     */
-    #[Scope]
-    protected function newestPerInboxTo(Builder $query, Actor $actor, int $most): void
-    {
-        $query->whereIn($this->qualifyColumn('id'), Inbox::query()->onlyNewestMessagesTo($actor, $most));
     }
 
     /**

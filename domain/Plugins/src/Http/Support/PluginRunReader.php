@@ -197,7 +197,7 @@ final readonly class PluginRunReader
         $commit = Option::fromValue($run->head)
             ->map(Str::substr(?, 0, self::SHORT_COMMIT));
 
-        $starter = $this->names->nameOf($run->actor_id).' · '.$run->trigger->label();
+        $starter = $this->names->nameOrGone($run->actor_id).' · '.$run->trigger->label();
 
         return [
             ...PluginFactData::listOf(__('plugins.facts.checkout'), [$this->checkoutOf($run)]),

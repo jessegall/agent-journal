@@ -36,12 +36,14 @@ final class InstallAgentPublicationTest extends EngineTestCase
         $this->dispatch(new PublishAgentFilesCommand([$actorId]));
 
         config(['journal.publishing.root' => $blocked]);
+        $this->forgetSharedServices();
 
         $this->app->call([new InstallAgentPublication($actorId, 1), 'handle']);
 
         $failed = $this->publicationOf($actorId);
 
         config(['journal.publishing.root' => $root]);
+        $this->forgetSharedServices();
 
         $this->app->call([new InstallAgentPublication($actorId, 1), 'handle']);
 

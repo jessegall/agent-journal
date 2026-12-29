@@ -93,7 +93,7 @@ final class ReadFolderAccessTest extends EngineTestCase
             }
         };
 
-        $this->app->instance(Filesystem::class, $files);
+        $this->instance(Filesystem::class, $files);
 
         $this->read();
 
@@ -101,6 +101,28 @@ final class ReadFolderAccessTest extends EngineTestCase
         $this->assertSame(ProjectStorageStatus::Refused, $refused->fresh()->status);
         $this->assertSame(ProjectStorageStatus::WaitingForAccess, $waiting->fresh()->status);
         Bus::assertDispatchedTimes(InspectFolder::class, 1);
+    }
+
+    public function test_a_given_folder_the_owner_has_to_say_yes_to_again_waits_for_access(): void
+    {
+        $this->actor();
+
+        $exports = $this->exportsFolder();
+        $storage = $this->waitingFolder($this->projectIn(''), '/srv/work/atlas');
+
+        file_put_contents("{$exports}/bound.list", "{$storage->id} 16777220:1234 /srv/work/atlas\n");
+
+        Bus::fake([InspectFolder::class]);
+
+        $this->read();
+
+        file_put_contents("{$exports}/bound.list", '');
+        file_put_contents("{$exports}/unconfirmed", "{$storage->id}\n");
+
+        $this->read();
+
+        $this->assertSame(ProjectStorageStatus::WaitingForAccess, $storage->fresh()->status);
+        $this->assertSame(__('projects.access.confirm_again'), $storage->fresh()->note->get());
     }
 
     /**

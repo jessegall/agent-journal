@@ -55,7 +55,7 @@ final readonly class DocumentDetailsResolver implements PageResolver, PlacedReso
         $reference = RecordReference::of($document);
         $pills = $this->pills->pillsOf($reference, $this->pills->groupOf($reference));
         $pillDetails = array_values(EditorDetailData::collect($pills));
-        $maker = $this->names->nameOf($this->makers->makerIdOf($reference, $document->actor_id));
+        $maker = $this->names->nameOrGone($this->makers->makerIdOf($reference, $document->actor_id));
 
         return [
             EditorDetailData::text(

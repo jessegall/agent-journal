@@ -10,14 +10,18 @@ use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Dto\CreateProcessData;
 use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Models\Process;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
+use Tests\Support\CountsRowsRead;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(AddRunSubjectCommand::class)]
 final class AddRunSubjectTest extends EngineTestCase
 {
+    use CountsRowsRead;
+
     public function test_a_turn_counts_once_for_everything_that_reached_it_and_first_for_what_it_began_with(): void
     {
         $run = $this->workInRun($this->actor(), 'chat');
@@ -53,6 +57,36 @@ final class AddRunSubjectTest extends EngineTestCase
         $this->assertSame(['another chat'], $waiting->refresh()->added_subjects);
         $this->assertSame([], $outside->refresh()->added_subjects);
         $this->assertSame([], $ended->refresh()->added_subjects);
+    }
+
+    #[WritesRecords('more ended processes than the test has time to run')]
+    public function test_finding_what_a_turn_started_reads_no_ended_process(): void
+    {
+        $run = $this->workInRun($this->actor(), 'chat');
+        $turnId = (string) Str::ulid();
+
+        DriverRun::query()->whereKey($run->id)->update([
+            'type' => DriverRunType::Terminal,
+            'current_turn_id' => $turnId,
+        ]);
+
+        $ended = $this->processIn($run, $turnId, ProcessStatus::Finished);
+        $this->processIn($run, $turnId, ProcessStatus::Running);
+
+        DB::statement(<<<'SQL'
+            insert into processes
+            select copy.* from processes, generate_series(1, 5000) as n,
+                jsonb_populate_record(processes, jsonb_build_object(
+                    'id', lpad(n::text, 26, '0'), 'tool_call_id', 'copy-' || n, 'number', 100 + n
+                )) as copy
+            where processes.id = ?
+            SQL, [$ended->id]);
+        DB::statement('analyze processes');
+
+        $find = Process::query()->pendingInTurnOf($run->refresh())->orderBy('id')->toBase();
+
+        // The one that runs, found in the index of those that may still do work and then fetched by its id.
+        $this->assertLessThanOrEqual(2, $this->rowsReadBy($find->toSql(), $find->getBindings()));
     }
 
     /**

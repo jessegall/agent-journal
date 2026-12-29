@@ -22,8 +22,10 @@ withDefaults(
         icon?: IconName | null;
         isAligned?: boolean;
         danger?: boolean;
+        width?: number;
     }>(),
     {
+        width: undefined,
         note: null,
         icon: null,
         isAligned: false,
@@ -112,6 +114,7 @@ function closeChoices(): void {
         :keeps-mounted="false"
         align="left"
         :label="label"
+        :width="width"
         sheet-on-phone
         data-menu-choices
         @closed="isOpen = false"

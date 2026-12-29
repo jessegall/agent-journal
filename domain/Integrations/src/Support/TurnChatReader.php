@@ -11,10 +11,12 @@ use Domain\Core\Agents\Contracts\UserChats;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Integrations\Dto\ContainerCaller;
 use Domain\Integrations\Dto\TurnChats;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Finds the chats an agent works for right now: the one its turn began in, and those whose messages reached it since.
  */
+#[Scoped]
 final readonly class TurnChatReader
 {
     public function __construct(

@@ -15,14 +15,19 @@ use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Agents\Tests\Support\StartsBackgroundProcesses;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
+use Illuminate\Database\Events\QueryExecuted;
+use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia;
 use Override;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\Attributes\WritesRecords;
+use Tests\Support\CountsRowsRead;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(ChatProcessesPage::class)]
 final class ChatProcessesPageTest extends EngineTestCase
 {
+    use CountsRowsRead;
     use SeedsAccounts;
     use SeedsInbox;
     use StartsBackgroundProcesses;
@@ -68,6 +73,28 @@ final class ChatProcessesPageTest extends EngineTestCase
             ->etc());
     }
 
+    #[WritesRecords('more ended processes than the test has time to run')]
+    public function test_the_list_reads_no_more_ended_processes_however_many_the_chat_has(): void
+    {
+        [$child, $sharedId] = $this->child;
+        // A table of a hundred rows is read whole, as that is cheaper than an index for it.
+        DB::statement('set local enable_seqscan = off');
+
+        $own = $this->backgroundProcessOf($this->agent, $this->chatId, 'own', 'make');
+        $ofChild = $this->backgroundProcessOf($child, $sharedId, 'of the subagent', 'make');
+        $this->addCopies($own, 0, 50);
+        $this->addCopies($ofChild, 1000, 50);
+        $readOfFew = $this->rowsReadForTheEndedProcesses();
+
+        $this->addCopies($own, 2000, 5000);
+        $this->addCopies($ofChild, 8000, 5000);
+        $readOfMany = $this->rowsReadForTheEndedProcesses();
+
+        // One page and one more, of the chat and of the child, each found in an index and then fetched by its id.
+        $this->assertLessThanOrEqual(4 * 21, $readOfFew);
+        $this->assertLessThanOrEqual(4 * 21, $readOfMany);
+    }
+
     public function test_a_process_of_another_chat_is_left_out_but_counts_in_the_line(): void
     {
         $this->dispatch(new UpdateSettingCommand(ProcessQueue::LIMIT, 1));
@@ -93,6 +120,49 @@ final class ChatProcessesPageTest extends EngineTestCase
         $this->withExceptionHandling();
 
         $this->assertNotSame(200, $this->get(route('chats.processes', $this->chatId))->status());
+    }
+
+    /**
+     * Adds ended copies of the process, numbered from the first number on.
+     */
+    private function addCopies(string $processId, int $first, int $count): void
+    {
+        DB::statement(<<<'SQL'
+            insert into processes
+            select copy.* from processes, generate_series(?::int, ?::int) as n,
+                jsonb_populate_record(processes, jsonb_build_object(
+                    'id', lpad(n::text, 26, '0'),
+                    'status', 'finished',
+                    'tool_call_id', 'copy-' || n,
+                    'number', 100 + n,
+                    'updated_at', now() - n * interval '1 second'
+                )) as copy
+            where processes.id = ?
+            SQL, [$first + 1, $first + $count, $processId]);
+
+        DB::statement('analyze processes');
+    }
+
+    /**
+     * Opens the list and counts the rows of processes its query for the ended ones read.
+     */
+    private function rowsReadForTheEndedProcesses(): int
+    {
+        $asked = [];
+
+        DB::listen(static function (QueryExecuted $query) use (&$asked): void {
+            if (str_contains($query->sql, 'json_array_elements_text')) {
+                $asked = [$query->sql, $query->bindings];
+            }
+        });
+
+        $this->get(route('chats.processes', $this->chatId))->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('processes.items', 22)
+            ->etc());
+
+        [$sql, $bindings] = $asked;
+
+        return $this->rowsReadBy($sql, $bindings);
     }
 
     /**

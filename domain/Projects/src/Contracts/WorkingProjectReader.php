@@ -8,10 +8,12 @@ use App\Engine\Options\Option;
 use App\Engine\Sessions\Contracts\DriverRunContract;
 use Domain\Projects;
 use Illuminate\Container\Attributes\Bind;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Finds the project an agent or a run works in now, and the checkout the agent has open.
  */
+#[Scoped]
 #[Bind(Projects\Support\WorkingProjectReader::class)]
 interface WorkingProjectReader
 {

@@ -18,16 +18,18 @@ use Domain\Core\Inboxes\Contracts\UploadContract;
 use Domain\Core\Inboxes\MessageFilters;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Writes a message as an agent reads it: its text, what it replies to and its files.
  */
+#[Scoped]
 final readonly class MessageTextWriter
 {
     /**
      * How much of a message that is answered stands above the answer, enough to know which one it is.
      */
-    private const int QUOTE_LENGTH = 100;
+    private const int QUOTE_LENGTH = 60;
 
     /**
      * How the line above each message names its inbox and the message, read back from a prompt: only at the start of a line,

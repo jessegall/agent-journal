@@ -10,11 +10,13 @@ use App\Engine\Actors\Contracts\UserReader;
 use App\Engine\Actors\Dto\ActorWithUser;
 use App\Engine\Domains\Contracts\Journal;
 use App\Models\User;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Reads which user stands behind an actor: an agent works for one, and a user stands for themselves. What belongs to an
  * actor belongs to that user too, and to the agents that work for the same user.
  */
+#[Scoped]
 final readonly class ActorUserReader
 {
     public function __construct(private Journal $journal, private UserReader $users) {}

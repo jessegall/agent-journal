@@ -4,15 +4,18 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Support;
 
+use App\Engine\Actors\Contracts\ActorResolver;
+use App\Engine\Actors\WorkerAccess;
 use App\Engine\Domains\ClassSelection;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Domains\JournalClass;
+use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Projects\Contracts\WorkingProjectReader;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Contracts\TaskStartGuard;
 use Domain\Tasks\Data\CreateTaskData;
-use Domain\Tasks\Support\NamedTaskReader;
 use Domain\Tasks\Support\NextTaskReader;
+use Domain\Tasks\Support\TaskPriorityReader;
 use Domain\Tasks\Support\TaskStartHolds;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -45,11 +48,15 @@ final class NextTaskReaderTest extends EngineTestCase
         $reader = new NextTaskReader(
             $this->app->make(WorkingProjectReader::class),
             new TaskStartHolds($journal),
-            $this->app->make(NamedTaskReader::class),
+            $this->app->make(TaskPriorityReader::class),
+            $journal,
+            $this->app->make(AgentsApi::class),
+            $this->app->make(ActorResolver::class),
+            $this->app->make(WorkerAccess::class),
         );
 
         $queries = $this->queriesOn('tasks', function () use ($reader, $actorId, $ids): void {
-            $this->assertSame($ids[100], $reader->openTaskOf($actorId)->get()->id);
+            $this->assertSame($ids[100], $reader->openTaskOf($actorId)->get()->task->id);
         });
 
         $this->assertCount(3, $queries);

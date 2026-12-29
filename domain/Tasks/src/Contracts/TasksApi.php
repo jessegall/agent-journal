@@ -40,4 +40,9 @@ interface TasksApi extends ResourceApi
      * Gives a task to the named actor or to anyone.
      */
     public function assign(string $taskId, string $holderActorId): void;
+
+    /**
+     * Hands free agents their next tasks, after something of another domain made tasks ready.
+     */
+    public function handOut(): void;
 }

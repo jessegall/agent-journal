@@ -1,0 +1,238 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Git;
+
+use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
+use App\Engine\Docker\Dto\ContainerStart;
+use App\Engine\Docker\Dto\EnvironmentVariableBag;
+use App\Engine\Docker\Dto\ShortLivedContainer;
+use App\Engine\Git\Dto\FetchedRepository;
+use App\Engine\Git\Dto\RepositoryRevision;
+use App\Engine\Git\Dto\RepositoryVersion;
+use App\Engine\Git\Enums\RevisionType;
+use App\Engine\Git\Exceptions\RepositoryRefused;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use Illuminate\Container\Attributes\Config;
+
+/**
+ * Reads the versions and the files of a repository for an actor, through a container of its own that mounts nothing and
+ * runs nothing the repository holds.
+ */
+final readonly class RepositoryFetcher
+{
+    private const string IMAGE = 'journal-plugin-git-stage';
+
+    private const string DOCKERFILE = 'app/Engine/Git/resources/git-stage/Dockerfile';
+
+    private const int SECONDS_LIMIT = 120;
+
+    private const int FILES_LIMIT = 2000;
+
+    private const int BYTES_LIMIT = 10_485_760;
+
+    /**
+     * The room the container has for what it downloads, however large the repository is.
+     */
+    private const int WORK_MEGABYTES_LIMIT = 128;
+
+    private const string WORK_FOLDER = '/tmp';
+
+    /**
+     * The name under which the container reaches the journal.
+     */
+    private const string JOURNAL_HOST = 'journal';
+
+    public function __construct(
+        private ShortLivedContainerRunner $containers,
+        private RemoteSettingsReader $remotes,
+        #[Config('journal.docker.journal_address')]
+        private string $journalAddress,
+    ) {}
+
+    /**
+     * The versions of the repository, the highest first.
+     *
+     * @param  RepositoryAddress  $address
+     * @param  string  $actorId
+     * @return list<RepositoryVersion>
+     *
+     * @throws RepositoryRefused
+     */
+    public function versionsOf(RepositoryAddress $address, string $actorId): array
+    {
+        $output = $this->outputOf($address, $actorId, new EnvironmentVariableBag()->with('LIST_TAGS', 'yes'));
+
+        if (! TagListing::isWhole($output)) {
+            throw RepositoryRefused::unreachable();
+        }
+
+        $versions = [];
+
+        foreach (TagListing::read($output) as $tag => $commit) {
+            $versions[] = new RepositoryVersion(mb_substr($tag, mb_strlen('refs/tags/')), $commit);
+        }
+
+        usort($versions, static fn (RepositoryVersion $one, RepositoryVersion $other): int => $one->orderWith($other));
+
+        return $versions;
+    }
+
+    /**
+     * The files of one commit: that of the revision, or else the newest of the default branch.
+     *
+     * @param  RepositoryAddress  $address
+     * @param  string  $actorId
+     * @param  Option<RepositoryRevision>  $revision
+     * @return FetchedRepository
+     *
+     * @throws RepositoryRefused
+     */
+    public function filesOf(
+        RepositoryAddress $address,
+        string $actorId,
+        Option $revision = new None(),
+    ): FetchedRepository {
+        $environment = new EnvironmentVariableBag()
+            ->with('MODE', 'tree')
+            ->with('MAX_FILES', (string) self::FILES_LIMIT)
+            ->with('MAX_TOTAL_BYTES', (string) self::BYTES_LIMIT);
+
+        foreach ($revision as $wanted) {
+            $environment = self::environmentFor($wanted, $environment);
+        }
+
+        return self::fetchedFrom($this->outputOf($address, $actorId, $environment));
+    }
+
+    /**
+     * What the container printed about the repository, with the settings Git reads it with for the actor.
+     */
+    private function outputOf(
+        RepositoryAddress $address,
+        string $actorId,
+        EnvironmentVariableBag $environment,
+    ): string {
+        $settings = $this->remotes->environmentForRemote($address->webAddress(), $actorId);
+        $environment = $environment->with('REPOSITORY', self::cloneAddressOf($address))->merge($settings);
+
+        $start = ContainerStart::shortLived(self::IMAGE, $environment, [])
+            ->withScratch(self::WORK_FOLDER, self::WORK_MEGABYTES_LIMIT);
+
+        if ($settings->has('GIT_CONFIG_COUNT')) {
+            $start = $start->withHosts([self::JOURNAL_HOST => $this->journalAddress]);
+        }
+
+        $container = new ShortLivedContainer($start, self::SECONDS_LIMIT)->builtFrom(self::DOCKERFILE);
+        $result = $this->containers->run($container);
+
+        if (! $result->hasExitedWith(0)) {
+            throw RepositoryRefused::unreachable();
+        }
+
+        return $result->output;
+    }
+
+    /**
+     * The address Git reads: with the ending .git, which some servers need, but not where the path marks a repository
+     * itself, as such a server refuses it.
+     */
+    private static function cloneAddressOf(RepositoryAddress $address): string
+    {
+        if (str_contains($address->fullName(), '/_git/')) {
+            return $address->webAddress();
+        }
+
+        return $address->webAddress().'.git';
+    }
+
+    /**
+     * The values that name the revision to Git, so a tag and a branch of one name are told apart.
+     */
+    private static function environmentFor(
+        RepositoryRevision $revision,
+        EnvironmentVariableBag $environment,
+    ): EnvironmentVariableBag {
+        return match ($revision->type) {
+            RevisionType::Branch => $environment->with('REVISION', "refs/heads/{$revision->name}"),
+            RevisionType::Tag => $environment->with('REVISION', "refs/tags/{$revision->name}"),
+            RevisionType::Commit => $environment->with('COMMIT', $revision->name),
+        };
+    }
+
+    /**
+     * The commit and the files the container printed, once it printed that it read them.
+     */
+    private static function fetchedFrom(string $output): FetchedRepository
+    {
+        $commit = new None();
+        $files = [];
+        $result = [];
+
+        foreach (explode("\n", $output) as $line) {
+            $fields = explode("\t", $line);
+
+            match ($fields[0]) {
+                'commit' => $commit = Option::fromValue($fields[1] ?? null),
+                'file' => $files += self::fileIn($fields),
+                'result' => $result = $fields,
+                default => null,
+            };
+        }
+
+        return match ($result[1] ?? null) {
+            'staged' => new FetchedRepository($commit->getOrThrow(RepositoryRefused::unreachable()), $files),
+            'refused' => throw self::refusalOf($result),
+            default => throw RepositoryRefused::unreachable(),
+        };
+    }
+
+    /**
+     * The file of a printed line, by its path.
+     *
+     * @param  list<string>  $fields
+     * @return array<string, string>
+     */
+    private static function fileIn(array $fields): array
+    {
+        if (! isset($fields[1], $fields[2])) {
+            throw RepositoryRefused::unreachable();
+        }
+
+        return [$fields[1] => self::bytesOf($fields[2])];
+    }
+
+    /**
+     * The bytes of a printed file.
+     */
+    private static function bytesOf(string $encoded): string
+    {
+        $bytes = base64_decode($encoded, true);
+
+        if ($bytes === false) {
+            throw RepositoryRefused::unreachable();
+        }
+
+        return $bytes;
+    }
+
+    /**
+     * The refusal for the reason the container printed, about the path it names.
+     *
+     * @param  list<string>  $result
+     * @return RepositoryRefused
+     */
+    private static function refusalOf(array $result): RepositoryRefused
+    {
+        $path = Option::fromValue($result[3] ?? null);
+
+        return match ($result[2] ?? null) {
+            'too-large' => RepositoryRefused::tooLarge(),
+            'not-a-file' => $path->map(RepositoryRefused::notAFile(...))->getOrElse(RepositoryRefused::unreachable()),
+            'unsafe-path' => $path->map(RepositoryRefused::unsafePath(...))->getOrElse(RepositoryRefused::unreachable()),
+            default => RepositoryRefused::unreachable(),
+        };
+    }
+}

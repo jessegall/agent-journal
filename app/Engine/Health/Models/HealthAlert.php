@@ -206,6 +206,14 @@ final class HealthAlert extends RootModel
     // ----------[ Getters ]----------
 
     /**
+     * Whether an alert of the measure stands open.
+     */
+    public static function isOpen(HealthMeasure $measure): bool
+    {
+        return self::query()->forMeasure($measure)->open()->exists();
+    }
+
+    /**
      * The alerts that stand open, by the name of their measure.
      *
      * @return array<string, self>

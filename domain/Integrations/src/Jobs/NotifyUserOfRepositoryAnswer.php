@@ -29,7 +29,7 @@ final readonly class NotifyUserOfRepositoryAnswer implements Job
         foreach (RepositoryRequest::findById($this->requestId) as $request) {
             if ($request->is_for_others) {
                 $title = __('integrations.repository_request.told', [
-                    'name' => $names->nameOf($request->account->owner_actor_id),
+                    'name' => $names->nameOrGone($request->account->owner_actor_id),
                 ]);
 
                 $notifications->create($title, $request->answerText(), $request->actor_id);

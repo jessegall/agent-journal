@@ -19,11 +19,13 @@ use Domain\Chat\Data\StartedAgentNowData;
 use Domain\Chat\Data\TerminalOutputData;
 use Domain\Core\Agents\Enums\WorkStatus;
 use Illuminate\Support\Str;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Says in plain words what a child agent did and does, from the tools it used. Files it read or changed in a row are
  * one line, but never with one that failed.
  */
+#[Scoped]
 final readonly class StartedAgentActivityReader
 {
     /**

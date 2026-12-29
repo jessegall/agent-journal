@@ -8,11 +8,13 @@ use App\Engine\Options\Option;
 use Domain\JournalLinks\Exceptions\JournalLinkRefused;
 use Domain\JournalLinks\Models\JournalTunnel;
 use Illuminate\Contracts\Routing\UrlGenerator;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The address the links of invites are made with: that of the tunnel while it is open, else the public address of the
  * journal itself.
  */
+#[Scoped]
 final readonly class InviteAddress
 {
     public function __construct(private PublicAddress $publicAddress, private UrlGenerator $urls) {}

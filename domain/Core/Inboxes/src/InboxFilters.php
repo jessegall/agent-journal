@@ -198,18 +198,14 @@ final readonly class InboxFilters extends ResourceFilters
     }
 
     /**
-     * Keeps the inboxes whose label holds the words, and those one of the actors is a member of.
-     *
-     * @param  string  $words
-     * @param  list<string>  $actorIds
-     * @return self
+     * Keeps the inboxes whose label holds the words, or the name of a member other than the viewer.
      */
-    public function labelContainsOrWithAnyOf(string $words, array $actorIds): self
+    public function labelOrMemberContains(string $words, Actor $viewer): self
     {
         return $this->where(static fn (ModelQuery $query): ModelQuery => $query->where(
             static fn (ModelQuery $either): ModelQuery => $either
                 ->containingWords($words)
-                ->orWhere(static fn (ModelQuery $member): ModelQuery => $member->withAnyMember($actorIds)),
+                ->orWhere(static fn (ModelQuery $member): ModelQuery => $member->withMemberNamed($words, $viewer)),
         ));
     }
 

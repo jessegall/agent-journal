@@ -309,12 +309,10 @@ final class DispatchAgentToolTest extends EngineTestCase
 
         $this->dispatchAs($host, $runId, $arguments)->assertHasNoErrors();
 
-        $claude = new ClaudeAccountProvider();
-
         $this->assertDatabaseHas('agent_assignments', [
             'provider' => 'claude',
-            'model' => $claude->models()->all()[0]->value,
-            'effort' => $claude->models()->defaultEffort()->key(),
+            'model' => 'haiku',
+            'effort' => 'low',
             'workspace_mode' => WorkspaceMode::Direct->value,
         ]);
     }

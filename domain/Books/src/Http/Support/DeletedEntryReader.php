@@ -74,7 +74,7 @@ final readonly class DeletedEntryReader
      */
     public function deleterOf(BookChapter|BookPage $entry): string
     {
-        return $entry->deleter_id->map($this->names->nameOf(...))->getOrElse(__('books.writer.gone'));
+        return $entry->deleter_id->map($this->names->nameOrGone(...))->getOrElse(__('books.writer.gone'));
     }
 
     /**

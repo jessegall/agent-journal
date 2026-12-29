@@ -59,10 +59,11 @@ await_certificate() {
     esac
 }
 
-# One stage of the chart, waited for; a part of it that keeps stopping ends the wait, as it never gets ready:
+# One stage of the chart, waited for; a part of it that keeps stopping, or finds no room, ends the wait, as it never gets
+# ready:
 #   start_cluster_stage <release> <namespace> <file with the chart's values> <stage>
 start_cluster_stage() {
-    local namespace=$2 stage looks=0 stopping
+    local namespace=$2 stage looks=0 stopping waiting
     install_chart_stage "$1/installer/helm/journal" "$namespace" "$3" "$4" &
     stage=$!
     while kill -0 "$stage" 2> /dev/null; do
@@ -72,6 +73,8 @@ start_cluster_stage() {
         [ "$((looks % 25))" -eq 5 ] || continue
         stopping=$(find_stopping_part "$namespace")
         [ -z "$stopping" ] || end_stopping_stage "$stage" "$stopping" "$namespace"
+        waiting=$(find_pod_without_room "$namespace")
+        [ -z "$waiting" ] || end_waiting_stage "$stage" "$waiting" || fail "$(print_text install.cluster_stage_failed namespace "$namespace")"
     done
     wait "$stage" || fail "$(print_text install.cluster_stage_failed namespace "$namespace")"
 }
@@ -117,6 +120,7 @@ prepare_cluster_values() {
         --arg cpu "${JOURNAL_AGENTS_MAX_CPU:-}" --arg memory "${JOURNAL_AGENTS_MAX_MEMORY:-}" \
         --arg apparmor "$profile" --argjson certificate "$certificate" --argjson room "$(read_cluster_room "$release" "$2")" \
         --argjson amounts "$(cat "$release/installer/cluster-amounts.json")" --arg priority "$(name_priority_class "$2")" \
+        --argjson workers "$(cat "$release/installer/helm/journal/workers.json")" \
         -L "$release/installer" -f "$release/installer/cluster-values.jq" > "$INSTALL_WORK/values.json"
     echo "$INSTALL_WORK/values.json"
 }

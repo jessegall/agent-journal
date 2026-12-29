@@ -1,0 +1,66 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Extensions\Data;
+
+use App\Engine\Data\JournalData;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
+
+/**
+ * What an extension says about itself, as read from its files without running them.
+ */
+final class ExtensionFacts extends JournalData
+{
+    /**
+     * @param  Option<string>  $package
+     * @param  Option<string>  $title
+     * @param  Option<string>  $description
+     * @param  Option<string>  $license
+     * @param  list<string>  $authors  only what "Says it is made by" names
+     * @param  Option<string>  $madeFor  the commit of the journal it says it was made for
+     * @param  list<string>  $requiredDomains
+     * @param  list<string>  $optionalDomains
+     * @param  list<string>  $disables
+     * @param  list<string>  $pages
+     * @param  list<string>  $tools
+     * @param  list<string>  $recordTypes
+     * @param  list<string>  $states
+     * @param  list<string>  $commands
+     * @param  list<ExtensionMenuRowData>  $navigation
+     * @param  bool  $changesMenu  whether it changes the menu in a way that cannot be drawn
+     * @param  list<string>  $settings
+     * @param  list<string>  $migrations
+     * @param  list<string>  $tables
+     * @param  list<string>  $agentTexts
+     * @param  list<string>  $everyPage
+     * @param  list<string>  $unread  the parts that hold a value that is no literal
+     */
+    public function __construct(
+        public readonly Option $package = new None(),
+        public readonly Option $title = new None(),
+        public readonly Option $description = new None(),
+        public readonly Option $license = new None(),
+        public readonly array $authors = [],
+        public readonly Option $madeFor = new None(),
+        public readonly array $requiredDomains = [],
+        public readonly array $optionalDomains = [],
+        public readonly array $disables = [],
+        public readonly array $pages = [],
+        public readonly array $tools = [],
+        public readonly array $recordTypes = [],
+        public readonly array $states = [],
+        public readonly array $commands = [],
+        #[DataCollectionOf(ExtensionMenuRowData::class)]
+        public readonly array $navigation = [],
+        public readonly bool $changesMenu = false,
+        public readonly array $settings = [],
+        public readonly array $migrations = [],
+        public readonly array $tables = [],
+        public readonly array $agentTexts = [],
+        public readonly array $everyPage = [],
+        public readonly array $unread = [],
+    ) {}
+}

@@ -1,5 +1,5 @@
 import { CommentPanelData } from '../comments';
-import { EditorTextData, ReaderTitleExtensionData, ChildScreenTabData, TextWordsOfferData, PagePanelData, BreadcrumbData, EditorDetailData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, PageActionData, ListDetailData, CreationFormData, Icon, IconStatus, MenuReferenceData, MenuData, ReaderFieldData, ReaderSettingData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, BadgeData } from '../core';
+import { EditorTextData, ReaderTitleExtensionData, ChildScreenTabData, TextWordsOfferData, PagePanelData, BreadcrumbData, EditorDetailData, EditorVersionData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, PageActionData, ListDetailData, CreationFormData, ShippedPartData, Icon, IconStatus, MenuReferenceData, DriverMarkData, MenuData, ReaderFieldData, ReaderSettingData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, BadgeData } from '../core';
 export type CreateUserInstructionData = {
 readonly body: string,
 readonly name: string,
@@ -41,7 +41,7 @@ breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type InstructionHistoryPage = {
-versions: unknown | unknown[],
+versions: EditorVersionData[],
 text: EditorTextData,
 titleExtensions: ReaderTitleExtensionData[],
 title: string,
@@ -65,7 +65,7 @@ breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type InstructionRevisionPage = {
-versions: unknown | unknown[],
+versions: EditorVersionData[],
 text: EditorTextData,
 titleExtensions: ReaderTitleExtensionData[],
 title: string,
@@ -112,6 +112,12 @@ selectedKey: string | null,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
+export type ShippedInstructionActionsData = {
+readonly actions: PageActionData[],
+readonly primaryActions: PageActionData[],
+readonly forms: CreationFormData[],
+readonly delete: PageActionData | null,
+};
 export type ShippedInstructionDetailsPage = {
 details: EditorDetailData[],
 text: EditorTextData,
@@ -146,7 +152,22 @@ panel: PagePanelData,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
+export type ShippedInstructionResource = {
+readonly id: string,
+readonly name: string,
+readonly body: string,
+readonly shippedKey: string,
+readonly shippedDigests: Record<string | number, any>,
+readonly offeredDigests: Record<string | number, any>,
+readonly changedParts: Record<string | number, any>,
+readonly replacedParts: Record<string | number, any>,
+readonly removedAt: string | null,
+readonly createdAt: string,
+readonly updatedAt: string,
+};
 export type ShippedInstructionShowPage = {
+originals?: ShippedPartData[],
+shippedActions?: ShippedInstructionActionsData[],
 text: EditorTextData,
 titleExtensions: ReaderTitleExtensionData[],
 title: string,
@@ -156,6 +177,9 @@ wordsOffers: TextWordsOfferData[],
 panel: PagePanelData,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
+};
+export type UpdateShippedInstructionData = {
+readonly body: string,
 };
 export type UpdateUserInstructionData = {
 readonly name?: string,
@@ -185,6 +209,9 @@ readonly section: string | null,
 readonly ownerGroup: string | null,
 readonly sharedWith: string | null,
 readonly image: string | null,
+readonly driverMark: DriverMarkData | null,
+readonly detail: string | null,
+readonly tag: string | null,
 };
 export type UserInstructionReaderData = {
 readonly title: string,

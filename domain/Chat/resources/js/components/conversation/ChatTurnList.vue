@@ -17,7 +17,7 @@ import WordsOffers from "./WordsOffers.vue";
 // ----------[ Setup ]----------
 
 const props = defineProps<
-    Pick<ChatShowPage, "conversation" | "agentBar" | "agentMessageStates" | "childStates" | "connection"> &
+    Pick<ChatShowPage, "conversation" | "agentBar" | "childStates" | "connection"> &
         Partial<Pick<ChatShowPage, "wordsOffers" | "messageExtensions">> & {
             turns: ChatTurnsState;
             writing: ChatWritingState;
@@ -61,7 +61,6 @@ const nothingToHold = useTemplateRef("nothingToHold");
                 :writing="writing"
                 :conversation="conversation"
                 :agent-bar="agentBar"
-                :agent-message-states="agentMessageStates"
                 :child-states="childStates"
                 :connection="connection"
                 :message-extensions="messageExtensions"

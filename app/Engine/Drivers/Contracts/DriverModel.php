@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Engine\Drivers\Contracts;
 
+use App\Engine\Settings\Contracts\Settings;
+use App\Engine\Settings\SettingDeclaration;
+
 /**
  * A model a provider's driver runs, such as Claude's sonnet.
  */
@@ -18,4 +21,14 @@ interface DriverModel
      * What the model is called on a screen.
      */
     public function label(): string;
+
+    /**
+     * The least level of work, from 1 to 5, the model is for: what a user chose, or else the model's own.
+     */
+    public function level(Settings $settings): int;
+
+    /**
+     * The setting in which a user gives the model another level.
+     */
+    public function levelSetting(): SettingDeclaration;
 }

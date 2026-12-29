@@ -12,6 +12,8 @@ use App\Http\Requests\PanelListRequest;
 use Domain\Autofill\AutofillDomain;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
+use Domain\Tasks\Data\BlockTaskData;
+use Domain\Tasks\Commands\BlockTask\BlockTaskCommand;
 use Domain\Tasks\Commands\AssignTask\AssignTaskCommand;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
@@ -58,6 +60,18 @@ final class TasksIndexPageTest extends EngineTestCase
             ->has('results.items', 2)
             ->where('results.items.0.key', $newest->id)
             ->where('results.items.0.line', 'You · Open'));
+    }
+
+    public function test_the_list_says_why_a_task_nobody_can_get_waits(): void
+    {
+        $this->actor();
+        $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Fix the plug', holder: 'anyone')));
+
+        $this->get('/tasks')->assertInertia(function (AssertableInertia $page): void {
+            $items = json_encode($page->toArray()['props']['results']['items'], JSON_THROW_ON_ERROR);
+
+            $this->assertStringContainsString(__('tasks.waits.no_agent'), $items);
+        });
     }
 
     public function test_without_autofill_the_landing_page_offers_no_agent(): void
@@ -109,7 +123,7 @@ final class TasksIndexPageTest extends EngineTestCase
         $open = $this->task();
         $blocked = $this->task();
 
-        $this->dispatch(new UpdateTaskCommand($blocked->id, UpdateTaskData::new(status: TaskStatus::Blocked)));
+        $this->dispatch(new BlockTaskCommand($blocked->id, BlockTaskData::new('So.')));
 
         $this->get('/tasks')->assertInertia(fn (AssertableInertia $page) => $page
             ->where(
@@ -280,7 +294,7 @@ final class TasksIndexPageTest extends EngineTestCase
                 __('core.list.owner_groups.users'),
             ])
             ->where('results.items.0.key', $free->id)
-            ->where('results.items.0.line', 'Open')
+            ->where('results.items.0.line', 'Open · No agent online')
             ->where('results.items.1.key', $ofViewer->id));
     }
 
@@ -307,6 +321,10 @@ final class TasksIndexPageTest extends EngineTestCase
 
     private function taskWith(TaskStatus $status): TaskResource
     {
+        if ($status === TaskStatus::Blocked) {
+            return $this->dispatch(new BlockTaskCommand($this->task()->id, BlockTaskData::new('So.')));
+        }
+
         $outcome = $status->isEnded() ? 'Nothing is left to do.' : new Optional();
         $data = UpdateTaskData::new(status: $status, outcome: $outcome);
 

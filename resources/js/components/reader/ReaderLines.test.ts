@@ -3,6 +3,7 @@ import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { shell } from "@shared/testing/shellTesting";
 import type { PageActionData } from "@/generated/types/core";
+import { dateTime } from "@shared/format";
 import { hosted } from "@shared/testing/pageActionHost";
 
 vi.mock("@inertiajs/vue3", () => ({
@@ -45,6 +46,14 @@ describe("ReaderLines", () => {
         const view = mount(ReaderLines, { props: { lines: [{ text: "Today, 12:40", line: "Tested" }] } });
 
         expect(view.get("[data-line-under]").text()).toBe("Tested");
+    });
+
+    it("says how long ago the moment of a line was, with its date and time on a rest", () => {
+        const time = new Date(Date.now() - 5 * 60_000).toISOString();
+        const under = mount(ReaderLines, { props: { lines: [{ text: "Handed in", time }] } }).get("[data-line-under]");
+
+        expect(under.text()).toBe("5 min ago");
+        expect(under.attributes("title")).toBe(dateTime(time));
     });
 
     it("links a line about a record to it, and leaves another line plain", () => {

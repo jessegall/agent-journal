@@ -172,6 +172,7 @@ use Tests\Architecture\Validators\Domains\DomainEventListenerValidator;
 use Tests\Architecture\Validators\Domains\DomainListValidator;
 use Tests\Architecture\Validators\Domains\DomainRequirementValidator;
 use Tests\Architecture\Validators\Domains\EngineQueryValidator;
+use Tests\Architecture\Validators\Domains\OutsideWorkValidator;
 use Tests\Architecture\Validators\Domains\EventGroupValidator;
 use Tests\Architecture\Validators\Domains\FixedFactMethodValidator;
 use Tests\Architecture\Validators\Domains\ForeignCommandValidator;
@@ -186,6 +187,7 @@ use Tests\Architecture\Validators\Domains\HandlerReturnsRecordValidator;
 use Tests\Architecture\Validators\Domains\InboxOwnershipScan;
 use Tests\Architecture\Validators\Domains\JoinedCommandValidator;
 use Tests\Architecture\Validators\Domains\KeyPermitValidator;
+use Tests\Architecture\Validators\Domains\ListedProviderValidator;
 use Tests\Architecture\Validators\Domains\OptionalCoreDomainValidator;
 use Tests\Architecture\Validators\Domains\OptionalDomainReturnValidator;
 use Tests\Architecture\Validators\Domains\OptionalDomainValidator;
@@ -535,7 +537,9 @@ final class CodeValidatorRegistry
         EnvironmentVariableValidator::class,
         EventGroupValidator::class,
         EngineQueryValidator::class,
+        OutsideWorkValidator::class,
         AgentStartValidator::class,
+        ListedProviderValidator::class,
         RecordTypeNameValidator::class,
         RecordVerbValidator::class,
         ForeignUseValidator::class,
@@ -1321,6 +1325,12 @@ final class CodeValidatorRegistry
                 ARRAY_FILTER_USE_KEY,
             )),
             PageComponentFileScan::class => self::missingComponents($facts),
+            // A package keeps its prompts in the one language file it is named after.
+            PromptTextValidator::class => self::judged($rule, array_filter(
+                $facts,
+                static fn (string $path): bool => ! str_contains($path, '/lang/'),
+                ARRAY_FILTER_USE_KEY,
+            )),
             RawSqlScan::class => self::rawQueries($facts),
             default => self::judged($rule, $facts),
         };

@@ -124,10 +124,10 @@ final class CommandCardData extends RecordCardData
 
             $runningNow = __('chat.command_card.running_now', ['processes' => implode(', ', $holders)]);
 
-            return implode("\n", [...$observation->memoryReason, $runningNow]);
+            return implode("\n", [...$observation->waitReason, $runningNow]);
         }
 
-        foreach ($observation->memoryReason as $reason) {
+        foreach ($observation->waitReason as $reason) {
             return $reason;
         }
 

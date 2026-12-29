@@ -19,11 +19,13 @@ use App\Engine\Search\Contracts\PrivateRecord;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Str;
 use Override;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The record types the listed domains offer, by the short name of each: Laravel's enforced morph map, filled by the
  * engine's service provider from the models each domain registers.
  */
+#[Scoped]
 final readonly class RecordTypeRegistry implements Contracts\RecordTypeRegistry
 {
     public function __construct(private CurrentActor $current) {}

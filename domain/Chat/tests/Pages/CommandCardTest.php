@@ -202,7 +202,7 @@ final class CommandCardTest extends EngineTestCase
             $queued->requestId,
             2,
             $holders,
-            memoryReason: new Some($reason),
+            waitReason: new Some($reason),
         );
 
         $card = CommandCardData::ofObservation($observationWith([]), '/chats', CarbonImmutable::now());

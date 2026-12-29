@@ -53,7 +53,7 @@ final class ChangeNoticeData extends JournalData
         $names = Container::getInstance()->make(ActorNameReader::class);
 
         return self::from([
-            'text' => __('integrations.change_review.changed_by', ['name' => $names->nameOf($newer->actor_id)]),
+            'text' => __('integrations.change_review.changed_by', ['name' => $names->nameOrGone($newer->actor_id)]),
             'next' => PageActionData::post(
                 __('integrations.change_review.show_new'),
                 route('integrations.proposals.review', $newer->id),

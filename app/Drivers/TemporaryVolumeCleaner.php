@@ -9,6 +9,7 @@ use App\Engine\Docker\Data\VolumeInspectionData;
 use App\Engine\Docker\Dto\VolumeInspection;
 use App\Engine\Docker\Dto\VolumeRemoval;
 use App\Engine\Docker\Enums\VolumePurpose;
+use App\Engine\Docker\ReachableDocker;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Settings\Contracts\InstallationId;
 use Carbon\CarbonImmutable;
@@ -28,6 +29,7 @@ final readonly class TemporaryVolumeCleaner
         private DockerService $docker,
         private InstallationId $installation,
         private IdleAgentWork $idleAgents,
+        private ReachableDocker $reachable,
     ) {}
 
     /**
@@ -37,7 +39,7 @@ final readonly class TemporaryVolumeCleaner
     {
         $volumesByActor = [];
 
-        foreach ($this->docker->volumes($this->installation->value()) as $volume) {
+        foreach ($this->volumes() as $volume) {
             if (! $volume->hasPurpose(VolumePurpose::Temporary->value)) {
                 continue;
             }
@@ -65,6 +67,18 @@ final readonly class TemporaryVolumeCleaner
                 rescue(fn () => $this->idleAgents->run($actorId, fn () => $this->remove($volume)));
             }
         }
+    }
+
+    /**
+     * The volumes of this journal; none while Docker cannot be reached.
+     *
+     * @return array<int, VolumeInspection>
+     */
+    private function volumes(): array
+    {
+        $installationId = $this->installation->value();
+
+        return $this->reachable->listed(fn (): array => $this->docker->volumes($installationId));
     }
 
     /**

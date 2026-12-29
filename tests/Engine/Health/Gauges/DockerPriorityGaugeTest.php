@@ -41,7 +41,7 @@ final class DockerPriorityGaugeTest extends EngineTestCase
     {
         $folder = $this->folder();
 
-        File::put("{$folder}/docker-low-rounds", "{$rounds}\n");
+        File::put("{$folder}/reports/docker-low-rounds", "{$rounds}\n");
 
         config(['journal.updates.folder' => $folder]);
 
@@ -52,7 +52,7 @@ final class DockerPriorityGaugeTest extends EngineTestCase
     {
         $folder = sys_get_temp_dir().'/docker-priority-'.uniqid();
 
-        File::ensureDirectoryExists($folder);
+        File::ensureDirectoryExists("{$folder}/reports");
 
         return $folder;
     }

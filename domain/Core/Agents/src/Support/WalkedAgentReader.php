@@ -12,11 +12,13 @@ use App\Engine\Sessions\DriverRunFilters;
 use App\Engine\States\Contracts\CurrentWalk;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Models\AgentAssignment;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Reads an agent and its open run once for all states of one walk. The next walk reads it again, as its driver, account
  * and parent can change, and what it may do depends on them.
  */
+#[Scoped]
 final readonly class WalkedAgentReader
 {
     public function __construct(

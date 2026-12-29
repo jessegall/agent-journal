@@ -75,7 +75,7 @@ final class TalkMessageData extends JournalData
     /**
      * What the agent of the chat and its child agent wrote each other.
      */
-    public static function fromWorkMessageEntryData(WorkMessageEntryData $entry): self
+    public static function fromTalkEntryData(TalkEntryData $entry): self
     {
         $message = $entry->message;
 

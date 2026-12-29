@@ -15,7 +15,7 @@ use Domain\JournalLinks\Enums\JournalLinkStatus;
 use Domain\JournalLinks\Enums\LinkEnding;
 use Domain\JournalLinks\Models\JournalLink;
 use Domain\JournalLinks\Support\LinkedJournalsCache;
-use Domain\JournalLinks\Support\LinkFileStore;
+use Domain\JournalLinks\Support\LinkFileDisk;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
 /**
@@ -33,7 +33,7 @@ final class QuietLinkSweeper implements BusMessage, ShouldQueue
     /**
      * Looks at every link once; nothing in a journal that shares no chat.
      */
-    public function handle(CommandBus $commands, LinkedJournalsCache $links, LinkFileStore $held): void
+    public function handle(CommandBus $commands, LinkedJournalsCache $links, LinkFileDisk $held): void
     {
         if (! $links->isAnyLinked()) {
             return;

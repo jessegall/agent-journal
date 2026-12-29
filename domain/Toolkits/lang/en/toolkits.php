@@ -25,18 +25,18 @@ return [
     // ----------[ Archive Refused ]----------
 
     'archive_refused.architecture' => ':path is not a program for :platform. Choose the archive made for it.',
-    'archive_refused.command' => 'A command has small letters, digits, dots and dashes, and no spaces.',
-    'archive_refused.digest' => 'The file’s SHA-256 starts with :found, not :given. Check the link and the SHA-256 the release page gives.',
-    'archive_refused.member' => 'Name the file in the archive.',
-    'archive_refused.missing' => ':path is not in the archive. It holds: :members.',
+    'archive_refused.command' => 'A command name can only have lowercase letters, digits, dots and dashes, and no spaces.',
+    'archive_refused.digest' => 'The file\'s SHA-256 starts with :found, not :given. Check the link and the SHA-256 on the release page.',
+    'archive_refused.member' => 'Enter the name of a file in the archive.',
+    'archive_refused.missing' => ':path is not in the archive. It contains: :members.',
     'archive_refused.not_checked' => 'Check the archive first, then save it.',
     'archive_refused.not_public' => 'Use an https:// link to a public site.',
     'archive_refused.outside' => 'The archive holds :path, which points outside its folder. Archives with such files are refused.',
-    'archive_refused.sha256' => 'A SHA-256 is 64 letters and digits, from a to f and 0 to 9.',
-    'archive_refused.too_large' => 'The archive is larger than a tool may be: 500 MB packed, 1 GB unpacked.',
+    'archive_refused.sha256' => 'A SHA-256 has 64 characters: 0–9 and a–f.',
+    'archive_refused.too_large' => 'The archive is too large. The limit is 500 MB compressed and 1 GB unpacked.',
     'archive_refused.unfinished' => 'The check stopped early. Check the archive again.',
-    'archive_refused.unreachable' => 'The link gives no file. Check it in a browser.',
-    'archive_refused.unreadable' => 'This is no ZIP or tar.gz file, or it is damaged or locked with a password.',
+    'archive_refused.unreachable' => 'The link doesn\'t download a file. Check it in a browser.',
+    'archive_refused.unreadable' => 'This is not a ZIP or tar.gz file, or it is damaged or password-protected.',
 
     // ----------[ Domain ]----------
 
@@ -84,13 +84,13 @@ return [
     'frontend.archive.url_hint' => 'A .zip or .tar.gz file of at most 500 MB',
     'frontend.archive.verification' => 'Check archive',
     'frontend.editor.add_named' => 'Add :name',
-    'frontend.editor.choose' => 'Choose what goes in it',
+    'frontend.editor.choose' => 'Choose what to include',
     'frontend.editor.copy_title' => 'Copy toolkit',
     'frontend.editor.create' => 'Create',
     'frontend.editor.create_title' => 'New toolkit',
     'frontend.editor.edit_title' => 'Edit toolkit',
     'frontend.editor.empty' => 'Add or create a tool',
-    'frontend.editor.gives' => 'Gives :commands',
+    'frontend.editor.gives' => 'Commands: :commands',
     'frontend.editor.held' => 'In this toolkit',
     'frontend.editor.name' => 'Name',
     'frontend.editor.new_mark' => 'New',
@@ -110,7 +110,7 @@ return [
     'frontend.image_editor.check_hint' => 'kubectx --help',
     'frontend.image_editor.custom' => 'Custom',
     'frontend.image_editor.dockerfile' => 'Dockerfile',
-    'frontend.image_editor.drop' => 'Drop or pick a toolkit',
+    'frontend.image_editor.drop' => 'Drag or choose a toolkit',
     'frontend.image_editor.edit_tool' => 'Edit custom tool',
     'frontend.image_editor.failed' => 'Build failed',
     'frontend.image_editor.keeps' => 'Last working version · Used at the next start',
@@ -173,17 +173,17 @@ return [
     'images_page.built' => 'Built :when',
     'images_page.delete_question' => 'Delete :name?',
     'images_page.deleted' => 'Image deleted',
-    'images_page.empty_text' => 'An image is a set of toolkits agents start on. Make one with New image.',
+    'images_page.empty_text' => 'An image is a set of toolkits agents start on. Create one with New image.',
     'images_page.empty_title' => 'No images yet',
     'images_page.from_archive' => 'From a release archive',
     'images_page.from_journal' => 'Built-in',
-    'images_page.in_base' => 'On every image',
+    'images_page.in_base' => 'In every image',
     'images_page.line' => '{0} :state · No toolkits|{1} :state · 1 toolkit|[2,*] :state · :count toolkits',
     'images_page.new' => 'New image',
     'images_page.new_name' => 'New image',
     'images_page.not_built' => 'Not built',
     'images_page.removed' => '− :name',
-    'images_page.tab_line' => 'Images of toolkits that profiles pick',
+    'images_page.tab_line' => 'Toolkit images for profiles',
     'images_page.way_line' => 'Combine toolkits for a profile',
 
     // ----------[ Landing ]----------
@@ -193,7 +193,7 @@ return [
 
     // ----------[ List ]----------
 
-    'list.base_line' => 'On every image · :commands',
+    'list.base_line' => 'In every image · :commands',
     'list.custom_line' => 'Custom · :commands',
     'list.custom_summary' => '{0} Custom|{1} Custom · 1 command|[2,*] Custom · :count commands',
     'list.summary' => '{0} No commands|{1} 1 command|[2,*] :count commands',
@@ -242,7 +242,7 @@ return [
 
     // ----------[ Reader ]----------
 
-    'reader.about_base' => 'On every image',
+    'reader.about_base' => 'In every image',
     'reader.about_local' => 'Custom',
     'reader.about_shipped' => 'Built-in · Updated with the journal',
     'reader.base' => 'the base image',
@@ -271,38 +271,38 @@ return [
 
     // ----------[ Refused ]----------
 
-    'refused.archived' => 'This toolkit is archived. Copy it to make a new one.',
-    'refused.argument' => 'An argument of :pin is longer than 256 bytes or holds a control character.',
+    'refused.archived' => 'This toolkit was deleted. Copy it to make a new one.',
+    'refused.argument' => 'A check argument of :pin is longer than 256 bytes or contains a control character.',
     'refused.build_failed' => 'The programs of :toolkits could not be installed. Build them again or turn off those toolkits.',
     'refused.build_pending' => 'The programs of this agent are being installed. The message is sent once they are ready.',
-    'refused.build_ready' => 'This build passed every check. There is nothing to try again.',
-    'refused.catalogue_collision' => 'This release has a built-in :key, and one of your own uses that key. Copy yours under another key and archive it.',
+    'refused.build_ready' => 'This build already succeeded. There is nothing to try again.',
+    'refused.catalogue_collision' => 'This release has a built-in :key, and you already use that key. Copy yours with another key, then delete the original.',
     'refused.catalogue_damaged' => 'The built-in catalogue is damaged at :key. Install the release again.',
     'refused.cycle' => ':path contains itself. Remove the last one.',
     'refused.definition_keys' => 'This definition has unknown or missing fields.',
     'refused.empty_image' => 'Add a toolkit before you build this image.',
-    'refused.exports' => 'Give every program of the tool a new name, and only those.',
+    'refused.exports' => 'Rename all of the tool\'s programs, and nothing else.',
     'refused.image_in_use' => '{1} The profile :names starts on this image. Pick another image there first.|[2,*] The profiles :names start on this image. Pick another image there first.',
     'refused.image_not_built' => 'The image :name has no good build yet. Build it, or choose another image.',
-    'refused.in_use' => '{1} :names still uses this entry. Remove it there first.|[2,*] :count kits and tools still use this entry, such as :names. Remove it there first.',
+    'refused.in_use' => '{1} :names still uses this. Remove it there first.|[2,*] :count toolkits and tools still use this, such as :names. Remove it there first.',
     'refused.key_taken' => 'The key :key is taken. Choose another key.',
     'refused.missing' => ':path is not in the catalogue. Pick a version that exists.',
-    'refused.mixed_versions' => ':key is chosen at versions :first and :second. Choose one version.',
-    'refused.not_custom_tool' => 'Only a tool made here of Dockerfile lines can be edited here.',
-    'refused.not_relocatable' => 'This install step is built-in and cannot be copied. Copy the tool that uses it instead.',
+    'refused.mixed_versions' => ':key is selected in two versions, :first and :second. Choose one.',
+    'refused.not_custom_tool' => 'Only custom tools made from Dockerfile lines can be edited here.',
+    'refused.not_relocatable' => 'This installer is built-in and cannot be copied. Copy the tool that uses it instead.',
     'refused.not_shipped' => 'Built-in toolkits can\'t be changed.',
-    'refused.not_toolkit' => 'Only a toolkit changes by what goes in it. Copy this entry to give its programs new names.',
-    'refused.platforms' => 'The install steps of this choice share no platform.',
+    'refused.not_toolkit' => 'Only a toolkit\'s contents can be changed. Copy this to rename its programs.',
+    'refused.platforms' => 'The installers chosen here have no platform in common.',
     'refused.preview_changed' => 'The catalogue changed since you reviewed this. Review it again, then save.',
-    'refused.program_missing' => ':step cannot offer :program as :name. Pick a program it installs, or keep the name of one the agent already has.',
+    'refused.program_missing' => ':step can\'t provide :program as :name. Pick a program it installs, or keep the name of one the agent already has.',
     'refused.program_name' => ':name cannot be a program name. Use small letters, digits, dots, dashes or plus signs.',
-    'refused.program_taken' => ':owner already offers the program :name. Choose another name.',
+    'refused.program_taken' => ':owner already provides the program :name. Choose another name.',
     'refused.program_twice' => 'The program :name comes from both :first and :second. Remove one of them.',
-    'refused.release_file_digest' => 'The release file :member does not match the one its install step was reviewed with. Install the release again.',
-    'refused.shipped' => 'This one is built-in. Copy it to change it.',
-    'refused.stale' => 'This entry changed since you opened it. Look again, then save.',
+    'refused.release_file_digest' => 'The file :member doesn\'t match the reviewed installer. Install the release again.',
+    'refused.shipped' => 'This is built-in. Copy it to change it.',
+    'refused.stale' => 'This changed since you opened it. Review it, then save.',
     'refused.too_large' => ':path is too large · 32 levels, 1,000 items or 4,000 connections at most',
-    'refused.wrong_type' => ':path can\'t be used in this place.',
+    'refused.wrong_type' => ':path can\'t be used here.',
 
     // ----------[ Resource ]----------
 
@@ -311,7 +311,7 @@ return [
 
     // ----------[ Running Work ]----------
 
-    'running_work' => 'Builds the image with :toolkits',
+    'running_work' => 'Building an image with :toolkits',
 
     // ----------[ States ]----------
 
@@ -326,7 +326,7 @@ return [
 
     'test_states.failed' => 'Test failed',
     'test_states.passed' => 'Test passed',
-    'test_states.running' => 'Test build…',
+    'test_states.running' => 'Testing build…',
 
     // ----------[ Title ]----------
 
@@ -335,24 +335,24 @@ return [
     // ----------[ Tool Editor ]----------
 
     'tool_editor.from_archive' => 'Imported',
-    'tool_editor.from_journal' => 'Journal',
+    'tool_editor.from_journal' => 'Built-in',
 
     // ----------[ Tools ]----------
 
     'tools.empty_notice.text' => 'Create a tool or import an archive',
     'tools.empty_notice.title' => 'No tools yet',
-    'tools.tab_line' => 'A command and its install step',
+    'tools.tab_line' => 'A command and its installer',
     'tools.way_line' => 'Add an agent command',
 
     // ----------[ Types ]----------
 
-    'types.step' => 'Install step',
+    'types.step' => 'Installer',
     'types.tool' => 'Tool',
     'types.toolkit' => 'Toolkit',
 
     // ----------[ Usage ]----------
 
-    'usage.images' => '{0} Not used|{1} 1 use|[2,*] :count uses',
+    'usage.images' => '{0} Not used|{1} 1 image|[2,*] :count images',
     'usage.toolkits' => '{0} Not used|{1} 1 toolkit|[2,*] :count toolkits',
 
     // ----------[ Views ]----------
@@ -363,7 +363,7 @@ return [
 
     // ----------[ New Agent Image ]----------
 
-    'new_agent_image.empty' => 'From the profile',
+    'new_agent_image.empty' => 'Profile default',
     'new_agent_image.label' => 'Image',
 
     // ----------[ Tool Review ]----------

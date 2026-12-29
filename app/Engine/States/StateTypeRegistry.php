@@ -313,6 +313,10 @@ final class StateTypeRegistry
             self::nameOfClass($class);
 
             self::assertKeyFields($class);
+
+            if (! is_a($class, ToolRuleSource::class, true) && $this->isHandledBy($class, HookType::ToolRequested)) {
+                throw StateRefused::missingToolRules($class);
+            }
         }
 
         foreach ($this->journal->domains()->names() as $domain) {

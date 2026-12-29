@@ -13,11 +13,13 @@ use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Str;
 use Override;
 use RuntimeException;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Keeps the exact files of every staged release in a folder named after its digest, so two projects on two releases
  * each read their own bytes, and a copy is staged in a folder of its own before it is kept.
  */
+#[Scoped]
 final readonly class PluginReleaseDisk implements TemporaryFolderSource
 {
     /**

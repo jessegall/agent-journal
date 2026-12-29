@@ -11,7 +11,7 @@ use App\Mcp\Attributes\UseWords;
 use App\Mcp\CommandTool;
 use Domain\Terminals\Commands\MoveMachineAgent\MoveMachineAgentCommand;
 use Domain\Terminals\Data\MoveMachineAgentData;
-use Domain\Terminals\Exceptions\MachineRefused;
+use Domain\Terminals\Exceptions\MachineStartRefused;
 use Domain\Terminals\Models\MachineAgent;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Policies\MachineAgentPolicy;
@@ -54,7 +54,7 @@ final class MoveMachineAgentTool extends CommandTool
 
         $source = MachineAgent::query()->whereIn('run_id', $chats)->latest('id')->option()
             ->filter($this->policy->use($actor, ?))
-            ->getOrThrow(MachineRefused::cannotMove());
+            ->getOrThrow(MachineStartRefused::cannotMove());
 
         $data = MoveMachineAgentData::validateAndCreate($request->all(['machine', 'message', 'useSavedSnapshot']));
 

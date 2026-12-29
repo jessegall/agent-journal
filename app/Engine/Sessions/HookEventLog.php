@@ -13,6 +13,7 @@ use App\Engine\Sessions\Dto\HookWait;
 use App\Engine\Sessions\Dto\WorkerShare;
 use App\Engine\Shell\Data\RecordShellSegmentRunsData;
 use Carbon\CarbonImmutable;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Contracts\Encryption\StringEncrypter;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\Query\Builder;
@@ -24,6 +25,7 @@ use stdClass;
  * Keeps the hooks that got their response until they are handled, in the order they came. What a hook holds is encrypted,
  * as a tool can print anything.
  */
+#[Scoped]
 final readonly class HookEventLog
 {
     /**
@@ -35,6 +37,11 @@ final readonly class HookEventLog
      * How often a hook is tried before it is set aside.
      */
     private const int MOST_ATTEMPTS = 3;
+
+    /**
+     * The minutes after which a hook that was set aside is tried once more, by how often it was tried again before.
+     */
+    private const array RETRY_MINUTES = [10, 60];
 
     /**
      * How long a hook that was set aside is kept, in days, so its cause can be found.
@@ -115,13 +122,43 @@ final readonly class HookEventLog
     }
 
     /**
-     * Counts a failed attempt for the first hook of the actor that waits, which sets it aside after the last one.
+     * Counts a failed attempt for the first hook of the actor that waits, which sets it aside after the last one, with the
+     * time of its next try while it has one left.
      */
     public function countFailure(string $actorId): void
     {
-        $first = $this->waiting()->where('actor_id', $actorId)->min('id');
+        $oldest = $this->waiting()->where('actor_id', $actorId)->orderBy('id')->limit(1);
+        $first = $oldest->get(['id', 'attempts', 'retries']);
 
-        $this->database->table(self::TABLE)->where('id', $first)->increment('attempts');
+        foreach ($first as $record) {
+            $attempts = $record->attempts + 1;
+
+            $this->database->table(self::TABLE)->where('id', $record->id)->update([
+                'attempts' => $attempts,
+                'next_try_at' => self::nextTryFor($attempts, $record->retries)->getOrElse(null),
+            ]);
+        }
+    }
+
+    /**
+     * Puts each hook whose next try is due back in line, for one attempt.
+     */
+    public function reopenDue(): void
+    {
+        $due = $this->setAside()->where('next_try_at', '<=', CarbonImmutable::now());
+
+        $due->incrementEach(['retries' => 1], [
+            'attempts' => self::MOST_ATTEMPTS - 1,
+            'next_try_at' => null,
+        ]);
+    }
+
+    /**
+     * How many hooks stay aside and are never tried again.
+     */
+    public function countSetAsideForGood(): int
+    {
+        return $this->setAside()->whereNull('next_try_at')->count();
     }
 
     /**
@@ -164,6 +201,23 @@ final readonly class HookEventLog
     private function setAside(): Builder
     {
         return $this->database->table(self::TABLE)->where('attempts', '>=', self::MOST_ATTEMPTS);
+    }
+
+    /**
+     * When a hook is tried again; none while it still waits and once it was tried again as often as it may.
+     *
+     * @param  int  $attempts
+     * @param  int  $retries
+     * @return Option<CarbonImmutable>
+     */
+    private static function nextTryFor(int $attempts, int $retries): Option
+    {
+        if ($attempts < self::MOST_ATTEMPTS) {
+            return new None();
+        }
+
+        return Option::fromArraysValue(self::RETRY_MINUTES, $retries)
+            ->map(static fn (int $minutes): CarbonImmutable => CarbonImmutable::now()->addMinutes($minutes));
     }
 
     /**

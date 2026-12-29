@@ -45,3 +45,18 @@ add_compose_file() {
     esac
     set_setting COMPOSE_FILE "${files:-compose.yaml}:$1"
 }
+
+# Takes a compose file out of the files Compose reads.
+remove_compose_file() {
+    local files file kept= separator=
+    files=$(read_setting COMPOSE_FILE)
+    case ":$files:" in *":$1:"*) ;; *) return 0 ;; esac
+    while [ -n "$files" ]; do
+        file=${files%%:*}
+        case $files in *:*) files=${files#*:} ;; *) files= ;; esac
+        [ "$file" != "$1" ] || continue
+        kept=$kept$separator$file
+        separator=:
+    done
+    set_setting COMPOSE_FILE "${kept:-compose.yaml}"
+}

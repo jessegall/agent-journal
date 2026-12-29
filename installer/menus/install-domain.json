@@ -5,7 +5,7 @@
         {
             "type": "header",
             "title": "Which domain?",
-            "line": "Point the domain at this server first, or now and the journal follows once it does.",
+            "line": "Point the domain at this server, now or later. The journal picks it up.",
             "isDone": false
         },
         {

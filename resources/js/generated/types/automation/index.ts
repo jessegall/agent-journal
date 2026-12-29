@@ -184,6 +184,9 @@ readonly section: string,
 readonly ownerGroup: string | null,
 readonly sharedWith: string | null,
 readonly image: string | null,
+readonly driverMark: DriverMarkData | null,
+readonly detail: string | null,
+readonly tag: string | null,
 };
 export type AutomationNewPage = {
 start: AutomationStartData,

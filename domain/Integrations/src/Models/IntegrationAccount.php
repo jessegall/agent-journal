@@ -15,6 +15,7 @@ use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\RootModel;
+use App\Engine\Git\RepositoryAddress;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -49,7 +50,6 @@ use Domain\Integrations\Data\UpdateIntegrationAccountData;
 use Domain\Integrations\Dto\IntegrationIdentity;
 use Domain\Integrations\Dto\KeyDetails;
 use Domain\Integrations\Dto\KeyEnd;
-use Domain\Integrations\Dto\RepositoryAddress;
 use Domain\Integrations\Dto\SealedGitServer;
 use Domain\Integrations\Dto\SealedIntegration;
 use Domain\Integrations\Dto\SealedIntegrationToken;
@@ -1530,7 +1530,7 @@ final class IntegrationAccount extends RootModel implements
      */
     private function nameOfRecipient(): string
     {
-        return Container::getInstance()->make(ActorNameReader::class)->nameOf($this->actor_id);
+        return Container::getInstance()->make(ActorNameReader::class)->nameOrGone($this->actor_id);
     }
 
     /**

@@ -11,8 +11,8 @@ use Domain\Projects\Models\ProjectLink;
 use Domain\Projects\Support\FolderWorkQueue;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
-use Illuminate\Support\Sleep;
 use Illuminate\Support\Str;
+use Tests\Support\ArraySharedSignals;
 
 /**
  * Plays the machine of a linked folder: each time a tool waits, it takes the next command and runs it in a real folder.
@@ -53,9 +53,7 @@ trait PlaysFolderMachine
 
         $this->runNextCommand($project);
 
-        Sleep::fake();
-
-        Sleep::whenFakingSleep(fn () => $this->runNextCommand($project));
+        $this->app->make(ArraySharedSignals::class)->whileWaiting(fn () => $this->runNextCommand($project));
 
         return [$project, $agent];
     }
@@ -68,7 +66,10 @@ trait PlaysFolderMachine
         $digest = ProjectLink::digestOf($this->agentsKeyOf($project));
         $queue = $this->app->make(FolderWorkQueue::class);
 
+        // A busy machine goes on reporting what it prints, which is how the journal knows it is still there.
         if ($this->isMachineBusy) {
+            $queue->keepOutput($digest, 'of-the-running-command', '');
+
             return;
         }
 

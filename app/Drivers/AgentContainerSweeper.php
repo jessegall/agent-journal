@@ -8,6 +8,7 @@ use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dto\ContainerSummary;
 use App\Engine\Docker\Dto\ExecStart;
 use App\Engine\Docker\Dto\Mount;
+use App\Engine\Docker\ReachableDocker;
 use App\Engine\Drivers\AgentContainer;
 use App\Engine\Files\JournalFilesystem;
 use App\Engine\Shell\Dto\LeftCommand;
@@ -41,6 +42,7 @@ final readonly class AgentContainerSweeper
         private LeftCommandLog $log,
         #[Config('journal.accounts.driver_stdio_root')]
         private string $sharedRoot,
+        private ReachableDocker $reachable,
     ) {}
 
     /**
@@ -49,7 +51,7 @@ final readonly class AgentContainerSweeper
      */
     public function __invoke(): void
     {
-        foreach ($this->docker->containers() as $container) {
+        foreach ($this->reachable->listed($this->docker->containers(...)) as $container) {
             if (! $container->isRunning()) {
                 continue;
             }

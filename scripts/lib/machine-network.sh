@@ -6,7 +6,8 @@ LAST_CONNECT_PORT=54729
 
 update_machine_network() {
     local folder=$1 updates=$2 mode=off ip port name certificate pin wanted bound timestamp
-    [ ! -r "$updates/machine-network" ] || IFS= read -r mode < "$updates/machine-network" || mode=off
+    report_machine_switch "$folder" "$updates"
+    mode=$(read_taken "$folder" machine-network) || mode=off
 
     if [ "$mode" != network ]; then
         close_machine_network "$folder" "$updates"
@@ -42,6 +43,14 @@ update_machine_network() {
         --argjson reportedAt "$timestamp" '{ip: $ip, port: $port, name: $name, pin: $pin, reportedAt: $reportedAt}' \
         > "$updates/machine-network-report.new"
     mv -f "$updates/machine-network-report.new" "$updates/machine-network-report"
+}
+
+# Leaves what an owner chose where the door reads it.
+report_machine_switch() {
+    local mode
+    mode=$(read_taken "$1" machine-network) || return 0
+    mkdir -p "$2/network"
+    write_changed_line "$2/network/machines" "$mode"
 }
 
 # The port of this journal, which stays the same as connected machines keep it; the first time the first one nothing

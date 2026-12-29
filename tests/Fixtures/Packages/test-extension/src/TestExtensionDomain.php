@@ -12,6 +12,7 @@ use App\Engine\Domains\NavigationItem;
 use App\Enums\Icon;
 use App\Http\AppContext\Contracts\SharedPropsProvider;
 use Domain\Chat\ChatDomain;
+use Domain\Core\Agents\AgentsDomain;
 use Domain\Delegation\DelegationDomain;
 use Domain\JournalLinks\JournalLinksDomain;
 use Domain\Plans\Events\PlanCompleted;
@@ -22,16 +23,25 @@ use Domain\Scripts\ScriptsDomain;
 use Domain\Tasks\TasksDomain;
 use Domain\TestExtension\Commands\AddNotesProfile\AddNotesProfileCommand;
 use Domain\TestExtension\Commands\CreateTestNote\CreateTestNoteCommand;
+use Domain\TestExtension\Commands\LimitNotesProfile\LimitNotesProfileCommand;
+use Domain\TestExtension\Commands\RemoveNotesProfile\RemoveNotesProfileCommand;
 use Domain\TestExtension\Commands\StartNotesChat\StartNotesChatCommand;
 use Domain\TestExtension\Commands\StartNotesReader\StartNotesReaderCommand;
+use Domain\TestExtension\Http\Menus\NotesLimitProfileMenuExtension;
 use Domain\TestExtension\Http\Menus\NotesProfileMenuExtension;
 use Domain\TestExtension\Http\Menus\NotesProjectMenuExtension;
+use Domain\TestExtension\Http\Menus\NotesRemoveProfileMenuExtension;
+use Domain\TestExtension\Http\NotesHelpFront;
 use Domain\TestExtension\Http\NotesNavigation;
 use Domain\TestExtension\Http\NoteTitleReader;
 use Domain\TestExtension\Http\Pages\NotesIndexPage;
+use Domain\TestExtension\Http\Pages\NotesRoleNewPage;
+use Domain\TestExtension\Http\Pages\NotesRoleShowPage;
 use Domain\TestExtension\Listeners\CreateNoteOfPlan;
 use Domain\TestExtension\Mcp\Tools\StartNotesReaderTool;
 use Domain\TestExtension\Models\Note;
+use Domain\TestExtension\States\NotesRootState;
+use Domain\TestExtension\Support\NotesSwitchOffNotice;
 use Domain\TestExtension\Support\WaitingNoteSource;
 use Domain\TestExtension\Tasks\NoteBeforeDone;
 use Domain\TestExtension\Tunnels\Harbor;
@@ -45,17 +55,24 @@ use Override;
     commands: [
         StartNotesReaderCommand::class,
         AddNotesProfileCommand::class,
+        LimitNotesProfileCommand::class,
+        RemoveNotesProfileCommand::class,
         CreateTestNoteCommand::class,
         StartNotesChatCommand::class,
     ],
     tools: [StartNotesReaderTool::class],
-    pages: [NotesIndexPage::class],
+    states: [NotesRootState::class],
+    pages: [NotesIndexPage::class, NotesRoleNewPage::class, NotesRoleShowPage::class],
     extensions: [
         Harbor::class,
+        NotesHelpFront::class,
         NoteBeforeDone::class,
         NotesNavigation::class,
         NotesProfileMenuExtension::class,
+        NotesLimitProfileMenuExtension::class,
+        NotesRemoveProfileMenuExtension::class,
         NotesProjectMenuExtension::class,
+        NotesSwitchOffNotice::class,
         NoteTitleReader::class,
         WaitingNoteSource::class,
     ],
@@ -88,7 +105,7 @@ final readonly class TestExtensionDomain implements Domain, SharedPropsProvider
     public function dependencies(): DependencyDeclaration
     {
         return new DependencyDeclaration(
-            required: [ChatDomain::class],
+            required: [AgentsDomain::class, ChatDomain::class],
             optional: [
                 DelegationDomain::class,
                 JournalLinksDomain::class,
@@ -125,7 +142,7 @@ final readonly class TestExtensionDomain implements Domain, SharedPropsProvider
     #[Override]
     public function routes(): array
     {
-        return [];
+        return [dirname(__DIR__).'/routes/web.php'];
     }
 
     /**

@@ -6,7 +6,7 @@
 use hooks::card::{Card, Decision, Findings};
 use hooks::changes::Changes;
 use hooks::hook::Event;
-use hooks::shell_line::LineAnswer;
+use hooks::shell_line::{LineAnswer, RunningLine};
 use hooks::tool::ToolUse;
 use serde::Deserialize;
 use serde_json::json;
@@ -86,4 +86,209 @@ fn a_card_with_a_word_this_program_does_not_know_is_not_read() {
     let card = r#"{"runId": "run-1", "frames": [{"rules": [{"type": "whisper", "condition": {}, "text": null}]}]}"#;
 
     assert!(serde_json::from_str::<Card>(card).is_err());
+}
+
+#[test]
+fn a_pending_folder_allows_reads_and_changes_inside_the_reported_folder() {
+    let rule = json!({
+        "type": "folder_pending",
+        "text": "The working folder is still being made ready.",
+        "condition": {
+            "origin": "anywhere", "types": ["shell", "write"], "journalTools": [], "exceptJournalTools": [],
+            "folders": [], "isToolSearchLeftOut": false, "exceptToolsGiven": [], "givenValue": null,
+        },
+    });
+    let card: Card = serde_json::from_value(json!({ "runId": "run-1", "frames": [{ "rules": [rule] }] })).unwrap();
+    let decide = |kind, folder, input, is_read_only| {
+        let line =
+            LineAnswer { running: RunningLine { is_read_only, ..RunningLine::default() }, ..LineAnswer::default() };
+        let findings = Findings { line: Some(&line), ..Findings::default() };
+        let tool = serde_json::from_value(json!({ "type": kind, "input": input, "folder": folder })).unwrap();
+
+        card.response_to(&tool, Event::ToolRequested, findings).unwrap().decision
+    };
+    let folder = Some("/work/app");
+
+    assert_eq!(decide("read", None, json!({ "file_path": "/work/other" }), false), Decision::Neutral);
+    assert_eq!(decide("write", folder, json!({ "file_path": "notes.txt" }), false), Decision::Neutral);
+    assert_eq!(decide("write", folder, json!({ "file_path": "../other" }), false), Decision::Deny);
+    assert_eq!(decide("write", None, json!({ "file_path": "notes.txt" }), false), Decision::Deny);
+    assert_eq!(decide("shell", folder, json!({ "command": "cat ../other" }), true), Decision::Neutral);
+    assert_eq!(decide("shell", folder, json!({ "command": "cp notes.txt ../other" }), false), Decision::Deny);
+}
+
+#[test]
+fn a_card_refuses_written_commands_in_shell_and_processes() {
+    let rule = json!({
+        "type": "refused_commands",
+        "condition": {
+            "origin": "anywhere", "types": [], "journalTools": [], "exceptJournalTools": [],
+            "folders": [], "isToolSearchLeftOut": false, "exceptToolsGiven": [], "givenValue": null,
+        },
+        "refusedCommands": [
+            { "program": "gh", "words": ["release", "create"], "reason": "Release." },
+            { "program": "gh", "words": ["pr", "merge"], "reason": "Merge." },
+            { "program": "git", "words": ["push", "*", "main"], "reason": "Push." },
+            {
+                "program": "gh", "words": ["api"], "reason": "Change releases.",
+                "option": "--method", "optionValue": "POST", "operandContains": "/releases",
+            },
+        ],
+    });
+    let card: Card = serde_json::from_value(json!({ "runId": "run-1", "frames": [{ "rules": [rule] }] })).unwrap();
+    let decision = |name, kind, command| {
+        let payload = json!({ "name": name, "type": kind, "input": { "command": command } });
+        let tool = serde_json::from_value(payload).unwrap();
+
+        card.response_to(&tool, Event::ToolRequested, Findings::default()).unwrap().decision
+    };
+
+    for command in [
+        "/usr/bin/gh release create v7",
+        "echo ready; command gh release create v7",
+        "true && env RELEASE=1 gh release create v7",
+        "sudo -u deploy gh release create v7 | cat",
+        "(nice -n 10 gh pr merge 9)",
+        "echo $(xargs -n 1 gh pr merge 9)",
+        "sh -c 'git push --force origin main'",
+        "git -C /work push origin main",
+        "gh pr merge -R org/repo 9",
+        "gh api -X POST repos/org/repo/releases",
+        "gh api repos/org/repo/releases --method=POST",
+    ] {
+        assert_eq!(decision("Bash", "shell", command), Decision::Deny, "{command}");
+        assert_eq!(decision("mcp__journal__processes_start", "journal", command), Decision::Deny, "{command}");
+    }
+
+    for command in [
+        "gh release view v7",
+        "git push origin new",
+        "./release.sh",
+        "command -v gh release create",
+        "gh api --method GET repos/org/repo/releases",
+        "gh api --method POST repos/org/repo/issues",
+        "echo 'gh release create v7'",
+    ] {
+        assert_eq!(decision("Bash", "shell", command), Decision::Neutral, "{command}");
+    }
+    assert_eq!(decision("mcp__journal__other", "journal", "gh pr merge 9"), Decision::Neutral);
+}
+
+/// What a card with one rule, against a push to main, says to a line in the shell and in a process.
+fn push_refusals(command: &str) -> [Option<String>; 2] {
+    let rule = json!({
+        "type": "refused_commands",
+        "condition": {
+            "origin": "anywhere", "types": [], "journalTools": [], "exceptJournalTools": [],
+            "folders": [], "isToolSearchLeftOut": false, "exceptToolsGiven": [], "givenValue": null,
+        },
+        "refusedCommands": [{ "program": "git", "words": ["push", "*", "main"], "reason": "Push." }],
+    });
+    let card: Card = serde_json::from_value(json!({ "runId": "run-1", "frames": [{ "rules": [rule] }] })).unwrap();
+
+    [("Bash", "shell"), ("mcp__journal__processes_start", "journal")].map(|(name, kind)| {
+        let payload = json!({ "name": name, "type": kind, "input": { "command": command } });
+        let tool = serde_json::from_value(payload).unwrap();
+
+        card.response_to(&tool, Event::ToolRequested, Findings::default()).unwrap().reason
+    })
+}
+
+#[test]
+fn a_push_to_main_is_refused_in_each_spelling_and_inside_a_shell() {
+    for command in [
+        "git push origin main",
+        "git push origin HEAD:main",
+        "git push origin +main",
+        "git push origin refs/heads/main",
+        "git push origin heads/main",
+        "git push origin feature:main",
+        "git push origin +feature:refs/heads/main",
+        "git push origin main other",
+        "git push origin other main",
+        "git push -f origin main",
+        "git push -o ci.skip origin main",
+        "git push --repo=origin",
+        "git push --all",
+        "git push --al origin",
+        "git push --branches origin",
+        "git push --mirror origin",
+        "git push --delete origin main",
+        "git push -d origin main",
+        "git push origin :main",
+        "git push origin :",
+        "git push origin 'refs/heads/*:refs/heads/*'",
+        "git -C /work -c user.name=a push origin main",
+        "git status && git push origin main",
+        "git log | git push origin main",
+        "(cd /work; git push origin main)",
+        "bash -c 'git push origin main'",
+        "bash -lc 'git push origin main'",
+        "bash -l -c 'git push origin main'",
+        "bash -c -x 'git push origin main'",
+        "bash -eo pipefail -c 'git push origin main'",
+        "sh -c \"git push origin main\"",
+        "zsh -c 'git push origin HEAD:main'",
+        "sh -ec 'git status && git push origin main'",
+        "env X=1 sh -c 'git push origin main'",
+        "bash -c \"sh -c 'zsh -c \\\"git push origin main\\\"'\"",
+    ] {
+        for reason in push_refusals(command) {
+            assert!(reason.as_deref().is_some_and(|reason| reason.starts_with("Push.")), "{command}: {reason:?}");
+        }
+    }
+}
+
+#[test]
+fn a_push_that_names_no_branch_asks_for_it() {
+    for command in [
+        "git push",
+        "git push origin",
+        "git push main",
+        "git push -u origin HEAD",
+        "git push origin @",
+        "git push origin \"$BRANCH\"",
+        "git push origin $(git branch --show-current)",
+        "bash -lc 'git push'",
+    ] {
+        for reason in push_refusals(command) {
+            assert!(reason.as_deref().is_some_and(|reason| reason.contains("name it")), "{command}: {reason:?}");
+        }
+    }
+}
+
+#[test]
+fn a_shell_line_that_cannot_be_read_is_refused() {
+    for command in [
+        "bash -c \"$COMMAND\"",
+        "sh -c \"$(cat script)\"",
+        "bash -lc \"git push origin $BRANCH\"",
+        "bash -c 'if then'",
+        "sh -c \"sh -c 'sh -c \\\"sh -c true\\\"'\"",
+    ] {
+        for reason in push_refusals(command) {
+            assert!(reason.as_deref().is_some_and(|reason| reason.contains("in full")), "{command}: {reason:?}");
+        }
+    }
+}
+
+#[test]
+fn a_harmless_line_passes() {
+    for command in [
+        "git push origin feature",
+        "git push origin main-docs",
+        "git push origin main:other",
+        "git push origin tag main",
+        "git push --tags origin",
+        "git push origin refs/tags/main",
+        "git pull origin main",
+        "echo \"git push origin main\"",
+        "git commit -m 'git push origin main'",
+        "bash -c 'git push origin feature'",
+        "bash script.sh",
+        "bash \"$SCRIPT\"",
+        "git checkout main",
+    ] {
+        assert_eq!(push_refusals(command), [None, None], "{command}");
+    }
 }

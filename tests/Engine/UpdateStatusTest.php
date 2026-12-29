@@ -109,7 +109,7 @@ final class UpdateStatusTest extends EngineTestCase
     {
         $this->writeStatus('running=yes');
 
-        unlink(config('journal.updates.folder').'/status');
+        unlink(config('journal.updates.folder').'/reports/status');
 
         // Finds every file, as the look just before the updater took it away did.
         $this->app->instance(Filesystem::class, new class extends Filesystem
@@ -134,8 +134,8 @@ final class UpdateStatusTest extends EngineTestCase
 
         config(['journal.updates.folder' => $folder]);
 
-        mkdir($folder);
+        mkdir("{$folder}/reports", 0777, true);
 
-        file_put_contents("{$folder}/status", 'installed='.self::INSTALLED."\n{$lines}\n");
+        file_put_contents("{$folder}/reports/status", 'installed='.self::INSTALLED."\n{$lines}\n");
     }
 }

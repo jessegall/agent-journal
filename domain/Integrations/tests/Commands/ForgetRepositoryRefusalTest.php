@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Commands;
 
+use App\Engine\Git\RepositoryAddress;
 use Domain\Integrations\Commands\ForgetRepositoryRefusal\ForgetRepositoryRefusalCommand;
 use Domain\Integrations\Commands\KeepRepositoryRefusal\KeepRepositoryRefusalCommand;
-use Domain\Integrations\Dto\RepositoryAddress;
 use Domain\Integrations\Models\RepositoryRefusal;
 use Domain\Integrations\Tests\Support\SeedsChatAccounts;
 use Tests\Support\Attributes\TestSubject;

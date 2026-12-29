@@ -41,6 +41,7 @@ final class ResourcesSettingsPage extends SettingGroupPageLayout
         ProcessQueue::LIMIT,
         ProcessQueue::SHORT_LIMIT,
         ProcessQueue::WAITS_FOR_MEMORY,
+        ProcessQueue::WAITS_FOR_PROCESSOR,
     ];
 
     /**

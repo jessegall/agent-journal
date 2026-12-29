@@ -15,12 +15,14 @@ use App\Engine\States\Contracts\CommandRequestReceiver;
 use App\Engine\States\Contracts\KnownFrameReader;
 use App\Engine\States\StackWalk;
 use Closure;
+use Illuminate\Container\Attributes\Scoped;
 use Override;
 
 /**
  * Lets the states of the acting actor refuse a command before it runs, when a state can refuse it; any other command
  * passes without a walk. The walk saves nothing.
  */
+#[Scoped]
 final readonly class RefuseByStackMiddleware implements Contracts\CommandMiddleware
 {
     public function __construct(

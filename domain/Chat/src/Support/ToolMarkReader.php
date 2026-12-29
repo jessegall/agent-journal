@@ -27,11 +27,13 @@ use Domain\Chat\Exceptions\ChatMarkRefused;
 use Domain\Chat\Resources\ChatMarkResource;
 use Domain\Core\Agents\InboxSubject;
 use Illuminate\Contracts\Container\Container;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * What the action behind a mark says of it: the command that writes the mark, with its private content sealed, and how
  * the mark reads and opens for a viewer.
  */
+#[Scoped]
 final readonly class ToolMarkReader
 {
     /**

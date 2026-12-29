@@ -27,6 +27,7 @@ final class ToolCardResource extends JournalResource
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
      * @param  Option<string>  $sourceDigest
+     * @param  Option<string>  $form
      */
     public function __construct(
         public readonly string $id,
@@ -36,5 +37,6 @@ final class ToolCardResource extends JournalResource
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
         public readonly Option $sourceDigest,
+        public readonly Option $form,
     ) {}
 }

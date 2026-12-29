@@ -12,7 +12,7 @@
             "type": "text",
             "lines": [
                 "Update terminals automatically?",
-                "Restart when needed · Only while the agent rests"
+                "Restart when needed · Only while the agent is idle"
             ],
             "look": "lead"
         },

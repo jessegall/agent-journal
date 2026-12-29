@@ -1,5 +1,3 @@
-import OfferMachineController from './OfferMachineController'
-import ConnectMachineController from './ConnectMachineController'
 import ReportMachineController from './ReportMachineController'
 import StartTerminalSessionController from './StartTerminalSessionController'
 import RequestTerminalChatContinuationController from './RequestTerminalChatContinuationController'
@@ -27,8 +25,6 @@ import ChooseSettingsMenuController from './ChooseSettingsMenuController'
 import EndTerminalChatController from './EndTerminalChatController'
 
 const Controllers = {
-    OfferMachineController: Object.assign(OfferMachineController, OfferMachineController),
-    ConnectMachineController: Object.assign(ConnectMachineController, ConnectMachineController),
     ReportMachineController: Object.assign(ReportMachineController, ReportMachineController),
     StartTerminalSessionController: Object.assign(StartTerminalSessionController, StartTerminalSessionController),
     RequestTerminalChatContinuationController: Object.assign(RequestTerminalChatContinuationController, RequestTerminalChatContinuationController),

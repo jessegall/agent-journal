@@ -1,23 +1,20 @@
 <script setup lang="ts">
-import { Link } from "@inertiajs/vue3";
 import { computed } from "vue";
 import TitledSection from "@components/display/TitledSection.vue";
 import SaveMark from "@components/feedback/SaveMark.vue";
-import StateBadge from "@components/feedback/StateBadge.vue";
 import Icon from "@components/icon/Icon.vue";
-import IconTile from "@components/icon/IconTile.vue";
 import Menu from "@components/menu/Menu.vue";
 import MenuItem from "@components/menu/MenuItem.vue";
 import MenuSeparator from "@components/menu/MenuSeparator.vue";
-import { translate } from "@shared/translate";
 import type { ProfileImageData } from "@generated/types/profiles";
 import { useProfileSave } from "../../composables/profileSaves";
 import ProfileError from "./ProfileError.vue";
 import ProfileImageOption from "./ProfileImageOption.vue";
+import { useProfileWords } from "../../composables/profileWords";
 
 /**
- * The image a profile's agents start on, as a card that opens a menu of the named images, each with where its build
- * stands. Images are made and built on the Toolkits page.
+ * The image a profile's agents start on, as a quiet menu of the named images, each with where its build stands. Images
+ * are made and built on the Toolkits page.
  */
 
 // ----------[ Setup ]----------
@@ -30,6 +27,7 @@ const FIELD = "toolkitImageId";
 
 // ----------[ Composables ]----------
 
+const word = useProfileWords();
 const { status, error, save } = useProfileSave(FIELD);
 
 // ----------[ Computed ]----------
@@ -44,56 +42,34 @@ function pick(value: string): void {
 </script>
 
 <template>
-    <div class="px-6 py-4" data-profile-image>
-        <TitledSection :title="translate('profiles.frontend.profile_image.title')" :level="3" compact>
-            <template #aside><SaveMark :status="status" /></template>
-            <Menu
-                :label="translate('profiles.frontend.profile_image.pick')"
-                align="left"
-                :width="300"
-                :look="image.value === '' ? 'empty-card' : 'card'"
-                data-profile-image-pick
-            >
-                <template #trigger>
-                    <IconTile icon="layers" />
-                    <span class="flex min-w-0 flex-1 flex-col">
-                        <span class="truncate text-field font-medium text-text">{{ picked?.label }}</span>
-                        <template v-if="picked?.line">
-                            <span class="truncate text-small text-text-3">{{ picked.line }}</span>
-                        </template>
-                    </span>
-                    <template v-if="picked?.state">
-                        <StateBadge :label="picked.state.label" :tone="picked.state.tone" is-still />
+    <div class="py-3.5" data-profile-image>
+        <TitledSection :title="word('profile_image.title')" :level="3" compact>
+            <template #aside>
+                <SaveMark :status="status" />
+                <Menu
+                    :label="word('profile_image.pick')"
+                    :width="300"
+                    look="select"
+                    data-profile-image-pick
+                >
+                    <template #trigger>
+                        <span class="truncate">{{ picked?.label }}</span>
+                        <Icon name="caret" :size="12" class="text-text-3" />
                     </template>
-                    <template v-else>
-                        <span class="text-small text-text-3">
-                            {{ translate("profiles.frontend.profile_image.pick_image") }}
-                        </span>
+                    <template v-for="option in image.options" :key="option.value">
+                        <ProfileImageOption
+                            :option="option"
+                            :is-picked="option.value === image.value"
+                            @click="pick(option.value)"
+                        />
                     </template>
-                    <Icon name="caret" :size="12" class="text-text-3" />
-                </template>
-                <template v-for="option in image.options" :key="option.value">
-                    <ProfileImageOption
-                        :option="option"
-                        :is-picked="option.value === image.value"
-                        @click="pick(option.value)"
-                    />
-                </template>
-                <MenuSeparator />
-                <MenuItem :href="image.imagesHref">
-                    {{ translate("profiles.frontend.profile_image.images") }}
-                </MenuItem>
-            </Menu>
+                    <MenuSeparator />
+                    <MenuItem :href="image.imagesHref">
+                        {{ word("profile_image.images") }}
+                    </MenuItem>
+                </Menu>
+            </template>
             <ProfileError :text="error" />
-            <p class="mt-1 text-small text-text-3">{{ translate("profiles.frontend.profile_image.next_start") }}</p>
-            <Link
-                :href="image.imagesHref"
-                class="mt-1 inline-flex items-center gap-1 self-start text-small text-text-2 hover:text-text hover:underline"
-                data-profile-images
-            >
-                {{ translate("profiles.frontend.profile_image.images") }}
-                <Icon name="arrow" :size="12" />
-            </Link>
         </TitledSection>
     </div>
 </template>

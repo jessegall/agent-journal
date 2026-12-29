@@ -18,10 +18,12 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\DriverImageResolver;
 use App\Engine\Sessions\Models\AgentSession;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Chooses the image for an agent's next container while keeping the saved conversation resumable.
  */
+#[Scoped]
 final readonly class AgentImageResolver
 {
     public function __construct(

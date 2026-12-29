@@ -17,11 +17,13 @@ use Domain\Automation\Exceptions\RegistrationConflict;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\Models\Inbox;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Who may see and change the automations of a record, as the domain of that record decides. Nobody may in a record of
  * a domain that supplies no PlaceAccess.
  */
+#[Scoped]
 final readonly class PlaceAccessRegistry
 {
     public function __construct(

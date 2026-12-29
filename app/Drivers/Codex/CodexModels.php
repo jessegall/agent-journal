@@ -104,7 +104,7 @@ final readonly class CodexModels extends ProviderModels
     #[Override]
     public function strong(): DriverModel
     {
-        return Model::Astra;
+        return Model::Sol;
     }
 
     /**
@@ -113,7 +113,7 @@ final readonly class CodexModels extends ProviderModels
     #[Override]
     public function everyday(): DriverModel
     {
-        return Model::Sol;
+        return Model::Terra;
     }
 
     /**
@@ -149,5 +149,14 @@ final readonly class CodexModels extends ProviderModels
         }
 
         return range(self::COMPACT_WINDOW_STEP, $most, self::COMPACT_WINDOW_STEP);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function leveled(): array
+    {
+        return Model::cases();
     }
 }

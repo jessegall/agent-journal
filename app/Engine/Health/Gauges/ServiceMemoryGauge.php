@@ -12,6 +12,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Updates\SharedFileReader;
+use App\Engine\Updates\UpdateFolder;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Support\Number;
 use Override;
@@ -31,7 +32,7 @@ final readonly class ServiceMemoryGauge implements HealthGauge
     #[Override]
     public function read(): Option
     {
-        $path = $this->folder.'/service-memory.json';
+        $path = "{$this->folder}/".UpdateFolder::REPORTS.'/service-memory.json';
 
         return $this->files->textOf($path)->flatMap($this->readingOf(...));
     }

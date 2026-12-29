@@ -8,12 +8,12 @@ use App\Engine\Domains\ById;
 use App\Engine\Domains\Contracts\ResourceApi;
 use App\Engine\Domains\Contracts\ResultFormat;
 use App\Engine\Domains\Paginated;
-use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use Domain\Core\Agents;
+use App\Engine\Drivers\Dto\AgentChoice;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\AgentStartFilters;
 use Domain\Core\Agents\AssignmentFilters;
@@ -69,9 +69,7 @@ interface AgentsApi extends ResourceApi
      * Starts a new agent at the place, in a conversation with the acting actor.
      *
      * @param  AgentPlace  $place
-     * @param  AccountProvider  $provider  whose program it runs
-     * @param  string  $model
-     * @param  string  $effort
+     * @param  AgentChoice  $choice  what it runs on, and what it may run on instead without usage left
      * @param  string  $label  what the conversation is called
      * @param  Option<string>  $accountId  none lets the place choose one of those on offer
      * @param  Option<string>  $role  what it is there for, such as Code reviewer
@@ -80,9 +78,7 @@ interface AgentsApi extends ResourceApi
      */
     public function start(
         AgentPlace $place,
-        AccountProvider $provider,
-        string $model,
-        string $effort,
+        AgentChoice $choice,
         string $label,
         Option $accountId = new None(),
         Option $role = new None(),

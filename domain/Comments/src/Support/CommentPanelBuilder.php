@@ -20,10 +20,12 @@ use Domain\Comments\Models\CommentReceipt;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\AwayActorIds;
 use Domain\Core\Agents\Contracts\AgentsApi;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Builds the comments that stand beside a text or in the section of a record.
  */
+#[Scoped]
 final readonly class CommentPanelBuilder
 {
     public function __construct(
@@ -94,7 +96,7 @@ final readonly class CommentPanelBuilder
     {
         $comments = collect($talks)->flatten();
         $receipts = $this->receiptsOf($talks);
-        $names = $this->names->namesOfOwners($comments->concat($receipts));
+        $names = $this->names->namesOfOwnersOrGone($comments->concat($receipts));
         $awayIds = $this->awayIdsAmong($receipts);
         $texts = $this->numbers->textsOf($comments->pluck('text', 'id')->all());
         $items = [];

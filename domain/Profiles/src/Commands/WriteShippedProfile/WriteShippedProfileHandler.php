@@ -21,10 +21,10 @@ final readonly class WriteShippedProfileHandler extends CommandHandler
      */
     public function handle(WriteShippedProfileCommand $command, Actor $actor, CreateProfileData $data): void
     {
-        $written = Profile::query()->shippedAs($command->shippedKey)->option();
+        $written = Profile::query()->withRemoved()->shippedAs($command->shippedKey)->option();
 
         foreach ($written as $profile) {
-            $profile->updateShipped($data);
+            $profile->updateShipped(Profile::versionOf($command->shippedKey, $data));
 
             return;
         }

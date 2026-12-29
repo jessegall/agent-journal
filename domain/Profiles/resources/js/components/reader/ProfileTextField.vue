@@ -13,6 +13,7 @@ const props = defineProps<{
     isTitle?: boolean;
     isRefused?: boolean;
     placeholder?: string;
+    maxlength?: number;
 }>();
 
 const words = defineModel<string>({ required: true });
@@ -29,7 +30,7 @@ function keepOneLine(event: KeyboardEvent): void {
         v-model="words"
         rows="1"
         :aria-label="label"
-        :maxlength="isTitle ? updateProfileLimits.name : undefined"
+        :maxlength="maxlength ?? (isTitle ? updateProfileLimits.name : undefined)"
         :placeholder="placeholder"
         :aria-invalid="isRefused || undefined"
         class="field-sizing-content resize-none rounded-control border border-transparent bg-transparent px-2 py-1 text-text outline-none placeholder:text-text-4 hover:bg-hover focus:border-border-3 focus:bg-bg-2 aria-invalid:border-danger"

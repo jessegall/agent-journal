@@ -16,10 +16,12 @@ use App\Engine\Sessions\Dto\SourceImage;
 use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Container\Attributes\Bind;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Gives the images agents run on, each built once and then reused by its key.
  */
+#[Scoped]
 #[Bind(Sessions\DriverImageResolver::class)]
 interface DriverImageResolver
 {

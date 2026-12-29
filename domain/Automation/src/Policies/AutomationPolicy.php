@@ -11,11 +11,13 @@ use Domain\Automation\Support\HomeAccess;
 use Domain\Automation\Support\PlaceAccessRegistry;
 use Domain\Core\Agents\Contracts\CurrentInbox;
 use Domain\Core\Inboxes\Models\Inbox;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * An automation is seen by who may read the record it stands in, and changed by who may write there. The agent that set
  * it from another chat of its user may do both. The hidden one of a draft is reached only through that draft.
  */
+#[Scoped]
 final readonly class AutomationPolicy
 {
     public function __construct(

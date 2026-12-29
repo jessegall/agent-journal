@@ -33,10 +33,12 @@ use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Override;
 use Spatie\LaravelData\Optional;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The reads and writes of the projects for other domains.
  */
+#[Scoped]
 final readonly class ProjectsApi implements Contracts\ProjectsApi
 {
     /**

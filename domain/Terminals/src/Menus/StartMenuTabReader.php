@@ -13,10 +13,12 @@ use App\Http\TerminalMenus\Enums\MenuTarget;
 use Domain\Projects\Contracts\ProjectContract;
 use Domain\Terminals\Dto\StartMenuTabFrame;
 use Domain\Terminals\Dto\StartSelection;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Reads the tabs the enabled domains add to the start screen: their items on it, and the bar of tabs each of them shows.
  */
+#[Scoped]
 final readonly class StartMenuTabReader
 {
     public function __construct(

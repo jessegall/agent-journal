@@ -1,12 +1,15 @@
 <script setup lang="ts">
+import { useTemplateRef } from "vue";
 import AddEntry from "@components/form/AddEntry.vue";
+import GhostButton from "@components/button/GhostButton.vue";
+import Icon from "@components/icon/Icon.vue";
 import IconButton from "@components/button/IconButton.vue";
 import TitledSection from "@components/display/TitledSection.vue";
 import SaveMark from "@components/feedback/SaveMark.vue";
-import { translate } from "@shared/translate";
 import type { ProfileRequirementData } from "@generated/types/profiles";
 import { useProfileSave } from "../../composables/profileSaves";
 import ProfileError from "./ProfileError.vue";
+import { useProfileWords } from "../../composables/profileWords";
 
 /**
  * The checks that must pass before an agent of a profile stops, each a name and a command with its remove, and the Add
@@ -19,16 +22,22 @@ const props = defineProps<{
     requirements: readonly ProfileRequirementData[];
 }>();
 
+const word = useProfileWords();
+
 const FIELDS = [
     {
-        label: translate("profiles.frontend.profile_checks.name"),
-        placeholder: translate("profiles.frontend.profile_checks.name"),
+        label: word("profile_checks.name"),
+        placeholder: word("profile_checks.name"),
     },
     {
-        label: translate("profiles.frontend.profile_checks.command"),
-        placeholder: translate("profiles.frontend.profile_checks.command"),
+        label: word("profile_checks.command"),
+        placeholder: word("profile_checks.command"),
     },
 ];
+
+// ----------[ State ]----------
+
+const entry = useTemplateRef<InstanceType<typeof AddEntry>>("entry");
 
 // ----------[ Composables ]----------
 
@@ -46,16 +55,17 @@ function remove(position: number): void {
 </script>
 
 <template>
-    <div class="px-6 py-4" data-profile-checks>
-        <TitledSection
-            :title="translate('profiles.frontend.profile_checks.title')"
-            :level="3"
-            :count="requirements.length"
-            compact
-        >
-            <template #aside><SaveMark :status="status" /></template>
-            <template v-if="requirements.length === 0">
-                <p class="text-small text-text-3">{{ translate("profiles.frontend.profile_names.none") }}</p>
+    <div class="py-3.5" data-profile-checks>
+        <TitledSection :title="word('profile_checks.title')" :level="3" compact>
+            <template #beside>
+                <span class="text-small text-text-3">{{ word("profile_checks.before") }}</span>
+            </template>
+            <template #aside>
+                <SaveMark :status="status" />
+                <GhostButton size="small" data-add-check @click="entry?.open()">
+                    <Icon name="plus" :size="13" />
+                    {{ word("profile_checks.add") }}
+                </GhostButton>
             </template>
             <ul class="flex flex-col">
                 <template v-for="(requirement, position) in requirements" :key="requirement.name">
@@ -67,13 +77,19 @@ function remove(position: number): void {
                         <IconButton
                             icon="close"
                             size="sm"
-                            :label="translate('profiles.frontend.profile_names.remove', { name: requirement.name })"
+                            :label="word('profile_names.remove', { name: requirement.name })"
                             @click="remove(position)"
                         />
                     </li>
                 </template>
             </ul>
-            <AddEntry :label="translate('profiles.frontend.profile_checks.add')" :fields="FIELDS" @add="add" />
+            <AddEntry
+                ref="entry"
+                :label="word('profile_checks.add')"
+                :fields="FIELDS"
+                is-button-elsewhere
+                @add="add"
+            />
             <ProfileError :text="error" />
         </TitledSection>
     </div>

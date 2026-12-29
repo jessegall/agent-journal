@@ -10,6 +10,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Accounts\Commands\ShareAccount\ShareAccountCommand;
 use App\Engine\Drivers\Accounts\Exceptions\AccountRefused;
 use App\Engine\Drivers\Accounts\Models\Account;
+use App\Engine\Drivers\Dto\AgentChoice;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -176,9 +177,7 @@ final class ShareAccountControllerTest extends EngineTestCase
     {
         return $this->asActor($user, fn () => $this->domain(AgentsApi::class)->start(
             new OnServer(),
-            new CodexAccountProvider(),
-            'gpt-6-luna',
-            'low',
+            new AgentChoice(new CodexAccountProvider(), 'gpt-6-luna', 'low'),
             'Talk',
             new Some($this->accountId),
         )->conversation());

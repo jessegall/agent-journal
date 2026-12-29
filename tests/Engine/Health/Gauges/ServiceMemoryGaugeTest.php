@@ -24,7 +24,7 @@ final class ServiceMemoryGaugeTest extends EngineTestCase
         parent::setUp();
 
         $this->folder = sys_get_temp_dir().'/service-memory-health-'.Str::random(8);
-        File::ensureDirectoryExists($this->folder);
+        File::ensureDirectoryExists("{$this->folder}/reports");
         config(['journal.updates.folder' => $this->folder]);
     }
 
@@ -55,7 +55,7 @@ final class ServiceMemoryGaugeTest extends EngineTestCase
                 ],
             ],
         ];
-        File::put("{$this->folder}/service-memory.json", (string) json_encode($report));
+        File::put("{$this->folder}/reports/service-memory.json", (string) json_encode($report));
         $reading = $this->app->make(ServiceMemoryGauge::class)->read()->get();
 
         $this->assertSame(HealthMeasure::ServiceMemory, $reading->measure);
@@ -71,7 +71,7 @@ final class ServiceMemoryGaugeTest extends EngineTestCase
         $gauge = $this->app->make(ServiceMemoryGauge::class);
         $this->assertTrue($gauge->read()->isEmpty());
 
-        File::put("{$this->folder}/service-memory.json", '{"overLimit":[]}');
+        File::put("{$this->folder}/reports/service-memory.json", '{"overLimit":[]}');
 
         $this->assertFalse($gauge->read()->get()->isOverLimit());
     }

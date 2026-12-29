@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Tests\Pages;
 
+use App\Drivers\Claude\ClaudeAccountProvider;
+use App\Drivers\Codex\CodexAccountProvider;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Profiles\Http\Pages\ProfileNewPage;
-use Domain\Profiles\Models\Profile;
-use Domain\Profiles\Tests\Support\SeedsProfiles;
-use Domain\Toolkits\Tests\Support\SeedsToolkitImages;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\TestSubject;
@@ -17,64 +17,48 @@ use Tests\Support\EngineTestCase;
 #[TestSubject(ProfileNewPage::class)]
 final class ProfileNewPageTest extends EngineTestCase
 {
-    use SeedsProfiles;
-    use SeedsToolkitImages;
+    use SeedsAccounts;
 
-    public function test_the_page_starts_on_the_first_driver_with_everything_allowed(): void
+    public function test_the_page_offers_the_drivers_the_user_has_and_starts_on_the_first(): void
     {
         $this->actor();
+        $this->codexAccount('Work');
 
-        $driver = $this->app->make(AccountProviderRegistry::class)->all()[0];
+        $codex = new CodexAccountProvider();
 
         $this->get('/profiles/new')->assertInertia(fn (AssertableInertia $page) => $page
             ->component('list/Index')
-            ->where('detail.component.path', 'components/reader/NewProfile')
+            ->where('detail.component.path', 'exports/ProfileForm')
             ->where('newProfile.createHref', route('profiles.store'))
-            ->where('newProfile.agent.driver', $driver->key())
-            ->where('newProfile.agent.model', $driver->models()->all()[0]->key())
-            ->where('newProfile.agent.effort', $driver->models()->defaultEffort()->key())
-            ->where('newProfile.access.tools', [])
-            ->where('newProfile.access.journalTools', [])
-            ->where('newProfile.access.folders', [])
+            ->has('newProfile.agent.drivers', 1)
+            ->where('newProfile.agent.driver', $codex->key())
+            ->where('newProfile.agent.model', $codex->models()->all()[0]->key())
+            ->where('newProfile.agent.effort', $codex->models()->defaultEffort()->key())
             ->where('newProfile.access.canStartAgents', false)
-            ->where('newProfile.access.canStartNativeAgents', false)
-            ->where('newProfile.image.value', '')
             ->where(
                 'newProfile.placeholders',
                 fn (Collection $placeholders): bool => $placeholders->contains('value', 'agent.name'),
-            )
-            ->etc());
+            ));
     }
 
-    public function test_the_page_names_the_number_the_profile_gets_without_using_it_up(): void
+    public function test_the_page_offers_both_drivers_when_the_user_has_both(): void
+    {
+        $this->actor();
+        $this->heldAccount(new ClaudeAccountProvider(), 'Home');
+        $this->codexAccount('Work');
+
+        $this->get('/profiles/new')->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('newProfile.agent.drivers', 2));
+    }
+
+    public function test_the_page_offers_no_driver_to_a_user_without_one(): void
     {
         $this->actor();
 
-        $last = $this->profile();
-        $meta = __('profiles.from_profile.with_meta', ['number' => $last->number + 1]);
+        $first = $this->app->make(AccountProviderRegistry::class)->all()[0];
 
-        foreach (range(1, 2) as $visit) {
-            $this->get(route('profiles.new'))->assertInertia(fn (AssertableInertia $page) => $page
-                ->where('newProfile.meta', $meta)
-                ->etc());
-        }
-
-        $this->post(route('profiles.store'), ['name' => 'Next', 'driver' => 'claude', 'model' => 'sonnet']);
-
-        $this->assertSame($last->number + 1, Profile::query()->where('name', 'Next')->sole()->number);
-    }
-
-    public function test_the_page_offers_the_named_images_and_none_last(): void
-    {
-        $this->actor();
-
-        $image = $this->createImage('Web tools', ['search']);
-
-        $this->get(route('profiles.new'))->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('newProfile.image.options.0.value', $image->id)
-            ->where('newProfile.image.options.0.state.label', __('toolkits.image_states.not_built'))
-            ->where('newProfile.image.options.1.value', '')
-            ->where('newProfile.image.options.1.line', __('profiles.image.no_toolkits'))
-            ->etc());
+        $this->get('/profiles/new')->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('newProfile.agent.drivers', 0)
+            ->where('newProfile.agent.driver', $first->key()));
     }
 }

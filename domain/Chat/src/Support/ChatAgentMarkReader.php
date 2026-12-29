@@ -15,10 +15,12 @@ use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Illuminate\Support\Collection;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Reads the agents of many chats at once, as their tabs and list items show them.
  */
+#[Scoped]
 final readonly class ChatAgentMarkReader
 {
     public function __construct(

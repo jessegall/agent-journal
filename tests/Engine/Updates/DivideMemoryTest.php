@@ -51,9 +51,9 @@ final class DivideMemoryTest extends EngineTestCase
         $this->actingOwner();
 
         $this->dispatch(new UpdateSettingCommand(ProcessQueue::LIMIT, 2));
-        $this->assertFileDoesNotExist("{$this->updates}/agent-memory");
+        $this->assertFileDoesNotExist("{$this->updates}/requests/agent-memory");
 
         $this->dispatch(new UpdateSettingCommand(MachineShares::AGENT_MEMORY, 4096));
-        $this->assertStringEqualsFile("{$this->updates}/agent-memory", (string) (4 * MachineShares::GIGABYTE)."\n");
+        $this->assertStringEqualsFile("{$this->updates}/requests/agent-memory", (string) (4 * MachineShares::GIGABYTE)."\n");
     }
 }

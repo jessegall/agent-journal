@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Delegation\Support;
 
-use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
+use App\Engine\Drivers\Accounts\Providers\AccountProvider;
+use App\Engine\Drivers\Accounts\PresentProviders;
 use App\Engine\Drivers\Contracts\DriverModel;
 use Domain\Projects\Enums\WorkspaceMode;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -15,7 +16,7 @@ use Illuminate\JsonSchema\Types\Type;
  */
 final readonly class AgentJobSchema
 {
-    public function __construct(private AccountProviderRegistry $providers) {}
+    public function __construct(private PresentProviders $providers) {}
 
     /**
      * What a job is and who does it.
@@ -42,13 +43,14 @@ final readonly class AgentJobSchema
     public function ofPlace(JsonSchema $schema): array
     {
         $modes = array_column(WorkspaceMode::cases(), 'value');
-        $providers = $this->providers->keys();
+        $present = $this->providers->named();
+        $providers = array_map(static fn (AccountProvider $provider): string => $provider->key(), $present);
 
         return [
             'provider' => $schema->string()
                 ->enum($providers)
                 ->description(__('delegation.mcp.tools.dispatch.provider')),
-            'model' => $schema->string()->description($this->modelWords()),
+            'model' => $schema->string()->description($this->modelWords($present)),
             'effort' => $schema->string()->description(__('delegation.mcp.tools.dispatch.effort')),
             'image' => $schema->string()->description(__('delegation.mcp.tools.dispatch.image')),
             'workspaceMode' => $schema->string()->enum($modes)->description(__('delegation.mcp.tools.dispatch.mode')),
@@ -59,13 +61,16 @@ final readonly class AgentJobSchema
     }
 
     /**
-     * What the model is, with the models of every provider.
+     * What the model is, with the models of the providers.
+     *
+     * @param  list<AccountProvider>  $providers
+     * @return string
      */
-    private function modelWords(): string
+    private function modelWords(array $providers): string
     {
         $models = [];
 
-        foreach ($this->providers->all() as $provider) {
+        foreach ($providers as $provider) {
             $keys = array_map(static fn (DriverModel $model): string => $model->key(), $provider->models()->all());
             $models = [...$models, ...$keys];
         }

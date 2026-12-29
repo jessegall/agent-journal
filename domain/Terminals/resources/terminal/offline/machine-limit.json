@@ -5,14 +5,14 @@
         {
             "type": "header",
             "title": "Agents",
-            "line": "How many work here at the same time",
+            "line": "Maximum agents running at the same time",
             "isDone": false
         },
         {
             "type": "field",
             "field": {
                 "name": "limit",
-                "label": "Most",
+                "label": "Maximum",
                 "type": "text",
                 "placeholder": null,
                 "value": "{state.limit}",

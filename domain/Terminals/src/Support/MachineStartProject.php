@@ -14,7 +14,7 @@ use Domain\Projects\Contracts\ProjectsApi;
 use Domain\Projects\Enums\BundleSource;
 use Domain\Projects\ProjectBundleFilters;
 use Domain\Projects\ProjectFilters;
-use Domain\Terminals\Exceptions\MachineRefused;
+use Domain\Terminals\Exceptions\MachineStartRefused;
 use Domain\Terminals\Models\TerminalChat;
 
 /**
@@ -60,7 +60,7 @@ final readonly class MachineStartProject
     private function ownedBy(ProjectContract $project, string $ownerId): ProjectContract
     {
         if ($this->users->userIdOf($project->actorId) !== $ownerId) {
-            throw MachineRefused::projectMissing();
+            throw MachineStartRefused::projectMissing();
         }
 
         return $project;
@@ -98,7 +98,7 @@ final readonly class MachineStartProject
                 return BundleSource::Terminal;
             }
 
-            throw MachineRefused::sourceOffline();
+            throw MachineStartRefused::sourceOffline();
         }
 
         return BundleSource::Server;
@@ -129,7 +129,7 @@ final readonly class MachineStartProject
      */
     private function projectAt(RunOrigin $origin): ProjectContract
     {
-        return $this->fromOrigin($origin)->getOrThrow(MachineRefused::projectMissing());
+        return $this->fromOrigin($origin)->getOrThrow(MachineStartRefused::projectMissing());
     }
 
     /**
@@ -146,7 +146,7 @@ final readonly class MachineStartProject
             return $this->projects->findById($chat->project_id);
         }
 
-        $run = $this->runs->findById($origin->runId)->getOrThrow(MachineRefused::projectMissing());
+        $run = $this->runs->findById($origin->runId)->getOrThrow(MachineStartRefused::projectMissing());
         $filters = ProjectFilters::mountedBy($run);
 
         return $this->projects->findFirst($filters);

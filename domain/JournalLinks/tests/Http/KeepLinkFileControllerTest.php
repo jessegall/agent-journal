@@ -8,7 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\RequestLog\Models\RequestLogEntry;
 use Domain\JournalLinks\Http\Controllers\KeepLinkFileController;
 use Domain\JournalLinks\Models\JournalLink;
-use Domain\JournalLinks\Support\LinkFileStore;
+use Domain\JournalLinks\Support\LinkFileDisk;
 use Domain\JournalLinks\Support\LinkSecret;
 use Domain\JournalLinks\Tests\Support\SeedsJournalLinks;
 use Domain\JournalLinks\Tests\Support\SendsContractRequests;
@@ -43,7 +43,7 @@ final class KeepLinkFileControllerTest extends EngineTestCase
         parent::setUp();
 
         Storage::fake('uploads');
-        Storage::fake(LinkFileStore::DISK);
+        Storage::fake(LinkFileDisk::DISK);
 
         $this->key = LinkSecret::make();
         $this->user = $this->actor();
@@ -58,9 +58,9 @@ final class KeepLinkFileControllerTest extends EngineTestCase
     {
         $this->give(UploadedFile::fake()->createWithContent('log.txt', 'line 1'))->assertNoContent();
 
-        $held = $this->app->make(LinkFileStore::class);
+        $held = $this->app->make(LinkFileDisk::class);
 
-        $this->assertSame('line 1', Storage::disk(LinkFileStore::DISK)->get("{$this->link->id}/".self::ID));
+        $this->assertSame('line 1', Storage::disk(LinkFileDisk::DISK)->get("{$this->link->id}/".self::ID));
         $this->assertSame(0, RequestLogEntry::query()->count());
 
         $held->dropOld();
@@ -86,7 +86,7 @@ final class KeepLinkFileControllerTest extends EngineTestCase
 
         $this->give($file)->assertStatus(413);
 
-        $this->assertSame([], Storage::disk(LinkFileStore::DISK)->allFiles());
+        $this->assertSame([], Storage::disk(LinkFileDisk::DISK)->allFiles());
     }
 
     /**

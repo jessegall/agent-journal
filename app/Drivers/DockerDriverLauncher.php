@@ -47,11 +47,13 @@ use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Str;
 use Override;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Runs a provider's driver in an agent container, served by socat on a socket in a folder shared with the container:
  * an agent's turns in one container that stays up until its actor goes offline, a terminal in a container of its own.
  */
+#[Scoped]
 final readonly class DockerDriverLauncher implements DriverLauncher
 {
     /**

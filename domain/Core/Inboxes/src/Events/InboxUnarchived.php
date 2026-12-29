@@ -7,7 +7,7 @@ namespace Domain\Core\Inboxes\Events;
 /**
  * An inbox was taken out of the archive.
  */
-final readonly class InboxUnarchived extends InboxUpdated
+final readonly class InboxUnarchived extends InboxUpdated implements InboxArchiveEvent
 {
     /**
      * @param  string  $inboxId

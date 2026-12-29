@@ -37,20 +37,6 @@ final readonly class MessageFilters extends ResourceFilters
     }
 
     /**
-     * The last messages of each selection, at most this many of each.
-     *
-     * @param  non-empty-list<self>  $selections
-     * @param  int  $most
-     * @return self
-     */
-    public static function lastOfEach(array $selections, int $most): self
-    {
-        return self::all()->whereBounded(
-            static fn (ModelQuery $query): ModelQuery => $query->lastOfEach($selections, $most),
-        );
-    }
-
-    /**
      * Keeps the messages of the inboxes the actor is a member of.
      */
     public function forActor(Actor $actor): self
@@ -131,16 +117,6 @@ final readonly class MessageFilters extends ResourceFilters
     }
 
     /**
-     * The newest messages others wrote in the inboxes the actor is in, at most this many, the oldest of them first.
-     */
-    public static function newestTo(Actor $actor, int $most): self
-    {
-        return self::all()
-            ->where(static fn (ModelQuery $query): ModelQuery => $query->newestPerInboxTo($actor, $most))
-            ->last($most);
-    }
-
-    /**
      * Keeps of each inbox the actor is in the newest message it wrote or has read since it joined.
      */
     public function newestSeenPerInboxOf(Actor $actor): self
@@ -178,14 +154,6 @@ final readonly class MessageFilters extends ResourceFilters
     public function before(ChronologicalPosition $position): self
     {
         return $this->where(static fn (ModelQuery $query): ModelQuery => $query->writtenBefore($position));
-    }
-
-    /**
-     * Keeps the message at the position and those after it.
-     */
-    public function from(ChronologicalPosition $position): self
-    {
-        return $this->where(static fn (ModelQuery $query): ModelQuery => $query->writtenFromPosition($position));
     }
 
     /**

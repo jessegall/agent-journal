@@ -10,10 +10,12 @@ use Domain\Plugins\Dto\PluginManifest;
 use Domain\Plugins\Dto\RuleBook;
 use Domain\Plugins\Models\PluginRelease;
 use Illuminate\Filesystem\Filesystem;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Reads how a release describes the rules of its checker, from its exact copy as it was kept when staged.
  */
+#[Scoped]
 final readonly class RuleBookReader
 {
     public function __construct(private PluginReleaseDisk $releases, private Filesystem $disk) {}

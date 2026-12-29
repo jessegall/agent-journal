@@ -1,0 +1,232 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Artifacts\Tests\Commands;
+
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
+use Domain\Artifacts\Commands\PublishArtifact\PublishArtifactCommand;
+use Domain\Artifacts\Data\SentFileData;
+use Domain\Artifacts\Data\TextEditData;
+use Domain\Artifacts\Events\ArtifactPublished;
+use Domain\Artifacts\Exceptions\ArtifactRefused;
+use Domain\Artifacts\Models\Artifact;
+use Domain\Artifacts\Models\ArtifactFile;
+use Domain\Artifacts\Support\ArtifactStaging;
+use Domain\Artifacts\Tests\Support\PublishesArtifacts;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Domain\Core\Inboxes\Commands\CreateUpload\CreateUploadCommand;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Data\CreateUploadData;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
+use Illuminate\Database\Events\TransactionBeginning;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Storage;
+use Override;
+use Tests\Support\Attributes\TestSubject;
+use Tests\Support\EngineTestCase;
+
+#[TestSubject(PublishArtifactCommand::class)]
+final class PublishArtifactTest extends EngineTestCase
+{
+    use PublishesArtifacts;
+    use SeedsAccounts;
+    use SeedsInbox;
+
+    private const array SCREEN = ['path' => 'screens/home.html', 'text' => '<h1>Orders</h1>'];
+
+    #[Override]
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        Storage::fake('artifacts');
+        Storage::fake('uploads');
+    }
+
+    public function test_the_one_who_publishes_second_is_told_who_and_which_files_and_leaves_no_version(): void
+    {
+        [$agent, $id] = $this->agentWithArtifact();
+
+        $this->publish($agent, $id, 0, [self::SCREEN, ['path' => 'style.css', 'text' => 'h1 {}']]);
+        $this->publish($agent, $id, 1, [['path' => 'screens/home.html', 'text' => '<h1>Deliveries</h1>']]);
+
+        $refusal = ArtifactRefused::changedMeanwhile($agent->name(), 2, ['screens/home.html']);
+
+        try {
+            $this->publish($agent, $id, 1, [['path' => 'style.css', 'text' => 'h1 { margin: 0 }']]);
+            $this->fail('The second publish on a version was not refused.');
+        } catch (ArtifactRefused $refused) {
+            $this->assertSame($refusal->getMessage(), $refused->getMessage());
+        }
+
+        $this->assertSame(2, Artifact::query()->findOrFail($id)->version);
+        $this->assertSame(2, Artifact::query()->findOrFail($id)->versions()->count());
+        $this->assertSame('h1 {}', $this->contentsOf($id, 2)['style.css']);
+    }
+
+    public function test_a_version_reads_the_same_after_ten_more_of_them_and_each_word_changed_takes_one_file(): void
+    {
+        [$agent, $id] = $this->agentWithArtifact();
+        $files = [
+            ['path' => 'screens/home.html', 'text' => '<h1>Orders 0</h1>'],
+            ['path' => 'style.css', 'text' => 'h1 {}'],
+        ];
+
+        $this->recordEvents();
+        $this->publish($agent, $id, 0, $files);
+
+        $first = $this->contentsOf($id, 1);
+
+        foreach (range(1, 10) as $round) {
+            $edit = TextEditData::new('Orders '.($round - 1).'<', "Orders {$round}<");
+
+            $this->publish($agent, $id, $round, [['path' => 'screens/home.html', 'edits' => [$edit]]]);
+        }
+
+        $this->assertSame($first, $this->contentsOf($id, 1));
+        $this->assertSame('<h1>Orders 10</h1>', $this->contentsOf($id, 11)['screens/home.html']);
+        $this->assertSame(12, $this->filesOnDisk());
+        $this->assertRaised(ArtifactPublished::class);
+    }
+
+    public function test_a_removed_name_goes_and_the_others_stay(): void
+    {
+        [$agent, $id] = $this->agentWithArtifact();
+
+        $this->publish($agent, $id, 0, [self::SCREEN, ['path' => 'style.css', 'text' => 'h1 {}']]);
+        $this->publish($agent, $id, 1, [], ['style.css']);
+
+        $this->assertSame(['screens/home.html'], array_keys($this->contentsOf($id, 2)));
+    }
+
+    public function test_what_an_artifact_does_not_take_is_refused_and_nothing_of_it_stays(): void
+    {
+        [$agent, $id] = $this->agentWithArtifact();
+
+        $this->publish($agent, $id, 0, [['path' => 'screens/home.html', 'text' => 'one one']]);
+
+        $edit = [TextEditData::new('one', 'two')];
+        $refused = [
+            [[self::SCREEN, self::SCREEN], ArtifactRefused::twice('screens/home.html')],
+            [[['path' => 'screens/../x.html', 'text' => 'a']], ArtifactRefused::name('screens/../x.html')],
+            [[['path' => '../style.css', 'text' => 'a']], ArtifactRefused::name('../style.css')],
+            [[['path' => 'style.css', 'text' => 'a', 'edits' => $edit]], ArtifactRefused::oneContent('style.css')],
+            [[['path' => 'style.css']], ArtifactRefused::oneContent('style.css')],
+            [[['path' => 'screens/home.html', 'edits' => $edit]], ArtifactRefused::oldWords('screens/home.html', 2)],
+            [[['path' => 'fonts/a.woff2', 'text' => 'OTTO']], ArtifactRefused::font('fonts/a.woff2')],
+            [[['path' => 'pictures/a.svg', 'text' => '<svg/>']], ArtifactRefused::picture('pictures/a.svg')],
+            [[['path' => 'data/a.bin', 'text' => "\x89PNG\r\n"]], ArtifactRefused::picture('data/a.bin')],
+        ];
+
+        foreach ($refused as [$files, $refusal]) {
+            try {
+                $this->publish($agent, $id, 1, $files);
+                $this->fail("Not refused: {$refusal->getMessage()}");
+            } catch (ArtifactRefused $found) {
+                $this->assertSame($refusal->getMessage(), $found->getMessage());
+            }
+        }
+
+        $this->assertSame(1, $this->filesOnDisk());
+        $this->assertSame(1, ArtifactFile::query()->count());
+    }
+
+    public function test_a_font_that_begins_as_woff2_is_taken(): void
+    {
+        [$agent, $id] = $this->agentWithArtifact();
+
+        $this->publish($agent, $id, 0, [['path' => 'fonts/a.woff2', 'text' => 'wOF2 the rest']]);
+
+        $this->assertSame('wOF2 the rest', $this->contentsOf($id, 1)['fonts/a.woff2']);
+    }
+
+    public function test_an_upload_of_a_chat_the_agent_left_is_refused_also_when_it_leaves_before_the_version(): void
+    {
+        [$agent, $id] = $this->agentWithArtifact();
+        $inbox = $this->openInbox('Data', [$agent]);
+        $data = CreateUploadData::new(UploadedFile::fake()->createWithContent('orders.csv', 'day,orders'));
+        $upload = $this->asActor($agent, fn () => $this->dispatch(new CreateUploadCommand($inbox->id, $data)));
+        $file = ['path' => 'data/orders.csv', 'upload' => $upload->id];
+        $artifact = Artifact::query()->findOrFail($id);
+        $staged = $this->asActor($agent, fn () => $this->app->make(ArtifactStaging::class)->stage(
+            $artifact,
+            $agent,
+            0,
+            [SentFileData::new(...$file)],
+        ));
+
+        $this->app->make(InboxesApi::class)->removeMember($inbox->id, $agent->actorId());
+
+        $refusal = ArtifactRefused::uploadMissing('data/orders.csv')->getMessage();
+        $command = new PublishArtifactCommand($id, 0, $staged, [], 'Added the orders.');
+
+        foreach ([
+            fn () => $this->asActor($agent, fn () => $this->dispatch($command)),
+            fn () => $this->publish($agent, $id, 0, [$file]),
+        ] as $attempt) {
+            try {
+                $attempt();
+                $this->fail('An upload of a chat the agent left was taken.');
+            } catch (ArtifactRefused $refused) {
+                $this->assertSame($refusal, $refused->getMessage());
+            }
+        }
+
+        $this->assertSame(0, Artifact::query()->findOrFail($id)->version);
+    }
+
+    public function test_a_file_that_no_longer_fits_the_room_is_refused(): void
+    {
+        [$agent, $id] = $this->agentWithArtifact();
+
+        $this->dispatch(new UpdateSettingCommand(ArtifactFile::ROOM_SETTING, 1));
+
+        try {
+            $this->publish($agent, $id, 0, [['path' => 'data/big.txt', 'text' => str_repeat('a', 1_100_000)]]);
+            $this->fail('A file beyond the room was taken.');
+        } catch (ArtifactRefused $refused) {
+            $this->assertSame(ArtifactRefused::roomFull(1)->getMessage(), $refused->getMessage());
+        }
+
+        $this->assertSame(0, ArtifactFile::query()->count());
+        $this->assertSame(0, $this->filesOnDisk());
+    }
+
+    public function test_a_publish_is_one_transaction(): void
+    {
+        [$agent, $id] = $this->agentWithArtifact();
+        $artifact = Artifact::query()->findOrFail($id);
+        $staged = $this->asActor($agent, fn () => $this->app->make(ArtifactStaging::class)->stage(
+            $artifact,
+            $agent,
+            0,
+            [SentFileData::new(...self::SCREEN)],
+        ));
+        $transactions = 0;
+
+        Event::listen(static function (TransactionBeginning $beginning) use (&$transactions): void {
+            $transactions++;
+        });
+
+        $this->asActor($agent, fn () => $this->dispatch(new PublishArtifactCommand($id, 0, $staged, [], 'First.')));
+
+        $this->assertSame(1, $transactions);
+    }
+
+    /**
+     * An agent with an artifact of its own.
+     *
+     * @return array{Actor, string}
+     */
+    private function agentWithArtifact(): array
+    {
+        $this->actor();
+
+        $agent = $this->agentActor();
+
+        return [$agent, $this->artifactOf($agent)->id];
+    }
+}

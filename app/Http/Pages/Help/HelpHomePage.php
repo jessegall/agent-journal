@@ -7,6 +7,8 @@ namespace App\Http\Pages\Help;
 use App\Engine\Data\PageComponentData;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Http\Attributes\DataResolver;
+use App\Http\Data\Help\HelpFrontData;
 use App\Http\Data\Reading\ReadingLinkData;
 use App\Http\Help\HelpHomeReader;
 use App\Http\Layouts\HelpPageLayout;
@@ -41,7 +43,7 @@ final class HelpHomePage extends HelpPageLayout
     #[Computed]
     #[DataCollectionOf(ReadingLinkData::class)]
     public ClosureLazy|array $subjects {
-        get => Lazy::closure($this->home->subjects(...));
+        get => Lazy::closure($this->home->openingSubjects(...));
     }
 
     /**
@@ -52,7 +54,28 @@ final class HelpHomePage extends HelpPageLayout
     #[Computed]
     #[DataCollectionOf(ReadingLinkData::class)]
     public ClosureLazy|array $areas {
-        get => Lazy::closure($this->home->areas(...));
+        get => Lazy::closure($this->home->openingAreas(...));
+    }
+
+    /**
+     * The first pages extensions fill, shown in place of the journal's subjects.
+     *
+     * @var ClosureLazy|list<HelpFrontData>
+     */
+    #[Computed]
+    #[DataCollectionOf(HelpFrontData::class)]
+    public ClosureLazy|array $fronts {
+        get => Lazy::closure($this->home->fronts(...));
+    }
+
+    /**
+     * The link to the help of the journal; none when this page is it.
+     *
+     * @var ClosureLazy|Option<ReadingLinkData>
+     */
+    #[Computed]
+    public ClosureLazy|Option $journalLink {
+        get => DataResolver::lazyReadOf($this->home->journalLink(...));
     }
 
     /**

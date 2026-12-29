@@ -21,11 +21,13 @@ use Domain\Integrations\Exceptions\RepositoryPublicationRefused;
 use Domain\Integrations\IntegrationRegistry;
 use Illuminate\Http\Client\Response;
 use SensitiveParameter;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Reads from GitHub's API, through the checked client, which repositories a token reads, and which branches a
  * repository has with their newest commits. It keeps nothing.
  */
+#[Scoped]
 final readonly class GithubClient
 {
     /**

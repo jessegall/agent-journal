@@ -14,11 +14,13 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Str;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Keeps the releases of each driver the journal found by itself: the one its agents run on, and those that wait, were
  * replaced or did not work.
  */
+#[Scoped]
 final readonly class DriverReleaseLog
 {
     /**

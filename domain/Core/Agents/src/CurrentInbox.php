@@ -9,10 +9,12 @@ use App\Engine\Sessions\Contracts\CurrentRun;
 use App\Engine\Sessions\Dto\RunOrigin;
 use Domain\Core\Agents\Contracts\UserChats;
 use Override;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The inbox the acting agent works in now, known from the run behind the request, also in a job that request queued.
  */
+#[Scoped]
 final readonly class CurrentInbox implements Contracts\CurrentInbox
 {
     public function __construct(private CurrentRun $run, private UserChats $chats) {}

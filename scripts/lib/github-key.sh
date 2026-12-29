@@ -7,7 +7,7 @@
 # that is not one word of a key.
 read_github_key() {
     local key
-    key=$(run_in_app php artisan journal:github-key 2> /dev/null) || return 1
+    key=$(run_limited "$APP_ANSWER_SECONDS" run_in_app php artisan journal:github-key) || return 1
     case $key in '' | *[!A-Za-z0-9_.-]*) return 1 ;; esac
     printf '%s\n' "$key"
 }

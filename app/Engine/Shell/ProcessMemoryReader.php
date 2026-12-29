@@ -12,10 +12,12 @@ use App\Engine\Shell\Dto\ProcessMemory;
 use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Models\Process;
 use Illuminate\Support\Collection;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Reads the memory of a process: what it needs while it waits, and then the most it held.
  */
+#[Scoped]
 final readonly class ProcessMemoryReader
 {
     public function __construct(

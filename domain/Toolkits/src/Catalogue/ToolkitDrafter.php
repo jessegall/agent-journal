@@ -32,10 +32,12 @@ use Generator;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Str;
 use Spatie\LaravelData\Optional;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Makes a toolkit, the next version of one or a copy from a name and the names of what goes in it, as it is reviewed.
  */
+#[Scoped]
 final readonly class ToolkitDrafter
 {
     private const int KEY_LENGTH = 60;

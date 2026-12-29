@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Tests\ShellLines;
 
 use App\Engine\Shell\Contracts\ShellLineReader;
+use Domain\Core\Agents\ShellLines\EnvironmentGuard;
 use Domain\Core\Agents\ShellLines\ProcessGuard;
 use Domain\Core\Agents\ShellLines\UnknownCommandReader;
 use Domain\Core\Agents\Support\ShellLineRefusal;
@@ -98,6 +99,18 @@ final class UnknownCommandReaderTest extends EngineTestCase
         'biome check',
         'go test ./... && pkill node',
         'mvn verify; sleep 60',
+        'ps eww',
+        'ps auxe',
+        'ps -xwwE -o pid=,args=',
+        'ps axo pid,etime',
+        'cat /proc/1/environ',
+        'docker exec web env',
+        'docker inspect web',
+        'docker inspect --format \'{{.State.Status}}\' web',
+        'printenv HOME',
+        'printenv JOURNAL_TOKEN',
+        'env | grep TOKEN',
+        'echo "$JOURNAL_TOKEN"',
     ];
 
     public function test_a_command_no_rule_covers_is_named_with_its_shape(): void
@@ -173,6 +186,7 @@ final class UnknownCommandReaderTest extends EngineTestCase
         $line = $this->app->make(ShellLineReader::class)->read($command);
 
         $refusal = ShellLineRefusal::reasonFor($line)
+            ->orElse($this->app->make(EnvironmentGuard::class)->refusalOf($line))
             ->orElse($this->app->make(ProcessGuard::class)->refusalOf($agentActorId, $line));
 
         foreach ($refusal as $text) {
@@ -193,6 +207,7 @@ final class UnknownCommandReaderTest extends EngineTestCase
             'waits' => __('agents.prompts.no_waiting'),
             'belongs_in_process' => __('agents.prompts.start_as_process'),
             'ends_programs' => __('agents.prompts.ends_programs_by_name'),
+            'reads_environment' => __('agents.prompts.prints_environment'),
         ];
     }
 }

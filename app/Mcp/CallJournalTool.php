@@ -6,22 +6,32 @@ namespace App\Mcp;
 
 use App\Engine\Drivers\Contracts\ToolIndex;
 use App\Engine\Options\Option;
+use App\Engine\States\StackRefusalReader;
+use App\Mcp\Contracts\AddsRemark;
+use App\Mcp\Contracts\KeepsAnswer;
+use App\Mcp\Data\ConfirmData;
+use App\Mcp\Dto\KeptCall;
+use App\Mcp\Tools\ConfirmTool;
 use Carbon\CarbonImmutable;
 use Generator;
 use Illuminate\Container\Container;
+use Illuminate\Support\Arr;
+use Illuminate\Validation\ValidationException;
+use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\Server\Methods\CallTool;
 use Laravel\Mcp\Server\ServerContext;
 use Laravel\Mcp\Server\Tool;
 use Laravel\Mcp\Server\ToolInvoker;
 use Laravel\Mcp\Transport\JsonRpcRequest;
+use Laravel\Mcp\Support\ValidationMessages;
 use Laravel\Mcp\Transport\JsonRpcResponse;
 use Override;
 use Psr\Log\LoggerInterface;
 
 /**
- * Runs the tool a call names, and refuses a call with an argument the tool's schema does not name. A call that takes long
- * goes in the system log with its time.
+ * Runs the tool a call names, after its question when it asks first, and refuses an argument the tool's schema does not
+ * name. A call that takes long goes in the system log with its time.
  */
 final class CallJournalTool extends CallTool
 {
@@ -35,6 +45,9 @@ final class CallJournalTool extends CallTool
         private readonly ToolRefusalReporter $refusals,
         private readonly LoggerInterface $log,
         private readonly ToolIndex $index,
+        private readonly ConfirmationQuestions $questions,
+        private readonly KeptCallCache $calls,
+        private readonly StackRefusalReader $stack,
     ) {}
 
     /**
@@ -70,19 +83,135 @@ final class CallJournalTool extends CallTool
 
         $this->refusals->begin((array) $request->get('_meta', []));
 
+        if ($tool instanceof ConfirmTool) {
+            return $this->confirmedResponseOf($tool, $request, $context);
+        }
+
+        foreach ($this->questions->responseBefore($tool, $arguments) as $response) {
+            return $this->resultOf($request, $tool, $response);
+        }
+
+        return $this->invoke($tool, $request);
+    }
+
+    /**
+     * Runs the call journal_confirm goes on with, as any call once the states of the agent allow that tool now.
+     */
+    private function confirmedResponseOf(
+        ConfirmTool $confirm,
+        JsonRpcRequest $request,
+        ServerContext $context,
+    ): Generator|JsonRpcResponse {
+        try {
+            $data = ConfirmData::validateAndCreate($request->get('arguments', []));
+        } catch (ValidationException $failure) {
+            return $this->refusalOf($request, $confirm, ValidationMessages::from($failure));
+        }
+
+        foreach ($confirm->callFor($data, $this->calls) as $call) {
+            return $this->keptResponseOf($call, $data->answer, $request, $context);
+        }
+
+        return $this->refusalOf($request, $confirm, __('core.mcp.confirmation.gone'));
+    }
+
+    /**
+     * Runs the kept call, and has its tool keep the answer once it went through.
+     */
+    private function keptResponseOf(
+        KeptCall $call,
+        string $answer,
+        JsonRpcRequest $request,
+        ServerContext $context,
+    ): Generator|JsonRpcResponse {
+        $params = [
+            ...$request->params,
+            'name' => $call->tool,
+            'arguments' => $call->arguments,
+        ];
+
+        $kept = new JsonRpcRequest($request->id, $request->method, $params);
+
+        // The server bound the request of journal_confirm, which the kept tool would read its arguments from.
+        Container::getInstance()->instance('mcp.request', $kept->toRequest());
+
+        foreach ($this->toolOf($kept, $context) as $tool) {
+            foreach ($this->stack->refusalOf($tool->name(), $call->arguments) as $reason) {
+                return $this->refusalOf($kept, $tool, $reason);
+            }
+
+            $response = $this->invoke($tool, $kept);
+
+            if ($tool instanceof KeepsAnswer && $response instanceof JsonRpcResponse && self::isDone($response)) {
+                $tool->keepAnswer(new Request($call->arguments), $answer);
+            }
+
+            return $response;
+        }
+
+        return $this->refusalOf($request, Container::getInstance()->make(ConfirmTool::class), __('core.mcp.confirmation.gone'));
+    }
+
+    /**
+     * Whether the answer of a tool is no error.
+     */
+    private static function isDone(JsonRpcResponse $response): bool
+    {
+        return Arr::get($response->toArray(), 'result.isError') !== true;
+    }
+
+    /**
+     * Runs the tool, and notes what it refused and a call that took long.
+     */
+    private function invoke(Tool $tool, JsonRpcRequest $request): Generator|JsonRpcResponse
+    {
         $startedAt = CarbonImmutable::now();
 
         try {
             $answer = new ToolInvoker()->invoke($tool, $request);
 
-            if ($answer instanceof JsonRpcResponse) {
-                $this->refusals->reportAnswer($tool, $answer);
+            if (! $answer instanceof JsonRpcResponse) {
+                return $answer;
             }
 
-            return $answer;
+            $this->refusals->reportAnswer($tool, $answer);
+
+            return $this->remarked($tool, $request, $answer);
         } finally {
             $this->logWhenSlow($tool, (int) $startedAt->diffInSeconds(CarbonImmutable::now()));
         }
+    }
+
+    /**
+     * The answer with the tool's line below it, when the call went through and the tool has one to add.
+     */
+    private function remarked(Tool $tool, JsonRpcRequest $request, JsonRpcResponse $answer): JsonRpcResponse
+    {
+        if (! $tool instanceof AddsRemark || ! self::isDone($answer)) {
+            return $answer;
+        }
+
+        foreach ($tool->remarkFor(new Request((array) $request->get('arguments', []))) as $remark) {
+            $result = Arr::array($answer->toArray(), 'result');
+
+            $result['content'][] = Response::text($remark)->content()->toTool($tool);
+
+            return JsonRpcResponse::result($request->id, $result);
+        }
+
+        return $answer;
+    }
+
+    /**
+     * The answer that stands in place of running the tool.
+     */
+    private function resultOf(JsonRpcRequest $request, Tool $tool, Response $response): JsonRpcResponse
+    {
+        if ($response->isError()) {
+            return $this->refusalOf($request, $tool, (string) $response->content());
+        }
+
+        return JsonRpcResponse::result($request->id, ['content' => [$response->content()->toTool($tool)]]);
     }
 
     /**

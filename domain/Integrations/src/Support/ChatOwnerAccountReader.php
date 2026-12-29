@@ -20,11 +20,13 @@ use Domain\Integrations\Models\ChatAccount;
 use Domain\Integrations\Models\DescribedService;
 use Domain\Integrations\Models\IntegrationAccount;
 use Illuminate\Support\Collection;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The connected accounts of described services that belong to the owners of the chats an agent works for, so it works
  * with what its user connected without a profile naming it.
  */
+#[Scoped]
 final readonly class ChatOwnerAccountReader
 {
     public function __construct(

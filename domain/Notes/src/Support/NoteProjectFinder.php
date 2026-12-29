@@ -12,10 +12,12 @@ use Domain\Notes\Exceptions\NoteRefused;
 use Domain\Projects\Contracts\ProjectFinder;
 use Domain\Projects\Contracts\ProjectRecords;
 use Domain\Projects\Contracts\WorkingProjectReader;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Finds the project a note is kept with.
  */
+#[Scoped]
 final readonly class NoteProjectFinder
 {
     public function __construct(private ProjectFinder $finder, private WorkingProjectReader $workingProjects) {}

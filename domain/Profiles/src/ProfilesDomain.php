@@ -21,12 +21,17 @@ use Domain\Core\Agents\Events\AgentDeleted;
 use Domain\Core\Inboxes\InboxesDomain;
 use Domain\Instructions\InstructionsDomain;
 use Domain\Notifications\NotificationsDomain;
+use Domain\Skills\SkillsDomain;
 use Domain\Profiles\Commands\AddHiddenProfileAgent\AddHiddenProfileAgentCommand;
 use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
 use Domain\Profiles\Commands\AllowAddressRequest\AllowAddressRequestCommand;
 use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
 use Domain\Profiles\Commands\DeleteAgentProfile\DeleteAgentProfileCommand;
 use Domain\Profiles\Commands\DeleteProfile\DeleteProfileCommand;
+use Domain\Profiles\Commands\TakeBackProfileReset\TakeBackProfileResetCommand;
+use Domain\Profiles\Commands\ResetProfile\ResetProfileCommand;
+use Domain\Profiles\Commands\KeepProfileValues\KeepProfileValuesCommand;
+use Domain\Profiles\Commands\BringBackProfile\BringBackProfileCommand;
 use Domain\Profiles\Commands\DenyAddressRequest\DenyAddressRequestCommand;
 use Domain\Profiles\Commands\DuplicateProfile\DuplicateProfileCommand;
 use Domain\Profiles\Commands\RemoveShippedProfile\RemoveShippedProfileCommand;
@@ -37,13 +42,17 @@ use Domain\Profiles\Events\AddressesRequested;
 use Domain\Profiles\Events\AddressRequestDecided;
 use Domain\Profiles\Events\ProfileAgentAdded;
 use Domain\Profiles\Events\ProfileHiddenValuesUpdated;
+use Domain\Profiles\Events\ProfileShippedPartsChanged;
 use Domain\Profiles\Events\ProfileUpdated;
+use Domain\Profiles\Events\ProfileValuesKept;
 use Domain\Profiles\Http\AddressRequestCard;
 use Domain\Profiles\Http\Extensions\NewAgentProfile;
 use Domain\Profiles\Http\Extensions\ProfileMenuHeading;
 use Domain\Profiles\Http\Pages\ProfileAgentsPage;
 use Domain\Profiles\Http\Pages\ProfileNewPage;
 use Domain\Profiles\Http\Pages\ProfileShowPage;
+use Domain\Profiles\Http\Pages\ProfileAccessPage;
+use Domain\Profiles\Http\Pages\ProfileBriefPage;
 use Domain\Profiles\Http\Pages\ProfilesIndexPage;
 use Domain\Profiles\Instructions\AddressPermissionPlaceholder;
 use Domain\Profiles\Instructions\ProfileBriefSource;
@@ -66,6 +75,8 @@ use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Publishing\HiddenProfileAgentSource;
 use Domain\Profiles\States\ProfileRootState;
 use Domain\Profiles\States\ValidateChangesState;
+use Domain\Profiles\Support\ProfileAgentChoiceSource;
+use Domain\Profiles\Support\ProfileSkills;
 use Domain\Profiles\Support\AgentCheckAddresses;
 use Domain\Profiles\Support\AutomationPermission;
 use Domain\Profiles\Support\ProfileAddressExtension;
@@ -81,7 +92,13 @@ use Override;
  * The Profiles domain: the settings an agent starts with: which driver and model it runs on, and the brief it starts
  * from.
  */
-#[Publishes(ProfileUpdated::class, ProfileHiddenValuesUpdated::class, ProfileAgentAdded::class)]
+#[Publishes(
+    ProfileUpdated::class,
+    ProfileHiddenValuesUpdated::class,
+    ProfileAgentAdded::class,
+    ProfileValuesKept::class,
+    ProfileShippedPartsChanged::class,
+)]
 #[Registers(
     models: [
         'profile' => Profile::class,
@@ -94,6 +111,10 @@ use Override;
         UpdateProfileCommand::class,
         SwitchProfileInstructionCommand::class,
         DeleteProfileCommand::class,
+        ResetProfileCommand::class,
+        KeepProfileValuesCommand::class,
+        TakeBackProfileResetCommand::class,
+        BringBackProfileCommand::class,
         DeleteAgentProfileCommand::class,
         DuplicateProfileCommand::class,
         AddProfileAgentCommand::class,
@@ -109,7 +130,14 @@ use Override;
         AddProfileAgentTool::class,
     ],
     states: [ProfileRootState::class, ValidateChangesState::class],
-    pages: [ProfilesIndexPage::class, ProfileNewPage::class, ProfileShowPage::class, ProfileAgentsPage::class],
+    pages: [
+        ProfilesIndexPage::class,
+        ProfileNewPage::class,
+        ProfileShowPage::class,
+        ProfileBriefPage::class,
+        ProfileAccessPage::class,
+        ProfileAgentsPage::class,
+    ],
     extensions: [
         WaitingAddressSource::class,
         AutomationPermission::class,
@@ -128,6 +156,8 @@ use Override;
         ProfileToolkitChoiceSource::class,
         AddressRequestCard::class,
         NewAgentProfile::class,
+        ProfileAgentChoiceSource::class,
+        ProfileSkills::class,
         ProfileMenuHeading::class,
     ],
 )]
@@ -165,6 +195,7 @@ final readonly class ProfilesDomain implements Domain
                 CommentsDomain::class,
                 InstructionsDomain::class,
                 ProjectsDomain::class,
+                SkillsDomain::class,
             ],
         );
     }

@@ -32,7 +32,7 @@ final readonly class LinkFileCarrier
 
     public function __construct(
         private JournalLinkClient $client,
-        private LinkFileStore $held,
+        private LinkFileDisk $held,
         private InboxesApi $inboxes,
         private Repository $cache,
     ) {}

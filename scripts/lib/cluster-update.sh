@@ -10,6 +10,8 @@ run_cluster_update() {
     release=$work/candidate
     commit=$(cat "$work/target")
     prepare_cluster_access "$folder" "$work"
+    # What cannot be put back stops nothing here: the new release has those tables too.
+    put_back_failed_release "$namespace" "$release" || :
     allow_projects_docker "$release"
     make_build_space "$work"
     mark_phase "$lock" "build $commit"
@@ -26,9 +28,12 @@ run_cluster_update() {
         repair_cluster_database "$release" "$namespace" "$values"
     fi
     keep_plugin_releases "$release" || fail "$(print_text update.releases_not_kept)"
+    hold_for_migrations "$release" "$work" || fail "$(print_text update.not_stopped)"
     mark_phase "$lock" "backup $commit"
-    back_up_cluster_database "$namespace" "$folder/backups" "$installed" ||
+    if ! back_up_cluster_database "$namespace" "$folder/backups" "$installed"; then
+        open_requests "$release" || :
         abort_cluster_update "$(print_text update.backup_failed)" "$commit" "$registry" "$context"
+    fi
     mark_phase "$lock" "start $commit"
     print_text update.restarting
     start_cluster_candidate "$release" "$namespace" "$values" "$work" ||
@@ -38,6 +43,80 @@ run_cluster_update() {
     write_installed_commit "$commit" || fail "$(print_text update.cluster_not_started)"
     finish_cluster_release "$work" "$commit"
     print_text update.updated tip "$commit"
+}
+
+# Holds requests from before the dump on when the new release changes tables, so going back to that dump loses nothing:
+# hold_for_migrations <new release> <work folder>
+hold_for_migrations() {
+    list_new_migrations "$1" > /dev/null || return 0
+    touch "$2/held"
+    run_limited "$APP_ANSWER_SECONDS" run_in_app php artisan down > /dev/null
+}
+
+# The migrations of a release that the installed one has not, by name; it fails when there are none.
+list_new_migrations() {
+    list_migrations "$1" | grep -vxF -- "$(list_migrations .)"
+}
+
+list_migrations() {
+    (cd "$1" && find app database domain -path '*/migrations/*.php' ! -path '*/tests/*' 2> /dev/null) |
+        sed -e 's#.*/##' -e 's#\.php$##'
+}
+
+# Puts the database back as the installed release left it when a later one changed its tables and then did not start. The
+# requests were held since that dump, so nothing is lost: put_back_database <namespace> <later release>
+put_back_database() {
+    local dump
+    has_later_tables "$1" "$2" || return 0
+    # shellcheck disable=SC2012
+    dump=$(ls -1t backups/*-"$(read_installed_commit)".sql backups/*-"$(read_installed_commit)".sql.gz 2> /dev/null | head -n 1)
+    if [ -n "$dump" ] && restore_cluster_dump "$1" "$dump"; then
+        print_text update.database_back
+    else
+        print_text update.database_not_back file "${dump:-backups}" >&2
+        return 1
+    fi
+}
+
+# Whether a migration of the later release ran already: has_later_tables <namespace> <later release>
+has_later_tables() {
+    local new applied
+    new=$(list_new_migrations "$2") || return 1
+    applied=$(ask_cluster_database "$1" -Atc 'select migration from migrations' < /dev/null) || return 1
+    printf '%s\n' "$applied" | grep -qxF -- "$new"
+}
+
+# Everything in the database gives way to what the dump holds, in one transaction: one that cannot be read changes nothing.
+restore_cluster_dump() {
+    case $2 in *.gz) gzip -t -- "$2" || return 1 ;; esac
+    {
+        print_empty_schema
+        print_dump "$2"
+    } | ask_cluster_database "$1" -q -1 > /dev/null
+}
+
+# The schema as a new database has it, which is what a dump expects to find.
+print_empty_schema() {
+    cat << 'SQL'
+SET lock_timeout = '60s';
+SET client_min_messages = warning;
+DROP SCHEMA public CASCADE;
+CREATE SCHEMA public AUTHORIZATION pg_database_owner;
+GRANT USAGE ON SCHEMA public TO PUBLIC;
+SQL
+}
+
+# Lets requests in again after an update that held them for its new tables: open_requests <release that was tried>
+open_requests() {
+    list_new_migrations "$1" > /dev/null || return 0
+    run_limited "$APP_ANSWER_SECONDS" run_in_app php artisan up > /dev/null
+}
+
+# Runs psql in the database of the journal, with what comes in as its script: ask_cluster_database <namespace> <options…>
+ask_cluster_database() {
+    local space=$1
+    shift
+    kubectl -n "$space" exec -i postgres-0 -- psql -X -v ON_ERROR_STOP=1 -U postgres -d journal "$@"
 }
 
 # Keeps the front door and Reverb images when their inputs match the installed release.
@@ -137,7 +216,7 @@ start_cluster_candidate() {
     local space=$2 before
     before=$(read_chart_revision "$space") || return 1
     printf '%s\n' "$before" > "$4/cluster-old-revision" || return 1
-    if install_chart_stage "$1/installer/helm/journal" "$space" "$3" beside && report_cluster_update_mode "$space"; then
+    if install_stage_beside "$1/installer/helm/journal" "$space" "$3" beside && report_cluster_update_mode "$space"; then
         return 0
     fi
     print_cluster_state "$space"
@@ -160,7 +239,8 @@ report_cluster_update_mode() {
 # Gives the maintenance state shared by the app pods.
 cluster_maintenance() {
     local status
-    status=$(kubectl -n "$1" exec deployment/app -c app -- php artisan about --only=environment --json) || return 1
+    status=$(run_limited "$APP_ANSWER_SECONDS" kubectl -n "$1" exec deployment/app -c app -- php artisan about --only=environment --json) ||
+        return 1
     printf '%s\n' "$status" | jq -r '.environment.maintenance_mode'
 }
 
@@ -174,7 +254,7 @@ finish_cluster_release() {
     install_chart_stage "$chart" "$namespace" "$values" update || fail "$(print_text update.cluster_not_started)"
     kubectl -n "$namespace" rollout status statefulset/journal --timeout=20m >/dev/null ||
         fail "$(print_text update.cluster_not_started)"
-    kubectl -n "$namespace" exec deployment/app -c app -- php artisan up >/dev/null ||
+    run_limited "$APP_ANSWER_SECONDS" kubectl -n "$namespace" exec deployment/app -c app -- php artisan up >/dev/null ||
         fail "$(print_text update.cluster_not_started)"
     build_agent_images
     check_cluster_service_memory "$1" "$namespace" || service_memory_failed=yes
@@ -196,7 +276,7 @@ hand_over_cluster_requests() {
     esac
     release=$(kubectl -n "$1" get pod journal-0 --ignore-not-found -o 'jsonpath={.metadata.labels.journal-release}') ||
         return 1
-    [ "$release" = "$2" ] || run_in_app php artisan journal:hand-over >/dev/null
+    [ "$release" = "$2" ] || run_limited "$APP_ANSWER_SECONDS" run_in_app php artisan journal:hand-over >/dev/null
 }
 
 # Waits until the app Service lists the ready candidate before replacing or releasing the old runtime.
@@ -211,8 +291,17 @@ wait_for_cluster_route() {
 
 # Completes an interrupted handover or puts back a candidate that had never taken traffic.
 recover_cluster_candidate() {
-    [ -s "$1/cluster-old-revision" ] || return 0
-    with_cluster_settings resume_cluster_candidate "$@"
+    if [ -s "$1/cluster-old-revision" ]; then
+        with_cluster_settings resume_cluster_candidate "$@"
+    elif [ -f "$1/held" ]; then
+        with_cluster_settings reopen_cluster_journal "$1"
+    fi
+}
+
+# Lets requests in again after an update that was cut off before it changed anything.
+reopen_cluster_journal() {
+    prepare_cluster_access . "$1"
+    run_limited "$APP_ANSWER_SECONDS" run_in_app php artisan up > /dev/null
 }
 
 # Uses the recorded target to resume the cutover or restore the chart that was serving.
@@ -232,11 +321,46 @@ resume_cluster_candidate() {
 rollback_cluster_candidate() {
     local before
     before=$(cat "$2/cluster-old-revision") || return 1
+    restore_chart_revision "$1" "$before" "$2/candidate"
+}
+
+# Puts back the release that ran last when a later one never started: the pods of that one keep the memory the next needs,
+# and nobody reaches the journal meanwhile. When its pods are back already, only the database may still have the tables of
+# the later one: put_back_failed_release <namespace> <release that is installed now>
+put_back_failed_release() {
+    local before
+    before=$(helm history journal --namespace "$1" -o json 2> /dev/null |
+        jq -r 'if (.[-1].status // "deployed") == "deployed" then empty
+            else [.[] | select(.status == "deployed") | .revision] | last // empty end' 2> /dev/null) || return 0
+    if [ -n "$before" ]; then
+        print_text update.putting_back
+        restore_chart_revision "$1" "$before" "$2"
+    elif database_answers "$1" && has_later_tables "$1" "$2"; then
+        print_text update.putting_back
+        put_back_database "$1" "$2" && open_requests "$2"
+    fi
+}
+
+# Gives the cluster an earlier revision of the chart again with the database that belongs to it, and waits until its pods
+# run: restore_chart_revision <namespace> <revision> <release that was tried>
+restore_chart_revision() {
     clear_stopped_stage "$1"
-    if ! helm rollback journal "$before" --namespace "$1" --wait --timeout 20m; then
+    clear_unready_data_pods "$1" || return 1
+    if ! helm rollback journal "$2" --namespace "$1" --timeout 20m ||
+        ! kubectl -n "$1" rollout status statefulset/postgres --timeout=10m > /dev/null ||
+        ! put_back_database "$1" "$3" ||
+        ! wait_for_release_pods "$1"; then
         print_text update.services_not_restarted >&2
         return 1
     fi
+    open_requests "$3"
+}
+
+# Waits until what answers a user runs again.
+wait_for_release_pods() {
+    kubectl -n "$1" rollout status deployment/app --timeout=20m > /dev/null &&
+        kubectl -n "$1" rollout status deployment/web --timeout=10m > /dev/null &&
+        kubectl -n "$1" rollout status statefulset/journal --timeout=20m > /dev/null
 }
 
 # Gives the Helm revision currently installed in this namespace.

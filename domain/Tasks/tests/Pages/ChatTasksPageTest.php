@@ -24,6 +24,8 @@ use Domain\Core\Inboxes\Events\InboxEvent;
 use Domain\Core\Inboxes\Events\MessageEvent;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
+use Domain\Tasks\Data\BlockTaskData;
+use Domain\Tasks\Commands\BlockTask\BlockTaskCommand;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\CreateTaskLog\CreateTaskLogCommand;
 use Domain\Tasks\Commands\DeleteTask\DeleteTaskCommand;
@@ -584,7 +586,9 @@ final class ChatTasksPageTest extends EngineTestCase
     {
         $task = $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: $status->value)));
 
-        if ($status->isNot(TaskStatus::Open)) {
+        if ($status === TaskStatus::Blocked) {
+            $this->dispatch(new BlockTaskCommand($task->id, BlockTaskData::new('So.')));
+        } elseif ($status->isNot(TaskStatus::Open)) {
             $this->dispatch(new UpdateTaskCommand($task->id, UpdateTaskData::new(status: $status, outcome: 'So.')));
         }
 

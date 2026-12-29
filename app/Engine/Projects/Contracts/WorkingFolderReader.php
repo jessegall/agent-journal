@@ -9,10 +9,12 @@ use App\Engine\Options\Option;
 use App\Engine\Projects;
 use App\Engine\Projects\Dto\WorkingFolder;
 use Illuminate\Container\Attributes\Bind;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The folder an actor works in: the one a domain gives it, otherwise its scratch folder.
  */
+#[Scoped]
 #[Bind(Projects\WorkingFolderReader::class)]
 interface WorkingFolderReader
 {

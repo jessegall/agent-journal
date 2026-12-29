@@ -10,6 +10,7 @@ use PhpParser\Node\Attribute;
 use PhpParser\Node\AttributeGroup;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\Class_;
+use PhpParser\Node\Stmt\Interface_;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
 use Tests\Architecture\Validators\Architecture\SharedServiceValidator;
@@ -47,8 +48,8 @@ final class SharedServiceWriter extends RefactorTool
 
         $unshared = SharedServiceValidator::unsharedIn($facts);
 
-        foreach ($tree->files('readonly') as $file) {
-            foreach ($file->nodesOf(Class_::class) as $class) {
+        foreach ($tree->files(['readonly', '#[Bind']) as $file) {
+            foreach ([...$file->nodesOf(Class_::class), ...$file->nodesOf(Interface_::class)] as $class) {
                 $name = $class->namespacedName;
 
                 if ($name === null || ! isset($unshared[$name->toString()])) {

@@ -11,10 +11,12 @@ use App\Engine\Options\Some;
 use Domain\Core\Inboxes\Contracts;
 use Domain\Core\Inboxes\Contracts\AnsweredMessageSource;
 use Override;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Finds which message an agent answers when it names none, as the enabled domains say, such as a child agent its brief.
  */
+#[Scoped]
 final readonly class AnsweredMessageReader implements Contracts\AnsweredMessageReader
 {
     public function __construct(private Journal $journal) {}

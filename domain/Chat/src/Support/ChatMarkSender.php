@@ -9,10 +9,12 @@ use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Commands\MarkAndDockRecord\MarkAndDockRecordCommand;
 use Domain\Core\Inboxes\Models\Inbox;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Sends marks to the chat they belong in while that chat still exists.
  */
+#[Scoped]
 final readonly class ChatMarkSender
 {
     public function __construct(private CommandBus $commands) {}

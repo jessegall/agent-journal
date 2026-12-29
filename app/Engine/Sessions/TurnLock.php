@@ -6,11 +6,13 @@ namespace App\Engine\Sessions;
 
 use App\Engine\Domains\ConnectionLock;
 use Illuminate\Database\ConnectionInterface;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Lets an agent run one turn at a time, on whichever worker. The database keeps the lock for the worker's connection,
  * so it is free again at once when the worker dies.
  */
+#[Scoped]
 final readonly class TurnLock
 {
     public function __construct(private ConnectionInterface $database) {}

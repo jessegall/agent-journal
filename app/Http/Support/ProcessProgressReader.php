@@ -11,10 +11,12 @@ use App\Engine\Shell\Dto\ProcessProgress;
 use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Models\Process;
 use Illuminate\Support\Collection;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Reads how far several processes are at once, for the bars of a page.
  */
+#[Scoped]
 final readonly class ProcessProgressReader
 {
     /**

@@ -53,11 +53,11 @@ final readonly class TerminalRequestGauge implements HealthGauge
 
         $highest = max([0, ...array_values($busiest)]);
         $ids = array_keys($busiest);
-        $names = $ids === [] ? [] : $this->names->namesOf($ids);
+        $names = $ids === [] ? [] : $this->names->namesOrGone($ids);
         $causes = [];
 
         foreach ($busiest as $actorId => $count) {
-            $name = $names[$actorId] ?? $actorId;
+            $name = $names[$actorId];
             $value = HealthUnit::PerMinute->write($count);
 
             $causes[] = HealthCauseData::of($name, $value);

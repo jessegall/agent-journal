@@ -5,8 +5,8 @@
 set -eu
 
 SOURCE=$(cd "$(dirname "$0")/../.." && pwd)
-ACTIVE_PROBE=
-ACTIVE_TURN=
+# Where the running probe and turn are noted, for the trap to end them.
+TRIAL_STATE=$(mktemp -d "${TMPDIR:-/tmp}/journal-trial.XXXXXX")
 
 main() {
     local request project updates
@@ -18,11 +18,11 @@ main() {
     [ -f "$request" ] || return 2
     [ -n "$(read_setting JOURNAL_RELEASES_FOLDER)" ] || return 2
     verify_trial_project "$project" || return 2
-    updates=$PWD/storage/installation/updates
+    updates=$PWD/storage/installation/reports
     [ ! -e "$updates/development-release" ] || return 2
     mkdir -p "$updates/development-work"
     cp "$request" "$updates/development-probe.json"
-    trap 'end_trial_probe; release_trial_turn; rm -f "$updates/development-probe-token"' EXIT
+    trap 'end_trial_probe; release_trial_turn; rm -rf "$updates/development-probe-token" "$TRIAL_STATE"' EXIT
     docker compose exec -T -e JOURNAL_ISOLATED_TRIAL=yes app php \
         < "$SOURCE/tests/Fixtures/UpdateHandover/seed-probe.php"
     try_development_release "$updates" "$2" rolling
@@ -64,19 +64,19 @@ try_development_release() {
     start_trial_turn "$mode" || return 1
     : > "$updates/last.log"
     rm -f "$updates/development-probe-done"
-    ACTIVE_PROBE=$(docker compose run -d --no-deps -T \
-        -e JOURNAL_PROBE_TOKEN_FILE=/app/storage/installation/updates/development-probe-token \
-        -e "JOURNAL_PROBE_MODE=$mode" -e JOURNAL_PROBE_DONE=/app/storage/installation/updates/development-probe-done \
+    docker compose run -d --no-deps -T \
+        -e JOURNAL_PROBE_TOKEN_FILE=/app/storage/installation/reports/development-probe-token \
+        -e "JOURNAL_PROBE_MODE=$mode" -e JOURNAL_PROBE_DONE=/app/storage/installation/reports/development-probe-done \
         --volume "$SOURCE/tests/Hooks/probe-update.php:/probe-update.php:ro" updater \
-        php /probe-update.php http://web:54700 600 /app/storage/installation/updates/development-probe.json)
+        php /probe-update.php http://web:54700 600 /app/storage/installation/reports/development-probe.json > "$TRIAL_STATE/probe"
     printf '%s %s\n' "$old" "$target" > "$updates/development-release"
     mkdir -p "$updates/development-work"
     run_development_release "$updates" "$updates/development-work" "$updates/development-release" || status=$?
     touch "$updates/development-probe-done"
     cp "$updates/last.log" "$updates/development-update-$mode.log"
     report=$updates/development-probe-$mode.jsonl
-    [ "$(docker wait "$ACTIVE_PROBE")" -eq 0 ] || status=1
-    docker logs "$ACTIVE_PROBE" > "$report"
+    [ "$(docker wait "$(cat "$TRIAL_STATE/probe")")" -eq 0 ] || status=1
+    docker logs "$(cat "$TRIAL_STATE/probe")" > "$report"
     end_trial_probe
     jq -s --arg mode "$mode" '
         {mode: $mode, pages: map(select(.kind=="page")) | length,
@@ -93,7 +93,7 @@ try_development_release() {
 
 # Starts one real queue turn and waits until its worker confirms it is active.
 start_trial_turn() {
-    ACTIVE_TURN=$1
+    printf '%s\n' "$1" > "$TRIAL_STATE/turn"
     docker compose exec -T redis redis-cli DEL "development-probe:$1:started" "development-probe:$1:release" \
         "development-probe:$1:finished" >/dev/null || return 1
     docker compose exec -T -e JOURNAL_ISOLATED_TRIAL=yes -e "JOURNAL_PROBE_TURN=$1" app php \
@@ -128,15 +128,16 @@ wait_for_trial_turn() {
 
 # Releases a test turn on success or if the trial exits early.
 release_trial_turn() {
-    [ -n "$ACTIVE_TURN" ] || return 0
-    docker compose exec -T redis redis-cli RPUSH "development-probe:$ACTIVE_TURN:release" release >/dev/null
-    ACTIVE_TURN=
+    [ -s "$TRIAL_STATE/turn" ] || return 0
+    docker compose exec -T redis redis-cli RPUSH "development-probe:$(cat "$TRIAL_STATE/turn"):release" release >/dev/null
+    rm -f "$TRIAL_STATE/turn"
 }
 
 # Removes only the test's own request sender.
 end_trial_probe() {
-    [ -z "$ACTIVE_PROBE" ] || docker rm -f "$ACTIVE_PROBE" >/dev/null 2>&1 || :
-    ACTIVE_PROBE=
+    [ -s "$TRIAL_STATE/probe" ] || return 0
+    docker rm -f "$(cat "$TRIAL_STATE/probe")" >/dev/null 2>&1 || :
+    rm -f "$TRIAL_STATE/probe"
 }
 
 main "$@"

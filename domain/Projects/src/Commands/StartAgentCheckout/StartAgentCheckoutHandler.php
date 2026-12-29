@@ -17,6 +17,7 @@ use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Projects\Contracts\WorkingProjectReader;
 use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\Data\StartAgentCheckoutData;
 use Domain\Projects\Dto\CheckoutAssignment;
@@ -40,6 +41,7 @@ final readonly class StartAgentCheckoutHandler extends CommandHandler
         private FolderSourceResolver $folderSources,
         private CheckoutGitRunner $git,
         private LinkReader $links,
+        private WorkingProjectReader $working,
     ) {}
 
     /**
@@ -112,16 +114,36 @@ final readonly class StartAgentCheckoutHandler extends CommandHandler
     }
 
     /**
-     * The project of the chat a terminal works for; none for any other run.
+     * The project of the chat a terminal works for, or else the one the run works in; none for any other run.
      *
      * @param  DriverRun  $run
      * @return Option<Project>
      */
     private function projectOfTerminal(DriverRun $run): Option
     {
-        return InboxSubject::inboxIdOf($run->subject)
-            ->filter(static fn (): bool => $run->type->is(DriverRunType::Terminal))
+        if ($run->type->isNot(DriverRunType::Terminal)) {
+            return new None();
+        }
+
+        $linked = InboxSubject::inboxIdOf($run->subject)
             ->flatMap(fn (string $inboxId): Option => $this->projectAbout(RecordReference::to(Inbox::class, $inboxId)));
+
+        if ($linked->isDefined()) {
+            return $linked;
+        }
+
+        return $this->projectOfRun($run);
+    }
+
+    /**
+     * The project the run works in, such as that of an agent without a window, whose chat is linked to none.
+     *
+     * @param  DriverRun  $run
+     * @return Option<Project>
+     */
+    private function projectOfRun(DriverRun $run): Option
+    {
+        return $this->working->projectOfRun($run->asResource())->flatMap(Project::findById(...));
     }
 
     /**

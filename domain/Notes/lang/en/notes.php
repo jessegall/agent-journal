@@ -33,7 +33,7 @@ return [
 
     // ----------[ Empty Notice ]----------
 
-    'empty_notice.text' => 'Facts of a project, such as its server',
+    'empty_notice.text' => 'Facts about a project, such as its server',
     'empty_notice.title' => 'No notes yet',
 
     // ----------[ Fields ]----------
@@ -97,7 +97,7 @@ return [
     'reader.added' => 'Added',
     'reader.added_by' => 'Added by',
     'reader.changed' => 'Updated',
-    'reader.changed_by' => 'Changed by',
+    'reader.changed_by' => 'Updated by',
     'reader.meta' => 'Note :number',
     'reader.project' => 'Project',
 

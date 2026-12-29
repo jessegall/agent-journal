@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Integrations\Tests\Cards;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Git\RepositoryAddress;
 use Closure;
 use Domain\Chat\Enums\RecordCardStatus;
 use Domain\Chat\Support\ChatTabReader;
@@ -13,7 +14,6 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Integrations\Commands\CreateRepositoryRequest\CreateRepositoryRequestCommand;
 use Domain\Integrations\Data\RequestedRepositoryData;
-use Domain\Integrations\Dto\RepositoryAddress;
 use Domain\Integrations\Enums\RepositoryAnswer;
 use Domain\Integrations\Http\RepositoryRequestCard;
 use Domain\Integrations\Tests\Support\SeedsChatAccounts;

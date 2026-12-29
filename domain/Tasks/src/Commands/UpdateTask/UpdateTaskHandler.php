@@ -18,6 +18,8 @@ use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Tasks\Concerns\HandsTaskOver;
 use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Dto\TaskHold;
+use Domain\Tasks\Enums\TaskStatus;
+use Domain\Tasks\Jobs\MeetWaitsOnRecord;
 use Domain\Tasks\Jobs\TaskMentionLinker;
 use Domain\Tasks\Jobs\TellWorkerOfComments;
 use Domain\Tasks\Jobs\WithdrawTaskNotice;
@@ -25,6 +27,7 @@ use Domain\Tasks\Models\Task;
 use Domain\Tasks\Support\TaskAccess;
 use Domain\Tasks\Support\TaskEndHolds;
 use Domain\Tasks\Support\TaskStartHolds;
+use Domain\Tasks\Jobs\HandOutTasks;
 use Generator;
 
 #[Handles(UpdateTaskCommand::class)]
@@ -47,7 +50,7 @@ final readonly class UpdateTaskHandler extends CommandHandler
      * @param  Task  $task
      * @param  Actor  $actor
      * @param  UpdateTaskData  $data
-     * @return Generator<int, TaskMentionLinker|TellWorkerOfComments|WithdrawTaskNotice, mixed, Task>
+     * @return Generator<int, HandOutTasks|MeetWaitsOnRecord|TaskMentionLinker|TellWorkerOfComments|WithdrawTaskNotice, mixed, Task>
      */
     public function handle(UpdateTaskCommand $command, Task $task, Actor $actor, UpdateTaskData $data): Generator
     {
@@ -58,6 +61,8 @@ final readonly class UpdateTaskHandler extends CommandHandler
         }
 
         $this->access->assertMayWork($actor, $task);
+
+        $wasBlocked = $task->status->is(TaskStatus::Blocked);
 
         $hold = $this->holdOf($task, $actor, $data);
         $texts = $data->textsBeside([...$task->brief, ...$task->outcome]);
@@ -71,8 +76,20 @@ final readonly class UpdateTaskHandler extends CommandHandler
             $task->recordEnd($origin, $inboxIds);
 
             yield from WithdrawTaskNotice::forHolder($command->taskId, $task->holder_actor_id);
+
+            $line = __('tasks.waits.task.over', ['number' => $task->number]);
+
+            yield new MeetWaitsOnRecord($subject, $line);
         } else {
             yield from WithdrawTaskNotice::whenStarted($task);
+        }
+
+        if ($wasBlocked && $task->status->isNot(TaskStatus::Blocked)) {
+            $task->waits()->get()->each->delete();
+        }
+
+        if ($data->status === TaskStatus::Open) {
+            yield HandOutTasks::of($task);
         }
 
         if ($texts !== []) {

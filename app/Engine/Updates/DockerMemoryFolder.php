@@ -7,20 +7,24 @@ namespace App\Engine\Updates;
 use App\Engine\Machine\MachineShares;
 use App\Engine\Options\Option;
 use App\Engine\Updates\Dto\DockerResize;
+use App\Engine\Updates\Dto\PendingRequest;
 use Carbon\CarbonImmutable;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Filesystem\Filesystem;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * What the journal and the script that divides the memory of the machine, scripts/lib/docker-memory.sh, tell each other
- * through files in the updates folder: that script runs outside Docker, where the journal reaches nothing else.
+ * through files: that script runs outside Docker, where the journal reaches nothing else.
  */
+#[Scoped]
 final readonly class DockerMemoryFolder
 {
     public function __construct(
         private Filesystem $files,
         private SharedFileReader $shared,
         private MachineShares $shares,
+        private PendingRequestReader $pending,
         #[Config('journal.updates.folder')]
         private string $folder,
     ) {}
@@ -97,14 +101,14 @@ final readonly class DockerMemoryFolder
      */
     public function cancel(): void
     {
-        $this->files->delete("{$this->folder}/docker-memory");
-        $this->files->delete("{$this->folder}/docker-restart");
+        $this->files->delete($this->requestPath('docker-memory'));
+        $this->files->delete($this->requestPath('docker-restart'));
 
         $this->write('docker-memory-cancel', 'yes');
     }
 
     /**
-     * The restart that runs or ended a moment ago; a request the script did not take yet is one that begins.
+     * The restart that runs or ended a moment ago; a request that is not done yet is one that begins.
      *
      * @return Option<DockerResize>
      */
@@ -112,23 +116,24 @@ final readonly class DockerMemoryFolder
     {
         $now = CarbonImmutable::now();
 
-        $requestedAt = $this->shared->writtenAt("{$this->folder}/docker-memory");
-
-        $restart = $this->textOf('docker-restart')->map(fn (): DockerResize => DockerResize::requested(
+        $restart = $this->pending->of('docker-restart')->map(fn (PendingRequest $request): DockerResize => $this->resizeTo(
             $this->givenMegabytes(),
-            $this->givenMegabytes(),
-            $this->shared->writtenAt("{$this->folder}/docker-restart")->getOrElse($now),
+            $request,
         ));
 
-        return $this->textOf('docker-memory')
-            ->map(fn (string $megabytes): DockerResize => DockerResize::requested(
-                $this->givenMegabytes(),
-                (int) $megabytes,
-                $requestedAt->getOrElse($now),
-            ))
+        return $this->pending->of('docker-memory')
+            ->map(fn (PendingRequest $request): DockerResize => $this->resizeTo((int) $request->text, $request))
             ->orElse($restart)
             ->orElse($this->textOf('docker-resize')->flatMap(DockerResize::ofFile(...)))
             ->filter(static fn (DockerResize $resize): bool => $resize->isShownAt($now));
+    }
+
+    /**
+     * The restart to that many megabytes a request asks for.
+     */
+    private function resizeTo(int $megabytes, PendingRequest $request): DockerResize
+    {
+        return DockerResize::requested($this->givenMegabytes(), $megabytes, $request->at);
     }
 
     /**
@@ -140,22 +145,35 @@ final readonly class DockerMemoryFolder
     }
 
     /**
-     * Writes the file of that name with one line.
+     * Writes the request file of that name with one line.
      */
     private function write(string $name, int|string $line): void
     {
-        $this->files->ensureDirectoryExists($this->folder);
-        $this->files->put("{$this->folder}/{$name}", $line.PHP_EOL);
+        $path = $this->requestPath($name);
+
+        $this->files->ensureDirectoryExists(dirname($path));
+
+        $this->files->put($path, $line.PHP_EOL);
     }
 
     /**
-     * What the file of that name holds, without the end of its last line; none for no file or an empty one.
+     * Where the request file of that name lies.
+     */
+    private function requestPath(string $name): string
+    {
+        return "{$this->folder}/".UpdateFolder::REQUESTS."/{$name}";
+    }
+
+    /**
+     * What the report of that name holds, without the end of its last line; none for no report or an empty one.
      *
      * @param  string  $name
      * @return Option<string>
      */
     private function textOf(string $name): Option
     {
-        return $this->shared->textOf("{$this->folder}/{$name}")->map(trim(...))->flatMap(Option::fromValue(...));
+        return $this->shared->textOf("{$this->folder}/".UpdateFolder::REPORTS."/{$name}")
+            ->map(trim(...))
+            ->flatMap(Option::fromValue(...));
     }
 }

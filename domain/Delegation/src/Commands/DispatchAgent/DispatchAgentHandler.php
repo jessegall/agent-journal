@@ -9,6 +9,8 @@ use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
+use App\Engine\Drivers\Accounts\PresentProviders;
+use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -25,7 +27,7 @@ use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentPlace;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Data\StartedConversationData;
-use Domain\Core\Agents\Dto\AgentChoice;
+use App\Engine\Drivers\Dto\AgentChoice;
 use Domain\Core\Agents\Dto\OnServer;
 use Domain\Core\Agents\Exceptions\AgentRefused;
 use Domain\Delegation\Contracts\DispatchExtension;
@@ -56,6 +58,7 @@ final readonly class DispatchAgentHandler extends CommandHandler
         private DriverRunStore $runs,
         private Journal $journal,
         private AccountProviderRegistry $providers,
+        private PresentProviders $present,
         private DispatchPermission $permission,
         private AgentPlaceChooser $places,
     ) {}
@@ -99,6 +102,22 @@ final readonly class DispatchAgentHandler extends CommandHandler
     }
 
     /**
+     * The drivers a named driver or model is taken from; none are read when the dispatch names neither.
+     *
+     * @param  DispatchAgentData  $data
+     * @param  AgentContract  $parent
+     * @return list<AccountProvider>
+     */
+    private function offeredTo(DispatchAgentData $data, AgentContract $parent): array
+    {
+        if ($data->providerChoice()->isEmpty() && $data->modelChoice()->isEmpty()) {
+            return [];
+        }
+
+        return $this->present->forActor($parent->actorId);
+    }
+
+    /**
      * The receipt of a new child agent on the profile, with its work as the first message and a checkout of the
      * project.
      */
@@ -111,10 +130,11 @@ final readonly class DispatchAgentHandler extends CommandHandler
     ): DispatchedAgentData {
         $extensions = $this->journal->extensions()->implementing(DispatchExtension::class)->make();
         $texts = self::textsOf($extensions, $data, $parent);
-        $ofProfile = new AgentChoice($profile->driver, $profile->model, $profile->effort);
+        $ofProfile = $profile->agentChoice();
 
         $choice = $ofProfile->with(
             $this->providers,
+            $this->offeredTo($data, $parent),
             $data->providerChoice(),
             $data->modelChoice(),
             $data->effortChoice(),
@@ -147,6 +167,12 @@ final readonly class DispatchAgentHandler extends CommandHandler
 
         $child = $this->agents->findFirst(AgentFilters::forActors($conversation->agentActorId))->get();
 
+        $started = new AgentChoice(
+            $this->providers->ofDriver($child->driver),
+            $child->model->key(),
+            $child->effort->key(),
+        );
+
         $this->agents->assign(
             $parent->id,
             $child->id,
@@ -155,9 +181,9 @@ final readonly class DispatchAgentHandler extends CommandHandler
             $request->subject,
             $request->requestDigest,
             $request->inputDigest,
-            $choice->driver->key(),
-            $choice->model,
-            $choice->effort,
+            $started->driver->key(),
+            $started->model,
+            $started->effort,
             $mode->value,
             $conversation->placement,
         );
@@ -183,7 +209,7 @@ final readonly class DispatchAgentHandler extends CommandHandler
             $checkout,
             $mode,
             $conversation->inbox->id,
-            $choice,
+            $started,
             $conversation->placement,
         );
     }
@@ -193,16 +219,7 @@ final readonly class DispatchAgentHandler extends CommandHandler
      */
     private function startAt(AgentPlace $place, AgentChoice $choice, string $role): StartedConversationData
     {
-        $started = $this->agents->start(
-            $place,
-            $choice->driver,
-            $choice->model,
-            $choice->effort,
-            $role,
-            role: new Some($role),
-        );
-
-        return $started->conversation();
+        return $this->agents->start($place, $choice, $role, role: new Some($role))->conversation();
     }
 
     /**

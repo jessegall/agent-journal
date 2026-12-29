@@ -13,11 +13,13 @@ use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use Domain\Core\Inboxes\Exceptions\InboxRefused;
 use Domain\Core\Inboxes\Models\Inbox;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Where someone of another journal may be: in the inbox that journal shares, and in no other. Nobody there would ever
  * read what is written anywhere else.
  */
+#[Scoped]
 final readonly class OutsiderPlaces
 {
     public function __construct(private ActorOriginReader $origins) {}

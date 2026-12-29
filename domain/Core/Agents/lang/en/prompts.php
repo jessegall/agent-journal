@@ -5,15 +5,15 @@ declare(strict_types=1);
 return [
     // ----------[ Classify Commands ]----------
 
-    'classify_commands' => 'Classify with :tool within :limit tool uses, each as shown and with every action it takes: :commands',
+    'classify_commands' => 'Classify within :limit tool uses with :tool, each as shown, with every action it takes: :commands',
 
     // ----------[ Classify Commands First ]----------
 
-    'classify_commands_first' => 'Classify these shell commands with :tool first, each as shown: :commands.',
+    'classify_commands_first' => 'Classify these first with :tool, each as shown: :commands.',
 
     // ----------[ Copy Anew ]----------
 
-    'copy_anew' => 'Your copy of the project was cleaned up after your report, and you work in a new one now. Loose files and what git ignores, such as files in storage, are gone, also those you remember.',
+    'copy_anew' => 'Your copy was cleaned up after your report; you now work in a new one. Loose files and what Git ignores, such as in storage, are gone, also those you remember.',
 
     // ----------[ Copy Behind ]----------
 
@@ -21,7 +21,7 @@ return [
 
     // ----------[ Copy Behind Files ]----------
 
-    'copy_behind_files' => 'Both changed :files. Take :base in with a merge before you go on.',
+    'copy_behind_files' => 'Both changed :files. Merge :base before you go on.',
 
     // ----------[ Files More ]----------
 
@@ -29,26 +29,34 @@ return [
 
     // ----------[ Copy Behind None ]----------
 
-    'copy_behind_none' => 'None touches a file you changed. Merge :base before you finish.',
+    'copy_behind_none' => 'None touches your files. Merge :base before you finish.',
 
     // ----------[ Cut Off ]----------
 
-    'cut_off' => 'The journal restarted and cut off your turn. Your last step may not have run, and subagents of your own have stopped: check that first, then go on.',
+    'cut_off' => 'The journal restarted and cut off your turn. Your last step may not have run, and your own subagents stopped: check that first, then go on.',
+
+    // ----------[ Prints Environment ]----------
+
+    'prints_environment' => 'Refused: this prints the environment of a program, where keys stand. Use ps without e or -E, printenv NAME, or docker inspect --format \'{{.State.Status}}\' for one field.',
 
     // ----------[ Ends Programs By Name ]----------
 
-    'ends_programs_by_name' => 'Refused: this ends every program that fits a name, also the open ones of your user. Stop a process of your own with processes_stop, or end one exact number you checked with ps -p, such as kill 1234.',
+    'ends_programs_by_name' => 'Refused: this ends every program with that name, also those of your user. Use processes_stop for your own, or end one exact number you checked with ps -p, such as kill 1234.',
+
+    // ----------[ Folder Pending ]----------
+
+    'folder_pending' => 'Your working folder is still being made. Keep changes inside your current folder and try again.',
 
     // ----------[ Health Alert ]----------
 
-    'health_alert' => 'The journal you run in is over a limit: :title, now :value where :limit is the most.',
-    'health_alert.act' => 'Is it a program of yours? Stop it now. Settings, Health in the journal shows more.',
-    'health_alert.act_journal' => 'Did you start it, and are you done with it? Take it down, in its own folder. Otherwise leave it alone: it is for whoever started it, so ask your user.',
+    'health_alert' => 'The journal is over a limit: :title, now :value, at most :limit.',
+    'health_alert.act' => 'Is it yours? Stop it now. More under Settings, Health.',
+    'health_alert.act_journal' => 'Did you start it, and are you done with it? Take it down, in its own folder. Otherwise leave it alone and ask your user.',
     'health_alert.cause' => 'Takes most: :cause, :value (:facts).',
 
     // ----------[ Instructions Changed ]----------
 
-    'instructions_changed' => 'Your instructions in the journal changed. Read them again with :tool.',
+    'instructions_changed' => 'Your instructions changed. Read them again with :tool.',
 
     // ----------[ Instructions Gone ]----------
 
@@ -56,27 +64,27 @@ return [
 
     // ----------[ Instructions Replaced ]----------
 
-    'instructions_replaced' => "These parts of your instructions in the journal changed. They replace the parts of the same name you read; the rest stays as it is.\n\n:pieces",
+    'instructions_replaced' => "These parts of your instructions changed. They replace those of the same name; the rest stays.\n\n:pieces",
 
     // ----------[ Message At A Stop ]----------
 
-    'message_at_a_stop' => 'A new message came in; work on it before you stop. What you just wrote was sent, so do not repeat it.',
+    'message_at_a_stop' => 'A new message came in: work on it before you stop. What you just wrote was sent, so do not repeat it.',
 
     // ----------[ Wait For Native Agent ]----------
 
-    'wait_for_native_agent' => 'Wait for this subagent to finish before ending your turn. Its Journal access ends with your turn. Use agents_dispatch for work that needs to keep going after you stop.',
+    'wait_for_native_agent' => 'Wait for this subagent before you end your turn: its Journal access ends with it. Use agents_dispatch for work that goes on after you stop.',
 
     // ----------[ Message Elsewhere ]----------
 
-    'message_elsewhere' => 'A new message in another chat, where nobody sees what you write here. Answer a user now with messages_create, repliesToMessage with its id. One of an agent comes again in a turn of its own: act on it now only if it cannot wait. Then go on.',
+    'message_elsewhere' => 'A message in another chat, where nobody sees what you write here. From a user? Answer now with messages_create, repliesToMessage with its id. From an agent? It comes again in a turn of its own: act now only if it cannot wait. Then go on.',
 
     // ----------[ Message Waiting ]----------
 
-    'message_waiting' => 'A message waits for you in the journal and comes with this line. Answer it.',
+    'message_waiting' => 'A message from the journal comes with this line. Answer it.',
 
     // ----------[ Message While Working ]----------
 
-    'message_while_working' => 'A new message came in; take it into account from here on.',
+    'message_while_working' => 'A new message; take it into account from here on.',
 
     // ----------[ New Message ]----------
 
@@ -84,19 +92,19 @@ return [
 
     // ----------[ News Waiting ]----------
 
-    'news_waiting' => 'The journal has news for you, which comes with this line. Go on with it.',
+    'news_waiting' => 'News from the journal comes with this line. Go on with it.',
 
     // ----------[ No Waiting ]----------
 
-    'no_waiting' => 'Do not wait in the shell. A process you started with processes_start tells you when it ends: go on with other work, or wait for it with processes_await, end your turn and you are started again.',
+    'no_waiting' => 'Do not wait in the shell: a process of processes_start tells you when it ends. Go on with other work, or call processes_await and end your turn; you are started again.',
 
     // ----------[ Outside Own Folder ]----------
 
-    'outside_own_folder' => 'Refused: :paths lies outside your own folder :folder. Search and read only inside it, with paths in it. Your user can allow reading outside it in the settings of the chat.',
+    'outside_own_folder' => 'Refused: :paths lies outside your folder :folder. Search and read only inside it, with paths in it. Your user can allow more in the settings of the chat.',
 
     // ----------[ Own Script ]----------
 
-    'own_script' => 'You run a script you wrote yourself. Before you write another one, look in the codebase whether something for this already exists.',
+    'own_script' => 'You run a script of your own. Before the next one, look whether the codebase already has something for it.',
 
     // ----------[ Own Script More ]----------
 
@@ -104,72 +112,72 @@ return [
 
     // ----------[ Own Script With Commands ]----------
 
-    'own_script_with_commands' => 'You run a script you wrote yourself. Before you write another one, look whether something for this already exists: in the codebase, or in the commands the project declares: :commands.',
+    'own_script_with_commands' => 'You run a script of your own. Before the next one, look whether something for it exists: in the codebase, or in the project\'s commands: :commands.',
 
     // ----------[ Process Check ]----------
 
-    'process_check' => 'Check your command ":name" (process :process). It has run for :minutes min. Last output: :output. Processor: :processor. Is it still doing useful work that will end, or is it stuck or in an endless loop? Look with processes_read.',
-    'process_check.choices' => 'Stuck: processes_stop. Fine: processes_await; without an answer it is stopped after :minutes min. A server that has to stay on: give it the type server with processes_update, and you are not asked again.',
+    'process_check' => 'Check your process :process ":name": :minutes min, last output :output, processor :processor. Useful work that will end, or stuck or in a loop? Look with processes_read.',
+    'process_check.choices' => 'Stuck: processes_stop. Fine: processes_await; without an answer it is stopped after :minutes min. A server that has to stay on: type server with processes_update, and you are not asked again.',
     'process_check.idle' => 'not in use',
     'process_check.minutes_ago' => ':minutes min ago',
     'process_check.nothing' => 'none yet',
-    'process_check.of_child' => ':agent still runs ":name" (process :process), for :minutes min now. Last output: :output. Processor: :processor. Look with processes_read whether it moves. Stuck: processes_stop, or write to :agent. Fine: go on.',
-    'process_check.started_agent' => 'Check your subagent’s command ":name" (process :process). It has run for :minutes min. Last output: :output. Processor: :processor. Is it still doing useful work that will end, or is it stuck? Look with processes_read.',
+    'process_check.of_child' => ':agent still runs process :process ":name": :minutes min, last output :output, processor :processor. Look with processes_read. Stuck: processes_stop, or write to :agent. Fine: go on.',
+    'process_check.started_agent' => 'Check your subagent’s process :process ":name": :minutes min, last output :output, processor :processor. Useful work that will end, or stuck? Look with processes_read.',
     'process_check.unknown' => 'unknown',
     'process_check.working' => 'in use',
 
     // ----------[ Process Ended ]----------
 
-    'process_ended' => 'Your process ":name" ended with code :code. Read what it printed with processes_read, process :process.',
+    'process_ended' => 'Process :process ":name" ended with code :code. Read it with processes_read.',
 
     // ----------[ Process Ended Without Code ]----------
 
-    'process_ended_without_code' => 'Your process ":name" (process :process) ended, but with which code is not known. Read what it printed with processes_read.',
+    'process_ended_without_code' => 'Process :process ":name" ended, with which code is not known. Read it with processes_read.',
 
     // ----------[ Process Idle ]----------
 
-    'process_idle' => 'Your process ":name" (process :process) did nothing for :minutes min, so the journal stopped it as stuck. Read its output with processes_read. When it has to wait that long, start it again with the type wait.',
+    'process_idle' => 'Process :process ":name" did nothing for :minutes min and was stopped as stuck. Read it with processes_read. Does it have to wait that long? Start it again with the type monitor.',
 
     // ----------[ Process Killed ]----------
 
-    'process_killed' => 'Your process ":name" (process :process) was killed, code 137. Often it needs more memory than it may use. Read what it printed with processes_read, then give it less to do at once.',
+    'process_killed' => 'Process :process ":name" was killed, code 137: often it needs more memory than it may use. Read it with processes_read, then give it less to do at once.',
 
     // ----------[ Process Line ]----------
 
-    'process_line' => 'Your agents have waited :minutes min together for a place to run a process: :agents. These processes hold the places:',
+    'process_line' => 'Your agents waited :minutes min together for a place to run a process: :agents. These hold the places:',
     'process_line.agent' => ':name (:minutes min)',
-    'process_line.choices' => 'Is one of them stuck? Look with processes_read, and stop it with processes_stop to let the next one start. You hear of this line again once the wait has doubled.',
-    'process_line.holder' => '- ":name" (process :process) of :agent: runs for :minutes min. Processor: :processor. Last output: :output.',
-    'process_line.holder_elsewhere' => '- ":name" (process :process) of :agent in another chat: runs for :minutes min. Processor: :processor.',
+    'process_line.choices' => 'Is one stuck? Look with processes_read, and stop it with processes_stop. You are told again once the wait has doubled.',
+    'process_line.holder' => '- :process ":name" of :agent: :minutes min, processor :processor, last output :output.',
+    'process_line.holder_elsewhere' => '- :process ":name" of :agent in another chat: :minutes min, processor :processor.',
     'process_line.last' => ' Last line: :line',
 
     // ----------[ Process Stop Failed ]----------
 
-    'process_stop_failed' => 'Your command ":name" (process :process) could not be stopped. Check whether it still runs and end it yourself in your shell.',
+    'process_stop_failed' => 'Process :process ":name" could not be stopped. Check whether it still runs, and end it in your shell.',
 
     // ----------[ Process Stopped ]----------
 
-    'process_stopped' => 'Your process ":name" (process :process) was stopped.',
-    'process_stopped.agent_stopped' => 'Your process ":name" (process :process) was stopped together with your turn. Start it again only when you still need it.',
-    'process_stopped.by' => 'Your process ":name" (process :process) was stopped by :stopper.',
-    'process_stopped.container_gone' => 'Your process ":name" (process :process) was stopped, as the container it ran in is gone. Start it again if you still need it.',
-    'process_stopped.driver' => 'Your process ":name" (process :process) was stopped by the program you run in, not by the journal. Start it again if you still need it.',
-    'process_stopped.run_ended' => 'Your process ":name" (process :process) was stopped, as the run it belonged to ended. Start it again if you still need it.',
-    'process_stopped.together' => ':stopper stopped all your processes: :processes. Start one again only when you still need it.',
-    'process_stopped.unanswered' => 'Your process ":name" (process :process) was stopped, as you did not answer when the journal asked you to check on it. Start it again if you still need it, and read it with processes_read when you are asked.',
-    'process_stopped.yourself' => 'You stopped your process ":name" (process :process).',
+    'process_stopped' => 'Process :process ":name" was stopped.',
+    'process_stopped.agent_stopped' => 'Process :process ":name" stopped with your turn. Start it again only if you still need it.',
+    'process_stopped.by' => 'Process :process ":name" was stopped by :stopper.',
+    'process_stopped.container_gone' => 'Process :process ":name" stopped, as its container is gone. Start it again if you still need it.',
+    'process_stopped.driver' => 'Process :process ":name" was stopped by the program you run in, not by the journal. Start it again if you still need it.',
+    'process_stopped.run_ended' => 'Process :process ":name" stopped, as its run ended. Start it again if you still need it.',
+    'process_stopped.together' => ':stopper stopped all your processes: :processes. Start one again only if you still need it.',
+    'process_stopped.unanswered' => 'Process :process ":name" was stopped, as you did not answer when asked to check it. Start it again if you still need it, and read it with processes_read when you are asked.',
+    'process_stopped.yourself' => 'You stopped process :process ":name".',
 
     // ----------[ Process Unreachable ]----------
 
-    'process_unreachable' => 'The journal cannot see whether your command ":name" (process :process) still runs. If it does, end it in your shell.',
+    'process_unreachable' => 'The journal cannot see whether process :process ":name" still runs. If it does, end it in your shell.',
 
     // ----------[ Reacted ]----------
 
-    'reacted' => ':name reacted :reaction to your message :message. Does it say yes to something you asked or offered? Do that. Otherwise it needs no answer: go on, or end with just `Done.`, which nobody sees.',
+    'reacted' => ':name reacted :reaction to your message :message. A yes to something you asked or offered? Do it. Otherwise go on, or end with just `Done.`, which nobody sees.',
 
     // ----------[ Read Overview ]----------
 
-    'read_overview' => 'Read your overview with :tool before anything else: it holds what you need to go on.',
+    'read_overview' => 'Read your overview with :tool before anything else.',
 
     // ----------[ Read Overview First ]----------
 
@@ -182,19 +190,19 @@ return [
 
     // ----------[ Reply Before Stop ]----------
 
-    'reply_before_stop' => 'Message :number has no answer yet. Answer it with messages_create, repliesToMessage :message; when what you just wrote answers it, a reaction is enough. Then stop without a word about it.',
+    'reply_before_stop' => 'Message :number has no answer. Answer with messages_create, repliesToMessage :message; if what you just wrote answers it, a reaction is enough. Then stop without a word about it.',
 
     // ----------[ Reply Covered ]----------
 
-    'reply_covered' => 'Your answer also counts for message :number. Did you never see that one? Read it with messages_read, message :message, and answer it.',
+    'reply_covered' => 'Your answer also counts for message :number. Never saw it? Read it with messages_read, message :message, and answer it.',
 
     // ----------[ Reply Dropped ]----------
 
-    'reply_dropped' => 'You had already answered message :message, so this second answer was not sent.',
+    'reply_dropped' => 'Message :message already had your answer, so this second one was not sent.',
 
     // ----------[ Reply Elsewhere Before Stop ]----------
 
-    'reply_elsewhere_before_stop' => 'Message :number in inbox :inbox has no answer yet, and nobody there sees what you write here. Answer it there with messages_create, repliesToMessage :message, or react to it. Then stop without a word about it.',
+    'reply_elsewhere_before_stop' => 'Message :number in inbox :inbox has no answer, and nobody there sees what you write here. Answer with messages_create, repliesToMessage :message, or react. Then stop without a word about it.',
 
     // ----------[ Reply First ]----------
 
@@ -202,15 +210,15 @@ return [
 
     // ----------[ Reply Uses Left ]----------
 
-    'reply_uses_left' => 'Message :number still waits: :left tool uses left to answer it.',
+    'reply_uses_left' => 'Message :number still waits: :left tool uses left.',
 
     // ----------[ Reply Within ]----------
 
-    'reply_within' => 'Answer message :number within :limit tool uses: messages_create, repliesToMessage :message, or a reaction.',
+    'reply_within' => 'Answer message :number within :limit tool uses: messages_create, repliesToMessage :message, or react.',
 
     // ----------[ Report Before Stop ]----------
 
-    'report_before_stop' => 'Report to your parent first: answer message :message in inbox :inbox with messages_create, with what you found or changed. Then stop.',
+    'report_before_stop' => 'Report first: answer message :message in inbox :inbox with messages_create, with what you found or changed. Then stop.',
 
     // ----------[ Secret In Process ]----------
 
@@ -218,11 +226,11 @@ return [
 
     // ----------[ Secret In Started Agent ]----------
 
-    'secret_in_started_agent' => 'This command did not run: a subagent of your own program cannot use a secret. Leave the command to the agent that started you.',
+    'secret_in_started_agent' => 'This did not run: a subagent of your own program cannot use a secret. Leave it to the agent that started you.',
 
     // ----------[ Secret Not Filled ]----------
 
-    'secret_not_filled' => 'This command did not run: :secrets would stay a token there. Put it in an argument of a program, outside a loop, a subshell, a variable and a here-document. For a file, use printf with the token in quotes.',
+    'secret_not_filled' => 'This did not run: :secrets would stay a token there. Put it in an argument of a program, outside a loop, a subshell, a variable and a here-document. For a file, use printf with the token in quotes.',
 
     // ----------[ Slow Query Summary ]----------
 
@@ -230,51 +238,51 @@ return [
 
     // ----------[ Start As Process ]----------
 
-    'start_as_process' => 'Run a test, a check or a build with processes_start, in a line of its own, so the user can follow it. It tells you when it ends.',
+    'start_as_process' => 'Run a test, check or build with processes_start, in a line of its own: your user can follow it, and you are told when it ends.',
 
     // ----------[ Started Agent Answer ]----------
 
-    'started_agent_answer' => "This is the answer of your subagent :name; no other comes, so use it or tell it now [inbox=:inbox, message=:message]:\n\n:body",
+    'started_agent_answer' => "The answer of your subagent :name; no other comes, so use it or tell it now [inbox=:inbox, message=:message]:\n\n:body",
 
     // ----------[ Started Agent Copy Anew ]----------
 
-    'started_agent_copy_anew' => 'The copy of :name was cleaned up after its report, so it works in a new one. Its loose files, and what git ignores, are gone; it reads so too. Does a copy have to stay? Set isKept with agents_update.',
+    'started_agent_copy_anew' => 'The copy of :name was cleaned up after its report; it works in a new one and knows so. Its loose files, and what Git ignores, are gone. Does a copy have to stay? Set isKept with agents_update.',
 
     // ----------[ Started Agent Copy Behind ]----------
 
-    'started_agent_copy_behind' => '{1} The copy of :names misses 1 commit of :base, and both changed :files. Have it merge :base.|[2,*] The copy of :names misses :count commits of :base, and both changed :files. Have it merge :base.',
+    'started_agent_copy_behind' => '{1} The copy of :names misses 1 commit of :base; both changed :files. Have it merge :base.|[2,*] The copy of :names misses :count commits of :base; both changed :files. Have it merge :base.',
 
     // ----------[ Started Agents Copy Behind ]----------
 
-    'started_agents_copy_behind' => '{1} The copies of :names miss 1 commit of :base, and both changed :files. Have them merge :base.|[2,*] The copies of :names miss :count commits of :base, and both changed :files. Have them merge :base.',
+    'started_agents_copy_behind' => '{1} The copies of :names miss 1 commit of :base; both changed :files. Have them merge :base.|[2,*] The copies of :names miss :count commits of :base; both changed :files. Have them merge :base.',
 
     // ----------[ Started Agent Question ]----------
 
-    'started_agent_question' => "Your subagent :name asks you this and waits for your answer. Give it with messages_create, repliesToMessage :message [inbox=:inbox, message=:message]:\n\n:body",
+    'started_agent_question' => "Your subagent :name asks this and waits. Answer with messages_create, repliesToMessage its id [inbox=:inbox, message=:message]:\n\n:body",
 
     // ----------[ Started Agent Silent ]----------
 
-    'started_agent_silent' => ':name has done nothing for :minutes minutes on its work in inbox :inbox. Read its chat, then send it on or stop it.',
+    'started_agent_silent' => ':name did nothing for :minutes min on its work in inbox :inbox. Read its chat, then send it on or stop it.',
 
     // ----------[ Started Agent Stopped Unreported ]----------
 
-    'started_agent_stopped_unreported' => ':name stopped without its report in inbox :inbox. Read its chat, then ask it to report or take the work over.',
+    'started_agent_stopped_unreported' => ':name stopped without a report in inbox :inbox. Read its chat, then ask for the report or take the work over.',
 
     // ----------[ Started Agent Words ]----------
 
-    'started_agent_words' => "{1} Subagent :name at work, not its answer [inbox=:inbox, message=:message]:\n\n:body|[2,*] Subagent :name at work wrote :count times, not its answer. The last [inbox=:inbox, message=:message], the others with messages_index:\n\n:body",
+    'started_agent_words' => "{1} Subagent :name, still at work [inbox=:inbox]:\n\n:body|[2,*] Subagent :name, still at work, the last of :count messages [inbox=:inbox]:\n\n:body",
 
     // ----------[ Tools Changed ]----------
 
-    'tools_changed' => "These tools of the journal changed since you loaded them, and the description you have stays the old one. Go by this:\n:changes",
+    'tools_changed' => "These tools changed since you loaded them; the description you have is the old one. Go by this:\n:changes",
 
     // ----------[ Tools Changed More ]----------
 
-    'tools_changed_more' => 'These tools changed since you loaded them, and :count others: :names. Read how one works now with :tool before you use it.',
+    'tools_changed_more' => 'These tools changed since you loaded them, and :count others: :names. Read each with :tool before you use it.',
 
     // ----------[ Tools Changed Names ]----------
 
-    'tools_changed_names' => 'These tools changed since you loaded them: :names. Read how one works now with :tool before you use it.',
+    'tools_changed_names' => 'These tools changed since you loaded them: :names. Read each with :tool before you use it.',
 
     // ----------[ Turn Stopped ]----------
 
@@ -282,17 +290,17 @@ return [
 
     // ----------[ Unnamed Started Agent Answer ]----------
 
-    'unnamed_started_agent_answer' => "This is the answer of your subagent; no other comes, so use it or tell it now [inbox=:inbox, message=:message]:\n\n:body",
+    'unnamed_started_agent_answer' => "The answer of your subagent; no other comes, so use it or tell it now [inbox=:inbox, message=:message]:\n\n:body",
 
     // ----------[ Unnamed Started Agent Question ]----------
 
-    'unnamed_started_agent_question' => "Your subagent asks you this and waits for your answer. Give it with messages_create, repliesToMessage :message [inbox=:inbox, message=:message]:\n\n:body",
+    'unnamed_started_agent_question' => "Your subagent asks this and waits. Answer with messages_create, repliesToMessage its id [inbox=:inbox, message=:message]:\n\n:body",
 
     // ----------[ Unnamed Started Agent Words ]----------
 
-    'unnamed_started_agent_words' => "{1} Your subagent at work, not its answer [inbox=:inbox, message=:message]:\n\n:body|[2,*] Your subagent at work wrote :count times, not its answer. The last [inbox=:inbox, message=:message], the others with messages_index:\n\n:body",
+    'unnamed_started_agent_words' => "{1} Your subagent, still at work [inbox=:inbox]:\n\n:body|[2,*] Your subagent, still at work, the last of :count messages [inbox=:inbox]:\n\n:body",
 
     // ----------[ Work Stopped ]----------
 
-    'work_stopped' => 'Your turn before this one was stopped. Leave that work, and take it up only when you are asked for it again.',
+    'work_stopped' => 'Your last turn was stopped. Leave that work until you are asked for it again.',
 ];

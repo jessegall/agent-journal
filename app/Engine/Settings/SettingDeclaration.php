@@ -19,6 +19,11 @@ use Closure;
 final readonly class SettingDeclaration
 {
     /**
+     * The lowest and highest level of work.
+     */
+    public const array LEVELS = [1, 5];
+
+    /**
      * @param  string  $key
      * @param  string  $label
      * @param  string  $description
@@ -28,6 +33,7 @@ final readonly class SettingDeclaration
      * @param  bool  $isForUsers
      * @param  Closure(): list<SettingChoiceData>  $choices  the values it can be given, read when they are needed
      * @param  Option<string>  $unit
+     * @param  Option<array{int, int}>  $range  the lowest and highest number it takes
      */
     public function __construct(
         public string $key,
@@ -41,6 +47,7 @@ final readonly class SettingDeclaration
             return [];
         },
         public Option $unit = new None(),
+        public Option $range = new None(),
     ) {}
 
     /**
@@ -146,6 +153,19 @@ final readonly class SettingDeclaration
     }
 
     /**
+     * Whether a number stands within the range of a setting that has one.
+     *
+     * @param  string|int|bool|list<int>  $value
+     * @return bool
+     */
+    private function isInRange(string|int|bool|array $value): bool
+    {
+        return $this->range
+            ->map(static fn (array $range): bool => $value >= $range[0] && $value <= $range[1])
+            ->getOrElse(true);
+    }
+
+    /**
      * The values the setting can be given now; none for a setting that is typed or switched.
      *
      * @return list<SettingChoiceData>
@@ -164,7 +184,7 @@ final readonly class SettingDeclaration
     public function accepts(string|int|bool|array $value): bool
     {
         if ($this->type->isNot(SettingType::Choice)) {
-            return $this->type->accepts($value);
+            return $this->type->accepts($value) && $this->isInRange($value);
         }
 
         return array_any(

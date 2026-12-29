@@ -5,12 +5,16 @@ declare(strict_types=1);
 namespace App\Engine\Presence;
 
 use App\Engine\Domains\PageMemory;
+use App\Engine\Options\Option;
+use Carbon\CarbonImmutable;
 use App\Engine\Presence\Models\ActorPresence;
 use Override;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Reads whether actors count as online, for pages that show it.
  */
+#[Scoped]
 final readonly class PresenceReader implements Contracts\PresenceReader
 {
     public function __construct(private PageMemory $page) {}
@@ -33,6 +37,17 @@ final readonly class PresenceReader implements Contracts\PresenceReader
         $online = $this->page->rememberEach(self::class, $actorIds, self::readOnline(...));
 
         return array_keys($online);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function lastSignAt(string $actorId): Option
+    {
+        return ActorPresence::query()->forActor($actorId)->option()->map(
+            static fn (ActorPresence $presence): CarbonImmutable => $presence->last_sign_at,
+        );
     }
 
     /**

@@ -10,10 +10,12 @@ use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\DriverRunFilters;
 use App\Engine\Sessions\Dto\RunOrigin;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Finds the run that work belongs to.
  */
+#[Scoped]
 final readonly class WorkingRunReader
 {
     public function __construct(private DriverRunStore $runs, private CurrentRun $current) {}

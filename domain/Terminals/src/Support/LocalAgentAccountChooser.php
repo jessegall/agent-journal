@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Terminals\Support;
 
 use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Drivers\Accounts\AccountChooser;
 use App\Engine\Drivers\Accounts\AccountFilters;
 use App\Engine\Drivers\Accounts\Contracts\AccountContract;
 use App\Engine\Drivers\Accounts\Contracts\AccountsApi;
@@ -17,13 +18,15 @@ use App\Engine\Sessions\DriverRunFilters;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Terminals\Data\TerminalAgentStartData;
-use Domain\Terminals\Exceptions\MachineRefused;
+use Domain\Terminals\Exceptions\MachineStartRefused;
 use Domain\Terminals\Models\TerminalChat;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Chooses the account a child agent on the user's machine works on: one the journal holds whose token signs in
  * anywhere, or else the user's own login there.
  */
+#[Scoped]
 final readonly class LocalAgentAccountChooser
 {
     public function __construct(
@@ -33,6 +36,7 @@ final readonly class LocalAgentAccountChooser
         private LoginFileWriter $logins,
         private DriverRunStore $runs,
         private AccountsApi $accounts,
+        private AccountChooser $chooser,
     ) {}
 
     /**
@@ -66,7 +70,45 @@ final readonly class LocalAgentAccountChooser
         return $chosen
             ->orElse($this->heldFor($ownerId, $provider))
             ->filter($signsIn)
-            ->getOrThrow(MachineRefused::accountMissing($provider->label()));
+            ->getOrThrow(MachineStartRefused::accountMissing($provider->label()));
+    }
+
+    /**
+     * The accounts of the provider an agent of the user could work on at the user's own machine, in the order they are
+     * taken: the journal's whose login signs in anywhere, or else the user's login there.
+     *
+     * @param  string  $ownerId
+     * @param  AccountProvider  $provider
+     * @return list<AccountContract>
+     */
+    public function accountsOnMachine(string $ownerId, AccountProvider $provider): array
+    {
+        $local = $this->accounts->findMany(AccountFilters::localOf($ownerId, $provider))->values()->all();
+
+        if (! $provider->signIn()->worksOnOtherMachines()) {
+            return $local;
+        }
+
+        return $this->heldSigningIn($ownerId, $provider);
+    }
+
+    /**
+     * The accounts a new child agent of the user could start on beside their terminal: the journal's with a setup token,
+     * or else their local one.
+     *
+     * @param  string  $ownerId
+     * @param  AccountProvider  $provider
+     * @return list<AccountContract>
+     */
+    public function accountsBeside(string $ownerId, AccountProvider $provider): array
+    {
+        $held = $this->heldSigningIn($ownerId, $provider);
+
+        if ($held !== []) {
+            return $held;
+        }
+
+        return $this->accounts->findMany(AccountFilters::localOf($ownerId, $provider))->values()->all();
     }
 
     /**
@@ -88,14 +130,28 @@ final readonly class LocalAgentAccountChooser
      */
     private function heldFor(string $ownerId, AccountProvider $provider): Option
     {
-        $held = $this->accounts->findMany(AccountFilters::offeredTo($provider, $ownerId));
+        $accounts = $this->heldSigningIn($ownerId, $provider);
 
+        return $this->chooser->chosen([$accounts])->map(static fn (AccountContract $account): string => $account->id);
+    }
+
+    /**
+     * The accounts of the journal the user may use whose login signs in on any machine, the newest first.
+     *
+     * @param  string  $ownerId
+     * @param  AccountProvider  $provider
+     * @return list<AccountContract>
+     */
+    private function heldSigningIn(string $ownerId, AccountProvider $provider): array
+    {
         $signsIn = fn (AccountContract $account): bool => (
             $this->logins->setupTokenOf($account->id, $provider)->isDefined()
         );
 
-        return Option::fromValue($held->first($signsIn))
-            ->map(static fn (AccountContract $account): string => $account->id);
+        return $this->accounts->findMany(AccountFilters::offeredTo($provider, $ownerId))
+            ->filter($signsIn)
+            ->values()
+            ->all();
     }
 
     /**

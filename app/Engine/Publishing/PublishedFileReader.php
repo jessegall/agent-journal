@@ -11,11 +11,13 @@ use App\Engine\Publishing\Dto\PublicationPath;
 use App\Engine\Publishing\Models\AgentPublication;
 use App\Engine\States\Contracts\CurrentWalk;
 use Override;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Reads the files of the version an agent has in use, as its driver reads them. The states of one walk read which version
  * that is once.
  */
+#[Scoped]
 final readonly class PublishedFileReader implements Contracts\PublishedFileReader
 {
     public function __construct(private FilePublisher $publisher, private CurrentWalk $walk) {}

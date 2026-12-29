@@ -28,7 +28,7 @@ final class IntegrationProposalReaderData extends RecordReaderData
             ->withField(__('integrations.account.state'), $status->label())
             ->withField(
                 __('integrations.proposal.proposed_by'),
-                $names->nameOf($integrationProposal->actor_id),
+                $names->nameOrGone($integrationProposal->actor_id),
             );
     }
 }

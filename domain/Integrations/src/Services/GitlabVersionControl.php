@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Services;
 
+use App\Engine\Git\RepositoryAddress;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -23,7 +24,6 @@ use Domain\Integrations\Contracts\RepositoryListReader;
 use Domain\Integrations\Dto\GitLogin;
 use Domain\Integrations\Dto\KeyDetails;
 use Domain\Integrations\Dto\KeyPermit;
-use Domain\Integrations\Dto\RepositoryAddress;
 use Domain\Integrations\Enums\KeyScope;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\Support\GitlabClient;

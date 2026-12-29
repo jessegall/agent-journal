@@ -79,7 +79,7 @@ final class RunFromScriptTest extends EngineTestCase
         $this->assertFileExists("{$releases}/.web/Caddyfile");
         $this->assertSame(
             basename($checkout)."\n",
-            File::get("{$this->folder}/project/storage/installation/updates/development-current"),
+            File::get("{$this->folder}/project/storage/installation/reports/development-current"),
         );
         $this->assertSame('/app/storage/installation/development/.env', readlink("{$checkout}/.env"));
 

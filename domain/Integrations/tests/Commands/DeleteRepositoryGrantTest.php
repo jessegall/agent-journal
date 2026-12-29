@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Commands;
 
+use App\Engine\Git\RepositoryAddress;
 use App\Http\Actions\ReaderActionAddress;
 use Domain\Integrations\Commands\DeleteRepositoryGrant\DeleteRepositoryGrantCommand;
-use Domain\Integrations\Dto\RepositoryAddress;
 use Domain\Integrations\Models\RepositoryGrant;
 use Domain\Integrations\Tests\Support\SeedsChatAccounts;
 use Tests\Support\Attributes\TestSubject;

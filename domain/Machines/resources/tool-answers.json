@@ -1,0 +1,73 @@
+{
+    "answers": {
+        "machines_index": {
+            "type": "object",
+            "properties": {
+                "items": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "name": {
+                                "type": "string"
+                            },
+                            "status": {
+                                "type": "string"
+                            },
+                            "drivers": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string"
+                                }
+                            },
+                            "room": {
+                                "type": "object",
+                                "properties": {
+                                    "agents": {
+                                        "type": "integer"
+                                    },
+                                    "agentsAtOnce": {
+                                        "type": "integer"
+                                    },
+                                    "freeMemoryMegabytes": {
+                                        "type": "integer"
+                                    },
+                                    "waitingProcesses": {
+                                        "type": "integer"
+                                    }
+                                },
+                                "required": [
+                                    "agents",
+                                    "agentsAtOnce",
+                                    "freeMemoryMegabytes",
+                                    "waitingProcesses"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "name",
+                            "status",
+                            "drivers",
+                            "room"
+                        ]
+                    }
+                },
+                "page": {
+                    "type": "integer"
+                },
+                "pageSize": {
+                    "type": "integer"
+                },
+                "total": {
+                    "type": "integer"
+                }
+            },
+            "required": [
+                "items",
+                "page",
+                "pageSize",
+                "total"
+            ]
+        }
+    }
+}

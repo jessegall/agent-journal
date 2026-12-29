@@ -58,7 +58,8 @@ final class UnpressedActionRegistry
             'projects.bundles.finish', 'projects.bundles.published', 'projects.docker',
         ],
         'It needs a connected machine, with an agent at work on it.' => [
-            'ChangeMachineLimitCommand', 'RemoveMachineCommand', 'StopMachineAgentCommand', 'MoveMachineAgentCommand',
+            'ChangeMachineLimitCommand', 'RemoveMachineCommand', 'RenameMachineCommand', 'StopMachineAgentCommand',
+            'MoveMachineAgentCommand',
         ],
         'It needs a service, a sign-in at one or a change that waits for it.' => [
             'integrations.git-servers.store',
@@ -128,12 +129,19 @@ final class UnpressedActionRegistry
             'ApproveUserInstructionCommand', 'RefuseUserInstructionCommand',
             'PublishUserInstructionCommand', 'TurnOnAutomationDraftCommand', 'HandAutomationDraftCommand',
             'RunAutomationDraftCommand', 'UndoTaskProjectsCommand', 'ArchiveToolkitEntryCommand',
+            'RemoveTaskWaitCommand',
+        ],
+        'It needs a record the journal came with that a user changed or removed.' => [
+            'ResetSkillCommand', 'KeepSkillTextCommand', 'TakeBackSkillResetCommand', 'BringBackSkillCommand',
+            'ResetShippedInstructionCommand', 'KeepShippedInstructionTextCommand',
+            'TakeBackShippedInstructionResetCommand', 'UpdateShippedInstructionCommand', 'ResetProfileCommand',
+            'KeepProfileValuesCommand', 'TakeBackProfileResetCommand', 'BringBackProfileCommand',
         ],
         'Its form opens in a dialog the page does not have in its props.' => [
             'automation_wishes.store', 'chats.store', 'profiles.store', 'scripts.create', 'scripts.chat.store',
             'users.store', 'users.delete', 'users.role', 'secret-values', 'AddInboxMemberCommand',
             'RemoveInboxMemberCommand', 'ChangeInboxAccessCommand', 'AddPhaseTaskCommand', 'AssignTaskCommand',
-            'ChooseTaskProjectsCommand', 'CreateAutomationCommand', 'CreateAutomationDraftCommand',
+            'BlockTaskCommand', 'ChooseTaskProjectsCommand', 'CreateAutomationCommand', 'CreateAutomationDraftCommand',
             'UpdateAutomationCommand', 'CreateToolkitEntryCommand', 'UpdateToolkitEntryCommand',
             'UpdateToolkitImageCommand', 'SwitchProfileInstructionCommand', 'UndockChatItemsCommand',
             'ShareRecordWithOnlyCommand', 'HandOverRecordCommand', 'HandOverRecordsOfCommand', 'RenameTagCommand',

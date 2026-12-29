@@ -251,6 +251,8 @@ trait SeedsStorage
             'projects.folder_access.list' => "{$folder}/bound.list",
             'projects.folder_access.refusal' => "{$folder}/refusal.txt",
             'projects.folder_access.status' => "{$folder}/status",
+            'projects.folder_access.reports' => $folder,
+            'projects.folder_access.unconfirmed' => "{$folder}/unconfirmed",
         ]);
 
         return $folder;

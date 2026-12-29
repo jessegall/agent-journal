@@ -98,7 +98,7 @@ final class TunnelServiceSourceTest extends EngineTestCase
         $this->assertSame('tunler.example', $shown->server->get());
         $this->assertTrue($shown->keptUntil->isEmpty());
         $this->assertSame('Sign out', $shown->signOut->get()->label);
-        $this->assertSame('Ends at Tunler too', $shown->signOutNote->get());
+        $this->assertSame('Also signs out at Tunler', $shown->signOutNote->get());
         $this->assertTrue($shown->signOutQuestion->isEmpty());
     }
 

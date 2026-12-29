@@ -37,7 +37,7 @@ final class DevelopmentUpdaterScriptTest extends EngineTestCase
 
         $this->folder = sys_get_temp_dir().'/dev-updater-'.Str::random(8);
 
-        File::ensureDirectoryExists("{$this->folder}/storage/installation/updates");
+        File::ensureDirectoryExists("{$this->folder}/storage/installation/requests");
         File::put("{$this->folder}/.installed-commit", self::INSTALLED."\n");
     }
 
@@ -66,7 +66,7 @@ final class DevelopmentUpdaterScriptTest extends EngineTestCase
 
     public function test_an_update_request_migrates_and_writes_the_checkout_commit_as_installed(): void
     {
-        File::put("{$this->folder}/storage/installation/updates/request", "yes\n");
+        File::put("{$this->folder}/storage/installation/requests/request", "yes\n");
 
         $this->assertTrue($this->round()->successful());
 
@@ -76,14 +76,14 @@ final class DevelopmentUpdaterScriptTest extends EngineTestCase
         $this->assertSame(self::CHECKOUT, $status['installed']);
         $this->assertSame('updated', $status['result']);
         $this->assertArrayHasKey('finished', $status);
-        $this->assertFileDoesNotExist("{$this->folder}/storage/installation/updates/request");
+        $this->assertFileDoesNotExist("{$this->folder}/storage/installation/requests/request");
         $this->assertContains('artisan migrate --force', $this->phpCalls());
         $this->assertContains('artisan agent-images:build', $this->phpCalls());
     }
 
     public function test_requests_wait_from_before_the_files_change_until_the_server_is_a_new_one(): void
     {
-        File::put("{$this->folder}/storage/installation/updates/request", "yes\n");
+        File::put("{$this->folder}/storage/installation/requests/request", "yes\n");
         File::ensureDirectoryExists("{$this->folder}/storage/logs");
         File::put("{$this->folder}/storage/logs/octane-server-state.json", 'old');
 
@@ -108,11 +108,11 @@ final class DevelopmentUpdaterScriptTest extends EngineTestCase
 
     public function test_the_log_gives_the_time_of_each_step_requests_wait_for(): void
     {
-        File::put("{$this->folder}/storage/installation/updates/request", "yes\n");
+        File::put("{$this->folder}/storage/installation/requests/request", "yes\n");
 
         $this->assertTrue($this->round()->successful());
 
-        $log = File::get("{$this->folder}/storage/installation/updates/last.log");
+        $log = File::get("{$this->folder}/storage/installation/reports/last.log");
 
         preg_match_all('/^\d\d:\d\d:\d\d (.+)$/m', $log, $steps);
 
@@ -123,7 +123,7 @@ final class DevelopmentUpdaterScriptTest extends EngineTestCase
 
     public function test_requests_go_on_after_an_update_that_failed(): void
     {
-        File::put("{$this->folder}/storage/installation/updates/request", "yes\n");
+        File::put("{$this->folder}/storage/installation/requests/request", "yes\n");
 
         $this->round(['MIGRATE_STATUS' => '1']);
 
@@ -133,7 +133,7 @@ final class DevelopmentUpdaterScriptTest extends EngineTestCase
 
     public function test_a_failed_migration_keeps_the_installed_commit_and_reports_the_failure(): void
     {
-        File::put("{$this->folder}/storage/installation/updates/request", "yes\n");
+        File::put("{$this->folder}/storage/installation/requests/request", "yes\n");
 
         $this->assertTrue($this->round(['MIGRATE_STATUS' => '1'])->successful());
 
@@ -149,7 +149,7 @@ final class DevelopmentUpdaterScriptTest extends EngineTestCase
         [$first, $newest] = $this->projectWithACheckout();
 
         File::put("{$this->folder}/project/app.txt", 'half done');
-        File::put("{$this->folder}/checkout/storage/installation/updates/request", "yes\n");
+        File::put("{$this->folder}/checkout/storage/installation/requests/request", "yes\n");
 
         $this->assertTrue($this->roundOfCheckout()->successful());
 
@@ -162,11 +162,11 @@ final class DevelopmentUpdaterScriptTest extends EngineTestCase
     {
         [$first, $newest] = $this->projectWithACheckout();
 
-        File::put("{$this->folder}/checkout/storage/installation/updates/request", "yes\n");
+        File::put("{$this->folder}/checkout/storage/installation/requests/request", "yes\n");
 
         $this->assertTrue($this->roundOfCheckout(['MIGRATE_STATUS' => '1'])->successful());
 
-        $status = File::get("{$this->folder}/checkout/storage/installation/updates/status");
+        $status = File::get("{$this->folder}/checkout/storage/installation/reports/status");
 
         $this->assertSame($first, trim(File::get("{$this->folder}/checkout/.installed-commit")));
         $this->assertSame('old', File::get("{$this->folder}/checkout/app.txt"));
@@ -178,14 +178,14 @@ final class DevelopmentUpdaterScriptTest extends EngineTestCase
     {
         [$first, $newest] = $this->projectWithACheckout();
         $checkout = "{$this->folder}/checkout";
-        $updates = "{$checkout}/storage/installation/updates";
-        File::put("{$updates}/request", "yes\n");
+        $updates = "{$checkout}/storage/installation/reports";
+        File::put(dirname($updates).'/requests/request', "yes\n");
 
         $run = $this->roundOfCheckout(['JOURNAL_RELEASES_FOLDER' => '/srv/journal/releases']);
 
         $this->assertTrue($run->successful(), $run->errorOutput());
         $this->assertSame("{$first} {$newest}\n", File::get("{$updates}/development-release"));
-        $this->assertFileDoesNotExist("{$updates}/request");
+        $this->assertFileDoesNotExist(dirname($updates).'/requests/request');
         $this->assertSame($first, trim(File::get("{$checkout}/.installed-commit")));
         $this->assertSame('old', File::get("{$checkout}/app.txt"));
         $this->assertNotContains('artisan down', $this->callsOfCheckout());
@@ -197,7 +197,7 @@ final class DevelopmentUpdaterScriptTest extends EngineTestCase
         $this->projectWithACheckout();
         $this->commitPageFilesScript('printf "page files $1\\n" >> php-calls');
 
-        File::put("{$this->folder}/checkout/storage/installation/updates/request", "yes\n");
+        File::put("{$this->folder}/checkout/storage/installation/requests/request", "yes\n");
 
         $this->assertTrue($this->roundOfCheckout()->successful());
 
@@ -262,7 +262,7 @@ final class DevelopmentUpdaterScriptTest extends EngineTestCase
         $this->projectWithACheckout();
 
         $this->assertStringNotContainsString('docker compose', $this->logOfUpdate());
-        $this->assertFileExists("{$this->folder}/checkout/storage/installation/updates/development-services");
+        $this->assertFileExists("{$this->folder}/checkout/storage/installation/reports/development-services");
     }
 
     public function test_an_update_that_adds_a_service_names_the_host_compose_command(): void
@@ -276,7 +276,7 @@ final class DevelopmentUpdaterScriptTest extends EngineTestCase
 
         $this->assertStringContainsString('docker compose up -d', $log);
         $this->assertStringNotContainsString('docker compose build', $log);
-        $request = File::get("{$this->folder}/checkout/storage/installation/updates/development-services");
+        $request = File::get("{$this->folder}/checkout/storage/installation/reports/development-services");
         $this->assertSame("$before $after\n", $request);
     }
 
@@ -285,11 +285,11 @@ final class DevelopmentUpdaterScriptTest extends EngineTestCase
         [$first] = $this->projectWithACheckout();
         $this->commitPageFilesScript('exit 1');
 
-        File::put("{$this->folder}/checkout/storage/installation/updates/request", "yes\n");
+        File::put("{$this->folder}/checkout/storage/installation/requests/request", "yes\n");
 
         $this->assertTrue($this->roundOfCheckout()->successful());
 
-        $status = File::get("{$this->folder}/checkout/storage/installation/updates/status");
+        $status = File::get("{$this->folder}/checkout/storage/installation/reports/status");
 
         $this->assertStringContainsString('result=failed', $status);
         $this->assertStringContainsString('step=build', $status);
@@ -329,7 +329,7 @@ final class DevelopmentUpdaterScriptTest extends EngineTestCase
         File::ensureDirectoryExists("{$this->folder}/bin");
         File::put("{$this->folder}/bin/composer", "#!/bin/sh\nprintf 'composer %s\\n' \"\$*\" >> php-calls\n");
         File::chmod("{$this->folder}/bin/composer", 0755);
-        File::put("{$checkout}/storage/installation/updates/request", "yes\n");
+        File::put("{$checkout}/storage/installation/requests/request", "yes\n");
 
         $this->assertTrue($this->roundOfCheckout()->successful());
 
@@ -362,9 +362,9 @@ final class DevelopmentUpdaterScriptTest extends EngineTestCase
      */
     private function logOfUpdate(): string
     {
-        $updates = "{$this->folder}/checkout/storage/installation/updates";
+        $updates = "{$this->folder}/checkout/storage/installation/reports";
 
-        File::put("{$updates}/request", "yes\n");
+        File::put(dirname($updates).'/requests/request', "yes\n");
 
         $this->assertTrue($this->roundOfCheckout(['UPDATER_RESTART_SECONDS' => '1'])->successful());
 
@@ -389,7 +389,7 @@ final class DevelopmentUpdaterScriptTest extends EngineTestCase
 
         $this->git($this->folder, 'clone', '--quiet', $project, $checkout);
 
-        File::ensureDirectoryExists("{$checkout}/storage/installation/updates");
+        File::ensureDirectoryExists("{$checkout}/storage/installation/requests");
         File::put("{$checkout}/.installed-commit", "{$first}\n");
 
         return [$first, $this->commitOf($project, 'new')];
@@ -472,7 +472,7 @@ final class DevelopmentUpdaterScriptTest extends EngineTestCase
      */
     private function writtenStatus(): array
     {
-        $lines = file("{$this->folder}/storage/installation/updates/status", FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+        $lines = file("{$this->folder}/storage/installation/reports/status", FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
         $status = [];
 
         foreach ($lines === false ? [] : $lines as $line) {

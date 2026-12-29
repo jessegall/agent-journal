@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Resolvers;
 
 use App\Engine\Domains\ActorIds;
-use App\Engine\Shell\Models\Process;
 use App\Http\Data\ProcessListData;
 use App\Http\Pages\Contracts\PageResolver;
 use App\Http\Support\ProcessListReader;
@@ -35,8 +34,7 @@ final readonly class ChatProcessesDataResolver implements PageResolver
     {
         $subject = $this->request->runSubject();
         $childIds = $this->agents->findMany(AgentFilters::startedUnder($subject), new ActorIds());
-        $processes = Process::query()->inRunsForOrOfActors($subject, $childIds);
 
-        return $this->lists->listOf($processes);
+        return $this->lists->listOfSubject($subject, $childIds);
     }
 }

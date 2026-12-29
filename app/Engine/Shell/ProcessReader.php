@@ -7,6 +7,7 @@ namespace App\Engine\Shell;
 use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Options\Option;
 use App\Engine\Records\Exceptions\RecordMissing;
+use App\Engine\Shell\Dto\LinePlace;
 use App\Engine\Shell\Dto\ProcessObservation;
 use App\Engine\Shell\Dto\ProcessProgress;
 use App\Engine\Shell\Enums\ProcessStatus;
@@ -14,12 +15,14 @@ use App\Engine\Shell\Enums\ProcessType;
 use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\Progress\ProcessProgressReader;
 use App\Engine\Shell\Resources\ProcessResource;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Support\Collection;
 use Override;
 
 /**
  * Reads the shell commands agents ran.
  */
+#[Scoped]
 final readonly class ProcessReader implements Contracts\ProcessReader
 {
     /**
@@ -35,7 +38,7 @@ final readonly class ProcessReader implements Contracts\ProcessReader
         private ProcessStartReader $starts,
         private ProcessQueue $queue,
         private QueueSlotReader $slots,
-        private MemoryWaits $waits,
+        private LineWaits $waits,
         private ProcessProgressReader $progress,
         private ProcessMemoryReader $memory,
     ) {}
@@ -57,7 +60,7 @@ final readonly class ProcessReader implements Contracts\ProcessReader
     #[Override]
     public function progressOf(ProcessResource $process): ProcessObservation
     {
-        $found = Process::query()->whereKey($process->id)->firstOrFail();
+        $found = Process::query()->withoutOutput()->whereKey($process->id)->firstOrFail();
 
         return $this->seenAs($found, $process);
     }
@@ -202,8 +205,10 @@ final readonly class ProcessReader implements Contracts\ProcessReader
         $queuePosition = $process->queuePosition();
         $slotHolders = $queuePosition === 0 ? [] : $this->slots->holders($process->execution_host);
         $shortSlots = $this->queue->shortSlotHolderIds($process->execution_host);
-        $stopperName = $process->stopper_actor_id->map($this->names->nameOf(...));
+        $stopperName = $process->stopper_actor_id->map($this->names->nameOrGone(...));
         $memories = $this->memory->memoriesOf(new Collection([$process]));
+
+        $place = LinePlace::of($process);
 
         return new ProcessObservation(
             $this->withoutSequences($resource),
@@ -211,7 +216,7 @@ final readonly class ProcessReader implements Contracts\ProcessReader
             $queuePosition,
             $slotHolders,
             $stopperName,
-            $this->waits->reasonFor($process),
+            $this->waits->reasonFor($place),
             $process->origin(),
             $this->progressOfOutput($resource),
             $process->laneBeside($shortSlots),

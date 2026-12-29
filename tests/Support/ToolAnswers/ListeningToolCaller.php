@@ -6,6 +6,8 @@ namespace Tests\Support\ToolAnswers;
 
 use App\Mcp\CallJournalTool;
 use App\Mcp\JournalTool;
+use App\Mcp\Tools\ConfirmTool;
+use ArrayObject;
 use Illuminate\Foundation\Application;
 use Laravel\Mcp\Server\Contracts\Method;
 use Laravel\Mcp\Server\ServerContext;
@@ -25,6 +27,7 @@ final readonly class ListeningToolCaller implements Method
         private Method $caller,
         private RecordedAnswers $answers,
         private SentQueries $queries,
+        private ArrayObject $asked,
     ) {}
 
     /**
@@ -36,11 +39,15 @@ final readonly class ListeningToolCaller implements Method
     public static function listenTo(Application $app, string $test): void
     {
         $app->singleton(SentQueries::class);
+        $asked = new ArrayObject();
 
         foreach (new ReflectionClass($test)->getAttributes(TestSubject::class) as $attribute) {
             $tool = $attribute->newInstance()->subject;
 
-            if (! is_a($tool, JournalTool::class, true) || new ReflectionClass($tool)->isAbstract()) {
+            // journal_confirm has no answer of its own: it gives that of the call it goes on with.
+            $hasAnswer = is_a($tool, JournalTool::class, true) && $tool !== ConfirmTool::class;
+
+            if (! $hasAnswer || new ReflectionClass($tool)->isAbstract()) {
                 continue;
             }
 
@@ -48,6 +55,7 @@ final readonly class ListeningToolCaller implements Method
                 $caller,
                 RecordedAnswers::ofTool($app->make($tool)),
                 $app->make(SentQueries::class),
+                $asked,
             ));
         }
     }
@@ -60,7 +68,7 @@ final readonly class ListeningToolCaller implements Method
     #[Override]
     public function handle(JsonRpcRequest $request, ServerContext $context): iterable|JsonRpcResponse
     {
-        if ($request->get('name') !== $this->answers->tool->name()) {
+        if ($request->get('name') !== $this->answers->tool->name() && ! $this->goesOn($request)) {
             return $this->caller->handle($request, $context);
         }
 
@@ -71,9 +79,38 @@ final readonly class ListeningToolCaller implements Method
         $response = $this->queries->during($this->answers->tool->name(), $call);
 
         if ($response instanceof JsonRpcResponse) {
-            $this->answers->take($response->toArray()['result'] ?? [], $choices);
+            $this->take($response->toArray()['result'] ?? [], $choices);
         }
 
         return $response;
+    }
+
+    /**
+     * Whether the call is journal_confirm going on with a question of the tool under test.
+     */
+    private function goesOn(JsonRpcRequest $request): bool
+    {
+        $arguments = (array) $request->get('arguments', []);
+
+        return $request->get('name') === 'journal_confirm' && $this->asked->offsetExists($arguments['id'] ?? '');
+    }
+
+    /**
+     * Records the answer; a question is noted in its place, so the answer of the call that goes on with it counts.
+     *
+     * @param  array<string, mixed>  $result
+     * @param  AnswerChoices  $choices
+     */
+    private function take(array $result, AnswerChoices $choices): void
+    {
+        $answer = json_decode((string) ($result['content'][0]['text'] ?? ''), true);
+
+        if (is_array($answer) && isset($answer['question'], $answer['confirm'])) {
+            $this->asked->offsetSet($answer['confirm'], true);
+
+            return;
+        }
+
+        $this->answers->take($result, $choices);
     }
 }

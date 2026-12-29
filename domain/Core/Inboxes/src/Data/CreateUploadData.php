@@ -58,7 +58,7 @@ final class CreateUploadData extends CommandData implements StagedData
             $staged->drop();
         }
 
-        // A command that is done again writes the file anew.
+        // A later command with the same data writes the file anew.
         $this->staged = new None();
     }
 

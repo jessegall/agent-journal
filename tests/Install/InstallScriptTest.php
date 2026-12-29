@@ -135,7 +135,7 @@ final class InstallScriptTest extends EngineTestCase
         $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
         $this->assertStringContainsString('restart journal-updater-', $calls);
         $this->assertStringContainsString('journal-updater-', $calls);
-        $this->assertDirectoryExists($this->folder($docker).'/storage/installation/updates');
+        $this->assertDirectoryExists($this->folder($docker).'/storage/installation/reports');
     }
 
     public function test_a_machine_without_jq_still_installs_the_journal(): void
@@ -951,7 +951,8 @@ final class InstallScriptTest extends EngineTestCase
 
         $shared = $this->folder($docker).'/storage/installation';
 
-        $this->assertDirectoryExists("{$shared}/updates");
+        $this->assertDirectoryExists("{$shared}/requests");
+        $this->assertDirectoryExists("{$shared}/reports");
         $this->assertDirectoryExists("{$shared}/github-cli");
     }
 

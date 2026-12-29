@@ -10,11 +10,13 @@ use App\Engine\Options\Option;
 use Domain\Projects\Dto\HostFolderAvailability;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Illuminate\Container\Attributes\Config;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The folder of the server that the agents' Docker has already, where a project folder needs no access of its own, and
  * whether the installation lets a project use a folder of the server at all.
  */
+#[Scoped]
 final readonly class SharedProjectsFolder
 {
     /**

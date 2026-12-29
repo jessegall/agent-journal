@@ -54,7 +54,7 @@ describe("BulkMessageCard", () => {
 
         expect(card.get("header").text()).toMatch(/Juniper.*4 agents/s);
         expect(card.get("[data-talk-marks]").element.children).toHaveLength(3);
-        expect(card.findAll("[data-started-agent-text]")).toHaveLength(1);
+        expect(card.findAll("[data-talk-text]")).toHaveLength(1);
         expect(card.get("[data-bulk-delivered]").text()).toBe("Delivered to 3 of 4");
         expect(card.find("[data-bulk-receivers]").exists()).toBe(false);
     });

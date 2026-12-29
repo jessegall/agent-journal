@@ -6,6 +6,7 @@ namespace App\Engine\Drivers\Casts;
 
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Contracts\DriverRegistry;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Database\Eloquent\Castable;
 use Illuminate\Contracts\Database\Eloquent\CastsAttributes;
@@ -17,6 +18,7 @@ use Override;
  *
  * @implements CastsAttributes<class-string<Driver>, class-string<Driver>>
  */
+#[Scoped]
 final readonly class DriverCast implements Castable, CastsAttributes
 {
     public function __construct(private DriverRegistry $drivers) {}

@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Hooks;
 
+use Tests\Hooks\Counting\AnswerText;
+use Tests\Hooks\Counting\WorkText;
+
 /**
- * What came out of a played minute, beside what came out of it on an earlier version: how often each kind of request was
- * sent, how long the middle and the slowest took and how many took over a second, and what was counted of the journal.
+ * The report of a played recording, beside that of an earlier version: all the work it took, what came out of it, and how
+ * long the requests took.
  */
 final readonly class MinuteReport
 {
@@ -16,13 +19,8 @@ final readonly class MinuteReport
     private const int SLOW = 1000;
 
     /**
-     * How many parts of the work the report names.
-     */
-    private const int MOST_PARTS = 60;
-
-    /**
-     * @param  array{waits: array<string, list<int>>, refusals: array<string, int>, counts: array<string, string>}  $now
-     * @param  array{waits?: array<string, list<int>>, refusals?: array<string, int>, counts?: array<string, string>}  $before
+     * @param  array<string, mixed>  $now  what play-minute.php keeps of a play
+     * @param  array<string, mixed>  $before  empty without an earlier play
      */
     public function __construct(private array $now, private array $before) {}
 
@@ -37,136 +35,102 @@ final readonly class MinuteReport
     }
 
     /**
-     * The report as a text for people.
+     * The report as a text for people: the work first, then what came out of it, and last how long it took.
      */
     public function text(): string
     {
-        $lines = [
-            'Milliseconds of each kind of request, before | now',
-            '',
-            $this->line('', ['sent', 'middle', 'slowest', 'over 1 s'], ['sent', 'middle', 'slowest', 'over 1 s']),
-        ];
-
-        $groups = $this->groups();
-
-        foreach ($groups as $name => [$before, $now]) {
-            $lines[] = $this->line($name, self::figuresOf($before), self::figuresOf($now));
-        }
-
-        $lines[] = '';
-
-        $answers = ($this->now['refusals'] ?? []) + ($this->before['refusals'] ?? []);
-
-        ksort($answers);
-
-        foreach (array_keys($answers) as $answer) {
-            $before = $this->before['refusals'][$answer] ?? 0;
-            $now = $this->now['refusals'][$answer] ?? 0;
-
-            $lines[] = sprintf('%-58s %8s | %8s', $answer, $before, $now);
-        }
-
-        $lines[] = '';
-
-        foreach ($this->now['counts'] as $count => $value) {
-            $lines[] = sprintf('%-58s %8s | %8s', $count, $this->before['counts'][$count] ?? '-', $value);
-        }
-
-        $lines[] = sprintf('%-58s %8s | %8s', 'requests', self::requestsIn($this->before), self::requestsIn($this->now));
-        $lines[] = sprintf(
-            '%-58s %8s | %8s',
-            'milliseconds for all of it',
-            $this->before['took'] ?? '-',
-            $this->now['took'] ?? '-',
-        );
-
-        return implode("\n", [...$lines, ...$this->workLines()])."\n";
+        return implode("\n", [
+            ...$this->headLines(),
+            ...new WorkText(self::workOf($this->now), self::workOf($this->before))->lines(),
+            ...new AnswerText($this->now['answers'] ?? [], $this->before['answers'] ?? [])->lines(),
+            ...$this->countLines(),
+            ...$this->waitLines(),
+        ])."\n";
     }
 
     /**
-     * What the journal did for it: the totals, what one of each kind cost, and what makes up the most of it.
+     * What was counted of the play by group; nothing of a report from before there were groups.
+     *
+     * @param  array<string, mixed>  $played
+     * @return array<string, array<string, mixed>>
+     */
+    private static function workOf(array $played): array
+    {
+        return array_filter($played['work'] ?? [], is_array(...));
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function headLines(): array
+    {
+        $requests = array_map(self::requestsIn(...), [$this->before, $this->now]);
+
+        return [
+            'What the journal did for a recording. A busy machine changes the times at the end, and hardly the work.',
+            '',
+            $this->before === []
+                ? "{$requests[1]} requests were answered."
+                : "{$requests[0]} requests were answered before, {$requests[1]} now.",
+        ];
+    }
+
+    /**
+     * What the scripts around the play counted, and the answers that were no good ones.
      *
      * @return list<string>
      */
-    private function workLines(): array
+    private function countLines(): array
     {
-        $before = $this->before['work'] ?? [];
-        $now = $this->now['work'] ?? [];
-        $names = array_unique([...array_keys($before), ...array_keys($now)]);
+        $lines = ['', 'Seen from outside, before | now'];
 
-        $isDoneAgain = static fn (string $name): bool => str_starts_with($name, CountWorkProvider::DONE_AGAIN);
-        $isPart = static fn (string $name): bool => str_contains($name, ': ') || str_contains($name, ' on ');
-        $size = static fn (string $name): int => max($before[$name] ?? 0, $now[$name] ?? 0);
-
-        usort($names, static fn (string $one, string $other): int => $size($other) <=> $size($one) ?: $one <=> $other);
-
-        $lines = ['', 'The work, before | now'];
-
-        foreach (array_filter($names, static fn (string $name): bool => ! $isPart($name)) as $name) {
-            $lines[] = self::workLine($name, $before[$name] ?? 0, $now[$name] ?? 0);
+        foreach ($this->now['counts'] as $count => $value) {
+            $lines[] = sprintf('  %-90s %14s | %14s', $count, $this->before['counts'][$count] ?? '-', $value);
         }
 
-        $lines[] = '';
-        $lines[] = 'Queries for one, before | now, and how often';
+        $refusals = ($this->now['refusals'] ?? []) + ($this->before['refusals'] ?? []);
 
-        foreach ($this->kindsIn($names) as $kind) {
-            $costs = array_map(
-                static fn (array $work): float => ($work["{$kind}: queries"] ?? 0) / max(1, $work["{$kind}: times"] ?? 0),
-                [$before, $now],
-            );
+        ksort($refusals);
 
-            $lines[] = sprintf(
-                '%-90s %8.1f | %8.1f %8d',
-                substr($kind, 0, 90),
-                $costs[0],
-                $costs[1],
-                $now["{$kind}: times"] ?? 0,
-            );
-        }
+        $lines = [...$lines, '', 'Requests that were refused or got no answer, before | now'];
 
-        $lines[] = '';
-        $lines[] = 'Commands done again, as another changed the same meanwhile, before | now';
+        foreach (array_keys($refusals) as $refusal) {
+            $before = $this->before['refusals'][$refusal] ?? 0;
+            $now = $this->now['refusals'][$refusal] ?? 0;
 
-        foreach (array_filter($names, $isDoneAgain) as $name) {
-            $command = substr($name, strlen(CountWorkProvider::DONE_AGAIN));
-
-            $lines[] = self::workLine($command, $before[$name] ?? 0, $now[$name] ?? 0);
-        }
-
-        $lines[] = '';
-        $lines[] = 'What most of it was, before | now';
-
-        $isShown = static fn (string $name): bool => $isPart($name)
-            && ! $isDoneAgain($name)
-            && ! str_ends_with($name, ': times')
-            && ! str_ends_with($name, ': queries');
-
-        foreach (array_slice(array_values(array_filter($names, $isShown)), 0, self::MOST_PARTS) as $name) {
-            $lines[] = self::workLine($name, $before[$name] ?? 0, $now[$name] ?? 0);
+            $lines[] = sprintf('  %-90s %14d | %14d', $refusal, $before, $now);
         }
 
         return $lines;
     }
 
     /**
-     * The kinds of requests, jobs and commands, the one that sent the most queries in all first.
+     * How long each kind of request took, which a busy machine changes.
      *
-     * @param  list<string>  $names
      * @return list<string>
      */
-    private function kindsIn(array $names): array
+    private function waitLines(): array
     {
-        $ends = ': queries';
-        $kinds = array_filter($names, static fn (string $name): bool => str_ends_with($name, $ends));
+        $figures = ['sent', 'middle', 'slowest', 'over 1 s'];
 
-        return array_values(array_map(static fn (string $name): string => substr($name, 0, -strlen($ends)), $kinds));
-    }
+        $lines = [
+            '',
+            'Milliseconds of each kind of request, before | now',
+            $this->line('', $figures, $figures),
+        ];
 
-    private static function workLine(string $name, int $before, int $now): string
-    {
-        $change = $before === 0 ? '' : sprintf('%+.0f%%', 100 * ($now - $before) / $before);
+        foreach ($this->groups() as $name => [$before, $now]) {
+            $lines[] = $this->line($name, self::figuresOf($before), self::figuresOf($now));
+        }
 
-        return sprintf('%-90s %8d | %8d %7s', substr($name, 0, 90), $before, $now, $change);
+        $lines[] = sprintf(
+            '%-44s %33s | %33s',
+            'all of it',
+            $this->before['took'] ?? '-',
+            $this->now['took'] ?? '-',
+        );
+
+        return $lines;
     }
 
     /**

@@ -10,7 +10,7 @@ use App\Engine\Bus\Command;
 use App\Engine\Bus\Enums\PageAccess;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use Domain\Profiles\ProfilesDomain;
-use Domain\TestExtension\Data\AddNotesProfileData;
+use Domain\TestExtension\Data\NotesProfileData;
 
 /**
  * Creates a profile for agents that work with the notes, from another profile.
@@ -22,5 +22,5 @@ use Domain\TestExtension\Data\AddNotesProfileData;
 #[RequiresOptionalDomain(ProfilesDomain::class)]
 final readonly class AddNotesProfileCommand extends Command
 {
-    public function __construct(public AddNotesProfileData $data) {}
+    public function __construct(public NotesProfileData $data) {}
 }

@@ -11,11 +11,13 @@ use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginCheckRun;
 use Domain\Plugins\Models\ProjectPlugin;
 use Domain\Projects\Contracts\WorkingProjectReader;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Makes the run of a check of a plugin on a project it is on for, by an owner or by the tool an agent has of it, under the
  * current grant, the folder it works in checked again.
  */
+#[Scoped]
 final readonly class CheckStarter
 {
     public function __construct(private WorkingFolderReader $workingFolders, private WorkingProjectReader $working) {}

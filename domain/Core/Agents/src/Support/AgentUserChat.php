@@ -13,10 +13,12 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Enums\ArchiveFilter;
 use Domain\Core\Inboxes\InboxFilters;
 use Override;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * {@inheritDoc}
  */
+#[Scoped]
 final readonly class AgentUserChat implements Contracts\AgentUserChat
 {
     public function __construct(private InboxesApi $inboxes, private UserReader $users) {}

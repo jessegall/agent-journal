@@ -13,10 +13,12 @@ use Domain\Integrations\Dto\ContainerCaller;
 use Domain\Integrations\Dto\TurnChats;
 use Domain\Integrations\Enums\ChatAccountAccess;
 use Domain\Integrations\Models\IntegrationAccount;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Finds the GitHub account of the chat an agent works for, as the owner of the account chose it there.
  */
+#[Scoped]
 final readonly class ChatGithubAccountReader
 {
     public function __construct(

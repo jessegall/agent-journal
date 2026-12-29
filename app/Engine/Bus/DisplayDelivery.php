@@ -10,11 +10,13 @@ use Closure;
 use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Runs one delivery of an event or job; a display-only one that fails is logged by its class and the failure's class,
  * and the work it describes goes on.
  */
+#[Scoped]
 final readonly class DisplayDelivery implements Contracts\DisplayDelivery
 {
     public function __construct(private LoggerInterface $log, private ReflectorFactory $reflectors) {}

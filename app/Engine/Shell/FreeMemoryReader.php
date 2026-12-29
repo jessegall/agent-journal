@@ -10,8 +10,9 @@ use App\Engine\Machine\ReportedMemoryCache;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use App\Engine\Shell\Dto\MemoryShortage;
+use App\Engine\Shell\Dto\LineShortage;
 use App\Engine\Shell\Dto\ProcessMemoryNeed;
+use App\Engine\Shell\Enums\LineShortageCause;
 use Illuminate\Container\Attributes\Config;
 
 /**
@@ -37,7 +38,7 @@ final readonly class FreeMemoryReader
      *
      * @param  ProcessMemoryNeed  $need
      * @param  StartingCommands  $starting
-     * @return Option<MemoryShortage>
+     * @return Option<LineShortage>
      */
     public function shortageFor(ProcessMemoryNeed $need, StartingCommands $starting): Option
     {
@@ -45,7 +46,7 @@ final readonly class FreeMemoryReader
             if ($this->reports->isShort($actorId)) {
                 $neededBytes = $starting->expectedBytes($need->estimate, $need->repeatKey);
 
-                return new Some(new MemoryShortage($neededBytes, 0, isOfTerminal: true));
+                return new Some(new LineShortage(LineShortageCause::TerminalMemory, $neededBytes));
             }
 
             if ($this->isOnServer && ! $need->worksInContainer) {
@@ -81,7 +82,7 @@ final readonly class FreeMemoryReader
      *
      * @param  int  $bytes
      * @param  StartingCommands  $starting
-     * @return Option<MemoryShortage>
+     * @return Option<LineShortage>
      */
     private function serverShortageFor(int $bytes, StartingCommands $starting): Option
     {
@@ -90,7 +91,8 @@ final readonly class FreeMemoryReader
 
         return $this->machine->memory()
             ->filter(static fn (MachineMemory $memory): bool => $memory->availableBytes < $neededBytes)
-            ->map(static fn (MachineMemory $memory): MemoryShortage => new MemoryShortage(
+            ->map(static fn (MachineMemory $memory): LineShortage => new LineShortage(
+                LineShortageCause::ContainerMemory,
                 $neededBytes,
                 $memory->availableBytes,
                 startingBytes: $startingBytes,

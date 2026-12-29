@@ -45,10 +45,12 @@ use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\InboxMemberFilters;
 use Domain\Core\Inboxes\Models\Inbox;
 use Illuminate\Support\Collection;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Reads automations of a chat as its card and their own page show them, with what the form lets someone choose from.
  */
+#[Scoped]
 #[RequiresOptionalDomain(ChatDomain::class)]
 final readonly class ChatAutomationReader
 {

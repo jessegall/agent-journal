@@ -139,9 +139,9 @@ export function spaceBelowTurn(turns: readonly ChatTurnGroup[], index: number): 
     return next?.continuesRun === true ? "mb-0" : "mb-2";
 }
 
-/** Whether the turn shows what an agent and its children wrote each other, whose branches span the space around it. */
+/** Whether the turn shows what agents wrote each other, whose branches span the space around it. */
 function isWorkTurn(turn: ChatTurnGroup | undefined): boolean {
-    return turn?.entry.type === "work-message";
+    return turn?.entry.type === "talk";
 }
 
 function isNewSpeaker(previousSpeaker: ChatEntry | undefined, entry: ChatEntry, hasSeveralOthers: boolean): boolean {

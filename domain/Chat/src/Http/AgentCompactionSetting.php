@@ -15,6 +15,8 @@ use App\Http\Data\ReaderSettingData;
 use Domain\Chat\Contracts\AgentMenuSetting;
 use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
 use Domain\Core\Agents\Contracts\AgentContract;
+use Domain\Core\Agents\Contracts\ContextSizeReader;
+use Domain\Core\Agents\Dto\ContextSize;
 use Override;
 
 /**
@@ -23,7 +25,7 @@ use Override;
  */
 final readonly class AgentCompactionSetting implements AgentMenuSetting
 {
-    public function __construct(private AccountProviderRegistry $providers) {}
+    public function __construct(private AccountProviderRegistry $providers, private ContextSizeReader $sizes) {}
 
     /**
      * {@inheritDoc}
@@ -37,7 +39,8 @@ final readonly class AgentCompactionSetting implements AgentMenuSetting
 
         sort($windows);
 
-        $choices = array_map(self::choiceOf($agent, $current, ?), $windows);
+        $inherited = $this->sizes->inheritedByActor($agent->actorId);
+        $choices = array_map(self::choiceOf($agent, $current, $inherited, ?), $windows);
 
         return new Some(ReaderSettingData::from([
             'title' => self::titleFor($agent->driver),
@@ -66,15 +69,18 @@ final readonly class AgentCompactionSetting implements AgentMenuSetting
      * The choice that has the agent compact its context after the window, in tokens. The current one says so when it
      * stands in for a chosen size that is too large for the model.
      */
-    private static function choiceOf(AgentContract $agent, int $current, int $window): ReaderChoiceData
-    {
+    private static function choiceOf(
+        AgentContract $agent,
+        int $current,
+        ContextSize $inherited,
+        int $window,
+    ): ReaderChoiceData {
         $isCurrent = $window === $current;
-        $size = self::sizeOf($window);
 
         $label = match (true) {
-            $window === 0 => __('chat.agent_compaction.auto'),
-            $isCurrent && $agent->compactWindow > $window => __('chat.agent_compaction.largest', ['size' => $size]),
-            default => __('chat.agent_compaction.window', ['size' => $size]),
+            $window === 0 => self::unchosenLabelOf($agent, $inherited),
+            $isCurrent && $agent->compactWindow > $window => self::cappedLabelOf($agent, $window),
+            default => __('chat.agent_compaction.window', ['size' => self::sizeOf($window)]),
         };
 
         $action = PageActionData::ofCommand($label, UpdateAgentCommand::class, $agent->id, [
@@ -82,6 +88,33 @@ final readonly class AgentCompactionSetting implements AgentMenuSetting
         ]);
 
         return ReaderChoiceData::ofAction($action, $isCurrent);
+    }
+
+    /**
+     * The words of the choice that leaves the size to the main agent above, or to the driver when there is none.
+     */
+    private static function unchosenLabelOf(AgentContract $agent, ContextSize $inherited): string
+    {
+        if ($inherited->tokens === 0) {
+            return __('chat.agent_compaction.auto');
+        }
+
+        if ($inherited->isCapped()) {
+            return self::cappedLabelOf($agent, $inherited->tokens);
+        }
+
+        return __('chat.agent_compaction.of_main_agent', ['size' => self::sizeOf($inherited->tokens)]);
+    }
+
+    /**
+     * The words that say the model of the agent takes no more than the window.
+     */
+    private static function cappedLabelOf(AgentContract $agent, int $window): string
+    {
+        return __('chat.agent_compaction.largest', [
+            'size' => self::sizeOf($window),
+            'model' => $agent->model->label(),
+        ]);
     }
 
     /**

@@ -7,11 +7,11 @@ Some work needs a database, or an app that runs in containers. Turn on Docker fo
 
 ## Turn it on
 
-Choose **Turn on Docker** in the menu of the project. An agent gets it from its next turn on. It starts when an agent needs it, and stops by itself when nothing uses it for a while.
+Choose **Turn on Docker** in the menu of the project. Agents can use it from their next reply. Docker starts when an agent needs it, and stops after a while without use.
 
-## Apart from everything else
+## Each project is separate
 
-Each project has a Docker of its own. Its agents do not see the containers of another project, nor those on your machine.
+Each project has its own Docker. Its agents can't see the containers of other projects or those on your machine.
 
 | Where an agent works | Its databases |
 |---|---|
@@ -22,7 +22,7 @@ So an agent that tries something out in a copy cannot break the data of another.
 
 ## Turn it off
 
-Images and data are kept, and are there again when you turn it on.
+Your images and data are kept and come back when you turn it on again.
 
 > [!WARNING]
-> When you delete the project, its images, containers and databases go too. A backup of the project does not hold them.
+> When you delete the project, its images, containers and databases go too. A backup of the project does not include them.

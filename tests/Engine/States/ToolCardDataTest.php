@@ -54,13 +54,13 @@ final class ToolCardDataTest extends EngineTestCase
         $this->assertSame('Stopped.', $stopped->reason->get());
     }
 
-    public function test_a_rule_that_asks_the_states_leaves_the_answer_to_them_also_below_a_refusal(): void
+    public function test_a_pending_folder_rule_applies_to_shell_and_writes_but_skips_reads(): void
     {
-        $asking = [ToolRuleData::leaveToStates(ToolConditionData::ofTypes(ToolType::Shell))];
-        $denying = [ToolRuleData::deny(ToolConditionData::everyTool(), 'No.')];
+        $pending = ToolRuleData::folderPending('The working folder is still being made ready.');
 
-        $this->assertTrue(CardResponse::of(self::cardOf($asking, $denying), self::shellCall())->isEmpty());
-        $this->assertTrue(CardResponse::of(self::cardOf($denying, $asking), self::shellCall())->isEmpty());
+        $this->assertTrue($pending->appliesTo(self::shellCall()));
+        $this->assertTrue($pending->appliesTo(new HookCall('PreToolUse', [], ToolType::Write)));
+        $this->assertFalse($pending->appliesTo(new HookCall('PreToolUse', [], ToolType::Read)));
     }
 
     public function test_a_stored_card_reads_back_the_same(): void

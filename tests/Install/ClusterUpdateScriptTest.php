@@ -28,6 +28,14 @@ final class ClusterUpdateScriptTest extends EngineTestCase
             *' exec postgres-0 '*'select 1') [ ! -f "$HOME/database-hangs" ] ;;
             *'delete pod postgres-0'*) [ -f "$HOME/database-stays-away" ] || rm -f "$HOME/database-hangs" ;;
             *' exec postgres-0 '*) echo 'a dump of the database' ;;
+            *' exec -i postgres-0 '*'select migration from migrations') cat "$HOME/migrations" 2> /dev/null ;;
+            *' exec -i postgres-0 '*) cat > "$HOME/restored.sql" ;;
+            *'get pods -o json')
+                [ ! -f "$HOME/no-room" ] || echo '{"items":[{"metadata":{"name":"postgres-0"},"status":{"phase":"Pending",
+                    "conditions":[{"type":"PodScheduled","status":"False","lastTransitionTime":"2026-01-01T00:00:00Z",
+                    "message":"0/1 nodes are available: 1 Insufficient memory."}]}}]}' ;;
+            *'get pods -l journal-role in (postgres,redis) '*)
+                [ ! -f "$HOME/no-room" ] || printf 'postgres-0=\nredis-0=true\n' ;;
             *'get pods -l journal-role=app,journal-release='*) echo journal-app-ready ;;
             *'get pods --field-selector status.phase=Running -o json')
                 if [ -f "$HOME/memory" ]; then
@@ -54,7 +62,7 @@ final class ClusterUpdateScriptTest extends EngineTestCase
             *' exec -i journal-0 '*)
                 while [ "$1" != -- ]; do shift; done
                 shift 3
-                code=$(printf '%s' "$1" | sed "s#/app/storage/installation/updates#$HOME/pod#")
+                code=$(printf '%s' "$1" | sed "s#/app/storage/installation#$HOME/pod#")
                 shift
                 exec sh -c "$code" "$@"
                 ;;
@@ -66,6 +74,10 @@ final class ClusterUpdateScriptTest extends EngineTestCase
         case "$1" in
             version) echo v3.19.0; exit 0 ;;
             status) echo '{"version": 7}'; exit 0 ;;
+            history)
+                [ ! -f "$HOME/failed-before" ] ||
+                    echo '[{"revision":5,"status":"superseded"},{"revision":6,"status":"deployed"},{"revision":7,"status":"failed"}]'
+                exit 0 ;;
         esac
         echo "helm $*" >> "$HOME/calls"
         case "$*" in
@@ -74,7 +86,9 @@ final class ClusterUpdateScriptTest extends EngineTestCase
         esac
         while [ $# -gt 0 ]; do
             if [ "$1" = --values ]; then cp "$2" "$HOME/chart-values.json"; fi
+            [ "$1" != stage=beside ] || cp "$HOME/later-migrations" "$HOME/migrations" 2> /dev/null
             if [ "$1" = stage=beside ] && [ -f "$HOME/breaks" ]; then exit 1; fi
+            if [ "$1" = stage=beside ] && [ -f "$HOME/no-room" ]; then sleep 60; fi
             shift
         done
         SH;
@@ -84,6 +98,8 @@ final class ClusterUpdateScriptTest extends EngineTestCase
     private string $folder;
 
     private string $commit;
+
+    private ReleaseRepository $repository;
 
     /**
      * {@inheritDoc}
@@ -99,9 +115,9 @@ final class ClusterUpdateScriptTest extends EngineTestCase
         $this->docker->addExecutable('k3s', "#!/bin/sh\necho \"k3s \$*\" >> \"\$HOME/calls\"\ncat > /dev/null\n");
         $this->docker->addExecutable('sudo', "#!/bin/sh\nexec \"\$@\"\n");
 
-        $repository = new ReleaseRepository($this->docker->home);
+        $this->repository = new ReleaseRepository($this->docker->home);
 
-        $this->commit = $repository->addProjectFiles([
+        $this->commit = $this->repository->addProjectFiles([
             '.env.example',
             'compose.yaml',
             'update.sh',
@@ -118,7 +134,8 @@ final class ClusterUpdateScriptTest extends EngineTestCase
         }
 
         File::copy(dirname(__DIR__, 2).'/update.sh', "{$this->folder}/update.sh");
-        File::ensureDirectoryExists("{$this->docker->home}/pod");
+        File::ensureDirectoryExists("{$this->docker->home}/pod/requests");
+        File::ensureDirectoryExists("{$this->docker->home}/pod/reports");
         File::put("{$this->folder}/.installed-commit", self::INSTALLED."\n");
         File::put("{$this->folder}/.env", implode("\n", [
             'JOURNAL_PLACE=cluster',
@@ -126,7 +143,7 @@ final class ClusterUpdateScriptTest extends EngineTestCase
             'JOURNAL_NAMESPACE=agent-journal',
             'JOURNAL_ADDRESS=https://journal.example.com',
             'JOURNAL_DOMAIN=journal.example.com',
-            "JOURNAL_REPOSITORY={$repository->address()}",
+            "JOURNAL_REPOSITORY={$this->repository->address()}",
             'JOURNAL_BRANCH=version-6',
             '',
         ]));
@@ -316,6 +333,94 @@ final class ClusterUpdateScriptTest extends EngineTestCase
         $this->assertStringNotContainsString('php artisan up', $this->calls());
     }
 
+    public function test_a_release_without_room_ends_its_wait_and_frees_the_database_before_it_goes_back(): void
+    {
+        File::put("{$this->docker->home}/no-room", '');
+
+        $run = $this->docker->run("{$this->folder}/update.sh");
+        $calls = $this->calls();
+        $removal = 'delete pod postgres-0 --force --grace-period=0';
+
+        $this->assertFalse($run->hasSucceeded());
+        $this->assertStringContainsString($removal, $calls);
+        $this->assertStringNotContainsString('delete pod redis-0', $calls);
+        $this->assertGreaterThan(strpos($calls, $removal), strpos($calls, 'helm rollback journal 7'));
+    }
+
+    public function test_an_update_after_one_that_never_started_puts_the_release_before_that_back_first(): void
+    {
+        File::put("{$this->docker->home}/failed-before", '');
+        File::put("{$this->folder}/resources/terminal/texts.tsv", '');
+
+        $run = $this->docker->run("{$this->folder}/update.sh");
+        $calls = $this->calls();
+        $rollback = 'helm rollback journal 6 --namespace agent-journal';
+
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
+        $this->assertStringContainsString($rollback, $calls);
+        $this->assertLessThan(strpos($calls, 'stage=beside'), strpos($calls, $rollback));
+        $this->assertStringNotContainsString('update.putting_back', $run->output);
+    }
+
+    public function test_a_release_that_changed_tables_and_does_not_start_gives_back_the_database_too(): void
+    {
+        $this->publishMigration();
+
+        File::put("{$this->docker->home}/breaks", '');
+
+        $run = $this->docker->run("{$this->folder}/update.sh");
+        $calls = $this->calls();
+
+        $this->assertFalse($run->hasSucceeded());
+        $this->assertStringContainsString('a dump of the database', $this->restored());
+        $this->assertStringContainsString('DROP SCHEMA public CASCADE', $this->restored());
+
+        $steps = [
+            'php artisan down',
+            'pg_dump',
+            'stage=beside',
+            'helm rollback journal 7',
+            'psql -X -v ON_ERROR_STOP=1 -U postgres -d journal -q -1',
+            'php artisan up',
+        ];
+        $places = array_map(static fn (string $step): int => (int) strpos($calls, $step), $steps);
+        $inOrder = $places;
+
+        sort($inOrder);
+
+        $this->assertNotContains(0, $places);
+        $this->assertSame($inOrder, $places);
+    }
+
+    public function test_a_database_an_update_left_with_later_tables_goes_back_before_the_next_one(): void
+    {
+        $this->publishMigration();
+
+        File::copy("{$this->docker->home}/later-migrations", "{$this->docker->home}/migrations");
+        File::ensureDirectoryExists("{$this->folder}/backups");
+        File::put("{$this->folder}/backups/20270101-000000-".self::INSTALLED.'.sql', 'what it held before');
+
+        $run = $this->docker->run("{$this->folder}/update.sh");
+        $calls = $this->calls();
+
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
+        $this->assertStringContainsString('what it held before', $this->restored());
+        $this->assertStringNotContainsString('helm rollback', $calls);
+        $this->assertLessThan(strpos($calls, 'pg_dump'), strpos($calls, '-q -1'));
+    }
+
+    public function test_an_update_that_was_cut_off_before_it_changed_anything_lets_requests_in_again(): void
+    {
+        File::ensureDirectoryExists("{$this->folder}/.update/work");
+        File::put("{$this->folder}/.update/work/held", '');
+
+        $run = $this->docker->run("{$this->folder}/update.sh");
+        $calls = $this->calls();
+
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
+        $this->assertLessThan(strpos($calls, 'pg_dump'), strpos($calls, 'journal-0 -c app -- php artisan up'));
+    }
+
     public function test_a_release_that_did_not_start_leaves_no_images_and_those_of_the_running_one_stay(): void
     {
         File::put("{$this->docker->home}/breaks", '');
@@ -338,6 +443,27 @@ final class ClusterUpdateScriptTest extends EngineTestCase
 
         $this->assertFalse($run->hasSucceeded());
         $this->assertStringNotContainsString('helm ', $this->calls());
+    }
+
+    /**
+     * Publishes a release with a migration of its own, which the database has once that release starts.
+     */
+    private function publishMigration(): void
+    {
+        $name = '2099_01_01_000000_change_a_table';
+
+        $this->commit = $this->repository->write("database/migrations/{$name}.php", "<?php\n")->publish();
+
+        File::put("{$this->docker->home}/migrations", "2026_01_01_000000_make_a_table\n");
+        File::put("{$this->docker->home}/later-migrations", "2026_01_01_000000_make_a_table\n{$name}\n");
+    }
+
+    /**
+     * What the database was filled with again.
+     */
+    private function restored(): string
+    {
+        return File::get("{$this->docker->home}/restored.sql");
     }
 
     /**

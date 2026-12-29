@@ -98,13 +98,11 @@ abstract class FilesPageLayout extends ListPageLayout
     final protected function itemsOf(array $records): array
     {
         $actorIds = array_values(array_unique(array_map(self::uploaderIdOf(...), $records)));
-        $names = $this->names->namesOf($actorIds);
+        $names = $this->names->namesOrGone($actorIds);
         $tiles = [];
 
         foreach ($records as $record) {
-            $uploader = Option::fromArraysValue($names, $record->actorId)->getOrElse($record->actorId);
-
-            $tiles[] = $this->tileOf($record, $uploader);
+            $tiles[] = $this->tileOf($record, $names[$record->actorId]);
         }
 
         return $tiles;

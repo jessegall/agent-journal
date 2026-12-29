@@ -9,6 +9,7 @@ use App\Engine\Docker\Dto\Container;
 use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Docker\EndedContainerCleaner;
+use App\Engine\Docker\ReachableDocker;
 use App\Engine\Domains\Contracts\Journal;
 use Illuminate\Contracts\Cache\Repository;
 use Tests\Drivers\SeenDocker;
@@ -151,7 +152,9 @@ final class EndedContainerCleanerTest extends EngineTestCase
     {
         $cache = $this->app->make(Repository::class);
 
-        return new EndedContainerCleaner($docker, $this->app->make(Journal::class), $cache);
+        $reachable = $this->app->make(ReachableDocker::class);
+
+        return new EndedContainerCleaner($docker, $this->app->make(Journal::class), $cache, $reachable);
     }
 
     /**

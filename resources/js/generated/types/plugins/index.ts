@@ -1,4 +1,4 @@
-import { WordsOfferData, MessageExtensionData, ChatSwitcherData, ChatPinData, ChatLayoutData, ChatPanelData, ChatAgentBarData, ChatAgentTurnData, AgentStartsData, ChatEntryListData, ChatEntryChangesData, MissedReplyData, AgentMessageStateData, StartedAgentStateData, ChatAgentActivityData, ChatAgentTextData, ChatDockData, DockItemData, ChatAgentMenuData, ChatAgentUsageData, ChatConnectionData, ChatConversationData, RecordCardStatus, RecordCardValueData } from '../chat';
+import { WordsOfferData, MessageExtensionData, ChatSwitcherData, ChatPinData, ChatLayoutData, ChatPanelData, ChatAgentBarData, ChatAgentTurnData, AgentStartsData, ChatEntryListData, ChatEntryChangesData, MissedReplyData, StartedAgentStateData, ChatAgentActivityData, ChatAgentTextData, ChatDockData, DockItemData, ChatAgentMenuData, ChatAgentUsageData, ChatConnectionData, ChatConversationData, RecordCardStatus, RecordCardValueData } from '../chat';
 import { ChildCardData, ChildCardBadgeData, PagePanelData, BreadcrumbData, DriverMarkData, PageActionData, Icon, IconStatus, MenuReferenceData, ReaderStateData, PageComponentData, PageLinkData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, StateTone } from '../core';
 export type ChatDashboardPage = {
 dashboard: ProjectDashboardData,
@@ -18,7 +18,6 @@ agentStarts: AgentStartsData | null,
 entries: ChatEntryListData,
 newestEntries: ChatEntryChangesData | null,
 missedReplies: MissedReplyData[],
-agentMessageStates: AgentMessageStateData[],
 childStates?: StartedAgentStateData[],
 agentActivity: ChatAgentActivityData[],
 agentText: ChatAgentTextData | null,
@@ -567,6 +566,9 @@ readonly section: string | null,
 readonly ownerGroup: string | null,
 readonly sharedWith: string | null,
 readonly image: string | null,
+readonly driverMark: DriverMarkData | null,
+readonly detail: string | null,
+readonly tag: string | null,
 };
 export type PluginListingData = {
 readonly offers: PluginOfferData[],

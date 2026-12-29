@@ -9,22 +9,24 @@ use App\Engine\Actors\Contracts\ActorOriginReader;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Domains\Ids;
 use App\Engine\Domains\QueryLimit;
+use App\Engine\Git\RepositoryAddress;
 use App\Engine\Options\Option;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
-use Domain\Integrations\Dto\RepositoryAddress;
 use Domain\Integrations\Enums\ChatAccountAccess;
 use Domain\Integrations\Models\ChatAccount;
 use Domain\Integrations\Models\ChatRepository;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Models\RepositoryGrant;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Support\Collection;
 
 /**
  * Reads what the agents of a chat may do with an account: what a user set for it there, and a fixed rule for an account
  * nobody set.
  */
+#[Scoped]
 final readonly class ChatAccountReader
 {
     public function __construct(

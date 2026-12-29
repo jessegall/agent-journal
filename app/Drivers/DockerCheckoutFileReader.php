@@ -16,11 +16,13 @@ use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\DriverRunFilters;
 use App\Engine\Utils\SharedAnswers;
 use Override;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Reads the files of an agent's folder in a short-lived container that sees the folder read only, as the agent's user.
  * Agents whose folders hold the same files share what is read.
  */
+#[Scoped]
 final readonly class DockerCheckoutFileReader implements CheckoutFileReader
 {
     public const int BYTES_LIMIT = 262144;

@@ -34,6 +34,7 @@ final readonly class EndedContainerCleaner
         private DockerService $docker,
         private Journal $journal,
         private Repository $cache,
+        private ReachableDocker $reachable,
     ) {}
 
     /**
@@ -47,7 +48,7 @@ final readonly class EndedContainerCleaner
         $seenBefore = $this->cache->get(self::ENDED_KEY, []);
         $seen = [];
 
-        foreach ($this->docker->containers() as $container) {
+        foreach ($this->reachable->listed($this->docker->containers(...)) as $container) {
             if (! $container->isOfOneRun()) {
                 continue;
             }

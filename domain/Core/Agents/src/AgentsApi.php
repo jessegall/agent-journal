@@ -25,6 +25,7 @@ use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
 use Domain\Core\Agents\Commands\WithdrawAgentNotice\WithdrawAgentNoticeCommand;
 use Domain\Core\Agents\Contracts\AgentNotice;
 use Domain\Core\Agents\Contracts\AgentPlace;
+use App\Engine\Drivers\Dto\AgentChoice;
 use Domain\Core\Agents\Data\AssignmentReceiptData;
 use Domain\Core\Agents\Data\HoldAgentNoticeData;
 use Domain\Core\Agents\Data\NewAgentData;
@@ -49,10 +50,12 @@ use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Override;
 use Spatie\LaravelData\Optional;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The reads and writes of the agents for other domains.
  */
+#[Scoped]
 final readonly class AgentsApi implements Contracts\AgentsApi
 {
     /**
@@ -100,17 +103,16 @@ final readonly class AgentsApi implements Contracts\AgentsApi
     #[Override]
     public function start(
         AgentPlace $place,
-        AccountProvider $provider,
-        string $model,
-        string $effort,
+        AgentChoice $choice,
         string $label,
         Option $accountId = new None(),
         Option $role = new None(),
         Option $setup = new None(),
     ): StartedAgent {
-        $data = NewAgentData::new($provider->key(), $model, $effort, $label, $accountId, $role);
+        $driver = $choice->driver->key();
+        $data = NewAgentData::new($driver, $choice->model, $choice->effort, $label, $accountId, $role);
 
-        return $this->commands->dispatch(new StartAgentCommand($place, $data, $setup));
+        return $this->commands->dispatch(new StartAgentCommand($place, $data, $choice->otherwise, $setup));
     }
 
     /**

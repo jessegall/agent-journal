@@ -11,7 +11,7 @@ use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Core\Inboxes\UploadFilters;
 use Domain\JournalLinks\Http\Controllers\GiveLinkFileController;
 use Domain\JournalLinks\Models\JournalLink;
-use Domain\JournalLinks\Support\LinkFileStore;
+use Domain\JournalLinks\Support\LinkFileDisk;
 use Domain\JournalLinks\Support\LinkSecret;
 use Domain\JournalLinks\Tests\Support\SeedsJournalLinks;
 use Domain\JournalLinks\Tests\Support\SendsContractRequests;
@@ -44,7 +44,7 @@ final class GiveLinkFileControllerTest extends EngineTestCase
         parent::setUp();
 
         Storage::fake('uploads');
-        Storage::fake(LinkFileStore::DISK);
+        Storage::fake(LinkFileDisk::DISK);
 
         $this->key = LinkSecret::make();
         $this->user = $this->actor();

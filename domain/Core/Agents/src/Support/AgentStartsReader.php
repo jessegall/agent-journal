@@ -16,10 +16,12 @@ use Domain\Core\Agents\Models\AgentStart;
 use Domain\Core\Agents\Resources\AgentStartResource;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Reads the current start of an agent in an inbox.
  */
+#[Scoped]
 final readonly class AgentStartsReader
 {
     public function __construct(private PageMemory $page) {}

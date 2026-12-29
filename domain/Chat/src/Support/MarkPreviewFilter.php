@@ -11,11 +11,13 @@ use App\Engine\Shell\Contracts\ShellLineReader;
 use App\Engine\Shell\Lines\Dto\CommandSegment;
 use Domain\Chat\Dto\PreviewLine;
 use Illuminate\Support\Str;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Turns what an agent ran into the few safe words a chat shows of it: a known tool's words or a known program's
  * name, never its input, its paths or what it answered. Only a command that runs shows its arguments, without a key.
  */
+#[Scoped]
 final readonly class MarkPreviewFilter
 {
     /**

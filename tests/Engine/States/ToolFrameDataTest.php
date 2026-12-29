@@ -8,7 +8,9 @@ use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\States\Data\FolderReachData;
+use App\Engine\States\Data\RefusedCommandData;
 use App\Engine\States\Data\ToolCardData;
 use App\Engine\States\Data\ToolConditionData;
 use App\Engine\States\Data\ToolFrameData;
@@ -50,6 +52,25 @@ final class ToolFrameDataTest extends EngineTestCase
         }
 
         $this->assertStringEqualsFile(self::FILE, $written, 'Run this test with '.self::WRITES.'=1 and test Rust again.');
+    }
+
+    public function test_the_card_keeps_the_written_command_pattern_and_required_option(): void
+    {
+        $pattern = new RefusedCommandData(
+            'gh',
+            ['api'],
+            'Use the release approval.',
+            option: new Some('--method'),
+            optionValue: new Some('POST'),
+            operandContains: new Some('/releases'),
+        );
+        $rule = ToolRuleData::refusedCommands([$pattern]);
+        $card = self::cardOf([$rule]);
+        $wire = json_decode($card->toJson(), true, flags: JSON_THROW_ON_ERROR);
+        $saved = ToolCardData::from($wire);
+
+        $this->assertSame($pattern->toArray(), $saved->frames[0]->rules[0]->refusedCommands[0]->toArray());
+        $this->assertSame('refused_commands', $wire['frames'][0]['rules'][0]['type']);
     }
 
     /**
@@ -94,11 +115,6 @@ final class ToolFrameDataTest extends EngineTestCase
             'allowed before a refusal' => self::cardOf([ToolRuleData::allow($shell)], [
                 ToolRuleData::deny($everyTool, 'No.'),
             ]),
-            'the shell is left to the states' => self::cardOf(
-                [ToolRuleData::deny($writes, 'Write a log line first.')],
-                [ToolRuleData::leaveToStates($shell)],
-                [ToolRuleData::text('one', 'A message waits.')],
-            ),
             'an agent that stays in its folder' => self::cardOf(
                 [ToolRuleData::staysInFolder(self::reach(), 'Stay in <<folder>>, not <<paths>>.')],
                 [ToolRuleData::text('one', 'A message waits.')],

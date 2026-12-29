@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Override;
 
 /**
- * Which skills a list shows: every one or those every agent must read.
+ * Which skills a list shows: every one, the required, the changed shipped ones or the removed.
  */
 enum SkillListFilter: string implements ListFilter
 {
@@ -18,6 +18,8 @@ enum SkillListFilter: string implements ListFilter
 
     case All = 'all';
     case Required = 'required';
+    case Changed = 'changed';
+    case Removed = 'removed';
 
     #[Override]
     public function label(): string
@@ -25,6 +27,8 @@ enum SkillListFilter: string implements ListFilter
         return match ($this) {
             self::All => __('skills.filters.list.label.all'),
             self::Required => __('skills.filters.list.label.required'),
+            self::Changed => __('skills.filters.list.label.changed'),
+            self::Removed => __('skills.filters.list.label.removed'),
         };
     }
 
@@ -34,6 +38,8 @@ enum SkillListFilter: string implements ListFilter
         match ($this) {
             self::All => null,
             self::Required => $query->scopes(['required']),
+            self::Changed => $query->scopes(['changedFromShipped']),
+            self::Removed => $query->scopes(['removed']),
         };
     }
 }

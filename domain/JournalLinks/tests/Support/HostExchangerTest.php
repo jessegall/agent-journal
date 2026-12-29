@@ -6,7 +6,6 @@ namespace Domain\JournalLinks\Tests\Support;
 
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Contracts\CommandBus;
-use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use App\Http\Actions\ReaderActionAddress;
 use Closure;
@@ -30,7 +29,7 @@ use Domain\JournalLinks\Models\JournalLink;
 use Domain\JournalLinks\Models\LinkChange;
 use Domain\JournalLinks\Support\HostExchanger;
 use Domain\JournalLinks\Support\JournalJoiner;
-use Domain\JournalLinks\Support\LinkFileStore;
+use Domain\JournalLinks\Support\LinkFileDisk;
 use Domain\JournalLinks\Support\LinkSecret;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
@@ -337,7 +336,7 @@ final class HostExchangerTest extends EngineTestCase
             'answer.txt' => 'line 2',
         ], $this->filesIn($this->guest));
 
-        $this->assertSame([], Storage::disk(LinkFileStore::DISK)->allFiles());
+        $this->assertSame([], Storage::disk(LinkFileDisk::DISK)->allFiles());
     }
 
     public function test_a_file_waits_with_its_message_for_a_broken_line(): void

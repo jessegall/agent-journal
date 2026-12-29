@@ -4,7 +4,7 @@ import { computed } from "vue";
 import Icon from "@components/icon/Icon.vue";
 import { translate } from "@shared/translate";
 import { useNow } from "@shared/useNow";
-import type { WorkMessageEntryData, StartedAgentStateData } from "@generated/types/chat";
+import type { TalkEntryData, StartedAgentStateData } from "@generated/types/chat";
 import { useNewStartedAgents } from "@domain/chat/composables/useNewStartedAgents";
 import StartedAgentCube from "./StartedAgentCube.vue";
 import StartedAgentStartWords from "./StartedAgentStartWords.vue";
@@ -20,7 +20,7 @@ import { jobBelow } from "./startedAgentTitle";
 // ----------[ Setup ]----------
 
 const props = defineProps<{
-    entries: WorkMessageEntryData[];
+    entries: TalkEntryData[];
     states: StartedAgentStateData[];
     arrivedIds: ReadonlySet<string>;
 }>();
@@ -57,7 +57,7 @@ const starts = computed(() =>
 
 const only = computed(() => (starts.value.length === 1 ? starts.value[0] : null));
 const isFrameNew = computed(() => props.entries.every(({ id }) => newIds.value.has(id)));
-const parent = computed(() => props.entries[0].message.parent);
+const parent = computed(() => props.entries[0].message.agent);
 const frameInk = computed(() => ({ "--ink": inkOf(only.value ? only.value.mark : parent.value.mark) }));
 
 const spokenTeam = computed(() =>

@@ -98,7 +98,7 @@ final class MachineScriptTest extends EngineTestCase
         $this->assertSame(0, $run->exitCode, $run->errorOutput);
         $this->assertSame(['set 12288', 'stop', 'open -a OrbStack'], $this->appCalls());
         $this->assertStringContainsString("state=applied\nfrom=10240\nto=12288\n", $this->updateFile('docker-resize'));
-        $this->assertSame('', $this->updateFile('docker-memory'));
+        $this->assertSame('', $this->requestFile('docker-memory'));
 
         $calls = $this->docker->calls();
         $stopped = array_find_key($calls, static fn (string $call): bool => str_contains($call, 'compose stop --timeout 1890 turns'));
@@ -111,14 +111,14 @@ final class MachineScriptTest extends EngineTestCase
     public function test_a_restart_that_was_asked_for_keeps_the_memory_and_starts_docker_anew(): void
     {
         $this->openMachine('docker-resized');
-        $this->app->make(Filesystem::class)->put("{$this->docker->home}/updates/docker-restart", 'yes'.PHP_EOL);
+        $this->app->make(Filesystem::class)->put("{$this->docker->home}/storage/installation/requests/docker-restart", 'yes'.PHP_EOL);
 
         $run = $this->round();
 
         $this->assertSame(0, $run->exitCode, $run->errorOutput);
         $this->assertSame(['set 10240', 'stop', 'open -a OrbStack'], $this->appCalls());
         $this->assertStringContainsString("state=applied\nfrom=10240\nto=10240\n", $this->updateFile('docker-resize'));
-        $this->assertSame('', $this->updateFile('docker-restart'));
+        $this->assertSame('', $this->requestFile('docker-restart'));
     }
 
     public function test_docker_gets_its_old_memory_back_when_the_journal_does_not_answer(): void
@@ -162,7 +162,7 @@ final class MachineScriptTest extends EngineTestCase
         $this->docker->addExecutable('git', "#!/bin/sh\nprintf 'services: {}\\n'\n");
         $files = $this->app->make(Filesystem::class);
         $home = $this->docker->home;
-        $request = "$home/updates/development-services";
+        $request = "$home/storage/installation/reports/development-services";
         $before = str_repeat('a', 40);
         $after = str_repeat('b', 40);
         $changed = "$before $after\n";
@@ -191,7 +191,7 @@ final class MachineScriptTest extends EngineTestCase
         $files = $this->app->make(Filesystem::class);
         $home = $this->docker->home;
         $after = str_repeat('b', 40);
-        $files->put("{$home}/updates/development-services", str_repeat('a', 40)." {$after}\n");
+        $files->put("{$home}/storage/installation/reports/development-services", str_repeat('a', 40)." {$after}\n");
         $files->put("{$home}/.installed-commit", "{$after}\n");
 
         $this->assertTrue($this->round()->hasSucceeded());
@@ -209,7 +209,8 @@ final class MachineScriptTest extends EngineTestCase
         $this->docker = RecordedDocker::fromFile(dirname(__DIR__)."/Recordings/Docker/{$recording}.json");
 
         $files = $this->app->make(Filesystem::class);
-        $files->ensureDirectoryExists("{$this->docker->home}/updates");
+        $files->ensureDirectoryExists("{$this->docker->home}/storage/installation/requests");
+        $files->ensureDirectoryExists("{$this->docker->home}/storage/installation/reports");
         $files->put("{$this->docker->home}/memory", '10240');
 
         if ($hasApp) {
@@ -234,7 +235,7 @@ final class MachineScriptTest extends EngineTestCase
 
         $this->docker->addExecutable('machine-round', <<<SH
             #!/bin/sh
-            exec sh {$this->scriptPath()} {$this->docker->home} {$this->docker->home}/updates once
+            exec sh {$this->scriptPath()} {$this->docker->home} {$this->docker->home}/storage/installation/reports once
 
             SH);
     }
@@ -256,15 +257,26 @@ final class MachineScriptTest extends EngineTestCase
      */
     private function request(int $megabytes): void
     {
-        file_put_contents("{$this->docker->home}/updates/docker-memory", $megabytes.PHP_EOL);
+        file_put_contents("{$this->docker->home}/storage/installation/requests/docker-memory", $megabytes.PHP_EOL);
     }
 
     /**
-     * What the file of the updates folder holds; nothing without the file.
+     * What the request file holds, asked for or taken; nothing when it is done.
+     */
+    private function requestFile(string $name): string
+    {
+        $asked = "{$this->docker->home}/storage/installation/requests/{$name}";
+        $taken = "{$this->docker->home}/.update/requests/{$name}";
+
+        return is_file($asked) || is_file($taken) ? $name : '';
+    }
+
+    /**
+     * What the report holds; nothing without the file.
      */
     private function updateFile(string $name): string
     {
-        $path = "{$this->docker->home}/updates/{$name}";
+        $path = "{$this->docker->home}/storage/installation/reports/{$name}";
 
         return is_file($path) ? (string) file_get_contents($path) : '';
     }

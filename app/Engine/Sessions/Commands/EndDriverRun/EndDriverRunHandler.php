@@ -16,6 +16,12 @@ final readonly class EndDriverRunHandler extends CommandHandler
      */
     public function handle(EndDriverRunCommand $command, DriverRun $run): void
     {
+        if ($command->hasFailed) {
+            $run->fail($command->contextPercent);
+
+            return;
+        }
+
         $run->end($command->contextPercent);
     }
 }

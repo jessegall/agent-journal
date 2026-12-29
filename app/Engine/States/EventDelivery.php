@@ -8,11 +8,13 @@ use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\States\Commands\ListenEvent\ListenEventCommand;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Brings an event to the states of one actor. What a state then yields is done as that actor, never as whoever caused
  * the event.
  */
+#[Scoped]
 final readonly class EventDelivery
 {
     public function __construct(private CommandBus $commands, private CurrentActor $current) {}

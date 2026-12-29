@@ -35,7 +35,7 @@ final readonly class QueueSlotReader
             ->limit(self::HOLDERS_LIMIT)
             ->get(['id', 'actor_id', 'name', 'command', 'number', 'started_at']);
 
-        $names = $this->names->namesOfOwners($running);
+        $names = $this->names->namesOfOwnersOrGone($running);
 
         return $running->map(static fn (Process $process): QueueSlotHolder => new QueueSlotHolder(
             $names[$process->actor_id],

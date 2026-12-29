@@ -56,7 +56,7 @@ final class IntegrationChangeDecisionData extends JournalData
             'allow' => Option::fromArraysValue($actions, 0),
             'refuse' => Option::fromArraysValue($actions, 1),
             'askedLine' => __('integrations.change.asked_line', [
-                'name' => $names->nameOf($integrationChange->actor_id),
+                'name' => $names->nameOrGone($integrationChange->actor_id),
             ]),
         ]);
     }

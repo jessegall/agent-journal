@@ -6,6 +6,8 @@ import ListItem from "@components/list/ListItem.vue";
 import ListItemActions from "@components/list/ListItemActions.vue";
 import ListItemIcon from "@components/list/ListItemIcon.vue";
 import ListPageItemLine from "@components/list/ListPageItemLine.vue";
+import ListPageItemTitle from "@components/list/ListPageItemTitle.vue";
+import DriverIcon from "@components/icon/DriverIcon.vue";
 import type { ListPageItemData } from "@/generated/types/core";
 
 /**
@@ -61,11 +63,15 @@ const offersActions = computed(() => props.item.contextMenu !== null || props.it
                             :image="item.image"
                             :state="item.iconStatus"
                             :state-label="item.iconStatusLabel ?? undefined"
-                        />
+                        >
+                            <template v-if="item.driverMark" #default>
+                                <DriverIcon :mark="item.driverMark" :size="16" />
+                            </template>
+                        </ListItemIcon>
                     </slot>
                 </template>
                 <template #title>
-                    <slot name="title">{{ item.label }}</slot>
+                    <slot name="title"><ListPageItemTitle :item="item" /></slot>
                 </template>
                 <template #subline>
                     <slot name="subline">

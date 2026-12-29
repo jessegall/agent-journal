@@ -120,7 +120,7 @@ final readonly class ChatPinReader
     private function authorNamesOf(Collection $pins): array
     {
         return [
-            ...$this->names->namesOfOwners($pins),
+            ...$this->names->namesOfOwnersOrGone($pins),
             $this->current->actor()->actorId() => __('chat.pin.you'),
         ];
     }

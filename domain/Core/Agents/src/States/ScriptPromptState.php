@@ -45,7 +45,7 @@ final class ScriptPromptState extends ActorState implements ToolRuleSource
     /**
      * The most commands of the project the agent is shown.
      */
-    private const int SHOWN_COMMANDS = 30;
+    private const int SHOWN_COMMANDS = 12;
 
     /**
      * The most files written by earlier lines that are remembered.

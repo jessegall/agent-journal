@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Data;
 
+use App\Engine\Domains\Attributes\ChildValue;
 use App\Engine\Data\Attributes\Trimmed;
 use App\Engine\Data\CommandData;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
@@ -19,6 +20,8 @@ use Spatie\LaravelData\Optional;
  */
 final class UpdateProfileData extends CommandData
 {
+    use ReadsEmptyTexts;
+
     /**
      * @param  string|Optional  $name
      * @param  AccountProvider|Optional  $driver
@@ -29,6 +32,8 @@ final class UpdateProfileData extends CommandData
      * @param  list<ProfileRequirementData>|Optional  $requirements
      * @param  list<string>|Optional  $excludedInstructions
      * @param  string|Optional  $toolkitImageId  the image the agents start on; blank for the bare agent image
+     * @param  list<DriverChoiceData>|Optional  $choices
+     * @param  list<string>|Optional  $skillIds
      */
     public function __construct(
         #[Trimmed]
@@ -36,8 +41,10 @@ final class UpdateProfileData extends CommandData
         public readonly string|Optional $name = new Optional(),
         public readonly AccountProvider|Optional $driver = new Optional(),
         #[Max(64)]
+        #[ChildValue]
         public readonly string|Optional $model = new Optional(),
         #[Max(32)]
+        #[ChildValue]
         public readonly string|Optional $effort = new Optional(),
         #[InstructionText]
         public readonly string|Optional $brief = new Optional(),
@@ -48,6 +55,13 @@ final class UpdateProfileData extends CommandData
         public readonly array|Optional $excludedInstructions = new Optional(),
         #[Max(26)]
         public readonly string|Optional $toolkitImageId = new Optional(),
+        #[ChildValue]
+        #[DataCollectionOf(DriverChoiceData::class)]
+        public readonly array|Optional $choices = new Optional(),
+        #[Trimmed]
+        #[Max(100)]
+        public readonly string|Optional $description = new Optional(),
+        public readonly array|Optional $skillIds = new Optional(),
     ) {}
 
     /**
@@ -62,6 +76,9 @@ final class UpdateProfileData extends CommandData
      * @param  list<ProfileRequirementData>|Optional  $requirements
      * @param  list<string>|Optional  $excludedInstructions
      * @param  string|Optional  $toolkitImageId
+     * @param  list<DriverChoiceData>|Optional  $choices  the model and effort for drivers beside the preferred one
+     * @param  string|Optional  $description  what the profile is for, in a line for people; blank for none
+     * @param  list<string>|Optional  $skillIds  the skills its agents read first
      * @return static
      */
     public static function new(
@@ -74,6 +91,9 @@ final class UpdateProfileData extends CommandData
         array|Optional $requirements = new Optional(),
         array|Optional $excludedInstructions = new Optional(),
         string|Optional $toolkitImageId = new Optional(),
+        array|Optional $choices = new Optional(),
+        string|Optional $description = new Optional(),
+        array|Optional $skillIds = new Optional(),
     ): static {
         return self::validateAndCreate(get_defined_vars());
     }
@@ -96,6 +116,9 @@ final class UpdateProfileData extends CommandData
             $this->requirements,
             $this->excludedInstructions,
             $this->toolkitImageId,
+            $this->choices,
+            $this->description,
+            $this->skillIds,
         ];
 
         return array_all($given, self::isLeftOut(...))
@@ -125,6 +148,9 @@ final class UpdateProfileData extends CommandData
             $data->requirements,
             $data->excludedInstructions,
             $data->toolkitImageId,
+            $data->choices,
+            $data->description,
+            $data->skillIds,
         );
     }
 }

@@ -8,10 +8,12 @@ use App\Engine\Options\Option;
 use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Settings\SettingDeclaration;
 use Illuminate\Container\Attributes\Config;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The address other machines on the home network open the journal at, as the host opened it.
  */
+#[Scoped]
 final readonly class NetworkAddress
 {
     /**
@@ -81,7 +83,7 @@ final readonly class NetworkAddress
      */
     public function certificate(): Option
     {
-        return $this->shared->textOf("{$this->folder}/network/certificate.pem")->map(trim(...));
+        return $this->shared->textOf($this->reportPath('certificate.pem'))->map(trim(...));
     }
 
     /**
@@ -109,12 +111,20 @@ final readonly class NetworkAddress
     }
 
     /**
+     * Where the host reports that file about the pages on the home network.
+     */
+    private function reportPath(string $name): string
+    {
+        return "{$this->folder}/".UpdateFolder::REPORTS."/network/{$name}";
+    }
+
+    /**
      * What the host wrote last; none while the pages are closed.
      *
      * @return Option<string>
      */
     private function reported(): Option
     {
-        return $this->shared->textOf("{$this->folder}/network/address")->map(trim(...));
+        return $this->shared->textOf($this->reportPath('address'))->map(trim(...));
     }
 }

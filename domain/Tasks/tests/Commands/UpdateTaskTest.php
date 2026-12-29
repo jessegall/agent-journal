@@ -6,6 +6,8 @@ namespace Domain\Tasks\Tests\Commands;
 
 use App\Engine\Records\Contracts\LinkReader;
 use App\Engine\Records\RecordReference;
+use Domain\Tasks\Data\BlockTaskData;
+use Domain\Tasks\Commands\BlockTask\BlockTaskCommand;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
@@ -82,20 +84,16 @@ final class UpdateTaskTest extends EngineTestCase
     {
         $task = $this->task();
 
-        $blocked = $this->dispatch(
-            new UpdateTaskCommand(
-                $task->id,
-                UpdateTaskData::new(status: TaskStatus::Blocked, outcome: 'It waits for the release.'),
-            ),
-        );
+        $data = BlockTaskData::new('It waits for the release.');
+        $blocked = $this->dispatch(new BlockTaskCommand($task->id, $data));
         $renamed = $this->dispatch(new UpdateTaskCommand($task->id, UpdateTaskData::new(title: 'Fix both sockets')));
         $started = $this->dispatch(
             new UpdateTaskCommand($task->id, UpdateTaskData::fromTaskStatus(TaskStatus::Started)),
         );
 
-        $this->assertSame('It waits for the release.', $blocked->outcome->get());
-        $this->assertSame('It waits for the release.', $renamed->outcome->get());
-        $this->assertTrue($started->outcome->isEmpty());
+        $this->assertSame('It waits for the release.', $blocked->blockedReason->get());
+        $this->assertSame('It waits for the release.', $renamed->blockedReason->get());
+        $this->assertTrue($started->blockedReason->isEmpty());
     }
 
     public function test_a_record_the_brief_or_the_outcome_names_is_linked_to_the_task(): void

@@ -80,7 +80,7 @@ describe("DetailsMenu", () => {
         const places = view.findAll(`${COLUMN} [data-details-place]`);
 
         expect(places.map((place) => [place.text(), place.attributes("aria-checked")])).toEqual([
-            ["Beside", "true"],
+            ["At the side", "true"],
             ["On top", "false"],
             ["Hidden", "false"],
         ]);

@@ -9,11 +9,13 @@ use App\Engine\Records\RecordReference;
 use App\Engine\Shell;
 use App\Engine\Shell\Dto\ProcessObservation;
 use Illuminate\Container\Attributes\Bind;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Keeps the processes that do work of the journal itself, each by the record it works on. The domain that does the work
  * reports its start here and its end with an event.
  */
+#[Scoped]
 #[Bind(Shell\JournalProcessSupervisor::class)]
 interface JournalProcessSupervisor
 {

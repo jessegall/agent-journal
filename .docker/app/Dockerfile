@@ -101,25 +101,6 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN --mount=type=cache,target=/root/.npm npm ci
 
-# Only inputs read by Vite and Tailwind, with their project paths kept.
-FROM scratch AS frontend-sources
-
-COPY --parents package.json package-lock.json vite*.ts tsconfig*.json \
-    resources/js resources/css resources/views domain/*/resources/js domain/Core/*/resources/js /frontend/
-COPY --from=vendor /app/vendor/laravel/framework/src/Illuminate/Pagination/resources/views \
-    /frontend/vendor/laravel/framework/src/Illuminate/Pagination/resources/views/
-# The screens and colours of the packages the journal is extended with, where composer.json requires any.
-COPY --from=vendor --parents /app/./vendor/*/*/resources /app/./vendor/*/*/replaces /frontend/
-
-# The frontend build, in Node alone: the routes and types are committed, so the Wayfinder plugin does not call PHP.
-FROM node-modules AS frontend
-
-COPY --from=frontend-sources /frontend/ ./
-
-# The websocket's public key is built into the frontend; the image never sees the .env it comes from.
-ARG VITE_REVERB_APP_KEY=""
-RUN WAYFINDER_GENERATED=1 npm run build:frontend
-
 # PHP with the pinned gateway programs and the folders a running journal writes, and nothing of the journal's code:
 # every stage that holds the code builds on it and copies the code last, with no step after it. A named volume mounted
 # on an empty folder takes its mode on first use: runs' output and the sealed integration credentials owner-only.
@@ -132,11 +113,48 @@ RUN mkdir -p bootstrap/cache storage/app/integrations storage/integration-secret
         storage/framework/sessions storage/framework/testing storage/framework/views storage/installation storage/logs \
     && chmod 0700 storage/integration-secrets storage/app/process-output
 
+# The packages with the extensions beside them. The credential service keeps the stage without them.
+FROM vendor AS extended-vendor
+
+COPY extensions/ /tmp/extensions/
+COPY .docker/app/place-extensions.sh /tmp/
+RUN sh /tmp/place-extensions.sh /tmp/extensions ./vendor
+
+# The routes and types with those of the extensions; without any, what is committed.
+FROM runtime AS extension-types
+
+COPY --from=extended-vendor /app/vendor ./vendor
+COPY . .
+RUN sh .docker/app/write-extension-types.sh
+
+# Only inputs read by Vite and Tailwind, with their project paths kept.
+FROM scratch AS frontend-sources
+
+COPY --parents package.json package-lock.json vite*.ts tsconfig*.json \
+    resources/js resources/css resources/views domain/*/resources/js domain/Core/*/resources/js /frontend/
+COPY --from=extended-vendor /app/vendor/laravel/framework/src/Illuminate/Pagination/resources/views \
+    /frontend/vendor/laravel/framework/src/Illuminate/Pagination/resources/views/
+# The screens and colours of the packages the journal is extended with, where composer.json requires any.
+COPY --from=extended-vendor --parents /app/./vendor/*/*/resources /app/./vendor/*/*/replaces /frontend/
+
+# The frontend build, in Node alone: the routes and types are written already, so the Wayfinder plugin does not call PHP.
+FROM node-modules AS frontend
+
+COPY --from=frontend-sources /frontend/ ./
+COPY --from=extension-types /app/resources/js/routes ./resources/js/routes
+COPY --from=extension-types /app/resources/js/actions ./resources/js/actions
+COPY --from=extension-types /app/resources/js/wayfinder ./resources/js/wayfinder
+COPY --from=extension-types /app/resources/js/generated ./resources/js/generated
+
+# The websocket's public key is built into the frontend; the image never sees the .env it comes from.
+ARG VITE_REVERB_APP_KEY=""
+RUN WAYFINDER_GENERATED=1 npm run build:frontend
+
 # The journal's PHP console: the runtime, the packages and the code, copied last. Its data classes are studied once here,
 # so no program that starts does it again.
 FROM runtime AS console
 
-COPY --from=vendor /app/vendor ./vendor
+COPY --from=extended-vendor /app/vendor ./vendor
 COPY . .
 RUN JOURNAL_WITHOUT_DATABASE=yes php artisan data:cache-structures --no-ansi
 
@@ -163,7 +181,7 @@ CMD ["sh", ".docker/app/serve.sh"]
 # The served application includes the built frontend, with no Node.
 FROM runtime AS app
 
-COPY --from=vendor /app/vendor ./vendor
+COPY --from=extended-vendor /app/vendor ./vendor
 COPY --from=frontend /app/public/build ./public/build
 COPY . .
 RUN JOURNAL_WITHOUT_DATABASE=yes php artisan data:cache-structures --no-ansi
@@ -183,7 +201,7 @@ RUN useradd --uid 10020 --no-create-home --shell /usr/sbin/nologin journal-crede
     && chmod 0700 /srv/journal/credentials
 
 COPY --from=vendor /app/vendor ./vendor
-COPY --chown=journal-credentials --exclude=resources/js --exclude=tests . .
+COPY --chown=journal-credentials --exclude=resources/js --exclude=tests --exclude=extensions . .
 
 USER journal-credentials
 

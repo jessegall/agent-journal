@@ -246,7 +246,7 @@ it("asks after a reload what to do with a message whose files the browser refuse
     queue.sendUnsent();
 
     await vi.waitFor(() => expect(queue.refusedHere.value).toHaveLength(1));
-    expect(queue.refusedHere.value).toMatchObject([{ sent: { body: "Look", files: [] }, reason: "Files are gone" }]);
+    expect(queue.refusedHere.value).toMatchObject([{ sent: { body: "Look", files: [] }, reason: "Files are no longer available" }]);
     expect(submissions).toHaveLength(0);
 });
 

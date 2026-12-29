@@ -8,10 +8,12 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\Option;
 use Domain\Core\Agents\Support;
 use Illuminate\Container\Attributes\Bind;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The chat an agent has with its user: its newest active inbox with a user in it, past the inboxes of its child agents.
  */
+#[Scoped]
 #[Bind(Support\AgentUserChat::class)]
 interface AgentUserChat
 {

@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Domain\Integrations\Support\GithubApi;
 
 use App\Engine\Data\JournalDto;
+use App\Engine\Git\RepositoryAddress;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Integrations\Data\IntegrationManifestData;
-use Domain\Integrations\Dto\RepositoryAddress;
 
 /**
  * The repository a path of GitHub's API is about, and what follows its name there.

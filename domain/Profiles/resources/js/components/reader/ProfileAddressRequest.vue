@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { translate } from "@shared/translate";
 import type { AddressRequestData } from "@generated/types/profiles";
 import AddressDecisionButtons from "../../exports/AddressDecisionButtons.vue";
+import { useProfileWords } from "../../composables/profileWords";
 
 /**
  * Addresses an agent requested for the profile, below those that are open: which, who and why, with Deny and Allow for
@@ -13,6 +13,10 @@ import AddressDecisionButtons from "../../exports/AddressDecisionButtons.vue";
 defineProps<{
     request: AddressRequestData;
 }>();
+
+// ----------[ Composables ]----------
+
+const word = useProfileWords();
 </script>
 
 <template>
@@ -21,7 +25,7 @@ defineProps<{
             <span class="flex items-center gap-2">
                 <code class="min-w-0 truncate text-small text-text">{{ request.addresses.join(", ") }}</code>
                 <span class="text-small text-tone-warn">
-                    {{ translate("profiles.frontend.profile_addresses.waiting") }}
+                    {{ word("profile_addresses.waiting") }}
                 </span>
             </span>
             <span class="text-small wrap-anywhere text-text-3">{{ request.requesterName }} · {{ request.reason }}</span>

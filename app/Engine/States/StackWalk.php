@@ -19,11 +19,13 @@ use App\Engine\States\Dto\ToolCaller;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\Enums\ToolRuleType;
 use Closure;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Walks an actor's states from the top for one hook or event, each frame's state first and then its behaviours, down to
  * the last one, whatever a frame above it answered.
  */
+#[Scoped]
 final class StackWalk
 {
     /**

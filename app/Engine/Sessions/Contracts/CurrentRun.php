@@ -9,11 +9,13 @@ use App\Engine\Sessions;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Resources\DriverRunResource;
 use Illuminate\Container\Attributes\Bind;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Keeps the run behind the current request in Laravel's context, hidden from the logs, so a job the request queues carries
  * it too.
  */
+#[Scoped]
 #[Bind(Sessions\CurrentRun::class)]
 interface CurrentRun
 {

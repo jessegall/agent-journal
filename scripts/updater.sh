@@ -5,6 +5,7 @@
 set -eu
 
 . "$(dirname "$0")/lib/update-status.sh"
+. "$(dirname "$0")/lib/update-requests.sh"
 . "$(dirname "$0")/lib/settings.sh"
 . "$(dirname "$0")/lib/lock.sh"
 . "$(dirname "$0")/lib/cluster-journal.sh"
@@ -21,18 +22,22 @@ set -eu
 . "$(dirname "$0")/lib/script-digest.sh"
 . "$(dirname "$0")/../installer/lib/cluster.sh"
 
+# Every request the updater takes, a cancel before what it cancels.
+ALL_REQUESTS="request factory-reset uninstall auto build-cache network-switch machine-network docker-memory-cancel
+docker-memory docker-restart agent-memory"
+
 main() {
-    local folder updates digest
+    local folder reports digest
     folder=$(cd "$(dirname "$0")/.." && pwd -P)
-    updates=$folder/storage/installation/updates
-    mkdir -p "$updates"
+    reports=$folder/storage/installation/reports
+    mkdir -p "$reports"
     if [ "${1:-${UPDATER_ROUND:-}}" = once ]; then
-        run_round "$folder" "$updates"
+        run_round "$folder" "$reports"
         return
     fi
     digest=$(print_script_digest "$folder/scripts")
     while :; do
-        run_round "$folder" "$updates"
+        run_round "$folder" "$reports"
         restart_when_replaced "$folder" "$digest"
         sleep 10
     done
@@ -47,64 +52,76 @@ restart_when_replaced() {
 # reset when asked and no update holds the lock, else updates when asked, or when updating automatically is on and a
 # newer commit exists that did not just fail.
 run_round() {
-    local folder=$1 updates=$2 installed known newest requested=no
-    ! runs_in_cluster "$folder" || take_cluster_requests "$folder" "$updates" || return 0
-    installed=$(cat "$folder/.installed-commit" 2> /dev/null || printf 'unknown')
-    [ ! -f "$updates/request" ] || requested=yes
-    known=$(read_status_value "$updates" newest)
-    newest=$(newest_commit "$folder" "$updates" "$requested")
-    report_status "$folder" "$updates" "$installed" "$newest" no "$(read_status_value "$updates" result)" "$(read_status_value "$updates" step)" \
-        "$(read_status_value "$updates" started)" "$(read_status_value "$updates" target)" "$(read_status_value "$updates" finished)"
-    [ "$newest" = "$known" ] || notify_update "$folder"
-    write_services "$folder" "$updates"
-    divide_memory "$folder" "$updates"
-    report_docker_priority "$updates"
-    write_docker_alone "$folder" "$updates"
-    write_sign_ins "$folder" "$updates"
+    local folder=$1 reports=$2 installed known newest requested=no
+    prepare_updater_folders "$folder" || return 0
     if runs_in_cluster "$folder"; then
-        share_updates_folder "$folder" "$updates"
+        take_cluster_requests "$folder" "$reports" || return 0
     else
-        update_machine_network "$folder" "$updates" || :
-        update_network_address "$folder" "$updates" || :
+        take_requests "$folder" "$reports" $ALL_REQUESTS
     fi
-    ! is_removal_held_back "$folder" "$updates" || return 0
-    if [ -f "$updates/uninstall" ]; then
-        run_uninstall "$folder" "$updates"
+    installed=$(cat "$folder/.installed-commit" 2> /dev/null || printf 'unknown')
+    ! read_taken "$folder" request > /dev/null || requested=yes
+    known=$(read_status_value "$reports" newest)
+    newest=$(newest_commit "$folder" "$requested")
+    report_status "$folder" "$reports" "$installed" "$newest" no "$(read_status_value "$reports" result)" "$(read_status_value "$reports" step)" \
+        "$(read_status_value "$reports" started)" "$(read_status_value "$reports" target)" "$(read_status_value "$reports" finished)"
+    [ "$newest" = "$known" ] || notify_update "$folder"
+    write_services "$folder" "$reports"
+    divide_memory "$folder" "$reports"
+    report_docker_priority "$reports"
+    write_docker_alone "$folder" "$reports"
+    write_sign_ins "$folder" "$reports"
+    if runs_in_cluster "$folder"; then
+        share_reports "$folder" "$reports"
+    else
+        update_machine_network "$folder" "$reports" || :
+        update_network_address "$folder" "$reports" || :
     fi
-    if [ -f "$updates/factory-reset" ]; then
-        rm -f -- "$updates/factory-reset" "$updates/request"
-        run_factory_reset "$folder" "$updates"
+    ! is_removal_held_back "$folder" || return 0
+    if is_uninstall_asked "$folder"; then
+        run_uninstall "$folder" "$reports"
+    fi
+    if is_factory_reset_asked "$folder"; then
+        drop_taken "$folder" "$reports" factory-reset request
+        run_factory_reset "$folder" "$reports"
         return
     fi
     if [ "$requested" = yes ]; then
-        rm -f -- "$updates/request"
-        run_update "$folder" "$updates" "$installed" "$newest"
-    elif is_automatic "$updates" && is_time_past "$updates" 3600 && [ -n "$newest" ] && [ "$newest" != "$installed" ] &&
-        ! has_just_failed "$updates" "$newest"; then
-        run_update "$folder" "$updates" "$installed" "$newest"
+        run_update "$folder" "$reports" "$installed" "$newest"
+    elif is_automatic "$folder" && is_time_past "$reports" 3600 && [ -n "$newest" ] && [ "$newest" != "$installed" ] &&
+        ! has_just_failed "$reports" "$newest"; then
+        run_update "$folder" "$reports" "$installed" "$newest"
     fi
 }
 
 # Whether an uninstall or a factory reset is asked while an update, such as ./update.sh by hand, holds the lock; the
 # request stays for a later round.
 is_removal_held_back() {
-    { [ -f "$2/uninstall" ] || [ -f "$2/factory-reset" ]; } && lock_is_held "$1/.update/lock"
+    { is_uninstall_asked "$1" || is_factory_reset_asked "$1"; } && lock_is_held "$1/.update/lock"
+}
+
+is_uninstall_asked() {
+    read_taken "$1" uninstall > /dev/null
+}
+
+is_factory_reset_asked() {
+    read_taken "$1" factory-reset > /dev/null
 }
 
 # The newest commit of the installed branch, read again when a minute passed or an update was asked for; the one read
 # before otherwise, also when GitHub does not answer.
 newest_commit() {
-    local folder=$1 updates=$2 requested=$3 checked now tip
-    checked=$(cat "$updates/checked" 2> /dev/null || printf '0')
+    local folder=$1 requested=$2 kept=$1/.update checked now tip
+    checked=$(print_number "$(cat "$kept/checked" 2> /dev/null)")
     now=$(date +%s)
-    if [ "$requested" = no ] && [ $((now - ${checked:-0})) -lt 60 ]; then
-        cat "$updates/newest" 2> /dev/null || :
+    if [ "$requested" = no ] && [ $((now - checked)) -lt 60 ]; then
+        cat "$kept/newest" 2> /dev/null || :
         return
     fi
     tip=$(branch_tip "$folder")
-    [ -z "$tip" ] || printf '%s\n' "$tip" > "$updates/newest"
-    printf '%s\n' "$now" > "$updates/checked"
-    cat "$updates/newest" 2> /dev/null || :
+    [ -z "$tip" ] || printf '%s\n' "$tip" > "$kept/newest"
+    printf '%s\n' "$now" > "$kept/checked"
+    cat "$kept/newest" 2> /dev/null || :
 }
 
 # Reads the commit at the tip of the branch the journal was installed from, the way git fetches one: GitHub counts no such
@@ -141,14 +158,14 @@ print_git_line() {
 }
 
 is_automatic() {
-    [ "$(cat "$1/auto" 2> /dev/null)" = on ]
+    [ "$(read_taken "$1" auto)" = on ]
 }
 
 # Whether the last update ended the given seconds ago or longer, or none ran yet.
 is_time_past() {
     local finished
-    finished=$(read_status_value "$1" finished)
-    [ $(($(date +%s) - ${finished:-0})) -ge "$2" ]
+    finished=$(print_number "$(read_status_value "$1" finished)")
+    [ $(($(date +%s) - finished)) -ge "$2" ]
 }
 
 # Whether an update to the commit failed less than a day ago.
@@ -162,46 +179,49 @@ report_status() {
     local folder=$1
     shift
     write_status "$@"
-    ! runs_in_cluster "$folder" || share_updates_folder "$folder" "$1" status
+    ! runs_in_cluster "$folder" || share_reports "$folder" "$1" status
 }
 
 # Runs update.sh in the background, with what it prints kept for the Updates page, its step written to the status each
 # second while it runs, and its outcome and finish written when it ends.
 run_update() {
-    local folder=$1 updates=$2 installed=$3 newest=$4 result=updated started target= pid phase step= reported
+    local folder=$1 reports=$2 installed=$3 newest=$4 result=updated started target= pid phase step= reported
     # Right after a push the newest commit known is still the installed one: the version shows once update.sh names it.
     [ "$newest" = "$installed" ] || target=$newest
     started=$(date +%s)
-    report_status "$folder" "$updates" "$installed" "$newest" yes running "" "$started" "$target"
+    report_status "$folder" "$reports" "$installed" "$newest" yes running "" "$started" "$target"
+    drop_taken "$folder" "$reports" request
     notify_update "$folder"
-    (cd "$folder" && exec sh ./update.sh) > "$updates/last.log" 2>&1 &
+    (cd "$folder" && exec sh ./update.sh) > "$reports/last.log" 2>&1 &
     pid=$!
     while kill -0 "$pid" 2> /dev/null; do
+        follow_network_switches "$folder" "$reports"
         phase=$(read_phase "$folder")
         reported=$step
         step=$(print_step_of_phase "$phase")
         target=$(tip_of_phase "$phase" "$target")
-        report_status "$folder" "$updates" "$installed" "$newest" yes running "$step" "$started" "$target"
+        report_status "$folder" "$reports" "$installed" "$newest" yes running "$step" "$started" "$target"
         [ "$step" = "$reported" ] || notify_update "$folder"
         sleep 1
     done
     wait "$pid" || result=failed
     # A request made while the update ran asked for this same update.
-    rm -f -- "$updates/request"
+    take_requests "$folder" "$reports" request
+    drop_taken "$folder" "$reports" request
     [ "$result" = failed ] || step=
-    [ "$result" = failed ] || clear_build_cache "$folder" "$updates"
+    [ "$result" = failed ] || clear_build_cache "$folder"
     installed=$(cat "$folder/.installed-commit" 2> /dev/null || printf '%s' "$installed")
-    report_status "$folder" "$updates" "$installed" "$newest" no "$result" "$step" "$started" "$target" "$(date +%s)"
+    report_status "$folder" "$reports" "$installed" "$newest" no "$result" "$step" "$started" "$target" "$(date +%s)"
     notify_update "$folder"
 }
 
 # Removes the journal from the machine, and Docker when the request asks for it; the updater ends with it.
 run_uninstall() {
     local removes_docker
-    removes_docker=$(cat "$2/uninstall")
+    removes_docker=$(read_taken "$1" uninstall)
     # Docker goes only while it still holds nothing but this journal, as written this round.
     [ "$(cat "$2/docker-alone")" = yes ] || removes_docker=no
-    rm -f -- "$2/uninstall" "$2/request" "$2/factory-reset"
+    drop_taken "$1" "$2" uninstall request factory-reset
     exec sh "$1/scripts/uninstall.sh" "$removes_docker" > /dev/null 2>&1
 }
 
@@ -225,7 +245,7 @@ run_factory_reset() {
 # Notifies the journal that its update started, moved on a step or ended, so every open page shows it; a journal that
 # does not answer reads the status when its pages are next loaded.
 notify_update() {
-    (cd "$1" && run_in_app php artisan journal:update-reported) > /dev/null 2>&1 || :
+    (cd "$1" && run_limited "$APP_ANSWER_SECONDS" run_in_app php artisan journal:update-reported) > /dev/null 2>&1 || :
 }
 
 # Writes which sign-ins this machine has, and notifies the journal when they changed. The machine of a
@@ -237,7 +257,7 @@ write_sign_ins() {
 
 # After an update, clears what the build left when the journal's setting says so; the next update then builds anew.
 clear_build_cache() {
-    [ "$(cat "$2/build-cache" 2> /dev/null)" = clear ] || return 0
+    [ "$(read_taken "$1" build-cache)" = clear ] || return 0
     clear_image_cache "$1" "$(read_setting JOURNAL_CLUSTER "$1")"
 }
 

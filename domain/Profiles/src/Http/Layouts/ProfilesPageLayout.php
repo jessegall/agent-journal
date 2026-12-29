@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Profiles\Http\Layouts;
 
 use App\Engine\Domains\Contracts\ListSource;
+use App\Engine\Drivers\Accounts\Events\AccountEvent;
 use App\Engine\Domains\ListQuery;
 use App\Enums\Icon;
 use App\Http\Data\PageActionData;
@@ -31,6 +32,12 @@ abstract class ProfilesPageLayout extends ListPageLayout
     final protected function query(): ListSource
     {
         return new ListQuery(Profile::query()->offered()->mainAgentFirst());
+    }
+
+    #[Override]
+    final protected function resultReloadSignals(): array
+    {
+        return [...parent::resultReloadSignals(), AccountEvent::class];
     }
 
     #[Override]

@@ -89,7 +89,7 @@ final readonly class MachineWindowFile
 
         $values = [
             'journal' => $this->name,
-            'offline_label' => __('terminals.machines.offline'),
+            'offline_label' => __('machines.offline'),
         ];
 
         foreach ($texts as $key) {

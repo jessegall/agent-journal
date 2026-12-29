@@ -92,6 +92,8 @@ interface ChatApi extends DomainApi
      * @param  Option<string>  $message  the first message; none for a chat that starts empty
      * @param  Option<AgentPlace>  $place  where the agent runs; none for the server of the journal
      * @param  Option<string>  $project  the project the agent works in; none for a chat without one
+     * @param  Option<string>  $profile  the id of the profile the agent works by; the model and effort given stay. A
+     *                                    profile nobody can choose is refused, as is one while profiles are switched off
      * @return StartedChatData
      */
     public function createChat(
@@ -105,6 +107,7 @@ interface ChatApi extends DomainApi
         Option $message = new None(),
         Option $place = new None(),
         Option $project = new None(),
+        Option $profile = new None(),
     ): StartedChatData;
 
     /**

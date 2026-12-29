@@ -21,6 +21,27 @@ def agents_limits: (if $cpu == "" then {} else {cpu: $cpu} end)
 def service_memory($divisor; $minimum; $maximum):
   [[$room.memory / 1048576 / $divisor | floor, $minimum] | max, $maximum] | min;
 
+# What each of the smaller parts sets aside, also where no share of the room is given.
+def small_requests:
+  {worker: "128Mi", scheduler: "128Mi", long: "128Mi", agents: "256Mi", credentials: "64Mi", fileEdits: "32Mi"}
+  | map_values({requests: {memory: .}});
+
+# What all pods set aside together in mebibytes while an update runs: its app, web server, hooks and live connection stand
+# beside those of the release before it.
+def set_aside:
+  map_values(.requests.memory // "0Mi" | mebibytes)
+  | . as $each
+  | [3 * .app, 2 * (.web + .signals + .hooks + .reverb), .postgres, .redis, .fileEdits, .agents, .credentials, .scheduler,
+     2 * .coreWorker, .turns, .background,
+     ($workers[] | split("-")[0] | if . == "long" then $each.long else $each.worker end)]
+  | add;
+
+# The same resources, each with less set aside by the same part when together they do not fit on the node: a pod that asks
+# for more than there is never starts. A tenth stays free for what others start there.
+def fitted:
+  (if $room.memory > 0 then $room.memory / 1048576 * 0.9 / set_aside else 1 end) as $part
+  | if $part >= 1 then . else map_values(.requests.memory |= "\(mebibytes * $part | floor)Mi") end;
+
 def service_resources($background):
   service_memory(64; 32; 256) as $smallMiB
   | service_memory(16; 128; 1024) as $mediumMiB
@@ -58,8 +79,9 @@ def service_resources($background):
     blockedRanges: ["10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "100.64.0.0/10", "169.254.0.0/16"]
   }
 }
-+ {resources: ((if is_roomy then $amounts else {} end)
++ {resources: (small_requests * (if is_roomy then $amounts else {} end)
   * (if $room.memory > 0 then service_resources($background) else {} end)
-  * {agents: ({requests: {cpu: "100m", memory: "256Mi"}} + (if agents_limits == {} then {} else {limits: agents_limits} end))})}
+  * {agents: ({requests: {cpu: "100m", memory: "256Mi"}} + (if agents_limits == {} then {} else {limits: agents_limits} end))}
+  | if $room.memory > 0 then fitted else . end)}
 + (if $priority == "" then {} else {priorityClass: $priority} end)
 + (if $apparmor == "" then {} else {appArmor: $apparmor} end)

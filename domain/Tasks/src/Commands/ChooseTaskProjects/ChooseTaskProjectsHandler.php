@@ -16,6 +16,7 @@ use Domain\Tasks\Models\TaskProjectChoice;
 use Domain\Tasks\Support\TaskAccess;
 use Domain\Tasks\Support\TaskProjectFinder;
 use Domain\Tasks\Support\TaskProjectProposals;
+use Domain\Tasks\Jobs\HandOutTasks;
 use Generator;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -34,7 +35,7 @@ final readonly class ChooseTaskProjectsHandler extends CommandHandler
      *
      * @param  ChooseTaskProjectsCommand  $command
      * @param  Actor  $actor
-     * @return Generator<int, WithdrawTaskNotice>
+     * @return Generator<int, HandOutTasks|WithdrawTaskNotice>
      */
     public function handle(ChooseTaskProjectsCommand $command, Actor $actor): Generator
     {
@@ -67,6 +68,8 @@ final readonly class ChooseTaskProjectsHandler extends CommandHandler
 
         if ($moved !== []) {
             TaskProjectChoice::create($actor, $moved);
+
+            yield new HandOutTasks();
         }
     }
 

@@ -19,10 +19,10 @@ final class BuildCacheChoiceWriterTest extends EngineTestCase
 
         $this->artisan('journal:build-cache', ['choice' => 'clear'])->assertSuccessful();
 
-        $this->assertSame('clear', trim((string) file_get_contents("{$folder}/build-cache")));
+        $this->assertSame('clear', trim((string) file_get_contents("{$folder}/requests/build-cache")));
 
         $this->artisan('journal:build-cache', ['choice' => 'keep'])->assertSuccessful();
 
-        $this->assertSame('keep', trim((string) file_get_contents("{$folder}/build-cache")));
+        $this->assertSame('keep', trim((string) file_get_contents("{$folder}/requests/build-cache")));
     }
 }

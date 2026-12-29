@@ -98,6 +98,51 @@ final class HookEventLogTest extends EngineTestCase
         $this->assertEquals([$waiting], $log->waitingFor('actor-1', 10));
     }
 
+    public function test_a_hook_that_was_set_aside_is_tried_ten_minutes_later_and_once_more_after_an_hour(): void
+    {
+        $this->freezeTime();
+
+        $log = $this->app->make(HookEventLog::class);
+        $failing = self::eventOf('mvn verify');
+        $newer = self::eventOf('npm test');
+
+        $this->seedHookEvent('actor-1', $failing);
+
+        foreach (range(1, 3) as $ignored) {
+            $log->countFailure('actor-1');
+        }
+
+        $this->seedHookEvent('actor-1', $newer);
+
+        $this->assertEquals([$newer], $log->waitingFor('actor-1', 10));
+
+        $log->forget([$newer]);
+        $this->travel(9)->minutes();
+        $log->reopenDue();
+        $this->assertSame([], $log->waitingFor('actor-1', 10));
+
+        $this->travel(1)->minutes();
+        $log->reopenDue();
+        $this->assertEquals([$failing], $log->waitingFor('actor-1', 10));
+        $log->countFailure('actor-1');
+        $this->assertSame([], $log->waitingFor('actor-1', 10));
+        $this->assertSame(0, $log->countSetAsideForGood());
+
+        $this->travel(59)->minutes();
+        $log->reopenDue();
+        $this->assertSame([], $log->waitingFor('actor-1', 10));
+
+        $this->travel(1)->minutes();
+        $log->reopenDue();
+        $this->assertEquals([$failing], $log->waitingFor('actor-1', 10));
+        $log->countFailure('actor-1');
+
+        $this->travel(2)->hours();
+        $log->reopenDue();
+        $this->assertSame([], $log->waitingFor('actor-1', 10));
+        $this->assertSame(1, $log->countSetAsideForGood());
+    }
+
     public function test_a_waiting_hook_and_report_are_read_as_rust_writes_them(): void
     {
         $log = $this->app->make(HookEventLog::class);

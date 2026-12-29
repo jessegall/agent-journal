@@ -4,34 +4,34 @@
 start_driver() {
     local origin=$1 values=$2 token=$3 driver config JOURNAL_PROJECT_ROOT=$JOURNAL_PROJECT_ROOT JOURNAL_COMPACT_WINDOW
     shift 3
+    load_start_values "$values"
     # A terminal that starts again goes on in the folder it worked in, also when that is a copy.
     if [ "${JOURNAL_HEADLESS:-}" != yes ] && [ "${STARTS_AGAIN:-}" != yes ]; then
         JOURNAL_PROJECT_ROOT=$(prepare_chat_folder "$values") || stop_copy_failed
     fi
     export JOURNAL_PROJECT_ROOT
     cd "$JOURNAL_PROJECT_ROOT" || stop_copy_failed
-    driver=$(start_value "$values" driver)
+    driver=$START_DRIVER
     if ! load_driver "$driver"; then
         print_text launcher.driver_unknown >&2
         exit 1
     fi
-    config=$(write_chat_config "$origin" "$(start_value "$values" session)") || stop_unconfigured
-    remember_run "$config" "$token" "$(start_value "$values" driverLabel)"
-    start_value "$values" deliveryMethod > "$config/delivery-method"
+    config=$(write_chat_config "$origin" "$START_SESSION") || stop_unconfigured
+    remember_run "$config" "$token" "$START_DRIVER_LABEL"
+    printf '%s\n' "$START_DELIVERY_METHOD" > "$config/delivery-method"
     # The tokens after which the driver compacts its context, which its file gives it; 0 when it finds them itself, and
     # blank when the journal does not know.
-    JOURNAL_COMPACT_WINDOW=$(start_value "$values" compactWindow)
-    copy_resumed_session "$config" "$(start_value "$values" resume)"
+    JOURNAL_COMPACT_WINDOW=$START_COMPACT_WINDOW
+    copy_resumed_session "$config" "$START_RESUME"
     if [ "${JOURNAL_HEADLESS:-}" = yes ]; then
-        copy_subagent_session "$config" "$(start_value "$values" previousRun)"
+        copy_subagent_session "$config" "$START_PREVIOUS_RUN"
     else
-        copy_previous_session "$config" "$(start_value "$values" previousRun)"
-        copy_previous_choices "$config" "$(start_value "$values" previousRun)"
+        copy_previous_session "$config" "$START_PREVIOUS_RUN"
+        copy_previous_choices "$config" "$START_PREVIOUS_RUN"
     fi
-    copy_flags "$config" "$(start_value "$values" previousRun)" || :
-    name_temporary_folder "$config" "$(print_chats_folder)" "$(start_value "$values" previousRun)"
-    run_driver "$driver" "$config" "$token" "$(start_value "$values" model)" "$(start_value "$values" effort)" \
-        "$(start_value "$values" skipFlag)" "$(start_value "$values" webFlag)" "$@"
+    copy_flags "$config" "$START_PREVIOUS_RUN" || :
+    name_temporary_folder "$config" "$(print_chats_folder)" "$START_PREVIOUS_RUN"
+    run_driver "$driver" "$config" "$token" "$START_MODEL" "$START_EFFORT" "$START_SKIP_FLAG" "$START_WEB_FLAG" "$@"
 }
 
 # Opens the new chat's page in the browser, unless a page that waits on it, such as New chat, opens it itself.
@@ -45,7 +45,8 @@ open_new_chat() {
 # The folder the chat runs in: this one, or for a separate copy a git worktree of its own made from the repository's
 # current commit, which leaves this folder as it is.
 prepare_chat_folder() {
-    if [ "$(start_value "$1" folder)" = copy ]; then
+    load_start_values "$1"
+    if [ "$START_FOLDER" = copy ]; then
         make_copy_folder
     else
         printf '%s\n' "$JOURNAL_PROJECT_ROOT"

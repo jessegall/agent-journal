@@ -74,7 +74,7 @@ final readonly class AccountRequestReader
     private function linesOf(RepositoryRequest $request): array
     {
         $line = __('integrations.account_chats.asked_for', [
-            'name' => $this->names->nameOf($request->actor_id),
+            'name' => $this->names->nameOrGone($request->actor_id),
             'chat' => $this->chatNameOf($request->inbox_id),
         ]);
 

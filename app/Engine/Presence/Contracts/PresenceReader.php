@@ -4,12 +4,17 @@ declare(strict_types=1);
 
 namespace App\Engine\Presence\Contracts;
 
+use App\Engine\Options\Option;
+use Carbon\CarbonImmutable;
+
 use App\Engine\Presence;
 use Illuminate\Container\Attributes\Bind;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Reads whether actors count as online, for pages that show it.
  */
+#[Scoped]
 #[Bind(Presence\PresenceReader::class)]
 interface PresenceReader
 {
@@ -32,4 +37,12 @@ interface PresenceReader
      * @return list<string>
      */
     public function onlineActorIds(): array;
+
+    /**
+     * When the actor last gave a sign; none for one that never did.
+     *
+     * @param  string  $actorId
+     * @return Option<CarbonImmutable>
+     */
+    public function lastSignAt(string $actorId): Option;
 }

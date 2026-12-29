@@ -11,10 +11,12 @@ use Domain\Projects\Contracts\RepositoryHostSource;
 use Domain\Projects\Dto\ProjectSource;
 use Domain\Projects\Dto\RepositoryHost;
 use Domain\Projects\Enums\ProjectSourceType;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Reads at which service a repository stands from what the domains name.
  */
+#[Scoped]
 final readonly class RepositoryHostReader
 {
     public function __construct(private Journal $journal) {}

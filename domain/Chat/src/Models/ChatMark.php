@@ -41,7 +41,6 @@ use Domain\Chat\Events\ChatMarkCreated;
 use Domain\Chat\Events\ChatMarkDeleted;
 use Domain\Chat\Events\ChatMarkReplyRecorded;
 use Domain\Chat\Events\ChatMarkUpdated;
-use Domain\Chat\Events\MessageBoxCreated;
 use Domain\Chat\Exceptions\ChatMarkRefused;
 use Domain\Chat\Models\Concerns\Api\ChatMarkRelationApi;
 use Domain\Chat\Resources\ChatMarkResource;
@@ -123,7 +122,6 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> workMessages(list<string> $messageIds)
  * @method static \App\Engine\Domains\ModelQuery<static> writtenAfter(\App\Engine\Domains\ChronologicalPosition $after)
  * @method static \App\Engine\Domains\ModelQuery<static> writtenBefore(\App\Engine\Domains\ChronologicalPosition $before)
- * @method static \App\Engine\Domains\ModelQuery<static> writtenFromPosition(\App\Engine\Domains\ChronologicalPosition $start)
  *
  * @mixin \Eloquent
  */
@@ -278,7 +276,7 @@ final class ChatMark extends RootModel implements Prunable
     }
 
     /**
-     * The box of what the agent and other agents write to each other in an inbox of their own, from this message on.
+     * The mark of one message that the agent and other agents write in an inbox of their own.
      * That of a message to several agents stands on the card of that message.
      *
      * @param  Actor  $agent
@@ -305,8 +303,6 @@ final class ChatMark extends RootModel implements Prunable
         }
 
         $box->saveAsNew();
-
-        $box->raise(new MessageBoxCreated($chat->id));
 
         return $box;
     }
@@ -529,7 +525,7 @@ final class ChatMark extends RootModel implements Prunable
     }
 
     /**
-     * Whether the mark is the box of messages between agents.
+     * Whether the mark is that of a message between agents.
      */
     public function isMessageBox(): bool
     {
@@ -619,7 +615,7 @@ final class ChatMark extends RootModel implements Prunable
     }
 
     /**
-     * The inbox whose messages this box shows; only a box has one.
+     * The inbox of the message this mark shows; only one of a message between agents has one.
      */
     public function boxedInboxId(): string
     {
@@ -643,7 +639,7 @@ final class ChatMark extends RootModel implements Prunable
     }
 
     /**
-     * The first message of a box between agents.
+     * The place of the message between agents that this mark shows.
      */
     public function firstMessagePosition(): ChronologicalPosition
     {
@@ -1036,7 +1032,7 @@ final class ChatMark extends RootModel implements Prunable
     }
 
     /**
-     * Limits the query to the boxes of what agents write to each other in these inboxes.
+     * Limits the query to the marks of what agents write to each other in these inboxes.
      *
      * @param  Builder<self>  $query
      * @param  string|list<string>  ...$inboxIds
@@ -1048,7 +1044,7 @@ final class ChatMark extends RootModel implements Prunable
     }
 
     /**
-     * Limits the query to the boxes of what agents write to each other.
+     * Limits the query to the marks of what agents write to each other.
      *
      * @param  Builder<self>  $query
      */

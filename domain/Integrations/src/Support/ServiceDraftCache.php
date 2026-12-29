@@ -11,11 +11,13 @@ use Domain\Integrations\Exceptions\ServiceDraftRefused;
 use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Contracts\Encryption\Encrypter;
 use Illuminate\Contracts\Session\Session;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Keeps a service between the steps that add it: encrypted, for half an hour, and only for who started it in the browser
  * it was started in.
  */
+#[Scoped]
 final readonly class ServiceDraftCache
 {
     /**

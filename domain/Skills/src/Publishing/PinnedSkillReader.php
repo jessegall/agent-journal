@@ -5,32 +5,37 @@ declare(strict_types=1);
 namespace Domain\Skills\Publishing;
 
 use App\Engine\Actors\Contracts\ActorResolver;
+use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Instructions\RefusedKeyReader;
 use App\Engine\Publishing\Contracts\PublishedFileReader;
 use App\Engine\Publishing\Data\PublishedFileData;
 use App\Engine\States\Contracts\CurrentWalk;
+use Domain\Skills\Contracts\AgentSkillSource;
 use Domain\Skills\Data\SkillReadingData;
 use Domain\Skills\Journal\JournalSkill;
 use Domain\Skills\Models\Skill;
 use Domain\Skills\Resources\SkillResource;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Reads the skills in the version of its files an agent has in use: the required ones it must read, and the body it was
  * given of each.
  */
+#[Scoped]
 final readonly class PinnedSkillReader
 {
     /**
      * What names a skill and its file; its texts are read only once the agent opens it.
      */
-    private const array NAMING_COLUMNS = ['id', 'number', 'name', 'folder_name', 'shipped_key'];
+    private const array NAMING_COLUMNS = ['id', 'number', 'name', 'folder_name', 'shipped_key', 'changed_parts'];
 
     public function __construct(
         private PublishedFileReader $files,
-        private JournalSkill $journal,
+        private JournalSkill $journalSkill,
         private RefusedKeyReader $refusedKeys,
         private ActorResolver $actors,
         private CurrentWalk $walk,
+        private Journal $journal,
     ) {}
 
     /**
@@ -71,9 +76,35 @@ final readonly class PinnedSkillReader
             ->values()
             ->all();
 
-        return $this->files->snapshotInUse($actorId)
+        $everyone = $this->files->snapshotInUse($actorId)
             ->map(self::publishedAmong(?, $required))
             ->getOrElse($required);
+
+        return [...$everyone, ...$this->chosenFor($actorId, array_map(self::idOf(...), $everyone))];
+    }
+
+    /**
+     * The skills other parts of the journal have the agent read, after those every agent reads.
+     *
+     * @param  string  $actorId
+     * @param  list<string>  $required
+     * @return list<Skill>
+     */
+    private function chosenFor(string $actorId, array $required): array
+    {
+        $ids = [];
+
+        foreach ($this->journal->extensions()->implementing(AgentSkillSource::class)->make() as $source) {
+            array_push($ids, ...$source->skillIdsOf($actorId));
+        }
+
+        $added = array_values(array_diff($ids, $required));
+
+        if ($added === []) {
+            return [];
+        }
+
+        return Skill::offeredQuery()->readable()->whereKey($added)->oldestNumberFirst()->get(self::NAMING_COLUMNS)->values()->all();
     }
 
     /**
@@ -88,7 +119,7 @@ final readonly class PinnedSkillReader
         $actor = $this->actors->actorOf($actorId);
         $refused = $this->refusedKeys->refusedKeysFor($actor);
 
-        if ($this->journal->isRequiredOf($actor)) {
+        if ($this->journalSkill->isRequiredOf($actor)) {
             return $refused;
         }
 
@@ -102,7 +133,7 @@ final readonly class PinnedSkillReader
     public function readingOf(string $actorId, SkillResource $skill): SkillReadingData
     {
         if ($skill->shippedKey->isDefined()) {
-            return SkillReadingData::of($skill, $this->journal->textFor($skill, $actorId)->getOrElse($skill->body));
+            return SkillReadingData::of($skill, $this->journalSkill->textFor($skill, $actorId)->getOrElse($skill->body));
         }
 
         $published = $this->files->read($actorId, SkillFileSource::pathForFolder($skill->folderName));
@@ -112,7 +143,7 @@ final readonly class PinnedSkillReader
     }
 
     /**
-     * The skills the version's files hold, and those the journal ships, which every agent reads at once.
+     * The skills the version's files hold, and those the journal ships that nobody changed, which every agent reads at once.
      *
      * @param  list<PublishedFileData>  $files
      * @param  list<Skill>  $skills
@@ -129,7 +160,7 @@ final readonly class PinnedSkillReader
         foreach ($skills as $skill) {
             $isPublished = isset($destinations[SkillFileSource::pathForFolder($skill->folder_name)->key()]);
 
-            if ($isPublished || $skill->isShipped()) {
+            if ($isPublished || $skill->isShipped() && $skill->changed_parts === []) {
                 $published[] = $skill;
             }
         }

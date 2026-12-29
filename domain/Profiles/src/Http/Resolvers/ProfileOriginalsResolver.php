@@ -1,0 +1,38 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Profiles\Http\Resolvers;
+
+use App\Http\Data\ShippedPartData;
+use App\Http\Pages\Contracts\PageResolver;
+use Domain\Profiles\Data\ProfileActionsData;
+use Domain\Profiles\Http\Requests\ProfileRequest;
+use Domain\Profiles\Shipping\ShippedProfiles;
+use Override;
+
+/**
+ * The changed parts of the profile the address names beside what the journal ships.
+ *
+ * @implements PageResolver<list<ShippedPartData>>
+ */
+final readonly class ProfileOriginalsResolver implements PageResolver
+{
+    public function __construct(private ProfileRequest $request, private ShippedProfiles $shipped) {}
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function resolve(): array
+    {
+        $profile = $this->request->record();
+        $parts = [];
+
+        foreach ($this->shipped->versionOf($profile) as $version) {
+            $parts = ShippedPartData::changedIn($profile, $version, ProfileActionsData::partLabels());
+        }
+
+        return $parts;
+    }
+}

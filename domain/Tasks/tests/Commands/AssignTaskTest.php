@@ -12,6 +12,8 @@ use Domain\Core\Agents\Jobs\StartWithNotice;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Domain\Core\Inboxes\Commands\ArchiveInbox\ArchiveInboxCommand;
+use Domain\Tasks\Data\BlockTaskData;
+use Domain\Tasks\Commands\BlockTask\BlockTaskCommand;
 use Domain\Tasks\Commands\AssignTask\AssignTaskCommand;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\DeleteTask\DeleteTaskCommand;
@@ -63,7 +65,7 @@ final class AssignTaskTest extends EngineTestCase
         $this->assertSame($giver->actorId, $task->fresh()->giver_actor_id->get());
         $this->assertSame($revision + 1, $task->fresh()->holder_revision);
         $this->assertSame(TaskStatus::Open, $task->fresh()->status);
-        $this->assertStringContainsString(TaskNews::Given->lineFor($giver->name, $task), $this->heardBy($receiver));
+        $this->assertStringContainsString(TaskNews::Given->promptFor($giver->name, $task->projectName(), $task->nameForAgents()), $this->heardBy($receiver));
 
         $this->moveTo($receiver, $task, TaskStatus::Started);
         $this->give($user, $task, $receiver->id);
@@ -212,7 +214,8 @@ final class AssignTaskTest extends EngineTestCase
         $free = $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Read it', holder: 'anyone')));
 
         $this->assertSame($agent->actorId, $given->holderActorId->get());
-        $line = TaskNews::Given->lineFor('Tester', Task::query()->findOrFail($given->id));
+        $found = Task::query()->findOrFail($given->id);
+        $line = TaskNews::Given->promptFor('Tester', $found->projectName(), $found->nameForAgents());
 
         $this->assertStringContainsString($line, $this->heardBy($agent));
         $this->assertTrue($free->holderActorId->isEmpty());
@@ -234,7 +237,9 @@ final class AssignTaskTest extends EngineTestCase
      */
     private function moveTo(Actor $actor, Task $task, TaskStatus $status): void
     {
-        $command = new UpdateTaskCommand($task->id, UpdateTaskData::fromTaskStatus($status));
+        $command = $status === TaskStatus::Blocked
+            ? new BlockTaskCommand($task->id, BlockTaskData::new('It waits for the release.'))
+            : new UpdateTaskCommand($task->id, UpdateTaskData::fromTaskStatus($status));
 
         $this->asActor($actor, fn () => $this->dispatch($command));
     }

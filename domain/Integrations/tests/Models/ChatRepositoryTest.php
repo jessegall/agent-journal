@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Models;
 
+use App\Engine\Git\RepositoryAddress;
 use App\Engine\Options\Some;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
-use Domain\Integrations\Dto\RepositoryAddress;
 use Domain\Integrations\Models\ChatRepository;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Contracts\ProjectsApi;

@@ -81,6 +81,9 @@ function send(): void {
         initial-focus="[data-domain-switch-cancel]"
         @close="stopAsking"
     >
+        <ul v-if="domainSwitch.stoppingLines.length" class="m-0 list-none px-4 pt-3 text-card text-pretty text-text-2" data-domain-stopping>
+            <li v-for="line in domainSwitch.stoppingLines" :key="line">{{ line }}</li>
+        </ul>
         <template #footer>
             <GhostButton data-domain-switch-cancel :disabled="isSending" @click="stopAsking">
                 {{ domainSwitch.cancelLabel }}

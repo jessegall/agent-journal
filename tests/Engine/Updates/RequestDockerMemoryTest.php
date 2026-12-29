@@ -34,8 +34,8 @@ final class RequestDockerMemoryTest extends EngineTestCase
 
         $this->writeMachine(14, 14, 8);
 
-        $this->app->make(Filesystem::class)->ensureDirectoryExists($this->updates);
-        $this->app->make(Filesystem::class)->put("{$this->updates}/docker-app", 'OrbStack');
+        $this->app->make(Filesystem::class)->ensureDirectoryExists("{$this->updates}/reports");
+        $this->app->make(Filesystem::class)->put("{$this->updates}/reports/docker-app", 'OrbStack');
     }
 
     /**
@@ -57,7 +57,7 @@ final class RequestDockerMemoryTest extends EngineTestCase
 
         $this->dispatch(new RequestDockerMemoryCommand());
 
-        $this->assertSame("12288\n", $this->app->make(Filesystem::class)->get("{$this->updates}/docker-memory"));
+        $this->assertSame("12288\n", $this->app->make(Filesystem::class)->get("{$this->updates}/requests/docker-memory"));
         $this->assertRaised(UpdateChanged::class);
     }
 
@@ -65,10 +65,10 @@ final class RequestDockerMemoryTest extends EngineTestCase
     {
         $this->actor();
         $this->dispatch(new UpdateSettingCommand(MachineShares::TOTAL, 12288));
-        $this->app->make(Filesystem::class)->delete("{$this->updates}/docker-app");
+        $this->app->make(Filesystem::class)->delete("{$this->updates}/reports/docker-app");
 
         $this->dispatch(new RequestDockerMemoryCommand());
 
-        $this->assertFileDoesNotExist("{$this->updates}/docker-memory");
+        $this->assertFileDoesNotExist("{$this->updates}/requests/docker-memory");
     }
 }

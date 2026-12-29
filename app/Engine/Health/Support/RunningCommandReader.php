@@ -37,7 +37,7 @@ final readonly class RunningCommandReader
     public function causes(): array
     {
         $processes = $this->oldest(self::NAMED_LIMIT);
-        $names = $this->names->namesOfOwners($processes);
+        $names = $this->names->namesOfOwnersOrGone($processes);
 
         return $processes->map($this->causeOf(?, $names))->values()->all();
     }
@@ -52,7 +52,7 @@ final readonly class RunningCommandReader
         foreach ($this->oldest(1) as $process) {
             return [
                 __('core.engine.health.fact.command') => self::nameOf($process),
-                __('core.engine.health.fact.agent') => $this->names->nameOf($process->actor_id),
+                __('core.engine.health.fact.agent') => $this->names->nameOrGone($process->actor_id),
             ];
         }
 

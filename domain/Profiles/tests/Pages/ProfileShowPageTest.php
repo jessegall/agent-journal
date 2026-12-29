@@ -6,6 +6,10 @@ namespace Domain\Profiles\Tests\Pages;
 
 use App\Drivers\Claude\ClaudeAccountProvider;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Drivers\Accounts\Commands\RecordUsageLimits\RecordUsageLimitsCommand;
+use App\Engine\Drivers\Accounts\Data\RecordUsageLimitsData;
+use App\Engine\Drivers\Accounts\Data\UsageLimitData;
+use Carbon\CarbonImmutable;
 use App\Engine\Presence\Commands\MarkActorOffline\MarkActorOfflineCommand;
 use App\Engine\Presence\Commands\RecordActorPresence\RecordActorPresenceCommand;
 use App\Engine\Publishing\Commands\ComparePublication\ComparePublicationCommand;
@@ -15,6 +19,7 @@ use App\Http\Data\DialogReferenceData;
 use Domain\Core\Agents\Enums\AgentStartType;
 use Domain\Core\Agents\Jobs\StartWithNotice;
 use Domain\Core\Agents\Models\Agent;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
 use Domain\Profiles\Commands\UpdateProfile\UpdateProfileCommand;
 use Domain\Profiles\Commands\WriteShippedProfile\WriteShippedProfileCommand;
@@ -40,6 +45,7 @@ use Tests\Support\EngineTestCase;
 #[TestSubject(ProfileShowPage::class)]
 final class ProfileShowPageTest extends EngineTestCase
 {
+    use SeedsAccounts;
     use SeedsAddressRequests;
     use SeedsToolkitImages;
 
@@ -50,21 +56,25 @@ final class ProfileShowPageTest extends EngineTestCase
         $this->get("/profiles/{$profile->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->component('list/Index')
             ->where('selectedKey', $profile->id)
-            ->where('detail.component.path', 'components/reader/ProfileReader')
+            ->where('detail.component.path', 'exports/ProfileForm')
             ->where('reader.title', 'Worker')
             ->where('profile.top.name', 'Worker')
             ->where('profile.top.brief', 'Write the code the task asks for.')
-            ->where('profile.top.meta', "Profile {$profile->number}")
+            ->where('profile.top.briefHtml', fn (string $html): bool => str_contains($html, 'Write the code'))
             ->where('profile.top.agentsLabel', trans_choice('profiles.profile_page.agents', 0))
             ->where('profile.top.agentsHref', route('profiles.agents', $profile->id))
             ->where('profile.isEditable', true)
-            ->where('profile.delete.confirm', __('profiles.actions.delete_question', ['name' => $profile->name]))
+            ->where('profile.resetModels', null)
+            ->where('profile.resetSkills', null)
             ->where('profile.updateHref', route('profiles.update', $profile->id))
             ->where('profile.image.value', '')
             ->where('profile.image.options.0.value', '')
             ->where('profile.image.options.0.label', __('profiles.image.base'))
             ->where('profile.image.imagesHref', route('toolkits.images.index'))
             ->where('profile.requirements', [])
+            ->where('tab', 'overview')
+            ->where('profile.top.description', null)
+            ->has('profile.agent.drivers')
             ->etc());
     }
 
@@ -112,6 +122,8 @@ final class ProfileShowPageTest extends EngineTestCase
     {
         $profile = $this->profile();
 
+        $this->heldAccount(new ClaudeAccountProvider(), 'Home');
+
         $isClaude = static fn (array $driver): bool => $driver['value'] === 'claude'
             && new Collection($driver['models'])->pluck('value')->contains('sonnet')
             && $driver['efforts'] !== [];
@@ -121,6 +133,46 @@ final class ProfileShowPageTest extends EngineTestCase
             ->where('profile.agent.model', 'sonnet')
             ->where('profile.agent.drivers', fn (Collection $drivers): bool => $drivers->contains($isClaude))
             ->etc());
+    }
+
+    public function test_the_page_lists_only_the_drivers_the_user_has(): void
+    {
+        $profile = $this->profile();
+        $drivers = function () use ($profile): array {
+            // Each request reads the accounts anew.
+            $this->app->forgetScopedInstances();
+
+            return array_column($this->get("/profiles/{$profile->id}")->inertiaProps('profile.agent.drivers'), 'value');
+        };
+
+        $this->assertSame([], $drivers());
+
+        $this->heldAccount(new ClaudeAccountProvider(), 'Home');
+
+        $this->assertSame(['claude'], $drivers());
+
+        $this->codexAccount('Work');
+
+        $this->assertSame(['claude', 'codex'], $drivers());
+    }
+
+    public function test_a_preferred_driver_without_usage_says_so_and_the_other_runs_instead(): void
+    {
+        $profile = $this->profile();
+        $claude = $this->heldAccount(new ClaudeAccountProvider(), 'Home');
+
+        $this->codexAccount('Work');
+
+        $resetsAt = CarbonImmutable::now()->addDay()->getTimestamp();
+        $data = RecordUsageLimitsData::new([UsageLimitData::ofReport(300, 100, $resetsAt)]);
+
+        $this->dispatch(new RecordUsageLimitsCommand($claude, $data));
+
+        $this->get("/profiles/{$profile->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('profile.agent.drivers.0.runsNow', false)
+            ->where('profile.agent.drivers.0.usedUp', fn (string $words): bool => $words !== '')
+            ->where('profile.agent.drivers.1.usedUp', null)
+            ->where('profile.agent.drivers.1.runsNow', true));
     }
 
     public function test_what_the_profile_allows_shows_with_everything_it_could_allow(): void
@@ -270,7 +322,7 @@ final class ProfileShowPageTest extends EngineTestCase
             'name' => 'Coordinator',
         ]);
 
-        $this->dispatch(new WriteShippedProfileCommand('coordinator', $shippedData));
+        $this->dispatch(new WriteShippedProfileCommand(Profile::DEFAULT_KEY, $shippedData));
 
         $shipped = Profile::query()->where('name', 'Coordinator')->sole();
 

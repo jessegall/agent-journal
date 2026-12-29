@@ -11,15 +11,17 @@ use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Options\Some;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Machines\Contracts\MachinesApi;
+use Domain\Machines\MachineFilters;
 use Domain\Terminals\Data\MachineMoveData;
 use Domain\Terminals\Data\MoveMachineAgentData;
 use Domain\Terminals\Dto\MachineRunNotice;
-use Domain\Terminals\Exceptions\MachineRefused;
-use Domain\Terminals\Models\Machine;
+use Domain\Terminals\Exceptions\MachineStartRefused;
 use Domain\Terminals\Models\MachineAgent;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Support\LocalAgentAccountChooser;
 use Domain\Terminals\Support\MachineMoveAccess;
+use Domain\Terminals\Support\MachineStartCheck;
 
 /**
  * Keeps the owner-authorized destination while the source finishes its turn.
@@ -29,6 +31,8 @@ final readonly class MoveMachineAgentHandler extends CommandHandler
 {
     public function __construct(
         private MachineMoveAccess $access,
+        private MachinesApi $machines,
+        private MachineStartCheck $check,
         private AccountProviderRegistry $providers,
         private AgentsApi $agents,
         private LocalAgentAccountChooser $accounts,
@@ -40,14 +44,18 @@ final readonly class MoveMachineAgentHandler extends CommandHandler
     public function handle(MachineAgent $machineAgent, MoveMachineAgentData $data, Actor $actor): MachineAgent
     {
         $chat = TerminalChat::query()->whereKey($machineAgent->terminal_chat_id)->firstOrFail();
-        $source = Machine::query()->forActorId($chat->owner_id)->whereKey($machineAgent->machine_id)->firstOrFail();
+        $ownedFilters = MachineFilters::forUser($chat->owner_id)->only($machineAgent->machine_id);
+        $found = $this->machines->findFirst($ownedFilters);
+        $source = $found->getOrThrow(MachineStartRefused::unknown());
 
-        $this->access->authorize($actor, $chat->asResource(), $source->asResource(), $data);
+        $this->access->authorize($actor, $chat->asResource(), $source, $data);
 
-        $destination = Machine::query()->connected()->forActorId($source->actor_id)->whereKeyNot($source->id)
-            ->where('name', $data->machine)->option()->getOrThrow(MachineRefused::unknown());
+        $connectedFilters = MachineFilters::forUser($source->actorId)->connected();
+        $othersFilters = $connectedFilters->except($source->id)->named($data->machine)->withRoom();
+        $other = $this->machines->findFirst($othersFilters);
+        $destination = $other->getOrThrow(MachineStartRefused::unknown());
 
-        $destination->checkStart($source->actor_id);
+        $this->check->check($destination, $source->actorId);
 
         $agent = $this->agents->findFirst(AgentFilters::forActors($chat->agent_actor_id))->get();
         $provider = $this->providers->of($machineAgent->startData()->driver);

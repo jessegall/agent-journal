@@ -73,7 +73,7 @@ final class TunlerSignInTest extends EngineTestCase
     {
         Http::fake([self::VERSION => Http::failedConnection()]);
 
-        $this->assertSame(['server' => 'Not reached'], $this->refusalOf([]));
+        $this->assertSame(['server' => __('journal-links.tunler.refused.not_reached')], $this->refusalOf([]));
     }
 
     /**
@@ -84,12 +84,12 @@ final class TunlerSignInTest extends EngineTestCase
      * @param  string  $words
      */
     #[TestWith([[], 409, '', 'username', 'Taken'])]
-    #[TestWith([[], 500, '', 'server', 'Not reached'])]
+    #[TestWith([[], 500, '', 'server', "Couldn't connect"])]
     #[TestWith([[], 403, '', 'username', 'Not allowed here'])]
     #[TestWith([[], 429, '', 'password', 'Try again in 4 min'])]
     #[TestWith([[], 400, '', 'password', 'At least 8 characters'])]
     #[TestWith([[], 401, '', 'password', 'Taken, or wrong password'])]
-    #[TestWith([[], 401, 'master_password_required', 'master_password', 'Needed'])]
+    #[TestWith([[], 401, 'master_password_required', 'master_password', 'Required'])]
     #[TestWith([['master_password' => 'a-guess'], 401, '', 'master_password', 'Wrong'])]
     #[TestWith([['master_password' => 'a-guess'], 429, '', 'master_password', 'Try again in 4 min'])]
     public function test_each_refusal_stands_at_its_field_and_nothing_is_sent_again(

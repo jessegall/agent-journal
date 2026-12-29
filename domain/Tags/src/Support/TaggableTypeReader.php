@@ -9,10 +9,12 @@ use App\Engine\Domains\RootModel;
 use App\Engine\Options\Option;
 use Domain\Tags\Attributes\TakesTags;
 use Domain\Tags\Dto\TaggableType;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Reads which sorts of record take tags, from the models of the enabled domains.
  */
+#[Scoped]
 final readonly class TaggableTypeReader
 {
     public function __construct(private Journal $journal) {}

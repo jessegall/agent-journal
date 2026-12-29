@@ -7,15 +7,15 @@ namespace Domain\Terminals\Models;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
+use Domain\Machines\Contracts\MachineContract;
 use Domain\Terminals\Data\MachineMoveData;
 use Domain\Terminals\Data\MachinePreparationData;
 use Domain\Terminals\Data\TerminalAgentStartData;
 use Domain\Terminals\Dto\MachineAgentWork;
 use Domain\Terminals\Enums\MachineAgentState;
 use Domain\Terminals\Events\MachineRunChanged;
-use Domain\Terminals\Exceptions\MachineRefused;
+use Domain\Terminals\Exceptions\MachineStartRefused;
 use Domain\Terminals\Resources\MachineAgentResource;
-use Domain\Terminals\Resources\MachineResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -47,6 +47,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> onMachine(string $machineId)
+ * @method static \App\Engine\Domains\ModelQuery<static> onMachines(list<string> $machineIds)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> usingRoom()
  *
@@ -99,7 +100,7 @@ final class MachineAgent extends RootModel
     /**
      * Reserves a machine run before a copy of the project is ready for it.
      */
-    public static function create(MachineResource $machine, TerminalChat $chat, MachineAgentWork $work): self
+    public static function create(MachineContract $machine, TerminalChat $chat, MachineAgentWork $work): self
     {
         $agent = new self();
 
@@ -181,7 +182,7 @@ final class MachineAgent extends RootModel
     public function requestMove(MachineMoveData $move): void
     {
         if ($this->ended_at->isDefined() || $this->move->isDefined() || $this->state->is(MachineAgentState::Stopping)) {
-            throw MachineRefused::cannotMove();
+            throw MachineStartRefused::cannotMove();
         }
 
         $this->move = $move->startingFrom($this->state);
@@ -386,6 +387,18 @@ final class MachineAgent extends RootModel
     protected function onMachine(Builder $query, string $machineId): void
     {
         $query->where('machine_id', $machineId);
+    }
+
+    /**
+     * Limits results to the reservations on any of the machines.
+     *
+     * @param  Builder<static>  $query
+     * @param  list<string>  $machineIds
+     */
+    #[Scope]
+    protected function onMachines(Builder $query, array $machineIds): void
+    {
+        $query->whereIn('machine_id', $machineIds);
     }
 
     /**

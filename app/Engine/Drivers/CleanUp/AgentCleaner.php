@@ -12,11 +12,13 @@ use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Contracts\DriverRegistry;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Models\DriverRun;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Has the driver of an agent clean up after it, with the copy of the project that agent works in. An agent whose driver
  * never ran leaves only that copy.
  */
+#[Scoped]
 final readonly class AgentCleaner
 {
     public function __construct(private DriverRegistry $drivers, private Journal $journal) {}

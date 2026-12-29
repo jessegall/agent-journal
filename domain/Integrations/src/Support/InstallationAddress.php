@@ -7,11 +7,13 @@ namespace Domain\Integrations\Support;
 use App\Engine\Options\Option;
 use Domain\Integrations\Exceptions\InstallationAddressRefused;
 use Illuminate\Container\Attributes\Config;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The address users reach the journal at, as its owner set it, for a link that leaves the journal, such as a
  * sign-in handoff opened on another machine.
  */
+#[Scoped]
 final readonly class InstallationAddress
 {
     public function __construct(

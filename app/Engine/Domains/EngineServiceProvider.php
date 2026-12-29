@@ -20,7 +20,6 @@ use App\Engine\Bus\MessageCollector;
 use App\Engine\Bus\Middleware\BindAuthenticatedActorMiddleware;
 use App\Engine\Bus\Middleware\RefuseByStackMiddleware;
 use App\Engine\Bus\Middleware\ResolveBindingsMiddleware;
-use App\Engine\Bus\Middleware\StageDataMiddleware;
 use App\Engine\Bus\Middleware\ValidateDataMiddleware;
 use App\Engine\Bus\RefusableCommandRegistry;
 use App\Engine\Data\Validation\DataValidator;
@@ -35,6 +34,7 @@ use App\Engine\Drivers\Contracts\HookLog;
 use App\Engine\Drivers\DisposableAgents\DisposableAttemptLog;
 use App\Engine\Drivers\DisposableAgents\DisposableUsageRecorder;
 use App\Engine\Drivers\Events\AgentContainerStopped;
+use App\Engine\Extensions\ExtensionList;
 use App\Engine\Http\Contracts\DnsHostResolver;
 use App\Engine\Instructions\UpdatedInstructionSender;
 use App\Engine\Machine\Events\ResourcesApplied;
@@ -138,7 +138,6 @@ final class EngineServiceProvider extends ServiceProvider
         BindAuthenticatedActorMiddleware::class,
         RefuseByStackMiddleware::class,
         ValidateDataMiddleware::class,
-        StageDataMiddleware::class,
         ResolveBindingsMiddleware::class,
     ];
 
@@ -159,6 +158,7 @@ final class EngineServiceProvider extends ServiceProvider
         'RequestLog/migrations',
         'SystemLog/migrations',
         'DomainSwitches/migrations',
+        'Extensions/migrations',
         'Health/migrations',
         'Records/migrations',
         'Sessions/migrations',
@@ -199,6 +199,7 @@ final class EngineServiceProvider extends ServiceProvider
     #[Override]
     public function register(): void
     {
+        $this->registerExtensions();
         $this->registerDomains();
         $this->registerReflection();
         $this->registerTexts();
@@ -429,6 +430,7 @@ final class EngineServiceProvider extends ServiceProvider
         $schedule->call(GoneRecordCleaner::class)->daily()->name('delete-what-names-gone-records');
         $schedule->call(HookReceiptLog::class.'@deleteOld')->hourly()->name('delete-old-hook-receipts');
         $schedule->call(HookEventLog::class.'@deleteOld')->daily()->name('delete-old-hook-events');
+        $schedule->call(HookEventLog::class.'@reopenDue')->everyMinute()->name('retry-set-aside-hooks');
         $schedule->call(HookHourLog::class.'@deleteOld')->daily()->name('delete-old-hook-hours');
         $schedule->call(UsageReceiptLog::class.'@deleteOld')->daily()->name('delete-old-usage-receipts');
         $schedule->call(DisposableAttemptLog::class.'@deleteOld')->daily()->name('delete-old-disposable-attempts');
@@ -521,8 +523,18 @@ final class EngineServiceProvider extends ServiceProvider
     }
 
     /**
-     * Binds the registry of enabled domains, the journal that answers what they hold, the registry of their states, the hook log their runs write to and
-     * the session starts a request prepared.
+     * Makes the classes and the settings of the extensions that are on known, before the domains are read.
+     */
+    private function registerExtensions(): void
+    {
+        $loader = $this->app->make(Filesystem::class)->getRequire(base_path('vendor/autoload.php'));
+
+        $this->app->make(ExtensionList::class)->register($loader, $this->app->make('config'));
+    }
+
+    /**
+     * Binds the registry of enabled domains, the journal that answers what they hold, the registry of their states, the
+     * hook log their runs write to and the session starts a request prepared.
      */
     private function registerDomains(): void
     {
@@ -535,7 +547,7 @@ final class EngineServiceProvider extends ServiceProvider
         $this->app->when(DomainRegistry::class)->needs('$classes')->giveConfig('journal.domains', []);
         $this->app->when(DomainRegistry::class)->needs('$coreFolder')->give(base_path('domain/Core'));
 
-        $this->app->bind(HookLog::class, Sessions\DriverRunStore::class);
+        $this->app->bind(HookLog::class, Sessions\RunHookLog::class);
         $this->app->bind(States\Contracts\ToolCallerReader::class, Sessions\ToolCallerReader::class);
 
         $this->app->scoped(PreparedStartRegistry::class);

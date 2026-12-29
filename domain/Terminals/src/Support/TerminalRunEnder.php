@@ -16,11 +16,13 @@ use Domain\Core\Agents\Contracts\AssignmentReader;
 use Domain\Terminals\Commands\RecordFailedRestart\RecordFailedRestartCommand;
 use Domain\Terminals\Enums\UpdateFailure;
 use Domain\Terminals\Models\TerminalChat;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Ends the run of a chat in a terminal, and says why its agent could not go on: to the parent that waits for its work, or
  * else in the chat.
  */
+#[Scoped]
 final readonly class TerminalRunEnder
 {
     public function __construct(

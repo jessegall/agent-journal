@@ -55,6 +55,7 @@ final class NetworkAddressScriptTest extends EngineTestCase
             SH);
 
         File::ensureDirectoryExists($this->network);
+        File::ensureDirectoryExists($this->docker->home.'/.update/requests');
         File::put($this->docker->home.'/others', '');
     }
 
@@ -210,7 +211,7 @@ final class NetworkAddressScriptTest extends EngineTestCase
      */
     private function switchTo(string $word): void
     {
-        File::put($this->network.'/switch', $word.PHP_EOL);
+        File::put($this->docker->home.'/.update/requests/network-switch', $word.PHP_EOL);
     }
 
     /**

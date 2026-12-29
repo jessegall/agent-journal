@@ -1,5 +1,6 @@
-import { PageActionData, SettingGroupData, SectionLinkGroupData, PageComponentData, SettingSearchSectionData, PagePanelData, BreadcrumbData, TerminalMenuItemData, MenuNoticeData, TerminalProcessWorkData } from '../core';
+import { PageActionData, TerminalMenuItemData, MenuNoticeData, TerminalProcessWorkData } from '../core';
 import { BundleSource, TransferChangeData, TransferDirection, TransferStep } from '../projects';
+import { MachineStatus, MachineRoomData } from '../machines';
 export type AgentLoginData = {
 readonly refusal: string,
 readonly token: string | null,
@@ -19,9 +20,6 @@ readonly chatId: string,
 readonly lastRunId: string,
 readonly version: number,
 };
-export type ChangeMachineLimitData = {
-readonly agentsAtOnce: number,
-};
 export type ClientCommitData = {
 readonly commit: string | null,
 readonly digest: string | null,
@@ -29,14 +27,6 @@ readonly digest: string | null,
 export type ComposeProject = {
 readonly branch: string,
 readonly name: string,
-};
-export type ConnectLineData = {
-readonly command: string | null,
-readonly notice: string | null,
-};
-export type ConnectMachineData = {
-readonly name: string,
-readonly keyDigest: string,
 };
 export type ContinuationProofData = {
 readonly secretDigest: string,
@@ -142,14 +132,13 @@ readonly parent: undefined | null,
 readonly commit: string | null,
 };
 export type MachineDestination = {
-readonly machine: MachineResource,
+readonly machine: undefined,
 readonly project: undefined,
 readonly copy: MachineCopyStart,
 readonly ownerId: string,
 };
-export type MachineListFilter = 'all' | 'online';
 export type MachineMove = {
-readonly machine: MachineResource,
+readonly machine: undefined,
 readonly provider: string,
 readonly place: FromSnapshot,
 };
@@ -215,65 +204,10 @@ readonly workerUpdate: MachineWorkerUpdateData | null,
 readonly snapshotRuns: string[],
 readonly settings: string | null,
 };
-export type MachineResource = {
-readonly id: string,
-readonly actorId: string,
-readonly name: string | null,
-readonly createdAt: string,
-readonly updatedAt: string,
-readonly drivers: string[],
-readonly isOnline: boolean,
-readonly status: MachineStatus,
-readonly room: MachineRoomData,
-};
-export type MachineRoomData = {
-readonly agents: number,
-readonly agentsAtOnce: number,
-readonly freeMemoryMegabytes: number,
-readonly waitingProcesses: number,
-};
-export type MachineRowData = {
-readonly id: string,
-readonly name: string,
-readonly status: string,
-readonly remove: PageActionData,
-readonly room: MachineRoomData,
-readonly roomLine: string,
-readonly changeLimit: PageActionData | null,
-};
 export type MachineRunNotice = object;
-export type MachineSite = {
-readonly origin: string,
-readonly fallback: string | null,
-readonly pin: string | null,
-readonly page: string | null,
-};
-export type MachineStatus = 'online' | 'offline' | 'duplicate';
 export type MachineWorkerUpdateData = {
 readonly digest: string,
 readonly script: string | null,
-};
-export type MachinesPage = {
-machines: MachineRowData[],
-line: ConnectLineData | null,
-connectMachine: PageActionData,
-title: string,
-section: SettingGroupData,
-sectionGroups: SectionLinkGroupData[],
-sectionComponent: PageComponentData | null,
-sectionBlockComponent: PageComponentData | null,
-sectionFooterComponent: PageComponentData | null,
-changedLabel: string,
-savingLabel: string,
-savedLabel: string,
-searchLabel: string,
-clearSearchLabel: string,
-openSectionLabel: string,
-searchSections?: SettingSearchSectionData[],
-emptyText: string,
-panel: PagePanelData,
-breadcrumbs: BreadcrumbData[],
-hasTopBar: boolean,
 };
 export type MoveMachineAgentData = {
 readonly machine: string,
@@ -409,12 +343,6 @@ readonly line: string | null,
 };
 export const allowTerminalChatContinuationLimits = {
     "continueCode": 16
-}
-export const changeMachineLimitLimits = {
-    "agentsAtOnce": 100
-}
-export const connectMachineLimits = {
-    "name": 60
 }
 export const createTerminalChatLimits = {
     "startCode": 64,

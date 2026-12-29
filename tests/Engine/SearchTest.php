@@ -33,11 +33,15 @@ use Domain\Tasks\Models\Task;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\Attributes\WritesRecords;
+use Tests\Support\CountsRowsRead;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(Search::class)]
 final class SearchTest extends EngineTestCase
 {
+    use CountsRowsRead;
+
     public function test_task_search_has_trigram_indexes_for_its_text_and_logs(): void
     {
         $tasks = array_column(Schema::getIndexes('tasks'), 'type', 'name');
@@ -180,5 +184,50 @@ final class SearchTest extends EngineTestCase
 
         $this->assertStringContainsString('messages_body_words_index', $planOf($messages));
         $this->assertStringContainsString('task_logs_text_words_index', $planOf($tasks));
+    }
+
+    #[WritesRecords('more tasks and chats than the test has time to make')]
+    public function test_words_in_tasks_and_chats_are_found_without_reading_the_ones_that_do_not_hold_them(): void
+    {
+        $actorId = $this->actor()->actorId();
+        $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Quartz', brief: '')));
+        $this->dispatch(new CreateInboxCommand(CreateInboxData::new('Quartz'), [$actorId]));
+
+        $this->addCopies('tasks', ['title' => 'Plain', 'number' => true]);
+        $this->addCopies('inboxes', ['label' => 'Plain', 'number' => true]);
+
+        $tasks = Task::query()->holdingWordsIn(['title', 'brief', 'outcome', 'logs.text'], 'quartz')->toBase();
+        $chats = Inbox::query()->holdingWordsIn(['label', 'messages.body', 'uploads.name'], 'quartz')->toBase();
+
+        // The one that holds the words, found in an index and then fetched by its id.
+        $this->assertLessThanOrEqual(2, $this->rowsReadBy($tasks->toSql(), $tasks->getBindings()));
+        $this->assertLessThanOrEqual(2, $this->rowsReadBy($chats->toSql(), $chats->getBindings()));
+    }
+
+    /**
+     * Adds five thousand copies of the only row of the table, with the column set to the word and numbers of their own.
+     *
+     * @param  array<string, mixed>  $changes
+     */
+    private function addCopies(string $table, array $changes): void
+    {
+        $text = array_key_first($changes);
+
+        DB::statement(<<<SQL
+            insert into {$table}
+            select copy.* from {$table}, generate_series(1, 5000) as n,
+                jsonb_populate_record({$table}, jsonb_build_object(
+                    'id', lpad(n::text, 26, '0'), '{$text}', '{$changes[$text]}', 'number', 100 + n
+                )) as copy
+            SQL);
+        // New entries of an index of words wait in a list until the database cleans up, which a test never does.
+        DB::select(<<<'SQL'
+            select gin_clean_pending_list(pg_index.indexrelid)
+            from pg_index
+            join pg_class on pg_class.oid = pg_index.indexrelid
+            join pg_am on pg_am.oid = pg_class.relam
+            where pg_index.indrelid = ?::regclass and pg_am.amname = 'gin'
+            SQL, [$table]);
+        DB::statement("analyze {$table}");
     }
 }

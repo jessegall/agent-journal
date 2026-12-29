@@ -11,17 +11,20 @@ use App\Engine\Domains\JournalClass;
 use App\Engine\Instructions\Attributes\PlaceholderKey;
 use App\Engine\Instructions\Contracts\InstructionPlaceholder;
 use App\Engine\Instructions\Contracts\InstructionSource;
+use App\Engine\Instructions\Contracts\ShippedTextSource;
 use App\Engine\Instructions\Dto\Instruction;
 use App\Engine\Instructions\Enums\InstructionSection;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Closure;
 use Override;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Puts an actor's instructions together into one text: every source's pieces the filters leave, sorted by part and key,
  * each under a line that names it, with the placeholders filled.
  */
+#[Scoped]
 final readonly class InstructionComposer implements Contracts\InstructionComposer
 {
     public function __construct(
@@ -145,7 +148,39 @@ final readonly class InstructionComposer implements Contracts\InstructionCompose
             ->implementing(InstructionSource::class)
             ->gather(static fn (InstructionSource $source): array => $source->instructionsFor($actor));
 
-        return [...$shipped, ...$written];
+        return [...$this->withChangedTexts($shipped), ...$written];
+    }
+
+    /**
+     * The shipped pieces, each with the text a user wrote over it where one did.
+     *
+     * @param  list<Instruction>  $pieces
+     * @return list<Instruction>
+     */
+    private function withChangedTexts(array $pieces): array
+    {
+        $texts = $this->changedTexts();
+
+        return array_map(
+            static fn (Instruction $piece): Instruction => $piece->withText($texts[$piece->key] ?? $piece->text),
+            $pieces,
+        );
+    }
+
+    /**
+     * The text of each changed piece, by its key, from every source.
+     *
+     * @return array<string, string>
+     */
+    private function changedTexts(): array
+    {
+        $texts = [];
+
+        foreach ($this->journal->extensions()->implementing(ShippedTextSource::class)->make() as $source) {
+            $texts = [...$texts, ...$source->changedTexts()];
+        }
+
+        return $texts;
     }
 
     /**

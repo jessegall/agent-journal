@@ -271,6 +271,13 @@
                         "outside",
                         "unknown"
                     ]
+                },
+                "opensWhen": {
+                    "type": "string",
+                    "enum": [
+                        "all",
+                        "any"
+                    ]
                 }
             },
             "required": [
@@ -285,7 +292,8 @@
                 "projectChanges",
                 "holderRevision",
                 "holding",
-                "place"
+                "place",
+                "opensWhen"
             ]
         },
         "tasks_assign_many": {
@@ -318,6 +326,12 @@
                     ]
                 },
                 "holderActorId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "giverActorId": {
                     "type": "string",
                     "examples": [
                         "01J…"
@@ -361,19 +375,28 @@
                         "outside",
                         "unknown"
                     ]
+                },
+                "opensWhen": {
+                    "type": "string",
+                    "enum": [
+                        "all",
+                        "any"
+                    ]
                 }
             },
             "required": [
                 "id",
                 "actorId",
                 "holderActorId",
+                "giverActorId",
                 "number",
                 "status",
                 "priority",
                 "projectChanges",
                 "holderRevision",
                 "holding",
-                "place"
+                "place",
+                "opensWhen"
             ]
         },
         "tasks_delete": {
@@ -487,6 +510,12 @@
                         "01J…"
                     ]
                 },
+                "giverActorId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
                 "number": {
                     "type": "integer"
                 },
@@ -528,6 +557,13 @@
                         "outside",
                         "unknown"
                     ]
+                },
+                "opensWhen": {
+                    "type": "string",
+                    "enum": [
+                        "all",
+                        "any"
+                    ]
                 }
             },
             "required": [
@@ -535,6 +571,7 @@
                 "actorId",
                 "holderActorId",
                 "projectId",
+                "giverActorId",
                 "number",
                 "title",
                 "status",
@@ -542,7 +579,8 @@
                 "projectChanges",
                 "holderRevision",
                 "holding",
-                "place"
+                "place",
+                "opensWhen"
             ]
         },
         "tasks_update": {
@@ -561,6 +599,12 @@
                     ]
                 },
                 "holderActorId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "giverActorId": {
                     "type": "string",
                     "examples": [
                         "01J…"
@@ -604,19 +648,28 @@
                         "outside",
                         "unknown"
                     ]
+                },
+                "opensWhen": {
+                    "type": "string",
+                    "enum": [
+                        "all",
+                        "any"
+                    ]
                 }
             },
             "required": [
                 "id",
                 "actorId",
                 "holderActorId",
+                "giverActorId",
                 "number",
                 "status",
                 "priority",
                 "projectChanges",
                 "holderRevision",
                 "holding",
-                "place"
+                "place",
+                "opensWhen"
             ]
         }
     }

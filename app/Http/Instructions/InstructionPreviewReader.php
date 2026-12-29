@@ -69,10 +69,10 @@ final readonly class InstructionPreviewReader implements Contracts\InstructionPr
     private function previewOf(string $agentId, array $actorIds): InstructionPreviewData
     {
         $agent = $this->actors->actorOf($agentId);
-        $names = $this->names->namesOf($actorIds);
+        $names = $this->names->namesOrGone([$agentId, ...$actorIds]);
         $pieces = $this->composer->readingOrderFor($agent);
 
-        $access = __('core.instructions.preview.access', ['name' => $names[$agentId] ?? $agentId]);
+        $access = __('core.instructions.preview.access', ['name' => $names[$agentId]]);
         $agents = self::choicesOf($actorIds, $names);
         $tooLongNote = $this->tooLongNoteOf($agent, $pieces);
 
@@ -95,7 +95,7 @@ final readonly class InstructionPreviewReader implements Contracts\InstructionPr
         foreach ($actorIds as $actorId) {
             $choices[] = CreationOptionData::from([
                 'value' => $actorId,
-                'label' => $names[$actorId] ?? $actorId,
+                'label' => $names[$actorId],
             ]);
         }
 

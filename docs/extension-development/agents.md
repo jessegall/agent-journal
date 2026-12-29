@@ -581,15 +581,40 @@ final class BoxLabelsRootState extends ActorState implements ToolRuleSource
 | `ToolRuleData::denyJournalTools(['…'], '…')` | refuses these tools of the journal, with the reason |
 | `ToolRuleData::deny(ToolConditionData::ofTypes(ToolType::Write), '…')` | refuses every tool of that type |
 | `ToolRuleData::allow($condition)` | allows them, whatever the states below say |
-| `ToolRuleData::leaveToStates($condition)` | calls your `ToolRequested` method for these tools, as you have to see the call |
+| `ToolRuleData::refusedCommands($patterns)` | refuses a written command in a shell tool or `processes_start` |
 
 - **The rules hold until a public property of your state changes.** Do they read something else, such as a setting or a
   table? Name the event that changes it: `#[StaleAfter(BoxLabelUpdated::class)]` on the class.
-- **Never write a `ToolRequested` method without rules.** Every tool of every agent then waits until the journal asked
-  your state, also when your state has nothing to say. With `ToolRuleData::leaveToStates()` only the tools you name wait.
+- **Give a `ToolRequested` method a `ToolRuleSource`.** The Journal refuses to register a state that handles tool
+  requests without declaring whether it gives rules. Rust applies the rules before the tool runs.
 - **Only following along, such as counting tools?** Use `ToolFinished`. Does your state have a `ToolRequested` method, but
   nothing to say about the next tool? Then add `implements ToolRuleSource` and the trait `HasNoToolRules`. Neither makes
   the agent wait.
+
+### Refuse a written command
+
+Use `new RefusedCommandData('git', ['push', '*', 'main'], $reason)` to refuse that sequence of operands. `*` matches one
+operand. Rust skips options and the values of known options.
+
+**What a rule sees:**
+
+- each part of the line, in a pipe, after `&&`, in a subshell or a substitution, in a shell tool and in `processes_start`;
+- commands passed through `env`, `command`, `sudo`, `nice` or `xargs`;
+- the line given to `sh`, `bash`, `dash` or `zsh` with `-c`, also as `-lc` or `-ec`, up to three shells deep. When such a
+  line cannot be read, as it is a variable, a substitution, broken or deeper, every card with a rule refuses it and asks
+  for the command written out.
+
+**A push** is read as Git reads it, for a pattern of program `git` with the words `['push', $remote, $branch]`: the
+target of each refspec, with or without `+`, `refs/heads/` or `*`, several at once, `--delete`, `--all` and `--mirror`.
+A push that does not name its branch, such as `git push` or `git push origin HEAD`, is refused with a line that asks for
+the name.
+
+**What a rule does not see:** aliases of the shell or of Git, settings such as `push.default` or `remote.*.push`, what a
+script or another program runs, a line built by `eval` or given to a shell through a pipe or a here-document.
+
+For `gh api`, set `option: new Some('--method')`, `optionValue: new Some('POST')` and
+`operandContains: new Some('/releases')` on a pattern with program `gh` and words `['api']`. Use `--field`, `--raw-field`
+or `--input` as the required option if the option itself makes the request a write.
 
 ### Be careful with a refusal
 

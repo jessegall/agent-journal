@@ -13,7 +13,7 @@ use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\Models\Profile;
 
 /**
- * Keeps the profiles the journal ships as they are in this version, in the name of its first owner.
+ * Keeps the profiles the journal ships as this version has them, but for what a user changed, in the name of its first owner.
  */
 final readonly class ShippedProfileWriter
 {
@@ -32,7 +32,7 @@ final readonly class ShippedProfileWriter
     {
         $shipped = $this->shipped->all();
         $changed = array_filter($shipped, self::isChanged(...), ARRAY_FILTER_USE_BOTH);
-        $stale = Profile::query()->shippedOutside(array_keys($shipped))->textsOf('id');
+        $stale = Profile::query()->unchanged()->shippedOutside(array_keys($shipped))->textsOf('id');
 
         if ($changed === [] && $stale === []) {
             return;
@@ -65,8 +65,8 @@ final readonly class ShippedProfileWriter
      */
     private static function isChanged(CreateProfileData $shipped, string $key): bool
     {
-        return Profile::query()->shippedAs($key)->option()
-            ->map(static fn (Profile $profile): bool => $profile->differsFromShipped($shipped))
+        return Profile::query()->withRemoved()->shippedAs($key)->option()
+            ->map(static fn (Profile $profile): bool => $profile->isBehindShipped(Profile::versionOf($key, $shipped)))
             ->getOrElse(true);
     }
 }

@@ -15,6 +15,11 @@ final readonly class TaskHold
     /**
      * @param  string  $reason
      * @param  Option<string>  $nextStep
+     * @param  Option<string>  $waitLine  the few words a task's page says, such as Waits for plan 3
      */
-    public function __construct(public string $reason, public Option $nextStep = new None()) {}
+    public function __construct(
+        public string $reason,
+        public Option $nextStep = new None(),
+        public Option $waitLine = new None(),
+    ) {}
 }

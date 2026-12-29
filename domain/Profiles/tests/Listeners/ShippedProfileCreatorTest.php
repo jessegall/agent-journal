@@ -5,12 +5,13 @@ declare(strict_types=1);
 namespace Domain\Profiles\Tests\Listeners;
 
 use App\Engine\Actors\Commands\CreateFirstUser\CreateFirstUserCommand;
+use App\Engine\Domains\Exceptions\ShippedRefused;
+use App\Engine\Domains\ShippedText;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Events\UserCreated;
 use Domain\Profiles\Commands\UpdateProfile\UpdateProfileCommand;
 use Domain\Profiles\Contracts\ProfilesApi;
 use Domain\Profiles\Data\UpdateProfileData;
-use Domain\Profiles\Exceptions\ProfileRefused;
 use Domain\Profiles\Jobs\WriteShippedProfiles;
 use Domain\Profiles\Listeners\ShippedProfileCreator;
 use Domain\Profiles\Models\Profile;
@@ -22,6 +23,17 @@ use Tests\Support\EngineTestCase;
 #[TestSubject(ShippedProfileCreator::class)]
 final class ShippedProfileCreatorTest extends EngineTestCase
 {
+    private const array SHIPPED = [
+        'Builder',
+        Profile::DEFAULT_NAME,
+        'Debugger',
+        'Functional designer',
+        'Quick helper',
+        'Researcher',
+        'Reviewer',
+        'UI designer',
+    ];
+
     public function test_the_first_user_gets_the_shipped_profiles_once(): void
     {
         $this->dispatch(new CreateFirstUserCommand('Ada', 'Lovelace', 'ada@example.com', 'secret-words'));
@@ -30,23 +42,23 @@ final class ShippedProfileCreatorTest extends EngineTestCase
 
         $names = $this->domain(ProfilesApi::class)->findMany(ProfileFilters::all()->limit(20))->pluck('name')->all();
 
-        $this->assertSame([Profile::DEFAULT_NAME, 'Researcher', 'Reviewer'], $names);
+        $this->assertEqualsCanonicalizing(self::SHIPPED, $names);
     }
 
-    public function test_the_shipped_profiles_run_the_strong_and_the_everyday_model_of_the_first_driver(): void
+    public function test_each_shipped_profile_has_a_line_and_the_model_of_its_strength_on_every_driver(): void
     {
         $this->dispatch(new CreateFirstUserCommand('Ada', 'Lovelace', 'ada@example.com', 'secret-words'));
 
-        $provider = $this->app->make(AccountProviderRegistry::class)->all()[0];
+        $profiles = Profile::query()->get()->keyBy('name');
 
-        $models = $this->domain(ProfilesApi::class)
-            ->findMany(ProfileFilters::all()->limit(20))
-            ->pluck('model', 'name')
-            ->all();
-
-        $this->assertSame($provider->models()->strong()->key(), $models[Profile::DEFAULT_NAME]);
-        $this->assertSame($provider->models()->strong()->key(), $models['Reviewer']);
-        $this->assertSame($provider->models()->everyday()->key(), $models['Researcher']);
+        $this->assertSame(['opus', 'xhigh'], [$profiles['Reviewer']->model, $profiles['Reviewer']->effort]);
+        $this->assertSame('haiku', $profiles['Quick helper']->model);
+        $this->assertSame('codex', $profiles['Functional designer']->driver->key());
+        $this->assertSame(
+            [['opus', 'xhigh'], ['gpt-6.2-sol', 'xhigh']],
+            array_map(static fn ($choice): array => [$choice->model, $choice->effort], $profiles['UI designer']->choices),
+        );
+        $this->assertTrue($profiles->every(static fn (Profile $profile): bool => $profile->description->isDefined()));
     }
 
     public function test_only_the_main_agent_starts_children(): void
@@ -65,13 +77,17 @@ final class ShippedProfileCreatorTest extends EngineTestCase
     public function test_an_install_brings_a_changed_shipped_profile_back_to_how_it_ships(): void
     {
         $this->dispatch(new CreateFirstUserCommand('Ada', 'Lovelace', 'ada@example.com', 'secret-words'));
-        Profile::query()->where('shipped_key', 'reviewer')->update(['brief' => 'An old brief.']);
+        $old = Profile::query()->where('shipped_key', 'reviewer')->sole();
+        $old->forceFill([
+            'brief' => 'An old brief.',
+            'shipped_digests' => [...$old->shipped_digests, 'brief' => ShippedText::digestOf('An old brief.')],
+        ])->save();
 
         $this->writeShipped();
 
         $brief = Profile::query()->where('shipped_key', 'reviewer')->value('brief');
 
-        $this->assertSame(__('profiles.listeners.shipped_creator.shipped.brief.review_the_change'), $brief);
+        $this->assertSame(__('profiles.listeners.shipped_creator.shipped.reviewer.brief'), $brief);
     }
 
     #[WritesRecords('a profile an earlier version shipped')]
@@ -79,7 +95,11 @@ final class ShippedProfileCreatorTest extends EngineTestCase
     {
         $this->dispatch(new CreateFirstUserCommand('Ada', 'Lovelace', 'ada@example.com', 'secret-words'));
         $old = Profile::query()->where('shipped_key', 'researcher')->sole();
-        $old->forceFill(['shipped_key' => 'old-helper', 'name' => 'Old helper'])->save();
+        $old->forceFill([
+            'shipped_key' => 'old-helper',
+            'name' => 'Old helper',
+            'shipped_digests' => [...$old->shipped_digests, 'name' => ShippedText::digestOf('Old helper')],
+        ])->save();
         $own = Profile::query()->where('shipped_key', 'reviewer')->sole()->replicate(['number']);
         $own->forceFill(['shipped_key' => null, 'name' => 'My reviewer', 'brief' => 'Mine.'])->save();
 
@@ -87,21 +107,30 @@ final class ShippedProfileCreatorTest extends EngineTestCase
 
         $names = Profile::query()->orderBy('name')->pluck('name')->all();
 
-        $this->assertSame([Profile::DEFAULT_NAME, 'My reviewer', 'Researcher', 'Reviewer'], $names);
+        $this->assertContains('My reviewer', $names);
+        $this->assertNotContains('Old helper', $names);
+        $this->assertCount(9, $names);
     }
 
-    public function test_a_shipped_profile_cannot_be_changed_or_deleted(): void
+    public function test_a_brief_a_user_changed_stays_after_an_update(): void
     {
         $ada = $this->dispatch(new CreateFirstUserCommand('Ada', 'Lovelace', 'ada@example.com', 'secret-words'));
+        $this->current()->actAs($ada);
         $reviewer = Profile::query()->where('shipped_key', 'reviewer')->sole();
 
+        $this->dispatch(new UpdateProfileCommand($reviewer->id, UpdateProfileData::new(brief: 'Mine.')));
+        $this->writeShipped();
+
+        $this->assertSame('Mine.', Profile::query()->where('shipped_key', 'reviewer')->sole()->brief);
+    }
+
+    public function test_the_coordinator_is_not_deleted(): void
+    {
+        $ada = $this->dispatch(new CreateFirstUserCommand('Ada', 'Lovelace', 'ada@example.com', 'secret-words'));
         $this->current()->actAs($ada);
+        $coordinator = Profile::query()->where('shipped_key', Profile::DEFAULT_KEY)->sole();
 
-        $rename = new UpdateProfileCommand($reviewer->id, UpdateProfileData::new(name: 'My reviewer'));
-
-        $this->assertThrows(fn () => $this->dispatch($rename), ProfileRefused::class);
-        $this->assertThrows(fn () => $reviewer->delete(), ProfileRefused::class);
-        $this->assertSame('Reviewer', $reviewer->fresh()?->name);
+        $this->assertThrows(fn () => $coordinator->delete(), ShippedRefused::class);
     }
 
     /**

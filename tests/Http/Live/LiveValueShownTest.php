@@ -33,7 +33,7 @@ final class LiveValueShownTest extends EngineTestCase
         ChatShowPage::class => [
             'messageExtensions' => ['CommentEvent'],
             'pins' => ['ChatPinEvent', 'MessageContentEvent'],
-            // An agent that is deleted is rare, where the run of each agent was heard before.
+            // An agent that is deleted is rare, where each run of an agent is a signal too.
             'layout' => ['InboxEvent', 'DockWaitEvent', 'ChatPreferenceEvent', 'AgentDeletionEvent'],
             'cardBadges' => [
                 'StartedAgentAddedEvent',
@@ -52,7 +52,6 @@ final class LiveValueShownTest extends EngineTestCase
                 'MessageLineEvent',
             ],
             'missedReplies' => ['MessageLineEvent'],
-            'agentMessageStates' => ['MessageBoxEvent'],
             // An agent that is gone has no state to send.
             'dock' => ['DockItemEvent'],
             'agentMenu' => ['InboxEvent'],

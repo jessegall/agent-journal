@@ -6,10 +6,12 @@ namespace App\Engine\Drivers;
 
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Drivers\Contracts\WebAccess;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Reads whether an actor's agent starts with the tools of its driver that open web pages, however that driver is started.
  */
+#[Scoped]
 final readonly class WebAccessReader
 {
     public function __construct(private Journal $journal) {}

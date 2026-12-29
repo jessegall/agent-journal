@@ -11,6 +11,7 @@ use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Min;
 use Spatie\LaravelData\Attributes\Validation\Regex;
+use Domain\Machines\Data\ChangeMachineLimitData;
 
 /**
  * Driver names and available resources read by the machine itself.

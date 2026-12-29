@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Support\GithubApi;
 
+use App\Engine\Git\RepositoryAddress;
 use Domain\Integrations\Dto\GraphqlReach;
-use Domain\Integrations\Dto\RepositoryAddress;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\Support\GithubApi\GraphqlReader;
 use Domain\Integrations\Support\GithubApi\GraphqlTypeRegistry;

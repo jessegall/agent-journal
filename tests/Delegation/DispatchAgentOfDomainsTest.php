@@ -4,12 +4,20 @@ declare(strict_types=1);
 
 namespace Tests\Delegation;
 
+use App\Drivers\Claude\ClaudeAccountProvider;
 use App\Drivers\Codex\CodexAccountProvider;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
+use App\Engine\Drivers\Enums\ToolType;
+use App\Engine\Drivers\HookCall;
+use App\Engine\Drivers\HookResponse;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\CurrentRun;
+use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\States\Enums\HookType;
+use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -25,20 +33,29 @@ use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
 use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\Data\ProfileAccessData;
 use Domain\Profiles\Resources\ProfileResource;
+use Domain\Projects\Enums\CheckoutRole;
 use Domain\Projects\Enums\WorkspaceMode;
 use Domain\Projects\Exceptions\ProjectRefused;
+use Domain\Projects\Jobs\InspectFolder;
+use Domain\Projects\Jobs\InspectStorage;
+use Domain\Projects\Jobs\PrepareProjectCheckout;
+use Domain\Projects\Models\ProjectCheckout;
+use Domain\Projects\Tests\Support\SeedsStorage;
 use Domain\Tasks\Support\DispatchedTasks;
-use Domain\Terminals\Commands\ChangeMachineLimit\ChangeMachineLimitCommand;
-use Domain\Terminals\Data\ChangeMachineLimitData;
-use Domain\Terminals\Exceptions\MachineRefused;
+use Domain\Machines\Commands\ChangeMachineLimit\ChangeMachineLimitCommand;
+use Domain\Machines\Data\ChangeMachineLimitData;
+use Domain\Terminals\Exceptions\MachineStartRefused;
 use Domain\Terminals\Models\MachineAgent;
 use Domain\Terminals\Models\TerminalChat;
-use Domain\Terminals\Resources\MachineResource;
+use Domain\Machines\Resources\MachineResource;
 use Domain\Terminals\Tests\Concerns\DispatchesLocalAgents;
 use Domain\Terminals\Tests\Concerns\OffersMachines;
 use Domain\Toolkits\Tests\Support\SeedsToolkitImages;
+use Illuminate\Contracts\Bus\Dispatcher;
+use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
 use Override;
+use PHPUnit\Framework\Attributes\TestWith;
 use RuntimeException;
 use Spatie\LaravelData\Optional;
 use Tests\Support\Attributes\TestSubject;
@@ -52,6 +69,7 @@ final class DispatchAgentOfDomainsTest extends EngineTestCase
     use RecordsNativeChildren;
     use ResolvesMessages;
     use SeedsInbox;
+    use SeedsStorage;
     use SeedsToolkitImages;
 
     public function test_a_child_with_an_image_goes_to_a_container_which_needs_a_folder_the_journal_reaches(): void
@@ -68,6 +86,58 @@ final class DispatchAgentOfDomainsTest extends EngineTestCase
         $this->assertDatabaseCount('toolkit_image_choices', 0);
     }
 
+    #[TestWith([new ClaudeAccountProvider(), 'haiku', ['read']])]
+    #[TestWith([new ClaudeAccountProvider(), 'haiku', ['read', 'write']])]
+    #[TestWith([new CodexAccountProvider(), 'gpt-6-luna', ['read']])]
+    #[TestWith([new CodexAccountProvider(), 'gpt-6-luna', ['read', 'write']])]
+    public function test_a_child_without_a_window_in_its_own_copy_starts_one_in_a_container(
+        AccountProvider $provider,
+        string $model,
+        array $tools,
+    ): void {
+        $this->offerSharedFolder();
+
+        $parent = $this->startedParent();
+
+        $this->codexAccount('Work');
+        $this->app->make(Dispatcher::class)->dispatchSync(new InspectStorage($parent->project_id));
+
+        $image = $this->createBuiltImage('Web tools');
+        $lead = $this->dispatchedBy($parent, ['read', 'write'], $provider, $model, startsAgents: true);
+        $leadActorId = Agent::query()->findOrFail($lead->agentId)->actor_id;
+        $run = DriverRun::query()->where('actor_id', $leadActorId)->sole();
+        $start = new HookCall(HookType::SessionStarted->value, ['cwd' => '/copies/ada'], ToolType::Other);
+
+        $this->dispatch(new RecordHookCallCommand($run->id, $start, HookResponse::neutral()));
+
+        $profile = $this->dispatch(new CreateProfileCommand(CreateProfileData::new(
+            name: 'Helper',
+            driver: new CodexAccountProvider(),
+            model: 'gpt-6-luna',
+            brief: 'Help.',
+            effort: 'low',
+            access: ProfileAccessData::from(['tools' => $tools]),
+        )));
+
+        $data = DispatchAgentData::new('Bo', 'Judge the tests.', image: $image->id);
+        $command = new DispatchAgentCommand($profile->id, $data);
+
+        $receipt = $this->asActor($leadActorId, function () use ($run, $command): DispatchedAgentData {
+            $this->app->make(CurrentRun::class)->enter($run->refresh()->asResource());
+
+            return $this->dispatch($command);
+        });
+
+        $childActorId = Agent::query()->findOrFail($receipt->agentId)->actor_id;
+        $checkout = ProjectCheckout::query()->activeOf($childActorId)->sole();
+
+        $this->assertSame(TerminalChat::query()->forAgent($leadActorId)->sole()->project_id, $checkout->project_id);
+        $this->assertSame(
+            in_array('write', $tools, true) ? CheckoutRole::Ordinary : CheckoutRole::Reader,
+            $checkout->role,
+        );
+    }
+
     public function test_the_same_request_gives_the_same_receipt_after_the_settings_of_the_child_changed(): void
     {
         $parent = $this->startedParent();
@@ -75,7 +145,7 @@ final class DispatchAgentOfDomainsTest extends EngineTestCase
 
         $child = Agent::query()->findOrFail($first->agentId);
 
-        $child->model = 'gpt-6.3-astra';
+        $child->model = 'haiku';
 
         $child->save();
 
@@ -168,7 +238,7 @@ final class DispatchAgentOfDomainsTest extends EngineTestCase
 
         $this->assertThrows(
             fn () => $this->dispatchedFrom($parent, $profileId, $onAtlas('Bo')),
-            static fn (MachineRefused $refused): bool => $refused->refusal === 'machine_full',
+            static fn (MachineStartRefused $refused): bool => $refused->refusal === 'machine_full',
         );
 
         $this->assertDatabaseCount('machine_agents', 1);
@@ -188,6 +258,18 @@ final class DispatchAgentOfDomainsTest extends EngineTestCase
         $this->assertThrows(fn () => $this->dispatchedFrom($parent, $profileId, $data), RuntimeException::class);
 
         $this->assertSame($before, $this->startCounts());
+    }
+
+    /**
+     * Makes the folders of new projects ones containers can reach, and starts no agent for its messages.
+     */
+    private function offerSharedFolder(): void
+    {
+        config(['projects.host_folder' => '/projects']);
+
+        Bus::fake([InspectFolder::class, PrepareProjectCheckout::class, ReplyToMessage::class]);
+
+        $this->agentsDocker();
     }
 
     /**

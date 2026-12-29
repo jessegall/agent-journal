@@ -209,7 +209,7 @@ final class Memory extends RootModel implements
     public static function fadeMemoriesOf(Actor $actor): array
     {
         $actorId = $actor->actorId();
-        $memories = self::query()->forActor($actorId)->active()->get()->values()->all();
+        $memories = self::query()->forActor($actorId)->active()->inPartsById()->collect()->values()->all();
         $memoryIds = array_map(static fn (self $memory): string => $memory->id, $memories);
         $fadedIds = [];
 

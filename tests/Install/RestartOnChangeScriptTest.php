@@ -36,7 +36,7 @@ final class RestartOnChangeScriptTest extends EngineTestCase
         $folder = $this->makeCheckout();
 
         File::put("{$folder}/.env", "JOURNAL_HOT_RELOAD=yes\n");
-        File::put("{$folder}/storage/installation/updates/hot-reload", "off\n");
+        File::put("{$folder}/storage/installation/requests/hot-reload", "off\n");
 
         $this->watch($folder, 'update-after-an-edit.sh');
 
@@ -62,7 +62,7 @@ final class RestartOnChangeScriptTest extends EngineTestCase
             File::chmod("{$folder}/bin/{$program}", 0755);
         }
 
-        File::put("{$folder}/storage/installation/updates/hot-reload", "off\n");
+        File::put("{$folder}/storage/installation/requests/hot-reload", "off\n");
 
         Process::path($folder)
             ->env(['PATH' => "{$folder}/bin:".getenv('PATH')])
@@ -77,7 +77,7 @@ final class RestartOnChangeScriptTest extends EngineTestCase
     }
 
     /**
-     * A new folder with the folders the watcher looks in, a lock file and the updates folder.
+     * A new folder with the folders the watcher looks in, a lock file and the requests folder.
      */
     private function makeCheckout(): string
     {
@@ -87,7 +87,7 @@ final class RestartOnChangeScriptTest extends EngineTestCase
             File::ensureDirectoryExists("{$folder}/{$watched}");
         }
 
-        File::ensureDirectoryExists("{$folder}/storage/installation/updates");
+        File::ensureDirectoryExists("{$folder}/storage/installation/requests");
 
         File::put("{$folder}/composer.lock", '{}');
 

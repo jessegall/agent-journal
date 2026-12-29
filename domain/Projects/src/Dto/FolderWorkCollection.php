@@ -82,6 +82,17 @@ final class FolderWorkCollection extends JournalDto
     }
 
     /**
+     * The ids of the commands that are over here and were not in the list as it was before.
+     *
+     * @param  self  $before
+     * @return list<string>
+     */
+    public function idsOverSince(self $before): array
+    {
+        return array_values(array_diff($this->overIds(), $before->overIds()));
+    }
+
+    /**
      * The command of the id; none when it is not in the list.
      *
      * @param  string  $workId
@@ -102,6 +113,18 @@ final class FolderWorkCollection extends JournalDto
     public function running(): Option
     {
         return Option::fromValue(array_find($this->works, self::isRunning(...)));
+    }
+
+    /**
+     * The ids of the commands that are over.
+     *
+     * @return list<string>
+     */
+    private function overIds(): array
+    {
+        $over = array_filter($this->works, static fn (FolderWorkData $work): bool => $work->isOver());
+
+        return array_column($over, 'id');
     }
 
     /**

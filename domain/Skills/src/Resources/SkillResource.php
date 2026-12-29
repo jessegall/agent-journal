@@ -11,11 +11,11 @@ use App\Engine\Options\Option;
 use App\Http\Pages\Contracts\ActionNotice;
 use App\Http\Pages\Contracts\CreatedAddress;
 use App\Http\Pages\Contracts\CreatedNotice;
+use Domain\Skills\Contracts\SkillContract;
 use Domain\Skills\Models\SkillRevision;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Override;
-use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
@@ -24,7 +24,7 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
  */
 #[Generated('resource-shapes')]
 #[MapInputName(SnakeCaseMapper::class)]
-final class SkillResource extends JournalResource implements ActionNotice, CreatedAddress, CreatedNotice
+final class SkillResource extends JournalResource implements ActionNotice, CreatedAddress, CreatedNotice, SkillContract
 {
     /**
      * @param  string  $id
@@ -42,8 +42,13 @@ final class SkillResource extends JournalResource implements ActionNotice, Creat
      * @param  string  $folderName
      * @param  int  $textVersion
      * @param  Option<string>  $shippedKey
+     * @param  array<array-key, mixed>  $shippedDigests
+     * @param  array<array-key, mixed>  $offeredDigests
+     * @param  array<array-key, mixed>  $changedParts
+     * @param  array<array-key, mixed>  $replacedParts
+     * @param  Option<string>  $removedAt
+     * @param  Option<Collection<int, SkillRevisionResource>>  $revisions
      * @param  Option<string>  $shippedDigest
-     * @param  Collection<int, SkillRevisionResource>  $revisions
      */
     public function __construct(
         public readonly string $id,
@@ -61,10 +66,14 @@ final class SkillResource extends JournalResource implements ActionNotice, Creat
         public readonly string $folderName,
         public readonly int $textVersion,
         public readonly Option $shippedKey,
-        public readonly Option $shippedDigest,
+        public readonly array $shippedDigests,
+        public readonly array $offeredDigests,
+        public readonly array $changedParts,
+        public readonly array $replacedParts,
+        public readonly Option $removedAt,
         #[RelatedResourceOf(SkillRevision::class)]
-        #[DataCollectionOf(SkillRevisionResource::class)]
-        public readonly Collection $revisions,
+        public readonly Option $revisions,
+        public readonly Option $shippedDigest,
     ) {}
 
     /**

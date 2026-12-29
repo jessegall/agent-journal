@@ -13,10 +13,12 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Illuminate\Support\Collection;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Reads the accounts an agent of a chat can go on with.
  */
+#[Scoped]
 final readonly class AgentAccountReader
 {
     public function __construct(

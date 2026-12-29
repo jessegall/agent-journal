@@ -35,7 +35,7 @@ final class ServicesSettingsPageTest extends EngineTestCase
 
         $this->folder = sys_get_temp_dir().'/journal-updates-'.bin2hex(random_bytes(4));
 
-        mkdir("{$this->folder}/logs", 0777, true);
+        mkdir("{$this->folder}/reports/logs", 0777, true);
 
         config(['journal.updates.folder' => $this->folder]);
 
@@ -198,8 +198,8 @@ final class ServicesSettingsPageTest extends EngineTestCase
         $report = "/journal-fake-app-1\tapp\t1\trunning\thealthy\t2026-12-15T02:33:51.19496546Z\t0\n"
             ."/journal-fake-web-1\tweb\t1\texited\t\t2026-12-14T21:41:02.071500809Z\t3\n";
 
-        file_put_contents("{$this->folder}/services", $report);
-        file_put_contents("{$this->folder}/usage", "journal-fake-app-1\t2.15%\t312.4MiB / 3.72GiB\n");
-        file_put_contents("{$this->folder}/reported", "{$reportedAt}\n");
+        file_put_contents("{$this->folder}/reports/services", $report);
+        file_put_contents("{$this->folder}/reports/usage", "journal-fake-app-1\t2.15%\t312.4MiB / 3.72GiB\n");
+        file_put_contents("{$this->folder}/reports/reported", "{$reportedAt}\n");
     }
 }

@@ -11,12 +11,14 @@ use App\Engine\Presence\Contracts\PresenceReader;
 use Closure;
 use Domain\Core\Agents\Support\AgentRunnerResolver;
 use Override;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Gives the actors of the agents that run in a place of their own, such as a terminal, and are offline.
  *
  * @implements ResultFormat<list<string>>
  */
+#[Scoped]
 final readonly class AwayActorIds implements ResultFormat
 {
     public function __construct(

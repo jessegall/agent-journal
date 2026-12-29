@@ -13,11 +13,13 @@ use App\Engine\Updates\Dto\SecondJournal;
 use App\Engine\Updates\Dto\UpdateStatus;
 use Carbon\CarbonImmutable;
 use Illuminate\Container\Attributes\Bind;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The folder the journal shares with the host updater (scripts/updater.sh): the journal writes whether it updates by
  * itself and requests an update there, and reads the status the updater writes.
  */
+#[Scoped]
 #[Bind(Updates\UpdateFolder::class)]
 interface UpdateFolder
 {

@@ -219,6 +219,122 @@ show.head = (args: { profile: string | number } | [profile: string | number ] | 
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/profiles/{profile}/brief'
+*/
+export const brief = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: brief.url(args, options),
+    method: 'get',
+})
+
+brief.definition = {
+    methods: ["get","head"],
+    url: '/profiles/{profile}/brief',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/profiles/{profile}/brief'
+*/
+brief.url = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { profile: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            profile: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        profile: args.profile,
+    }
+
+    return brief.definition.url
+            .replace('{profile}', parsedArgs.profile.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/profiles/{profile}/brief'
+*/
+brief.get = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: brief.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/profiles/{profile}/brief'
+*/
+brief.head = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: brief.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/profiles/{profile}/access'
+*/
+export const access = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: access.url(args, options),
+    method: 'get',
+})
+
+access.definition = {
+    methods: ["get","head"],
+    url: '/profiles/{profile}/access',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/profiles/{profile}/access'
+*/
+access.url = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { profile: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            profile: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        profile: args.profile,
+    }
+
+    return access.definition.url
+            .replace('{profile}', parsedArgs.profile.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/profiles/{profile}/access'
+*/
+access.get = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: access.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/profiles/{profile}/access'
+*/
+access.head = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: access.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/profiles/{profile}/agents'
 */
 export const agents = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -339,6 +455,8 @@ const profiles = {
     index: Object.assign(index, index),
     new: Object.assign(newMethod, newMethod),
     show: Object.assign(show, show),
+    brief: Object.assign(brief, brief),
+    access: Object.assign(access, access),
     agents: Object.assign(agents, agents),
     scripts: Object.assign(scripts, scripts),
 }

@@ -10,6 +10,8 @@ use App\Engine\Options\Some;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
+use App\Engine\States\Concerns\HasNoToolRules;
+use App\Engine\States\Contracts\ToolRuleSource;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\OnDelivery;
 use App\Engine\States\StartWithHook;
@@ -22,8 +24,10 @@ use Override;
  * with the tool Note, and ships on the tool Ship only when the tool is let through.
  */
 #[State(Actor::class, 'boxes.tag', uniqueBy: new Some(['tag']))]
-final class BoxTagState extends ActorState
+final class BoxTagState extends ActorState implements ToolRuleSource
 {
+    use HasNoToolRules;
+
     /**
      * The start of a box label that tags the box.
      */

@@ -9,7 +9,7 @@ use App\Engine\Bus\CommandHandler;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use Domain\Profiles\Contracts\ProfilesApi;
 use Domain\Profiles\ProfilesDomain;
-use Domain\TestExtension\Data\AddNotesProfileData;
+use Domain\TestExtension\Data\NotesProfileData;
 use Domain\TestExtension\Profiles\NotesProfile;
 
 #[Handles(AddNotesProfileCommand::class)]
@@ -21,10 +21,19 @@ final readonly class AddNotesProfileHandler extends CommandHandler
     /**
      * Creates the profile with the driver, the model and the effort of the other one.
      */
-    public function handle(AddNotesProfileData $data): void
+    public function handle(NotesProfileData $data): void
     {
         $like = $this->profiles->findOrFailById($data->profile);
 
-        $this->profiles->create(new NotesProfile($like), $like->driver, $like->model, $like->effort);
+        $profile = new NotesProfile($like);
+
+        $this->profiles->create([
+            'name' => $profile->name(),
+            'driver' => $like->driver,
+            'model' => $like->model,
+            'brief' => $profile->brief(),
+            'effort' => $like->effort,
+            'access' => $profile->access(),
+        ]);
     }
 }

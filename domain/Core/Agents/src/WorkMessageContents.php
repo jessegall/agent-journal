@@ -16,6 +16,7 @@ use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\MessageFilters;
 use Illuminate\Support\Collection;
 use Override;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Gives what agents and their child agents wrote each other with its text as it is now, by its id; one whose message
@@ -23,6 +24,7 @@ use Override;
  *
  * @implements ResultFormat<Collection<string, WorkMessageContent>>
  */
+#[Scoped]
 final readonly class WorkMessageContents implements ResultFormat
 {
     public function __construct(private InboxesApi $inboxes) {}

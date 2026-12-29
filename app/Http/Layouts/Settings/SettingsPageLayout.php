@@ -6,6 +6,7 @@ namespace App\Http\Layouts\Settings;
 
 use App\Engine\Data\PageComponentData;
 use App\Engine\Domains\Contracts\Domain;
+use App\Engine\Domains\DomainFolder;
 use App\Engine\Domains\DomainRegistry;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -248,8 +249,8 @@ abstract class SettingsPageLayout extends PageObject implements Screen
     }
 
     /**
-     * The groups of links: the journal's own sections, then every domain by its name, then the sections that show what
-     * the journal is doing.
+     * The groups of links: the journal's own sections, then every domain by its name, then the extensions, then the
+     * sections that show what the journal is doing.
      *
      * @return list<SectionLinkGroupData>
      */
@@ -259,8 +260,20 @@ abstract class SettingsPageLayout extends PageObject implements Screen
             ...$this->sectionLinksOf($this->journalSections->all()),
             ...array_map($this->addedLinkOf(...), $this->journalSections->added()),
         ];
-        $domainLinks = array_map($this->domainLinkOf(...), $this->domains->switchableByTitle());
+
+        $switchable = $this->domains->switchableByTitle();
+        $extensions = array_filter($switchable, DomainFolder::isPackage(...));
+        $own = array_udiff($switchable, $extensions, self::compareByClass(...));
+        $domainLinks = array_values(array_map($this->domainLinkOf(...), $own));
+        $extensionLinks = array_values(array_map($this->domainLinkOf(...), $extensions));
         $diagnosticLinks = $this->sectionLinksOf($this->journalSections->diagnostics());
+
+        $extensionGroups = $extensionLinks === [] ? [] : [
+            SectionLinkGroupData::from([
+                'label' => __('core.pages.settings.groups.extensions'),
+                'links' => $extensionLinks,
+            ]),
+        ];
 
         return [
             SectionLinkGroupData::from([
@@ -271,11 +284,20 @@ abstract class SettingsPageLayout extends PageObject implements Screen
                 'label' => __('core.pages.settings.groups.domains'),
                 'links' => $domainLinks,
             ]),
+            ...$extensionGroups,
             SectionLinkGroupData::from([
                 'label' => __('core.pages.settings.groups.diagnostics'),
                 'links' => $diagnosticLinks,
             ]),
         ];
+    }
+
+    /**
+     * Zero for two domains of one class.
+     */
+    private static function compareByClass(Domain $one, Domain $other): int
+    {
+        return strcmp($one::class, $other::class);
     }
 
     /**

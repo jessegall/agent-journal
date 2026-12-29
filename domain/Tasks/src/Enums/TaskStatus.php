@@ -108,12 +108,11 @@ enum TaskStatus: string implements ListedStatus
     }
 
     /**
-     * Whether the task keeps an outcome in this status: what was done or why it was cancelled once it ended, or why it is
-     * blocked.
+     * Whether the task keeps an outcome in this status: what was done or why it was cancelled.
      */
     public function hasOutcome(): bool
     {
-        return $this->isEnded() || $this === self::Blocked;
+        return $this->isEnded();
     }
 
     /**

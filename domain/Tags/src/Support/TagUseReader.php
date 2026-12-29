@@ -9,10 +9,12 @@ use App\Engine\Options\Option;
 use Domain\Tags\Dto\TagUse;
 use Domain\Tags\Models\Tag;
 use Domain\Tags\Models\TaggedRecord;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Counts what a viewer finds with each tag, in one read.
  */
+#[Scoped]
 final readonly class TagUseReader
 {
     /**

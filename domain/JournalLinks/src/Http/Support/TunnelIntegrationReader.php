@@ -62,7 +62,7 @@ final readonly class TunnelIntegrationReader
             'signedInAt' => $signedIn->flatMap(static fn (JournalTunnel $known): Option => $known->signed_in_at),
             'signedInBy' => $signedIn
                 ->flatMap(static fn (JournalTunnel $known): Option => $known->signer_actor_id)
-                ->map($this->names->nameOf(...)),
+                ->map($this->names->nameOrGone(...)),
             'signedInFrom' => $signedIn
                 ->filter(static fn (JournalTunnel $known): bool => $known->isFromMachine())
                 ->map(static fn (): string => __('journal-links.machine.from')),

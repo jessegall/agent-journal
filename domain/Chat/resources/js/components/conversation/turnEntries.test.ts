@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import type { WorkMessageData } from "@generated/types/chat";
+import type { TalkData } from "@generated/types/chat";
 import type { ChatEntry } from "../../chatEntries";
 import { turnToJoin, type EntryGroup } from "./turnEntries";
 
@@ -20,8 +20,8 @@ function entryOf(given: object): ChatEntry {
 const text = () => entryOf({ type: "message" });
 const step = () => entryOf({ type: "mark" });
 
-function child(type: WorkMessageData["type"], agentId = "wren"): ChatEntry {
-    return entryOf({ type: "work-message", message: { type, agentId } });
+function child(type: TalkData["type"], agentId = "wren", writer = "juniper"): ChatEntry {
+    return entryOf({ type: "talk", actorId: writer, message: { type, agentId, between: `juniper ${agentId}` } });
 }
 
 function turnsOf(...entries: ChatEntry[]): string[] {
@@ -35,7 +35,7 @@ function turnsOf(...entries: ChatEntry[]): string[] {
     }
 
     return turns.map(({ entry, marks }) => {
-        const name = entry.type === "work-message" ? `${entry.message.type} ${entry.message.agentId}` : entry.type;
+        const name = entry.type === "talk" ? `${entry.message.type} ${entry.message.agentId}` : entry.type;
 
         return `${name} x${marks.length}`;
     });
@@ -124,4 +124,16 @@ it("lets steps go on in one fold past a message to several agents, and starts a 
     const turns = turnsOf(child("message"), step(), bulk, step(), child("message"));
 
     expect(turns).toEqual(["message wren x1", "mark x2", "bulk-message x1", "message wren x1"]);
+});
+
+it("never folds a message away under the answer of the other one", () => {
+    const turns = turnsOf(child("message"), child("message", "wren", "wren"), child("message"), step());
+
+    expect(turns).toEqual(["message wren x1", "message wren x1", "message wren x1", "mark x1"]);
+});
+
+it("folds what one writes in a row, also past what agents elsewhere write each other", () => {
+    const turns = turnsOf(child("message"), child("message", "finch"), child("message"), step());
+
+    expect(turns).toEqual(["message wren x2", "message finch x1", "mark x1"]);
 });

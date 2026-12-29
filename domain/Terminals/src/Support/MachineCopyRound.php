@@ -40,11 +40,14 @@ final readonly class MachineCopyRound
     ) {}
 
     /**
-     * Notes what the machine found in the copy on the branch, and that it kept one it was to remove.
+     * Notes what the machine found in the copy on the branch, and that it kept one it was to remove. The copy of a child
+     * agent nobody comes back to is settled at once, as what was found no longer counts at the next round.
      */
     public function recordState(string $actorId, string $branch, CopyStateData $state, bool $isKept): void
     {
-        if (! $this->chatsOf($actorId, [$branch])->has($branch)) {
+        $chat = $this->chatsOf($actorId, [$branch])->get($branch);
+
+        if ($chat === null) {
             return;
         }
 
@@ -52,6 +55,24 @@ final readonly class MachineCopyRound
 
         if ($isKept) {
             $this->log->dropRemoval($branch);
+        }
+
+        if ($this->children->unusedCopiesAmong([$branch]) !== []) {
+            $this->settle($chat, $branch);
+        }
+    }
+
+    /**
+     * Cleans up after the child agent, or lists its copy as kept while something keeps it.
+     */
+    private function settle(TerminalChat $chat, string $branch): void
+    {
+        $this->cleanUpAfter($chat, $branch);
+
+        if ($this->log->removalOf($branch)->isDefined()) {
+            $this->log->dropKept($chat->owner_id, $branch);
+        } else {
+            $this->log->noteKept($chat->owner_id, $branch, $chat->agent_actor_id);
         }
     }
 
@@ -77,6 +98,8 @@ final readonly class MachineCopyRound
     {
         foreach ($this->chatsOf($actorId, [$branch]) as $chat) {
             $this->log->noteGone($branch);
+
+            $this->log->dropKept($chat->owner_id, $branch);
 
             $this->sweepLog->recordRemovedCopy($branch, $chat->agent_actor_id, $changesFile);
 
@@ -132,7 +155,8 @@ final readonly class MachineCopyRound
     }
 
     /**
-     * The branches of the copies the machine is to look at: of child agents whose program is gone, a few at a time.
+     * The branches of the copies the machine is to look at: of child agents whose program is gone, a few at a time. One
+     * whose last look no longer counts comes first, so with many copies each gets its turn.
      *
      * @param  Collection<string, TerminalChat>  $chats
      * @return list<string>
@@ -146,6 +170,7 @@ final readonly class MachineCopyRound
             ->keys()
             ->filter($this->log->needsLook(?))
             ->reject(fn (string $branch): bool => $this->log->removalOf($branch)->isDefined())
+            ->sortBy(fn (string $branch): bool => $this->log->stateOf($branch)->isDefined())
             ->take(self::LOOK_LIMIT)
             ->values()
             ->all();

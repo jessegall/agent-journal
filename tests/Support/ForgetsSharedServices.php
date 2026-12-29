@@ -17,13 +17,24 @@ trait ForgetsSharedServices
     /**
      * Forgets the services that only read. One that holds state, such as who acts, stays as the test left it.
      */
-    private function forgetSharedServices(): void
+    protected function forgetSharedServices(): void
     {
         foreach (self::sharedIn($this->app) as $service) {
-            if (class_exists($service) && new ReflectionClass($service)->isReadOnly()) {
+            // A service shared under its contract is judged by the class of the object the container holds.
+            if ($this->app->resolved($service) && self::onlyReads($service, $this->app)) {
                 $this->app->forgetInstance($service);
             }
         }
+    }
+
+    /**
+     * Whether the object the container holds under the name is of a readonly class.
+     */
+    private static function onlyReads(string $service, Container $container): bool
+    {
+        $held = Closure::bind(static fn (): array => $container->instances, null, Container::class)();
+
+        return isset($held[$service]) && new ReflectionClass($held[$service])->isReadOnly();
     }
 
     /**

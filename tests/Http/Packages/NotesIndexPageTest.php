@@ -59,7 +59,10 @@ final class NotesIndexPageTest extends EngineTestCase
         $this->get('/settings/domains/scripts')->assertNotFound();
 
         $this->get('/settings')->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('sectionGroups.1.links', self::isWithoutScripts(...))
+            ->where('sectionGroups.1.links', static fn (Collection $links): bool => ! self::names($links, 'scripts'))
+            ->where('sectionGroups.2.links', static fn (Collection $links): bool => (
+                self::names($links, 'test_extension')
+            ))
             ->etc());
 
         Bus::fake([ReloadServer::class]);
@@ -115,15 +118,15 @@ final class NotesIndexPageTest extends EngineTestCase
     }
 
     /**
-     * Whether the links name the package and not the domain it disables.
+     * Whether one of the links has the title of the domain.
      *
      * @param  Collection<int, array{label: string}>  $links
+     * @param  string  $domain  the name of its language file
+     * @return bool
      */
-    private static function isWithoutScripts(Collection $links): bool
+    private static function names(Collection $links, string $domain): bool
     {
-        $labels = $links->pluck('label');
-
-        return $labels->contains(__('test_extension.domain.title')) && ! $labels->contains(__('scripts.domain.title'));
+        return $links->pluck('label')->contains(__("{$domain}.domain.title"));
     }
 
     /**

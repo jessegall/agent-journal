@@ -7,16 +7,17 @@ namespace Domain\Terminals\Commands\ReportMachine;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
+use Domain\Machines\Contracts\MachinesApi;
+use Domain\Machines\Enums\MachineStatus;
+use Domain\Machines\MachineFilters;
 use Domain\Terminals\Data\MachineReplyData;
 use Domain\Terminals\Data\TerminalAgentStartData;
-use Domain\Terminals\Enums\MachineStatus;
 use Domain\Terminals\Files\MachineWorkerFile;
 use Domain\Terminals\Files\TerminalBundle;
-use Domain\Terminals\Models\Machine;
-use Domain\Terminals\Support\MachineAddress;
 use Domain\Terminals\Support\MachineAgentList;
 use Domain\Terminals\Support\MachineProjectFiles;
 use Domain\Terminals\Support\MachineRunReceipts;
+use Domain\Terminals\Support\MachineStartQueue;
 use Domain\Terminals\Support\TerminalRunEnder;
 use Generator;
 
@@ -32,7 +33,8 @@ final readonly class ReportMachineHandler extends CommandHandler
         private MachineAgentList $agents,
         private MachineRunReceipts $receipts,
         private MachineWorkerFile $worker,
-        private MachineAddress $address,
+        private MachinesApi $machines,
+        private MachineStartQueue $queue,
         private TerminalRunEnder $ender,
     ) {}
 
@@ -40,15 +42,25 @@ final readonly class ReportMachineHandler extends CommandHandler
      * Reports whether this worker has the machine's only active connection.
      *
      * @param  ReportMachineCommand  $command
-     * @param  Machine  $machine
      * @return Generator<int, EndDriverRunCommand, mixed, MachineReplyData>
      */
-    public function handle(ReportMachineCommand $command, Machine $machine): Generator
+    public function handle(ReportMachineCommand $command): Generator
     {
-        $machine->report($command->reading, $command->key);
+        $reading = $command->reading;
 
-        $status = $machine->status();
-        $resource = $machine->asResource();
+        $report = $this->machines->report(
+            $command->machineId,
+            $command->key,
+            $reading->workerId,
+            $reading->drivers,
+            $reading->memoryMegabytes,
+            $reading->freeMemoryMegabytes,
+            $reading->freeDiskMegabytes,
+            $reading->agentsAtOnce,
+        );
+
+        $resource = $report->machine;
+        $status = $resource->status;
         $stops = [];
         $stopped = [];
         $prepared = [];
@@ -72,7 +84,9 @@ final readonly class ReportMachineHandler extends CommandHandler
             $this->receipts->confirmReturns($resource, $command->reading);
         }
 
-        $start = $machine->nextStart($command->reading);
+        $filters = MachineFilters::all()->only($resource->id)->withRoom();
+        $machine = $this->machines->findFirst($filters)->get();
+        $start = $this->queue->next($machine, $command->reading);
         $digest = $start->map(fn (): string => $this->bundle->digest());
         $project = $start->flatMap(fn (TerminalAgentStartData $start) => $this->files->forStart($resource, $start->session));
 
@@ -90,7 +104,7 @@ final readonly class ReportMachineHandler extends CommandHandler
             'prepared' => $prepared,
             'workerUpdate' => $this->worker->updateFor($command->reading),
             'snapshotRuns' => $snapshotRuns,
-            'settings' => $this->address->settings(),
+            'settings' => $report->settings,
         ]);
     }
 }

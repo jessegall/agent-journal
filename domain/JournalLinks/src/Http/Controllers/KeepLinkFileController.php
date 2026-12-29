@@ -6,7 +6,7 @@ namespace Domain\JournalLinks\Http\Controllers;
 
 use Domain\JournalLinks\Http\ContractRefused;
 use Domain\JournalLinks\Http\Requests\JournalLinkFileRequest;
-use Domain\JournalLinks\Support\LinkFileStore;
+use Domain\JournalLinks\Support\LinkFileDisk;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Http\Response;
 
@@ -15,7 +15,7 @@ use Illuminate\Http\Response;
  */
 final readonly class KeepLinkFileController
 {
-    public function __construct(private LinkFileStore $held, private Filesystem $files) {}
+    public function __construct(private LinkFileDisk $held, private Filesystem $files) {}
 
     /**
      * Takes the file, unless the link brought in too much today.

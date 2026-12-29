@@ -308,7 +308,7 @@ final readonly class ProcessSupervisor
     /**
      * What the time the process runs requires: more time when the agent replied, the stop when it showed no sign of
      * life for too long, and another review after every few minutes. One that is seen to do nothing gets a few minutes;
-     * one that waits on purpose or of which nobody can tell gets until its agent did not reply for long.
+     * one that waits on purpose is reviewed only as often as a review may wait for a reply.
      *
      * @param  Process  $process
      * @return Option<Command<mixed>>
@@ -327,6 +327,7 @@ final readonly class ProcessSupervisor
             $idleStop->isDefined() => $idleStop,
             $process->review()->isUnansweredFor($stopAfter) => $this->unansweredStopFor($process),
             $process->review()->isDue($stopAfter) => new Some(new RequestProcessReviewCommand($process->id)),
+            $process->isMeantToWait() => new None(),
             $this->isLongWithoutReview($process) => new Some(new RequestProcessReviewCommand($process->id)),
             $process->review()->isDue($reviewEvery) => $this->quietReviewFor($process, $reviewEvery),
             default => new None(),

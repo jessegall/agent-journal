@@ -13,11 +13,13 @@ use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\JournalLinks\Dto\ChatHost;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Who a chat with another journal is for here: the user who made the invite or joined, or the one the agent works for
  * that did.
  */
+#[Scoped]
 final readonly class ChatHostFinder
 {
     public function __construct(private UserReader $users, private AgentsApi $agents) {}

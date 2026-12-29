@@ -819,7 +819,7 @@ final class MessagesStateTest extends EngineTestCase
         $this->dispatch(new AddInboxMemberCommand($inbox->id, $agentActor->actorId()));
 
         $recorded = '> Which fruit?'."\n\n".self::QUESTION;
-        $quoted = "> In answer to message:{$replied->id}: Which fruit?\n\n".self::QUESTION;
+        $quoted = "> Answers message:{$replied->id}: Which fruit?\n\n".self::QUESTION;
 
         Queue::fakeExcept([DeliverMessage::class]);
 

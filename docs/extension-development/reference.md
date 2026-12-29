@@ -97,6 +97,7 @@ domain works only while that domain runs, so name the domain in `dependencies()`
 |---|---|---|
 | keep only the newest rows of a table | [`Prunable`](../../app/Engine/Pruning/Contracts/Prunable.php) | [`DriverRunHookCall`](../../app/Engine/Sessions/Models/DriverRunHookCall.php) |
 | work an update waits for | [`RunningWorkSource`](../../app/Engine/Domains/Contracts/RunningWorkSource.php) | [`RunningStorageWork`](../../domain/Projects/src/Support/RunningStorageWork.php) |
+| a line on what stops for good when your domain is switched off | [`SwitchOffNotice`](../../app/Engine/Domains/Contracts/SwitchOffNotice.php) | [`NotesSwitchOffNotice`](../../tests/Fixtures/Packages/test-extension/src/Support/NotesSwitchOffNotice.php) |
 | a check before an update starts the new version | [`ReleaseValidator`](../../app/Engine/Domains/Contracts/ReleaseValidator.php) | [`ServiceFileValidator`](../../domain/Integrations/src/Support/ServiceFileValidator.php) |
 
 ## Marks on a class

@@ -4,8 +4,13 @@ declare(strict_types=1);
 
 namespace App\Engine\Domains\Concerns;
 
+use App\Engine\Domains\FoundByAny;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasOneOrMany;
+use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Database\Query;
 
 /**
  * The search scope of a model whose rows are found by the words of one column, the column its WORDS_COLUMN constant
@@ -40,7 +45,7 @@ trait MatchesWords
     {
         $literal = addcslashes($words, '%_\\');
 
-        $query->where(self::anyHolds(?, $attributes, "%{$literal}%"));
+        FoundByAny::keep($query, self::findsHolding($query->getModel(), $attributes, "%{$literal}%"));
     }
 
     /**
@@ -59,27 +64,60 @@ trait MatchesWords
     }
 
     /**
-     * Keeps the rows that match the pattern in any of the attributes.
+     * The finds of the keys of the rows that hold the pattern, one for the own columns and one for each relation.
      *
-     * @param  Builder<self>  $query
+     * @param  Model  $model
      * @param  list<string>  $attributes
      * @param  string  $pattern
-     * @return void
+     * @return list<Query\Builder>
      */
-    private static function anyHolds(Builder $query, array $attributes, string $pattern): void
+    private static function findsHolding(Model $model, array $attributes, string $pattern): array
     {
+        $columns = [];
+        $finds = [];
+
         foreach ($attributes as $attribute) {
             $relation = strstr($attribute, '.', before_needle: true);
 
             if ($relation === false) {
-                $query->orWhereLike($attribute, $pattern);
+                $columns[] = $attribute;
 
                 continue;
             }
 
-            $column = substr($attribute, strlen($relation) + 1);
-
-            $query->orWhereHas($relation, static fn (Builder $related) => $related->whereLike($column, $pattern));
+            $finds[] = self::findInParts($model, $relation, substr($attribute, strlen($relation) + 1), $pattern);
         }
+
+        if ($columns !== []) {
+            $own = $model->newQueryWithoutScopes()->whereAny($columns, 'ilike', $pattern);
+
+            $finds[] = $own->select($model->getQualifiedKeyName())->toBase();
+        }
+
+        return $finds;
+    }
+
+    /**
+     * The find of the keys of the rows with a part in the relation that holds the pattern in the column, read from the
+     * table of the parts alone.
+     *
+     * @param  Model  $model
+     * @param  string  $relation
+     * @param  string  $column
+     * @param  string  $pattern
+     * @return Query\Builder
+     */
+    private static function findInParts(Model $model, string $relation, string $column, string $pattern): Query\Builder
+    {
+        /**
+         * @var HasOneOrMany<Model, Model, mixed> $parts
+         */
+        $parts = Relation::noConstraints(static fn (): Relation => $model->{$relation}());
+
+        return $parts->getQuery()
+            ->whereLike($column, $pattern)
+            ->reorder()
+            ->select($parts->getQualifiedForeignKeyName())
+            ->toBase();
     }
 }

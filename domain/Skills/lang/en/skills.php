@@ -11,17 +11,19 @@ return [
 
     // ----------[ Domain ]----------
 
-    'domain.description' => 'Teach agents how to do a kind of work, in guides they read when the work comes up.',
+    'domain.description' => 'Teach agents how to do a kind of work, with guides they read when needed.',
     'domain.title' => 'Skills',
 
     // ----------[ Empty Notice ]----------
 
-    'empty_notice.text' => 'Instructions for agent work',
+    'empty_notice.text' => 'Guides for agent work',
     'empty_notice.title' => 'No skills yet',
 
     // ----------[ Filters ]----------
 
     'filters.list.label.all' => 'All',
+    'filters.list.label.changed' => 'Changed',
+    'filters.list.label.removed' => 'Removed',
     'filters.list.label.required' => 'Required',
 
     // ----------[ From Skill ]----------
@@ -41,8 +43,8 @@ return [
     // ----------[ Mark ]----------
 
     'mark.inspect' => 'Open',
-    'mark.read' => 'Skill loaded',
-    'mark.read_group' => ':count skills loaded',
+    'mark.read' => 'Skill read',
+    'mark.read_group' => ':count skills read',
 
     // ----------[ Mcp ]----------
 
@@ -72,12 +74,11 @@ return [
 
     // ----------[ Shipped ]----------
 
-    'shipped' => 'Built-in · Read only',
+    'shipped' => 'Built-in',
 
     // ----------[ Refused ]----------
 
-    'refused.shipped' => ':name is built-in and can\'t be changed or deleted.',
-    'refused.folder_taken' => ':name would use the folder :folder, which :other uses already. Give it another name.',
+    'refused.folder_taken' => ':name would use the folder :folder, which :other already uses. Give it another name.',
 
     // ----------[ Requirement ]----------
 
@@ -107,4 +108,8 @@ return [
     'editor.required' => 'Required for every agent',
     'editor.when_to_read' => 'When to read it',
     'editor.when_to_read_placeholder' => 'When to read',
+
+    // ----------[ Parts ]----------
+
+    'parts.text' => 'Text',
 ];

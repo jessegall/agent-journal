@@ -5,23 +5,25 @@ declare(strict_types=1);
 namespace Domain\Integrations\Support;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Git\RepositoryAddress;
 use Domain\Integrations\Actions\OfferedAction;
 use Domain\Integrations\Actions\OfferedActionReader;
 use Domain\Integrations\Data\PreparedRequestData;
 use Domain\Integrations\Dto\ContainerCaller;
 use Domain\Integrations\Dto\KeyPermit;
-use Domain\Integrations\Dto\RepositoryAddress;
 use Domain\Integrations\Dto\TurnChats;
 use Domain\Integrations\Exceptions\ActionRefused;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\Jobs\RequestRefusedRepository;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Models\IntegrationChange;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Contracts\Bus\Dispatcher;
 
 /**
  * Permits an agent to open a key that every chat its turn counts for allows, as they allow it at that moment.
  */
+#[Scoped]
 final readonly class ChatAccess
 {
     public function __construct(

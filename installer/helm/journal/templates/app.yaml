@@ -35,6 +35,14 @@ spec:
         - {name: journal-network, emptyDir: {}}
         - {name: work-data, persistentVolumeClaim: {claimName: work-data-journal-0}}
         - {name: installation-data, persistentVolumeClaim: {claimName: installation-data-journal-0}}
+      initContainers:
+        # An update starts the hooks beside the old runtime pod, whose release may not make their folder yet.
+        - name: prepare
+          image: {{ .Values.images.app | quote }}
+          imagePullPolicy: {{ .Values.pullPolicy }}
+          command: ["mkdir", "-p", "/work/output/terminal-work"]
+          volumeMounts:
+            - {name: work-data, mountPath: /work}
       containers:
         {{- include "journal.app" . | nindent 8 }}
 {{- end }}

@@ -16,10 +16,10 @@ use Domain\Terminals\Data\CreateTerminalChatData;
 use Domain\Terminals\Dto\MachineAgentWork;
 use Domain\Terminals\Dto\MachineDestination;
 use Domain\Terminals\Dto\MachineMove;
-use Domain\Terminals\Exceptions\MachineRefused;
+use Domain\Terminals\Exceptions\MachineStartRefused;
 use Domain\Terminals\Models\MachineAgent;
 use Domain\Terminals\Models\TerminalChat;
-use Domain\Terminals\Resources\MachineResource;
+use Domain\Machines\Contracts\MachineContract;
 use Illuminate\Support\Str;
 
 /**
@@ -76,7 +76,7 @@ final readonly class MachineCopyStarter
         $source = MachineAgent::query()->findOrFail($move->place->reservationId);
         $chat = TerminalChat::query()->forRun($move->place->sourceRunId)->firstOrFail();
         $project = $this->projects->findOrFailById($source->project_id);
-        $branch = $chat->copy_branch->getOrThrow(MachineRefused::cannotMove());
+        $branch = $chat->copy_branch->getOrThrow(MachineStartRefused::cannotMove());
 
         $opened = $this->launcher->openRun(
             $chat->agent_actor_id,
@@ -146,7 +146,7 @@ final readonly class MachineCopyStarter
     /**
      * Holds a place on the machine for the work, and gives the id of its run.
      */
-    private static function reserve(MachineResource $machine, TerminalChat $chat, MachineAgentWork $work): string
+    private static function reserve(MachineContract $machine, TerminalChat $chat, MachineAgentWork $work): string
     {
         return MachineAgent::create($machine, $chat, $work)->run_id;
     }

@@ -14,11 +14,13 @@ use Carbon\CarbonImmutable;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Support\Str;
 use Override;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Installs a version of an agent's files in the shared publishing folder the agents' Docker mounts: writes the files into
  * a folder of the version, checks each, and only then points the agent's current link at it.
  */
+#[Scoped]
 final readonly class DockerFilePublisher implements FilePublisher
 {
     private const string CURRENT_LINK = 'current';

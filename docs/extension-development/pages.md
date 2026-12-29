@@ -796,6 +796,22 @@ Know this about your Vue files:
   package.
 - **`PageActionButton`** draws a `PageActionData`, with its question, its form and its refusal.
 
+## A page on the form of a profile
+
+A role, a job or a persona of your own can be a profile underneath, shown on pages of yours with your words. Your list
+page takes one of two concerns of Profiles:
+
+| Concern | The page | You fill in |
+|---|---|---|
+| `HasNewProfileForm` | where one is made | `createHref()`, and `startsFrom()` to start with what a profile holds |
+| `HasProfileForm` | where one is changed | `formProfileId()`, and `formActions()` for buttons in the header |
+
+Both draw the form with `return new Some($this->formComponent());` in `slotComponent()`. `formWords()` gives your word
+for any text under `profiles.frontend` in Profiles, by its key, and `formSections()` names components of yours that stand
+below the form. Changes save by themselves. Create and delete are yours to do: give `ProfilesApi::create()` what the
+form posted, and `ProfilesApi::delete()` the id. The small extension does all of it:
+[`NotesRoleShowPage`](../../tests/Fixtures/Packages/test-extension/src/Http/Pages/NotesRoleShowPage.php).
+
 ## One part of your own
 
 Is the list fine, and do you only want something above it? Let `topComponent()` name a Vue file:

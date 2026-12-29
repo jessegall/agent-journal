@@ -6,10 +6,10 @@ namespace Domain\Integrations\Models;
 
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\RootModel;
+use App\Engine\Git\RepositoryAddress;
 use App\Engine\Pruning\Attributes\KeepsNewest;
 use App\Engine\Pruning\Contracts\Prunable;
 use Domain\Core\Inboxes\Models\Inbox;
-use Domain\Integrations\Dto\RepositoryAddress;
 use Domain\Integrations\Models\Concerns\Api\RepositoryRefusalRelationApi;
 use Domain\Integrations\Resources\RepositoryRefusalResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -37,7 +37,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
- * @method static \App\Engine\Domains\ModelQuery<static> sameAs(IntegrationAccount $account, string $inboxId, \Domain\Integrations\Dto\RepositoryAddress $address)
+ * @method static \App\Engine\Domains\ModelQuery<static> sameAs(IntegrationAccount $account, string $inboxId, \App\Engine\Git\RepositoryAddress $address)
  *
  * @mixin \Eloquent
  */

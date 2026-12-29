@@ -10,11 +10,13 @@ use App\Engine\Options\Some;
 use Domain\Projects\Dto\FolderAccessReading;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Filesystem\Filesystem;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The files the journal and scripts/folder-access.sh on the server share: the requests to give or take a folder, the folders
  * given, the refusals with why, and whether the script waits while agents run.
  */
+#[Scoped]
 final readonly class FolderAccessGateway
 {
     /**
@@ -41,6 +43,10 @@ final readonly class FolderAccessGateway
         private Filesystem $files,
         #[Config('projects.folder_access.requests')]
         private string $requests,
+        #[Config('projects.folder_access.reports')]
+        private string $reports,
+        #[Config('projects.folder_access.unconfirmed')]
+        private string $unconfirmed,
         #[Config('projects.folder_access.list')]
         private string $bound,
         #[Config('projects.folder_access.refusal')]
@@ -66,13 +72,13 @@ final readonly class FolderAccessGateway
     }
 
     /**
-     * Drops the request of the grant; one the script is settling already is taken away again after it.
+     * Drops the request of the grant; one the script is settling, or asks about again, is taken away after it.
      */
     public function cancel(string $grantId): void
     {
         $this->files->delete($this->requestFile(self::REQUEST, $grantId));
 
-        if ($this->files->exists($this->requestFile(self::CLAIMED, $grantId))) {
+        if ($this->isClaimed($grantId) || $this->outcomes()->isUnconfirmed($grantId)) {
             $this->remove($grantId);
         }
     }
@@ -92,7 +98,9 @@ final readonly class FolderAccessGateway
             $refusals[$grantId] = substr($line, strlen($grantId) + 1);
         }
 
-        return new FolderAccessReading($givenIds, $refusals, $this->isWaitingForAgents());
+        $unconfirmedIds = $this->linesOf($this->unconfirmed);
+
+        return new FolderAccessReading($givenIds, $refusals, $this->isWaitingForAgents(), $unconfirmedIds);
     }
 
     /**
@@ -101,6 +109,14 @@ final readonly class FolderAccessGateway
     public function isGiven(string $grantId): bool
     {
         return $this->outcomes()->isGiven($grantId);
+    }
+
+    /**
+     * Whether the script holds the request of the grant.
+     */
+    private function isClaimed(string $grantId): bool
+    {
+        return $this->files->exists(self::fileAt("{$this->reports}/".self::CLAIMED.".{$grantId}"));
     }
 
     /**

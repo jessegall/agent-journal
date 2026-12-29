@@ -6,7 +6,7 @@ namespace Domain\Terminals\Http\Controllers;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use Domain\Terminals\Commands\ReportMachine\ReportMachineCommand;
-use Domain\Terminals\Exceptions\MachineRefused;
+use Domain\Machines\Exceptions\MachineRefused;
 use Domain\Terminals\Http\Requests\ReportMachineRequest;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\JsonResponse;
@@ -46,6 +46,6 @@ final readonly class ReportMachineController
      */
     private function refused(): JsonResponse
     {
-        return new JsonResponse(['message' => __('terminals.machines.key_refused')], JsonResponse::HTTP_UNAUTHORIZED);
+        return new JsonResponse(['message' => __('machines.key_refused')], JsonResponse::HTTP_UNAUTHORIZED);
     }
 }

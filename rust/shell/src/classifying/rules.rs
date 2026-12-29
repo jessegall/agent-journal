@@ -87,6 +87,11 @@ impl Rules {
         self.wrappers.get(program)?.iter().find(|wrapper| Words::new(words).start_with(&wrapper.subcommands))
     }
 
+    /// The separate words a known option consumes, or one for a flag with no known value.
+    pub fn option_width(&self, program: &str, after: &[String], written: &str) -> usize {
+        self.programs.get(program).map_or(1, |rules| rules.option_width(after, written.as_bytes()))
+    }
+
     /// What a program does with these arguments, by its own rules.
     pub(super) fn classify_program(&self, program: &str, words: &[Word<'_>]) -> SegmentClassification<'_> {
         match self.programs.get(program) {

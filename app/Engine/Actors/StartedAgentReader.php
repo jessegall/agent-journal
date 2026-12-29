@@ -6,10 +6,12 @@ namespace App\Engine\Actors;
 
 use App\Engine\Actors\Contracts\StartedAgentSource;
 use App\Engine\Domains\Contracts\Journal;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Reads which agents work below an actor.
  */
+#[Scoped]
 final readonly class StartedAgentReader
 {
     public function __construct(private Journal $journal) {}

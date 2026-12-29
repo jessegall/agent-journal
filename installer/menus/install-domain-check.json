@@ -1,10 +1,10 @@
 {
     "key": "install-domain-check",
-    "title": "Domain not here yet",
+    "title": "Domain not pointing here yet",
     "sections": [
         {
             "type": "header",
-            "title": "Domain not here yet",
+            "title": "Domain not pointing here yet",
             "line": "Installing Agent Journal",
             "isDone": false
         },

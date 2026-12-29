@@ -9,44 +9,25 @@ use App\Engine\Drivers\HookCall;
 use App\Engine\Options\Some;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\Hook;
-use App\Engine\States\Attributes\StaleAfter;
 use App\Engine\States\Attributes\State;
+use App\Engine\States\Concerns\HasNoToolRules;
 use App\Engine\States\Contracts\ToolRuleSource;
-use App\Engine\States\Data\ToolConditionData;
-use App\Engine\States\Data\ToolRuleData;
-use App\Engine\States\Dto\ToolCaller;
 use App\Engine\States\Enums\HookType;
+use App\Engine\States\StateResponse;
 use Domain\Scripts\Data\ScriptDeliveryData;
-use Domain\Scripts\Events\ScriptEvent;
 use Domain\Scripts\Runs\ScriptTriggerRunner;
 use Generator;
-use Override;
 
 /**
  * Runs the scripts that wait for an agent's hook moments, apart from its stop: what they say is given with the answer,
  * and what they say when the session ends waits for the next turn.
  */
-#[StaleAfter(ScriptEvent::class)]
 #[State(Contracts\Actor::class, 'scripts.hooks', uniqueBy: new Some([]))]
 final class ScriptHooksState extends ActorState implements ToolRuleSource
 {
+    use HasNoToolRules;
+
     public function __construct(private readonly ScriptTriggerRunner $scripts) {}
-
-    /**
-     * Has the states see every tool while a saved script waits for one.
-     *
-     * @param  ToolCaller  $caller
-     * @return list<ToolRuleData>
-     */
-    #[Override]
-    public function toolRules(ToolCaller $caller): array
-    {
-        if (! $this->scripts->isWaitedFor(HookType::ToolRequested)) {
-            return [];
-        }
-
-        return [ToolRuleData::leaveToStates(ToolConditionData::everyTool())];
-    }
 
     // ----------[ Hooks ]----------
 
@@ -95,7 +76,7 @@ final class ScriptHooksState extends ActorState implements ToolRuleSource
     #[Hook(HookType::ToolRequested)]
     public function onToolRequested(HookCall $call): Generator
     {
-        yield from $this->inReply(HookType::ToolRequested, $call);
+        yield from $this->afterTool(HookType::ToolRequested, $call);
     }
 
     /**
@@ -107,7 +88,7 @@ final class ScriptHooksState extends ActorState implements ToolRuleSource
     #[Hook(HookType::ToolFinished)]
     public function onToolFinished(HookCall $call): Generator
     {
-        yield from $this->inReply(HookType::ToolFinished, $call);
+        yield from $this->afterTool(HookType::ToolFinished, $call);
     }
 
     /**
@@ -163,6 +144,24 @@ final class ScriptHooksState extends ActorState implements ToolRuleSource
         $delivery = ScriptDeliveryData::ofOccurrence($hookType->value, $call);
 
         yield from $this->scripts->evaluate($this->actorId, $hookType, $call, $delivery);
+    }
+
+    /**
+     * Delivers the script's text later and drops decisions from versions saved before tool handlers became observers.
+     *
+     * @param  HookType  $hookType
+     * @param  HookCall  $call
+     * @return Generator<mixed, mixed>
+     */
+    private function afterTool(HookType $hookType, HookCall $call): Generator
+    {
+        $delivery = ScriptDeliveryData::ofOccurrence($hookType->value, $call);
+
+        foreach ($this->scripts->evaluate($this->actorId, $hookType, $call, $delivery) as $given) {
+            if (! $given instanceof StateResponse) {
+                yield $given;
+            }
+        }
     }
 
     /**

@@ -11,7 +11,7 @@ use Spatie\LaravelData\Attributes\Computed;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * The share of a plan or phase that is done or in testing.
+ * The share of a plan or phase that is done or in testing. A cancelled task counts in none of the three numbers.
  */
 #[TypeScript]
 final class PlanProgressData extends JournalData
@@ -39,20 +39,21 @@ final class PlanProgressData extends JournalData
     ) {}
 
     /**
-     * Counts the tasks that are still in the plan or phase.
+     * Counts the tasks that were done or still are to be done; a cancelled one is neither.
      *
      * @param  array<array-key, TaskContract>  $tasks
      * @return self
      */
     public static function ofTasks(array $tasks): self
     {
-        $done = count(array_filter($tasks, static fn (TaskContract $task): bool => $task->hasEnded()));
+        $statuses = array_map(static fn (TaskContract $task): string => $task->status->value, $tasks);
+        $counts = array_count_values($statuses);
+        $cancelled = $counts[TaskStatus::Cancelled->value] ?? 0;
 
-        $testing = array_filter(
-            $tasks,
-            static fn (TaskContract $task): bool => $task->status->is(TaskStatus::Testing),
+        return new self(
+            $counts[TaskStatus::Completed->value] ?? 0,
+            $counts[TaskStatus::Testing->value] ?? 0,
+            count($tasks) - $cancelled,
         );
-
-        return new self($done, count($testing), count($tasks));
     }
 }

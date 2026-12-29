@@ -11,6 +11,7 @@ use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Docker\Dto\Mount;
 use App\Engine\Docker\Dto\ShortLivedContainer;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
+use App\Engine\Git\RemoteSettingsReader;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -22,6 +23,7 @@ use Domain\Projects\Dto\WorktreeRemains;
 use Domain\Projects\Dto\WorktreeState;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Illuminate\Container\Attributes\Config;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Str;
 use Psr\Log\LoggerInterface;
@@ -29,6 +31,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Reads where a folder of the agents' Docker starts, or makes a separate copy of it in a volume, in a short-lived container.
  */
+#[Scoped]
 final readonly class CheckoutGitRunner
 {
     private const string IMAGE = 'journal-checkout';

@@ -24,6 +24,7 @@ use App\Engine\States\StateResponse;
 use Domain\Core\Agents\AgentActorType;
 use Domain\Projects\Contracts\WorkingProjectReader;
 use Domain\Tasks\Commands\StartNextTask\StartNextTaskCommand;
+use Domain\Tasks\Dto\NextTask;
 use Domain\Tasks\Enums\TaskNews;
 use Domain\Tasks\Enums\TaskStart;
 use Domain\Tasks\Enums\TaskStatus;
@@ -35,7 +36,9 @@ use Domain\Tasks\Models\Task;
 use Domain\Tasks\Resources\TaskResource;
 use Domain\Tasks\Support\NextTaskReader;
 use Domain\Tasks\Support\TaskFocusReader;
+use Domain\Tasks\Support\TaskPriorityReader;
 use Generator;
+use Illuminate\Database\Eloquent\Collection;
 use Override;
 
 /**
@@ -68,6 +71,7 @@ final class NextTaskState extends ActorState
         private readonly NextTaskReader $tasks,
         private readonly TaskFocusReader $focus,
         private readonly ActorResolver $actors,
+        private readonly TaskPriorityReader $priorities,
     ) {}
 
     /**
@@ -117,14 +121,16 @@ final class NextTaskState extends ActorState
         $started = $this->startedTasks();
 
         if ($started !== []) {
-            yield from $this->refuseStopOnce('tasks.prompts.still_started', $started);
+            yield from $this->refuseStopOnce('tasks.prompts.still_started', array_map(self::asNext(...), $started));
 
             return;
         }
 
-        $next = [...$this->tasks->openTaskOf($this->actorId)];
+        $next = $this->tasks->openTaskOf($this->actorId);
+        $isFree = $next->filter(static fn (NextTask $open): bool => $open->task->holder_actor_id->isEmpty())->isDefined();
+        $prompt = $isFree ? 'tasks.prompts.free_open' : 'tasks.prompts.next_open';
 
-        yield from $this->refuseStopOnce('tasks.prompts.next_open', $next);
+        yield from $this->refuseStopOnce($prompt, [...$next]);
     }
 
     // ----------[ Events ]----------
@@ -144,8 +150,14 @@ final class NextTaskState extends ActorState
 
         $this->needsNextTask = true;
 
-        foreach ($this->tasks->startableBy($this->actorId) as $task) {
-            $line = TaskNews::Given->lineFor($this->names->nameOf($task->actor_id), $task);
+        // A task nobody has was given by nobody: the agent takes it at its next tool or stop.
+        $own = $this->tasks
+            ->startableBy($this->actorId)
+            ->filter(static fn (Task $task): bool => $task->holder_actor_id->isDefined());
+
+        foreach ($own as $task) {
+            $from = $this->names->nameOf($task->actor_id);
+            $line = TaskNews::Given->promptFor($from, $task->projectName(), $task->nameForAgents());
 
             yield new HandTaskNotice($this->actorId, $task->id, $line);
         }
@@ -156,22 +168,33 @@ final class NextTaskState extends ActorState
      * front.
      *
      * @param  TaskNewsReported  $event
-     * @return Generator<mixed, HandTaskNotice>
+     * @return Generator<mixed, HandTaskNotice|TaskHandedOut>
      */
     #[ForActor('holderId')]
     public function onTaskNewsReported(TaskNewsReported $event): Generator
     {
-        if (! $this->isNewsForAgent($event) || $this->worksOnAnotherTask($event->taskIds())) {
+        if (! $this->isNewsForAgent($event)) {
             return;
         }
 
-        $tasks = Task::query()->whereKey($event->taskIds())->heldBy($this->actorId)->notEnded()->nextFirst()->get();
+        if ($event->news->is(TaskNews::Next)) {
+            yield new TaskHandedOut($event->taskId, $this->actorId);
+        }
+
+        if (! $event->news->isFromJournal() && $this->worksOnAnotherTask($event->taskIds())) {
+            return;
+        }
+
+        $held = Task::query()->whereKey($event->taskIds())->heldBy($this->actorId)->notEnded()->nextFirst()->inParts();
+        $tasks = $this->priorities->mostUrgentFirst(new Collection($held->all()));
 
         if ($tasks->isEmpty()) {
             return;
         }
 
-        $line = $event->news->lineFor($this->names->nameOf($event->causerId), ...$tasks);
+        $from = $this->names->nameOf($event->causerId);
+        $names = $tasks->map(static fn (Task $named): string => $named->nameForAgents())->values()->all();
+        $line = $event->news->promptFor($from, $tasks->firstOrFail()->projectName(), ...$names);
 
         yield new HandTaskNotice($this->actorId, $tasks->firstOrFail()->id, $line);
     }
@@ -183,7 +206,8 @@ final class NextTaskState extends ActorState
      */
     private function isNewsForAgent(TaskNewsReported $event): bool
     {
-        return $event->holderId === $this->actorId && $event->causerId !== $this->actorId;
+        return $event->holderId === $this->actorId
+            && ($event->causerId !== $this->actorId || $event->news->isFromJournal());
     }
 
     /**
@@ -205,7 +229,7 @@ final class NextTaskState extends ActorState
      * Names the tasks blocking the stop if the state has yet to refuse it for those tasks.
      *
      * @param  string  $prompt
-     * @param  list<Task>  $tasks
+     * @param  list<NextTask>  $tasks
      * @return Generator<mixed, StateResponse|OnDelivery>
      */
     private function refuseStopOnce(string $prompt, array $tasks): Generator
@@ -214,7 +238,7 @@ final class NextTaskState extends ActorState
             return;
         }
 
-        $refusedFor = implode(',', array_map(static fn (Task $task): string => $task->id, $tasks));
+        $refusedFor = implode(',', array_map(static fn (NextTask $next): string => $next->task->id, $tasks));
 
         // Only this state's own refusal for the same tasks lets the next stop pass; a refusal of another state, such as
         // a memory request, does not.
@@ -222,12 +246,35 @@ final class NextTaskState extends ActorState
             return;
         }
 
-        $named = implode(', ', array_map(static fn (Task $task): string => $task->nameForAgents(), $tasks));
+        $named = implode(', ', array_map(self::nameOf(...), $tasks));
         $text = __($prompt, ['named' => $named]);
         $refusal = StateResponse::refuseStop($text, new Some(self::STOP_TOPIC));
 
         yield $refusal;
         yield new OnDelivery(fn (): array => $this->noteRefusedFor($refusedFor), new Some($refusal));
+    }
+
+    /**
+     * The task with no word on where it comes from.
+     */
+    private static function asNext(Task $task): NextTask
+    {
+        return new NextTask($task);
+    }
+
+    /**
+     * The task as agents name it, followed by where it comes from.
+     */
+    private static function nameOf(NextTask $next): string
+    {
+        foreach ($next->source as $source) {
+            return __('tasks.prompts.task_from', [
+                'task' => $next->task->nameForAgents(),
+                'source' => $source,
+            ]);
+        }
+
+        return $next->task->nameForAgents();
     }
 
     /**
@@ -263,8 +310,11 @@ final class NextTaskState extends ActorState
         foreach ($started->flatMap(self::taskOf(...)) as $task) {
             yield new TaskHandedOut($task->id, $this->actorId);
 
+            $source = $this->tasks->sourceOf($this->actorId, $task->id);
+            $named = self::nameOf(new NextTask($task, $source));
+
             return new ContextLine(__('tasks.prompts.next_task', [
-                'task' => $task->nameForAgents(),
+                'task' => $named,
                 'left' => $this->settings->numberOf(TasksRootState::TOOL_USES_BEFORE_READING),
             ]));
         }

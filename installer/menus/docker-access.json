@@ -1,10 +1,10 @@
 {
     "key": "docker-access",
-    "title": "Docker does not let you in yet",
+    "title": "No access to Docker yet",
     "sections": [
         {
             "type": "header",
-            "title": "Docker does not let you in yet",
+            "title": "No access to Docker yet",
             "line": "Installing Agent Journal",
             "isDone": false
         },
@@ -13,7 +13,7 @@
             "notice": {
                 "icon": "term",
                 "title": "Your user is not in the docker group.",
-                "text": "Add it, log out and in again, then run the install line once more."
+                "text": "Then log out, log in again and run the install command again."
             },
             "role": "warning"
         },

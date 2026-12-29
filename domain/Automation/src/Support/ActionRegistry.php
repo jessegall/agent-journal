@@ -20,10 +20,12 @@ use Domain\Automation\Data\ChosenActionData;
 use Domain\Automation\Dto\ActionForm;
 use Domain\Automation\Exceptions\AutomationRefused;
 use Domain\Automation\Exceptions\RegistrationConflict;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The actions of the domains that are on, by their key.
  */
+#[Scoped]
 final readonly class ActionRegistry
 {
     public function __construct(private Journal $journal) {}

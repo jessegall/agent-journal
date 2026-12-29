@@ -14,11 +14,13 @@ use App\Engine\States\Contracts\StateBuilder;
 use App\Engine\States\EventDelivery;
 use App\Engine\States\Models\ActorFrame;
 use App\Engine\States\StateTypeRegistry;
+use Illuminate\Container\Attributes\Scoped;
 use Override;
 
 /**
  * Sends an event to every stack that holds a state handling it.
  */
+#[Scoped]
 final readonly class DeliverEventToStateStack implements SelectiveListener
 {
     public function __construct(

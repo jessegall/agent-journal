@@ -74,7 +74,7 @@ final class WorkedPlanSectionTest extends EngineTestCase
         $this->startPlan($this->planOf($agent, 'Paint the house')->id);
 
         $queries = $this->queriesOn('plans', fn () => $this->app->make(OverviewReader::class)->textsFor($agent));
-        $looked = preg_grep('/"status" in \(\?\).* limit 1$/', $queries);
+        $looked = preg_grep('/"status" in \(\?\) and "plans"\."id" in/', $queries);
 
         $this->assertCount(1, $looked);
     }

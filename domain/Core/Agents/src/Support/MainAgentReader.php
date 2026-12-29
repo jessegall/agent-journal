@@ -11,10 +11,12 @@ use App\Engine\Sessions\DriverRunFilters;
 use App\Engine\Shell\Data\QueuedAgentData;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Models\Agent;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Finds the main agent of a chat from any agent that works under it: the one with no agent above it.
  */
+#[Scoped]
 final readonly class MainAgentReader
 {
     public function __construct(private DriverRunStore $runs) {}

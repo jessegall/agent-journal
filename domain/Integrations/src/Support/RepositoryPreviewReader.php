@@ -10,10 +10,12 @@ use Domain\Integrations\Data\RepositoryBranchData;
 use Domain\Integrations\Data\RepositoryPreviewData;
 use Domain\Integrations\Dto\KeyPermit;
 use Domain\Integrations\Enums\RepositoryRights;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Reads what a repository holds now with the token an account keeps sealed.
  */
+#[Scoped]
 final readonly class RepositoryPreviewReader
 {
     public function __construct(

@@ -6,15 +6,13 @@ namespace Domain\Terminals\Commands\ReportMachine;
 
 use App\Engine\Bus\Attributes\Atomic;
 use App\Engine\Bus\Attributes\InternalCommand;
-use App\Engine\Bus\Attributes\Target;
 use Domain\Terminals\Commands\TerminalCommand;
 use Domain\Terminals\Data\MachineReadingData;
 use Domain\Terminals\Data\MachineReplyData;
-use Domain\Terminals\Models\Machine;
 use SensitiveParameter;
 
 /**
- * Records a worker's report after checking the key on the locked machine.
+ * Records a worker's report and gives the worker the next run.
  *
  * @extends TerminalCommand<MachineReplyData>
  */
@@ -23,7 +21,6 @@ use SensitiveParameter;
 final readonly class ReportMachineCommand extends TerminalCommand
 {
     public function __construct(
-        #[Target(Machine::class)]
         public string $machineId,
         #[SensitiveParameter]
         public string $key,

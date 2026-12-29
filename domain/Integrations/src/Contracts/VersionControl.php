@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Contracts;
 
+use App\Engine\Git\RepositoryAddress;
 use App\Engine\Options\Option;
 use Domain\Integrations\Dto\GitLogin;
 use Domain\Integrations\Dto\KeyPermit;
-use Domain\Integrations\Dto\RepositoryAddress;
 use Domain\Integrations\Enums\RepositoryRights;
 use SensitiveParameter;
 

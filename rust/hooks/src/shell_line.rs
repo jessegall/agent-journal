@@ -14,6 +14,7 @@ use tokio::time::Instant;
 use crate::changes::{Changes, named_files};
 use crate::databases::SHELL;
 use crate::endings::ends_unnamed_programs;
+use crate::environment::prints_environment;
 use crate::lint::is_file_lint;
 use crate::pauses::waits_too_long;
 use crate::run_text::run_text_of;
@@ -98,6 +99,8 @@ pub enum LineFault {
     BelongsInProcess,
     /// It ends programs nobody named one by one.
     EndsPrograms,
+    /// It prints the environment of a program, where the key of a run stands.
+    ReadsEnvironment,
 }
 
 /// A line that runs.
@@ -130,7 +133,9 @@ pub fn answer_to(command: &str, learned: &LearnedShapes, running: Running<'_>) -
     let line = ShellLine::read(command, Dialect::Bash);
     let wrapping = Wrapping { token_types: &TOKEN_TYPES, fills_tokens: true, marks_line: running.is_unrestricted };
 
-    if wrapping.has_tokens(&line) {
+    if wrapping.has_tokens(&line)
+        && (!running.takes_rewritten_lines || !wrapping.unfilled_tokens_of(&line).is_empty())
+    {
         return None;
     }
 
@@ -165,7 +170,11 @@ pub fn answer_to_process(command: &str, learned: &LearnedShapes) -> Option<LineA
     let line = ShellLine::read(command, Dialect::Bash);
     let does = learned.complete(&line, rules.classify(&line));
 
-    let fault = ends_unnamed_programs(rules, &line).then_some(LineFault::EndsPrograms);
+    let fault = if prints_environment(rules, &line) {
+        Some(LineFault::ReadsEnvironment)
+    } else {
+        ends_unnamed_programs(rules, &line).then_some(LineFault::EndsPrograms)
+    };
     let changes = Changes::of(rules, &line, &does, learned);
     let is_read_only = rules.proves_reading(&line, &does, Dialect::Bash);
     let running = RunningLine { is_read_only, ..RunningLine::default() };
@@ -187,6 +196,10 @@ fn fault_of(rules: &Rules, line: &ShellLine<'_>, does: &LineClassification<'_>) 
 
     if belongs_in_process {
         return Some(LineFault::BelongsInProcess);
+    }
+
+    if prints_environment(rules, line) {
+        return Some(LineFault::ReadsEnvironment);
     }
 
     ends_unnamed_programs(rules, line).then_some(LineFault::EndsPrograms)

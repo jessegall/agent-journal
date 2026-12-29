@@ -15,11 +15,13 @@ use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
 use SensitiveParameter;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Sends the journal's requests to a service at the host its checked file names, and refuses every answer it cannot
  * trust: a limit, a redirect, an answer too large or one that holds what it should not.
  */
+#[Scoped]
 final readonly class IntegrationClient
 {
     /**

@@ -56,7 +56,6 @@ function newProfile(): NewProfileData {
     const effort = { value: "high", label: "High" };
 
     return {
-        meta: "Profile 5",
         agent: {
             driver: "claude",
             model: "opus",
@@ -65,26 +64,24 @@ function newProfile(): NewProfileData {
                 {
                     value: "claude",
                     label: "Claude Code",
+                    mark: null,
                     models: [{ value: "opus", label: "Opus" }],
                     efforts: [effort],
                     defaultEffort: "high",
+                    model: "opus",
+                    effort: "high",
                 },
                 {
                     value: "codex",
                     label: "Codex",
+                    mark: null,
                     models: [{ value: "gpt", label: "GPT" }],
                     efforts: [{ value: "medium", label: "Medium" }],
                     defaultEffort: "medium",
+                    model: "gpt",
+                    effort: "medium",
                 },
             ],
-        },
-        image: {
-            value: "",
-            options: [
-                { value: "image-1", label: "Web tools", line: null, state: { label: "Ready", tone: "ok" } },
-                { value: "", label: "Base image", line: "No toolkits", state: null },
-            ],
-            imagesHref: "/toolkits/images",
         },
         access: {
             tools: [],
@@ -97,16 +94,19 @@ function newProfile(): NewProfileData {
             canOpenAddresses: false,
             onlyReads: false,
         },
-        choices: { tools: [{ value: "shell", label: "Shell" }], journalTools: [], grants: [] },
         placeholders: [{ value: "agent.name", label: "Agent name" }],
         createHref: CREATE_HREF,
+        name: "",
+        description: "",
+        brief: "",
+        choices: [],
     } as unknown as NewProfileData;
 }
 
 let view: VueWrapper;
 
 function nameField() {
-    return view.get<HTMLTextAreaElement>("[data-new-profile-name]");
+    return view.get<HTMLInputElement>('[data-profile-text="name"] input');
 }
 
 async function create(): Promise<void> {
@@ -135,7 +135,6 @@ describe("the page of a new profile", () => {
     it("starts empty, with the cursor in the name", () => {
         expect(nameField().element.value).toBe("");
         expect(document.activeElement).toBe(nameField().element);
-        expect(view.text()).toContain("Profile 5");
         expect(view.find("[data-profile-error]").exists()).toBe(false);
     });
 
@@ -143,20 +142,21 @@ describe("the page of a new profile", () => {
         await create();
 
         expect(posts).toHaveLength(0);
-        expect(view.get("[data-profile-error]").text()).toBe("Name needed");
+        expect(view.get('[data-profile-text="name"]').text()).toContain("Name needed");
         expect(nameField().attributes("aria-invalid")).toBe("true");
         expect(document.activeElement).toBe(nameField().element);
 
         await nameField().setValue("Reviewer");
         await flushPromises();
 
-        expect(view.find("[data-profile-error]").exists()).toBe(false);
+        expect(view.get('[data-profile-text="name"]').text()).not.toContain("Name needed");
     });
 
     it("sends everything filled in at once and locks its fields meanwhile", async () => {
         await nameField().setValue("Reviewer");
         await pick("[data-new-profile-placeholders]", "agent.name");
-        await pick("[data-profile-image]", "image-1");
+        await view.get('[data-profile-text="description"] input').setValue("Reviews changes.");
+        await view.get('[data-new-profile-access] [role="switch"]').trigger("click");
 
         expect(posts).toHaveLength(0);
 
@@ -165,22 +165,19 @@ describe("the page of a new profile", () => {
         expect(posts[0]!.url).toBe(CREATE_HREF);
         expect(posts[0]!.data).toMatchObject({
             name: "Reviewer",
+            description: "Reviews changes.",
             brief: "{{ agent.name }}",
             driver: "claude",
             model: "opus",
-            toolkitImageId: "image-1",
-            requirements: [],
+            access: { onlyReads: true },
         });
+        expect(view.text()).toContain("16 of 100");
         expect(view.get("[data-new-profile]").attributes("disabled")).toBeDefined();
         expect(view.get("[data-new-profile-create]").text()).toBe("Creating");
     });
 
-    it("brings the first model and usual effort of another driver", async () => {
-        await view.get('[data-profile-pick="driver"] button').trigger("click");
-        await flushPromises();
-        [...document.querySelectorAll<HTMLElement>("[role^=menuitem]")]
-            .find((item) => item.textContent?.trim() === "Codex")!
-            .click();
+    it("starts on the choice of the driver that is preferred", async () => {
+        await view.get('[data-driver="codex"] input[type="radio"]').setValue(true);
         await flushPromises();
         await nameField().setValue("Reviewer");
         await create();
@@ -191,11 +188,10 @@ describe("the page of a new profile", () => {
     it("shows a refusal of the server under its own field and unlocks", async () => {
         await nameField().setValue("Reviewer");
         await create();
-        posts[0]!.fail({ toolkitImageId: "The image is gone." });
+        posts[0]!.fail({ brief: "Write a brief." });
         await flushPromises();
 
-        expect(view.get("[data-profile-image] [data-profile-error]").text()).toBe("The image is gone.");
-        expect(view.findAll("[data-profile-error]")).toHaveLength(1);
+        expect(view.get('[data-profile-text="brief"]').text()).toContain("Write a brief.");
         expect(view.get("[data-new-profile]").attributes("disabled")).toBeUndefined();
     });
 });

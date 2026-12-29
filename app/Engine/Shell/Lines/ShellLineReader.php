@@ -11,10 +11,12 @@ use App\Engine\Shell\Lines\Dto\ShellLine;
 use App\Engine\Shell\Lines\Enums\ShellDialect;
 use App\Engine\Shell\Models\LearnedClassification;
 use Override;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Has Rust read a shell line. A command no rule covers is read once more with the actions agents gave it.
  */
+#[Scoped]
 final readonly class ShellLineReader implements Contracts\ShellLineReader
 {
     public function __construct(private HookProgram $program, private HookLineCache $hookLines) {}

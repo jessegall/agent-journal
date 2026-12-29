@@ -76,6 +76,7 @@ final class MachineSharesTest extends EngineTestCase
         $this->assertSame($shares->agentBytes()->get(), $shares->containerBytes()->get());
 
         config(['journal.on_server' => true]);
+        $this->forgetSharedServices();
 
         $this->assertTrue($this->app->make(MachineShares::class)->containerBytes()->isEmpty());
     }

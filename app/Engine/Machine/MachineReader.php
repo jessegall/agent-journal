@@ -12,11 +12,13 @@ use App\Engine\Options\Some;
 use Carbon\CarbonImmutable;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Filesystem\Filesystem;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Reads the machine the journal's containers run on: the server itself, or on a Mac the machine Docker made there. A
  * container sees the memory and the processors of that machine in its own /proc.
  */
+#[Scoped]
 final readonly class MachineReader
 {
     /**

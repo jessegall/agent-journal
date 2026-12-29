@@ -95,6 +95,7 @@ final class ServiceIconFinderTest extends EngineTestCase
 
         Http::swap(new Factory());
         Http::fake(['*' => Http::response('', 302, ['Location' => 'https://weather.example/again'])]);
+        $this->forgetSharedServices();
 
         $this->assertTrue($this->finder()->find('weather.example')->isEmpty());
     }

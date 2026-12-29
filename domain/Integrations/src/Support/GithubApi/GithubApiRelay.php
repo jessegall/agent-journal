@@ -18,11 +18,13 @@ use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
 use SensitiveParameter;
 use Symfony\Component\HttpFoundation;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Sends a request of the GitHub command line on to GitHub with the login of a connected account, and gives back GitHub's
  * response without anything of the login.
  */
+#[Scoped]
 final readonly class GithubApiRelay
 {
     /**

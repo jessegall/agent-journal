@@ -6,6 +6,7 @@ namespace Domain\Integrations\Tests\Http;
 
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Git\RepositoryAddress;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
@@ -14,7 +15,6 @@ use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Integrations\Dto\ContainerCaller;
-use Domain\Integrations\Dto\RepositoryAddress;
 use Domain\Integrations\Dto\TransferSlot;
 use Domain\Integrations\Enums\ChatAccountAccess;
 use Domain\Integrations\Http\Controllers\RelayGitServerController;

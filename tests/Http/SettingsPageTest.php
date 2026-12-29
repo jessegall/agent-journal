@@ -123,16 +123,17 @@ final class SettingsPageTest extends EngineTestCase
         $this->actor();
 
         $releases = $this->app->make(DriverReleaseLog::class);
+        $versions = ['version' => $this->versionShownOf('Codex'), 'newer' => '99.0.0'];
 
         $releases->keep('codex', new DriverLock('@openai/codex', '99.0.0', '{}', '{}'));
 
         $shown = $this->versionShownOf('Codex');
 
-        $this->assertStringContainsString('99.0.0 soon', $shown);
+        $this->assertSame(__('core.pages.settings.version.driver_soon', $versions), $shown);
 
         $releases->refuse('codex', '99.0.0', 'It does not start.');
 
-        $this->assertStringContainsString('99.0.0 failed', $this->versionShownOf('Codex'));
+        $this->assertSame(__('core.pages.settings.version.driver_failed', $versions), $this->versionShownOf('Codex'));
         $this->assertStringNotContainsString('·', $this->versionShownOf('Claude'));
     }
 
@@ -176,7 +177,7 @@ final class SettingsPageTest extends EngineTestCase
         $folder = (string) config('journal.updates.folder');
         $printed = 'Building the new images';
 
-        file_put_contents("{$folder}/last.log", "{$printed}\n");
+        file_put_contents("{$folder}/reports/last.log", "{$printed}\n");
 
         $this->actor();
 
@@ -196,7 +197,7 @@ final class SettingsPageTest extends EngineTestCase
         $folder = (string) config('journal.updates.folder');
         $lines = array_map(static fn (int $line): string => "Update line {$line}", range(1, 205));
 
-        file_put_contents("{$folder}/last.log", implode(PHP_EOL, $lines));
+        file_put_contents("{$folder}/reports/last.log", implode(PHP_EOL, $lines));
 
         $this->actor();
 
@@ -319,9 +320,9 @@ final class SettingsPageTest extends EngineTestCase
             ->has('danger.forms.1.fields', 2)
             ->etc());
 
-        mkdir($folder, 0777, true);
+        mkdir("{$folder}/reports", 0777, true);
 
-        file_put_contents("{$folder}/docker-alone", "yes\n");
+        file_put_contents("{$folder}/reports/docker-alone", "yes\n");
 
         $this->get('/settings')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('danger.forms.1.fields.2.name', 'docker')
@@ -353,9 +354,9 @@ final class SettingsPageTest extends EngineTestCase
 
         config(['journal.updates.folder' => $folder]);
 
-        mkdir($folder);
+        mkdir("{$folder}/reports", 0777, true);
 
-        file_put_contents("{$folder}/status", $status);
+        file_put_contents("{$folder}/reports/status", $status);
     }
 
     /**

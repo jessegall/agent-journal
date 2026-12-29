@@ -8,10 +8,12 @@ use App\Engine\Domains\Contracts\Journal;
 use Domain\Integrations\Contracts\KeyDetailsReader;
 use Domain\Integrations\Dto\KeyDetails;
 use SensitiveParameter;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Has the service of a key say what it knows of it.
  */
+#[Scoped]
 final readonly class KeyDetailsFinder
 {
     public function __construct(private Journal $journal) {}

@@ -376,3 +376,14 @@ candidate_compose() {
     shift
     JOURNAL_SOURCE_FOLDER=$source development_compose "$source" "$@"
 }
+
+# Moves what a checkout kept about its releases, and its hot reload switch, out of storage/installation/updates. A
+# development checkout is the journal's to write anyway: adopt_development_state <folder of the journal>
+adopt_development_state() {
+    local earlier=$1/storage/installation/updates reports=$1/storage/installation/reports name
+    for name in development-current development-turns development-release development-services development-work development-retired; do
+        [ ! -e "$earlier/$name" ] || [ -L "$earlier/$name" ] || [ -e "$reports/$name" ] || mv "$earlier/$name" "$reports/$name"
+    done
+    [ ! -f "$earlier/hot-reload" ] || [ -L "$earlier/hot-reload" ] || [ -e "$1/storage/installation/requests/hot-reload" ] ||
+        cp "$earlier/hot-reload" "$1/storage/installation/requests/hot-reload" 2> /dev/null || :
+}

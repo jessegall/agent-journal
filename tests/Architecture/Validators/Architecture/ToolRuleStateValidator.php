@@ -31,7 +31,7 @@ final readonly class ToolRuleStateValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'tool-rule-states:1';
+        return 'tool-rule-states:2';
     }
 
     /**
@@ -57,8 +57,8 @@ final readonly class ToolRuleStateValidator extends CodeValidator
     #[Override]
     public function message(): string
     {
-        return 'Say beforehand which tools the state refuses: implement ToolRuleSource, with HasNoToolRules for a state '
-            .'that only follows tools, and with ToolRuleData::leaveToStates for the tools it has to see itself.';
+        return 'Implement ToolRuleSource to declare tool rules before the call. Use HasNoToolRules when the state only '
+            .'observes tools.';
     }
 
     // ----------[ Internals ]----------

@@ -1,5 +1,5 @@
-import { RecordReaderData, ChildCardData, ChildCardBadgeData, PagePanelData, BreadcrumbData, PanelListData, PageActionData, CreationFormData, Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, PageLinkData, EditorTextData, ReaderTitleExtensionData, ChildScreenTabData, TextWordsOfferData, EditorDetailData, ListItemGroupData, PanelItemSettingData, PanelItemMarkData, PanelItemFocusData, MenuData, ReaderFieldData, ReaderSettingData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, BadgeData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData } from '../core';
-import { WordsOfferData, MessageExtensionData, ChatSwitcherData, ChatPinData, ChatLayoutData, ChatPanelData, ChatAgentBarData, ChatAgentTurnData, AgentStartsData, ChatEntryListData, ChatEntryChangesData, MissedReplyData, AgentMessageStateData, StartedAgentStateData, ChatAgentActivityData, ChatAgentTextData, ChatDockData, DockItemData, ChatAgentMenuData, ChatAgentUsageData, ChatConnectionData, ChatConversationData, RecordCardStatus, RecordCardValueData } from '../chat';
+import { RecordReaderData, ChildCardData, ChildCardBadgeData, PagePanelData, BreadcrumbData, PanelListData, PageActionData, CreationFormData, Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, PageLinkData, EditorTextData, ReaderTitleExtensionData, ChildScreenTabData, TextWordsOfferData, EditorDetailData, EditorVersionData, DriverMarkData, ListItemGroupData, PanelItemSettingData, PanelItemMarkData, PanelItemFocusData, MenuData, ReaderFieldData, ReaderSettingData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, BadgeData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData } from '../core';
+import { WordsOfferData, MessageExtensionData, ChatSwitcherData, ChatPinData, ChatLayoutData, ChatPanelData, ChatAgentBarData, ChatAgentTurnData, AgentStartsData, ChatEntryListData, ChatEntryChangesData, MissedReplyData, StartedAgentStateData, ChatAgentActivityData, ChatAgentTextData, ChatDockData, DockItemData, ChatAgentMenuData, ChatAgentUsageData, ChatConnectionData, ChatConversationData, RecordCardStatus, RecordCardValueData } from '../chat';
 import { CommentPanelData } from '../comments';
 export type ChatDocumentPage = {
 record: RecordReaderData,
@@ -19,7 +19,6 @@ agentStarts: AgentStartsData | null,
 entries: ChatEntryListData,
 newestEntries: ChatEntryChangesData | null,
 missedReplies: MissedReplyData[],
-agentMessageStates: AgentMessageStateData[],
 childStates?: StartedAgentStateData[],
 agentActivity: ChatAgentActivityData[],
 agentText: ChatAgentTextData | null,
@@ -50,7 +49,6 @@ agentStarts: AgentStartsData | null,
 entries: ChatEntryListData,
 newestEntries: ChatEntryChangesData | null,
 missedReplies: MissedReplyData[],
-agentMessageStates: AgentMessageStateData[],
 childStates?: StartedAgentStateData[],
 agentActivity: ChatAgentActivityData[],
 agentText: ChatAgentTextData | null,
@@ -81,7 +79,6 @@ agentStarts: AgentStartsData | null,
 entries: ChatEntryListData,
 newestEntries: ChatEntryChangesData | null,
 missedReplies: MissedReplyData[],
-agentMessageStates: AgentMessageStateData[],
 childStates?: StartedAgentStateData[],
 agentActivity: ChatAgentActivityData[],
 agentText: ChatAgentTextData | null,
@@ -166,7 +163,7 @@ breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type DocumentHistoryPage = {
-versions: unknown | unknown[],
+versions: EditorVersionData[],
 text: EditorTextData,
 titleExtensions: ReaderTitleExtensionData[],
 title: string,
@@ -194,6 +191,9 @@ readonly section: string | null,
 readonly ownerGroup: string | null,
 readonly sharedWith: string | null,
 readonly image: string | null,
+readonly driverMark: DriverMarkData | null,
+readonly detail: string | null,
+readonly tag: string | null,
 };
 export type DocumentPanelItemData = {
 readonly group: ListItemGroupData | null,
@@ -222,6 +222,9 @@ readonly section: string | null,
 readonly ownerGroup: string | null,
 readonly sharedWith: string | null,
 readonly image: string | null,
+readonly driverMark: DriverMarkData | null,
+readonly detail: string | null,
+readonly tag: string | null,
 };
 export type DocumentPanelPageLayout = {
 text: EditorTextData,
@@ -300,7 +303,7 @@ readonly actor: string,
 readonly savedAt: string,
 };
 export type DocumentRevisionPage = {
-versions: unknown | unknown[],
+versions: EditorVersionData[],
 text: EditorTextData,
 titleExtensions: ReaderTitleExtensionData[],
 title: string,

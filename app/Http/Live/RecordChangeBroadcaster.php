@@ -8,12 +8,14 @@ use App\Engine\Actors\UserReader;
 use App\Engine\Bus\Attributes\DisplayOnly;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\DeferredDisplays;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Contracts\Events\Dispatcher;
 
 /**
  * Sends one RecordsChanged broadcast for every event group a committed command changed, to the channels of all
  * users, and one for every record a placed group changed in.
  */
+#[Scoped]
 #[DisplayOnly]
 final readonly class RecordChangeBroadcaster
 {

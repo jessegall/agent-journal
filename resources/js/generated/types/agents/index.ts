@@ -177,6 +177,9 @@ readonly section: string | null,
 readonly ownerGroup: string | null,
 readonly sharedWith: string | null,
 readonly image: string | null,
+readonly driverMark: DriverMarkData | null,
+readonly detail: string | null,
+readonly tag: string | null,
 };
 export type AgentListFilter = 'all' | 'journal' | 'terminal';
 export type AgentListItemData = {
@@ -195,6 +198,9 @@ readonly section: string | null,
 readonly ownerGroup: string | null,
 readonly sharedWith: string | null,
 readonly image: string | null,
+readonly driverMark: DriverMarkData | null,
+readonly detail: string | null,
+readonly tag: string | null,
 };
 export type AgentPanelPageLayout = {
 reader: RecordReaderData,
@@ -262,6 +268,7 @@ readonly branch: string | null,
 readonly role: string | null,
 readonly isDismissed: boolean,
 readonly compactWindow: number,
+readonly isChoiceByHand: boolean,
 readonly assignment: AgentAssignmentResource | null,
 readonly children: AgentResource[] | null,
 readonly nativeOccurrence: NativeOccurrenceResource | null,
@@ -328,7 +335,6 @@ readonly startLine: string | null,
 readonly hasFailedStart: boolean,
 };
 export type AgentWorkOutcome = {
-readonly isDeleted: boolean,
 readonly records: Record<string, number>,
 readonly kept: Record<string, string>,
 };
@@ -381,6 +387,10 @@ export type ConnectedAccountData = {
 readonly label: string,
 readonly renameUrl: string,
 };
+export type ContextSize = {
+readonly tokens: number,
+readonly asked: number,
+};
 export type CreateAgentData = {
 readonly name?: string,
 readonly driver: string,
@@ -393,7 +403,6 @@ readonly isForced: boolean,
 };
 export type DeleteAgentWorkData = {
 readonly agents: string[],
-readonly isConfirmed: boolean,
 };
 export type DeliveryObservation = {
 readonly causeKey: string,
@@ -564,6 +573,7 @@ export type SwitchAgentAccountData = {
 readonly model: string,
 readonly effort: string,
 readonly isHandover: boolean,
+readonly isAutomatic: boolean,
 };
 export type TextNotice = {
 readonly agentActorId: string,

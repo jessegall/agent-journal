@@ -14,10 +14,12 @@ use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Response;
 use Psr\Http\Message\StreamInterface;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Passes a response of GitHub on to a container while it comes in, within a limit on its bytes and its time.
  */
+#[Scoped]
 final readonly class GithubResponseStream
 {
     /**

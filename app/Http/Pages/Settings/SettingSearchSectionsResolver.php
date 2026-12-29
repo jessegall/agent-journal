@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Pages\Settings;
 
 use App\Engine\Domains\Contracts\Domain;
+use App\Engine\Domains\DomainFolder;
 use App\Engine\Domains\DomainRegistry;
 use App\Engine\Settings\Contracts\Settings;
 use App\Engine\Settings\Enums\SettingGroup;
@@ -57,13 +58,25 @@ final readonly class SettingSearchSectionsResolver implements PageResolver
     }
 
     /**
+     * What a domain is called in the search: an extension, or a part of the journal.
+     */
+    private function groupLabelOf(Domain $domain): string
+    {
+        if (DomainFolder::isPackage($domain)) {
+            return __('core.pages.settings.search.extension_label');
+        }
+
+        return __('core.pages.settings.search.domain_label');
+    }
+
+    /**
      * A domain with its switch, and its settings while it runs.
      */
     private function domainSectionOf(Domain $domain): SettingSearchSectionData
     {
         return SettingSearchSectionData::from([
             'title' => $domain->title(),
-            'groupLabel' => __('core.pages.settings.search.domain_label'),
+            'groupLabel' => $this->groupLabelOf($domain),
             'href' => DomainSettingsAddress::of($domain),
             'settings' => $this->settings->ofDomain($domain),
             'domainSwitch' => $this->switches->of($domain),

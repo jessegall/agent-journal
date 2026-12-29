@@ -7,7 +7,7 @@ import { useTypedText } from "@shared/useTypedText";
 
 /**
  * One text of a profile, such as its name, that reads as plain words until it is pointed at or written in. What is
- * written saves a moment after the typing stops, or when the field is left; a blank text is not saved.
+ * written saves a moment after the typing stops, or when the field is left; a blank text is saved only where it may be.
  */
 
 // ----------[ Setup ]----------
@@ -18,6 +18,8 @@ const props = defineProps<{
     label: string;
     isTitle?: boolean;
     placeholder?: string;
+    maxlength?: number;
+    allowsBlank?: boolean;
 }>();
 
 // ----------[ Composables ]----------
@@ -28,7 +30,7 @@ const { typed, give, giveSoon } = useTypedText(() => props.value, change);
 // ----------[ Methods ]----------
 
 function change(text: string): void {
-    if (text !== "") save({ [props.name]: text });
+    if (text !== "" || props.allowsBlank) save({ [props.name]: text });
 }
 </script>
 
@@ -40,6 +42,7 @@ function change(text: string): void {
             :is-title="isTitle"
             :is-refused="error !== null"
             :placeholder="placeholder"
+            :maxlength="maxlength"
             class="pr-20"
             @input="giveSoon"
             @blur="give"

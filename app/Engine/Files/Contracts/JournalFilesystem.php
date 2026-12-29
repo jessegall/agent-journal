@@ -31,6 +31,14 @@ interface JournalFilesystem
     public function putEmpty(string $path): void;
 
     /**
+     * The text held in memory as a stream, opened to be read from its start.
+     *
+     * @param  string  $text
+     * @return resource
+     */
+    public function openText(string $text);
+
+    /**
      * The gzip-compressed file opened to read its plain bytes; none when it cannot be opened.
      *
      * @param  string  $path

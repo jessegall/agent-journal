@@ -87,7 +87,7 @@ final class ShowBulkDeliveryTest extends EngineTestCase
         $read = new MessageRead($childInboxId, $ofChild['messageId'], $child->actorId, isShown: true, isCounted: true);
         $names = array_map(static fn (string $name): string => ".{$name}", LiveGroup::broadcastNamesOf($read));
 
-        foreach (['newestEntries', 'agentMessageStates'] as $value) {
+        foreach (['newestEntries'] as $value) {
             $events = array_merge(...array_column($live[$value]['listeners'], 'events'));
 
             $this->assertSame([], array_intersect($names, $events), "{$value} is read again for it.");

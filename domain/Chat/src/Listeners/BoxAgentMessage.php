@@ -9,7 +9,6 @@ use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Actors\CurrentActor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\ActorIds;
-use App\Engine\Domains\ChronologicalPosition;
 use App\Engine\Options\Option;
 use Domain\Chat\Commands\BoxMessages\BoxMessagesCommand;
 use Domain\Chat\Entries\BulkMessageReader;
@@ -23,12 +22,10 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Events\MessageCreated;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\InboxMemberFilters;
-use Domain\Core\Inboxes\MessageFilters;
 
 /**
- * Shows what agents that are not each other's child agent write to each other as a box in the chat each of them has
- * with its user. One box holds the messages until something is written in the chat below it; the next message then
- * starts a new box. A message to several agents stands on one card in the chat of its writer, and is closed by that.
+ * Shows each message that agents that are not each other's child agent write to each other, as a mark of its own in the
+ * chat each of them has with its user. A message to several agents stands on one card in the chat of its writer.
  */
 final readonly class BoxAgentMessage
 {
@@ -45,7 +42,7 @@ final readonly class BoxAgentMessage
     ) {}
 
     /**
-     * Starts a box in the chats that need one; nothing for a message a user can read in its own chat.
+     * Marks the message in the chats of its agents; nothing for a message a user can read in its own chat.
      */
     public function handle(MessageCreated $created): void
     {
@@ -59,15 +56,37 @@ final readonly class BoxAgentMessage
             return;
         }
 
-        foreach (array_map($this->actors->actorOf(...), $memberIds) as $agent) {
-            foreach ($this->chatOf($agent, $created) as $chatId) {
-                $this->boxIn($chatId, $agent, $created);
-            }
+        foreach ($this->agentsByChat($memberIds, $created) as $chatId => $agent) {
+            $this->markIn($chatId, $agent, $created);
         }
     }
 
     /**
-     * Whether the inbox is that of a child agent, whose messages show apart; one that had a box before keeps its boxes.
+     * The agent each chat shows the message for, by the id of the chat: the writer where two agents share a chat.
+     *
+     * @param  list<string>  $memberIds
+     * @param  MessageCreated  $created
+     * @return array<string, Actor>
+     */
+    private function agentsByChat(array $memberIds, MessageCreated $created): array
+    {
+        $byChat = [];
+
+        foreach (array_map($this->actors->actorOf(...), $memberIds) as $agent) {
+            foreach ($this->chatOf($agent, $created) as $chatId) {
+                if ($agent->actorId() === $created->writerId) {
+                    $byChat[$chatId] = $agent;
+                }
+
+                $byChat[$chatId] ??= $agent;
+            }
+        }
+
+        return $byChat;
+    }
+
+    /**
+     * Whether the inbox is that of a child agent, whose messages show apart; one with marks from before keeps them coming.
      */
     private function isShownAsChild(string $inboxId): bool
     {
@@ -76,28 +95,17 @@ final readonly class BoxAgentMessage
     }
 
     /**
-     * Starts a box for the message in the chat, unless its newest box can still take it.
-     *
-     * @param  string  $chatId
-     * @param  Actor  $agent
-     * @param  MessageCreated  $created
-     * @return void
+     * Marks the message in the chat as the agent's.
      */
-    private function boxIn(string $chatId, Actor $agent, MessageCreated $created): void
+    private function markIn(string $chatId, Actor $agent, MessageCreated $created): void
     {
-        $bulkId = self::bulkIdFor($agent, $created);
-
-        if ($bulkId->isEmpty() && $this->hasOpenBox($chatId, $created->inboxId)) {
-            return;
-        }
-
         $this->current->actingAs(
             $agent->actorId(),
             fn (): mixed => $this->commands->dispatch(new BoxMessagesCommand(
                 $chatId,
                 $created->inboxId,
                 $created->messageId,
-                $bulkId,
+                self::bulkIdFor($agent, $created),
             )),
         );
     }
@@ -113,32 +121,6 @@ final readonly class BoxAgentMessage
     private static function bulkIdFor(Actor $agent, MessageCreated $created): Option
     {
         return $created->bulkId->filter(static fn (): bool => $agent->actorId() === $created->writerId);
-    }
-
-    /**
-     * Whether the newest box of the inbox in the chat still takes a message: it stands in the chat itself, with nothing
-     * written below it.
-     */
-    private function hasOpenBox(string $chatId, string $inboxId): bool
-    {
-        return ChatMark::query()
-            ->inInbox($chatId)
-            ->messageBoxesOf($inboxId)
-            ->latest('id')
-            ->option()
-            ->filterNot(static fn (ChatMark $box): bool => $box->standsOnCard())
-            ->filterNot($this->isWrittenBelow(...))
-            ->isDefined();
-    }
-
-    /**
-     * Whether the user or the agent wrote in the chat since the box came.
-     */
-    private function isWrittenBelow(ChatMark $box): bool
-    {
-        $below = MessageFilters::inInbox($box->inbox_id)->after(ChronologicalPosition::of($box))->first(1);
-
-        return $this->inboxes->messageExists($below);
     }
 
     /**

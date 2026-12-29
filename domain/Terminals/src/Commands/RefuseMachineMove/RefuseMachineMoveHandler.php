@@ -4,13 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Commands\RefuseMachineMove;
 
+use Domain\Machines\MachineFilters;
+use Domain\Machines\Contracts\MachinesApi;
+use Domain\Machines\Contracts\MachineContract;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Notifications\Contracts\NotificationsApi;
 use Domain\Terminals\Data\MachineMoveData;
 use Domain\Terminals\Dto\MachineRunNotice;
-use Domain\Terminals\Models\Machine;
 use Domain\Terminals\Models\MachineAgent;
 use Domain\Terminals\Models\TerminalChat;
 
@@ -20,7 +22,11 @@ use Domain\Terminals\Models\TerminalChat;
 #[Handles(RefuseMachineMoveCommand::class)]
 final readonly class RefuseMachineMoveHandler extends CommandHandler
 {
-    public function __construct(private AgentsApi $agents, private NotificationsApi $notifications) {}
+    public function __construct(
+        private AgentsApi $agents,
+        private NotificationsApi $notifications,
+        private MachinesApi $machines,
+    ) {}
 
     /**
      * Ends a move whose destination was removed at once, and any other after it stayed refused too long.
@@ -28,15 +34,15 @@ final readonly class RefuseMachineMoveHandler extends CommandHandler
     public function handle(MachineAgent $machineAgent): void
     {
         foreach ($machineAgent->move as $move) {
-            $destination = Machine::findById($move->destinationId);
+            $filters = MachineFilters::all()->only($move->destinationId);
 
-            if ($destination->isDefined() && ! $move->isRefusedTooLong()) {
+            if ($this->machines->exists($filters) && ! $move->isRefusedTooLong()) {
                 $machineAgent->postponeMove();
 
                 return;
             }
 
-            $message = $destination->map(self::unavailableMessage(...))
+            $message = $this->machines->findById($move->destinationId)->map(self::unavailableMessage(...))
                 ->getOrElse(__('terminals.machines.move_ended_removed'));
 
             $machineAgent->endMove();
@@ -48,7 +54,7 @@ final readonly class RefuseMachineMoveHandler extends CommandHandler
     /**
      * Why a move to a machine that is still connected ended.
      */
-    private static function unavailableMessage(Machine $destination): string
+    private static function unavailableMessage(MachineContract $destination): string
     {
         return __('terminals.machines.move_ended', ['machine' => $destination->name->get()]);
     }

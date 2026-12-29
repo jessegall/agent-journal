@@ -46,7 +46,6 @@ type ShownParts = Pick<
     | "dock"
     | "dockOverflow"
     | "pins"
-    | "agentMessageStates"
     | "missedReplies"
 >;
 
@@ -110,7 +109,6 @@ function followStartShow(isAlone: boolean): void {
             :agent-menu="agentMenu"
             :agent-usage="agentUsage"
             :agent-activity="agentActivity"
-            :agent-message-states="agentMessageStates"
             :missed-replies="missedReplies"
             :agent-text="agentText"
             :agent-starts="agentStarts"

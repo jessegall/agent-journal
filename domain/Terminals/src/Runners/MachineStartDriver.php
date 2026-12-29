@@ -17,6 +17,7 @@ use Domain\Core\Agents\Dto\AgentStartRequest;
 use Domain\Core\Agents\Dto\OnMachine;
 use Domain\Core\Agents\Dto\PreparedAgentStart;
 use Domain\Core\Agents\Dto\StartedAgent;
+use Domain\Machines\Contracts\MachineContract;
 use Domain\Projects\Contracts\ProjectContract;
 use Domain\Projects\Enums\BundleSource;
 use Domain\Terminals\Dto\FromSnapshot;
@@ -27,7 +28,6 @@ use Domain\Terminals\Exceptions\TerminalChatRefused;
 use Domain\Terminals\Menus\ChatAgentReader;
 use Domain\Terminals\Models\MachineAgent;
 use Domain\Terminals\Models\TerminalChat;
-use Domain\Terminals\Resources\MachineResource;
 use Domain\Terminals\Support\LocalAgentAccountChooser;
 use Domain\Terminals\Support\MachineAccess;
 use Domain\Terminals\Support\MachineChooser;
@@ -60,6 +60,21 @@ final readonly class MachineStartDriver implements AgentStartDriver
     public function accepts(AgentPlace $place): bool
     {
         return $place instanceof OnMachine || $place instanceof FromSnapshot;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function accountsOn(AgentStartRequest $request, AccountProvider $provider): array
+    {
+        $place = $request->place;
+
+        if (! $place instanceof OnMachine) {
+            return [];
+        }
+
+        return $this->accounts->accountsOnMachine($this->ownerFor($request, $place), $provider);
     }
 
     /**
@@ -209,13 +224,13 @@ final readonly class MachineStartDriver implements AgentStartDriver
     /**
      * The chosen machine and the facts that made it the one with the most room.
      */
-    private static function choiceOf(MachineResource $machine): string
+    private static function choiceOf(MachineContract $machine): string
     {
         return __('terminals.machines.chosen', [
             'machine' => $machine->name->get(),
-            'places' => $machine->room->freePlaces(),
-            'memory' => $machine->room->freeMemory(),
-            'waiting' => $machine->room->waitingProcesses,
+            'places' => $machine->room()->freePlaces(),
+            'memory' => $machine->room()->freeMemory(),
+            'waiting' => $machine->room()->waitingProcesses,
         ]);
     }
 }

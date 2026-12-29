@@ -132,8 +132,8 @@ final class UpdateBarDataResolverTest extends EngineTestCase
 
         config(['journal.updates.folder' => $folder]);
 
-        mkdir($folder);
+        mkdir("{$folder}/reports", 0777, true);
 
-        file_put_contents("{$folder}/status", $status);
+        file_put_contents("{$folder}/reports/status", $status);
     }
 }

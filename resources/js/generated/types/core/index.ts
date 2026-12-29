@@ -305,6 +305,10 @@ readonly isInContainer: boolean,
 export type ComparePublicationData = {
 readonly currentDigest: string,
 };
+export type ConfirmData = {
+readonly id: string,
+readonly answer: string,
+};
 export type Container = {
 readonly id: string,
 readonly name: string,
@@ -365,6 +369,7 @@ readonly groups: string[],
 readonly isIsolated: boolean,
 readonly annotations: Record<string, string>,
 readonly logMegabytesLimit: number,
+readonly scratchFolders: Record<string, number>,
 };
 export type ContainerState = {
 readonly isRunning: boolean,
@@ -446,6 +451,25 @@ readonly driverCallId: string | null,
 readonly decision: HookDecision,
 readonly turnId: string,
 readonly nativeKey: string | null,
+};
+export type CreateExtensionData = {
+readonly package: string,
+readonly key: string,
+readonly address: string,
+readonly addedByActorId: string,
+readonly title: string | null,
+};
+export type CreateExtensionVersionData = {
+readonly commit: string,
+readonly version: string,
+readonly digest: string,
+readonly files: string,
+readonly facts: ExtensionFacts,
+readonly refusals: {
+type: string,
+about: string | null,
+}[],
+readonly madeFor: string | null,
 };
 export type CreateFirstUserData = {
 readonly firstName: string,
@@ -692,6 +716,7 @@ readonly label: string,
 readonly isCore: boolean,
 readonly isOn: boolean,
 readonly line: string,
+readonly stoppingLines: string[],
 readonly confirmTitle: string,
 readonly confirmLabel: string,
 readonly cancelLabel: string,
@@ -814,6 +839,7 @@ readonly isInTurn: boolean,
 readonly addedSubjects: string[],
 readonly contextWindow: number | null,
 readonly executionHost: string | null,
+readonly hasFailed: boolean,
 readonly awaitingNativeRequests: DriverRunHookCallResource[] | null,
 readonly fileChanges: DriverRunFileChangeResource[] | null,
 readonly fileChangesInOrder: DriverRunFileChangeResource[] | null,
@@ -968,6 +994,81 @@ export type ExpectedMemory = {
 readonly bytes: number,
 readonly runCount: number,
 };
+export type ExtensionFacts = {
+readonly package: string | null,
+readonly title: string | null,
+readonly description: string | null,
+readonly license: string | null,
+readonly authors: string[],
+readonly madeFor: string | null,
+readonly requiredDomains: string[],
+readonly optionalDomains: string[],
+readonly disables: string[],
+readonly pages: string[],
+readonly tools: string[],
+readonly recordTypes: string[],
+readonly states: string[],
+readonly commands: string[],
+readonly navigation: ExtensionMenuRowData[],
+readonly changesMenu: boolean,
+readonly settings: string[],
+readonly migrations: string[],
+readonly tables: string[],
+readonly agentTexts: string[],
+readonly everyPage: string[],
+readonly unread: string[],
+};
+export type ExtensionMenuRowData = {
+readonly route: string,
+readonly label: string,
+};
+export type ExtensionName = {
+readonly package: string,
+readonly key: string,
+};
+export type ExtensionReading = {
+readonly facts: ExtensionFacts,
+readonly usedClasses: string[],
+readonly requirements: string[],
+readonly declaresDomain: boolean,
+};
+export type ExtensionRefusal = {
+readonly type: ExtensionRefusalType,
+readonly about: string | null,
+};
+export type ExtensionRefusalType = 'bad_path' | 'same_name_but_capitals' | 'bad_package_name' | 'package_taken' | 'other_address' | 'no_domain' | 'domain_name_taken' | 'prefix_taken' | 'migration_taken' | 'requirement_refused' | 'php_extension_missing' | 'domain_missing' | 'classes_missing' | 'replaces_screens' | 'changes_colors' | 'foreign_file';
+export type ExtensionResource = {
+readonly id: string,
+readonly addedByActorId: string,
+readonly package: string,
+readonly key: string,
+readonly title: string | null,
+readonly address: string,
+readonly facts: ExtensionFacts | null,
+readonly dataKeptAt: undefined | null,
+readonly createdAt: string,
+readonly updatedAt: string,
+readonly versions: ExtensionVersionResource[],
+};
+export type ExtensionVersionResource = {
+readonly id: string,
+readonly extensionId: string,
+readonly approvedByActorId: string | null,
+readonly commit: string,
+readonly version: string,
+readonly madeFor: string | null,
+readonly digest: string,
+readonly facts: ExtensionFacts,
+readonly refusals: {
+type: string,
+about: string | null,
+}[],
+readonly approvedAt: undefined | null,
+readonly usedAt: undefined | null,
+readonly createdAt: string,
+readonly updatedAt: string,
+readonly extension: ExtensionResource | null,
+};
 export type ExtraSecuritySetupPage = {
 notNowLabel: string,
 notNowHref: string,
@@ -979,6 +1080,14 @@ hasTopBar: boolean,
 };
 export type FailAccountLoginData = {
 readonly failure: string | null,
+};
+export type FetchExtensionData = {
+readonly link: string,
+readonly version: string | null,
+};
+export type FetchedRepository = {
+readonly commit: string,
+readonly files: Record<string, string>,
 };
 export type FieldChangeData = {
 readonly name: string,
@@ -1076,7 +1185,7 @@ export type HealthFactData = {
 readonly label: string,
 readonly value: string,
 };
-export type HealthMeasure = 'rounds' | 'memory' | 'service-memory' | 'blocked' | 'queue' | 'failed-jobs' | 'left-commands' | 'processor' | 'docker-priority' | 'second-journal' | 'copies' | 'temporary-files' | 'chat-folders' | 'database' | 'pages' | 'agent-steps' | 'terminal-hooks' | 'terminal-requests' | 'command-wait';
+export type HealthMeasure = 'rounds' | 'memory' | 'service-memory' | 'blocked' | 'queue' | 'failed-jobs' | 'set-aside-hooks' | 'left-commands' | 'processor' | 'docker-priority' | 'second-journal' | 'copies' | 'temporary-files' | 'chat-folders' | 'database' | 'pages' | 'agent-steps' | 'terminal-hooks' | 'terminal-requests' | 'command-wait';
 export type HealthMeasureData = {
 readonly measure: HealthMeasure,
 readonly name: string,
@@ -1208,6 +1317,11 @@ readonly solved: SolvedAlertData | null,
 readonly href: string,
 };
 export type HelpArea = 'subjects' | 'guide' | 'tools';
+export type HelpFrontData = {
+readonly title: string,
+readonly line: string,
+readonly subjects: ReadingLinkData[],
+};
 export type HelpGuidePage = {
 title: string,
 isFullScreen: boolean,
@@ -1224,6 +1338,25 @@ breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type HelpHomePage = {
+subjects: ReadingLinkData[],
+areas: ReadingLinkData[],
+fronts: HelpFrontData[],
+journalLink: ReadingLinkData | null,
+title: string,
+isFullScreen: boolean,
+name: string,
+back: ReadingLinkData | null,
+contents: ReadingContentsData | null,
+searchLabel: string | null,
+article: ReadingArticleData | null,
+bar: PageComponentData | null,
+contentsEditor: PageComponentData | null,
+mainComponent: PageComponentData | null,
+hitGroups?: ReadingHitGroupData[],
+breadcrumbs: BreadcrumbData[],
+hasTopBar: boolean,
+};
+export type HelpJournalPage = {
 subjects: ReadingLinkData[],
 areas: ReadingLinkData[],
 title: string,
@@ -1456,6 +1589,13 @@ readonly host: string,
 readonly isHosted: boolean,
 readonly isDevelopment: boolean,
 };
+export type InstalledExtension = {
+readonly package: string,
+readonly domain: string,
+readonly version: string,
+readonly commit: string,
+readonly leftOut: string | null,
+};
 export type InstallerCode = {
 readonly code: string,
 readonly opensJournal: boolean,
@@ -1509,6 +1649,10 @@ hasTopBar: boolean,
 export type JournalData = object;
 export type JournalDto = object;
 export type JournalResource = object;
+export type KeptCall = {
+readonly tool: string,
+readonly arguments: Record<string, any>,
+};
 export type KeptDriverData = {
 readonly folder: string,
 readonly digest: string,
@@ -1562,10 +1706,30 @@ to: number | null,
 };
 export type LengthAwarePaginatorInterface<TKey, TValue> = LengthAwarePaginator<TKey, TValue>;
 export type LineOutcome = 'complete' | 'unsupported' | 'invalid' | 'limit_exceeded';
+export type LinePlace = {
+readonly processId: string,
+readonly number: number,
+readonly isShort: boolean,
+readonly status: ProcessStatus,
+readonly executionHost: string | null,
+};
 export type LineRefusalsData = {
 readonly waits: string | null,
 readonly belongsInProcess: string | null,
 readonly endsPrograms: string | null,
+readonly readsEnvironment: string | null,
+};
+export type LineShortage = {
+readonly cause: LineShortageCause,
+readonly neededBytes: number,
+readonly freeBytes: number,
+readonly startingBytes: number,
+};
+export type LineShortageCause = 'container-memory' | 'terminal-memory' | 'processor';
+export type LineWait = {
+readonly processId: string,
+readonly since: number,
+readonly shortage: LineShortage,
 };
 export type LinkResource = {
 readonly id: string,
@@ -1666,6 +1830,9 @@ readonly section: string | null,
 readonly ownerGroup: string | null,
 readonly sharedWith: string | null,
 readonly image: string | null,
+readonly driverMark: DriverMarkData | null,
+readonly detail: string | null,
+readonly tag: string | null,
 };
 export type ListPageLayout<TRecord> = {
 results: ListResultsData,
@@ -1790,17 +1957,6 @@ readonly state: HealthStatus,
 readonly alert: undefined | null,
 readonly lead: HealthMeasure | null,
 readonly causes: HealthCauseData[],
-};
-export type MemoryShortage = {
-readonly neededBytes: number,
-readonly freeBytes: number,
-readonly isOfTerminal: boolean,
-readonly startingBytes: number,
-};
-export type MemoryWait = {
-readonly processId: string,
-readonly since: number,
-readonly shortage: MemoryShortage,
 };
 export type MenuActionData = {
 type: string,
@@ -2210,6 +2366,9 @@ readonly section: string | null,
 readonly ownerGroup: string | null,
 readonly sharedWith: string | null,
 readonly image: string | null,
+readonly driverMark: DriverMarkData | null,
+readonly detail: string | null,
+readonly tag: string | null,
 };
 export type PanelItemFocusData = {
 readonly label: string,
@@ -2245,6 +2404,10 @@ hasTopBar: boolean,
 export type PendingCode = {
 readonly digest: string | null,
 readonly expiresAt: string,
+};
+export type PendingRequest = {
+readonly text: string,
+readonly at: string,
 };
 export type PendingSignInData = {
 readonly userId: string,
@@ -2439,6 +2602,7 @@ panel: PagePanelData,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
+export type ProcessorState = 'full' | 'free';
 export type ProcessorTime = {
 readonly total: number,
 readonly idle: number,
@@ -2828,6 +2992,14 @@ readonly span: undefined,
 readonly hereDocument: HereDocument | null,
 };
 export type RedirectType = '&>>' | '<<<' | '<<-' | '&>' | '>>' | '>|' | '<&' | '>&' | '<>' | '<<' | '<' | '>';
+export type RefusedCommandData = {
+readonly program: string,
+readonly words: string[],
+readonly reason: string,
+readonly option: string | null,
+readonly optionValue: string | null,
+readonly operandContains: string | null,
+};
 export type RemovedTextResource = {
 readonly id: string,
 readonly actorId: string,
@@ -2854,6 +3026,23 @@ readonly health: string | null,
 export type ReportedMemory = {
 readonly totalBytes: number,
 readonly isShort: boolean,
+};
+export type RepositoryAddress = {
+readonly host: string,
+readonly owner: string,
+readonly name: string,
+};
+export type RepositoryLink = {
+readonly address: RepositoryAddress,
+readonly revision: RepositoryRevision | null,
+};
+export type RepositoryRevision = {
+readonly type: RevisionType,
+readonly name: string,
+};
+export type RepositoryVersion = {
+readonly name: string,
+readonly commit: string,
 };
 export type RequestActorData = {
 readonly name: string,
@@ -2993,6 +3182,7 @@ readonly commands: ResourceChoiceData,
 readonly shortCommands: ResourceChoiceData,
 readonly shortPerLong: number,
 readonly waitsForMemory: boolean,
+readonly waitsForProcessor: boolean,
 readonly divisions: ResourceDivisionData[],
 readonly counts: ResourceCountsData[],
 readonly servicesInUse: number | null,
@@ -3020,6 +3210,7 @@ panel: PagePanelData,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
+export type RevisionType = 'branch' | 'tag' | 'commit';
 export type RunParticipant = {
 readonly actorId: string,
 readonly recordId: string,
@@ -3461,8 +3652,31 @@ readonly stoppedAt: number | null,
 readonly exitCode: number | null,
 readonly isOfNative: boolean,
 };
+export type ShippedCommands = {
+readonly reset: string,
+readonly keep: string,
+readonly takeBack: string,
+};
 export type ShippedModelListData = {
 readonly models: string[],
+};
+export type ShippedPartData = {
+readonly part: string,
+readonly label: string,
+readonly mine: string,
+readonly original: string,
+readonly hasNewVersion: boolean,
+};
+export type ShippedPartValueData = {
+readonly part: string,
+readonly value: string,
+};
+export type ShippedPartsData = {
+readonly parts: string[],
+};
+export type ShippedVersion = {
+readonly key: string,
+readonly parts: Record<string, string>,
 };
 export type ShortLivedContainer = {
 readonly start: ContainerStart,
@@ -3752,6 +3966,7 @@ readonly isStale: boolean,
 readonly createdAt: string,
 readonly updatedAt: string,
 readonly sourceDigest: string | null,
+readonly form: string | null,
 };
 export type ToolChoiceData = {
 readonly label: string,
@@ -3809,8 +4024,9 @@ readonly text: string | null,
 readonly key: string | null,
 readonly reach: FolderReachData | null,
 readonly lineRefusals: LineRefusalsData | null,
+readonly refusedCommands: RefusedCommandData[],
 };
-export type ToolRuleType = 'allow' | 'deny' | 'stop' | 'text' | 'shell_line' | 'stays_in_folder' | 'only_reads' | 'leave_to_states';
+export type ToolRuleType = 'allow' | 'deny' | 'stop' | 'text' | 'shell_line' | 'stays_in_folder' | 'only_reads' | 'folder_pending' | 'refused_commands';
 export type ToolSnapshotData = {
 readonly version: string,
 readonly toolVersions: Record<string, string>,
@@ -4031,6 +4247,9 @@ export type WrappedSegmentData = {
 readonly id: string,
 readonly text: string,
 };
+export const confirmLimits = {
+    "answer": 240
+}
 export const createBackgroundProcessLimits = {
     "name": 120,
     "command": 4000

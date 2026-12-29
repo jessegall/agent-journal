@@ -16,19 +16,21 @@ use App\Engine\Options\Option;
 final readonly class ApplyResourcesCommand extends Command
 {
     /**
+     * @param  bool  $waitsForMemory  whether a process waits for the memory it needs
+     * @param  bool  $waitsForProcessor  whether a long process waits while the processor is full
      * @param  Option<int>  $dockerMegabytes  what Docker may use of the machine
      * @param  Option<int>  $agentMegabytes  what agents and their commands may use together
      * @param  Option<int>  $agentsAtOnce
      * @param  Option<int>  $commandsAtOnce  how many long ones
      * @param  Option<int>  $shortCommandsAtOnce
-     * @param  Option<bool>  $waitsForMemory  whether a process waits for the memory it needs
      */
     public function __construct(
-        public Option $dockerMegabytes,
-        public Option $agentMegabytes,
-        public Option $agentsAtOnce,
-        public Option $commandsAtOnce,
+        public bool $waitsForMemory = true,
+        public bool $waitsForProcessor = true,
+        public Option $dockerMegabytes = new None(),
+        public Option $agentMegabytes = new None(),
+        public Option $agentsAtOnce = new None(),
+        public Option $commandsAtOnce = new None(),
         public Option $shortCommandsAtOnce = new None(),
-        public Option $waitsForMemory = new None(),
     ) {}
 }

@@ -427,7 +427,7 @@ public function listeners(): array
 Which events are there? Look in the `Events` folder of a domain, such as `domain/Tasks/src/Events` or
 `domain/Core/Inboxes/src/Events`.
 
-## Work on a clock
+## Work by the clock
 
 **`src/Jobs/SendOutPrintedLabels.php`**
 

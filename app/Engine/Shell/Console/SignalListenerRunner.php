@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Console;
 
+use App\Engine\Domains\SharedServices;
 use App\Engine\Queue\RecordWorkerHeartbeat;
 use App\Engine\Shell\Signals\SignalListener;
 use Illuminate\Console\Command;
@@ -47,15 +48,19 @@ final class SignalListenerRunner extends Command
     /**
      * Connects and listens, round after round, and waits a second before it connects again.
      */
-    public function handle(SignalListener $listener, RecordWorkerHeartbeat $heartbeat, Repository $cache): int
-    {
+    public function handle(
+        SignalListener $listener,
+        RecordWorkerHeartbeat $heartbeat,
+        Repository $cache,
+        SharedServices $shared,
+    ): int {
         $this->trap([SIGTERM, SIGINT], $this->stop(...));
 
         $restart = $cache->get(self::RESTART_KEY);
 
         while (! $this->isStopping) {
             try {
-                $this->listen($listener, $heartbeat, $cache, $restart);
+                $this->listen($listener, $heartbeat, $cache, $restart, $shared);
             } catch (FileNotFoundException|RedisException $failure) {
                 $this->waitAfter($failure, $heartbeat);
             }
@@ -72,12 +77,15 @@ final class SignalListenerRunner extends Command
         RecordWorkerHeartbeat $heartbeat,
         Repository $cache,
         mixed $restart,
+        SharedServices $shared,
     ): void {
         $listener->connect();
 
         $this->info(__('core.engine.shell.console.signal_listener_runner.started'));
 
         while (! $this->isStopping) {
+            $shared->forget();
+
             $listener->listen();
 
             $heartbeat->touch();

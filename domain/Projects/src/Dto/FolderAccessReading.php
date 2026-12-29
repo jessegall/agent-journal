@@ -14,7 +14,7 @@ use Domain\Projects\Models\ProjectStorage;
 
 /**
  * What scripts/folder-access.sh on the server did with the folders, read once: the grants it gave, the grants it
- * refused with why, and whether it waits while agents run.
+ * refused with why, whether it waits while agents run, and the grants that wait for the owner to say yes again.
  */
 final class FolderAccessReading extends JournalDto
 {
@@ -22,12 +22,22 @@ final class FolderAccessReading extends JournalDto
      * @param  list<string>  $givenIds  the grants whose folder the agents' Docker is given
      * @param  array<string, string>  $refusals  why each refused grant was refused, by the grant's id
      * @param  bool  $isWaitingForAgents
+     * @param  list<string>  $unconfirmedIds  the grants whose folder is not given until the owner says yes again
      */
     public function __construct(
         public readonly array $givenIds,
         public readonly array $refusals,
         public readonly bool $isWaitingForAgents,
+        public readonly array $unconfirmedIds,
     ) {}
+
+    /**
+     * Whether the folder of the grant waits for the owner to say yes again.
+     */
+    public function isUnconfirmed(string $grantId): bool
+    {
+        return in_array($grantId, $this->unconfirmedIds, true);
+    }
 
     /**
      * Whether the server gives the agents' Docker the folder of the grant now.

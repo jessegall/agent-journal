@@ -53,7 +53,7 @@ final class RepositoryRequestCardData extends RecordCardData
         $decision = $container->make(RepositoryDecisionReader::class)->decisionOf($repositoryRequest);
 
         $isWaiting = $repositoryRequest->isWaiting();
-        $userName = $names->nameOf($repositoryRequest->account->owner_actor_id);
+        $userName = $names->nameOrGone($repositoryRequest->account->owner_actor_id);
 
         $value = match (true) {
             ! $isWaiting => RecordCardValueData::text(self::outcomeOf($decision)),
@@ -63,7 +63,7 @@ final class RepositoryRequestCardData extends RecordCardData
 
         $title = match (true) {
             $repositoryRequest->is_for_others => __('integrations.repository_request.asked', [
-                'name' => $names->nameOf($repositoryRequest->actor_id),
+                'name' => $names->nameOrGone($repositoryRequest->actor_id),
             ]),
             ! $isWaiting && $repositoryRequest->holdsAllowed() => __('integrations.repository_request.title_allowed'),
             default => __('integrations.repository_request.title'),

@@ -28,6 +28,6 @@ describe("the other journal in the bar of a chat", () => {
         const away = lineOf({ ...connected, state: "away", since: new Date().toISOString() });
 
         expect(away).toMatch(/Offline · since \d/);
-        expect(lineOf({ ...connected, state: "ended" })).toContain("Ended");
+        expect(lineOf({ ...connected, state: "ended" })).toContain("Closed");
     });
 });

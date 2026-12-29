@@ -9,8 +9,8 @@ use App\Engine\Options\Option;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Projects\Data\RemoteBranchesData;
 use Domain\Projects\Http\Requests\RemoteBranchesRequest;
+use Domain\Projects\Support\CloneAddressReader;
 use Domain\Projects\Support\RemoteRepositoryReader;
-use Domain\Projects\Support\RemoteSettingsReader;
 use Override;
 
 /**
@@ -25,7 +25,7 @@ final readonly class RemoteBranchesResolver implements PageResolver
     public function __construct(
         private RemoteBranchesRequest $request,
         private RemoteRepositoryReader $repositories,
-        private RemoteSettingsReader $remotes,
+        private CloneAddressReader $clones,
         private CurrentActor $current,
     ) {}
 
@@ -37,7 +37,7 @@ final readonly class RemoteBranchesResolver implements PageResolver
     {
         $remote = $this->request->remote();
         $readerId = $this->current->actor()->actorId();
-        $address = $this->remotes->cloneAddressFor($remote, $readerId);
+        $address = $this->clones->cloneAddressFor($remote, $readerId);
         $branches = $this->repositories->branchesOf($address, $readerId);
         $failure = Option::when($branches->isEmpty(), __('projects.pages.setups.new.branches_failure'));
 

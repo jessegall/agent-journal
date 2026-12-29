@@ -9,10 +9,12 @@ use App\Engine\Options\Option;
 use App\Engine\Shell\Dto\ExpectedMemory;
 use App\Engine\Shell\Models\Process;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Reads how much memory a process will take from what the same command held before.
  */
+#[Scoped]
 final readonly class ExpectedMemoryReader
 {
     /**

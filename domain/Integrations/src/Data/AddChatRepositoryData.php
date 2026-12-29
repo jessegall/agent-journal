@@ -6,7 +6,7 @@ namespace Domain\Integrations\Data;
 
 use App\Engine\Data\Attributes\Trimmed;
 use App\Engine\Data\CommandData;
-use Domain\Integrations\Dto\RepositoryAddress;
+use App\Engine\Git\RepositoryAddress;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Spatie\LaravelData\Attributes\Validation\Filled;
 use Spatie\LaravelData\Attributes\Validation\Max;

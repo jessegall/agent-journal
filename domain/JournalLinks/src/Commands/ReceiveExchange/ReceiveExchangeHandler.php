@@ -8,7 +8,6 @@ use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Bus\Contracts\CommandBus;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -30,7 +29,7 @@ use Domain\JournalLinks\Support\ChangeTypeFilter;
 use Domain\JournalLinks\Support\ExchangeWriter;
 use Domain\JournalLinks\Support\FileNameText;
 use Domain\JournalLinks\Support\IncomingMarkWriter;
-use Domain\JournalLinks\Support\LinkFileStore;
+use Domain\JournalLinks\Support\LinkFileDisk;
 use Psr\Log\LoggerInterface;
 
 #[Handles(ReceiveExchangeCommand::class)]
@@ -42,7 +41,7 @@ final readonly class ReceiveExchangeHandler extends CommandHandler
         private InboxesApi $inboxes,
         private ExchangeWriter $writer,
         private IncomingMarkWriter $marks,
-        private LinkFileStore $held,
+        private LinkFileDisk $held,
         private LoggerInterface $log,
     ) {}
 

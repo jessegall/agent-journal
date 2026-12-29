@@ -92,9 +92,9 @@ services:
             - ./storage/installation/reset:/app/storage/installation/reset
             - ./storage/installation/resources:/app/storage/installation/resources
             - ./storage/installation/github-cli:/app/storage/installation/github-cli
-            # The host updater's folder: the journal writes its Update now and Update automatically there and reads
-            # what the updater found (scripts/updater.sh).
-            - ./storage/installation/updates:/app/storage/installation/updates
+            # What the journal asks of the host updater, such as Update now (scripts/updater.sh). What the updater
+            # reports lies beside it in reports, read only.
+            - ./storage/installation/requests:/app/storage/installation/requests
             # The folders of the machine the owner approved (domain/Projects/config/projects.php).
             - ./project-exports:/app/project-exports
             # Every run's committed output bytes, one private volume the web and the workers share.
@@ -113,6 +113,8 @@ services:
             # Every file given in an inbox, one volume the web app, the workers and the agent daemon share, at the
             # same path everywhere (JOURNAL_UPLOADS_ROOT).
             - uploads-data:/srv/journal/uploads
+            # The files of artifacts, which no agent's container mounts.
+            - artifacts-data:/srv/journal/artifacts
             # The credential service's socket: a token is sealed and opened there, and this container holds it only while it
             # uses it.
             - credentials-socket:/run/journal-credentials
@@ -181,7 +183,7 @@ services:
         volumes:
             - ./.docker/web:/etc/caddy:ro
             - ./storage/connect-certificate:/connect:ro
-            - ./storage/installation/updates/network:/network:ro
+            - ./storage/installation/reports/network:/network:ro
         depends_on:
             - web
 
@@ -203,7 +205,7 @@ services:
         volumes:
             - ./.docker/web:/etc/caddy:ro
             - ./storage/network-address:/certificate:ro
-            - ./storage/installation/updates/network:/network:ro
+            - ./storage/installation/reports/network:/network:ro
         depends_on:
             - web
 
@@ -380,6 +382,8 @@ services:
             # Each project folder's own Docker keeps its socket and data here (projects.docker_root).
             - project-docker-data:/srv/journal/project-docker
             - uploads-data:/srv/journal/uploads
+            # The files of artifacts, which no agent's container mounts.
+            - artifacts-data:/srv/journal/artifacts
             # The credential service's socket: a token is sealed and opened there, and this container holds it only while it
             # uses it.
             - credentials-socket:/run/journal-credentials
@@ -783,6 +787,7 @@ volumes:
     process-output-data:
     terminal-work-data:
     uploads-data:
+    artifacts-data:
     credentials-data:
     credentials-socket:
     # The agent daemon's socket folder, in memory and owned by the daemon's rootless user (1000): a plain named volume

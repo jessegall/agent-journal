@@ -11,7 +11,6 @@ use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Settings\Settings;
 use App\Engine\States\Contracts\ToolRuleSource;
 use App\Engine\States\Data\ToolCardData;
-use App\Engine\States\Data\ToolConditionData;
 use App\Engine\States\Data\ToolFrameData;
 use App\Engine\States\Data\ToolRuleData;
 use App\Engine\States\Dto\ToolCaller;
@@ -98,8 +97,7 @@ final readonly class ToolCardBuilder
     }
 
     /**
-     * The rules of the receiver. One that handles a request for a tool and gives none, such as a state of an extension, gets
-     * every call.
+     * The rules of the receiver, with a refusal for a behaviour that handles tools without declaring its rules.
      *
      * @param  StateReceiver  $receiver
      * @param  ToolCaller  $caller
@@ -112,7 +110,7 @@ final readonly class ToolCardBuilder
         }
 
         if ($this->types->isHandledBy($receiver::class, HookType::ToolRequested)) {
-            return [ToolRuleData::leaveToStates(ToolConditionData::everyTool())];
+            throw StateRefused::missingToolRules($receiver::class);
         }
 
         return [];

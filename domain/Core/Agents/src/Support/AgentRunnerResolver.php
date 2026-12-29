@@ -8,10 +8,12 @@ use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Domains\PageMemory;
 use App\Engine\Options\Option;
 use Domain\Core\Agents\Contracts\AgentRunner;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Finds the place an agent runs other than the journal's containers; none for an agent the containers run.
  */
+#[Scoped]
 final readonly class AgentRunnerResolver
 {
     public function __construct(private Journal $journal, private PageMemory $page) {}

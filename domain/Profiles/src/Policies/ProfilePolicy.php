@@ -12,8 +12,7 @@ use Illuminate\Auth\Access\Response;
 use Override;
 
 /**
- * A profile belongs to the actor that made it, while every agent works with it. The model itself refuses every change
- * of one the journal ships.
+ * A profile belongs to the actor that made it, while every agent works with it. Only a user changes a shipped one.
  */
 final readonly class ProfilePolicy extends OwnedRecordPolicy
 {
@@ -24,8 +23,8 @@ final readonly class ProfilePolicy extends OwnedRecordPolicy
     #[Override]
     public function update(Actor $actor, RootModel $record): Response
     {
-        if ($record instanceof Profile && $record->isShipped()) {
-            return Response::allow();
+        if ($this->isShipped($record)) {
+            return $this->userOnly($actor, $record);
         }
 
         return $this->decide($actor, $record);

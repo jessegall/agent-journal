@@ -135,7 +135,7 @@ describe("inviting a journal", () => {
         await flushPromises();
 
         expect(document.body.querySelector("[data-invite-breaks]")?.textContent).toContain(
-            "Breaks when the tunnel restarts",
+            "Stops working when the tunnel restarts",
         );
     });
 });

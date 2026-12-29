@@ -14,10 +14,12 @@ use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\States\TasksRootState;
 use Illuminate\Support\Collection;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Finds the one task an agent works on now, and those it has beside it.
  */
+#[Scoped]
 final readonly class TaskFocusReader
 {
     public function __construct(private KnownFrameReader $frames, private CurrentWalk $walk) {}

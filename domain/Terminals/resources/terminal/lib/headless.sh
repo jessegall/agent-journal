@@ -11,8 +11,7 @@ start_waiting_subagents() {
     mkdir -p "$started"
     # This command signs a subagent in with a login the journal holds; an older one starts it on the user's own.
     send_signed "${JOURNAL_TOKEN:-}" --fail --max-time 30 --data logins=1 "$1/hooks/journal/terminal-subagents" |
-        jq -c '.subagents[]' | while read -r values; do
-            session=$(printf '%s' "$values" | jq -r '.session')
+        jq -r '.subagents[] | .session, tojson' | while read -r session && read -r values; do
             if mkdir "$started/$session" 2> /dev/null; then
                 start_apart "$driver" "$values" && : > "$started/$session/confirmed"
             fi
@@ -70,37 +69,43 @@ start_apart() (
 start_subagent() {
     local values driver branch
     values=$(cat)
-    driver=$(start_value "$values" driver)
+    load_start_values "$values"
+    driver=$START_DRIVER
     JOURNAL_HEADLESS=yes
     export JOURNAL_HEADLESS
     # Both stay in this shell: without the unset, a name the environment has would be exported again.
     unset SUBAGENT_LOGIN_KEY SUBAGENT_LOGIN
-    SUBAGENT_LOGIN_KEY=$(start_value "$values" loginKey)
+    SUBAGENT_LOGIN_KEY=$START_LOGIN_KEY
     command -v "$driver" > /dev/null 2>&1 ||
-        refuse_subagent "$values" "$(print_text launcher.program_missing driver "$(start_value "$values" driverLabel)")"
-    branch=$(start_value "$values" branch)
-    JOURNAL_PROJECT_ROOT=$(prepare_subagent_folder "$branch" "$(start_value "$values" startBranch)") ||
+        refuse_subagent "$values" "$(print_text launcher.program_missing driver "$START_DRIVER_LABEL")"
+    branch=$START_BRANCH
+    # One that works beside its parent mostly reads, so its first turn begins without giving way to other programs.
+    STARTS_AT_ONCE=
+    [ -n "$branch" ] || STARTS_AT_ONCE=yes
+    JOURNAL_PROJECT_ROOT=$(prepare_subagent_folder "$branch" "$START_START_BRANCH") ||
         refuse_subagent "$values" "$(print_text launcher.copy_failed)"
-    start_driver "$1" "$values" "$(start_value "$values" token)"
+    start_driver "$1" "$values" "$START_TOKEN"
 }
 
 # Starts a headless driver in the project copy the connected machine already prepared for this run.
 start_machine_agent() {
     local values driver
     values=$(cat)
-    driver=$(start_value "$values" driver)
+    load_start_values "$values"
+    driver=$START_DRIVER
     JOURNAL_HEADLESS=yes
     export JOURNAL_HEADLESS
     unset SUBAGENT_LOGIN_KEY SUBAGENT_LOGIN
-    SUBAGENT_LOGIN_KEY=$(start_value "$values" loginKey)
+    SUBAGENT_LOGIN_KEY=$START_LOGIN_KEY
     forget_driver_sessions
-    SUBAGENT_DRIVER=$(start_value "$values" driverLabel)
+    SUBAGENT_DRIVER=$START_DRIVER_LABEL
+    STARTS_AT_ONCE=
     . "$JOURNAL_BUNDLE/lib/machine-process.sh"
     note_machine_process "$JOURNAL_MACHINE_RUN/launcher.pid" "$$" || exit 1
     [ ! -e "$JOURNAL_MACHINE_RUN/stop" ] || exit 1
     command -v "$driver" > /dev/null 2>&1 ||
-        refuse_subagent "$values" "$(print_text launcher.program_missing driver "$(start_value "$values" driverLabel)")"
-    start_driver "$1" "$values" "$(start_value "$values" token)"
+        refuse_subagent "$values" "$(print_text launcher.program_missing driver "$START_DRIVER_LABEL")"
+    start_driver "$1" "$values" "$START_TOKEN"
 }
 
 # Returns the committed branch of a machine run before its own token ends.
@@ -186,6 +191,8 @@ run_headless() {
     export JOURNAL_DISPLAY_FOLDER
     mkdir -p "$JOURNAL_DISPLAY_FOLDER"
     session=$(cat "$config/resumed" 2> /dev/null)
+    # Only a first turn starts at once; one that goes on an earlier session gives way.
+    [ -z "$session" ] || STARTS_AT_ONCE=
     sh "$JOURNAL_BUNDLE/wait-for-work.sh" "$driver" "$config" "$JOURNAL_PROJECT_ROOT" > /dev/null 2>&1 &
     waiter=$!
     while [ -z "$failure" ] && is_subagent_wanted "$config"; do
@@ -199,6 +206,7 @@ run_headless() {
             if pull_turn_login; then
                 run_headless_turn "$config" "$model" "$effort" "$session" "$@" || failure=$(read_turn_failure "$config")
                 session=$(read_turn_session "$config" "$session")
+                STARTS_AT_ONCE=
                 printf '%s\n' "$session" > "$config/session"
                 if [ -n "${JOURNAL_MACHINE_RUN:-}" ]; then
                     return_machine_branch "$JOURNAL_MACHINE_RUN" || :
@@ -305,10 +313,14 @@ end_headless_turn() {
     HEADLESS_TURN=
 }
 
-# Runs the driver in the place of this shell, as the first of a new process group and behind the programs of the user:
-#   run_in_new_group <command...>
+# Runs the driver in the place of this shell, as the first of a new process group and behind the programs of the user,
+# unless this turn starts at once: run_in_new_group <command...>
 run_in_new_group() {
-    set -- sh "$JOURNAL_BUNDLE/give-way.sh" "$@"
+    if [ "${STARTS_AT_ONCE:-}" = yes ]; then
+        export GIT_OPTIONAL_LOCKS=0
+    else
+        set -- sh "$JOURNAL_BUNDLE/give-way.sh" "$@"
+    fi
     ! command -v setsid > /dev/null 2>&1 || exec setsid "$@"
     exec "$@"
 }

@@ -104,4 +104,13 @@ final readonly class BoatModels extends ProviderModels
     {
         return $model === BoatModel::Sailing ? [100_000, 200_000] : [];
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function leveled(): array
+    {
+        return BoatModel::cases();
+    }
 }

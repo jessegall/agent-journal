@@ -410,7 +410,7 @@ final readonly class ProjectPageReader
             ])),
             ReaderFieldData::from([
                 'label' => __('projects.page.about.added_by'),
-                'value' => $this->names->nameOf($project->actor_id),
+                'value' => $this->names->nameOrGone($project->actor_id),
             ]),
         ];
     }

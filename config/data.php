@@ -149,8 +149,9 @@ return [
             'prefix' => 'laravel-data',
             'duration' => null,
         ],
+        // Reflection takes the name of a class from its path, and the folder of a domain is not named as its namespace is.
         'reflection_discovery' => [
-            'enabled' => true,
+            'enabled' => false,
             'base_path' => base_path(),
             'root_namespace' => null,
         ],

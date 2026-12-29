@@ -35,16 +35,16 @@ use Domain\Projects\Enums\BundleSource;
 use Domain\Projects\Jobs\PackProjectBundle;
 use Domain\Projects\ProjectBundleFilters;
 use Domain\Projects\Tests\Support\SeedsStorage;
-use Domain\Terminals\Commands\ChangeMachineLimit\ChangeMachineLimitCommand;
+use Domain\Machines\Commands\ChangeMachineLimit\ChangeMachineLimitCommand;
 use Domain\Terminals\Commands\ReportMachine\ReportMachineCommand;
-use Domain\Terminals\Data\ChangeMachineLimitData;
+use Domain\Machines\Data\ChangeMachineLimitData;
 use Domain\Terminals\Data\MachineReadingData;
 use Domain\Terminals\Dto\FromSnapshot;
 use Domain\Terminals\Enums\MachineAgentState;
-use Domain\Terminals\Enums\MachineStatus;
-use Domain\Terminals\Exceptions\MachineRefused;
+use Domain\Machines\Enums\MachineStatus;
+use Domain\Terminals\Exceptions\MachineStartRefused;
 use Domain\Terminals\Exceptions\TerminalChatRefused;
-use Domain\Terminals\Models\Machine;
+use Domain\Machines\Models\Machine;
 use Domain\Terminals\Models\MachineAgent;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Runners\MachineStartDriver;
@@ -238,8 +238,8 @@ final class MachineStartDriverTest extends EngineTestCase
         $parent = $this->startedChat();
         $small = $this->onlineMachine('Laptop 1');
         $large = $this->onlineMachine('Laptop 2');
-        $limit = ChangeMachineLimitData::validateAndCreate(['agentsAtOnce' => 1]);
-        $this->dispatch(new ChangeMachineLimitCommand($small->id, $limit));
+        $data = ChangeMachineLimitData::validateAndCreate(['agentsAtOnce' => 1]);
+        $this->dispatch(new ChangeMachineLimitCommand($small->id, $data));
 
         $first = $this->startAnywhere($parent);
 
@@ -252,7 +252,7 @@ final class MachineStartDriverTest extends EngineTestCase
         $this->assertStringContainsString('Laptop 1', $second->conversation()->placement->get());
         $this->assertStringContainsString('Laptop 2', $last->conversation()->placement->get());
         $this->assertSame(1, MachineAgent::query()->onMachine($small->id)->count());
-        $this->assertThrows(fn () => $this->startAnywhere($parent), MachineRefused::class);
+        $this->assertThrows(fn () => $this->startAnywhere($parent), MachineStartRefused::class);
     }
 
     public function test_any_refuses_when_the_only_eligible_machine_is_offline(): void
@@ -261,7 +261,7 @@ final class MachineStartDriverTest extends EngineTestCase
         $this->onlineMachine();
         $this->travel(2)->minutes();
 
-        $this->assertThrows(fn () => $this->startAnywhere($parent), MachineRefused::class);
+        $this->assertThrows(fn () => $this->startAnywhere($parent), MachineStartRefused::class);
         $this->assertDatabaseCount('machine_agents', 0);
     }
 
@@ -523,6 +523,7 @@ final class MachineStartDriverTest extends EngineTestCase
     }
 
     /**
+     * @param  string  $code
      * @param  \Closure(): mixed  $dispatch
      */
     private function assertRefused(string $code, \Closure $dispatch): void
@@ -530,7 +531,7 @@ final class MachineStartDriverTest extends EngineTestCase
         try {
             $dispatch();
             $this->fail('The machine accepted the start.');
-        } catch (MachineRefused $refusal) {
+        } catch (MachineStartRefused $refusal) {
             $this->assertSame($code, $refusal->refusal);
         }
     }

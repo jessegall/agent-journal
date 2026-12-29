@@ -7,10 +7,12 @@ namespace App\Http\Responses;
 use App\Engine\SignIns\Dto\MachineLogin;
 use App\Engine\SignIns\MachineLoginWriter;
 use Illuminate\Http\Response;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Answers the terminal of someone who takes a sign-in over from their machine.
  */
+#[Scoped]
 final readonly class MachineLoginResponder
 {
     private const string PLAIN_TEXT = 'text/plain';

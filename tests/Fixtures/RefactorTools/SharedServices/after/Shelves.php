@@ -9,6 +9,7 @@ use Illuminate\Container\Attributes\Bind;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Container\Attributes\Scoped;
 
+#[Scoped]
 #[Bind(StoredShelfSource::class)]
 interface ShelfSource {}
 

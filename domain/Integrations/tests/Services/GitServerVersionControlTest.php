@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Services;
 
+use App\Engine\Git\RepositoryAddress;
 use App\Engine\SignIns\Dto\SignInAnswers;
 use App\Engine\SignIns\Exceptions\SignInRefused;
 use Domain\Integrations\Dto\KeyPermit;
-use Domain\Integrations\Dto\RepositoryAddress;
 use Domain\Integrations\Enums\RepositoryRights;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\Services\GitServerVersionControl;

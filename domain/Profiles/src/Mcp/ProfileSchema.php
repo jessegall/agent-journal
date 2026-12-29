@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Mcp;
 
-use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
+use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Enums\ToolType;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\JsonSchema\Types\ArrayType;
@@ -20,15 +20,15 @@ final class ProfileSchema
      * The driver, the model and the effort as arguments of a tool, with what each driver offers.
      *
      * @param  JsonSchema  $schema
-     * @param  AccountProviderRegistry  $providers
+     * @param  list<AccountProvider>  $providers  the drivers to name
      * @return array<string, StringType>
      */
-    public static function start(JsonSchema $schema, AccountProviderRegistry $providers): array
+    public static function start(JsonSchema $schema, array $providers): array
     {
         $models = [];
         $efforts = [];
 
-        foreach ($providers->all() as $provider) {
+        foreach ($providers as $provider) {
             $models[] = "{$provider->key()}: ".implode(', ', $provider->models()->keys());
 
             $efforts[] = "{$provider->key()}: ".implode(', ', $provider->models()->effortKeys());
@@ -39,11 +39,40 @@ final class ProfileSchema
 
         return [
             'driver' => $schema->string()
-                ->enum($providers->keys())
+                ->enum(self::keysOf($providers))
                 ->description(__('profiles.mcp.schema.start.driver.description')),
             'model' => $schema->string()->description($modelText),
             'effort' => $schema->string()->description($effortText),
         ];
+    }
+
+    /**
+     * The model and effort of each driver beside the preferred one, as the argument of a tool.
+     *
+     * @param  JsonSchema  $schema
+     * @param  list<AccountProvider>  $providers
+     * @return ArrayType
+     */
+    public static function choices(JsonSchema $schema, array $providers): ArrayType
+    {
+        $choice = $schema->object([
+            'driver' => $schema->string()->enum(self::keysOf($providers))->required(),
+            'model' => $schema->string()->required(),
+            'effort' => $schema->string()->required(),
+        ]);
+
+        return $schema->array()->items($choice)->description(__('profiles.mcp.schema.choices.description'));
+    }
+
+    /**
+     * The keys of the providers.
+     *
+     * @param  list<AccountProvider>  $providers
+     * @return list<string>
+     */
+    private static function keysOf(array $providers): array
+    {
+        return array_map(static fn (AccountProvider $provider): string => $provider->key(), $providers);
     }
 
     /**

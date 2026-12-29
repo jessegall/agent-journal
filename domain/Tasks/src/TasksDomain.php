@@ -10,7 +10,12 @@ use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Domains\NavigationSection;
+use App\Engine\Presence\Events\ActorPresenceSigned;
+use App\Engine\Presence\Events\ActorPresenceWentOffline;
+use App\Engine\Records\Events\RecordDeletedEvent;
+use App\Engine\Records\Events\RecordSettledEvent;
 use App\Engine\Sessions\Events\DriverRunEnded;
+use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Settings\SettingDeclaration;
 use App\Enums\Icon;
@@ -25,6 +30,7 @@ use Domain\Core\Inboxes\Events\InboxDeleted;
 use Domain\Core\Inboxes\Events\InboxMemberRemoved;
 use Domain\Core\Inboxes\InboxesDomain;
 use Domain\Delegation\DelegationDomain;
+use Domain\Profiles\ProfilesDomain;
 use Domain\Projects\Events\ProjectFolderLinked;
 use Domain\Projects\ProjectsDomain;
 use Domain\Scripts\ScriptsDomain;
@@ -35,18 +41,27 @@ use Domain\Tasks\Automation\PackageExample;
 use Domain\Tasks\Automation\ReviewExample;
 use Domain\Tasks\Commands\AssignManyTasks\AssignManyTasksCommand;
 use Domain\Tasks\Commands\AssignTask\AssignTaskCommand;
+use Domain\Tasks\Commands\BlockTask\BlockTaskCommand;
 use Domain\Tasks\Commands\ChooseTaskProjects\ChooseTaskProjectsCommand;
 use Domain\Tasks\Commands\ChooseTaskStart\ChooseTaskStartCommand;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\CreateTaskLog\CreateTaskLogCommand;
 use Domain\Tasks\Commands\DeleteTask\DeleteTaskCommand;
 use Domain\Tasks\Commands\GiveTaskToAgent\GiveTaskToAgentCommand;
+use Domain\Tasks\Commands\HandOutTasks\HandOutTasksCommand;
 use Domain\Tasks\Commands\JoinTasksOfProject\JoinTasksOfProjectCommand;
+use Domain\Tasks\Commands\MeetTaskWaits\MeetTaskWaitsCommand;
 use Domain\Tasks\Commands\MoveTask\MoveTaskCommand;
 use Domain\Tasks\Commands\MoveTasksOfProject\MoveTasksOfProjectCommand;
+use Domain\Tasks\Commands\NoteTaskCheck\NoteTaskCheckCommand;
+use Domain\Tasks\Commands\NoteTaskWake\NoteTaskWakeCommand;
 use Domain\Tasks\Commands\ReadTask\ReadTaskCommand;
+use Domain\Tasks\Commands\ReleaseOfflineTasks\ReleaseOfflineTasksCommand;
 use Domain\Tasks\Commands\ReleaseTasks\ReleaseTasksCommand;
+use Domain\Tasks\Commands\RemoveTaskWait\RemoveTaskWaitCommand;
 use Domain\Tasks\Commands\ReturnTasks\ReturnTasksCommand;
+use Domain\Tasks\Commands\ReturnUnbegunTask\ReturnUnbegunTaskCommand;
+use Domain\Tasks\Commands\SettleStartedTasks\SettleStartedTasksCommand;
 use Domain\Tasks\Commands\StartNextTask\StartNextTaskCommand;
 use Domain\Tasks\Commands\UndoTaskProjects\UndoTaskProjectsCommand;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
@@ -66,13 +81,21 @@ use Domain\Tasks\Http\Pages\ChatTasksPage;
 use Domain\Tasks\Http\Pages\ProjectTasksPage;
 use Domain\Tasks\Http\Pages\TaskShowPage;
 use Domain\Tasks\Http\Pages\TasksIndexPage;
+use Domain\Tasks\Http\Settings\ModelLevelsBlock;
 use Domain\Tasks\Http\StartedAgentTaskSource;
 use Domain\Tasks\Http\TaskCard;
 use Domain\Tasks\Http\TaskPanelItemSource;
+use Domain\Tasks\Jobs\ReleaseTasksOfAwayHolders;
+use Domain\Tasks\Jobs\ReleaseTasksOfOfflineAgent;
+use Domain\Tasks\Jobs\RunTaskChecks;
 use Domain\Tasks\Listeners\JoinTasksOfLinkedProject;
+use Domain\Tasks\Listeners\OpenTasksWaitingForAgent;
+use Domain\Tasks\Listeners\OpenTasksWaitingForRecord;
+use Domain\Tasks\Listeners\ReleaseTasksOfAgentAway;
 use Domain\Tasks\Listeners\ReleaseTasksOfDeletedHolder;
 use Domain\Tasks\Listeners\ReturnTasksOfEndedAgent;
 use Domain\Tasks\Listeners\ReturnTasksOfEndedWork;
+use Domain\Tasks\Listeners\SettleAgentAtTurnEnd;
 use Domain\Tasks\Marks\CreatedTaskMark;
 use Domain\Tasks\Mcp\Tools\AssignManyTasksTool;
 use Domain\Tasks\Mcp\Tools\AssignTaskTool;
@@ -85,6 +108,7 @@ use Domain\Tasks\Mcp\Tools\TaskOverviewTool;
 use Domain\Tasks\Mcp\Tools\UpdateTaskTool;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskProjectChoice;
+use Domain\Tasks\Models\TaskWait;
 use Domain\Tasks\Overview\TaskInFocusSection;
 use Domain\Tasks\Overview\TaskOverviewSection;
 use Domain\Tasks\Scripting\StatusEnum;
@@ -95,10 +119,15 @@ use Domain\Tasks\States\ReadTaskState;
 use Domain\Tasks\States\TasksRootState;
 use Domain\Tasks\Support\DispatchedTasks;
 use Domain\Tasks\Support\OpenTaskSource;
+use Domain\Tasks\Support\ProfileOwnModels;
 use Domain\Tasks\Support\ProjectTasks;
 use Domain\Tasks\Support\TaskBriefSource;
 use Domain\Tasks\Support\TaskEndedSource;
 use Domain\Tasks\Support\TaskWorkers;
+use Domain\Tasks\Support\Waits\AgentWaitSource;
+use Domain\Tasks\Support\Waits\ProcessWaitSource;
+use Domain\Tasks\Support\Waits\TaskChecks;
+use Domain\Tasks\Support\Waits\TaskEndWaitSource;
 use Override;
 
 /**
@@ -108,6 +137,7 @@ use Override;
     models: [
         'task' => Task::class,
         'task_project_choice' => TaskProjectChoice::class,
+        'task_wait' => TaskWait::class,
     ],
     commands: [
         CreateTaskCommand::class,
@@ -127,6 +157,15 @@ use Override;
         UndoTaskProjectsCommand::class,
         JoinTasksOfProjectCommand::class,
         CreateTaskLogCommand::class,
+        BlockTaskCommand::class,
+        RemoveTaskWaitCommand::class,
+        MeetTaskWaitsCommand::class,
+        ReleaseOfflineTasksCommand::class,
+        SettleStartedTasksCommand::class,
+        HandOutTasksCommand::class,
+        NoteTaskWakeCommand::class,
+        NoteTaskCheckCommand::class,
+        ReturnUnbegunTaskCommand::class,
     ],
     tools: [
         IndexTasksTool::class,
@@ -174,9 +213,17 @@ use Override;
         TaskPriorityMenu::class,
         TaskReferenceMenuExtension::class,
         TaskWorkers::class,
+        ProfileOwnModels::class,
+        ModelLevelsBlock::class,
         ChatMessageAddress::class,
         MessageTaskOffer::class,
         TextTaskOffer::class,
+        TaskEndWaitSource::class,
+        ProcessWaitSource::class,
+        AgentWaitSource::class,
+        TaskChecks::class,
+        RunTaskChecks::class,
+        ReleaseTasksOfAwayHolders::class,
     ],
 )]
 final readonly class TasksDomain implements Domain
@@ -212,6 +259,7 @@ final readonly class TasksDomain implements Domain
                 ChatDomain::class,
                 CommentsDomain::class,
                 DelegationDomain::class,
+                ProfilesDomain::class,
                 ScriptsDomain::class,
                 TagsDomain::class,
             ],
@@ -225,13 +273,22 @@ final readonly class TasksDomain implements Domain
     public function listeners(): array
     {
         return [
-            AgentDeleted::class => [ReleaseTasksOfDeletedHolder::class],
-            DriverRunEnded::class => [ReturnTasksOfEndedAgent::class],
-            InboxArchived::class => [ReturnTasksOfEndedWork::class],
-            InboxDeleted::class => [ReturnTasksOfEndedWork::class],
-            InboxMemberRemoved::class => [ReturnTasksOfEndedWork::class],
+            AgentDeleted::class => [ReleaseTasksOfDeletedHolder::class, OpenTasksWaitingForAgent::class],
+            DriverRunEnded::class => [
+                ReturnTasksOfEndedAgent::class,
+                OpenTasksWaitingForAgent::class,
+                SettleAgentAtTurnEnd::class,
+            ],
+            InboxArchived::class => [ReturnTasksOfEndedWork::class, OpenTasksWaitingForAgent::class],
+            InboxDeleted::class => [ReturnTasksOfEndedWork::class, OpenTasksWaitingForAgent::class],
+            InboxMemberRemoved::class => [ReturnTasksOfEndedWork::class, OpenTasksWaitingForAgent::class],
             ProjectFolderLinked::class => [JoinTasksOfLinkedProject::class],
             ActorLeft::class => [ReleaseTasksOfDeletedHolder::class],
+            ActorPresenceWentOffline::class => [ReleaseTasksOfAgentAway::class],
+            HookCalled::class => [SettleAgentAtTurnEnd::class],
+            ActorPresenceSigned::class => [SettleAgentAtTurnEnd::class],
+            RecordSettledEvent::class => [OpenTasksWaitingForRecord::class],
+            RecordDeletedEvent::class => [OpenTasksWaitingForRecord::class],
         ];
     }
 
@@ -293,6 +350,13 @@ final readonly class TasksDomain implements Domain
                 __('tasks.settings.agents_choose.label'),
                 __('tasks.settings.agents_choose.description'),
                 SettingGroup::Domain,
+            ),
+            SettingDeclaration::number(
+                ReleaseTasksOfOfflineAgent::HOURS,
+                __('tasks.settings.offline_hours.label'),
+                __('tasks.settings.offline_hours.description'),
+                24,
+                __('tasks.settings.offline_hours.unit'),
             ),
         ];
     }

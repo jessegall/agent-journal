@@ -28,6 +28,9 @@ use App\Engine\Drivers\Accounts\Commands\ShowAccountLoginChallenge\ShowAccountLo
 use App\Engine\Drivers\Accounts\Commands\StartAccountLogin\StartAccountLoginCommand;
 use App\Engine\Drivers\Accounts\Commands\SubmitAccountLoginCode\SubmitAccountLoginCodeCommand;
 use App\Engine\Drivers\Accounts\Commands\UpdateAccount\UpdateAccountCommand;
+use App\Engine\Extensions\Commands\FetchExtension\FetchExtensionCommand;
+use App\Engine\Extensions\Commands\KeepExtensionVersion\KeepExtensionVersionCommand;
+use App\Engine\Extensions\Models\ExtensionVersion;
 use App\Engine\Files\Jobs\TemporaryFolderCleaner;
 use App\Engine\Health\Commands\IgnoreHealthAlert\IgnoreHealthAlertCommand;
 use App\Engine\Health\Commands\RecordHealth\RecordHealthCommand;
@@ -46,6 +49,7 @@ use App\Engine\Health\Gauges\ProcessorGauge;
 use App\Engine\Health\Gauges\QueueGauge;
 use App\Engine\Health\Gauges\SecondJournalGauge;
 use App\Engine\Health\Gauges\ServiceMemoryGauge;
+use App\Engine\Health\Gauges\SetAsideHookGauge;
 use App\Engine\Health\Gauges\TerminalHookGauge;
 use App\Engine\Health\Gauges\TerminalRequestGauge;
 use App\Engine\Health\HealthMeter;
@@ -135,6 +139,7 @@ use App\Engine\States\Commands\MarkToolCardsStale\MarkToolCardsStaleCommand;
 use App\Engine\States\Commands\PushRootStates\PushRootStatesCommand;
 use App\Engine\States\Commands\RenewToolCard\RenewToolCardCommand;
 use App\Engine\States\Commands\RestoreRootStates\RestoreRootStatesCommand;
+use App\Engine\States\Jobs\RenewStaleCards;
 use App\Engine\States\ToolLinesState;
 use App\Engine\SystemLog\Commands\RecordSystemLogEntry\RecordSystemLogEntryCommand;
 use App\Engine\SystemLog\Models\SystemLogEntry;
@@ -142,10 +147,10 @@ use App\Engine\Texts\TextFilesMount;
 use App\Engine\Updates\Commands\CancelDockerMemory\CancelDockerMemoryCommand;
 use App\Engine\Updates\Commands\NotifyUpdateChange\NotifyUpdateChangeCommand;
 use App\Engine\Updates\Commands\RequestDockerMemory\RequestDockerMemoryCommand;
-use App\Engine\Updates\Commands\RestartDocker\RestartDockerCommand;
 use App\Engine\Updates\Commands\RequestFactoryReset\RequestFactoryResetCommand;
 use App\Engine\Updates\Commands\RequestUninstall\RequestUninstallCommand;
 use App\Engine\Updates\Commands\RequestUpdate\RequestUpdateCommand;
+use App\Engine\Updates\Commands\RestartDocker\RestartDockerCommand;
 use App\Http\Menus\CodeBlockMenu;
 use App\Http\Menus\HelpMenuExtension;
 use App\Http\Menus\ListGroupMenu;
@@ -157,6 +162,7 @@ use App\Http\Menus\SetupMenu;
 use App\Http\Menus\TextMenu;
 use App\Http\Pages\Help\HelpGuidePage;
 use App\Http\Pages\Help\HelpHomePage;
+use App\Http\Pages\Help\HelpJournalPage;
 use App\Http\Pages\Help\HelpSubjectPage;
 use App\Http\Pages\Help\HelpToolPage;
 use App\Http\Pages\Help\HelpToolsPage;
@@ -221,6 +227,7 @@ use App\Http\TerminalMenus\Offline\StartOverMenu;
 use App\Http\TerminalMenus\Offline\UnfinishedInstallMenu;
 use App\Http\TerminalMenus\Offline\WaitForDockerMenu;
 use App\Http\TerminalMenus\TerminalMenu;
+use App\Mcp\Tools\ConfirmTool;
 use App\Mcp\Tools\CreateLinkTool;
 use App\Mcp\Tools\DeleteLinkTool;
 use App\Mcp\Tools\EndRecordShareTool;
@@ -229,6 +236,7 @@ use App\Mcp\Tools\IndexSystemLogTool;
 use App\Mcp\Tools\LearnShellClassificationTool;
 use App\Mcp\Tools\ReadHelpTool;
 use App\Mcp\Tools\ReadProcessTool;
+use App\Mcp\Tools\ReadSystemLogTool;
 use App\Mcp\Tools\ReadToolDescriptionTool;
 use App\Mcp\Tools\ResetSettingTool;
 use App\Mcp\Tools\SearchTool;
@@ -272,6 +280,7 @@ use Laravel\Mcp\Server\Tool;
         HookWorkerKeeper::class,
         ...self::HEALTH_GAUGES,
         TemporaryFolderCleaner::class,
+        RenewStaleCards::class,
         AgentImageBuilder::class,
         DisposableAgent::class,
         DockerClient::class,
@@ -284,6 +293,7 @@ final class CoreClassRegistry
      */
     private const array PRUNABLE = [
         DriverRunHookCall::class,
+        ExtensionVersion::class,
         DriverRunFileChange::class,
         Process::class,
         RequestLogEntry::class,
@@ -311,6 +321,7 @@ final class CoreClassRegistry
         QueueGauge::class,
         FailedJobGauge::class,
         LeftCommandGauge::class,
+        SetAsideHookGauge::class,
     ];
 
     /**
@@ -319,6 +330,8 @@ final class CoreClassRegistry
      * @var list<class-string<Command>>
      */
     private const array COMMANDS = [
+        FetchExtensionCommand::class,
+        KeepExtensionVersionCommand::class,
         CreateFirstUserCommand::class,
         ConfirmTwoStepCommand::class,
         AddUserCommand::class,
@@ -439,6 +452,7 @@ final class CoreClassRegistry
         SearchTool::class,
         ReadHelpTool::class,
         IndexSystemLogTool::class,
+        ReadSystemLogTool::class,
         IndexProcessesTool::class,
         UpdateSettingTool::class,
         ResetSettingTool::class,
@@ -447,6 +461,7 @@ final class CoreClassRegistry
         StopProcessTool::class,
         UpdateProcessTool::class,
         ReadToolDescriptionTool::class,
+        ConfirmTool::class,
     ];
 
     /**
@@ -475,6 +490,7 @@ final class CoreClassRegistry
         ServiceLogPage::class,
         DomainSettingsPage::class,
         HelpHomePage::class,
+        HelpJournalPage::class,
         HelpSubjectPage::class,
         HelpGuidePage::class,
         HelpToolsPage::class,

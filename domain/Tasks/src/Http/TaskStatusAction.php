@@ -14,6 +14,7 @@ use App\Http\Data\RecordActionsData;
 use App\Http\Pages\Contracts\RecordAction;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
 use Domain\Tasks\Enums\TaskStatus;
+use Domain\Tasks\Http\Dialogs\BlockTaskDialog;
 use Override;
 
 /**
@@ -25,6 +26,7 @@ enum TaskStatusAction: string implements RecordAction
     case Start = 'start';
     case Finish = 'finish';
     case Block = 'block';
+    case Open = 'open';
     case Cancel = 'cancel';
 
     /**
@@ -36,7 +38,8 @@ enum TaskStatusAction: string implements RecordAction
     public static function offeredFor(TaskStatus $status): array
     {
         return match ($status) {
-            TaskStatus::Open, TaskStatus::Blocked => [self::Start, self::Cancel],
+            TaskStatus::Open => [self::Start, self::Block, self::Cancel],
+            TaskStatus::Blocked => [self::Start, self::Open, self::Block, self::Cancel],
             TaskStatus::Started, TaskStatus::Testing => [self::Finish, self::Block, self::Cancel],
             TaskStatus::Completed, TaskStatus::Cancelled => [],
         };
@@ -50,11 +53,13 @@ enum TaskStatusAction: string implements RecordAction
     {
         $address = ReaderActionAddress::of(UpdateTaskCommand::class, $recordId, ['status' => $this->status()]);
         $action = PageActionData::post($this->label(), $address);
+        $dialog = DialogReferenceData::forRecord(BlockTaskDialog::class, $recordId);
 
         return match ($this) {
             self::Start => $actions->withPrimaryAction($action),
             self::Finish => $actions->withPrimaryForm($this->label(), $this->formFor($address)),
-            self::Block => $actions->withAction($action),
+            self::Block => $actions->withAction(PageActionData::dialog($this->label(), $dialog)),
+            self::Open => $actions->withAction($action),
             self::Cancel => $actions->withForm($this->label(), $this->formFor($address)),
         };
     }
@@ -68,6 +73,7 @@ enum TaskStatusAction: string implements RecordAction
             self::Start => __('tasks.status_action.label.start'),
             self::Finish => __('tasks.status_action.label.finish_task'),
             self::Block => __('tasks.status_action.label.block'),
+            self::Open => __('tasks.status_action.label.open'),
             self::Cancel => __('tasks.status_action.label.cancel_task'),
         };
     }
@@ -81,6 +87,7 @@ enum TaskStatusAction: string implements RecordAction
             self::Start => TaskStatus::Started,
             self::Finish => TaskStatus::Completed,
             self::Block => TaskStatus::Blocked,
+            self::Open => TaskStatus::Open,
             self::Cancel => TaskStatus::Cancelled,
         };
     }

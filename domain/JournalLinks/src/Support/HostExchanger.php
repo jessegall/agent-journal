@@ -28,7 +28,7 @@ final readonly class HostExchanger
         private JournalLinkClient $client,
         private SecretStorage $secrets,
         private LinkFileCarrier $files,
-        private LinkFileStore $held,
+        private LinkFileDisk $held,
     ) {}
 
     /**

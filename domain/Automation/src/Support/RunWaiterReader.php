@@ -6,10 +6,12 @@ namespace Domain\Automation\Support;
 
 use App\Engine\Domains\Contracts\Journal;
 use Domain\Automation\Contracts\RunWaiterSource;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Reads the actors whose states wait for automation runs.
  */
+#[Scoped]
 final readonly class RunWaiterReader
 {
     public function __construct(private Journal $journal) {}

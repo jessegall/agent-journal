@@ -12,10 +12,12 @@ use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
 use Illuminate\Support\Collection;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Asks Inboxes who may see a chat, write in it and change it, for the pages, files and menus of the chat.
  */
+#[Scoped]
 final readonly class ChatPolicy
 {
     public function __construct(

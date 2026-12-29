@@ -37,6 +37,11 @@ final class NewProfileRequest extends ProfileRequest
         return [
             'name' => ['required', 'string', 'max:120'],
             'brief' => ['nullable', 'string'],
+            'description' => ['nullable', 'string', 'max:120'],
+            'choices' => ['sometimes', 'array'],
+            'choices.*.driver' => ['required', 'string', Rule::in($providers->keys())],
+            'choices.*.model' => ['required', 'string', 'max:64'],
+            'choices.*.effort' => ['required', 'string', 'max:32'],
             'driver' => ['required', 'string', Rule::in($providers->keys())],
             'model' => ['required', 'string', 'max:64'],
             'effort' => ['sometimes', 'required', 'string', 'max:32'],
@@ -63,6 +68,7 @@ final class NewProfileRequest extends ProfileRequest
         return CreateProfileData::validateAndCreate([
             ...$this->validated(),
             'brief' => $this->string('brief')->toString(),
+            'description' => $this->string('description')->toString(),
             'toolkitImageId' => $this->string('toolkitImageId')->toString(),
         ]);
     }

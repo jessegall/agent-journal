@@ -65,6 +65,7 @@ final class ContainerStart extends JournalDto
      * @param  bool  $isIsolated  whether it may write to nothing but a small /tmp and holds no rights
      * @param  array<string, string>  $annotations  what the container is allowed, which its image can never say itself
      * @param  int  $logMegabytesLimit  the most a bounded log keeps, of which the newest stays
+     * @param  array<string, int>  $scratchFolders  the most megabytes of each folder kept in memory, by its path
      */
     public function __construct(
         public readonly string $image,
@@ -84,6 +85,7 @@ final class ContainerStart extends JournalDto
         public readonly bool $isIsolated = false,
         public readonly array $annotations = [],
         public readonly int $logMegabytesLimit = 1,
+        public readonly array $scratchFolders = [],
     ) {}
 
     /**
@@ -277,6 +279,19 @@ final class ContainerStart extends JournalDto
             'hasBoundedLogs' => true,
             'logMegabytesLimit' => $megabytes,
         ]);
+    }
+
+    /**
+     * The same start with a folder that is kept in memory and holds at most the megabytes.
+     */
+    public function withScratch(string $folder, int $megabytes): self
+    {
+        $folders = [
+            ...$this->scratchFolders,
+            $folder => $megabytes,
+        ];
+
+        return clone ($this, ['scratchFolders' => $folders]);
     }
 
     /**

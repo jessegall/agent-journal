@@ -8,10 +8,12 @@ use App\Engine\Options\Option;
 use App\Http\Data\CreationOptionData;
 use Domain\Projects;
 use Illuminate\Container\Attributes\Bind;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Finds the project a user or an agent names, and gives those they can choose.
  */
+#[Scoped]
 #[Bind(Projects\Support\ProjectFinder::class)]
 interface ProjectFinder
 {

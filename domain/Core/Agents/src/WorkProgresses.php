@@ -14,6 +14,7 @@ use Domain\Core\Agents\Support\WorkProgressReader;
 use Illuminate\Database\Eloquent;
 use Illuminate\Support\Collection;
 use Override;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Gives how far each of the agents is with the work it was given as a child agent, by its id; one that is no child
@@ -21,6 +22,7 @@ use Override;
  *
  * @implements ResultFormat<Collection<string, WorkProgress>>
  */
+#[Scoped]
 final readonly class WorkProgresses implements ResultFormat
 {
     public function __construct(private WorkProgressReader $progress) {}

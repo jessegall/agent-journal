@@ -23,10 +23,12 @@ use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\Models\Message;
 use Illuminate\Support\Collection;
 use Override;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The work a parent gave a child agent, and whether it still stands between the two agents it was given between.
  */
+#[Scoped]
 final readonly class AssignmentReader implements Contracts\AssignmentReader
 {
     public function __construct(

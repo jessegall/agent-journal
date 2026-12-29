@@ -5,7 +5,7 @@ declare(strict_types=1);
 return [
     // ----------[ Domain ]----------
 
-    'domain.description' => 'Agents start subagents of their own on a profile, each with one job, working in their project folder or a copy of it.',
+    'domain.description' => 'Agents start subagents with a profile and one job each. They work in the project folder or in a copy.',
     'domain.title' => 'Subagents',
 
     // ----------[ Automation ]----------
@@ -22,7 +22,7 @@ return [
     'automation.parent_unavailable' => 'Main agent unavailable in this chat',
     'automation.profile_unavailable' => 'Profile unavailable',
     'automation.example.branches.name' => 'Clean old branches',
-    'automation.example.branches.line' => 'Removes what is merged already',
+    'automation.example.branches.line' => 'Removes merged branches',
     'automation.example.branches.when' => 'Mondays',
     'automation.example.branches.profile' => 'Developer',
     'automation.example.branches.role' => 'Developer',

@@ -294,7 +294,7 @@ wait_for_up() {
 # Prints the top-level names of an installation that belong to its owner and its data, never to a release: an update
 # leaves them as they are.
 list_kept_entries() {
-    printf '%s\n' .env .credentials.env .installed-commit .installed-commit.new .update backups storage projects project-exports project-checkouts
+    printf '%s\n' .env .credentials.env .installed-commit .installed-commit.new .update backups storage extensions projects project-exports project-checkouts
 }
 
 # Prints the commit the installation is at, which is written once it answers; fails when the file is missing.
@@ -318,7 +318,7 @@ prepare_shared_folders() {
 # over to that user.
 prepare_host_folders() {
     local folder
-    for folder in storage/installation/updates storage/installation/github-cli; do
+    for folder in storage/installation/requests storage/installation/reports storage/installation/github-cli; do
         mkdir -p "$folder" || return 1
         [ -w "$folder" ] || docker compose exec -T app chown -R "$(id -u):$(id -g)" "/app/$folder" || return 1
     done
@@ -349,5 +349,5 @@ prepare_database() {
 # Builds the agent images in the background, so a first sign-in finds them ready; a failed start only means it builds
 # then.
 build_agent_images() {
-    run_in_app php artisan agent-images:build || :
+    run_limited "$APP_COPY_SECONDS" quietly run_in_app php artisan agent-images:build || :
 }

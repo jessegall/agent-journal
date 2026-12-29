@@ -10,10 +10,12 @@ use Domain\Plugins\Contracts\FindingTaskWriter;
 use Domain\Plugins\Dto\FindingTaskMark;
 use Domain\Plugins\Models\FindingTask;
 use Domain\Plugins\Models\PluginCheckRun;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Reads the tasks findings were given to agents as, and finds what makes them while the journal has tasks.
  */
+#[Scoped]
 final readonly class FindingTaskReader
 {
     /**

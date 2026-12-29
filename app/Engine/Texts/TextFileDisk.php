@@ -12,11 +12,13 @@ use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Filesystem\FilesystemManager;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Str;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Keeps the pictures and files of written texts, each text in a folder of its own. The address of a file is the same in
  * the browser and in an agent's container.
  */
+#[Scoped]
 final readonly class TextFileDisk
 {
     /**

@@ -42,6 +42,7 @@ defineEmits<{
                     @close="$emit('close')"
                 />
             </template>
+            <slot />
             <DialogFooter class="pt-5.5"><slot name="footer" /></DialogFooter>
         </DialogPanel>
     </DialogRoot>

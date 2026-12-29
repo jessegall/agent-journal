@@ -83,6 +83,8 @@ trait PlaysGitlab
             'git.example.com' => ['93.184.215.15'],
         ]));
 
+        $this->forgetSharedServices();
+
         Http::fake([
             'https://gitlab.com/api/v4/*' => fn (Request $request): PromiseInterface => match (true) {
                 $request->hasHeader('Authorization', 'Bearer '.self::NARROW_KEY) => Http::response(

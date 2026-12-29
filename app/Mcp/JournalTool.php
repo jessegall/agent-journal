@@ -9,6 +9,7 @@ use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Reflection\Reflector;
 use App\Mcp\Attributes\AlwaysLoaded;
 use App\Mcp\Attributes\WholeOutput;
+use App\Mcp\Contracts\Confirmable;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Auth\Access\Gate;
 use Illuminate\Database\Eloquent\Model;
@@ -23,12 +24,20 @@ use Override;
 abstract class JournalTool extends Tool
 {
     /**
-     * What the tool does, as an agent reads it.
+     * What the tool does, as an agent reads it, with that it may ask first when it can.
      */
     #[Override]
     public function description(): string
     {
-        return __(parent::description());
+        $described = __(parent::description());
+
+        if (! $this instanceof Confirmable) {
+            return $described;
+        }
+
+        $mayAsk = __('core.mcp.confirmation.may_ask');
+
+        return "{$described} {$mayAsk}";
     }
 
     /**

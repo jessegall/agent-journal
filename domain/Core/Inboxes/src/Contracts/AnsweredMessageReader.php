@@ -7,10 +7,12 @@ namespace Domain\Core\Inboxes\Contracts;
 use App\Engine\Options\Option;
 use Domain\Core\Inboxes\Support;
 use Illuminate\Container\Attributes\Bind;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Finds which message an agent answers when it names none.
  */
+#[Scoped]
 #[Bind(Support\AnsweredMessageReader::class)]
 interface AnsweredMessageReader
 {

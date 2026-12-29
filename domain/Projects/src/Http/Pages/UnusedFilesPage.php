@@ -32,9 +32,12 @@ use Domain\Projects\Http\Filters\UnusedFilesFilter;
 use Domain\Projects\Http\Requests\ProjectUnusedFilesRequest;
 use Domain\Projects\Models\ProjectLeftover;
 use Domain\Projects\Models\UnusedVolume;
+use Domain\Projects\Support\KeptCopyReader;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support;
 use Override;
+use Spatie\LaravelData\Attributes\FromContainer;
+use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -49,6 +52,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[PageRequest(ProjectUnusedFilesRequest::class)]
 final class UnusedFilesPage extends ListPageLayout
 {
+    #[Hidden, FromContainer(KeptCopyReader::class)]
+    public KeptCopyReader $keptCopies;
+
     /**
      * {@inheritDoc}
      */
@@ -137,18 +143,25 @@ final class UnusedFilesPage extends ListPageLayout
     }
 
     /**
-     * The deleted projects whose volumes and folder access are still being cleaned up, each by the name and number it had.
+     * The deleted projects still being cleaned up, by the name and number each had, and the agents that are gone and
+     * whose copy stays on a machine.
      */
     #[Override]
     protected function note(): Option
     {
         $leftovers = ProjectLeftover::query()->uncleaned()->get()->map(self::nameOf(...))->all();
+        $agents = $this->keptCopies->agentNames();
+        $lines = [];
 
-        if ($leftovers === []) {
-            return None::create();
+        if ($leftovers !== []) {
+            $lines[] = __('projects.pages.unused_files.leftovers', ['projects' => implode(', ', $leftovers)]);
         }
 
-        return new Some(__('projects.pages.unused_files.leftovers', ['projects' => implode(', ', $leftovers)]));
+        if ($agents !== []) {
+            $lines[] = __('projects.pages.unused_files.kept_copies', ['agents' => implode(', ', $agents)]);
+        }
+
+        return Option::when($lines !== [], implode(' · ', $lines));
     }
 
     /**

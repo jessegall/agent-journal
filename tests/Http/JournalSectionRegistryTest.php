@@ -6,6 +6,9 @@ namespace Tests\Http;
 
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DomainRegistry;
+use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
+use App\Engine\Drivers\Accounts\Providers\AccountProvider;
+use App\Engine\Drivers\Contracts\DriverModel;
 use App\Engine\Settings\SettingDeclaration;
 use App\Engine\Settings\SettingDeclarationRegistry;
 use App\Http\Layouts\Settings\JournalSectionRegistry;
@@ -23,7 +26,7 @@ final class JournalSectionRegistryTest extends EngineTestCase
 
         $sections = $this->app->make(JournalSectionRegistry::class);
         $groups = [...array_values($sections->all()), ...array_values($sections->diagnostics())];
-        $ofDomains = $this->keysOfDomains();
+        $ofDomains = [...$this->keysOfDomains(), ...$this->levelKeys()];
 
         $unseen = array_filter(
             $this->app->make(SettingDeclarationRegistry::class)->all(),
@@ -32,6 +35,21 @@ final class JournalSectionRegistryTest extends EngineTestCase
         );
 
         $this->assertSame([], array_column($unseen, 'key'), 'A setting needs a group of its page, or a domain.');
+    }
+
+    /**
+     * The keys of the levels of models, which the page of tasks shows for each driver.
+     *
+     * @return list<string>
+     */
+    private function levelKeys(): array
+    {
+        $models = array_merge(...array_map(
+            static fn (AccountProvider $provider): array => $provider->models()->leveled(),
+            array_values($this->app->make(AccountProviderRegistry::class)->all()),
+        ));
+
+        return array_map(static fn (DriverModel $model): string => $model->levelSetting()->key, $models);
     }
 
     /**

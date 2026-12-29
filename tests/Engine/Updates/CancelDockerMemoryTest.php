@@ -32,8 +32,9 @@ final class CancelDockerMemoryTest extends EngineTestCase
 
         $this->writeMachine(14, 14, 8);
 
-        $this->app->make(Filesystem::class)->ensureDirectoryExists($this->updates);
-        $this->app->make(Filesystem::class)->put("{$this->updates}/docker-app", 'OrbStack');
+        $this->app->make(Filesystem::class)->ensureDirectoryExists("{$this->updates}/requests");
+        $this->app->make(Filesystem::class)->ensureDirectoryExists("{$this->updates}/reports");
+        $this->app->make(Filesystem::class)->put("{$this->updates}/reports/docker-app", 'OrbStack');
     }
 
     /**
@@ -50,13 +51,13 @@ final class CancelDockerMemoryTest extends EngineTestCase
     public function test_the_updater_is_told_to_leave_the_memory_as_it_is(): void
     {
         $this->actor();
-        $this->app->make(Filesystem::class)->put("{$this->updates}/docker-memory", "12288\n");
+        $this->app->make(Filesystem::class)->put("{$this->updates}/requests/docker-memory", "12288\n");
         $this->recordEvents();
 
         $this->dispatch(new CancelDockerMemoryCommand());
 
-        $this->assertFileDoesNotExist("{$this->updates}/docker-memory");
-        $this->assertFileExists("{$this->updates}/docker-memory-cancel");
+        $this->assertFileDoesNotExist("{$this->updates}/requests/docker-memory");
+        $this->assertFileExists("{$this->updates}/requests/docker-memory-cancel");
         $this->assertRaised(UpdateChanged::class);
     }
 }

@@ -41,14 +41,30 @@ use Domain\Instructions\Mcp\Tools\UpdateUserInstructionTool;
 use Domain\Instructions\Models\UserInstruction;
 use Domain\Instructions\Overview\InstructionOverviewSection;
 use Domain\Instructions\Support\WaitingInstructionSource;
+use App\Engine\Updates\Events\UpdateChanged;
+use App\Events\UserCreated;
+use Domain\Instructions\Instructions\ChangedShippedTextSource;
+use Domain\Instructions\Models\ShippedInstruction;
+use Domain\Instructions\Events\ShippedInstructionChanged;
+use Domain\Instructions\Jobs\WriteShippedInstructions;
+use Domain\Instructions\Listeners\AddShippedInstructions;
+use Domain\Instructions\Commands\UpdateShippedInstruction\UpdateShippedInstructionCommand;
+use Domain\Instructions\Commands\ResetShippedInstruction\ResetShippedInstructionCommand;
+use Domain\Instructions\Commands\KeepShippedInstructionText\KeepShippedInstructionTextCommand;
+use Domain\Instructions\Commands\TakeBackShippedInstructionReset\TakeBackShippedInstructionResetCommand;
+use Domain\Instructions\Commands\WriteShippedInstruction\WriteShippedInstructionCommand;
+use Domain\Instructions\Commands\RemoveShippedInstruction\RemoveShippedInstructionCommand;
 use Override;
 
 /**
  * Registers the Instructions domain: the pieces of instructions a user writes for every agent.
  */
-#[Publishes(UserInstructionEvent::class)]
+#[Publishes(UserInstructionEvent::class, ShippedInstructionChanged::class)]
 #[Registers(
-    models: ['instruction' => UserInstruction::class],
+    models: [
+        'instruction' => UserInstruction::class,
+        'shipped_instruction' => ShippedInstruction::class,
+    ],
     commands: [
         ApproveUserInstructionCommand::class,
         CreateUserInstructionCommand::class,
@@ -59,6 +75,12 @@ use Override;
         RestoreUserInstructionCommand::class,
         UpdateUserInstructionCommand::class,
         DeleteUserInstructionCommand::class,
+        UpdateShippedInstructionCommand::class,
+        ResetShippedInstructionCommand::class,
+        KeepShippedInstructionTextCommand::class,
+        TakeBackShippedInstructionResetCommand::class,
+        WriteShippedInstructionCommand::class,
+        RemoveShippedInstructionCommand::class,
     ],
     tools: [
         IndexInstructionsTool::class,
@@ -76,7 +98,13 @@ use Override;
         ShippedInstructionShowPage::class,
         ShippedInstructionDetailsPage::class,
     ],
-    extensions: [WaitingInstructionSource::class, UserInstructionSource::class, InstructionOverviewSection::class],
+    extensions: [
+        WaitingInstructionSource::class,
+        UserInstructionSource::class,
+        InstructionOverviewSection::class,
+        ChangedShippedTextSource::class,
+        WriteShippedInstructions::class,
+    ],
 )]
 final readonly class InstructionsDomain implements Domain
 {
@@ -104,7 +132,10 @@ final readonly class InstructionsDomain implements Domain
     #[Override]
     public function listeners(): array
     {
-        return [];
+        return [
+            UserCreated::class => [AddShippedInstructions::class],
+            UpdateChanged::class => [AddShippedInstructions::class],
+        ];
     }
 
     #[Override]

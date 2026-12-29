@@ -38,6 +38,14 @@ final class StateRefused extends LogicException
     }
 
     /**
+     * Refuses a tool receiver that has not declared its rules.
+     */
+    public static function missingToolRules(string $class): self
+    {
+        return new self("{$class} must implement ToolRuleSource. Use HasNoToolRules when it only observes tools.");
+    }
+
+    /**
      * Fails for a domain that registers a second root state for one actor type.
      */
     public static function secondRoot(string $domain, string $actorType): self

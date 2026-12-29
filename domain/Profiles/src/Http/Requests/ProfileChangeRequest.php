@@ -37,6 +37,13 @@ final class ProfileChangeRequest extends ProfileRequest
         return [
             'name' => ['sometimes', 'required', 'string', 'max:120'],
             'brief' => ['sometimes', 'required', 'string'],
+            'description' => ['sometimes', 'nullable', 'string', 'max:120'],
+            'choices' => ['sometimes', 'array'],
+            'choices.*.driver' => ['required', 'string', Rule::in($providers->keys())],
+            'choices.*.model' => ['required', 'string', 'max:64'],
+            'choices.*.effort' => ['required', 'string', 'max:32'],
+            'skillIds' => ['sometimes', 'array'],
+            'skillIds.*' => ['string', 'max:26'],
             'driver' => ['sometimes', 'required', 'string', Rule::in($providers->keys())],
             'model' => ['sometimes', 'required', 'string', 'max:64'],
             'effort' => ['sometimes', 'required', 'string', 'max:32'],
@@ -49,7 +56,27 @@ final class ProfileChangeRequest extends ProfileRequest
      */
     public function changes(): UpdateProfileData
     {
-        return UpdateProfileData::validateAndCreate([...$this->validated(), ...$this->imagePick()]);
+        return UpdateProfileData::validateAndCreate([...$this->validated(), ...$this->imagePick(), ...$this->lists()]);
+    }
+
+    /**
+     * A description and a list of skills that were emptied, which arrive as nothing.
+     *
+     * @return array<string, mixed>
+     */
+    private function lists(): array
+    {
+        $given = [];
+
+        if ($this->has('description')) {
+            $given['description'] = $this->string('description')->toString();
+        }
+
+        if ($this->has('skillIds')) {
+            $given['skillIds'] = array_values($this->array('skillIds'));
+        }
+
+        return $given;
     }
 
     /**

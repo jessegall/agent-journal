@@ -16,7 +16,7 @@ use Domain\Terminals\Data\MachinePrivateFilesData;
 use Domain\Terminals\Data\MachineProjectData;
 use Domain\Terminals\Enums\MachineAgentState;
 use Domain\Terminals\Models\MachineAgent;
-use Domain\Terminals\Resources\MachineResource;
+use Domain\Machines\Contracts\MachineContract;
 use Illuminate\Support\Collection;
 
 /**
@@ -29,10 +29,10 @@ final readonly class MachineProjectFiles
     /**
      * Records file preparations and returns the runs whose copies were refused.
      *
-     * @param  MachineResource  $machine
+     * @param  MachineContract  $machine
      * @return list<MachineAgent>
      */
-    public function refresh(MachineResource $machine): array
+    public function refresh(MachineContract $machine): array
     {
         $refused = [];
 
@@ -87,11 +87,11 @@ final readonly class MachineProjectFiles
     /**
      * The exact branch, file and return bundle reserved for the start.
      *
-     * @param  MachineResource  $machine
+     * @param  MachineContract  $machine
      * @param  string  $session
      * @return Option<MachineProjectData>
      */
-    public function forStart(MachineResource $machine, string $session): Option
+    public function forStart(MachineContract $machine, string $session): Option
     {
         $ready = MachineAgent::query()->onMachine($machine->id)->where('state', MachineAgentState::Ready)
             ->where('run_id', $session)->option();
@@ -108,11 +108,11 @@ final readonly class MachineProjectFiles
     /**
      * The oldest runs waiting for a change in the given state.
      *
-     * @param  MachineResource  $machine
+     * @param  MachineContract  $machine
      * @param  MachineAgentState  $state
      * @return Collection<int, MachineAgent>
      */
-    private function runsIn(MachineResource $machine, MachineAgentState $state): Collection
+    private function runsIn(MachineContract $machine, MachineAgentState $state): Collection
     {
         return MachineAgent::query()->onMachine($machine->id)->where('state', $state)
             ->oldest('id')->limit(20)->get()->toBase();

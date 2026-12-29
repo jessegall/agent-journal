@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Requests;
 
+use App\Engine\Git\RepositoryAddress;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Integrations\Data\IntegrationManifestData;
-use Domain\Integrations\Dto\RepositoryAddress;
 use Domain\Integrations\Enums\GitService;
 use Domain\Integrations\Http\Requests\Concerns\HasContainerCaller;
 use Domain\Integrations\Http\Requests\Concerns\ResolvesNamedHeaders;

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Support;
 
+use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Options\Some;
 use Domain\Core\Agents\Commands\HoldAgentNotice\HoldAgentNoticeCommand;
@@ -55,6 +56,17 @@ final readonly class NativeAgentRunner implements AgentRunner, AgentStartDriver
     public function accepts(AgentPlace $place): bool
     {
         return $place instanceof ObservedInRun;
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * It runs on the account of its host, so there is none to choose.
+     */
+    #[Override]
+    public function accountsOn(AgentStartRequest $request, AccountProvider $provider): array
+    {
+        return [];
     }
 
     /**

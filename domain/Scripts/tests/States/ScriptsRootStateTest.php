@@ -208,6 +208,35 @@ final class ScriptsRootStateTest extends EngineTestCase
         $this->assertSame([$changedText, ...$approvedTwice], $this->bodiesWrittenBy($inbox->id, JournalActor::ID));
     }
 
+    public function test_a_version_that_was_replaced_never_runs_again_while_a_newer_one_waits_for_approval(): void
+    {
+        $user = $this->actor();
+        $agent = $this->agentActor();
+        $inbox = $this->openInbox('New', [$user, $agent]);
+        $sending = "USE Journal.Inboxes.Commands\nUSE Journal.Inboxes.Events\n\nGLOBAL SCOPE Journal.Actors.Scope.User\n\nON MessageCreated AS event\n  REQUIRE event.authorId IS actor.id\n  DISPATCH CreateMessage(inboxId: event.inboxId, body: \"".self::HOW_IT_WORKS."\")\nEND\n";
+        $quiet = str_replace('Scope.User', 'Scope.Me', $sending);
+        $sendingAgain = str_replace('Tasks go', 'All tasks go', $sending);
+
+        $script = $this->asActor($agent, fn (): ScriptResource => $this->dispatch(
+            new CreateScriptCommand(None::create(), CreateScriptData::new(name: 'In your name', source: $sending)),
+        ));
+
+        $this->dispatch($this->approvalOf($script->id));
+        $this->domain(InboxesApi::class)->send($inbox->id, self::TASK_TITLE);
+
+        $this->assertSame([self::HOW_IT_WORKS], $this->bodiesWrittenBy($inbox->id, JournalActor::ID));
+
+        foreach ([$quiet, $sendingAgain] as $source) {
+            $update = new UpdateScriptCommand($script->id, None::create(), UpdateScriptData::new(source: $source));
+
+            $this->asActor($agent, fn () => $this->dispatch($update));
+        }
+
+        $this->domain(InboxesApi::class)->send($inbox->id, self::TASK_TITLE);
+
+        $this->assertSame([self::HOW_IT_WORKS], $this->bodiesWrittenBy($inbox->id, JournalActor::ID));
+    }
+
     public function test_a_script_for_agents_never_sends_a_user_a_notice(): void
     {
         $this->recordNotifications();
@@ -408,15 +437,14 @@ final class ScriptsRootStateTest extends EngineTestCase
         $this->actor();
 
         $agent = $this->agentActor();
-        $source = "USE Journal.Agents.Hooks\n\nGLOBAL SCOPE Journal.Actors.Scope.Agent\n\nLOCAL STORE runs AS counted = 0\n\nON ToolRequested AS hook\n  SET counted = counted + 1\n  SEND \"counted={counted}\"\nEND\n";
+        $source = "USE Journal.Agents.Hooks\n\nGLOBAL SCOPE Journal.Actors.Scope.Agent\n\nLOCAL STORE runs AS counted = 0\n\nON PromptSubmitted AS hook\n  SET counted = counted + 1\n  SEND \"counted={counted}\"\nEND\n";
 
         $this->dispatch(new CreateScriptCommand(None::create(), CreateScriptData::new(name: 'Count', source: $source)));
 
         $call = new HookCall(
-            'PreToolUse',
-            [],
-            ToolType::Shell,
-            toolName: new Some('Bash'),
+            'UserPromptSubmit',
+            ['prompt' => 'go on'],
+            ToolType::Other,
             shellCall: None::create(),
             toolSummary: None::create(),
         );
@@ -442,16 +470,15 @@ final class ScriptsRootStateTest extends EngineTestCase
         $this->actor();
 
         $agent = $this->agentActor();
-        $block = "ON ToolRequested AS hook\n  SET counted = counted + 1\n  SEND \"counted={counted}\"\nEND\n";
+        $block = "ON PromptSubmitted AS hook\n  SET counted = counted + 1\n  SEND \"counted={counted}\"\nEND\n";
         $source = "USE Journal.Agents.Hooks\n\nGLOBAL SCOPE Journal.Actors.Scope.Agent\n\nLOCAL STORE runs AS counted = 0\n\n{$block}\n{$block}";
 
         $this->dispatch(new CreateScriptCommand(None::create(), CreateScriptData::new(name: 'Count', source: $source)));
 
         $call = new HookCall(
-            'PreToolUse',
-            [],
-            ToolType::Shell,
-            toolName: new Some('Bash'),
+            'UserPromptSubmit',
+            ['prompt' => 'go on'],
+            ToolType::Other,
             shellCall: None::create(),
             toolSummary: None::create(),
         );

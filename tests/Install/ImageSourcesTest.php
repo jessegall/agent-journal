@@ -39,6 +39,45 @@ final class ImageSourcesTest extends EngineTestCase
         );
     }
 
+    public function test_the_credential_service_holds_no_extension(): void
+    {
+        $credentials = $this->stages()['credentials'];
+
+        $this->assertStringContainsString('COPY --from=vendor /app/vendor ./vendor', $credentials);
+        $this->assertStringContainsString('--exclude=extensions', $credentials);
+        $this->assertStringNotContainsString('extended-vendor', $credentials);
+    }
+
+    public function test_the_app_and_its_console_hold_the_packages_with_the_extensions(): void
+    {
+        foreach (['app', 'console'] as $stage) {
+            $this->assertStringContainsString('COPY --from=extended-vendor /app/vendor', $this->stages()[$stage], $stage);
+        }
+    }
+
+    public function test_a_stage_copies_only_from_a_stage_that_stands_above_it(): void
+    {
+        $above = [];
+
+        foreach ($this->stages() as $name => $body) {
+            preg_match_all('~(?:^FROM |COPY --from=)([a-z][a-z-]*)(?=\s)~m', $body, $found);
+
+            $named = array_intersect($found[1], array_keys($this->stages()));
+
+            $this->assertSame([], array_values(array_diff($named, $above)), "The stage {$name} copies from below it.");
+
+            $above[] = $name;
+        }
+    }
+
+    public function test_the_stages_of_the_extensions_get_no_key_of_github(): void
+    {
+        foreach (['extended-vendor', 'extension-types'] as $stage) {
+            $this->assertStringNotContainsString('github_key', $this->stages()[$stage], $stage);
+            $this->assertStringNotContainsString('composer', $this->stages()[$stage], $stage);
+        }
+    }
+
     public function test_an_image_the_journal_builds_itself_needs_no_buildkit(): void
     {
         $recipes = Finder::create()->files()->name('Dockerfile')->in([base_path('app'), base_path('domain')]);
@@ -48,5 +87,24 @@ final class ImageSourcesTest extends EngineTestCase
         foreach ($recipes as $recipe) {
             $this->assertStringNotContainsString('RUN --mount', $recipe->getContents(), $recipe->getPathname());
         }
+    }
+
+    /**
+     * Each named stage of the Dockerfile of the journal with its lines, from its FROM to the next one.
+     *
+     * @return array<string, string>
+     */
+    private function stages(): array
+    {
+        $stages = [];
+        $dockerfile = File::get(base_path('.docker/app/Dockerfile'));
+
+        foreach (preg_split('~^(?=FROM )~m', $dockerfile) ?: [] as $block) {
+            if (preg_match('~^FROM \S+ AS ([a-z-]+)~', $block, $named) === 1) {
+                $stages[$named[1]] = $block;
+            }
+        }
+
+        return $stages;
     }
 }

@@ -14,10 +14,12 @@ use App\Engine\Records\RecordReference;
 use Domain\Automation\Contracts\AutomationHomePage;
 use Domain\Automation\Data\AutomationStartPlaceData;
 use Domain\Automation\Exceptions\RegistrationConflict;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The page contributions of the domains that host automations.
  */
+#[Scoped]
 final readonly class AutomationHomePages
 {
     public function __construct(private Journal $journal, private RecordTypeRegistry $types) {}

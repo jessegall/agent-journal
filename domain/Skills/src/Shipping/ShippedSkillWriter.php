@@ -13,7 +13,7 @@ use Domain\Skills\Data\ShippedSkillData;
 use Domain\Skills\Models\Skill;
 
 /**
- * Keeps the skills the journal ships as they are in this version, in the name of its first owner.
+ * Keeps the skills the journal ships as this version has them, but for what a user changed, in the name of its first owner.
  */
 final readonly class ShippedSkillWriter
 {
@@ -33,7 +33,7 @@ final readonly class ShippedSkillWriter
         $shipped = $this->reader->all();
         $changed = array_values(array_filter($shipped, self::isChanged(...)));
         $keys = array_map(static fn (ShippedSkillData $skill): string => $skill->key, $shipped);
-        $stale = Skill::query()->shippedOutside($keys)->textsOf('id');
+        $stale = Skill::query()->unchanged()->shippedOutside($keys)->textsOf('id');
 
         if ($changed === [] && $stale === []) {
             return;
@@ -66,8 +66,8 @@ final readonly class ShippedSkillWriter
      */
     private static function isChanged(ShippedSkillData $shipped): bool
     {
-        return Skill::query()->shippedAs($shipped->key)->option()
-            ->map(static fn (Skill $skill): bool => $skill->differsFromShipped($shipped))
+        return Skill::query()->withRemoved()->shippedAs($shipped->key)->option()
+            ->map(static fn (Skill $skill): bool => $skill->isBehindShipped(Skill::versionOf($shipped)))
             ->getOrElse(true);
     }
 }

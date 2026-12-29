@@ -9,9 +9,11 @@ use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DomainFolder;
 use App\Engine\Domains\DomainRegistry;
 use App\Engine\Drivers\Accounts\Data\CreateLocalAccountData;
+use Domain\Core\Inboxes\Data\CreateMessageData;
 use Illuminate\Config\Repository;
 use Illuminate\Support\Facades\File;
 use Spatie\LaravelData\Support\Caching\CachedDataConfig;
+use Spatie\LaravelData\Support\Caching\DataClassFinder;
 use Spatie\LaravelData\Support\Caching\DataStructureCache;
 use Spatie\LaravelData\Support\DataConfig;
 use Tests\Support\Attributes\TestSubject;
@@ -30,6 +32,16 @@ final class DataStructureFoldersTest extends EngineTestCase
 
         $this->assertSame([], array_values(array_diff([app_path(), ...$sources], $folders)));
         $this->assertSame([], array_values(array_filter($folders, File::missing(...))));
+    }
+
+    public function test_the_data_classes_of_a_domain_are_found_as_those_of_the_engine_are(): void
+    {
+        $caching = config('data.structure_caching');
+        $caching['directories'] = [app_path('Engine/Data'), base_path('domain/Core/Inboxes/src/Data')];
+
+        $classes = DataClassFinder::fromConfig($caching)->classes();
+
+        $this->assertContains(CreateMessageData::class, $classes);
     }
 
     public function test_what_is_kept_of_the_data_classes_is_read_again_as_it_was(): void

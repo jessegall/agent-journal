@@ -29,11 +29,15 @@ nothing.
 6. **In doubt?** The one in the middle, and say in `work` that it stops and tells you when it gets stuck. Only then does
    the strongest take over.
 
-| Model | Such as | Effort |
-|---|---|---|
-| Small | Haiku, Luna | medium |
-| In the middle | Sonnet, Terra | medium |
-| Strongest | Opus, Sol | medium; for a review or a design xhigh |
+A task far below the level of the model you choose makes the journal ask first: answer with `journal_confirm`.
+
+| Model | Effort |
+|---|---|
+| Small | medium |
+| In the middle | medium |
+| Strongest | medium; for a review or a design xhigh |
+
+A driver you name is never changed: an agent on it waits while it has no usage left.
 
 Name `model` and `effort` in every `agents_dispatch`, also for a subagent of your own driver and when it is the same as
 yours. What you leave out follows the profile, not this ladder.
@@ -46,7 +50,9 @@ yours. What you leave out follows the profile, not this ladder.
   that it tests them together per 3 to 5, and reports once per batch. Is the job one task? Name it as `task`.
 - It knows only the `work` you write. It finds, reads and changes your documents, notes, books, plans and skills as its
   own, and never deletes them: name the ones it needs. Your memories stay yours, and so does a task it gets from you.
-- Choose the `profile` in `profiles_index`: one with `onlyReads` for research and reviews, one that writes for changes.
+- Choose the `profile` in `profiles_index` by its `description`: Builder for a clear change, Debugger when nobody knows
+  the cause, Reviewer to check a change, Researcher to find things out, UI designer and Functional designer for screens
+  and designs, Quick helper for a small job. One with `onlyReads` for research and reviews, one that writes for changes.
   A reader works in your folder at once and can change nothing there; what it needs for a moment goes in its `$TMPDIR`.
   A writer works in a copy of the project on its own branch. The copy stays between its turns.
 - Say in `role` what it is there for, such as "Route reviewer". The journal gives each a name of its own.

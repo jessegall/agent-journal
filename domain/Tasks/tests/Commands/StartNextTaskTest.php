@@ -4,15 +4,22 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Commands;
 
+use App\Engine\Actors\Contracts\Actor;
 use Domain\Core\Agents\Jobs\StartWithNotice;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\StartNextTask\StartNextTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
+use Domain\Tasks\Enums\TaskHolding;
 use Domain\Tasks\Enums\TaskStatus;
+use Domain\Tasks\Jobs\HandOutTasks;
 use Domain\Tasks\Models\Task;
+use Domain\Tasks\Support\TaskReceivers;
+use Illuminate\Foundation\Testing\RefreshDatabaseState;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(StartNextTaskCommand::class)]
@@ -43,6 +50,53 @@ final class StartNextTaskTest extends EngineTestCase
         $next = $this->dispatch(new StartNextTaskCommand($this->agentActor()->actorId()));
 
         $this->assertTrue($next->isEmpty());
+    }
+
+    public function test_of_two_agents_that_take_one_task_at_the_same_instant_one_gets_it(): void
+    {
+        Queue::fake([StartWithNotice::class, HandOutTasks::class]);
+        $this->actor();
+        $first = $this->agentActor();
+        $second = $this->agentActor();
+        $data = CreateTaskData::new(title: 'Fix the lamp', holder: TaskReceivers::ANYONE, project: 'none');
+        $taskId = $this->dispatch(new CreateTaskCommand($data))->id;
+
+        $this->takeBesideAnother($first, $second, $taskId);
+    }
+
+    /**
+     * Has the second agent take the task while the first is taking it, outside the transaction of the test, and then
+     * has the database made again.
+     */
+    #[WritesRecords('the other agent takes the task on a connection of its own, as two workers do')]
+    private function takeBesideAnother(Actor $first, Actor $second, string $taskId): void
+    {
+        DB::commit();
+
+        try {
+            $other = DB::connectUsing('other_worker', DB::connection()->getConfig());
+            $tries = 0;
+
+            Task::updating(static function () use (&$tries, $other, $second, $taskId): void {
+                if (++$tries === 1) {
+                    $other->table('tasks')->where('id', $taskId)->update([
+                        'holder_actor_id' => $second->actorId(),
+                        'holding' => TaskHolding::Held->value,
+                        'status' => TaskStatus::Started->value,
+                    ]);
+                }
+            });
+
+            $next = $this->dispatch(new StartNextTaskCommand($first->actorId()));
+
+            $this->assertTrue($next->isEmpty());
+            $this->assertTrue(Task::query()->findOrFail($taskId)->isHeldBy($second));
+            $other->disconnect();
+        } finally {
+            Task::flushEventListeners();
+            RefreshDatabaseState::$migrated = false;
+            DB::beginTransaction();
+        }
     }
 
     /**

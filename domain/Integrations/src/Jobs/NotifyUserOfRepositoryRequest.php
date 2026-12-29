@@ -28,7 +28,7 @@ final readonly class NotifyUserOfRepositoryRequest implements Job
     public function handle(NotificationsApi $notifications, ActorNameReader $names): void
     {
         foreach (RepositoryRequest::findById($this->requestId) as $request) {
-            $title = __('integrations.repository_request.asked', ['name' => $names->nameOf($request->actor_id)]);
+            $title = __('integrations.repository_request.asked', ['name' => $names->nameOrGone($request->actor_id)]);
 
             $repositories = implode(', ', array_map(
                 static fn (RequestedRepositoryData $waiting): string => $waiting->repository,

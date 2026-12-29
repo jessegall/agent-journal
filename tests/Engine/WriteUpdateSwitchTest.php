@@ -25,11 +25,11 @@ final class WriteUpdateSwitchTest extends EngineTestCase
 
         $this->dispatch(new UpdateSettingCommand(UpdateFolder::AUTOMATIC, true));
 
-        $this->assertSame('on', trim((string) file_get_contents("{$folder}/auto")));
+        $this->assertSame('on', trim((string) file_get_contents("{$folder}/requests/auto")));
 
         $this->dispatch(new ResetSettingCommand(UpdateFolder::AUTOMATIC));
 
-        $this->assertSame('off', trim((string) file_get_contents("{$folder}/auto")));
+        $this->assertSame('off', trim((string) file_get_contents("{$folder}/requests/auto")));
     }
 
     public function test_switching_the_build_cache_clear_on_writes_it_for_the_host_updater(): void
@@ -42,7 +42,7 @@ final class WriteUpdateSwitchTest extends EngineTestCase
 
         $this->dispatch(new UpdateSettingCommand(UpdateFolder::CLEAR_BUILD_CACHE, true));
 
-        $this->assertSame('clear', trim((string) file_get_contents("{$folder}/build-cache")));
+        $this->assertSame('clear', trim((string) file_get_contents("{$folder}/requests/build-cache")));
     }
 
     public function test_switching_hot_reload_on_writes_it_for_the_development_stack(): void
@@ -55,7 +55,7 @@ final class WriteUpdateSwitchTest extends EngineTestCase
 
         $this->dispatch(new UpdateSettingCommand(UpdateFolder::HOT_RELOAD, true));
 
-        $this->assertSame('on', trim((string) file_get_contents("{$folder}/hot-reload")));
+        $this->assertSame('on', trim((string) file_get_contents("{$folder}/requests/hot-reload")));
     }
 
     public function test_closing_the_pages_on_the_home_network_and_opening_them_again_writes_it_for_the_host(): void
@@ -68,10 +68,10 @@ final class WriteUpdateSwitchTest extends EngineTestCase
 
         $this->dispatch(new UpdateSettingCommand(NetworkAddress::SETTING, false));
 
-        $this->assertSame('off', trim((string) file_get_contents("{$folder}/network/switch")));
+        $this->assertSame('off', trim((string) file_get_contents("{$folder}/requests/network-switch")));
 
         $this->dispatch(new ResetSettingCommand(NetworkAddress::SETTING));
 
-        $this->assertSame('on', trim((string) file_get_contents("{$folder}/network/switch")));
+        $this->assertSame('on', trim((string) file_get_contents("{$folder}/requests/network-switch")));
     }
 }

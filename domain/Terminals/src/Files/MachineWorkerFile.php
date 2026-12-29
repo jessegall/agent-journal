@@ -55,7 +55,7 @@ final readonly class MachineWorkerFile
             '@WINDOW_FILES@' => escapeshellarg($windowFiles),
             '@DRIVERS@' => implode("\n", $providers),
             '@REFUSED@' => escapeshellarg(__('terminals.machines.window_removed')),
-            '@OFFLINE@' => escapeshellarg(__('terminals.machines.offline')),
+            '@OFFLINE@' => escapeshellarg(__('machines.offline')),
             '@UNREACHABLE@' => escapeshellarg(__('terminals.machines.window_unreachable')),
             '@NEW_VERSION@' => escapeshellarg(__('terminals.machines.window.new_version')),
             '@NO_AGENTS@' => escapeshellarg(__('terminals.machines.window.no_agents')),

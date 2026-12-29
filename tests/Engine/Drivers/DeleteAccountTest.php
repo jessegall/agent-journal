@@ -13,6 +13,7 @@ use App\Engine\Drivers\Accounts\Models\Account;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Illuminate\Filesystem\Filesystem;
 use Override;
+use RuntimeException;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
@@ -39,7 +40,22 @@ final class DeleteAccountTest extends EngineTestCase
         $this->assertRaised(AccountDeleted::class);
     }
 
-    public function test_an_account_stays_when_its_login_file_cannot_be_removed(): void
+    public function test_a_deletion_that_is_not_saved_keeps_the_login_file(): void
+    {
+        $this->actor();
+
+        $accountId = $this->codexAccount('Work');
+        $logins = $this->app->make(LoginFileWriter::class);
+
+        Account::deleted(static function (): void {
+            throw new RuntimeException('Refused.');
+        });
+
+        $this->assertThrows(fn () => $this->dispatch(new DeleteAccountCommand($accountId)), RuntimeException::class);
+        $this->assertTrue($logins->hasLogin($accountId, new CodexAccountProvider()));
+    }
+
+    public function test_a_login_file_is_erased_only_after_the_deletion_is_saved(): void
     {
         $this->actor();
 
@@ -55,6 +71,6 @@ final class DeleteAccountTest extends EngineTestCase
         });
 
         $this->assertThrows(fn () => $this->dispatch(new DeleteAccountCommand($accountId)), AccountRefused::class);
-        $this->assertTrue(Account::query()->whereKey($accountId)->exists());
+        $this->assertFalse(Account::query()->whereKey($accountId)->exists());
     }
 }

@@ -11,10 +11,12 @@ use App\Engine\Shell\Dto\ProcessOrigin;
 use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\Resources\ProcessResource;
 use Illuminate\Container\Attributes\Bind;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Reads the shell commands agents ran.
  */
+#[Scoped]
 #[Bind(Shell\ProcessReader::class)]
 interface ProcessReader
 {

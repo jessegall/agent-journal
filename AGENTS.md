@@ -168,6 +168,8 @@ Create a class with `#[Name('<subject>_<verb>')]` in the domain’s `Mcp/Tools`.
 3. **Does it list records?** Extend `IndexTool` like `IndexToolkitImagesTool`. Supply the query and the item shape.
 4. **Does it read one result and leave everything as it was?** Extend `JournalTool`, like `PlanOverviewTool`. Declare the input schema, check access and return the requested values.
 
+**Does a call need a second thought first,** such as one that deletes for good or costs much? The tool implements `Confirmable` and only gives the question for that call. The base asks it before anything is done, and `journal_confirm` runs the call with the agent’s answer, which a tool that is `KeepsAnswer` keeps. What reads, searches or messages never asks.
+
 A tool that writes outside the journal, such as `FolderWriteTool`, waits for another machine: it runs no command, as the transaction would stay open meanwhile and a repeat would write twice.
 
 Work that only fetches what the tool gives back changes nothing. `FolderReadTool` asks the user’s machine for a file through a queue and stays a read. Starting or stopping work the user can see is a change, and gets a tool of its own. A tool marked `#[ToolUse(ToolType::Read)]` never makes a command.
@@ -356,7 +358,7 @@ final class ReadSkillsState extends ActorState implements ToolUseCounter
 8. Mark each method that takes an event with the property that names who it is about: `#[ForActor('holderId')]` for one actor, `#[ForActor('memberActorIds')]` for a list. Without the mark every actor that holds the state gets it, one command each. When the event names nobody yet, add the ids where it is raised. Still check that the event is for this state.
 9. Test the state on its own, in the owner's `tests/States`: what pushes it, what it answers, and what makes it leave.
 10. Say beforehand which tools a state refuses: implement `ToolRuleSource`, like `LogReminderState`. The journal reads the rules while the agent thinks, and a program in Rust (`rust/hooks`) answers its next tool with them. PHP handles the tool afterwards: the states first, then the event `HookCalled`. A listener follows a tool, and only a state refuses one.
-11. Let a rule read only the public properties of its state. When it reads something else, name the events that change that with `#[StaleAfter(…)]`, as on `SkillsRootState`. A state that must see the call itself gives `ToolRuleData::leaveToStates`, and one that only follows tools takes `HasNoToolRules`.
+11. Let a rule read only the public properties of its state. When it reads something else, name the events that change that with `#[StaleAfter(…)]`, as on `SkillsRootState`. A state that handles `ToolRequested` implements `ToolRuleSource` and uses `HasNoToolRules` when it only follows tools.
 
 ## 10. Give each endpoint a request
 
@@ -524,6 +526,12 @@ Use the ordinary word in code, also when a domain is called the same. Section 2 
 | Manual | by hand |
 | Updated | last changed |
 | Offline | away |
+| Merge, for two tags | combine, take together |
+| Transfer | hand over, give away |
+| Importance and Expired, of a memory | weight, faded |
+| Command, for what a user pastes in a terminal | line, shell line |
+| Processor | CPU |
+| Deleted, no longer available | gone |
 
 In a design, give the purpose and what always holds. Describe the user’s view before the code, then storage, existing pieces, work order and stories. Keep the plan and tasks in step. Each task describes the current state, change, tests and a result the user can check.
 
@@ -675,6 +683,7 @@ Forty agents can work at the same moment, and each sends a hook for every tool. 
 8. **Does another class in the same request, job or batch read this too?**
    - Never: finding the same agent, run or profile twice.
    - Do: hand the record on as an argument. Is it read by every request and changed now and then, such as the members of a chat? Keep it in Laravel's cache with `remember()`, and let the event that changes it make it stale, as `ChatMemberCache` does.
+   - Do: mark a readonly service that three classes ask for with `#[Scoped]` (`php tools/refactor shared-services`), and let a program that loops call `SharedServices::forget()` between two pieces of work.
 9. **Does it start a program or a container?** Count them. In a script each `grep`, `sed`, `cut`, `jq` and `$(…)` is a program. In PHP each `ShortLivedContainerRunner::run()` is a container, with a disk and a network of its own.
    - Never: a program for each line of a file, a loop with `sleep 1`, or a container for each file you read.
    - Do in a script: `while read`, `case` and `${name#prefix}` of the shell itself, and one `jq` that gives all fields in one go.

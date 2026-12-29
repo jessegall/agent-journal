@@ -43,12 +43,12 @@ final readonly class OutsiderLabels
             return [];
         }
 
-        $names = $this->names->namesOf(array_keys($origins));
+        $names = $this->names->namesOrGone(array_keys($origins));
         $labels = [];
 
         foreach ($origins as $actorId => $origin) {
             $labels[$actorId] = __('inboxes.mcp.tools.outsider', [
-                'name' => $names[$actorId] ?? $actorId,
+                'name' => $names[$actorId],
                 'journal' => $origin->journalName,
             ]);
         }

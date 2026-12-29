@@ -52,6 +52,47 @@ final class SweepCopiesScriptTest extends EngineTestCase
         $this->assertGreaterThan(0, (int) File::get($note));
     }
 
+    public function test_a_copy_without_work_of_its_own_reads_as_empty_and_goes(): void
+    {
+        $project = "{$this->folder}/project";
+        $empty = $this->copyOf('ada-1');
+        $between = $this->copyOf('bob-2');
+        $unfilled = "{$this->folder}/.local/share/journal/worktrees/journal-cas-3/project";
+        $busy = $this->copyOf('dee-4');
+
+        $this->commit($project, 'Newer');
+        // Its files are those of the commit before the one it stands on, as a start that broke off leaves it.
+        $this->git($between, 'reset', '--quiet', '--soft', 'main');
+        $this->git($project, 'worktree', 'add', '--quiet', '--no-checkout', '-b', 'journal/cas-3', $unfilled);
+        $this->commit($busy, 'Its own work');
+
+        $branches = ['journal/ada-1', 'journal/bob-2', 'journal/cas-3', 'journal/dee-4'];
+
+        $this->look(['copiesToRead' => $branches]);
+
+        foreach ([1 => [$empty, 0], 2 => [$between, 0], 3 => [$unfilled, 0], 4 => [$busy, 1]] as $index => [$copy, $commits]) {
+            $this->assertStringContainsString(
+                'head='.$this->git($copy, 'rev-parse', 'HEAD')." fileCount=0 commitCount={$commits}",
+                $this->requestsAboutCopies()[$index],
+            );
+        }
+
+        $this->look(['copyRemovals' => array_map(
+            fn (string $copy, string $branch): CopyRemovalData => $this->removalOf($branch, $this->git($copy, 'rev-parse', 'HEAD')),
+            [$empty, $between, $unfilled, $busy],
+            $branches,
+        )]);
+
+        $this->assertDirectoryDoesNotExist($empty);
+        $this->assertDirectoryDoesNotExist($between);
+        $this->assertDirectoryDoesNotExist($unfilled);
+        $this->assertDirectoryExists($busy);
+        $this->assertSame(
+            ['journal/dee-4', 'main'],
+            explode("\n", $this->git($project, 'branch', '--format=%(refname:short)')),
+        );
+    }
+
     public function test_a_folder_without_a_copy_goes_unless_it_was_made_a_moment_ago(): void
     {
         $copies = "{$this->folder}/.local/share/journal/worktrees";

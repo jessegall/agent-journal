@@ -13,10 +13,12 @@ use Illuminate\Container\Attributes\Config;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Keeps each verified part beside its bundle until the complete file is available.
  */
+#[Scoped]
 final readonly class BundleFiles
 {
     public function __construct(

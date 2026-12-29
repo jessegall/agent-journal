@@ -8,8 +8,7 @@ use App\Drivers\Codex\CodexAccountProvider;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Actors\Contracts\CurrentActor;
-use Domain\Chat\Data\AgentMessageData;
-use Domain\Chat\Data\AgentMessageEntryData;
+use Domain\Chat\Data\TalkEntryData;
 use Domain\Chat\Data\ChatEntryData;
 use Domain\Chat\Entries\ChatEntryPager;
 use Domain\Chat\Entries\ChatEntryReader;
@@ -70,42 +69,46 @@ final class BoxAgentMessageTest extends EngineTestCase
             ->id;
     }
 
-    public function test_messages_between_agents_share_a_box(): void
+    public function test_a_message_and_its_answer_make_two_marks_in_both_chats(): void
     {
-        $this->write($this->user, $this->chatId, 'Ask Hermes how the tests go.');
         $this->write($this->agent, $this->sharedId, 'Do the **tests** pass?');
         $this->write($this->other, $this->sharedId, 'All but two.');
 
-        [$box] = $this->boxesIn($this->chatId);
+        foreach ([$this->chatId, $this->secondChatId] as $chatId) {
+            [$message, $answer] = $this->entriesIn($chatId);
 
-        $this->assertSame('All but two.', $box->text);
-        $this->assertSame($this->other->actorId(), $box->actorId);
-        $this->assertSame('Do the tests pass?', self::heldBy($box)->previous->get()->text);
-        $this->assertSame(2, self::heldBy($box)->count);
-        $this->assertTrue(self::heldBy($box)->isLast);
+            $this->assertSame(['Do the tests pass?', 'All but two.'], [$message->text, $answer->text]);
+            $this->assertSame(
+                [$this->agent->actorId(), $this->other->actorId()],
+                [$message->actorId, $answer->actorId],
+            );
+            $this->assertSame($message->message->between, $answer->message->between);
+        }
+
+        [$message] = $this->entriesIn($this->chatId);
+        [$received] = $this->entriesIn($this->secondChatId);
+
+        $this->assertFalse($message->message->isByAssignee);
+        $this->assertTrue($received->message->isByAssignee);
     }
 
-    public function test_a_message_after_something_written_below_the_box_gets_a_new_box(): void
+    public function test_a_mark_from_before_shows_the_message_it_began_with(): void
     {
         $this->write($this->agent, $this->sharedId, 'Do the tests pass?');
+
+        [$entry] = $this->entriesIn($this->chatId);
+
         $this->write($this->other, $this->sharedId, 'All but two.');
-        $this->write($this->agent, $this->chatId, 'Two tests fail.');
-        $this->write($this->agent, $this->sharedId, 'Which two?');
 
-        [$older, $newer] = $this->boxesIn($this->chatId);
-
-        $this->assertSame(['All but two.', 'Which two?'], [$older->text, $newer->text]);
-        $this->assertSame([2, 1], [self::heldBy($older)->count, self::heldBy($newer)->count]);
-        $this->assertSame([false, true], [self::heldBy($older)->isLast, self::heldBy($newer)->isLast]);
-        $this->assertCount(1, $this->boxesIn($this->secondChatId));
+        $this->assertSame($entry->text, $this->entriesIn($this->chatId)[0]->text);
     }
 
-    public function test_a_message_a_user_reads_in_its_own_chat_makes_no_box(): void
+    public function test_a_message_a_user_reads_in_its_own_chat_makes_no_mark(): void
     {
         $this->write($this->agent, $this->chatId, 'Done.');
         $this->write($this->user, $this->chatId, 'Thanks.');
 
-        $this->assertSame([], $this->boxesIn($this->chatId));
+        $this->assertSame([], $this->entriesIn($this->chatId));
     }
 
     public function test_an_agent_that_is_written_to_is_no_child_of_the_chat(): void
@@ -152,12 +155,12 @@ final class BoxAgentMessageTest extends EngineTestCase
     }
 
     /**
-     * The boxes the user sees in the chat, the first first.
+     * The messages between agents the user sees in the chat, the first first.
      *
      * @param  string  $chatId
-     * @return list<AgentMessageEntryData>
+     * @return list<TalkEntryData>
      */
-    private function boxesIn(string $chatId): array
+    private function entriesIn(string $chatId): array
     {
         $chat = $this->domain(InboxesApi::class)
             ->findMany(InboxFilters::all()->withMembers()->only([$chatId]))
@@ -170,16 +173,7 @@ final class BoxAgentMessageTest extends EngineTestCase
 
         return array_values(array_filter(
             $entries->items,
-            static fn (ChatEntryData $entry): bool => $entry instanceof AgentMessageEntryData,
+            static fn (ChatEntryData $entry): bool => $entry instanceof TalkEntryData,
         ));
-    }
-
-    /**
-     * @param  AgentMessageEntryData  $box
-     * @return AgentMessageData
-     */
-    private static function heldBy(AgentMessageEntryData $box): AgentMessageData
-    {
-        return $box->box;
     }
 }

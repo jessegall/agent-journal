@@ -5,25 +5,36 @@ declare(strict_types=1);
 namespace Tests\Engine\States;
 
 use App\Engine\Drivers\Contracts\ProviderHookProtocol;
-use App\Engine\Drivers\Enums\ToolType;
-use App\Engine\Drivers\HookCall;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
+use App\Engine\States\Attributes\Hook;
+use App\Engine\States\ActorState;
 use App\Engine\States\Dto\ToolCaller;
+use App\Engine\States\Enums\HookType;
+use App\Engine\States\Exceptions\StateRefused;
 use App\Engine\States\ToolCardBuilder;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Engine\Fixtures\BoxValidationState;
 use Tests\Engine\TestDomainTestCase;
 use Tests\Support\Attributes\TestSubject;
-use Tests\Support\CardResponse;
 
 #[TestSubject(ToolCardBuilder::class)]
 final class ToolCardBuilderTest extends TestDomainTestCase
 {
-    public function test_a_state_that_answers_tools_without_saying_so_beforehand_has_to_see_every_call(): void
+    public function test_a_receiver_that_handles_tools_without_declaring_rules_is_refused(): void
     {
-        $card = $this->app->make(ToolCardBuilder::class)->cardOf([new BoxValidationState()], ToolCaller::ofRun('run-1'));
+        $state = new class extends ActorState
+        {
+            #[Hook(HookType::ToolRequested)]
+            public function onToolRequested(): array
+            {
+                return [];
+            }
+        };
 
-        $this->assertTrue(CardResponse::of($card, new HookCall('PreToolUse', [], ToolType::Read))->isEmpty());
+        $this->expectException(StateRefused::class);
+        $this->expectExceptionMessage('ToolRuleSource');
+
+        $this->app->make(ToolCardBuilder::class)->cardOf([$state], ToolCaller::ofRun('run-1'));
     }
 
     #[TestWith([true, true, true])]

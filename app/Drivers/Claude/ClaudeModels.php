@@ -113,4 +113,13 @@ final readonly class ClaudeModels extends ProviderModels
     {
         return self::COMPACT_WINDOWS;
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function leveled(): array
+    {
+        return Model::cases();
+    }
 }

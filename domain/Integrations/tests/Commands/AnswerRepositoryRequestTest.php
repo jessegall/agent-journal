@@ -6,6 +6,7 @@ namespace Domain\Integrations\Tests\Commands;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use App\Engine\Git\RepositoryAddress;
 use App\Http\Actions\ReaderActionAddress;
 use Domain\Chat\ChatDomain;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -13,7 +14,6 @@ use Domain\Core\Inboxes\MessageFilters;
 use Domain\Integrations\Commands\AnswerRepositoryRequest\AnswerRepositoryRequestCommand;
 use Domain\Integrations\Commands\CreateRepositoryRequest\CreateRepositoryRequestCommand;
 use Domain\Integrations\Data\RequestedRepositoryData;
-use Domain\Integrations\Dto\RepositoryAddress;
 use Domain\Integrations\Enums\ChatAccountAccess;
 use Domain\Integrations\Enums\RepositoryAnswer;
 use Domain\Integrations\Models\ChatRepository;

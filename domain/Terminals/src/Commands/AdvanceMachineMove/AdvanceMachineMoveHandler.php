@@ -16,15 +16,19 @@ use App\Engine\Sessions\DriverRunFilters;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Dto\StartedAgent;
+use Domain\Machines\Contracts\MachineContract;
+use Domain\Machines\Contracts\MachinesApi;
+use Domain\Machines\MachineFilters;
 use Domain\Projects\Contracts\ProjectBundleContract;
 use Domain\Projects\Contracts\ProjectsApi;
 use Domain\Projects\Enums\BundleStatus;
 use Domain\Projects\ProjectBundleFilters;
 use Domain\Terminals\Data\MachineMoveData;
 use Domain\Terminals\Dto\FromSnapshot;
-use Domain\Terminals\Models\Machine;
+use Domain\Terminals\Exceptions\MachineStartRefused;
 use Domain\Terminals\Models\MachineAgent;
 use Domain\Terminals\Models\TerminalChat;
+use Domain\Terminals\Support\MachineStartCheck;
 use Generator;
 
 /**
@@ -36,6 +40,8 @@ final readonly class AdvanceMachineMoveHandler extends CommandHandler
     public function __construct(
         private AgentsApi $agents,
         private CurrentActor $current,
+        private MachinesApi $machines,
+        private MachineStartCheck $check,
         private DriverRunStore $runs,
         private ProjectsApi $projects,
     ) {}
@@ -43,16 +49,19 @@ final readonly class AdvanceMachineMoveHandler extends CommandHandler
     /**
      * Keeps a pending move waiting until its snapshot and source stop are confirmed.
      *
+     * @param  AdvanceMachineMoveCommand  $command
      * @param  MachineAgent  $machineAgent
-     * @param  Machine  $destination
      * @param  TerminalChat  $terminalChat
      * @return Generator<int, EndDriverRunCommand, mixed, void>
      */
-    public function handle(MachineAgent $machineAgent, Machine $destination, TerminalChat $terminalChat): Generator
-    {
+    public function handle(
+        AdvanceMachineMoveCommand $command,
+        MachineAgent $machineAgent,
+        TerminalChat $terminalChat,
+    ): Generator {
         $move = $machineAgent->move->getOrElse(new None());
 
-        if (! $move instanceof MachineMoveData || $move->destinationId !== $destination->id) {
+        if (! $move instanceof MachineMoveData || $move->destinationId !== $command->destinationId) {
             return;
         }
 
@@ -62,12 +71,16 @@ final readonly class AdvanceMachineMoveHandler extends CommandHandler
             return;
         }
 
-        $destination->checkStart($terminalChat->owner_id);
+        $destinationFilters = MachineFilters::all()->only($command->destinationId)->withRoom();
+        $found = $this->machines->findFirst($destinationFilters);
+        $destination = $found->getOrThrow(MachineStartRefused::unknown());
+
+        $this->check->check($destination, $terminalChat->owner_id);
 
         $machineAgent->acceptMove();
 
-        $source = Machine::findById($machineAgent->machine_id);
-        $online = $source->filter(static fn (Machine $machine): bool => $machine->isOnline())->isDefined();
+        $sourceFilters = MachineFilters::all()->only($machineAgent->machine_id)->online();
+        $online = $this->machines->exists($sourceFilters);
 
         if ($move->snapshot->isEmpty()) {
             $snapshot = $this->chooseSnapshot($machineAgent, $move, $online);
@@ -146,7 +159,7 @@ final readonly class AdvanceMachineMoveHandler extends CommandHandler
     /**
      * Has the agent of the chat go on at the destination, from the snapshot.
      */
-    private function startAt(Machine $destination, MachineAgent $source, TerminalChat $chat, string $snapshot): void
+    private function startAt(MachineContract $destination, MachineAgent $source, TerminalChat $chat, string $snapshot): void
     {
         $agent = $this->agents->findFirst(AgentFilters::forActors($chat->agent_actor_id))->get();
         $place = new FromSnapshot($source->id, $source->run_id, $destination->id, $snapshot, $chat->version);

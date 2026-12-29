@@ -170,7 +170,7 @@ final class ResourcesSettingsPageTest extends EngineTestCase
             ->post(route('settings.resources.apply'), self::CALCULATED)
             ->assertRedirect(self::PAGE);
 
-        $this->assertSame('10240', trim((string) file_get_contents("{$this->updates}/docker-memory")));
+        $this->assertSame('10240', trim((string) file_get_contents("{$this->updates}/requests/docker-memory")));
 
         $bar = $this->get(self::PAGE)->inertiaProps('updateBar');
 
@@ -179,8 +179,8 @@ final class ResourcesSettingsPageTest extends EngineTestCase
 
         $this->from(self::PAGE)->post($bar['action']['href'])->assertRedirect(self::PAGE);
 
-        $this->assertFileDoesNotExist("{$this->updates}/docker-memory");
-        $this->assertFileExists("{$this->updates}/docker-memory-cancel");
+        $this->assertFileDoesNotExist("{$this->updates}/requests/docker-memory");
+        $this->assertFileExists("{$this->updates}/requests/docker-memory-cancel");
     }
 
     public function test_a_restart_that_failed_says_what_docker_still_has_and_can_be_tried_again(): void
@@ -197,17 +197,17 @@ final class ResourcesSettingsPageTest extends EngineTestCase
 
         $this->from(self::PAGE)->post($bar['action']['href'])->assertRedirect(self::PAGE);
 
-        $this->assertFileExists("{$this->updates}/docker-memory");
+        $this->assertFileExists("{$this->updates}/requests/docker-memory");
     }
 
     /**
-     * Writes a file of the updates folder, as the script on the machine does.
+     * Writes a report, as the script on the machine does.
      */
     private function writeUpdate(string $name, string $text): void
     {
         $files = $this->app->make(Filesystem::class);
 
-        $files->ensureDirectoryExists($this->updates);
-        $files->put("{$this->updates}/{$name}", $text.PHP_EOL);
+        $files->ensureDirectoryExists("{$this->updates}/reports");
+        $files->put("{$this->updates}/reports/{$name}", $text.PHP_EOL);
     }
 }

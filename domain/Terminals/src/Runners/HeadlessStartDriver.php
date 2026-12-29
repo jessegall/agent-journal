@@ -6,6 +6,7 @@ namespace Domain\Terminals\Runners;
 
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
+use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Options\Some;
 use App\Engine\Publishing\Commands\PublishAgentFiles\PublishAgentFilesCommand;
 use App\Engine\Sessions\Contracts\DriverRunContract;
@@ -65,6 +66,31 @@ final readonly class HeadlessStartDriver implements HostStartDriver
     public function offersHost(RunOrigin $origin): bool
     {
         return TerminalChat::query()->forAgent($origin->actorId)->connected()->exists();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function accountsOn(AgentStartRequest $request, AccountProvider $provider): array
+    {
+        $place = $request->place;
+
+        if (! $place instanceof BesideRun) {
+            return [];
+        }
+
+        $hosts = TerminalChat::query()->forAgent($place->origin->actorId)->connected()->option();
+
+        foreach ($hosts as $host) {
+            if ($host->worksOnMachine()) {
+                return $this->accounts->accountsOnMachine($host->owner_id, $provider);
+            }
+
+            return $this->accounts->accountsBeside($host->owner_id, $provider);
+        }
+
+        return [];
     }
 
     /**

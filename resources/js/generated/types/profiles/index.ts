@@ -1,4 +1,4 @@
-import { Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, PageActionData, PageLinkData, ToolType, CreationFormData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, BreadcrumbData, RecordReaderData, PagePanelData } from '../core';
+import { Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, PageActionData, PageLinkData, ToolType, RecordReaderData, PagePanelData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, BreadcrumbData, CreationFormData, DriverMarkData, ShippedPartData } from '../core';
 import { RecordCardStatus, RecordCardValueData } from '../chat';
 export type AddressRequestCardData = {
 readonly request: AddressRequestData,
@@ -62,15 +62,27 @@ readonly access?: ProfileAccessData,
 readonly requirements?: ProfileRequirementData[],
 readonly excludedInstructions?: string[],
 readonly toolkitImageId?: string,
+readonly choices?: DriverChoiceData[],
+readonly description?: string,
+readonly skillIds?: string[],
+};
+export type DriverChoiceData = {
+readonly driver: string,
+readonly model: string,
+readonly effort: string,
+};
+export type DuplicateProfileData = {
+readonly name?: string,
 };
 export type NewProfileData = {
-readonly meta: string,
 readonly agent: ProfileAgentData,
-readonly image: ProfileImageData,
 readonly access: ProfileAccessData,
-readonly choices: ProfileAccessChoicesData,
 readonly placeholders: ProfileChoiceData[],
 readonly createHref: string,
+readonly name: string,
+readonly description: string,
+readonly brief: string,
+readonly choices: DriverChoiceData[],
 };
 export type ProfileAccessChoicesData = {
 readonly tools: ProfileChoiceData[],
@@ -87,6 +99,30 @@ readonly grants: Record<string, string[]>,
 readonly addresses: ProfileAddressData[],
 readonly canOpenAddresses: boolean,
 readonly onlyReads: boolean,
+};
+export type ProfileAccessPage = {
+reader: RecordReaderData,
+tabs: {
+label: string,
+href: string,
+isOpen: boolean,
+}[],
+tab: string,
+panel: PagePanelData,
+profile: ProfilePageData,
+formActions: PageActionData[],
+words: Record<string, string>,
+formSections: PageComponentData[],
+results: ListResultsData,
+frame: ListFrameData,
+landing: ListLandingData | null,
+filters: ListFiltersData,
+dialogDraft: DialogDraftData | null,
+pendingAction: PageActionData | null,
+detail: ListDetailData | null,
+selectedKey: string | null,
+breadcrumbs: BreadcrumbData[],
+hasTopBar: boolean,
 };
 export type ProfileActionsData = {
 readonly actions: PageActionData[],
@@ -116,6 +152,30 @@ selectedKey: string | null,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
+export type ProfileBriefPage = {
+reader: RecordReaderData,
+tabs: {
+label: string,
+href: string,
+isOpen: boolean,
+}[],
+tab: string,
+panel: PagePanelData,
+profile: ProfilePageData,
+formActions: PageActionData[],
+words: Record<string, string>,
+formSections: PageComponentData[],
+results: ListResultsData,
+frame: ListFrameData,
+landing: ListLandingData | null,
+filters: ListFiltersData,
+dialogDraft: DialogDraftData | null,
+pendingAction: PageActionData | null,
+detail: ListDetailData | null,
+selectedKey: string | null,
+breadcrumbs: BreadcrumbData[],
+hasTopBar: boolean,
+};
 export type ProfileChoiceData = {
 readonly value: string,
 readonly label: string,
@@ -123,9 +183,14 @@ readonly label: string,
 export type ProfileDriverData = {
 readonly value: string,
 readonly label: string,
+readonly mark: DriverMarkData,
 readonly models: ProfileChoiceData[],
 readonly efforts: ProfileChoiceData[],
 readonly defaultEffort: string,
+readonly model: string,
+readonly effort: string,
+readonly usedUp: string | null,
+readonly runsNow: boolean,
 };
 export type ProfileGrantChoicesData = {
 readonly key: string,
@@ -143,7 +208,7 @@ readonly value: string,
 readonly options: ProfileImageChoiceData[],
 readonly imagesHref: string,
 };
-export type ProfileListFilter = 'all' | 'main-agent';
+export type ProfileListFilter = 'all' | 'main-agent' | 'changed' | 'removed';
 export type ProfileListItemData = {
 readonly key: string,
 readonly label: string,
@@ -160,9 +225,14 @@ readonly section: string | null,
 readonly ownerGroup: string | null,
 readonly sharedWith: string | null,
 readonly image: string | null,
+readonly driverMark: DriverMarkData | null,
+readonly detail: string | null,
+readonly tag: string | null,
 };
 export type ProfileNewPage = {
 newProfile: NewProfileData,
+words: Record<string, string>,
+formSections: PageComponentData[],
 results: ListResultsData,
 frame: ListFrameData,
 landing: ListLandingData | null,
@@ -184,12 +254,24 @@ readonly choices: ProfileAccessChoicesData,
 readonly requirements: ProfileRequirementData[],
 readonly isEditable: boolean,
 readonly updateHref: string,
-readonly delete: PageActionData | null,
+readonly resetModels: PageActionData | null,
+readonly resetSkills: PageActionData | null,
+readonly skills: ProfileSkillsData,
+readonly placeholders: ProfileChoiceData[],
 };
 export type ProfilePanelPageLayout = {
 reader: RecordReaderData,
-profile: ProfilePageData,
+tabs: {
+label: string,
+href: string,
+isOpen: boolean,
+}[],
+tab: string,
 panel: PagePanelData,
+profile: ProfilePageData,
+formActions: PageActionData[],
+words: Record<string, string>,
+formSections: PageComponentData[],
 results: ListResultsData,
 frame: ListFrameData,
 landing: ListLandingData | null,
@@ -213,7 +295,6 @@ readonly toolkitImageId: string | null,
 readonly number: number,
 readonly name: string,
 readonly driver: string,
-readonly model: string,
 readonly brief: string,
 readonly createdAt: string,
 readonly updatedAt: string,
@@ -222,15 +303,34 @@ readonly access: ProfileAccessData,
 readonly requirements: ProfileRequirementData[],
 readonly key: string | null,
 readonly textDigest: string | null,
-readonly effort: string,
 readonly excludedInstructions: string[],
+readonly shippedDigests: Record<string | number, any>,
+readonly offeredDigests: Record<string | number, any>,
+readonly changedParts: Record<string | number, any>,
+readonly replacedParts: Record<string | number, any>,
+readonly removedAt: string | null,
+readonly choices: DriverChoiceData[],
+readonly description: string | null,
+readonly skillIds: string[],
+readonly effort: string,
+readonly model: string,
 readonly agents: AgentProfileResource[] | null,
 readonly waitingAddressRequests: AddressRequestResource[] | null,
 };
 export type ProfileShowPage = {
+originals?: ShippedPartData[],
 reader: RecordReaderData,
-profile: ProfilePageData,
+tabs: {
+label: string,
+href: string,
+isOpen: boolean,
+}[],
+tab: string,
 panel: PagePanelData,
+profile: ProfilePageData,
+formActions: PageActionData[],
+words: Record<string, string>,
+formSections: PageComponentData[],
 results: ListResultsData,
 frame: ListFrameData,
 landing: ListLandingData | null,
@@ -244,8 +344,17 @@ hasTopBar: boolean,
 };
 export type ProfileShowPageLayout = {
 reader: RecordReaderData,
-profile: ProfilePageData,
+tabs: {
+label: string,
+href: string,
+isOpen: boolean,
+}[],
+tab: string,
 panel: PagePanelData,
+profile: ProfilePageData,
+formActions: PageActionData[],
+words: Record<string, string>,
+formSections: PageComponentData[],
 results: ListResultsData,
 frame: ListFrameData,
 landing: ListLandingData | null,
@@ -257,10 +366,21 @@ selectedKey: string | null,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
+export type ProfileSkillData = {
+readonly value: string,
+readonly label: string,
+readonly line: string,
+};
+export type ProfileSkillsData = {
+readonly chosen: ProfileSkillData[],
+readonly available: ProfileSkillData[],
+readonly everyAgent: ProfileSkillData[],
+};
 export type ProfileTopData = {
 readonly name: string,
+readonly description: string | null,
 readonly brief: string,
-readonly meta: string,
+readonly briefHtml: string,
 readonly agentsLabel: string,
 readonly agentsHref: string,
 };
@@ -306,12 +426,24 @@ readonly access?: ProfileAccessData,
 readonly requirements?: ProfileRequirementData[],
 readonly excludedInstructions?: string[],
 readonly toolkitImageId?: string,
+readonly choices?: DriverChoiceData[],
+readonly description?: string,
+readonly skillIds?: string[],
 };
 export const createProfileLimits = {
     "name": 120,
     "model": 64,
     "effort": 32,
-    "toolkitImageId": 26
+    "toolkitImageId": 26,
+    "description": 100
+}
+export const driverChoiceLimits = {
+    "driver": 32,
+    "model": 64,
+    "effort": 32
+}
+export const duplicateProfileLimits = {
+    "name": 120
 }
 export const profileRequirementLimits = {
     "name": 60,
@@ -327,5 +459,6 @@ export const updateProfileLimits = {
     "name": 120,
     "model": 64,
     "effort": 32,
-    "toolkitImageId": 26
+    "toolkitImageId": 26,
+    "description": 100
 }

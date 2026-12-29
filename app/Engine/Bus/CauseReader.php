@@ -13,11 +13,13 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Contracts\CurrentRun;
 use App\Engine\Sessions\Dto\RunOrigin;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Finds out what led to what an actor does now: the work already underway, and for an agent also what the domains say it
  * works on in its turn. What a person does by themselves has no cause, and costs no query.
  */
+#[Scoped]
 final readonly class CauseReader
 {
     public function __construct(private CauseChain $chain, private CurrentRun $run, private Journal $journal) {}

@@ -68,11 +68,13 @@ final readonly class TaskPanelItemSource implements ChatAwareItemSource
         $focus = $this->focusInChat();
         $places = array_flip(array_keys($focus));
 
-        $tasks = Task::query()->forPanelList()->findMany($recordIds)
+        $tasks = Task::query()->forPanelList()->withDecidedPriorities()->findMany($recordIds)
             ->sortBy(static fn (Task $task): int => $places[$task->id] ?? count($places));
 
         foreach ($tasks as $task) {
             $facts = $task->getAttributes();
+
+            $facts['counted'] = $task->priorityThatCounts();
 
             foreach (Option::fromArraysValue($focus, $task->id) as $held) {
                 $facts['focus'] = [$held->since->getOrElse('unknown'), $held->isWorking];
@@ -90,7 +92,8 @@ final readonly class TaskPanelItemSource implements ChatAwareItemSource
     #[Override]
     public function itemsOf(array $recordIds): array
     {
-        $tasks = Task::query()->findMany($recordIds)->load(['holder', 'lastLog'])->sortBy(self::positionOf(...));
+        $tasks = Task::query()->withDecidedPriorities()->findMany($recordIds)->load(['holder', 'lastLog'])
+            ->sortBy(self::positionOf(...));
 
         $focus = $this->focusInChat();
         $items = [];
@@ -144,7 +147,7 @@ final readonly class TaskPanelItemSource implements ChatAwareItemSource
     private static function positionOf(Task $task): array
     {
         if ($task->status->is(TaskStatus::Open)) {
-            return [-$task->priority, $task->number];
+            return [-$task->priorityThatCounts(), $task->number];
         }
 
         return [0, -$task->lastChangeAt()->getTimestamp()];

@@ -32,7 +32,7 @@ final readonly class ProjectMomentReader
      */
     public function momentsOf(Project $project): array
     {
-        $names = $this->names->namesOfOwners($project->recentCopies);
+        $names = $this->names->namesOfOwnersOrGone($project->recentCopies);
 
         return [
             ...$project->recentTransfers->map(self::transferMomentOf(...)),

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Commands;
 
+use App\Engine\Git\RepositoryAddress;
 use App\Engine\Records\Exceptions\RecordMissing;
 use Domain\Integrations\Commands\ChooseProjectGithubAccount\ChooseProjectGithubAccountCommand;
-use Domain\Integrations\Dto\RepositoryAddress;
 use Domain\Integrations\Events\ProjectGithubAccountChosen;
 use Domain\Integrations\Exceptions\RepositoryImportRefused;
 use Domain\Integrations\Models\IntegrationAccount;

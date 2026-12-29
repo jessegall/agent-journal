@@ -18,11 +18,13 @@ use Laravel\Mcp\Client\OAuth\AuthServerMetadata;
 use Laravel\Mcp\Client\OAuth\OAuthClient;
 use Laravel\Mcp\Client\OAuth\OAuthConfig;
 use Laravel\Mcp\Exceptions\ClientException;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Signs in to a remote MCP server the way the server itself offers: in its own page, after which the journal holds a
  * token it can renew.
  */
+#[Scoped]
 final readonly class RemoteSignIn
 {
     /**

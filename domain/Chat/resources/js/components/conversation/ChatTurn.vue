@@ -14,7 +14,6 @@ import ChatMarkLine from "../list/ChatMarkLine.vue";
 import ChatMessage from "../list/ChatMessage.vue";
 import HeldMessageLine from "./HeldMessageLine.vue";
 import type {
-    AgentMessageStateData,
     ChatCardEntryData,
     ChatHeldMessageData,
     ChatMessageEntryData,
@@ -23,14 +22,13 @@ import type {
     StartedAgentStateData,
 } from "@generated/types/chat";
 import type { ChatEntry } from "../../chatEntries";
-import AgentMessageBoxes from "../list/AgentMessageBoxes.vue";
-import StartedAgentBoxes from "@domain/chat/components/started/StartedAgentBoxes.vue";
+import TalkBoxes from "../talk/TalkBoxes.vue";
 import BulkMessageCard from "../talk/BulkMessageCard.vue";
 import type { CardPlaces } from "../../cardPlaces";
 
 /**
  * What one turn of a conversation shows: a card, cards that stand in the chat as bars, records drawn by their own
- * domain, boxes of messages with agents or children, a message to several agents, marks, a compaction as a line across
+ * domain, what agents wrote each other, a message to several agents, marks, a compaction as a line across
  * the chat, a text the agent is still writing, or a message, of the viewer with what it waits for under it, or of
  * somebody else. A pressed mark is named by its id.
  */
@@ -45,7 +43,6 @@ const props = defineProps<{
         isNewest: boolean;
     };
     conversation: ChatShowPage["conversation"];
-    agentMessageStates?: AgentMessageStateData[];
     childStates?: StartedAgentStateData[];
     newestChildIds?: ReadonlySet<string>;
     arrivedIds?: ReadonlySet<string>;
@@ -65,7 +62,6 @@ const emit = defineEmits<{
 }>();
 
 const WAITING = translate("chat.frontend.connection.waiting");
-const NO_AGENT_STATES: AgentMessageStateData[] = [];
 const NO_CHILD_STATES: StartedAgentStateData[] = [];
 
 const NO_PLACES: CardPlaces = {
@@ -111,11 +107,8 @@ function momentsOf(entries: ChatMomentEntryData[]) {
         <template #moment="{ item }">
             <component :is="pageComponent(item.moment.component)" :entries="momentsOf(alike(item))" />
         </template>
-        <template #agent-message="{ item }">
-            <AgentMessageBoxes :entries="alike(item)" :states="agentMessageStates ?? NO_AGENT_STATES" />
-        </template>
-        <template #work-message="{ item }">
-            <StartedAgentBoxes
+        <template #talk="{ item }">
+            <TalkBoxes
                 :entries="alike(item)"
                 :states="childStates ?? NO_CHILD_STATES"
                 :newest-ids="newestChildIds ?? NONE"

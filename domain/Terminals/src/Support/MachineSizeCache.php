@@ -7,11 +7,13 @@ namespace Domain\Terminals\Support;
 use App\Engine\Health\Enums\HealthMeasure;
 use App\Engine\Utils\Contracts\SharedValues;
 use Carbon\CarbonImmutable;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Keeps how much folders take on the machines of the users, which no container of the journal can see. The terminals there
  * report it once an hour.
  */
+#[Scoped]
 final readonly class MachineSizeCache
 {
     /**

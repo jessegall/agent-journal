@@ -60,13 +60,14 @@ final readonly class StartAgentHandler extends CommandHandler
         $existing = $agent->map(static fn (Agent $found): AgentContract => $found->asResource());
         $driver = $this->planner->driverFor($command->place);
 
-        $request = new AgentStartRequest(
-            $actor,
-            $command->place,
-            $command->data,
-            $existing,
-            $host->map(static fn (Agent $found): AgentContract => $found->asResource()),
-        );
+        $hosted = $host->map(static fn (Agent $found): AgentContract => $found->asResource());
+        $data = $command->data;
+        $request = new AgentStartRequest($actor, $command->place, $data, $existing, $hosted);
+
+        if ($data instanceof NewAgentData) {
+            $data = $this->planner->choose($driver, $request, $data, $command->otherwise);
+            $request = new AgentStartRequest($actor, $command->place, $data, $existing, $hosted);
+        }
 
         $plan = $this->planner->plan($driver, $request, $agent);
 
@@ -76,8 +77,8 @@ final readonly class StartAgentHandler extends CommandHandler
             return yield from $driver->start($plan, $registered);
         }
 
-        $started = $command->data instanceof NewAgentData
-            ? $this->open($actor, $command->data, $plan)
+        $started = $data instanceof NewAgentData
+            ? $this->open($actor, $data, $plan)
             : new StartedAgent($existing->get());
 
         foreach ($command->setup as $setup) {

@@ -10,6 +10,7 @@ use App\Http\Data\Help\ToolFieldData;
 use App\Http\Enums\ToolExampleType;
 use App\Http\Help\HelpToolBuilder;
 use App\Mcp\ToolGroupCollector;
+use App\Mcp\Tools\ConfirmTool;
 use App\Mcp\ToolSchema;
 use Domain\Automation\Actions\SendMessage;
 use Tests\Support\Attributes\TestSubject;
@@ -59,7 +60,7 @@ final class HelpToolBuilderTest extends EngineTestCase
             foreach ($group->tools as $tool) {
                 $answer = $builder->toolNamed($tool->name())->get()->answer;
 
-                if ($answer->filter(self::saysSomething(...))->isEmpty()) {
+                if (! $tool instanceof ConfirmTool && $answer->filter(self::saysSomething(...))->isEmpty()) {
                     $silent[] = $tool->name();
                 }
             }

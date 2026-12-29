@@ -8,11 +8,13 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Core\Agents\Support;
 use Illuminate\Container\Attributes\Bind;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Finds the chat in which a user sees what an agent shows or asks, also for an agent that works where only agents
  * write.
  */
+#[Scoped]
 #[Bind(Support\UserChats::class)]
 interface UserChats
 {

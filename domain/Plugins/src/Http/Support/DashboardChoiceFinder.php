@@ -7,10 +7,12 @@ namespace Domain\Plugins\Http\Support;
 use Domain\Plugins\Dto\PluginManifest;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\ProjectPlugin;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Finds the plugins that are on for a project and have a dashboard.
  */
+#[Scoped]
 final readonly class DashboardChoiceFinder
 {
     /**

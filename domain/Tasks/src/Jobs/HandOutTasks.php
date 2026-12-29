@@ -1,0 +1,95 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Tasks\Jobs;
+
+use App\Engine\Bus\Contracts\Job;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Presence\Contracts\PresenceReader;
+use App\Engine\Settings\Contracts\Settings;
+use Domain\Core\Agents\AgentFilters;
+use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Core\Agents\FreeAgentActorIds;
+use Domain\Projects\Contracts\WorkingProjectReader;
+use Domain\Tasks\Enums\TaskStatus;
+use Domain\Tasks\Models\Task;
+use Domain\Tasks\States\TasksRootState;
+use Illuminate\Contracts\Bus\Dispatcher;
+use Illuminate\Contracts\Queue\ShouldQueue;
+
+/**
+ * Queues a hand-out for each free agent a task may wait for, the one with nothing to do the longest first: the holder of
+ * the one task it is for, or else the agents of its project.
+ */
+final readonly class HandOutTasks implements Job, ShouldQueue
+{
+    private const int AGENTS_LIMIT = 100;
+
+    /**
+     * @param  Option<string>  $projectId  none for a task outside every project, which any agent may do
+     * @param  Option<string>  $holderId  who has the task it is for; none asks every agent of the project
+     */
+    public function __construct(public Option $projectId = new None(), public Option $holderId = new None()) {}
+
+    /**
+     * The hand-out of one task, for who has it now or else for its project.
+     */
+    public static function of(Task $task): self
+    {
+        $asText = static fn (string $id): string => $id;
+
+        return new self($task->project_id->map($asText), $task->holder_actor_id->map($asText));
+    }
+
+    /**
+     * Queues one hand-out for each agent that can take work.
+     */
+    public function handle(
+        Settings $settings,
+        AgentsApi $agents,
+        FreeAgentActorIds $free,
+        PresenceReader $presence,
+        WorkingProjectReader $projects,
+        Dispatcher $jobs,
+    ): void {
+        if ($settings->isOn(TasksRootState::AGENTS_CHOOSE)) {
+            return;
+        }
+
+        $actorIds = $this->holderId->map(static fn (string $holderId): array => [$holderId])
+            ->getOrCall(static fn (): array => self::actorIdsWithWork($presence->onlineActorIds()));
+
+        if ($actorIds === []) {
+            return;
+        }
+
+        $filters = AgentFilters::forActors($actorIds)->listed()->undismissed();
+
+        foreach ($agents->findMany($filters->limit(self::AGENTS_LIMIT), $free) as $actorId) {
+            if ($this->projectId->isDefined() && ! $this->projectId->isSameAs($projects->projectOf($actorId))) {
+                continue;
+            }
+
+            $jobs->dispatch(new HandOutNextTask($actorId));
+        }
+    }
+
+    /**
+     * Those of the actors a task may wait for: all of them while an open task has no holder, else who has an open one.
+     *
+     * @param  list<string>  $actorIds
+     * @return list<string>
+     */
+    private static function actorIdsWithWork(array $actorIds): array
+    {
+        if (Task::query()->free()->exists()) {
+            return $actorIds;
+        }
+
+        return Task::query()->heldByAnyOf($actorIds)->withStatuses(TaskStatus::Open)->holderIds()->toBase()
+            ->pluck('holder_actor_id')
+            ->all();
+    }
+}

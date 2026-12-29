@@ -6,10 +6,12 @@ namespace App\Engine\Settings;
 
 use App\Engine\Settings\Contracts\Settings;
 use Illuminate\Support\Str;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * What this journal is called: the name its owner chose, or else the one it was installed with.
  */
+#[Scoped]
 final readonly class InstallationName
 {
     /**

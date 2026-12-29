@@ -25,12 +25,15 @@ use Domain\Chat\Data\UndockItemsData;
 use Domain\Chat\Dto\MarkContent;
 use Domain\Chat\Dto\MarkSource;
 use Domain\Chat\Enums\MarkStep;
+use Domain\Chat\Support\NewAgentChoices;
 use Domain\Chat\Support\ToolMarkReader;
 use Override;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The writes and reads of the chats for other domains.
  */
+#[Scoped]
 final readonly class ChatApi implements Contracts\ChatApi
 {
     public function __construct(private CommandBus $commands, private ToolMarkReader $marks) {}
@@ -110,6 +113,7 @@ final readonly class ChatApi implements Contracts\ChatApi
         Option $message = new None(),
         Option $place = new None(),
         Option $project = new None(),
+        Option $profile = new None(),
     ): StartedChatData {
         return $this->commands->dispatch(new CreateChatCommand(
             $accountId,
@@ -119,6 +123,7 @@ final readonly class ChatApi implements Contracts\ChatApi
             setup: $setup,
             message: $message->map(FirstMessageData::new(?, $files)),
             place: $place,
+            choices: NewAgentChoices::chosenProfile($profile),
         ));
     }
 

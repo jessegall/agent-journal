@@ -12,11 +12,13 @@ use App\Engine\Projects\Commands\ReserveScratchVolume\ReserveScratchVolumeComman
 use App\Engine\Projects\Resources\ScratchVolumeResource;
 use App\Engine\Settings\Contracts\InstallationId;
 use Override;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Gives the lasting volumes behind an actor's scratch folder and temporary folder, making each in the agents' Docker the
  * first time.
  */
+#[Scoped]
 final readonly class ScratchVolumeResolver implements Contracts\ScratchVolumeResolver
 {
     public function __construct(

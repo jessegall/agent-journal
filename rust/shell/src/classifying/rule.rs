@@ -24,6 +24,22 @@ pub(super) struct ProgramRules {
 }
 
 impl ProgramRules {
+    /// How many words an option consumes for this command.
+    pub fn option_width(&self, after: &[String], written: &[u8]) -> usize {
+        let groups = self.groups.iter().filter(|group| after.first() == Some(&group.subcommand));
+        let before = self.leading_options.iter().chain(groups.flat_map(|group| &group.options));
+        let local = self.rules.iter().filter(|rule| {
+            rule.subcommands.starts_with(after) || after.starts_with(&rule.subcommands)
+        });
+
+        before.filter(|option| option.matches(written)).map(|option| option.width(written))
+            .chain(local.filter_map(|rule| match rule.option_in(written) {
+                GivenOption::Listed(options) => options.last().map(|option| option.width(written)),
+                _ => None,
+            }))
+            .max().unwrap_or(1)
+    }
+
     /// The arguments without the options before the subcommand, and before the subcommand of a group.
     pub fn without_leading_options<'w, 'a>(&self, words: &'w [Word<'a>]) -> Cow<'w, [Word<'a>]> {
         let rest = pass_over(&self.leading_options, words);

@@ -7,6 +7,8 @@ namespace Domain\Tasks\Tests\Support;
 use App\Mcp\JournalServer;
 use Domain\Core\Agents\Mcp\Tools\CreateManyMessagesTool;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
+use Domain\Tasks\Data\BlockTaskData;
+use Domain\Tasks\Commands\BlockTask\BlockTaskCommand;
 use Domain\Tasks\Commands\AssignTask\AssignTaskCommand;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
@@ -62,7 +64,7 @@ final class OpenTaskSourceTest extends EngineTestCase
         $send()->assertHasNoErrors()->assertSee('"sent":[]');
 
         $this->dispatch(new AssignTaskCommand($task->id, AssignTaskData::new($child->actorId())));
-        $this->dispatch(new UpdateTaskCommand($task->id, UpdateTaskData::fromTaskStatus(TaskStatus::Blocked)));
+        $this->dispatch(new BlockTaskCommand($task->id, BlockTaskData::new('So.')));
 
         $send()->assertHasNoErrors()->assertSee(["\"name\":\"{$child->name}\"", '"leftOut":[]']);
     }

@@ -9,11 +9,13 @@ use App\Engine\Records\RecordReference;
 use App\Mcp\OverviewFieldsReader;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskLog;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Reads all there is to know of a task to work on it: its brief, where it stands, and every message, comment and log
  * line, whole.
  */
+#[Scoped]
 final readonly class TaskOverviewReader
 {
     public function __construct(private ActorNameReader $names, private OverviewFieldsReader $fields) {}
@@ -37,7 +39,7 @@ final readonly class TaskOverviewReader
             'holder' => $task->holderName(),
             'project' => $task->project_id->getOrElse(null),
             'projectName' => $task->projectName(),
-            'priority' => $task->priority,
+            'priority' => $task->priorityThatCounts(),
             'complexity' => $task->complexity->getOrElse(null),
             'brief' => $task->brief->getOrElse(''),
             'outcome' => $task->outcome->getOrElse(null),

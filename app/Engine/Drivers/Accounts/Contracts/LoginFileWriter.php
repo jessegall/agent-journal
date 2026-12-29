@@ -9,10 +9,12 @@ use App\Engine\Drivers\Accounts\Exceptions\AccountRefused;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Options\Option;
 use Illuminate\Container\Attributes\Bind;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The provider logins in the journal's accounts folder: one folder per account, holding the provider's login file.
  */
+#[Scoped]
 #[Bind(Accounts\LoginFileWriter::class)]
 interface LoginFileWriter
 {
@@ -42,7 +44,7 @@ interface LoginFileWriter
     public function write(string $accountId, AccountProvider $provider, string $login): void;
 
     /**
-     * Gives the account the login of a new sign-in and removes the new sign-in's folder.
+     * Gives the account the login of a new sign-in, unless a later one did, and removes the new sign-in's folder.
      */
     public function renew(string $accountId, string $loginId, AccountProvider $provider): void;
 

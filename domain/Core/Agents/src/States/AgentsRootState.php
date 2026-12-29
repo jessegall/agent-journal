@@ -60,6 +60,7 @@ use Domain\Core\Agents\Jobs\DeliverNotice;
 use Domain\Core\Agents\Messages\TakeoverTextWriter;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Overview\OverviewLineWriter;
+use Domain\Core\Agents\Support\ContextSizeReader;
 use Domain\Core\Agents\Support\CopyLagPrompt;
 use Domain\Core\Agents\Support\LongProcessNoticeReader;
 use Domain\Core\Agents\Support\ManifestCommandReader;
@@ -96,6 +97,7 @@ final class AgentsRootState extends ActorState implements ToolRuleSource
         private readonly CopyLagPrompt $lagPrompt,
         private readonly CurrentRun $currentRun,
         private readonly DriverRunStore $runs,
+        private readonly ContextSizeReader $sizes,
     ) {}
 
     // ----------[ Lifecycle ]----------
@@ -540,7 +542,7 @@ final class AgentsRootState extends ActorState implements ToolRuleSource
             ->filterNot(static fn (Agent $agent): bool => $agent->worksInAgentContainer())
             ->map(fn (Agent $agent): array => [
                 ...$this->inbox->id()->map(self::startChoiceFor($agent, $call, ?)),
-                ...self::startWindowFor($agent),
+                ...$this->startWindowFor($agent),
             ])
             ->getOrElse([]);
     }
@@ -561,10 +563,9 @@ final class AgentsRootState extends ActorState implements ToolRuleSource
      * @param  Agent  $agent
      * @return list<RecordUsedCompactWindowCommand>
      */
-    private static function startWindowFor(Agent $agent): array
+    private function startWindowFor(Agent $agent): array
     {
-        $provider = new ($agent->driver::provider())();
-        $window = $provider->models()->fittingCompactWindow($agent->model, $agent->compact_window);
+        $window = $this->sizes->of($agent)->tokens;
 
         if ($window === 0) {
             return [];
@@ -585,7 +586,7 @@ final class AgentsRootState extends ActorState implements ToolRuleSource
         return $this->agents->agentOf($this->actorId)
             ->filterNot(static fn (Agent $agent): bool => $agent->worksInAgentContainer())
             ->map(fn (Agent $agent): array => [
-                ...self::windowChangeFor($agent, $call),
+                ...$this->windowChangeFor($agent, $call),
                 ...$this->settingsChangesFor($agent, $call),
             ])
             ->getOrElse([]);
@@ -593,13 +594,13 @@ final class AgentsRootState extends ActorState implements ToolRuleSource
 
     /**
      * The change to the window the driver compacts at, when it reports another one than before. On the same model a user
-     * chose it in the driver; another model only brings a window of its own, and the agent keeps the one it had.
+     * chose it in the driver, unless it is the size the journal gives the agent; another model brings its own.
      *
      * @param  Agent  $agent
      * @param  HookCall  $call
      * @return list<RecordUsedCompactWindowCommand>
      */
-    private static function windowChangeFor(Agent $agent, HookCall $call): array
+    private function windowChangeFor(Agent $agent, HookCall $call): array
     {
         $current = UsedChoiceData::ofAgent($agent->asResource());
         $before = $agent->used_choice->getOrElse($current);
@@ -609,10 +610,10 @@ final class AgentsRootState extends ActorState implements ToolRuleSource
 
         $change = $call->reportedCompactWindow()
             ->filterNot(static fn (int $window): bool => $agent->used_compact_window->isSameAs(new Some($window)))
-            ->map(static fn (int $window): RecordUsedCompactWindowCommand => new RecordUsedCompactWindowCommand(
+            ->map(fn (int $window): RecordUsedCompactWindowCommand => new RecordUsedCompactWindowCommand(
                 $agent->id,
                 $window,
-                $isChosen,
+                $isChosen && $window !== $this->sizes->of($agent)->tokens,
             ));
 
         return [...$change];

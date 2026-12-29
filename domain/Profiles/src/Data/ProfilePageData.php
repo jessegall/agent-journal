@@ -12,7 +12,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * What the page of a profile shows and changes in place: its top, what its agents run on and start in, what they may
- * use, the checks before they stop, where each change is sent, and its delete. A shipped profile is not editable.
+ * use, the checks before they stop and where each change is sent. A removed profile is not editable.
  */
 #[TypeScript]
 final class ProfilePageData extends JournalData
@@ -27,7 +27,10 @@ final class ProfilePageData extends JournalData
      * @param  list<ProfileRequirementData>  $requirements
      * @param  bool  $isEditable
      * @param  string  $updateHref
-     * @param  Option<PageActionData>  $delete  none for a shipped profile
+     * @param  Option<PageActionData>  $resetModels  none unless the choices of a shipped profile were changed
+     * @param  Option<PageActionData>  $resetSkills  none unless the skills of a shipped profile were changed
+     * @param  ProfileSkillsData  $skills
+     * @param  list<ProfileChoiceData>  $placeholders  the words a brief can name
      */
     public function __construct(
         public readonly ProfileTopData $top,
@@ -41,6 +44,10 @@ final class ProfilePageData extends JournalData
         public readonly array $requirements,
         public readonly bool $isEditable,
         public readonly string $updateHref,
-        public readonly Option $delete,
+        public readonly Option $resetModels,
+        public readonly Option $resetSkills,
+        public readonly ProfileSkillsData $skills,
+        #[DataCollectionOf(ProfileChoiceData::class)]
+        public readonly array $placeholders,
     ) {}
 }

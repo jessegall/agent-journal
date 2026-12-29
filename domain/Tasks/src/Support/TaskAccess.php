@@ -16,11 +16,13 @@ use Domain\Tasks\Enums\TaskPlace;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Exceptions\TaskRefused;
 use Domain\Tasks\Models\Task;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Whether an actor may change a task, checked on the locked task by every command that changes one: its holder and the
  * agents above the holder may, and so may every user. Its maker and the agents above it change a task nobody has.
  */
+#[Scoped]
 final readonly class TaskAccess
 {
     public function __construct(

@@ -15,7 +15,7 @@ report_docker_priority() {
         return 0
     fi
     rounds=0
-    [ "$priority" -ge "$NORMAL_PRIORITY" ] || rounds=$(($(cat "$1/docker-low-rounds" 2> /dev/null || echo 0) + 1))
+    [ "$priority" -ge "$NORMAL_PRIORITY" ] || rounds=$(($(print_number "$(cat "$1/docker-low-rounds" 2> /dev/null)") + 1))
     echo "$rounds" > "$1/docker-low-rounds"
 }
 

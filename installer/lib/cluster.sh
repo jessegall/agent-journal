@@ -209,8 +209,14 @@ serve_certificates_with_traefik() {
 # Takes away each data pod of an earlier try that never got ready, as Kubernetes does not replace one, with the set that
 # would make it the same again; the next stage makes both anew on the same data. A journal that has run is left alone.
 clear_stuck_data_pods() {
+    ! kubectl --request-timeout=15s -n "$1" get deployment web > /dev/null 2>&1 || return 0
+    clear_unready_data_pods "$1"
+}
+
+# Takes away each data pod that is not ready, with its set: Kubernetes waits for such a pod before it gives it another
+# form. Its data stays, and the stage or the rollback that follows makes both anew.
+clear_unready_data_pods() {
     local namespace=$1 pod
-    ! kubectl --request-timeout=15s -n "$namespace" get deployment web > /dev/null 2>&1 || return 0
     for pod in $(find_unready_data_pods "$namespace"); do
         kubectl --request-timeout=15s -n "$namespace" delete statefulset "${pod%-0}" --cascade=orphan &&
             kubectl --request-timeout=15s -n "$namespace" delete pod "$pod" --force --grace-period=0 || return 1
@@ -238,6 +244,38 @@ install_chart_stage() {
     clear_stopped_stage "$namespace"
     helm upgrade --install journal "$chart" --namespace "$namespace" --values "$values" --set-string "stage=$stage" \
         "$@" --wait --wait-for-jobs --timeout 20m
+}
+
+# The same for a stage that starts beside what runs: a pod that finds no room ends the wait, as what it waits for leaves
+# only once that pod is ready.
+install_stage_beside() {
+    local namespace=$2 stage looks=0 pod
+    install_chart_stage "$@" &
+    stage=$!
+    while kill -0 "$stage" 2> /dev/null; do
+        sleep 0.2
+        looks=$((looks + 1))
+        [ "$((looks % 50))" -eq 5 ] || continue
+        pod=$(find_pod_without_room "$namespace")
+        [ -z "$pod" ] || end_waiting_stage "$stage" "$pod" || return 1
+    done
+    wait "$stage"
+}
+
+# Ends the stage that waits for a pod without room, and says which pod it is; always fails.
+end_waiting_stage() {
+    stop_process_tree "$1"
+    print_text install.cluster_no_room pod "$2" >&2
+    return 1
+}
+
+# The first pod that found no memory on any node for two minutes; nothing while each has its place.
+find_pod_without_room() {
+    kubectl --request-timeout=15s -n "$1" get pods -o json 2> /dev/null |
+        jq -r --argjson now "$(date +%s)" --argjson patience 120 '[.items[] | select(.status.phase == "Pending")
+            | .metadata.name as $pod | .status.conditions[]?
+            | select(.type == "PodScheduled" and .status == "False" and (.message // "" | contains("Insufficient memory")))
+            | select($now - (.lastTransitionTime | fromdateiso8601) >= $patience) | $pod] | first // empty' 2> /dev/null || :
 }
 
 # The address of the first node, where the journal answers on its node port without a domain.

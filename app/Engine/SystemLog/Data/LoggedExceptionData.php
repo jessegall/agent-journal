@@ -20,6 +20,11 @@ use Throwable;
 final class LoggedExceptionData extends JournalData
 {
     /**
+     * The most calls the shortened exception holds.
+     */
+    private const int MOST_CALLS = 39;
+
+    /**
      * @param  string  $class
      * @param  string  $file
      * @param  int  $line
@@ -44,6 +49,27 @@ final class LoggedExceptionData extends JournalData
             'file' => self::pathOf($failure->getFile()),
             'line' => $failure->getLine(),
             'trace' => $calls,
+        ]);
+    }
+
+    /**
+     * The exception with the calls of the journal's own code first, then those of its libraries, and only the first of
+     * them; how many are left out stands in the last line.
+     */
+    public function shortened(): self
+    {
+        $own = array_filter($this->trace, static fn (string $call): bool => ! str_starts_with($call, 'vendor/'));
+        $calls = [...$own, ...array_diff_key($this->trace, $own)];
+        $shown = array_slice($calls, 0, self::MOST_CALLS);
+        $hidden = count($calls) - count($shown);
+
+        if ($hidden > 0) {
+            $shown[] = trans_choice('core.mcp.tools.read_system_log.more_calls', $hidden);
+        }
+
+        return self::from([
+            ...$this->toArray(),
+            'trace' => $shown,
         ]);
     }
 

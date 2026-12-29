@@ -15,7 +15,7 @@
                 {
                     "key": "private",
                     "label": "Keep them private",
-                    "line": "You type the path of a folder to add it.",
+                    "line": "You add folders by typing their path.",
                     "mark": null,
                     "detail": null,
                     "onSelect": {

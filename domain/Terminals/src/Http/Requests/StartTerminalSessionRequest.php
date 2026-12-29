@@ -14,7 +14,9 @@ use Domain\Terminals\Dto\StartSelection;
 use Domain\Terminals\Enums\PermissionSkip;
 use Domain\Terminals\Enums\StartFolder;
 use Domain\Terminals\Http\Requests\Concerns\ParsesTypingSupport;
-use Domain\Terminals\Models\Machine;
+use Domain\Machines\Contracts\MachineContract;
+use Domain\Machines\Contracts\MachinesApi;
+use Domain\Machines\MachineFilters;
 use Domain\Terminals\Support\TerminalSecret;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Validation\Rule;
@@ -118,19 +120,21 @@ final class StartTerminalSessionRequest extends TerminalRequest
         $key = Option::fromValue($this->header('Journal-Machine'));
 
         return $key->filter(static fn (string $key): bool => preg_match('/\A[a-f0-9]{64}\z/', $key) === 1)
-            ->flatMap($this->machineFor(...))->map(static fn (Machine $machine): string => $machine->id);
+            ->flatMap($this->machineFor(...))->map(static fn (MachineContract $machine): string => $machine->id);
     }
 
     /**
      * The connected machine of this project's owner that has the given key.
      *
      * @param  string  $key
-     * @return Option<Machine>
+     * @return Option<MachineContract>
      */
     private function machineFor(#[\SensitiveParameter] string $key): Option
     {
         $digest = TerminalSecret::digestOf($key);
 
-        return Machine::query()->connected()->forActorId($this->ownerId())->where('key_digest', $digest)->option();
+        $filters = MachineFilters::forUser($this->ownerId())->connected()->withKeyDigest($digest);
+
+        return app(MachinesApi::class)->findFirst($filters);
     }
 }

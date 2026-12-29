@@ -8,6 +8,7 @@ import Automation from './Automation'
 import Instructions from './Instructions'
 import Profiles from './Profiles'
 import Scripts from './Scripts'
+import Machines from './Machines'
 import Terminals from './Terminals'
 import Autofill from './Autofill'
 import Plugins from './Plugins'
@@ -24,6 +25,7 @@ const Domain = {
     Instructions: Object.assign(Instructions, Instructions),
     Profiles: Object.assign(Profiles, Profiles),
     Scripts: Object.assign(Scripts, Scripts),
+    Machines: Object.assign(Machines, Machines),
     Terminals: Object.assign(Terminals, Terminals),
     Autofill: Object.assign(Autofill, Autofill),
     Plugins: Object.assign(Plugins, Plugins),

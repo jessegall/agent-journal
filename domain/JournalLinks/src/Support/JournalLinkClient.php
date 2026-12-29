@@ -32,10 +32,12 @@ use Illuminate\Http\Client\Response;
 use Illuminate\Validation\ValidationException;
 use SensitiveParameter;
 use Symfony\Component\HttpFoundation;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Sends requests to another journal, over https and on the public internet alone, and trusts nothing it answers.
  */
+#[Scoped]
 final readonly class JournalLinkClient
 {
     /**

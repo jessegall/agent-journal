@@ -9,10 +9,12 @@ use App\Engine\Docker\Dto\DiskSpace;
 use App\Engine\Docker\Dto\MountSource;
 use App\Engine\Docker\Exceptions\DiskUnreachable;
 use Illuminate\Container\Attributes\Bind;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Measures the disk a folder or a volume lies on, from the Docker that runs the agents.
  */
+#[Scoped]
 #[Bind(Docker\DiskSpaceReader::class)]
 interface DiskSpaceReader
 {

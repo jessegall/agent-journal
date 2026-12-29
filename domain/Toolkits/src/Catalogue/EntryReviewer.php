@@ -21,11 +21,13 @@ use Domain\Toolkits\Exceptions\ToolkitRefused;
 use Domain\Toolkits\Models\ToolkitEntry;
 use Domain\Toolkits\Resources\ToolkitEntryResource;
 use Domain\Toolkits\Support\ToolkitChoiceReader;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Reviews a change to the catalogue against the catalogue as it is now: what the entry reaches, its digest and the
  * fingerprint its author must have seen, and for an archive what still names the entry.
  */
+#[Scoped]
 final readonly class EntryReviewer
 {
     public function __construct(

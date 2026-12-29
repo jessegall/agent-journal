@@ -39,6 +39,9 @@ trait WritesMachineFiles
 
         File::put("{$folder}/uptime", "{$day}.00 123456.78\n");
         File::put("{$folder}/1/stat", '1 (docker init) S '.implode(' ', range(4, 21))." {$ticks} 942080 19\n");
+
+        // What was read of the machine before is not held for what reads it now.
+        $this->forgetSharedServices();
     }
 
     /**

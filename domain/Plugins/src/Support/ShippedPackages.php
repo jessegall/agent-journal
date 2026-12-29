@@ -6,10 +6,12 @@ namespace Domain\Plugins\Support;
 
 use Domain\Plugins\Exceptions\PluginRefused;
 use Illuminate\Filesystem\Filesystem;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The packages the journal ships, each in the folder of its key.
  */
+#[Scoped]
 final readonly class ShippedPackages
 {
     /**

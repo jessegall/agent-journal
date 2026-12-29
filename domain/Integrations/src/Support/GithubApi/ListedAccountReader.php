@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Support\GithubApi;
 
+use App\Engine\Git\RepositoryAddress;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Integrations\Dto\ContainerCaller;
-use Domain\Integrations\Dto\RepositoryAddress;
 use Domain\Integrations\Enums\RepositoryRights;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\Jobs\RequestRefusedRepository;
@@ -15,11 +15,13 @@ use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Support\ChatAccess;
 use Domain\Integrations\Support\GitAccountReader;
 use Domain\Integrations\Support\RepositoryPreviewReader;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Contracts\Bus\Dispatcher;
 
 /**
  * Finds the account an agent reaches repositories with whose chats open those alone.
  */
+#[Scoped]
 final readonly class ListedAccountReader
 {
     public function __construct(

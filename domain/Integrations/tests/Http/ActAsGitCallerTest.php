@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Http;
 
+use App\Engine\Git\RepositoryAddress;
 use App\Engine\Shell\Segments\ShellSegmentCache;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
-use Domain\Integrations\Dto\RepositoryAddress;
 use Domain\Integrations\Http\Middleware\ActAsGitCaller;
 use Domain\Integrations\Support\FetchKeyKeeper;
 use Illuminate\Support\Facades\Http;

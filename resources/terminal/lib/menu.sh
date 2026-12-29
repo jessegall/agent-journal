@@ -126,7 +126,6 @@ wait_for_end() {
 # Draws the progress spinner in front of the chosen item, and on a held screen keeps it turning until the next screen;
 # nothing turns for a choice made by a key on another item, or on a screen without items.
 spin_chosen() {
-    # The name pause is left out here: the trap that ends the spinner does not see it as a local.
     local pending spin tick=$6 wide
     pending=$(printf '%s\n' "$1" | jq -c 'select(.result.key == .focus and .focus != null) | . + {pending: true}') || return 0
     [ -n "$pending" ] || return 0
@@ -140,16 +139,16 @@ spin_chosen() {
         # without its exit trap unless it is caught.
         # shellcheck disable=SC2064
         trap "rm -rf -- '$spin'" 0
-        # Its pause ends with it, so nothing runs on once the screen is gone.
-        pause=
-        trap 'kill "$pause" 2> /dev/null; exit 143' TERM HUP INT
+        # Its pause ends with it, so nothing runs on once the screen is gone. The empty job comes first, as the trap
+        # would otherwise end what the shell around it started last.
+        : &
+        trap 'kill "$!" 2> /dev/null; exit 143' TERM HUP INT
         # A script that ended without stopping its spinner takes it along.
         while kill -0 "$JOURNAL_MENU_OWNER" 2> /dev/null; do
             tick=$((tick + 1))
             draw_changed_lines "$pending" "$2" "$3" "$4" "$spin" "$tick" "$wide" || exit 0
             sleep 0.1 &
-            pause=$!
-            wait "$pause"
+            wait "$!"
         done
     ) > /dev/null 2>&1 &
     printf '%s\n%s\n' "$!" "$spin" > "$(print_spinner_file)"

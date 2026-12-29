@@ -10,11 +10,13 @@ use Illuminate\Redis\Connections\Connection;
 use Illuminate\Support\Str;
 use Override;
 use RuntimeException;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Keeps each value in Redis beside the name of its version. Redis runs a script in one step, so no two changes of the
  * same version are kept.
  */
+#[Scoped]
 final readonly class RedisSharedValues implements Contracts\SharedValues
 {
     /**

@@ -156,6 +156,9 @@ $chat = $this->chats->createChat(
   give those of this one.
 - **`message:` is the first message.** The agent starts to work on it at once. Without one the chat waits for its user.
 - **`project:` is the project the agent works in.** Leave it out for a chat without one.
+- **`profile:` is the id of the [profile](#make-a-profile-for-agents) the agent works by**, with its brief, access,
+  skills and image. The model and effort you give stay the choice. A profile that is not there, or one the journal keeps
+  to itself, is refused, and so is any profile while profiles are switched off. Then no chat is made.
 - **The chat is one of who works now.** So start it in a command of a user, not in a tool of an agent.
 - **You get the chat back:** `$chat->inbox` and `$chat->agentActorId`. Give it back from a command with
   `#[PageCommand(PageAccess::Everyone, PageOutcome::NewRecord)]`, and the chat opens after the button.
@@ -166,54 +169,21 @@ of the small extension does it, from a step in
 
 ### Make a profile for agents
 
-A profile says what an agent does and what it may use. Describe yours in a class of your own:
-
-**`src/Profiles/LabelWriterProfile.php`**
+A profile says what an agent does and what it may use. Make one in the handler of a command:
 
 ```php
-use App\Engine\Domains\Attributes\RequiresOptionalDomain;
-use Domain\Profiles\Contracts\NewProfile;
 use Domain\Profiles\Data\ProfileAccessData;
-use Domain\Profiles\ProfilesDomain;
-use Override;
 
-/**
- * The profile of an agent that thinks of the words on a label.
- */
-#[RequiresOptionalDomain(ProfilesDomain::class)]
-final readonly class LabelWriterProfile implements NewProfile
-{
-    #[Override]
-    public function name(): string
-    {
-        return __('box_labels.writer.name');
-    }
-
-    #[Override]
-    public function brief(): string
-    {
-        return __('box_labels.writer.brief');
-    }
-
-    #[Override]
-    public function access(): ProfileAccessData
-    {
-        return ProfileAccessData::ofReader();
-    }
-}
-```
-
-Then make it, in the handler of a command:
-
-```php
 $models = $provider->models();
 
-$profile = $this->profiles->create(
-    new LabelWriterProfile(),
-    $provider,
-    $models->everyday()->key(),
-    $models->lowestEffort()->key(),
-);
+$profile = $this->profiles->create([
+    'name' => __('box_labels.writer.name'),
+    'driver' => $provider,
+    'model' => $models->everyday()->key(),
+    'brief' => __('box_labels.writer.brief'),
+    'effort' => $models->lowestEffort()->key(),
+    'access' => ProfileAccessData::ofReader(),
+]);
 ```
 
 - `$this->profiles` is `Domain\Profiles\Contracts\ProfilesApi`, and `$provider` is that of an account:
@@ -223,9 +193,12 @@ $profile = $this->profiles->create(
   of a profile you found with `findById()`.
 - **You can say it exactly** with `ProfileAccessData::from(['folders' => ['docs'], 'canStartAgents' => true])`. An empty
   list leaves everything of its sort open.
-- **The profile belongs to who works now**, and shows in their list as any other. A later change of your class does not
-  change it, so keep its id when you need it again.
+- **The profile belongs to who works now**, and shows in their list as any other. Keep its id when you need it again.
 - **Two profiles may have the same name.** Nothing is refused, so look yourself when that would confuse somebody.
+- **Change or delete it** with `$this->profiles->update($profile->id, ['name' => 'Labels'])`, which leaves what you
+  do not give, and `$this->profiles->delete($profile->id)`.
+- **The values are checked.** One that does not hold is refused at its key, so a form can send what it posted as it is.
+  The doc comment of `ProfilesApi` names every key.
 - **Put an agent on it** with `$this->profiles->addAgent($profile->id, $agentActorId)`.
 
 [`NotesProfile`](../../tests/Fixtures/Packages/test-extension/src/Profiles/NotesProfile.php) of the small extension is

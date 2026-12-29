@@ -6,7 +6,6 @@ namespace Domain\Automation;
 
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\ResourceFilters;
-use App\Engine\Records\RecordReference;
 use Domain\Automation\Models\Automation;
 use Override;
 
@@ -54,13 +53,5 @@ final readonly class AutomationFilters extends ResourceFilters
                 ->withoutGlobalScope(self::OFFERED)
                 ->waitingOnRun($runId, $version),
         );
-    }
-
-    /**
-     * Keeps the automations that stand in the record.
-     */
-    public function in(RecordReference $place): self
-    {
-        return $this->where(static fn (ModelQuery $query): ModelQuery => $query->in($place));
     }
 }

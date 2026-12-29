@@ -10,11 +10,13 @@ use App\Engine\Instructions\Dto\Instruction;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Illuminate\Container\Attributes\Bind;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Puts an actor's instructions together into one text: every source's pieces the filters leave, sorted by part and key,
  * each under a line that names it, with the placeholders filled.
  */
+#[Scoped]
 #[Bind(Instructions\InstructionComposer::class)]
 interface InstructionComposer
 {

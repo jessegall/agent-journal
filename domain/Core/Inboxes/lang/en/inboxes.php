@@ -14,7 +14,7 @@ return [
 
     // ----------[ Domain ]----------
 
-    'domain.description' => 'Where messages between you and your agents arrive and are read.',
+    'domain.description' => 'Messages between you and your agents.',
     'domain.title' => 'Inboxes',
 
     // ----------[ Empty Notice ]----------

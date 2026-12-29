@@ -15,10 +15,12 @@ use Domain\Automation\Enums\TriggerType;
 use Domain\Automation\Models\AutomationDraft;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\ValidationException;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Finds what a draft still needs before it can run, each as the path of its field, such as trigger.phrase.
  */
+#[Scoped]
 final readonly class DraftGapFinder
 {
     /**

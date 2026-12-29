@@ -7,10 +7,12 @@ namespace Domain\Profiles\Contracts;
 use Domain\Profiles\Dto\AgentAccess;
 use Domain\Profiles\Support;
 use Illuminate\Container\Attributes\Bind;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Reads what an agent may do by the profiles that hold it.
  */
+#[Scoped]
 #[Bind(Support\AgentAccessReader::class)]
 interface AgentAccessReader
 {

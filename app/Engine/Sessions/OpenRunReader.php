@@ -7,10 +7,12 @@ namespace App\Engine\Sessions;
 use App\Engine\Options\Option;
 use App\Engine\States\Contracts\CurrentWalk;
 use Override;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Reads the run an actor has open, once for all states of one walk. The next walk reads it again, as it can have ended.
  */
+#[Scoped]
 final readonly class OpenRunReader implements Contracts\OpenRunReader
 {
     public function __construct(private DriverRunStore $runs, private CurrentWalk $walk) {}

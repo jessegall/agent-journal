@@ -5,13 +5,16 @@ declare(strict_types=1);
 namespace Domain\Tasks\Http;
 
 use App\Engine\Options\Some;
+use App\Enums\Icon;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PanelItemSettingData;
 use App\Http\Data\ReaderChoiceData;
+use App\Http\Data\ReaderPillData;
 use App\Http\Data\ReaderSettingData;
 use App\Http\Enums\ReaderMark;
 use App\Http\Menus\Data\MenuReferenceData;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
+use Domain\Tasks\Dto\DecidedPriority;
 use Domain\Tasks\Enums\TaskComplexity;
 use Domain\Tasks\Enums\TaskPriority;
 use Domain\Tasks\Http\Menus\TaskPriorityMenu;
@@ -27,6 +30,10 @@ final class TaskSettings
      */
     public static function priorityOf(Task $task): ReaderSettingData
     {
+        foreach ($task->decidedPriority() as $decided) {
+            return self::lockedPriorityOf($decided);
+        }
+
         $current = TaskPriority::nearestTo($task->priority);
         $choices = [];
 
@@ -48,11 +55,25 @@ final class TaskSettings
     }
 
     /**
+     * The decided priority of a task as a pill: locked, and a link to the record that decides it.
+     */
+    public static function pillOf(DecidedPriority $decided): ReaderPillData
+    {
+        return ReaderPillData::from([
+            'title' => __('tasks.reader.priority'),
+            'actions' => [PageActionData::visit($decided->line, $decided->address)],
+            'value' => TaskPriority::nearestTo($decided->priority)->label(),
+            'detail' => $decided->decider,
+            'icon' => Icon::Lock,
+        ]);
+    }
+
+    /**
      * The priority of the task on its line in a list, whose menu reads the others when it opens.
      */
     public static function priorityOnLineOf(Task $task): PanelItemSettingData
     {
-        $current = TaskPriority::nearestTo($task->priority);
+        $current = TaskPriority::nearestTo($task->priorityThatCounts());
         $menu = MenuReferenceData::to(TaskPriorityMenu::class, $task->id);
 
         return PanelItemSettingData::from([
@@ -61,6 +82,22 @@ final class TaskSettings
             'label' => $current->label(),
             'level' => $current->value,
             'menu' => $menu,
+        ]);
+    }
+
+    /**
+     * The one priority a task with a decided one has, which opens the record that decides it.
+     */
+    private static function lockedPriorityOf(DecidedPriority $decided): ReaderSettingData
+    {
+        $priority = TaskPriority::nearestTo($decided->priority);
+        $action = PageActionData::visit($priority->label(), $decided->address);
+        $choice = ReaderChoiceData::ofAction($action, true)->atLevel($priority->value, new Some($decided->line));
+
+        return ReaderSettingData::from([
+            'title' => __('tasks.reader.priority'),
+            'choices' => [$choice],
+            'mark' => ReaderMark::Priority,
         ]);
     }
 

@@ -3,7 +3,7 @@ position: 1100
 ---
 # How automations work
 
-An automation starts work in a chat without you: at a time, when a word falls, when a check fails, or after something in the journal.
+An automation starts work in a chat without you: at a set time, when someone writes a certain word, when a check fails, or when something happens in the journal.
 
 ## What makes it start
 
@@ -16,16 +16,16 @@ An automation starts work in a chat without you: at a time, when a word falls, w
 
 ## What it does
 
-It sends a message to a chat, and the agent there goes to work on it. Other parts of the journal can add more to choose from, such as making a task.
+It sends a message to a chat, and the agent in that chat starts working on it. Some parts of the journal add other actions, such as creating a task.
 
-## Say how often at most
+## Limit how often it runs
 
-Choose once, hourly or daily when it should not start again too soon. A [check](help:automation/checks) that keeps failing starts it only the first time.
+To stop it from running too often, limit it to **Once**, **Hourly** or **Daily**. A [check](help:automation/checks) that keeps failing starts it only the first time.
 
 ## Pause it, or run it now
 
-Switch it off at the top of its page. Choose Run now to try it at once.
+Switch it off at the top of its page. Choose **Run now** to try it right away.
 
 ## Let an agent make one
 
-Ask in the chat: “remind me of this every Friday”. The agent makes it with [automations_create](tool:automations_create). What works outside that chat waits until you approve it.
+Ask in the chat: “remind me about this every Friday”. The agent makes it with [automations_create](tool:automations_create). If it works outside that chat, it only starts after you approve it.

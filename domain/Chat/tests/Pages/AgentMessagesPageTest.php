@@ -8,7 +8,7 @@ use App\Drivers\Codex\CodexAccountProvider;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Actors\Contracts\CurrentActor;
-use Domain\Chat\Data\AgentMessageEntryData;
+use Domain\Chat\Data\TalkEntryData;
 use Domain\Chat\Data\ChatEntryData;
 use Domain\Chat\Entries\ChatEntryPager;
 use Domain\Chat\Entries\ChatEntryReader;
@@ -70,18 +70,18 @@ final class AgentMessagesPageTest extends EngineTestCase
             ->id;
     }
 
-    public function test_an_inbox_without_a_box_does_not_open_beside_the_chat(): void
+    public function test_an_inbox_without_a_mark_does_not_open_beside_the_chat(): void
     {
         $this->assertThrows(fn () => $this->get($this->besideChat()), NotFoundHttpException::class);
     }
 
-    public function test_the_box_opens_the_messages_beside_the_chat(): void
+    public function test_the_card_opens_the_messages_beside_the_chat(): void
     {
         $this->write($this->agent, $this->sharedId, 'Do the tests pass?');
 
         $inShared = MessageFilters::inInbox($this->sharedId);
         $messageId = $this->domain(InboxesApi::class)->findMessages($inShared, new MessageHeaders())->sole()->id;
-        $opened = $this->boxesIn($this->chatId)[0]->href;
+        $opened = $this->entriesIn($this->chatId)[0]->href;
 
         $this->assertSame("{$this->besideChat()}?at={$messageId}", $opened);
 
@@ -139,12 +139,12 @@ final class AgentMessagesPageTest extends EngineTestCase
     }
 
     /**
-     * The boxes the user sees in the chat, the first first.
+     * The messages between agents the user sees in the chat, the first first.
      *
      * @param  string  $chatId
-     * @return list<AgentMessageEntryData>
+     * @return list<TalkEntryData>
      */
-    private function boxesIn(string $chatId): array
+    private function entriesIn(string $chatId): array
     {
         $chat = $this->domain(InboxesApi::class)
             ->findMany(InboxFilters::all()->withMembers()->only([$chatId]))
@@ -157,7 +157,7 @@ final class AgentMessagesPageTest extends EngineTestCase
 
         return array_values(array_filter(
             $entries->items,
-            static fn (ChatEntryData $entry): bool => $entry instanceof AgentMessageEntryData,
+            static fn (ChatEntryData $entry): bool => $entry instanceof TalkEntryData,
         ));
     }
 }

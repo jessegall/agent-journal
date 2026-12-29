@@ -7,4 +7,4 @@ namespace Domain\Core\Inboxes\Events;
 /**
  * An inbox was put in the archive.
  */
-final readonly class InboxArchived extends InboxUpdated {}
+final readonly class InboxArchived extends InboxUpdated implements InboxArchiveEvent {}

@@ -12,10 +12,12 @@ use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Models\ProjectGithubAccount;
 use Domain\Integrations\Policies\IntegrationAccountPolicy;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Permits a user to open the key of an account they may use, never an agent.
  */
+#[Scoped]
 final readonly class UserAccess
 {
     public function __construct(private IntegrationAccountPolicy $policy) {}

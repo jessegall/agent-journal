@@ -8,8 +8,6 @@ use App\Engine\Data\PageComponentData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use App\Engine\Records\RecordReference;
-use App\Http\Attributes\DataResolver;
 use App\Http\Attributes\Dialog;
 use App\Http\Attributes\RecordReader;
 use App\Http\Data\DialogReferenceData;
@@ -18,14 +16,9 @@ use App\Http\Layouts\Concerns\HasRecordReader;
 use App\Http\Pages\Concerns\HasPublicationReview;
 use App\Http\Screens\Contracts\ChildScreenRegistry;
 use App\Http\Screens\Data\PagePanelData;
-use Domain\Profiles\Data\ProfilePageData;
-use Domain\Profiles\Events\AddressRequestEvent;
-use Domain\Profiles\Events\ProfileEvent;
 use Domain\Profiles\Http\Dialogs\ProfileReviewDialog;
+use Domain\Profiles\Http\Layouts\Concerns\HasProfileForm;
 use Domain\Profiles\Http\Requests\ProfileRequest;
-use Domain\Profiles\Http\Support\ProfilePageReader;
-use Domain\Profiles\Models\Profile;
-use Domain\Toolkits\Events\ToolkitImageEvent;
 use Inertia\LiveProp;
 use Override;
 use Spatie\LaravelData\Attributes\Computed;
@@ -41,6 +34,7 @@ use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 #[Dialog(ProfileReviewDialog::class)]
 abstract class ProfileShowPageLayout extends ProfilesPageLayout
 {
+    use HasProfileForm;
     use HasPublicationReview;
     use HasRecordReader;
 
@@ -50,23 +44,25 @@ abstract class ProfileShowPageLayout extends ProfilesPageLayout
     #[Hidden, FromContainer(ChildScreenRegistry::class)]
     public ChildScreenRegistry $childScreens;
 
-    #[Hidden, FromContainer(ProfilePageReader::class)]
-    public ProfilePageReader $pages;
-
     #[RecordReader(ProfileRequest::class)]
     public LiveProp|RecordReaderData $reader;
 
     /**
-     * What the page shows and changes of the profile, read again after each change of it, of an image or of the
-     * addresses agents requested for it.
+     * The parts of the profile's page, each with its own address.
+     *
+     * @var ClosureLazy|list<array{label: string, href: string, isOpen: bool}>
      */
     #[Computed]
-    public LiveProp|ProfilePageData $profile {
-        get => DataResolver::liveReadInRecord(
-            $this->readProfile(...),
-            [ProfileEvent::class, ToolkitImageEvent::class, AddressRequestEvent::class],
-            RecordReference::to(Profile::class, $this->request->recordId()),
-        );
+    public ClosureLazy|array $tabs {
+        get => Lazy::closure($this->tabsOf(...));
+    }
+
+    /**
+     * Which of the parts is open.
+     */
+    #[Computed]
+    public ClosureLazy|string $tab {
+        get => Lazy::closure($this->openTab(...));
     }
 
     /**
@@ -75,6 +71,22 @@ abstract class ProfileShowPageLayout extends ProfilesPageLayout
     #[Computed]
     public ClosureLazy|PagePanelData $panel {
         get => Lazy::closure($this->panelOf(...));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    final protected function formProfileId(): string
+    {
+        return $this->request->recordId();
+    }
+
+    /**
+     * The part of the page that is open.
+     */
+    protected function openTab(): string
+    {
+        return 'overview';
     }
 
     /**
@@ -115,15 +127,33 @@ abstract class ProfileShowPageLayout extends ProfilesPageLayout
     #[Override]
     final protected function slotComponent(): Option
     {
-        return Some::create(PageComponentData::ofPage(self::class, 'components/reader/ProfileReader'));
+        return Some::create($this->formComponent());
     }
 
     /**
-     * What the page shows of the profile.
+     * A link for each part of the page.
+     *
+     * @return list<array{label: string, href: string, isOpen: bool}>
      */
-    private function readProfile(): ProfilePageData
+    private function tabsOf(): array
     {
-        return $this->pages->read($this->request->record());
+        $routes = [
+            'overview' => 'profiles.show',
+            'brief' => 'profiles.brief',
+            'access' => 'profiles.access',
+        ];
+
+        $tabs = [];
+
+        foreach ($routes as $tab => $route) {
+            $tabs[] = [
+                'label' => __("profiles.pages.tabs.{$tab}"),
+                'href' => route($route, $this->request->recordId()),
+                'isOpen' => $tab === $this->openTab(),
+            ];
+        }
+
+        return $tabs;
     }
 
     /**

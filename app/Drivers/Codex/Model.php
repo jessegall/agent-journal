@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Drivers\Codex;
 
 use App\Engine\Domains\Concerns\ComparesSelf;
+use App\Engine\Drivers\Concerns\HasWorkLevel;
 use App\Engine\Drivers\Concerns\KeyedByValue;
 use App\Engine\Drivers\Contracts\DriverModel;
 use Illuminate\Support\Str;
@@ -19,6 +20,7 @@ use Spatie\TypeScriptTransformer\Attributes\Hidden;
 enum Model: string implements DriverModel
 {
     use ComparesSelf;
+    use HasWorkLevel;
     use KeyedByValue;
 
     case Sol = 'gpt-6.2-sol';
@@ -35,5 +37,25 @@ enum Model: string implements DriverModel
         $version = Str::between($this->value, '-', '-');
 
         return "{$this->name} {$version}";
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    private function providerKey(): string
+    {
+        return CodexAccountProvider::KEY;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    private function shippedLevel(): int
+    {
+        return match ($this) {
+            self::Luna, self::Terra => 1,
+            self::Sol => 4,
+            self::Astra => 5,
+        };
     }
 }

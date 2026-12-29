@@ -34,20 +34,20 @@ php artisan test --filter=Orders
 ```
 
 > [!NOTE]
-> A check gets {{ automations.check_seconds }} seconds. For more, let an agent start a process.
+> A check gets {{ automations.check_seconds }} seconds. If a command needs longer, ask an agent to run it as a process.
 
 ## Choose how often
 
 | Every | For example |
 |---|---|
-| 5 min | does the site answer |
+| 5 min | is the site up |
 | 30 min | do the tests on main pass |
-| 1 day | are there updates for packages |
+| 1 day | are there package updates |
 | Manual | only when you choose Run check |
 
 ## Give the agent the output
 
-Write `{output}` in the message. The journal puts the last {{ automations.check_output }} characters of the command there, and the exit code.
+Write `{output}` in the message. The journal replaces it with the exit code and the last {{ automations.check_output }} characters of the command's output.
 
 ```text Message
 The order tests on main fail. Find out why.
@@ -57,8 +57,8 @@ The order tests on main fail. Find out why.
 
 ## After a failure
 
-It runs once, when the check first fails. It can run again after the check has passed.
+The automation runs when the check first fails. It runs again only after the check has passed in between.
 
-## A check of an agent
+## Checks written by agents
 
-An agent can write a check too. You read what the command does in plain words, and it runs only when you allow it.
+An agent can write a check too. You get a plain description of what the command does, and it runs only after you allow it.

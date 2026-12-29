@@ -234,6 +234,7 @@ final class SessionRunnerTest extends AgentContainerTestCase
         $limits = Account::query()->findOrFail($accountId)->usage_limits;
 
         $this->assertSame(99, $limits->toCollection()->sole()->usedPercent);
+        $this->assertTrue(DriverRun::query()->sole()->has_failed);
     }
 
     /**

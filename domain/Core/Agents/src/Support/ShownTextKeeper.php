@@ -24,10 +24,12 @@ use Domain\Core\Agents\Commands\WriteShownText\WriteShownTextCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\MessageFilters;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Keeps what an agent wrote in a turn that did not finish as its message, so nothing the user could read is lost.
  */
+#[Scoped]
 final readonly class ShownTextKeeper
 {
     public function __construct(

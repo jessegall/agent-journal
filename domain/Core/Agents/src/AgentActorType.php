@@ -11,10 +11,12 @@ use App\Engine\Actors\JournalActor;
 use Domain\Core\Agents\Models\Agent;
 use Illuminate\Cache\CacheManager;
 use Override;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The type of actor that an agent is.
  */
+#[Scoped]
 #[ActorKey('Agent')]
 final readonly class AgentActorType implements ActorType
 {

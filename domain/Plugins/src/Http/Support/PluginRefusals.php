@@ -11,11 +11,13 @@ use Closure;
 use Domain\Plugins\Data\PluginRefusalData;
 use Domain\Plugins\Exceptions\PluginRefused;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Runs a change of a plugin for a page and, when it is refused, goes back to the page with why, which the page shows in
  * its place and not as a toast.
  */
+#[Scoped]
 final readonly class PluginRefusals
 {
     /**

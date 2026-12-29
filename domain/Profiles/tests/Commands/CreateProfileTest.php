@@ -53,6 +53,20 @@ final class CreateProfileTest extends EngineTestCase
         $this->assertRaised(ProfileCreated::class, fn (ProfileCreated $event) => $event->number === $second->number);
     }
 
+    public function test_a_profile_has_a_choice_for_every_driver_of_the_same_strength(): void
+    {
+        $this->actor();
+
+        $profile = $this->dispatch(new CreateProfileCommand(
+            CreateProfileData::new('Worker', new ClaudeAccountProvider(), 'opus', 'Work.', 'max'),
+        ));
+
+        $this->assertSame([
+            ['driver' => 'claude', 'model' => 'opus', 'effort' => 'max'],
+            ['driver' => 'codex', 'model' => Codex\Model::Sol->value, 'effort' => 'max'],
+        ], array_map(static fn ($choice): array => $choice->toArray(), $profile->choices));
+    }
+
     public function test_a_blank_name_is_refused(): void
     {
         $this->actor();

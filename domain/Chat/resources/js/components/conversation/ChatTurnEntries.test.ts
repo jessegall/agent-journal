@@ -11,7 +11,6 @@ const ChatTurn = defineComponent({
     props: [
         "turn",
         "conversation",
-        "agentMessageStates",
         "childStates",
         "newestChildIds",
         "arrivedIds",
@@ -40,7 +39,7 @@ function draw() {
     const places = shallowRef({ emptyIds: new Set(), joinedIds: new Set(), openIds: new Set(), cards: new Map() });
 
     const turns = {
-        turns: shallowRef([...marks, turnOf("m1", "message"), turnOf("c1", "card"), turnOf("w1", "work-message")]),
+        turns: shallowRef([...marks, turnOf("m1", "message"), turnOf("c1", "card"), turnOf("w1", "talk")]),
         shownEntries: shallowRef([]),
         arrivedIds,
         thought: ref(null),
@@ -80,7 +79,6 @@ function draw() {
         props: {
             conversation: { emptyText: "No messages yet" },
             agentBar: { change: null, thinkingLabel: "Thinking" },
-            agentMessageStates: [],
             childStates: [],
             connection: null,
             turns,

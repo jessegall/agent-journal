@@ -6,12 +6,17 @@ namespace App\Engine\Shell\Events;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
+use App\Engine\Records\Events\RecordSettledEvent;
+use App\Engine\Records\RecordReference;
+use App\Engine\Shell\Models\Process;
+use Override;
 use App\Engine\Shell\Enums\StopReason;
 
 /**
  * A process an agent started beside its work ended, or was stopped by someone else.
  */
-final readonly class BackgroundProcessEnded implements ProcessEvent, ProcessLineEvent
+final readonly class BackgroundProcessEnded implements ProcessEvent, ProcessLineEvent, RecordSettledEvent
 {
     /**
      * @param  string  $processId
@@ -43,4 +48,13 @@ final readonly class BackgroundProcessEnded implements ProcessEvent, ProcessLine
         public bool $isReportedByDriver = false,
         public bool $isJournalWork = false,
     ) {}
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function settledRecord(): Option
+    {
+        return new Some(RecordReference::to(Process::class, $this->processId));
+    }
 }

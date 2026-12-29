@@ -4,6 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Tests\Support;
 
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
+use Domain\Core\Agents\InboxSubject;
+use Domain\Core\Agents\Data\CreateAgentData;
+use Domain\Core\Agents\Data\AssignmentReceiptData;
+use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
+use Domain\Core\Agents\Commands\AssignAgent\AssignAgentCommand;
+use App\Drivers\Claude\TerminalDriver;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Options\None;
@@ -26,6 +33,7 @@ use Tests\Support\EngineTestCase;
 #[TestSubject(SettingsLineWriter::class)]
 final class SettingsLineWriterTest extends EngineTestCase
 {
+    use SeedsInbox;
     use StartsTerminalChats;
 
     public function test_a_chosen_model_is_typed_before_its_effort_and_each_only_once(): void
@@ -132,6 +140,30 @@ final class SettingsLineWriterTest extends EngineTestCase
         $this->choose($run, UpdateAgentData::new(compactWindow: 0));
 
         $this->assertSame(['/autocompact auto'], $this->linesFor($run));
+    }
+
+    public function test_a_change_of_the_parent_is_typed_in_a_terminal_without_a_size_of_its_own(): void
+    {
+        $run = $this->startedClaudeChat();
+        $child = $this->agentOf($run);
+        $parent = $this->dispatch(new CreateAgentCommand(
+            $this->accountId(),
+            CreateAgentData::new(driver: TerminalDriver::class, model: 'opus', effort: 'low'),
+        ));
+        $inbox = $this->openInbox('Work', [$parent, $child->asResource()]);
+        $digest = hash('sha256', $child->id);
+        $data = AssignmentReceiptData::new(InboxSubject::of('7'), $digest, $digest);
+        $command = new AssignAgentCommand($parent->id, $child->id, $inbox->id, 'Read the routes.', $data);
+
+        $this->asActor($parent, fn () => $this->dispatch($command));
+        $this->recordUse($run);
+
+        foreach ([600_000, 800_000] as $window) {
+            $this->dispatch(new UpdateAgentCommand($parent->id, UpdateAgentData::new(compactWindow: $window)));
+
+            $this->assertSame(["/autocompact {$window}"], $this->linesFor($run));
+            $this->assertSame([], $this->linesFor($run));
+        }
     }
 
     public function test_a_driver_at_work_gets_the_line_at_once(): void

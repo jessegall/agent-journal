@@ -8,11 +8,13 @@ use App\Engine\Options\Option;
 use App\Engine\Shell\Contracts\ShellSegmentReader;
 use App\Engine\Shell\Data\ProcessActivityData;
 use App\Engine\Shell\Models\Process;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Reads what a running background process does now. Of a command its driver moved to the background only the driver has
  * the output.
  */
+#[Scoped]
 final readonly class ProcessActivityReader
 {
     /**

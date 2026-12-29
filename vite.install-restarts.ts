@@ -6,7 +6,7 @@ import type { Plugin } from 'vite';
 const INSTALLED_COMMIT = '.installed-commit';
 
 /** The file the Developer settings write hot reload to. */
-const HOT_RELOAD = 'storage/installation/updates/hot-reload';
+const HOT_RELOAD = 'storage/installation/requests/hot-reload';
 
 /**
  * Whether hot reload is on: as the Developer settings last wrote it, else as JOURNAL_HOT_RELOAD in .env says.

@@ -10,6 +10,7 @@ use App\Engine\Bus\Contracts;
 use App\Engine\Data\CommandData;
 use App\Engine\Data\Validation\DataValidator;
 use Closure;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Support\Arr;
 use Override;
 use Spatie\LaravelData\Data;
@@ -18,6 +19,7 @@ use Spatie\LaravelData\Dto;
 /**
  * Checks every Data in the command by its own rules, wherever it was made, before the command's records are read.
  */
+#[Scoped]
 final readonly class ValidateDataMiddleware implements Contracts\CommandMiddleware
 {
     public function __construct(private DataValidator $validator) {}

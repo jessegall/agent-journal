@@ -11,12 +11,12 @@ use App\Engine\Records\RecordReference;
 use App\Http\Pages\Contracts\PageResolver;
 use App\Http\Pages\Contracts\PlacedResolver;
 use App\Http\Screens\Data\ChildCardBadgeData;
-use Domain\Automation\AutomationFilters;
-use Domain\Automation\Contracts\AutomationApi;
 use Domain\Automation\Contracts\AutomationContract;
 use Domain\Automation\Data\ChatAutomationsData;
 use Domain\Automation\Data\ReachReview;
 use Domain\Automation\Enums\AutomationStatus;
+use Domain\Automation\Models\Automation;
+use Domain\Automation\Resources\AutomationResource;
 use Domain\Automation\Support\PlaceAccessRegistry;
 use Domain\Automation\Support\ReachReviewReader;
 use Domain\Chat\ChatDomain;
@@ -39,7 +39,6 @@ final readonly class ChatAutomationsResolver implements PageResolver, PlacedReso
 
     public function __construct(
         private ChatRequest $request,
-        private AutomationApi $automations,
         private PlaceAccessRegistry $access,
         private ReachReviewReader $reviews,
         private ChatAutomationReader $reader,
@@ -123,8 +122,13 @@ final readonly class ChatAutomationsResolver implements PageResolver, PlacedReso
      */
     private function automationsOfChat(): Collection
     {
-        $filters = AutomationFilters::all()->in($this->request->place());
-
-        return $this->automations->findMany($filters->limit(self::SHOWN_AUTOMATIONS));
+        return Automation::query()
+            ->offered()
+            ->in($this->request->place())
+            ->latest('number')
+            ->limit(self::SHOWN_AUTOMATIONS)
+            ->get()
+            ->keyBy('id')
+            ->map(static fn (Automation $automation): AutomationResource => $automation->asResource());
     }
 }

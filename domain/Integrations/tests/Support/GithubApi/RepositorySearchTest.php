@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Support\GithubApi;
 
+use App\Engine\Git\RepositoryAddress;
 use App\Engine\Options\None;
-use Domain\Integrations\Dto\RepositoryAddress;
 use Domain\Integrations\Support\GithubApi\RepositorySearch;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\Attributes\TestSubject;

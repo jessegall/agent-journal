@@ -17,10 +17,12 @@ use Domain\Projects\Contracts\WorkingProjectSource;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectCheckout;
 use Override;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Finds the project an agent works in now.
  */
+#[Scoped]
 final readonly class WorkingProjectReader implements Contracts\WorkingProjectReader
 {
     public function __construct(

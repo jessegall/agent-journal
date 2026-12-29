@@ -10,10 +10,12 @@ use Domain\JournalLinks\Jobs\EraseLinkKey;
 use Domain\JournalLinks\Models\JournalInvite;
 use Domain\JournalLinks\Models\JournalLink;
 use Generator;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Ends what only works at an address the journal left: the chats another journal joined here, and the open invites.
  */
+#[Scoped]
 final readonly class SharedChatCloser
 {
     /**

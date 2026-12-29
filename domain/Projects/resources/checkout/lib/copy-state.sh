@@ -5,6 +5,8 @@
 CHANGES_DAYS=7
 # The minutes the measured size of a copy counts, as measuring reads every file.
 SIZE_MINUTES=1440
+# The commits below the one a copy stands on that its files are compared with.
+HISTORY_LIMIT=500
 
 # Reads what is in no other place than the copy: the commit it stands on in COPY_HEAD, its loose files in COPY_FILES and
 # its commits that are merged nowhere in COPY_COMMITS, one to a line. Fails when git does not say it.
@@ -17,7 +19,33 @@ read_copy() {
         COPY_COMMITS=$(print_unmerged "$1" "$2") || status=1
     COPY_FILES=$(tr '\0' '\n' < "$output" | cut -c 4-)
     rm -f -- "$output"
+    [ "$status" -ne 0 ] || [ -z "$COPY_FILES" ] || ! holds_no_work "$1" || COPY_FILES=
     return "$status"
+}
+
+# Whether the loose files of the copy are nothing of its own: it was never checked out and is still empty, as after a
+# start that broke off, or its files stand as in a commit it came from. holds_no_work <copy>
+holds_no_work() {
+    local index folder status=0
+    [ -n "$(run_git_in "$1" ls-files | head -n 1)" ] ||
+        [ -n "$(find "$1" -mindepth 1 -maxdepth 1 ! -name .git -print | head -n 1)" ] || return 0
+    folder=$(mktemp -d "${TMPDIR:-/tmp}/journal.XXXXXX") || return 1
+    index=$(run_git_in "$1" rev-parse --absolute-git-dir)/index
+    # The index of the copy saves reading each unchanged file again; one that never got its files is made from HEAD.
+    if [ -n "$(run_git_in "$1" ls-files | head -n 1)" ]; then
+        cp "$index" "$folder/index" || status=1
+    else
+        GIT_INDEX_FILE="$folder/index" run_git_in "$1" read-tree HEAD || status=1
+    fi
+    [ "$status" -eq 0 ] && GIT_INDEX_FILE="$folder/index" run_git_in "$1" add --all &&
+        stands_in_history "$1" "$(GIT_INDEX_FILE="$folder/index" run_git_in "$1" write-tree)" || status=1
+    rm -rf -- "$folder"
+    return "$status"
+}
+
+# Whether one of the last commits the copy stands on has exactly these files: stands_in_history <copy> <tree>
+stands_in_history() {
+    [ -n "$2" ] && run_git_in "$1" log -n "$HISTORY_LIMIT" --format=%T HEAD | grep -qx "$2"
 }
 
 # Git in the copy, which starts no program of its settings and takes no lock the agent may wait for.

@@ -12,10 +12,12 @@ use Domain\Projects\Contracts\ProjectContract;
 use Domain\Projects\Contracts\ProjectsApi;
 use Domain\Projects\Contracts\WorkingProjectReader;
 use Domain\Projects\ProjectFilters;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Finds where an agent works on a project now, and whether a folder is one of the project's own.
  */
+#[Scoped]
 final readonly class WorkingFolderReader
 {
     public function __construct(private WorkingProjectReader $working, private ProjectsApi $projects) {}

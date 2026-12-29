@@ -1,9 +1,9 @@
 import { computed, nextTick, provide, shallowRef, watch } from "vue";
-import type { ChatShowPage, WorkMessageEntryData } from "@generated/types/chat";
+import type { ChatShowPage, TalkEntryData } from "@generated/types/chat";
 import { hasEntryAfter, isMessage, joinWriting, type ChatEntry } from "../chatEntries";
 import { timeLineOf } from "../components/conversation/chatTimes";
 import { continueTurns, keepSameSet, type ChatTurnGroup, type MadeTurns } from "../components/conversation/chatTurns";
-import { cardsIn, workMessagesIn } from "../components/conversation/turnEntries";
+import { cardsIn, talkEntriesIn } from "../components/conversation/turnEntries";
 import { newReplies } from "../newReplies";
 import { joinedHtmlBlocks } from "../textBlocks";
 import type { useAgentText } from "./useAgentText";
@@ -101,10 +101,12 @@ export function useChatTurns({ props, list, text, writing }: ChatTurnsOptions) {
     const newestChildIds = computed<ReadonlySet<string>>((before) => {
         if (!isAtEnd.value) return keepSameSet(new Set(), before);
 
-        const newest = new Map<string, WorkMessageEntryData>();
+        const newest = new Map<string, TalkEntryData>();
 
-        for (const entry of turns.value.flatMap(workMessagesIn)) {
+        for (const entry of turns.value.flatMap(talkEntriesIn)) {
             const { agentId } = entry.message;
+
+            if (agentId === null) continue;
 
             if (entry.position > (newest.get(agentId)?.position ?? "")) newest.set(agentId, entry);
         }
@@ -150,7 +152,7 @@ export function useChatTurns({ props, list, text, writing }: ChatTurnsOptions) {
     }
 
     function landsAnew(entry: ChatEntry): boolean {
-        const isStart = entry.type === "work-message" && entry.message.type === "job";
+        const isStart = entry.type === "talk" && entry.message.type === "job";
 
         return arrivedIds.value.has(entry.id) && !writtenIds.value.has(entry.id) && !isStart;
     }

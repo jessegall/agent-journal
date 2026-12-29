@@ -10,7 +10,7 @@ use App\Engine\Options\Option;
 use Domain\Chat\Contracts\NewAgentChoice;
 use Domain\Chat\Data\NewAgentChoiceData;
 use Domain\Chat\Exceptions\ChatStartRefused;
-use Domain\Core\Agents\Dto\AgentChoice;
+use App\Engine\Drivers\Dto\AgentChoice;
 
 /**
  * The choices the other domains add to the start of a chat, in their order. A choice nobody adds, as its domain is off, is
@@ -19,6 +19,17 @@ use Domain\Core\Agents\Dto\AgentChoice;
 final readonly class NewAgentChoices
 {
     public function __construct(private Journal $journal) {}
+
+    /**
+     * What is chosen for an agent that is to work by the profile; nothing for none.
+     *
+     * @param  Option<string>  $profile  the id of the profile
+     * @return array<string, string>
+     */
+    public static function chosenProfile(Option $profile = new None()): array
+    {
+        return $profile->map(static fn (string $id): array => ['profile' => $id])->getOrElse([]);
+    }
 
     /**
      * What each choice offers.

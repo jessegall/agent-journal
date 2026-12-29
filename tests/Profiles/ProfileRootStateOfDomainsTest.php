@@ -40,7 +40,7 @@ final class ProfileRootStateOfDomainsTest extends EngineTestCase
         $access = new ProfileAccessData(tools: [ToolType::Read], journalTools: ['tasks_overview']);
         $tools = $this->app->make(ToolIndex::class)->namesWith(AlwaysAvailable::class);
 
-        $this->assertCount(9, $tools);
+        $this->assertCount(10, $tools);
         $this->assertTrue($access->refusalOfJournalTool('tasks_create')->isDefined());
 
         foreach ($tools as $name) {

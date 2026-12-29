@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Drivers\DisposableAgents;
 
-use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
+use App\Engine\Drivers\Accounts\PresentProviders;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Contracts\DriverEffort;
@@ -186,7 +186,7 @@ final readonly class DisposableAgentSettings
      */
     private static function providers(): array
     {
-        $providers = Container::getInstance()->make(AccountProviderRegistry::class)->all();
+        $providers = Container::getInstance()->make(PresentProviders::class)->named();
 
         return array_values(array_filter($providers, self::canAnswer(...)));
     }

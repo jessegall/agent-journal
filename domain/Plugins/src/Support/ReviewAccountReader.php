@@ -14,10 +14,12 @@ use Domain\Plugins\Data\ProjectPluginReviewData;
 use Domain\Plugins\Data\ReviewConsentData;
 use Domain\Plugins\Exceptions\PluginRefused;
 use Illuminate\Support\Collection;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Reads the accounts an actor may have a check reviewed on.
  */
+#[Scoped]
 final readonly class ReviewAccountReader
 {
     public function __construct(private AccountsApi $accounts) {}

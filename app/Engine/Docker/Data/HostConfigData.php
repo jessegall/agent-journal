@@ -121,6 +121,7 @@ final class HostConfigData extends JournalData
             ...self::limitsOf($start),
             ...self::networkOf($start),
             ...self::daemonAccessOf($start),
+            ...self::scratchOf($start),
             ...self::isolationOf($start),
         ]);
     }
@@ -205,6 +206,29 @@ final class HostConfigData extends JournalData
             'maskedPaths' => [],
             'readOnlyPaths' => [],
         ];
+    }
+
+    /**
+     * The folders of the container that are kept in memory, each with its most; nothing without one.
+     *
+     * @param  ContainerStart  $start
+     * @return array<string, array<string, string>>
+     */
+    private static function scratchOf(ContainerStart $start): array
+    {
+        if ($start->scratchFolders === []) {
+            return [];
+        }
+
+        return ['memoryFolders' => array_map(self::scratchOptions(...), $start->scratchFolders)];
+    }
+
+    /**
+     * How a folder in memory of at most the megabytes is mounted, writable for any user.
+     */
+    private static function scratchOptions(int $megabytes): string
+    {
+        return "rw,nosuid,nodev,mode=1777,size={$megabytes}m";
     }
 
     /**

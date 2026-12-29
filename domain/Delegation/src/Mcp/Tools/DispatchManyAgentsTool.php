@@ -6,15 +6,19 @@ namespace Domain\Delegation\Mcp\Tools;
 
 use App\Engine\Bus\CommandBuilder;
 use App\Engine\Bus\Exceptions\DomainRefusal;
+use App\Engine\Options\Option;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
 use App\Mcp\Attributes\RequiresSkill;
 use App\Mcp\Attributes\StartsAgent;
 use App\Mcp\Attributes\UseWords;
+use App\Mcp\Contracts\AddsRemark;
+use App\Mcp\Contracts\KeepsAnswer;
 use App\Mcp\JournalTool;
 use App\Mcp\ToolCommandInput;
 use Domain\Delegation\Commands\DispatchAgent\DispatchAgentCommand;
 use Domain\Delegation\Support\AgentJobSchema;
 use Domain\Delegation\Support\BulkAgentStarter;
+use Domain\Delegation\Support\DispatchQuestionService;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\Support\Arr;
 use Laravel\Mcp\Request;
@@ -31,12 +35,48 @@ use Override;
 #[Name('agents_dispatch_many')]
 #[UseWords('delegation.mcp.tools.dispatch_many.done')]
 #[Description('delegation.mcp.tools.dispatch_many.description')]
-final class DispatchManyAgentsTool extends JournalTool
+final class DispatchManyAgentsTool extends JournalTool implements AddsRemark, KeepsAnswer
 {
+    /**
+     * The commands of the jobs that name a task, built once.
+     *
+     * @var list<list<DispatchAgentCommand>>
+     */
+    private array $built = [];
+
     public function __construct(
         private readonly AgentJobSchema $jobs,
         private readonly RecordTypeRegistry $types,
+        private readonly DispatchQuestionService $asking,
+        private readonly BulkAgentStarter $starter,
     ) {}
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function questionFor(Request $request): Option
+    {
+        return $this->asking->questionFor($this->commandsIn($request));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function remarkFor(Request $request): Option
+    {
+        return $this->asking->remarkFor($this->commandsIn($request));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function keepAnswer(Request $request, string $answer): void
+    {
+        $this->asking->keepAnswer($this->commandsIn($request), $answer);
+    }
 
     /**
      * {@inheritDoc}
@@ -68,18 +108,63 @@ final class DispatchManyAgentsTool extends JournalTool
     /**
      * Starts the agents, and says which started and which did not; or why none did.
      */
-    public function handle(Request $request, BulkAgentStarter $starter): Response
+    public function handle(Request $request): Response
     {
-        $jobs = array_values(array_filter(Arr::wrap($request->get('jobs')), is_array(...)));
-        $shared = Arr::except($request->all(), 'jobs');
-
         try {
-            $outcome = $starter->startAll($jobs, $shared, $this->commandOf(...));
+            $outcome = $this->starter->startAll(self::jobsIn($request), self::sharedIn($request), $this->commandOf(...));
         } catch (DomainRefusal $refusal) {
             return Response::error($refusal->messageForAgent());
         }
 
         return Response::json($outcome);
+    }
+
+    /**
+     * The command of each job that names a task and can be built; one that cannot is left to the start, which says why.
+     *
+     * @param  Request  $request
+     * @return list<DispatchAgentCommand>
+     */
+    private function commandsIn(Request $request): array
+    {
+        return $this->built[0] ??= $this->builtFrom($request);
+    }
+
+    /**
+     * Builds the commands of the jobs that name a task.
+     *
+     * @param  Request  $request
+     * @return list<DispatchAgentCommand>
+     */
+    private function builtFrom(Request $request): array
+    {
+        $shared = self::sharedIn($request);
+        $jobs = array_map(static fn (array $job): array => [...$shared, ...$job], self::jobsIn($request));
+        $tasked = array_values(array_filter($jobs, static fn (array $job): bool => isset($job['task'])));
+
+        return $this->starter->commandsOf($tasked, $this->commandOf(...));
+    }
+
+    /**
+     * The jobs of the call.
+     *
+     * @param  Request  $request
+     * @return list<array<string, mixed>>
+     */
+    private static function jobsIn(Request $request): array
+    {
+        return array_values(array_filter(Arr::wrap($request->get('jobs')), is_array(...)));
+    }
+
+    /**
+     * The arguments every job has that does not give its own.
+     *
+     * @param  Request  $request
+     * @return array<string, mixed>
+     */
+    private static function sharedIn(Request $request): array
+    {
+        return Arr::except($request->all(), 'jobs');
     }
 
     /**

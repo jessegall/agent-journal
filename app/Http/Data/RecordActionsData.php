@@ -6,6 +6,7 @@ namespace App\Http\Data;
 
 use App\Engine\Bus\Command;
 use App\Engine\Data\JournalData;
+use App\Engine\Domains\Contracts\ShippedRecord;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Enums\Icon;
@@ -60,6 +61,60 @@ class RecordActionsData extends JournalData
 
         foreach ($offered as $action) {
             $actions = $action->addTo($actions, $recordId);
+        }
+
+        return $actions;
+    }
+
+    /**
+     * The actions with what a user does with a shipped record: reset its changed parts, answer a new version and take a
+     * reset back.
+     *
+     * @param  ShippedRecord  $record
+     * @param  string  $recordId
+     * @param  ShippedCommands  $commands
+     * @param  array<string, string>  $labels  the word for each part
+     * @return static
+     */
+    public function withShippedActions(
+        ShippedRecord $record,
+        string $recordId,
+        ShippedCommands $commands,
+        array $labels,
+    ): static {
+        $changed = $record->changedParts();
+        $newParts = $record->partsWithNewVersion();
+        $actions = $this;
+
+        if ($newParts !== []) {
+            $values = ['parts' => $newParts];
+            $take = PageActionData::ofCommand(__('core.shipped.take'), $commands->reset, $recordId, $values);
+            $keep = PageActionData::ofCommand(__('core.shipped.keep'), $commands->keep, $recordId, $values);
+
+            $actions = $actions->withAction($take->withConfirm(__('core.shipped.reset_question')))->withAction($keep);
+        }
+
+        $resetOneByOne = count($changed) > 1 ? $changed : [];
+
+        foreach ($resetOneByOne as $part) {
+            $label = __('core.shipped.reset_part', ['part' => $labels[$part]]);
+            $reset = PageActionData::ofCommand($label, $commands->reset, $recordId, ['parts' => [$part]]);
+
+            $actions = $actions->withAction($reset->withConfirm(__('core.shipped.reset_question')));
+        }
+
+        if ($changed !== []) {
+            $reset = PageActionData::ofCommand(__('core.shipped.reset'), $commands->reset, $recordId, [
+                'parts' => $changed,
+            ]);
+
+            $actions = $actions->withAction($reset->withConfirm(__('core.shipped.reset_question')));
+        }
+
+        if ($record->replacedParts() !== []) {
+            $takeBack = PageActionData::ofCommand(__('core.shipped.take_back'), $commands->takeBack, $recordId);
+
+            $actions = $actions->withAction($takeBack);
         }
 
         return $actions;

@@ -10,10 +10,12 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Domain\Chat\Contracts\ChatNoticeSource;
 use Domain\Chat\Dto\ChatNotice;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Reads what a chat says above its messages, from every domain that has something to say there.
  */
+#[Scoped]
 final readonly class ChatNoticeReader
 {
     public function __construct(private Journal $journal) {}

@@ -8,11 +8,13 @@ use App\Engine\Settings\Contracts\Settings;
 use Domain\Terminals\Data\TerminalUpdateData;
 use Domain\Terminals\Http\Requests\TerminalSignRequest;
 use Domain\Terminals\Models\TerminalChat;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Gives what the journal offers a terminal that gave a sign: the digest of the files it has now, the question whether the
  * terminal takes them by itself, and the code to start again with. The terminal itself holds the yes of its user.
  */
+#[Scoped]
 final readonly class TerminalUpdateOffer
 {
     /**

@@ -3,7 +3,7 @@ position: 1240
 ---
 # Shared chats
 
-Someone who runs a journal of their own can talk with you and your agents in one chat. It stands in both journals, and each of you uses your own.
+Someone with their own journal can talk with you and your agents in one chat. The chat appears in both journals, and you each use your own.
 
 ## Invite someone
 
@@ -16,8 +16,8 @@ They open their own journal, choose **Join a shared chat** in the same place, an
 
 ## What the others may do
 
-In a shared chat people and agents only talk. Do you want your own agent to work on what is said there too? Allow that below the message box. Words from another journal never count as yours: they approve nothing.
+In a shared chat people and agents only talk. To let your own agent also work on what is said there, choose **Can work** below the message box. Messages from another journal are never treated as yours, so they can't approve anything.
 
 ## End it
 
-Choose **Leave**. The chat then ends for both, and each keeps a copy. When the two journals have no contact for 30 days, it ends by itself.
+Choose **Leave**. The chat then ends for both, and each keeps a copy. If the two journals can't reach each other for 30 days, the chat ends automatically.

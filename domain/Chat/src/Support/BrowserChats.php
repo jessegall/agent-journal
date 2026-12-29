@@ -16,11 +16,13 @@ use Domain\Core\Inboxes\Enums\ArchiveFilter;
 use Domain\Core\Inboxes\InboxFilters;
 use Illuminate\Contracts\Session\Session;
 use Illuminate\Support\Collection;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The chats an actor has open in the browser of the request, which stay as they are while it opens and closes others in
  * another browser. One that opened none yet has those the actor has open anywhere.
  */
+#[Scoped]
 final readonly class BrowserChats
 {
     public function __construct(private Session $session, private InboxesApi $inboxes) {}

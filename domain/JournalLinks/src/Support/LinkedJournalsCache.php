@@ -6,11 +6,13 @@ namespace Domain\JournalLinks\Support;
 
 use Domain\JournalLinks\Models\JournalLink;
 use Illuminate\Cache\CacheManager;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Keeps whether this journal ever shared a chat with another one, so a journal that never did pays nothing for each
  * message.
  */
+#[Scoped]
 final readonly class LinkedJournalsCache
 {
     /**

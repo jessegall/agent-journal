@@ -7,11 +7,13 @@ namespace App\Engine\Utils\Contracts;
 use App\Engine\Utils;
 use Closure;
 use Illuminate\Container\Attributes\Bind;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Values that several programs change at once, without one waiting for another. A change is kept only when the value is
  * still the one it was made of; else it is made again of what stands there then.
  */
+#[Scoped]
 #[Bind(Utils\RedisSharedValues::class)]
 interface SharedValues
 {

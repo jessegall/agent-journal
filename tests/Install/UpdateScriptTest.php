@@ -82,7 +82,7 @@ final class UpdateScriptTest extends EngineTestCase
 
     private const string ROLL_APP = 'compose up -d --wait --wait-timeout 600 --no-deps --no-recreate --scale app=2 app';
 
-    private const string DATABASE_BACK = 'The database is as it was before the update again.';
+    private const string DATABASE_BACK = 'The database was restored to how it was before the update.';
 
     /**
      * What each statement of the journal to Postgres itself is asked with.
@@ -97,7 +97,7 @@ final class UpdateScriptTest extends EngineTestCase
     private const string RELOAD_APP = ' web caddy reload --address unix//run/journal-caddy.sock'
         .' --config /etc/caddy/Caddyfile --adapter caddyfile';
 
-    private const string NEW_APP_UNHEALTHY = 'The new app did not become healthy.';
+    private const string NEW_APP_UNHEALTHY = 'The new version did not start correctly.';
 
     private const string DROP_NEW_APP = 'compose up -d --no-deps --no-recreate --scale app=1 app';
 
@@ -446,6 +446,26 @@ final class UpdateScriptTest extends EngineTestCase
         $this->assertSame("kept\n", file_get_contents($this->folder().'/backups/projects/b1.tar.age'));
     }
 
+    public function test_an_update_from_an_earlier_release_makes_the_new_folders_and_leaves_the_earlier_one(): void
+    {
+        $this->installation();
+
+        $updates = $this->folder().'/storage/installation/updates';
+
+        File::ensureDirectoryExists($updates);
+        file_put_contents("{$updates}/auto", "on\n");
+        file_put_contents("{$updates}/status", "result=updated\n");
+
+        $this->publishWebChange();
+
+        $run = $this->update();
+
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
+        $this->assertDirectoryExists($this->folder().'/storage/installation/requests');
+        $this->assertDirectoryExists($this->folder().'/storage/installation/reports');
+        $this->assertSame("on\n", file_get_contents("{$updates}/auto"));
+        $this->assertSame("result=updated\n", file_get_contents("{$updates}/status"));
+    }
     public function test_a_failed_build_keeps_the_old_release_and_shows_what_docker_says(): void
     {
         $this->installation();
@@ -985,7 +1005,7 @@ final class UpdateScriptTest extends EngineTestCase
         $this->assertStringContainsString('508559360', $run->output);
         $this->assertStringContainsString('536870912', $run->output);
 
-        $report = File::json($this->folder().'/storage/installation/updates/service-memory.json');
+        $report = File::json($this->folder().'/storage/installation/reports/service-memory.json');
 
         $this->assertSame('background', $report['overLimit'][0]['service']);
         $this->assertSame(498073600, $report['overLimit'][0]['idleBytes']);
@@ -1175,6 +1195,55 @@ final class UpdateScriptTest extends EngineTestCase
         $this->repository()->remove('services/web/old.txt')->write('services/web/new.txt', "new\n");
 
         return $this->repository()->publish();
+    }
+
+    public function test_an_update_by_hand_without_asking_ends_well_with_an_app_that_never_answers(): void
+    {
+        $this->installation();
+        $this->silenceTheApp();
+        $this->repository()->write('database/migrations/2026_12_11_000000_create_widgets_table.php', "<?php\n");
+        $this->repository()->publish();
+        $script = $this->docker()->home.'/by-hand.sh';
+        file_put_contents($script, 'exec sh '.$this->folder()."/update.sh --without-asking\n");
+
+        $run = $this->docker()->run($script, ['JOURNAL_APP_ANSWER_SECONDS' => '0.1'] + $this->sourceOf());
+
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
+        $this->assertStringContainsString('Agents at work lose what they are doing', $run->output);
+    }
+
+    public function test_an_update_that_cannot_ask_for_running_work_ends_and_names_the_way_around(): void
+    {
+        $this->installation();
+        $this->silenceTheApp();
+        $this->repository()->write('database/migrations/2026_12_11_000000_create_widgets_table.php', "<?php\n");
+        $this->repository()->publish();
+
+        $run = $this->update(['JOURNAL_APP_ANSWER_SECONDS' => '0.1']);
+
+        $this->assertFalse($run->hasSucceeded());
+        $this->assertStringContainsString('./update.sh --without-asking', $run->errorOutput);
+    }
+
+    /**
+     * Puts a docker before the recorded one whose commands in the app never end.
+     */
+    private function silenceTheApp(): void
+    {
+        $home = $this->docker()->home;
+
+        File::ensureDirectoryExists("{$home}/recorded");
+        File::copy("{$home}/bin/docker", "{$home}/recorded/docker");
+        File::chmod("{$home}/recorded/docker", 0755);
+
+        $this->docker()->addExecutable('docker', <<<'SH'
+            #!/bin/sh
+            case "$*" in
+                'compose exec -T app '* | 'exec '*' php artisan journal:hand-over') exec sleep 100 ;;
+            esac
+            exec "$HOME/recorded/docker" "$@"
+
+            SH);
     }
 
     /**

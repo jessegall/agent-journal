@@ -16,7 +16,7 @@ spec:
   template:
     metadata: {labels: {journal-role: provision}}
     spec:
-      {{- include "journal.pod" . | nindent 6 }}
+      {{- include "journal.job" . | nindent 6 }}
       securityContext:
         {{- with .Values.appArmor }}
         appArmorProfile: {type: {{ . }}}

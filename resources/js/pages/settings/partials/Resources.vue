@@ -36,6 +36,7 @@ type Choices = {
     commands: number | null;
     shortCommands: number | null;
     waitsForMemory: boolean;
+    waitsForProcessor: boolean;
 };
 
 // ----------[ Setup ]----------
@@ -133,6 +134,7 @@ function storedChoices(): Choices {
         commands: commands.chosen,
         shortCommands: shortCommands.chosen,
         waitsForMemory: props.resources.waitsForMemory,
+        waitsForProcessor: props.resources.waitsForProcessor,
     };
 }
 
@@ -276,6 +278,11 @@ function writeMemory(value: number): string {
                                 {{ translate("core.frontend.pages.settings.resources.wait_for_memory_off") }}
                             </p>
                         </template>
+                        <SwitchLine
+                            v-model="form.waitsForProcessor"
+                            :label="translate('core.frontend.pages.settings.resources.wait_for_processor')"
+                            :disabled="form.processing"
+                        />
                     </div>
                 </div>
             </section>

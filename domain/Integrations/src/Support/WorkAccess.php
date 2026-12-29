@@ -12,10 +12,12 @@ use Domain\Integrations\Dto\KeyPermit;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Models\RepositoryImport;
 use Domain\Integrations\Models\RepositoryPublication;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Gets the permit for work from the access of whoever started it, as that is at the moment.
  */
+#[Scoped]
 final readonly class WorkAccess
 {
     public function __construct(

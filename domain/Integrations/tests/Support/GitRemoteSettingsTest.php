@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Domain\Integrations\Tests\Support;
 
 use App\Engine\Docker\Dto\ContainerStart;
+use App\Engine\Git\RepositoryAddress;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Integrations\Dto\ContainerCaller;
-use Domain\Integrations\Dto\RepositoryAddress;
 use Domain\Integrations\Support\FetchKeyKeeper;
 use Domain\Integrations\Support\GitRemoteSettings;
 use Domain\Integrations\Support\ServiceSwitchReader;
@@ -20,6 +20,8 @@ use Domain\Projects\Jobs\PrepareProjectRepository;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Contracts\Bus\Dispatcher;
+use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 use Override;
@@ -32,6 +34,7 @@ final class GitRemoteSettingsTest extends EngineTestCase
 {
     use PlaysGitServer;
     use SeedsAccounts;
+    use SeedsIntegrations;
     use SeedsStorage;
 
     private const string LOGIN = 'http.http://journal:54700/.extraHeader';
@@ -104,6 +107,55 @@ final class GitRemoteSettingsTest extends EngineTestCase
         $this->assertSame([], $this->settings()->accountNamesFor(self::SITE, $this->newActor()->actorId()));
     }
 
+    public function test_a_user_reads_a_repository_on_github_with_their_own_account(): void
+    {
+        $this->fakeGithub();
+
+        $user = $this->actor();
+
+        $this->connectedAccount($user);
+        $this->connectedAccount($this->newActor());
+
+        $remote = 'https://github.com/octo-test/hello';
+        $settings = $this->settings()->settingsForRemote($remote, $user->actorId());
+        $caller = $this->callerOf($settings);
+
+        $this->assertSame('https://github.com/', $settings[self::GITHUB_RELAY]);
+        $this->assertSame($user->actorId(), $caller->actorId);
+        $this->assertCount(1, $this->settings()->accountNamesFor($remote, $user->actorId()));
+
+        Http::fake(['github.com/octo-test/hello.git/*' => Http::response('refs')]);
+        $this->withExceptionHandling();
+
+        $login = Str::after($settings[self::LOGIN], 'Authorization: ');
+
+        $this->get('/git/github/octo-test/hello.git/info/refs?service=git-upload-pack', ['Authorization' => $login])
+            ->assertOk();
+
+        Http::assertSent(fn (Request $sent): bool => str_starts_with($sent->url(), 'https://github.com/')
+            && str_contains($this->loginIn($sent), self::FAKE_TOKEN));
+    }
+
+    public function test_a_user_with_two_accounts_on_github_is_read_with_either(): void
+    {
+        $this->fakeGithub();
+        $this->fakeGithubRepositories();
+
+        $user = $this->actor();
+
+        $this->connectedAccount($user);
+        $this->namedAccount($user, 'Second', 'second-token-for-tests');
+
+        $names = $this->settings()->accountNamesFor('https://github.com/octo-test/hello', $user->actorId());
+
+        $this->assertCount(2, $names);
+        $this->assertContains('Second', $names);
+
+        $other = $this->newActor()->actorId();
+
+        $this->assertSame([], $this->settings()->accountNamesFor('https://github.com/octo-test/hello', $other));
+    }
+
     #[TestWith([ServiceSwitchReader::GITHUB, 'https://github.com/octo-test/hello'])]
     #[TestWith([ServiceSwitchReader::GIT_SERVER, self::SITE])]
     public function test_git_gets_no_key_for_a_service_that_is_off(string $switch, string $remote): void
@@ -124,7 +176,6 @@ final class GitRemoteSettingsTest extends EngineTestCase
     }
 
     #[TestWith(['https://git.example.com/Team/sub/Site.git'])]
-    #[TestWith(['https://github.com/octo-test/hello.git'])]
     #[TestWith(['https://gitlab.com/group/site.git'])]
     #[TestWith(['no address'])]
     public function test_a_remote_elsewhere_gets_no_settings_and_no_other_address(string $remote): void
@@ -197,6 +248,14 @@ final class GitRemoteSettingsTest extends EngineTestCase
     private function settings(): GitRemoteSettings
     {
         return $this->app->make(GitRemoteSettings::class);
+    }
+
+    /**
+     * The name and key a request signs in with.
+     */
+    private function loginIn(Request $request): string
+    {
+        return (string) base64_decode(Str::after($request->header('Authorization')[0] ?? '', 'Basic '), strict: true);
     }
 
     /**

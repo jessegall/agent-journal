@@ -25,11 +25,13 @@ use App\Http\Support\RouteClass;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Route;
 use Illuminate\Routing\Router;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Whether a viewer may take an action a page offers. The policies of the dialog, the command or the controller it reaches
  * decide. The guards of a command are not asked here, so a page leaves out by itself what only a guard refuses.
  */
+#[Scoped]
 final readonly class PageActionAccess
 {
     public function __construct(

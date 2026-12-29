@@ -19,7 +19,7 @@ final class RequestUninstallTest extends EngineTestCase
 
         $this->dispatch(new RequestUninstallCommand(false));
 
-        $this->assertSame("no\n", file_get_contents("{$folder}/uninstall"));
+        $this->assertSame("no\n", file_get_contents("{$folder}/requests/uninstall"));
     }
 
     public function test_docker_goes_too_when_asked_while_it_holds_nothing_but_the_journal(): void
@@ -28,7 +28,7 @@ final class RequestUninstallTest extends EngineTestCase
 
         $this->dispatch(new RequestUninstallCommand(true));
 
-        $this->assertSame("yes\n", file_get_contents("{$folder}/uninstall"));
+        $this->assertSame("yes\n", file_get_contents("{$folder}/requests/uninstall"));
     }
 
     public function test_docker_stays_when_it_holds_more_than_the_journal_even_when_asked(): void
@@ -37,7 +37,7 @@ final class RequestUninstallTest extends EngineTestCase
 
         $this->dispatch(new RequestUninstallCommand(true));
 
-        $this->assertSame("no\n", file_get_contents("{$folder}/uninstall"));
+        $this->assertSame("no\n", file_get_contents("{$folder}/requests/uninstall"));
     }
 
     public function test_an_uninstall_is_refused_while_an_update_waits_to_run(): void
@@ -51,7 +51,7 @@ final class RequestUninstallTest extends EngineTestCase
         try {
             $this->dispatch(new RequestUninstallCommand(false));
         } finally {
-            $this->assertFileDoesNotExist("{$folder}/uninstall");
+            $this->assertFileDoesNotExist("{$folder}/requests/uninstall");
         }
     }
 
@@ -65,8 +65,8 @@ final class RequestUninstallTest extends EngineTestCase
 
         config(['journal.updates.folder' => $folder]);
 
-        mkdir($folder, 0777, true);
-        file_put_contents("{$folder}/docker-alone", "{$dockerAlone}\n");
+        mkdir("{$folder}/reports", 0777, true);
+        file_put_contents("{$folder}/reports/docker-alone", "{$dockerAlone}\n");
 
         return $folder;
     }

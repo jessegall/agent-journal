@@ -75,6 +75,6 @@ final readonly class SkillDetailsResolver implements PageResolver, PlacedResolve
             return __('core.editor.journal');
         }
 
-        return $this->names->nameOf($skill->actor_id);
+        return $this->names->nameOrGone($skill->actor_id);
     }
 }

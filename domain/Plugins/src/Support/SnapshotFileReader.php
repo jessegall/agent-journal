@@ -16,11 +16,13 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Domain\Plugins\Models\PluginCheckRun;
 use Illuminate\Contracts\Cache\Repository;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Reads a file as a check read it, from the snapshot its run kept in the private volume, which only a container reaches.
  * A file that was read stays in the cache for a while, so going through its findings starts no container again.
  */
+#[Scoped]
 final readonly class SnapshotFileReader
 {
     private const string IMAGE = 'journal-plugin-file';

@@ -8,7 +8,7 @@ import Textarea from "@components/form/Textarea.vue";
 import { hasCommandKey } from "@shared/hasCommandKey";
 
 /**
- * Typed input: its label above, an Input, a Textarea or the slot's control, and the hint and error below. A code field
+ * Typed input: its label above with an aside at its end, an Input, a Textarea or the slot's control, and the hint and error below. A code field
  * is never filled in by the browser, a secret field hides what is typed, a bar stands in an awaited one until its words
  * come, and Enter (with Command or Control in a textarea) emits submit. A parent holding it by ref can focus() its input.
  */
@@ -137,9 +137,12 @@ defineExpose({
         :class="inline ? 'flex items-center gap-3' : 'flex flex-col'"
         :style="width ? { width: `${width}px` } : undefined"
     >
-        <FieldLabel :for="inputId" :class="labelLook" data-field-label>
-            {{ label }}
-        </FieldLabel>
+        <div class="flex items-center gap-2">
+            <FieldLabel :for="inputId" :class="labelLook" class="min-w-0 flex-1" data-field-label>
+                {{ label }}
+            </FieldLabel>
+            <slot name="aside" />
+        </div>
         <slot :id="inputId" :described-by="describedBy" :invalid="invalid">
             <div class="relative flex">
                 <template v-if="multiline">

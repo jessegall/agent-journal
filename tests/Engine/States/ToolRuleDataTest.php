@@ -45,7 +45,7 @@ final class ToolRuleDataTest extends EngineTestCase
             ToolRuleData::deny(ToolConditionData::ofJournalTools(['tasks_create']), 'Read the skill first.'),
             ToolRuleData::stop('The turn was stopped.'),
             ToolRuleData::text('message:1@2', 'A message waits.'),
-            ToolRuleData::leaveToStates(ToolConditionData::ofTypes(ToolType::Shell)),
+            ToolRuleData::folderPending('The working folder is still being made ready.'),
         ];
 
         foreach ($rules as $rule) {

@@ -16,11 +16,11 @@ use Domain\Projects\Commands\RecordProjectBundle\RecordProjectBundleCommand;
 use Domain\Terminals\Commands\ReportMachine\ReportMachineCommand;
 use Domain\Terminals\Data\MachineReadingData;
 use Domain\Terminals\Enums\MachineAgentState;
-use Domain\Terminals\Enums\MachineStatus;
-use Domain\Terminals\Models\Machine;
+use Domain\Machines\Enums\MachineStatus;
+use Domain\Machines\Models\Machine;
 use Domain\Terminals\Models\MachineAgent;
 use Domain\Terminals\Models\TerminalChat;
-use Domain\Terminals\Resources\MachineResource;
+use Domain\Machines\Resources\MachineResource;
 use Domain\Terminals\Tests\Concerns\OffersMachines;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
 use Tests\Support\Attributes\TestSubject;
@@ -64,7 +64,7 @@ final class ReportMachineTest extends EngineTestCase
 
         $queries = $this->queriesOn('driver_runs', fn () => $this->dispatch($this->poll($machine)));
 
-        $this->assertCount(2, $queries);
+        $this->assertCount(1, $queries);
     }
 
     public function test_a_second_worker_holds_both_workers_until_its_lease_expires(): void
@@ -157,7 +157,9 @@ final class ReportMachineTest extends EngineTestCase
     }
 
     /**
+     * @param  MachineResource  $machine
      * @param  list<string>  $started
+     * @return ReportMachineCommand
      */
     private function poll(MachineResource $machine, array $started = []): ReportMachineCommand
     {

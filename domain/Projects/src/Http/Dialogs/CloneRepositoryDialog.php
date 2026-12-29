@@ -7,6 +7,7 @@ namespace Domain\Projects\Http\Dialogs;
 use App\Authorization\Authorize;
 use App\Authorization\Policy;
 use App\Engine\Actors\CurrentActor;
+use App\Engine\Git\RemoteSettingsReader;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Http\Actions\ReaderActionAddress;
@@ -20,7 +21,6 @@ use Domain\Projects\Commands\CloneProjectRepository\CloneProjectRepositoryComman
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Support\RemoteRepositoryReader;
-use Domain\Projects\Support\RemoteSettingsReader;
 use Domain\Projects\Support\RepositoryHostReader;
 use Override;
 

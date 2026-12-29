@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Integrations\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Git\RepositoryAddress;
 use App\Enums\Icon;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Data\ReaderLineData;
@@ -26,7 +27,7 @@ final class IntegrationManifestData extends JournalData
     /**
      * The server GitHub keeps its repositories on, beside the one that answers requests.
      */
-    public const string GIT_HOST = 'github.com';
+    public const string GIT_HOST = RepositoryAddress::GITHUB_HOST;
 
     /**
      * @param  int  $version

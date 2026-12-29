@@ -22,12 +22,14 @@ use Domain\Core\Agents\Contracts\AgentSetup;
 use Domain\Core\Agents\Data\NewAgentData;
 use Domain\Core\Agents\Data\ResumeAgentData;
 use Domain\Core\Agents\Data\StartedConversationData;
+use App\Engine\Drivers\Dto\AgentChoice;
 use Domain\Core\Agents\Dto\ObservedInRun;
 use Domain\Core\Agents\Dto\OccurrenceChange;
 use Domain\Core\Agents\Dto\OnServer;
 use Domain\Core\Agents\Dto\StartedAgent;
 use Domain\Core\Agents\Exceptions\AgentRefused;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
+use Domain\Core\Agents\Tests\Support\UsesUpAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
 use Override;
@@ -38,6 +40,7 @@ use Tests\Support\EngineTestCase;
 final class StartAgentTest extends EngineTestCase
 {
     use RecordsNativeChildren;
+    use UsesUpAccounts;
 
     public function test_a_new_agent_shares_one_inbox_with_its_starter_and_no_program_runs_yet(): void
     {
@@ -65,6 +68,56 @@ final class StartAgentTest extends EngineTestCase
         $newest = $this->codexAccount('Second');
 
         $this->assertSame($newest, $this->startOnServer()->agent->accountId);
+    }
+
+    public function test_a_choice_goes_to_the_other_driver_while_the_preferred_one_has_no_usage_left(): void
+    {
+        $this->actor();
+        $codex = $this->codexAccount('Work');
+        $claude = $this->heldAccount(new ClaudeAccountProvider(), 'Home');
+
+        $this->assertSame($codex, $this->startWithOther()->agent->accountId);
+
+        $this->useUp($codex);
+
+        $went = $this->startWithOther()->agent;
+
+        $this->assertSame([$claude, 'sonnet'], [$went->accountId, $went->model->key()]);
+
+        $this->useUp($codex, -1);
+
+        $this->assertSame($codex, $this->startWithOther()->agent->accountId);
+    }
+
+    public function test_a_preferred_driver_nobody_connected_leaves_the_other_one(): void
+    {
+        $this->actor();
+        $claude = $this->heldAccount(new ClaudeAccountProvider(), 'Home');
+
+        $this->assertSame($claude, $this->startWithOther()->agent->accountId);
+    }
+
+    public function test_with_no_usage_left_anywhere_it_waits_on_the_preferred_driver(): void
+    {
+        $this->actor();
+        $codex = $this->codexAccount('Work');
+        $claude = $this->heldAccount(new ClaudeAccountProvider(), 'Home');
+
+        $this->useUp($codex);
+        $this->useUp($claude);
+
+        $this->assertSame($codex, $this->startWithOther()->agent->accountId);
+    }
+
+    public function test_an_account_with_usage_left_goes_before_a_newer_one_without(): void
+    {
+        $this->actor();
+        $older = $this->codexAccount('First');
+        $newer = $this->codexAccount('Second');
+
+        $this->useUp($newer);
+
+        $this->assertSame($older, $this->startWithOther()->agent->accountId);
     }
 
     public function test_a_provider_nobody_connected_is_refused(): void
@@ -175,10 +228,10 @@ final class StartAgentTest extends EngineTestCase
             }
         };
         $data = $this->newAgent(new Some($this->codexAccount('Work')));
-        $started = $this->dispatch(new StartAgentCommand(new OnServer(), $data, new Some($setup)));
+        $started = $this->dispatch(new StartAgentCommand(new OnServer(), $data, setup: new Some($setup)));
         $goesOn = ResumeAgentData::new($started->agent->id, $started->conversation()->inbox->id);
 
-        $this->assertThrows(static fn () => new StartAgentCommand(new OnServer(), $goesOn, new Some($setup)), AgentRefused::class);
+        $this->assertThrows(static fn () => new StartAgentCommand(new OnServer(), $goesOn, setup: new Some($setup)), AgentRefused::class);
         $this->assertSame([$started->agent->actorId], $setup->givenTo);
     }
 
@@ -232,6 +285,14 @@ final class StartAgentTest extends EngineTestCase
      * @param  Option<string>  $accountId
      * @return StartedAgent
      */
+    private function startWithOther(): StartedAgent
+    {
+        $data = NewAgentData::new('codex', 'gpt-6-luna', 'low', 'Ada');
+        $other = new AgentChoice(new ClaudeAccountProvider(), 'sonnet', 'medium');
+
+        return $this->dispatch(new StartAgentCommand(new OnServer(), $data, otherwise: [$other]));
+    }
+
     private function startOnServer(Option $accountId = new None()): StartedAgent
     {
         return $this->dispatch(new StartAgentCommand(new OnServer(), $this->newAgent($accountId)));

@@ -8,11 +8,13 @@ use App\Engine\Docker\Dto\VolumeReservation;
 use App\Engine\Projects;
 use App\Engine\Projects\Resources\ScratchVolumeResource;
 use Illuminate\Container\Attributes\Bind;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Gives the lasting volumes behind an actor's scratch folder and temporary folder, making each in the agents' Docker the
  * first time.
  */
+#[Scoped]
 #[Bind(Projects\ScratchVolumeResolver::class)]
 interface ScratchVolumeResolver
 {

@@ -19,10 +19,12 @@ use App\Engine\Shell\Enums\ShellSegmentSignal;
 use App\Engine\Shell\Exceptions\ProcessRefused;
 use App\Engine\Shell\Models\Process;
 use Override;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Reads and changes the processes that do work of the journal itself.
  */
+#[Scoped]
 final readonly class JournalProcessSupervisor implements Contracts\JournalProcessSupervisor
 {
     public function __construct(

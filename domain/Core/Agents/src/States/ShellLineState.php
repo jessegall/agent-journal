@@ -7,7 +7,6 @@ namespace Domain\Core\Agents\States;
 use App\Engine\Actors\Models\Actor;
 use App\Engine\Drivers\Contracts\ToolIndex;
 use App\Engine\Drivers\Enums\HookDecision;
-use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\ShellCall;
 use App\Engine\Options\None;
@@ -35,6 +34,7 @@ use App\Engine\States\StartWithHook;
 use App\Engine\States\StateResponse;
 use App\Mcp\Attributes\RunsShellCommand;
 use Domain\Core\Agents\Contracts\OutsideReachEvent;
+use Domain\Core\Agents\ShellLines\EnvironmentGuard;
 use Domain\Core\Agents\ShellLines\FolderGuard;
 use Domain\Core\Agents\ShellLines\ProcessGuard;
 use Domain\Core\Agents\ShellLines\SecretGuard;
@@ -69,6 +69,7 @@ final class ShellLineState extends ActorState implements ToolRuleSource
         private readonly ProcessGuard $processGuard,
         private readonly FolderGuard $folderGuard,
         private readonly SecretGuard $secretGuard,
+        private readonly EnvironmentGuard $environmentGuard,
         private readonly ShellLineRewriter $rewriter,
         private readonly UnknownCommandReader $unknownCommands,
         private readonly HookTimer $timer,
@@ -89,8 +90,10 @@ final class ShellLineState extends ActorState implements ToolRuleSource
         $line = $this->lineRuleOf($endsPrograms);
         $rules = [...$this->folderRules($starters), $line];
 
-        if ($starters !== [] && $endsPrograms->isDefined()) {
-            $rules[] = ToolRuleData::processLine($starters, new LineRefusalsData(endsPrograms: $endsPrograms));
+        if ($starters !== []) {
+            $refusals = new LineRefusalsData(endsPrograms: $endsPrograms, readsEnvironment: self::environmentRefusal());
+
+            $rules[] = ToolRuleData::processLine($starters, $refusals);
         }
 
         return $rules;
@@ -186,7 +189,20 @@ final class ShellLineState extends ActorState implements ToolRuleSource
         $waits = new Some(__('agents.prompts.no_waiting'));
         $belongsInProcess = new Some(__('agents.prompts.start_as_process'));
 
-        return ToolRuleData::shellLine(new LineRefusalsData($waits, $belongsInProcess, $endsPrograms));
+        $readsEnvironment = self::environmentRefusal();
+        $refusals = new LineRefusalsData($waits, $belongsInProcess, $endsPrograms, $readsEnvironment);
+
+        return ToolRuleData::shellLine($refusals);
+    }
+
+    /**
+     * What an agent reads for a line that prints the environment of a program.
+     *
+     * @return Option<string>
+     */
+    private static function environmentRefusal(): Option
+    {
+        return new Some(__('agents.prompts.prints_environment'));
     }
 
     /**
@@ -210,11 +226,8 @@ final class ShellLineState extends ActorState implements ToolRuleSource
 
         $stays = $reach
             ->map(ToolRuleData::staysInFolder(?, $refusal))
-            ->getOrCall(static fn (): ToolRuleData => ToolRuleData::leaveToStates(
-                ToolConditionData::ofTypes(ToolType::Shell, ToolType::Read, ToolType::Write),
-            ));
+            ->getOrCall(static fn (): ToolRuleData => ToolRuleData::folderPending(__('agents.prompts.folder_pending')));
 
-        // Without a folder no process is refused either, so those need no rule then.
         if ($starters === []) {
             return [$stays];
         }
@@ -287,8 +300,8 @@ final class ShellLineState extends ActorState implements ToolRuleSource
     }
 
     /**
-     * Why a command may not run, in the shell or as a process: it ends programs by their name, it leaves the folder of
-     * a child agent, or it holds a secret that cannot be filled in; none when it may run.
+     * Why a command may not run, in the shell or as a process: it prints an environment, it ends programs by their
+     * name, it leaves the folder of a child agent, or it holds a secret that cannot be filled in; none when it may run.
      *
      * @param  HookCall  $call
      * @param  ShellLine  $line
@@ -296,6 +309,12 @@ final class ShellLineState extends ActorState implements ToolRuleSource
      */
     private function commandRefusalOf(HookCall $call, ShellLine $line): Option
     {
+        $printsEnvironment = $this->environmentGuard->refusalOf($line);
+
+        if ($printsEnvironment->isDefined()) {
+            return $printsEnvironment;
+        }
+
         $endsProcesses = $this->processGuard->refusalOf($this->actorId, $line);
 
         if ($endsProcesses->isDefined()) {

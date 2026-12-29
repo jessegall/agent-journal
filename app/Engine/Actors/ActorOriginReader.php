@@ -7,10 +7,12 @@ namespace App\Engine\Actors;
 use App\Engine\Actors\Contracts\ActorOriginSource;
 use App\Engine\Domains\Contracts\Journal;
 use Override;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Reads which actors come from another journal, from every source the enabled domains offer.
  */
+#[Scoped]
 final readonly class ActorOriginReader implements Contracts\ActorOriginReader
 {
     public function __construct(private Journal $journal) {}

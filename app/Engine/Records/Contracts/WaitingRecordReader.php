@@ -9,10 +9,12 @@ use App\Engine\Records\Dto\WaitingRecord;
 use App\Engine\Records\RecordReference;
 use App\Engine\Records\WaitingRecordFilters;
 use Illuminate\Container\Attributes\Bind;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Reads what waits until a user answers it, from every domain that has such records, whether a chat shows them or not.
  */
+#[Scoped]
 #[Bind(Records\WaitingRecordReader::class)]
 interface WaitingRecordReader
 {

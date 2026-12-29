@@ -11,10 +11,12 @@ use App\Http\Data\CreationOptionData;
 use Domain\Projects\Contracts;
 use Domain\Projects\Models\Project;
 use Override;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Finds a project by what names it, and gives those that can be chosen.
  */
+#[Scoped]
 final readonly class ProjectFinder implements Contracts\ProjectFinder
 {
     /**

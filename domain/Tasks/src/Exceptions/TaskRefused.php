@@ -34,6 +34,14 @@ final class TaskRefused extends DomainRefusal
     }
 
     /**
+     * The refusal for giving a priority to a task whose priority another domain decides, with the line that says so.
+     */
+    public static function priorityDecided(string $line): self
+    {
+        return new self('task.priority_decided', $line);
+    }
+
+    /**
      * The refusal for changing a task another actor has.
      */
     public static function heldByAnother(string $label, string $holder): self
@@ -176,5 +184,61 @@ final class TaskRefused extends DomainRefusal
     public static function strangeActor(): self
     {
         return new self('task.strange_actor', __('tasks.refused.strange_actor'));
+    }
+
+    /**
+     * The task cannot be blocked this way.
+     */
+    public static function tooManyWaits(int $limit): self
+    {
+        return new self('task.too_many_waits', __('tasks.refused.too_many_waits', ['limit' => $limit]));
+    }
+
+    /**
+     * The task cannot be blocked this way.
+     */
+    public static function unknownWait(string $text): self
+    {
+        return new self('task.unknown_wait', __('tasks.refused.unknown_wait', ['wait' => $text]));
+    }
+
+    /**
+     * The task cannot be blocked this way.
+     */
+    public static function alreadyOver(string $line): self
+    {
+        return new self('task.already_over', __('tasks.refused.already_over', ['line' => $line]));
+    }
+
+    /**
+     * The task cannot be blocked this way.
+     */
+    public static function circle(int $number): self
+    {
+        return new self('task.wait_circle', __('tasks.refused.wait_circle', ['number' => $number]));
+    }
+
+    /**
+     * Refuses a check command of an agent.
+     */
+    public static function checkOfUsersOnly(): self
+    {
+        return new self('task.check_of_users_only', __('tasks.refused.check_of_users_only'));
+    }
+
+    /**
+     * The task cannot be blocked this way.
+     */
+    public static function noCheckFolder(): self
+    {
+        return new self('task.no_check_folder', __('tasks.refused.no_check_folder'));
+    }
+
+    /**
+     * The task cannot be blocked this way.
+     */
+    public static function needsReason(int $number): self
+    {
+        return new self('task.needs_reason', __('tasks.refused.needs_reason', ['number' => $number]));
     }
 }

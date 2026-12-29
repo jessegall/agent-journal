@@ -31,7 +31,7 @@ use Override;
 /**
  * Turns a command into the arguments of its handler, as the last middleware of the bus. It loads every root
  * the command targets, finds every child through its root, makes the command's actor and every actor target, and binds
- * them, the Data and the command to the parameters of handle().
+ * them, the Data, what was staged and the command to the parameters of handle().
  */
 final readonly class ResolveBindingsMiddleware implements Contracts\CommandMiddleware
 {
@@ -173,6 +173,12 @@ final readonly class ResolveBindingsMiddleware implements Contracts\CommandMiddl
 
             if ($value instanceof $class) {
                 return $value;
+            }
+        }
+
+        foreach ($call->staged as $staged) {
+            if ($staged instanceof $class) {
+                return $staged;
             }
         }
 

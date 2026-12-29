@@ -12,6 +12,7 @@
 !database
 !docs/extension-development
 !domain
+!extensions
 !lang
 !package.json
 !package-lock.json

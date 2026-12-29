@@ -109,7 +109,7 @@ final class BulkMessageReaderTest extends EngineTestCase
             ->etc());
     }
 
-    public function test_an_answer_stands_in_a_box_of_its_own_that_names_the_message(): void
+    public function test_an_answer_stands_in_a_card_of_its_own_that_names_the_message(): void
     {
         [$other] = $this->others;
 
@@ -120,16 +120,16 @@ final class BulkMessageReaderTest extends EngineTestCase
 
         [$ofChild, $ofOther] = $card['receivers'];
 
-        $this->answerAs($other, $box['box']['inboxId'], 'Merged.', $ofOther['messageId']);
+        $this->answerAs($other, self::inboxIdIn($box), 'Merged.', $ofOther['messageId']);
         $this->answerAs($this->child, $this->childInboxId, 'Merged too.', $ofChild['messageId']);
 
         [$before, $same, $fromOther, $fromChild] = $this->entriesInChat();
 
-        $this->assertSame(['Alone for you.', 1], [$before['text'], $before['box']['count']]);
+        $this->assertSame(['talk', 'Alone for you.'], [$before['type'], $before['text']]);
         $this->assertSame([$card['id'], 2], [$same['id'], count($same['receivers'])]);
-        $this->assertSame(['agent-message', 'Merged.'], [$fromOther['type'], $fromOther['text']]);
-        $this->assertSame($ofOther['messageId'], $fromOther['box']['previous']['id']);
-        $this->assertSame(['work-message', 'Merged too.'], [$fromChild['type'], $fromChild['text']]);
+        $this->assertSame(['talk', 'Merged.'], [$fromOther['type'], $fromOther['text']]);
+        $this->assertSame($ofOther['messageId'], $fromOther['answered']['id']);
+        $this->assertSame(['talk', 'Merged too.'], [$fromChild['type'], $fromChild['text']]);
         $this->assertSame($ofChild['messageId'], $fromChild['answered']['id']);
     }
 
@@ -137,7 +137,7 @@ final class BulkMessageReaderTest extends EngineTestCase
     {
         $this->sendToAll([$this->others[0]]);
 
-        $this->assertSame(['agent-message'], array_column($this->entriesInChat(), 'type'));
+        $this->assertSame(['talk'], array_column($this->entriesInChat(), 'type'));
 
         $this->sendToAll($this->others, 'For both.');
 
@@ -158,7 +158,7 @@ final class BulkMessageReaderTest extends EngineTestCase
     }
 
     /**
-     * The inbox the address of the receiver opens.
+     * The inbox the address of the card or receiver opens.
      *
      * @param  array{href: string}  $receiver
      * @return string

@@ -8,15 +8,18 @@ use App\Drivers\Claude\ClaudeAccountProvider;
 use App\Drivers\Codex\CodexAccountProvider;
 use App\Engine\Drivers\Accounts\Commands\FinishAccountLogin\FinishAccountLoginCommand;
 use App\Engine\Drivers\Accounts\Commands\StartAccountLogin\StartAccountLoginCommand;
+use App\Engine\Drivers\Accounts\Contracts\LoginFileWriter;
 use App\Engine\Drivers\Accounts\Data\StartAccountLoginData;
 use App\Engine\Drivers\Accounts\Enums\AccountLoginStatus;
 use App\Engine\Drivers\Accounts\Exceptions\AccountRefused;
+use App\Engine\Drivers\Accounts\Jobs\PublishAccountLogin;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Accounts\Models\AccountLogin;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use Illuminate\Support\Facades\Queue;
+use RuntimeException;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
@@ -82,6 +85,8 @@ final class FinishAccountLoginTest extends EngineTestCase
         $this->dispatch(new FinishAccountLoginCommand($first->id, true, new None(), new Some(self::EMAIL)));
         $this->dispatch(new FinishAccountLoginCommand($second->id, true, new None(), new Some(self::EMAIL)));
 
+        Queue::pushed(PublishAccountLogin::class)->sole()->handle($this->app->make(LoginFileWriter::class));
+
         $second->refresh();
 
         $this->assertSame(AccountLoginStatus::Failed, $second->status);
@@ -92,6 +97,65 @@ final class FinishAccountLoginTest extends EngineTestCase
 
         $this->assertSame('new', $actual);
         $this->assertDirectoryDoesNotExist("{$root}/{$second->id}");
+    }
+
+    public function test_a_renewal_that_is_not_saved_keeps_the_login_the_account_had(): void
+    {
+        $root = storage_path('framework/testing/accounts-'.uniqid());
+
+        config(['journal.accounts.root' => $root]);
+
+        $first = $this->startedLogin(new CodexAccountProvider());
+        $second = $this->startedLogin(new CodexAccountProvider());
+
+        $this->writeLogin("{$root}/{$first->id}", 'old');
+        $this->writeLogin("{$root}/{$second->id}", 'new');
+        $this->dispatch(new FinishAccountLoginCommand($first->id, true, new None(), new Some(self::EMAIL)));
+
+        AccountLogin::updating(static function (): void {
+            throw new RuntimeException('Refused.');
+        });
+
+        $renewal = new FinishAccountLoginCommand($second->id, true, new None(), new Some(self::EMAIL));
+
+        $this->assertThrows(fn () => $this->dispatch($renewal), RuntimeException::class);
+        Queue::assertNotPushed(PublishAccountLogin::class);
+        $this->assertSame('old', file_get_contents("{$root}/{$first->id}/auth.json"));
+        $this->assertFileExists("{$root}/{$second->id}/auth.json");
+    }
+
+    public function test_a_late_or_repeated_publication_does_not_replace_a_newer_login(): void
+    {
+        $root = storage_path('framework/testing/accounts-'.uniqid());
+
+        config(['journal.accounts.root' => $root]);
+
+        $account = $this->startedLogin(new CodexAccountProvider());
+        $earlier = $this->startedLogin(new CodexAccountProvider());
+        $later = $this->startedLogin(new CodexAccountProvider());
+
+        $this->writeLogin("{$root}/{$account->id}", 'old');
+        $this->dispatch(new FinishAccountLoginCommand($account->id, true, new None(), new Some(self::EMAIL)));
+        $this->writeLogin("{$root}/{$later->id}", 'newest');
+
+        $logins = $this->app->make(LoginFileWriter::class);
+
+        new PublishAccountLogin($account->id, $later->id)->handle($logins);
+        new PublishAccountLogin($account->id, $later->id)->handle($logins);
+        $this->writeLogin("{$root}/{$earlier->id}", 'older');
+        new PublishAccountLogin($account->id, $earlier->id)->handle($logins);
+
+        $this->assertSame('newest', file_get_contents("{$root}/{$account->id}/auth.json"));
+        $this->assertDirectoryDoesNotExist("{$root}/{$earlier->id}");
+    }
+
+    /**
+     * Writes a login file as a sign-in leaves it.
+     */
+    private function writeLogin(string $folder, string $login): void
+    {
+        mkdir($folder, 0777, true);
+        file_put_contents("{$folder}/auth.json", $login);
     }
 
     /**

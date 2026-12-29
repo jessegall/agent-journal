@@ -11,11 +11,13 @@ use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Resources\DriverRunResource;
 use Illuminate\Log\Context\Repository;
 use Override;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Keeps the run behind the current request in Laravel's context, hidden from the logs, so a job the request queues carries
  * it too.
  */
+#[Scoped]
 final readonly class CurrentRun implements Contracts\CurrentRun
 {
     private const string SUBJECT = 'acting_run_subject';

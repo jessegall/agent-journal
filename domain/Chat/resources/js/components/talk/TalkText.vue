@@ -3,7 +3,7 @@ import FoldableText from "@components/text/FoldableText.vue";
 import RichText from "@components/text/RichText.vue";
 import TextBlocks from "@components/reader/TextBlocks.vue";
 import { translate } from "@shared/translate";
-import type { WorkMessageEntryData } from "@generated/types/chat";
+import type { TalkEntryData } from "@generated/types/chat";
 
 /**
  * What agents wrote each other, folded to its first lines, with a button that opens all of it in the card itself.
@@ -12,7 +12,7 @@ import type { WorkMessageEntryData } from "@generated/types/chat";
 // ----------[ Setup ]----------
 
 defineProps<{
-    entry: Pick<WorkMessageEntryData, "html" | "textBlocks">;
+    entry: Pick<TalkEntryData, "html" | "textBlocks">;
     shownLines?: number;
 }>();
 </script>
@@ -22,8 +22,8 @@ defineProps<{
         :text="entry.html"
         look="compact"
         :shown-lines="shownLines"
-        :content-attributes="{ 'data-started-agent-text': '' }"
-        :button-attributes="{ 'data-started-agent-more': '' }"
+        :content-attributes="{ 'data-talk-text': '' }"
+        :button-attributes="{ 'data-talk-more': '' }"
     >
         <template v-if="entry.textBlocks.length > 0"><TextBlocks :blocks="entry.textBlocks" /></template>
         <template v-else><RichText :html="entry.html" /></template>

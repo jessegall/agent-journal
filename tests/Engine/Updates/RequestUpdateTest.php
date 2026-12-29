@@ -22,7 +22,7 @@ final class RequestUpdateTest extends EngineTestCase
 
         $this->dispatch(new RequestUpdateCommand());
 
-        $this->assertFileExists("{$folder}/request");
+        $this->assertFileExists("{$folder}/requests/request");
         $this->assertRaisedTimes(UpdateChanged::class, 1);
     }
 }

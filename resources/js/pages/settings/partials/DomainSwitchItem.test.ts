@@ -30,6 +30,7 @@ const { default: DomainSwitchItem } = await import("./DomainSwitchItem.vue");
 const domainSwitch: DomainSwitchData = {
     label: "Reminders",
     line: "The reminders stop.",
+    stoppingLines: ["2 agents work for your teams, and your sign-off rules stop"],
     isCore: false,
     isOn: true,
     alwaysOnLabel: "Always on",
@@ -93,6 +94,15 @@ describe("DomainSwitchItem", () => {
         await flushPromises();
 
         expect(dialogOpen()).toBe(false);
+    });
+
+    it("says what stops for good above the button that switches off", async () => {
+        mount(Page, { attachTo: document.body });
+        await askToSwitchOff();
+
+        expect(document.querySelector("[data-domain-stopping]")?.textContent).toContain(
+            "2 agents work for your teams, and your sign-off rules stop",
+        );
     });
 
     it("does nothing when Cancel is pressed while the switch-off is sent", async () => {

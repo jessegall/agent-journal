@@ -12,10 +12,12 @@ use App\Engine\Publishing\Contracts\ShippedFileSource;
 use App\Engine\Publishing\Contracts\YieldingFileSource;
 use App\Engine\Publishing\Dto\PublicationRequest;
 use App\Engine\Publishing\Exceptions\PublicationRefused;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Collects the files every source gives an agent, the engine's own and those of enabled domains, each destination once.
  */
+#[Scoped]
 final readonly class AgentFileGatherer
 {
     public function __construct(private Journal $journal) {}

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Support\GithubApi;
 
-use Domain\Integrations\Dto\RepositoryAddress;
+use App\Engine\Git\RepositoryAddress;
 use Domain\Integrations\Models\ChatRepository;
 use Domain\Integrations\Models\RepositoryGrant;
 use Domain\Integrations\Support\GithubApi\ListedGraphqlRelay;

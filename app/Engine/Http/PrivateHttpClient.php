@@ -8,10 +8,12 @@ use GuzzleHttp\Handler\CurlHandler;
 use Illuminate\Http\Client\Factory;
 use Illuminate\Http\Client\PendingRequest;
 use Override;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Laravel's HTTP client with redirects turned off, so a credential never follows one to another address.
  */
+#[Scoped]
 final readonly class PrivateHttpClient implements Contracts\PrivateHttpClient
 {
     /**

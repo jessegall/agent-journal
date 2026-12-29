@@ -16,10 +16,12 @@ use App\Engine\States\OnDelivery;
 use App\Engine\States\ShellLineRewrite;
 use Domain\Core\Agents\Support\WalkedAgentReader;
 use Generator;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Rewrites a shell line so its commands run inside the wrapper, which reports each segment's start and stop.
  */
+#[Scoped]
 final readonly class ShellLineRewriter
 {
     public function __construct(

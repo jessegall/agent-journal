@@ -10,10 +10,12 @@ use Domain\Integrations\Data\SavedSignInData;
 use Domain\Integrations\Exceptions\ActionRefused;
 use Domain\Integrations\Exceptions\ServiceDraftRefused;
 use SensitiveParameter;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Puts the saved keys a sign-in points at in their place.
  */
+#[Scoped]
 final readonly class LinkedKeyReader
 {
     public function __construct(private SavedKeyReader $savedKeys) {}

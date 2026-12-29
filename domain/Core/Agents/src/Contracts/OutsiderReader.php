@@ -6,10 +6,12 @@ namespace Domain\Core\Agents\Contracts;
 
 use Domain\Core\Agents\Support;
 use Illuminate\Container\Attributes\Bind;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Reads in which inboxes someone of another journal takes part, who reads every message there.
  */
+#[Scoped]
 #[Bind(Support\OutsiderReader::class)]
 interface OutsiderReader
 {

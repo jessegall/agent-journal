@@ -23,10 +23,12 @@ use Domain\Core\Agents\Http\Dialogs\AddAccountDialog;
 use Domain\Core\Agents\Resources\AgentStartResource;
 use Domain\Core\Agents\Resources\TurnDeliveryResource;
 use Domain\Core\Agents\TurnDeliveryFilters;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Reads the change of account, model or effort an agent has not run on yet.
  */
+#[Scoped]
 final readonly class PendingChangeReader
 {
     public function __construct(

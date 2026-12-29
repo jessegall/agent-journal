@@ -6,6 +6,7 @@ namespace Domain\Terminals\Tests\Runners;
 
 use App\Drivers\Codex\CodexAccountProvider;
 use App\Drivers\Codex\TerminalDriver;
+use App\Engine\Drivers\Dto\AgentChoice;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Models\DriverRun;
 use Domain\Core\Agents\AgentFilters;
@@ -59,9 +60,10 @@ final class TerminalStartDriverTest extends EngineTestCase
     public function test_a_new_agent_without_an_account_is_refused(): void
     {
         $first = $this->chatOf($this->startedChat()->id);
+        $choice = new AgentChoice(new CodexAccountProvider(), 'gpt-6-luna', 'low');
 
         $this->assertThrows(
-            fn () => $this->agents()->start($this->newTerminal($first), new CodexAccountProvider(), 'gpt-6-luna', 'low', 'Talk'),
+            fn () => $this->agents()->start($this->newTerminal($first), $choice, 'Talk'),
             ValidationException::class,
         );
 
@@ -105,9 +107,7 @@ final class TerminalStartDriverTest extends EngineTestCase
     {
         return $this->agents()->start(
             $place,
-            new CodexAccountProvider(),
-            'gpt-6-luna',
-            'low',
+            new AgentChoice(new CodexAccountProvider(), 'gpt-6-luna', 'low'),
             'Talk',
             new Some($accountId),
         );

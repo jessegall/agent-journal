@@ -376,10 +376,10 @@ final readonly class ProjectPlaceReader
     {
         $worktrees = $project->checkouts()->agentWorktrees()->notEnded()->inPartsById();
         $actorIds = $worktrees->pluck('actor_id', 'storage_id')->collect();
-        $names = $this->names->namesOf($actorIds->values()->all());
+        $names = $this->names->namesOrGone($actorIds->values()->all());
 
         return $actorIds
-            ->map(static fn (string $actorId): string => $names[$actorId] ?? $actorId)
+            ->map(static fn (string $actorId): string => $names[$actorId])
             ->all();
     }
 

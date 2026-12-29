@@ -45,6 +45,7 @@ final class ChatOwnerAccountReaderTest extends EngineTestCase
             : new None());
 
         $this->app->instance(UserChats::class, $chats);
+        $this->forgetSharedServices();
 
         $this->assertTrue($this->isUsable($elsewhere, $account));
     }

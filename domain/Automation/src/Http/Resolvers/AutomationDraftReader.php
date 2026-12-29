@@ -36,10 +36,12 @@ use Domain\Automation\Support\DraftDefinition;
 use Domain\Automation\Support\DraftGapFinder;
 use Domain\Automation\Support\ServiceRegistry;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Reads a draft as its page shows it to the viewer.
  */
+#[Scoped]
 final readonly class AutomationDraftReader
 {
     public function __construct(
@@ -99,7 +101,7 @@ final readonly class AutomationDraftReader
             'editorMark' => $this->editors->markOf($draft),
             'ask' => $this->askOf($draft, $viewer),
             'isWriting' => $left !== [] && $this->editors->isWriting($draft),
-            'recipient' => $this->actors->nameOf($draft->actor_id),
+            'recipient' => $this->actors->nameOrGone($draft->actor_id),
             'turnOn' => self::onlyComplete(self::turnOnActionOf($draft, $approvals !== []), $missing),
         ];
 

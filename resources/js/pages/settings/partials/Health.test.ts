@@ -115,7 +115,7 @@ describe("the health of the journal in the settings", () => {
 
         expect(items).toHaveLength(3);
         expect(items[0].get("[data-health-value]").text()).toBe("23.1 GB");
-        expect(items[0].text()).toContain("Journal 8.2 GB");
+        expect(items[0].text()).toContain("Journal's share: 8.2 GB");
         expect(items[0].get("[data-health-since]").text()).toContain("42 min");
         expect(items[2].get("[data-health-since]").text()).toBe("");
         expect(view.get("[data-health-solved-item]").text()).toContain("18 min");
@@ -200,7 +200,7 @@ describe("one measure in the panel", () => {
         await view.setProps({ healthMeasure: panel({ measure: quiet, ignoreHref: null, resumeHref: "/loud/1" }) });
 
         expect(view.get("[data-health-state]").text()).toContain("Ignored until");
-        expect(view.get("[data-health-quiet]").text()).toBe("Undo");
+        expect(view.get("[data-health-quiet]").text()).toBe("Stop ignoring");
     });
 
     it("names the alert it is part of as its cause", () => {
@@ -228,7 +228,7 @@ describe("one measure in the panel", () => {
         });
 
         expect(view.get("[data-health-state]").text()).toBe("OK");
-        expect(view.text()).toContain("Peak");
+        expect(view.text()).toContain("Top causes");
         expect(view.get("[data-health-further-cause]").text()).toContain("Search");
     });
 

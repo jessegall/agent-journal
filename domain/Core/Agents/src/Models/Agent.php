@@ -66,12 +66,14 @@ use Domain\Core\Agents\Enums\AgentStartType;
 use Domain\Core\Agents\Enums\MainAgentStatus;
 use Domain\Core\Agents\Events\AgentBranchChanged;
 use Domain\Core\Agents\Events\AgentChoiceTaken;
+use Domain\Core\Agents\Events\AgentCompactWindowTaken;
 use Domain\Core\Agents\Events\AgentCopyLagChanged;
 use Domain\Core\Agents\Events\AgentCopySizeChanged;
 use Domain\Core\Agents\Events\AgentCreated;
 use Domain\Core\Agents\Events\AgentDeleted;
 use Domain\Core\Agents\Events\AgentDismissed;
 use Domain\Core\Agents\Events\AgentEvent;
+use Domain\Core\Agents\Events\AgentInheritedSizeChanged;
 use Domain\Core\Agents\Events\AgentLinked;
 use Domain\Core\Agents\Events\AgentMoved;
 use Domain\Core\Agents\Events\AgentProcessesStopped;
@@ -125,6 +127,7 @@ use Override;
  * @property bool $is_kept
  * @property ClearableOption<int> $copy_bytes
  * @property ClearableOption<int> $used_compact_window
+ * @property bool $is_choice_by_hand
  * @property-read Account $account
  * @property-read \App\Engine\Actors\Models\Actor $actor
  * @property-read AgentAssignment|null $assignment
@@ -177,7 +180,9 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> withNativeKey(string $nativeKey)
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
  * @method static \App\Engine\Domains\ModelQuery<static> withWork()
+ * @method static \App\Engine\Domains\ModelQuery<static> withoutCompactWindow()
  * @method static \App\Engine\Domains\ModelQuery<static> withoutParent()
+ * @method static \App\Engine\Domains\ModelQuery<static> withoutWork()
  * @method static \App\Engine\Domains\ModelQuery<static> working()
  * @method static \App\Engine\Domains\ModelQuery<static> workingOn(list<string> $driverKeys)
  * @method static \App\Engine\Domains\ModelQuery<static> workingOrAmong(list<string> $waitingActorIds)
@@ -219,6 +224,7 @@ final class Agent extends RootModel implements
      */
     protected $attributes = [
         'compact_window' => 0,
+        'is_choice_by_hand' => false,
         'is_dismissed' => false,
         'is_kept' => false,
     ];
@@ -393,6 +399,10 @@ final class Agent extends RootModel implements
         $this->save();
 
         $this->raise(new AgentUpdated($this->id, $this->actor_id, $this->number, $this->name));
+
+        if ($this->wasChanged('compact_window')) {
+            $this->announceSizeBelow();
+        }
     }
 
     /**
@@ -437,7 +447,12 @@ final class Agent extends RootModel implements
 
         $this->save();
 
-        $this->raise(new AgentUpdated($this->id, $this->actor_id, $this->number, $this->name));
+        $this->raise(new AgentCompactWindowTaken($this->id, $this->actor_id, $this->number, $this->name));
+
+        // What a driver reports counts for the agents below only while nobody chose a size.
+        if ($this->wasChanged('compact_window') || $this->compact_window === 0) {
+            $this->announceSizeBelow();
+        }
     }
 
     /**
@@ -1120,6 +1135,18 @@ final class Agent extends RootModel implements
     // ----------[ Internals ]----------
 
     /**
+     * Raises the update of each agent below that has no size of its own, as the size it compacts at is now another.
+     */
+    private function announceSizeBelow(): void
+    {
+        $followers = self::query()->below($this->actor_id)->undismissed()->withoutCompactWindow()->get();
+
+        foreach ($followers as $follower) {
+            $follower->raise(new AgentInheritedSizeChanged($follower->id, $follower->actor_id, $follower->number, $follower->name));
+        }
+    }
+
+    /**
      * The actor of the agent that started this one; none for an agent a user started.
      *
      * @return Option<string>
@@ -1284,6 +1311,17 @@ final class Agent extends RootModel implements
     protected function possiblyAtWork(Builder $query, array $waitingActorIds): void
     {
         $query->where(static fn (Builder $agents): Builder => $agents->workingOrAmong($waitingActorIds));
+    }
+
+    /**
+     * Limits the query to the agents nobody chose a size to compact at for.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withoutCompactWindow(Builder $query): void
+    {
+        $query->where('compact_window', 0);
     }
 
     /**
@@ -1529,6 +1567,17 @@ final class Agent extends RootModel implements
     protected function withWork(Builder $query): void
     {
         $query->whereHas('assignment');
+    }
+
+    /**
+     * Limits the query to the agents no other agent gave work.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withoutWork(Builder $query): void
+    {
+        $query->whereDoesntHave('assignment');
     }
 
     /**

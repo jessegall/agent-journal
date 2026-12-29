@@ -7,16 +7,20 @@ namespace Domain\Skills\Shipping;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Domains\DomainFolder;
+use App\Engine\Options\Option;
 use Domain\Skills\Data\CreateSkillData;
 use Domain\Skills\Data\ShippedSkillData;
+use Domain\Skills\Models\Skill;
 use Domain\Skills\Publishing\SkillFileSource;
 use Illuminate\Filesystem\Filesystem;
 use Symfony\Component\Yaml\Yaml;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Reads the skills the journal and its domains ship: resources/skills/<key>/SKILL.md, with the name, the description
  * and whether every agent must read it above the text.
  */
+#[Scoped]
 final readonly class ShippedSkillReader
 {
     /**
@@ -43,6 +47,19 @@ final readonly class ShippedSkillReader
         $skills = array_map($this->skillsIn(...), [resource_path(self::JOURNAL_FOLDER), ...$folders]);
 
         return array_merge(...$skills);
+    }
+
+    /**
+     * The skill as this version ships it; none when it ships it no longer.
+     *
+     * @param  Skill  $skill
+     * @return Option<ShippedSkillData>
+     */
+    public function of(Skill $skill): Option
+    {
+        $isIts = static fn (ShippedSkillData $shipped): bool => $shipped->key === $skill->shipped_key;
+
+        return Option::fromValue(array_find($this->all(), $isIts));
     }
 
     /**

@@ -1,26 +1,24 @@
 import { useForm } from "@inertiajs/vue3";
 import type { RequestPayload } from "@inertiajs/core";
 import { computed, type ComputedRef } from "vue";
-import { translate } from "@shared/translate";
 import type {
     NewProfileData,
     ProfileAccessData,
     ProfileAgentData,
-    ProfileImageData,
-    ProfileRequirementData,
 } from "@generated/types/profiles";
 import { provideProfileDraft, withoutField, type ProfileRefusals } from "./profileSaves";
+import { useProfileWords } from "./profileWords";
 
 /** Everything a new profile is made with. */
 export type ProfileDraft = {
     name: string;
+    description: string;
     brief: string;
+    choices: { driver: string; model: string; effort: string }[];
     driver: string;
     model: string;
     effort: string;
-    toolkitImageId: string;
     access: ProfileAccessData;
-    requirements: ProfileRequirementData[];
 };
 
 /**
@@ -30,22 +28,22 @@ export type ProfileDraft = {
 export function useProfileDraft(page: () => NewProfileData): {
     draft: ProfileDraft;
     agent: ComputedRef<ProfileAgentData>;
-    image: ComputedRef<ProfileImageData>;
     refusals: ComputedRef<ProfileRefusals>;
     isCreating: ComputedRef<boolean>;
     settle: (field: string) => void;
     create: (onRefused: () => void) => void;
 } {
+    const word = useProfileWords();
     const start = page();
     const draft = useForm<ProfileDraft>({
-        name: "",
-        brief: "",
+        name: start.name,
+        description: start.description,
+        brief: start.brief,
+        choices: [...start.choices],
         driver: start.agent.driver,
         model: start.agent.model,
         effort: start.agent.effort,
-        toolkitImageId: start.image.value,
         access: start.access,
-        requirements: [],
     });
 
     const refusals = computed(() => draft.errors as ProfileRefusals);
@@ -54,21 +52,35 @@ export function useProfileDraft(page: () => NewProfileData): {
         driver: draft.driver,
         model: draft.model,
         effort: draft.effort,
+        drivers: page().agent.drivers.map((driver) => ({
+            ...driver,
+            ...draft.choices.find((choice) => choice.driver === driver.value),
+            value: driver.value,
+        })),
     }));
-    const image = computed(() => ({ ...page().image, value: draft.toolkitImageId }));
     const isCreating = computed(() => draft.processing);
 
     provideProfileDraft(take, () => refusals.value);
 
     function take(field: string, change: RequestPayload): void {
-        Object.assign(draft, change, field === "driver" ? driverStart(change as { driver: string }) : {});
+        const { choices, ...other } = change as Partial<ProfileDraft>;
+
+        Object.assign(draft, other);
+        (choices ?? []).forEach(choose);
+
+        if (field === "driver" || choices !== undefined) Object.assign(draft, preferredChoice());
+
         settle(field);
     }
 
-    function driverStart({ driver }: { driver: string }): Partial<ProfileDraft> {
-        const chosen = page().agent.drivers.find((candidate) => candidate.value === driver);
+    function choose(choice: ProfileDraft["choices"][number]): void {
+        draft.choices = [...draft.choices.filter((other) => other.driver !== choice.driver), choice];
+    }
 
-        return { model: chosen?.models[0]?.value, effort: chosen?.defaultEffort };
+    function preferredChoice(): Partial<ProfileDraft> {
+        const preferred = agent.value.drivers.find((driver) => driver.value === draft.driver);
+
+        return { model: preferred?.model, effort: preferred?.effort };
     }
 
     function settle(field: string): void {
@@ -80,7 +92,7 @@ export function useProfileDraft(page: () => NewProfileData): {
 
     function create(onRefused: () => void): void {
         if (draft.name.trim() === "") {
-            draft.setError("name", translate("profiles.frontend.new_profile.name_needed"));
+            draft.setError("name", word("new_profile.name_needed"));
             onRefused();
 
             return;
@@ -89,5 +101,5 @@ export function useProfileDraft(page: () => NewProfileData): {
         draft.post(page().createHref, { onError: onRefused });
     }
 
-    return { draft, agent, image, refusals, isCreating, settle, create };
+    return { draft, agent, refusals, isCreating, settle, create };
 }

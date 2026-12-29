@@ -180,7 +180,7 @@ final readonly class UnusedVolumeFinder
 
         foreach ($volumes as $volume) {
             foreach (Option::fromArraysValue($left, $volume->name) as $scratch) {
-                $name = $this->actorNames->nameOf($scratch->actor_id);
+                $name = $this->actorNames->nameOrGone($scratch->actor_id);
 
                 $files[] = UnusedVolumeData::ofDeletedAgent($volume, $scratch->id, $name);
             }

@@ -85,7 +85,8 @@ trait SeedsPluginPages
             ),
         );
 
-        $this->app->instance(WorkingProjectReader::class, $working);
+        // Bound, as an instance would be forgotten with the shared services of the request before.
+        $this->app->bind(WorkingProjectReader::class, static fn (): WorkingProjectReader => $working);
 
         return $this->inboxWith($this->owner, $agent);
     }

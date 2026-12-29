@@ -12,7 +12,7 @@ return [
 
     'type.functional_design.label' => 'Functional design',
     'type.empty.label' => 'Empty',
-    'type.empty.line' => 'One page, yours',
+    'type.empty.line' => 'One blank page',
     'type.functional_design.line' => 'What it does, for whom and why',
     'type.functional_design.chapters.costs' => 'Costs',
     'type.functional_design.chapters.questions' => 'Open questions',
@@ -21,7 +21,7 @@ return [
     'type.functional_design.chapters.what' => 'What it does',
     'type.functional_design.chapters.who' => 'Who it is for',
     'type.manual.label' => 'Manual',
-    'type.manual.line' => 'How somebody does it',
+    'type.manual.line' => 'How to do something',
     'type.manual.chapters.daily' => 'Every day',
     'type.manual.chapters.start' => 'Start here',
     'type.manual.chapters.trouble' => 'When something goes wrong',
@@ -88,17 +88,17 @@ return [
     'frontend.page.next_new' => 'Next new page',
     'frontend.page.next_part' => 'Next new part',
     'frontend.page.previous_part' => 'Previous new part',
-    'frontend.page.key_add_block' => 'Add a block, while you edit',
+    'frontend.page.key_add_block' => 'Add a block while editing',
     'frontend.page.key_move_down' => 'Move down in the contents',
     'frontend.page.key_move_up' => 'Move up in the contents',
-    'frontend.page.close_to_it' => 'Close to it',
+    'frontend.page.close_to_it' => 'Similar pages',
     'frontend.page.copy_link' => 'Copy link',
     'frontend.page.deleted' => 'Deleted',
     'frontend.page.done' => 'Done',
     'frontend.page.edit' => 'Edit page',
     'frontend.page.menu' => 'Page',
     'frontend.page.search' => 'Search',
-    'frontend.page.gone' => 'This page is gone',
+    'frontend.page.gone' => 'This page was deleted',
     'frontend.page.next' => 'Next page',
     'frontend.page.put_back' => 'Restore',
     'frontend.page.write_yourself' => 'Write it yourself',
@@ -120,8 +120,8 @@ return [
 
     // ----------[ Mark ]----------
 
-    'mark.created' => 'Book made',
-    'mark.created_group' => ':count books made',
+    'mark.created' => 'Book created',
+    'mark.created_group' => ':count books created',
 
     // ----------[ News ]----------
 
@@ -209,9 +209,9 @@ return [
 
     'refused.page_elsewhere' => '":title" is a page of another book.',
     'refused.part_gone' => 'That is no longer in this book.',
-    'refused.previous_elsewhere' => '":title" stands in another chapter. Name a page of the chapter the page goes to.',
+    'refused.previous_elsewhere' => '":title" is in another chapter. Name a page of the chapter the page goes to.',
     'refused.project_gone' => 'That project does not exist.',
-    'refused.revision_missing' => '":title" has no revision :revision. Read its revisions first.',
+    'refused.revision_missing' => '":title" has no version :revision. Read its versions first.',
 
     // ----------[ Resource ]----------
 

@@ -3,12 +3,12 @@ position: 1300
 ---
 # How plugins work
 
-A plugin is a package you approve to an exact release. You switch it on for each project.
+A plugin is an add-on. You approve each release before it can run, and turn the plugin on per project.
 
-## What it can bring
+## What a plugin can add
 
 - Skills for agents.
-- Checks of a project. A plugin may bring a program of its own for that. You see it as **Run its own program** before you approve the release.
+- Checks for a project. A plugin may include its own program for this. If it does, you see **Run its own program** before you approve the release.
 - Tools for agents.
 - A dashboard on the page of the project. In a chat of that project you open it from the three dots.
 
@@ -17,17 +17,17 @@ A plugin is a package you approve to an exact release. You switch it on for each
 The folders are set for each project, on the page of the plugin for that project, under **Folders**.
 
 - **Checked**: the folders it reads.
-- **Left out**: what it skips in them, such as tests, libraries and generated files. `**/tests` stands for every folder called tests, and `**/*.test.ts` for every such file.
+- **Left out**: what it skips in them, such as tests, libraries and generated files. `**/tests` means every folder called tests, and `**/*.test.ts` for every such file.
 
-A plugin that can look for them fills in both lists the first time you switch it on. From then on they are yours: nothing changes them but you, or an agent you ask.
+Some plugins can find these folders and fill in both lists the first time you turn them on. After that, only you, or an agent you ask, can change them.
 
-Such a plugin also has a button beside **Folders** that looks again, such as **Auto detect**. What it finds replaces both lists.
+Such a plugin also has a button next to **Folders** that searches again, such as **Auto detect**. The result replaces both lists.
 
 ## A release
 
-Nothing of a plugin runs before you approved that release. You see what is in it, and an agent can review it for you. A new release waits for your approval again, and the old one works on until then.
+No part of a plugin runs until you approve its release. You see what is in it, and an agent can review it for you. A new release needs your approval too. The old one keeps working until then.
 
-An agent can propose a plugin, or a newer release of one. A card in its chat then shows what it is, where it comes from and what it may do more. Only you, as an owner of the journal, press **Approve**, and the project of that agent gets it at once. When its address is new here, you press **Load** first: until then the journal does not contact it.
+An agent can propose a plugin, or a newer release of one. A card in its chat then shows what it is, where it comes from and which new permissions it asks for. Only an owner of the journal can press **Approve**, and the project of that agent then gets it right away. If the journal hasn't used its address before, you press **Load** first. Until then, the journal doesn't connect to it.
 
 ## Where it runs
 

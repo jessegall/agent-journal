@@ -18,12 +18,14 @@ use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Models\DriverRunHookCall;
 use App\Engine\Sessions\Subagents\RunSubagents;
 use App\Engine\States\Enums\HookType;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Finds out whose work a call is that came in with the token of a run: that of the agent itself, or that of a native
  * agent its driver started. The driver names the native agent in its hooks, and names the allowed hook in each request
  * to a tool of the journal; nothing else counts as proof.
  */
+#[Scoped]
 final readonly class CallerResolver
 {
     /**

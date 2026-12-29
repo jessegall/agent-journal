@@ -10,6 +10,7 @@ use App\Engine\Domains\ModelQuery;
 use Domain\Tasks\Commands\AssignTask\AssignTaskCommand;
 use Domain\Tasks\Commands\ChooseTaskStart\ChooseTaskStartCommand;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
+use Domain\Tasks\Commands\HandOutTasks\HandOutTasksCommand;
 use Domain\Tasks\Contracts\TaskContract;
 use Domain\Tasks\Data\AssignTaskData;
 use Domain\Tasks\Data\CreateTaskData;
@@ -17,10 +18,12 @@ use Domain\Tasks\Enums\TaskStart;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Resources\TaskResource;
 use Override;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * What other domains find of the tasks, and do with them.
  */
+#[Scoped]
 final readonly class TasksApi implements Contracts\TasksApi
 {
     /**
@@ -48,6 +51,15 @@ final readonly class TasksApi implements Contracts\TasksApi
     public function chooseStart(string $taskId, TaskStart $start): void
     {
         $this->commands->dispatch(new ChooseTaskStartCommand($taskId, $start));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function handOut(): void
+    {
+        $this->commands->dispatch(new HandOutTasksCommand());
     }
 
     /**

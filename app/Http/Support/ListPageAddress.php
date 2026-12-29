@@ -6,10 +6,12 @@ namespace App\Http\Support;
 
 use App\Engine\Options\Option;
 use Illuminate\Http\Request;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The address of a list page: the filter, the chat, the words searched for and the page of the list it names.
  */
+#[Scoped]
 final readonly class ListPageAddress
 {
     public const string SEARCH = 'search';

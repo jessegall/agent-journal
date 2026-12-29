@@ -9,11 +9,13 @@ use Carbon\CarbonImmutable;
 use Domain\Plugins\Dto\FolderRequest;
 use Domain\Plugins\Models\PluginCheckRun;
 use Illuminate\Contracts\Cache\Repository;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Keeps which process on a user's machine is to send the files of a project's linked folder, and for which check run:
  * one at a time for a project, and each of them lets files in once.
  */
+#[Scoped]
 final readonly class FolderRequestLock
 {
     /**

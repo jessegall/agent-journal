@@ -16,6 +16,7 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Shell\Dto\BackgroundEnd;
 use App\Engine\States\Enums\HookType;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Support\Arr;
 use LogicException;
 use Override;
@@ -23,6 +24,7 @@ use Override;
 /**
  * Claude's hooks: its shell tool reports what it printed as stdout and stderr.
  */
+#[Scoped]
 final readonly class HookProtocol extends JsonHookProtocol
 {
     /**

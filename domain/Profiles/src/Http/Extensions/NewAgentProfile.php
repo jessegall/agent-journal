@@ -12,9 +12,10 @@ use Domain\Chat\ChatDomain;
 use Domain\Chat\Contracts\NewAgentChoice;
 use Domain\Chat\Data\NewAgentChoiceData;
 use Domain\Chat\Data\NewAgentOptionData;
-use Domain\Core\Agents\Dto\AgentChoice;
+use App\Engine\Drivers\Dto\AgentChoice;
 use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
 use Domain\Profiles\Models\Profile;
+use Domain\Profiles\Support\ProfileRunsOn;
 use Override;
 
 /**
@@ -28,7 +29,7 @@ final readonly class NewAgentProfile implements NewAgentChoice
      */
     private const int LIMIT = 100;
 
-    public function __construct(private CommandBus $commands) {}
+    public function __construct(private CommandBus $commands, private ProfileRunsOn $runsOn) {}
 
     /**
      * {@inheritDoc}
@@ -61,7 +62,7 @@ final readonly class NewAgentProfile implements NewAgentChoice
             'key' => $this->key(),
             'label' => __('profiles.menu_heading.label'),
             'emptyLabel' => __('profiles.new_agent_profile.empty'),
-            'options' => $profiles->map(self::optionOf(...))->values()->all(),
+            'options' => $profiles->map($this->optionOf(...))->values()->all(),
             'start' => Option::fromValue($shipped)->map(static fn (Profile $profile): string => $profile->id),
         ]);
     }
@@ -74,7 +75,7 @@ final readonly class NewAgentProfile implements NewAgentChoice
     {
         $profile = Profile::query()->offered()->findOrFail($value);
 
-        return new Some(new AgentChoice($profile->driver, $profile->model, $profile->effort));
+        return new Some($profile->asResource()->agentChoice());
     }
 
     /**
@@ -87,16 +88,27 @@ final readonly class NewAgentProfile implements NewAgentChoice
     }
 
     /**
-     * The option of a profile.
+     * The option of a profile, on the driver its agents run on now; only its name and line when the user has no driver.
      */
-    private static function optionOf(Profile $profile): NewAgentOptionData
+    private function optionOf(Profile $profile): NewAgentOptionData
     {
-        return NewAgentOptionData::from([
+        $option = [
             'value' => $profile->id,
             'label' => $profile->name,
-            'driver' => $profile->driver->key(),
-            'model' => $profile->model,
-            'effort' => $profile->effort,
-        ]);
+            'line' => $profile->description,
+        ];
+
+        foreach ($this->runsOn->driverOf($profile) as $driver) {
+            $choice = $this->runsOn->choiceOf($profile, $driver);
+            $models = $driver->models();
+
+            $option['driver'] = $driver->key();
+            $option['model'] = $choice->model;
+            $option['effort'] = $choice->effort;
+            $option['mark'] = $driver->mark();
+            $option['note'] = "{$models->labelOf($choice->model)} · {$models->effortLabelOf($choice->effort)}";
+        }
+
+        return NewAgentOptionData::from($option);
     }
 }

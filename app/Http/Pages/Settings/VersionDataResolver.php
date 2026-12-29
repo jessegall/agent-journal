@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Settings;
 
-use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
+use App\Engine\Drivers\Accounts\PresentProviders;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Contracts\ProviderImageDescriber;
 use App\Engine\Drivers\DriverReleaseLog;
@@ -34,7 +34,7 @@ final readonly class VersionDataResolver implements PageResolver
     public function __construct(
         private UpdateFolder $folder,
         private AppEnvironment $environment,
-        private AccountProviderRegistry $providers,
+        private PresentProviders $providers,
         private ProviderImageDescriber $images,
         private DriverReleaseLog $releases,
         #[Config('journal.developer.source_folder')]
@@ -68,7 +68,7 @@ final readonly class VersionDataResolver implements PageResolver
                     'value' => CommitFormatter::shownOf($status->newest),
                 ],
                 ...$this->sourceFields(),
-                ...array_map($this->driverField(...), $this->providers->all()),
+                ...array_map($this->driverField(...), $this->providers->named()),
             ],
             'updateAction' => $this->updateAction($isUpToDate),
             'logAction' => $this->logAction(),

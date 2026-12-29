@@ -35,7 +35,7 @@ final readonly class IntegrationHistoryReader
     public function linesOf(DescribedService $service): array
     {
         $versions = $service->versions()->newestNumberFirst()->limit(self::SHOWN_LIMIT + 1)->get()->toBase();
-        $names = $this->names->namesOf(self::peopleOf($versions));
+        $names = $this->names->namesOrGone(self::peopleOf($versions));
         $lines = [];
 
         foreach ($versions->take(self::SHOWN_LIMIT) as $index => $version) {
@@ -91,11 +91,11 @@ final readonly class IntegrationHistoryReader
      */
     private static function creditOf(IntegrationVersion $version, array $names): string
     {
-        $approver = $names[$version->approver_actor_id] ?? $version->approver_actor_id;
+        $approver = $names[$version->approver_actor_id];
 
         return $version->proposer_actor_id
             ->map(static fn (string $proposer): string => __('integrations.history.proposed', [
-                'agent' => $names[$proposer] ?? $proposer,
+                'agent' => $names[$proposer],
                 'name' => $approver,
             ]))
             ->getOrElse(__('integrations.history.by', ['name' => $approver]));

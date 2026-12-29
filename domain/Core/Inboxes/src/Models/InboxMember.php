@@ -6,6 +6,7 @@ namespace Domain\Core\Inboxes\Models;
 
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\Models;
 use App\Engine\Domains\ChildModel;
 use Carbon\CarbonImmutable;
 use Domain\Core\Inboxes\Enums\InboxAccess;
@@ -30,6 +31,7 @@ use Override;
  * @property bool $is_hidden
  * @property Carbon $opened_at
  * @property InboxAccess $access
+ * @property-read Models\Actor $member
  * @property-read Inbox $root
  *
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
@@ -176,6 +178,16 @@ final class InboxMember extends ChildModel
     public function root(): BelongsTo
     {
         return $this->belongsTo(Inbox::class, 'inbox_id');
+    }
+
+    /**
+     * Who is the member.
+     *
+     * @return BelongsTo<Models\Actor, $this>
+     */
+    public function member(): BelongsTo
+    {
+        return $this->belongsTo(Models\Actor::class, 'actor_id');
     }
 
     // ----------[ Getters ]----------

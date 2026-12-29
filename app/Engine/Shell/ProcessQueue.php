@@ -8,10 +8,15 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Settings\Contracts\Settings;
+use App\Engine\Shell\Dto\LinePlace;
+use App\Engine\Shell\Dto\LineShortage;
 use App\Engine\Shell\Dto\ProcessMemoryNeed;
+use App\Engine\Shell\Enums\LineShortageCause;
 use App\Engine\Shell\Jobs\StartProcess;
 use App\Engine\Shell\Models\Process;
 use Generator;
+use Illuminate\Container\Attributes\Config;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use stdClass;
@@ -19,8 +24,10 @@ use stdClass;
 /**
  * Gives running slots to waiting processes in the order they were added. Some slots beside those of the limit are only for
  * short ones, so these need not wait for the long ones. While one runs in a lane, the next starts there only when the
- * machine has the memory free that it needs, unless a user turned that off.
+ * machine has the memory free that it needs, and the next long one only while the processor is not full, unless a user
+ * turned that off.
  */
+#[Scoped]
 final readonly class ProcessQueue
 {
     public const string LIMIT = 'engine.processes_at_once';
@@ -46,6 +53,11 @@ final readonly class ProcessQueue
     public const string WAITS_FOR_MEMORY = 'engine.processes_wait_for_memory';
 
     /**
+     * Whether a long process waits while the processor is full and another long one runs.
+     */
+    public const string WAITS_FOR_PROCESSOR = 'engine.processes_wait_for_processor';
+
+    /**
      * The setting for the minutes agents wait in line together before the main agent above them is warned.
      */
     public const string WARN_AFTER_MINUTES = 'engine.process_line_warning_minutes';
@@ -60,7 +72,9 @@ final readonly class ProcessQueue
     public function __construct(
         private Settings $settings,
         private FreeMemoryReader $memory,
-        private MemoryWaits $waits,
+        private LineWaits $waits,
+        #[Config('journal.on_server')]
+        private bool $isOnServer,
     ) {}
 
     /**
@@ -98,12 +112,14 @@ final readonly class ProcessQueue
             $slots = Option::fromValue($usedSlots->get($key));
             $shortCount = $slots->map(static fn (stdClass $row): int => (int) $row->short)->getOrElse(0);
             $usedShort = min($shortLimit, $shortCount);
-            $usedLong = $slots->map(static fn (stdClass $row): int => (int) $row->used)->getOrElse(0) - $usedShort;
+            $used = $slots->map(static fn (stdClass $row): int => (int) $row->used)->getOrElse(0);
+            $usedLong = $used - $usedShort;
+            $gate = new ProcessorGate($used - $shortCount);
             $waiting = Process::query()->queuedInBackground()->onExecutionHost($host);
             $short = $waiting->clone()->short();
 
-            yield from $this->startWithin($short, $usedShort, $shortLimit, $starting);
-            yield from $this->startWithin($waiting, $usedLong, $longLimit, $starting);
+            yield from $this->startWithin($short, $usedShort, $shortLimit, $starting, $gate);
+            yield from $this->startWithin($waiting, $usedLong, $longLimit, $starting, $gate);
         }
     }
 
@@ -150,25 +166,36 @@ final readonly class ProcessQueue
     }
 
     /**
-     * The processes still in line on the given execution host.
+     * The number of processes still in line on each of the execution hosts; one without any is left out.
+     *
+     * @param  list<string>  $ids
+     * @return array<string, int>
      */
-    public static function waitingOnExecutionHost(string $id): int
+    public static function waitingOnExecutionHosts(array $ids): array
     {
-        return Process::query()->queuedInBackground()->onExecutionHost(new Some($id))->count();
+        return Process::query()->queuedInBackground()->whereIn('execution_host', $ids)->toBase()
+            ->selectRaw('execution_host, count(*) as waiting')->groupBy('execution_host')
+            ->pluck('waiting', 'execution_host')->map(static fn (mixed $waiting): int => (int) $waiting)->all();
     }
 
     /**
-     * Starts the oldest of the waiting processes until the slots are used or the memory is. The first always starts when
-     * none of the slots is used, so the line never stands still.
+     * Starts the oldest of the waiting processes until the slots are used or the memory is, passing over long ones while the
+     * processor is full. The first always starts when nothing holds a slot, so the line never stands still.
      *
      * @param  Builder<Process>  $waiting
      * @param  int  $used  how many of the slots are used now
      * @param  int  $slotCount
      * @param  StartingCommands  $starting
+     * @param  ProcessorGate  $gate
      * @return Generator<int, StartProcess>
      */
-    private function startWithin(Builder $waiting, int $used, int $slotCount, StartingCommands $starting): Generator
-    {
+    private function startWithin(
+        Builder $waiting,
+        int $used,
+        int $slotCount,
+        StartingCommands $starting,
+        ProcessorGate $gate,
+    ): Generator {
         if ($used >= $slotCount) {
             return;
         }
@@ -178,11 +205,19 @@ final readonly class ProcessQueue
                 return;
             }
 
+            if ($this->isHeldForProcessor($process, $gate)) {
+                continue;
+            }
+
             yield from $this->start($process);
+
+            if (! $process->is_short) {
+                $gate->recordLongStart();
+            }
 
             $starting->recordReservation($process->expectedBytes(), $process->repeat_key);
 
-            $this->waits->clear($process);
+            $this->waits->clear(LinePlace::of($process));
         }
     }
 
@@ -206,12 +241,48 @@ final readonly class ProcessQueue
         );
 
         foreach ($this->memory->shortageFor($need, $starting) as $shortage) {
-            $this->waits->hold($process, $shortage);
+            $place = LinePlace::of($process);
+
+            $this->waits->hold($place, $shortage);
 
             return true;
         }
 
         return false;
+    }
+
+    /**
+     * Whether the process has to wait for the processor of the journal, which neither a connected machine nor the terminal
+     * of a server uses; one that does is kept, as for memory.
+     */
+    private function isHeldForProcessor(Process $process, ProcessorGate $gate): bool
+    {
+        if (! $this->settings->isOn(self::WAITS_FOR_PROCESSOR) || $process->is_short || ! $gate->isShut()) {
+            return false;
+        }
+
+        if (! $this->runsOnJournalMachine($process)) {
+            return false;
+        }
+
+        $place = LinePlace::of($process);
+        $shortage = new LineShortage(LineShortageCause::Processor);
+
+        $this->waits->hold($place, $shortage);
+
+        return true;
+    }
+
+    /**
+     * Whether the process uses the processor that Health measures.
+     */
+    private function runsOnJournalMachine(Process $process): bool
+    {
+        if ($process->execution_host->isDefined()) {
+            return false;
+        }
+
+        return ! $this->isOnServer || $process->isJournalWork() || $process->worksInAgentContainer();
     }
 
     /**
@@ -237,7 +308,9 @@ final readonly class ProcessQueue
     {
         $process->reserve();
 
-        $this->waits->release($process);
+        $place = LinePlace::of($process);
+
+        $this->waits->release($place);
 
         yield new StartProcess($process->id);
     }

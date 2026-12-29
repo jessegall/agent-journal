@@ -24,7 +24,7 @@ export function quietReloads(quietMilliseconds: number, hotReloadByDefault: bool
 
     function isHotReload(): boolean {
         try {
-            return readFileSync('storage/installation/updates/hot-reload', 'utf8').trim() === 'on';
+            return readFileSync('storage/installation/requests/hot-reload', 'utf8').trim() === 'on';
         } catch {
             return hotReloadByDefault;
         }

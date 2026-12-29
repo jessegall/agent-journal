@@ -16,7 +16,7 @@ http:// {
 https:// {
 	tls /certificate/certificate.pem /certificate/key.pem
 
-	# The switch in Settings closes the pages at once; the host stops this service a moment later.
+	# The switch in Settings closes the pages within seconds, once the host copied it here, and then stops this service.
 	@closed not vars {file./network/switch} on
 	respond @closed 404
 

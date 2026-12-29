@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Tests\Mcp;
 
 use App\Drivers\Codex\CodexAccountProvider;
+use App\Engine\Drivers\Dto\AgentChoice;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Options\Some;
@@ -15,7 +16,7 @@ use Domain\Chat\Models\ChatMark;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Data\StartedConversationData;
 use Domain\Core\Agents\Dto\OnServer;
-use Domain\Core\Agents\Exceptions\AgentChoiceRefused;
+use App\Engine\Drivers\Exceptions\AgentChoiceRefused;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -111,6 +112,23 @@ final class StartChatToolTest extends EngineTestCase
         $this->assertSame(1, Agent::query()->count());
     }
 
+    public function test_a_model_no_driver_runs_is_refused_with_those_of_the_drivers_the_user_has(): void
+    {
+        $this->actor();
+
+        $first = $this->conversation();
+        $agent = $this->agentIn($first);
+
+        $this->asActor($agent, function () use ($agent, $first): void {
+            $this->workInRun($agent, $first->inbox->id);
+
+            $refused = AgentChoiceRefused::unknownModel('gemini', new CodexAccountProvider()->models()->keys());
+
+            JournalServer::tool(StartChatTool::class, [...self::CHAT, 'model' => 'gemini'])
+                ->assertHasErrors([$refused->getMessage()]);
+        });
+    }
+
     public function test_a_project_nobody_offers_is_refused_before_there_is_a_chat_or_an_agent(): void
     {
         $this->actor();
@@ -155,9 +173,7 @@ final class StartChatToolTest extends EngineTestCase
     {
         return $this->domain(AgentsApi::class)->start(
             new OnServer(),
-            new CodexAccountProvider(),
-            'gpt-6-luna',
-            'high',
+            new AgentChoice(new CodexAccountProvider(), 'gpt-6-luna', 'high'),
             'Talk',
             new Some($this->codexAccount('Work')),
         )->conversation();

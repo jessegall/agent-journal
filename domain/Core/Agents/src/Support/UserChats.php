@@ -12,11 +12,13 @@ use Domain\Core\Agents\Contracts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxMemberFilters;
 use Override;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Finds the chat in which a user sees what an agent shows or asks, also for an agent that works where only agents
  * write.
  */
+#[Scoped]
 final readonly class UserChats implements Contracts\UserChats
 {
     public function __construct(

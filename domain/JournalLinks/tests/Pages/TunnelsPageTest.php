@@ -62,7 +62,7 @@ final class TunnelsPageTest extends EngineTestCase
             ->has('tunnels.services.0.form.fields', 4)
             ->has('tunnels.services.0.form.pastedKeyFields', 2)
             ->where('tunnels.services.1.name', 'ngrok')
-            ->where('tunnels.uses.0.state', 'Not possible')
+            ->where('tunnels.uses.0.state', 'Unavailable')
             ->etc());
     }
 
@@ -77,7 +77,7 @@ final class TunnelsPageTest extends EngineTestCase
                 'username' => 'smith',
                 'server' => 'b.example',
             ])
-            ->where('tunnels.services.0.found.0.use.label', 'Use it')
+            ->where('tunnels.services.0.found.0.use.label', 'Use')
             ->where('tunnels.services.0.machineLine', null)
             ->where('tunnels.services.1.found.0.line', 'ngrok key')
             ->etc());
@@ -204,8 +204,8 @@ final class TunnelsPageTest extends EngineTestCase
 
         $this->page()->assertDontSee('A private matter')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('tunnels.uses.0.name', 'Open invites')
-            ->where('tunnels.uses.0.line', 'Delivery days, 1 of someone else')
-            ->where('tunnels.uses.0.state', 'Works')
+            ->where('tunnels.uses.0.line', 'Delivery days, 1 from another user')
+            ->where('tunnels.uses.0.state', 'Working')
             ->etc());
 
         $this->dispatch(new CloseTunnelCommand());
@@ -244,10 +244,12 @@ final class TunnelsPageTest extends EngineTestCase
 
         $this->hostLink($owner);
 
+        $warning = trans_choice('journal-links.tunnels.question.warning', 1);
+
         $this->page()->assertInertia(fn (AssertableInertia $page) => $page
             ->where('tunnels.services.0.signedInAs', ['server' => 'tunler.example'])
-            ->where('tunnels.services.0.question.confirm', 'End 1 chat and go on')
-            ->where('tunnels.services.0.warning', 'Another account ends 1 shared chat')
+            ->where('tunnels.services.0.question.confirm', 'End 1 chat and continue')
+            ->where('tunnels.services.0.warning', $warning)
             ->where('tunnels.address.closeQuestion', null)
             ->etc());
     }

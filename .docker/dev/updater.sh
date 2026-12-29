@@ -1,10 +1,12 @@
 #!/bin/sh
-# Keeps the updates folder of a development checkout, with the commit it points to as the newest version. An update migrates
+# Keeps the reports of a development checkout, with the commit it points to as the newest version. An update migrates
 # and writes that commit to .installed-commit, which restarts the services. A checkout of its own first moves to the branch
 # of JOURNAL_PROJECT_REPOSITORY. Runs as a service of the development stack; UPDATER_ROUND=once runs one round.
 set -eu
 
 . "$(dirname "$0")/../../scripts/lib/update-status.sh"
+. "$(dirname "$0")/../../scripts/lib/update-requests.sh"
+. "$(dirname "$0")/../../scripts/lib/lock.sh"
 
 PAGE_FILES_SCRIPT=.docker/dev/page-files.sh
 
@@ -13,7 +15,7 @@ LOOKS_PER_SECOND=5
 
 main() {
     local updates
-    updates=${JOURNAL_UPDATES_FOLDER:-storage/installation/updates}
+    updates=storage/installation/reports
     mkdir -p "$updates"
     if [ "${UPDATER_ROUND:-}" = once ]; then
         run_round "$updates"
@@ -30,6 +32,8 @@ main() {
 run_round() {
     local updates=$1 installed known newest
     [ ! -s "$updates/development-release" ] || return 0
+    prepare_updater_folders . || return 0
+    take_requests . "$updates" request
     installed=$(read_installed_commit)
     known=$(read_status_value "$updates" newest)
     newest=$(read_checkout_commit "$known")
@@ -37,12 +41,12 @@ run_round() {
         "$(read_status_value "$updates" step)" "$(read_status_value "$updates" started)" \
         "$(read_status_value "$updates" target)" "$(read_status_value "$updates" finished)"
     [ "$newest" = "$known" ] || notify_update
-    if [ -f "$updates/request" ]; then
+    if read_taken . request > /dev/null; then
         if follows_project && [ -n "${JOURNAL_RELEASES_FOLDER:-}" ] && [ "$newest" != "$installed" ]; then
             request_development_release "$updates" "$installed" "$newest"
             return
         fi
-        rm -f -- "$updates/request"
+        drop_taken . "$updates" request
         run_update "$updates" "$installed" "$newest"
     fi
 }
@@ -53,7 +57,7 @@ request_development_release() {
     [ -n "$3" ] || return 0
     printf '%s %s\n' "$2" "$3" > "$request.new"
     mv -f "$request.new" "$request"
-    rm -f -- "$1/request"
+    drop_taken . "$1" request
 }
 
 read_installed_commit() {

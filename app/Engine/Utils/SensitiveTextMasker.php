@@ -27,7 +27,7 @@ final class SensitiveTextMasker
      */
     private const string VALUE_PATTERN = '~'.ServiceKeyShape::START.'[\w-]{16,}|'
         .'Bearer\s+[^\s"\']+|'
-        .'eyJ[\w-]+\.[\w-]+\.[\w-]+|(?<=://)[^/\s:@]+:[^/\s@]+(?=@)~';
+        .'eyJ[\w-]+\.[\w-]+\.[\w-]+|(?<=://)[^/\s"\'<>]+(?=@)~';
 
     /**
      * The text with each key, token and login in it masked.

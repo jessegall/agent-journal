@@ -37,7 +37,7 @@ return [
 
     // ----------[ Domain ]----------
 
-    'domain.description' => 'Order larger work into phases and tasks that agents follow step by step.',
+    'domain.description' => 'Split larger work into phases and tasks that agents do step by step.',
     'domain.title' => 'Plans',
 
     // ----------[ Empty Notice ]----------
@@ -179,6 +179,11 @@ return [
     'status.label.draft' => 'Draft',
     'status.label.started' => 'Started',
 
+    // ----------[ Task Priority ]----------
+
+    'task_priority.decider' => 'Plan :number',
+    'task_priority.line' => 'The plan decides the order of this task.',
+
     // ----------[ Status Action ]----------
 
     'status_action.cancel_question' => 'Cancel this plan? Its tasks stay.',
@@ -190,4 +195,9 @@ return [
     // ----------[ Title ]----------
 
     'title' => 'Plans',
+
+    // ----------[ Task Wait ]----------
+
+    'task_wait.line' => 'Waits for plan :number',
+    'task_wait.over' => 'Plan :number ended',
 ];

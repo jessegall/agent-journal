@@ -125,7 +125,6 @@ const chat = {
         overflowCount: 0,
         overflowLabel: "0 more",
     },
-    agentMessageStates: [],
     missedReplies: [],
     childStates: [],
 };

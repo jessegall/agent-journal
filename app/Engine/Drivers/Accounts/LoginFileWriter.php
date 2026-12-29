@@ -20,13 +20,20 @@ use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Str;
 use Override;
 use SensitiveParameter;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The provider logins in the journal's accounts folder: one folder per account, holding the provider's login file.
  */
+#[Scoped]
 final readonly class LoginFileWriter implements Contracts\LoginFileWriter
 {
     private const string SESSIONS_FOLDER = 'sessions';
+
+    /**
+     * The file that names the sign-in an account's login was last renewed by.
+     */
+    private const string RENEWAL_FILE = 'renewed_by';
 
     private const int SHARED_FOLDER_MODE = 0777;
 
@@ -151,9 +158,17 @@ final readonly class LoginFileWriter implements Contracts\LoginFileWriter
     #[Override]
     public function renew(string $accountId, string $loginId, AccountProvider $provider): void
     {
-        $login = $this->files->get($this->loginPathOf($loginId, $provider));
+        $staged = $this->loginPathOf($loginId, $provider);
 
-        $this->write($accountId, $provider, $login);
+        if (! $this->files->exists($staged)) {
+            return;
+        }
+
+        if ($this->isNewerSignIn($accountId, $loginId)) {
+            $this->write($accountId, $provider, $this->files->get($staged));
+
+            $this->files->put("{$this->root}/{$accountId}/".self::RENEWAL_FILE, $loginId);
+        }
 
         if (! $this->files->deleteDirectory("{$this->root}/{$loginId}")) {
             throw AccountRefused::loginNotRemoved();
@@ -286,6 +301,16 @@ final readonly class LoginFileWriter implements Contracts\LoginFileWriter
     public function loginPathOf(string $accountId, AccountProvider $provider): string
     {
         return "{$this->root}/{$accountId}/{$provider->signIn()->loginFile()}";
+    }
+
+    /**
+     * Whether no sign-in started after this one has renewed the account's login.
+     */
+    private function isNewerSignIn(string $accountId, string $loginId): bool
+    {
+        $marker = "{$this->root}/{$accountId}/".self::RENEWAL_FILE;
+
+        return ! $this->files->exists($marker) || strcmp($loginId, $this->files->get($marker)) > 0;
     }
 
     /**

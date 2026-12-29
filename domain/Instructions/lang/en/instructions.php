@@ -39,14 +39,14 @@ return [
     // ----------[ Actions ]----------
 
     'actions.approve' => 'Approve',
-    'actions.label' => 'New instructions',
+    'actions.label' => 'New instruction',
     'actions.refuse' => 'Refuse',
-    'actions.refuse_question' => 'Refuse this instruction? It cannot come back.',
+    'actions.refuse_question' => 'Refuse this instruction? This cannot be undone.',
     'actions.saved' => 'Saved',
     'actions.enable' => 'Enable',
     'actions.disable' => 'Disable',
-    'actions.delete_question' => 'Delete these instructions? Agents stop reading them.',
-    'actions.deleted' => 'Instructions deleted',
+    'actions.delete_question' => 'Delete this instruction? Agents stop reading it.',
+    'actions.deleted' => 'Instruction deleted',
     'actions.download' => 'Download',
     'actions.upload' => 'Upload',
 
@@ -80,9 +80,9 @@ return [
     'editor.enabled' => 'Enabled',
     'editor.audience' => 'Applies to',
     'editor.built_in' => 'Built-in instructions',
-    'editor.previous' => 'After',
+    'editor.previous' => 'Read after',
     'editor.status' => 'Status',
-    'editor.change' => 'Change of',
+    'editor.change' => 'Changes',
 
     // ----------[ Overview ]----------
 
@@ -90,7 +90,7 @@ return [
 
     // ----------[ Refused ]----------
 
-    'refused.decided' => 'Instruction :number is no open proposal, so there is nothing to approve or refuse.',
+    'refused.decided' => 'Instruction :number is not waiting for approval.',
     'refused.only_users_approve' => 'Only a user approves instruction :number. No agent follows it until they do.',
     'refused.only_users_change' => 'Agents follow instruction :number, so only a user deletes it. Ask your user.',
 
@@ -102,7 +102,7 @@ return [
 
     // ----------[ List Item ]----------
 
-    'list_item.change' => 'Change of :number',
+    'list_item.change' => 'Change to :number',
     'list_item.number' => 'Instruction :number',
 
     // ----------[ Status ]----------
@@ -110,4 +110,8 @@ return [
     'status.active' => 'Active',
     'status.proposed' => 'Needs you',
     'status.refused' => 'Refused',
+
+    // ----------[ Parts ]----------
+
+    'parts.text' => 'Text',
 ];

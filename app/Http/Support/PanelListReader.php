@@ -9,11 +9,13 @@ use App\Http\Data\PanelListData;
 use App\Http\Requests\PanelListRequest;
 use Closure;
 use Illuminate\Support\Collection;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Makes the list of a panel from the places of its items: each group with as many pages as the panel shows, building
  * only the items the panel does not hold as they are now.
  */
+#[Scoped]
 final readonly class PanelListReader
 {
     /**

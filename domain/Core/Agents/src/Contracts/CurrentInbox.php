@@ -7,10 +7,12 @@ namespace Domain\Core\Agents\Contracts;
 use App\Engine\Options\Option;
 use Domain\Core\Agents;
 use Illuminate\Container\Attributes\Bind;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The inbox the acting agent works in now, known from the run behind the request, also in a job that request queued.
  */
+#[Scoped]
 #[Bind(Agents\CurrentInbox::class)]
 interface CurrentInbox
 {

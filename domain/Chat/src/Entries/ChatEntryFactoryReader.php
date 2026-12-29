@@ -9,7 +9,7 @@ use App\Http\Support\RecordNumberWriter;
 use Domain\Chat\Dto\StartedAgentTalk;
 use Domain\Chat\Entries\Dto\BulkReceiver;
 use Domain\Chat\Entries\Dto\ChatEntryPage;
-use Domain\Chat\Entries\Dto\MessageBox;
+use Domain\Chat\Entries\Dto\MarkedMessage;
 use Domain\Chat\Entries\Factories\AgentChangeEntryFactory;
 use Domain\Chat\Entries\Factories\AgentMessageEntryFactory;
 use Domain\Chat\Entries\Factories\BulkMessageEntryFactory;
@@ -34,7 +34,7 @@ final readonly class ChatEntryFactoryReader
     public function __construct(
         private EntryAuthorReader $authors,
         private EntryRecordReader $records,
-        private MessageBoxReader $boxes,
+        private MarkedMessageReader $agentMessages,
         private StartedAgentTalkReader $talks,
         private BulkMessageReader $bulkMessages,
         private RecordMomentRegistry $moments,
@@ -88,13 +88,13 @@ final readonly class ChatEntryFactoryReader
         bool $isAgentAway,
         array $missedIds = [],
     ): array {
-        $boxes = $this->boxes->boxesOf($page->marks());
+        $marked = $this->agentMessages->messagesOf($page->marks());
         $talks = $this->talks->talksOf($page->marks());
         $receivers = $this->bulkMessages->receiversOf($page->marks());
 
         $shownRecords = $page->shownRecords();
-        $shownTexts = $this->textsOf($messages, $talks, $receivers);
-        $actorIds = self::actorIdsOf($page, $messages, $boxes, $talks, $receivers);
+        $shownTexts = $this->textsOf($messages, $marked, $talks, $receivers);
+        $actorIds = self::actorIdsOf($page, $messages, $marked, $talks, $receivers);
         $authors = $this->authors->authorsFor($actorIds, $viewerIds);
         $records = $this->records->recordsOf($inbox, $shownRecords, array_keys($messages->all()));
         $memberIds = $inbox->memberActorIds();
@@ -107,7 +107,7 @@ final readonly class ChatEntryFactoryReader
 
             $factories[$viewerId] = new ChatEntryFactory(
                 new MessageEntryFactory($authors[$viewerId], $records, $shownTexts, $isAgentAway, $missedIds),
-                new AgentMessageEntryFactory($authors[$viewerId], $boxes),
+                new AgentMessageEntryFactory($authors[$viewerId], $marked, $shownTexts),
                 new WorkMessageEntryFactory($authors[$viewerId], $talks, $shownTexts),
                 new BulkMessageEntryFactory($authors[$viewerId], $receivers, $shownTexts),
                 new AgentChangeEntryFactory($authors[$viewerId]),
@@ -126,7 +126,7 @@ final readonly class ChatEntryFactoryReader
      *
      * @param  ChatEntryPage  $page
      * @param  Collection<string, covariant MessageContract>  $messages
-     * @param  array<string, MessageBox>  $boxes
+     * @param  array<string, MarkedMessage>  $marked
      * @param  array<string, StartedAgentTalk>  $talks
      * @param  array<string, non-empty-list<BulkReceiver>>  $receivers
      * @return list<string>
@@ -134,17 +134,18 @@ final readonly class ChatEntryFactoryReader
     private static function actorIdsOf(
         ChatEntryPage $page,
         Collection $messages,
-        array $boxes,
+        array $marked,
         array $talks,
         array $receivers,
     ): array {
-        $quotes = $messages->flatMap(static fn (MessageContract $message): array => [...$message->quotedMessage()]);
+        $all = $messages->concat(array_map(static fn (MarkedMessage $one): MessageContract => $one->message, $marked));
+        $quotes = $all->flatMap(static fn (MessageContract $message): array => [...$message->quotedMessage()]);
         $childIds = array_map(static fn (StartedAgentTalk $talk): string => $talk->child->actorId, $talks);
         $receiverIds = array_column(array_merge(...array_values($receivers)), 'actorId');
 
         return $messages->concat($quotes)->pluck('actorId')
             ->concat($page->marks()->pluck('actor_id'))
-            ->concat(array_merge(...array_column($boxes, 'memberIds')))
+            ->concat(array_merge(...array_column($marked, 'memberIds')))
             ->concat($childIds)
             ->concat($receiverIds)
             ->unique()
@@ -153,15 +154,16 @@ final readonly class ChatEntryFactoryReader
     }
 
     /**
-     * The words of the messages, the talks and the messages to several agents as a user reads them, by the id of their
+     * The words of the messages and talks as a user reads them, by the id of their
      * message or mark.
      *
      * @param  Collection<string, covariant MessageContract>  $messages
+     * @param  array<string, MarkedMessage>  $marked
      * @param  array<string, StartedAgentTalk>  $talks
      * @param  array<string, non-empty-list<BulkReceiver>>  $receivers
      * @return array<string, string>
      */
-    private function textsOf(Collection $messages, array $talks, array $receivers): array
+    private function textsOf(Collection $messages, array $marked, array $talks, array $receivers): array
     {
         $bodies = $messages->map(static fn (MessageContract $message): string => $message->body)->all();
 
@@ -171,7 +173,10 @@ final readonly class ChatEntryFactoryReader
         );
 
         $bulkBodies = array_map(static fn (array $all): string => $all[0]->message->body, $receivers);
+        $markedBodies = array_map(static fn (MarkedMessage $one): string => $one->message->body, $marked);
 
-        return $this->insertedTexts->textsOf($this->numbers->textsOf([...$bodies, ...$talkBodies, ...$bulkBodies]));
+        $all = [...$bodies, ...$markedBodies, ...$talkBodies, ...$bulkBodies];
+
+        return $this->insertedTexts->textsOf($this->numbers->textsOf($all));
     }
 }

@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support;
 
+use Illuminate\Container\Attributes\Scoped;
 /**
  * Reads who sees what an agent does in a chat.
  */
+#[Scoped]
 final readonly class ChatViewerReader
 {
     public function __construct(private ChatMemberCache $members) {}

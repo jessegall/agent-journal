@@ -75,7 +75,7 @@ describe("the form of a sign-in", () => {
 
         expect(empty.find("[data-sign-in-field=master]").exists()).toBe(false);
         expect(empty.get<HTMLButtonElement>("[data-sign-in-submit]").element.disabled).toBe(true);
-        expect(empty.text()).toContain("Password is not kept");
+        expect(empty.text()).toContain("Password is not saved");
 
         const view = await filledIn();
 

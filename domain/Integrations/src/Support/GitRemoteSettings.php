@@ -7,14 +7,14 @@ namespace Domain\Integrations\Support;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Actors\UserActorType;
+use App\Engine\Git\RemoteSettingsSource;
+use App\Engine\Git\RepositoryAddress;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Contracts\DriverRunContract;
 use Domain\Integrations\Dto\ContainerCaller;
-use Domain\Integrations\Dto\RepositoryAddress;
 use Domain\Integrations\Models\IntegrationAccount;
-use Domain\Projects\Contracts\RemoteSettingsSource;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Support\Str;
 use Override;
@@ -100,17 +100,17 @@ final readonly class GitRemoteSettings implements RemoteSettingsSource
     }
 
     /**
-     * Whether the actor may reach the repository with an account: at a Git server they connected, and an agent also at
-     * GitHub. Nobody does at a service that is off for the whole journal.
+     * Whether the actor may reach the repository through the journal: at GitHub, and at a Git server they connected.
+     * Nobody does at a service that is off for the whole journal.
      */
     private function isReachedBy(Actor $actor, RepositoryAddress $address): bool
     {
-        if ($this->switches->refusalFor($address->provider())->isDefined()) {
+        if ($this->switches->refusalForRepository($address)->isDefined()) {
             return false;
         }
 
         if ($address->isAtGithub()) {
-            return ! self::isUser($actor);
+            return true;
         }
 
         return in_array($address->host, $this->serversOf($actor), true);

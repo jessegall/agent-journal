@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\JournalLinks\Tests\Jobs;
 
 use Domain\JournalLinks\Jobs\QuietLinkSweeper;
-use Domain\JournalLinks\Support\LinkFileStore;
+use Domain\JournalLinks\Support\LinkFileDisk;
 use Domain\JournalLinks\Support\LinkSecret;
 use Domain\JournalLinks\Tests\Support\SeedsJournalLinks;
 use Illuminate\Support\Facades\Storage;
@@ -19,7 +19,7 @@ final class QuietLinkSweeperTest extends EngineTestCase
 
     public function test_a_sweep_without_any_link_does_not_open_the_held_file_disk(): void
     {
-        Storage::shouldReceive('disk')->with(LinkFileStore::DISK)->never();
+        Storage::shouldReceive('disk')->with(LinkFileDisk::DISK)->never();
 
         $this->app->call([new QuietLinkSweeper(), 'handle']);
     }
@@ -28,7 +28,7 @@ final class QuietLinkSweeperTest extends EngineTestCase
     {
         $user = $this->actor();
         $link = $this->hostLink($user, LinkSecret::make());
-        $disk = Storage::fake(LinkFileStore::DISK);
+        $disk = Storage::fake(LinkFileDisk::DISK);
         $old = "{$link->id}/old";
         $recent = "{$link->id}/recent";
 

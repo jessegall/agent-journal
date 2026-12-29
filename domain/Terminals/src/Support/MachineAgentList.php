@@ -12,7 +12,7 @@ use Domain\Projects\Contracts\ProjectsApi;
 use Domain\Terminals\Data\MachineAgentRowData;
 use Domain\Terminals\Models\MachineAgent;
 use Domain\Terminals\Models\TerminalChat;
-use Domain\Terminals\Resources\MachineResource;
+use Domain\Machines\Contracts\MachineContract;
 
 /**
  * Lists names and states the worker can display without receiving other information about the agents.
@@ -24,10 +24,10 @@ final readonly class MachineAgentList
     /**
      * The recent agents of this machine.
      *
-     * @param  MachineResource  $machine
+     * @param  MachineContract  $machine
      * @return list<MachineAgentRowData>
      */
-    public function forMachine(MachineResource $machine): array
+    public function forMachine(MachineContract $machine): array
     {
         $work = MachineAgent::query()->onMachine($machine->id)->latest('id')->limit(20)->get()->keyBy('terminal_chat_id');
 

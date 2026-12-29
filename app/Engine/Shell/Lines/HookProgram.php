@@ -13,11 +13,13 @@ use Illuminate\Container\Attributes\Config;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Factory;
 use Throwable;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The program in Rust that answers the hooks around a tool, and reads and wraps shell commands for the rest of the
  * journal.
  */
+#[Scoped]
 final readonly class HookProgram
 {
     /**

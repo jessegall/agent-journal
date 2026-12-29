@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Services;
 
+use App\Engine\Git\RepositoryAddress;
 use App\Engine\Http\Exceptions\PublicAddressRefused;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -17,7 +18,6 @@ use App\Engine\SignIns\Exceptions\SignInRefused;
 use Domain\Integrations\Contracts\VersionControl;
 use Domain\Integrations\Dto\GitLogin;
 use Domain\Integrations\Dto\KeyPermit;
-use Domain\Integrations\Dto\RepositoryAddress;
 use Domain\Integrations\Enums\GitServerReply;
 use Domain\Integrations\Enums\GitService;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;

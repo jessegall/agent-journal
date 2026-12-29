@@ -34,7 +34,7 @@ final class ClusterRemovalScriptTest extends EngineTestCase
             *' exec -i journal-0 '*)
                 while [ "$1" != -- ]; do shift; done
                 shift 3
-                code=$(printf '%s' "$1" | sed "s#/app/storage/installation/updates#$HOME/pod#")
+                code=$(printf '%s' "$1" | sed "s#/app/storage/installation#$HOME/pod#")
                 shift
                 exec sh -c "$code" "$@"
                 ;;
@@ -94,7 +94,8 @@ final class ClusterRemovalScriptTest extends EngineTestCase
         }
 
         File::copy(dirname(__DIR__, 2).'/update.sh', "{$this->folder}/update.sh");
-        File::ensureDirectoryExists("{$this->docker->home}/pod");
+        File::ensureDirectoryExists("{$this->docker->home}/pod/requests");
+        File::ensureDirectoryExists("{$this->docker->home}/pod/reports");
         File::put("{$this->folder}/.installed-commit", self::INSTALLED."\n");
         File::put("{$this->folder}/.env", implode("\n", [
             'JOURNAL_PLACE=cluster',

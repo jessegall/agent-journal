@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\PageSwitches;
 
 use App\Engine\Drivers\Enums\ToolType;
+use App\Engine\Git\RepositoryAddress;
 use App\Engine\Options\Some;
 use Domain\Automation\Commands\CreateAutomation\CreateAutomationCommand;
 use Domain\Automation\Commands\DeleteAutomation\DeleteAutomationCommand;
@@ -25,9 +26,11 @@ use Domain\Chat\Data\CreateChatPinData;
 use Domain\Chat\Data\CreateDockItemData;
 use Domain\Chat\Data\UndockItemData;
 use Domain\Chat\Enums\ChatMarkType;
+use Domain\Core\Inboxes\Commands\ArchiveInbox\ArchiveInboxCommand;
 use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
 use Domain\Core\Inboxes\Commands\DeleteMessage\DeleteMessageCommand;
 use Domain\Core\Inboxes\Commands\ReadMessage\ReadMessageCommand;
+use Domain\Core\Inboxes\Commands\UnarchiveInbox\UnarchiveInboxCommand;
 use Domain\Core\Inboxes\Commands\UpdateMessage\UpdateMessageCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Data\CreateMessageData;
@@ -41,7 +44,6 @@ use Domain\Integrations\Data\CreateIntegrationAccountData;
 use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\Data\RenameIntegrationAccountData;
 use Domain\Integrations\Data\RequestedRepositoryData;
-use Domain\Integrations\Dto\RepositoryAddress;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Generator;
 use Illuminate\Http\UploadedFile;
@@ -60,23 +62,6 @@ trait MakesChatEvents
     private function inboxes(): InboxesApi
     {
         return $this->domain(InboxesApi::class);
-    }
-
-    /**
-     * The first message the agent of the chat writes to another agent, which is at work in the inbox of the two.
-     *
-     * @return Generator<int, string>
-     */
-    private function messageBoxEvents(PageEvent $event): Generator
-    {
-        $agent = $this->agentIn($this->chatOf($event));
-        $other = $this->agentActor();
-        $agentsId = $this->openInbox('Between agents', [$agent, $other])->id;
-
-        $this->startChatRun($other, $agentsId, Str::random());
-        $this->asActor($agent, fn () => $this->inboxes()->send($agentsId, 'Look at the socket.'));
-
-        yield 'an agent writes to another one';
     }
 
     /**
@@ -242,6 +227,24 @@ trait MakesChatEvents
         $this->inboxes()->open($newId);
 
         yield 'a chat is opened';
+    }
+
+    /**
+     * The chat goes in the archive and comes out of it.
+     *
+     * @return Generator<int, string>
+     */
+    private function archiveEvents(PageEvent $event): Generator
+    {
+        $chatId = $this->chatOf($event);
+
+        $this->dispatch(new ArchiveInboxCommand($chatId));
+
+        yield 'a chat is archived';
+
+        $this->dispatch(new UnarchiveInboxCommand($chatId));
+
+        yield 'a chat comes back from the archive';
     }
 
     /**

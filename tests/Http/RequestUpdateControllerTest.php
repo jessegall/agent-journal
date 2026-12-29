@@ -24,7 +24,7 @@ final class RequestUpdateControllerTest extends EngineTestCase
             ->post(route('settings.updates.request'))
             ->assertRedirect(route('settings'));
 
-        $this->assertFileExists("{$folder}/request");
+        $this->assertFileExists("{$folder}/requests/request");
     }
 
     public function test_update_now_is_refused_while_an_update_runs(): void
@@ -32,8 +32,8 @@ final class RequestUpdateControllerTest extends EngineTestCase
         $folder = sys_get_temp_dir().'/journal-updates-'.bin2hex(random_bytes(4));
 
         config(['journal.updates.folder' => $folder]);
-        mkdir($folder, 0777, true);
-        file_put_contents("{$folder}/status", "running=yes\nresult=running\nbeat=".time()."\n");
+        mkdir("{$folder}/reports", 0777, true);
+        file_put_contents("{$folder}/reports/status", "running=yes\nresult=running\nbeat=".time()."\n");
 
         $this->actingOwner();
 
@@ -42,7 +42,7 @@ final class RequestUpdateControllerTest extends EngineTestCase
         try {
             $this->from(route('settings'))->post(route('settings.updates.request'));
         } finally {
-            $this->assertFileDoesNotExist("{$folder}/request");
+            $this->assertFileDoesNotExist("{$folder}/requests/request");
         }
     }
 }

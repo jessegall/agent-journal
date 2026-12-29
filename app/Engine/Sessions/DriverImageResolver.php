@@ -35,11 +35,13 @@ use Illuminate\Contracts\Bus\QueueingDispatcher;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Support\Str;
 use Override;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The built images agents run on, reused by their logical key: an image already published and still holding its bytes
  * is held and given back, and any other is reserved, built, checked and published once, under one lock per key.
  */
+#[Scoped]
 final readonly class DriverImageResolver implements Contracts\DriverImageResolver
 {
     /**

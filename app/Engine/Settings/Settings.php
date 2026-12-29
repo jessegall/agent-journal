@@ -11,10 +11,12 @@ use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Settings\Exceptions\SettingRefused;
 use App\Engine\Settings\Models\SettingValue;
 use Override;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The value of every declared setting: what a user gave it, or its default.
  */
+#[Scoped]
 final readonly class Settings implements Contracts\Settings
 {
     public function __construct(
@@ -139,11 +141,9 @@ final readonly class Settings implements Contracts\Settings
     }
 
     /**
-     * Each of the declared settings with its value, in the order given.
-     *
-     * @param  list<SettingDeclaration>  $declarations
-     * @return list<SettingData>
+     * {@inheritDoc}
      */
+    #[Override]
     public function of(array $declarations): array
     {
         return array_map($this->dataOf(...), $declarations);

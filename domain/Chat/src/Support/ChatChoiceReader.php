@@ -14,9 +14,6 @@ use Domain\Chat\Data\ChatChoiceGroupData;
 use Domain\Chat\Data\ChatSwitcherData;
 use Domain\Chat\Data\ChatTabData;
 use Domain\Chat\Models\ChatPreference;
-use Domain\Core\Agents\AgentFilters;
-use Domain\Core\Agents\Contracts\AgentContract;
-use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Enums\ArchiveFilter;
@@ -39,16 +36,10 @@ final readonly class ChatChoiceReader
      */
     private const int FOUND_LIMIT = 12;
 
-    /**
-     * The most agents whose name holds the words of a search, the newest first.
-     */
-    private const int NAMED_AGENT_LIMIT = 50;
-
     public function __construct(
         private CurrentActor $current,
         private InboxesApi $inboxes,
         private BrowserChats $browser,
-        private AgentsApi $agents,
         private ChatAgentMarkReader $agentMarks,
         private WaitingChatReader $waiting,
     ) {}
@@ -63,13 +54,14 @@ final readonly class ChatChoiceReader
     public function choices(Option $words = new None(), Option $openId = new None()): ChatSwitcherData
     {
         $actor = $this->current->actor();
-        $everyChat = self::withFacts(InboxFilters::forActor($actor)->matching(ArchiveFilter::Active), $actor);
+        $filters = InboxFilters::forActor($actor)->matching(ArchiveFilter::Active);
+        $everyChat = self::withFacts($filters, $actor);
         $opened = $this->browser->openOf($actor, self::withFacts(?, $actor));
 
         return ChatSwitcherData::from([
             'groups' => $this->groupsOf($opened, $everyChat, $words, $openId),
             'previousKey' => $opened->reject(self::isOpenChat(?, $openId))->first()?->id,
-            'chatCount' => $this->inboxes->findMany($everyChat, new Paginated(1))->total(),
+            'chatCount' => $this->inboxes->findMany($filters, new Paginated(1))->total(),
             'newChatHref' => route('chats.new'),
             'listHref' => route('chats.index'),
         ]);
@@ -116,9 +108,7 @@ final readonly class ChatChoiceReader
      */
     private function foundGroups(InboxFilters $everyChat, string $words): array
     {
-        $named = $this->agents->findMany(AgentFilters::all()->nameContains($words)->limit(self::NAMED_AGENT_LIMIT));
-        $actorIds = $named->map(static fn (AgentContract $agent): string => $agent->actorId)->values()->all();
-        $holdingWords = $everyChat->labelContainsOrWithAnyOf($words, $actorIds)->lastWrittenFirst();
+        $holdingWords = $everyChat->labelOrMemberContains($words, $this->current->actor())->lastWrittenFirst();
 
         $found = $this->inboxes->findMany($holdingWords->limit(self::FOUND_LIMIT))->values();
 

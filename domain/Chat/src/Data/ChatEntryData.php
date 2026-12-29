@@ -29,8 +29,7 @@ abstract class ChatEntryData extends JournalData implements Contextual
         .'|'.AgentChangeEntryData::class
         .'|'.ChatCardEntryData::class
         .'|'.ChatMomentEntryData::class
-        .'|'.AgentMessageEntryData::class
-        .'|'.WorkMessageEntryData::class
+        .'|'.TalkEntryData::class
         .'|'.BulkMessageEntryData::class;
 
     #[Computed]

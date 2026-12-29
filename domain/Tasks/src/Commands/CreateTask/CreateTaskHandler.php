@@ -28,6 +28,7 @@ use Domain\Tasks\Jobs\TaskMentionLinker;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Support\TaskProjectFinder;
 use Domain\Tasks\Support\TaskReceivers;
+use Domain\Tasks\Jobs\HandOutTasks;
 use Generator;
 
 #[Handles(CreateTaskCommand::class)]
@@ -47,7 +48,7 @@ final readonly class CreateTaskHandler extends CommandHandler
      *
      * @param  CreateTaskCommand  $command
      * @param  Actor  $actor
-     * @return Generator<int, Job, mixed, Task>
+     * @return Generator<int, HandOutTasks|Job, mixed, Task>
      */
     public function handle(CreateTaskCommand $command, Actor $actor): Generator
     {
@@ -82,6 +83,8 @@ final readonly class CreateTaskHandler extends CommandHandler
         foreach ($holder as $receiver) {
             yield new NotifyTaskChange($task->id, $receiver->actorId(), $actor->actorId(), TaskNews::Given);
         }
+
+        yield HandOutTasks::of($task);
 
         return $task;
     }

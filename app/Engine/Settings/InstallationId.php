@@ -6,10 +6,12 @@ namespace App\Engine\Settings;
 
 use App\Engine\Settings\Models\SettingValue;
 use Override;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The one id this installation keeps for good, so what it made outside its database can be found by it.
  */
+#[Scoped]
 final readonly class InstallationId implements Contracts\InstallationId
 {
     /**

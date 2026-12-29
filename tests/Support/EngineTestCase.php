@@ -32,6 +32,7 @@ use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Resources\AgentSessionResource;
 use App\Engine\Shell\Lines\HookProgram;
 use App\Engine\States\StateTypeRegistry;
+use App\Engine\Utils\Contracts\SharedSignals;
 use App\Engine\Utils\Contracts\SharedValues;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Dialogs\OpenDialogReader;
@@ -152,6 +153,7 @@ abstract class EngineTestCase extends TestCase
     private static function playRedis(Application $app): void
     {
         $app->bind(SharedValues::class, ArraySharedValues::class);
+        $app->bind(SharedSignals::class, ArraySharedSignals::class);
 
         $cache = $app->make(CacheManager::class);
 
@@ -216,6 +218,21 @@ abstract class EngineTestCase extends TestCase
 
             $this->forgetSharedServices();
         });
+
+        // A fake of the events puts another dispatcher in place, which a service made before would not have.
+        $this->app->rebinding('events', fn () => $this->forgetSharedServices());
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function instance($abstract, $instance): mixed
+    {
+        // A service made before would keep what stood here until now, which no request of the server does.
+        $this->forgetSharedServices();
+
+        return parent::instance($abstract, $instance);
     }
 
     /**
@@ -251,7 +268,14 @@ abstract class EngineTestCase extends TestCase
         }
 
         $config->set('journal.domains', [...$domains, ...$extra]);
+
+        $this->prepareApplication($app);
     }
+
+    /**
+     * Sets up what the providers of the application need before they register.
+     */
+    protected function prepareApplication(Application $app): void {}
 
     /**
      * Adds migration paths without booting the domains whose tables they create.
@@ -285,6 +309,15 @@ abstract class EngineTestCase extends TestCase
     protected function restartDomains(): void
     {
         $this->app->forgetInstance(DomainRegistry::class);
+
+        $this->forgetWhatDomainsGave();
+    }
+
+    /**
+     * Forgets everything that was made from the domains, so it is made anew from those that are registered now.
+     */
+    protected function forgetWhatDomainsGave(): void
+    {
         $this->app->forgetInstance(Journal::class);
         $this->app->forgetInstance(HandlerRegistry::class);
         $this->app->forgetInstance(StateTypeRegistry::class);
@@ -292,6 +325,7 @@ abstract class EngineTestCase extends TestCase
         $this->app->forgetInstance(ChildScreenRegistry::class);
 
         $this->forgetApis();
+        $this->forgetSharedServices();
     }
 
     /**

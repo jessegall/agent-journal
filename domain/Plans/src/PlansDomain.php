@@ -51,6 +51,9 @@ use Domain\Plans\Overview\WorkedPlanSection;
 use Domain\Plans\Scripting\PlanCompletedTrigger;
 use Domain\Plans\States\PlansRootState;
 use Domain\Plans\Support\PlanTaskGuard;
+use Domain\Plans\Support\PlanTaskWaitSource;
+use Domain\Plans\Support\PlanTaskPrecedence;
+use Domain\Plans\Support\PlanTaskPriority;
 use Domain\Plans\Support\PlanWorkers;
 use Domain\Plans\Support\WaitingPlanSource;
 use Domain\Scripts\ScriptsDomain;
@@ -97,6 +100,9 @@ use Override;
     extensions: [
         WaitingPlanSource::class,
         PlanTaskGuard::class,
+        PlanTaskWaitSource::class,
+        PlanTaskPrecedence::class,
+        PlanTaskPriority::class,
         PlanCompletedTrigger::class,
         PlanCard::class,
         CreatedPlanMark::class,

@@ -9,10 +9,12 @@ use Domain\Projects\Contracts\ProjectContract;
 use Domain\Projects\Contracts\ProjectsApi;
 use Domain\Projects\Enums\ImportStatus;
 use Domain\Projects\ProjectFilters;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Reads how far the imports of repositories came, as their projects keep it.
  */
+#[Scoped]
 final readonly class ImportStatusReader
 {
     public function __construct(private ProjectsApi $projects) {}

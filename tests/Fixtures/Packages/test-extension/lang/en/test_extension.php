@@ -33,6 +33,15 @@ return [
     'harbor.pin' => 'Pin',
     'harbor.wrong_pin' => 'Wrong',
 
+    // ----------[ Help ]----------
+
+    'help.line' => 'What you keep beside your chats.',
+    'help.title' => 'Notes',
+
+    // ----------[ Limit Profile ]----------
+
+    'limit_profile' => 'Let its agents only read',
+
     // ----------[ Navigation ]----------
 
     'navigation.label' => 'Notes',
@@ -53,8 +62,12 @@ return [
 
     // ----------[ Profile ]----------
 
-    'profile.brief' => 'Read the notes of your user, and answer with what they say.',
+    'profile.brief' => "Read the notes of your user, and answer with what they say.\n\n:brief",
     'profile.name' => ':like for notes',
+
+    // ----------[ Prompts ]----------
+
+    'prompts.push_main' => 'Push to a separate branch and open a pull request.',
 
     // ----------[ Reader ]----------
 
@@ -65,9 +78,25 @@ return [
 
     'refused.without_account' => 'Sign in to an account for agents first, under Settings, Accounts.',
 
+    // ----------[ Remove Profile ]----------
+
+    'remove_profile' => 'Delete, the notes no longer need it',
+
+    // ----------[ Role ]----------
+
+    'role.delete' => 'Delete role',
+    'role.name_needed' => 'Give the role a name',
+    'role.new' => 'New role',
+    'role.one' => 'Role',
+    'role.title' => 'Roles',
+
     // ----------[ Start Chat ]----------
 
     'start_chat' => 'New chat about notes',
+
+    // ----------[ Switch Off Notes ]----------
+
+    'switch_off_notes' => ':count note stays, and is no longer shown beside your chats|:count notes stay, and are no longer shown beside your chats',
 
     // ----------[ Title ]----------
 

@@ -30,6 +30,13 @@ final class HelpHomePageTest extends EngineTestCase
             ->where('areas.1.href', route('help.tools')));
     }
 
+    public function test_without_a_front_the_help_of_the_journal_is_the_first_page(): void
+    {
+        $this->actor();
+
+        $this->get('/help/journal')->assertRedirect(route('help'));
+    }
+
     public function test_the_search_finds_the_words_in_every_part_of_the_help(): void
     {
         $this->actor();

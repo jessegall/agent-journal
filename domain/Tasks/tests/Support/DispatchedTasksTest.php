@@ -101,6 +101,23 @@ final class DispatchedTasksTest extends EngineTestCase
         $this->assertGivenTo($task, 'Release reader');
     }
 
+    public function test_a_job_that_names_no_task_there_is_stops_none_of_the_others(): void
+    {
+        [$host] = $this->hostWithCheckout();
+        $free = $this->taskOf($host, 'Read the release notes', new Some('anyone'));
+
+        $this->dispatchManyAs($host, $this->mountedRunOf($host, 'claude'), [
+            'profile' => $this->readerProfile(),
+            'jobs' => [
+                ['role' => 'Lost reader', 'work' => self::WORK, 'task' => '999999'],
+                ['role' => 'Release reader', 'work' => self::WORK, 'task' => $free->id],
+            ],
+        ])->assertHasNoErrors()->assertSee('"place":1');
+
+        $this->assertDatabaseCount('agent_assignments', 1);
+        $this->assertGivenTo($free, 'Release reader');
+    }
+
     public function test_a_batch_gives_eligible_tasks_and_reports_the_holder_of_the_refused_task(): void
     {
         [$host] = $this->hostWithCheckout();

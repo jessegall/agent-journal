@@ -6,6 +6,7 @@
 # A token such as [[kind:01j...]] in an argument is filled in with the value the journal gives for it. What the command prints
 # shows the token again, also for the secrets of the rest of the line, which JOURNAL_LINE_SECRETS names; the output of a segment
 # that pipes on, with JOURNAL_LINE_PIPED, goes to the next one as it is. With JOURNAL_LINE_LITERAL no token is filled in.
+# What ps, printenv and env print never shows the key of a run, also when it pipes on.
 # The command and all it starts get the id as JOURNAL_SEGMENT, by which the journal finds what a stopped command left; the
 # journal's docker gives it to what they start in a container too. JOURNAL_COMMANDS_FOLDER holds a file for each command
 # that ran, by which the journal knows whose marks are its own.
@@ -54,6 +55,9 @@ main() {
             rm -rf "$SECRETS_FOLDER"
             SECRETS_FOLDER=
         fi
+    fi
+    if shows_environments "$@" && hide_run_keys; then
+        IS_PIPED=no
     fi
     exec 4>&1
     LINE_FOLDER=${TMPDIR:-/tmp}/journal-line-$line
@@ -122,6 +126,36 @@ tokens_in() {
     esac
 }
 
+# Whether the command can print the environment of a program: ps, printenv, and env without a command of its own.
+#   shows_environments <program> [arguments...]
+shows_environments() {
+    case "${1##*/}" in
+        ps | printenv) return 0 ;;
+        env) shift ;;
+        *) return 1 ;;
+    esac
+    while [ $# -gt 0 ]; do
+        case "$1" in -* | *=*) shift ;; *) return 1 ;; esac
+    done
+}
+
+# Adds the edits that take a run's key out of what is printed: its own by value, and any other by the variable it stands in.
+hide_run_keys() {
+    if [ -z "$SECRETS_FOLDER" ]; then
+        SECRETS_FOLDER=$(mktemp -d "${TMPDIR:-/tmp}/journal.XXXXXX") || return 1
+        trap 'rm -rf "$SECRETS_FOLDER"' EXIT
+        trap 'exit 130' INT HUP TERM
+    fi
+    (
+        umask 077
+        printf 's/JOURNAL_TOKEN=[0-9A-Za-z]\{1,\}/JOURNAL_TOKEN=[[run key]]/g\n'
+        case "${JOURNAL_TOKEN:-}" in
+            '' | *[!0-9A-Za-z]*) ;;
+            *) printf 's/%s/[[run key]]/g\n' "$JOURNAL_TOKEN" ;;
+        esac
+    ) >> "$SECRETS_FOLDER/edits"
+}
+
 # Keeps the value of each token the segment uses in a folder only this user can read, with the edits that turn a value into its token.
 read_secrets() {
     local name origin
@@ -171,8 +205,8 @@ fill_in() {
 # Shows the token in the place of each value, line by line as the command prints.
 mask_secrets() {
     case "$(uname -s)" in
-        Darwin) sed -l -f "$SECRETS_FOLDER/edits" ;;
-        *) sed -u -f "$SECRETS_FOLDER/edits" ;;
+        Darwin) LC_ALL=C sed -l -f "$SECRETS_FOLDER/edits" ;;
+        *) LC_ALL=C sed -u -f "$SECRETS_FOLDER/edits" ;;
     esac
 }
 

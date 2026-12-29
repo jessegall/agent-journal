@@ -81,7 +81,7 @@ final class ShowContextWindowControllerTest extends EngineTestCase
         $this->assertSame((string) $setting, $this->sizeOf($token));
     }
 
-    public function test_codex_keeps_the_window_of_its_own_model_under_a_parent_on_claude(): void
+    public function test_a_codex_child_of_a_claude_parent_gets_the_most_its_model_takes(): void
     {
         $parent = $this->startedParent();
 
@@ -89,7 +89,7 @@ final class ShowContextWindowControllerTest extends EngineTestCase
 
         $this->work($parent, 800_000);
 
-        $this->withToken($token)->post(route('terminals.context_window'))->assertNoContent();
+        $this->assertSame('200000', $this->sizeOf($token));
     }
 
     /**

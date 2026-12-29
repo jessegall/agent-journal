@@ -10,15 +10,20 @@ env:
       secretKeyRef: {name: journal-redis, key: REDIS_PASSWORD}
 {{- end }}
 
-{{/* What every pod of the journal shares: no service account token, no service variables, the pull secret if named. */}}
-{{- define "journal.pod" -}}
+{{/* What every pod and job shares: no service account token, no service variables, the pull secret if named. */}}
+{{- define "journal.job" -}}
 automountServiceAccountToken: false
 enableServiceLinks: false
-{{- with .Values.priorityClass }}
-priorityClassName: {{ . | quote }}
-{{- end }}
 {{- with .Values.pullSecret }}
 imagePullSecrets: [{name: {{ . | quote }}}]
+{{- end }}
+{{- end }}
+
+{{/* A pod of a service: with its priority. A job before the update has none, as Helm makes the class only after it. */}}
+{{- define "journal.pod" -}}
+{{- include "journal.job" . }}
+{{- with .Values.priorityClass }}
+priorityClassName: {{ . | quote }}
 {{- end }}
 {{- end }}
 
@@ -89,7 +94,7 @@ imagePullSecrets: [{name: {{ . | quote }}}]
 {{- $workers = append $workers (dict "name" "turns" "args" (list "php" "artisan" "journal:dispatch-turns")) -}}
 {{- $workers = append $workers (dict "name" "signal-listener" "args" (list "php" "artisan" "journal:listen-signals")) -}}
 {{- $workers = append $workers (dict "name" "background" "args" (list "php" "artisan" "journal:run-background")) -}}
-{{- range $name := list "images-0" "images-1" "checks-0" "checks-1" "copies-0" "copies-1" "copies-2" "signins" "long" -}}
+{{- range $name := .Files.Get "workers.json" | fromJsonArray -}}
 {{- $queue := first (splitList "-" $name) -}}
 {{- $workers = append $workers (dict "name" $name "args" (list "php" "artisan" "queue:work" $queue "--tries=1" "--timeout=1830" "--sleep=1")) -}}
 {{- end -}}
@@ -142,6 +147,7 @@ imagePullSecrets: [{name: {{ . | quote }}}]
     {{- end }}
     - {name: work-data, subPath: output, mountPath: /app/storage/app/process-output}
     - {name: work-data, subPath: exports, mountPath: /app/project-exports}
+    - {name: work-data, subPath: artifacts, mountPath: /srv/journal/artifacts}
     {{- include "journal.sharedFolders" . | nindent 4 }}
 {{- end }}
 
@@ -175,13 +181,13 @@ imagePullSecrets: [{name: {{ . | quote }}}]
     - {name: installation-data, subPath: sockets/agent-docker, mountPath: /run/agent-docker}
     - {name: installation-data, subPath: sockets/credentials, mountPath: /run/journal-credentials}
     - {name: installation-data, mountPath: /app/storage/installation, readOnly: true}
-    {{- range $path := list "reset" "resources" "github-cli" "updates" }}
+    {{- range $path := list "reset" "resources" "github-cli" "requests" "reports" }}
     - {name: installation-data, subPath: {{ $path }}, mountPath: /app/storage/installation/{{ $path }}}
     {{- end }}
     - {name: work-data, subPath: output, mountPath: /app/storage/app/process-output}
     - {name: work-data, subPath: exports, mountPath: /app/project-exports}
     - {name: work-data, subPath: driver-stdio, mountPath: /srv/journal/driver-stdio, readOnly: true}
-    {{- range $path := list "accounts" "session-skills" "uploads" }}
+    {{- range $path := list "accounts" "session-skills" "uploads" "artifacts" }}
     - {name: work-data, subPath: {{ $path }}, mountPath: /srv/journal/{{ $path }}}
     {{- end }}
 {{- end }}

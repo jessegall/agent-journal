@@ -11,6 +11,7 @@ use App\Engine\Reflection\ReflectedProperty;
 use App\Engine\Reflection\Reflector;
 use App\Engine\States\Attributes\Counted;
 use App\Engine\States\Exceptions\StateRefused;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Contracts\Container\Container;
 use Override;
 
@@ -18,6 +19,7 @@ use Override;
  * Builds a state from its stored values, with its dependencies given by the container, and reads its values back for
  * storing: the one way a state is built.
  */
+#[Scoped]
 final class StateBuilder implements Contracts\StateBuilder
 {
     private const string ACTOR_ID = 'actorId';

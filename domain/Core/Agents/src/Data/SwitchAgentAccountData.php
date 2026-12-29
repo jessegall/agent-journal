@@ -17,6 +17,7 @@ final class SwitchAgentAccountData extends CommandData
      * @param  string  $effort
      * @param  bool  $isHandover  whether the agent moves to the journal's own driver of the account, as when the place it
      *                            worked in, such as a terminal, is closed for good
+     * @param  bool  $isAutomatic  whether the journal moves the agent, as its account had no usage left
      */
     public function __construct(
         #[Max(64)]
@@ -24,13 +25,18 @@ final class SwitchAgentAccountData extends CommandData
         #[Max(16)]
         public readonly string $effort,
         public readonly bool $isHandover = false,
+        public readonly bool $isAutomatic = false,
     ) {}
 
     /**
      * The values, checked by their rules.
      */
-    public static function new(string $model, string $effort, bool $isHandover = false): static
-    {
+    public static function new(
+        string $model,
+        string $effort,
+        bool $isHandover = false,
+        bool $isAutomatic = false,
+    ): static {
         return self::validateAndCreate(get_defined_vars());
     }
 }

@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Install;
 
+use Illuminate\Support\Facades\File;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\RecordedDocker;
@@ -201,13 +203,13 @@ final class ClusterInstallScriptTest extends EngineTestCase
     }
 
     /**
-     * @return array<string, array{string, string, string, string}>
+     * @return array<string, array{string, string, string, string, string}>
      */
     public static function nodeMemory(): array
     {
         return [
-            'small node' => ['4Gi', '512Mi', '256Mi', '512Mi'],
-            'large node' => ['32Gi', '2048Mi', '1024Mi', '1024Mi'],
+            'small node' => ['4Gi', '329Mi', '164Mi', '512Mi', '512Mi'],
+            'large node' => ['32Gi', '2048Mi', '1024Mi', '2048Mi', '1024Mi'],
         ];
     }
 
@@ -216,23 +218,40 @@ final class ClusterInstallScriptTest extends EngineTestCase
         string $memory,
         string $large,
         string $medium,
+        string $workerLimit,
         string $credentialLimit,
     ): void {
-        $nodes = '{"items":[{"kind":"Node","metadata":{"name":"node"},"status":{"allocatable":'
-            .'{"cpu":"12","memory":"'.$memory.'"}}}]}';
-
-        $values = $this->valuesWith(['get nodes,pods --all-namespaces -o json' => escapeshellarg($nodes)]);
+        $values = $this->valuesOnNode($memory);
         $resources = $values['resources'];
 
         $this->assertSame($large, $resources['app']['requests']['memory']);
         $this->assertSame($large, $resources['postgres']['requests']['memory']);
         $this->assertSame($medium, $resources['redis']['requests']['memory']);
         $this->assertSame($medium, $resources['coreWorker']['requests']['memory']);
-        $this->assertSame($large, $resources['worker']['limits']['memory']);
+        $this->assertSame($workerLimit, $resources['worker']['limits']['memory']);
         $this->assertSame($credentialLimit, $resources['credentials']['limits']['memory']);
         $this->assertSame('2048Mi', $resources['background']['limits']['memory']);
         $this->assertSame('1024Mi', $resources['long']['limits']['memory']);
         $this->assertSame(9, $values['hookWorkers']);
+    }
+
+    #[TestWith(['4Gi', 4096])]
+    #[TestWith(['8Gi', 8192])]
+    #[TestWith(['16Gi', 16384])]
+    #[TestWith(['64Gi', 65536])]
+    public function test_what_is_set_aside_fits_on_the_node_with_the_pods_an_update_starts_beside_it(
+        string $memory,
+        int $mebibytes,
+    ): void {
+        $resources = $this->valuesOnNode($memory)['resources'];
+        $amounts = array_map(static fn (array $part): int => (int) $part['requests']['memory'], $resources);
+        $workers = File::json(base_path('installer/helm/journal/workers.json'));
+
+        // The app also runs in the pod with the agents, and each of these stands there twice during an update.
+        $beside = 2 * $amounts['app'] + $amounts['web'] + $amounts['signals'] + $amounts['hooks'] + $amounts['reverb'];
+        $repeated = $amounts['coreWorker'] + (count($workers) - 2) * $amounts['worker'];
+
+        $this->assertLessThan(0.91 * $mebibytes, array_sum($amounts) + $beside + $repeated);
     }
 
     public function test_a_domain_the_cluster_serves_gets_its_certificate_through_the_traefik_of_k3s(): void
@@ -369,6 +388,36 @@ final class ClusterInstallScriptTest extends EngineTestCase
         $this->assertStringContainsString('the port is taken', $run->output.$run->errorOutput);
     }
 
+    public function test_a_pod_without_room_ends_the_wait_and_says_which_one(): void
+    {
+        $docker = $this->localCluster();
+
+        $docker->addExecutable('helm', self::WAITING_HELM);
+
+        File::makeDirectory("{$docker->home}/recorded");
+        File::move("{$docker->home}/bin/kubectl", "{$docker->home}/recorded/kubectl");
+
+        $docker->addExecutable('kubectl', <<<'SH'
+            #!/bin/sh
+            case "$*" in
+                *'get pods -o json')
+                    echo '{"items":[{"metadata":{"name":"postgres-0"},"status":{"phase":"Pending","conditions":[
+                        {"type":"PodScheduled","status":"False","lastTransitionTime":"2026-01-01T00:00:00Z",
+                        "message":"0/1 nodes are available: 1 Insufficient memory."}]}}]}'
+                    ;;
+                *) exec "$HOME/recorded/kubectl" "$@" ;;
+            esac
+            SH);
+
+        $this->publishRelease($docker);
+
+        $run = $this->install($docker);
+        $failure = str_replace(':pod', 'postgres-0', $this->terminalText('install.cluster_no_room'));
+
+        $this->assertFalse($run->hasSucceeded());
+        $this->assertStringContainsString($failure, $run->output.$run->errorOutput);
+    }
+
     public function test_a_key_the_cluster_does_not_take_ends_the_install_before_anything_starts(): void
     {
         $docker = $this->localCluster();
@@ -451,6 +500,19 @@ final class ClusterInstallScriptTest extends EngineTestCase
         $this->install($docker, $settings);
 
         return json_decode((string) file_get_contents("{$docker->home}/chart-values.json"), true);
+    }
+
+    /**
+     * The chart's values for a cluster of one node with this much memory.
+     *
+     * @return array<string, mixed>
+     */
+    private function valuesOnNode(string $memory): array
+    {
+        $nodes = '{"items":[{"kind":"Node","metadata":{"name":"node"},"status":{"allocatable":'
+            .'{"cpu":"12","memory":"'.$memory.'"}}}]}';
+
+        return $this->valuesWith(['get nodes,pods --all-namespaces -o json' => escapeshellarg($nodes)]);
     }
 
     /**

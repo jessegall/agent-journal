@@ -9,11 +9,13 @@ use Domain\Terminals\Data\TerminalUpdateData;
 use Domain\Terminals\Enums\UpdateFailure;
 use Domain\Terminals\Models\TerminalChat;
 use Illuminate\Contracts\Cache\Repository;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Keeps how the terminal of each run stands with the files of the journal, for as long as it gives signs, and why one did
  * not start again.
  */
+#[Scoped]
 final readonly class TerminalUpdateLog
 {
     public function __construct(private Repository $cache) {}

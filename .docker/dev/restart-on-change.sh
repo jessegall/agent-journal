@@ -48,8 +48,8 @@ can_retire() {
     local active installed
     case "$*" in *journal:dispatch-turns*) ;; *) return 1 ;; esac
     [ -n "${JOURNAL_RELEASES_FOLDER:-}" ] || return 1
-    [ -r storage/installation/updates/development-current ] && [ -r .installed-commit ] || return 1
-    read -r active < storage/installation/updates/development-current || return 1
+    [ -r storage/installation/reports/development-current ] && [ -r .installed-commit ] || return 1
+    read -r active < storage/installation/reports/development-current || return 1
     read -r installed < .installed-commit || return 1
     [ "$active" != "$installed" ]
 }
@@ -86,10 +86,10 @@ has_code_changes() {
 # Whether hot reload is on: as the Developer settings last wrote it, else as JOURNAL_HOT_RELOAD in .env was at the start.
 is_hot_reload() {
     local switch written
-    switch="${JOURNAL_UPDATES_FOLDER:-storage/installation/updates}/hot-reload"
+    switch=storage/installation/requests/hot-reload
     written=
-    [ ! -r "$switch" ] || read -r written < "$switch" || :
-    if [ -n "$written" ]; then
+    [ -L "$switch" ] || [ ! -r "$switch" ] || read -r written < "$switch" || :
+    if [ "$written" = on ] || [ "$written" = off ]; then
         [ "$written" = on ]
         return
     fi

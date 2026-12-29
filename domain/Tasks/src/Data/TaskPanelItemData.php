@@ -37,7 +37,7 @@ final class TaskPanelItemData extends PanelItemData
             return $item->withNote($task->status->label());
         }
 
-        if (! $task->hasEnded() && TaskPriority::nearestTo($task->priority)->isPressing()) {
+        if (! $task->hasEnded() && TaskPriority::nearestTo($task->priorityThatCounts())->isPressing()) {
             $item = $item->withSettings(TaskSettings::priorityOnLineOf($task));
         }
 

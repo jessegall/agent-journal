@@ -26,7 +26,7 @@ final readonly class AddressRequestReader
      */
     public function read(Actor $viewer, Collection $requests): array
     {
-        $names = $this->names->namesOfOwners($requests);
+        $names = $this->names->namesOfOwnersOrGone($requests);
 
         return $requests
             ->loadMissing('profile')

@@ -9,10 +9,12 @@ use App\Engine\Http\Exceptions\PublicAddressRefused;
 use App\Engine\Http\ResponseSizeLimit;
 use Illuminate\Container\Attributes\Bind;
 use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Requests that carry a credential, sent only to the address they were meant for.
  */
+#[Scoped]
 #[Bind(Http\PrivateHttpClient::class)]
 interface PrivateHttpClient
 {

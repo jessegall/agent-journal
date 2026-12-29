@@ -8,6 +8,7 @@ use App\Http\Attributes\DataResolver;
 use App\Http\Data\RecordReaderData;
 use App\Http\Screens\Attributes\PanelComponent;
 use Domain\Chat\Http\Resolvers\PanelRecordReaderResolver;
+use Domain\Core\Inboxes\Events\InboxArchiveEvent;
 use Inertia\LiveProp;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -27,11 +28,27 @@ abstract class ChatRecordPanelPageLayout extends ChatPanelPageLayout
         get => DataResolver::liveReadWithLateEvents($this->recordReader->resolve(...), fn (): array => [
             ...$this->recordEvents(),
             ...$this->recordReader->extensionEvents(),
+            ...$this->dockEvents(),
         ]);
     }
 
     #[Hidden, FromContainer(PanelRecordReaderResolver::class)]
     public PanelRecordReaderResolver $recordReader;
+
+    /**
+     * The broadcasts that change the chats the menu of the record offers to dock it in; none for one that cannot be
+     * docked.
+     *
+     * @return list<string>
+     */
+    private function dockEvents(): array
+    {
+        if (! $this->recordCards->isOfferedForDock($this->recordReader->place())) {
+            return [];
+        }
+
+        return [DataResolver::broadcastNameAt(InboxArchiveEvent::class, $this->chatRequest->place())];
+    }
 
     /**
      * The broadcasts after which the record itself is read again.

@@ -30,7 +30,7 @@
                 {
                     "key": "proxy",
                     "label": "Reverse proxy",
-                    "line": "Your own web server sends your domain to the journal.",
+                    "line": "Your own web server forwards your domain to the journal.",
                     "mark": null,
                     "detail": null,
                     "onSelect": {

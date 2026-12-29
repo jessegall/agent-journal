@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Support\GithubApi;
 
+use App\Engine\Git\RepositoryAddress;
 use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\Dto\ContainerCaller;
-use Domain\Integrations\Dto\RepositoryAddress;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\Support\ChatAccess;
 use Domain\Integrations\Support\RepositoryPreviewReader;

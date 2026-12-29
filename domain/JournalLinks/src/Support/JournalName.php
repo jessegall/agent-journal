@@ -7,11 +7,13 @@ namespace Domain\JournalLinks\Support;
 use App\Engine\Actors\JournalOwners;
 use App\Engine\Settings\InstallationName;
 use Domain\JournalLinks\Data\Contract\JournalNameData;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * What this journal calls itself to another one: the name in its settings, else the name of its address, or whose it is
  * while it has none.
  */
+#[Scoped]
 final readonly class JournalName
 {
     public function __construct(

@@ -8,10 +8,12 @@ use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\DriverRunFilters;
 use App\Engine\Shell\Contracts\ProcessReader;
 use App\Engine\Shell\Resources\ProcessResource;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Reads whether something of an actor still runs, and whether that may write where it works.
  */
+#[Scoped]
 final readonly class OngoingWorkReader
 {
     public function __construct(private DriverRunStore $runs, private ProcessReader $processes) {}

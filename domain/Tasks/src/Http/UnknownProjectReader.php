@@ -78,7 +78,7 @@ final readonly class UnknownProjectReader
      */
     private function lineOf(TaskProjectChoice $choice): ReaderLineData
     {
-        $line = implode(' · ', [$this->names->nameOf($choice->actor_id), $choice->created_at?->ago()]);
+        $line = implode(' · ', [$this->names->nameOrGone($choice->actor_id), $choice->created_at?->ago()]);
 
         return ReaderLineData::withLineAndAction(
             trans_choice('tasks.old_tasks.chosen', $choice->taskCount()),

@@ -1,9 +1,11 @@
 #!/bin/sh
-# Does on this machine what a development journal can not do from inside Docker: divides the memory, and reports what the
-# services do and which sign-ins programs keep. Runs as a service, on macOS a file in ~/Library/LaunchAgents; once runs a round:
-#   sh scripts/machine.sh <folder of the journal> <updates folder> [once]
+# Does on this machine what a development journal can not from inside Docker: memory, reports of services and sign-ins.
+# Runs as a service; once runs a round, and the second argument is not used:
+#   sh scripts/machine.sh <folder of the journal> <reports folder> [once]
 set -eu
 
+. "$(dirname "$0")/lib/lock.sh"
+. "$(dirname "$0")/lib/update-requests.sh"
 . "$(dirname "$0")/lib/docker-memory.sh"
 . "$(dirname "$0")/lib/docker-start.sh"
 . "$(dirname "$0")/lib/docker-priority.sh"
@@ -25,21 +27,16 @@ set -eu
 # The rounds of ten seconds between two reports: often enough for the journal, which calls one of a minute ago old.
 ROUNDS_PER_REPORT=3
 
+# What the machine does that the journal asks for; an update is the development updater's.
+MACHINE_REQUESTS="network-switch machine-network docker-memory-cancel docker-memory docker-restart agent-memory"
+
 main() {
-    local round=0 scripts digest
+    local round=0 scripts digest reports=$1/storage/installation/reports
     scripts=$(dirname "$0")
     digest=$(print_script_digest "$scripts")
     while :; do
-        apply_development_release "$1" "$2"
-        apply_development_turns "$1" "$2"
-        apply_development_services "$1" "$2"
-        divide_memory "$1" "$2"
-        report_docker_priority "$2"
-        if [ $((round % ROUNDS_PER_REPORT)) -eq 0 ]; then
-            write_service_report "$1" "$2"
-            write_found_sign_ins "$1" "$2" || :
-            update_machine_network "$1" "$2" || :
-            update_network_address "$1" "$2" || :
+        if prepare_updater_folders "$1"; then
+            run_machine_round "$1" "$reports" "$round"
         fi
         [ "${3:-}" != once ] || return 0
         round=$((round + 1))
@@ -47,6 +44,23 @@ main() {
         # An update replaced a script: the new ones go on.
         [ "$(print_script_digest "$scripts")" = "$digest" ] || exec sh "$0" "$@"
     done
+}
+
+# One round: run_machine_round <folder of the journal> <reports folder> <rounds so far>
+run_machine_round() {
+    take_requests "$1" "$2" $MACHINE_REQUESTS
+    adopt_development_state "$1"
+    apply_development_release "$1" "$2"
+    apply_development_turns "$1" "$2"
+    apply_development_services "$1" "$2"
+    divide_memory "$1" "$2"
+    report_docker_priority "$2"
+    if [ $(($3 % ROUNDS_PER_REPORT)) -eq 0 ]; then
+        write_service_report "$1" "$2"
+        write_found_sign_ins "$1" "$2" || :
+        update_machine_network "$1" "$2" || :
+        update_network_address "$1" "$2" || :
+    fi
 }
 
 # Starts any new development services on the host after the checkout has installed the requested commit.

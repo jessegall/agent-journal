@@ -190,19 +190,17 @@ async fn a_tool_is_answered_from_the_card_when_php_does_not_get_done(app: Applic
 #[laravel::test(app = common::at_postgres)]
 async fn php_answers_without_a_card_that_holds(app: Application) -> laravel::Result<()> {
     let php = php_answers();
-    let (without, stale, left) = (Agent::open().await, Agent::open().await, Agent::open().await);
+    let (without, stale) = (Agent::open().await, Agent::open().await);
 
     stale.prepare(json!([]), true).await;
-    left.prepare(rule("leave_to_states", None), false).await;
-
-    for agent in [&without, &stale, &left] {
+    for agent in [&without, &stale] {
         let reply: Value = agent.send(&app, "PreToolUse", "one").await.assert_ok().json();
 
         assert_eq!(reply["stdout"], "PHP");
         assert!(agent.waiting().await.is_empty());
     }
 
-    php.assert_sent_count(3);
+    php.assert_sent_count(2);
 
     Ok(())
 }
@@ -211,12 +209,12 @@ async fn php_answers_without_a_card_that_holds(app: Application) -> laravel::Res
 #[laravel::test(app = common::at_postgres)]
 async fn a_tool_that_is_done_or_failed_is_always_answered_here(app: Application) -> laravel::Result<()> {
     let php = php_answers();
-    let (without, stale, left) = (Agent::open().await, Agent::open().await, Agent::open().await);
+    let (without, stale, ready) = (Agent::open().await, Agent::open().await, Agent::open().await);
 
     stale.prepare(json!([]), true).await;
-    left.prepare(rule("leave_to_states", None), false).await;
+    ready.prepare(rule("deny", Some("Do not start this tool.")), false).await;
 
-    for agent in [&without, &stale, &left] {
+    for agent in [&without, &stale, &ready] {
         for (event, key) in [("PostToolUse", "one"), ("PostToolUseFailure", "two")] {
             agent.send(&app, event, key).await.assert_ok();
         }
@@ -227,6 +225,33 @@ async fn a_tool_that_is_done_or_failed_is_always_answered_here(app: Application)
         assert_eq!(waiting[1]["call"]["hook_event_name"], "PostToolUseFailure");
     }
 
+    php.assert_nothing_sent();
+
+    Ok(())
+}
+
+#[ignore = "needs a Postgres"]
+#[laravel::test(app = common::at_postgres)]
+async fn a_pending_folder_keeps_changes_inside_the_reported_folder(app: Application) -> laravel::Result<()> {
+    let php = php_answers();
+    let agent = Agent::open().await;
+    let mut rules = rule("folder_pending", Some("The folder is still being made ready."));
+    rules[0]["condition"]["types"] = json!(["shell", "write"]);
+    agent.prepare(rules, false).await;
+
+    let write = |key: &'static str, path: &'static str| {
+        agent.send_tool(&app, "PreToolUse", key, "Write", json!({ "file_path": path }))
+    };
+
+    assert_eq!(write("inside", "notes.txt").await.assert_ok().json(), json!({ "exitCode": 0 }));
+    assert_eq!(
+        agent.send_tool(&app, "PreToolUse", "read", "Read", json!({ "file_path": "/Users/ada/outside" }))
+            .await.assert_ok().json(),
+        json!({ "exitCode": 0 }),
+    );
+    assert_eq!(write("outside", "../outside").await.assert_ok().json()["exitCode"], 2);
+    agent.handle().await;
+    assert_eq!(agent.run(&app, "shell", "cp notes.txt ../outside").await["exitCode"], 2);
     php.assert_nothing_sent();
 
     Ok(())
@@ -327,17 +352,17 @@ async fn a_test_or_a_build_belongs_in_a_process_in_every_language(app: Applicati
 
 #[ignore = "needs a Postgres"]
 #[laravel::test(app = common::at_postgres)]
-async fn php_looks_at_a_line_with_a_secret(app: Application) -> laravel::Result<()> {
+async fn a_line_with_a_secret_the_wrapper_cannot_fill_is_refused_here(app: Application) -> laravel::Result<()> {
     let php = php_answers();
     let agent = Agent::open().await;
-    let secret = format!("curl -H [[{}:{}]] example.com", "secret", str::ulid().to_string().to_lowercase());
+    let token = format!("[[{}:{}]]", "secret", str::ulid().to_string().to_lowercase());
+    let secret = format!("for i in 1; do curl -H '{token}' example.com; done");
 
     agent.prepare(shell_rule(), false).await;
 
-    assert_eq!(agent.run(&app, "one", &secret).await["stdout"], "PHP");
-    assert!(agent.waiting().await.is_empty());
-
-    php.assert_sent_count(1);
+    assert_eq!(agent.run(&app, "one", &secret).await["exitCode"], 2);
+    assert_eq!(agent.waiting().await.len(), 1);
+    php.assert_nothing_sent();
 
     Ok(())
 }

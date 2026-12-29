@@ -9,10 +9,12 @@ use App\Engine\Options\Option;
 use App\Engine\SignIns\Contracts\SignInLine;
 use Domain\JournalLinks\Contracts\Tunnel;
 use Domain\JournalLinks\Exceptions\TunnelUnknown;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Finds the services that lead an address to this journal: those that come with it, and those an extension brings.
  */
+#[Scoped]
 final readonly class TunnelFinder
 {
     public function __construct(private Journal $journal) {}

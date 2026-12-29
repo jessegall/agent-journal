@@ -9,6 +9,7 @@ use App\Engine\Docker\Dto\ContainerResult;
 use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Docker\Dto\ShortLivedContainer;
+use App\Engine\Git\TagListing;
 use Domain\Plugins\Data\StagePluginReleaseData;
 use Domain\Plugins\Dto\PluginManifest;
 use Domain\Plugins\Exceptions\PluginRefused;
@@ -23,7 +24,7 @@ final readonly class GitPackageFetcher
 {
     private const string IMAGE = 'journal-plugin-git-stage';
 
-    private const string DOCKERFILE = 'domain/Plugins/resources/git-stage/Dockerfile';
+    private const string DOCKERFILE = 'app/Engine/Git/resources/git-stage/Dockerfile';
 
     private const int SECONDS_LIMIT = 120;
 
@@ -68,26 +69,11 @@ final readonly class GitPackageFetcher
         $environment = new EnvironmentVariableBag()->with('REPOSITORY', $repository)->with('LIST_TAGS', 'yes');
         $result = $this->resultWith($environment);
 
-        if (! $result->hasExitedWith(0) || ! str_ends_with($result->output, "result\ttags\n")) {
+        if (! $result->hasExitedWith(0) || ! TagListing::isWhole($result->output)) {
             throw PluginRefused::unreachable();
         }
 
-        $tags = [];
-        $peeled = [];
-
-        foreach (explode("\n", $result->output) as $line) {
-            if (preg_match('~^([0-9a-f]{40})\t(refs/tags/[^\s^]{1,110})(\^\{\})?$~D', $line, $match) !== 1) {
-                continue;
-            }
-
-            if (isset($match[3])) {
-                $peeled[$match[2]] = $match[1];
-            } else {
-                $tags[$match[2]] = $match[1];
-            }
-        }
-
-        return array_replace($tags, array_intersect_key($peeled, $tags));
+        return TagListing::read($result->output);
     }
 
     /**

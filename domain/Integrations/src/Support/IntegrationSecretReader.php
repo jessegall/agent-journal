@@ -9,11 +9,13 @@ use App\Engine\Secrets\Exceptions\SecretServiceUnreachable;
 use App\Engine\Secrets\Exceptions\SecretUnreadable;
 use Domain\Integrations\Dto\KeyPermit;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Opens an account's sealed token, refusing with what a user can do: connect again when the token cannot be read,
  * try again when the store cannot be reached.
  */
+#[Scoped]
 final readonly class IntegrationSecretReader
 {
     public function __construct(private SecretStorage $secrets, private ServiceSwitchReader $switches) {}

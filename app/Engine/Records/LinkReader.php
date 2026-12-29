@@ -7,10 +7,12 @@ namespace App\Engine\Records;
 use App\Engine\Domains\QueryLimit;
 use App\Engine\Records\Models\Link;
 use Override;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The links between records: what a page or a tool reads.
  */
+#[Scoped]
 final readonly class LinkReader implements Contracts\LinkReader
 {
     /**

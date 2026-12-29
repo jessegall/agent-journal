@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Domain\Artifacts\ArtifactsDomain;
 use Domain\Autofill\AutofillDomain;
 use Domain\Automation\AutomationDomain;
 use Domain\Books\BooksDomain;
@@ -12,6 +13,7 @@ use Domain\Documents\DocumentsDomain;
 use Domain\Instructions\InstructionsDomain;
 use Domain\Integrations\IntegrationsDomain;
 use Domain\JournalLinks\JournalLinksDomain;
+use Domain\Machines\MachinesDomain;
 use Domain\Memory\MemoryDomain;
 use Domain\Notes\NotesDomain;
 use Domain\Notifications\NotificationsDomain;
@@ -75,6 +77,11 @@ return [
     'without_database' => env('JOURNAL_WITHOUT_DATABASE', 'no') === 'yes',
 
     /*
+     * The extensions the journal starts without: their package names with commas between them, or all.
+     */
+    'extensions_off' => env('JOURNAL_EXTENSIONS_OFF', ''),
+
+    /*
      * The system bridge: a folder of the user's machine the installer shares with the journal, read only, so the
      * folder picker can show the machine's folders. The installer turns it on with JOURNAL_SYSTEM_BRIDGE=on.
      */
@@ -112,10 +119,12 @@ return [
         ProfilesDomain::class,
         ToolkitsDomain::class,
         DocumentsDomain::class,
+        ArtifactsDomain::class,
         BooksDomain::class,
         QuestionsDomain::class,
         MemoryDomain::class,
         ScriptsDomain::class,
+        MachinesDomain::class,
         TerminalsDomain::class,
         AutofillDomain::class,
         DelegationDomain::class,
@@ -208,15 +217,18 @@ return [
     | Signals of agents' commands
     |--------------------------------------------------------------------------
     |
-    | The small Redis agents' commands add their signals to and the file with
-    | the password only its listener reads (.docker/signals/start.sh).
+    | The small Redis agents' commands add their signals to, the list they
+    | stand in, and the user that reads and removes them with the password in
+    | a file only its listener reads (.docker/signals/start.sh).
     |
     */
 
     'signals' => [
         'host' => env('JOURNAL_SIGNALS_HOST', 'web'),
         'port' => 6379,
+        'user' => 'journal',
         'password_file' => '/run/journal-signals/password',
+        'stream' => 'signals',
     ],
 
     /*
@@ -332,12 +344,13 @@ return [
     |--------------------------------------------------------------------------
     |
     | The folder the journal shares with the host updater (scripts/updater.sh):
-    | whether it updates by itself, and its requests for an update.
+    | the journal writes its requests in requests and reads what the updater
+    | reports in reports.
     |
     */
 
     'updates' => [
-        'folder' => env('JOURNAL_UPDATES_FOLDER', storage_path('installation/updates')),
+        'folder' => env('JOURNAL_UPDATES_FOLDER', storage_path('installation')),
         'hand_over_file' => env('JOURNAL_UPDATE_HAND_OVER_FILE') ?: storage_path('framework/handed-over'),
         // Half of the four workers of the app may wait for Redis, so it goes on serving the other requests.
         'waiting_folder' => storage_path('framework/waiting'),

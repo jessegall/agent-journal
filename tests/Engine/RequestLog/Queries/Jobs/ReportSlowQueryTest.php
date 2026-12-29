@@ -39,6 +39,15 @@ final class ReportSlowQueryTest extends EngineTestCase
         $this->assertRaisedTimes(SlowQueryFound::class, 1);
     }
 
+    public function test_a_slow_read_with_values_left_out_is_planned_too(): void
+    {
+        $handler = new TestHandler();
+        $sql = 'select * from generate_series(1, 20000) as "number" where "number" > ? and "number" <> ?';
+        $this->report(new SlowQueryFound('with-values', $sql, 340, 'unknown'), $handler);
+
+        $this->assertCount(1, $handler->getRecords());
+    }
+
     #[TestWith(['select * from "actors" where "actors"."id" = ? limit 1'])]
     #[TestWith(['select * from "terminal_chats" where 0 = 1'])]
     #[TestWith(['select * from "actors" where "id" = ?; select 1'])]

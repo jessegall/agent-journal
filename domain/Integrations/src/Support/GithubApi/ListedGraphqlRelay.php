@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Support\GithubApi;
 
+use App\Engine\Git\RepositoryAddress;
 use App\Engine\Http\Exceptions\PublicAddressRefused;
 use App\Engine\Options\Option;
 use Domain\Integrations\Dto\ContainerCaller;
 use Domain\Integrations\Dto\GraphqlReach;
 use Domain\Integrations\Dto\KeyPermit;
-use Domain\Integrations\Dto\RepositoryAddress;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\Http\Requests\RelayGithubApiRequest;
 use Domain\Integrations\Models\IntegrationAccount;

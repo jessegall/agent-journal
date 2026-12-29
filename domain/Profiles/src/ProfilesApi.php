@@ -11,17 +11,22 @@ use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use Domain\Profiles\Commands\AddHiddenProfileAgent\AddHiddenProfileAgentCommand;
 use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
 use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
+use Domain\Profiles\Commands\DeleteProfile\DeleteProfileCommand;
+use Domain\Profiles\Commands\UpdateProfile\UpdateProfileCommand;
 use Domain\Profiles\Contracts\HiddenProfile;
 use Domain\Profiles\Contracts\NewProfile;
 use Domain\Profiles\Contracts\ProfileContract;
 use Domain\Profiles\Data\CreateProfileData;
+use Domain\Profiles\Data\UpdateProfileData;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Resources\ProfileResource;
 use Override;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The reads and writes of the profiles for other domains.
  */
+#[Scoped]
 final readonly class ProfilesApi implements Contracts\ProfilesApi
 {
     /**
@@ -35,15 +40,31 @@ final readonly class ProfilesApi implements Contracts\ProfilesApi
      * {@inheritDoc}
      */
     #[Override]
-    public function create(
-        NewProfile $profile,
-        AccountProvider $driver,
-        string $model,
-        string $effort,
-    ): ProfileContract {
-        $data = self::dataOf($profile, $driver, $model, $effort);
+    public function create(array $values): ProfileContract
+    {
+        $data = CreateProfileData::validateAndCreate($values);
 
         return $this->commands->dispatch(new CreateProfileCommand($data));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function update(string $profileId, array $values): ProfileContract
+    {
+        $data = UpdateProfileData::validateAndCreate($values);
+
+        return $this->commands->dispatch(new UpdateProfileCommand($profileId, $data));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function delete(string $profileId): void
+    {
+        $this->commands->dispatch(new DeleteProfileCommand($profileId));
     }
 
     /**

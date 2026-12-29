@@ -6,10 +6,12 @@ namespace App\Engine\Publishing;
 
 use App\Engine\Settings\Contracts\Settings;
 use Illuminate\Contracts\Cache\Repository;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Whether changes of the agents' files publish by themselves, and whether somebody still writes in one of the texts.
  */
+#[Scoped]
 final readonly class AutomaticPublishing
 {
     /**

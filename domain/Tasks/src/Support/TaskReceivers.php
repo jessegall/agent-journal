@@ -17,11 +17,13 @@ use Domain\Core\Agents\ClosedWorkActorIds;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Tasks\Exceptions\TaskRefused;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Finds who a task is given to and says whether it can get one: a user, a main agent, or a child agent whose work still
  * stands.
  */
+#[Scoped]
 final readonly class TaskReceivers
 {
     /**

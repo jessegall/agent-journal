@@ -11,7 +11,7 @@ use App\Engine\Sessions\Dto\RunOrigin;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
-use Domain\Terminals\Exceptions\MachineRefused;
+use Domain\Terminals\Exceptions\MachineStartRefused;
 
 /**
  * A machine is available only to its user and their agents in chats with no outside members.
@@ -32,10 +32,10 @@ final readonly class MachineAccess
         $ownerId = $this->users->userIdOf($actor->actorId());
 
         if ($origin->actorId !== $actor->actorId() || ! $this->userType->includesAnyOf([$ownerId])) {
-            throw MachineRefused::unknown();
+            throw MachineStartRefused::unknown();
         }
 
-        $inboxId = InboxSubject::inboxIdOf($origin->subject)->getOrThrow(MachineRefused::sharedChat());
+        $inboxId = InboxSubject::inboxIdOf($origin->subject)->getOrThrow(MachineStartRefused::sharedChat());
 
         $this->requirePrivateInbox($actor, $ownerId, $inboxId);
 
@@ -51,7 +51,7 @@ final readonly class MachineAccess
         $filters = InboxFilters::forActor($actor)->only($inboxId)->withNobodyBut($members);
 
         if (! $this->inboxes->exists($filters)) {
-            throw MachineRefused::sharedChat();
+            throw MachineStartRefused::sharedChat();
         }
     }
 }

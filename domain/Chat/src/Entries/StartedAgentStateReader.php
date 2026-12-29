@@ -17,10 +17,12 @@ use Domain\Core\Agents\Dto\WorkProgress;
 use Domain\Core\Agents\Http\Menus\StartedAgentMenu;
 use Domain\Core\Agents\WorkProgresses;
 use Illuminate\Support\Collection;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Reads how the child agents of an agent are doing now, in the words the chat shows them with.
  */
+#[Scoped]
 final readonly class StartedAgentStateReader
 {
     public function __construct(

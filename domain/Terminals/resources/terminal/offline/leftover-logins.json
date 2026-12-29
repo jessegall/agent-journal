@@ -1,10 +1,10 @@
 {
     "key": "leftover-logins",
-    "title": "Logins left in this project",
+    "title": "Old logins in this project",
     "sections": [
         {
             "type": "header",
-            "title": "Logins left in this project",
+            "title": "Old logins in this project",
             "line": "{state.project}",
             "isDone": false
         },
@@ -31,7 +31,7 @@
             "type": "confirm",
             "key": "confirm",
             "prompt": "Remove these folders?",
-            "consequence": "Earlier chats left logins · Removal deletes those logins",
+            "consequence": "Earlier chats saved logins here · Removing deletes them",
             "items": [
                 {
                     "key": "keep",

@@ -7,8 +7,9 @@ namespace Domain\Terminals\Data;
 use App\Engine\Data\JournalData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use Domain\Terminals\Enums\MachineStatus;
+use Domain\Machines\Enums\MachineStatus;
 use SensitiveParameter;
+use Domain\Machines\Data\MachineRoomData;
 
 /**
  * The journal's answer to an authenticated worker that reported its status.

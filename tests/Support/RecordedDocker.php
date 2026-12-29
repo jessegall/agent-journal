@@ -53,6 +53,7 @@ final class RecordedDocker
         'mktemp',
         'mv',
         'od',
+        'pgrep',
         'readlink',
         'rm',
         'rmdir',

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Services;
 
+use App\Engine\Git\RepositoryAddress;
 use App\Engine\Options\Option;
 use App\Enums\Icon;
 use Domain\Integrations\Contracts\KeyDetailsReader;
@@ -13,7 +14,6 @@ use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\Dto\GitLogin;
 use Domain\Integrations\Dto\KeyDetails;
 use Domain\Integrations\Dto\KeyPermit;
-use Domain\Integrations\Dto\RepositoryAddress;
 use Domain\Integrations\Enums\KeyScope;
 use Domain\Integrations\Support\GithubClient;
 use Domain\Integrations\Support\IntegrationSecretReader;

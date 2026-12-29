@@ -10,11 +10,13 @@ use Domain\Toolkits\Data\FrozenEntryData;
 use Domain\Toolkits\Dto\EntryTree;
 use Domain\Toolkits\Models\ToolkitEntry;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Reads the catalogue for the resolver and the reviewer: pinned entries, all pins of one call in one query, current
  * versions, the program names tools offer, and the kits and tools that still use an entry.
  */
+#[Scoped]
 final readonly class CatalogueEntrySource
 {
     public const int BLOCKER_PAGE = 20;

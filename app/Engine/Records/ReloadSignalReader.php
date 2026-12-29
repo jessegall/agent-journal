@@ -7,10 +7,12 @@ namespace App\Engine\Records;
 use App\Engine\Records\Attributes\ReloadSignal;
 use App\Engine\Reflection\Contracts\ReflectorFactory;
 use Override;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Reads the event groups classes name in their #[ReloadSignal].
  */
+#[Scoped]
 final readonly class ReloadSignalReader implements Contracts\ReloadSignalReader
 {
     public function __construct(private ReflectorFactory $reflectors) {}

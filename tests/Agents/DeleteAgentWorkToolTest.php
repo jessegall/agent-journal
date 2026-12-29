@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace Tests\Agents;
 
 use App\Mcp\JournalServer;
+use App\Mcp\Tools\ConfirmTool;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Domain\Core\Agents\Mcp\Tools\DeleteAgentWorkTool;
 use Domain\Documents\Mcp\Tools\CreateDocumentTool;
 use Domain\Notes\Mcp\Tools\CreateNoteTool;
 use Domain\Tasks\Mcp\Tools\CreateTaskTool;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Str;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
@@ -19,7 +21,7 @@ final class DeleteAgentWorkToolTest extends EngineTestCase
 {
     use SeedsAssignments;
 
-    public function test_what_a_child_made_is_counted_first_and_deleted_once_that_is_confirmed(): void
+    public function test_what_a_child_made_is_counted_in_a_question_and_deleted_once_that_is_answered(): void
     {
         Queue::fake();
 
@@ -30,18 +32,24 @@ final class DeleteAgentWorkToolTest extends EngineTestCase
         }
 
         $arguments = ['agents' => [$child->id]];
+        $id = (string) Str::freezeUlids();
 
         $this->asActor($parent, static fn () => JournalServer::tool(DeleteAgentWorkTool::class, $arguments)
             ->assertHasNoErrors()
-            ->assertSee(['"isDeleted":false', '"task":1', '"note":1', '"document":1']));
+            ->assertSee(['task: 1', 'note: 1', 'document: 1']));
+
+        Str::createUlidsNormally();
 
         $this->assertDatabaseCount('notes', 2);
 
-        $confirmed = [...$arguments, 'isConfirmed' => true];
+        $confirmation = [
+            'id' => $id,
+            'answer' => 'The trial is over, delete it all.',
+        ];
 
-        $this->asActor($parent, static fn () => JournalServer::tool(DeleteAgentWorkTool::class, $confirmed)
+        $this->asActor($parent, static fn () => JournalServer::tool(ConfirmTool::class, $confirmation)
             ->assertHasNoErrors()
-            ->assertSee('"isDeleted":true'));
+            ->assertSee(['"task":1', '"note":1', '"document":1']));
 
         foreach (['notes', 'documents', 'tasks'] as $table) {
             $this->assertDatabaseCount($table, 1);
@@ -57,7 +65,7 @@ final class DeleteAgentWorkToolTest extends EngineTestCase
 
         $this->asActor($parent, self::makeSomething(...));
 
-        $arguments = ['agents' => [$parent->id], 'isConfirmed' => true];
+        $arguments = ['agents' => [$parent->id]];
 
         $this->asActor($child, static fn () => JournalServer::tool(DeleteAgentWorkTool::class, $arguments)
             ->assertHasErrors());

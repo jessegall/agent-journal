@@ -1,0 +1,201 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Engine\Extensions;
+
+use App\Engine\Extensions\Dto\InstalledExtension;
+use App\Engine\Extensions\ExtensionList;
+use Composer\Autoload\ClassLoader;
+use Domain\TestExtension\TestExtensionDomain;
+use Illuminate\Config\Repository;
+use Illuminate\Filesystem\Filesystem;
+use Illuminate\Foundation\Application;
+use Inertia\Testing\AssertableInertia;
+use Override;
+use PHPUnit\Framework\Attributes\TestWith;
+use Psr\Log\NullLogger;
+use Spatie\LaravelData\Support\DataContainer;
+use Tests\Support\Attributes\TestSubject;
+use Tests\Support\EngineTestCase;
+
+#[TestSubject(ExtensionList::class)]
+final class ExtensionListTest extends EngineTestCase
+{
+    private const string FIRST = '{"package":"journal/test-extension",'
+        .'"domain":"Domain\\\\TestExtension\\\\TestExtensionDomain","version":"v1","commit":"abc"}';
+
+    private const string SECOND = '{"package":"acme/box-labels",'
+        .'"domain":"Domain\\\\BoxLabels\\\\BoxLabelsDomain","version":"v2","commit":"def","leftOut":""}';
+
+    private const string LEFT_OUT = '{"package":"acme/old","domain":"Domain\\\\Old\\\\OldDomain",'
+        .'"version":"v1","commit":"abc","leftOut":"Needs a newer journal"}';
+
+    #[Override]
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->artisan('migrate', [
+            '--path' => new TestExtensionDomain()->migrations(),
+            '--realpath' => true,
+        ]);
+    }
+
+    public function test_every_extension_of_the_file_takes_part(): void
+    {
+        $active = $this->listWith([self::FIRST, self::SECOND])->active();
+
+        $this->assertSame(['journal/test-extension', 'acme/box-labels'], $this->packagesOf($active));
+        $this->assertSame('Domain\\BoxLabels\\', $active[1]->namespace());
+        $this->assertSame(base_path('vendor/acme/box-labels/src'), $active[1]->sourceFolder());
+    }
+
+    public function test_one_the_build_left_out_takes_no_part(): void
+    {
+        $active = $this->listWith([self::LEFT_OUT, self::SECOND])->active();
+
+        $this->assertSame(['acme/box-labels'], $this->packagesOf($active));
+    }
+
+    #[TestWith(['journal/test-extension', ['acme/box-labels']])]
+    #[TestWith(['journal/test-extension, acme/box-labels', []])]
+    #[TestWith(['all', []])]
+    #[TestWith(['', ['journal/test-extension', 'acme/box-labels']])]
+    public function test_one_switched_off_from_outside_takes_no_part(string $off, array $packages): void
+    {
+        $this->assertSame($packages, $this->packagesOf($this->listWith([self::FIRST, self::SECOND], $off)->active()));
+    }
+
+    #[TestWith(['not json'])]
+    #[TestWith(['{"extensions":"none"}'])]
+    #[TestWith(['{"extensions":[{"package":"../up","domain":"Domain\\\\A\\\\ADomain","version":"1","commit":"a"}]}'])]
+    public function test_a_broken_file_gives_no_extension(string $contents): void
+    {
+        $this->assertSame([], $this->listReading($contents)->active());
+    }
+
+    public function test_the_list_is_read_with_nothing_the_application_has_to_build(): void
+    {
+        $list = $this->listWith([self::FIRST]);
+        $built = [];
+
+        DataContainer::get()->reset();
+        $this->app->beforeResolving(static function (string $abstract) use (&$built): void {
+            $built[] = $abstract;
+        });
+
+        $this->assertSame(['journal/test-extension'], $this->packagesOf($list->active()));
+        $this->assertSame([], $built);
+    }
+
+    public function test_a_missing_file_gives_no_extension(): void
+    {
+        $files = $this->createStub(Filesystem::class);
+        $files->method('exists')->willReturn(false);
+
+        $this->assertSame([], new ExtensionList($files, new NullLogger(), '')->active());
+    }
+
+    public function test_an_extension_gives_its_classes_its_domain_and_its_data_folder(): void
+    {
+        $loader = new ClassLoader();
+        $config = new Repository(['journal' => ['domains' => []], 'data' => ['structure_caching' => []]]);
+
+        $this->listReading('{"extensions":['.self::FIRST.']}')->register($loader, $config);
+
+        $folder = base_path('vendor/journal/test-extension/src');
+
+        $this->assertSame([TestExtensionDomain::class], $config->get('journal.domains'));
+        $this->assertSame([$folder], $config->get('data.structure_caching.directories'));
+        $this->assertSame([$folder], $loader->getPrefixesPsr4()['Domain\\TestExtension\\']);
+    }
+
+    public function test_the_journal_runs_the_domain_of_an_extension_with_its_page(): void
+    {
+        $this->actor();
+
+        $this->get(route('test-notes.index'))->assertInertia(static fn (AssertableInertia $page) => $page
+            ->component('list/Index')
+            ->etc());
+    }
+
+    public function test_settings_shows_an_extension_apart_from_the_features(): void
+    {
+        $this->actor();
+
+        $this->get(route('settings'))->assertInertia(static fn (AssertableInertia $page) => $page
+            ->where('sectionGroups.2.label', __('core.pages.settings.groups.extensions'))
+            ->has('sectionGroups.2.links', 1)
+            ->etc());
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function prepareApplication(Application $app): void
+    {
+        $files = $this->filesWith('{"extensions":['.self::FIRST.']}');
+
+        $app->when(ExtensionList::class)->needs(Filesystem::class)->give(static fn (): Filesystem => $files);
+    }
+
+    /**
+     * The list whose file holds the entries.
+     *
+     * @param  list<string>  $entries
+     * @param  string  $off
+     * @return ExtensionList
+     */
+    private function listWith(array $entries, string $off = ''): ExtensionList
+    {
+        return $this->listReading('{"extensions":['.implode(',', $entries).']}', $off);
+    }
+
+    /**
+     * The list whose file holds the text.
+     */
+    private function listReading(string $contents, string $off = ''): ExtensionList
+    {
+        return new ExtensionList($this->filesWith($contents), new NullLogger(), $off);
+    }
+
+    /**
+     * A disk on which the list of extensions holds the text and the folders of the packages are there.
+     */
+    private function filesWith(string $contents): Filesystem
+    {
+        return new class($contents) extends Filesystem
+        {
+            public function __construct(private readonly string $contents) {}
+
+            #[Override]
+            public function exists($path): bool
+            {
+                return str_ends_with($path, ExtensionList::FILE) || parent::exists($path);
+            }
+
+            #[Override]
+            public function get($path, $lock = false): string
+            {
+                return str_ends_with($path, ExtensionList::FILE) ? $this->contents : parent::get($path, $lock);
+            }
+
+            #[Override]
+            public function isDirectory($directory): bool
+            {
+                return str_contains($directory, '/vendor/journal/') || parent::isDirectory($directory);
+            }
+        };
+    }
+
+    /**
+     * @param  list<InstalledExtension>  $extensions
+     * @return list<string>
+     */
+    private function packagesOf(array $extensions): array
+    {
+        return array_map(static fn (InstalledExtension $extension): string => $extension->package, $extensions);
+    }
+}

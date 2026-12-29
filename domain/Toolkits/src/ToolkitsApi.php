@@ -11,10 +11,12 @@ use Domain\Toolkits\Commands\ChooseAgentImage\ChooseAgentImageCommand;
 use Domain\Toolkits\Models\ToolkitImage;
 use Domain\Toolkits\Resources\ToolkitImageResource;
 use Override;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The finds of the images for other domains, and the choice of one for an agent.
  */
+#[Scoped]
 final readonly class ToolkitsApi implements Contracts\ToolkitsApi
 {
     /**

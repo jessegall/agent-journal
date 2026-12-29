@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Domain\Integrations\Tests\Commands;
 
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use App\Engine\Git\RepositoryAddress;
 use Domain\Chat\ChatDomain;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Integrations\Commands\AnswerOpenedRepositories\AnswerOpenedRepositoriesCommand;
 use Domain\Integrations\Commands\CreateRepositoryRequest\CreateRepositoryRequestCommand;
 use Domain\Integrations\Data\RequestedRepositoryData;
-use Domain\Integrations\Dto\RepositoryAddress;
 use Domain\Integrations\Enums\ChatAccountAccess;
 use Domain\Integrations\Models\RepositoryRequest;
 use Domain\Integrations\Tests\Support\SeedsChatAccounts;

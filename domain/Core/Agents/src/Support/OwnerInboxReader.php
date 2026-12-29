@@ -14,10 +14,12 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\Enums\ArchiveFilter;
 use Domain\Core\Inboxes\InboxFilters;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Where an agent works for its owner: the active inbox it shares with the actor it belongs to.
  */
+#[Scoped]
 final readonly class OwnerInboxReader
 {
     public function __construct(private InboxesApi $inboxes, private ActorResolver $actors) {}

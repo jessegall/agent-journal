@@ -8,10 +8,12 @@ use App\Engine\Files\JournalFilesystem;
 use App\Engine\Http\ExecutionLimit;
 use App\Engine\Options\Option;
 use Illuminate\Container\Attributes\Config;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Keeps the archive a machine sent for a check run until the run has read it, where the agents' Docker can mount it.
  */
+#[Scoped]
 final readonly class ReceivedFileDisk
 {
     /**

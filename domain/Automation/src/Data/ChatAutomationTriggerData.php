@@ -85,7 +85,7 @@ final class ChatAutomationTriggerData extends JournalData
     {
         $line = $said->actorId
             ->map(static fn (string $id): string => __('automation.chat.said_by', [
-                'name' => $names[$id] ?? $id,
+                'name' => $names[$id],
                 'phrase' => $said->phrase,
             ]))
             ->getOrCall(static fn (): string => __('automation.chat.said', ['phrase' => $said->phrase]));

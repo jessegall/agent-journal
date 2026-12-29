@@ -95,6 +95,7 @@ use Override;
  * @property list<string> $added_subjects
  * @property ClearableOption<int> $context_window
  * @property ClearableOption<string> $execution_host
+ * @property bool $has_failed
  * @property-read Collection<int, DriverRunHookCall> $awaitingNativeRequests
  * @property-read int|null $awaiting_native_requests_count
  * @property-read Collection<int, DriverRunFileChange> $fileChanges
@@ -176,6 +177,7 @@ final class DriverRun extends RootModel implements ApiRecordProvider
         'is_ended' => false,
         'is_stop_requested' => false,
         'is_in_turn' => false,
+        'has_failed' => false,
         'times_cut_off' => 0,
         'is_to_go_on' => false,
         'added_subjects' => '[]',
@@ -220,6 +222,7 @@ final class DriverRun extends RootModel implements ApiRecordProvider
             'is_ended' => 'boolean',
             'is_stop_requested' => 'boolean',
             'is_in_turn' => 'boolean',
+            'has_failed' => 'boolean',
             'times_cut_off' => 'integer',
             'is_to_go_on' => 'boolean',
             'added_subjects' => 'array',
@@ -438,6 +441,23 @@ final class DriverRun extends RootModel implements ApiRecordProvider
         $this->raise(new DriverRunEnded($this->id, $this->actor_id, $this->subject));
 
         $this->observedRuns()->notEnded()->get()->each(static fn (self $run) => $run->end());
+    }
+
+    /**
+     * Ends the run as failed: its turn did not come to its end.
+     *
+     * @param  Option<int>  $contextPercent
+     * @return void
+     */
+    public function fail(Option $contextPercent = new None()): void
+    {
+        if ($this->is_ended) {
+            return;
+        }
+
+        $this->has_failed = true;
+
+        $this->end($contextPercent);
     }
 
     /**
@@ -1270,14 +1290,22 @@ final class DriverRun extends RootModel implements ApiRecordProvider
     }
 
     /**
-     * The folder a terminal's driver says it starts in, for a run that began before its copy of the project was there.
+     * The terminal driver's folder at session start or, if still unknown, the first hook that reports it.
      *
      * @param  HookCall  $call
      * @return Option<string>
      */
     private function reportedFolderOf(HookCall $call): Option
     {
-        return $call->workingFolder()->filter(fn (): bool => $this->isStart($call));
+        if ($this->type->isNot(DriverRunType::Terminal)) {
+            return new None();
+        }
+
+        if (! $this->isStart($call) && $this->working_folder->isDefined()) {
+            return new None();
+        }
+
+        return $call->workingFolder()->filter(str_starts_with(?, '/'));
     }
 
     /**

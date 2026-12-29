@@ -10,10 +10,12 @@ use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\DriverRunFilters;
 use Domain\Core\Agents\InboxSubject;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Stops what the agent of a review works on.
  */
+#[Scoped]
 final readonly class ReviewStopper
 {
     public function __construct(private DriverRunStore $runs) {}

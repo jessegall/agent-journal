@@ -4,10 +4,10 @@ import IconButton from "@components/button/IconButton.vue";
 import SaveMark from "@components/feedback/SaveMark.vue";
 import Toggle from "@components/form/Toggle.vue";
 import type { RequestPayload } from "@inertiajs/core";
-import { translate } from "@shared/translate";
 import type { ProfileChoiceData } from "@generated/types/profiles";
 import { useProfileSave } from "../../composables/profileSaves";
 import ProfileError from "./ProfileError.vue";
+import { useProfileWords } from "../../composables/profileWords";
 
 /**
  * One list of what a profile allows, such as its journal tools, each with its remove, and the Add of its slot below;
@@ -32,6 +32,7 @@ const isPicking = ref(false);
 
 // ----------[ Composables ]----------
 
+const word = useProfileWords();
 const { status, error, save } = useProfileSave(props.field);
 
 // ----------[ Computed ]----------
@@ -47,7 +48,7 @@ const items = computed(() =>
     })),
 );
 
-const count = computed(() => (isAll.value ? translate("profiles.frontend.profile_names.all") : items.value.length));
+const count = computed(() => (isAll.value ? word("profile_names.all") : items.value.length));
 
 // ----------[ Methods ]----------
 
@@ -81,7 +82,7 @@ function flipAll(isOn: boolean): void {
             <template v-if="!isAll"><slot name="note" /></template>
             <template v-if="allLabel">
                 <span class="flex items-center gap-2 text-small text-text-2">
-                    <span aria-hidden="true">{{ translate("profiles.frontend.profile_names.all") }}</span>
+                    <span aria-hidden="true">{{ word("profile_names.all") }}</span>
                     <Toggle :label="allLabel" :model-value="isAll" data-profile-all @update:model-value="flipAll" />
                 </span>
             </template>
@@ -98,7 +99,7 @@ function flipAll(isOn: boolean): void {
                             <IconButton
                                 icon="close"
                                 size="sm"
-                                :label="translate('profiles.frontend.profile_names.remove', { name: item.label })"
+                                :label="word('profile_names.remove', { name: item.label })"
                                 @click="remove(item.value)"
                             />
                         </template>
@@ -106,7 +107,7 @@ function flipAll(isOn: boolean): void {
                 </template>
             </ul>
             <template v-if="items.length === 0">
-                <p class="text-small text-text-3">{{ translate("profiles.frontend.profile_names.none") }}</p>
+                <p class="text-small text-text-3">{{ word("profile_names.none") }}</p>
             </template>
             <slot name="add" :add="add" />
         </template>

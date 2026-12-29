@@ -38,6 +38,7 @@ final class QuietWalkTest extends TestDomainTestCase
 
         $this->assertCount(30, $responses);
         $this->assertSame([], preg_grep('/advisory|for (no key )?update|^(insert|update|delete)/i', $queries));
+        $this->assertCount(1, preg_grep('/tool_cards/', $queries));
     }
 
     public function test_a_card_that_no_longer_holds_is_written_again_also_when_nothing_changed(): void
@@ -50,6 +51,20 @@ final class QuietWalkTest extends TestDomainTestCase
         $this->dispatch(new ListenHooksCommand($actor->actorId(), $calls));
 
         $this->assertFalse(ToolCard::query()->forActor($actor)->where('is_stale', true)->exists());
+    }
+
+    #[WritesRecords('A card as a version before wrote it, which JSON of today cannot read.')]
+    public function test_a_hook_of_an_agent_with_a_card_of_another_form_goes_through_and_leaves_a_new_card(): void
+    {
+        $actor = $this->actorWithCard();
+
+        DB::table('tool_cards')->where('actor_id', $actor->actorId())->update(['card' => '{}', 'form' => null]);
+
+        $calls = [HookCall::ofHookType(HookType::ToolFinished)];
+        $responses = $this->dispatch(new ListenHooksCommand($actor->actorId(), $calls));
+
+        $this->assertCount(1, $responses);
+        $this->assertSame(1, ToolCard::query()->forActor($actor)->notStale()->count());
     }
 
     /**

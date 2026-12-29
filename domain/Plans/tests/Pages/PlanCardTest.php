@@ -82,6 +82,10 @@ final class PlanCardTest extends EngineTestCase
         ]), $after);
 
         $this->assertSame(PlanStatus::Draft->label(), $this->cardOf($planId)->badge->label);
+
+        $this->dispatch(new UpdateTaskCommand($taskIds[1], UpdateTaskData::new(status: TaskStatus::Cancelled)));
+        $cancelled = $this->cardOf($planId)->progress;
+        $this->assertSame([1, 0, 1], [$cancelled->done, $cancelled->testing, $cancelled->total]);
     }
 
     public function test_an_ended_plan_is_an_ended_card_and_three_plans_are_read_at_once(): void
@@ -151,7 +155,7 @@ final class PlanCardTest extends EngineTestCase
 
         $card = $this->cardOf($planId);
 
-        $this->assertSame([1, 3], [$card->progress->done, $card->progress->total]);
+        $this->assertSame([0, 2], [$card->progress->done, $card->progress->total]);
         $this->assertSame('Draw', $card->currentTask->get());
         $this->assertSame('Try', $card->nextTask->get());
 

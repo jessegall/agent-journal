@@ -29,7 +29,7 @@ final class NoteReaderData extends RecordReaderData
             ->withMeta(__('notes.reader.meta', ['number' => $note->number]))
             ->withMarkdownBody($note->text)
             ->withField($project, $note->projectName())
-            ->withField(__('notes.reader.added_by'), $names->nameOf($note->actor_id))
+            ->withField(__('notes.reader.added_by'), $names->nameOrGone($note->actor_id))
             ->withTimeField($added, $note->created_at->toImmutable())
             ->withTitleLine([$project, $added]);
 
@@ -37,7 +37,7 @@ final class NoteReaderData extends RecordReaderData
             $changed = __('notes.reader.changed');
 
             return $reader
-                ->withField(__('notes.reader.changed_by'), $names->nameOf($changedBy))
+                ->withField(__('notes.reader.changed_by'), $names->nameOrGone($changedBy))
                 ->withTimeField($changed, $note->updated_at->toImmutable())
                 ->withTitleLine([$project, $changed]);
         }

@@ -14,11 +14,13 @@ use App\Engine\Records\Contracts\WaitingRecordSource;
 use App\Engine\Records\Dto\WaitingRecord;
 use App\Engine\Records\Dto\WaitingViewer;
 use Override;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Reads the waiting records of every running domain through the sources they name: a query for each model, however many
  * records there are.
  */
+#[Scoped]
 final readonly class WaitingRecordReader implements Contracts\WaitingRecordReader
 {
     public function __construct(

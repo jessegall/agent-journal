@@ -164,8 +164,8 @@ final class AppContextTest extends TestDomainTestCase
 
         config(['journal.updates.folder' => $folder]);
 
-        mkdir($folder);
+        mkdir("{$folder}/reports", 0777, true);
 
-        file_put_contents("{$folder}/status", $status."\n");
+        file_put_contents("{$folder}/reports/status", $status."\n");
     }
 }

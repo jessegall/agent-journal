@@ -51,7 +51,7 @@ $command = new CreateDriverRunCommand($user->actorId(), $inbox->id, $hash, Strea
 $bus->dispatch($command);
 
 umask(0077);
-$folder = storage_path('installation/updates');
+$folder = storage_path('installation/reports');
 $files = $app->make(Filesystem::class);
 $files->ensureDirectoryExists($folder);
 $files->put($folder.'/development-probe-token', $token);

@@ -71,6 +71,8 @@ async function sendHook(event, payload) {
     const sent = { ...payload, session_id: sessionId, cwd: process.cwd(), hook_event_name: event };
     const { code, stdout, stderr } = await run("journal-hook", [DRIVER, event], JSON.stringify(sent), 600);
     note(`${event} ${payload.tool_name ?? ""} ${code} ${stderr.slice(0, 200)}`);
+    // The journal counts it, as the play fails on a hook that fails in a container.
+    if (code !== 0) await fetch(new URL(`/played/hook-failed/${event}`, TOOLS)).catch(() => {});
 
     try {
         return JSON.parse(stdout).hookSpecificOutput ?? {};

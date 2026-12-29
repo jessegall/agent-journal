@@ -73,6 +73,11 @@ interface DriverRunContract extends ApiRecord
     public bool $isInTurn { get; }
 
     /**
+     * Whether the turn of the run ended as failed.
+     */
+    public bool $hasFailed { get; }
+
+    /**
      * What else reached the turn beside what it works for.
      *
      * @var list<string>

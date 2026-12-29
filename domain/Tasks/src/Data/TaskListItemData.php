@@ -6,6 +6,7 @@ namespace Domain\Tasks\Data;
 
 use App\Enums\Icon;
 use App\Http\Data\ListPageItemData;
+use Domain\Tasks\Dto\TaskWaitLine;
 use Domain\Tasks\Models\Task;
 
 /**
@@ -25,7 +26,10 @@ final class TaskListItemData extends ListPageItemData
             'title' => $task->title,
         ]);
 
-        $item = self::of($task->id, $label, Icon::Todos, $href)->withLine($task->standing());
+        $waiting = array_map(static fn (TaskWaitLine $line): string => $line->text, $task->waitLines());
+        $standing = implode(' · ', [$task->standing(), ...$waiting]);
+
+        $item = self::of($task->id, $label, Icon::Todos, $href)->withLine($standing);
 
         return $item->withIconStatus($task->status->iconStatus(), $task->status->label());
     }

@@ -18,11 +18,13 @@ use Domain\Terminals\Dto\ComposeProject;
 use Illuminate\Contracts\Cache\Repository;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Uid\Ulid;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Writes a line in the system log for each command that was over while something of it still ran: which one, how old it
  * was and whose. The containers of an agent that no longer uses them get one too, as does a command without an owner.
  */
+#[Scoped]
 final readonly class SweepLog
 {
     public function __construct(

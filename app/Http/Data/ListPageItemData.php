@@ -6,6 +6,7 @@ namespace App\Http\Data;
 
 use App\Engine\Data\JournalData;
 use App\Engine\Domains\Contracts\WrittenText;
+use App\Engine\Drivers\Data\DriverMarkData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -41,6 +42,9 @@ class ListPageItemData extends JournalData implements Contextual
      * @param  Option<string>  $ownerGroup  the key of the group it stands in; none on a page without groups
      * @param  Option<string>  $sharedWith  the words on who finds it as well; none for one that is not shared
      * @param  Option<string>  $image  the address of a picture in the place of its icon
+     * @param  Option<DriverMarkData>  $driverMark  the mark of a driver in the place of its icon
+     * @param  Option<string>  $detail  short words at the end of the line of its name
+     * @param  Option<string>  $tag  short words beside its name, such as that a newer version came
      */
     public function __construct(
         public readonly string $key,
@@ -59,6 +63,9 @@ class ListPageItemData extends JournalData implements Contextual
         public readonly Option $ownerGroup = new None(),
         public readonly Option $sharedWith = new None(),
         public readonly Option $image = new None(),
+        public readonly Option $driverMark = new None(),
+        public readonly Option $detail = new None(),
+        public readonly Option $tag = new None(),
     ) {}
 
     /**
@@ -189,6 +196,30 @@ class ListPageItemData extends JournalData implements Contextual
     public function withImage(Option $image): static
     {
         return clone ($this, ['image' => $image]);
+    }
+
+    /**
+     * The item with the mark of a driver in the place of its icon.
+     */
+    public function withDriverMark(DriverMarkData $mark): static
+    {
+        return clone ($this, ['driverMark' => new Some($mark)]);
+    }
+
+    /**
+     * The item with short words at the end of the line of its name.
+     */
+    public function withDetail(string $words): static
+    {
+        return clone ($this, ['detail' => new Some($words)]);
+    }
+
+    /**
+     * The item with short words beside its name.
+     */
+    public function withTag(string $words): static
+    {
+        return clone ($this, ['tag' => new Some($words)]);
     }
 
     /**

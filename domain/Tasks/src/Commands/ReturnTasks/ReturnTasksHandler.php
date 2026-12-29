@@ -12,6 +12,7 @@ use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Tasks\Concerns\HandsTaskOver;
 use Domain\Tasks\Enums\TaskNews;
+use Domain\Tasks\Jobs\HandOutTasks;
 use Domain\Tasks\Jobs\NotifyTaskChange;
 use Domain\Tasks\Jobs\TellWorkerOfComments;
 use Domain\Tasks\Jobs\WithdrawTaskNotice;
@@ -29,7 +30,7 @@ final readonly class ReturnTasksHandler extends CommandHandler
      * Gives back each task the child agent still has, as one piece of news; none when the agent above it is gone.
      *
      * @param  ReturnTasksCommand  $command
-     * @return Generator<int, NotifyTaskChange|TellWorkerOfComments|WithdrawTaskNotice>
+     * @return Generator<int, HandOutTasks|NotifyTaskChange|TellWorkerOfComments|WithdrawTaskNotice>
      */
     public function handle(ReturnTasksCommand $command): Generator
     {
@@ -38,13 +39,15 @@ final readonly class ReturnTasksHandler extends CommandHandler
         }
 
         $parent = $this->actors->actorOf($command->parentActorId);
-        $tasks = Task::query()->heldBy($command->childId)->notEnded()->lowestNumberFirst()->get();
+        $taskIds = [];
 
-        foreach ($tasks as $task) {
+        foreach (Task::query()->heldBy($command->childId)->notEnded()->inPartsById() as $task) {
+            $taskIds[] = $task->id;
+
             yield from $this->handOver($task, new Some($parent));
         }
 
-        $taskIds = $tasks->modelKeys();
+        yield new HandOutTasks();
 
         yield from NotifyTaskChange::forTasks($taskIds, $parent->actorId(), $command->childId, TaskNews::WorkOver);
     }

@@ -48,10 +48,12 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\Dto\MessageCopy;
 use Domain\Core\Inboxes\MessageFilters;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Runs an agent's turn in an inbox and writes the reply the turn ends with there.
  */
+#[Scoped]
 final readonly class InboxTurnRunner
 {
     public function __construct(
@@ -71,6 +73,7 @@ final readonly class InboxTurnRunner
         private ContextSizeReader $sizes,
         private TurnWork $work,
         private GitServerReader $gitServers,
+        private UsedUpAccountSwitcher $switcher,
     ) {}
 
     /**
@@ -436,13 +439,17 @@ final readonly class InboxTurnRunner
      */
     private function startableSettingsOf(Agent $agent, string $inboxId): SessionSettings
     {
+        $this->switcher->switchWhenUsedUp($agent->id);
+
+        $agent->refresh();
+
         $this->assertMayRunTurn($agent, $inboxId);
 
         // The turn runs on the choices that were checked, also when they changed since the agent was read.
         $agent->refresh();
 
         $folder = $this->folders->folderOf($agent);
-        $settings = $agent->sessionSettingsFor($folder, $inboxId, $this->sizes->sizeOf($agent));
+        $settings = $agent->sessionSettingsFor($folder, $inboxId, $this->sizes->of($agent)->tokens);
 
         $steps = $this->sessions->stepsOf($agent, $settings);
 

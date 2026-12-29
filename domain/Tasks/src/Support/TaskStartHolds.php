@@ -12,10 +12,12 @@ use Domain\Tasks\Contracts\TaskStartGuard;
 use Domain\Tasks\Dto\TaskHold;
 use Domain\Tasks\Exceptions\TaskRefused;
 use Domain\Tasks\Models\Task;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Whether another domain holds a task back, checked before work on it starts.
  */
+#[Scoped]
 final readonly class TaskStartHolds
 {
     public function __construct(private Journal $journal) {}

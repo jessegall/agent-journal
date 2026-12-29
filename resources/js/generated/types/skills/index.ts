@@ -1,4 +1,4 @@
-import { PageActionData, CreationFormData, EditorTextData, ReaderTitleExtensionData, ChildScreenTabData, TextWordsOfferData, PagePanelData, BreadcrumbData, EditorDetailData, Icon, IconStatus, MenuReferenceData, MenuData, ReaderFieldData, ReaderSettingData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, BadgeData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData } from '../core';
+import { PageActionData, CreationFormData, EditorTextData, ReaderTitleExtensionData, ChildScreenTabData, TextWordsOfferData, PagePanelData, BreadcrumbData, EditorDetailData, ShippedPartData, EditorVersionData, Icon, IconStatus, MenuReferenceData, DriverMarkData, MenuData, ReaderFieldData, ReaderSettingData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, BadgeData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData } from '../core';
 import { CommentPanelData } from '../comments';
 export type CreateSkillData = {
 readonly name: string,
@@ -30,6 +30,7 @@ hasTopBar: boolean,
 };
 export type SkillDetailsPage = {
 details: EditorDetailData[],
+originals?: ShippedPartData[],
 text: EditorTextData,
 titleExtensions: ReaderTitleExtensionData[],
 title: string,
@@ -52,7 +53,7 @@ breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type SkillHistoryPage = {
-versions: unknown | unknown[],
+versions: EditorVersionData[],
 text: EditorTextData,
 titleExtensions: ReaderTitleExtensionData[],
 title: string,
@@ -63,7 +64,7 @@ panel: PagePanelData,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
-export type SkillListFilter = 'all' | 'required';
+export type SkillListFilter = 'all' | 'required' | 'changed' | 'removed';
 export type SkillListItemData = {
 readonly key: string,
 readonly label: string,
@@ -80,6 +81,9 @@ readonly section: string | null,
 readonly ownerGroup: string | null,
 readonly sharedWith: string | null,
 readonly image: string | null,
+readonly driverMark: DriverMarkData | null,
+readonly detail: string | null,
+readonly tag: string | null,
 };
 export type SkillMarkData = {
 readonly html: string,
@@ -149,11 +153,16 @@ readonly textDigest: string | null,
 readonly folderName: string,
 readonly textVersion: number,
 readonly shippedKey: string | null,
+readonly shippedDigests: Record<string | number, any>,
+readonly offeredDigests: Record<string | number, any>,
+readonly changedParts: Record<string | number, any>,
+readonly replacedParts: Record<string | number, any>,
+readonly removedAt: string | null,
+readonly revisions: SkillRevisionResource[] | null,
 readonly shippedDigest: string | null,
-readonly revisions: SkillRevisionResource[],
 };
 export type SkillRevisionPage = {
-versions: unknown | unknown[],
+versions: EditorVersionData[],
 text: EditorTextData,
 titleExtensions: ReaderTitleExtensionData[],
 title: string,

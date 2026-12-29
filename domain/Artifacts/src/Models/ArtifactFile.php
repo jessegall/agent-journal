@@ -1,0 +1,300 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Artifacts\Models;
+
+use App\Engine\Actors\Concerns\BelongsToOneActor;
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\RootModel;
+use App\Engine\Options\ClearableOption;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Settings\Contracts\Settings;
+use Carbon\CarbonImmutable;
+use Domain\Artifacts\Enums\ArtifactFileType;
+use Domain\Artifacts\Events\ArtifactFileReserved;
+use Domain\Artifacts\Exceptions\ArtifactRefused;
+use Domain\Artifacts\Resources\ArtifactFileResource;
+use Domain\Artifacts\Support\ArtifactLimits;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Carbon;
+use Override;
+
+/**
+ * A file of a version: its name, and the digest its bytes are kept under. One without a version holds room for a file
+ * that is being published, or waits to be removed.
+ *
+ * @property string $id
+ * @property ClearableOption<string> $artifact_id
+ * @property ClearableOption<string> $version_id
+ * @property string $actor_id
+ * @property ClearableOption<string> $name
+ * @property string $digest
+ * @property int $size
+ * @property ArtifactFileType $type
+ * @property ClearableOption<string> $upload_id
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ *
+ * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
+ * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> forActorIds(list<string> $actorIds)
+ * @method static \App\Engine\Domains\ModelQuery<static> forDigests(list<string> $digests)
+ * @method static \App\Engine\Domains\ModelQuery<static> forVersion(string $versionId)
+ * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> reservedBy(\App\Engine\Actors\Contracts\Actor $actor, string $artifactId)
+ * @method static \App\Engine\Domains\ModelQuery<static> withoutVersionSince(\Carbon\CarbonImmutable $moment)
+ *
+ * @mixin \Eloquent
+ */
+#[Table('artifact_files')]
+final class ArtifactFile extends RootModel
+{
+    use BelongsToOneActor;
+
+    /**
+     * The setting that holds how many megabytes the files of all artifacts may take.
+     */
+    public const string ROOM_SETTING = 'artifacts.room_megabytes';
+
+    private const int MEGABYTE = 1024 * 1024;
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function casts(): array
+    {
+        return [
+            'artifact_id' => ClearableOption::class,
+            'version_id' => ClearableOption::class,
+            'name' => ClearableOption::class,
+            'upload_id' => ClearableOption::class,
+            'type' => ArtifactFileType::class,
+        ];
+    }
+
+    // ----------[ Constructors ]----------
+
+    /**
+     * Room for a file of the artifact whose bytes the actor gives, before any version has it; refused when bytes that
+     * are not kept yet do not fit the room of all artifacts.
+     *
+     * @param  Actor  $actor
+     * @param  string  $artifactId
+     * @param  string  $digest
+     * @param  int  $size
+     * @param  ArtifactFileType  $type
+     * @param  Settings  $settings
+     * @param  Option<string>  $uploadId
+     * @return self
+     */
+    public static function reserve(
+        Actor $actor,
+        string $artifactId,
+        string $digest,
+        int $size,
+        ArtifactFileType $type,
+        Settings $settings,
+        Option $uploadId = new None(),
+    ): self {
+        $isKept = self::query()->forDigests([$digest])->exists();
+        $file = new self();
+
+        $file->setActor($actor);
+
+        $file->setAttribute('artifact_id', $artifactId);
+
+        $file->digest = $digest;
+        $file->size = $size;
+        $file->type = $type;
+
+        foreach ($uploadId as $upload) {
+            $file->setAttribute('upload_id', $upload);
+        }
+
+        $file->save();
+
+        if (! $isKept) {
+            self::assertRoom($settings);
+        }
+
+        $file->raise(new ArtifactFileReserved($file->id, $artifactId));
+
+        return $file;
+    }
+
+    /**
+     * The same files in another version, whose bytes stay where they are; refused when the version then holds more
+     * than one may.
+     *
+     * @param  iterable<self>  $files
+     * @param  ArtifactVersion  $version
+     * @param  list<self>  $attached  the files the version has already
+     * @return void
+     */
+    public static function carry(iterable $files, ArtifactVersion $version, array $attached = []): void
+    {
+        $carried = [...$files];
+
+        self::assertFits([...array_values($carried), ...$attached]);
+
+        $rows = [];
+
+        foreach ($carried as $file) {
+            $copy = $file->replicate();
+
+            $copy->setAttribute('version_id', $version->id);
+
+            $rows[] = [
+                ...$copy->getAttributes(),
+                'id' => $copy->newUniqueId(),
+                'created_at' => $version->created_at,
+                'updated_at' => $version->created_at,
+            ];
+        }
+
+        self::query()->insert($rows);
+    }
+
+    // ----------[ Mutations ]----------
+
+    /**
+     * Gives the reserved file to the version under the name; false when the room was given back meanwhile.
+     */
+    public function attachTo(ArtifactVersion $version, string $name): bool
+    {
+        $attached = self::query()->whereKey($this->id)->whereNull('version_id')
+            ->update([
+                'version_id' => $version->id,
+                'name' => $name,
+            ]);
+
+        return $attached === 1;
+    }
+
+    /**
+     * Gives back the room of those of the files that still belong to no version.
+     *
+     * @param  list<string>  $ids
+     */
+    public static function release(array $ids): void
+    {
+        self::query()->whereKey($ids)->whereNull('version_id')->delete();
+    }
+
+    // ----------[ Getters ]----------
+
+    /**
+     * How many bytes the kept files take, each digest once.
+     */
+    public static function bytesKept(): int
+    {
+        $kept = self::query()->select(['digest', 'size'])->distinct()->toBase();
+
+        return (int) self::query()->getQuery()->newQuery()->fromSub($kept, 'kept')->sum('size');
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function asResource(): ArtifactFileResource
+    {
+        return ArtifactFileResource::from($this);
+    }
+
+    // ----------[ Asserts ]----------
+
+    /**
+     * Refuses a version that holds more files, screens or bytes than one may.
+     *
+     * @param  list<self>  $files
+     */
+    private static function assertFits(array $files): void
+    {
+        $screens = array_filter($files, static fn (self $file): bool => $file->type->is(ArtifactFileType::Screen));
+        $bytes = array_sum(array_map(static fn (self $file): int => $file->size, $files));
+
+        if (count($files) > ArtifactLimits::FILE_LIMIT) {
+            throw ArtifactRefused::tooManyFiles(ArtifactLimits::FILE_LIMIT);
+        }
+
+        if (count($screens) > ArtifactLimits::SCREEN_LIMIT) {
+            throw ArtifactRefused::tooManyScreens(ArtifactLimits::SCREEN_LIMIT);
+        }
+
+        if ($bytes > ArtifactLimits::VERSION_BYTE_LIMIT) {
+            throw ArtifactRefused::versionTooLarge(ArtifactLimits::VERSION_BYTE_LIMIT);
+        }
+    }
+
+    /**
+     * Refuses once the kept files take more than the room of all artifacts.
+     */
+    private static function assertRoom(Settings $settings): void
+    {
+        $megabytes = $settings->numberOf(self::ROOM_SETTING);
+
+        if (self::bytesKept() > $megabytes * self::MEGABYTE) {
+            throw ArtifactRefused::roomFull($megabytes);
+        }
+    }
+
+    // ----------[ Scopes ]----------
+
+    /**
+     * Limits the files to those of the version.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $versionId
+     */
+    #[Scope]
+    protected function forVersion(Builder $query, string $versionId): void
+    {
+        $query->where('version_id', $versionId);
+    }
+
+    /**
+     * Limits the files to those with one of the digests.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $digests
+     */
+    #[Scope]
+    protected function forDigests(Builder $query, array $digests): void
+    {
+        $query->whereIn('digest', $digests);
+    }
+
+    /**
+     * Limits the files to the room the actor holds for the artifact, those of an upload first.
+     *
+     * @param  Builder<self>  $query
+     * @param  Actor  $actor
+     * @param  string  $artifactId
+     */
+    #[Scope]
+    protected function reservedBy(Builder $query, Actor $actor, string $artifactId): void
+    {
+        $query->whereNull('version_id')->where('artifact_id', $artifactId)->where('actor_id', $actor->actorId())
+            ->orderByRaw('upload_id nulls last')->orderBy('id');
+    }
+
+    /**
+     * Limits the files to those without a version that were made before the moment, the oldest first.
+     *
+     * @param  Builder<self>  $query
+     * @param  CarbonImmutable  $moment
+     */
+    #[Scope]
+    protected function withoutVersionSince(Builder $query, CarbonImmutable $moment): void
+    {
+        $query->whereNull('version_id')->where('created_at', '<', $moment)->orderBy('created_at');
+    }
+}

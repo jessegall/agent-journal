@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace App\Engine\Projects;
 
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Says which paths hold keys, sign-ins or the journal's own files, so no agent reads them outside its folder and no
  * plugin gets one, on whichever way it asks. The folders of the drivers count in a home folder alone: a project may
  * have one of its own.
  */
+#[Scoped]
 final readonly class PrivatePathRule
 {
     /**

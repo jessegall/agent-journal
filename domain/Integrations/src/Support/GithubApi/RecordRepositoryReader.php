@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Support\GithubApi;
 
+use App\Engine\Git\RepositoryAddress;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\Dto\GraphqlReach;
-use Domain\Integrations\Dto\RepositoryAddress;
 use Domain\Integrations\Http\Requests\RelayGithubApiRequest;
 use Domain\Integrations\Support\ChatAccess;
 use Domain\Integrations\Support\IntegrationSecretReader;

@@ -126,9 +126,11 @@ final class Upload extends ChildModel implements ApiRecordProvider
 
         $folder = $inbox->uploadFolder().'/'.Str::ulid();
 
-        $upload->stored_path = $data->stagedFile()->moveInto($folder);
+        $staged = $data->stagedFile();
 
-        $upload->deleteFileOnRollback($upload->stored_path);
+        $upload->stored_path = $staged->moveInto($folder);
+
+        $upload->getConnection()->afterCommit($staged->keep(...));
 
         $upload->save();
 

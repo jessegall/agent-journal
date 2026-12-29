@@ -10,11 +10,13 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Chat\Contracts\ToolMark;
 use Illuminate\Support\Str;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The words for a tool an agent used, from its source: a journal tool by its own words, such as Created a
  * memory, a driver's tool by the driver's account provider, and any other tool as Used and its name.
  */
+#[Scoped]
 final readonly class ToolLabelReader
 {
     public function __construct(private AccountProviderRegistry $providers, private ToolMarkRegistry $toolMarks) {}

@@ -1,7 +1,7 @@
 #!/bin/sh
-# Gives the agents' Docker access to the folders the journal asked for, or takes it away again; run it in the installation:
+# Gives the agents' Docker the folders the journal asked for, or takes them away, once no agent runs. What is given stands
+# in .update/folders, which no container mounts, and the journal reads copies in its reports. Run it in the installation:
 #   ./scripts/folder-access.sh
-# It restarts the agents' Docker, so it waits until no agent runs.
 set -eu
 
 main() {
@@ -10,56 +10,125 @@ main() {
     folder=$(find_installation_folder "$0")
     cd "$folder"
     load_libraries
-    return_claimed
-    has_requests || { print_text access.none_waiting; exit 0; }
-    while has_requests; do
+    prepare_folder_state
+    set_earlier_folders_aside
+    ! is_interactive || claim_earlier
+    claim_requests
+    has_claimed || { print_text access.none_waiting; exit 0; }
+    while has_claimed; do
         settle_requests "$folder"
+        claim_requests
     done
     print_text access.given
 }
 
-# Gives and takes the folders as they are asked for once no agent runs; a request is claimed first, so one that is
-# cancelled or made later is never mistaken for it.
+# Whether somebody answers the questions: a terminal, or a test that gives the answers as input.
+is_interactive() {
+    [ -t 0 ] || [ -n "${JOURNAL_FOLDER_ANSWERS_AS_INPUT:-}" ]
+}
+
+# Gives and takes the folders as they are asked for once no agent runs.
 settle_requests() {
-    local bound wanted requests
+    local bound wanted
     bound=$(read_bound)
-    requests=$(list_files request)
-    if [ "$(plan_folders "$1" "$bound" "$requests")" != "$bound" ]; then
-        wait_for_idle_agents
-        requests=$(list_files request)
+    if [ "$(plan_folders "$1" "$bound")" != "$bound" ]; then
+        wait_for_idle_agents "$1" "$bound"
+        claim_requests
     fi
-    claim_requests "$requests"
     confirm_claimed
-    wanted=$(plan_folders "$1" "$bound" "$(list_files claimed)")
+    wanted=$(plan_folders "$1" "$bound")
     [ "$wanted" = "$bound" ] || apply_folders "$wanted"
     write_receipts "$wanted"
 }
 
-# The files of that name in the folder shared with the journal, which hold one request each: "<name>.<grant>".
-list_files() {
-    ls project-exports | grep "^$1\\." || :
-}
-
-has_requests() {
-    [ -n "$(list_files request)" ]
-}
-
-claim_requests() {
-    local file
-    for file in $1; do
-        mv -f "project-exports/$file" "project-exports/claimed.${file#request.}" 2> /dev/null || :
+# Claims the folders an earlier release gave, to be asked about again; a newer request for one stays in its place.
+claim_earlier() {
+    local file grant
+    for file in "$STATE"/earlier/*; do
+        [ -f "$file" ] || continue
+        grant=${file##*/}
+        [ -e "$STATE/claimed/$grant" ] || { cp "$file" "$STATE/claimed/$grant"; publish "claimed.$grant" "$file"; }
     done
 }
 
-# Names each folder that is asked for, and asks about it in a terminal; one the user does not want is refused.
+# Takes each request out of the folder the journal writes in, "request.<grant>", before reading it.
+claim_requests() {
+    local file
+    for file in project-exports/request.*; do
+        [ -e "$file" ] || [ -L "$file" ] || continue
+        claim_request "${file#project-exports/request.}" "$file"
+    done
+}
+
+claim_request() {
+    local holder line
+    if ! is_grant "$1"; then
+        rm -f -- "$2" 2> /dev/null || :
+        return 0
+    fi
+    holder=$(mktemp -d "$STATE/taken.XXXXXX") || return 0
+    if mv -f -- "$2" "$holder/request" 2> /dev/null; then
+        if line=$(read_folder_line "$holder/request") && is_folder_request "$line" "$1"; then
+            printf '%s\n' "$line" > "$holder/line"
+            mv -f "$holder/line" "$STATE/claimed/$1"
+            publish "claimed.$1" "$STATE/claimed/$1"
+        fi
+        rm -f -- "$holder/request" "$holder/line" 2> /dev/null || rmdir "$holder/request" 2> /dev/null || :
+    fi
+    rmdir "$holder" 2> /dev/null || :
+}
+
+# The one line of a plain file, never of a link.
+read_folder_line() {
+    local text newline='
+'
+    [ -f "$1" ] && [ ! -L "$1" ] || return 1
+    text=$(head -c 4096 -- "$1" && printf x) || return 1
+    text=${text%x}
+    text=${text%"$newline"}
+    case $text in *"$newline"*) return 1 ;; esac
+    printf '%s\n' "$text"
+}
+
+# Whether the line asks to give or take the folder of the grant: is_folder_request <line> <grant>
+is_folder_request() {
+    case $1 in
+        "give $2 /"* | "take $2") return 0 ;;
+    esac
+    return 1
+}
+
+has_claimed() {
+    local file
+    for file in "$STATE"/claimed/*; do
+        [ ! -f "$file" ] || return 0
+    done
+    return 1
+}
+
+# The grant of a claimed line, "give <grant> <path>", "take <grant>" or "decline <grant> <path>".
+print_claimed_grant() {
+    local rest=${1#* }
+    printf '%s' "${rest%% *}"
+}
+
+# The folder of a claimed line that names one.
+print_claimed_path() {
+    local rest=${1#* }
+    printf '%s' "${rest#* }"
+}
+
+# Names each folder that is asked for, and asks about it in a terminal; one the user does not want is refused. The folder
+# given is the very text that was asked about.
 confirm_claimed() {
-    local file action grant path
-    for file in $(list_files claimed); do
-        read -r action grant path < "project-exports/$file" || continue
-        [ "$action" = give ] || continue
+    local file line path
+    for file in "$STATE"/claimed/*; do
+        [ -f "$file" ] && IFS= read -r line < "$file" || continue
+        [ "${line%% *}" = give ] || continue
+        path=$(print_claimed_path "$line")
         print_text access.wanted folder "$path"
-        [ -t 0 ] || continue
-        confirm_folder || printf 'decline %s %s\n' "$grant" "$path" > "project-exports/$file"
+        is_interactive || continue
+        confirm_folder || printf 'decline %s %s\n' "$(print_claimed_grant "$line")" "$path" > "$file"
     done
 }
 
@@ -70,27 +139,6 @@ confirm_folder() {
     read -r reply || return 1
     case "$reply" in [yY]*) return 0 ;; esac
     return 1
-}
-
-# Gives back the requests a run claimed and did not finish; a newer request for the same folder stays in its place.
-return_claimed() {
-    local file grant
-    for file in $(list_files claimed); do
-        grant=${file#claimed.}
-        if [ -e "project-exports/request.$grant" ]; then
-            rm -f "project-exports/$file"
-        else
-            mv -f "project-exports/$file" "project-exports/request.$grant"
-        fi
-    done
-}
-
-# The lines of the request files, "give <grant> <path>", "take <grant>" or, once the user said no, "decline <grant> <path>".
-read_requests() {
-    local file
-    for file in $1; do
-        cat "project-exports/$file" 2> /dev/null || :
-    done
 }
 
 find_installation_folder() {
@@ -109,45 +157,64 @@ load_libraries() {
 
 # The folders given so far, one "<grant> <identity> <path>" a line.
 read_bound() {
-    [ ! -f project-exports/bound.list ] || cat project-exports/bound.list
+    [ ! -f "$STATE/bound.list" ] || cat "$STATE/bound.list"
 }
 
-# The folders the agents' Docker is to have once the named requests are settled; a refused request is written down with why.
+# The folders the agents' Docker is to have once the claimed requests are settled; a refused one is written down with why.
 plan_folders() {
-    local installation=$1 action grant path reason
-    : > project-exports/.refusals
-    printf '%s\n' "$2" | sed '/^$/d' > project-exports/.wanted
-    read_requests "$3" | while read -r action grant path; do
-        sed -i.bak "/^$grant /d" project-exports/.wanted && rm -f project-exports/.wanted.bak
-        [ "$action" != decline ] || printf '%s %s\n' "$grant" "$(print_text access.declined)" >> project-exports/.refusals
+    local installation=$1 file line action grant path reason
+    : > "$STATE/refusals"
+    printf '%s\n' "$2" | sed '/^$/d' > "$STATE/wanted"
+    for file in "$STATE"/claimed/*; do
+        [ -f "$file" ] && IFS= read -r line < "$file" || continue
+        action=${line%% *}
+        grant=$(print_claimed_grant "$line")
+        path=$(print_claimed_path "$line")
+        drop_wanted "$grant"
+        [ "$action" != decline ] || printf '%s %s\n' "$grant" "$(print_text access.declined)" >> "$STATE/refusals"
         [ "$action" = give ] || continue
         if reason=$(require_shareable_folder "$path" "$installation" && require_separate_folder "$path"); then
-            printf '%s %s %s\n' "$grant" "$(read_file_identity "$path")" "$path" >> project-exports/.wanted
+            printf '%s %s %s\n' "$grant" "$(read_file_identity "$path")" "$path" >> "$STATE/wanted"
         else
-            printf '%s %s\n' "$grant" "$reason" >> project-exports/.refusals
+            printf '%s %s\n' "$grant" "$reason" >> "$STATE/refusals"
         fi
     done
-    cat project-exports/.wanted
+    cat "$STATE/wanted"
+}
+
+# Takes the line of a grant out of the folders wanted.
+drop_wanted() {
+    local line
+    while IFS= read -r line; do
+        case $line in
+            "$1 "*) ;;
+            *) printf '%s\n' "$line" ;;
+        esac
+    done < "$STATE/wanted" > "$STATE/wanted.next"
+    mv -f "$STATE/wanted.next" "$STATE/wanted"
 }
 
 # Fails with why for a folder inside or around one the agents already have: an agent could put a link in place of the inner
 # one, and the server would follow it at the next start.
 require_separate_folder() {
     local held
-    { read_setting JOURNAL_PROJECTS_FOLDER; cut -d ' ' -f 3- project-exports/.wanted; } | while IFS= read -r held; do
+    { read_setting JOURNAL_PROJECTS_FOLDER; cut -d ' ' -f 3- "$STATE/wanted"; } | while IFS= read -r held; do
         [ -n "$held" ] && [ "$held" != "$1" ] && overlap_folders "$1" "$held" || continue
         print_text access.nested folder "$held"
         return 1
     done
 }
 
-# Waits until no agent's container runs in the agents' Docker; a request that was cancelled meanwhile ends the wait.
+# Waits until no agent's container runs in the agents' Docker, or until a request made meanwhile leaves nothing to change:
+# wait_for_idle_agents <installation> <folders given>
 wait_for_idle_agents() {
     local tries=0
     until is_idle; do
-        has_requests || { rm -f project-exports/status; print_text access.cancelled; exit 0; }
+        claim_requests
+        [ "$(plan_folders "$1" "$2")" != "$2" ] || return 0
         [ "$tries" -lt "${JOURNAL_FOLDER_WAIT_TRIES:-120}" ] || { print_text access.agents_run >&2; exit 3; }
-        printf 'waiting\n' > project-exports/status
+        printf 'waiting\n' > "$STATE/status"
+        publish status "$STATE/status"
         print_text access.waiting
         sleep "${JOURNAL_FOLDER_WAIT_SECONDS:-5}"
         tries=$((tries + 1))
@@ -165,15 +232,14 @@ is_idle() {
 
 # Writes the folders into the compose file of the agents' Docker and restarts it; when Docker refuses, the folders it had stay.
 apply_folders() {
-    [ ! -f project-exports/compose.folders.yaml ] || cp project-exports/compose.folders.yaml project-exports/.compose.folders.before
-    write_compose_file "$1" > project-exports/.compose.folders.yaml
-    mv -f project-exports/.compose.folders.yaml project-exports/compose.folders.yaml
-    use_compose_file
-    if ! docker compose up -d --no-deps --wait agent-docker > project-exports/.restart 2>&1; then
+    [ ! -f "$STATE/compose.folders.yaml" ] || cp "$STATE/compose.folders.yaml" "$STATE/compose.folders.before"
+    write_compose_file "$1" > "$STATE/compose.folders.next"
+    mv -f "$STATE/compose.folders.next" "$STATE/compose.folders.yaml"
+    add_compose_file "$STATE/compose.folders.yaml"
+    if ! docker compose up -d --no-deps --wait agent-docker > "$STATE/restart" 2>&1; then
         restore_folders
         refuse_given "$(print_text access.refused_mac)"
-        write_refusals
-        return_claimed
+        publish refusal.txt "$STATE/refusals"
         print_text access.refused >&2
         exit 1
     fi
@@ -181,6 +247,7 @@ apply_folders() {
 }
 
 # The compose file that gives the agents' Docker each folder at /srv/journal/project-exports/<grant>, and never makes one.
+# A dollar sign is doubled, which Compose reads as the sign itself.
 write_compose_file() {
     local grant identity path
     printf '# %s\n' "$(print_text access.file_header)"
@@ -191,22 +258,18 @@ write_compose_file() {
     fi
     printf '        volumes:\n'
     printf '%s\n' "$1" | while read -r grant identity path; do
-        printf '            - type: bind\n              source: "%s"\n              target: /srv/journal/project-exports/%s\n' "$path" "$grant"
+        printf '            - type: bind\n              source: "%s"\n              target: /srv/journal/project-exports/%s\n' \
+            "$(printf '%s' "$path" | sed 's/\$/$$/g')" "$grant"
         printf '              bind:\n                  create_host_path: false\n'
     done
 }
 
-# Compose reads the folders' file beside its own from then on.
-use_compose_file() {
-    add_compose_file project-exports/compose.folders.yaml
-}
-
 # Puts back the folders the agents' Docker had, and starts it with them.
 restore_folders() {
-    if [ -f project-exports/.compose.folders.before ]; then
-        mv -f project-exports/.compose.folders.before project-exports/compose.folders.yaml
+    if [ -f "$STATE/compose.folders.before" ]; then
+        mv -f "$STATE/compose.folders.before" "$STATE/compose.folders.yaml"
     else
-        write_compose_file '' > project-exports/compose.folders.yaml
+        write_compose_file '' > "$STATE/compose.folders.yaml"
     fi
     docker compose up -d --no-deps --wait agent-docker > /dev/null 2>&1 || true
 }
@@ -220,28 +283,33 @@ verify_mounts() {
     done
 }
 
-# Writes the given folders down for the journal to read, and the refusals with why.
+# Writes why each claimed folder that was to be given was not: refuse_given <why>
 refuse_given() {
-    local action grant path
-    read_requests "$(list_files claimed)" | while read -r action grant path; do
-        [ "$action" != give ] || printf '%s %s\n' "$grant" "$1" >> project-exports/.refusals
+    local file line
+    for file in "$STATE"/claimed/*; do
+        [ -f "$file" ] && IFS= read -r line < "$file" || continue
+        [ "${line%% *}" != give ] || printf '%s %s\n' "$(print_claimed_grant "$line")" "$1" >> "$STATE/refusals"
     done
 }
 
+# Writes the given folders down, gives the journal its copies, and forgets the requests that are settled.
 write_receipts() {
-    printf '%s\n' "$1" | sed '/^$/d' > project-exports/.bound.list
-    mv -f project-exports/.bound.list project-exports/bound.list
-    write_refusals
+    printf '%s\n' "$1" | sed '/^$/d' > "$STATE/bound.next"
+    mv -f "$STATE/bound.next" "$STATE/bound.list"
+    publish bound.list "$STATE/bound.list"
+    publish refusal.txt "$STATE/refusals"
     clear_claimed
 }
 
-write_refusals() {
-    mv -f project-exports/.refusals project-exports/refusal.txt
-}
-
-# Drops the requests that are settled, with what this run wrote for itself.
 clear_claimed() {
-    rm -f project-exports/claimed.* project-exports/.wanted project-exports/status project-exports/.restart project-exports/.compose.folders.before
+    local file grant
+    for file in "$STATE"/claimed/*; do
+        [ -f "$file" ] || continue
+        grant=${file##*/}
+        rm -f -- "$file" "$STATE/earlier/$grant" "$REPORTS/claimed.$grant"
+    done
+    publish_unconfirmed
+    rm -f "$STATE/wanted" "$STATE/refusals" "$STATE/status" "$STATE/restart" "$STATE/compose.folders.before" "$REPORTS/status"
 }
 
 main "$@"

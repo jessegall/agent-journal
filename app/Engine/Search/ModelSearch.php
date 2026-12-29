@@ -123,9 +123,10 @@ final readonly class ModelSearch
         Option $facts = new None(),
     ): Collection {
         $records = $this->queryOf($query, $attributes, $facts)->limit($query->limit)->get();
-        $sections = $matches->loadedSections($records->count());
 
-        return $records->load($sections)->loadCount($sections);
+        $matches->countParts($records);
+
+        return $records->load($matches->loadedSections($records->count()));
     }
 
     /**

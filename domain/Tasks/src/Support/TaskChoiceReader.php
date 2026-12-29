@@ -11,10 +11,12 @@ use Domain\Projects\Contracts\ProjectRecords;
 use Domain\Projects\Contracts\ProjectsApi;
 use Domain\Projects\ProjectFilters;
 use Domain\Projects\ProjectNames;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Who a user can give a task to and the projects it can be for, as the options of a form.
  */
+#[Scoped]
 final readonly class TaskChoiceReader
 {
     /**

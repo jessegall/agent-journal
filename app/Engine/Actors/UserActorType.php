@@ -10,10 +10,12 @@ use App\Engine\Actors\Contracts\ActorType;
 use App\Engine\Options\Option;
 use App\Models\User;
 use Override;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The users who sign in, as a type of actor a command may be for.
  */
+#[Scoped]
 #[ActorKey('User')]
 final readonly class UserActorType implements ActorType
 {

@@ -11,11 +11,13 @@ use Domain\Plugins\Models\PluginRelease;
 use Domain\Plugins\Models\ProjectPlugin;
 use Domain\Projects\Contracts\ProjectContract;
 use Domain\Projects\Contracts\ProjectsApi;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Says who may compare and apply an update of a project's plugin: an owner of the journal always, and the owner of the
  * project once allowed, only within the permissions and file patterns the project holds.
  */
+#[Scoped]
 final readonly class PluginUpdateAccess
 {
     public function __construct(private ProjectsApi $projects, private JournalOwners $owners) {}

@@ -54,7 +54,7 @@ final readonly class FileReaderDataResolver implements PageResolver, PlacedResol
             ->withIcon(Icon::File)
             ->withMeta(FilePreviewType::labelOf($upload))
             ->withField(__('chat.files.reader.size'), Number::fileSize($upload->size))
-            ->withField(__('chat.files.reader.uploaded_by'), $this->names->nameOf($upload->actorId))
+            ->withField(__('chat.files.reader.uploaded_by'), $this->names->nameOrGone($upload->actorId))
             ->withTimeField(__('chat.files.reader.uploaded'), $upload->createdAt->toImmutable())
             ->withField(__('chat.files.reader.used_in'), $this->locationOf($upload))
             ->withContextMenu($reference, $this->menuOf($upload));

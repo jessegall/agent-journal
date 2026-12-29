@@ -10,10 +10,12 @@ use App\Engine\Options\Some;
 use Domain\Projects\Contracts\ProjectFinder;
 use Domain\Projects\Contracts\ProjectRecords;
 use Domain\Tasks\Exceptions\TaskRefused;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Finds the project a task goes to.
  */
+#[Scoped]
 final readonly class TaskProjectFinder
 {
     public function __construct(private ProjectFinder $projects) {}

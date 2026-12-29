@@ -1,0 +1,361 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Tasks\Tests\Commands;
+
+use App\Drivers\Claude\TerminalDriver;
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use App\Engine\Machine\MachineShares;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
+use App\Engine\Presence\Commands\MarkActorOffline\MarkActorOfflineCommand;
+use App\Engine\Presence\Commands\RecordActorPresence\RecordActorPresenceCommand;
+use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
+use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
+use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
+use App\Engine\Sessions\Enums\DriverRunType;
+use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
+use Domain\Core\Agents\Jobs\StartWithNotice;
+use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
+use Domain\Profiles\Commands\AddHiddenProfileAgent\AddHiddenProfileAgentCommand;
+use Domain\Profiles\Data\CreateProfileData;
+use Domain\Profiles\ProfilesDomain;
+use Domain\Tasks\Commands\HandOutTasks\HandOutTasksCommand;
+use Domain\Tasks\Enums\TaskHolding;
+use Domain\Tasks\Enums\TaskPlace;
+use Domain\Tasks\Enums\TaskStatus;
+use Domain\Tasks\Jobs\HandOutNextTask;
+use Domain\Tasks\Jobs\HandOutTasks;
+use Domain\Tasks\Models\Task;
+use Domain\Tasks\States\TasksRootState;
+use Domain\Tasks\Tests\Support\SeedsOnlineAgents;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Str;
+use Tests\Support\Attributes\TestSubject;
+use Tests\Support\Attributes\WritesRecords;
+use Tests\Support\EngineTestCase;
+
+#[RequiresOptionalDomain(ProfilesDomain::class)]
+#[TestSubject(HandOutTasksCommand::class)]
+final class HandOutTasksTest extends EngineTestCase
+{
+    use RecordsNativeChildren;
+    use SeedsOnlineAgents;
+
+    public function test_the_command_puts_the_hand_out_of_the_project_on_the_queue(): void
+    {
+        $this->holdHandOuts();
+        $this->actor();
+
+        $this->dispatch(new HandOutTasksCommand(new Some('01jabcdefghjkmnpqrstvwxyz0')));
+
+        Queue::assertPushed(
+            HandOutTasks::class,
+            static fn (HandOutTasks $job): bool => $job->projectId->getOrElse('') === '01jabcdefghjkmnpqrstvwxyz0',
+        );
+    }
+
+    public function test_each_free_agent_is_given_its_next_task_and_told_of_it(): void
+    {
+        $this->holdHandOuts();
+        $this->actor();
+        $holder = $this->onlineAgent();
+        $taker = $this->onlineAgent();
+        $own = $this->taskFor($holder);
+        $free = $this->unassignedTask();
+
+        $this->handOut();
+
+        $this->assertSame(TaskStatus::Started, $this->taskNow($own->id)->status);
+        $this->assertSame(TaskStatus::Started, $this->taskNow($free->id)->status);
+        $this->assertTrue($this->taskNow($free->id)->isHeldBy($taker));
+
+        foreach ([$holder, $taker] as $told) {
+            Queue::assertPushed(
+                StartWithNotice::class,
+                static fn (StartWithNotice $job): bool => $job->actorId === $told->actorId(),
+            );
+        }
+    }
+
+    public function test_an_agent_that_is_offline_in_a_turn_stopped_or_dismissed_gets_none(): void
+    {
+        $this->holdHandOuts();
+        $user = $this->actor();
+        $offline = $this->onlineAgent();
+        $busy = $this->onlineAgent();
+        $stopped = $this->onlineAgent();
+        [, $child] = $this->assignedFamily();
+        $tasks = [$this->taskFor($offline), $this->taskFor($busy), $this->taskFor($stopped), $this->taskFor($child)];
+
+        $this->dispatch(new MarkActorOfflineCommand($offline->actorId()));
+        $this->workInRun($busy, $this->openInbox('Busy', [$user, $busy])->id);
+        $this->stopTurnOf($stopped, $this->openInbox('Stopped', [$user, $stopped])->id);
+        $this->dismissAfterReport($child);
+        $this->dispatch(new RecordActorPresenceCommand($child->actorId));
+
+        $this->handOut();
+
+        foreach ($tasks as $task) {
+            $this->assertSame(TaskStatus::Open, $this->taskNow($task->id)->status);
+        }
+    }
+
+    public function test_an_agent_that_does_work_another_gave_it_takes_no_task_nobody_has(): void
+    {
+        $this->holdHandOuts();
+        $this->actor();
+        [, $child] = $this->assignedFamily();
+        $this->dispatch(new RecordActorPresenceCommand($child->actorId));
+        $free = $this->unassignedTask();
+
+        $this->handOut();
+
+        $this->assertSame(TaskStatus::Open, $this->taskNow($free->id)->status);
+    }
+
+    public function test_an_agent_whose_last_turn_failed_is_free_again_only_after_a_turn_that_did_not(): void
+    {
+        $this->holdHandOuts();
+        $user = $this->actor();
+        $agent = $this->onlineAgent();
+        $inboxId = $this->openInbox('Work', [$user, $agent])->id;
+        $task = $this->taskFor($agent);
+        $this->dispatch(new EndDriverRunCommand($this->workInRun($agent, $inboxId)->id, hasFailed: true));
+
+        $this->handOut();
+        $held = $this->taskNow($task->id)->status;
+        $this->dispatch(new EndDriverRunCommand($this->workInRun($agent, $inboxId)->id));
+        $this->handOut();
+
+        $this->assertSame(TaskStatus::Open, $held);
+        $this->assertSame(TaskStatus::Started, $this->taskNow($task->id)->status);
+    }
+
+    public function test_a_child_that_ran_inside_the_driver_of_another_is_never_given_a_task(): void
+    {
+        $this->holdHandOuts();
+        $this->actor();
+        $host = $this->host();
+        $child = $this->startedChildOf($host, $this->runOf($host->actorId, 'claude'));
+        $this->dispatch(new RecordActorPresenceCommand($child->actorId));
+        $free = $this->unassignedTask();
+
+        $this->handOut();
+
+        $this->assertFalse($this->taskNow($free->id)->holder_actor_id->select($child->actorId)->isDefined());
+    }
+
+    public function test_a_task_nobody_has_goes_to_no_agent_of_another_user(): void
+    {
+        $this->holdHandOuts();
+        $this->actor();
+        $agent = $this->onlineAgent();
+        $this->actor();
+        $free = $this->unassignedTask();
+
+        $this->handOut();
+
+        $this->assertFalse($this->taskNow($free->id)->holder_actor_id->isDefined());
+        $this->assertSame(TaskStatus::Open, $this->taskNow($free->id)->status);
+        $this->assertNotSame('', $agent->actorId());
+    }
+
+    public function test_a_task_that_has_a_holder_asks_that_holder_alone(): void
+    {
+        $this->holdHandOuts();
+        $this->actor();
+        $holder = $this->onlineAgent();
+        $this->onlineAgent();
+        $task = $this->taskFor($holder);
+        $this->unassignedTask();
+        Queue::fake([HandOutNextTask::class]);
+
+        $this->app->call([HandOutTasks::of($this->taskNow($task->id)), 'handle']);
+
+        $this->assertOnlyAsked($holder);
+    }
+
+    public function test_while_every_open_task_has_a_holder_a_project_asks_nobody_else(): void
+    {
+        $this->holdHandOuts();
+        $this->actor();
+        $holder = $this->onlineAgent();
+        $this->onlineAgent();
+        $this->taskFor($holder);
+        Queue::fake([HandOutNextTask::class]);
+
+        $this->handOut();
+
+        $this->assertOnlyAsked($holder);
+    }
+
+    public function test_a_task_nobody_has_asks_every_free_agent(): void
+    {
+        $this->holdHandOuts();
+        $this->actor();
+        $this->onlineAgent();
+        $this->onlineAgent();
+        $this->unassignedTask();
+        Queue::fake([HandOutNextTask::class]);
+
+        $this->handOut();
+
+        Queue::assertPushedTimes(HandOutNextTask::class, 2);
+    }
+
+    public function test_an_agent_that_never_ran_comes_before_one_that_did(): void
+    {
+        $this->holdHandOuts();
+        $user = $this->actor();
+        $worked = $this->onlineAgent();
+        $rested = $this->onlineAgent();
+        $run = $this->workInRun($worked, $this->openInbox('Work', [$user, $worked])->id);
+        $this->dispatch(new EndDriverRunCommand($run->id));
+        $free = $this->unassignedTask();
+
+        $this->handOut();
+
+        $this->assertTrue($this->taskNow($free->id)->isHeldBy($rested));
+    }
+
+    public function test_nothing_is_handed_out_where_agents_choose_or_in_a_project_none_of_them_works_in(): void
+    {
+        $this->holdHandOuts();
+        $this->actor();
+        $agent = $this->onlineAgent();
+        $task = $this->taskFor($agent);
+
+        $this->handOut(new Some('01jabcdefghjkmnpqrstvwxyz0'));
+        $this->dispatch(new UpdateSettingCommand(TasksRootState::AGENTS_CHOOSE, true));
+        $this->handOut();
+
+        $this->assertSame(TaskStatus::Open, $this->taskNow($task->id)->status);
+    }
+
+    public function test_an_agent_the_journal_uses_itself_gets_none(): void
+    {
+        $this->holdHandOuts();
+        $this->actor();
+        $hidden = $this->onlineAgent();
+        $data = CreateProfileData::validateAndCreate([
+            'name' => 'Helper',
+            'driver' => 'claude',
+            'model' => 'sonnet',
+            'brief' => 'Help.',
+        ]);
+        $this->dispatch(new AddHiddenProfileAgentCommand('tasks.test', $hidden->actorId(), $data));
+        $free = $this->unassignedTask();
+
+        $this->handOut();
+
+        $this->assertSame(TaskStatus::Open, $this->taskNow($free->id)->status);
+    }
+
+    public function test_no_more_agents_are_woken_than_may_work_at_once(): void
+    {
+        $this->holdHandOuts();
+        $user = $this->actor();
+        $this->dispatch(new UpdateSettingCommand(MachineShares::AGENTS_AT_ONCE, 3));
+        $busy = $this->onlineAgent();
+        $this->workInRun($busy, $this->openInbox('Busy', [$user, $busy])->id);
+        $agents = array_map(fn (int $number): Actor => $this->onlineAgent(), range(1, 4));
+        $tasks = array_map(fn (Actor $agent): string => $this->taskFor($agent)->id, $agents);
+
+        $this->handOut();
+        $this->handOut();
+
+        $this->assertSame(2, $this->startedCount());
+        $this->assertCount(4, $tasks);
+    }
+
+    public function test_a_hundred_open_tasks_of_resting_agents_wake_no_more_than_the_limit(): void
+    {
+        $this->holdHandOuts();
+        $this->actor();
+        $this->dispatch(new UpdateSettingCommand(MachineShares::AGENTS_AT_ONCE, 3));
+        $agents = array_map(fn (int $number): Actor => $this->onlineAgent(), range(1, 8));
+        $this->fillWithTasks($agents, 100);
+
+        $this->handOut();
+        $this->handOut();
+
+        $this->assertSame(3, $this->startedCount());
+        Queue::assertPushed(StartWithNotice::class, 3);
+    }
+
+    /**
+     * Hands out the tasks as the queue does.
+     *
+     * @param  Option<string>  $projectId
+     */
+    private function handOut(Option $projectId = new None()): void
+    {
+        $this->app->call([new HandOutTasks($projectId), 'handle']);
+    }
+
+    /**
+     * Fails when the next task was looked up for another agent, or for none.
+     */
+    private function assertOnlyAsked(Actor $agent): void
+    {
+        Queue::assertPushedTimes(HandOutNextTask::class, 1);
+        Queue::assertPushed(
+            HandOutNextTask::class,
+            static fn (HandOutNextTask $job): bool => $job->actorId === $agent->actorId(),
+        );
+    }
+
+    /**
+     * Gives the agent a terminal run a user stopped.
+     */
+    private function stopTurnOf(Actor $agent, string $inboxId): void
+    {
+        $run = $this->dispatch(new CreateDriverRunCommand(
+            $agent->actorId(),
+            $inboxId,
+            DriverRun::hashOf('token'),
+            TerminalDriver::class,
+            DriverRunType::Terminal,
+        ));
+
+        $this->dispatch(new StopDriverRunCommand($run->id));
+    }
+
+    /**
+     * How many tasks are started.
+     */
+    private function startedCount(): int
+    {
+        return Task::query()->withStatuses(TaskStatus::Started)->count();
+    }
+
+    /**
+     * Gives the agents so many open tasks, one after another.
+     *
+     * @param  list<Actor>  $holders
+     */
+    #[WritesRecords('a hundred open tasks as an upgrade finds them, more than commands make in the time of a test')]
+    private function fillWithTasks(array $holders, int $count): void
+    {
+        $tasks = array_map(static fn (int $number): array => [
+            'id' => strtolower((string) Str::ulid()),
+            'actor_id' => $holders[0]->actorId(),
+            'number' => 1000 + $number,
+            'title' => "Fix socket {$number}",
+            'status' => TaskStatus::Open->value,
+            'holder_actor_id' => $holders[$number % count($holders)]->actorId(),
+            'holding' => TaskHolding::Held->value,
+            'place' => TaskPlace::Outside->value,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ], range(1, $count));
+
+        DB::table('tasks')->insert($tasks);
+    }
+}

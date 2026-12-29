@@ -12,7 +12,7 @@ use Domain\Terminals\Enums\MachineAgentState;
 use Domain\Terminals\Enums\MachinePreparationResult;
 use Domain\Terminals\Models\MachineAgent;
 use Domain\Terminals\Models\TerminalChat;
-use Domain\Terminals\Resources\MachineResource;
+use Domain\Machines\Contracts\MachineContract;
 use Illuminate\Support\Collection;
 
 /**
@@ -25,11 +25,11 @@ final readonly class MachineRunReceipts
     /**
      * The confirmed stops for this machine. A repeated confirmation returns the same run id.
      *
-     * @param  MachineResource  $machine
+     * @param  MachineContract  $machine
      * @param  MachineReadingData  $reading
      * @return list<string>
      */
-    public function confirmStops(MachineResource $machine, MachineReadingData $reading): array
+    public function confirmStops(MachineContract $machine, MachineReadingData $reading): array
     {
         $stopped = $reading->stoppedRunIds();
 
@@ -50,11 +50,11 @@ final readonly class MachineRunReceipts
     /**
      * The launchers the worker must stop before taking new work.
      *
-     * @param  MachineResource  $machine
+     * @param  MachineContract  $machine
      * @param  MachineReadingData  $reading
      * @return list<string>
      */
-    public function stopsFor(MachineResource $machine, MachineReadingData $reading): array
+    public function stopsFor(MachineContract $machine, MachineReadingData $reading): array
     {
         $running = $reading->runningRunIds();
         $onMachine = MachineAgent::query()->onMachine($machine->id);
@@ -73,10 +73,10 @@ final readonly class MachineRunReceipts
     /**
      * The old launchers that need to send fresh snapshots before moving.
      *
-     * @param  MachineResource  $machine
+     * @param  MachineContract  $machine
      * @return list<string>
      */
-    public function snapshotRuns(MachineResource $machine): array
+    public function snapshotRuns(MachineContract $machine): array
     {
         return MachineAgent::query()->onMachine($machine->id)->where('state', MachineAgentState::Moving)
             ->whereNotNull('move')->whereNull('ended_at')->oldest('id')->limit(100)->pluck('run_id')
@@ -86,7 +86,7 @@ final readonly class MachineRunReceipts
     /**
      * Clears a past wait when a worker confirms its launcher is still there.
      */
-    public function confirmReturns(MachineResource $machine, MachineReadingData $reading): void
+    public function confirmReturns(MachineContract $machine, MachineReadingData $reading): void
     {
         $running = $reading->runningRunIds();
 
@@ -113,11 +113,11 @@ final readonly class MachineRunReceipts
     /**
      * The run ids whose preparations were recorded or had arrived earlier.
      *
-     * @param  MachineResource  $machine
+     * @param  MachineContract  $machine
      * @param  MachineReadingData  $reading
      * @return list<string>
      */
-    public function preparationsOf(MachineResource $machine, MachineReadingData $reading): array
+    public function preparationsOf(MachineContract $machine, MachineReadingData $reading): array
     {
         if ($reading->preparations === []) {
             return [];

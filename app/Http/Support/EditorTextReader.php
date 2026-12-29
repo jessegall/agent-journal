@@ -132,7 +132,7 @@ final readonly class EditorTextReader
             return __('core.editor.journal');
         }
 
-        return $this->names->nameOf($writerId);
+        return $this->names->nameOrGone($writerId);
     }
 
     /**
@@ -152,6 +152,6 @@ final readonly class EditorTextReader
             return __('core.editor.your_line');
         }
 
-        return __('core.editor.author_line', ['name' => $this->names->nameOf($writerId)]);
+        return __('core.editor.author_line', ['name' => $this->names->nameOrGone($writerId)]);
     }
 }

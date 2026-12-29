@@ -1,13 +1,13 @@
-# The texts a user reads, which the journal writes into texts.tsv beside the screens: the file JOURNAL_TEXTS names,
-# else the one in JOURNAL_BUNDLE, else the installation's own when a script runs in its folder.
+# The texts a user reads, which the journal writes into texts.tsv beside the screens: the file JOURNAL_TEXTS names
+# while it is there, else the one in JOURNAL_BUNDLE, else the installation's own when a script runs in its folder.
 
 # The text of the key, with each :name mark named after it filled in with the value after the name; the key itself
 # when the file has no such text.
 print_text() {
-    local key=$1 text
+    local key=$1 text own=${JOURNAL_BUNDLE:-resources/terminal}/texts.tsv texts=${JOURNAL_TEXTS:-}
     shift
-    text=$(grep -F -- "$key	" "${JOURNAL_TEXTS:-${JOURNAL_BUNDLE:-resources/terminal}/texts.tsv}" 2> /dev/null |
-        find_text "$key")
+    [ -f "$texts" ] || texts=$own
+    text=$(grep -F -- "$key	" "$texts" 2> /dev/null | find_text "$key")
     [ -n "$text" ] || text=$key
     while [ "$#" -ge 2 ]; do
         text=$(fill_mark "$text" "$1" "$2")

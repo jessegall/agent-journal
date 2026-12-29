@@ -160,7 +160,7 @@ final class InboxFiltersTest extends EngineTestCase
         $this->assertSame(0, $page->items()[0]->unreadCount());
     }
 
-    public function test_the_words_find_an_inbox_by_its_label_and_one_an_actor_is_in(): void
+    public function test_the_words_find_an_inbox_by_its_label_and_by_the_name_of_another_member(): void
     {
         $viewer = $this->actor();
         $agent = $this->newActor();
@@ -172,13 +172,12 @@ final class InboxFiltersTest extends EngineTestCase
         $this->openInbox('Garden of others', [$agent]);
 
         $ownInboxes = InboxFilters::forActor($viewer);
-        $found = $inboxes->findMany($ownInboxes->labelContainsOrWithAnyOf('garden', [$agent->actorId()]));
-
-        $this->assertEqualsCanonicalizing([$named->id, $joined->id], $found->keys()->all());
-
-        $foundByLabel = $inboxes->findMany($ownInboxes->labelContainsOrWithAnyOf('garden', []));
+        $foundByLabel = $inboxes->findMany($ownInboxes->labelOrMemberContains('garden', $viewer));
+        $foundByMember = $inboxes->findMany($ownInboxes->labelOrMemberContains($agent->name(), $viewer));
 
         $this->assertSame([$named->id], $foundByLabel->keys()->all());
+        // The viewer has the same name, and its other inboxes are not found by it.
+        $this->assertSame([$joined->id], $foundByMember->keys()->all());
     }
 
     public function test_an_inbox_was_last_written_at_its_newest_message_or_else_when_it_was_created(): void

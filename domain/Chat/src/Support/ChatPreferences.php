@@ -11,10 +11,12 @@ use Domain\Chat\Models\ChatPreference;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Reads a viewer's custom preferences and their default tab positions.
  */
+#[Scoped]
 final readonly class ChatPreferences
 {
     public function __construct(private ChatInboxReader $inboxes) {}

@@ -13,10 +13,12 @@ use App\Engine\Options\Some;
 use Closure;
 use Illuminate\Log\Context\Repository;
 use Override;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Keeps who acts in Laravel's context, hidden from the logs: a job or queued listener acts as whoever queued it.
  */
+#[Scoped]
 final readonly class CurrentActor implements Contracts\CurrentActor
 {
     private const string ACTOR_ID = 'acting_actor_id';

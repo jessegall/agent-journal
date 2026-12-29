@@ -15,7 +15,7 @@ use Domain\Terminals\Data\MoveMachineAgentData;
 use Domain\Terminals\Enums\MachineAgentState;
 use Domain\Terminals\Models\MachineAgent;
 use Domain\Terminals\Models\TerminalChat;
-use Domain\Terminals\Resources\MachineResource;
+use Domain\Machines\Resources\MachineResource;
 use Domain\Terminals\Tests\Concerns\OffersMachines;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
 use Domain\Terminals\Tests\Concerns\StoresSnapshots;
@@ -83,8 +83,8 @@ final class AdvanceMachineMoveTest extends EngineTestCase
         $this->travel(3)->minutes();
         $this->dispatch(new ReportMachineCommand($old->id, $key, MachineReadingData::validateAndCreate($report)));
 
-        $back = new MoveMachineAgentData('Laptop 1', useSavedSnapshot: true);
-        $this->dispatch(new MoveMachineAgentCommand($next->id, $back));
+        $backData = new MoveMachineAgentData('Laptop 1', useSavedSnapshot: true);
+        $this->dispatch(new MoveMachineAgentCommand($next->id, $backData));
         $this->dispatch(new AdvanceMachineMoveCommand($next->id, $old->id, $chat->id));
 
         $backHome = MachineAgent::query()->onMachine($old->id)->latest('id')->firstOrFail();

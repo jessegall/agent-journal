@@ -43,4 +43,16 @@ final class IndexProfilesToolTest extends EngineTestCase
 
         JournalServer::tool(IndexProfilesTool::class, [])->assertSee('"addresses":["203.0.113.7:22"]');
     }
+
+    public function test_the_brief_comes_only_with_the_one_profile_asked_for_by_its_number(): void
+    {
+        $this->actor();
+
+        $profile = $this->profile(['name' => 'Reviewer', 'brief' => 'Read every changed line.']);
+
+        JournalServer::tool(IndexProfilesTool::class, [])->assertDontSee('Read every changed line.');
+
+        JournalServer::tool(IndexProfilesTool::class, ['number' => $profile->number])
+            ->assertSee('Read every changed line.');
+    }
 }

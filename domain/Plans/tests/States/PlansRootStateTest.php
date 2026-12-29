@@ -93,6 +93,29 @@ final class PlansRootStateTest extends EngineTestCase
         $this->assertTrue($this->toolRequestOf($owner)->context->isEmpty());
     }
 
+    public function test_an_edit_changes_nothing_and_the_plan_before_comes_back_when_the_one_in_focus_ends(): void
+    {
+        $this->actor();
+
+        $maker = $this->agentActor();
+        $worker = $this->agentActor();
+        $first = $this->planWithTaskFor($maker, $worker, 'Paint the house');
+        $second = $this->planWithTaskFor($maker, $worker, 'Mow the lawn');
+        $third = $this->planWithTaskFor($maker, $worker, 'Feed the cat');
+
+        foreach ([$third, $first, $second] as $task) {
+            $this->startTask($task);
+        }
+
+        $this->changePlanOf($third, UpdatePlanData::new(brief: 'Twice a day.'));
+
+        $this->assertSame('Mow the lawn', $this->focusedPlanOf($worker));
+
+        $this->changePlanOf($second, UpdatePlanData::fromPlanStatus(PlanStatus::Cancelled));
+
+        $this->assertSame('Paint the house', $this->focusedPlanOf($worker));
+    }
+
     /**
      * A task for the worker in a plan of the maker that waits for its first task.
      */
@@ -114,6 +137,11 @@ final class PlansRootStateTest extends EngineTestCase
         $this->approvePlan(Plan::query()->holdingTask($task->id)->sole()->id);
 
         return $task;
+    }
+
+    private function changePlanOf(TaskResource $task, UpdatePlanData $change): void
+    {
+        $this->dispatch(new UpdatePlanCommand(Plan::query()->holdingTask($task->id)->sole()->id, $change));
     }
 
     private function startTask(TaskResource $task): void

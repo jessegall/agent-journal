@@ -31,12 +31,10 @@ use Domain\Chat\Data\ChatConversationData;
 use Domain\Chat\Data\ChatEntryListData;
 use Domain\Chat\Entries\ChatEntryPager;
 use Domain\Chat\Events\DockItemEvent;
-use Domain\Chat\Events\MessageBoxEvent;
 use Domain\Chat\Events\StartedAgentGoneEvent;
 use Domain\Chat\Events\StartedAgentWorkEvent;
 use Domain\Chat\Http\Dialogs\MarkDialog;
 use Domain\Chat\Http\Menus\MessageMenu;
-use Domain\Chat\Http\Resolvers\AgentMessageStatesResolver;
 use Domain\Chat\Http\Resolvers\AgentStartsDataResolver;
 use Domain\Chat\Http\Resolvers\ChatAgentActivityDataResolver;
 use Domain\Chat\Http\Resolvers\ChatAgentBarDataResolver;
@@ -158,17 +156,6 @@ final class Conversation
     public function missedReplies(): LiveProp
     {
         return $this->liveRead(MissedRepliesResolver::class, MessageLineEvent::class);
-    }
-
-    /**
-     * What the agents do that the agent of the chat writes with, read again as their runs start and end.
-     */
-    public function agentMessageStates(): LiveProp
-    {
-        return DataResolver::liveReadWithLateEvents(
-            $this->valueOf(AgentMessageStatesResolver::class),
-            $this->agentMessageStateEvents(...),
-        );
     }
 
     /**
@@ -439,21 +426,6 @@ final class Conversation
         }
 
         return DataResolver::broadcastNamesAt(array_values($groups), [$this->chat->place()]);
-    }
-
-    /**
-     * A member of the chat gets what the agents do in a broadcast, and reads again only when a new box came; whoever reads
-     * along reads again after each change.
-     *
-     * @return list<string>
-     */
-    private function agentMessageStateEvents(): array
-    {
-        if ($this->isViewerMember()) {
-            return DataResolver::broadcastNamesAt([MessageBoxEvent::class], [$this->chat->place()]);
-        }
-
-        return $this->resolver(AgentMessageStatesResolver::class)->reloadEvents();
     }
 
     /**

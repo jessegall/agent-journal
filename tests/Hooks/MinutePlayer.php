@@ -75,11 +75,44 @@ final class MinutePlayer
     private const int LOOK_MILLISECONDS = 250;
 
     /**
+     * What differs in the answer to the same request each time: keys, ids, moments and other numbers.
+     */
+    private const array DIFFERS_EACH_TIME = ['/-played-\w{6}/', '/toolu_[0-9a-f]{32}/', '/[0-9a-zA-Z]{26,}/', '/\d+/'];
+
+    /**
      * The milliseconds each kind of request took, in the order they were answered.
      *
      * @var array<string, list<int>>
      */
     private array $waits = [];
+
+    /**
+     * What each request was answered, by who sent it, its kind and its place among those.
+     *
+     * @var array<string, array{status: int, bytes: int, words: string}>
+     */
+    private array $answers = [];
+
+    /**
+     * How many of each kind each of them sent.
+     *
+     * @var array<string, int>
+     */
+    private array $sent = [];
+
+    /**
+     * The name of everybody who sends, by the key they send with.
+     *
+     * @var array<string, string>
+     */
+    private array $senders = [];
+
+    /**
+     * The token of the newest session of each played agent, by its actor.
+     *
+     * @var array<string, string>
+     */
+    private array $tokens = [];
 
     /**
      * How often each answer other than a good one came, by the kind and its status.
@@ -124,12 +157,18 @@ final class MinutePlayer
     }
 
     /**
-     * Plays the recording and gives the milliseconds of each kind of request, the answers that were refusals, and how long
-     * all of it took.
+     * Plays the recording and gives the milliseconds of each kind of request, what each was answered, the answers that were
+     * refusals, and how long all of it took.
      *
      * @param  array<string, mixed>  $recording
      * @param  bool  $isStream
-     * @return array{waits: array<string, list<int>>, refusals: array<string, int>, took: int}
+     * @return array{
+     *     waits: array<string, list<int>>,
+     *     answers: array<string, array{status: int, bytes: int, words: string}>,
+     *     refusals: array<string, int>,
+     *     took: int,
+     *     expected: array{actors: list<string>, roles: list<string>, played: list<string>, started: list<string>, since: int},
+     * }
      */
     public function play(array $recording, bool $isStream): array
     {
@@ -144,6 +183,7 @@ final class MinutePlayer
         $starts = $this->startsOf($recording);
         $startedIds = array_column($starts['agents'] ?? [], 'actor');
 
+        $agents = $recording['agents'];
         $recording['agents'] = array_values(array_filter(
             $recording['agents'],
             static fn (array $agent): bool => ! in_array($agent['actor'], $startedIds, true),
@@ -152,6 +192,10 @@ final class MinutePlayer
         // Before the agents get runs of their own, of which some are in a terminal too.
         $key = $this->keyOfTerminal(array_column($recording['agents'], 'actor'));
         $tokens = array_map(fn (array $agent): string => $this->openRunOf($agent['actor']), $recording['agents']);
+
+        foreach ($tokens as $number => $token) {
+            $this->senders[$token] = 'agent '.($number + 1);
+        }
 
         $cookie = $this->signIn($user);
         $dispatches = array_map($this->dispatchToPlay(...), $starts['dispatches'] ?? []);
@@ -172,8 +216,10 @@ final class MinutePlayer
 
         return [
             'waits' => $this->waits,
+            'answers' => $this->answers,
             'refusals' => $this->refusals,
             'took' => (int) round(1000 * (microtime(true) - $this->startedAt)),
+            'expected' => MinuteHooks::expected($agents, $starts['agents'] ?? [], (int) floor($this->startedAt)),
         ];
     }
 
@@ -443,10 +489,32 @@ final class MinutePlayer
     {
         $door = str_starts_with($agent['driver'], 'codex') ? '/hooks/codex' : '/hooks/claude';
 
+        $this->tokens[$agent['actor']] = $token;
+
         return $this->playInOrder(
             $agent['hooks'],
-            fn (array $hook): PromiseInterface => $this->playHook($hook, $token, $door),
+            fn (array $hook): PromiseInterface => $this->playHook($hook, $this->tokenFor($hook, $agent['actor']), $door),
         );
+    }
+
+    /**
+     * The token the agent sends the hook with: a session that is taken up again is a run of its own, as the one before
+     * it has ended.
+     *
+     * @param  array{event: string}  $hook
+     * @param  string  $actorId
+     * @return string
+     */
+    private function tokenFor(array $hook, string $actorId): string
+    {
+        if ($hook['event'] === 'SessionResume') {
+            $token = $this->openRunOf($actorId);
+
+            $this->senders[$token] = $this->senders[$this->tokens[$actorId]] ?? 'an agent';
+            $this->tokens[$actorId] = $token;
+        }
+
+        return $this->tokens[$actorId];
     }
 
     /**
@@ -485,9 +553,25 @@ final class MinutePlayer
         $name = Str::after((string) $fields['tool_name'], self::JOURNAL_TOOL);
         $isOfJournal = $name !== $fields['tool_name'];
 
-        return $sent->then(fn (mixed $answer): PromiseInterface => $isOfJournal
-            ? $this->callTool($token, $name, (array) $fields['tool_input'])
-            : $this->reportParts($token, $answer));
+        return $sent->then(fn (mixed $answer): PromiseInterface => $this->readAskedSkills($token, $answer)
+            ->then(fn (): PromiseInterface => $isOfJournal
+                ? $this->callTool($token, $name, (array) $fields['tool_input'])
+                : $this->reportParts($token, $answer)));
+    }
+
+    /**
+     * Reads the skills the answer asks for, as an agent does that gets no tool before it did. A recording never holds
+     * that for a skill the version it was made on did not ask for.
+     */
+    private function readAskedSkills(string $token, mixed $answer): PromiseInterface
+    {
+        $words = $answer instanceof Response ? $answer->body() : '';
+
+        if (preg_match('/skills_read[^:]*: ([0-9a-z]{26}(?:, [0-9a-z]{26})*)/', $words, $found) !== 1) {
+            return Create::promiseFor(null);
+        }
+
+        return $this->callTool($token, 'skills_read', ['skill' => explode(', ', $found[1])]);
     }
 
     /**
@@ -601,7 +685,7 @@ final class MinutePlayer
             ])
             ->withBody(json_encode($fields, JSON_THROW_ON_ERROR));
 
-        return $this->send("hook     {$event}", $request, $door, $delay);
+        return $this->send("hook     {$event}", $request, $door, $delay, sender: $this->senders[$token] ?? 'an agent');
     }
 
     /**
@@ -639,7 +723,13 @@ final class MinutePlayer
             ]))
             ->withBody(json_encode($body, JSON_THROW_ON_ERROR));
 
-        return $this->send(trim("journal  {$method} {$name}"), $request, self::TOOLS_ADDRESS, $delay);
+        return $this->send(
+            trim("journal  {$method} {$name}"),
+            $request,
+            self::TOOLS_ADDRESS,
+            $delay,
+            sender: $this->senders[$token] ?? 'an agent',
+        );
     }
 
     /**
@@ -715,16 +805,18 @@ final class MinutePlayer
         string $path,
         int $delay = 0,
         string $method = 'POST',
+        string $sender = 'the machine',
     ): PromiseInterface {
         $left = $this->seconds + 20 - (microtime(true) - $this->startedAt) - $delay / 1000;
         $isLine = str_contains($kind, 'subscriptions/listen');
+        $place = $this->placeOf($sender, $kind);
 
         return $request->setHandler($this->transfer)->async()
             ->timeout((int) max(1, $isLine ? $left - 20 : $left))
             ->withOptions(['delay' => $this->isStream ? 0 : $delay])
             ->send($method, self::DOOR.$path)
             ->buildPromise()
-            ->then(function (mixed $answer) use ($kind, $isLine): mixed {
+            ->then(function (mixed $answer) use ($kind, $isLine, $place): mixed {
                 if (! $answer instanceof Response) {
                     $this->countRefusal($kind, $isLine ? 'kept open' : 'no answer');
 
@@ -732,6 +824,7 @@ final class MinutePlayer
                 }
 
                 $this->waits[$kind][] = (int) round(1000 * ($answer->handlerStats()['total_time'] ?? 0));
+                $this->answers[$place] = self::factsOf($answer);
 
                 if ($answer->status() >= 400) {
                     $this->countRefusal($kind, (string) $answer->status());
@@ -739,6 +832,34 @@ final class MinutePlayer
 
                 return $answer;
             });
+    }
+
+    /**
+     * Which request it is, so the same one is found again in another play: each sends its own in one order.
+     */
+    private function placeOf(string $sender, string $kind): string
+    {
+        $name = $sender.', '.preg_replace(['/ {2,}/', '/[0-9a-z]{26,}/'], [' ', '#'], $kind);
+
+        $this->sent[$name] = ($this->sent[$name] ?? 0) + 1;
+
+        return "{$name}, {$this->sent[$name]}";
+    }
+
+    /**
+     * The status and the size of the answer, and a digest of its words without what differs in every play.
+     *
+     * @return array{status: int, bytes: int, words: string}
+     */
+    private static function factsOf(Response $answer): array
+    {
+        $words = preg_replace(self::DIFFERS_EACH_TIME, '#', $answer->body());
+
+        return [
+            'status' => $answer->status(),
+            'bytes' => strlen($answer->body()),
+            'words' => substr(hash('sha256', (string) $words), 0, 16),
+        ];
     }
 
     private function countRefusal(string $kind, string $answer): void

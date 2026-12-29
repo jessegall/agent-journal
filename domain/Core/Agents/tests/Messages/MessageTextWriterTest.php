@@ -215,7 +215,7 @@ final class MessageTextWriterTest extends EngineTestCase
 
         $readsForThree = count(DB::getQueryLog());
 
-        $this->assertStringContainsString("> In answer to message:{$question->id}: Which port?", $text);
+        $this->assertStringContainsString("> Answers message:{$question->id}: Which port?", $text);
         $this->assertStringContainsString("```\nIt is 8080.\n```", $text);
         $this->assertSame($readsForOne, $readsForThree);
     }

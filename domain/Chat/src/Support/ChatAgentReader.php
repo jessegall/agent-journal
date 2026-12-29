@@ -10,10 +10,12 @@ use Domain\Core\Agents\AwayActorIds;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Inboxes\Contracts\InboxContract;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Reads the one agent a chat shows, so every part of the chat page names the same agent.
  */
+#[Scoped]
 final readonly class ChatAgentReader
 {
     public function __construct(

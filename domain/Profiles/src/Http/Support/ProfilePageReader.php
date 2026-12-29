@@ -6,7 +6,12 @@ namespace Domain\Profiles\Http\Support;
 
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Domains\ActorIds;
-use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
+use App\Engine\Domains\Contracts\Journal;
+use App\Engine\Domains\Contracts\WrittenText;
+use App\Engine\Drivers\Accounts\PresentProviders;
+use App\Http\Support\SafeMarkdown;
+use Carbon\CarbonImmutable;
+use Domain\Profiles\Support\ProfileRunsOn;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Contracts\DriverEffort;
 use App\Engine\Drivers\Contracts\DriverModel;
@@ -16,7 +21,6 @@ use App\Engine\Instructions\Contracts\InstructionComposer;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Http\Data\CreationOptionData;
-use App\Http\Data\PageActionData;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Profiles\Data\NewProfileData;
@@ -27,9 +31,12 @@ use Domain\Profiles\Data\ProfileAgentData;
 use Domain\Profiles\Data\ProfileChoiceData;
 use Domain\Profiles\Data\ProfileDriverData;
 use Domain\Profiles\Data\ProfileGrantChoicesData;
+use Domain\Profiles\Contracts\ProfileSkillReader;
+use Domain\Profiles\Data\DriverChoiceData;
 use Domain\Profiles\Data\ProfileImageChoiceData;
 use Domain\Profiles\Data\ProfileImageData;
 use Domain\Profiles\Data\ProfilePageData;
+use Domain\Profiles\Data\ProfileSkillsData;
 use Domain\Profiles\Data\ProfileTopData;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Support\AddressRequestReader;
@@ -49,7 +56,8 @@ final readonly class ProfilePageReader
     private const int IMAGE_LIMIT = 200;
 
     public function __construct(
-        private AccountProviderRegistry $providers,
+        private ProfileRunsOn $runsOn,
+        private PresentProviders $providers,
         private ToolIndex $tools,
         private ProfileGrantRegistry $grants,
         private ToolkitsApi $toolkits,
@@ -57,6 +65,7 @@ final readonly class ProfilePageReader
         private AddressRequestReader $addressRequests,
         private CurrentActor $current,
         private AgentsApi $agents,
+        private Journal $journal,
     ) {}
 
     /**
@@ -74,39 +83,86 @@ final readonly class ProfilePageReader
                 $profile->allWaitingAddressRequests(),
             ),
             'choices' => $this->choices($profile->access),
-            'requirements' => $profile->requirements->items(),
-            'isEditable' => ! $profile->isShipped(),
-            'updateHref' => route('profiles.update', $profile->id),
-            'delete' => Option::when(
-                ! $profile->isShipped(),
-                static fn (): PageActionData => ProfileActionsData::deleteOf($profile),
-            ),
-        ]);
-    }
-
-    /**
-     * The page of a new profile, which starts on the first driver with its first model and usual effort, on the bare
-     * agent image, and allowed everything but child agents and grants.
-     */
-    public function readNew(): NewProfileData
-    {
-        return NewProfileData::from([
-            'meta' => self::metaOf(Profile::upcomingNumber()),
-            'agent' => $this->agentOfNew(),
-            'image' => $this->imageOf(),
-            'access' => ProfileAccessData::ofNewProfile(),
-            'choices' => $this->choices(ProfileAccessData::ofNewProfile()),
             'placeholders' => $this->placeholders(),
-            'createHref' => route('profiles.store'),
+            'requirements' => $profile->requirements->items(),
+            'isEditable' => ! $profile->isRemoved(),
+            'updateHref' => route('profiles.update', $profile->id),
+            'skills' => $this->skillsOf($profile),
+            'resetModels' => ProfileActionsData::resetOf($profile, 'choices'),
+            'resetSkills' => ProfileActionsData::resetOf($profile, 'skills'),
         ]);
     }
 
     /**
-     * The line that names a profile by its number.
+     * The skills of the profile; empty while no part of the journal has skills.
      */
-    private static function metaOf(int $number): string
+    private function skillsOf(Profile $profile): ProfileSkillsData
     {
-        return __('profiles.from_profile.with_meta', ['number' => $number]);
+        foreach ($this->journal->extensions()->implementing(ProfileSkillReader::class)->make() as $reader) {
+            return $reader->read($profile->id);
+        }
+
+        return ProfileSkillsData::from();
+    }
+
+    /**
+     * The page of a new profile, which starts on the first driver with its first model and usual effort, and allowed
+     * everything but child agents and grants; or with the values of the profile it starts from.
+     *
+     * @param  string  $createHref
+     * @param  Option<string>  $startsFrom
+     * @return NewProfileData
+     */
+    public function readNew(string $createHref, Option $startsFrom = new None()): NewProfileData
+    {
+        $values = [
+            'agent' => $this->agentOfNew(),
+            'access' => ProfileAccessData::ofNewProfile(),
+            'placeholders' => $this->placeholders(),
+            'createHref' => $createHref,
+            'name' => WrittenText::EMPTY_TEXT,
+            'description' => WrittenText::EMPTY_TEXT,
+            'brief' => WrittenText::EMPTY_TEXT,
+        ];
+
+        foreach ($startsFrom as $profileId) {
+            $values = [...$values, ...$this->valuesOf(Profile::query()->offered()->findOrFail($profileId))];
+        }
+
+        return NewProfileData::from($values);
+    }
+
+    /**
+     * What a new profile takes over from the one it starts from.
+     *
+     * @param  Profile  $profile
+     * @return array<string, mixed>
+     */
+    private function valuesOf(Profile $profile): array
+    {
+        $agent = $this->agentOf($profile);
+        $choices = array_map(self::choiceOf(...), $agent->drivers);
+
+        return [
+            'agent' => $agent,
+            'access' => $profile->access,
+            'name' => $profile->name,
+            'description' => $profile->description->getOrElse(WrittenText::EMPTY_TEXT),
+            'brief' => $profile->brief,
+            'choices' => $choices,
+        ];
+    }
+
+    /**
+     * The driver's model and effort as a new profile is sent with them.
+     */
+    private static function choiceOf(ProfileDriverData $driver): DriverChoiceData
+    {
+        return DriverChoiceData::from([
+            'driver' => $driver->value,
+            'model' => $driver->model,
+            'effort' => $driver->effort,
+        ]);
     }
 
     /**
@@ -114,8 +170,10 @@ final readonly class ProfilePageReader
      */
     private function agentOfNew(): ProfileAgentData
     {
-        $drivers = array_map(self::offeredDriverOf(...), $this->providers->all());
-        $first = $drivers[0];
+        $drivers = array_map(self::offeredDriverOf(...), $this->runsOn->providers());
+
+        // Without a driver of the user the profile still has one to start on once an account is there.
+        $first = $drivers[0] ?? self::offeredDriverOf($this->providers->named()[0]);
 
         return ProfileAgentData::from([
             'driver' => $first->value,
@@ -145,15 +203,15 @@ final readonly class ProfilePageReader
     }
 
     /**
-     * The name, the brief, the number and the agents of the profile.
+     * The name, the line, the brief and the agents of the profile.
      */
     private function topOf(Profile $profile): ProfileTopData
     {
-
         return ProfileTopData::from([
             'name' => $profile->name,
+            'description' => $profile->description,
             'brief' => $profile->brief,
-            'meta' => self::metaOf($profile->number),
+            'briefHtml' => SafeMarkdown::htmlOf($profile->brief),
             'agentsLabel' => $this->agentsLabelOf($profile),
             'agentsHref' => route('profiles.agents', $profile->id),
         ]);
@@ -178,19 +236,24 @@ final readonly class ProfilePageReader
     }
 
     /**
-     * What the profile runs on, with every driver.
+     * What the profile runs on: a row for each driver there is, with the choice the profile has for it.
      */
     private function agentOf(Profile $profile): ProfileAgentData
     {
-        $drivers = [];
+        $choices = [];
 
-        foreach ($this->providers->all() as $provider) {
-            if ($provider->equals($profile->driver)) {
-                $drivers[] = self::heldDriverOf($profile);
-            } else {
-                $drivers[] = self::offeredDriverOf($provider);
-            }
+        foreach ($profile->choices as $choice) {
+            $choices[$choice->driver] = $choice;
         }
+
+        $drivers = array_map(
+            fn (AccountProvider $provider): ProfileDriverData => $this->withUsage(
+                self::heldDriverOf($provider, $choices[$provider->key()]),
+                $profile->driver->key(),
+                $this->runsOn->driverOf($profile),
+            ),
+            $this->runsOn->providers(),
+        );
 
         return ProfileAgentData::from([
             'driver' => $profile->driver->key(),
@@ -201,26 +264,70 @@ final readonly class ProfilePageReader
     }
 
     /**
-     * The driver with what it offers.
+     * The driver with that no usage is left there, and that agents run there instead of on the preferred one.
+     *
+     * @param  ProfileDriverData  $driver
+     * @param  string  $preferred
+     * @param  Option<AccountProvider>  $running
+     * @return ProfileDriverData
      */
-    private static function offeredDriverOf(AccountProvider $provider): ProfileDriverData
-    {
-        return self::driverOf($provider, self::choicesOf($provider->models()->all()), self::choicesOf($provider->models()->efforts()));
+    private function withUsage(
+        ProfileDriverData $driver,
+        string $preferred,
+        Option $running = new None(),
+    ): ProfileDriverData {
+        $usedUp = $this->runsOn->usedUpUntil();
+
+        $until = Option::fromArraysValue($usedUp, $driver->value)->map(self::usedUpLine(...));
+
+        $isStandIn = isset($usedUp[$preferred]) && ! isset($usedUp[$driver->value])
+            && $running->filter(static fn (AccountProvider $provider): bool => $provider->key() === $driver->value)
+                ->isDefined();
+
+        return $driver->withUsage($until, $isStandIn);
     }
 
     /**
-     * The profile's driver; a model or an effort the driver no longer has stays offered while the profile holds it.
+     * The words on that no usage is left until the time.
      */
-    private static function heldDriverOf(Profile $profile): ProfileDriverData
+    private static function usedUpLine(CarbonImmutable $until): string
     {
-        $provider = $profile->driver;
+        $time = $until->setTimezone(config('app.timezone'))->isoFormat(__('profiles.profile_page.used_up_format'));
+
+        return __('profiles.profile_page.used_up', ['time' => $time]);
+    }
+
+    /**
+     * The driver with what it offers, on its first model and usual effort.
+     */
+    private static function offeredDriverOf(AccountProvider $provider): ProfileDriverData
+    {
+        $models = self::choicesOf($provider->models()->all());
+
+        return self::driverOf(
+            $provider,
+            $models,
+            self::choicesOf($provider->models()->efforts()),
+            $models[0]->value,
+            $provider->models()->defaultEffort()->key(),
+        );
+    }
+
+    /**
+     * The driver with the profile's choice; a model or an effort the driver no longer has stays offered while the
+     * profile holds it.
+     */
+    private static function heldDriverOf(AccountProvider $provider, DriverChoiceData $choice): ProfileDriverData
+    {
         $models = self::choicesOf($provider->models()->all());
         $efforts = self::choicesOf($provider->models()->efforts());
 
         return self::driverOf(
             $provider,
-            self::withHeld($models, $profile->model, $provider->models()->labelOf($profile->model)),
-            self::withHeld($efforts, $profile->effort, $provider->models()->effortLabelOf($profile->effort)),
+            self::withHeld($models, $choice->model, $provider->models()->labelOf($choice->model)),
+            self::withHeld($efforts, $choice->effort, $provider->models()->effortLabelOf($choice->effort)),
+            $choice->model,
+            $choice->effort,
         );
     }
 
@@ -230,16 +337,27 @@ final readonly class ProfilePageReader
      * @param  AccountProvider  $provider
      * @param  list<ProfileChoiceData>  $models
      * @param  list<ProfileChoiceData>  $efforts
+     * @param  string  $model
+     * @param  string  $effort
      * @return ProfileDriverData
      */
-    private static function driverOf(AccountProvider $provider, array $models, array $efforts): ProfileDriverData
+    private static function driverOf(
+        AccountProvider $provider,
+        array $models,
+        array $efforts,
+        string $model,
+        string $effort,
+    ): ProfileDriverData
     {
         return ProfileDriverData::from([
             'value' => $provider->key(),
             'label' => $provider->label(),
+            'mark' => $provider->mark(),
             'models' => $models,
             'efforts' => $efforts,
             'defaultEffort' => $provider->models()->defaultEffort()->key(),
+            'model' => $model,
+            'effort' => $effort,
         ]);
     }
 

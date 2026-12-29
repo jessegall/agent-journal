@@ -10,6 +10,7 @@ use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\Mount;
 use App\Engine\Drivers\Contracts\ContainerExtension;
 use App\Engine\Drivers\DriverProcessOptions;
+use App\Engine\Files\FolderMaker;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Models\Upload;
 use Override;
@@ -20,7 +21,7 @@ use Override;
  */
 final readonly class UploadContainerExtension implements ContainerExtension
 {
-    public function __construct(private ActorResolver $actors) {}
+    public function __construct(private ActorResolver $actors, private FolderMaker $folders) {}
 
     /**
      * {@inheritDoc}
@@ -32,7 +33,7 @@ final readonly class UploadContainerExtension implements ContainerExtension
         $extended = $container;
 
         foreach ($this->foldersOf($start->actorId) as $folder) {
-            $disk->makeDirectory($folder);
+            $this->folders->make($disk, $folder);
 
             $extended = $extended->withMount(Mount::readOnly($disk->path($folder), Upload::containerPathOf($folder)));
         }

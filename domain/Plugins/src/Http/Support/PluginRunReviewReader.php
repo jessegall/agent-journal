@@ -71,7 +71,7 @@ final readonly class PluginRunReviewReader
             ->id($review->id)
             ->state($review->state)
             ->label(StateLabelData::fromReviewStatus($review->state))
-            ->agent($this->names->nameOf($review->agent_actor_id))
+            ->agent($this->names->nameOrGone($review->agent_actor_id))
             ->model($review->model)
             ->time($review->minutes->label())
             ->at($review->asResource()->createdAt->toImmutable())

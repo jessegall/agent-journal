@@ -7,13 +7,13 @@ import SaveMark from "@components/feedback/SaveMark.vue";
 import TitledSection from "@components/display/TitledSection.vue";
 import IconText from "@components/text/IconText.vue";
 import type { RequestPayload } from "@inertiajs/core";
-import { translate } from "@shared/translate";
 import type { AddressRequestData, ProfileAccessChoicesData, ProfileAccessData } from "@generated/types/profiles";
 import { useProfileSave } from "@domain/profiles/composables/profileSaves";
 import ProfileAddresses from "./ProfileAddresses.vue";
 import ProfileError from "./ProfileError.vue";
 import ProfileNameList from "./ProfileNameList.vue";
 import ProfilePicker from "./ProfilePicker.vue";
+import { useProfileWords } from "../../composables/profileWords";
 
 /**
  * What a profile's agents may use: tools, folders, addresses and grants, each all or a list. A change gives the whole
@@ -21,6 +21,8 @@ import ProfilePicker from "./ProfilePicker.vue";
  */
 
 // ----------[ Setup ]----------
+
+const word = useProfileWords();
 
 const props = withDefaults(
     defineProps<{
@@ -35,12 +37,10 @@ const props = withDefaults(
 
 const FOLDER = [
     {
-        label: translate("profiles.frontend.profile_access.folder"),
-        placeholder: translate("profiles.frontend.profile_access.folder_placeholder"),
+        label: word("profile_access.folder"),
+        placeholder: word("profile_access.folder_placeholder"),
     },
 ];
-
-// ----------[ Composables ]----------
 
 const { status, error, save } = useProfileSave("access.onlyReads");
 
@@ -65,12 +65,12 @@ function grantWith(key: string): (values: string[]) => RequestPayload {
 
 <template>
     <div class="px-6 py-4" data-profile-access>
-        <TitledSection :title="translate('profiles.frontend.profile_access.title')" :level="3" compact>
+        <TitledSection :title="word('profile_access.title')" :level="3" compact>
             <template #aside><SaveMark :status="status" /></template>
             <div class="-mx-2">
-                <SettingLine :label="translate('profiles.frontend.profile_access.only_reads')">
+                <SettingLine :label="word('profile_access.only_reads')">
                     <Toggle
-                        :label="translate('profiles.frontend.profile_access.only_reads')"
+                        :label="word('profile_access.only_reads')"
                         :model-value="access.onlyReads"
                         data-profile-only-reads
                         @update:model-value="flipReading"
@@ -79,16 +79,16 @@ function grantWith(key: string): (values: string[]) => RequestPayload {
             </div>
             <ProfileError :text="error" />
             <ProfileNameList
-                :title="translate('profiles.frontend.profile_access.tools')"
+                :title="word('profile_access.tools')"
                 :chosen="access.tools"
                 :options="choices.tools"
-                :all-label="translate('profiles.frontend.profile_access.all_tools')"
+                :all-label="word('profile_access.all_tools')"
                 field="access.tools"
                 :change-of="accessWith('tools')"
             >
                 <template #add="{ add }">
                     <ProfilePicker
-                        :label="translate('profiles.frontend.profile_access.add_tool')"
+                        :label="word('profile_access.add_tool')"
                         :options="choices.tools"
                         :chosen="access.tools"
                         @pick="add"
@@ -96,16 +96,16 @@ function grantWith(key: string): (values: string[]) => RequestPayload {
                 </template>
             </ProfileNameList>
             <ProfileNameList
-                :title="translate('profiles.frontend.profile_access.journal_tools')"
+                :title="word('profile_access.journal_tools')"
                 :chosen="access.journalTools"
                 :options="choices.journalTools"
-                :all-label="translate('profiles.frontend.profile_access.all_journal_tools')"
+                :all-label="word('profile_access.all_journal_tools')"
                 field="access.journalTools"
                 :change-of="accessWith('journalTools')"
             >
                 <template #add="{ add }">
                     <ProfilePicker
-                        :label="translate('profiles.frontend.profile_access.add_tool')"
+                        :label="word('profile_access.add_tool')"
                         :options="choices.journalTools"
                         :chosen="access.journalTools"
                         @pick="add"
@@ -114,24 +114,24 @@ function grantWith(key: string): (values: string[]) => RequestPayload {
             </ProfileNameList>
             <ProfileNameList
                 v-if="!access.onlyReads"
-                :title="translate('profiles.frontend.profile_access.folders')"
+                :title="word('profile_access.folders')"
                 :chosen="access.folders"
                 :options="[]"
-                :all-label="translate('profiles.frontend.profile_access.all_folders')"
+                :all-label="word('profile_access.all_folders')"
                 field="access.folders"
                 :change-of="accessWith('folders')"
             >
                 <template v-if="isShellAllowed" #note>
                     <IconText
                         icon="alert"
-                        :text="translate('profiles.frontend.profile_access.shell_note')"
+                        :text="word('profile_access.shell_note')"
                         class="text-small text-tone-warn"
                         data-profile-shell-note
                     />
                 </template>
                 <template #add="{ add }">
                     <AddEntry
-                        :label="translate('profiles.frontend.profile_access.add_folder')"
+                        :label="word('profile_access.add_folder')"
                         :fields="FOLDER"
                         @add="([folder], close) => add(folder ?? '', close)"
                     />
@@ -148,7 +148,7 @@ function grantWith(key: string): (values: string[]) => RequestPayload {
                 >
                     <template #add="{ add }">
                         <ProfilePicker
-                            :label="translate('profiles.frontend.profile_access.add_grant')"
+                            :label="word('profile_access.add_grant')"
                             :options="grant.options"
                             :chosen="access.grants[grant.key] ?? []"
                             @pick="add"

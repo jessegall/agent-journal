@@ -85,7 +85,7 @@ final class MoveTaskTest extends EngineTestCase
         $this->assertSame(TaskStatus::Completed, $finished->fresh()?->status);
         $this->assertSame(TaskStatus::Open, $started->fresh()->status);
 
-        $line = TaskNews::Moved->lineFor('Tester', $started->refresh());
+        $line = TaskNews::Moved->promptFor('Tester', $started->refresh()->projectName(), $started->nameForAgents());
 
         $this->assertStringContainsString($line, $this->toolRequestOfHost($host));
         $this->assertSame('', $this->afterTool($host));

@@ -33,10 +33,12 @@ use Domain\Core\Inboxes\Models\Inbox;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Limits automation tools to the verified home of the acting agent and the other chats of its user.
  */
+#[Scoped]
 final readonly class AutomationToolAccess
 {
     public function __construct(

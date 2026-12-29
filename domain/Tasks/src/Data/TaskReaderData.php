@@ -6,9 +6,15 @@ namespace Domain\Tasks\Data;
 
 use App\Engine\Options\Option;
 use App\Enums\Icon;
+use App\Http\Data\ReaderSettingData;
 use App\Http\Data\RecordReaderData;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Http\TaskSettings;
+use App\Http\Actions\ReaderActionAddress;
+use App\Http\Data\PageActionData;
+use App\Http\Data\ReaderLineData;
+use Domain\Tasks\Commands\RemoveTaskWait\RemoveTaskWaitCommand;
+use Domain\Tasks\Dto\TaskWaitLine;
 use Domain\Tasks\Models\Task;
 
 /**
@@ -27,7 +33,12 @@ final class TaskReaderData extends RecordReaderData
             ->withBodyTitle(__('tasks.reader.brief'))
             ->withFoldedBody()
             ->withLeadingSectionWhenSet(self::outcomeLabel($task), $task->outcome)
-            ->withSettings([TaskSettings::priorityOf($task), TaskSettings::complexityOf($task)]);
+            ->withSectionWhenSet(__('tasks.reader.waits'), self::waitsOf($task))
+            ->withSettings(self::settingsOf($task));
+
+        foreach ($task->decidedPriority() as $decided) {
+            $reader = $reader->withPills([TaskSettings::pillOf($decided)]);
+        }
 
         foreach (Option::fromValue($task->created_at) as $addedAt) {
             $reader = $reader->withTimeField(__('tasks.reader.added'), $addedAt->toImmutable());
@@ -41,6 +52,64 @@ final class TaskReaderData extends RecordReaderData
     }
 
     /**
+     * Why the task is blocked and what it waits for, each wait with its link and a way to take it away.
+     *
+     * @param  Task  $task
+     * @return list<ReaderLineData>
+     */
+    private static function waitsOf(Task $task): array
+    {
+        $lines = [];
+
+        foreach ($task->blocked_reason as $reason) {
+            $lines[] = ReaderLineData::from(['text' => $reason]);
+        }
+
+        foreach ($task->waitLines() as $wait) {
+            $lines[] = self::waitLine($task, $wait);
+        }
+
+        return $lines;
+    }
+
+    /**
+     * One wait of the task.
+     */
+    private static function waitLine(Task $task, TaskWaitLine $wait): ReaderLineData
+    {
+        $line = ['text' => $wait->text];
+
+        foreach ($wait->address as $address) {
+            $line['href'] = $address;
+        }
+
+        foreach ($wait->waitId as $waitId) {
+            $address = ReaderActionAddress::of(RemoveTaskWaitCommand::class, $task->id, ['waitId' => $waitId]);
+
+            $line['action'] = PageActionData::post(__('tasks.actions.remove_wait'), $address);
+        }
+
+        return ReaderLineData::from($line);
+    }
+
+    /**
+     * The settings a user chooses for the task: a decided priority is none of them.
+     *
+     * @param  Task  $task
+     * @return list<ReaderSettingData>
+     */
+    private static function settingsOf(Task $task): array
+    {
+        $complexity = TaskSettings::complexityOf($task);
+
+        if ($task->decidedPriority()->isDefined()) {
+            return [$complexity];
+        }
+
+        return [TaskSettings::priorityOf($task), $complexity];
+    }
+
+    /**
      * The number of the task, below its title.
      */
     private static function metaOf(Task $task): string
@@ -49,11 +118,11 @@ final class TaskReaderData extends RecordReaderData
     }
 
     /**
-     * What the reader calls the task's outcome: why it was cancelled or is blocked, or its result.
+     * What the reader calls the task's outcome: why it was cancelled, or its result.
      */
     private static function outcomeLabel(Task $task): string
     {
-        if ($task->status->isOneOf(TaskStatus::Cancelled, TaskStatus::Blocked)) {
+        if ($task->status->is(TaskStatus::Cancelled)) {
             return __('tasks.reader_cancel_reason');
         }
 

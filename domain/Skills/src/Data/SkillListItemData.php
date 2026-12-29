@@ -22,7 +22,13 @@ final class SkillListItemData extends ListPageItemData
         $item = self::ofWrittenText($skill, Icon::Book, 'skills.show', $skill->description);
 
         if ($skill->isShipped()) {
-            return $item->withIcon(Icon::Lock)->withIconStatus(IconStatus::Faint, __('skills.shipped'));
+            $word = match (true) {
+                $skill->partsWithNewVersion() !== [] => __('core.shipped.new_version'),
+                $skill->changedParts() !== [] => __('core.shipped.changed'),
+                default => __('skills.shipped'),
+            };
+
+            return $item->withIconStatus(IconStatus::Faint, $word);
         }
 
         return $item;

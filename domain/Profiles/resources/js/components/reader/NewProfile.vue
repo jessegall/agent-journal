@@ -1,21 +1,21 @@
 <script setup lang="ts">
-import { nextTick, useTemplateRef, watch } from "vue";
+import { nextTick, onMounted, useTemplateRef } from "vue";
 import GhostButton from "@components/button/GhostButton.vue";
 import PrimaryButton from "@components/button/PrimaryButton.vue";
 import Reader from "@components/reader/Reader.vue";
+import PageComponent from "@components/layout/PageComponent.vue";
 import RecordHeader from "@components/reader/RecordHeader.vue";
 import { provideRecordNavigation, useRecordNavigation } from "@components/reader/recordNavigation";
-import TwoColumns from "@components/layout/TwoColumns.vue";
+import TitledSection from "@components/display/TitledSection.vue";
+import SwitchLine from "@components/form/SwitchLine.vue";
 import { translate } from "@shared/translate";
 import type { ProfileNewPage } from "@generated/types/profiles";
 import { useProfileDraft } from "../../composables/profileDraft";
 import { refusalOf } from "../../composables/profileSaves";
-import NewProfileTop from "./NewProfileTop.vue";
-import ProfileAccess from "./ProfileAccess.vue";
-import ProfileAgent from "./ProfileAgent.vue";
-import ProfileChecks from "./ProfileChecks.vue";
-import ProfileImage from "./ProfileImage.vue";
-import ProfileStartedAgents from "./ProfileStartedAgents.vue";
+import ProfileModels from "./ProfileModels.vue";
+import ProfileWords from "./ProfileWords.vue";
+import { index as accounts } from "@generated/routes/accounts";
+import { useProfileWords } from "../../composables/profileWords";
 
 /**
  * A new profile, filled in on a page laid out as a profile's own. Nothing is saved until Create, which locks the fields
@@ -24,7 +24,9 @@ import ProfileStartedAgents from "./ProfileStartedAgents.vue";
 
 // ----------[ Setup ]----------
 
-const props = defineProps<Pick<ProfileNewPage, "newProfile">>();
+const props = defineProps<
+    Pick<ProfileNewPage, "newProfile"> & Partial<Pick<ProfileNewPage, "formSections">>
+>();
 
 defineOptions({
     inheritAttrs: false,
@@ -32,28 +34,19 @@ defineOptions({
 
 // ----------[ State ]----------
 
-const top = useTemplateRef<InstanceType<typeof NewProfileTop>>("top");
+const words = useTemplateRef<InstanceType<typeof ProfileWords>>("words");
 
 // ----------[ Composables ]----------
 
+const word = useProfileWords();
 const list = useRecordNavigation();
-const { draft, agent, image, refusals, isCreating, settle, create } = useProfileDraft(() => props.newProfile);
-
-// ----------[ Watchers ]----------
-
-watch(
-    () => draft.name,
-    () => settle("name"),
-);
-
-watch(
-    () => draft.brief,
-    () => settle("brief"),
-);
+const { draft, agent, isCreating, refusals, create } = useProfileDraft(() => props.newProfile);
 
 // ----------[ Lifecycle ]----------
 
 provideRecordNavigation(() => ({ back: list.value.back, close: list.value.back }));
+
+onMounted(() => words.value?.focusName());
 
 // ----------[ Methods ]----------
 
@@ -61,14 +54,14 @@ async function showRefusal(): Promise<void> {
     if (refusalOf(refusals.value, "name") === null) return;
 
     await nextTick();
-    top.value?.focusName();
+    words.value?.focusName();
 }
 </script>
 
 <template>
     <Reader>
         <template #header>
-            <RecordHeader :title="translate('profiles.frontend.new_profile.title')" icon="id-card" title-on-page="none">
+            <RecordHeader :title="word('new_profile.title')" icon="id-card" title-on-page="none">
                 <template #close>
                     <span class="@max-2xl/page:hidden">
                         <GhostButton
@@ -82,11 +75,11 @@ async function showRefusal(): Promise<void> {
                     <PrimaryButton
                         class="min-w-19"
                         :pending="isCreating"
-                        :pending-label="translate('profiles.frontend.new_profile.creating')"
+                        :pending-label="word('new_profile.creating')"
                         data-new-profile-create
                         @click="create(showRefusal)"
                     >
-                        {{ translate("profiles.frontend.new_profile.create") }}
+                        {{ word("new_profile.create") }}
                     </PrimaryButton>
                 </template>
             </RecordHeader>
@@ -96,26 +89,33 @@ async function showRefusal(): Promise<void> {
             class="min-w-0 pb-7 transition-opacity disabled:opacity-55 motion-reduce:transition-none"
             data-new-profile
         >
-            <NewProfileTop
-                ref="top"
-                v-model:name="draft.name"
-                v-model:brief="draft.brief"
-                :meta="newProfile.meta"
-                :placeholders="newProfile.placeholders"
-                :name-error="refusalOf(refusals, 'name')"
-                :brief-error="refusalOf(refusals, 'brief')"
-            />
-            <TwoColumns has-line>
-                <template #main>
-                    <ProfileAccess :access="draft.access" :choices="newProfile.choices" />
-                    <ProfileChecks :requirements="draft.requirements" />
-                </template>
-                <template #side>
-                    <ProfileAgent :agent="agent" />
-                    <ProfileImage :image="image" />
-                    <ProfileStartedAgents :access="draft.access" />
-                </template>
-            </TwoColumns>
+            <div class="px-6 pt-5">
+                <ProfileWords
+                    ref="words"
+                    :parts="['name', 'description', 'brief']"
+                    :name="draft.name"
+                    :description="draft.description"
+                    :brief="draft.brief"
+                    :placeholders="newProfile.placeholders"
+                    is-boxed
+                />
+            </div>
+            <div class="mx-6 divide-y divide-line">
+                <ProfileModels :agent="agent" :accounts-href="accounts.url()" />
+                <div class="py-3.5" data-new-profile-access>
+                    <TitledSection :title="word('new_profile.access')" :level="3" compact>
+                        <SwitchLine
+                            :label="word('profile_access.only_reads')"
+                            :model-value="draft.access.onlyReads"
+                            class="-mx-2 w-[calc(100%+1rem)]!"
+                            @update:model-value="(onlyReads: boolean) => (draft.access = { ...draft.access, onlyReads })"
+                        />
+                    </TitledSection>
+                </div>
+            </div>
+            <div v-for="section in formSections" :key="section.path" class="px-6 pt-4">
+                <PageComponent :named="section" />
+            </div>
         </fieldset>
     </Reader>
 </template>

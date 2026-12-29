@@ -15,10 +15,12 @@ use App\Engine\Records\Contracts\RecordTypeRegistry;
 use App\Engine\Records\RecordReference;
 use App\Http\Data\RecordNameData;
 use App\Http\Pages\Contracts\RecordNameSource;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Writes the records a text names by their id, as users see them: by their number, linked to its page.
  */
+#[Scoped]
 final readonly class RecordNumberWriter
 {
     /**

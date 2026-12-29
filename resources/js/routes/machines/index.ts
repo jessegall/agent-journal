@@ -1,6 +1,6 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../wayfinder'
 /**
-* @see \Domain\Terminals\Http\Controllers\OfferMachineController::__invoke
+* @see \Domain\Machines\Http\Controllers\OfferMachineController::__invoke
 * @route '/settings/machines/line'
 */
 export const offer = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -14,7 +14,7 @@ offer.definition = {
 } satisfies RouteDefinition<["post"]>
 
 /**
-* @see \Domain\Terminals\Http\Controllers\OfferMachineController::__invoke
+* @see \Domain\Machines\Http\Controllers\OfferMachineController::__invoke
 * @route '/settings/machines/line'
 */
 offer.url = (options?: RouteQueryOptions) => {
@@ -22,7 +22,7 @@ offer.url = (options?: RouteQueryOptions) => {
 }
 
 /**
-* @see \Domain\Terminals\Http\Controllers\OfferMachineController::__invoke
+* @see \Domain\Machines\Http\Controllers\OfferMachineController::__invoke
 * @route '/settings/machines/line'
 */
 offer.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -31,7 +31,7 @@ offer.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 })
 
 /**
-* @see \Domain\Terminals\Http\Controllers\ConnectMachineController::__invoke
+* @see \Domain\Machines\Http\Controllers\ConnectMachineController::__invoke
 * @route '/machines/connect'
 */
 export const connect = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -45,7 +45,7 @@ connect.definition = {
 } satisfies RouteDefinition<["post"]>
 
 /**
-* @see \Domain\Terminals\Http\Controllers\ConnectMachineController::__invoke
+* @see \Domain\Machines\Http\Controllers\ConnectMachineController::__invoke
 * @route '/machines/connect'
 */
 connect.url = (options?: RouteQueryOptions) => {
@@ -53,7 +53,7 @@ connect.url = (options?: RouteQueryOptions) => {
 }
 
 /**
-* @see \Domain\Terminals\Http\Controllers\ConnectMachineController::__invoke
+* @see \Domain\Machines\Http\Controllers\ConnectMachineController::__invoke
 * @route '/machines/connect'
 */
 connect.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({

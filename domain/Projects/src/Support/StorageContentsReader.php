@@ -9,10 +9,12 @@ use Domain\Projects\Dto\WorktreeRemains;
 use Domain\Projects\Dto\WorktreeState;
 use Domain\Projects\Models\ProjectStorage;
 use Domain\Projects\Resources\ProjectStorageResource;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Reads with Git what would be lost with a folder or volume of a project: what only it holds.
  */
+#[Scoped]
 final readonly class StorageContentsReader
 {
     public function __construct(private CheckoutGitRunner $git, private FolderSourceResolver $folderSources) {}

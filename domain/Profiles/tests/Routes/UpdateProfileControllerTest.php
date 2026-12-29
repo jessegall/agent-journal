@@ -58,7 +58,7 @@ final class UpdateProfileControllerTest extends EngineTestCase
         $this->assertSame('Review the change.', $this->reread($profile)->brief);
     }
 
-    public function test_a_new_driver_brings_its_own_first_model_and_usual_effort(): void
+    public function test_a_new_driver_takes_the_choice_the_profile_has_for_it(): void
     {
         $profile = $this->seeded();
         $codex = new CodexAccountProvider();
@@ -68,8 +68,8 @@ final class UpdateProfileControllerTest extends EngineTestCase
         $changed = $this->reread($profile);
 
         $this->assertSame($codex->key(), $changed->driver->key());
-        $this->assertSame($codex->models()->keys()[0], $changed->model);
-        $this->assertSame($codex->models()->defaultEffort()->key(), $changed->effort);
+        $this->assertSame('gpt-6.1-terra', $changed->model);
+        $this->assertSame($profile->choices[1]->effort, $changed->effort);
     }
 
     public function test_a_model_and_an_effort_change_one_at_a_time(): void

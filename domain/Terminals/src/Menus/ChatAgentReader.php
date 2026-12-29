@@ -10,19 +10,23 @@ use App\Engine\Drivers\WebAccessReader;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Core\Agents\Contracts\ContextSizeReader;
 use Domain\Terminals\Dto\StartSelection;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Resources\TerminalChatResource;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Reads the agent of a terminal conversation and what it runs on: its driver, account, model and effort.
  */
+#[Scoped]
 final readonly class ChatAgentReader
 {
     public function __construct(
         private AgentsApi $agents,
         private AccountProviderRegistry $providers,
         private WebAccessReader $webAccess,
+        private ContextSizeReader $sizes,
     ) {}
 
     /**
@@ -81,8 +85,10 @@ final readonly class ChatAgentReader
         $provider = $this->providers->ofDriver($agent->driver);
         $values = $this->selectionOf($agent)->values();
 
-        if ($agent->compactWindow > 0) {
-            $values['compactWindow'] = (string) $provider->models()->fittingCompactWindow($agent->model, $agent->compactWindow);
+        $window = $this->sizes->ofActor($agent->actorId)->tokens;
+
+        if ($window > 0) {
+            $values['compactWindow'] = (string) $window;
         } elseif ($agent->usedCompactWindow->isDefined()) {
             $values['compactWindow'] = '0';
         }

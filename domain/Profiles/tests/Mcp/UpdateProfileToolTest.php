@@ -29,25 +29,17 @@ final class UpdateProfileToolTest extends EngineTestCase
             'model' => 'opus',
         ])->assertHasNoErrors();
 
-        $this->assertDatabaseHas('profiles', [
-            'id' => $profile->id,
-            'model' => 'opus',
-        ]);
+        $this->assertSame('opus', Profile::query()->findOrFail($profile->id)->model);
     }
 
-    public function test_another_driver_brings_its_own_model_and_effort_unless_they_are_named(): void
+    public function test_another_driver_takes_the_profiles_own_choice_for_it_unless_one_is_named(): void
     {
         $profile = $this->profile();
-        $codex = $this->app->make(AccountProviderRegistry::class)->of('codex');
 
         JournalServer::tool(UpdateProfileTool::class, ['profile' => $profile->id, 'driver' => 'codex'])
             ->assertHasNoErrors();
 
-        $this->assertDatabaseHas('profiles', [
-            'id' => $profile->id,
-            'model' => $codex->models()->keys()[0],
-            'effort' => $codex->models()->defaultEffort()->key(),
-        ]);
+        $this->assertSame($profile->choices[1]->model, Profile::query()->findOrFail($profile->id)->model);
 
         JournalServer::tool(UpdateProfileTool::class, [
             'profile' => $profile->id,
@@ -55,7 +47,7 @@ final class UpdateProfileToolTest extends EngineTestCase
             'model' => 'haiku',
         ])->assertHasNoErrors();
 
-        $this->assertDatabaseHas('profiles', ['id' => $profile->id, 'model' => 'haiku']);
+        $this->assertSame('haiku', Profile::query()->findOrFail($profile->id)->model);
     }
 
     public function test_what_the_profile_allows_changes(): void

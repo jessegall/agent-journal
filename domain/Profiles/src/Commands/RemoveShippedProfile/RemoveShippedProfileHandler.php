@@ -19,7 +19,7 @@ final readonly class RemoveShippedProfileHandler extends CommandHandler
      */
     public function handle(RemoveShippedProfileCommand $command): void
     {
-        $profile = Profile::query()->shippedOutside([])->findOrFail($command->profileId);
+        $profile = Profile::query()->withRemoved()->shippedOutside([])->findOrFail($command->profileId);
 
         $profile->removeShipped();
     }

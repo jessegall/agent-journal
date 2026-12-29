@@ -468,10 +468,7 @@
             ]
         },
         "uploads_read": {
-            "type": "string",
-            "examples": [
-                "The door is green."
-            ]
+            "type": "string"
         },
         "uploads_update": {
             "type": "object",

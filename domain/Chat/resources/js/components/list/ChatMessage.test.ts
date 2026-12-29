@@ -103,7 +103,7 @@ describe("ChatMessage", () => {
         const request = draw({ message: { ...agentMessage, requestsAnswer: true }, showsName: false });
 
         expect(plain.find("[data-answer-requested]").exists()).toBe(false);
-        expect(request.get("[data-answer-requested]").text()).toBe("Answer requested");
+        expect(request.get("[data-answer-requested]").text()).toBe("Reply requested");
     });
 
     it("draws another's message from its Markdown on the page, and your own as typed in its bubble", () => {

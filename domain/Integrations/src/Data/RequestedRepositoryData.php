@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Integrations\Data;
 
 use App\Engine\Data\JournalData;
-use Domain\Integrations\Dto\RepositoryAddress;
+use App\Engine\Git\RepositoryAddress;
 use Domain\Integrations\Enums\RepositoryAnswer;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 

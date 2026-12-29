@@ -43,25 +43,23 @@ trait WritesUpdaterReports
     }
 
     /**
-     * The folder of the report, which is made once and removed with the test.
+     * The folder of the reports, which is made once and removed with the test.
      */
     private function reportFolder(): string
     {
         $folder = (string) config('journal.updates.folder');
 
-        if (File::isDirectory($folder) && str_starts_with($folder, sys_get_temp_dir())) {
-            return $folder;
+        if (! File::isDirectory("{$folder}/reports") || ! str_starts_with($folder, sys_get_temp_dir())) {
+            $folder = sys_get_temp_dir().'/journal-updates-'.Str::random(8);
+
+            File::ensureDirectoryExists("{$folder}/reports");
+
+            config(['journal.updates.folder' => $folder]);
+
+            $this->beforeApplicationDestroyed(static fn (): bool => File::deleteDirectory($folder));
         }
 
-        $folder = sys_get_temp_dir().'/journal-updates-'.Str::random(8);
-
-        File::ensureDirectoryExists($folder);
-
-        config(['journal.updates.folder' => $folder]);
-
-        $this->beforeApplicationDestroyed(static fn (): bool => File::deleteDirectory($folder));
-
-        return $folder;
+        return "{$folder}/reports";
     }
 
     /**

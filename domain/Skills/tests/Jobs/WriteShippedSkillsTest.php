@@ -10,13 +10,11 @@ use App\Engine\Publishing\Commands\PublishAgentFiles\PublishAgentFilesCommand;
 use App\Engine\Publishing\Contracts\PublishedFileReader;
 use App\Engine\Publishing\Data\CreatePublicationVersionData;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
-use Domain\Skills\Commands\DeleteSkill\DeleteSkillCommand;
 use Domain\Skills\Commands\UpdateSkill\UpdateSkillCommand;
 use Domain\Skills\Commands\WriteShippedSkill\WriteShippedSkillCommand;
 use Domain\Skills\Data\CreateSkillData;
 use Domain\Skills\Data\ShippedSkillData;
 use Domain\Skills\Data\UpdateSkillData;
-use Domain\Skills\Exceptions\SkillRefused;
 use Domain\Skills\Jobs\WriteShippedSkills;
 use Domain\Skills\Models\Skill;
 use Domain\Skills\Publishing\PinnedSkillReader;
@@ -102,18 +100,17 @@ final class WriteShippedSkillsTest extends EngineTestCase
         $this->assertSame('Second.', Skill::query()->sole()->body);
     }
 
-    public function test_a_skill_the_journal_ships_cannot_be_changed_or_made_optional(): void
+    public function test_a_skill_a_user_changed_keeps_its_text_after_an_update(): void
     {
         $this->owner();
         $this->ship('First.');
 
         $skillId = Skill::query()->sole()->id;
 
-        foreach ([UpdateSkillData::new(body: 'Mine.'), UpdateSkillData::new(isRequired: false)] as $data) {
-            $this->assertThrows(fn () => $this->dispatch(new UpdateSkillCommand($skillId, $data)), SkillRefused::class);
-        }
+        $this->dispatch(new UpdateSkillCommand($skillId, UpdateSkillData::new(body: 'Mine.')));
+        $this->ship('Second.');
 
-        $this->assertSame(['First.', true], [Skill::query()->sole()->body, Skill::query()->sole()->is_required]);
+        $this->assertSame(['Mine.', true], [Skill::query()->sole()->body, Skill::query()->sole()->is_required]);
     }
 
     public function test_a_shipped_skill_lies_in_a_folder_named_with_the_journal_prefix(): void
@@ -134,16 +131,6 @@ final class WriteShippedSkillsTest extends EngineTestCase
         $this->write();
 
         $this->assertSame([], Skill::query()->where('shipped_key', 'old-skill')->pluck('id')->all());
-    }
-
-    public function test_a_skill_the_journal_ships_cannot_be_deleted(): void
-    {
-        $this->owner();
-        $this->ship('First.');
-
-        $delete = new DeleteSkillCommand(Skill::query()->sole()->id);
-
-        $this->assertThrows(fn () => $this->dispatch($delete), SkillRefused::class);
     }
 
     /**

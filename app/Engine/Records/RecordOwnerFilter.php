@@ -20,10 +20,12 @@ use App\Engine\Records\Models\RecordShare;
 use App\Engine\Reflection\Contracts\ReflectorFactory;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Limits a query to the records of those an actor looks for, for every list of the agents and for their search alike.
  */
+#[Scoped]
 final readonly class RecordOwnerFilter
 {
     public function __construct(

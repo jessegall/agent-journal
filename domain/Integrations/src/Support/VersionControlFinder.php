@@ -11,10 +11,12 @@ use Domain\Integrations\Contracts\RepositoryCreator;
 use Domain\Integrations\Contracts\VersionControl;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\Exceptions\RepositoryPublicationRefused;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Finds a service that keeps repositories by its short name.
  */
+#[Scoped]
 final readonly class VersionControlFinder
 {
     public function __construct(private Journal $journal) {}

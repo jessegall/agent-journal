@@ -44,7 +44,7 @@
             "items": [
                 {
                     "key": "keep_cache",
-                    "label": "Complete and keep build cache",
+                    "label": "Finish and keep cache",
                     "line": "Each update installs faster.",
                     "mark": null,
                     "detail": null,
@@ -59,7 +59,7 @@
                 },
                 {
                     "key": "clear_cache",
-                    "label": "Complete and clear build cache",
+                    "label": "Finish and clear cache",
                     "line": "Frees disk space; the next update takes longer.",
                     "mark": null,
                     "detail": null,

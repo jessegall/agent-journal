@@ -66,4 +66,11 @@ final class UpdateTaskData extends CommandData
 
         return array_values(array_diff($given, $texts));
     }
+    /**
+     * Whether a priority is given.
+     */
+    public function givesPriority(): bool
+    {
+        return ! $this->priority instanceof Optional;
+    }
 }

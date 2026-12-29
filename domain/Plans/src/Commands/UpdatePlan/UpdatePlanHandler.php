@@ -16,12 +16,14 @@ use Domain\Plans\Jobs\UpdatePlanDock;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Support\PlanTaskStartChooser;
 use Domain\Tasks\Enums\TaskStatus;
+use Domain\Tasks\Contracts\TasksApi;
 use Generator;
 
 #[Handles(UpdatePlanCommand::class)]
 final readonly class UpdatePlanHandler extends CommandHandler
 {
     public function __construct(
+        private TasksApi $tasks,
         private CurrentActor $current,
         private UserActorType $users,
         private PlanTaskStartChooser $starter,
@@ -54,6 +56,10 @@ final readonly class UpdatePlanHandler extends CommandHandler
         }
 
         yield new UpdatePlanDock($command->planId, $previousStatus, $plan->status);
+
+        if ($data->status === PlanStatus::Approved) {
+            $this->tasks->handOut();
+        }
 
         if (
             $plan->status->isNot($previousStatus)

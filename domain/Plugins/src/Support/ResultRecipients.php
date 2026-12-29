@@ -9,11 +9,13 @@ use App\Engine\Actors\JournalOwners;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginCheckRun;
 use Domain\Plugins\Models\ProjectPlugin;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Decides at each read and each delivery who may read a check run: an owner of the journal, the actor that started it
  * while its grant holds, and the agent of an approved review of it.
  */
+#[Scoped]
 final readonly class ResultRecipients
 {
     public function __construct(

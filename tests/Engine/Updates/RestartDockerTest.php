@@ -34,8 +34,8 @@ final class RestartDockerTest extends EngineTestCase
 
         $this->writeMachine(14, 14, 8);
 
-        $this->app->make(Filesystem::class)->ensureDirectoryExists($this->updates);
-        $this->app->make(Filesystem::class)->put("{$this->updates}/docker-app", 'OrbStack');
+        $this->app->make(Filesystem::class)->ensureDirectoryExists("{$this->updates}/reports");
+        $this->app->make(Filesystem::class)->put("{$this->updates}/reports/docker-app", 'OrbStack');
     }
 
     /**
@@ -56,7 +56,7 @@ final class RestartDockerTest extends EngineTestCase
 
         $this->dispatch(new RestartDockerCommand());
 
-        $this->assertFileExists("{$this->updates}/docker-restart");
+        $this->assertFileExists("{$this->updates}/requests/docker-restart");
         $resize = $this->app->make(DockerMemoryFolder::class)->resize()->getOrThrow(new \LogicException('No restart.'));
         $this->assertTrue($resize->isRestartOnly());
         $this->assertTrue($resize->canCancel());
@@ -70,16 +70,16 @@ final class RestartDockerTest extends EngineTestCase
 
         $this->dispatch(new CancelDockerMemoryCommand());
 
-        $this->assertFileDoesNotExist("{$this->updates}/docker-restart");
+        $this->assertFileDoesNotExist("{$this->updates}/requests/docker-restart");
     }
 
     public function test_nothing_is_asked_where_docker_cannot_be_restarted(): void
     {
         $this->actor();
-        $this->app->make(Filesystem::class)->delete("{$this->updates}/docker-app");
+        $this->app->make(Filesystem::class)->delete("{$this->updates}/reports/docker-app");
 
         $this->dispatch(new RestartDockerCommand());
 
-        $this->assertFileDoesNotExist("{$this->updates}/docker-restart");
+        $this->assertFileDoesNotExist("{$this->updates}/requests/docker-restart");
     }
 }

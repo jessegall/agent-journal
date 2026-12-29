@@ -13,11 +13,13 @@ use App\Engine\Records;
 use App\Engine\Records\Exceptions\RecordNamedByNumber;
 use App\Engine\Records\RecordReference;
 use Illuminate\Container\Attributes\Bind;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The record types the listed domains offer, by the short name of each: Laravel's enforced morph map, filled by the
  * engine's service provider from the models each domain registers.
  */
+#[Scoped]
 #[Bind(Records\RecordTypeRegistry::class)]
 interface RecordTypeRegistry
 {

@@ -9,6 +9,7 @@ use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Drivers\Accounts\AccountFilters;
 use App\Engine\Drivers\Accounts\Contracts\AccountsApi;
+use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Domain\Chat\Contracts\ChatApi;
 use Domain\Chat\Data\StartedChatData;
@@ -21,8 +22,8 @@ final readonly class StartNotesChatHandler extends CommandHandler
     public function __construct(private AccountsApi $accounts, private ChatApi $chats) {}
 
     /**
-     * Starts the chat on the newest account of the actor, with the model it uses for everyday work; refused for an actor
-     * without an account.
+     * Starts the chat on the newest account of the actor, with the model it uses for everyday work, and on the profile
+     * asked for; refused for an actor without an account.
      */
     public function handle(Actor $actor, StartNotesChatData $data): StartedChatData
     {
@@ -38,6 +39,7 @@ final readonly class StartNotesChatHandler extends CommandHandler
             $models->everyday()->key(),
             $models->lowestEffort()->key(),
             project: new Some($data->project),
+            profile: Option::given($data->profile),
         );
     }
 }

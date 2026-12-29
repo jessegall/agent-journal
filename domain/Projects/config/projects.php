@@ -27,14 +27,16 @@ return [
     // The bytes the disk must have free before the journal makes a volume for a project.
     'volume_bytes' => (int) env('JOURNAL_PROJECT_VOLUME_BYTES', 1024 ** 3),
 
-    // The files the journal asks scripts/folder-access.sh through for a folder of the host, one request.<grant> in the
-    // requests folder for each, and reads what it did; the
-    // agents' Docker sees each folder under daemon_root.
+    // The journal asks scripts/folder-access.sh for a folder of the host with one request.<grant> file in the requests
+    // folder, and reads what it did in the reports, which it cannot write; the agents' Docker sees each folder under
+    // daemon_root.
     'folder_access' => [
         'requests' => 'project-exports',
-        'list' => env('PROJECT_EXPORTS_LIST', 'project-exports/bound.list'),
-        'refusal' => 'project-exports/refusal.txt',
-        'status' => 'project-exports/status',
+        'reports' => 'storage/installation/reports/folders',
+        'list' => env('PROJECT_EXPORTS_LIST', 'storage/installation/reports/folders/bound.list'),
+        'refusal' => 'storage/installation/reports/folders/refusal.txt',
+        'status' => 'storage/installation/reports/folders/status',
+        'unconfirmed' => 'storage/installation/reports/folders/unconfirmed',
         'daemon_root' => '/srv/journal/project-exports',
     ],
 

@@ -7,11 +7,13 @@ namespace Domain\JournalLinks\Support;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Illuminate\Container\Attributes\Config;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The address of the journal itself, and whether other journals reach it there: https, on a name of the public
  * internet. The journal that joins checks for itself where the name leads.
  */
+#[Scoped]
 final readonly class PublicAddress
 {
     /**

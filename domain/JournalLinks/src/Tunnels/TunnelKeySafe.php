@@ -8,6 +8,8 @@ use App\Engine\Records\RecordReference;
 use App\Engine\Secrets\Contracts\SecretStorage;
 use App\Engine\Secrets\Exceptions\SecretServiceUnreachable;
 use App\Engine\Secrets\Exceptions\SecretUnreadable;
+use Closure;
+use Domain\JournalLinks\Dto\SealedTunnelKey;
 use Domain\JournalLinks\Models\JournalTunnel;
 use SensitiveParameter;
 
@@ -19,17 +21,18 @@ final readonly class TunnelKeySafe
     public function __construct(private SecretStorage $secrets) {}
 
     /**
-     * Seals the key for the tunnel and gives the reference that names it.
+     * Seals the key for the tunnel with the id and gives the reference with it.
      *
-     * @param  JournalTunnel  $tunnel
+     * @param  string  $tunnelId
      * @param  string  $key
-     * @return string
+     * @param  Closure(string, string): string  $seal
+     * @return SealedTunnelKey
      *
      * @throws SecretServiceUnreachable
      */
-    public function seal(JournalTunnel $tunnel, #[SensitiveParameter] string $key): string
+    public function seal(string $tunnelId, #[SensitiveParameter] string $key, Closure $seal): SealedTunnelKey
     {
-        return $this->secrets->seal($key, self::ownerOf($tunnel->id));
+        return new SealedTunnelKey($tunnelId, $seal($key, self::ownerOf($tunnelId)));
     }
 
     /**

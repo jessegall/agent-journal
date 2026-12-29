@@ -20,7 +20,6 @@ commands/journal-send.md	domain/Projects/resources/terminal/commands/journal-sen
 connect-command.sh	domain/Terminals/resources/terminal/connect-command.sh
 connect-window.sh	domain/Terminals/resources/terminal/connect-window.sh
 connect-worker.sh	domain/Terminals/resources/terminal/connect-worker.sh
-connect.sh	domain/Terminals/resources/terminal/connect.sh
 continue/waiting-for-owner.json	domain/Terminals/resources/terminal/continue/waiting-for-owner.json
 curl-values.jq	domain/Terminals/resources/terminal/curl-values.jq
 end-commands.sh	resources/terminal/end-commands.sh

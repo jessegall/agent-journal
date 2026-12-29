@@ -47,4 +47,16 @@ final class ActorNameReaderTest extends EngineTestCase
         $this->assertSame($user->name, $names->nameOf($user->actorId()));
         $this->assertSame('unknown', $names->nameOf('unknown'));
     }
+
+    public function test_a_screen_shows_a_word_in_place_of_the_id_of_a_deleted_actor(): void
+    {
+        $user = $this->dispatch(new CreateFirstUserCommand('Ada', 'Lovelace', 'ada@example.com', 'secret-words'));
+        $names = $this->app->make(ActorNameReader::class);
+
+        $this->assertSame([
+            'unknown' => __('core.actors.gone'),
+            $user->actorId() => $user->name,
+        ], $names->namesOrGone(['unknown', $user->actorId()]));
+        $this->assertSame(__('core.actors.gone'), $names->nameOrGone('unknown'));
+    }
 }

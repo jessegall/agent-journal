@@ -15,7 +15,7 @@ spec:
   template:
     metadata: {labels: {journal-role: migrate}}
     spec:
-      {{- include "journal.pod" . | nindent 6 }}
+      {{- include "journal.job" . | nindent 6 }}
       securityContext:
         {{- with .Values.appArmor }}
         appArmorProfile: {type: {{ . }}}

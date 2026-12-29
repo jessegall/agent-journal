@@ -11,7 +11,7 @@
         {
             "type": "text",
             "lines": [
-                "In its chat, allow the terminal with code {state.code}:",
+                "Open the chat and allow the terminal with code {state.code}:",
                 "{state.address}",
                 "Chat resumes here after approval"
             ],

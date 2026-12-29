@@ -84,6 +84,7 @@ fn verdict_on(command: &str) -> Option<&'static str> {
         Some(LineFault::Waits) => "waits",
         Some(LineFault::BelongsInProcess) => "belongs_in_process",
         Some(LineFault::EndsPrograms) => "ends_programs",
+        Some(LineFault::ReadsEnvironment) => "reads_environment",
         None if answer.running.is_read_only => "reads",
         None => "runs",
     })

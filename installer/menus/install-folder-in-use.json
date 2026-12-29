@@ -1,10 +1,10 @@
 {
     "key": "install-folder-in-use",
-    "title": "This folder is in use",
+    "title": "This folder is not empty",
     "sections": [
         {
             "type": "header",
-            "title": "This folder is in use",
+            "title": "This folder is not empty",
             "line": "Installing Agent Journal",
             "isDone": false
         },

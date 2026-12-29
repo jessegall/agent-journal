@@ -47,7 +47,7 @@ final readonly class HandOverRecordsOfDialog implements PageDialog
 
         return RecordReceiversData::from([
             'title' => trans_choice('core.receivers.hand_over.title_all', $count),
-            'line' => $this->names->nameOf($left->id),
+            'line' => $this->names->nameOrGone($left->id),
             'searchLabel' => __('core.receivers.find_chat'),
             'emptyLabel' => __('core.receivers.none_found'),
             'groups' => $this->choices->receivers(new Some($left->id)),

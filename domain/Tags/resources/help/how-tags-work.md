@@ -3,29 +3,29 @@ position: 520
 ---
 # How tags work
 
-A tag gathers everything about one subject, such as "moving" or "Shop", wherever it stands in the journal.
+A tag gathers everything about one subject, such as "moving" or "Shop", from anywhere in the journal.
 
-## What takes a tag
+## What you can tag
 
-Tasks, plans, notes and documents. Add one on the page of the record, or say it in a chat: "Tag everything about the move with moving." Agents read what a tag holds before they start on its subject.
+Tasks, plans, notes and documents. Add one on the page of the record, or say it in a chat: "Tag everything about the move with moving." Before agents start on a subject, they read everything with its tag.
 
-## Find it back
+## Find tagged items
 
-[Tags](page:tags.index) lists every tag with what it holds. The lists of tasks, plans, notes and documents can show the records of one tag alone.
+[Tags](page:tags.index) lists every tag with its items. You can filter the lists of tasks, plans, notes and documents by one tag.
 
 ## One name for one subject
 
 Capitals, spaces and hyphens make no difference: "Walk Shop" and "walk-shop" are one tag.
 
-Two tags for the same subject? Choose Join with… in the menu of one of them. Its records move to the other, and it is gone.
+Two tags for the same subject? Choose Join with… in the menu of one of them. Its items move to the other tag, and the first tag is deleted.
 
 > [!WARNING]
-> Joining cannot be undone. Deleting a tag can't either, but its records stay as they are.
+> Joining cannot be undone. Deleting a tag can't be undone either, but the tagged items are kept.
 
 ## A tag, a project or a plan?
 
 | You want to | Use |
 |---|---|
 | keep the work on one folder of code together | a [project](page:projects.index) |
-| do tasks in an order, after you approved them | a [plan](page:plans.index) |
+| do tasks in a set order, after you approve them | a [plan](page:plans.index) |
 | find everything about a subject, across projects and plans | a tag |

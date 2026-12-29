@@ -3,10 +3,10 @@ import TitledSection from "@components/display/TitledSection.vue";
 import SaveMark from "@components/feedback/SaveMark.vue";
 import SettingLine from "@components/form/SettingLine.vue";
 import Toggle from "@components/form/Toggle.vue";
-import { translate } from "@shared/translate";
 import type { ProfileAccessData } from "@generated/types/profiles";
 import { useProfileSave } from "@domain/profiles/composables/profileSaves";
 import ProfileError from "./ProfileError.vue";
+import { useProfileWords } from "../../composables/profileWords";
 
 /**
  * Whether a profile's agents may start children of the journal, and of their own driver, which needs the journal's;
@@ -21,6 +21,7 @@ const props = defineProps<{
 
 // ----------[ Composables ]----------
 
+const word = useProfileWords();
 const { status, error, save } = useProfileSave("access.canStartAgents");
 
 // ----------[ Methods ]----------
@@ -38,20 +39,20 @@ function flipNative(isOn: boolean): void {
 
 <template>
     <div class="px-6 py-4" data-profile-started-agent>
-        <TitledSection :title="translate('profiles.frontend.profile_started_agents.title')" :level="3" compact>
+        <TitledSection :title="word('profile_started_agents.title')" :level="3" compact>
             <template #aside><SaveMark :status="status" /></template>
             <div class="-mx-2 flex flex-col">
-                <SettingLine :label="translate('profiles.frontend.profile_started_agents.journal')">
+                <SettingLine :label="word('profile_started_agents.journal')">
                     <Toggle
-                        :label="translate('profiles.frontend.profile_started_agents.journal')"
+                        :label="word('profile_started_agents.journal')"
                         :model-value="access.canStartAgents"
                         data-profile-journal-started-agent
                         @update:model-value="flipJournal"
                     />
                 </SettingLine>
-                <SettingLine :label="translate('profiles.frontend.profile_started_agents.native')">
+                <SettingLine :label="word('profile_started_agents.native')">
                     <Toggle
-                        :label="translate('profiles.frontend.profile_started_agents.native')"
+                        :label="word('profile_started_agents.native')"
                         :model-value="access.canStartNativeAgents"
                         :disabled="!access.canStartAgents"
                         data-profile-native-started-agent
@@ -60,7 +61,7 @@ function flipNative(isOn: boolean): void {
                 </SettingLine>
                 <template v-if="!access.canStartAgents">
                     <p class="px-2 text-small text-text-3">
-                        {{ translate("profiles.frontend.profile_started_agents.needs_journal") }}
+                        {{ word("profile_started_agents.needs_journal") }}
                     </p>
                 </template>
             </div>

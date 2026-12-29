@@ -10,10 +10,12 @@ use App\Engine\Options\Option;
 use App\Models\User;
 use Illuminate\Contracts\Cache\Repository;
 use Override;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The users as the journal stores them.
  */
+#[Scoped]
 final readonly class UserReader implements Contracts\UserReader
 {
     private const string IDS_KEY = 'users:ids';

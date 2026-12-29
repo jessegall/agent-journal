@@ -30,10 +30,12 @@ use Tools\Refactoring\PHP\Tools\Domains\SharedServiceWriter;
 
 /**
  * A readonly service that several constructors ask for and that is not shared within a request. The container then makes
- * it, with all it needs itself, anew for each of them. Each fault is "location<TAB>class".
+ * it, with all it needs itself, anew for each of them. The contract of a shared class carries #[Scoped] too, as the
+ * container asks only the name it is given whether it is shared. Each fault is "location<TAB>class".
  *
- * @phpstan-type AskedClass array{class: string, location: string, isUnshared: bool, asks: list<string>}
- * @phpstan-type ServiceFacts array{classes: list<AskedClass>, contracts: array<string, string>}
+ * @phpstan-type AskedClass array{class: string, location: string, isUnshared: bool, isScoped: bool, asks: list<string>}
+ * @phpstan-type OpenContract array{contract: string, class: string, location: string}
+ * @phpstan-type ServiceFacts array{classes: list<AskedClass>, contracts: array<string, string>, open: list<OpenContract>}
  *
  * @extends CodeValidator<ServiceFacts>
  */
@@ -62,7 +64,7 @@ final readonly class SharedServiceValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'shared-services:1';
+        return 'shared-services:2';
     }
 
     /**
@@ -85,10 +87,20 @@ final readonly class SharedServiceValidator extends CodeValidator
     {
         $classes = [];
         $contracts = self::boundIn($statements, $path);
+        $open = [];
 
         foreach (NodeIndex::findInstanceOf($statements, Interface_::class) as $contract) {
             foreach (self::attributesOf($contract, Bind::class) as $bind) {
-                $contracts[(string) $contract->namespacedName] = self::classStringOf($bind->args[0]->value ?? null);
+                $name = (string) $contract->namespacedName;
+                $contracts[$name] = self::classStringOf($bind->args[0]->value ?? null);
+
+                if (! self::saysItIsShared($contract)) {
+                    $open[] = [
+                        'contract' => $name,
+                        'class' => $contracts[$name],
+                        'location' => "{$path}:{$contract->name?->getStartLine()}",
+                    ];
+                }
             }
         }
 
@@ -101,6 +113,7 @@ final readonly class SharedServiceValidator extends CodeValidator
                 'class' => (string) $class->namespacedName,
                 'location' => "{$path}:{$class->name?->getStartLine()}",
                 'isUnshared' => self::isUnshared($class),
+                'isScoped' => self::attributesOf($class, Scoped::class) !== [],
                 'asks' => self::askedBy($class),
             ];
         }
@@ -113,6 +126,7 @@ final readonly class SharedServiceValidator extends CodeValidator
             [
                 'classes' => $classes,
                 'contracts' => $contracts,
+                'open' => $open,
             ],
         ];
     }
@@ -155,7 +169,26 @@ final readonly class SharedServiceValidator extends CodeValidator
         $often = static fn (array $class): bool => ($askers[$class['class']] ?? 0) >= self::FEWEST_ASKERS;
         $unshared = array_filter($classes, static fn (array $class): bool => $class['isUnshared'] && $often($class));
 
-        return array_column($unshared, 'location', 'class');
+        $locations = array_column($unshared, 'location', 'class');
+        $shared = [...$locations, ...array_column(array_filter($classes, self::isScoped(...)), 'location', 'class')];
+
+        foreach (array_merge([], ...array_column($all, 'open')) as $contract) {
+            if (isset($shared[$contract['class']])) {
+                $locations[$contract['contract']] = $contract['location'];
+            }
+        }
+
+        return $locations;
+    }
+
+    /**
+     * Whether the class is marked as made once for a request.
+     *
+     * @param  AskedClass  $class
+     */
+    private static function isScoped(array $class): bool
+    {
+        return $class['isScoped'];
     }
 
     /**
@@ -204,7 +237,15 @@ final readonly class SharedServiceValidator extends CodeValidator
             return false;
         }
 
-        return self::attributesOf($class, Scoped::class) === [] && self::attributesOf($class, Singleton::class) === [];
+        return ! self::saysItIsShared($class);
+    }
+
+    /**
+     * Whether the class or contract carries an attribute that says how long one object of it lives.
+     */
+    private static function saysItIsShared(ClassLike $class): bool
+    {
+        return self::attributesOf($class, Scoped::class) !== [] || self::attributesOf($class, Singleton::class) !== [];
     }
 
     /**
@@ -304,6 +345,7 @@ final readonly class SharedServiceValidator extends CodeValidator
                         [
                             self::FIXTURE.":20\tTests\\Fixtures\\SharedServices\\ShelfReader",
                             self::FIXTURE.":22\tTests\\Fixtures\\SharedServices\\StoredShelfSource",
+                            self::FIXTURE.":13\tTests\\Fixtures\\SharedServices\\ShelfSource",
                         ],
                         leftAfterTool: [],
                     ),

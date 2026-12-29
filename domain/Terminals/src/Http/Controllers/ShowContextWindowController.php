@@ -28,7 +28,7 @@ final readonly class ShowContextWindowController
     {
         $run = $request->run();
         $provider = $this->providers->ofDriver($run->driver);
-        $size = $this->sizes->sizeOfActor($run->actorId);
+        $size = $this->sizes->ofActor($run->actorId)->tokens;
         $window = $this->windows->windowFor($provider, $size);
 
         if ($window === 0) {

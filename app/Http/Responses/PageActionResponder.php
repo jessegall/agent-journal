@@ -12,10 +12,12 @@ use Illuminate\Routing\Redirector;
 use Illuminate\Support\Str;
 use Inertia\ResponseFactory;
 use Override;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The answer to a page's action: back to the page, with a notice the frame shows as a toast.
  */
+#[Scoped]
 final readonly class PageActionResponder implements Contracts\PageActionResponder
 {
     /**

@@ -13,10 +13,12 @@ use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectFolderAgent;
 use Domain\Projects\Models\ProjectLink;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Runs the commands of an agent in the folder on the user's machine it works in.
  */
+#[Scoped]
 final readonly class MachineFolder
 {
     /**

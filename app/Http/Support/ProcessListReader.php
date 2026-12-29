@@ -10,7 +10,8 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Shell\Dto\ProcessObservation;
-use App\Engine\Shell\MemoryWaits;
+use App\Engine\Shell\Dto\LinePlace;
+use App\Engine\Shell\LineWaits;
 use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\ProcessMemoryReader;
 use App\Engine\Shell\ProcessQueue;
@@ -39,7 +40,7 @@ final readonly class ProcessListReader
         private ActorNameReader $names,
         private ProcessQueue $queue,
         private PanelListRequest $request,
-        private MemoryWaits $waits,
+        private LineWaits $waits,
         private ProcessProgressReader $progress,
         private ProcessMemoryReader $memory,
     ) {}
@@ -53,11 +54,51 @@ final readonly class ProcessListReader
      */
     public function listOf(ModelQuery $processes, Option $openedId = new None()): ProcessListData
     {
-        $endedLimit = self::PAGE_SIZE * $this->request->pageCountOf(ProcessListData::ENDED);
+        $ended = $processes->clone()->startedByTool()->withoutOutput()->endedLastFirst();
+
+        return $this->listFrom($processes, $ended, $openedId);
+    }
+
+    /**
+     * The list of the processes of the subject and of the actors, which reads only the last ended ones of each.
+     *
+     * @param  string  $subject
+     * @param  list<string>  $actorIds
+     * @return ProcessListData
+     */
+    public function listOfSubject(string $subject, array $actorIds): ProcessListData
+    {
+        $ended = Process::query()->withoutOutput()
+            ->endedLastOfEach($subject, $actorIds, $this->endedLimit() + 1)
+            ->latest('updated_at')
+            ->latest('id');
+
+        return $this->listFrom(Process::query()->inRunsForOrOfActors($subject, $actorIds), $ended);
+    }
+
+    /**
+     * How many processes that ended the pages asked for hold.
+     */
+    private function endedLimit(): int
+    {
+        return self::PAGE_SIZE * $this->request->pageCountOf(ProcessListData::ENDED);
+    }
+
+    /**
+     * The list of those that run or wait, the last ended ones and the opened one.
+     *
+     * @param  ModelQuery<Process>  $processes
+     * @param  ModelQuery<Process>  $lastEnded
+     * @param  Option<string>  $openedId
+     * @return ProcessListData
+     */
+    private function listFrom(ModelQuery $processes, ModelQuery $lastEnded, Option $openedId = new None()): ProcessListData
+    {
+        $endedLimit = $this->endedLimit();
         $listed = $processes->startedByTool()->withoutOutput();
 
         $pending = $listed->clone()->withMachineRuns()->pendingInBackground()->inTurnOrder()->limit(self::PENDING_LIMIT)->get();
-        $ended = $listed->clone()->endedLastFirst()->limit($endedLimit + 1)->get();
+        $ended = $lastEnded->limit($endedLimit + 1)->get();
         $shown = $pending->concat($ended->take($endedLimit));
         $missing = $openedId->filterNot($shown->contains('id', ?));
 
@@ -94,20 +135,22 @@ final readonly class ProcessListReader
 
         foreach ($processes as $process) {
             $queuePosition = $positions[$process->id];
-            $stopperName = $process->stopper_actor_id->map(static fn (string $id): string => $names[$id] ?? $id);
+            $stopperName = $process->stopper_actor_id->map(static fn (string $id): string => $names[$id]);
+
+            $place = LinePlace::of($process);
 
             $observation = new ProcessObservation(
                 $process->asResource(),
                 $process->tool_call_id,
                 $queuePosition,
                 stopperName: $stopperName,
-                memoryReason: $this->waits->reasonFor($process),
+                waitReason: $this->waits->reasonFor($place),
                 progress: Option::fromValue($progress[$process->id] ?? null),
                 lane: $process->laneBeside($shortSlotHolderIds),
                 memory: Option::fromArraysValue($memories, $process->id),
             );
 
-            $agentName = $names[$process->actor_id] ?? $process->actor_id;
+            $agentName = $names[$process->actor_id];
 
             $items[] = ProcessItemData::ofObservation($observation, $agentName);
         }
@@ -133,7 +176,7 @@ final readonly class ProcessListReader
             }
         }
 
-        return $this->names->namesOf($actorIds);
+        return $this->names->namesOrGone($actorIds);
     }
 
     /**

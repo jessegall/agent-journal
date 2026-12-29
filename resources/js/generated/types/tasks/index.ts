@@ -1,5 +1,5 @@
-import { ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, PageActionData, ListDetailData, BreadcrumbData, ReaderSectionData, RecordReaderData, ChildCardData, ChildCardBadgeData, PagePanelData, PanelListData, DialogReferenceData, PageComponentData, CreationFormData, Icon, ReaderStateData, MenuReferenceData, IconStatus, PageLinkData, ListItemGroupData, PanelItemSettingData, PanelItemMarkData, PanelItemFocusData, MenuData, ReaderFieldData, ReaderSettingData, ReaderPillData, TextBlockData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, BadgeData, ReaderTitleExtensionData } from '../core';
-import { WordsOfferData, MessageExtensionData, ChatSwitcherData, ChatPinData, ChatLayoutData, ChatPanelData, ChatAgentBarData, ChatAgentTurnData, AgentStartsData, ChatEntryListData, ChatEntryChangesData, MissedReplyData, AgentMessageStateData, StartedAgentStateData, ChatAgentActivityData, ChatAgentTextData, ChatDockData, DockItemData, ChatAgentMenuData, ChatAgentUsageData, ChatConnectionData, ChatConversationData, RecordCardStatus, RecordCardValueData } from '../chat';
+import { ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, PageActionData, ListDetailData, BreadcrumbData, ReaderSectionData, RecordReaderData, ChildCardData, ChildCardBadgeData, PagePanelData, PanelListData, DialogReferenceData, PageComponentData, DriverMarkData, SettingData, CreationFormData, Icon, ReaderStateData, MenuReferenceData, IconStatus, PageLinkData, ListItemGroupData, PanelItemSettingData, PanelItemMarkData, PanelItemFocusData, MenuData, ReaderFieldData, ReaderSettingData, ReaderPillData, TextBlockData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, BadgeData, ReaderTitleExtensionData } from '../core';
+import { WordsOfferData, MessageExtensionData, ChatSwitcherData, ChatPinData, ChatLayoutData, ChatPanelData, ChatAgentBarData, ChatAgentTurnData, AgentStartsData, ChatEntryListData, ChatEntryChangesData, MissedReplyData, StartedAgentStateData, ChatAgentActivityData, ChatAgentTextData, ChatDockData, DockItemData, ChatAgentMenuData, ChatAgentUsageData, ChatConnectionData, ChatConversationData, RecordCardStatus, RecordCardValueData } from '../chat';
 export type ActorTasksPage = {
 results: ListResultsData,
 frame: ListFrameData,
@@ -17,6 +17,13 @@ readonly holder: string,
 };
 export type AssignedTasksData = {
 readonly tasks: string[],
+};
+export type BlockTaskData = {
+readonly reason: string,
+readonly waitsFor: string[],
+readonly until?: string,
+readonly check?: string,
+readonly opensWhen: OpensWhen,
 };
 export type ChatFocus = {
 readonly since: string | null,
@@ -42,7 +49,6 @@ agentStarts: AgentStartsData | null,
 entries: ChatEntryListData,
 newestEntries: ChatEntryChangesData | null,
 missedReplies: MissedReplyData[],
-agentMessageStates: AgentMessageStateData[],
 childStates?: StartedAgentStateData[],
 agentActivity: ChatAgentActivityData[],
 agentText: ChatAgentTextData | null,
@@ -73,7 +79,6 @@ agentStarts: AgentStartsData | null,
 entries: ChatEntryListData,
 newestEntries: ChatEntryChangesData | null,
 missedReplies: MissedReplyData[],
-agentMessageStates: AgentMessageStateData[],
 childStates?: StartedAgentStateData[],
 agentActivity: ChatAgentActivityData[],
 agentText: ChatAgentTextData | null,
@@ -104,6 +109,12 @@ export type CreateTaskLogData = {
 readonly text: string,
 readonly isImportant: boolean,
 };
+export type DecidedPriority = {
+readonly priority: number,
+readonly line: string,
+readonly decider: string,
+readonly address: string,
+};
 export type MakeTaskData = {
 readonly title: string,
 readonly brief: string,
@@ -114,8 +125,33 @@ export type MessageTaskOfferData = {
 readonly dialog: DialogReferenceData,
 readonly component: PageComponentData,
 };
+export type ModelAssignment = {
+readonly task: undefined,
+readonly model: string,
+readonly holder: string | null,
+};
+export type ModelLevelDriverData = {
+readonly driver: string,
+readonly mark: DriverMarkData,
+readonly levels: SettingData[],
+};
+export type ModelLevelsData = {
+readonly drivers: ModelLevelDriverData[],
+readonly words: string[],
+};
 export type MoveTaskData = {
 readonly project: string,
+};
+export type NextTask = {
+readonly task: undefined,
+readonly source: string | null,
+};
+export type OpensWhen = 'all' | 'any';
+export type PlannedWait = {
+readonly type: string,
+readonly subjectId: string,
+readonly value: string | null,
+readonly opensAt: undefined | null,
 };
 export type ProjectTasksPage = {
 results: ListResultsData,
@@ -152,12 +188,20 @@ readonly standsInChat?: boolean,
 readonly isActionForWriters: boolean,
 readonly author?: PageLinkData,
 };
+export type TaskCheckOutcome = {
+readonly isPassing: boolean,
+readonly problem: string | null,
+};
 export type TaskComplexity = 1 | 2 | 3 | 4 | 5;
 export type TaskCreatedPayload = {
 readonly number: number,
 readonly title: string,
 readonly authorId: string,
 readonly status: string,
+};
+export type TaskGroup = {
+readonly name: string,
+readonly taskIds: string[],
 };
 export type TaskHolding = 'held' | 'anyone' | 'lost';
 export type TaskListFilter = 'all' | 'open' | 'done';
@@ -177,6 +221,9 @@ readonly section: string | null,
 readonly ownerGroup: string | null,
 readonly sharedWith: string | null,
 readonly image: string | null,
+readonly driverMark: DriverMarkData | null,
+readonly detail: string | null,
+readonly tag: string | null,
 };
 export type TaskLogResource = {
 readonly id: string,
@@ -193,7 +240,7 @@ export type TaskLogView = {
 readonly lineCount: number,
 readonly isImportantOnly: boolean,
 };
-export type TaskNews = 'given' | 'work_over' | 'moved';
+export type TaskNews = 'given' | 'work_over' | 'moved' | 'opened' | 'next' | 'still_started';
 export type TaskPanelItemData = {
 readonly group: ListItemGroupData | null,
 readonly note: string | null,
@@ -221,6 +268,9 @@ readonly section: string | null,
 readonly ownerGroup: string | null,
 readonly sharedWith: string | null,
 readonly image: string | null,
+readonly driverMark: DriverMarkData | null,
+readonly detail: string | null,
+readonly tag: string | null,
 };
 export type TaskPlace = 'project' | 'outside' | 'unknown';
 export type TaskPriority = 10 | 20 | 30 | 40;
@@ -284,10 +334,13 @@ readonly projectChanges: number,
 readonly holderRevision: number,
 readonly holding: TaskHolding,
 readonly place: TaskPlace,
+readonly blockedReason: string | null,
+readonly opensWhen: OpensWhen,
 readonly importantLogs: TaskLogResource[] | null,
 readonly lastLog: TaskLogResource | null,
 readonly logs: TaskLogResource[] | null,
 readonly logsInOrder: TaskLogResource[] | null,
+readonly waits: TaskWaitResource[] | null,
 };
 export type TaskShowPage = {
 reader: RecordReaderData,
@@ -306,7 +359,32 @@ hasTopBar: boolean,
 };
 export type TaskStart = 'by-itself' | 'by-choice';
 export type TaskStatus = 'open' | 'started' | 'blocked' | 'testing' | 'completed' | 'cancelled';
-export type TaskStatusAction = 'start' | 'finish' | 'block' | 'cancel';
+export type TaskStatusAction = 'start' | 'finish' | 'block' | 'open' | 'cancel';
+export type TaskWaitLine = {
+readonly text: string,
+readonly address: string | null,
+readonly waitId: string | null,
+};
+export type TaskWaitResource = {
+readonly id: string,
+readonly taskId: string,
+readonly subjectId: string,
+readonly actorId: string,
+readonly type: string,
+readonly value: string | null,
+readonly isMet: boolean,
+readonly createdAt: string,
+readonly updatedAt: string,
+readonly problem: string | null,
+readonly root: TaskResource | null,
+};
+export type TaskWaitTarget = {
+readonly subjectId: string,
+readonly line: string,
+readonly overLine: string,
+readonly isOver: boolean,
+readonly address: string | null,
+};
 export type TasksIndexPage = {
 results: ListResultsData,
 frame: ListFrameData,
@@ -364,6 +442,11 @@ readonly complexity?: number,
 };
 export const assignTaskLimits = {
     "holder": 191
+}
+export const blockTaskLimits = {
+    "reason": 2000,
+    "waitsFor": 10,
+    "check": 2000
 }
 export const chooseTaskProjectsLimits = {
     "project": 191

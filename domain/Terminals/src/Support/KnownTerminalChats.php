@@ -7,10 +7,12 @@ namespace Domain\Terminals\Support;
 use App\Engine\Domains\PageMemory;
 use Domain\Terminals\Models\TerminalChat;
 use Illuminate\Support\Collection;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Reads the terminal chats of an agent or of several inboxes, once for all parts of a page that show something of them.
  */
+#[Scoped]
 final readonly class KnownTerminalChats
 {
     public function __construct(private PageMemory $page) {}

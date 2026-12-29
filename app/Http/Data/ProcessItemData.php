@@ -77,7 +77,7 @@ final class ProcessItemData extends JournalData
             $process->type->label(),
             $process->type->icon(),
             $process->command,
-            $observation->memoryReason->getOrElse(__('core.process.no_output')),
+            $observation->waitReason->getOrElse(__('core.process.no_output')),
             $observation->lane->map(static fn (ProcessLane $lane): string => $lane->label()),
             $observation->memory->map(ProcessMemoryData::ofMemory(...)),
             $facts,

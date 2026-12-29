@@ -36,9 +36,11 @@ use Domain\Questions\Mcp\Tools\UpdateQuestionTool;
 use Domain\Questions\Models\Question;
 use Domain\Questions\Scripting\QuestionCreatedTrigger;
 use Domain\Questions\Support\QuestionAnsweredSource;
+use Domain\Questions\Support\QuestionTaskWaitSource;
 use Domain\Questions\Support\QuestionWaitSource;
 use Domain\Questions\Support\WaitingQuestionSource;
 use Domain\Scripts\ScriptsDomain;
+use Domain\Tasks\TasksDomain;
 use Override;
 
 /**
@@ -72,6 +74,7 @@ use Override;
         QuestionPanelItemSource::class,
         QuestionChatMenuExtension::class,
         QuestionWaitSource::class,
+        QuestionTaskWaitSource::class,
     ],
 )]
 final readonly class QuestionsDomain implements Domain
@@ -93,7 +96,13 @@ final readonly class QuestionsDomain implements Domain
     {
         return new DependencyDeclaration(
             required: [AgentsDomain::class, InboxesDomain::class],
-            optional: [AutomationDomain::class, ChatDomain::class, CommentsDomain::class, ScriptsDomain::class],
+            optional: [
+                AutomationDomain::class,
+                ChatDomain::class,
+                CommentsDomain::class,
+                ScriptsDomain::class,
+                TasksDomain::class,
+            ],
         );
     }
 

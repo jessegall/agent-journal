@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Domain\Integrations\Models;
 
 use App\Engine\Domains\RootModel;
+use App\Engine\Git\RepositoryAddress;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use Domain\Integrations\Dto\RepositoryAddress;
 use Domain\Integrations\Models\Concerns\Api\RepositoryGrantRelationApi;
 use Domain\Integrations\Resources\RepositoryGrantResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -33,7 +33,7 @@ use Override;
  * @property Carbon|null $updated_at
  * @property-read IntegrationAccount $account
  *
- * @method static \App\Engine\Domains\ModelQuery<static> covering(\Domain\Integrations\Dto\RepositoryAddress $address)
+ * @method static \App\Engine\Domains\ModelQuery<static> covering(\App\Engine\Git\RepositoryAddress $address)
  * @method static \App\Engine\Domains\ModelQuery<static> forAccount(string $accountId)
  * @method static \App\Engine\Domains\ModelQuery<static> holdingIn(string $inboxId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()

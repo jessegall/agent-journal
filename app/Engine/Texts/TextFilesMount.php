@@ -8,6 +8,7 @@ use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\Mount;
 use App\Engine\Drivers\Contracts\ContainerExtension;
 use App\Engine\Drivers\DriverProcessOptions;
+use App\Engine\Files\FolderMaker;
 use Override;
 
 /**
@@ -15,7 +16,7 @@ use Override;
  */
 final readonly class TextFilesMount implements ContainerExtension
 {
-    public function __construct(private TextFileDisk $files) {}
+    public function __construct(private TextFileDisk $files, private FolderMaker $folders) {}
 
     /**
      * {@inheritDoc}
@@ -27,7 +28,7 @@ final readonly class TextFilesMount implements ContainerExtension
 
         // Making a folder that is there gives it the rights of the disk, also one from before those held.
         foreach (['.', ...$disk->directories()] as $folder) {
-            $disk->makeDirectory($folder);
+            $this->folders->make($disk, $folder);
         }
 
         return $container->withMount(Mount::readOnly(rtrim($disk->path('.'), '/.'), TextFileDisk::ADDRESS));

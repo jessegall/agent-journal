@@ -70,7 +70,7 @@ final readonly class TaskTimelineResolver implements PageResolver, PlacedResolve
      */
     private function entriesOf(Collection $logs): array
     {
-        $names = $this->names->namesOfOwners($logs);
+        $names = $this->names->namesOfOwnersOrGone($logs);
         $texts = $this->numbers->textsOf($logs->pluck('text', 'id')->all());
 
         return $logs->map(self::entryOf(?, $names, $texts))->values()->all();

@@ -389,8 +389,10 @@ final class WorkReportsState extends ActorState implements ToolTextSource
         };
 
         foreach ($writer as $agent) {
+            $isFinalWord = self::isAnswer($last) || self::isQuestion($last);
+
             return trans_choice($text, $values['count'], [
-                'name' => $agent->familyLabel(),
+                'name' => $isFinalWord ? $agent->familyLabel() : $agent->name,
                 ...$values,
             ]);
         }

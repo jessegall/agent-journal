@@ -1,4 +1,4 @@
-import { PageActionData, ReaderChoiceData, Icon, DialogChoiceData, PageComponentData, StepProgressData, SignInFormData, SetupStepLayoutData, NextStepData, SetupHeaderData, BreadcrumbData, CreationFormData, IconStatus, MenuReferenceData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, MenuData, ReaderFieldData, ReaderSettingData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, BadgeData, ReaderTitleExtensionData, ListPagePagerData, PageLinkData, CodeBlockData, RecordReaderData, SavedKeyLinkData, ReaderLineData, DialogReferenceData, SignInFieldData } from '../core';
+import { PageActionData, ReaderChoiceData, Icon, DialogChoiceData, PageComponentData, StepProgressData, SignInFormData, SetupStepLayoutData, NextStepData, SetupHeaderData, BreadcrumbData, RepositoryAddress, CreationFormData, IconStatus, MenuReferenceData, DriverMarkData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, MenuData, ReaderFieldData, ReaderSettingData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, BadgeData, ReaderTitleExtensionData, ListPagePagerData, PageLinkData, CodeBlockData, RecordReaderData, SavedKeyLinkData, ReaderLineData, DialogReferenceData, SignInFieldData } from '../core';
 import { RecordCardStatus, RecordCardValueData, ChatPanelData } from '../chat';
 export type AccountChatLineData = {
 readonly key: string,
@@ -591,6 +591,9 @@ readonly section: string | null,
 readonly ownerGroup: string | null,
 readonly sharedWith: string | null,
 readonly image: string | null,
+readonly driverMark: DriverMarkData | null,
+readonly detail: string | null,
+readonly tag: string | null,
 };
 export type IntegrationAccountPageLayout = {
 results: ListResultsData,
@@ -1288,11 +1291,6 @@ readonly keyToken: string | null,
 export type ReplacedTextData = {
 readonly text: string,
 readonly previous: string | null,
-};
-export type RepositoryAddress = {
-readonly host: string,
-readonly owner: string,
-readonly name: string,
 };
 export type RepositoryAnswer = 'waiting' | 'one_chat' | 'every_chat' | 'denied';
 export type RepositoryBranchData = {

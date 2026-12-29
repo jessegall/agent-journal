@@ -9,7 +9,7 @@ JOURNAL_WAIT_SECONDS=${JOURNAL_WAIT_SECONDS:-300}
 # How long agents may take to finish their turns before Docker restarts, a little more than the longest turn.
 AGENTS_WAIT_SECONDS=1890
 
-# One round: divide_memory <folder of the journal> <updates folder>
+# One round: divide_memory <folder of the journal> <reports folder>
 divide_memory() {
     ! is_cluster_folder "$1" || return 0
     report_docker_app "$2"
@@ -24,9 +24,8 @@ is_cluster_folder() {
 # Gives the agents' own Docker the most memory the journal chose for agents and their commands, when that changed; what
 # they use now stays below it, else a later round tries again.
 limit_agents() {
-    local folder=$1 updates=$2 bytes container used
-    bytes=$(head -n 1 "$updates/agent-memory" 2> /dev/null) || return 0
-    case $bytes in '' | *[!0-9]*) return 0 ;; esac
+    local folder=$1 bytes container used
+    bytes=$(read_taken "$folder" agent-memory) || return 0
     container=$(cd "$folder" && docker compose ps --quiet agent-docker 2> /dev/null) || return 0
     [ -n "$container" ] || return 0
     [ "$(docker inspect --format '{{.HostConfig.Memory}}' "$container" 2> /dev/null)" != "$bytes" ] || return 0
@@ -60,20 +59,21 @@ read_docker_memory() {
 # ran. When the journal does not answer after that, Docker gets its old memory back.
 resize_docker() {
     local folder=$1 updates=$2 wanted old started containers result=applied restart=
-    [ ! -f "$updates/docker-restart" ] || restart=yes
-    wanted=$(head -n 1 "$updates/docker-memory" 2> /dev/null) || [ -n "$restart" ] || return 0
-    rm -f -- "$updates/docker-memory" "$updates/docker-memory-cancel" "$updates/docker-restart"
+    ! read_taken "$folder" docker-restart > /dev/null || restart=yes
+    wanted=$(read_taken "$folder" docker-memory) || wanted=
+    drop_taken "$folder" "$updates" docker-memory docker-memory-cancel docker-restart
+    [ -n "$wanted$restart" ] || return 0
     can_resize_docker || return 0
     old=$(read_docker_memory)
     # A restart that was asked for keeps the memory Docker has, unless another amount was asked for with it.
-    [ -z "$restart" ] || wanted=${wanted:-$old}
-    case $wanted in '' | *[!0-9]*) return 0 ;; esac
+    wanted=${wanted:-$old}
     [ "$old" != "$wanted" ] || [ -n "$restart" ] || return 0
     started=$(date +%s)
     containers=$(docker ps --quiet)
     : > "$updates/docker-resize.log"
     if ! finish_agents "$folder" "$updates" "$old" "$wanted" "$started"; then
-        rm -f -- "$updates/docker-memory-cancel" "$updates/docker-resize"
+        drop_taken "$folder" "$updates" docker-memory-cancel
+        rm -f -- "$updates/docker-resize"
         return 0
     fi
     if ! restart_docker "$folder" "$updates" "$wanted" "$old" "$wanted" "$started" "$containers"; then
@@ -91,7 +91,10 @@ finish_agents() {
         >> "$updates/docker-resize.log" 2>&1 &
     pid=$!
     while kill -0 "$pid" 2> /dev/null; do
-        if [ -f "$updates/docker-memory-cancel" ]; then
+        # No rounds run while agents finish, so what closes a network address is taken here as well.
+        follow_network_switches "$folder" "$updates"
+        take_requests "$folder" "$updates" docker-memory-cancel
+        if read_taken "$folder" docker-memory-cancel > /dev/null; then
             kill "$pid" 2> /dev/null || :
             wait "$pid" 2> /dev/null || :
             (cd "$folder" && docker compose start turns) >> "$updates/docker-resize.log" 2>&1 || :

@@ -6,6 +6,7 @@ namespace App\Mcp\Tools;
 
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Actors\JournalOwners;
+use App\Engine\SystemLog\Data\LoggedExceptionData;
 use App\Engine\SystemLog\Models\SystemLogEntry;
 use App\Http\Filters\SystemLogFilter;
 use App\Mcp\Attributes\UseWords;
@@ -13,13 +14,14 @@ use App\Mcp\IndexTool;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
 /**
- * Lists what the journal logged, with the data and the exception of each entry.
+ * Lists what the journal logged, a few words on each entry.
  *
  * @extends IndexTool<SystemLogEntry>
  */
@@ -28,6 +30,11 @@ use Override;
 #[Description('core.mcp.tools.index_system_log.description')]
 final class IndexSystemLogTool extends IndexTool
 {
+    /**
+     * The most characters of a message the list gives.
+     */
+    private const int MESSAGE_LENGTH = 300;
+
     protected bool $isNumbered = false;
 
     public function __construct(private readonly CurrentActor $current, private readonly JournalOwners $owners) {}
@@ -62,7 +69,31 @@ final class IndexSystemLogTool extends IndexTool
     #[Override]
     protected function itemOf(Model $record): array
     {
-        return $record->asResource()->toArray();
+        $entry = $record->asResource();
+
+        return [
+            'id' => $entry->id,
+            'severity' => $entry->severity->value,
+            'message' => Str::limit($entry->message, self::MESSAGE_LENGTH),
+            'timesLogged' => $entry->timesLogged,
+            'lastLoggedAt' => $entry->lastLoggedAt->toIso8601String(),
+            ...$entry->source->map(static fn (string $source): array => ['source' => $source])->getOrElse([]),
+            ...$entry->exception->map(self::placeOf(...))->getOrElse([]),
+        ];
+    }
+
+    /**
+     * What was thrown, and where.
+     *
+     * @param  LoggedExceptionData  $exception
+     * @return array{exception: string, at: string}
+     */
+    private static function placeOf(LoggedExceptionData $exception): array
+    {
+        return [
+            'exception' => $exception->class,
+            'at' => "{$exception->file}:{$exception->line}",
+        ];
     }
 
     /**

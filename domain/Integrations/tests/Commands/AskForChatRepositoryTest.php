@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Domain\Integrations\Tests\Commands;
 
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use App\Engine\Git\RepositoryAddress;
 use App\Http\Actions\ReaderActionAddress;
 use Domain\Integrations\Commands\AskForChatRepository\AskForChatRepositoryCommand;
-use Domain\Integrations\Dto\RepositoryAddress;
 use Domain\Integrations\Models\ChatRepository;
 use Domain\Integrations\Models\RepositoryRequest;
 use Domain\Integrations\Tests\Support\SeedsChatAccounts;

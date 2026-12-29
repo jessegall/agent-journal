@@ -13,7 +13,11 @@ use App\Engine\Search\Dto\SearchMatch;
 use App\Engine\Search\Dto\SearchPart;
 use Closure;
 use Illuminate\Contracts\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Database\Query;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
@@ -69,6 +73,51 @@ final readonly class SearchMatchReader
     }
 
     /**
+     * Gives each record the number of its shown parts that hold the words, counted up to the most parts of one record.
+     *
+     * @param  Collection<int, covariant Model>  $records
+     */
+    public function countParts(Collection $records): void
+    {
+        $first = $records->first();
+
+        if ($first === null) {
+            return;
+        }
+
+        $counts = $first->newQueryWithoutScopes()->whereKey($records->modelKeys())->select($first->getQualifiedKeyName());
+        $counted = [];
+
+        foreach ($this->columnsByRelation() as $relation => $columns) {
+            $parts = Relation::noConstraints(static fn (): Relation => $first->{$relation}());
+
+            if (! $parts->getRelated() instanceof SearchedPart) {
+                continue;
+            }
+
+            $name = Str::snake($relation).'_count';
+
+            $counts->selectSub($this->countOf($parts, $first, $columns), $name);
+
+            $counted[] = $name;
+        }
+
+        if ($counted === []) {
+            return;
+        }
+
+        $found = $counts->toBase()->get()->keyBy($first->getKeyName());
+
+        foreach ($records as $record) {
+            foreach ($counted as $name) {
+                $record->setAttribute($name, $found[$record->getKey()]->{$name});
+
+                $record->syncOriginalAttribute($name);
+            }
+        }
+    }
+
+    /**
      * The places in the record that hold the words, its own attributes first.
      *
      * @param  Model  $record
@@ -103,6 +152,26 @@ final readonly class SearchMatchReader
         }
 
         return $count;
+    }
+
+    /**
+     * Counts the parts of one record that hold the words in one of the columns, and stops at the most parts of one.
+     *
+     * @param  Relation<Model, Model, mixed>  $parts
+     * @param  Model  $record
+     * @param  list<string>  $columns
+     * @return Query\Builder
+     */
+    private function countOf(Relation $parts, Model $record, array $columns): Query\Builder
+    {
+        $literal = addcslashes($this->words, '%_\\');
+
+        $found = $parts
+            ->getRelationExistenceQuery($parts->getRelated()->newQuery(), $record->newQueryWithoutScopes(), ['id'])
+            ->whereAny($columns, 'ilike', "%{$literal}%")
+            ->limit(self::SECTION_LIMIT);
+
+        return DB::query()->fromSub($found->toBase(), 'found')->selectRaw('count(*)');
     }
 
     /**

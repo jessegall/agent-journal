@@ -8,14 +8,14 @@ use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\JournalLinks\Models\JournalTunnel;
-use Domain\Terminals\Contracts\MachineAddressSource;
-use Domain\Terminals\TerminalsDomain;
+use Domain\Machines\Contracts\MachineAddressSource;
+use Domain\Machines\MachinesDomain;
 use Override;
 
 /**
  * Gives connected machines the origin of an open tunnel.
  */
-#[RequiresOptionalDomain(TerminalsDomain::class)]
+#[RequiresOptionalDomain(MachinesDomain::class)]
 final readonly class TunnelMachineAddress implements MachineAddressSource
 {
     public function __construct(private MachineTunnel $machines) {}

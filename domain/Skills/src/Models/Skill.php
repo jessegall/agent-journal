@@ -9,13 +9,20 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Models;
 use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\Attributes\TextColumns;
+use App\Engine\Domains\Concerns\ComesShipped;
 use App\Engine\Domains\Concerns\HasDrafts;
 use App\Engine\Domains\Concerns\KeepsRevisions;
 use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\Concerns\TracksText;
+use App\Engine\Domains\Contracts\ApiRecordProvider;
+use App\Engine\Domains\Contracts\ShippedRecord;
 use App\Engine\Domains\Contracts\WrittenText;
+use App\Engine\Domains\Data\ShippedPartsData;
+use App\Engine\Domains\Data\ShippedPartValueData;
+use App\Engine\Domains\Dto\ShippedVersion;
 use App\Engine\Domains\RootModel;
+use App\Engine\Domains\ShippedText;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Records\Attributes\ReloadSignal;
 use App\Engine\Search\Attributes\Searchable;
@@ -44,10 +51,13 @@ use Domain\Skills\Events\SkillEvent;
 use Domain\Skills\Events\SkillPublished;
 use Domain\Skills\Events\SkillRead;
 use Domain\Skills\Events\SkillRestored;
+use Domain\Skills\Events\SkillShippedPartsChanged;
+use Domain\Skills\Events\SkillTextKept;
 use Domain\Skills\Events\SkillTextWritten;
 use Domain\Skills\Events\SkillUpdated;
 use Domain\Skills\Exceptions\SkillRefused;
 use Domain\Skills\Models\Concerns\Api\SkillRelationApi;
+use Domain\Skills\Publishing\SkillFileSource;
 use Domain\Skills\Resources\SkillResource;
 use Domain\Skills\States\ReadSkillsState;
 use Domain\Skills\Support\SkillFolderName;
@@ -57,13 +67,17 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Override;
+use Symfony\Component\Yaml\Yaml;
 
 /**
  * Instructions an agent reads before a kind of work: a name, when to read it, and its Markdown body. The root of the
  * Skills domain.
+ *
+ * @implements ApiRecordProvider<SkillResource>
  *
  * @property string $id
  * @property string $actor_id
@@ -80,11 +94,16 @@ use Override;
  * @property ClearableOption<string> $drafter_id
  * @property int $text_version
  * @property string|null $shipped_key
- * @property string|null $shipped_digest
+ * @property array<array-key, mixed> $shipped_digests
+ * @property array<array-key, mixed> $offered_digests
+ * @property array<array-key, mixed> $changed_parts
+ * @property array<array-key, mixed> $replaced_parts
+ * @property ClearableOption<string> $removed_at
  * @property-read Collection<int, SkillRevision> $revisions
  * @property-read int|null $revisions_count
  * @property-read Models\Actor|null $textActor
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> changedFromShipped()
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> draftedBy(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
@@ -101,11 +120,14 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> published()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> readable()
+ * @method static \App\Engine\Domains\ModelQuery<static> removed()
  * @method static \App\Engine\Domains\ModelQuery<static> required()
  * @method static \App\Engine\Domains\ModelQuery<static> shippedAs(string $key)
  * @method static \App\Engine\Domains\ModelQuery<static> shippedOutside(list<string> $keys)
  * @method static \App\Engine\Domains\ModelQuery<static> shippedUnder(list<string> $keys)
+ * @method static \App\Engine\Domains\ModelQuery<static> unchanged()
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
+ * @method static \App\Engine\Domains\ModelQuery<static> withRemoved()
  * @method static \App\Engine\Domains\ModelQuery<static> withoutText()
  * @method static \App\Engine\Domains\ModelQuery<static> written()
  *
@@ -123,19 +145,23 @@ use Override;
 ])]
 final class Skill extends RootModel implements
     ActionableRecord,
+    ApiRecordProvider,
     ListedRecord,
     ReadableRecord,
     SearchableRecord,
+    ShippedRecord,
     WrittenText
 {
     use BelongsToOneActor;
-    use HasDrafts;
 
     /**
      * @use KeepsRevisions<SkillRevision>
      */
-    use KeepsRevisions;
+    use ComesShipped, KeepsRevisions {
+        ComesShipped::isShipped insteadof KeepsRevisions;
+    }
 
+    use HasDrafts;
     use MatchesNumber;
     use MatchesWords;
     use SkillRelationApi;
@@ -145,6 +171,16 @@ final class Skill extends RootModel implements
      * The start of the folder name of every skill the journal ships, so its skills never take a user's name.
      */
     public const string SHIPPED_PREFIX = 'journal-';
+
+    /**
+     * The part that holds the name, the description and the body of a shipped skill.
+     */
+    public const string TEXT_PART = 'text';
+
+    /**
+     * The part that says whether every agent must read a shipped skill.
+     */
+    public const string REQUIRED_PART = 'required';
 
     protected const string WORDS_COLUMN = 'name';
 
@@ -240,7 +276,7 @@ final class Skill extends RootModel implements
 
         $skill->trackText();
 
-        $skill->shipped_digest = $skill->text_digest;
+        $skill->takeShipped(self::versionOf($data));
 
         $skill->save();
         $skill->createRevision($actor);
@@ -249,38 +285,101 @@ final class Skill extends RootModel implements
         return $skill;
     }
 
+    /**
+     * The skill as the data ships it, one text for each part.
+     */
+    public static function versionOf(ShippedSkillData $data): ShippedVersion
+    {
+        return new ShippedVersion($data->key, [
+            self::TEXT_PART => self::partOfText($data->skill->name, $data->skill->description, $data->skill->body),
+            self::REQUIRED_PART => ShippedText::of($data->skill->isRequired),
+        ]);
+    }
+
     // ----------[ Mutations ]----------
 
     /**
-     * Gives a skill the journal ships its text, folder and whether agents must read it as this version ships it.
+     * Gives the parts of a shipped skill that nobody changed what this version ships.
      */
     public function updateShipped(Actor $actor, ShippedSkillData $data): void
     {
-        if (! $this->differsFromShipped($data)) {
+        $version = self::versionOf($data);
+
+        if (! $this->isBehindShipped($version)) {
             return;
         }
 
-        $this->name = $data->skill->name;
-        $this->description = $data->skill->description;
-        $this->body = $data->skill->body;
-        $this->is_required = $data->skill->isRequired;
+        $this->takeShipped($version);
 
-        $this->setFolder();
+        $this->keepShippedChange($actor);
+    }
 
-        $this->trackText();
+    /**
+     * Gives the parts of the skill what this version ships, keeping what they held to take back.
+     *
+     * @param  Actor  $actor
+     * @param  ShippedSkillData  $data
+     * @param  ShippedPartsData  $given
+     * @return void
+     */
+    public function resetShipped(Actor $actor, ShippedSkillData $data, ShippedPartsData $given): void
+    {
+        $this->assertUserChanges($actor);
 
-        $this->shipped_digest = $this->text_digest;
+        $this->resetToShipped(self::versionOf($data), $given->parts);
 
-        $this->saveText($actor, isNewRevision: true);
+        $this->keepShippedChange($actor);
+    }
+
+    /**
+     * Gives the parts the last reset replaced their text again.
+     */
+    public function takeBackReset(Actor $actor): void
+    {
+        $this->assertUserChanges($actor);
+
+        $this->takeBackReplaced();
+
+        $this->keepShippedChange($actor);
+    }
+
+    /**
+     * Keeps the user's text of the parts over the version the journal ships now.
+     *
+     * @param  Actor  $actor
+     * @param  ShippedPartsData  $data
+     * @return void
+     */
+    public function keepOwnText(Actor $actor, ShippedPartsData $data): void
+    {
+        $this->assertUserChanges($actor);
+
+        $this->keepOwnParts($data->parts);
+
+        $this->save();
+
+        $this->raise(new SkillTextKept($this->id, $this->number));
+    }
+
+    /**
+     * Puts back a skill a user deleted.
+     */
+    public function bringBack(Actor $actor): void
+    {
+        $this->clearRemoval($actor);
 
         $this->raise(new SkillUpdated($this->id, $this->number));
     }
 
     /**
-     * Takes away a skill the journal no longer ships.
+     * Takes away a skill the journal no longer ships; one a user changed or deleted is kept.
      */
     public function removeShipped(): void
     {
+        if ($this->staysWhenUnshipped()) {
+            return;
+        }
+
         parent::delete();
 
         $this->raiseDeleted();
@@ -307,7 +406,8 @@ final class Skill extends RootModel implements
      */
     public function restore(Actor $actor, SkillRevision $revision): void
     {
-        $this->assertNotShipped();
+        $this->assertUserChanges($actor);
+        $this->rememberShipped();
 
         $this->setTextOf($revision);
         $this->setFolder();
@@ -328,8 +428,10 @@ final class Skill extends RootModel implements
      */
     public function updateWith(Actor $actor, UpdateSkillData $data, bool $isNewRevision = false): void
     {
-        $this->assertNotShipped();
+        $this->assertUserChanges($actor);
         $this->assertNewestText($data->textVersion);
+
+        $this->rememberShipped();
 
         $this->fillFromData($data);
 
@@ -362,7 +464,13 @@ final class Skill extends RootModel implements
     #[Override]
     public function delete(): bool
     {
-        $this->assertNotShipped();
+        if ($this->isShipped()) {
+            $this->markRemoved();
+
+            $this->raiseDeleted();
+
+            return true;
+        }
 
         $deleted = (bool) parent::delete();
 
@@ -396,28 +504,53 @@ final class Skill extends RootModel implements
     // ----------[ Predicates ]----------
 
     /**
-     * Whether the skill comes with the journal.
+     * Whether agents have to read it, now or as this version ships it.
      */
-    #[Override]
-    public function isShipped(): bool
+    public function isEssential(): bool
     {
-        return $this->shipped_key !== null;
-    }
+        $required = ShippedText::digestOf(ShippedText::of(true));
 
-    /**
-     * Whether the skill differs from how this version of the journal ships it: its text, folder or being required.
-     */
-    public function differsFromShipped(ShippedSkillData $data): bool
-    {
-        $shipped = self::textOf($data->skill->name, $data->skill->description, $data->skill->body);
-        $folder = SkillFolderName::of(self::SHIPPED_PREFIX.$data->skill->name);
-
-        return $this->trackedText() !== $shipped
-            || $this->folder_name !== $folder
-            || $this->is_required !== $data->skill->isRequired;
+        return $this->is_required || Arr::get($this->offered_digests, self::REQUIRED_PART) === $required;
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function shippedPartValues(): array
+    {
+        return [
+            self::TEXT_PART => self::partOfText($this->name, $this->description, $this->body),
+            self::REQUIRED_PART => ShippedText::of($this->is_required),
+        ];
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function setShippedPart(ShippedPartValueData $given): void
+    {
+        $value = $given->value;
+
+        if ($given->part === self::REQUIRED_PART) {
+            $this->is_required = $value === ShippedText::of(true);
+
+            return;
+        }
+
+        $facts = Yaml::parse(SkillFileSource::frontMatterIn($value));
+
+        $this->name = $facts['name'];
+        $this->description = $facts['description'];
+        $this->body = SkillFileSource::bodyIn($value);
+
+        $this->setFolder();
+
+        $this->trackText();
+    }
 
     /**
      * {@inheritDoc}
@@ -467,16 +600,6 @@ final class Skill extends RootModel implements
     // ----------[ Asserts ]----------
 
     /**
-     * Refuses to change or delete a skill the journal ships, which the next update would bring back as it shipped it.
-     */
-    private function assertNotShipped(): void
-    {
-        if ($this->isShipped()) {
-            throw SkillRefused::shipped($this->name);
-        }
-    }
-
-    /**
      * Refuses a folder another skill has.
      */
     private function assertFolderFree(string $folder): void
@@ -489,6 +612,29 @@ final class Skill extends RootModel implements
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * Saves a change to the parts of a shipped skill as a version of its own, so the text it had stays in the history.
+     */
+    private function keepShippedChange(Actor $actor): void
+    {
+        $this->saveText($actor, isNewRevision: true);
+
+        $this->raise(new SkillShippedPartsChanged($this->id, $this->number));
+    }
+
+    /**
+     * The name, the description and the body as the one text of a part, as a SKILL.md holds them.
+     */
+    private static function partOfText(string $name, string $description, string $body): string
+    {
+        $facts = Yaml::dump([
+            'name' => $name,
+            'description' => $description,
+        ]);
+
+        return "---\n{$facts}---\n\n{$body}";
+    }
 
     /**
      * Notifies the agents that still have to read the skill that it is gone.
@@ -520,54 +666,10 @@ final class Skill extends RootModel implements
     #[Override]
     protected function trackedText(): string
     {
-        return self::textOf($this->name, $this->description, $this->body);
-    }
-
-    /**
-     * The text an agent reads of a skill with these values.
-     */
-    private static function textOf(string $name, string $description, string $body): string
-    {
-        return implode("\n", [$name, $description, $body]);
+        return implode("\n", [$this->name, $this->description, $this->body]);
     }
 
     // ----------[ Scopes ]----------
-
-    /**
-     * Limits the query to the skill the journal ships under the key.
-     *
-     * @param  Builder<self>  $query
-     * @param  string  $key
-     */
-    #[Scope]
-    protected function shippedAs(Builder $query, string $key): void
-    {
-        $query->where('shipped_key', $key);
-    }
-
-    /**
-     * Limits the query to the skills the journal ships under one of the keys.
-     *
-     * @param  Builder<self>  $query
-     * @param  list<string>  $keys
-     */
-    #[Scope]
-    protected function shippedUnder(Builder $query, array $keys): void
-    {
-        $query->whereIn('shipped_key', $keys);
-    }
-
-    /**
-     * Limits the query to the skills the journal ships under none of the keys.
-     *
-     * @param  Builder<self>  $query
-     * @param  list<string>  $keys
-     */
-    #[Scope]
-    protected function shippedOutside(Builder $query, array $keys): void
-    {
-        $query->whereNotNull('shipped_key')->whereNotIn('shipped_key', $keys);
-    }
 
     /**
      * Limits the query to the skills every agent must read.

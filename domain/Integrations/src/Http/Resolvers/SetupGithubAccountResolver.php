@@ -21,10 +21,12 @@ use Domain\Projects\Events\ProjectEvent;
 use Domain\Projects\Models\Project;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The GitHub account and the import the setup is connecting, read from the session.
  */
+#[Scoped]
 final readonly class SetupGithubAccountResolver
 {
     public function __construct(

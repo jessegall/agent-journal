@@ -7,6 +7,7 @@ namespace App\Engine\Drivers\Accounts\Providers;
 use App\Engine\Drivers\Accounts\Exceptions\DriverSettingRefused;
 use App\Engine\Drivers\Contracts\DriverEffort;
 use App\Engine\Drivers\Contracts\DriverModel;
+use App\Engine\Drivers\EffortLevel;
 use App\Engine\Options\Option;
 
 /**
@@ -25,6 +26,13 @@ abstract readonly class ProviderModels
      * @return list<DriverModel>
      */
     abstract public function all(): array;
+
+    /**
+     * The models that have a level a user can change, the default first.
+     *
+     * @return list<DriverModel>
+     */
+    abstract public function leveled(): array;
 
     /**
      * The command that prints the names of the models the driver in an image runs, one on each line; nothing for a
@@ -106,6 +114,44 @@ abstract readonly class ProviderModels
         }
 
         return min($chosen, max($windows));
+    }
+
+    /**
+     * The model that does here what the model of the other provider does there: the strong one, the cheapest, or else
+     * the everyday one.
+     */
+    final public function counterpartOf(self $other, string $model): DriverModel
+    {
+        return match ($other->currentNameOf($model)) {
+            $other->strong()->key() => $this->strong(),
+            $other->cheapest()->key() => $this->cheapest(),
+            default => $this->everyday(),
+        };
+    }
+
+    /**
+     * The provider's effort of the level, or the nearest it has.
+     */
+    final public function nearestEffortOf(string $level): DriverEffort
+    {
+        $efforts = $this->efforts();
+        $wanted = self::rankOf($level);
+
+        usort($efforts, static fn (DriverEffort $a, DriverEffort $b): int => (
+            abs(self::rankOf($a->key()) - $wanted) <=> abs(self::rankOf($b->key()) - $wanted)
+        ));
+
+        return $efforts[0];
+    }
+
+    /**
+     * Where the level stands among all levels, the least first; the usual one for a level nobody has.
+     */
+    private static function rankOf(string $level): int
+    {
+        $known = EffortLevel::tryFrom($level) ?? EffortLevel::Medium;
+
+        return (int) array_search($known, EffortLevel::cases(), true);
     }
 
     /**

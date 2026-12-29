@@ -32,6 +32,25 @@ final class UpdateProfileTest extends EngineTestCase
 
     private const string BRIEF = 'Write the code the task asks for.';
 
+    public function test_another_preferred_driver_takes_the_choice_the_profile_has_for_it(): void
+    {
+        $made = $this->profile();
+        $choice = ['driver' => 'codex', 'model' => 'gpt-6-luna', 'effort' => 'high'];
+
+        $this->dispatch(new UpdateProfileCommand(
+            $made->id,
+            UpdateProfileData::validateAndCreate(['choices' => [$choice]]),
+        ));
+
+        $changed = $this->dispatch(new UpdateProfileCommand(
+            $made->id,
+            UpdateProfileData::validateAndCreate(['driver' => 'codex']),
+        ));
+
+        $this->assertSame(['gpt-6-luna', 'high'], [$changed->model, $changed->effort]);
+        $this->assertSame('sonnet', $changed->choices[0]->model);
+    }
+
     public function test_the_segments_given_change(): void
     {
         $profile = $this->profile();
@@ -173,6 +192,8 @@ final class UpdateProfileTest extends EngineTestCase
     #[WritesRecords('a model the driver no longer offers was stored by an older version; no command stores one now')]
     private function storeRetiredModel(): void
     {
-        DB::table('profiles')->update(['model' => 'retired']);
+        $choice = ['driver' => 'claude', 'model' => 'retired', 'effort' => 'medium'];
+
+        DB::table('profiles')->update(['choices' => json_encode([$choice])]);
     }
 }

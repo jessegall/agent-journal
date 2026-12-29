@@ -46,6 +46,7 @@ final class FolderSourceResolverTest extends EngineTestCase
         $folder = $this->projectIn('/srv/work/atlas')->getFolderStorage();
 
         config(['projects.host_folders' => false]);
+        $this->forgetSharedServices();
 
         $this->expectExceptionObject(ProjectRefused::hostFoldersUnavailable());
 

@@ -11,11 +11,13 @@ use Domain\Automation\Dto\ServiceStanding;
 use Domain\Automation\Enums\ChangePermission;
 use Illuminate\Contracts\Validation\Factory;
 use Illuminate\Validation\ValidationException;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Checks a change of the integrations of an automation, and keeps with each allowance who gave it and what it was given
  * for.
  */
+#[Scoped]
 final readonly class ServiceUseEditor
 {
     /**

@@ -6,7 +6,7 @@ namespace Domain\Chat\Contracts;
 
 use App\Engine\Options\Option;
 use Domain\Chat\Data\NewAgentChoiceData;
-use Domain\Core\Agents\Dto\AgentChoice;
+use App\Engine\Drivers\Dto\AgentChoice;
 
 /**
  * A choice another domain adds to the start of a chat, about what its new agent works by or starts on.

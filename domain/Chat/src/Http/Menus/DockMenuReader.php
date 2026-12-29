@@ -11,10 +11,12 @@ use App\Http\Menus\MenuRequest;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Policies\ChatPolicy;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Reads the docked card a menu is opened on, with its record.
  */
+#[Scoped]
 final readonly class DockMenuReader
 {
     public function __construct(private RecordTypeRegistry $records, private ChatPolicy $policy) {}

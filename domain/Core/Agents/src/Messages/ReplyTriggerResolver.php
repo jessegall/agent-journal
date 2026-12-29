@@ -22,11 +22,13 @@ use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\MessageHeaders;
 use Generator;
 use Illuminate\Support\Collection;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Which messages start an agent's reply, including responses to an answer the agent requested. Someone of another journal
  * starts one as a person or an agent here does, until too many of their messages came in an hour.
  */
+#[Scoped]
 final readonly class ReplyTriggerResolver
 {
     /**

@@ -7,11 +7,13 @@ namespace Domain\Plans\Support;
 use Domain\Plans\Models\Plan;
 use Domain\Tasks\Contracts\TasksApi;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Gives plans the counts of their tasks from the tasks as they are now, read for all the plans at once, so a task
  * finished or deleted while Plans was off counts as it is.
  */
+#[Scoped]
 final readonly class PlanProgressReader
 {
     public function __construct(private TasksApi $tasks) {}

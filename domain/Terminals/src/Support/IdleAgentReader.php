@@ -9,11 +9,13 @@ use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Shell\Contracts\ProcessReader;
 use Domain\Terminals\Models\TerminalChat;
 use Illuminate\Support\Collection;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Reads which agents rest: their turn ended a while ago, and nothing of them or of their child agents runs or waits in
  * the line. Nobody uses then what they started in containers.
  */
+#[Scoped]
 final readonly class IdleAgentReader
 {
     /**

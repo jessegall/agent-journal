@@ -32,7 +32,7 @@ final class RequestUninstallControllerTest extends EngineTestCase
             'password' => 'wrong',
         ])->assertSessionHasErrors('password');
 
-        $this->assertFileDoesNotExist("{$folder}/uninstall");
+        $this->assertFileDoesNotExist("{$folder}/requests/uninstall");
 
         $this->post(route('settings.uninstall'), [
             'name' => config('app.name'),
@@ -40,7 +40,7 @@ final class RequestUninstallControllerTest extends EngineTestCase
             'password' => 'secret-words',
         ])->assertRedirect();
 
-        $this->assertSame("no\n", file_get_contents("{$folder}/uninstall"));
+        $this->assertSame("no\n", file_get_contents("{$folder}/requests/uninstall"));
 
         $this->get('/settings')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('danger.actions.2.line', __('core.pages.settings.danger.uninstall.uninstalling'))

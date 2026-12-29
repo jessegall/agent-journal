@@ -6,8 +6,9 @@ namespace App\Engine\RequestLog\Queries;
 
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\PostgresConnection;
-use Illuminate\Database\QueryException;
 use Illuminate\Support\Str;
+use PDO;
+use PDOException;
 
 /**
  * Estimates a statement's work on PostgreSQL without running it or retaining its bindings.
@@ -15,6 +16,8 @@ use Illuminate\Support\Str;
 final readonly class SlowQueryPlan
 {
     private const int LEAST_COST = 100;
+
+    private const string PLAN_QUERY = 'explain (generic_plan true) ';
 
     /**
      * Whether PostgreSQL can plan the single statement in a separate request.
@@ -34,17 +37,28 @@ final readonly class SlowQueryPlan
             return false;
         }
 
-        $sql = self::numberedParameters($statement);
-
         try {
-            $row = $database->selectOne("EXPLAIN (GENERIC_PLAN TRUE) {$sql}");
-        } catch (QueryException) {
+            $plan = self::planOf($database, self::numberedParameters($statement));
+        } catch (PDOException) {
             return false;
         }
 
-        $plan = (string) array_first((array) $row);
-
         return (float) Str::match('/cost=[\d.]+?\.\.([\d.]+)/', $plan) >= self::LEAST_COST;
+    }
+
+    /**
+     * The first line of the plan. It goes to PostgreSQL as text: a prepared statement asks a value for each parameter.
+     */
+    private static function planOf(PostgresConnection $database, string $sql): string
+    {
+        $options = [PDO::ATTR_EMULATE_PREPARES => true];
+
+        $query = self::PLAN_QUERY.$sql;
+        $explained = $database->getPdo()->prepare($query, $options);
+
+        $explained->execute();
+
+        return (string) $explained->fetchColumn();
     }
 
     /**

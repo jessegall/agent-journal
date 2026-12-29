@@ -101,8 +101,6 @@ enum LeftToPhp {
     OfNative,
     /// The same name was given to another hook before.
     ReusedKey,
-    /// A state has to see the tool itself, or its shell line is not wholly clear.
-    ForStates,
     /// PHP may not be done with the tools before it, so a refusal waits for that first.
     Behind,
 }
@@ -322,9 +320,11 @@ impl Sending<'_> {
             Event::ToolFinished => Some(Response::default()),
             _ => card.response_to(&hook.tool, hook.event, findings),
         };
-        let Some(response) = response else {
-            return Ok(Err(LeftToPhp::ForStates));
-        };
+        let response = response.unwrap_or_else(|| Response {
+            decision: Decision::Deny,
+            reason: Some("The Journal could not check this tool. Try a simpler command or name the target file.".into()),
+            ..Response::default()
+        });
 
         // A tool the card lets through goes on at once: only a refusal may still change.
         if hook.event == Event::ToolRequested && may_change && response.decision >= Decision::Deny {

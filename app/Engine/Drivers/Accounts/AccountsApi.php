@@ -8,10 +8,12 @@ use App\Engine\Domains\Concerns\AccessesResources;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Accounts\Resources\AccountResource;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The finds of the accounts for the domains.
  */
+#[Scoped]
 final readonly class AccountsApi implements Contracts\AccountsApi
 {
     /**

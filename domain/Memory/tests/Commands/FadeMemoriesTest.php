@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Memory\Tests\Commands;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\QueryLimit;
+use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
 use Domain\Memory\Commands\FadeMemories\FadeMemoriesCommand;
 use Domain\Memory\Commands\UpdateMemory\UpdateMemoryCommand;
@@ -12,13 +14,17 @@ use Domain\Memory\Data\CreateMemoryData;
 use Domain\Memory\Data\UpdateMemoryData;
 use Domain\Memory\Enums\MemoryStatus;
 use Domain\Memory\Events\MemoriesFaded;
+use Domain\Memory\Models\Memory;
 use Domain\Memory\Resources\MemoryResource;
+use Domain\Memory\Tests\Support\FillsMemories;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(FadeMemoriesCommand::class)]
 final class FadeMemoriesTest extends EngineTestCase
 {
+    use FillsMemories;
+
     public function test_each_memory_loses_a_weight_and_one_at_zero_fades(): void
     {
         $actor = $this->actor();
@@ -76,6 +82,20 @@ final class FadeMemoriesTest extends EngineTestCase
             'id' => $different->id,
             'weight' => 4,
         ]);
+    }
+
+    public function test_an_actor_with_more_memories_than_one_query_gives_has_each_of_them_faded_once(): void
+    {
+        $actor = $this->actor();
+
+        $this->dispatch(new UpdateSettingCommand(QueryLimit::SWITCH, true));
+        $this->fillWithMemories($actor, QueryLimit::MOST_RECORDS + 1);
+
+        $weightBefore = (int) Memory::query()->sum('weight');
+
+        $this->dispatch(new FadeMemoriesCommand($actor->actorId()));
+
+        $this->assertSame($weightBefore - QueryLimit::MOST_RECORDS - 1, (int) Memory::query()->sum('weight'));
     }
 
     private function memory(Actor $actor, int $weight): MemoryResource

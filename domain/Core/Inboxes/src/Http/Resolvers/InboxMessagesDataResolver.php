@@ -42,7 +42,7 @@ final readonly class InboxMessagesDataResolver implements PageResolver
     {
         $inbox = $this->request->record();
         $messages = $inbox->newestMessages()->simplePaginate(self::PAGE_LIMIT, pageName: self::PAGE_NAME);
-        $authorNames = $this->names->namesOfOwners($messages->getCollection());
+        $authorNames = $this->names->namesOfOwnersOrGone($messages->getCollection());
         $lines = $messages->through(self::lineOf(?, $authorNames));
 
         return ScrollListData::ofPage(__('inboxes.inbox_messages.title'), $lines);

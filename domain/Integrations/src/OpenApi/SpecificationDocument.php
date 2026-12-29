@@ -10,10 +10,12 @@ use Domain\Integrations\Exceptions\SpecificationRefused;
 use JsonException;
 use Symfony\Component\Yaml\Exception\ParseException;
 use Symfony\Component\Yaml\Yaml;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The text of an OpenAPI spec as values, which opens the references inside it.
  */
+#[Scoped]
 final readonly class SpecificationDocument
 {
     /**

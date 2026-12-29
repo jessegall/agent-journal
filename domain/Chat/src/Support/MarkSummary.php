@@ -13,11 +13,13 @@ use Domain\Chat\Data\ChatMarkDetailData;
 use Domain\Chat\Enums\MarkDetailType;
 use Domain\Chat\Enums\MarkStep;
 use Domain\Chat\Resources\ChatMarkResource;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The one safe summary of a mark, which its line, its details and its Copy all show: a known tool's words, a filtered
  * title, and only the details that are safe to show.
  */
+#[Scoped]
 final readonly class MarkSummary
 {
     public function __construct(

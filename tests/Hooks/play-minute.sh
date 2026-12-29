@@ -13,11 +13,14 @@ JOURNAL_TEXTS=${JOURNAL_TEXTS:-$HERE/../../resources/terminal/texts.tsv}
 . "$HERE/../../resources/terminal/lib/texts.sh"
 
 main() {
-    local copy=$2 reports=$5 name=$6 earlier=${7:-} before=
+    local copy=$2 reports=$5 name=$6 earlier=${7:-} before= recording
+    recording=$(basename "$4" .json)
     sh "$HERE/start-journal.sh" "$1" "$copy" "$3"
-    # An earlier version plays with the player of this one.
+    # An earlier version plays with the player of this one; start-journal.sh gave it what counts.
     cp "$HERE"/Minute*.php "$HERE/play-minute.php" "$HERE/prepare-starts.php" "$copy/tests/Hooks/"
     cp "$4" "$copy/storage/minute.json"
+    cp "$HERE/judge-replay.php" "$copy/tests/Hooks/"
+    cp "$HERE/replay-base.json" "$copy/storage/replay-base.json"
     [ -z "$earlier" ] || { cp "$reports/$earlier.json" "$copy/storage/before.json" && before=storage/before.json; }
     in_app composer dump-autoload --quiet --no-scripts
     # With STARTS=yes the journal starts the agents in containers itself, and what they did plays in there.
@@ -27,13 +30,29 @@ main() {
     echo "== playing the minute"
     if ! play_and_count "$copy"; then
         check_recorded_memory "$copy" "$reports/$name-memory.json" || :
+        echo FAILED
         return 1
     fi
     # shellcheck disable=SC2086 # no earlier report is no argument
-    run_player "$copy" report storage/played.json storage/counts.ini storage/kept.json $before |
+    run_player "$copy" report storage/played.json storage/readings storage/kept.json "$recording" $before |
         tee "$reports/$name.txt"
     cp "$copy/storage/kept.json" "$reports/$name.json"
-    check_recorded_memory "$copy" "$reports/$name-memory.json"
+    mkdir -p "$HERE/../../storage/logs"
+    cp "$copy/storage/kept.json" "$HERE/../../storage/logs/replay-last.json"
+    judge_play "$copy" "$reports/$name" "$recording" "$before"
+}
+
+# Ends the report with what asks more than the release before, and PASSED or FAILED: judge_play <copy> <report> <recording>
+# [<report before>]
+judge_play() {
+    local copy=$1 report=$2 recording=$3 before=$4 memory= status=0
+    check_recorded_memory "$copy" "$report-memory.json" || memory='--failed=a service went over its memory, or was not measured'
+    # shellcheck disable=SC2086 # no earlier report is no argument
+    run_judge "$copy" judge storage/replay-base.json "$recording" storage/kept.json $before \
+        ${memory:+"$memory"} > "$copy/storage/verdict.txt" || status=$?
+    cat "$copy/storage/verdict.txt"
+    cat "$copy/storage/verdict.txt" >> "$report.txt"
+    return "$status"
 }
 
 # Writes the memory evidence and fails the trial if a service exceeds its limit or could not be sampled.
@@ -59,9 +78,12 @@ read_trial_memory() {
 
 # Plays, and counts meanwhile and afterwards what the journal did for it.
 play_and_count() {
-    local transactions watch before lister
-    transactions=$(ask_database 'select sum(xact_commit) from pg_stat_database')
-    before=$(read_processor_use)
+    local watch lister
+    mkdir -p "$1/storage/readings"
+    # The database names its queries only once it is told to, and starts with none.
+    ask_database 'create extension if not exists pg_stat_statements' > /dev/null
+    ask_database 'select pg_stat_statements_reset()' > /dev/null
+    sh "$HERE/read-work.sh" "$NAME" "$1/storage/readings/before"
     watch_locks "$1/storage/locks" &
     watch=$!
     [ "${COPIES:-no}" != yes ] || write_copies "$1" &
@@ -75,33 +97,34 @@ play_and_count() {
     fi
     kill "$watch" 2> /dev/null || :
     rm -rf "$1-copies"
-    while [ "$(ask_database 'select count(*) from hook_events where attempts < 3')" != 0 ]; do sleep 1; done
+    while [ "$(ask_database 'select count(*) from hook_events where attempts < 3 /* of the play */')" != 0 ]; do sleep 1; done
+    # A connection of the database that does nothing reports after ten seconds what it did.
+    sleep 11
+    sh "$HERE/read-work.sh" "$NAME" "$1/storage/readings/after"
     {
-        echo "transactions=$(($(ask_database 'select sum(xact_commit) from pg_stat_database') - transactions))"
         echo "most connections waiting for a lock=$(sort -n "$1/storage/locks" | tail -1)"
         echo "commands done again=$(count_lines postgres 'could not serialize')"
         echo "workers killed=$(count_lines app 'unexpected termination')"
         echo "tool hooks PHP answered=$(count_lines hooks 'PHP answers')"
         kill "$lister" 2> /dev/null || :
         [ "${STARTS:-no}" != yes ] || count_containers "$1/storage/containers"
-        { echo "$before"; read_processor_use; } | jq -Rrs '
-            split("\n") | map(select(. != "") | split(" ") | {name: .[0], used: (.[1] | tonumber)}) | group_by(.name)[]
-            | "seconds of processor, \(.[0].name)=\(((.[1].used - .[0].used) / 1000000) | round)"'
-    } > "$1/storage/counts.ini"
+    } > "$1/storage/readings/counts.ini"
 }
 
-# Each container the journal makes for its agents, by its image, for as long as the trial lasts.
+# Each container, volume, network and program the journal makes for its agents, for as long as the trial lasts.
 list_containers() {
     [ "${STARTS:-no}" = yes ] || return 0
-    exec docker exec "$NAME-agent-docker-1" docker events --filter type=container --filter event=create \
-        --format '{{.Actor.Attributes.image}}'
+    exec docker exec "$NAME-agent-docker-1" docker events --filter event=create --filter event=exec_create \
+        --filter event=pull --format '{{.Type}} {{.Action}} {{.Actor.Attributes.image}}'
 }
 
-# What was made for the agents, and what they wrote on the disk of their Docker: count_containers <file with the images>
+# What was made for the agents, by its image: count_containers <file of list_containers>. The command of a program is left
+# out but for its name.
 count_containers() {
-    sed 's/:.*//; s/^sha256$/an agent/' "$1" | sort | uniq -c | sed 's/^ *\([0-9]*\) \(.*\)/containers made, \2=\1/'
-    echo "megabytes the agents wrote=$(docker exec "$NAME-agent-docker-1" cat /sys/fs/cgroup/io.stat |
-        tr ' ' '\n' | sed -n 's/^wbytes=//p' | jq -s 'add / 1048576 | round')"
+    sed -e 's/ exec_create: \([^ ]*\).* \([^ ]*\)$/ program \1 in \2/' -e 's/^container create /containers made, /' \
+        -e 's/^container program /programs started in containers, /' -e 's/^\([a-z]*\) create.*/\1s made/' \
+        -e 's/sha256:[0-9a-f]*/an agent/' -e 's/:[^ ]*$//' "$1" |
+        sort | uniq -c | sed 's/^ *\([0-9]*\) \(.*\)/\2=\1/'
 }
 
 # Writes a copy of the project for each agent, some seconds before it begins, as its start waits for it.
@@ -117,19 +140,19 @@ write_copies() {
     wait
 }
 
-# The microseconds of processor each container used so far, one to a line.
-read_processor_use() {
-    local name
-    for name in app background postgres queue redis reverb web; do
-        echo "$name $(docker exec "$NAME-$name-1" sed -n 's/^usage_usec //p' /sys/fs/cgroup/cpu.stat)"
+watch_locks() {
+    while :; do
+        ask_database "select count(*) from pg_stat_activity where wait_event_type = 'Lock' /* of the play */" >> "$1"
+        sleep 1
     done
 }
 
-watch_locks() {
-    while :; do
-        ask_database "select count(*) from pg_stat_activity where wait_event_type = 'Lock'" >> "$1"
-        sleep 1
-    done
+# Holds the play against the release before, in a container of its own.
+run_judge() {
+    local copy=$1
+    shift
+    HOOKS_SOURCE=$copy docker compose --env-file "$copy/.env" --file "$HERE/compose.yaml" --profile playback \
+        run --rm --no-deps -T player php -d display_errors=stderr tests/Hooks/judge-replay.php "$@"
 }
 
 # Runs the player outside the app's cgroup so the web server's memory sample holds only the app.

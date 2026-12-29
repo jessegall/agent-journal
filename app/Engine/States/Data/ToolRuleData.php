@@ -13,6 +13,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\States\Enums\ToolRuleType;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\WithCast;
 
 /**
@@ -47,6 +48,7 @@ final class ToolRuleData extends JournalData
      * @param  Option<string>  $key  the name by which the state knows a text again once the agent has it
      * @param  Option<FolderReachData>  $reach  where the agent may go, for a rule that keeps it in its folder
      * @param  Option<LineRefusalsData>  $lineRefusals  why a shell line is refused, for a rule about one
+     * @param  list<RefusedCommandData>  $refusedCommands
      */
     public function __construct(
         public readonly ToolRuleType $type,
@@ -57,6 +59,8 @@ final class ToolRuleData extends JournalData
         public readonly Option $reach = new None(),
         #[WithCast(OptionCast::class, LineRefusalsData::class)]
         public readonly Option $lineRefusals = new None(),
+        #[DataCollectionOf(RefusedCommandData::class)]
+        public readonly array $refusedCommands = [],
     ) {}
 
     // ----------[ Constructors ]----------
@@ -130,6 +134,17 @@ final class ToolRuleData extends JournalData
     }
 
     /**
+     * Refuses written commands in a shell line or process request. Scripts, aliases and implicit operands are unseen.
+     *
+     * @param  list<RefusedCommandData>  $commands
+     * @return self
+     */
+    public static function refusedCommands(array $commands): self
+    {
+        return new self(ToolRuleType::RefusedCommands, ToolConditionData::everyTool(), refusedCommands: $commands);
+    }
+
+    /**
      * The rule for a line of the shell, under the condition.
      */
     private static function ofLine(ToolConditionData $condition, LineRefusalsData $refusals): self
@@ -173,11 +188,13 @@ final class ToolRuleData extends JournalData
     }
 
     /**
-     * The rule that leaves the tools to the states, which need the call itself to decide.
+     * The rule that keeps writes in the reported working folder while the run's folder is being made ready.
      */
-    public static function leaveToStates(ToolConditionData $condition): self
+    public static function folderPending(string $reason): self
     {
-        return new self(ToolRuleType::LeaveToStates, $condition);
+        $reaching = ToolConditionData::ofTypes(ToolType::Shell, ToolType::Write);
+
+        return new self(ToolRuleType::FolderPending, $reaching, new Some($reason));
     }
 
     // ----------[ Predicates ]----------

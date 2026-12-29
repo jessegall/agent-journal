@@ -14,11 +14,13 @@ use App\Engine\Options\Some;
 use App\Engine\Settings\Models\SettingValue;
 use App\Engine\Settings\StoredSettingValues;
 use Illuminate\Container\Attributes\Config;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Divides the memory of the machine: what Docker may use, what the journal's own services need, what stays free, and
  * what is left for agents and their commands.
  */
+#[Scoped]
 final readonly class MachineShares
 {
     /**

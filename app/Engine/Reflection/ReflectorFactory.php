@@ -8,10 +8,12 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Closure;
 use Override;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The ReflectorFactory over the process's one catalogue, the same Reflectors Reflector::of() answers.
  */
+#[Scoped]
 final readonly class ReflectorFactory implements Contracts\ReflectorFactory
 {
     /**

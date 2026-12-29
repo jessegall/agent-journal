@@ -17,11 +17,13 @@ use Domain\Plugins\Dto\PluginManifest;
 use Domain\Plugins\Enums\CheckTrigger;
 use Domain\Plugins\Jobs\RunPluginCheck;
 use Domain\Plugins\Models\PluginCheckRun;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Brings each check run into the line of processes. A run of a linked folder joins it once a machine sent its files, so
  * that it holds no turn while no machine is connected.
  */
+#[Scoped]
 final readonly class CheckLine
 {
     public function __construct(

@@ -13,10 +13,12 @@ use App\Engine\States\Enums\HookType;
 use App\Engine\States\Models\ActorFrame;
 use Illuminate\Database\Eloquent\Builder;
 use Override;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Reads the frames of an actor's stack whose states a running domain registers, and builds their states.
  */
+#[Scoped]
 final readonly class KnownFrameReader implements Contracts\KnownFrameReader
 {
     public function __construct(

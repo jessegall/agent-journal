@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Pages\Settings;
 
 use App\Engine\Domains\Contracts\Domain;
+use App\Engine\Domains\Contracts\Journal;
+use App\Engine\Domains\Contracts\SwitchOffNotice;
 use App\Engine\Domains\DomainFolder;
 use App\Engine\Domains\DomainRegistry;
 use App\Engine\Domains\PackageCommitReader;
@@ -29,6 +31,7 @@ final readonly class DomainSwitchDataResolver implements PageResolver
         private DomainRequest $request,
         private DomainRegistry $domains,
         private PackageCommitReader $commits,
+        private Journal $journal,
     ) {}
 
     /**
@@ -60,11 +63,38 @@ final readonly class DomainSwitchDataResolver implements PageResolver
             'isCore' => DomainFolder::isCore($domain),
             'isOn' => $isOn,
             'line' => $this->lineOf($domain, $isOn),
+            'stoppingLines' => $this->stoppingLinesOf($domain, $isOn),
             'confirmTitle' => __('core.pages.settings.domain_switch.confirm_title', ['label' => $domain->title()]),
             'confirmLabel' => __('core.pages.settings.domain_switch.confirm_label'),
             'cancelLabel' => __('core.frontend.words.cancel'),
             'action' => PageActionData::post($domain->title(), $href),
         ]);
+    }
+
+    /**
+     * What stops for good when the domain and the running domains that go off with it are switched off; none for one
+     * that is off or always on.
+     *
+     * @param  Domain  $domain
+     * @param  bool  $isOn
+     * @return list<string>
+     */
+    private function stoppingLinesOf(Domain $domain, bool $isOn): array
+    {
+        if (! $isOn || DomainFolder::isCore($domain)) {
+            return [];
+        }
+
+        $dependants = array_filter($this->domains->dependantsOf($domain), $this->runs(...));
+        $affected = array_map(get_class(...), [$domain, ...array_values($dependants)]);
+        $notices = $this->journal->extensions()->implementing(SwitchOffNotice::class)->ownedBy($affected)->make();
+        $lines = [];
+
+        foreach ($notices as $notice) {
+            $lines = [...$lines, ...$notice->lines()];
+        }
+
+        return $lines;
     }
 
     /**

@@ -9,10 +9,12 @@ use Domain\Projects\Events\UnusedVolumesDeleted;
 use Domain\Projects\Jobs\RemoveUnusedVolume;
 use Domain\Projects\Models\UnusedVolume;
 use Generator;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Deletes unused volumes: each is forgotten at once, and removed from Docker after that.
  */
+#[Scoped]
 final readonly class UnusedVolumeDeleter
 {
     /**

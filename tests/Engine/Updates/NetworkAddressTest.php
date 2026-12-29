@@ -71,8 +71,8 @@ final class NetworkAddressTest extends EngineTestCase
      */
     private function report(string $text): void
     {
-        File::ensureDirectoryExists($this->folder.'/network');
-        File::put($this->folder.'/network/address', $text.PHP_EOL);
+        File::ensureDirectoryExists($this->folder.'/reports/network');
+        File::put($this->folder.'/reports/network/address', $text.PHP_EOL);
     }
 
     private function declaration(): SettingDeclaration

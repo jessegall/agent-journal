@@ -7,10 +7,12 @@ namespace Domain\Plans\Support;
 use Domain\Plans\Enums\PlanStatus;
 use Domain\Tasks\Contracts\TasksApi;
 use Domain\Tasks\Enums\TaskStart;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Decides whether the journal starts a task by itself as it enters or leaves a plan.
  */
+#[Scoped]
 final readonly class PlanTaskStartChooser
 {
     public function __construct(private TasksApi $tasks) {}

@@ -30,6 +30,7 @@ use Tests\Engine\Fixtures\LabelBoxCommand;
 use Tests\Engine\Fixtures\LabelBoxData;
 use Tests\Engine\Fixtures\LabelOwnBoxCommand;
 use Tests\Engine\Fixtures\NestCommand;
+use Tests\Engine\Fixtures\SealBoxLabelCommand;
 use Tests\Engine\Fixtures\StockBoxCommand;
 use Tests\Engine\Fixtures\StockBoxesTogetherCommand;
 use Tests\Engine\Fixtures\StockBoxesTogetherHandler;
@@ -138,6 +139,31 @@ final class CommandBusTest extends TestDomainTestCase
         $this->assertSame([], preg_grep('/advisory|for (no key )?update|for share/i', $queries));
     }
 
+    public function test_a_command_the_database_ends_in_a_deadlock_is_done_again(): void
+    {
+        Sleep::fake();
+
+        $tries = 0;
+
+        $this->outsideTestTransaction(function () use (&$tries): void {
+            $box = $this->dispatch(new StockBoxCommand('Fiction'));
+
+            Box::updating(static function () use (&$tries): void {
+                $tries++;
+
+                if ($tries === 1) {
+                    DB::statement('do $$ begin raise exception using errcode = \'40P01\'; end $$');
+                }
+            });
+
+            $this->dispatch(new LabelBoxCommand($box->id, LabelBoxData::from(['label' => 'History'])));
+
+            $this->assertSame('History', Box::query()->findOrFail($box->id)->label);
+        });
+
+        $this->assertSame(2, $tries);
+    }
+
     public function test_a_command_held_against_all_it_read_is_done_again_when_another_adds_a_row_beside_it(): void
     {
         $tries = $this->triesBesideAnother(
@@ -154,6 +180,28 @@ final class CommandBusTest extends TestDomainTestCase
         );
 
         $this->assertSame(1, $tries);
+    }
+
+    public function test_a_command_that_is_done_again_seals_its_key_once_and_keeps_it(): void
+    {
+        $secrets = $this->fakeSecrets();
+
+        $tries = $this->triesBesideAnother(
+            static fn (string $boxId): Command => new SealBoxLabelCommand($boxId),
+        );
+
+        $this->assertSame(2, $tries);
+        $this->assertSame(1, $secrets->count());
+    }
+
+    public function test_a_refused_command_leaves_no_sealed_key(): void
+    {
+        $secrets = $this->fakeSecrets();
+        $box = $this->dispatch(new StockBoxCommand('Fiction'));
+
+        $this->assertThrows(fn () => $this->dispatch(new SealBoxLabelCommand($box->id, true)), RuntimeException::class);
+
+        $this->assertSame(0, $secrets->count());
     }
 
     public function test_a_failing_handler_rolls_back_and_sends_nothing(): void

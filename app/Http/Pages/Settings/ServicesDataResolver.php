@@ -132,7 +132,7 @@ final readonly class ServicesDataResolver implements PageResolver
             array_values($shown),
         ));
 
-        $names = $this->names->namesOf(array_values(array_unique($ownerIds)));
+        $names = $this->names->namesOrGone(array_values(array_unique($ownerIds)));
 
         return new Some(array_values(array_map(self::agentItemOf(?, $names), $shown)));
     }
@@ -201,7 +201,7 @@ final readonly class ServicesDataResolver implements PageResolver
      */
     private static function ownerOf(ContainerSummary $container, array $names): Option
     {
-        return $container->actorId()->map(static fn (string $actorId): string => $names[$actorId] ?? $actorId);
+        return $container->actorId()->map(static fn (string $actorId): string => $names[$actorId]);
     }
 
     /**

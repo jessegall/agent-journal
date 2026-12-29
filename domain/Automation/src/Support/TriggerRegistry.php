@@ -19,10 +19,12 @@ use Domain\Automation\Data\TriggerData;
 use Domain\Automation\Exceptions\RegistrationConflict;
 use Domain\Core\Inboxes\Models\Inbox;
 use Illuminate\Validation\ValidationException;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The event triggers supplied by enabled domains.
  */
+#[Scoped]
 final readonly class TriggerRegistry
 {
     public function __construct(private Journal $journal, private PlaceAccessRegistry $places) {}

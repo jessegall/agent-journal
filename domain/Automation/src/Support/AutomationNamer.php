@@ -6,10 +6,12 @@ namespace Domain\Automation\Support;
 
 use Domain\Automation\Contracts\Action;
 use Illuminate\Support\Str;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Names an automation from what it does, for one nobody gave a name.
  */
+#[Scoped]
 final readonly class AutomationNamer
 {
     /**

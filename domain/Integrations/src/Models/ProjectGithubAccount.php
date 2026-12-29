@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Domain\Integrations\Models;
 
 use App\Engine\Domains\RootModel;
+use App\Engine\Git\RepositoryAddress;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Some;
-use Domain\Integrations\Dto\RepositoryAddress;
 use Domain\Integrations\Events\ProjectGithubAccountChosen;
 use Domain\Integrations\Models\Concerns\Api\ProjectGithubAccountRelationApi;
 use Domain\Integrations\Resources\ProjectGithubAccountResource;
@@ -34,7 +34,7 @@ use Override;
  *
  * @method static \App\Engine\Domains\ModelQuery<static> forAccounts(list<string> $accountIds)
  * @method static \App\Engine\Domains\ModelQuery<static> forProject(string $projectId)
- * @method static \App\Engine\Domains\ModelQuery<static> forRepository(\Domain\Integrations\Dto\RepositoryAddress $address)
+ * @method static \App\Engine\Domains\ModelQuery<static> forRepository(\App\Engine\Git\RepositoryAddress $address)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()

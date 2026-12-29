@@ -8,6 +8,7 @@ use App\Drivers\Codex\CodexAccountProvider;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Drivers\Accounts\Models\Account;
+use App\Engine\Drivers\Dto\AgentChoice;
 use App\Engine\Options\Some;
 use App\Mcp\JournalServer;
 use Domain\Chat\Commands\StartChat\StartChatCommand;
@@ -87,9 +88,7 @@ final class StartChatTest extends EngineTestCase
     {
         return $this->domain(AgentsApi::class)->start(
             new OnServer(),
-            new CodexAccountProvider(),
-            'gpt-6-luna',
-            'high',
+            new AgentChoice(new CodexAccountProvider(), 'gpt-6-luna', 'high'),
             'Talk',
             new Some($this->codexAccount('Work')),
         )->conversation();

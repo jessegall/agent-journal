@@ -4,20 +4,27 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Commands;
 
+use App\Engine\Domains\QueryLimit;
+use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use Domain\Core\Agents\Jobs\StartWithNotice;
+use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\ReturnTasks\ReturnTasksCommand;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Data\UpdateTaskData;
+use Domain\Tasks\Enums\TaskHolding;
 use Domain\Tasks\Enums\TaskNews;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Jobs\NotifyTaskChange;
 use Domain\Tasks\Models\Task;
 use Illuminate\Support\Facades\Bus;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Str;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(ReturnTasksCommand::class)]
@@ -76,6 +83,44 @@ final class ReturnTasksTest extends EngineTestCase
         $this->dispatch(new ReturnTasksCommand($child->actorId(), '01JABCDEFGHJKMNPQRSTVWXYZ0'));
 
         $this->assertTrue(Task::query()->findOrFail($taskId)->isHeldBy($child));
+    }
+
+    public function test_a_child_with_more_tasks_than_one_query_gives_hands_over_each_of_them(): void
+    {
+        Queue::fake([StartWithNotice::class]);
+
+        $this->actor();
+
+        [$parent, $child] = $this->assignedFamily();
+
+        $this->dispatch(new UpdateSettingCommand(QueryLimit::SWITCH, true));
+        $this->fillWithTasks($child, QueryLimit::MOST_RECORDS + 1);
+
+        $this->dispatch(new ReturnTasksCommand($child->actorId, $parent->actorId));
+
+        $this->assertSame(0, Task::query()->heldBy($child->actorId)->count());
+        $this->assertSame(QueryLimit::MOST_RECORDS + 1, Task::query()->heldBy($parent->actorId)->count());
+    }
+
+    /**
+     * Gives the agent so many open tasks of its own.
+     */
+    #[WritesRecords('more tasks than a command makes in the time of a test')]
+    private function fillWithTasks(AgentResource $holder, int $count): void
+    {
+        $tasks = array_map(static fn (int $number): array => [
+            'id' => strtolower((string) Str::ulid()),
+            'actor_id' => $holder->actorId,
+            'number' => 1000 + $number,
+            'title' => "Fix socket {$number}",
+            'status' => TaskStatus::Open->value,
+            'holder_actor_id' => $holder->actorId,
+            'holding' => TaskHolding::Held->value,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ], range(1, $count));
+
+        DB::table('tasks')->insert($tasks);
     }
 
     /**

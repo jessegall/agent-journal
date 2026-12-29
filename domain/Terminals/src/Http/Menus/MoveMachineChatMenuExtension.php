@@ -12,8 +12,10 @@ use App\Http\Menus\Data\MenuGroupData;
 use App\Http\Menus\Data\MenuItemData;
 use App\Http\Menus\MenuRequest;
 use Domain\Chat\Http\Menus\ChatMenu;
+use Domain\Machines\Contracts\MachineContract;
+use Domain\Machines\Contracts\MachinesApi;
+use Domain\Machines\MachineFilters;
 use Domain\Terminals\Commands\MoveMachineAgent\MoveMachineAgentCommand;
-use Domain\Terminals\Models\Machine;
 use Domain\Terminals\Models\MachineAgent;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Policies\MachineAgentPolicy;
@@ -25,9 +27,11 @@ use Override;
 #[ExtendsMenu(ChatMenu::KEY)]
 final readonly class MoveMachineChatMenuExtension implements MenuExtension
 {
-    public function __construct(private MachineAgentPolicy $policy) {}
+    public function __construct(private MachineAgentPolicy $policy, private MachinesApi $machines) {}
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function addTo(MenuData $menu, MenuRequest $request): MenuData
     {
@@ -59,11 +63,12 @@ final readonly class MoveMachineChatMenuExtension implements MenuExtension
     private function destinations(MachineAgent $source, string $ownerId): array
     {
         $driver = $source->startData()->driver;
-        $old = Machine::query()->whereKey($source->machine_id)->firstOrFail();
-        $useSavedSnapshot = ! $old->isOnline();
+        $useSavedSnapshot = ! $this->machines->findOrFailById($source->machine_id)->isOnline;
 
-        $machines = Machine::query()->takingWork()->forActorId($ownerId)->whereKeyNot($source->machine_id)
-            ->orderBy('name')->limit(20)->get();
+        $filters = MachineFilters::forUser($ownerId)->takingWork()->except($source->machine_id)->limit(20)
+            ->withRoom();
+
+        $machines = $this->machines->findMany($filters);
 
         $items = [];
 
@@ -79,7 +84,7 @@ final readonly class MoveMachineChatMenuExtension implements MenuExtension
     /**
      * The choice asks before leaving an offline machine's unfinished turn.
      */
-    private static function choice(MachineAgent $source, Machine $machine, bool $useSavedSnapshot): MenuItemData
+    private static function choice(MachineAgent $source, MachineContract $machine, bool $useSavedSnapshot): MenuItemData
     {
         $name = $machine->name->get();
 

@@ -20,20 +20,26 @@ use Domain\Chat\ChatDomain;
 use Domain\Comments\CommentsDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Inboxes\InboxesDomain;
+use Domain\Skills\Commands\BringBackSkill\BringBackSkillCommand;
 use Domain\Skills\Commands\CreateSkill\CreateSkillCommand;
 use Domain\Skills\Commands\DeleteSkill\DeleteSkillCommand;
 use Domain\Skills\Commands\DraftSkill\DraftSkillCommand;
+use Domain\Skills\Commands\KeepSkillText\KeepSkillTextCommand;
 use Domain\Skills\Commands\PublishSkill\PublishSkillCommand;
 use Domain\Skills\Commands\ReadSkills\ReadSkillsCommand;
 use Domain\Skills\Commands\RecordSkillReading\RecordSkillReadingCommand;
 use Domain\Skills\Commands\RemoveShippedSkill\RemoveShippedSkillCommand;
+use Domain\Skills\Commands\ResetSkill\ResetSkillCommand;
 use Domain\Skills\Commands\RestoreSkill\RestoreSkillCommand;
+use Domain\Skills\Commands\TakeBackSkillReset\TakeBackSkillResetCommand;
 use Domain\Skills\Commands\UpdateSkill\UpdateSkillCommand;
 use Domain\Skills\Commands\WriteShippedSkill\WriteShippedSkillCommand;
 use Domain\Skills\Events\SkillCreated;
 use Domain\Skills\Events\SkillDeleted;
 use Domain\Skills\Events\SkillPublished;
 use Domain\Skills\Events\SkillRestored;
+use Domain\Skills\Events\SkillShippedPartsChanged;
+use Domain\Skills\Events\SkillTextKept;
 use Domain\Skills\Events\SkillTextWritten;
 use Domain\Skills\Events\SkillUpdated;
 use Domain\Skills\Http\Pages\SkillCommentsPage;
@@ -72,6 +78,8 @@ use Override;
     SkillTextWritten::class,
     SkillRestored::class,
     SkillDeleted::class,
+    SkillTextKept::class,
+    SkillShippedPartsChanged::class,
 )]
 #[Registers(
     models: ['skill' => Skill::class],
@@ -86,6 +94,10 @@ use Override;
         RecordSkillReadingCommand::class,
         UpdateSkillCommand::class,
         DeleteSkillCommand::class,
+        ResetSkillCommand::class,
+        KeepSkillTextCommand::class,
+        TakeBackSkillResetCommand::class,
+        BringBackSkillCommand::class,
     ],
     tools: [
         IndexSkillsTool::class,

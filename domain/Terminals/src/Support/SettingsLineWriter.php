@@ -12,6 +12,7 @@ use App\Engine\Options\Some;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Core\Agents\Contracts\ContextSizeReader;
 use Domain\Core\Agents\Data\UsedChoiceData;
 use Domain\Terminals\Commands\RecordTypedSettings\RecordTypedSettingsCommand;
 use Domain\Terminals\Models\TerminalChat;
@@ -21,7 +22,11 @@ use Domain\Terminals\Models\TerminalChat;
  */
 final readonly class SettingsLineWriter
 {
-    public function __construct(private AgentsApi $agents, private CommandBus $commands) {}
+    public function __construct(
+        private AgentsApi $agents,
+        private CommandBus $commands,
+        private ContextSizeReader $sizes,
+    ) {}
 
     /**
      * Takes the line to type next in the driver of the run, once: the model first, as another model brings an effort and a
@@ -79,7 +84,7 @@ final readonly class SettingsLineWriter
             return new Some($driver::effortLine($effort));
         }
 
-        $window = self::newWindowOf($chat, $agent, $driver);
+        $window = $this->newWindowOf($chat, $agent);
 
         if ($window->isEmpty() && self::reportsChoice($agent)) {
             $this->forgetReported($chat, $agent);
@@ -119,18 +124,16 @@ final readonly class SettingsLineWriter
     }
 
     /**
-     * The window chosen for the agent, when its driver compacts at another one. While nobody knows at which one it does,
+     * The window the agent compacts at, when its driver compacts at another one. While nobody knows at which one it does,
      * that is every window but the driver's own.
      *
      * @param  TerminalChat  $chat
      * @param  AgentContract  $agent
-     * @param  class-string<TerminalDriver>  $driver
      * @return Option<int>
      */
-    private static function newWindowOf(TerminalChat $chat, AgentContract $agent, string $driver): Option
+    private function newWindowOf(TerminalChat $chat, AgentContract $agent): Option
     {
-        $provider = new ($driver::provider())();
-        $window = $provider->models()->fittingCompactWindow($agent->model, $agent->compactWindow);
+        $window = $this->sizes->ofActor($agent->actorId)->tokens;
 
         $running = $chat->typed_compact_window->orElse($agent->usedCompactWindow)->getOrElse(0);
 

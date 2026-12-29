@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Plans\States;
 
-use App\Engine\Options\Option;
-use App\Engine\Options\Some;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\ForActor;
 use App\Engine\States\Attributes\State;
@@ -25,11 +23,19 @@ use Generator;
 final class PlansRootState extends ActorState
 {
     /**
-     * The plan of the task the agent started last that stood in one, whoever made the plan; none before it started any.
-     *
-     * @var Option<string>
+     * How many plans it keeps the order of.
      */
-    public Option $focusedPlanId;
+    private const int PLANS_LIMIT = 20;
+
+    /**
+     * The plans the agent works on, whoever made them: first those it started a task of, the last one first, and behind
+     * them its own that were started.
+     *
+     * @var list<string>
+     */
+    public array $workedPlanIds = [];
+
+    // ----------[ Events ]----------
 
     /**
      * Puts the plan of a task the agent works on in focus. A task outside every plan leaves the focus where it is.
@@ -45,14 +51,14 @@ final class PlansRootState extends ActorState
         }
 
         foreach (Plan::query()->holdingTask($event->taskId)->underway()->option() as $plan) {
-            $this->focusedPlanId = new Some($plan->id);
+            $this->keepInOrder([$plan->id, ...$this->workedPlanIds]);
         }
 
         return [];
     }
 
     /**
-     * Delivers a notice if the reported plan status is still current.
+     * Keeps a plan of the agent that was started, and delivers a notice if the reported status is still current.
      *
      * @param  PlanStatusReported  $event
      * @return Generator<mixed, HandPlanNotice>
@@ -60,7 +66,15 @@ final class PlansRootState extends ActorState
     #[ForActor('ownerId')]
     public function onPlanStatusReported(PlanStatusReported $event): Generator
     {
-        if ($event->ownerId !== $this->actorId || $event->causerId->select($this->actorId)->isDefined()) {
+        if ($event->ownerId !== $this->actorId) {
+            return;
+        }
+
+        if ($event->status->is(PlanStatus::Started)) {
+            $this->keepInOrder([...$this->workedPlanIds, $event->planId]);
+        }
+
+        if ($event->causerId->select($this->actorId)->isDefined()) {
             return;
         }
 
@@ -72,5 +86,18 @@ final class PlansRootState extends ActorState
 
             yield new HandPlanNotice($this->actorId, $plan->id, $line);
         }
+    }
+
+    // ----------[ Internals ]----------
+
+    /**
+     * Keeps the plans in this order, each once.
+     *
+     * @param  list<string>  $planIds
+     * @return void
+     */
+    private function keepInOrder(array $planIds): void
+    {
+        $this->workedPlanIds = array_slice(array_values(array_unique($planIds)), 0, self::PLANS_LIMIT);
     }
 }

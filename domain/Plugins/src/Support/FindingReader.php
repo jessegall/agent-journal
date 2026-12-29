@@ -13,11 +13,13 @@ use Domain\Plugins\Models\PluginCheckRun;
 use Domain\Plugins\Models\PluginFinding;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Reads the findings of a check run: a page of those a filter leaves, how many there are by rule and by folder, and the
  * files they are in. The database counts them, so no more findings are read than are shown.
  */
+#[Scoped]
 final readonly class FindingReader
 {
     /**

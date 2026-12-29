@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Bus;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Data\Contracts\StagedData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -19,12 +20,14 @@ final readonly class CommandCall
      * @param  Command  $command
      * @param  class-string<CommandHandler>  $handler
      * @param  list<mixed>  $arguments
+     * @param  list<StagedData>  $staged  what the handler staged for the command
      * @param  Option<Actor>  $actor
      */
     public function __construct(
         public Command $command,
         public string $handler,
         public array $arguments = [],
+        public array $staged = [],
         public Option $actor = new None(),
     ) {}
 

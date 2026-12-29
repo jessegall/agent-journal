@@ -16,11 +16,13 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Reads how every measure of the journal stands now. A slower page is no alert of its own while the memory is full: it
  * is part of that one, so one cause makes one alert.
  */
+#[Scoped]
 final readonly class HealthStateReader
 {
     public function __construct(private MissedRoundReader $rounds) {}

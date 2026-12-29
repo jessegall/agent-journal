@@ -9,10 +9,12 @@ use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Illuminate\Support\Collection;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Reads the agents some actors are, once for all parts of a page that name them.
  */
+#[Scoped]
 final readonly class KnownAgents
 {
     public function __construct(private AgentsApi $agents, private PageMemory $page) {}

@@ -14,6 +14,8 @@ use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Models\ActorFrame;
 use App\Mcp\JournalServer;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Domain\Tasks\Data\BlockTaskData;
+use Domain\Tasks\Commands\BlockTask\BlockTaskCommand;
 use Domain\Tasks\Commands\AssignTask\AssignTaskCommand;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\DeleteTask\DeleteTaskCommand;
@@ -168,7 +170,9 @@ final class ReadTaskStateTest extends EngineTestCase
      */
     private function changeStatus(Actor $agent, TaskResource $task, TaskStatus $status): void
     {
-        $command = new UpdateTaskCommand($task->id, UpdateTaskData::fromTaskStatus($status));
+        $command = $status === TaskStatus::Blocked
+            ? new BlockTaskCommand($task->id, BlockTaskData::new('So.'))
+            : new UpdateTaskCommand($task->id, UpdateTaskData::fromTaskStatus($status));
 
         $this->asActor($agent, fn (): mixed => $this->dispatch($command));
     }

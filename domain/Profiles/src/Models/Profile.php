@@ -11,14 +11,21 @@ use App\Engine\Actors\Models;
 use App\Engine\Actors\UserActorType;
 use App\Engine\Data\DataCollection;
 use App\Engine\Domains\Attributes\SequenceNumber;
+use App\Engine\Domains\Concerns\ComesShipped;
 use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\Concerns\TracksText;
 use App\Engine\Domains\Contracts\ApiRecordProvider;
+use App\Engine\Domains\Contracts\ShippedRecord;
+use App\Engine\Domains\Contracts\WrittenText;
+use App\Engine\Domains\Data\ShippedPartsData;
+use App\Engine\Domains\Data\ShippedPartValueData;
+use App\Engine\Domains\Dto\ShippedVersion;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\RootModel;
+use App\Engine\Domains\ShippedText;
+use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
-use App\Engine\Drivers\Casts\CurrentModelNameCast;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -39,6 +46,8 @@ use Domain\Comments\Attributes\TakesComments;
 use Domain\Core\Inboxes\Attributes\Mentionable;
 use Domain\Core\Inboxes\Enums\ColumnMatch;
 use Domain\Profiles\Data\CreateProfileData;
+use Domain\Profiles\Data\DriverChoiceData;
+use Domain\Profiles\Data\DuplicateProfileData;
 use Domain\Profiles\Data\ProfileAccessData;
 use Domain\Profiles\Data\ProfileActionsData;
 use Domain\Profiles\Data\ProfileAddressData;
@@ -55,24 +64,32 @@ use Domain\Profiles\Events\ProfileDeleted;
 use Domain\Profiles\Events\ProfileEvent;
 use Domain\Profiles\Events\ProfileHiddenValuesUpdated;
 use Domain\Profiles\Events\ProfileInstructionSwitched;
+use Domain\Profiles\Events\ProfileShippedPartsChanged;
 use Domain\Profiles\Events\ProfileUpdated;
+use Domain\Profiles\Events\ProfileValuesKept;
 use Domain\Profiles\Exceptions\ProfileRefused;
 use Domain\Profiles\Http\Dialogs\ProfilePreviewDialog;
 use Domain\Profiles\Models\Concerns\Api\ProfileRelationApi;
 use Domain\Profiles\Resources\ProfileResource;
 use Domain\Profiles\Support\AddressPermission;
+use Domain\Profiles\Support\DriverChoices;
+use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
+use LogicException;
 use Override;
 use Spatie\LaravelData\Optional;
 
 /**
- * The settings an agent starts with: which driver, model and effort it runs on, and the brief it starts from. The root of the Profiles domain.
+ * The settings an agent starts with: a model and effort for each driver, the preferred driver and the brief it starts
+ * from. The root of the Profiles domain.
  *
  * @implements ApiRecordProvider<ProfileResource>
  *
@@ -81,7 +98,6 @@ use Spatie\LaravelData\Optional;
  * @property int $number
  * @property string $name
  * @property AccountProvider $driver
- * @property string $model
  * @property string $brief
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
@@ -91,16 +107,26 @@ use Spatie\LaravelData\Optional;
  * @property ClearableOption<string> $key
  * @property string|null $text_digest
  * @property ClearableOption<string> $text_actor_id
- * @property string $effort
  * @property list<string> $excluded_instructions
  * @property string|null $shipped_key
  * @property ClearableOption<string> $toolkit_image_id
+ * @property array<array-key, mixed> $shipped_digests
+ * @property array<array-key, mixed> $offered_digests
+ * @property array<array-key, mixed> $changed_parts
+ * @property array<array-key, mixed> $replaced_parts
+ * @property ClearableOption<string> $removed_at
+ * @property list<DriverChoiceData> $choices
+ * @property ClearableOption<string> $description
+ * @property list<string> $skill_ids
  * @property-read Collection<int, AgentProfile> $agents
  * @property-read int|null $agents_count
+ * @property-read string $effort
+ * @property-read string $model
  * @property-read Models\Actor|null $textActor
  * @property-read Collection<int, AddressRequest> $waitingAddressRequests
  * @property-read int|null $waiting_address_requests_count
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> changedFromShipped()
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
@@ -122,10 +148,14 @@ use Spatie\LaravelData\Optional;
  * @method static \App\Engine\Domains\ModelQuery<static> pickingImage(string $imageId)
  * @method static \App\Engine\Domains\ModelQuery<static> pickingImages(list<string> $imageIds)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> removed()
  * @method static \App\Engine\Domains\ModelQuery<static> selectAgentActorIds()
  * @method static \App\Engine\Domains\ModelQuery<static> shippedAs(string $key)
  * @method static \App\Engine\Domains\ModelQuery<static> shippedOutside(list<string> $keys)
+ * @method static \App\Engine\Domains\ModelQuery<static> shippedUnder(list<string> $keys)
+ * @method static \App\Engine\Domains\ModelQuery<static> unchanged()
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
+ * @method static \App\Engine\Domains\ModelQuery<static> withRemoved()
  * @method static \App\Engine\Domains\ModelQuery<static> withWaitingAddresses()
  *
  * @mixin \Eloquent
@@ -145,9 +175,11 @@ final class Profile extends RootModel implements
     ApiRecordProvider,
     ListedRecord,
     ReadableRecord,
-    SearchableRecord
+    SearchableRecord,
+    ShippedRecord
 {
     use BelongsToOneActor;
+    use ComesShipped;
     use MatchesNumber;
     use MatchesWords;
     use ProfileRelationApi;
@@ -168,6 +200,23 @@ final class Profile extends RootModel implements
      */
     private const int NAME_MAXIMUM = 120;
 
+    /**
+     * The parts a shipped profile is compared and reset by.
+     */
+    public const array PARTS = [
+        'name',
+        'description',
+        'driver',
+        'choices',
+        'brief',
+        'skills',
+        'access',
+        'requirements',
+        'image',
+        'instructions',
+        'main_agent',
+    ];
+
     protected const string WORDS_COLUMN = 'name';
 
     /**
@@ -180,6 +229,8 @@ final class Profile extends RootModel implements
         'access' => '{}',
         'requirements' => '[]',
         'excluded_instructions' => '[]',
+        'choices' => '[]',
+        'skill_ids' => '[]',
     ];
 
     /**
@@ -192,6 +243,7 @@ final class Profile extends RootModel implements
     /**
      * @column access ProfileAccessData
      * @column excluded_instructions list<string>
+     * @column skill_ids list<string>
      *
      * @return array<string, string>
      */
@@ -200,15 +252,54 @@ final class Profile extends RootModel implements
     {
         return [
             'key' => ClearableOption::class,
+            'description' => ClearableOption::class,
             'text_actor_id' => ClearableOption::class,
             'driver' => AccountProvider::class,
-            'model' => CurrentModelNameCast::class,
             'is_main_agent' => 'boolean',
             'access' => ProfileAccessData::class,
             'requirements' => DataCollection::asCast(ProfileRequirementData::class),
             'excluded_instructions' => 'array',
+            'skill_ids' => 'array',
             'toolkit_image_id' => ClearableOption::class,
         ];
+    }
+
+    // ----------[ Accessors ]----------
+
+    /**
+     * A choice for each driver there is.
+     *
+     * @return Attribute<list<DriverChoiceData>, list<mixed>>
+     */
+    protected function choices(): Attribute
+    {
+        return Attribute::make(
+            get: fn (string $value): array => app(DriverChoices::class)->completed(
+                json_decode($value, true),
+                $this->driver,
+            ),
+            set: static fn (array $value): string => json_encode(array_values($value), JSON_THROW_ON_ERROR),
+        );
+    }
+
+    /**
+     * The model on the preferred driver.
+     *
+     * @return Attribute<string, never>
+     */
+    protected function model(): Attribute
+    {
+        return Attribute::get(fn (): string => $this->preferredChoice()->model);
+    }
+
+    /**
+     * How hard the model of the preferred driver thinks.
+     *
+     * @return Attribute<string, never>
+     */
+    protected function effort(): Attribute
+    {
+        return Attribute::get(fn (): string => $this->preferredChoice()->effort);
     }
 
     // ----------[ Constructors ]----------
@@ -221,6 +312,8 @@ final class Profile extends RootModel implements
         $profile = new self();
 
         $profile->fillFromData($data, self::columnValueOf(...));
+
+        $profile->keepChoices($data);
 
         $profile->keepAddressPermission($actor, ProfileAccessData::from());
         $profile->keepAddresses($actor, ProfileAccessData::from());
@@ -241,7 +334,9 @@ final class Profile extends RootModel implements
     {
         $profile = new self();
 
-        $profile->fillFromData($data->profile);
+        $profile->fillFromData($data->profile, self::columnValueOf(...));
+
+        $profile->keepChoices($data->profile);
 
         $profile->key = $data->key;
 
@@ -260,9 +355,11 @@ final class Profile extends RootModel implements
     {
         $profile = new self();
 
-        $profile->fillFromData($data);
+        $profile->fillFromData($data, self::columnValueOf(...));
 
-        $profile->shipped_key = $shippedKey;
+        $profile->keepChoices($data);
+
+        $profile->takeShipped(self::versionOf($shippedKey, $data));
 
         $profile->setActor($actor);
         $profile->saveWhenValid();
@@ -270,6 +367,20 @@ final class Profile extends RootModel implements
         $profile->raise(new ProfileCreated($profile->id, $profile->number));
 
         return $profile;
+    }
+
+    /**
+     * The profile as the data ships it, one text for each part.
+     */
+    public static function versionOf(string $key, CreateProfileData $data): ShippedVersion
+    {
+        $shipped = new self();
+
+        $shipped->fillFromData($data, self::columnValueOf(...));
+
+        $shipped->keepChoices($data);
+
+        return new ShippedVersion($key, $shipped->shippedPartValues());
     }
 
     /**
@@ -283,26 +394,86 @@ final class Profile extends RootModel implements
     // ----------[ Mutations ]----------
 
     /**
-     * Gives a profile the journal ships the values this version ships it with; nothing when it has them already.
+     * Gives the parts of a shipped profile that nobody changed what this version ships.
      */
-    public function updateShipped(CreateProfileData $data): void
+    public function updateShipped(ShippedVersion $version): void
     {
-        $this->fillFromData(UpdateProfileData::fromCreateProfileData($data));
-
-        if (! $this->isDirty()) {
+        if (! $this->isBehindShipped($version)) {
             return;
         }
 
-        $this->saveWhenValid();
+        $this->takeShipped($version);
+
+        $this->keepShippedChange();
+    }
+
+    /**
+     * Gives the parts of the profile what this version ships, keeping what they held to take back.
+     *
+     * @param  Actor  $actor
+     * @param  ShippedVersion  $version
+     * @param  ShippedPartsData  $given
+     * @return void
+     */
+    public function resetShipped(Actor $actor, ShippedVersion $version, ShippedPartsData $given): void
+    {
+        $this->assertUserChanges($actor);
+
+        $this->resetToShipped($version, $given->parts);
+
+        $this->keepShippedChange();
+    }
+
+    /**
+     * Gives the parts the last reset replaced their value again.
+     */
+    public function takeBackReset(Actor $actor): void
+    {
+        $this->assertUserChanges($actor);
+
+        $this->takeBackReplaced();
+
+        $this->keepShippedChange();
+    }
+
+    /**
+     * Keeps the user's values of the parts over the version the journal ships now.
+     *
+     * @param  Actor  $actor
+     * @param  ShippedPartsData  $data
+     * @return void
+     */
+    public function keepOwnValues(Actor $actor, ShippedPartsData $data): void
+    {
+        $this->assertUserChanges($actor);
+
+        $this->keepOwnParts($data->parts);
+
+        $this->save();
+
+        $this->raise(new ProfileValuesKept($this->id, $this->number));
+    }
+
+    /**
+     * Puts back a profile a user deleted.
+     */
+    public function bringBack(Actor $actor): void
+    {
+        $this->clearRemoval($actor);
 
         $this->raise(new ProfileUpdated($this->id, $this->number));
     }
 
     /**
-     * Takes away a profile the journal no longer ships, unless agents still work on it, who keep it.
+     * Takes away a profile the journal no longer ships, unless agents still work on it, who keep it; one a user
+     * changed or deleted is kept.
      */
     public function removeShipped(): void
     {
+        if ($this->staysWhenUnshipped()) {
+            return;
+        }
+
         if ($this->hasAgents()) {
             return;
         }
@@ -319,12 +490,15 @@ final class Profile extends RootModel implements
     public function updateWith(Actor $actor, UpdateProfileData $data): void
     {
         $this->assertOffered();
-        $this->assertNotShipped();
+        $this->assertUserChanges($actor);
+
+        $this->rememberShipped();
 
         $access = $this->access;
 
         $this->fillFromData($data, self::columnValueOf(...));
-        $this->startOnChangedDriver($data);
+
+        $this->keepChoices($data);
 
         $this->keepAddressPermission($actor, $access);
         $this->keepAddresses($actor, $access);
@@ -383,6 +557,8 @@ final class Profile extends RootModel implements
      */
     public function openAddresses(array $addresses): void
     {
+        $this->rememberShipped();
+
         $this->access = $this->access->withAddedAddresses($addresses);
 
         $this->save();
@@ -393,9 +569,12 @@ final class Profile extends RootModel implements
     /**
      * Gives the agents of the profile the instruction, or leaves it out for them.
      */
-    public function switchInstruction(SwitchProfileInstructionData $data): void
+    public function switchInstruction(Actor $actor, SwitchProfileInstructionData $data): void
     {
         $this->assertOffered();
+        $this->assertUserChanges($actor);
+
+        $this->rememberShipped();
 
         $others = array_values(array_diff($this->excluded_instructions, [$data->instructionKey]));
 
@@ -411,7 +590,8 @@ final class Profile extends RootModel implements
      */
     public function updateHidden(CreateProfileData $data): void
     {
-        $this->fillFromData(UpdateProfileData::fromCreateProfileData($data));
+        $this->fillFromData(UpdateProfileData::fromCreateProfileData($data), self::columnValueOf(...));
+        $this->keepChoices($data, isFresh: true);
         $this->saveWhenValid();
 
         $this->raise(new ProfileHiddenValuesUpdated($this->id, $this->number));
@@ -424,7 +604,14 @@ final class Profile extends RootModel implements
     public function delete(): bool
     {
         $this->assertOffered();
-        $this->assertNotShipped();
+
+        if ($this->isShipped()) {
+            $this->markRemoved();
+            $this->leaveAgents();
+            $this->raise(new ProfileDeleted($this->id, $this->number));
+
+            return true;
+        }
 
         $deleted = (bool) parent::delete();
 
@@ -534,45 +721,87 @@ final class Profile extends RootModel implements
     }
 
     /**
-     * Whether the profile comes with the journal.
+     * Whether it is the Coordinator, which the journal cannot work without.
      */
-    public function isShipped(): bool
+    public function isEssential(): bool
     {
-        return $this->shipped_key !== null;
-    }
-
-    /**
-     * Whether the profile differs from how this version of the journal ships it.
-     */
-    public function differsFromShipped(CreateProfileData $data): bool
-    {
-        $shipped = clone $this;
-
-        $shipped->fillFromData(UpdateProfileData::fromCreateProfileData($data));
-
-        return $shipped->isDirty();
+        return $this->shipped_key === self::DEFAULT_KEY;
     }
 
     // ----------[ Getters ]----------
 
     /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function shippedPartValues(): array
+    {
+        return [
+            'name' => $this->name,
+            'description' => $this->description->getOrElse(WrittenText::EMPTY_TEXT),
+            'driver' => Arr::string($this->getAttributes(), 'driver', WrittenText::EMPTY_TEXT),
+            'choices' => ShippedText::of(array_map(
+                static fn (DriverChoiceData $choice): array => $choice->toArray(),
+                $this->choices,
+            )),
+            'brief' => $this->brief,
+            'skills' => ShippedText::of($this->skill_ids),
+            'access' => ShippedText::of($this->access->toArray()),
+            'requirements' => ShippedText::of($this->requirements->toArray()),
+            'image' => $this->toolkit_image_id->getOrElse(WrittenText::EMPTY_TEXT),
+            'instructions' => ShippedText::of($this->excluded_instructions),
+            'main_agent' => ShippedText::of($this->is_main_agent),
+        ];
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function setShippedPart(ShippedPartValueData $given): void
+    {
+        $value = $given->value;
+
+        match ($given->part) {
+            'name' => $this->name = $value,
+            'description' => $this->setDescription($value),
+            'driver' => $this->setDriver($value),
+            'choices' => $this->choices = json_decode($value, true),
+            'brief' => $this->brief = $value,
+            'skills' => $this->skill_ids = json_decode($value, true),
+            'access' => $this->access = ProfileAccessData::from(json_decode($value, true)),
+            'requirements' => $this->requirements = DataCollection::of(
+                ProfileRequirementData::class,
+                json_decode($value, true),
+            ),
+            'image' => $this->setImage($value),
+            'instructions' => $this->excluded_instructions = json_decode($value, true),
+            'main_agent' => $this->is_main_agent = $value === ShippedText::of(true),
+            default => throw new LogicException("A profile has no part {$given->part}."),
+        };
+    }
+
+    /**
      * A new profile of the actor with this profile's values, named as its copy; the agents stay on this profile.
      */
-    public function duplicate(Actor $actor): self
+    public function duplicate(Actor $actor, DuplicateProfileData $given): self
     {
         $this->assertOffered();
 
-        $copyName = __('profiles.duplicate.name', ['name' => $this->name]);
+        $usualName = mb_substr(__('profiles.duplicate.name', ['name' => $this->name]), 0, self::NAME_MAXIMUM);
 
         $data = CreateProfileData::new(
-            mb_substr($copyName, 0, self::NAME_MAXIMUM),
+            $given->nameOr($usualName),
             $this->driver,
             $this->model,
             $this->brief,
             $this->effort,
+            choices: $this->choices,
+            description: $this->description->getOrElse(new Optional()),
             access: $this->access,
             requirements: $this->asResource()->requirements,
             excludedInstructions: $this->excluded_instructions,
+            skillIds: $this->skill_ids,
         );
 
         $copy = self::create($actor, $data);
@@ -699,16 +928,6 @@ final class Profile extends RootModel implements
     }
 
     /**
-     * Refuses to change or delete a profile the journal ships, which the next update would bring back as it shipped it.
-     */
-    private function assertNotShipped(): void
-    {
-        if ($this->isShipped()) {
-            throw ProfileRefused::shipped($this->name);
-        }
-    }
-
-    /**
      * Refuses a shorter list of the addresses the profile had, as only a user closes one. A list with a new address in it
      * is a request for that one, and an empty list is the same as none.
      */
@@ -749,16 +968,88 @@ final class Profile extends RootModel implements
     }
 
     /**
-     * Refuses a model or an effort the driver does not have.
+     * Refuses a model or an effort a driver does not have; one it offered before stays valid until it changes.
+     *
+     * @param  list<DriverChoiceData>  $before
      */
-    private function assertStarts(): void
+    private function assertStarts(array $before): void
     {
-        $this->driver->models()->modelOf($this->model);
+        $kept = array_column(array_map(static fn (DriverChoiceData $one): array => $one->toArray(), $before), null, 'driver');
+        $providers = app(AccountProviderRegistry::class);
 
-        $this->driver->models()->effortOf($this->effort);
+        foreach ($this->choices as $choice) {
+            if (($kept[$choice->driver] ?? null) === $choice->toArray()) {
+                continue;
+            }
+
+            $models = $providers->of($choice->driver)->models();
+
+            $models->modelOf($choice->model);
+
+            $models->effortOf($choice->effort);
+        }
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * Takes its agents and their requests off a deleted profile, as the database does for one it drops.
+     */
+    private function leaveAgents(): void
+    {
+        $this->agents()->delete();
+
+        $this->waitingAddressRequests()->delete();
+    }
+
+    /**
+     * Saves a change to the parts of a shipped profile.
+     */
+    private function keepShippedChange(): void
+    {
+        $this->saveWhenValid();
+
+        $this->raise(new ProfileShippedPartsChanged($this->id, $this->number));
+    }
+
+    /**
+     * Takes over the driver stored under the key.
+     */
+    private function setDriver(string $key): void
+    {
+        $providers = Container::getInstance()->make(AccountProviderRegistry::class)->all();
+        $isChosen = static fn (AccountProvider $provider): bool => $provider->key() === $key;
+
+        $this->driver = array_find($providers, $isChosen);
+    }
+
+    /**
+     * Takes over the line for people; a blank one leaves the profile without.
+     */
+    private function setDescription(string $line): void
+    {
+        if ($line === WrittenText::EMPTY_TEXT) {
+            $this->description->clear();
+
+            return;
+        }
+
+        $this->description = $line;
+    }
+
+    /**
+     * Takes over the image its agents start on; a blank one is the bare agent image.
+     */
+    private function setImage(string $imageId): void
+    {
+        if ($imageId === WrittenText::EMPTY_TEXT) {
+            $this->toolkit_image_id->clear();
+
+            return;
+        }
+
+        $this->toolkit_image_id = $imageId;
+    }
 
     /**
      * Whether a user gave its agents something of their own: an address, opening addresses, or a grant such as a secret.
@@ -771,12 +1062,12 @@ final class Profile extends RootModel implements
     }
 
     /**
-     * The value a column takes: a blank image leaves the profile on the bare agent image; none for every
+     * The value a column takes: a blank image or description leaves the profile without one; none for every
      * other value, which is taken as given.
      */
     private static function columnValueOf(mixed $value, string $property): mixed
     {
-        if ($property === 'toolkitImageId') {
+        if ($property === 'toolkitImageId' || $property === 'description') {
             return Option::fromValue($value);
         }
 
@@ -841,46 +1132,97 @@ final class Profile extends RootModel implements
     }
 
     /**
-     * Saves the profile once its values are valid together, with the default effort of its driver when it has none.
+     * Saves the profile once its values are valid together.
      */
     private function saveWhenValid(): void
     {
-        if (! $this->hasAttribute('effort')) {
-            $this->effort = $this->driver->models()->defaultEffort()->key();
+        if ($this->isDirty(['driver', 'choices'])) {
+            $this->assertStarts($this->storedChoices());
         }
 
-        $this->validateChangedStart();
         $this->trackText();
+
         $this->save();
     }
 
     /**
-     * Gives a changed driver its own first model and usual effort, unless the change names them.
+     * The choices as they were saved last; none for a new profile.
+     *
+     * @return list<DriverChoiceData>
      */
-    private function startOnChangedDriver(UpdateProfileData $data): void
+    private function storedChoices(): array
     {
-        if (! $this->isDirty('driver')) {
-            return;
+        $saved = $this->getRawOriginal('choices');
+
+        if ($saved === null) {
+            return [];
         }
 
-        if ($data->model instanceof Optional) {
-            $this->model = $this->driver->models()->keys()[0];
+        return array_values(array_map(DriverChoiceData::from(...), json_decode($saved, true)));
+    }
+
+    /**
+     * Takes the choices given, one by one, and the model and effort as those of the preferred driver. A driver that was
+     * given none keeps what it has, unless the choices start afresh.
+     */
+    private function keepChoices(CreateProfileData|UpdateProfileData $data, bool $isFresh = false): void
+    {
+        $stored = json_decode($this->attributes['choices'], true);
+        $earlier = $isFresh ? [] : $stored;
+        $given = $data->choices instanceof Optional ? [] : $data->choices;
+        $byDriver = array_column($earlier, null, 'driver');
+
+        foreach ($given as $choice) {
+            $byDriver[$choice->driver] = $choice->toArray();
         }
 
-        if ($data->effort instanceof Optional) {
-            $this->effort = $this->driver->models()->defaultEffort()->key();
+        $preferred = $this->driver;
+        $key = $preferred->key();
+
+        $model = $byDriver[$key]['model'] ?? $this->startingModel();
+        $effort = $byDriver[$key]['effort'] ?? $preferred->models()->defaultEffort()->key();
+
+        if (! $data->model instanceof Optional) {
+            $model = $preferred->models()->currentNameOf($data->model);
+        }
+
+        if (! $data->effort instanceof Optional) {
+            $effort = $data->effort;
+        }
+
+        $byDriver[$key] = [
+            'driver' => $key,
+            'model' => $model,
+            'effort' => $effort,
+        ];
+
+        $completed = app(DriverChoices::class)->completed(array_values($byDriver), $preferred);
+
+        $kept = array_map(static fn (DriverChoiceData $choice): array => $choice->toArray(), $completed);
+
+        // The database orders the keys its own way, so the column is only written when a choice differs.
+        if ($kept != $stored) {
+            $this->choices = $kept;
         }
     }
 
     /**
-     * Refuses a changed driver, model or effort the driver does not have; one it offered before stays valid until it
-     * changes.
+     * The model of a preferred driver that was given none and has none yet: its first.
      */
-    private function validateChangedStart(): void
+    private function startingModel(): string
     {
-        if ($this->isDirty(['driver', 'model', 'effort'])) {
-            $this->assertStarts();
-        }
+        return $this->driver->models()->keys()[0];
+    }
+
+    /**
+     * The choice for the preferred driver.
+     */
+    private function preferredChoice(): DriverChoiceData
+    {
+        return array_find(
+            $this->choices,
+            fn (DriverChoiceData $choice): bool => $choice->driver === $this->driver->key(),
+        );
     }
 
     /**
@@ -960,30 +1302,6 @@ final class Profile extends RootModel implements
     protected function orderedByName(Builder $query): void
     {
         $query->orderBy('name')->orderBy('id');
-    }
-
-    /**
-     * Keeps the profile the journal ships under the key.
-     *
-     * @param  Builder<self>  $query
-     * @param  string  $key
-     */
-    #[Scope]
-    protected function shippedAs(Builder $query, string $key): void
-    {
-        $query->where('shipped_key', $key);
-    }
-
-    /**
-     * Keeps the profiles the journal ships under none of the keys.
-     *
-     * @param  Builder<self>  $query
-     * @param  list<string>  $keys
-     */
-    #[Scope]
-    protected function shippedOutside(Builder $query, array $keys): void
-    {
-        $query->whereNotNull('shipped_key')->whereNotIn('shipped_key', $keys);
     }
 
     /**

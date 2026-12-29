@@ -20,6 +20,7 @@ enum HealthMeasure: string
     case Blocked = 'blocked';
     case Queue = 'queue';
     case FailedJobs = 'failed-jobs';
+    case SetAsideHooks = 'set-aside-hooks';
     case LeftCommands = 'left-commands';
     case Processor = 'processor';
     case DockerPriority = 'docker-priority';
@@ -48,6 +49,7 @@ enum HealthMeasure: string
             self::Blocked => __('core.engine.health.measure.blocked'),
             self::Queue => __('core.engine.health.measure.queue'),
             self::FailedJobs => __('core.engine.health.measure.failed_jobs'),
+            self::SetAsideHooks => __('core.engine.health.measure.set_aside_hooks'),
             self::LeftCommands => __('core.engine.health.measure.left_commands'),
             self::Processor => __('core.engine.health.measure.processor'),
             self::DockerPriority => __('core.engine.health.measure.docker_priority'),
@@ -76,6 +78,7 @@ enum HealthMeasure: string
             self::Blocked => __('core.engine.health.alert.blocked'),
             self::Queue => __('core.engine.health.alert.queue'),
             self::FailedJobs => __('core.engine.health.alert.failed_jobs'),
+            self::SetAsideHooks => __('core.engine.health.alert.set_aside_hooks'),
             self::LeftCommands => __('core.engine.health.alert.left_commands'),
             self::Processor => __('core.engine.health.alert.processor'),
             self::DockerPriority => __('core.engine.health.alert.docker_priority'),
@@ -112,7 +115,7 @@ enum HealthMeasure: string
             self::AgentSteps,
             self::TerminalHooks,
             self::CommandWait => HealthUnit::Seconds,
-            self::Queue, self::LeftCommands, self::SecondJournal, self::DockerPriority,
+            self::Queue, self::LeftCommands, self::SetAsideHooks, self::SecondJournal, self::DockerPriority,
             self::ServiceMemory => HealthUnit::Count,
         };
     }

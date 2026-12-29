@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { dateTime } from "@shared/format";
+import { dateTime, timeAgo } from "@shared/format";
 import PageActionButton from "@components/button/PageActionButton.vue";
 import ReaderLineText from "@components/reader/ReaderLineText.vue";
 import UsageBar from "@components/feedback/UsageBar.vue";
 import type { ReaderLineData } from "@/generated/types/core";
+import { useNow } from "@shared/useNow";
 import { useShownPaths } from "@shared/shownPath";
 
 /**
@@ -21,6 +22,7 @@ defineProps<{
 
 // ----------[ Composables ]----------
 
+const now = useNow();
 const { shown } = useShownPaths();
 </script>
 
@@ -34,10 +36,15 @@ const { shown } = useShownPaths();
                 <div class="min-w-0 flex-1">
                     <ReaderLineText :text="line.text" :href="line.href" />
                     <template v-if="line.line">
-                        <p class="text-small text-text-3" data-line-under v-text="shown(line.line)" />
+                        <p class="text-small whitespace-pre-line text-text-3" data-line-under v-text="shown(line.line)" />
                     </template>
                     <template v-if="line.time">
-                        <p class="text-small text-text-3" data-line-under>{{ dateTime(line.time) }}</p>
+                        <p
+                            class="text-small text-text-3"
+                            :title="dateTime(line.time)"
+                            data-line-under
+                            v-text="timeAgo(line.time, now)"
+                        />
                     </template>
                     <template v-if="line.usage">
                         <UsageBar class="mt-1.5" v-bind="line.usage" small />

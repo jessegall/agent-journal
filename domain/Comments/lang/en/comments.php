@@ -57,7 +57,7 @@ return [
     // ----------[ Refused ]----------
 
     'refused.message_closed' => 'This message is gone or you cannot write in its chat.',
-    'refused.quote_not_found' => 'These words are not in the text. Quote them exactly as they stand there, or leave the quote out.',
+    'refused.quote_not_found' => 'These words are not in the text. Quote them exactly as they appear, or leave the quote out.',
     'refused.quoted_more_than_once' => 'This text appears :count times. Quote more of it.',
     'refused.record_closed' => 'This record does not exist or you cannot open it.',
     'refused.reply_moved' => 'Comment :number is a reply, so it moves with the comment it replies to. Move that comment instead.',
@@ -118,7 +118,7 @@ return [
     'frontend.text.count' => '{1} 1 comment|[2,*] :count comments',
     'frontend.text.gone' => 'Text no longer in document',
     'frontend.text.list_gone' => 'Removed text',
-    'frontend.text.list_text' => 'On the text',
+    'frontend.text.list_text' => 'On selected text',
     'frontend.text.list_whole' => 'On the whole text',
     'frontend.text.new' => 'Comment',
     'frontend.text.next' => 'Next comment',

@@ -59,7 +59,7 @@ final class HealthMeasurePageTest extends EngineTestCase
         $this->actingOwner();
         $updates = sys_get_temp_dir().'/journal-priority-'.bin2hex(random_bytes(4));
         config(['journal.updates.folder' => $updates]);
-        File::ensureDirectoryExists($updates);
+        File::ensureDirectoryExists("{$updates}/reports");
 
         $this->showAlert(HealthMeasure::DockerPriority, 120);
         $this->measure(HealthMeasure::DockerPriority, 120);
@@ -70,8 +70,8 @@ final class HealthMeasurePageTest extends EngineTestCase
             ->where('healthMeasure.restart', null)
             ->etc());
 
-        File::put("{$updates}/docker-app", "orbstack\n");
-        File::put("{$updates}/docker-projects", "journal\nwebshop\n");
+        File::put("{$updates}/reports/docker-app", "orbstack\n");
+        File::put("{$updates}/reports/docker-projects", "journal\nwebshop\n");
 
         $this->get($address)->assertInertia(static fn (AssertableInertia $page): AssertableInertia => $page
             ->where('healthMeasure.restart.projects', ['journal', 'webshop'])
@@ -86,7 +86,7 @@ final class HealthMeasurePageTest extends EngineTestCase
         $this->actingOwner();
 
         $this->showAlert(HealthMeasure::Memory);
-        $this->showAlert(HealthMeasure::SecondJournal, 120, new HealthCauseData('Second journal', 'journal-copy'));
+        $this->showAlert(HealthMeasure::SecondJournal, 120, new HealthCauseData('Other journals', 'journal-copy'));
 
         $this->measure(HealthMeasure::Memory, 120);
 
@@ -133,11 +133,11 @@ final class HealthMeasurePageTest extends EngineTestCase
             ->has('health.alerts', 1)
             ->where('health.alerts.0.title', 'Health checks stopped')
             ->where('health.alerts.0.valueOfTotal', '12 min')
-            ->where('health.alerts.0.cause', 'The service background does not run')
+            ->where('health.alerts.0.cause', 'The service background isn\'t running')
             ->where('health.alerts.0.ignoreHref', null)
             ->where('healthMeasures.isWell', false)
             ->has('healthMeasures.groups', 1)
-            ->where('healthMeasure.causes.0.name', 'The service background does not run')
+            ->where('healthMeasure.causes.0.name', 'The service background isn\'t running')
             ->etc());
     }
 

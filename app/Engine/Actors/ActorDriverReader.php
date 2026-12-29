@@ -12,10 +12,12 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Override;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The driver an actor runs on, from the enabled domain that keeps its driver.
  */
+#[Scoped]
 final readonly class ActorDriverReader implements Contracts\ActorDriverReader
 {
     public function __construct(

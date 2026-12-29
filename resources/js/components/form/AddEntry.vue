@@ -9,9 +9,9 @@ import SecondaryButton from "@components/button/SecondaryButton.vue";
 import { translate } from "@shared/translate";
 
 /**
- * A quiet Add button that opens one line of fields in place, such as a folder, or a name and its command. Add or
- * Enter gives what is written once every field is filled, and names the fields that are not. The line keeps its text
- * until the one who gets it closes it, as a refusal leaves it to be corrected; Cancel or Escape closes it too.
+ * A quiet Add button, or one its caller draws elsewhere, that opens one line of fields in place, such as a folder.
+ * Add or Enter gives what is written once every field is filled, and names the fields that are not.
+ * The line keeps its text until the caller closes it, so a refused one can be corrected; Cancel or Escape closes it.
  */
 
 // ----------[ Types ]----------
@@ -30,6 +30,7 @@ const props = withDefaults(
         spread?: (values: string[]) => string[];
         isLarge?: boolean;
         isCode?: boolean;
+        isButtonElsewhere?: boolean;
     }>(),
     {
         spread: (values: string[]) => values,
@@ -82,6 +83,12 @@ async function give(): Promise<void> {
     await nextTick();
     inputs.value?.[missing]?.focus();
 }
+
+// ----------[ Exports ]----------
+
+defineExpose({
+    open,
+});
 </script>
 
 <template>
@@ -113,7 +120,7 @@ async function give(): Promise<void> {
             <IconButton icon="close" size="sm" :label="translate('core.frontend.words.cancel')" @click="close" />
         </div>
     </template>
-    <template v-else>
+    <template v-else-if="!isButtonElsewhere">
         <GhostButton
             :size="buttonSize"
             class="self-start"

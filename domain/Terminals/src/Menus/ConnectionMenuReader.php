@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Terminals\Menus;
 
 use App\Engine\Drivers\Accounts\AccountFilters;
-use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Accounts\Contracts\AccountsApi;
+use App\Engine\Drivers\Accounts\PresentProviders;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Http\Pages\Setups\Data\SetupOptionData;
 use App\Http\TerminalMenus\Actions\MenuAction;
@@ -23,7 +23,7 @@ final readonly class ConnectionMenuReader
 {
     public function __construct(
         private StartMenuTabReader $tabs,
-        private AccountProviderRegistry $providers,
+        private PresentProviders $providers,
         private SetupOptionReader $options,
         private AccountsApi $accounts,
     ) {}
@@ -41,7 +41,7 @@ final readonly class ConnectionMenuReader
     }
 
     /**
-     * The folder, and each driver with how it signs in; the journal and the project stand under the tab's title.
+     * The folder, and each driver the user has with how it signs in; the journal and the project stand under the tab's title.
      *
      * @param  ProjectContract  $project
      * @return list<TerminalMenuItemData>
@@ -53,7 +53,7 @@ final readonly class ConnectionMenuReader
             __('terminals.menus.connection.folder'),
         );
 
-        $driverItems = array_map($this->driverItemOf(?, $project->actorId), $this->providers->all());
+        $driverItems = array_map($this->driverItemOf(?, $project->actorId), $this->providers->forActor($project->actorId));
 
         foreach ($project->linkedFolder() as $location) {
             $folder = $folder->withLine($location);

@@ -9,11 +9,13 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Shell\Enums\ProcessorUse;
 use Illuminate\Contracts\Cache\Repository;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Keeps the processor time that the commands of an agent's processes and shell segments used, as its machine reports
  * it every minute.
  */
+#[Scoped]
 final readonly class ProcessorTimeCache
 {
     /**

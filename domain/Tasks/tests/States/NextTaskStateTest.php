@@ -15,18 +15,25 @@ use Domain\Core\Agents\Commands\AwaitProcess\AwaitProcessCommand;
 use Domain\Core\Agents\Jobs\DeliverNotice;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Jobs\StartWithNotice;
+use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Domain\Core\Agents\Tests\Support\StartsBackgroundProcesses;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
+use Domain\Projects\Contracts\ProjectRecords;
 use Domain\Tasks\Commands\AssignTask\AssignTaskCommand;
+use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
+use Domain\Tasks\Commands\StartNextTask\StartNextTaskCommand;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
 use Domain\Tasks\Data\AssignTaskData;
+use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskPriority;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Models\Task;
+use Domain\Tasks\Resources\TaskResource;
 use Domain\Tasks\States\NextTaskState;
 use Domain\Tasks\States\TasksRootState;
+use Domain\Tasks\Support\TaskReceivers;
 use Domain\Tasks\Tests\Support\CallsHooksWithTasks;
 use Illuminate\Support\Facades\Queue;
 use Tests\Support\Attributes\TestSubject;
@@ -36,6 +43,7 @@ use Tests\Support\EngineTestCase;
 final class NextTaskStateTest extends EngineTestCase
 {
     use CallsHooksWithTasks;
+    use SeedsAssignments;
     use SeedsInbox;
     use StartsBackgroundProcesses;
 
@@ -193,42 +201,18 @@ final class NextTaskStateTest extends EngineTestCase
         $this->assertSame('', $this->linesAfter($agent, ToolType::Journal));
     }
 
-    public function test_an_agent_is_handed_the_first_task_its_newest_message_names_before_a_more_urgent_one(): void
+    public function test_a_message_that_names_a_task_changes_nothing(): void
     {
         $agent = $this->agentWithStartedTask();
-        $first = $this->taskOf($agent, 'Write the docs');
-        $second = $this->taskOf($agent, 'Fix the footer');
+        $named = $this->taskOf($agent, 'Write the docs');
         $urgent = $this->taskOf($agent, 'Fix the login', TaskPriority::High);
 
-        $this->writeTo($agent, "First task:{$first->id}, then task {$second->number}.");
-        $this->writeTo($agent, 'Take your time.');
-
+        $this->writeTo($agent, "Next is task:{$named->id}.");
         $this->finishStartedTaskOf($agent);
         $this->linesAfter($agent, ToolType::Journal);
 
-        $this->assertSame(TaskStatus::Started, Task::query()->findOrFail($first->id)->status);
-        $this->assertSame(TaskStatus::Open, Task::query()->findOrFail($second->id)->status);
-
-        $this->finishStartedTaskOf($agent);
-        $this->linesAfter($agent, ToolType::Journal);
-
-        $this->assertSame(TaskStatus::Started, Task::query()->findOrFail($second->id)->status);
-        $this->assertSame(TaskStatus::Open, Task::query()->findOrFail($urgent->id)->status);
-    }
-
-    public function test_an_agent_whose_message_names_an_open_task_of_another_is_handed_none(): void
-    {
-        $agent = $this->agentWithStartedTask();
-        $heldTask = $this->taskOf($agent, 'Write the docs');
-        $namedTask = $this->taskOf($this->agentActor(), 'Fix the login');
-
-        $this->writeTo($agent, "Next is task:{$namedTask->id}.");
-
-        $this->finishStartedTaskOf($agent);
-
-        $this->assertSame('', $this->linesAfter($agent, ToolType::Journal));
-        $this->assertSame(TaskStatus::Open, Task::query()->findOrFail($heldTask->id)->status);
-        $this->assertSame(TaskStatus::Open, Task::query()->findOrFail($namedTask->id)->status);
+        $this->assertSame(TaskStatus::Started, Task::query()->findOrFail($urgent->id)->status);
+        $this->assertSame(TaskStatus::Open, Task::query()->findOrFail($named->id)->status);
     }
 
     public function test_an_agent_with_another_task_started_or_that_chooses_itself_is_handed_none(): void
@@ -251,14 +235,15 @@ final class NextTaskStateTest extends EngineTestCase
         $this->assertSame(TaskStatus::Open, Task::query()->findOrFail($open->id)->status);
     }
 
-    public function test_a_task_that_changed_hands_is_not_started_by_itself(): void
+    public function test_a_task_given_to_another_agent_is_not_started_by_itself(): void
     {
         $agent = $this->agentWithStartedTask();
         $open = $this->taskOf($agent, 'Write the docs');
+        $other = $this->agentActor();
 
         $this->finishStartedTaskOf($agent);
 
-        $this->dispatch(new AssignTaskCommand($open->id, AssignTaskData::new('anyone')));
+        $this->dispatch(new AssignTaskCommand($open->id, AssignTaskData::new($other->actorId())));
 
         $this->assertSame('', $this->linesAfter($agent, ToolType::Journal));
         $this->assertSame(TaskStatus::Open, Task::query()->findOrFail($open->id)->status);
@@ -325,6 +310,75 @@ final class NextTaskStateTest extends EngineTestCase
         $this->linesAfter($agent, ToolType::Shell);
 
         $this->assertFalse($this->isOnStackOf($agent, NextTaskState::class));
+    }
+
+    public function test_an_agent_without_a_task_of_its_own_takes_one_nobody_has(): void
+    {
+        $agent = $this->agentWithStartedTask();
+        $free = $this->freeTask('Write the docs');
+
+        $this->finishStartedTaskOf($agent);
+        $this->linesAfter($agent, ToolType::Journal);
+
+        $taken = Task::query()->findOrFail($free->id);
+
+        $this->assertSame(TaskStatus::Started, $taken->status);
+        $this->assertSame($agent->actorId(), $taken->holder_actor_id->get());
+    }
+
+    public function test_an_agent_that_does_work_another_gave_it_takes_no_task_nobody_has(): void
+    {
+        $this->actor();
+
+        [, $child] = $this->assignedFamily();
+        $free = $this->freeTask('Write the docs');
+
+        $handed = $this->dispatch(new StartNextTaskCommand($child->actorId()));
+
+        $this->assertTrue($handed->isEmpty());
+        $this->assertSame(TaskStatus::Open, Task::query()->findOrFail($free->id)->status);
+    }
+
+    public function test_an_unassigned_critical_task_goes_before_the_own_high_one_and_each_of_two_takes_its_own(): void
+    {
+        $this->actor();
+
+        $first = $this->agentActor();
+        $second = $this->agentActor();
+        $this->taskOf($first, 'Fix the socket', TaskPriority::High);
+        $free = $this->freeTask('Fix the login', TaskPriority::Critical);
+        $other = $this->freeTask('Write the docs');
+
+        $taken = $this->dispatch(new StartNextTaskCommand($first->actorId()))->get();
+        $next = $this->dispatch(new StartNextTaskCommand($second->actorId()))->get();
+
+        $this->assertSame($free->id, $taken->id);
+        $this->assertSame($other->id, $next->id);
+    }
+
+    public function test_a_task_of_another_agent_is_never_taken(): void
+    {
+        $this->actor();
+
+        $agent = $this->agentActor();
+        $this->taskOf($this->agentActor(), 'Fix the login');
+
+        $this->assertTrue($this->dispatch(new StartNextTaskCommand($agent->actorId()))->isEmpty());
+    }
+
+    /**
+     * A task nobody has, outside every project.
+     */
+    private function freeTask(string $title, TaskPriority $priority = TaskPriority::Normal): TaskResource
+    {
+        $data = CreateTaskData::new(
+            title: $title,
+            priority: $priority->value,
+            holder: TaskReceivers::ANYONE,
+            project: ProjectRecords::NO_PROJECT,
+        );
+
+        return $this->dispatch(new CreateTaskCommand($data));
     }
 
     /**

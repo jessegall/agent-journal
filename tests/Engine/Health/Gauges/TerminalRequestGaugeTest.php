@@ -44,7 +44,7 @@ final class TerminalRequestGaugeTest extends EngineTestCase
         $this->assertSame(['61 /min', '1 /min'], array_column($reading->causes, 'value'));
     }
 
-    public function test_busiest_terminals_share_one_actor_lookup_and_keep_the_id_of_a_missing_actor(): void
+    public function test_busiest_terminals_share_one_actor_lookup_and_a_missing_actor_reads_as_deleted(): void
     {
         $this->travelTo('2026-12-24 01:00:10');
         $busy = $this->newActor();
@@ -60,10 +60,11 @@ final class TerminalRequestGaugeTest extends EngineTestCase
 
         $this->travel(1)->minutes();
         $gauge = $this->app->make(TerminalRequestGauge::class);
-        $read = function () use ($gauge, $busy, $quiet, $missing): void {
+        $names = [$busy->name(), $quiet->name(), __('core.actors.gone')];
+        $read = function () use ($gauge, $names): void {
             $reading = $gauge->read()->get();
 
-            $this->assertSame([$busy->name(), $quiet->name(), $missing], array_column($reading->causes, 'name'));
+            $this->assertSame($names, array_column($reading->causes, 'name'));
         };
         $queries = $this->queriesOn('actors', $read);
 

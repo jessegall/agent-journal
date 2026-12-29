@@ -237,8 +237,7 @@ final class WalkResult
     }
 
     /**
-     * Takes what a rule of the frame in hand says about the tool of the call; one that leaves it to the states says
-     * nothing here.
+     * Takes what a rule of the frame in hand says about the tool of the call.
      */
     public function applyRule(ToolRuleData $rule, HookCall $call): void
     {
@@ -250,8 +249,8 @@ final class WalkResult
             ToolRuleType::Stop => $this->addResponse(StateResponse::stop($text->get())),
             ToolRuleType::Text => $this->addContext($text->get()),
             // The state finds these out itself.
-            ToolRuleType::ShellLine, ToolRuleType::StaysInFolder, ToolRuleType::OnlyReads => null,
-            ToolRuleType::LeaveToStates => null,
+            ToolRuleType::ShellLine, ToolRuleType::StaysInFolder, ToolRuleType::OnlyReads,
+            ToolRuleType::FolderPending, ToolRuleType::RefusedCommands => null,
         };
     }
 

@@ -8,10 +8,12 @@ use App\Engine\Files\Contracts\JournalFilesystem;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Toolkits\Exceptions\ArchiveRefused;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Copies bytes from an open archive to a file, no more of them than one program may have.
  */
+#[Scoped]
 final readonly class StreamCopier
 {
     private const int PROGRAM_BYTES_LIMIT = 500_000_000;

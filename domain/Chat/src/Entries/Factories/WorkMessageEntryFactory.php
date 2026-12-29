@@ -9,8 +9,9 @@ use App\Engine\Records\RecordReference;
 use App\Http\Data\TextBlockData;
 use App\Http\Support\LineBreakStyle;
 use App\Http\Support\SafeMarkdown;
-use Domain\Chat\Data\WorkMessageData;
-use Domain\Chat\Data\WorkMessageEntryData;
+use Domain\Chat\Data\ChatAuthorData;
+use Domain\Chat\Data\TalkData;
+use Domain\Chat\Data\TalkEntryData;
 use Domain\Chat\Dto\StartedAgentTalk;
 use Domain\Chat\Entries\Contracts\MarkEntryFactory;
 use Domain\Chat\Entries\EntryAuthorList;
@@ -45,7 +46,7 @@ final readonly class WorkMessageEntryFactory implements MarkEntryFactory
     /**
      * {@inheritDoc}
      *
-     * @return Option<WorkMessageEntryData>
+     * @return Option<TalkEntryData>
      */
     #[Override]
     public function entryOf(ChatMark $mark): Option
@@ -56,7 +57,7 @@ final readonly class WorkMessageEntryFactory implements MarkEntryFactory
     /**
      * The entry of the mark with what was written, by whoever of the two wrote it.
      */
-    private function entryWith(ChatMark $mark, StartedAgentTalk $talk): WorkMessageEntryData
+    private function entryWith(ChatMark $mark, StartedAgentTalk $talk): TalkEntryData
     {
         $content = $talk->content;
         $shownText = $this->shownTexts[$mark->id];
@@ -66,14 +67,14 @@ final readonly class WorkMessageEntryFactory implements MarkEntryFactory
         $reader = $this->authors->authorOf($readerId);
         $source = RecordReference::to(Agent::class, $content->agentId);
 
-        return WorkMessageEntryData::from([
+        return TalkEntryData::from([
             ...$this->authors->valuesOf($mark),
             'actorId' => $writerId,
             'author' => $writer,
             'text' => Str::limit(SafeMarkdown::plainTextOf($shownText), self::TEXT_LIMIT, '…'),
             'html' => SafeMarkdown::htmlOf($shownText, LineBreakStyle::Kept),
             'textBlocks' => TextBlockData::listOf($shownText, $mark->id, LineBreakStyle::Kept),
-            'message' => $this->shownOf($mark, $talk),
+            'message' => $this->shownOf($mark, $talk, $reader),
             'requestsAnswer' => $content->requestsAnswer,
             'answered' => $content->answered->map($this->authors->replyOf(...)),
             'href' => self::addressOf($mark, $content),
@@ -96,7 +97,7 @@ final readonly class WorkMessageEntryFactory implements MarkEntryFactory
     /**
      * What the entry shows beside the words.
      */
-    private function shownOf(ChatMark $mark, StartedAgentTalk $talk): WorkMessageData
+    private function shownOf(ChatMark $mark, StartedAgentTalk $talk, ChatAuthorData $reader): TalkData
     {
         $child = $talk->child;
         $content = $talk->content;
@@ -107,10 +108,12 @@ final readonly class WorkMessageEntryFactory implements MarkEntryFactory
             static fn (): string => trans_choice('chat.work_message.files', $changedFiles),
         );
 
-        return WorkMessageData::from([
+        return TalkData::from([
             'agentId' => $content->agentId,
             'name' => $child->name,
-            'parent' => $this->authors->authorOf($mark->actor_id),
+            'agent' => $this->authors->authorOf($mark->actor_id),
+            'readers' => [$reader],
+            'between' => TalkData::betweenOf([$mark->actor_id, $child->actorId]),
             'badge' => AgentLocation::of($child)->badge(),
             'type' => $content->type,
             'isByAssignee' => $content->isByAssignee,

@@ -9,6 +9,7 @@ use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Domains\Exceptions\RelationNotSelected;
 use App\Engine\Drivers\Data\FileChangeData;
 use App\Engine\Drivers\Enums\FileChangeType;
+use App\Engine\Drivers\Contracts\HookLog;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
@@ -305,7 +306,7 @@ final class DriverRunStoreTest extends EngineTestCase
         $this->recordUnknown($runId, 'UserPromptSubmit', ['prompt' => 'apple']);
         $this->recordUnknown($runId, 'Stop', ['last_assistant_message' => 'apple']);
 
-        $log = $this->runs();
+        $log = $this->app->make(HookLog::class);
         $all = $log->callsAfter('token', 0);
         $afterFirst = $log->callsAfter('token', 1);
 
@@ -329,7 +330,7 @@ final class DriverRunStoreTest extends EngineTestCase
 
         $this->recordUnknown($runId, 'SessionEnd', []);
 
-        [$stop, $end] = $this->runs()->callsAfter('token', 0);
+        [$stop, $end] = $this->app->make(HookLog::class)->callsAfter('token', 0);
 
         $this->assertSame('apple', $stop->closingWords()->get());
         $this->assertSame('fake-session', $stop->providerSessionId()->get());
@@ -342,7 +343,7 @@ final class DriverRunStoreTest extends EngineTestCase
         $this->recordUnknown($this->startRun('chat', 'token'), 'Stop', []);
         $this->recordUnknown($this->startRun('other', 'other-token'), 'SessionStart', []);
 
-        $log = $this->runs();
+        $log = $this->app->make(HookLog::class);
 
         $this->assertSame(['Stop'], array_map(static fn ($call): string => $call->event, $log->callsAfter('token', 0)));
         $this->assertSame([], $log->callsAfter('no-such-run', 0));

@@ -44,9 +44,9 @@ abstract class TestDomainTestCase extends EngineTestCase
             new NullLogger(),
         );
 
-        $this->restartDomains();
-
         $this->app->instance(DomainRegistry::class, $domains);
+
+        $this->forgetWhatDomainsGave();
 
         $this->app->forgetScopedInstances();
 

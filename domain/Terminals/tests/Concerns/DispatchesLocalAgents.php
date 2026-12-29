@@ -9,6 +9,7 @@ use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\CurrentRun;
+use App\Engine\Drivers\Dto\AgentChoice;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Commands\DismissAgent\DismissAgentCommand;
 use Domain\Core\Agents\Contracts\AgentsApi;
@@ -79,6 +80,7 @@ trait DispatchesLocalAgents
      * @param  AccountProvider  $provider
      * @param  string  $model
      * @param  string  $role
+     * @param  bool  $startsAgents  whether the profile lets it start agents of its own
      * @return AssignedChild
      */
     private function dispatchedBy(
@@ -87,6 +89,7 @@ trait DispatchesLocalAgents
         AccountProvider $provider = new CodexAccountProvider(),
         string $model = 'gpt-6-luna',
         string $role = 'Ada',
+        bool $startsAgents = false,
     ): AssignedChild {
         $profile = $this->dispatch(new CreateProfileCommand(CreateProfileData::new(
             name: 'Critic',
@@ -94,7 +97,7 @@ trait DispatchesLocalAgents
             model: $model,
             brief: 'Judge it.',
             effort: 'low',
-            access: ProfileAccessData::from(['tools' => $tools]),
+            access: ProfileAccessData::from(['tools' => $tools, 'canStartAgents' => $startsAgents]),
         )));
 
         $agents = $this->domain(AgentsApi::class);
@@ -104,7 +107,7 @@ trait DispatchesLocalAgents
             $this->app->make(CurrentRun::class)->enter($parent->driverRun->asResource());
 
             $started = $agents
-                ->start($place, $provider, $model, 'low', $role, role: new Some($role))
+                ->start($place, new AgentChoice($provider, $model, 'low'), $role, role: new Some($role))
                 ->conversation();
 
             $this->domain(ProfilesApi::class)->addAgent($profile->id, $started->agentActorId);

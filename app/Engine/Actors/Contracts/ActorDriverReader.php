@@ -9,10 +9,12 @@ use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Options\Option;
 use Illuminate\Container\Attributes\Bind;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The driver an actor runs on, from the enabled domain that keeps its driver.
  */
+#[Scoped]
 #[Bind(Actors\ActorDriverReader::class)]
 interface ActorDriverReader
 {

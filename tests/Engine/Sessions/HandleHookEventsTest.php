@@ -13,9 +13,12 @@ use App\Engine\Drivers\HookResponse;
 use App\Engine\Drivers\ToolUseReader;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
+use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Commands\HandleHookEvents\HandleHookEventsCommand;
 use App\Engine\Sessions\Commands\ReceiveHookCall\ReceiveHookCallCommand;
 use App\Engine\Sessions\Dto\HookEvent;
+use App\Engine\Sessions\HookEventLog;
+use App\Engine\Sessions\HookEventWorker;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Contracts\ShellLineReader;
 use App\Engine\Shell\Events\LineSegmentsStopped;
@@ -53,6 +56,16 @@ final class HandleHookEventsTest extends EngineTestCase
      * The queries one hook costs at most, with the shell commands it records and all it shows. It only goes down.
      */
     private const int MOST_QUERIES = 36;
+
+    /**
+     * The most objects the container makes for a hook a worker handles by itself.
+     */
+    private const int MOST_OBJECTS_ALONE = 360;
+
+    /**
+     * The most objects the container makes for each hook of those a worker handles in one go.
+     */
+    private const int MOST_OBJECTS_OF_BATCH = 60;
 
     /**
      * The queries of the dearest hook of each kind a driver sends. They only go down.
@@ -125,6 +138,28 @@ final class HandleHookEventsTest extends EngineTestCase
         $this->assertDatabaseMissing('processes', ['actor_id' => $run->actor_id]);
     }
 
+    public function test_a_hook_that_was_set_aside_is_recorded_ten_minutes_later_after_its_run_ended(): void
+    {
+        [$run] = $this->openRuns();
+        $log = $this->app->make(HookEventLog::class);
+
+        $this->add($run, self::hooksOf($run)[0], HookResponse::neutral());
+
+        foreach (range(1, 3) as $ignored) {
+            $log->countFailure($run->actor_id);
+        }
+
+        $this->assertSame(0, $this->dispatch(new HandleHookEventsCommand($run->actor_id)));
+
+        $this->dispatch(new EndDriverRunCommand($run->id));
+        $this->travel(10)->minutes();
+        $log->reopenDue();
+
+        $this->assertSame(1, $this->dispatch(new HandleHookEventsCommand($run->actor_id)));
+        $this->assertDatabaseEmpty('hook_events');
+        $this->assertDatabaseHas('driver_run_hook_calls', ['driver_run_id' => $run->id]);
+    }
+
     public function test_a_shell_line_that_came_with_its_hook_is_not_read_again(): void
     {
         [$run] = $this->openRuns();
@@ -187,6 +222,53 @@ final class HandleHookEventsTest extends EngineTestCase
         $this->assertLessThanOrEqual(self::MOST_QUERIES, $perHook, json_encode($asked, JSON_PRETTY_PRINT));
         $this->assertArrayNotHasKey('profiles', $asked);
         $this->assertSame($before + $finished, $this->toolUsesOf($run));
+    }
+
+    public function test_a_worker_makes_few_objects_for_a_hook_alone_and_fewer_for_one_of_a_batch(): void
+    {
+        [$run] = $this->openRuns();
+        $agent = new PlayedAgent($run->id, 7);
+
+        foreach ($agent->opening() as $payload) {
+            $this->receive($run, $payload);
+        }
+
+        $this->endOpening($run);
+        $this->receive($run, $agent->nextHook());
+        $worker = $this->app->make(HookEventWorker::class);
+        $worker->handleNext();
+
+        $objects = [];
+        $isCounting = false;
+
+        // The objects are held, so no later one gets the number of one that is gone.
+        $this->app->resolving(static function (mixed $object) use (&$objects, &$isCounting): void {
+            if ($isCounting && is_object($object)) {
+                $objects[spl_object_id($object)] = $object;
+            }
+        });
+
+        foreach (range(1, self::WORK_HOOKS) as $hook) {
+            $this->add($run, $agent->nextHook(), HookResponse::neutral());
+
+            $isCounting = true;
+            $worker->handleNext();
+            $isCounting = false;
+        }
+
+        $alone = intdiv(count($objects), self::WORK_HOOKS);
+        $objects = [];
+
+        foreach (range(1, self::WORK_HOOKS) as $hook) {
+            $this->add($run, $agent->nextHook(), HookResponse::neutral());
+        }
+
+        $isCounting = true;
+        $worker->handleNext();
+        $ofBatch = intdiv(count($objects), self::WORK_HOOKS);
+
+        $this->assertLessThanOrEqual(self::MOST_OBJECTS_ALONE, $alone);
+        $this->assertLessThanOrEqual(self::MOST_OBJECTS_OF_BATCH, $ofBatch);
     }
 
     #[DataProvider('recordedDrivers')]

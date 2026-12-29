@@ -5,7 +5,7 @@ declare(strict_types=1);
 return [
     // ----------[ Commands ]----------
 
-    'commands.create_draft.drafter' => 'Drafter',
+    'commands.create_draft.drafter' => 'Form helper',
 
     // ----------[ Domain ]----------
 
@@ -32,5 +32,5 @@ return [
     // ----------[ Way ]----------
 
     'way.label' => 'Ask an agent',
-    'way.line' => 'Describe the form for an agent to fill',
+    'way.line' => 'Describe what you need and an agent fills in the form',
 ];

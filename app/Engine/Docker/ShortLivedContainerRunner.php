@@ -17,11 +17,13 @@ use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Http\Client\ConnectionException;
 use Override;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Runs a short-lived container of an image once, with its values and folders, and gives what it printed or what a report
  * reads of it; the image is built from its Dockerfile, a path from the project's root, when it changed.
  */
+#[Scoped]
 final readonly class ShortLivedContainerRunner implements Contracts\ShortLivedContainerRunner
 {
     /**

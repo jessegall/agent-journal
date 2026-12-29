@@ -69,3 +69,20 @@ the help when somebody uses a tool, and link to it for the rest.
 A [plugin](plugin-tools.md) has no code in the journal, but it can bring help as well: put the Markdown files in the
 folder `help`, and name them under `files` in its manifest. They stand in Help under the name of the plugin, as long as
 it is on in a project.
+
+## Fill the first page of the help
+
+An extension that is the product a user works in can make `/help` its own. The help of the journal then stands one step
+behind it, at `/help/journal`. Name the class under `extensions:` in your domain class:
+
+```php
+final readonly class BoxLabelsHelpFront implements HelpFrontExtension
+{
+    public function title(): string { return __('box_labels.help.title'); }
+    public function line(): string { return __('box_labels.help.line'); }
+    public function subjects(): array { return ['boxlabels']; }
+}
+```
+
+`subjects()` names your own subjects, from `resources/help` or a `HelpSource`, in the order they stand there. With two
+such extensions both stand on the page, each under its own title.

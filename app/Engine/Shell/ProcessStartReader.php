@@ -6,10 +6,12 @@ namespace App\Engine\Shell;
 
 use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Models\Process;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Reads whether a process that has its place in the line also has its start, as a start may get lost on its way.
  */
+#[Scoped]
 final readonly class ProcessStartReader
 {
     public function __construct(private ProcessMachineResolver $machines) {}

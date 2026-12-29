@@ -15,16 +15,6 @@ use Redis;
 final class SignalStream
 {
     /**
-     * The list the signals are added to.
-     */
-    private const string NAME = 'signals';
-
-    /**
-     * The user that may read and remove signals.
-     */
-    private const string USER = 'journal';
-
-    /**
      * The most signals read at once.
      */
     private const int BATCH_LIMIT = 100;
@@ -50,8 +40,12 @@ final class SignalStream
         private readonly string $host,
         #[Config('journal.signals.port')]
         private readonly int $port,
+        #[Config('journal.signals.user')]
+        private readonly string $user,
         #[Config('journal.signals.password_file')]
         private readonly string $passwordFile,
+        #[Config('journal.signals.stream')]
+        private readonly string $name,
     ) {}
 
     /**
@@ -65,7 +59,7 @@ final class SignalStream
 
         $this->redis->connect($this->host, $this->port, self::CONNECT_SECONDS);
         $this->redis->setOption(Redis::OPT_READ_TIMEOUT, self::WAIT_SECONDS + self::CONNECT_SECONDS);
-        $this->redis->auth([self::USER, $password]);
+        $this->redis->auth([$this->user, $password]);
     }
 
     /**
@@ -75,16 +69,16 @@ final class SignalStream
      */
     public function read(): Generator
     {
-        $read = $this->redis->xRead([self::NAME => '0-0'], self::BATCH_LIMIT, self::WAIT_SECONDS * 1000);
+        $read = $this->redis->xRead([$this->name => '0-0'], self::BATCH_LIMIT, self::WAIT_SECONDS * 1000);
 
         if (! is_array($read) || $read === []) {
             return;
         }
 
-        foreach ($read[self::NAME] as $id => $fields) {
+        foreach ($read[$this->name] as $id => $fields) {
             yield $id => $fields;
 
-            $this->redis->xDel(self::NAME, [$id]);
+            $this->redis->xDel($this->name, [$id]);
         }
     }
 }

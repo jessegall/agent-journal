@@ -270,7 +270,8 @@ final class AccountServiceSourceTest extends EngineTestCase
         $standings = $this->services()->standingsOf($services, $this->chat());
         $shown = AutomationIntegrationData::listOf($services, $standings, $this->user->actorId());
 
-        $this->assertSame([ServiceState::Gone, 'Integration'], [$shown[0]->state, $shown[0]->name]);
+        $this->assertSame(ServiceState::Gone, $shown[0]->state);
+        $this->assertSame(__('automation.service_gone'), $shown[0]->name);
         $this->assertCount(1, $this->services()->obstaclesOf($services, $this->chat()));
     }
 

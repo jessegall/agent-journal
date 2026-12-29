@@ -30,10 +30,12 @@ use Domain\Integrations\Models\DescribedService;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Support\ChatAccountReader;
 use Domain\Integrations\Support\ServiceSwitchReader;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Reads the accounts of a chat as rows: each of the viewer with what they can set, and those of others that are on.
  */
+#[Scoped]
 #[RequiresOptionalDomain(ChatDomain::class)]
 final readonly class ChatAccountLineReader
 {

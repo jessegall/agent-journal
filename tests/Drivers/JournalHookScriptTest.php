@@ -743,6 +743,17 @@ final class JournalHookScriptTest extends EngineTestCase
         $this->assertSame('', $result->output());
     }
 
+    public function test_a_journal_that_takes_the_call_and_never_answers_ends_in_a_refusal(): void
+    {
+        $silent = stream_socket_server('tcp://127.0.0.1:0');
+        $address = stream_socket_get_name($silent, remote: false);
+
+        $result = $this->callAt("http://{$address}", self::shellCall('ls'), ['JOURNAL_HOOK_SECONDS' => '1']);
+
+        $this->assertIsResource($silent);
+        $this->assertSame([2, ''], [$result->exitCode(), $result->output()]);
+    }
+
     public function test_the_time_of_a_hook_before_a_tool_stays_under_what_each_driver_gives_it(): void
     {
         $script = File::get(base_path('app/Drivers/resources/journal-hook.sh'));

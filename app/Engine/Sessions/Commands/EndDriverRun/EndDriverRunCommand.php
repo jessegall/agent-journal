@@ -19,11 +19,13 @@ final readonly class EndDriverRunCommand extends Command
 {
     /**
      * @param  string  $runId
+     * @param  bool  $hasFailed  whether the turn ended as failed
      * @param  Option<int>  $contextPercent  how full the driver's context was at the end, when it reported that
      */
     public function __construct(
         #[Target(DriverRun::class)]
         public string $runId,
+        public bool $hasFailed = false,
         public Option $contextPercent = new None(),
     ) {}
 }

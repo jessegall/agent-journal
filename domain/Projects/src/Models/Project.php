@@ -184,6 +184,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorIds(list<string> $actorIds)
+ * @method static \App\Engine\Domains\ModelQuery<static> havingFolderStorages()
  * @method static \App\Engine\Domains\ModelQuery<static> havingFoldersAwaitingAccess()
  * @method static \App\Engine\Domains\ModelQuery<static> havingRunningOperations()
  * @method static \App\Engine\Domains\ModelQuery<static> holdingCheckout(string $checkoutId)
@@ -285,14 +286,28 @@ final class Project extends RootModel implements
 
     /**
      * A new project with the next project number; refused for a folder where the installation has no host folders.
+     *
+     * @param  Actor  $actor
+     * @param  HostFolderAvailability  $hostFolders
+     * @param  CreateProjectData  $data
+     * @param  Option<string>  $id  the id the project gets
+     * @return self
      */
-    public static function create(Actor $actor, HostFolderAvailability $hostFolders, CreateProjectData $data): self
-    {
+    public static function create(
+        Actor $actor,
+        HostFolderAvailability $hostFolders,
+        CreateProjectData $data,
+        Option $id = new None(),
+    ): self {
         if ($data->folder->isDefined()) {
             self::assertHostFoldersAvailable($hostFolders);
         }
 
         $project = new self();
+
+        foreach ($id as $given) {
+            $project->id = $given;
+        }
 
         $project->setActor($actor);
 
@@ -2408,6 +2423,17 @@ final class Project extends RootModel implements
     protected function havingFoldersAwaitingAccess(Builder $query): void
     {
         $query->whereHas('foldersAwaitingAccess');
+    }
+
+    /**
+     * Keeps the projects that have a folder of the server.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function havingFolderStorages(Builder $query): void
+    {
+        $query->whereHas('folderStorages');
     }
 
     /**

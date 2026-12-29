@@ -11,7 +11,7 @@ use App\Engine\Records\RecordReference;
 use App\Http\Attributes\DataResolver;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Chat\Data\TalkMessageData;
-use Domain\Chat\Data\WorkMessageEntryData;
+use Domain\Chat\Data\TalkEntryData;
 use Domain\Chat\Entries\ChatEntryReader;
 use Domain\Chat\Entries\Dto\ChatEntryPage;
 use Domain\Chat\Events\ChatEvent;
@@ -78,7 +78,7 @@ final readonly class StartedAgentConversationResolver implements PageResolver
         $page = new ChatEntryPage($records, new None(), false);
 
         $entries = new Collection($this->entries->listOf($inbox, $page)->items);
-        $written = $entries->whereInstanceOf(WorkMessageEntryData::class);
+        $written = $entries->whereInstanceOf(TalkEntryData::class);
 
         return array_values(TalkMessageData::collect($written->all()));
     }

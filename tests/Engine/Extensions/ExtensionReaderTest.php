@@ -1,0 +1,120 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Engine\Extensions;
+
+use App\Engine\Extensions\Data\ExtensionMenuRowData;
+use App\Engine\Extensions\Reading\ExtensionReader;
+use Illuminate\Support\Facades\File;
+use PHPUnit\Framework\Attributes\TestWith;
+use Tests\Support\Attributes\TestSubject;
+use Tests\Support\EngineTestCase;
+
+#[TestSubject(ExtensionReader::class)]
+final class ExtensionReaderTest extends EngineTestCase
+{
+    public function test_the_example_extension_says_what_it_is_without_running(): void
+    {
+        $folder = base_path('tests/Fixtures/Packages/test-extension');
+        $files = [];
+
+        foreach (File::allFiles($folder) as $file) {
+            $path = $file->getRelativePathname();
+
+            if (! str_starts_with($path, 'tests/')) {
+                $files[$path] = $file->getContents();
+            }
+        }
+
+        $reading = new ExtensionReader()->read($files);
+        $facts = $reading->facts;
+
+        $this->assertTrue($reading->declaresDomain);
+        $this->assertSame('journal/test-extension', $facts->package->get());
+        $this->assertSame('Test extension', $facts->title->get());
+        $this->assertSame('MIT', $facts->license->get());
+        $this->assertSame(['Domain\\Core\\Agents\\AgentsDomain', 'Domain\\Chat\\ChatDomain'], $facts->requiredDomains);
+        $this->assertContains('Domain\\Scripts\\ScriptsDomain', $facts->disables);
+        $this->assertSame(['test_notes_start_reader'], $facts->tools);
+        $this->assertSame(['test-note'], $facts->recordTypes);
+        $this->assertCount(1, $facts->states);
+        $this->assertSame(['test-notes.index'], array_map(
+            static fn (ExtensionMenuRowData $row): string => $row->route,
+            $facts->navigation,
+        ));
+        $this->assertTrue($facts->changesMenu);
+        $this->assertSame(['test_extension_notes'], $facts->tables);
+        $this->assertSame(['2027_01_10_100000_create_test_extension_notes_table'], $facts->migrations);
+        $this->assertSame([], $facts->unread);
+    }
+
+    public function test_a_value_that_is_worked_out_is_left_out_and_marked(): void
+    {
+        $domain = <<<'PHP'
+            <?php
+
+            namespace Domain\BoxLabels;
+
+            use App\Engine\Domains\Navigation;
+            use Illuminate\Support\Facades\Schema;
+
+            final class BoxLabelsDomain
+            {
+                public function navigation(): Navigation
+                {
+                    return $this->menu();
+                }
+
+                public function settings(): array
+                {
+                    return $this->choices();
+                }
+            }
+            PHP;
+        $migration = "<?php\n\\Illuminate\\Support\\Facades\\Schema::create(\$this->table(), null);\n";
+
+        $facts = new ExtensionReader()->read(SmallPackage::files(files: [
+            'src/BoxLabelsDomain.php' => $domain,
+            'database/migrations/2027_03_01_000000_labels.php' => $migration,
+        ]))->facts;
+
+        $this->assertTrue($facts->changesMenu);
+        $this->assertSame([], $facts->tables);
+        $this->assertEqualsCanonicalizing(['settings', 'tables'], $facts->unread);
+    }
+
+    #[TestWith(["throw new \\Exception('loaded');"])]
+    #[TestWith(['exit(1);'])]
+    public function test_files_that_would_throw_when_loaded_are_only_read(string $code): void
+    {
+        $reading = new ExtensionReader()->read(SmallPackage::files(files: [
+            'src/BoxLabelsDomain.php' => "<?php\n\nnamespace Domain\\BoxLabels;\n\n{$code}\n\nfinal class BoxLabelsDomain {}\n",
+            'database/migrations/2027_03_01_000000_boom.php' => "<?php\n{$code}\n",
+            'lang/en/box_labels.php' => "<?php\n{$code}\n",
+        ]));
+
+        $this->assertTrue($reading->declaresDomain);
+        $this->assertFalse(class_exists('Domain\\BoxLabels\\BoxLabelsDomain', false));
+    }
+
+    public function test_an_author_stands_only_among_those_it_says_it_is_made_by(): void
+    {
+        $facts = new ExtensionReader()->read(SmallPackage::files(composer: [
+            'authors' => [['name' => "Ada\u{202E} Byron\n"]],
+        ]))->facts;
+
+        $this->assertSame(['Ada Byron'], $facts->authors);
+        $this->assertSame(1, substr_count($facts->toJson(), 'Ada Byron'));
+    }
+
+    public function test_a_text_of_the_maker_is_one_line_of_at_most_its_length(): void
+    {
+        $facts = new ExtensionReader()->read(SmallPackage::files(composer: [
+            'description' => str_repeat("labels\n", 100),
+        ]))->facts;
+
+        $this->assertSame(300, mb_strlen($facts->description->get()));
+        $this->assertStringNotContainsString("\n", $facts->description->get());
+    }
+}

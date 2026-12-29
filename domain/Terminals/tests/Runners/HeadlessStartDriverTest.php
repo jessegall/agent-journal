@@ -25,6 +25,7 @@ use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\RunSightingLog;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Enums\HookType;
+use App\Engine\Drivers\Dto\AgentChoice;
 use Domain\Core\Agents\Commands\ReportStoppedWork\ReportStoppedWorkCommand;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Data\StartedConversationData;
@@ -565,8 +566,8 @@ final class HeadlessStartDriverTest extends EngineTestCase
             'tool_input' => ['command' => $command],
         ])->assertOk()->getContent();
 
-        $this->assertStringNotContainsString('outside your own folder', $reply("cd {$folder}"));
-        $this->assertStringContainsString('outside your own folder', $reply('cat /Users/ada/notes.txt'));
+        $this->assertStringNotContainsString('outside your folder', $reply("cd {$folder}"));
+        $this->assertStringContainsString('outside your folder', $reply('cat /Users/ada/notes.txt'));
     }
 
     public function test_a_child_reads_its_own_saved_output_and_what_a_message_to_it_names(): void
@@ -601,7 +602,7 @@ final class HeadlessStartDriverTest extends EngineTestCase
                 'tool_use_id' => Str::random(8),
                 'tool_input' => ['command' => $command],
             ])->assertOk()->getContent(),
-            'outside your own folder',
+            'outside your folder',
         );
 
         $this->assertFalse($isRefused("cat {$output}/sessions/one.txt"));
@@ -722,7 +723,7 @@ final class HeadlessStartDriverTest extends EngineTestCase
         $this->dispatch(new EndDriverRunCommand($parent->driver_run_id));
 
         $this->assertThrows(
-            fn () => $this->domain(AgentsApi::class)->start($place, new CodexAccountProvider(), 'gpt-6-luna', 'low', 'Ada'),
+            fn () => $this->domain(AgentsApi::class)->start($place, new AgentChoice(new CodexAccountProvider(), 'gpt-6-luna', 'low'), 'Ada'),
             TerminalChatRefused::class,
         );
 
@@ -753,11 +754,11 @@ final class HeadlessStartDriverTest extends EngineTestCase
         $parent = $this->startedParent();
         $place = new BesideRun($parent->driverRun->asResource()->origin());
 
+        $choice = new AgentChoice(new CodexAccountProvider(), 'gpt-6-luna', 'low');
+
         $child = $this->asActor($parent->agent_actor_id, fn (): StartedAgent => $this->domain(AgentsApi::class)->start(
             $place,
-            new CodexAccountProvider(),
-            'gpt-6-luna',
-            'low',
+            $choice,
             'Ada',
             new Some($accountId),
         ))->conversation();

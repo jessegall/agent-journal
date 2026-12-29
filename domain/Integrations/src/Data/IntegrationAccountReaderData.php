@@ -93,10 +93,10 @@ final class IntegrationAccountReaderData extends RecordReaderData
 
         return $first->flatMap(static fn (IntegrationVersion $version): Option => $version->proposer_actor_id)
             ->map(static fn (string $proposer): string => __('integrations.account.proposed', [
-                'agent' => $names->nameOf($proposer),
-                'name' => $names->nameOf($approver),
+                'agent' => $names->nameOrGone($proposer),
+                'name' => $names->nameOrGone($approver),
             ]))
-            ->getOrElse(__('integrations.account.set_up', ['name' => $names->nameOf($approver)]));
+            ->getOrElse(__('integrations.account.set_up', ['name' => $names->nameOrGone($approver)]));
     }
 
     /**

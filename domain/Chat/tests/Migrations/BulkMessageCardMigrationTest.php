@@ -55,7 +55,7 @@ final class BulkMessageCardMigrationTest extends EngineTestCase
         $this->sendToAll($agents, 'For both.');
 
         $this->assertSame(
-            ['agent-message', 'agent-message', 'bulk-message'],
+            ['talk', 'talk', 'bulk-message'],
             array_column($this->entriesInChat(), 'type'),
         );
     }

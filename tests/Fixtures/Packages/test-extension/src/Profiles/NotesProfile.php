@@ -34,7 +34,7 @@ final readonly class NotesProfile implements NewProfile
     #[Override]
     public function brief(): string
     {
-        return __('test_extension.profile.brief');
+        return __('test_extension.profile.brief', ['brief' => $this->like->brief]);
     }
 
     /**

@@ -390,7 +390,7 @@ final readonly class SessionRunner implements Contracts\SessionRunner
 
             throw $broken;
         } catch (Throwable $failure) {
-            $this->endRun($played);
+            $this->endRun($played, hasFailed: true);
 
             throw $failure;
         }
@@ -496,9 +496,9 @@ final readonly class SessionRunner implements Contracts\SessionRunner
     /**
      * Ends the run of the turn.
      */
-    private function endRun(PlayedTurn $turn): void
+    private function endRun(PlayedTurn $turn, bool $hasFailed = false): void
     {
-        $this->commands->dispatch(new EndDriverRunCommand($turn->origin->runId, $turn->collector->contextPercent));
+        $this->commands->dispatch(new EndDriverRunCommand($turn->origin->runId, $hasFailed, $turn->collector->contextPercent));
     }
 
     /**

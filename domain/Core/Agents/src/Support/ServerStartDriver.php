@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Accounts\Contracts\AccountContract;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Accounts\Contracts\AccountsApi;
+use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use Domain\Core\Agents\Contracts\AgentPlace;
 use Domain\Core\Agents\Contracts\AgentStartDriver;
@@ -48,13 +49,29 @@ final readonly class ServerStartDriver implements AgentStartDriver
      * {@inheritDoc}
      */
     #[Override]
+    public function accountsOn(AgentStartRequest $request, AccountProvider $provider): array
+    {
+        return $this->access->accountsFor($request->actor->actorId(), $provider)
+            ->map(static fn (Account $account): AccountContract => $account->asResource())
+            ->values()
+            ->all();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function prepare(AgentStartRequest $request): PreparedAgentStart
     {
         if ($request->data instanceof NewAgentData) {
             return $this->prepareNew($request, $request->data);
         }
 
-        return $this->prepareTurn($request, $request->data);
+        if ($request->data instanceof ResumeAgentData) {
+            return $this->prepareTurn($request, $request->data);
+        }
+
+        throw AgentRefused::placeUnavailable();
     }
 
     /**

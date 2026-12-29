@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Domain\Integrations\Tests\Support;
 
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use App\Engine\Git\RepositoryAddress;
 use Domain\Chat\ChatDomain;
 use Domain\Integrations\Commands\CreateRepositoryRequest\CreateRepositoryRequestCommand;
 use Domain\Integrations\Data\RequestedRepositoryData;
-use Domain\Integrations\Dto\RepositoryAddress;
 use Domain\Integrations\Models\RepositoryRequest;
 use Domain\Integrations\Support\WaitingRepositorySource;
 use Tests\Support\Attributes\TestSubject;

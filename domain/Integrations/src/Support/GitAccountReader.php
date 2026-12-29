@@ -7,25 +7,27 @@ namespace Domain\Integrations\Support;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Actors\UserActorType;
 use App\Engine\Domains\ModelQuery;
+use App\Engine\Git\RepositoryAddress;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Integrations\Dto\ContainerCaller;
 use Domain\Integrations\Dto\GitAccountChoice;
-use Domain\Integrations\Dto\RepositoryAddress;
 use Domain\Integrations\Dto\TurnChats;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\IntegrationRegistry;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Models\ProjectGithubAccount;
 use Domain\Projects\Contracts\WorkingProjectReader;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Support\Collection;
 
 /**
  * Finds the GitHub accounts Git may use for an agent and a repository, of those that every chat of the turn opens it to:
  * the one its project was connected with and no other, or else those projects use for it, then the newest.
  */
+#[Scoped]
 final readonly class GitAccountReader
 {
     public function __construct(
@@ -67,7 +69,7 @@ final readonly class GitAccountReader
             return new GitAccountChoice([]);
         }
 
-        foreach ($this->switches->refusalFor($address->provider()) as $refusal) {
+        foreach ($this->switches->refusalForRepository($address) as $refusal) {
             return GitAccountChoice::refused($refusal);
         }
 

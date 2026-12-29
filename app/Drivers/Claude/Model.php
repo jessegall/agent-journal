@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Drivers\Claude;
 
 use App\Engine\Domains\Concerns\ComparesSelf;
+use App\Engine\Drivers\Concerns\HasWorkLevel;
 use App\Engine\Drivers\Concerns\KeyedByValue;
 use App\Engine\Drivers\Contracts\DriverModel;
 use Override;
@@ -17,6 +18,7 @@ use Spatie\TypeScriptTransformer\Attributes\Hidden;
 enum Model: string implements DriverModel
 {
     use ComparesSelf;
+    use HasWorkLevel;
     use KeyedByValue;
 
     case Sonnet = 'sonnet';
@@ -31,5 +33,25 @@ enum Model: string implements DriverModel
     public function label(): string
     {
         return $this->name;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    private function providerKey(): string
+    {
+        return ClaudeAccountProvider::KEY;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    private function shippedLevel(): int
+    {
+        return match ($this) {
+            self::Haiku, self::Sonnet => 1,
+            self::Opus => 4,
+            self::Fable => 5,
+        };
     }
 }

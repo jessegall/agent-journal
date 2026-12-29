@@ -82,6 +82,50 @@ struct Use<'reach> {
 }
 
 impl Reach {
+    /// Whether a tool's named targets stay in the reported working folder before the run has a folder of its own.
+    pub fn stays_in_current_folder(tool: &ToolUse) -> bool {
+        let Some(current) = tool.folder.as_deref().filter(|folder| folder.starts_with('/')) else {
+            return false;
+        };
+        let folder = from_root(current);
+        let reach = Self {
+            start_folder: folder.clone(),
+            folder,
+            copies_folder: String::new(),
+            home: String::new(),
+            open_folders: Vec::new(),
+            named_folders: Vec::new(),
+            reads_outside: false,
+            output_folders: Vec::new(),
+            driver_folders: Vec::new(),
+        };
+
+        let outside = match tool.sort {
+            ToolType::Shell => {
+                let Some(command) = field_of(tool, "command") else { return false };
+                let line = ShellLine::read(command, Dialect::Bash);
+
+                if line.outcome == Outcome::Unsupported {
+                    return false;
+                }
+
+                reach.outside_of_line(&line, current, false)
+            }
+            ToolType::Write => {
+                let files = files_of(tool);
+
+                if files.is_empty() {
+                    return false;
+                }
+
+                reach.outside_of_files(&files, current, false)
+            }
+            _ => return false,
+        };
+
+        !reach.refuses(&outside)
+    }
+
     /// What the tool reaches outside the folder; none for a tool this cannot tell of.
     pub fn outside_of(&self, tool: &ToolUse, is_read_only: bool) -> Option<Outside> {
         // A tool of the journal starts its command as a process, which runs there wherever the shell stands.

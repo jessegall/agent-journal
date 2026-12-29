@@ -35,14 +35,18 @@ use Domain\Core\Inboxes\Attributes\Mentionable;
 use Domain\Core\Inboxes\Enums\ColumnMatch;
 use Domain\Projects\Dto\ProjectName;
 use Domain\Tags\Attributes\TakesTags;
+use Domain\Tasks\Data\BlockTaskData;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Data\CreateTaskLogData;
 use Domain\Tasks\Data\TaskActionsData;
 use Domain\Tasks\Data\TaskListItemData;
 use Domain\Tasks\Data\TaskReaderData;
 use Domain\Tasks\Data\UpdateTaskData;
+use Domain\Tasks\Dto\DecidedPriority;
 use Domain\Tasks\Dto\TaskHold;
 use Domain\Tasks\Dto\TaskLogView;
+use Domain\Tasks\Dto\TaskWaitLine;
+use Domain\Tasks\Enums\OpensWhen;
 use Domain\Tasks\Enums\TaskHolding;
 use Domain\Tasks\Enums\TaskPlace;
 use Domain\Tasks\Enums\TaskPriority;
@@ -55,14 +59,19 @@ use Domain\Tasks\Events\TaskHolderChanged;
 use Domain\Tasks\Events\TaskRead;
 use Domain\Tasks\Events\TaskRecordEvent;
 use Domain\Tasks\Events\TaskUpdated;
+use Domain\Tasks\Events\TaskWaitsChanged;
 use Domain\Tasks\Exceptions\TaskRefused;
+use Domain\Tasks\Http\Dialogs\BlockTaskDialog;
 use Domain\Tasks\Http\Dialogs\ChooseTaskProjectsDialog;
 use Domain\Tasks\Http\Dialogs\GiveTaskDialog;
 use Domain\Tasks\Http\Dialogs\MoveTaskDialog;
 use Domain\Tasks\Http\Dialogs\NewTaskDialog;
 use Domain\Tasks\Models\Concerns\Api\TaskRelationApi;
 use Domain\Tasks\Resources\TaskResource;
+use Domain\Tasks\Support\TaskAccess;
+use Domain\Tasks\Support\TaskPriorityReader;
 use Domain\Tasks\Support\TaskProjectReader;
+use Domain\Tasks\Support\Waits\TaskWaitingReader;
 use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -101,6 +110,11 @@ use ValueError;
  * @property TaskHolding $holding
  * @property TaskPlace $place
  * @property ClearableOption<string> $brief_actor_id
+ * @property ClearableOption<string> $blocked_reason
+ * @property OpensWhen $opens_when
+ * @property bool $is_woken
+ * @property int $returns
+ * @property bool $left_to_anyone
  * @property-read Models\Actor|null $holder
  * @property-read Collection<int, TaskLog> $importantLogs
  * @property-read int|null $important_logs_count
@@ -109,8 +123,11 @@ use ValueError;
  * @property-read int|null $logs_count
  * @property-read Collection<int, TaskLog> $logsInOrder
  * @property-read int|null $logs_in_order_count
+ * @property-read Collection<int, TaskWait> $waits
+ * @property-read int|null $waits_count
  *
  * @method static \App\Engine\Domains\ModelQuery<static> asListed()
+ * @method static \App\Engine\Domains\ModelQuery<static> awaiting(string $type, string ...$subjectIds)
  * @method static \App\Engine\Domains\ModelQuery<static> comingFrom(list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> ended()
@@ -147,10 +164,13 @@ use ValueError;
  * @method static \App\Engine\Domains\ModelQuery<static> startedLastFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> starting(\Domain\Tasks\Enums\TaskStart $start)
  * @method static \App\Engine\Domains\ModelQuery<static> titledFirst(string $words)
+ * @method static \App\Engine\Domains\ModelQuery<static> withDecidedPriorities()
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
  * @method static \App\Engine\Domains\ModelQuery<static> withProject()
  * @method static \App\Engine\Domains\ModelQuery<static> withStatuses(\Domain\Tasks\Enums\TaskStatus ...$statuses)
+ * @method static \App\Engine\Domains\ModelQuery<static> withWaitingLines()
  * @method static \App\Engine\Domains\ModelQuery<static> workableIn(\App\Engine\Options\Option<string> $projectId)
+ * @method static \App\Engine\Domains\ModelQuery<static> workableOnlyIn(\App\Engine\Options\Option<string> $projectId)
  *
  * @mixin \Eloquent
  */
@@ -165,7 +185,7 @@ use ValueError;
     'number' => ColumnMatch::Number,
     'title' => ColumnMatch::CloseText,
 ])]
-#[Dialog(NewTaskDialog::class, GiveTaskDialog::class, MoveTaskDialog::class, ChooseTaskProjectsDialog::class)]
+#[Dialog(NewTaskDialog::class, GiveTaskDialog::class, MoveTaskDialog::class, ChooseTaskProjectsDialog::class, BlockTaskDialog::class)]
 #[WithoutPolicy('TaskAccess decides on the locked task, as who has a task may change while a command waits.')]
 final class Task extends RootModel implements
     ActionableRecord,
@@ -186,6 +206,11 @@ final class Task extends RootModel implements
     protected const string WORDS_COLUMN = 'title';
 
     /**
+     * How often a task comes back from who had it before only a user gives it again.
+     */
+    private const int MOST_RETURNS = 2;
+
+    /**
      * The values a new row starts with.
      *
      * @var array<string, mixed>
@@ -198,6 +223,10 @@ final class Task extends RootModel implements
         'start' => TaskStart::ByItself,
         'place' => TaskPlace::Outside,
         'project_changes' => 0,
+        'opens_when' => OpensWhen::All,
+        'is_woken' => false,
+        'returns' => 0,
+        'left_to_anyone' => false,
     ];
 
     /**
@@ -208,11 +237,25 @@ final class Task extends RootModel implements
     private Option $selectedProject;
 
     /**
+     * The priority another domain decides, once read, including a known absence.
+     *
+     * @var Option<DecidedPriority>
+     */
+    private Option $decided;
+
+    /**
+     * Why the task waits, once read.
+     *
+     * @var list<TaskWaitLine>
+     */
+    private array $waitLines;
+
+    /**
      * Who starts the task is the journal's own to know.
      *
      * @var list<string>
      */
-    protected $hidden = ['start'];
+    protected $hidden = ['start', 'is_woken', 'returns', 'left_to_anyone'];
 
     /**
      * {@inheritDoc}
@@ -234,6 +277,11 @@ final class Task extends RootModel implements
             'start' => TaskStart::class,
             'project_id' => ClearableOption::class,
             'place' => TaskPlace::class,
+            'blocked_reason' => ClearableOption::class,
+            'opens_when' => OpensWhen::class,
+            'is_woken' => 'boolean',
+            'returns' => 'integer',
+            'left_to_anyone' => 'boolean',
         ];
     }
 
@@ -256,6 +304,9 @@ final class Task extends RootModel implements
         $task->leaveWith($holder);
 
         $task->fillFromData($data);
+
+        $task->left_to_anyone = $holder->isEmpty();
+        $task->giver_actor_id = $holder->map(static fn (): string => $actor->actorId())->getOrElse(null);
 
         $task->setProject($projectId);
 
@@ -282,6 +333,7 @@ final class Task extends RootModel implements
         Option $hold = new None(),
     ): bool {
         self::assertNotHeldBack($hold);
+        $this->assertPriorityNotDecided($data);
 
         $hadEnded = $this->hasEnded();
 
@@ -308,6 +360,123 @@ final class Task extends RootModel implements
     }
 
     /**
+     * Stops work on the task until what it waits for happens; without anything to wait for, only a user opens it.
+     */
+    public function block(Actor $actor, BlockTaskData $data): void
+    {
+        Container::getInstance()->make(TaskAccess::class)->assertMayWork($actor, $this);
+
+        $this->assertCanChangeTo(TaskStatus::Blocked);
+
+        $this->status = TaskStatus::Blocked;
+        $this->blocked_reason = $data->reason;
+        $this->opens_when = $data->opensWhen;
+
+        $this->outcome->clear();
+
+        $this->saveChange();
+    }
+
+    /**
+     * Notes that who has the task was woken to go on with it and finished a turn since.
+     */
+    public function noteWoken(): void
+    {
+        $this->is_woken = true;
+
+        $this->save();
+    }
+
+    /**
+     * Takes the task back from who left it standing: to who gave it, or else to who keeps it. With neither it goes to
+     * anyone when it was left to anyone before, and else needs a user, as does a task that came back twice.
+     *
+     * @param  Option<Actor>  $giver
+     * @param  Option<Actor>  $keeper
+     */
+    public function takeBack(Option $giver = new None(), Option $keeper = new None()): void
+    {
+        $this->returns += 1;
+
+        $isLast = $this->returns >= self::MOST_RETURNS;
+        $receiver = $isLast ? new None() : $giver->orElse($keeper);
+
+        $this->handTo($receiver);
+
+        if ($isLast || ($receiver->isEmpty() && ! $this->left_to_anyone)) {
+            $this->loseHolder();
+        }
+    }
+
+    /**
+     * Opens a blocked task again for who has it.
+     */
+    public function unblock(): void
+    {
+        $this->status = TaskStatus::Open;
+
+        $this->forgetBlock();
+
+        $this->saveChange();
+    }
+
+    /**
+     * Keeps on the check wait why its command could not run; the same as before changes nothing.
+     *
+     * @param  TaskWait  $wait
+     * @param  Option<string>  $problem
+     * @return void
+     */
+    public function noteCheckProblem(TaskWait $wait, Option $problem = new None()): void
+    {
+        if ($wait->problem->isSameAs($problem)) {
+            return;
+        }
+
+        $wait->noteProblem($problem);
+
+        $this->noteWaitsChanged();
+    }
+
+    /**
+     * Records that what the task waits for changed.
+     */
+    public function noteWaitsChanged(): void
+    {
+        $this->raise(new TaskWaitsChanged($this->id, $this->status, $this->projectIds(), $this->holder_actor_id));
+    }
+
+    /**
+     * Takes away these waits of the task.
+     *
+     * @param  Actor  $actor
+     * @param  Collection<int, TaskWait>  $waits
+     * @return void
+     */
+    public function dropWaits(Actor $actor, Collection $waits): void
+    {
+        Container::getInstance()->make(TaskAccess::class)->assertMayWork($actor, $this);
+
+        $waits->each->delete();
+
+        $this->noteWaitsChanged();
+    }
+
+    /**
+     * Adds one wait to the task.
+     *
+     * @param  Actor  $actor
+     * @param  string  $type
+     * @param  string  $subjectId
+     * @param  Option<string>  $value
+     * @return TaskWait
+     */
+    public function waitFor(Actor $actor, string $type, string $subjectId, Option $value = new None()): TaskWait
+    {
+        return $this->createWait($actor, $type, $subjectId, $value);
+    }
+
+    /**
      * Gives the task to the actor, or leaves it to anyone. One that was worked on is open again for its new holder; a
      * blocked one stays blocked, and so needs a holder.
      *
@@ -323,12 +492,17 @@ final class Task extends RootModel implements
 
         $this->stopWork();
 
+        $this->is_woken = false;
         $this->start = TaskStart::ByItself;
         $this->holder_revision += 1;
 
         $this->giver_actor_id = $giver->map(static fn (Actor $from): string => $from->actorId());
 
         $this->leaveWith($holder);
+
+        if ($giver->isDefined()) {
+            $this->left_to_anyone = $holder->isEmpty();
+        }
 
         $this->saveChange();
 
@@ -455,6 +629,40 @@ final class Task extends RootModel implements
         $this->selectedProject = $project;
     }
 
+    /**
+     * Gives the task why it waits, from a batch read.
+     *
+     * @param  list<TaskWaitLine>  $lines
+     */
+    public function withWaitLines(array $lines): void
+    {
+        $this->waitLines = $lines;
+    }
+
+    /**
+     * Why the task waits; nothing for one that can go on.
+     *
+     * @return list<TaskWaitLine>
+     */
+    public function waitLines(): array
+    {
+        if (! isset($this->waitLines)) {
+            Container::getInstance()->make(TaskWaitingReader::class)->loadOne($this);
+        }
+
+        return $this->waitLines;
+    }
+
+    /**
+     * Gives the task the priority another domain decides, when one does.
+     *
+     * @param  Option<DecidedPriority>  $decided
+     */
+    public function withDecidedPriority(Option $decided = new None()): void
+    {
+        $this->decided = $decided;
+    }
+
     // ----------[ Relations ]----------
 
     /**
@@ -465,6 +673,26 @@ final class Task extends RootModel implements
     public function holder(): BelongsTo
     {
         return $this->belongsTo(Models\Actor::class, 'holder_actor_id');
+    }
+
+    /**
+     * What the task waits for.
+     *
+     * @return HasMany<TaskWait, $this>
+     */
+    public function waits(): HasMany
+    {
+        return $this->hasMany(TaskWait::class);
+    }
+
+    /**
+     * What the task still waits for, of what was loaded with it.
+     *
+     * @return Collection<int, TaskWait>
+     */
+    public function unmetWaits(): Collection
+    {
+        return $this->waits->where('is_met', false)->values();
     }
 
     /**
@@ -684,13 +912,41 @@ final class Task extends RootModel implements
     }
 
     /**
+     * The priority another domain decides for the task; none when its own number counts.
+     *
+     * @return Option<DecidedPriority>
+     */
+    public function decidedPriority(): Option
+    {
+        if (! isset($this->decided)) {
+            Container::getInstance()->make(TaskPriorityReader::class)->load(new Collection([$this]));
+        }
+
+        return $this->decided;
+    }
+
+    /**
+     * The priority the task has now: the decided one, or else its own.
+     */
+    public function priorityThatCounts(): int
+    {
+        return $this->decidedPriority()
+            ->map(static fn (DecidedPriority $decided): int => $decided->priority)
+            ->getOrElse($this->priority);
+    }
+
+    /**
      * Its status, with its priority when that is not the normal one.
      */
     public function standing(): string
     {
-        $priority = TaskPriority::nearestTo($this->priority);
+        if ($this->hasEnded()) {
+            return $this->status->label();
+        }
 
-        if ($priority->is(TaskPriority::Normal) || $this->hasEnded()) {
+        $priority = TaskPriority::nearestTo($this->priorityThatCounts());
+
+        if ($priority->is(TaskPriority::Normal)) {
             return $this->status->label();
         }
 
@@ -797,6 +1053,16 @@ final class Task extends RootModel implements
     }
 
     /**
+     * Refuses to block a task without a reason and what opens it, which only block() takes.
+     */
+    private function assertNotBlockedBare(TaskStatus $status): void
+    {
+        if ($status->is(TaskStatus::Blocked) && $this->status->isNot(TaskStatus::Blocked)) {
+            throw TaskRefused::needsReason($this->number);
+        }
+    }
+
+    /**
      * Refuses a status change on an ended task unless it reopens the task.
      */
     private function assertCanChangeAfterEnd(TaskStatus $status): void
@@ -830,7 +1096,31 @@ final class Task extends RootModel implements
         }
     }
 
+    /**
+     * Refuses a priority of its own while another domain decides it.
+     */
+    private function assertPriorityNotDecided(UpdateTaskData $data): void
+    {
+        if (! $data->givesPriority()) {
+            return;
+        }
+
+        foreach ($this->decidedPriority() as $decided) {
+            throw TaskRefused::priorityDecided($decided->line);
+        }
+    }
+
     // ----------[ Internals ]----------
+
+    /**
+     * Drops why the task was blocked.
+     */
+    private function forgetBlock(): void
+    {
+        $this->blocked_reason->clear();
+
+        $this->opens_when = OpensWhen::All;
+    }
 
     /**
      * Puts a task somebody works on back to open.
@@ -890,6 +1180,10 @@ final class Task extends RootModel implements
      */
     private function saveChange(array $leftIds = []): void
     {
+        if ($this->isDirty('status')) {
+            $this->is_woken = false;
+        }
+
         $this->save();
 
         $projectIds = array_values(array_unique([...$this->projectIds(), ...$leftIds]));
@@ -915,6 +1209,9 @@ final class Task extends RootModel implements
     {
         if ($value instanceof TaskStatus) {
             $this->assertCanChangeTo($value);
+            $this->assertNotBlockedBare($value);
+
+            $this->is_woken = $this->is_woken && $value->is($this->status);
 
             if ($value->is(TaskStatus::Started) && $this->status->isNot(TaskStatus::Started)) {
                 $this->started_at = now();
@@ -923,6 +1220,10 @@ final class Task extends RootModel implements
 
             if ($value->isNot($this->status)) {
                 $this->outcome->clear();
+            }
+
+            if ($value->isNot(TaskStatus::Blocked)) {
+                $this->forgetBlock();
             }
 
             $this->status = $value;
@@ -1011,7 +1312,7 @@ final class Task extends RootModel implements
     #[Scope]
     protected function asListed(Builder $query): void
     {
-        $query->with('holder')->withProject()->newestNumberFirst();
+        $query->with('holder')->withProject()->withWaitingLines()->newestNumberFirst();
     }
 
     /**
@@ -1025,6 +1326,51 @@ final class Task extends RootModel implements
         $projects = Container::getInstance()->make(TaskProjectReader::class);
 
         $query->afterQuery($projects->load(...));
+    }
+
+    /**
+     * Keeps the tasks with an unmet wait of the type, on one of the subjects when any is given.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $type
+     * @param  string  ...$subjectIds
+     */
+    #[Scope]
+    protected function awaiting(Builder $query, string $type, string ...$subjectIds): void
+    {
+        $query->whereHas('waits', static function (Builder $waits) use ($type, $subjectIds): void {
+            $waits->where('type', $type)->where('is_met', false);
+
+            if ($subjectIds !== []) {
+                $waits->whereIn('subject_id', $subjectIds);
+            }
+        });
+    }
+
+    /**
+     * Loads why each of the selected tasks waits together.
+     *
+     * @param  Builder<Task>  $query
+     */
+    #[Scope]
+    protected function withWaitingLines(Builder $query): void
+    {
+        $waiting = Container::getInstance()->make(TaskWaitingReader::class);
+
+        $query->afterQuery($waiting->load(...));
+    }
+
+    /**
+     * Loads the decided priorities of the selected tasks together.
+     *
+     * @param  Builder<Task>  $query
+     */
+    #[Scope]
+    protected function withDecidedPriorities(Builder $query): void
+    {
+        $priorities = Container::getInstance()->make(TaskPriorityReader::class);
+
+        $query->afterQuery($priorities->load(...));
     }
 
     /**
@@ -1109,6 +1455,24 @@ final class Task extends RootModel implements
         $query->where(static fn (Builder $tasks): Builder => $tasks
             ->where('place', TaskPlace::Outside)
             ->orWhereIn('project_id', [...$projectId]));
+    }
+
+    /**
+     * Keeps the tasks of the project the agent works in, and for one that works in none those put outside every project.
+     *
+     * @param  Builder<self>  $query
+     * @param  Option<string>  $projectId  the project the agent works in; none while it works in none
+     */
+    #[Scope]
+    protected function workableOnlyIn(Builder $query, Option $projectId = new None()): void
+    {
+        foreach ($projectId as $id) {
+            $query->scopes(['ofProject' => [$id]]);
+
+            return;
+        }
+
+        $query->scopes(['ofNoProject']);
     }
 
     /**

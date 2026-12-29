@@ -15,6 +15,8 @@ use App\Engine\Drivers\Accounts\LoginFileWriter;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
 use App\Engine\Sessions\Models\DriverImage;
+use Domain\Toolkits\Images\BuildTargetResolver;
+use Domain\Toolkits\Models\ToolkitBuild;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -27,9 +29,14 @@ $application = require $root.'/bootstrap/app.php';
 $application->make(Kernel::class)->bootstrap();
 
 $machine = $application->make(DockerClient::class)->imageMachine();
+$digests = [];
 
 foreach (file($_SERVER['argv'][1], FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) as $line) {
     [$tag, $digest] = explode(' ', $line);
+
+    foreach (DB::table('driver_images')->where('private_tag', $tag)->pluck('image_digest')->filter() as $before) {
+        $digests[$before] = $digest;
+    }
 
     $known = DriverImage::query()->where('private_tag', $tag)
         ->update(['machine' => $machine->id, 'platform' => $machine->platform(), 'image_digest' => $digest]);
@@ -53,6 +60,30 @@ foreach ($application->make(AccountProviderRegistry::class)->all() as $provider)
     DriverImage::query()->whereKey($newestId)->update(['content_key' => $wanted->key]);
 
     echo "{$wanted->name}: the newest image is that of this version", PHP_EOL;
+}
+
+$targets = $application->make(BuildTargetResolver::class);
+
+// A build counts for the image and the Docker it was made on, and both have another name here: the newest good build of
+// each selection moves to those of this Docker.
+foreach ($application->make(AccountProviderRegistry::class)->all() as $provider) {
+    $target = $targets->observe($provider->key())->target;
+
+    $builds = ToolkitBuild::query()->where('status', 'ready')->where('target->provider', $provider->key())
+        ->orderByDesc('id')->get()->unique('selection_digest');
+
+    foreach ($builds as $build) {
+        $attempts = DB::table('toolkit_attempts')->where('toolkit_build_id', $build->id);
+
+        foreach ($attempts->pluck('image_digest', 'id') as $id => $before) {
+            DB::table('toolkit_attempts')->where('id', $id)->update(['image_digest' => $digests[$before] ?? $before]);
+        }
+
+        DB::table('toolkit_builds')->where('id', $build->id)
+            ->update(['target' => json_encode($target->toArray()), 'target_digest' => $target->digest()]);
+
+        echo "{$provider->key()}: the build of ".substr($build->selection_digest, 0, 8).' counts for this Docker', PHP_EOL;
+    }
 }
 
 $logins = $application->make(LoginFileWriter::class);

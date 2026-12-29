@@ -13,7 +13,7 @@ return [
 
     // ----------[ Domain ]----------
 
-    'domain.description' => 'Agents ask you to choose when a decision is yours, and wait for your answer.',
+    'domain.description' => 'Agents ask you to make a decision and wait for your answer.',
     'domain.title' => 'Questions',
 
     // ----------[ Actions ]----------
@@ -120,4 +120,9 @@ return [
 
     'filters.list.label.all' => 'All',
     'filters.list.label.open' => 'Open',
+
+    // ----------[ Task Wait ]----------
+
+    'task_wait.line' => 'Waits for your answer',
+    'task_wait.over' => 'Question :number is answered',
 ];

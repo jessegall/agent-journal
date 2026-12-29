@@ -6,7 +6,6 @@ namespace App\Engine\Sessions;
 
 use App\Engine\Domains\Concerns\AccessesResources;
 use App\Engine\Domains\ModelQuery;
-use App\Engine\Drivers\Contracts\HookLog;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -22,12 +21,14 @@ use App\Engine\Sessions\Resources\DriverRunResource;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
 use Override;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The way into the driver runs from outside the engine: the runs that work for one subject, and the tool calls and
  * file changes they hold, the newest first.
  */
-final readonly class DriverRunStore implements Contracts\DriverRunStore, HookLog
+#[Scoped]
+final readonly class DriverRunStore implements Contracts\DriverRunStore
 {
     /**
      * @use AccessesResources<DriverRun, DriverRunResource, DriverRunFilters>
@@ -146,15 +147,6 @@ final readonly class DriverRunStore implements Contracts\DriverRunStore, HookLog
         return $firstCall
             ->flatMap(static fn (DriverRunHookCall $call): Option => Option::fromValue($call->created_at))
             ->getOrCall(static fn (): CarbonInterface => DriverRun::query()->findOrFail($runId)->created_at);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function callsAfter(string $token, int $number): array
-    {
-        return DriverRun::query()->withToken($token)->option()->map(self::callsOf(?, $number))->getOrElse([]);
     }
 
     /**
@@ -325,18 +317,6 @@ final readonly class DriverRunStore implements Contracts\DriverRunStore, HookLog
         }
 
         return array_slice($changes, 0, self::READ_LIMIT);
-    }
-
-    /**
-     * The hook calls the run recorded after the one with the number.
-     *
-     * @param  DriverRun  $run
-     * @param  int  $number
-     * @return list<DriverRunHookCallResource>
-     */
-    private static function callsOf(DriverRun $run, int $number): array
-    {
-        return $run->getHookCallsAfter($number)->map->asResource()->values()->all();
     }
 
     /**

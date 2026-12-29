@@ -6,21 +6,24 @@ namespace App\Engine\Drivers\Accounts\Commands\DeleteAccount;
 
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
-use App\Engine\Drivers\Accounts\Contracts\LoginFileWriter;
+use App\Engine\Drivers\Accounts\Jobs\EraseAccountLogin;
 use App\Engine\Drivers\Accounts\Models\Account;
+use Generator;
 
 #[Handles(DeleteAccountCommand::class)]
 final readonly class DeleteAccountHandler extends CommandHandler
 {
-    public function __construct(private LoginFileWriter $logins) {}
-
     /**
-     * Deletes the account, and erases its login so no driver can use it any more.
+     * Deletes the account, and has its login erased so no driver can use it any more.
+     *
+     * @param  DeleteAccountCommand  $command
+     * @param  Account  $account
+     * @return Generator<int, EraseAccountLogin>
      */
-    public function handle(DeleteAccountCommand $command, Account $account): void
+    public function handle(DeleteAccountCommand $command, Account $account): Generator
     {
         $account->delete();
 
-        $this->logins->erase($command->accountId, $account->provider);
+        yield new EraseAccountLogin($command->accountId, $account->provider->key());
     }
 }

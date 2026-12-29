@@ -2,6 +2,9 @@
 def idle_percent: 80;
 def peak_percent: 95;
 
+# An amount of memory as the chart writes it, in mebibytes.
+def mebibytes: if endswith("Gi") then (rtrimstr("Gi") | tonumber) * 1024 else rtrimstr("Mi") | tonumber end;
+
 def php_worker_limit($workers; $headroomMiB; $minimumMiB):
     ($workers * 150 + $headroomMiB) as $idleMiB
     | ([($idleMiB * 100 / idle_percent / 256 | ceil) * 256, $minimumMiB] | max);

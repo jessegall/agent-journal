@@ -7,7 +7,7 @@ A profile decides what an agent may use and change, which model it runs on, and 
 
 ## Checks that must pass
 
-Each is one command, with a name. An agent that changed files is held until they pass.
+Each check is a command with a name. An agent that changed files can't stop until all checks pass.
 
 | Name | Command |
 |---|---|
@@ -22,4 +22,4 @@ You choose the tools, the folders it may change, and the secrets it may use with
 
 ## Which profile?
 
-Give an agent that only looks into something a profile that cannot change files. Keep one that can for the work itself. A subagent gets a profile of its own, so it can have less than the agent that started it.
+If an agent only needs to look into something, give it a profile that can't change files. Use a profile that can for the actual work. A subagent has its own profile, so it can be allowed less than the main agent.

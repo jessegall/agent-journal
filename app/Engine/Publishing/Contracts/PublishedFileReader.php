@@ -9,10 +9,12 @@ use App\Engine\Publishing;
 use App\Engine\Publishing\Data\PublishedFileData;
 use App\Engine\Publishing\Dto\PublicationPath;
 use Illuminate\Container\Attributes\Bind;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Reads the files of the version an agent has in use, as its driver reads them.
  */
+#[Scoped]
 #[Bind(Publishing\PublishedFileReader::class)]
 interface PublishedFileReader
 {

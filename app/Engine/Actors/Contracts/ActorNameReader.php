@@ -31,4 +31,25 @@ interface ActorNameReader
      * The name of the actor, or its id when it does not exist.
      */
     public function nameOf(string $actorId): string;
+
+    /**
+     * A name for a screen for every asked actor id, with a word for an actor that was deleted.
+     *
+     * @param  list<string>  $actorIds
+     * @return array<string, string>
+     */
+    public function namesOrGone(array $actorIds): array;
+
+    /**
+     * A name for a screen for every actor the records belong to, by actor id.
+     *
+     * @param  Collection<array-key, covariant object>  $records
+     * @return array<string, string>
+     */
+    public function namesOfOwnersOrGone(Collection $records): array;
+
+    /**
+     * The name of the actor for a screen, with a word for an actor that was deleted.
+     */
+    public function nameOrGone(string $actorId): string;
 }

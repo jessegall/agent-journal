@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Install;
 
+use Illuminate\Support\Facades\File;
 use Symfony\Component\Yaml\Yaml;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
@@ -21,11 +22,6 @@ final class ClusterResourcesTest extends EngineTestCase
      */
     private const int APPS_DURING_UPDATE = 3;
 
-    /**
-     * The workers that ask what `worker` names; the others have amounts of their own, which the sum counts once.
-     */
-    private const int WORKERS = 8;
-
     private const int CORE_WORKERS = 2;
 
     public function test_an_update_fits_on_a_server_with_one_core(): void
@@ -35,8 +31,11 @@ final class ClusterResourcesTest extends EngineTestCase
             Yaml::parseFile(base_path('installer/helm/journal/values.yaml'))['resources'],
         );
 
+        // One of them, for long work, has an amount of its own.
+        $workers = count(File::json(base_path('installer/helm/journal/workers.json'))) - 1;
+
         $extra = $requested['app'] * (self::APPS_DURING_UPDATE - 1)
-            + $requested['worker'] * (self::WORKERS - 1)
+            + $requested['worker'] * ($workers - 1)
             + $requested['coreWorker'] * (self::CORE_WORKERS - 1);
 
         $this->assertLessThanOrEqual(self::FREE_ON_ONE_CORE, array_sum($requested) + $extra);

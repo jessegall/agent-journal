@@ -3,9 +3,21 @@
 declare(strict_types=1);
 
 return [
+    // ----------[ Handed ]----------
+
+    'handed' => 'You are free, so this task is yours and started: :task. Read it with task_overview.',
+
+    // ----------[ Opened ]----------
+
+    'opened' => 'Your task opened again: :task. Go on with it.',
+
     // ----------[ Dispatched ]----------
 
     'dispatched' => 'This work is :task. It is yours: read it with task_overview, start it with tasks_update, log on it and finish it.',
+
+    // ----------[ Free Open ]----------
+
+    'free_open' => ':named has no assignee: start it in place of stopping. Stop only when you wait for a command, a subagent or the user.',
 
     // ----------[ Given ]----------
 
@@ -25,15 +37,27 @@ return [
 
     // ----------[ Log Now ]----------
 
-    'log_now' => 'You made :count edits without a log line: write where :task stands with task_logs_create.',
+    'log_now' => ':count edits without a log line: write where :task stands with task_logs_create.',
 
     // ----------[ Many In Testing ]----------
 
-    'many_in_testing' => 'You have :count tasks in testing. Test them, and complete those you already saw working.',
+    'many_in_testing' => 'You have :count tasks in testing: test them, and complete those you already saw working.',
 
     // ----------[ Many Started ]----------
 
-    'many_started' => 'You have :count started tasks. Do you forget to close some? Complete those that are done, and move those you built to testing.',
+    'many_started' => 'You have :count started tasks: complete those that are done, and move those you built to testing.',
+
+    // ----------[ Model Question ]----------
+
+    'model_question' => 'This task is :word (:complexity of 5) and :holder runs on :model. :others do this too. Still :holder? Say why.',
+
+    // ----------[ Model Question Many ]----------
+
+    'model_question_many' => 'Tasks :numbers are simpler than :models is for. :others do them too. Still give them all? Say why.',
+
+    // ----------[ Model Question New ]----------
+
+    'model_question_new' => 'This task is :word (:complexity of 5) and you chose :model. :others do this too. Still :model? Say why.',
 
     // ----------[ Moved ]----------
 
@@ -42,6 +66,10 @@ return [
     // ----------[ Next Task ]----------
 
     'next_task' => 'Your next task, started for you: :task. Read it with task_overview within :left tool uses.',
+
+    // ----------[ No Complexity ]----------
+
+    'no_complexity' => '{1} Task :numbers has no complexity: give it one.|[2,*] Tasks :numbers have no complexity: give them one.',
 
     // ----------[ Read First ]----------
 
@@ -57,19 +85,23 @@ return [
 
     // ----------[ Start And Log ]----------
 
-    'start_and_log' => 'You made :count edits without a log line: start :task with tasks_update and write where it stands with task_logs_create.',
+    'start_and_log' => ':count edits without a log line: start :task with tasks_update and write where it stands with task_logs_create.',
 
     // ----------[ Next Open ]----------
 
-    'next_open' => 'You still have :named open: start it, or the open task of yours that matters more, instead of stopping. Stop only when you wait for a command, a subagent or the user.',
+    'next_open' => 'You still have :named open: start it, or the open task of yours that matters more. Stop only when you wait for a command, a subagent or the user.',
 
     // ----------[ Still Started ]----------
 
-    'still_started' => 'You still have :named started: log where it stands and close it, or block it with the reason, before you stop.',
+    'still_started' => ':named is still started: log where it stands and close it, or block it with the reason, before you stop.',
 
     // ----------[ Task ]----------
 
     'task' => 'task :number ":title" (task::id)',
+
+    // ----------[ Task From ]----------
+
+    'task_from' => ':task, the next one of :source',
 
     // ----------[ Unknown Project ]----------
 

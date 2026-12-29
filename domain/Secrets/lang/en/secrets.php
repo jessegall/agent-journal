@@ -24,7 +24,7 @@ return [
     // ----------[ Empty Notice ]----------
 
     'empty_notice.text' => 'Save a key or password · Use its token in chat',
-    'empty_notice.title' => 'No secrets',
+    'empty_notice.title' => 'No secrets yet',
 
     // ----------[ Form ]----------
 
@@ -52,8 +52,8 @@ return [
 
     // ----------[ Refused ]----------
 
-    'refused.name_taken' => 'You have a secret with this name. Choose another name.',
-    'refused.value_in_name' => 'The name holds the value. Choose another name.',
+    'refused.name_taken' => 'You already have a secret with this name. Choose another name.',
+    'refused.value_in_name' => 'The name contains the value. Choose another name.',
 
     // ----------[ Resource ]----------
 

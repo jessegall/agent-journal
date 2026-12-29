@@ -10,10 +10,12 @@ use App\Engine\Options\Option;
 use App\Engine\Sessions\Contracts\CurrentRun;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Models\DriverRun;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Associates a successful delivery with the tool request that made it.
  */
+#[Scoped]
 final readonly class RunDeliveries
 {
     public function __construct(private CurrentRun $current) {}

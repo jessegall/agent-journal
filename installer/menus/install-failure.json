@@ -21,7 +21,7 @@
             "type": "notice",
             "notice": {
                 "icon": "term",
-                "title": "Everything done so far is kept.",
+                "title": "Your progress is saved.",
                 "text": null
             },
             "role": "good"

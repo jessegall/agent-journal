@@ -8,10 +8,12 @@ use App\Engine\Presence\Contracts\PresenceReader;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\TurnLock;
 use Closure;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Does something to what an agent left, only while that agent does not work.
  */
+#[Scoped]
 final readonly class IdleAgentWork
 {
     public function __construct(private PresenceReader $presences, private TurnLock $lock) {}

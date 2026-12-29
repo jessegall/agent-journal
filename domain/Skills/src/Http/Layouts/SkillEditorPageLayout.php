@@ -43,7 +43,7 @@ abstract class SkillEditorPageLayout extends RecordEditorPageLayout
     #[Override]
     final protected function isLocked(): bool
     {
-        return $this->request->record()->isShipped();
+        return $this->request->record()->isRemoved();
     }
 
     #[Override]

@@ -18,10 +18,12 @@ use Domain\Core\Agents\Dto\WorkProgress;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Support\WorkProgressReader;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Cleans up after child agents: checks what holds for every driver, and leaves the rest to the driver.
  */
+#[Scoped]
 final readonly class StartedAgentCleaner
 {
     public function __construct(

@@ -13,11 +13,13 @@ use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use Domain\Core\Agents\Models\Agent;
 use Illuminate\Support\Collection;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Which accounts agents run on: a user starts them on the accounts they may use, and an agent on its own account or one
  * that its owner may use.
  */
+#[Scoped]
 final readonly class AgentAccountAccess
 {
     public function __construct(

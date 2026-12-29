@@ -11,10 +11,12 @@ use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Docker\Dto\Mount;
 use App\Engine\Docker\Dto\ShortLivedContainer;
 use Illuminate\Container\Attributes\Config;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Runs the script that brings the files of a project from one place to another, in a container of its own.
  */
+#[Scoped]
 final readonly class TransferContainer
 {
     /**

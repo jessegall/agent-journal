@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Http\Extensions;
 
+use Domain\Machines\Contracts\MachinesApi;
+use Domain\Machines\Contracts\MachineContract;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -13,8 +15,7 @@ use Domain\Terminals\Data\MachinePreparationData;
 use Domain\Terminals\Dto\MachineChatStatus;
 use Domain\Terminals\Enums\MachineAgentState;
 use Domain\Terminals\Enums\MachinePreparationResult;
-use Domain\Terminals\Enums\MachineStatus;
-use Domain\Terminals\Models\Machine;
+use Domain\Machines\Enums\MachineStatus;
 use Domain\Terminals\Models\MachineAgent;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Policies\MachineAgentPolicy;
@@ -24,7 +25,11 @@ use Domain\Terminals\Policies\MachineAgentPolicy;
  */
 final readonly class MachineChatNotice
 {
-    public function __construct(private CurrentActor $current, private MachineAgentPolicy $policy) {}
+    public function __construct(
+        private CurrentActor $current,
+        private MachineAgentPolicy $policy,
+        private MachinesApi $machines,
+    ) {}
 
     /**
      * The run's latest state or the machine's last observed availability.
@@ -35,15 +40,15 @@ final readonly class MachineChatNotice
     public function forChat(TerminalChat $chat): Option
     {
         return MachineAgent::query()->where('terminal_chat_id', $chat->id)->latest('id')->option()
-            ->flatMap(fn (MachineAgent $run): Option => Machine::findById($run->machine_id)->map($this->notice($run, ?)));
+            ->flatMap(fn (MachineAgent $run): Option => $this->machines->findById($run->machine_id)->map($this->notice($run, ?)));
     }
 
     /**
      * The name of the machine beside its run's status.
      */
-    private function notice(MachineAgent $run, Machine $machine): MachineChatStatus
+    private function notice(MachineAgent $run, MachineContract $machine): MachineChatStatus
     {
-        $status = $machine->status();
+        $status = $machine->status;
 
         $showConnection = $run->ended_at->isEmpty() && $run->state->isNot(MachineAgentState::Stopping);
 

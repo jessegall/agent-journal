@@ -28,10 +28,12 @@ use Laravel\Mcp\Client\Primitives\Tool;
 use Laravel\Mcp\Exceptions\ClientException;
 use Laravel\Mcp\Exceptions\JsonRpcException;
 use SensitiveParameter;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Reads the tools of a remote MCP server into the actions of a service, without calling one.
  */
+#[Scoped]
 final readonly class RemoteToolReader
 {
     /**

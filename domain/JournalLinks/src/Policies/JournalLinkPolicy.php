@@ -11,10 +11,12 @@ use Domain\Core\Inboxes\InboxFilters;
 use Domain\JournalLinks\Dto\ChatHost;
 use Domain\JournalLinks\Models\JournalLink;
 use Domain\JournalLinks\Support\ChatHostFinder;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * A shared chat is left by the user it is for.
  */
+#[Scoped]
 final readonly class JournalLinkPolicy
 {
     public function __construct(

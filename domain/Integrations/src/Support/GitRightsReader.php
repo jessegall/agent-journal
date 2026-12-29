@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Support;
 
+use App\Engine\Git\RepositoryAddress;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Domain\Integrations\Dto\GitLogin;
-use Domain\Integrations\Dto\RepositoryAddress;
 use Domain\Integrations\Enums\GitServerReply;
 use Domain\Integrations\Enums\GitService;
 use Domain\Integrations\Enums\RepositoryRights;

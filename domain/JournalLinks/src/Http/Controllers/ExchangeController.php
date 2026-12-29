@@ -9,7 +9,7 @@ use Domain\JournalLinks\Commands\ReceiveExchange\ReceiveExchangeCommand;
 use Domain\JournalLinks\Exceptions\JournalLinkRefused;
 use Domain\JournalLinks\Http\ContractRefused;
 use Domain\JournalLinks\Http\Requests\JournalLinkExchangeRequest;
-use Domain\JournalLinks\Support\LinkFileStore;
+use Domain\JournalLinks\Support\LinkFileDisk;
 use Illuminate\Http\JsonResponse;
 
 /**
@@ -17,7 +17,7 @@ use Illuminate\Http\JsonResponse;
  */
 final readonly class ExchangeController
 {
-    public function __construct(private CommandBus $commands, private LinkFileStore $held) {}
+    public function __construct(private CommandBus $commands, private LinkFileDisk $held) {}
 
     /**
      * Answers one question over the link in the address.

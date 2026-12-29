@@ -68,7 +68,7 @@ final readonly class CommentMoments implements RecordMoments
         $parents = $comments->pluck('parentComment')->filter();
         $replies = $userComments->pluck('replies')->collapse();
         $shownComments = $comments->concat($parents)->concat($replies);
-        $names = $this->names->namesOfOwners($shownComments);
+        $names = $this->names->namesOfOwnersOrGone($shownComments);
         $texts = $this->numbers->textsOf($shownComments->pluck('text', 'id')->all());
         $records = $this->recordsOf($comments);
         $moments = [];

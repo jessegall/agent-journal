@@ -35,6 +35,11 @@ readonly model: string | null,
 readonly effort: string | null,
 readonly placement: string | null,
 };
+export type PlannedDispatch = {
+readonly data: DispatchAgentData,
+readonly model: string,
+readonly isChosenModel: boolean,
+};
 export type RefusedJob = {
 readonly place: number,
 readonly role: string,

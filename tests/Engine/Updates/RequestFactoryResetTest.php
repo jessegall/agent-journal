@@ -19,7 +19,7 @@ final class RequestFactoryResetTest extends EngineTestCase
 
         $this->dispatch(new RequestFactoryResetCommand());
 
-        $this->assertFileExists("{$folder}/factory-reset");
+        $this->assertFileExists("{$folder}/requests/factory-reset");
     }
 
     public function test_a_factory_reset_is_refused_while_an_update_waits_to_run(): void
@@ -33,7 +33,7 @@ final class RequestFactoryResetTest extends EngineTestCase
         try {
             $this->dispatch(new RequestFactoryResetCommand());
         } finally {
-            $this->assertFileDoesNotExist("{$folder}/factory-reset");
+            $this->assertFileDoesNotExist("{$folder}/requests/factory-reset");
         }
     }
 

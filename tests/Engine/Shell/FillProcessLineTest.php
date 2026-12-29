@@ -161,8 +161,8 @@ final class FillProcessLineTest extends AgentContainerTestCase
         $this->assertSame(ProcessStatus::Running, $this->statusOf($first));
         $this->assertSame(ProcessStatus::Queued, $this->statusOf($waiting));
         $this->assertSame(ProcessStatus::Running, $this->statusOf($second));
-        $this->assertSame(1, ProcessQueue::waitingOnExecutionHost($firstHost->get()));
-        $this->assertSame(0, ProcessQueue::waitingOnExecutionHost($secondHost->get()));
+        $hosts = [$firstHost->get(), $secondHost->get()];
+        $this->assertSame([$firstHost->get() => 1], ProcessQueue::waitingOnExecutionHosts($hosts));
 
         $alsoWaiting = $this->startProcess();
         $fill = fn () => $this->dispatch(new FillProcessLineCommand());

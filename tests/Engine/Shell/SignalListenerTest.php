@@ -31,6 +31,11 @@ final class SignalListenerTest extends EngineTestCase
     private Redis $redis;
 
     /**
+     * The list of this test alone, as tests that run beside it share the Redis.
+     */
+    private string $stream;
+
+    /**
      * {@inheritDoc}
      */
     #[Override]
@@ -41,26 +46,32 @@ final class SignalListenerTest extends EngineTestCase
         $host = config('database.redis.default.host');
         $port = (int) config('database.redis.default.port');
         $password = Str::random();
+        $user = 'journal-'.Str::random(8);
         $file = sys_get_temp_dir().'/signals-password-'.Str::random(8);
 
+        $this->stream = 'signals-'.Str::random(8);
         $this->redis = new Redis();
 
         $this->redis->connect($host, $port);
 
-        $this->redis->rawCommand('ACL', 'SETUSER', 'journal', 'on', ">{$password}", '~signals', '-@all', '+xread', '+xdel');
+        $rights = ["~{$this->stream}", '-@all', '+xread', '+xdel'];
+
+        $this->redis->rawCommand('ACL', 'SETUSER', $user, 'on', ">{$password}", ...$rights);
 
         File::put($file, $password);
 
         config([
             'journal.signals.host' => $host,
             'journal.signals.port' => $port,
+            'journal.signals.user' => $user,
             'journal.signals.password_file' => $file,
+            'journal.signals.stream' => $this->stream,
         ]);
 
-        $this->beforeApplicationDestroyed(function () use ($file): void {
-            $this->redis->del('signals');
+        $this->beforeApplicationDestroyed(function () use ($file, $user): void {
+            $this->redis->del($this->stream);
 
-            $this->redis->rawCommand('ACL', 'DELUSER', 'journal');
+            $this->redis->rawCommand('ACL', 'DELUSER', $user);
 
             File::delete($file);
         });
@@ -86,7 +97,7 @@ final class SignalListenerTest extends EngineTestCase
         $this->listen();
 
         $this->assertRaised(ShellSegmentStopped::class, static fn (ShellSegmentStopped $event): bool => $event->exitCode === 3);
-        $this->assertSame(0, $this->redis->xLen('signals'));
+        $this->assertSame(0, $this->redis->xLen($this->stream));
     }
 
     public function test_the_report_of_a_line_is_recorded_only_when_its_token_may_speak_for_its_segments(): void
@@ -107,11 +118,11 @@ final class SignalListenerTest extends EngineTestCase
 
         $report = '{"runs":[{"segment":"segment_1","startedAt":1798035452.001001,"stoppedAt":1798035452.001002,"exitCode":3}]}';
 
-        $this->redis->xAdd('signals', '*', ['token' => 'wrong', 'report' => $report]);
+        $this->redis->xAdd($this->stream, '*', ['token' => 'wrong', 'report' => $report]);
         $this->listen();
         $this->assertNotRaised(LineSegmentsStopped::class);
 
-        $this->redis->xAdd('signals', '*', ['token' => 'line-token', 'report' => $report]);
+        $this->redis->xAdd($this->stream, '*', ['token' => 'line-token', 'report' => $report]);
         $this->listen();
         $this->assertRaised(
             LineSegmentsStopped::class,
@@ -136,7 +147,7 @@ final class SignalListenerTest extends EngineTestCase
 
         $this->artisan('journal:listen-signals')->assertSuccessful();
 
-        $this->assertSame(0, $this->redis->xLen('signals'));
+        $this->assertSame(0, $this->redis->xLen($this->stream));
     }
 
     public function test_the_service_that_listens_reaches_the_containers_of_agents_and_what_their_commands_printed(): void
@@ -152,7 +163,7 @@ final class SignalListenerTest extends EngineTestCase
      */
     private function addSignal(string $token, string $signal, int $exitCode): void
     {
-        $this->redis->xAdd('signals', '*', [
+        $this->redis->xAdd($this->stream, '*', [
             'token' => $token,
             'segment' => 'process_1',
             'signal' => $signal,

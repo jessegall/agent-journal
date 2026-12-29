@@ -8,6 +8,10 @@ use App\Engine\Drivers\Contracts\DriverModel;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Settings\Contracts\Settings;
+use App\Engine\Settings\Enums\SettingGroup;
+use App\Engine\Settings\Enums\SettingType;
+use App\Engine\Settings\SettingDeclaration;
 use Illuminate\Support\Str;
 use Override;
 
@@ -69,6 +73,49 @@ final readonly class ListedModel implements DriverModel
     public function label(): string
     {
         return Str::ucfirst($this->family).' '.$this->version;
+    }
+
+    /**
+     * That of its family; 1, which never asks, for a family the journal does not know.
+     */
+    #[Override]
+    public function level(Settings $settings): int
+    {
+        return $this->familyModel()
+            ->map(static fn (Model $model): int => $model->level($settings))
+            ->getOrElse(1);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function levelSetting(): SettingDeclaration
+    {
+        return $this->familyModel()
+            ->map(static fn (Model $model): SettingDeclaration => $model->levelSetting())
+            ->getOrElse(new SettingDeclaration(
+                "models.codex.{$this->family}.level",
+                $this->label(),
+                __('core.engine.drivers.model_level.description'),
+                SettingGroup::Domain,
+                SettingType::Number,
+                default: 1,
+            ));
+    }
+
+    /**
+     * The model the journal ships of the same family.
+     *
+     * @return Option<Model>
+     */
+    private function familyModel(): Option
+    {
+        $family = Str::ucfirst($this->family);
+
+        return Option::fromValue(
+            array_find(Model::cases(), static fn (Model $model): bool => $model->name === $family),
+        );
     }
 
     /**

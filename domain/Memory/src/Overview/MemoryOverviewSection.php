@@ -40,10 +40,10 @@ final readonly class MemoryOverviewSection implements OverviewSection
     public function linesFor(Actor $actor): array
     {
         $remembered = Memory::query()->forActor($actor->actorId());
-        $permanent = $remembered->clone()->permanent()->heaviestFirst()->get();
-        $fading = $remembered->active()->heaviestFirst()->get();
+        $permanent = $remembered->clone()->permanent()->heaviestFirst()->inParts();
+        $fading = $remembered->active()->heaviestFirst()->inParts();
 
-        return $permanent->toBase()->merge($fading)->map(self::lineOf(...))->values()->all();
+        return $permanent->concat($fading)->map(self::lineOf(...))->collect()->values()->all();
     }
 
     /**

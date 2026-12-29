@@ -1,23 +1,23 @@
 ---
 position: 1110
 ---
-# Build one together
+# Build an automation with an agent
 
 An automation starts as a draft. A draft does nothing yet, so you can change it as often as you like.
 
 ## Begin
 
-Choose **New automation**, and then an example, a blank one, or **Ask an agent to build it**. The agent writes in the same draft while you look. What it changed is marked, and you can undo it.
+Choose **New automation**, and then an example, a blank one, or **Ask an agent to build it**. The agent edits the same draft while you watch. Its changes are highlighted, and you can undo them.
 
-## What is left?
+## What still needs filling in?
 
-The draft says how many things still have to be filled in, such as the chat it writes in. When nothing is left it says **Ready**.
+The draft shows how many things you still need to fill in, such as which chat it sends to. When everything is filled in, it shows **Ready**.
 
 ## May it change things?
 
 For an integration, such as your mail, you choose two things:
 
-- **Can read:** which services it may look in.
+- **Can read:** which services it may read.
 - **Changes:** whether it asks you first, or does it without asking.
 
 > [!TIP]
@@ -25,4 +25,4 @@ For an integration, such as your mail, you choose two things:
 
 ## Turn it on
 
-Only a user turns on what works outside the chat. Choose **Run now** after it, to see at once what it does.
+Only a user can turn on an automation that works outside its chat. After turning it on, choose **Run now** to see right away what it does.

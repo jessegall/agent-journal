@@ -19,6 +19,7 @@ defineProps<{
     <section class="flex flex-col" :class="compact ? 'gap-1' : 'gap-3'">
         <header class="flex min-h-5.5 items-center gap-2" :class="{ 'px-6': isInset }">
             <component :is="level === 3 ? 'h3' : 'h2'" class="min-w-0 font-semibold">{{ title }}</component>
+            <slot name="beside" />
             <template v-if="count !== undefined">
                 <span class="text-small text-text-3 tabular-nums" data-section-count>{{ count }}</span>
             </template>

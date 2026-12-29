@@ -13,10 +13,12 @@ use App\Engine\Sessions\Dto\RunOrigin;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Container\Attributes\Bind;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The texts an agent in a terminal wrote since its last message, passed on while it writes them.
  */
+#[Scoped]
 #[Bind(Sessions\RunTextLog::class)]
 interface RunTextLog
 {

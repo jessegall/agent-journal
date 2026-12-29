@@ -10,7 +10,7 @@ use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Attributes\RunEvery;
 use Domain\Terminals\Commands\AdvanceMachineMove\AdvanceMachineMoveCommand;
 use Domain\Terminals\Commands\RefuseMachineMove\RefuseMachineMoveCommand;
-use Domain\Terminals\Exceptions\MachineRefused;
+use Domain\Terminals\Exceptions\MachineStartRefused;
 use Domain\Terminals\Models\MachineAgent;
 use Domain\Terminals\Models\TerminalChat;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -36,7 +36,7 @@ final class ResumeMachineMoves implements BusMessage, ShouldQueue
 
                     try {
                         $current->actingAs($chat->owner_id, static fn (): mixed => $commands->dispatch($command));
-                    } catch (MachineRefused|ModelNotFoundException) {
+                    } catch (MachineStartRefused|ModelNotFoundException) {
                         $commands->dispatch(new RefuseMachineMoveCommand($run->id));
                     }
                 }

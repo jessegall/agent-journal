@@ -22,11 +22,13 @@ use Domain\Terminals\Enums\WaiterHeader;
 use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Ends the running processes of a terminal agent of which its waiter has nothing left, as their end never reached the
  * journal; a process that has just started is left alone, as its runner may not stand yet.
  */
+#[Scoped]
 final readonly class LostProcesses
 {
     /**

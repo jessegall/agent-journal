@@ -21,6 +21,7 @@ use Domain\Chat\Support\ChatStartReceipts;
 use Domain\Chat\Support\NewAgentChoices;
 use Domain\Core\Agents\Contracts\AgentPlace;
 use Domain\Core\Agents\Contracts\AgentsApi;
+use App\Engine\Drivers\Dto\AgentChoice;
 use Domain\Core\Agents\Dto\OnServer;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
@@ -79,9 +80,7 @@ final readonly class CreateChatHandler extends CommandHandler
 
         $started = $this->agents->start(
             $this->placeFor($command),
-            $account->provider,
-            $data->model,
-            $data->effort,
+            new AgentChoice($account->provider, $data->model, $data->effort),
             $data->label,
             new Some($this->accountIdFor($command, $account)),
             setup: new Some($setup),

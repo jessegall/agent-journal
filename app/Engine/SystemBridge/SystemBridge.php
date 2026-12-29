@@ -10,11 +10,13 @@ use App\Engine\SystemBridge\Exceptions\SystemBridgeUnreachable;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Filesystem\Filesystem;
 use Override;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Shows the folders of the user's machine that the installer shared with the journal: the folders in one folder, and
  * the folders whose names hold some words. Paths in and out are the machine's own paths.
  */
+#[Scoped]
 final readonly class SystemBridge implements Contracts\SystemBridge
 {
     /**

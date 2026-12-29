@@ -7,7 +7,7 @@ namespace Domain\Profiles\Tests\Commands;
 use App\Drivers\Claude\ClaudeAccountProvider;
 use Domain\Profiles\Commands\WriteShippedProfile\WriteShippedProfileCommand;
 use Domain\Profiles\Data\CreateProfileData;
-use Domain\Profiles\Events\ProfileUpdated;
+use Domain\Profiles\Events\ProfileShippedPartsChanged;
 use Domain\Profiles\Models\Profile;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
@@ -26,10 +26,10 @@ final class WriteShippedProfileTest extends EngineTestCase
         $this->recordEvents();
 
         $this->dispatch(new WriteShippedProfileCommand('trial', $this->trial('Read the map.')));
-        $this->assertNotRaised(ProfileUpdated::class);
+        $this->assertNotRaised(ProfileShippedPartsChanged::class);
 
         $this->dispatch(new WriteShippedProfileCommand('trial', $this->trial('Read the route.')));
-        $this->assertRaised(ProfileUpdated::class);
+        $this->assertRaised(ProfileShippedPartsChanged::class);
 
         $changed = Profile::query()->shippedAs('trial')->sole();
 

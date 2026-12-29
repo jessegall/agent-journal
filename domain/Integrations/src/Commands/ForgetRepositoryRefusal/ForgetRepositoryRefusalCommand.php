@@ -6,8 +6,8 @@ namespace Domain\Integrations\Commands\ForgetRepositoryRefusal;
 
 use App\Engine\Bus\Attributes\InternalCommand;
 use App\Engine\Bus\Attributes\Target;
+use App\Engine\Git\RepositoryAddress;
 use Domain\Integrations\Commands\IntegrationAccountCommand;
-use Domain\Integrations\Dto\RepositoryAddress;
 use Domain\Integrations\Models\IntegrationAccount;
 
 /**

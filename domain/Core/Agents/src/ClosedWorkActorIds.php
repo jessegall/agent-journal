@@ -16,6 +16,7 @@ use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Models\AgentAssignment;
 use Illuminate\Support\Collection;
 use Override;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Gives the actors of the agents whose work as a child agent is over: its inbox was closed, one of the two left it, or
@@ -23,6 +24,7 @@ use Override;
  *
  * @implements ResultFormat<list<string>>
  */
+#[Scoped]
 final readonly class ClosedWorkActorIds implements ResultFormat
 {
     public function __construct(private AssignmentReader $assignments, private DriverRunStore $runs) {}

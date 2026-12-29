@@ -46,6 +46,10 @@ impl Rules {
                 return Some(Behind { start: words.len() - command.len(), is_in_container });
             };
 
+            if wrapper.names_program && Words::new(arguments).is_at(&["-v", "-V"]) {
+                return None;
+            }
+
             is_in_container |= CONTAINER_PROGRAMS.contains(&&*program);
             command = words.get(words.len() - words_behind(wrapper, &given)..)?;
         }
@@ -108,6 +112,12 @@ mod tests {
     #[test]
     fn a_command_without_a_wrapper_is_its_own() {
         assert_eq!(behind("go test ./..."), Some(("go test ./...".to_owned(), false)));
+    }
+
+    #[test]
+    fn a_command_lookup_runs_nothing() {
+        assert_eq!(behind("command -v gh release create"), None);
+        assert_eq!(behind("command -V gh"), None);
     }
 
     #[test]

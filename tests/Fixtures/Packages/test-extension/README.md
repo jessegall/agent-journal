@@ -17,6 +17,7 @@ Do you want to make an extension? Start with the guide,
 | decide the order of the menu, its groups and what leaves it | `src/Http/NotesNavigation.php` |
 | put rows of your own records in the menu, each with a number | `src/Http/NoteTitleReader.php` |
 | do something after an event of the journal, and ask how far a plan is | `src/Listeners/CreateNoteOfPlan.php` |
+| say what stops for good before the extension is switched off | `src/Support/NotesSwitchOffNotice.php` |
 | add a step to the menu of a record of the journal | `src/Http/Menus` |
 | start a chat with a new agent, in a project | `src/Commands/StartNotesChat` |
 | give agents a tool, which starts a subagent | `src/Mcp/Tools/StartNotesReaderTool.php`, `src/Commands/StartNotesReader` |

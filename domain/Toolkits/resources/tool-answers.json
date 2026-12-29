@@ -622,12 +622,7 @@
                     "type": "object",
                     "properties": {
                         "type": {
-                            "type": "string",
-                            "enum": [
-                                "toolkit",
-                                "tool",
-                                "step"
-                            ]
+                            "type": "string"
                         },
                         "value": {
                             "type": "object",
@@ -717,12 +712,7 @@
                     "type": "object",
                     "properties": {
                         "type": {
-                            "type": "string",
-                            "enum": [
-                                "toolkit",
-                                "tool",
-                                "step"
-                            ]
+                            "type": "string"
                         },
                         "value": {
                             "type": "object",
@@ -891,12 +881,7 @@
                     "type": "object",
                     "properties": {
                         "type": {
-                            "type": "string",
-                            "enum": [
-                                "toolkit",
-                                "tool",
-                                "step"
-                            ]
+                            "type": "string"
                         },
                         "value": {
                             "type": "object",

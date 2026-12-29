@@ -29,6 +29,7 @@ use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Exceptions\TaskRefused;
+use Domain\Tasks\Jobs\HandOutTasks;
 use Domain\Tasks\Resources\TaskResource;
 use Domain\Tasks\Tests\Support\SeedsTasks;
 use Illuminate\Support\Facades\Queue;
@@ -102,6 +103,18 @@ final class UpdatePlanTest extends EngineTestCase
         $this->dispatch($start);
 
         $this->assertDatabaseHas('plans', ['id' => $plan->id, 'status' => PlanStatus::Started->value]);
+    }
+
+    public function test_approval_queues_a_hand_out_of_the_tasks_it_held(): void
+    {
+        $plan = $this->plan();
+        $task = $this->task();
+        $this->dispatch(new AddPhaseTaskCommand($plan->id, $this->phaseOf($plan)->id, $task->id));
+        Queue::fake([HandOutTasks::class, StartWithNotice::class]);
+
+        $this->approvePlan($plan->id);
+
+        Queue::assertPushed(HandOutTasks::class);
     }
 
     public function test_approval_queues_a_turn_and_reaches_the_agents_next_tool_once(): void

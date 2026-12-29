@@ -8,10 +8,12 @@ use App\Engine\Domains\DomainModel;
 use App\Engine\Records;
 use App\Engine\Records\RecordReference;
 use Illuminate\Container\Attributes\Bind;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The links between records: what a page or a tool reads.
  */
+#[Scoped]
 #[Bind(Records\LinkReader::class)]
 interface LinkReader
 {

@@ -9,7 +9,7 @@ use App\Engine\Options\Option;
 
 /**
  * The sliders of the Resources section, each with the value a user chose or nothing while it is calculated, and whether
- * processes wait for memory. A slider may go past its end: nothing the user wants is refused.
+ * processes wait for memory or the processor. A slider may go past its end: nothing the user wants is refused.
  */
 final class ApplyResourcesRequest extends SettingRequest
 {
@@ -27,6 +27,7 @@ final class ApplyResourcesRequest extends SettingRequest
             'commands' => ['present', 'nullable', 'integer', 'min:1'],
             'shortCommands' => ['present', 'nullable', 'integer', 'min:1'],
             'waitsForMemory' => ['sometimes', 'boolean'],
+            'waitsForProcessor' => ['sometimes', 'boolean'],
         ];
     }
 
@@ -42,12 +43,10 @@ final class ApplyResourcesRequest extends SettingRequest
     }
 
     /**
-     * Whether processes wait for memory; none while that is not said or as it is by default.
-     *
-     * @return Option<bool>
+     * Whether a switch that is on by default was left on.
      */
-    public function waitsForMemory(): Option
+    public function isLeftOn(string $switch): bool
     {
-        return Option::when(! $this->boolean('waitsForMemory', true), false);
+        return $this->boolean($switch, true);
     }
 }

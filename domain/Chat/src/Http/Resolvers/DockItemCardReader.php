@@ -19,11 +19,13 @@ use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
 use Illuminate\Support\Arr;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Reads the cards of docked items, each record's card read with the others of its type; an item without a card is left
  * out.
  */
+#[Scoped]
 final readonly class DockItemCardReader
 {
     public function __construct(

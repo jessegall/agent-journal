@@ -12,6 +12,7 @@ use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\Contracts\AddressedRecord;
 use App\Engine\Domains\Contracts\Journal;
+use App\Engine\Domains\FoundByAny;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\RootModel;
 use App\Engine\Drivers\Enums\ToolType;
@@ -78,6 +79,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Query;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Override;
 
@@ -131,6 +133,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> ended()
  * @method static \App\Engine\Domains\ModelQuery<static> endedLastFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> endedLastFirstWithAndWithoutName()
+ * @method static \App\Engine\Domains\ModelQuery<static> endedLastOfEach(string $subject, list<string> $actorIds, int $limit)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorIds(list<string> $actorIds)
@@ -266,6 +269,7 @@ final class Process extends RootModel implements
         'name',
         'number',
         'exit_code',
+        'execution_host',
         'working_folder',
         'type',
         'source',
@@ -1458,6 +1462,7 @@ final class Process extends RootModel implements
 
         $this->setRun($run);
 
+        $this->work_subject = new Some($run->subject);
         $this->execution_host = $run->machineRun()->execution_host;
 
         $this->working_folder = $run->working_folder;
@@ -1501,20 +1506,6 @@ final class Process extends RootModel implements
     }
 
     /**
-     * Limits the processes to those with the subject of their own, or in a run about it.
-     *
-     * @param  Builder<self>  $query
-     * @param  string  $subject
-     */
-    private static function limitToSubject(Builder $query, string $subject): void
-    {
-        $query->where('work_subject', $subject)
-            ->orWhereExists(static fn (Query\Builder $runs) => $runs->from('driver_runs')
-                ->whereColumn('driver_runs.id', 'processes.run_id')
-                ->where('driver_runs.subject', $subject));
-    }
-
-    /**
      * Limits the processes to those of the run in the turn it is in; one that names no turn counts for each.
      *
      * @param  Builder<self>  $query
@@ -1555,10 +1546,13 @@ final class Process extends RootModel implements
     #[Scope]
     protected function pendingInTurnOf(Builder $query, DriverRun $run): void
     {
-        $query->whereIn('status', ProcessStatus::pending())
-            ->where(static fn (Builder $found) => $found
-                ->whereIn('run_id', DriverRun::query()->where('host_run_id', $run->id)->select('id'))
-                ->orWhere(self::limitToTurn(?, $run)));
+        $hosted = DriverRun::query()->where('host_run_id', $run->id)->select('id');
+        $pending = self::query()->whereIn('status', ProcessStatus::pending())->select('id');
+
+        $ofHosted = $pending->clone()->whereIn('run_id', $hosted);
+        $ofTurn = $pending->where(self::limitToTurn(?, $run));
+
+        FoundByAny::keep($query, [$ofHosted->toBase(), $ofTurn->toBase()]);
     }
 
     /**
@@ -1734,6 +1728,36 @@ final class Process extends RootModel implements
     protected function endedLastFirst(Builder $query): void
     {
         $query->ended()->latest('updated_at')->latest('id');
+    }
+
+    /**
+     * Limits the processes to the last ended of the subject and of each actor, up to the limit for each.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $subject
+     * @param  list<string>  $actorIds
+     * @param  int  $limit
+     */
+    #[Scope]
+    protected function endedLastOfEach(Builder $query, string $subject, array $actorIds, int $limit): void
+    {
+        $listed = self::query()->startedByTool()->endedLastFirst()->limit($limit)->select('id');
+
+        $ofActor = $listed->clone()->whereColumn('actor_id', 'holder.id');
+
+        $holders = [json_encode($actorIds, JSON_THROW_ON_ERROR)];
+
+        // The ids take the type of the column, so the index of the actor can be used.
+        $holderIds = DB::query()
+            ->selectRaw('value::bpchar as id')
+            ->fromRaw('json_array_elements_text(?::json)', $holders);
+
+        $ofActors = DB::query()
+            ->fromSub($holderIds, 'holder')
+            ->joinLateral($ofActor->toBase(), 'found')
+            ->select('found.id');
+
+        FoundByAny::keep($query, [$listed->inRunsFor($subject)->toBase(), $ofActors]);
     }
 
     /**
@@ -2165,7 +2189,7 @@ final class Process extends RootModel implements
     #[Scope]
     protected function inRunsFor(Builder $query, string $subject): void
     {
-        $query->where(self::limitToSubject(?, $subject));
+        $query->where('work_subject', $subject);
     }
 
     /**

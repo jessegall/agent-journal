@@ -4,11 +4,11 @@ import IconButton from "@components/button/IconButton.vue";
 import SaveMark from "@components/feedback/SaveMark.vue";
 import SettingLine from "@components/form/SettingLine.vue";
 import Toggle from "@components/form/Toggle.vue";
-import { translate } from "@shared/translate";
 import type { AddressRequestData, ProfileAccessData, ProfileAddressData } from "@generated/types/profiles";
 import { useProfileSave } from "../../composables/profileSaves";
 import ProfileAddressRequest from "./ProfileAddressRequest.vue";
 import ProfileError from "./ProfileError.vue";
+import { useProfileWords } from "../../composables/profileWords";
 
 /**
  * The addresses a profile's agents may reach besides the web, each with its port and its remove, those its agents
@@ -16,6 +16,8 @@ import ProfileError from "./ProfileError.vue";
  */
 
 // ----------[ Setup ]----------
+
+const word = useProfileWords();
 
 const props = withDefaults(
     defineProps<{
@@ -29,18 +31,16 @@ const props = withDefaults(
 
 const FIELDS = [
     {
-        label: translate("profiles.frontend.profile_addresses.address"),
-        placeholder: translate("profiles.frontend.profile_addresses.address_placeholder"),
+        label: word("profile_addresses.address"),
+        placeholder: word("profile_addresses.address_placeholder"),
     },
     {
-        label: translate("profiles.frontend.profile_addresses.port"),
-        placeholder: translate("profiles.frontend.profile_addresses.port_placeholder"),
+        label: word("profile_addresses.port"),
+        placeholder: word("profile_addresses.port_placeholder"),
     },
 ];
 
 const ADDRESS_WITH_PORT = /^([^:]+):(\d+)$/;
-
-// ----------[ Composables ]----------
 
 const { status, error, save } = useProfileSave("access.addresses");
 const { error: permissionError, save: savePermission } = useProfileSave("access.canOpenAddresses");
@@ -77,7 +77,7 @@ function flipPermission(isOn: boolean): void {
 <template>
     <div class="flex flex-col gap-1" data-profile-addresses>
         <div class="flex min-h-8 items-center gap-2">
-            <span class="text-field text-text">{{ translate("profiles.frontend.profile_addresses.title") }}</span>
+            <span class="text-field text-text">{{ word("profile_addresses.title") }}</span>
             <span class="text-small text-text-3 tabular-nums">{{ access.addresses.length }}</span>
             <span class="flex-1" />
             <SaveMark :status="status" />
@@ -90,7 +90,7 @@ function flipPermission(isOn: boolean): void {
                     <IconButton
                         icon="close"
                         size="sm"
-                        :label="translate('profiles.frontend.profile_names.remove', { name: labelOf(target) })"
+                        :label="word('profile_names.remove', { name: labelOf(target) })"
                         @click="remove(position)"
                     />
                 </li>
@@ -100,18 +100,18 @@ function flipPermission(isOn: boolean): void {
             </template>
         </ul>
         <template v-if="access.addresses.length === 0 && requests.length === 0">
-            <p class="text-small text-text-3">{{ translate("profiles.frontend.profile_addresses.none") }}</p>
+            <p class="text-small text-text-3">{{ word("profile_addresses.none") }}</p>
         </template>
         <AddEntry
-            :label="translate('profiles.frontend.profile_addresses.add')"
+            :label="word('profile_addresses.add')"
             :fields="FIELDS"
             :spread="spread"
             @add="add"
         />
         <ProfileError :text="error" />
-        <SettingLine :label="translate('profiles.frontend.profile_addresses.can_open')" class="-mx-2">
+        <SettingLine :label="word('profile_addresses.can_open')" class="-mx-2">
             <Toggle
-                :label="translate('profiles.frontend.profile_addresses.can_open')"
+                :label="word('profile_addresses.can_open')"
                 :model-value="access.canOpenAddresses"
                 data-profile-open-addresses
                 @update:model-value="flipPermission"

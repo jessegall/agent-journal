@@ -14,10 +14,12 @@ use App\Engine\Shell\Contracts\SegmentOwnerReader;
 use App\Engine\Shell\Segments\Dto\ShellSegmentTime;
 use Override;
 use SensitiveParameter;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Checks whether a token may report about a shell segment.
  */
+#[Scoped]
 final readonly class ShellSegmentTokenValidator implements SegmentOwnerReader
 {
     public function __construct(private ShellSegmentCache $segments, private DriverRunStore $runs) {}

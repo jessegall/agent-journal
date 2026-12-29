@@ -377,6 +377,7 @@ final class CodeCommandmentsCheckerTest extends EngineTestCase
         $docker = new SeenDocker();
 
         $this->app->instance(DockerService::class, $docker);
+        $this->forgetSharedServices();
 
         $docker->exitCode = $exitCode;
         $docker->output = (string) json_encode($report);

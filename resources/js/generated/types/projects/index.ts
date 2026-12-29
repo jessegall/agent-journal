@@ -1,4 +1,4 @@
-import { DialogChoiceData, PageComponentData, StepProgressData, SetupStepLayoutData, ReaderLineData, SetupHeaderData, BreadcrumbData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, PageActionData, ListDetailData, Icon, IconStatus, MenuReferenceData, NextStepData, Mount, VolumeInspectionData, CreationOptionData, CreationFormData, ReaderStateData, PageLinkData, StateTone, WayData, ReaderFieldData, UsageData, BadgeData, RecordReaderData } from '../core';
+import { DialogChoiceData, PageComponentData, StepProgressData, SetupStepLayoutData, ReaderLineData, SetupHeaderData, BreadcrumbData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, PageActionData, ListDetailData, Icon, IconStatus, MenuReferenceData, DriverMarkData, NextStepData, Mount, VolumeInspectionData, CreationOptionData, CreationFormData, ReaderStateData, PageLinkData, StateTone, WayData, ReaderFieldData, UsageData, BadgeData, RecordReaderData } from '../core';
 import { RecordCardStatus, RecordCardValueData } from '../chat';
 export type AddProjectDialog = {
 choice: DialogChoiceData,
@@ -174,6 +174,9 @@ readonly section: string | null,
 readonly ownerGroup: string | null,
 readonly sharedWith: string | null,
 readonly image: string | null,
+readonly driverMark: DriverMarkData | null,
+readonly detail: string | null,
+readonly tag: string | null,
 };
 export type EarlierInstallPartData = {
 readonly key: string,
@@ -187,6 +190,7 @@ export type FolderAccessReading = {
 readonly givenIds: string[],
 readonly refusals: Record<string, string>,
 readonly isWaitingForAgents: boolean,
+readonly unconfirmedIds: string[],
 };
 export type FolderDockerResource = {
 readonly id: string,
@@ -652,6 +656,9 @@ readonly section: string | null,
 readonly ownerGroup: string | null,
 readonly sharedWith: string | null,
 readonly image: string | null,
+readonly driverMark: DriverMarkData | null,
+readonly detail: string | null,
+readonly tag: string | null,
 };
 export type ProjectMomentData = {
 readonly time: string,
@@ -1082,6 +1089,9 @@ readonly section: string | null,
 readonly ownerGroup: string | null,
 readonly sharedWith: string | null,
 readonly image: string | null,
+readonly driverMark: DriverMarkData | null,
+readonly detail: string | null,
+readonly tag: string | null,
 };
 export type UnusedVolumeResource = {
 readonly id: string,

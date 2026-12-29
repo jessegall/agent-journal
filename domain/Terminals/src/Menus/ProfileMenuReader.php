@@ -66,7 +66,7 @@ final readonly class ProfileMenuReader
     }
 
     /**
-     * A profile with its driver and model, leading to the start screen with them chosen.
+     * A profile with its description, or else its driver and model, leading to the start screen with them chosen.
      */
     private function itemOf(ProfileContract $profile, StartSelection $selection): TerminalMenuItemData
     {
@@ -79,7 +79,9 @@ final readonly class ProfileMenuReader
             return $option->withLine(__('terminals.menus.profile.current'));
         }
 
-        return $option->withLine("{$profile->driver->label()} · {$profile->model}");
+        $runsOn = "{$profile->driver->label()} · {$profile->model}";
+
+        return $option->withLine($profile->description->getOrElse($runsOn));
     }
 
     /**

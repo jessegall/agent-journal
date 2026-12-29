@@ -60,6 +60,9 @@
                 "compactWindow": {
                     "type": "integer"
                 },
+                "isChoiceByHand": {
+                    "type": "boolean"
+                },
                 "isNative": {
                     "type": "boolean"
                 },
@@ -82,6 +85,7 @@
                 "originSubject",
                 "isDismissed",
                 "compactWindow",
+                "isChoiceByHand",
                 "isNative",
                 "worksInAgentContainer"
             ]
@@ -122,6 +126,9 @@
                 "compactWindow": {
                     "type": "integer"
                 },
+                "isChoiceByHand": {
+                    "type": "boolean"
+                },
                 "isNative": {
                     "type": "boolean"
                 },
@@ -137,6 +144,7 @@
                 "number",
                 "isDismissed",
                 "compactWindow",
+                "isChoiceByHand",
                 "isNative",
                 "worksInAgentContainer"
             ]
@@ -150,9 +158,6 @@
         "agents_delete_work": {
             "type": "object",
             "properties": {
-                "isDeleted": {
-                    "type": "boolean"
-                },
                 "records": {
                     "type": "object",
                     "properties": {
@@ -177,7 +182,6 @@
                 }
             },
             "required": [
-                "isDeleted",
                 "records",
                 "kept"
             ]
@@ -276,6 +280,9 @@
                 "compactWindow": {
                     "type": "integer"
                 },
+                "isChoiceByHand": {
+                    "type": "boolean"
+                },
                 "isNative": {
                     "type": "boolean"
                 },
@@ -294,6 +301,7 @@
                 "effort",
                 "isDismissed",
                 "compactWindow",
+                "isChoiceByHand",
                 "isNative",
                 "worksInAgentContainer"
             ]

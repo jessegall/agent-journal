@@ -16,10 +16,12 @@ use Illuminate\Database\DatabaseManager;
 use Illuminate\Filesystem\Filesystem;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Keeps a revision file for each connected driver that can check for work without calling the app.
  */
+#[Scoped]
 final readonly class DriverWorkSignals
 {
     public function __construct(

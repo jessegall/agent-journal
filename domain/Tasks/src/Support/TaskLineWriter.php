@@ -14,6 +14,8 @@ use Illuminate\Support\Collection;
  */
 final readonly class TaskLineWriter
 {
+    public function __construct(private TaskPriorityReader $priorities) {}
+
     /**
      * A line for each task, in their order.
      *
@@ -22,6 +24,8 @@ final readonly class TaskLineWriter
      */
     public function linesOf(Collection $tasks): array
     {
+        $this->priorities->load($tasks);
+
         return $tasks->map(self::lineOf(...))->values()->all();
     }
 
@@ -33,7 +37,7 @@ final readonly class TaskLineWriter
      */
     public function shortLinesOf(ModelQuery $tasks): array
     {
-        return ShortList::ofQuery($tasks, self::lineOf(...), 'tasks.overview.left_out');
+        return ShortList::ofQuery($tasks->withDecidedPriorities(), self::lineOf(...), 'tasks.overview.left_out');
     }
 
     /**

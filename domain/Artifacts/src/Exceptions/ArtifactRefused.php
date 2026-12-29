@@ -1,0 +1,165 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Artifacts\Exceptions;
+
+use App\Engine\Bus\Exceptions\DomainRefusal;
+
+/**
+ * Thrown when a change of an artifact is refused.
+ */
+final class ArtifactRefused extends DomainRefusal
+{
+    /**
+     * The refusal for a publish on a version that is no longer the newest, with who was first and what changed.
+     *
+     * @param  string  $name
+     * @param  int  $version
+     * @param  list<string>  $changed
+     * @return self
+     */
+    public static function changedMeanwhile(string $name, int $version, array $changed): self
+    {
+        return new self('artifact.changed_meanwhile', __('artifacts.refused.changed_meanwhile', [
+            'name' => $name,
+            'version' => $version,
+            'files' => implode(', ', $changed),
+        ]));
+    }
+
+    /**
+     * The refusal for a version the artifact does not have, or no longer keeps.
+     */
+    public static function versionMissing(int $version): self
+    {
+        return new self('artifact.version_missing', __('artifacts.refused.version_missing', ['version' => $version]));
+    }
+
+    /**
+     * The refusal for a name an artifact does not take.
+     */
+    public static function name(string $path): self
+    {
+        return new self('artifact.name', __('artifacts.refused.name', ['path' => $path]));
+    }
+
+    /**
+     * The refusal for a picture, as a screen draws its own.
+     */
+    public static function picture(string $path): self
+    {
+        return new self('artifact.picture', __('artifacts.refused.picture', ['path' => $path]));
+    }
+
+    /**
+     * The refusal for a font file that is no WOFF2 font.
+     */
+    public static function font(string $path): self
+    {
+        return new self('artifact.font', __('artifacts.refused.font', ['path' => $path]));
+    }
+
+    /**
+     * The refusal for a name that is given twice, or both given and removed.
+     */
+    public static function twice(string $path): self
+    {
+        return new self('artifact.twice', __('artifacts.refused.twice', ['path' => $path]));
+    }
+
+    /**
+     * The refusal for a file given no content, or more than one.
+     */
+    public static function oneContent(string $path): self
+    {
+        return new self('artifact.one_content', __('artifacts.refused.one_content', ['path' => $path]));
+    }
+
+    /**
+     * The refusal for old words that do not stand exactly once in the file.
+     */
+    public static function oldWords(string $path, int $found): self
+    {
+        return new self('artifact.old_words', __('artifacts.refused.old_words', [
+            'path' => $path,
+            'count' => $found,
+        ]));
+    }
+
+    /**
+     * The refusal for a change of a file the version does not have.
+     */
+    public static function fileMissing(string $path): self
+    {
+        return new self('artifact.file_missing', __('artifacts.refused.file_missing', ['path' => $path]));
+    }
+
+    /**
+     * The refusal for an upload that is gone, or of a chat the actor may not read.
+     */
+    public static function uploadMissing(string $path): self
+    {
+        return new self('artifact.upload_missing', __('artifacts.refused.upload_missing', ['path' => $path]));
+    }
+
+    /**
+     * The refusal for a file that grew past its limit, with how many bytes of it were written.
+     */
+    public static function fileTooLarge(string $path, int $limit, int $written): self
+    {
+        return new self('artifact.file_too_large', __('artifacts.refused.file_too_large', [
+            'path' => $path,
+            'limit' => $limit,
+            'written' => $written,
+        ]));
+    }
+
+    /**
+     * The refusal for more text in one call than it takes.
+     */
+    public static function callTooLarge(int $limit): self
+    {
+        return new self('artifact.call_too_large', __('artifacts.refused.call_too_large', ['limit' => $limit]));
+    }
+
+    /**
+     * The refusal for a version with more files than it takes.
+     */
+    public static function tooManyFiles(int $limit): self
+    {
+        return new self('artifact.too_many_files', __('artifacts.refused.too_many_files', ['limit' => $limit]));
+    }
+
+    /**
+     * The refusal for a version with more screens than it takes.
+     */
+    public static function tooManyScreens(int $limit): self
+    {
+        return new self('artifact.too_many_screens', __('artifacts.refused.too_many_screens', ['limit' => $limit]));
+    }
+
+    /**
+     * The refusal for a version that holds more bytes than it takes.
+     */
+    public static function versionTooLarge(int $limit): self
+    {
+        return new self('artifact.version_too_large', __('artifacts.refused.version_too_large', ['limit' => $limit]));
+    }
+
+    /**
+     * The refusal for a file that no longer fits the room of all artifacts.
+     */
+    public static function roomFull(int $megabytes): self
+    {
+        return new self('artifact.room_full', __('artifacts.refused.room_full', ['megabytes' => $megabytes]));
+    }
+
+    /**
+     * The refusal for a file that was held longer than room is kept for it.
+     */
+    public static function expired(string $path): self
+    {
+        return new self('artifact.expired', __('artifacts.refused.expired', ['path' => $path]));
+    }
+}

@@ -10,10 +10,12 @@ use Domain\JournalLinks\Contracts\Tunnel;
 use Domain\JournalLinks\Data\AddressQuestionData;
 use Domain\JournalLinks\Dto\AddressUsage;
 use Domain\JournalLinks\Models\JournalTunnel;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Reads what is confirmed before the address of the journal changes or closes; nothing while nobody uses the address.
  */
+#[Scoped]
 final readonly class AddressQuestionReader
 {
     /**

@@ -12,7 +12,7 @@
             "type": "text",
             "lines": [
                 "Update the journal command on this machine?",
-                "Newer command available · This version continues until updated"
+                "Update available · This version works until you update"
             ],
             "look": "lead"
         },
@@ -46,7 +46,7 @@
                 },
                 {
                     "key": "always",
-                    "label": "Always · Later versions too, from this journal",
+                    "label": "Always · Also future versions from this journal",
                     "line": null,
                     "mark": null,
                     "detail": null,

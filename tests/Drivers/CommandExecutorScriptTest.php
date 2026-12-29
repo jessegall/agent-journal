@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Sleep;
 use Illuminate\Support\Str;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\MockServer;
@@ -329,6 +330,27 @@ final class CommandExecutorScriptTest extends EngineTestCase
         $this->assertSame("Ask its owner.\n", $result->errorOutput());
         $this->assertFileDoesNotExist("{$folder}/ran");
         $this->assertStringContainsString('signal stopped exitCode 1', (string) file_get_contents("{$folder}/sent"));
+    }
+
+    #[TestWith(['ps'])]
+    #[TestWith(['printenv'])]
+    #[TestWith(['env'])]
+    public function test_what_can_print_an_environment_never_shows_the_key_of_a_run(string $program): void
+    {
+        $folder = $this->scriptFolder();
+        $printed = 'JOURNAL_TOKEN=madeUpKeyOfAnother other madeUpKeyOfMine';
+
+        File::put("{$folder}/bin/{$program}", "#!/bin/sh\nprintf '%s\\n' '{$printed}'\n");
+        File::chmod("{$folder}/bin/{$program}", 0755);
+
+        $environment = [...$this->environmentIn($folder), 'JOURNAL_TOKEN' => 'madeUpKeyOfMine'];
+        $result = Process::env($environment)->run([
+            'sh',
+            '-c',
+            "JOURNAL_LINE_PIPED=yes journal-command-executor segment-1 {$program} | cat",
+        ]);
+
+        $this->assertSame("JOURNAL_TOKEN=[[run key]] other [[run key]]\n", $result->output());
     }
 
     /**

@@ -7,26 +7,32 @@ namespace Domain\Tasks\Support;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Records\RecordTypeRegistry;
 use Domain\Delegation\Contracts\DispatchExtension;
+use Domain\Delegation\Contracts\DispatchQuestions;
 use Domain\Delegation\Data\DispatchAgentData;
 use Domain\Delegation\DelegationDomain;
+use Domain\Delegation\Dto\PlannedDispatch;
 use Domain\Tasks\Commands\GiveTaskToAgent\GiveTaskToAgentCommand;
+use Domain\Tasks\Dto\ModelAssignment;
 use Domain\Tasks\Models\Task;
+use Illuminate\Support\Str;
 use Override;
 
 /**
  * Gives a task to the child agent that is started for it.
  */
 #[RequiresOptionalDomain(DelegationDomain::class)]
-final readonly class DispatchedTasks implements DispatchExtension
+final readonly class DispatchedTasks implements DispatchExtension, DispatchQuestions
 {
     public function __construct(
         private RecordTypeRegistry $types,
         private TaskAccess $access,
         private TaskStartHolds $holds,
         private CommandBus $commands,
+        private ModelQuestions $models,
     ) {}
 
     /**
@@ -49,6 +55,70 @@ final readonly class DispatchedTasks implements DispatchExtension
 
             $this->commands->dispatch(new GiveTaskToAgentCommand($taskId, $child->actorId()));
         }
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function questionFor(array $dispatches): Option
+    {
+        return $this->models->questionFor($this->aboveProfile($dispatches));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function remarkFor(array $dispatches): Option
+    {
+        return $this->models->remarkFor($this->assignmentsOf($dispatches));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function keepAnswer(array $dispatches, string $answer): void
+    {
+        $this->models->keepAnswer($this->aboveProfile($dispatches), $answer);
+    }
+
+    /**
+     * The tasks of the dispatches that chose a model their profile does not name.
+     *
+     * @param  list<PlannedDispatch>  $dispatches
+     * @return list<ModelAssignment>
+     */
+    private function aboveProfile(array $dispatches): array
+    {
+        $chosen = array_filter($dispatches, static fn (PlannedDispatch $one): bool => $one->isChosenModel);
+
+        return $this->assignmentsOf(array_values($chosen));
+    }
+
+    /**
+     * The task of each dispatch that names one, with the model its child agent would run.
+     *
+     * @param  list<PlannedDispatch>  $dispatches
+     * @return list<ModelAssignment>
+     */
+    private function assignmentsOf(array $dispatches): array
+    {
+        $assignments = [];
+
+        foreach ($dispatches as $dispatch) {
+            foreach ($dispatch->data->taskName() as $name) {
+                // Looked up without a refusal: a name no task has is left to its own job, which stops no other.
+                $named = Str::lower(Str::after($name, 'task:'));
+
+                foreach (Task::query()->namedByAny([$named])->limit(1)->get() as $task) {
+                    $assignments[] = new ModelAssignment($task, $dispatch->model);
+                }
+            }
+        }
+
+        return $assignments;
     }
 
     /**

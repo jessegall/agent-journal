@@ -45,7 +45,7 @@ report_service_memory() {
 
 # Keeps the post-update report for Health. An active journal has no idle sample for this update.
 check_installed_service_memory() {
-    local folder=$1 work=$2 report=$1/storage/installation/updates/service-memory.json
+    local folder=$1 work=$2 report=$1/storage/installation/reports/service-memory.json
     command -v jq >/dev/null 2>&1 || return 0
     read_service_memory "$folder" > "$work/service-memory-peak.tsv" || return 0
     [ -s "$work/service-memory-peak.tsv" ] || return 0
@@ -66,7 +66,7 @@ check_cluster_service_memory() {
     kubectl -n "$space" exec -i deployment/app -c app -- sh -c '
         umask 022
         cat > "$1.new" && mv -f "$1.new" "$1"
-    ' sh /app/storage/installation/updates/service-memory.json < "$work/service-memory.json" || return 1
+    ' sh /app/storage/installation/reports/service-memory.json < "$work/service-memory.json" || return 1
     print_update_memory_result "$work/service-memory.json"
 }
 

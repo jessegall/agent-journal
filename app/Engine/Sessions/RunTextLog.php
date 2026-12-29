@@ -19,10 +19,12 @@ use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Str;
 use Override;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Keeps the texts an agent in a terminal wrote since its last message, and passes each piece on to the receivers.
  */
+#[Scoped]
 final readonly class RunTextLog implements Contracts\RunTextLog
 {
     /**

@@ -11,11 +11,13 @@ use Domain\Integrations\Contracts\RepositoryListReader;
 use Domain\Integrations\Data\AccountRepositoryData;
 use Domain\Integrations\Dto\KeyPermit;
 use Illuminate\Cache\CacheManager;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Lists the repositories an account reads at its service, for the pickers. The list is kept a minute, so typing in the
  * search of a picker requests it once.
  */
+#[Scoped]
 final readonly class AccountRepositoryReader
 {
     /**

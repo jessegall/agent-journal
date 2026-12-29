@@ -50,10 +50,12 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Override;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The reads and writes of the inboxes for other domains.
  */
+#[Scoped]
 final readonly class InboxesApi implements Contracts\InboxesApi
 {
     /**

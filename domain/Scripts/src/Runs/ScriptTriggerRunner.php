@@ -30,11 +30,13 @@ use Domain\Scripts\Models\Script;
 use Domain\Scripts\Models\ScriptStoreValue;
 use Domain\Scripts\Runs\Contracts\StoreValueChange;
 use Generator;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Runs the compiled script blocks a trigger reaches for an actor, and gives what they yield: lines, answers, the commands
  * their kept values need and the notices of a chain that ran too long.
  */
+#[Scoped]
 final readonly class ScriptTriggerRunner
 {
     public function __construct(

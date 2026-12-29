@@ -9,10 +9,12 @@ use App\Engine\Options\Option;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Models\RepositoryPublication;
 use Domain\Projects\Contracts\ProjectContract;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Finds the projects that can be published to a new repository, and the accounts that can hold one.
  */
+#[Scoped]
 final readonly class PublishableProjectReader
 {
     public function __construct(

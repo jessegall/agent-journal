@@ -13,6 +13,7 @@ use App\Engine\Reflection\ReflectedMethod;
 use App\Engine\Reflection\ReflectedParameter;
 use App\Engine\Reflection\ReflectedProperty;
 use App\Engine\Reflection\Reflector;
+use App\Engine\States\Enums\HookType;
 use Domain\Scripts\Attributes\TriggeredBy;
 use Domain\Scripts\Attributes\WordOf;
 use Domain\Scripts\Contracts\ScriptValidation;
@@ -76,6 +77,8 @@ final class ScriptValidator implements ScriptValidation
      * Whether the handler being validated runs before a command, which it may refuse.
      */
     private bool $isBeforeCommand = false;
+
+    private bool $observesTool = false;
 
     /**
      * The names of the values of the handler being validated.
@@ -580,25 +583,17 @@ final class ScriptValidator implements ScriptValidation
     }
 
     /**
-     * The class a trigger waits for, or the name of its type of hook.
-     */
-    private static function sourceNameOf(RegisteredTrigger $trigger): string
-    {
-        $source = TriggeredBy::of($trigger->trigger)->source;
-
-        if (is_string($source)) {
-            return $source;
-        }
-
-        return $source->name;
-    }
-
-    /**
      * {@inheritDoc}
      */
     #[Override]
     public function refuseUnderEvent(int $line, string $words): void
     {
+        if ($this->observesTool) {
+            $this->refuse($line, __('scripts.language.validator.refuse_under_tool', ['words' => $words]));
+
+            return;
+        }
+
         $isUnderEvent = $this->valuesName->select(self::EVENT_VALUES)->isDefined();
 
         if ($isUnderEvent) {
@@ -660,12 +655,15 @@ final class ScriptValidator implements ScriptValidation
         }
 
         $trigger = $handler->trigger->get();
+        $declaration = TriggeredBy::of($trigger->trigger);
+        $source = $declaration->source;
+        $sourceName = is_string($source) ? $source : $source->name;
         $scopeTypes = $script->scopeNameOf($handler)->flatMap($this->typesOfScope(...))->getOrElse([]);
 
-        $this->actorTypeFrames = [self::sharedTypes($scopeTypes, TriggeredBy::of($trigger->trigger)->recipients)];
-
+        $this->actorTypeFrames = [self::sharedTypes($scopeTypes, $declaration->recipients)];
         $this->valuesName = new Some($handler->valuesName);
-        $this->isBeforeCommand = Reflector::isStrictSubtype(self::sourceNameOf($trigger), Command::class);
+        $this->isBeforeCommand = Reflector::isStrictSubtype($sourceName, Command::class);
+        $this->observesTool = in_array($source, [HookType::ToolRequested, HookType::ToolFinished], true);
         $this->valueNames = self::valueNamesOf($trigger);
         $this->valueTypes = self::valueTypesOf($trigger);
         $this->valueItemTypes = self::valueItemTypesOf($trigger);

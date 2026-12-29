@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace Domain\Automation\Support;
 
 use App\Engine\Settings\Contracts\Settings;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * How many of its newest runs each automation keeps, as the setting says.
  */
+#[Scoped]
 final readonly class HistoryLimit
 {
     /**

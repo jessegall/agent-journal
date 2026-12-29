@@ -11,14 +11,19 @@ use App\Engine\Shell\ProcessQueue;
 
 /**
  * Starts waiting processes at once when the user lets more of them run side by side, or no longer has them wait for
- * memory.
+ * memory or the processor.
  */
 final readonly class FillRaisedProcessLine
 {
     /**
      * The settings that say how many processes run at once.
      */
-    private const array HOLDING = [ProcessQueue::LIMIT, ProcessQueue::SHORT_LIMIT, ProcessQueue::WAITS_FOR_MEMORY];
+    private const array HOLDING = [
+        ProcessQueue::LIMIT,
+        ProcessQueue::SHORT_LIMIT,
+        ProcessQueue::WAITS_FOR_MEMORY,
+        ProcessQueue::WAITS_FOR_PROCESSOR,
+    ];
 
     public function __construct(private CommandBus $commands) {}
 

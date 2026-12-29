@@ -65,8 +65,22 @@ const isAccountNamed = computed(
     () => props.accounts.filter((candidate) => candidate.driver === account.value?.driver).length > 1,
 );
 
+/** The chosen option that runs on a driver of its own, such as a profile; the button is named for it. */
+const chosenDetail = computed(() =>
+    offered.value
+        .flatMap((choice) => choice.options.filter((option) => option.value === props.chosenOptions[choice.key]))
+        .find((option) => option.mark),
+);
+
+const buttonNote = computed(() => {
+    if (props.name) return undefined;
+
+    return chosenDetail.value ? `${modelLabel.value} · ${effortLabel.value}` : effortLabel.value;
+});
+
 const buttonLabel = computed(() => {
     if (props.name) return props.name;
+    if (chosenDetail.value) return chosenDetail.value.label;
     if (!account.value) return translate("chat.frontend.agent_menu.no_account");
 
     return isAccountNamed.value ? `${account.value.label} ${modelLabel.value}` : (modelLabel.value ?? "");
@@ -99,7 +113,7 @@ function addAccount(): void {
         <template #trigger="{ open, toggle, panelId }">
             <ComposerButton
                 :label="buttonLabel"
-                :note="name ? undefined : effortLabel"
+                :note="buttonNote"
                 :expanded="open"
                 :panel-id="panelId"
                 :disabled="disabled"

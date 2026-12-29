@@ -10,6 +10,8 @@ use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\ContextLine;
+use App\Engine\States\Concerns\HasNoToolRules;
+use App\Engine\States\Contracts\ToolRuleSource;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\StateResponse;
 use Generator;
@@ -20,8 +22,10 @@ use Override;
  * and finishes when a tool finishes, stocking a box as it leaves.
  */
 #[State(Actor::class, 'boxes.check')]
-final class BoxValidationState extends ActorState
+final class BoxValidationState extends ActorState implements ToolRuleSource
 {
+    use HasNoToolRules;
+
     /**
      * Why a stop is refused.
      */

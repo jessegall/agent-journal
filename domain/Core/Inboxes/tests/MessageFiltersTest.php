@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Core\Inboxes\Tests;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Domains\ChronologicalPosition;
 use App\Engine\Domains\Exceptions\InvalidSelection;
 use App\Engine\Domains\Exceptions\RelationNotSelected;
 use App\Engine\Options\None;
@@ -84,30 +83,6 @@ final class MessageFiltersTest extends EngineTestCase
 
         $this->assertTrue($found->isEmpty());
         $this->assertDatabaseCount('message_receipts', 0);
-    }
-
-    public function test_the_newest_to_an_actor_come_from_all_its_inboxes_without_its_own(): void
-    {
-        $inboxes = $this->domain(InboxesApi::class);
-        $asker = $this->actor();
-        $reader = $this->newActor();
-        $first = $this->inboxWith($asker, $reader);
-        $second = $this->inboxWith($asker, $reader);
-
-        $write = function (Actor $writer, string $inboxId, string $text) use ($inboxes): void {
-            $this->travel(1)->seconds();
-            $this->asActor($writer, static fn () => $inboxes->send($inboxId, $text));
-        };
-
-        $write($asker, $first->id, 'One');
-        $write($asker, $second->id, 'Two');
-        $write($reader, $second->id, 'My own');
-        $write($asker, $first->id, 'Three');
-        $write($asker, $this->inboxWith($asker)->id, 'To nobody else');
-
-        $newest = $inboxes->findMessages(MessageFilters::newestTo($reader, 2));
-
-        $this->assertSame(['Two', 'Three'], $newest->pluck('body')->values()->all());
     }
 
     public function test_messages_come_once_in_the_order_of_their_ids_and_one_that_is_gone_is_left_out(): void
@@ -541,40 +516,5 @@ final class MessageFiltersTest extends EngineTestCase
         $changed = $inboxes->findMessages($filters, new MessageHeaders());
 
         $this->assertSame([$answered->id], $changed->pluck('id')->all());
-    }
-
-    public function test_the_last_messages_of_several_selections_come_in_one_query(): void
-    {
-        $user = $this->actor();
-        $inbox = $this->openInbox('Long', $user);
-        $other = $this->openInbox('Short', $user);
-
-        $this->fillInbox($inbox->id, $user, 6);
-        $this->fillInbox($other->id, $user, 1);
-
-        $inboxes = $this->domain(InboxesApi::class);
-        $long = $inboxes->findMessages(MessageFilters::inInbox($inbox->id), new MessageHeaders())->values();
-        $short = $inboxes->findMessages(MessageFilters::inInbox($other->id), new MessageHeaders())->values();
-
-        $fourth = ChronologicalPosition::at($long[3]->createdAt, $long[3]->id);
-
-        $filters = MessageFilters::lastOfEach([
-            MessageFilters::inInbox($inbox->id)->before($fourth),
-            MessageFilters::inInbox($inbox->id)->from($fourth),
-            MessageFilters::inInbox($other->id),
-        ], 2);
-
-        $found = [];
-
-        $queries = $this->queriesOn('messages', static function () use ($inboxes, $filters, &$found): void {
-            $found = $inboxes->findMessages($filters, new MessageHeaders())->pluck('id')->all();
-        });
-
-        $this->assertEqualsCanonicalizing(
-            [$long[1]->id, $long[2]->id, $long[4]->id, $long[5]->id, $short[0]->id],
-            $found,
-        );
-
-        $this->assertCount(1, $queries);
     }
 }

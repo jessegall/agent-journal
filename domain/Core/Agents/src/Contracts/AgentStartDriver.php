@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Contracts;
 
 use App\Engine\Bus\Contracts\BusMessage;
+use App\Engine\Drivers\Accounts\Contracts\AccountContract;
+use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use Domain\Core\Agents\Dto\AgentStartRequest;
 use Domain\Core\Agents\Dto\PreparedAgentStart;
 use Domain\Core\Agents\Dto\StartedAgent;
@@ -19,6 +21,15 @@ interface AgentStartDriver
      * Whether the place is one of this driver, also while nothing can start there.
      */
     public function accepts(AgentPlace $place): bool;
+
+    /**
+     * The accounts of the provider a new agent could start on there, the one the place takes first in front.
+     *
+     * @param  AgentStartRequest  $request
+     * @param  AccountProvider  $provider
+     * @return list<AccountContract>
+     */
+    public function accountsOn(AgentStartRequest $request, AccountProvider $provider): array;
 
     /**
      * The program and the account the agent runs on there; refused when the place cannot take it.

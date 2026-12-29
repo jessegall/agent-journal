@@ -47,6 +47,7 @@ use Domain\Projects\Http\Dialogs\FolderProjectDialog;
 use Domain\Projects\Tests\Support\SeedsAgentProjects;
 use Domain\Tags\Http\Dialogs\JoinTagDialog;
 use Domain\Tags\Http\Dialogs\RenameTagDialog;
+use Domain\Tasks\Http\Dialogs\BlockTaskDialog;
 use Domain\Tasks\Http\Dialogs\GiveTaskDialog;
 use Domain\Tasks\Http\Dialogs\MoveTaskDialog;
 use Domain\Toolkits\Http\Dialogs\CopyToolkitDialog;
@@ -74,6 +75,7 @@ final class OpenDialogReaderTest extends EngineTestCase
         'It works on what every user of the journal shares, such as tasks, profiles and toolkits.' => [
             GiveTaskDialog::class,
             MoveTaskDialog::class,
+            BlockTaskDialog::class,
             CopyToolkitDialog::class,
             EditToolkitDialog::class,
             CreateToolkitDialog::class,

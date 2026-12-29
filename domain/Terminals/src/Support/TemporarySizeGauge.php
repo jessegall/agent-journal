@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Support;
 
+use Domain\Machines\Contracts\MachinesApi;
+use Domain\Machines\Contracts\MachineContract;
 use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Health\Contracts\HealthGauge;
 use App\Engine\Health\Data\HealthCauseData;
@@ -13,7 +15,6 @@ use App\Engine\Health\Enums\HealthUnit;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use Domain\Terminals\Models\Machine;
 use Override;
 
 /**
@@ -26,7 +27,11 @@ final readonly class TemporarySizeGauge implements HealthGauge
      */
     private const int LIMIT = 10 * 1024 ** 3;
 
-    public function __construct(private MachineSizeCache $sizes, private ActorNameReader $names) {}
+    public function __construct(
+        private MachineSizeCache $sizes,
+        private ActorNameReader $names,
+        private MachinesApi $machines,
+    ) {}
 
     /**
      * {@inheritDoc}
@@ -52,10 +57,10 @@ final readonly class TemporarySizeGauge implements HealthGauge
      */
     private function causeOf(string $machineId, int $bytes): HealthCauseData
     {
-        $ownerId = Machine::findById($machineId)
-            ->map(static fn (Machine $machine): string => $machine->actor_id)
+        $ownerId = $this->machines->findById($machineId)
+            ->map(static fn (MachineContract $machine): string => $machine->actorId)
             ->getOrElse($machineId);
 
-        return HealthCauseData::of($this->names->nameOf($ownerId), HealthUnit::Bytes->write($bytes));
+        return HealthCauseData::of($this->names->nameOrGone($ownerId), HealthUnit::Bytes->write($bytes));
     }
 }

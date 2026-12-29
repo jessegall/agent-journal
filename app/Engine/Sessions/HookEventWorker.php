@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Engine\Sessions;
 
+use App\Engine\Domains\SharedServices;
 use App\Engine\Sessions\Dto\WorkerShare;
 use App\Engine\Shell\Exceptions\HookProgramAway;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Contracts\Foundation\Application;
-use Illuminate\Support\Facades\Facade;
 
 /**
  * Handles the hooks that wait, those of one actor in one go. Several workers run side by side, and an actor belongs to
@@ -22,6 +22,7 @@ final readonly class HookEventWorker
         private HookEventLock $lock,
         private HookEventSignal $signal,
         private ExceptionHandler $failures,
+        private SharedServices $shared,
     ) {}
 
     /**
@@ -71,9 +72,7 @@ final readonly class HookEventWorker
      */
     private function handle(string $actorId): int
     {
-        $this->app->forgetScopedInstances();
-
-        Facade::clearResolvedInstances();
+        $this->shared->forget();
 
         try {
             return $this->app->make(HookEventRunner::class)->run($actorId);

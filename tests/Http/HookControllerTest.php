@@ -27,8 +27,6 @@ use App\Http\Controllers\Hooks\HookController;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
-use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
-use Domain\Scripts\Data\CreateScriptData;
 use Domain\Skills\Commands\CreateSkill\CreateSkillCommand;
 use Domain\Skills\Data\CreateSkillData;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
@@ -341,11 +339,6 @@ final class HookControllerTest extends EngineTestCase
         $this->actor();
 
         $agent = $this->agentActor();
-        $source = "GLOBAL SCOPE Journal.Actors.Scope.Agent\n\nON Journal.Agents.Hooks.ToolRequested AS hook\n  DENY \"No shell here.\"\nEND\n";
-
-        $this->dispatch(
-            new CreateScriptCommand(None::create(), CreateScriptData::new(name: 'No shell', source: $source)),
-        );
 
         $this->dispatch(
             new CreateDriverRunCommand(
@@ -357,7 +350,9 @@ final class HookControllerTest extends EngineTestCase
             ),
         );
 
-        $this->withToken(self::TOKEN)->postJson('/hooks/claude', $this->recorded('shell command'))->assertOk();
+        $call = array_replace_recursive($this->recorded('shell command'), ['tool_input' => ['command' => 'sleep 30']]);
+
+        $this->withToken(self::TOKEN)->postJson('/hooks/claude', $call)->assertOk();
 
         $this->assertDatabaseMissing('driver_run_hook_calls', [
             'event' => 'PreToolUse',

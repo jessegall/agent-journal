@@ -10,10 +10,12 @@ use App\Engine\Domains\ActorIds;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxMemberFilters;
 use Illuminate\Cache\CacheManager;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Keeps a chat's members and which of them are users while an agent works in it.
  */
+#[Scoped]
 final readonly class ChatMemberCache
 {
     /**

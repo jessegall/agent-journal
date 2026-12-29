@@ -17,10 +17,12 @@ use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\StartingAgents;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Reads the turn that runs for a chat now.
  */
+#[Scoped]
 final readonly class ChatAgentTurnReader
 {
     public function __construct(

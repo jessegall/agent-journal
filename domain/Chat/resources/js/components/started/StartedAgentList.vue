@@ -2,9 +2,9 @@
 import { Link } from "@inertiajs/vue3";
 import { computed } from "vue";
 import { translate } from "@shared/translate";
-import type { WorkMessageEntryData } from "@generated/types/chat";
+import type { TalkEntryData } from "@generated/types/chat";
 import AnswerRequested from "@domain/chat/components/display/AnswerRequested.vue";
-import StartedAgentHead from "./StartedAgentHead.vue";
+import TalkBoxHead from "../talk/TalkBoxHead.vue";
 import StartedAgentMark from "./StartedAgentMark.vue";
 
 /**
@@ -14,7 +14,7 @@ import StartedAgentMark from "./StartedAgentMark.vue";
 // ----------[ Setup ]----------
 
 const props = defineProps<{
-    entries: WorkMessageEntryData[];
+    entries: TalkEntryData[];
 }>();
 
 // ----------[ Computed ]----------
@@ -28,7 +28,7 @@ const several = computed(() => translate("chat.frontend.list.started_agent.repor
         :aria-label="several"
         data-started-agent-list
     >
-        <StartedAgentHead class="px-3" :entry="entries[0]" :several="several" />
+        <TalkBoxHead class="px-3" :entry="entries[0]" :several="several" />
         <ul class="mt-1.5">
             <template v-for="entry in entries" :key="entry.id">
                 <li class="border-t border-line">

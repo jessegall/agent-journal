@@ -459,7 +459,8 @@ final class JournalCommandMachine implements TouredMachine
     }
 
     /**
-     * The commands that still run with this machine's home, such as a reader in the background the script forgot.
+     * The commands that still run with this machine's home, such as a reader in the background the script forgot. A pause
+     * of less than a second ends by itself, so the last one of a worker that was just stopped is none.
      *
      * @return list<string>
      */
@@ -475,7 +476,7 @@ final class JournalCommandMachine implements TouredMachine
             }
         }
 
-        return array_values(array_filter($commands));
+        return array_values(preg_grep('/^(?:sleep 0\.\d+)?$/', $commands, PREG_GREP_INVERT));
     }
 
     /**

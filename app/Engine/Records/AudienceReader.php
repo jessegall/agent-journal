@@ -11,10 +11,12 @@ use App\Engine\Records\Contracts\AudienceSource;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
 use App\Engine\Records\Dto\Audience;
 use App\Engine\Records\Exceptions\ShareRefused;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Finds the audiences an actor belongs to, and the one it names to share a record with.
  */
+#[Scoped]
 final readonly class AudienceReader
 {
     /**

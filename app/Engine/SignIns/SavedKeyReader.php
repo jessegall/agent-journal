@@ -10,10 +10,12 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\SignIns\Contracts\SavedKeySource;
 use App\Engine\SignIns\Data\SavedKeyLinkData;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Finds the keys a user saved, wherever the journal keeps them.
  */
+#[Scoped]
 final readonly class SavedKeyReader
 {
     public function __construct(private Journal $journal) {}

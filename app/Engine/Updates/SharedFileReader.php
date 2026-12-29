@@ -9,11 +9,13 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Carbon\CarbonImmutable;
 use Illuminate\Filesystem\Filesystem;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Reads the files the journal shares with the scripts outside its containers, which take one away or put a new one in its
  * place at any moment, also just while it is read.
  */
+#[Scoped]
 final readonly class SharedFileReader
 {
     public function __construct(private Filesystem $files) {}

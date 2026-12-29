@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Support;
 
+use App\Engine\Git\RepositoryAddress;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -12,10 +13,12 @@ use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\Services\GitlabVersionControl;
 use Domain\Integrations\Services\GitServerVersionControl;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Reads which services an owner turned off for the whole journal: no key goes out to one that is off.
  */
+#[Scoped]
 final readonly class ServiceSwitchReader
 {
     /**
@@ -54,6 +57,21 @@ final readonly class ServiceSwitchReader
         }
 
         return new Some(IntegrationAccountRefused::serviceOff(self::nameOf($provider)));
+    }
+
+    /**
+     * Why no key goes out for the repository; none while the service that keeps it is on.
+     *
+     * @param  RepositoryAddress  $address
+     * @return Option<IntegrationAccountRefused>
+     */
+    public function refusalForRepository(RepositoryAddress $address): Option
+    {
+        if ($address->isAtGithub()) {
+            return $this->refusalFor(IntegrationManifestData::GITHUB);
+        }
+
+        return $this->refusalFor(GitServerVersionControl::KEY);
     }
 
     /**

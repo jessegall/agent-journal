@@ -51,12 +51,14 @@
             "App\\": "app/",
             "Domain\\Chat\\": "domain/Chat/src/",
             "Domain\\Terminals\\": "domain/Terminals/src/",
+            "Domain\\Machines\\": "domain/Machines/src/",
             "Domain\\Documents\\": "domain/Documents/src/",
             "Domain\\Books\\": "domain/Books/src/",
             "Domain\\Memory\\": "domain/Memory/src/",
             "Domain\\Plans\\": "domain/Plans/src/",
             "Domain\\Comments\\": "domain/Comments/src/",
             "Domain\\Questions\\": "domain/Questions/src/",
+            "Domain\\Artifacts\\": "domain/Artifacts/src/",
             "Domain\\Autofill\\": "domain/Autofill/src/",
             "Domain\\Automation\\": "domain/Automation/src/",
             "Domain\\Plugins\\": "domain/Plugins/src/",
@@ -84,8 +86,10 @@
         "psr-4": {
             "Domain\\Chat\\Tests\\": "domain/Chat/tests/",
             "Domain\\Terminals\\Tests\\": "domain/Terminals/tests/",
+            "Domain\\Machines\\Tests\\": "domain/Machines/tests/",
             "Domain\\Comments\\Tests\\": "domain/Comments/tests/",
             "Domain\\Questions\\Tests\\": "domain/Questions/tests/",
+            "Domain\\Artifacts\\Tests\\": "domain/Artifacts/tests/",
             "Domain\\Autofill\\Tests\\": "domain/Autofill/tests/",
             "Domain\\Automation\\Tests\\": "domain/Automation/tests/",
             "Domain\\Plugins\\Tests\\": "domain/Plugins/tests/",
@@ -248,6 +252,10 @@
         "extension:generate": [
             "Composer\\Config::disableProcessTimeout",
             "@php tests/bin/extension.php generate"
+        ],
+        "test:replay": [
+            "Composer\\Config::disableProcessTimeout",
+            "sh tests/Hooks/replay.sh"
         ],
         "test:changed": [
             "Composer\\Config::disableProcessTimeout",

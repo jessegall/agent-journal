@@ -7,7 +7,7 @@ namespace Domain\Skills\Tests\Commands;
 use Domain\Skills\Commands\WriteShippedSkill\WriteShippedSkillCommand;
 use Domain\Skills\Data\CreateSkillData;
 use Domain\Skills\Data\ShippedSkillData;
-use Domain\Skills\Events\SkillUpdated;
+use Domain\Skills\Events\SkillShippedPartsChanged;
 use Domain\Skills\Models\Skill;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
@@ -26,10 +26,10 @@ final class WriteShippedSkillTest extends EngineTestCase
         $this->recordEvents();
 
         $this->ship('Read the map first.');
-        $this->assertNotRaised(SkillUpdated::class);
+        $this->assertNotRaised(SkillShippedPartsChanged::class);
 
         $this->ship('Read the route first.');
-        $this->assertRaised(SkillUpdated::class);
+        $this->assertRaised(SkillShippedPartsChanged::class);
 
         $changed = Skill::query()->shippedAs('trial')->sole();
 

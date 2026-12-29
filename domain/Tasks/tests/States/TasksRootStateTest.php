@@ -10,7 +10,10 @@ use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\States\Models\ActorFrame;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
 use Domain\Tasks\Data\UpdateTaskData;
+use Domain\Tasks\Enums\TaskNews;
 use Domain\Tasks\Enums\TaskStatus;
+use Domain\Tasks\Jobs\NotifyTaskChange;
+use Domain\Tasks\Models\Task;
 use Domain\Tasks\States\LogReminderState;
 use Domain\Tasks\States\NextTaskState;
 use Domain\Tasks\States\TasksRootState;
@@ -56,6 +59,23 @@ final class TasksRootStateTest extends EngineTestCase
 
         $this->assertNotSame(HookDecision::Deny, $this->callHook($agent, 'Stop', ToolType::Other)->decision);
         $this->assertStringContainsString($task->id, $this->linesAfter($agent, ToolType::Journal));
+    }
+
+    public function test_the_stop_of_the_turn_an_agent_was_woken_for_notes_that_it_heard(): void
+    {
+        $this->actor();
+        $agent = $this->agentActor();
+        $task = $this->taskOf($agent, 'Write the docs');
+        $this->change($task->id, UpdateTaskData::fromTaskStatus(TaskStatus::Started));
+        $news = new NotifyTaskChange($task->id, $agent->actorId(), $agent->actorId(), TaskNews::StillStarted);
+
+        $this->callHook($agent, 'Stop', ToolType::Other);
+        $before = Task::query()->findOrFail($task->id)->is_woken;
+        $this->app->call([$news, 'handle']);
+        $this->callHook($agent, 'Stop', ToolType::Other);
+
+        $this->assertFalse($before);
+        $this->assertTrue(Task::query()->findOrFail($task->id)->is_woken);
     }
 
     public function test_the_task_started_last_is_in_focus_until_it_ends_and_then_the_one_before(): void
@@ -105,6 +125,27 @@ final class TasksRootStateTest extends EngineTestCase
         $this->assertStringContainsString("{$many} {$words}", $this->linesAfter($agent, ToolType::Shell));
         $this->assertStringNotContainsString($words, $this->linesAfter($agent, ToolType::Shell));
         $this->assertNotSame(HookDecision::Deny, $this->requestTool($agent, ToolType::Write)->decision);
+    }
+
+    public function test_the_reminder_comes_again_only_once_as_many_tasks_were_added(): void
+    {
+        $this->actor();
+
+        $agent = $this->agentActor();
+        $change = UpdateTaskData::fromTaskStatus(TaskStatus::Started);
+        $remindedAt = [];
+
+        foreach (range(1, 10) as $number) {
+            $task = $this->taskOf($agent, "Task {$number}");
+
+            $this->asActor($agent, fn () => $this->dispatch(new UpdateTaskCommand($task->id, $change)));
+
+            if (str_contains($this->linesAfter($agent, ToolType::Shell), 'started tasks')) {
+                $remindedAt[] = $number;
+            }
+        }
+
+        $this->assertSame([5, 10], $remindedAt);
     }
 
     private function change(string $taskId, UpdateTaskData $change): void

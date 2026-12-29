@@ -18,6 +18,7 @@ use Domain\Core\Agents\Contracts\AgentPlace;
 use Domain\Core\Agents\Contracts\AgentSetup;
 use Domain\Core\Agents\Data\NewAgentData;
 use Domain\Core\Agents\Data\ResumeAgentData;
+use App\Engine\Drivers\Dto\AgentChoice;
 use Domain\Core\Agents\Dto\ObservedInRun;
 use Domain\Core\Agents\Dto\StartedAgent;
 use Domain\Core\Agents\Exceptions\AgentRefused;
@@ -54,11 +55,13 @@ final readonly class StartAgentCommand extends AgentCommand implements Authentic
     /**
      * @param  AgentPlace  $place
      * @param  NewAgentData|ResumeAgentData|NativeSubagentData  $data
+     * @param  list<AgentChoice>  $otherwise  what a new agent may start on instead, without usage left
      * @param  Option<AgentSetup>  $setup  only for a new agent
      */
     public function __construct(
         public AgentPlace $place,
         public NewAgentData|ResumeAgentData|NativeSubagentData $data,
+        public array $otherwise = [],
         public Option $setup = new None(),
     ) {
         if (! $data instanceof NewAgentData && $setup->isDefined()) {

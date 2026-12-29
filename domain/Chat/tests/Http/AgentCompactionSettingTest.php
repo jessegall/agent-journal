@@ -13,16 +13,20 @@ use App\Engine\Drivers\Accounts\Exceptions\DriverSettingRefused;
 use App\Http\Data\ReaderChoiceData;
 use Domain\Chat\Http\AgentCompactionSetting;
 use Domain\Core\Agents\AgentFilters;
+use Domain\Core\Agents\Commands\AssignAgent\AssignAgentCommand;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Commands\RecordUsedCompactWindow\RecordUsedCompactWindowCommand;
 use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Contracts\ContextSizeReader;
+use Domain\Core\Agents\Data\AssignmentReceiptData;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Data\UpdateAgentData;
+use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
@@ -31,6 +35,7 @@ use Tests\Support\EngineTestCase;
 final class AgentCompactionSettingTest extends EngineTestCase
 {
     use SeedsAccounts;
+    use SeedsInbox;
 
     public function test_an_agent_compacts_after_a_window_that_its_model_takes(): void
     {
@@ -72,12 +77,39 @@ final class AgentCompactionSettingTest extends EngineTestCase
         $choices = $this->choicesOf($actorId);
 
         $this->assertSame([false, false, true], array_column($choices, 'isCurrent'));
-        $this->assertSame(__('chat.agent_compaction.largest', ['size' => '200k']), $choices[2]->action->label);
-        $this->assertSame(200_000, $this->app->make(ContextSizeReader::class)->sizeOfActor($actorId));
+        $this->assertSame(__('chat.agent_compaction.largest', ['size' => '200k', 'model' => Model::Luna->label()]), $choices[2]->action->label);
+        $this->assertSame(200_000, $this->app->make(ContextSizeReader::class)->ofActor($actorId)->tokens);
 
         $this->dispatch(new UpdateAgentCommand($this->agentOf($actorId)->id, UpdateAgentData::new(name: 'Grace')));
 
         $this->assertDatabaseHas('agents', ['actor_id' => $actorId, 'name' => 'Grace', 'compact_window' => 700_000]);
+    }
+
+    public function test_an_agent_shows_the_size_of_the_main_agent_and_how_far_its_model_takes_it(): void
+    {
+        $parent = $this->agentOf($this->codexAgent(Model::Sol));
+        $child = $this->agentOf($this->codexAgent(Model::Luna, 'Second'));
+        $inbox = $this->openInbox('Work', [$parent, $child]);
+        $digest = hash('sha256', $child->id);
+        $data = AssignmentReceiptData::new(InboxSubject::of('7'), $digest, $digest);
+        $command = new AssignAgentCommand($parent->id, $child->id, $inbox->id, 'Read the routes.', $data);
+
+        $this->asActor($parent, fn () => $this->dispatch($command));
+        $this->dispatch(new UpdateAgentCommand($parent->id, UpdateAgentData::new(compactWindow: 200_000)));
+
+        $inherited = $this->choicesOf($child->actorId)[0];
+
+        $this->assertSame(__('chat.agent_compaction.of_main_agent', ['size' => '200k']), $inherited->action->label);
+        $this->assertTrue($inherited->isCurrent);
+
+        $this->dispatch(new UpdateAgentCommand($parent->id, UpdateAgentData::new(compactWindow: 400_000)));
+
+        $capped = ['size' => '200k', 'model' => Model::Luna->label()];
+
+        $this->assertSame(
+            __('chat.agent_compaction.largest', $capped),
+            $this->choicesOf($child->actorId)[0]->action->label,
+        );
     }
 
     public function test_an_agent_in_a_terminal_has_the_choice_too_with_a_window_it_was_given_there(): void
@@ -110,11 +142,11 @@ final class AgentCompactionSettingTest extends EngineTestCase
     /**
      * The actor id of a new agent on Codex with the model.
      */
-    private function codexAgent(Model $model): string
+    private function codexAgent(Model $model, string $account = 'Main'): string
     {
         $this->actor();
 
-        $agent = $this->dispatch(new CreateAgentCommand($this->codexAccount('Main'), CreateAgentData::new(
+        $agent = $this->dispatch(new CreateAgentCommand($this->codexAccount($account), CreateAgentData::new(
             driver: AppServerDriver::class,
             model: $model->value,
             effort: 'low',

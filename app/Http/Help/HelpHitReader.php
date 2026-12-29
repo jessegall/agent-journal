@@ -30,6 +30,7 @@ final readonly class HelpHitReader
         private ReadingHitReader $hits,
         private HelpLibrary $library,
         private ToolGroupCollector $tools,
+        private HelpFronts $fronts,
     ) {}
 
     /**
@@ -41,7 +42,7 @@ final readonly class HelpHitReader
     public function groupsWith(string $words): array
     {
         $matcher = WordStartMatcher::of($words);
-        $subjects = array_map(self::pagesOf(...), $this->library->subjects());
+        $subjects = array_map(self::pagesOf(...), $this->frontFirst($this->library->subjects()));
         $guide = array_map(self::searched(...), $this->library->guide()->pages());
 
         $subjectHits = $this->hits->hitsIn(array_merge(...$subjects), $matcher);
@@ -61,6 +62,20 @@ final readonly class HelpHitReader
                 'hits' => $this->toolsWith($matcher),
             ]),
         ];
+    }
+
+    /**
+     * The subjects of the fronts, then the others.
+     *
+     * @param  list<HelpSubject>  $subjects
+     * @return list<HelpSubject>
+     */
+    private function frontFirst(array $subjects): array
+    {
+        $front = array_filter($subjects, $this->fronts->holds(...));
+        $behind = array_filter($subjects, fn (HelpSubject $subject): bool => ! $this->fronts->holds($subject));
+
+        return [...$front, ...$behind];
     }
 
     /**

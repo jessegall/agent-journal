@@ -10,7 +10,10 @@ use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\CommandMiddleware;
 use App\Engine\Bus\Contracts\CompletingCommand;
 use App\Engine\Bus\Contracts\RecoverableMessage;
+use App\Engine\Bus\Contracts\StagesData;
+use App\Engine\Bus\Middleware\BindAuthenticatedActorMiddleware;
 use App\Engine\Bus\Exceptions\NestedCommandRefused;
+use App\Engine\Data\Contracts\StagedData;
 use App\Engine\Domains\DomainModel;
 use App\Engine\Domains\DomainRegistry;
 use App\Engine\Domains\IsolationLevel;
@@ -27,6 +30,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Database\DeadlockException;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Pipeline\Pipeline;
+use Illuminate\Support\Arr;
 use Override;
 use PDOException;
 use Throwable;
@@ -53,11 +57,23 @@ final class CommandBus implements Contracts\CommandBus
     private const int DONE_AGAIN_CODE = 40001;
 
     /**
+     * What PostgreSQL gives when it refuses one of two transactions that met: a serialization failure and a deadlock.
+     */
+    private const array MET_CODES = ['40001', '40P01'];
+
+    /**
      * The command that runs now; none between commands.
      *
      * @var Option<Command<*>>
      */
     private Option $running;
+
+    /**
+     * What the running command and those inside it staged.
+     *
+     * @var list<StagedData>
+     */
+    private array $staged = [];
 
     /**
      * @param  Container  $container
@@ -130,11 +146,83 @@ final class CommandBus implements Contracts\CommandBus
      */
     private function run(Command $command): mixed
     {
-        [$result, $keptIds] = $this->runInTransaction($command);
+        $outer = $this->staged;
+
+        $this->staged = [];
+
+        try {
+            [$result, $keptIds] = $this->runInTransaction($command, $this->stage($command));
+        } finally {
+            $this->dropStaged();
+
+            $this->staged = $outer;
+        }
 
         $this->sendCollected($keptIds);
 
         return $result;
+    }
+
+    /**
+     * Does the work outside the database that the command needs, and gives what its handler staged for it.
+     *
+     * @param  Command<*>  $command
+     * @return list<StagedData>
+     */
+    private function stage(Command $command): array
+    {
+        $handler = $this->container->make($this->handlers->handlerOf($command::class));
+        $own = $handler instanceof StagesData ? [$handler->stagedFor($this->boundFor($command))] : [];
+
+        foreach ([...self::stagedIn($command), ...$own] as $data) {
+            $this->staged[] = $data;
+
+            $data->stage();
+        }
+
+        return $own;
+    }
+
+    /**
+     * The command as its handler stages it: an authenticated one with the actor it runs as.
+     *
+     * @param  Command<*>  $command
+     * @return Command<*>
+     */
+    private function boundFor(Command $command): Command
+    {
+        return $this->container->make(BindAuthenticatedActorMiddleware::class)->bound($command);
+    }
+
+    /**
+     * Removes what was staged and not taken. A failure is reported and leaves the command's outcome as it is.
+     */
+    private function dropStaged(): void
+    {
+        foreach ($this->staged as $data) {
+            rescue($data->dropStaged(...));
+        }
+    }
+
+    /**
+     * The data in the command that is staged.
+     *
+     * @param  Command  $command
+     * @return list<StagedData>
+     */
+    private static function stagedIn(Command $command): array
+    {
+        $found = [];
+
+        foreach (get_object_vars($command) as $value) {
+            foreach (Arr::wrap($value) as $item) {
+                if ($item instanceof StagedData) {
+                    $found[] = $item;
+                }
+            }
+        }
+
+        return $found;
     }
 
     /**
@@ -211,9 +299,10 @@ final class CommandBus implements Contracts\CommandBus
      * when it fails.
      *
      * @param  Command<*>  $command
+     * @param  list<StagedData>  $staged
      * @return array{mixed, array<int, string>} what the handler gave back, and the id of each kept message by its place
      */
-    private function runInTransaction(Command $command): array
+    private function runInTransaction(Command $command, array $staged): array
     {
         $this->running = new Some($command);
 
@@ -224,7 +313,10 @@ final class CommandBus implements Contracts\CommandBus
         try {
             return retry(
                 self::ATTEMPTS,
-                fn (): array => $this->database->transactionAgainst($level, fn (): array => $this->attempt($command)),
+                fn (): array => $this->database->transactionAgainst(
+                    $level,
+                    fn (): array => $this->attempt($command, $staged),
+                ),
                 self::pauseAfter(...),
                 $this->isDoneAgain(...),
             );
@@ -241,16 +333,17 @@ final class CommandBus implements Contracts\CommandBus
      * Runs the command once in the transaction that is open, from the beginning: what an earlier try collected goes.
      *
      * @param  Command<*>  $command
+     * @param  list<StagedData>  $staged
      * @return array{mixed, array<int, string>}
      */
-    private function attempt(Command $command): array
+    private function attempt(Command $command, array $staged): array
     {
         $this->messages->clear();
 
         $this->messages->open();
 
         try {
-            $result = $this->sendThroughMiddleware($command);
+            $result = $this->sendThroughMiddleware($command, $staged);
         } catch (PDOException $failure) {
             if (self::isMetByAnother($failure)) {
                 throw new DeadlockException($failure->getMessage(), self::DONE_AGAIN_CODE, $failure);
@@ -297,15 +390,15 @@ final class CommandBus implements Contracts\CommandBus
     }
 
     /**
-     * Whether the command failed on what another did meanwhile: it changed what this one read, or added the same row,
-     * such as a message with that number.
+     * Whether the command failed on what another did meanwhile: it changed what this one read, added the same row, such
+     * as a message with that number, or each waited for a row of the other.
      */
     private static function isMetByAnother(PDOException $failure): bool
     {
         $cause = self::causeOf($failure);
 
         return $cause instanceof UniqueConstraintViolationException
-            || (int) $cause->getCode() === self::DONE_AGAIN_CODE;
+            || in_array((string) $cause->getCode(), self::MET_CODES, true);
     }
 
     /**
@@ -322,11 +415,15 @@ final class CommandBus implements Contracts\CommandBus
 
     /**
      * Passes the command through the middleware to its handler.
+     *
+     * @param  Command<*>  $command
+     * @param  list<StagedData>  $staged
+     * @return mixed
      */
-    private function sendThroughMiddleware(Command $command): mixed
+    private function sendThroughMiddleware(Command $command, array $staged): mixed
     {
         $handler = $this->handlers->handlerOf($command::class);
-        $call = new CommandCall($command, $handler);
+        $call = new CommandCall($command, $handler, staged: $staged);
 
         return new Pipeline($this->container)
             ->send($call)
@@ -412,10 +509,12 @@ final class CommandBus implements Contracts\CommandBus
      */
     private function runNow(Command $command): mixed
     {
+        $staged = $this->stage($command);
+
         if ($command instanceof CompletingCommand) {
-            $result = $this->messages->collectAhead(fn (): mixed => $this->sendThroughMiddleware($command));
+            $result = $this->messages->collectAhead(fn (): mixed => $this->sendThroughMiddleware($command, $staged));
         } else {
-            $result = $this->sendThroughMiddleware($command);
+            $result = $this->sendThroughMiddleware($command, $staged);
         }
 
         return self::receiptOf($result);

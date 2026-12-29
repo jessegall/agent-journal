@@ -9,8 +9,8 @@ use Domain\Projects\Data\FolderWorkData;
 use Domain\Projects\Enums\FolderWorkStatus;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Support\FolderWorkQueue;
-use Illuminate\Support\Sleep;
 use Override;
+use Tests\Support\ArraySharedSignals;
 use Tests\Support\ArraySharedValues;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
@@ -86,33 +86,49 @@ final class FolderWorkQueueTest extends EngineTestCase
         $this->assertSame($before + 1, $values->requests);
     }
 
-    public function test_a_command_is_followed_until_it_is_over(): void
+    public function test_the_end_reaches_one_who_waits_for_it_with_one_look_after_it(): void
     {
-        $looks = 0;
         $work = $this->runningWork();
+        $signals = $this->app->make(ArraySharedSignals::class);
+        $signals->whileWaiting(fn () => $this->queue->end(self::KEY, $work, 0));
 
-        Sleep::fake();
-
-        Sleep::whenFakingSleep(function () use (&$looks, $work): void {
-            if (++$looks === 3) {
-                $this->queue->end(self::KEY, $work, 0);
-            }
-        });
+        $values = $this->app->make(ArraySharedValues::class);
+        $before = $values->requests;
 
         $this->assertTrue($this->queue->follow(self::KEY, $work, 20)->get()->isOver());
 
-        Sleep::assertSleptTimes(3);
+        // A look before the wait and one after it, and in between the read and write of the machine's report.
+        $this->assertSame($before + 4, $values->requests);
+        $this->assertCount(1, $signals->waits);
     }
 
     public function test_a_command_that_takes_too_long_is_followed_no_longer_than_the_seconds_given(): void
     {
         $work = $this->runningWork();
-
-        Sleep::fake();
+        $signals = $this->app->make(ArraySharedSignals::class);
+        $signals->whileWaiting(fn () => $this->queue->keepOutput(self::KEY, $work, 'still here'));
 
         $this->assertFalse($this->queue->follow(self::KEY, $work, 20)->get()->isOver());
+        $this->assertSame(20, array_sum($signals->waits));
+    }
 
-        Sleep::assertSleptTimes(80);
+    public function test_a_machine_that_never_reports_ends_the_wait_once_it_counts_as_silent(): void
+    {
+        $work = $this->runningWork();
+
+        $followed = $this->queue->follow(self::KEY, $work, 60)->get();
+
+        $this->assertSame(FolderWorkStatus::Unknown, $followed->status);
+        $this->assertSame([16], $this->app->make(ArraySharedSignals::class)->waits);
+    }
+
+    public function test_an_end_before_anyone_waits_is_not_waited_for(): void
+    {
+        $work = $this->runningWork();
+        $this->queue->end(self::KEY, $work, 0);
+
+        $this->assertTrue($this->queue->follow(self::KEY, $work, 20)->get()->isOver());
+        $this->assertSame([], $this->app->make(ArraySharedSignals::class)->waits);
     }
 
     public function test_the_output_and_the_end_are_kept(): void

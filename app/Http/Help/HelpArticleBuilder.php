@@ -6,7 +6,6 @@ namespace App\Http\Help;
 
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DomainRegistry;
-use App\Engine\Domains\NavigationGroup;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Help\HelpChapter;
 use App\Engine\Help\HelpLibrary;
@@ -32,6 +31,7 @@ final readonly class HelpArticleBuilder
         private HelpLinkReader $links,
         private ToolGroupCollector $tools,
         private DomainRegistry $domains,
+        private HelpFronts $fronts,
     ) {}
 
     /**
@@ -43,7 +43,21 @@ final readonly class HelpArticleBuilder
             ...array_map(static fn (HelpSubject $each): array => $each->pages, $this->library->subjects()),
         );
 
-        return $this->articleOf($page, $pages, $this->relatedTo($subject), new Some($subject->title));
+        $chapter = new Some($this->pathTo($subject));
+
+        return $this->articleOf($page, $pages, $this->relatedTo($subject), $chapter);
+    }
+
+    /**
+     * What stands above a page of the subject: its title, under that of the journal when it stands behind a front.
+     */
+    private function pathTo(HelpSubject $subject): string
+    {
+        if (! $this->fronts->exist() || $this->fronts->holds($subject)) {
+            return $subject->title;
+        }
+
+        return __('core.http.help.journal_path', ['subject' => $subject->title]);
     }
 
     /**
@@ -165,16 +179,14 @@ final readonly class HelpArticleBuilder
      */
     private static function firstPageOf(Domain $domain): Option
     {
-        $items = [];
-
         foreach ($domain->navigation()->entries as $entry) {
-            match (true) {
-                $entry instanceof NavigationItem => $items[] = $entry,
-                $entry instanceof NavigationGroup => array_push($items, ...$entry->items),
-                default => null,
-            };
+            foreach ($entry->members() as $member) {
+                if ($member instanceof NavigationItem) {
+                    return new Some($member);
+                }
+            }
         }
 
-        return Option::fromValue(array_first($items));
+        return new None();
     }
 }

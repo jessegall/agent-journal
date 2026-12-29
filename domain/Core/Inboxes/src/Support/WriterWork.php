@@ -9,10 +9,12 @@ use App\Engine\Sessions\Contracts\CurrentRun;
 use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Dto\RunOrigin;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Reads what whoever writes a message now works for.
  */
+#[Scoped]
 final readonly class WriterWork
 {
     public function __construct(private CurrentRun $run, private DriverRunStore $runs) {}

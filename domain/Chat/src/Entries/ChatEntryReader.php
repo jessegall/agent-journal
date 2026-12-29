@@ -26,10 +26,12 @@ use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\MessageHeaders;
 use Illuminate\Support\Collection;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Makes the entries of a page of a chat as the viewer sees them, reading what belongs to that page alone.
  */
+#[Scoped]
 final readonly class ChatEntryReader
 {
     public function __construct(

@@ -19,7 +19,7 @@ final readonly class RemoveShippedSkillHandler extends CommandHandler
      */
     public function handle(RemoveShippedSkillCommand $command): void
     {
-        $skill = Skill::query()->shippedOutside([])->findOrFail($command->skillId);
+        $skill = Skill::query()->withRemoved()->shippedOutside([])->findOrFail($command->skillId);
 
         $skill->removeShipped();
     }

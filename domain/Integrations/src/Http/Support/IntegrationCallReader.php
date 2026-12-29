@@ -44,7 +44,7 @@ final readonly class IntegrationCallReader
      */
     public function linesOf(Collection $calls): array
     {
-        $names = $this->names->namesOfOwners($calls);
+        $names = $this->names->namesOfOwnersOrGone($calls);
         $inboxIds = [];
 
         foreach ($calls as $call) {

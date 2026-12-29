@@ -28,6 +28,7 @@ use App\Engine\Shell\Segments\ShellSegmentCache;
 use App\Engine\Shell\Segments\ShellSegmentTokenValidator;
 use App\Engine\States\Commands\ListenHooks\ListenHooksCommand;
 use Generator;
+use Illuminate\Support\Facades\Log;
 
 #[Handles(HandleHookEventsCommand::class)]
 final readonly class HandleHookEventsHandler extends CommandHandler
@@ -70,6 +71,13 @@ final readonly class HandleHookEventsHandler extends CommandHandler
         // All of them came from one run.
         $run = DriverRun::findById($events[0]->runId);
         $hooks = array_values(array_filter($events, static fn (HookEvent $event): bool => $event->isHook()));
+
+        if ($run->isEmpty()) {
+            Log::warning('Hooks of a run that is gone are let go of.', [
+                'run' => $events[0]->runId,
+                'count' => count($events),
+            ]);
+        }
 
         if ($hooks !== []) {
             foreach ($run as $found) {

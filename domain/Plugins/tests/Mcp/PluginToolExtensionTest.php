@@ -203,8 +203,9 @@ final class PluginToolExtensionTest extends EngineTestCase
      */
     private function toolsIn(string $projectId): array
     {
-        $this->workInProject($projectId);
+        // The reader the test plays is shared within a request too, so it comes after what is forgotten.
         $this->app->forgetScopedInstances();
+        $this->workInProject($projectId);
 
         $tools = $this->asActor($this->agent, fn (): array => $this->app->make(ToolIndex::class)->added());
 

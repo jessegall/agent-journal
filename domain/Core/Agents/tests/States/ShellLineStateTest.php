@@ -191,6 +191,65 @@ final class ShellLineStateTest extends EngineTestCase
         $this->assertNotSame(HookDecision::Deny, $reply->decision);
     }
 
+    #[TestWith(['ps -xwwE -o pid=,ppid=,args='])]
+    #[TestWith(['ps eww'])]
+    #[TestWith(['ps auxe'])]
+    #[TestWith(['ps -p 12 -E'])]
+    #[TestWith(['cat /proc/12/environ'])]
+    #[TestWith(['tr \'\\0\' \'\\n\' < /proc/1/environ'])]
+    #[TestWith(['launchctl print gui/501/com.apple.Finder'])]
+    #[TestWith(['launchctl procinfo 12'])]
+    #[TestWith(['docker inspect web'])]
+    #[TestWith(['docker inspect --format \'{{json .Config}}\' web'])]
+    #[TestWith(['docker exec web env'])]
+    #[TestWith(['docker compose exec app printenv'])]
+    #[TestWith(['env'])]
+    #[TestWith(['env | grep TOKEN'])]
+    #[TestWith(['printenv JOURNAL_TOKEN'])]
+    #[TestWith(['set'])]
+    #[TestWith(['export -p'])]
+    #[TestWith(['declare -x'])]
+    #[TestWith(['echo "$JOURNAL_TOKEN"'])]
+    #[TestWith(['sh -c \'env\''])]
+    #[TestWith(['for p in 1 2; do ps eww $p; done'])]
+    #[TestWith(['for p in 1 2; do cat /proc/$p/environ; done'])]
+    public function test_a_line_that_prints_an_environment_is_refused_on_a_machine_and_in_a_container(
+        string $command,
+    ): void {
+        $onMachine = $this->claudeAgentId(TerminalDriver::class);
+        $inContainer = $this->agentOn($this->codexAccount('Held'))->actorId;
+
+        foreach ([$onMachine, $inContainer] as $actorId) {
+            $line = $this->shellRequestOf($actorId, 'toolu_1', $command);
+            $process = $this->processRequestOf($actorId, $command);
+
+            foreach ([$line, $process] as $reply) {
+                $this->assertSame(HookDecision::Deny, $reply->decision);
+                $this->assertSame(__('agents.prompts.prints_environment'), $reply->reason->get());
+            }
+        }
+    }
+
+    #[TestWith(['ps -ef'])]
+    #[TestWith(['ps aux'])]
+    #[TestWith(['ps -p 12 -o etime,command'])]
+    #[TestWith(['ps axo pid,etime'])]
+    #[TestWith(['ps -u ada'])]
+    #[TestWith(['printenv HOME'])]
+    #[TestWith(['env FOO=1 ls'])]
+    #[TestWith(['set -e'])]
+    #[TestWith(['export PATH=/bin'])]
+    #[TestWith(['docker inspect --format \'{{.State.Status}}\' web'])]
+    #[TestWith(['docker image inspect web'])]
+    #[TestWith(['cat .env'])]
+    #[TestWith(['echo \'$JOURNAL_TOKEN\''])]
+    public function test_a_line_that_prints_no_environment_runs(string $command): void
+    {
+        $reply = $this->shellRequestOf($this->claudeAgentId(TerminalDriver::class), 'toolu_1', $command);
+
+        $this->assertNotSame(HookDecision::Deny, $reply->decision);
+    }
+
     public function test_a_line_whose_secret_would_stay_a_token_is_refused_and_says_which(): void
     {
         $token = '[[secret:01jbbbbbbbbbbbbbbbbbbbbbbb]]';
@@ -228,7 +287,7 @@ final class ShellLineStateTest extends EngineTestCase
         $this->dispatch(new EndDriverRunCommand($earlier));
 
         $first = $this->terminalRunOf($child, 'first');
-        $start = new HookCall('SessionStart', ['cwd' => self::FOLDER], ToolType::Other);
+        $start = new HookCall('UserPromptSubmit', ['cwd' => self::FOLDER], ToolType::Other);
 
         $this->dispatch(new ReceiveHookCallCommand($first, $start));
         $this->dispatch(new EndDriverRunCommand($first));

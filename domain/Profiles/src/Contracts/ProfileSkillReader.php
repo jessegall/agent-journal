@@ -1,0 +1,18 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Profiles\Contracts;
+
+use Domain\Profiles\Data\ProfileSkillsData;
+
+/**
+ * Reads what a profile's agents read first, for a part of the journal that has such texts.
+ */
+interface ProfileSkillReader
+{
+    /**
+     * The skills of the profile and those there are to add.
+     */
+    public function read(string $profileId): ProfileSkillsData;
+}

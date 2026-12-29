@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Sessions\Console;
 
+use App\Engine\Domains\SharedServices;
 use App\Engine\Queue\RecordWorkerHeartbeat;
 use App\Engine\Sessions\TurnDispatcher;
 use Illuminate\Console\Command;
@@ -44,8 +45,11 @@ final class TurnDispatcherRunner extends Command
     /**
      * Starts the workers of ready turns round after round and touches the heartbeat; once stopped, ends them.
      */
-    public function handle(TurnDispatcher $dispatcher, RecordWorkerHeartbeat $heartbeat): int
-    {
+    public function handle(
+        TurnDispatcher $dispatcher,
+        RecordWorkerHeartbeat $heartbeat,
+        SharedServices $shared,
+    ): int {
         $this->trap([SIGTERM, SIGINT], $this->stop(...));
         $this->trap(SIGUSR1, $this->retire(...));
 
@@ -65,6 +69,8 @@ final class TurnDispatcherRunner extends Command
 
                 continue;
             }
+
+            $shared->forget();
 
             $this->runRound($dispatcher, $heartbeat);
         }

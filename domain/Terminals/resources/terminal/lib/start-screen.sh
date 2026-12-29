@@ -199,6 +199,18 @@ start_value() {
     printf '%s\n' "$1" | jq -r --arg name "$2" '.[$name] // ""'
 }
 
+# Reads every value a start uses into START_<NAME> at once, as each program waits its turn on a busy machine; the same
+# values are read once: load_start_values <values>
+load_start_values() {
+    [ "${START_LOADED:-}" != "$1" ] || return 0
+    START_DRIVER='' START_DRIVER_LABEL='' START_LOGIN_KEY='' START_BRANCH='' START_START_BRANCH='' START_TOKEN=''
+    START_SESSION='' START_DELIVERY_METHOD='' START_COMPACT_WINDOW='' START_RESUME='' START_PREVIOUS_RUN=''
+    START_MODEL='' START_EFFORT='' START_SKIP_FLAG='' START_WEB_FLAG='' START_FOLDER=''
+    eval "$(printf '%s\n' "$1" | jq -r 'to_entries[] | select(.key | test("^[A-Za-z]+$"))
+        | "START_\(.key | gsub("(?<c>[A-Z])"; "_\(.c)") | ascii_upcase)=\(.value // "" | tostring | @sh)"')"
+    START_LOADED=$1
+}
+
 # What the start screen would start with, for a start without a user at the terminal; a driver the journal does not
 # offer starts nothing.
 read_start_values() {

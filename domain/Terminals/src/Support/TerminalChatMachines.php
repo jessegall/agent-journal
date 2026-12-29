@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Support;
 
+use Domain\Machines\Contracts\MachinesApi;
+use Domain\Machines\Contracts\MachineContract;
+use Domain\Machines\MachineFilters;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Options\None;
@@ -11,9 +14,8 @@ use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ReloadSignal;
 use Domain\Chat\Contracts\ChatMachineSource;
 use Domain\Chat\Data\ChatMachineData;
-use Domain\Terminals\Enums\MachineStatus;
-use Domain\Terminals\Events\MachineEvent;
-use Domain\Terminals\Models\Machine;
+use Domain\Machines\Enums\MachineStatus;
+use Domain\Machines\Events\MachineEvent;
 use Override;
 
 /**
@@ -27,7 +29,11 @@ final readonly class TerminalChatMachines implements ChatMachineSource
      */
     private const int MACHINE_LIMIT = 40;
 
-    public function __construct(private CurrentActor $current, private LocalAgentAccountChooser $accounts) {}
+    public function __construct(
+        private CurrentActor $current,
+        private LocalAgentAccountChooser $accounts,
+        private MachinesApi $machines,
+    ) {}
 
     /**
      * {@inheritDoc}
@@ -35,8 +41,9 @@ final readonly class TerminalChatMachines implements ChatMachineSource
     #[Override]
     public function offers(): array
     {
-        $machines = Machine::query()->connected()->forActor($this->current->actor())
-            ->orderBy('name')->limit(self::MACHINE_LIMIT)->get();
+        $viewer = $this->current->actor()->actorId();
+        $filters = MachineFilters::forUser($viewer)->connected()->limit(self::MACHINE_LIMIT);
+        $machines = $this->machines->findMany($filters);
 
         return $machines->map(self::offerOf(...))->values()->all();
     }
@@ -53,9 +60,9 @@ final readonly class TerminalChatMachines implements ChatMachineSource
     /**
      * The machine with the programs it has, and its state when that keeps it from taking a chat.
      */
-    private static function offerOf(Machine $machine): ChatMachineData
+    private static function offerOf(MachineContract $machine): ChatMachineData
     {
-        $status = $machine->status();
+        $status = $machine->status;
 
         return ChatMachineData::from([
             'name' => $machine->name->get(),

@@ -33,11 +33,13 @@ use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\States\WaitingState;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Arr;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Reads how far child agents are and what they did: a native child from the runs of its host, a journal child agent
  * from the inbox of its assignment and its own runs there.
  */
+#[Scoped]
 final readonly class WorkProgressReader
 {
     public function __construct(

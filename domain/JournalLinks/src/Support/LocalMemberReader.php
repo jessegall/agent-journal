@@ -15,11 +15,13 @@ use Domain\Core\Inboxes\InboxMemberFilters;
 use Domain\JournalLinks\Data\Contract\MemberData;
 use Domain\JournalLinks\Enums\RemoteMemberType;
 use Domain\JournalLinks\Models\JournalLink;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The users and agents of this journal in a shared chat, as the other journal gets them: an id, a name and what
  * they are, and nothing else.
  */
+#[Scoped]
 final readonly class LocalMemberReader
 {
     /**

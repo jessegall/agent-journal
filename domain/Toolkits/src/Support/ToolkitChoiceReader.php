@@ -13,10 +13,12 @@ use App\Http\Data\ReaderLineData;
 use App\Http\Data\ReaderSectionData;
 use Domain\Toolkits\Contracts\ToolkitChoiceSource;
 use Domain\Toolkits\Models\ToolkitImage;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Reads which images use the entries of the catalogue, and which image the running domains picked for their records.
  */
+#[Scoped]
 final readonly class ToolkitChoiceReader
 {
     private const int IMAGES_LIMIT = 20;

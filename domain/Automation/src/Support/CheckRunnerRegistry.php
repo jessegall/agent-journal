@@ -15,10 +15,12 @@ use Domain\Automation\Contracts\CheckRunner;
 use Domain\Automation\Data\CheckResultData;
 use Domain\Automation\Data\CheckTriggerData;
 use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Finds the installed runner that owns a check's target.
  */
+#[Scoped]
 final readonly class CheckRunnerRegistry
 {
     public function __construct(private Journal $journal, private CheckExecutions $executions) {}

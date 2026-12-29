@@ -5,11 +5,16 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Support;
 
 use App\Engine\Domains\Contracts\Journal;
+use App\Engine\Drivers\Accounts\AccountChooser;
+use App\Engine\Drivers\Accounts\Contracts\AccountContract;
+use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Domain\Core\Agents\Contracts\AgentPlace;
 use Domain\Core\Agents\Contracts\AgentStartDriver;
 use Domain\Core\Agents\Data\NewAgentData;
+use App\Engine\Drivers\Dto\AgentChoice;
 use Domain\Core\Agents\Dto\AgentStartRequest;
 use Domain\Core\Agents\Dto\PreparedAgentStart;
 use Domain\Core\Agents\Exceptions\AgentRefused;
@@ -21,7 +26,12 @@ use LogicException;
  */
 final readonly class AgentStartPlanner
 {
-    public function __construct(private Journal $journal, private AgentAccountAccess $access) {}
+    public function __construct(
+        private Journal $journal,
+        private AgentAccountAccess $access,
+        private AccountProviderRegistry $providers,
+        private AccountChooser $chooser,
+    ) {}
 
     /**
      * The one start driver of the place; refused when the part of the journal that has it is off.
@@ -36,6 +46,72 @@ final readonly class AgentStartPlanner
         }
 
         return array_first($accepting) ?? throw AgentRefused::placeUnavailable();
+    }
+
+    /**
+     * The start on the choice whose driver has an account with usage left there, the preferred one first. A start with a
+     * chosen account or with no other choice stays as it is, and so does one with no account anywhere, which the place
+     * then refuses.
+     *
+     * @param  AgentStartDriver  $driver
+     * @param  AgentStartRequest  $request
+     * @param  NewAgentData  $data
+     * @param  list<AgentChoice>  $otherwise  the choices to take instead, in their order
+     * @return NewAgentData
+     */
+    public function choose(
+        AgentStartDriver $driver,
+        AgentStartRequest $request,
+        NewAgentData $data,
+        array $otherwise,
+    ): NewAgentData {
+        if ($otherwise === [] || $data->accountId->isDefined()) {
+            return $data;
+        }
+
+        $preferred = new AgentChoice($this->providers->of($data->provider), $data->model, $data->effort);
+        $choices = [$preferred, ...$otherwise];
+
+        foreach ($this->accountAmong($driver, $request, $choices) as $account) {
+            $choice = array_find($choices, static fn (AgentChoice $one): bool => $one->driver->equals($account->provider));
+
+            return NewAgentData::new(
+                $choice->driver->key(),
+                $choice->model,
+                $choice->effort,
+                $data->label,
+                new Some($account->id),
+                $data->role,
+            );
+        }
+
+        return $data;
+    }
+
+    /**
+     * The account the start takes among the choices. The other drivers are only asked when those before them have no
+     * usage left.
+     *
+     * @param  AgentStartDriver  $driver
+     * @param  AgentStartRequest  $request
+     * @param  non-empty-list<AgentChoice>  $choices
+     * @return Option<AccountContract>
+     */
+    private function accountAmong(AgentStartDriver $driver, AgentStartRequest $request, array $choices): Option
+    {
+        $accounts = [];
+
+        foreach ($choices as $choice) {
+            $found = $driver->accountsOn($request, $choice->driver);
+
+            $accounts[] = $found;
+
+            if (array_any($found, $this->chooser->hasUsageLeft(...))) {
+                break;
+            }
+        }
+
+        return $this->chooser->chosen($accounts);
     }
 
     /**

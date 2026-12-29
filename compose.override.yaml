@@ -303,7 +303,7 @@ services:
         volumes:
             - *web-configuration
 
-    # Development only: keeps the updates folder the way the host updater keeps an installation's, with the commit the
+    # Development only: keeps the requests and reports the way the host updater keeps an installation's, with the commit the
     # checkout points to as the newest version. Update now in the settings migrates the database and starts the
     # services again on that commit.
     updater:

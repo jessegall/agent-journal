@@ -21,17 +21,18 @@ final readonly class ApplyResourcesController
     ) {}
 
     /**
-     * Applies the sliders and the switch together and goes back to the page.
+     * Applies the sliders and the switches together and goes back to the page.
      */
     public function __invoke(ApplyResourcesRequest $request): RedirectResponse
     {
         $this->commands->dispatch(new ApplyResourcesCommand(
+            waitsForMemory: $request->isLeftOn('waitsForMemory'),
+            waitsForProcessor: $request->isLeftOn('waitsForProcessor'),
             dockerMegabytes: $request->chosen('total'),
             agentMegabytes: $request->chosen('agentMemory'),
             agentsAtOnce: $request->chosen('agents'),
             commandsAtOnce: $request->chosen('commands'),
             shortCommandsAtOnce: $request->chosen('shortCommands'),
-            waitsForMemory: $request->waitsForMemory(),
         ));
 
         return $this->responder->back();

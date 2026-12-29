@@ -18,10 +18,12 @@ use Domain\Core\Agents\Enums\AgentStartStatus;
 use Domain\Core\Agents\Enums\StartStepStatus;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Models\AgentStart;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Records each step of an agent's start for an inbox at the moment it happens.
  */
+#[Scoped]
 final readonly class StartRecorder
 {
     public function __construct(

@@ -7,9 +7,11 @@ namespace App\Engine\Settings;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DomainRegistry;
 use App\Engine\Domains\QueryLimit;
+use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Contracts\DriverLauncher;
 use App\Engine\Drivers\Contracts\ProviderHookProtocol;
 use App\Engine\Drivers\DriverReleaseLog;
+use App\Engine\Extensions\Models\ExtensionVersion;
 use App\Engine\Machine\MachineShares;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -63,6 +65,7 @@ final class SettingDeclarationRegistry
         private readonly string $installedName,
         private readonly AppEnvironment $environment,
         private readonly NetworkAddress $network,
+        private readonly AccountProviderRegistry $providers,
     ) {}
 
     /**
@@ -189,7 +192,26 @@ final class SettingDeclarationRegistry
             ...self::keptSettings(),
             ...$this->resourceSettings(),
             ...$this->processSettings(),
+            ...$this->modelLevelSettings(),
         ];
+    }
+
+    /**
+     * The level of each model a provider has, which each model declares itself.
+     *
+     * @return list<SettingDeclaration>
+     */
+    private function modelLevelSettings(): array
+    {
+        $settings = [];
+
+        foreach ($this->providers->all() as $provider) {
+            foreach ($provider->models()->leveled() as $model) {
+                $settings[] = $model->levelSetting();
+            }
+        }
+
+        return $settings;
     }
 
     /**
@@ -199,7 +221,12 @@ final class SettingDeclarationRegistry
      */
     private function plainSettings(): array
     {
-        return [...$this->installationSettings(), ...self::keptSettings(), ...$this->processSettings()];
+        return [
+            ...$this->installationSettings(),
+            ...self::keptSettings(),
+            ...$this->processSettings(),
+            ...$this->modelLevelSettings(),
+        ];
     }
 
     /**
@@ -300,6 +327,14 @@ final class SettingDeclarationRegistry
                 SettingGroup::RequestLog,
             ),
             new SettingDeclaration(
+                ExtensionVersion::KEPT,
+                __('core.engine.settings.declaration_registry.engine_settings.looks_kept'),
+                __('core.engine.settings.declaration_registry.engine_settings.looks_kept_description'),
+                SettingGroup::System,
+                SettingType::Number,
+                default: ExtensionVersion::KEPT_DEFAULT,
+            ),
+            new SettingDeclaration(
                 SystemLogEntry::KEPT,
                 __('core.engine.settings.declaration_registry.engine_settings.system_log_kept'),
                 __('core.engine.settings.declaration_registry.engine_settings.system_log_kept_description'),
@@ -373,6 +408,13 @@ final class SettingDeclarationRegistry
                 ProcessQueue::WAITS_FOR_MEMORY,
                 __('core.engine.settings.declaration_registry.engine_settings.processes_wait_for_memory'),
                 __('core.engine.settings.declaration_registry.engine_settings.processes_wait_for_memory_description'),
+                SettingGroup::Resources,
+                isOnByDefault: true,
+            ),
+            SettingDeclaration::switch(
+                ProcessQueue::WAITS_FOR_PROCESSOR,
+                __('core.engine.settings.declaration_registry.engine_settings.processes_wait_for_processor'),
+                __('core.engine.settings.declaration_registry.engine_settings.processes_wait_for_processor_description'),
                 SettingGroup::Resources,
                 isOnByDefault: true,
             ),

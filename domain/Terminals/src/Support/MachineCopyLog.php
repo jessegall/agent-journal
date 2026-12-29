@@ -8,11 +8,13 @@ use App\Engine\Options\Option;
 use Domain\Terminals\Data\CopyRemovalData;
 use Domain\Terminals\Data\CopyStateData;
 use Illuminate\Contracts\Cache\Repository;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Keeps what the copies of child agents on users' machines hold, as those machines sent lately, and which of them are
  * to be removed. The journal cannot reach such a machine: both ways go with the round of its terminals.
  */
+#[Scoped]
 final readonly class MachineCopyLog
 {
     /**
@@ -35,7 +37,52 @@ final readonly class MachineCopyLog
      */
     private const int GONE_DAYS = 30;
 
+    /**
+     * How long a kept copy is listed after the last look at it.
+     */
+    private const int KEPT_DAYS = 7;
+
     public function __construct(private Repository $cache) {}
+
+    /**
+     * Notes that the copy of an agent that is gone stays, as it holds work.
+     */
+    public function noteKept(string $ownerId, string $branch, string $agentActorId): void
+    {
+        $kept = [
+            ...$this->keptOf($ownerId),
+            $branch => $agentActorId,
+        ];
+
+        $this->cache->put(self::keptKeyOf($ownerId), $kept, now()->addDays(self::KEPT_DAYS));
+    }
+
+    /**
+     * Forgets that the copy on the branch is kept.
+     */
+    public function dropKept(string $ownerId, string $branch): void
+    {
+        $kept = $this->keptOf($ownerId);
+
+        if (! isset($kept[$branch])) {
+            return;
+        }
+
+        unset($kept[$branch]);
+
+        $this->cache->put(self::keptKeyOf($ownerId), $kept, now()->addDays(self::KEPT_DAYS));
+    }
+
+    /**
+     * The agents whose kept copies the owner's machines hold, by the branch of each.
+     *
+     * @param  string  $ownerId
+     * @return array<string, string>
+     */
+    public function keptOf(string $ownerId): array
+    {
+        return $this->cache->get(self::keptKeyOf($ownerId), []);
+    }
 
     /**
      * Notes what the copy on the branch holds.
@@ -158,6 +205,14 @@ final readonly class MachineCopyLog
     private static function goneKeyOf(string $branch): string
     {
         return "machine-copy-gone:{$branch}";
+    }
+
+    /**
+     * The cache key of the kept copies of the owner.
+     */
+    private static function keptKeyOf(string $ownerId): string
+    {
+        return "machine-copy-kept:{$ownerId}";
     }
 
     /**

@@ -1,0 +1,37 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Artifacts\Commands\RestoreArtifactVersion;
+
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Bus\Attributes\Handles;
+use App\Engine\Bus\CommandHandler;
+use Domain\Artifacts\Data\NextVersionData;
+use Domain\Artifacts\Models\Artifact;
+use Domain\Artifacts\Models\ArtifactFile;
+use Domain\Artifacts\Support\ArtifactVersionFiles;
+use Domain\Artifacts\Support\ArtifactVersionWriter;
+
+#[Handles(RestoreArtifactVersionCommand::class)]
+final readonly class RestoreArtifactVersionHandler extends CommandHandler
+{
+    public function __construct(private ArtifactVersionWriter $versions, private ArtifactVersionFiles $files) {}
+
+    /**
+     * Makes a new version with the files of the old one.
+     */
+    public function handle(RestoreArtifactVersionCommand $command, Artifact $artifact, Actor $actor): Artifact
+    {
+        $files = $this->files->keptAt($artifact, $command->version);
+        $change = __('artifacts.version.brought_back', ['version' => $command->version]);
+        $next = new NextVersionData($command->basedOn, $change);
+        $version = $this->versions->next($artifact, $actor, $next);
+
+        ArtifactFile::carry($files, $version);
+
+        $artifact->announceVersion();
+
+        return $artifact;
+    }
+}

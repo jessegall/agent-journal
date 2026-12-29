@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import Chip from "@components/display/Chip.vue";
-import type { WorkMessageEntryData, StartedAgentStateData } from "@generated/types/chat";
+import type { TalkEntryData, StartedAgentStateData } from "@generated/types/chat";
 
 /**
  * What stands beside the cube of a child: its name, where it runs, what it runs on, its job, and what it does now or
@@ -11,7 +11,7 @@ import type { WorkMessageEntryData, StartedAgentStateData } from "@generated/typ
 // ----------[ Setup ]----------
 
 const props = defineProps<{
-    entry: WorkMessageEntryData;
+    entry: TalkEntryData;
     state: StartedAgentStateData | null;
     job: string | null;
     time: string;

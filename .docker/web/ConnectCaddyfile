@@ -31,8 +31,8 @@ https://:54719 {
 		method GET
 		path /up /hooks/journal/client-files /hooks/journal/terminal-work/* /projects/bundles/work /projects/bundles/*/*/parts/*
 	}
-	# In the order written here, as Caddy would answer every handle before the closed port. The setting closes this port at
-	# once; the host stops this service a moment later.
+	# In the order written here, as Caddy would answer every handle before the closed port. The setting closes this port
+	# within seconds, once the host copied it here; the host then stops this service.
 	route {
 		respond @closed 404
 

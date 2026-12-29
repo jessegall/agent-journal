@@ -14,6 +14,7 @@ use Domain\Tasks\Jobs\TellWorkerOfComments;
 use Domain\Tasks\Jobs\WithdrawTaskNotice;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Support\TaskGiver;
+use Domain\Tasks\Jobs\HandOutTasks;
 use Generator;
 
 #[Handles(AssignManyTasksCommand::class)]
@@ -27,11 +28,13 @@ final readonly class AssignManyTasksHandler extends CommandHandler
      * @param  list<Task>  $tasks
      * @param  Actor  $actor
      * @param  AssignTaskData  $data
-     * @return Generator<int, NotifyTaskChange|TellWorkerOfComments|WithdrawTaskNotice, mixed, AssignedTasksData>
+     * @return Generator<int, HandOutTasks|NotifyTaskChange|TellWorkerOfComments|WithdrawTaskNotice, mixed, AssignedTasksData>
      */
     public function handle(array $tasks, Actor $actor, AssignTaskData $data): Generator
     {
         yield from $this->giver->give($tasks, $data->holder, $actor);
+
+        yield new HandOutTasks();
 
         return AssignedTasksData::ofTasks($tasks);
     }

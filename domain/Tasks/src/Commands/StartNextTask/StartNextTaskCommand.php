@@ -9,7 +9,7 @@ use Domain\Tasks\Commands\TaskCommand;
 use Domain\Tasks\Resources\TaskResource;
 
 /**
- * Starts the next open task the agent has by itself; it never takes one, and does nothing while the agent has another
+ * Starts the agent's next open task by itself, taking one nobody has when that is next; nothing while it has another
  * started.
  *
  * @extends TaskCommand<Option<TaskResource>>

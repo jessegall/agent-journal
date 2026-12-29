@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\JournalLinks\Tests\Support;
 
 use App\Engine\Http\Contracts\DnsHostResolver;
-use Domain\JournalLinks\Support\LinkFileStore;
+use Domain\JournalLinks\Support\LinkFileDisk;
 use GuzzleHttp\Promise\PromiseInterface;
 use Illuminate\Http\Client\Request;
 use Illuminate\Http\UploadedFile;
@@ -62,7 +62,7 @@ trait JournalPair
         ]));
 
         Storage::fake('uploads');
-        Storage::fake(LinkFileStore::DISK);
+        Storage::fake(LinkFileDisk::DISK);
 
         Http::preventStrayRequests();
 

@@ -8,7 +8,7 @@ use App\Drivers\DriverWorkSignals;
 use Domain\Core\Agents\Events\AgentUpdated;
 
 /**
- * Has the terminal of an agent look for work at once when its model or effort was chosen in the journal.
+ * Has the terminal of an agent look for work at once when its settings changed in the journal.
  */
 final readonly class SignalSettingsChange
 {

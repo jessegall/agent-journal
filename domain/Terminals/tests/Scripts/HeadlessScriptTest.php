@@ -41,6 +41,11 @@ final class HeadlessScriptTest extends EngineTestCase
         .'tool_output_token_limit = 125000';
 
     /**
+     * The most programs a start may run from the values it was given to its driver.
+     */
+    private const int MOST_PROGRAMS = 10;
+
+    /**
      * A journal command that can start child agents: it writes what a child agent was given to the file RESULT names.
      */
     private const string LAUNCHER = <<<'SH'
@@ -204,6 +209,29 @@ final class HeadlessScriptTest extends EngineTestCase
         $this->assertTrue($result->successful(), $result->errorOutput());
         $this->assertSame("{\"session\":\"run9\"} token= parent=known\n", File::get("{$folder}/result"));
         $this->assertStringContainsString('"body":"logins=1"', File::get("{$folder}/report.jsonl"));
+    }
+
+    public function test_a_start_reads_its_values_once_and_runs_few_programs(): void
+    {
+        $folder = sys_get_temp_dir().'/agent-start-'.Str::random(8);
+        $script = base_path('tests/Fixtures/Terminals/agent-start-programs.sh');
+
+        $result = Process::run(['sh', $script, $folder, base_path()]);
+
+        $programs = array_count_values(explode("\n", trim($result->output())));
+
+        $this->assertSame(1, $programs['jq'] ?? 0, $result->errorOutput());
+        $this->assertLessThanOrEqual(self::MOST_PROGRAMS, array_sum($programs), $result->output());
+    }
+
+    #[TimeLimit(30, 'the script looks once a second, as it does for real')]
+    public function test_the_first_turn_of_a_child_beside_its_parent_starts_at_once_and_later_ones_give_way(): void
+    {
+        $turns = $this->turnsOfChild(['STARTS_AT_ONCE' => 'yes']);
+
+        $this->assertStringEndsWith('< first line', $turns[0]);
+        $this->assertSame('gave way', $turns[1]);
+        $this->assertStringEndsWith('< second line', $turns[2]);
     }
 
     public function test_a_child_that_starts_again_finds_its_copy_as_it_left_it(): void

@@ -353,6 +353,16 @@ final class ScriptParserTest extends EngineTestCase
         $this->assertSame([4, 5, 6], array_column($problems, 'scriptLine'));
     }
 
+    public function test_tool_handlers_may_send_text_but_cannot_change_tool_decisions(): void
+    {
+        foreach (['ToolRequested', 'ToolFinished'] as $hook) {
+            $source = "USE Journal.Agents.Hooks\n\nON {$hook} AS hook\n  DENY \"No.\"\n  STOP\n  SEND \"Observed.\"\nEND";
+            $problems = ScriptValidator::problemsOf(ScriptParser::parse($source));
+
+            $this->assertSame([4, 5], array_column($problems, 'scriptLine'));
+        }
+    }
+
     public function test_a_command_takes_one_value_without_a_name_or_its_named_values(): void
     {
         $cases = [

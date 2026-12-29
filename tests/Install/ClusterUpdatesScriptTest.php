@@ -35,7 +35,7 @@ final class ClusterUpdatesScriptTest extends EngineTestCase
             *' exec -i journal-0 '*)
                 while [ "$1" != -- ]; do shift; done
                 shift 3
-                code=$(printf '%s' "$1" | sed "s#/app/storage/installation/updates#$HOME/pod#")
+                code=$(printf '%s' "$1" | sed "s#/app/storage/installation#$HOME/pod#")
                 shift
                 exec sh -c "$code" "$@"
                 ;;
@@ -95,7 +95,8 @@ final class ClusterUpdatesScriptTest extends EngineTestCase
         }
 
         File::copy(dirname(__DIR__, 2).'/update.sh', "{$this->folder}/update.sh");
-        File::ensureDirectoryExists("{$this->docker->home}/pod");
+        File::ensureDirectoryExists("{$this->docker->home}/pod/requests");
+        File::ensureDirectoryExists("{$this->docker->home}/pod/reports");
         File::put("{$this->folder}/.installed-commit", self::INSTALLED."\n");
         File::put("{$this->folder}/.env", implode("\n", [
             'JOURNAL_PLACE=cluster',
@@ -122,29 +123,39 @@ final class ClusterUpdatesScriptTest extends EngineTestCase
 
     public function test_an_update_asked_for_in_the_journal_runs_and_the_journal_reads_how_it_went(): void
     {
-        File::put("{$this->docker->home}/pod/request", "yes\n");
+        File::put("{$this->docker->home}/pod/requests/request", "yes\n");
 
         $run = $this->round();
 
         $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
 
-        $status = File::get("{$this->docker->home}/pod/status");
+        $status = File::get("{$this->docker->home}/pod/reports/status");
 
         $this->assertStringContainsString("installed={$this->commit}", $status);
         $this->assertStringContainsString('result=updated', $status);
-        $this->assertFileDoesNotExist("{$this->docker->home}/pod/request");
+        $this->assertFileDoesNotExist("{$this->docker->home}/pod/requests/request");
     }
 
     public function test_a_round_nothing_was_asked_in_leaves_a_request_that_comes_meanwhile(): void
     {
         $this->round();
 
-        File::put("{$this->docker->home}/pod/request", "yes\n");
+        File::put("{$this->docker->home}/pod/requests/request", "yes\n");
 
-        $this->assertStringContainsString('installed='.self::INSTALLED, File::get("{$this->docker->home}/pod/status"));
-        $this->assertFileExists("{$this->docker->home}/pod/request");
+        $this->assertStringContainsString('installed='.self::INSTALLED, File::get("{$this->docker->home}/pod/reports/status"));
+        $this->assertFileExists("{$this->docker->home}/pod/requests/request");
     }
 
+    public function test_a_request_of_two_lines_is_refused_and_goes(): void
+    {
+        File::put("{$this->docker->home}/pod/requests/request", "yes\nyes\n");
+
+        $run = $this->round();
+
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
+        $this->assertStringContainsString('installed='.self::INSTALLED, File::get("{$this->docker->home}/pod/reports/status"));
+        $this->assertFileDoesNotExist("{$this->docker->home}/pod/requests/request");
+    }
     /**
      * @return ShellRun
      */

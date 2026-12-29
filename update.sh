@@ -1,6 +1,7 @@
 #!/bin/sh
-# Updates this installation to the tip of its branch; run it by hand: ./update.sh
-#   Builds its images, backs up the database, migrates it and restarts the services.
+# Updates this installation to the tip of its branch; run it by hand: ./update.sh [--without-asking]
+#   Builds its images, backs up the database, migrates it and restarts the services. It waits for running work, which
+#   --without-asking does not ask the journal about.
 set -eu
 
 main() {
@@ -10,6 +11,7 @@ main() {
     folder=${JOURNAL_UPDATE_FOLDER:-$scripts}
     cd "$folder"
     load_libraries "$scripts"
+    read_options "$@"
     require_tools
     installed=$(read_installed_commit) || fail "$(print_text update.no_installed_commit)"
     work=$folder/.update/work
@@ -28,6 +30,7 @@ main() {
     make_build_space "$work"
     mark_phase "$lock" "swap to $tip"
     swap_in_candidate "$work"
+    set_earlier_folders_aside
     allow_live_origins
     run_as_production
     write_setup_code
@@ -118,15 +121,31 @@ hand_over_to_candidate() {
     exec sh "$1/candidate/update.sh"
 }
 
+# Takes the options of a run by hand, which the new release's script finds in the environment.
+read_options() {
+    case "$*" in
+        '') ;;
+        --without-asking) export JOURNAL_UPDATE_WITHOUT_ASKING=yes ;;
+        --help) print_text update.usage && exit 0 ;;
+        *) print_text update.usage >&2 && exit 64 ;;
+    esac
+}
+
+is_without_asking() {
+    [ "${JOURNAL_UPDATE_WITHOUT_ASKING:-}" = yes ]
+}
+
 # Says why the update ends unless no work runs within the given seconds: 1 when work goes on, 2 when nobody knows.
 ensure_idle() {
     local response status=0
+    ! is_without_asking || return 0
     response=$(wait_for_idle_journal "$1") || status=$?
     case $status in
         0) return 0 ;;
         1) print_text update.work_runs answer "$response" >&2 ;;
         *) print_text "update.$(runs_in_cluster . && echo pods || echo work)_unknown" answer "$response" >&2 ;;
     esac
+    print_text update.without_asking >&2
     return "$status"
 }
 
@@ -135,7 +154,10 @@ ensure_idle() {
 wait_for_idle_journal() {
     local seconds=$1 waited=0 running
     while :; do
-        running=$(run_in_app php artisan journal:running-work 2>&1) || { print_cause "$running"; return 2; }
+        running=$(run_limited "$APP_ANSWER_SECONDS" with_errors run_in_app php artisan journal:running-work) || {
+            [ -n "$running" ] && print_cause "$running" || print_text update.no_answer
+            return 2
+        }
         [ -n "$running" ] || return 0
         [ "$waited" -lt "$seconds" ] || { printf '%s' "$running" | tr '\n' ';'; return 1; }
         printf 'Waiting for the work that still runs:\n%s\n' "$running" >&2
@@ -152,7 +174,9 @@ print_cause() {
 # Holds incoming requests on both the running app and the new image, including upgrades from file maintenance.
 hold_new_work() {
     touch "$1/held"
-    run_in_app php artisan down >/dev/null || abort_update "$1" "$(print_text update.not_stopped)"
+    ! is_without_asking || print_text update.without_asking_now
+    run_limited "$APP_ANSWER_SECONDS" run_in_app php artisan down >/dev/null || is_without_asking ||
+        abort_update "$1" "$(print_text update.not_stopped)"
     shared_maintenance down || abort_update "$1" "$(print_text update.not_stopped)"
 }
 
@@ -181,7 +205,7 @@ EOF
 
 # Lets the journal take work again.
 release_new_work() {
-    run_in_app php artisan up >/dev/null
+    run_limited "$APP_ANSWER_SECONDS" run_in_app php artisan up >/dev/null
 }
 
 # The folder this script lies in: the installation's, or the new release's once it took the update over.
@@ -193,7 +217,7 @@ find_script_folder() {
 load_libraries() {
     local library
     for library in settings random installation github-key release lock docker-removal image-cleanup dumps \
-        cluster-journal cluster-update rolling-release service-memory jq; do
+        cluster-journal cluster-update rolling-release service-memory jq folder-access; do
         # shellcheck disable=SC1090
         . "$1/scripts/lib/$library.sh"
     done
@@ -203,6 +227,8 @@ load_libraries() {
     done
     # shellcheck disable=SC1091
     . "$1/resources/terminal/lib/texts.sh"
+    # The folder of the journal still has the texts of the release before, until the new one takes its place.
+    JOURNAL_TEXTS=$1/resources/terminal/texts.tsv
 }
 
 require_tools() {
@@ -465,7 +491,7 @@ finish_release() {
     # Containers of a service the release no longer has stop and go, so a dropped service never keeps running.
     docker compose up -d --remove-orphans || fail "$(print_text update.services_not_started)"
     recreate_changed_services "$1/previous" || fail "$(print_text update.services_not_started)"
-    release_new_work || fail "$(print_text update.services_not_started)"
+    release_new_work || shared_maintenance up || fail "$(print_text update.services_not_started)"
     wait_for_up "http://127.0.0.1:${port:-54700}" "$seconds" ||
         fail "$(print_text update.journal_silent port "${port:-54700}")"
     build_agent_images
@@ -525,7 +551,7 @@ retry_new_app() {
 
 # Sends the requests the old app holds for the update back through the front door, which passes them to the new app.
 hand_over_requests() {
-    docker exec "$1" php artisan journal:hand-over >/dev/null 2>&1 || :
+    run_limited "$APP_ANSWER_SECONDS" docker exec "$1" php artisan journal:hand-over >/dev/null || :
 }
 
 # Gives the old release back (its files, the images it was built from and the database as it left it) and ends the update,
@@ -546,7 +572,7 @@ abort_update() {
 
 # Brings back the old services and clears both holds after the database has been restored.
 resume_old_release() {
-    if ! restart_old_release "$1" || ! shared_maintenance up || ! release_new_work; then
+    if ! restart_old_release "$1" || ! shared_maintenance up || { ! release_new_work && ! is_without_asking; }; then
         print_text update.services_not_restarted >&2
         return 1
     fi

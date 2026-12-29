@@ -13,10 +13,12 @@ use App\Http\Controllers\RenderPageController;
 use App\Http\Screens\Attributes\PageRequest;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Routing\Route;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Reads which form request belongs to the endpoint a route opens: the one its page names, or its controller takes.
  */
+#[Scoped]
 final readonly class EndpointRequestReader
 {
     public function __construct(private ReflectorFactory $reflectors) {}

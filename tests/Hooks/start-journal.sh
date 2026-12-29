@@ -70,14 +70,17 @@ copy_checkout() {
         "$2/storage/framework/views" "$2/storage/logs"
 }
 
-# Has the copy add up its queries, records and use of the cache, in the same way for every version.
+# Has the copy add up what it does, in the same way for every version.
 count_work() {
-    sed "s/ASKED_TABLES = 'none'/ASKED_TABLES = '${ASKED_TABLES:-none}'/" "$HERE/CountWorkProvider.php" \
-        > "$1/tests/Hooks/CountWorkProvider.php"
-    sed -i.bak 's|^return \[|require_once __DIR__."/../tests/Hooks/CountWorkProvider.php";\
+    mkdir -p "$1/tests/Hooks/Counting"
+    cp "$HERE"/Counting/*.php "$1/tests/Hooks/Counting/"
+    sed -i.bak "s/ASKED_TABLES = 'none'/ASKED_TABLES = '${ASKED_TABLES:-none}'/" "$1/tests/Hooks/Counting/CountWorkProvider.php"
+    sed -i.bak 's|^return \[|foreach (glob(__DIR__."/../tests/Hooks/Counting/*.php") as $file) {\
+    require_once $file;\
+}\
 \
 &\
-    \\Tests\\Hooks\\CountWorkProvider::class,|' "$1/bootstrap/providers.php"
+    \\Tests\\Hooks\\Counting\\CountWorkProvider::class,|' "$1/bootstrap/providers.php"
 }
 
 # Copies a real database, straight from one container to the other: copy_database <folder> <container>
@@ -101,9 +104,17 @@ SQL
 copy_tables() {
     local folder=$1 container=$2 database=$3
     shift 3
+    change_disk_waits "$folder" 'alter system set fsync = off'
     docker exec "$container" pg_dump --username journal --dbname "$database" --statistics --no-owner --no-privileges "$@" |
         run_compose "$folder" exec -T postgres \
             psql --quiet --username journal --dbname "$database" --set ON_ERROR_STOP=1 > /dev/null
+    change_disk_waits "$folder" 'alter system reset fsync'
+}
+
+# The copy waits for the disk at no write, as a trial that breaks is made anew: change_disk_waits <folder> <statement>
+change_disk_waits() {
+    run_compose "$1" exec -T postgres psql --quiet --username journal --dbname postgres --set ON_ERROR_STOP=1 \
+        --command "$2" --command checkpoint --command 'select pg_reload_conf()' > /dev/null
 }
 
 write_settings() {

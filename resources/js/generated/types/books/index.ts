@@ -1,4 +1,4 @@
-import { PageActionData, CreationFormData, Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, PageLinkData, BreadcrumbData, RecordReaderData, ReadingLinkData, ReadingContentsData, ReadingArticleData, ReadingHitGroupData, EditorTextData, MenuData, ReaderFieldData, ReaderSettingData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, BadgeData, ReaderTitleExtensionData, OutlineEntryData, DriverMarkData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, CreationOptionData, ReceiverGroupData } from '../core';
+import { PageActionData, CreationFormData, Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, PageLinkData, DriverMarkData, BreadcrumbData, RecordReaderData, ReadingLinkData, ReadingContentsData, ReadingArticleData, ReadingHitGroupData, EditorTextData, EditorVersionData, MenuData, ReaderFieldData, ReaderSettingData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, BadgeData, ReaderTitleExtensionData, OutlineEntryData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, CreationOptionData, ReceiverGroupData } from '../core';
 import { RecordCardStatus, RecordCardValueData } from '../chat';
 export type BookActionsData = {
 readonly actions: PageActionData[],
@@ -107,6 +107,9 @@ readonly section: string | null,
 readonly ownerGroup: string | null,
 readonly sharedWith: string | null,
 readonly image: string | null,
+readonly driverMark: DriverMarkData | null,
+readonly detail: string | null,
+readonly tag: string | null,
 };
 export type BookNewPage = {
 title: string,
@@ -159,7 +162,7 @@ breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type BookPageHistoryPage = {
-versions: unknown | unknown[],
+versions: EditorVersionData[],
 pageState: BookPageStateData,
 record: RecordReaderData,
 editedContents?: EditedContentsData,
@@ -295,7 +298,7 @@ readonly actor: string,
 readonly savedAt: string,
 };
 export type BookPageRevisionPage = {
-versions: unknown | unknown[],
+versions: EditorVersionData[],
 text: EditorTextData,
 pageState: BookPageStateData,
 record: RecordReaderData,

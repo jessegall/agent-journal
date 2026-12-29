@@ -1,19 +1,19 @@
-import type { ChatMarkEntryData, WorkMessageData, WorkMessageEntryData } from "@generated/types/chat";
+import type { ChatMarkEntryData, TalkData, TalkEntryData } from "@generated/types/chat";
 import { standsInChat, type ChatEntry } from "../../chatEntries";
 
 /** The entries of one turn: what follows each other of one sort shows together. */
 export type EntryGroup = { entry: ChatEntry; marks: ChatEntry[] };
 
 /**
- * The turn the entry joins; undefined when it starts a turn of its own. Between two texts there is one box for the
- * messages with each child, one place for the children started, one for the cards that stand in the chat and one
- * fold of steps. A start and such a card are never folded: the steps after them are a fold of their own.
+ * The turn the entry joins; undefined when it starts a turn of its own. Between two texts there is one box for what
+ * one writes to the same readers, one place for the children started, one for the cards that stand in the chat and
+ * one fold of steps. A start and such a card are never folded: the steps after them are a fold of their own.
  */
 export function turnToJoin<Turn extends EntryGroup>(turns: readonly Turn[], entry: ChatEntry): Turn | undefined {
     const last = turns.at(-1);
 
     if (last === undefined) return undefined;
-    if (entry.type === "work-message") return workTurnToJoin(turns, entry);
+    if (entry.type === "talk") return talkTurnToJoin(turns, entry);
     if (standsInChat(entry)) return findBack(turns, (turn) => standsInChat(turn.entry), isStepTurn);
     if (isStep(entry) && entry.groupLine === null) return findBack(turns, isStepTurn, isPassedBySteps);
 
@@ -23,9 +23,9 @@ export function turnToJoin<Turn extends EntryGroup>(turns: readonly Turn[], entr
 /** The cards of the turn that stand in the chat itself, looked for once in each turn. */
 export const cardsIn = keptPerTurn((turn) => turn.marks.filter(standsInChat));
 
-/** What the children and the agent wrote each other in the turn, looked for once in each turn. */
-export const workMessagesIn = keptPerTurn((turn) =>
-    turn.marks.filter((mark): mark is WorkMessageEntryData => mark.type === "work-message"),
+/** What agents wrote each other in the turn, looked for once in each turn. */
+export const talkEntriesIn = keptPerTurn((turn) =>
+    turn.marks.filter((mark): mark is TalkEntryData => mark.type === "talk"),
 );
 
 /** The answer about a turn, kept for as long as the turn is the same object. */
@@ -45,17 +45,16 @@ export function isStep(entry: ChatEntry): entry is ChatMarkEntryData {
     return entry.type === "mark" && !entry.search && !entry.isBoundary && !entry.isInline;
 }
 
-function workTurnToJoin<Turn extends EntryGroup>(
+function talkTurnToJoin<Turn extends EntryGroup>(
     turns: readonly Turn[],
-    { message: { type, agentId } }: WorkMessageEntryData,
+    { actorId, message: { type, between } }: TalkEntryData,
 ): Turn | undefined {
     if (type === "job") return findBack(turns, (turn) => typeOf(turn) === "job", isStepTurn);
     if (type === "report") return findBack(turns, (turn) => typeOf(turn) === "report", never);
     return findBack(
         turns,
-        (turn) => typeOf(turn) === "message" && agentOf(turn) === agentId,
-        (turn) =>
-            typeOf(turn) === "message" || isStepTurn(turn) || (typeOf(turn) !== undefined && !isAbout(turn, agentId)),
+        (turn) => typeOf(turn) === "message" && turn.entry.actorId === actorId && isBetween(turn, between),
+        (turn) => isStepTurn(turn) || (typeOf(turn) !== undefined && !isBetween(turn, between)),
     );
 }
 
@@ -72,8 +71,6 @@ function findBack<Turn extends EntryGroup>(
 }
 
 function isGroupedWith(previous: ChatEntry, entry: ChatEntry): boolean {
-    if (previous.type === "agent-message") return entry.type === "agent-message";
-
     if (previous.type === "moment" && entry.type === "moment") {
         return previous.actorId === entry.actorId && previous.moment.about === entry.moment.about;
     }
@@ -98,20 +95,16 @@ function isPassedBySteps(turn: EntryGroup): boolean {
     return typeOf(turn) === "message" || turn.entry.type === "bulk-message";
 }
 
-function isAbout(turn: EntryGroup, agentId: string): boolean {
-    return turn.marks.some((mark) => messageOf(mark)?.agentId === agentId);
+function isBetween(turn: EntryGroup, between: string): boolean {
+    return turn.marks.some((mark) => messageOf(mark)?.between === between);
 }
 
 function typeOf(turn: EntryGroup): string | undefined {
     return messageOf(turn.entry)?.type;
 }
 
-function agentOf(turn: EntryGroup): string | undefined {
-    return messageOf(turn.entry)?.agentId;
-}
-
-function messageOf(entry: ChatEntry): WorkMessageData | undefined {
-    return entry.type === "work-message" ? entry.message : undefined;
+function messageOf(entry: ChatEntry): TalkData | undefined {
+    return entry.type === "talk" ? entry.message : undefined;
 }
 
 function never(): boolean {

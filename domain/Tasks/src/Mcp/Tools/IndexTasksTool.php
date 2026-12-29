@@ -41,7 +41,7 @@ final class IndexTasksTool extends IndexTool
     #[Override]
     protected function query(Request $request): Builder
     {
-        $tasks = Task::query()->asListed();
+        $tasks = Task::query()->asListed()->withDecidedPriorities();
 
         $isOfProject = $request->string('owner')->exactly(OwnerGroup::Project->value);
 
@@ -61,7 +61,7 @@ final class IndexTasksTool extends IndexTool
             'status' => $record->status->value,
             'holder' => $record->holderName(),
             'project' => $record->projectName(),
-            'priority' => $record->priority,
+            'priority' => $record->priorityThatCounts(),
             'complexity' => $record->complexity->getOrElse(null),
         ];
     }

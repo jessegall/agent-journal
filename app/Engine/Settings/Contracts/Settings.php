@@ -9,11 +9,14 @@ use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Settings\Data\SettingData;
 use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Settings\Exceptions\SettingRefused;
+use App\Engine\Settings\SettingDeclaration;
 use Illuminate\Container\Attributes\Bind;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The value of every declared setting: what a user gave it, or its default.
  */
+#[Scoped]
 #[Bind(Engine\Settings\Settings::class)]
 interface Settings
 {
@@ -56,6 +59,14 @@ interface Settings
      * @throws SettingRefused when the setting holds no list
      */
     public function listOf(string $key): array;
+
+    /**
+     * These declared settings with their values, in their order.
+     *
+     * @param  list<SettingDeclaration>  $declarations
+     * @return list<SettingData>
+     */
+    public function of(array $declarations): array;
 
     /**
      * Whether a switch is on; off while no running domain declares it, as a switch of a domain that is off does nothing.

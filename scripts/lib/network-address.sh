@@ -3,8 +3,8 @@
 # What stays on the host stands in storage/network-address: the certificate, who announces the name and what is open.
 update_network_address() {
     local folder=$1 network=$2/network kept=$1/storage/network-address mode=off ip name wanted opened
-    write_first_network_switch "$folder" "$network" || return 1
-    [ ! -r "$network/switch" ] || IFS= read -r mode < "$network/switch" || mode=off
+    report_network_switch "$folder" "$2" || return 1
+    mode=$(read_request "$network/switch" on off) || mode=off
     ip=$(machine_network_ip "$folder")
 
     if [ "$mode" != on ] || [ -z "$ip" ]; then
@@ -39,16 +39,26 @@ update_network_address() {
     report_network_address "$network" "https://$name"
 }
 
-# Opens a journal nobody chose for yet, so one that was just installed is on the network at once. One with an address on
-# the internet has no such switch.
-write_first_network_switch() {
-    [ ! -e "$2/switch" ] || return 0
-    case "$(read_setting APP_URL "$1")" in
-        http://*) ;;
-        *) return 0 ;;
-    esac
-    mkdir -p "$2"
-    printf 'on\n' > "$2/switch"
+# Leaves what an owner chose where the door reads it. A journal nobody chose for yet is open, so one that was just
+# installed is on the network at once; one with an address on the internet has no such switch.
+report_network_switch() {
+    local folder=$1 updates=$2 mode
+    mode=$(read_taken "$folder" network-switch) ||
+        case "$(read_setting APP_URL "$folder")" in
+            http://*) mode=on ;;
+            *) return 0 ;;
+        esac
+    mkdir -p "$updates/network"
+    write_changed_line "$updates/network/switch" "$mode"
+}
+
+# Takes both network switches and copies them where the doors read them, for the times no rounds run, so that closing an
+# address holds within seconds; a journal in a cluster has neither.
+follow_network_switches() {
+    ! is_cluster_folder "$1" || return 0
+    take_requests "$1" "$2" network-switch machine-network
+    report_network_switch "$1" "$2" || :
+    report_machine_switch "$1" "$2"
 }
 
 # Whether a program announces the pages of another journal on this machine, which has one port for them:

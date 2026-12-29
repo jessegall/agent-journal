@@ -11,6 +11,8 @@ use App\Http\Menus\Data\MenuGroupData;
 use App\Http\Screens\PageAboveReader;
 use App\Http\Support\SafeMarkdown;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
+use Domain\Tasks\Commands\BlockTask\BlockTaskCommand;
+use Domain\Tasks\Data\BlockTaskData;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\CreateTaskLog\CreateTaskLogCommand;
 use Domain\Tasks\Commands\DeleteTask\DeleteTaskCommand;
@@ -56,6 +58,21 @@ final class TaskShowPageTest extends EngineTestCase
             Header::PARTIAL_COMPONENT => $page['component'],
             Header::PARTIAL_ONLY => 'reader',
         ])->get($uri)->assertNotFound()->assertHeader(PageAboveReader::HEADER, '/tasks?search=socket');
+    }
+
+    public function test_a_blocked_task_says_why_and_what_it_waits_for(): void
+    {
+        $task = $this->task();
+        $other = $this->task();
+        $data = BlockTaskData::new('Needs the socket', ["task:{$other->id}"]);
+        $this->dispatch(new BlockTaskCommand($task->id, $data));
+
+        $this->get("/tasks/{$task->id}")->assertInertia(function (AssertableInertia $page) use ($other): void {
+            $reader = json_encode($page->toArray()['props']['reader'], JSON_THROW_ON_ERROR);
+
+            $this->assertStringContainsString('Needs the socket', $reader);
+            $this->assertStringContainsString(__('tasks.waits.task.line', ['number' => $other->number]), $reader);
+        });
     }
 
     public function test_the_page_of_a_task_follows_only_that_task(): void

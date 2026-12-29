@@ -14,10 +14,12 @@ use App\Engine\Bus\Exceptions\EventSourceConflict;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Domains\JournalClass;
 use App\Engine\Options\Option;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The facts of every event whose domain gives them.
  */
+#[Scoped]
 final readonly class EventSourceRegistry
 {
     public function __construct(private Journal $journal) {}

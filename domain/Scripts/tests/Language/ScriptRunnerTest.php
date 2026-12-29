@@ -96,17 +96,17 @@ final class ScriptRunnerTest extends EngineTestCase
         }
     }
 
-    public function test_an_agent_is_refused_a_forced_push(): void
+    public function test_a_message_that_asks_for_a_forced_push_is_refused(): void
     {
-        $source = "ON Journal.Agents.Hooks.ToolRequested AS hook\n  REQUIRE hook.command IS NOT EMPTY\n  IF hook.command CONTAINS \"push --force\"\n    DENY \"Never push by force. Pull first, then push.\"\n  END\nEND";
+        $source = "ON Journal.Agents.Hooks.PromptSubmitted AS hook\n  REQUIRE hook.prompt IS NOT EMPTY\n  IF hook.prompt CONTAINS \"push --force\"\n    DENY \"Never push by force. Pull first, then push.\"\n  END\nEND";
         $script = ScriptParser::parse($source);
-        $handlers = self::blocksOf($script, HookType::ToolRequested);
+        $handlers = self::blocksOf($script, HookType::PromptSubmitted);
 
         $forced = [
             ...new ScriptRunner()->run(
                 $handlers,
                 $script->names,
-                ['hook' => ['command' => 'git push --force']],
+                ['hook' => ['prompt' => 'git push --force']],
                 ScriptDeliveryData::inReply(),
                 [],
             ),
@@ -116,7 +116,7 @@ final class ScriptRunnerTest extends EngineTestCase
             ...new ScriptRunner()->run(
                 $handlers,
                 $script->names,
-                ['hook' => ['command' => 'git push']],
+                ['hook' => ['prompt' => 'git push']],
                 ScriptDeliveryData::inReply(),
                 [],
             ),

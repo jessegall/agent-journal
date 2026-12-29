@@ -21,11 +21,13 @@ use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Log\LogManager;
 use Override;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The Docker service the journal uses: it passes every call on and writes each to the docker log channel with its
  * duration.
  */
+#[Scoped]
 final readonly class LoggingDockerService implements Contracts\DockerService
 {
     use RunsTemporaryContainers;

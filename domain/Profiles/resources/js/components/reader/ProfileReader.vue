@@ -1,33 +1,31 @@
 <script setup lang="ts">
 import SaveMark from "@components/feedback/SaveMark.vue";
+import PageActionButton from "@components/button/PageActionButton.vue";
 import PageComponent from "@components/layout/PageComponent.vue";
 import Reader from "@components/reader/Reader.vue";
 import RecordActions from "@components/reader/RecordActions.vue";
 import RecordHeader from "@components/reader/RecordHeader.vue";
 import { provideReaderPart } from "@components/reader/readerPart";
-import TwoColumns from "@components/layout/TwoColumns.vue";
-import PagePanelLayout from "@layouts/PagePanelLayout.vue";
 import { provideActionScope } from "@shared/usePageActions";
-import { translate } from "@shared/translate";
 import type { ProfileShowPage } from "@generated/types/profiles";
 import { provideProfileSaves } from "../../composables/profileSaves";
-import ProfileAccess from "./ProfileAccess.vue";
-import ProfileAgent from "./ProfileAgent.vue";
-import ProfileChecks from "./ProfileChecks.vue";
-import ProfileDanger from "./ProfileDanger.vue";
-import ProfileImage from "./ProfileImage.vue";
-import ProfileStartedAgents from "./ProfileStartedAgents.vue";
+import OptionalPagePanel from "./OptionalPagePanel.vue";
+import ProfileTabs from "./ProfileTabs.vue";
 import ProfileTop from "./ProfileTop.vue";
+import { useProfileWords } from "../../composables/profileWords";
 
 /**
- * A profile beside its list, edited where it stands: its name and brief on top, what its agents may use and the checks
- * before they stop in the main column, what they run on and start in beside it, and its delete at the end. Every change
- * saves at once, and the bar shows the latest save. A shipped profile is shown, not changed. Its panel stands beside it.
+ * A profile beside its list, edited where it stands: its name and what it is for on top, then its overview, brief or
+ * access. Every change
+ * saves at once, and the bar shows the latest save. A removed profile is shown, not changed. Its panel stands beside it.
  */
 
 // ----------[ Setup ]----------
 
-const props = defineProps<Pick<ProfileShowPage, "reader" | "panel" | "profile">>();
+const props = defineProps<
+    Pick<ProfileShowPage, "profile"> &
+        Partial<Pick<ProfileShowPage, "reader" | "panel" | "tabs" | "tab" | "formActions" | "formSections">>
+>();
 
 defineOptions({
     inheritAttrs: false,
@@ -35,50 +33,36 @@ defineOptions({
 
 const LATEST = provideProfileSaves(() => props.profile.updateHref);
 
+// ----------[ Composables ]----------
+
+const word = useProfileWords();
+
 // ----------[ Lifecycle ]----------
 
 provideReaderPart();
-provideActionScope(() => props.reader.menu?.forms ?? []);
+provideActionScope(() => props.reader?.menu?.forms ?? []);
 </script>
 
 <template>
-    <PagePanelLayout :panel="panel">
+    <OptionalPagePanel :panel="panel">
         <Reader>
             <template #header>
                 <RecordHeader
-                    :title="translate('profiles.frontend.profile_reader.type')"
-                    :icon="reader.icon"
-                    :context-menu="reader.contextMenu"
-                    :menu="reader.menu"
+                    :title="word('profile_reader.type')"
+                    :icon="reader?.icon ?? 'id-card'"
+                    :context-menu="reader?.contextMenu"
+                    :menu="reader?.menu"
                     title-on-page="none"
                 >
                     <SaveMark :status="LATEST" />
-                    <RecordActions :reader="reader" />
+                    <RecordActions v-if="reader" :reader="reader" />
+                    <PageActionButton v-for="action in formActions" :key="action.label" :action="action" />
                 </RecordHeader>
             </template>
             <fieldset :disabled="!profile.isEditable" class="min-w-0 pb-7" data-profile-page>
                 <ProfileTop :top="profile.top" />
-                <TwoColumns has-line>
-                    <template #main>
-                        <ProfileAccess
-                            :access="profile.access"
-                            :choices="profile.choices"
-                            :requests="profile.addressRequests"
-                        />
-                        <ProfileChecks :requirements="profile.requirements" />
-                    </template>
-                    <template #side>
-                        <ProfileAgent :agent="profile.agent" />
-                        <ProfileImage :image="profile.image" />
-                        <ProfileStartedAgents :access="profile.access" />
-                    </template>
-                </TwoColumns>
-                <template v-if="profile.delete">
-                    <div class="border-y border-line">
-                        <ProfileDanger :action="profile.delete" />
-                    </div>
-                </template>
-                <template v-if="reader.sectionPart">
+                <ProfileTabs :tabs="tabs ?? []" :tab="tab ?? 'all'" :profile="profile" />
+                <template v-if="reader?.sectionPart">
                     <div class="px-6 pt-4">
                         <PageComponent
                             :named="reader.sectionPart.component"
@@ -87,10 +71,13 @@ provideActionScope(() => props.reader.menu?.forms ?? []);
                         />
                     </div>
                 </template>
+                <div v-for="section in formSections" :key="section.path" class="px-6 pt-4">
+                    <PageComponent :named="section" v-bind="$attrs" />
+                </div>
             </fieldset>
         </Reader>
-        <template v-if="panel.component" #panel>
-            <PageComponent :named="panel.component" v-bind="$attrs" />
+        <template #panel>
+            <PageComponent v-if="panel?.component" :named="panel.component" v-bind="$attrs" />
         </template>
-    </PagePanelLayout>
+    </OptionalPagePanel>
 </template>

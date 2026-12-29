@@ -22,7 +22,7 @@ return [
 
     // ----------[ Domain ]----------
 
-    'domain.description' => 'Agents remember what matters between chats, and you can read and weigh what they keep.',
+    'domain.description' => 'Agents save what they need to remember. You can read it and set how important it is.',
     'domain.title' => 'Memory',
 
     // ----------[ Empty Notice ]----------
@@ -34,7 +34,7 @@ return [
 
     'filters.list.label.active' => 'Active',
     'filters.list.label.all' => 'All',
-    'filters.list.label.faded' => 'Faded',
+    'filters.list.label.faded' => 'Expired',
     'filters.list.label.permanent' => 'Permanent',
 
     // ----------[ From Memory ]----------
@@ -43,7 +43,7 @@ return [
 
     // ----------[ Frontend ]----------
 
-    'frontend.faded_memories_mark.faded' => 'Faded',
+    'frontend.faded_memories_mark.faded' => 'Lowered',
     'frontend.faded_memories_mark.removed' => 'Removed',
 
     // ----------[ List Item ]----------
@@ -57,14 +57,14 @@ return [
     'mark.deleted_group' => ':count memories deleted',
     'mark.edited' => 'Memory edited',
     'mark.edited_group' => ':count memories edited',
-    'mark.faded' => 'Memories faded',
+    'mark.faded' => 'Importance lowered',
     'mark.faded_and_removed_count' => '{1} 1 memory, :removed removed|[2,*] :lowered memories, :removed removed',
     'mark.faded_count' => '{1} 1 memory|[2,*] :lowered memories',
     'mark.faded_from' => 'Importance :from → :to',
     'mark.number' => 'Memory :number',
     'mark.permanent_number' => 'Memory :number · Permanent',
     'mark.removed_count' => ':removed removed',
-    'mark.removed_from' => 'Forgotten · Importance was 0',
+    'mark.removed_from' => 'Removed · Importance reached 0',
     'mark.saved' => 'Memory saved',
     'mark.saved_group' => ':count memories saved',
     'mark.text' => 'Memory',
@@ -103,7 +103,7 @@ return [
 
     // ----------[ Reader Weight ]----------
 
-    'reader_weight' => 'Weight',
+    'reader_weight' => 'Importance',
 
     // ----------[ Resource ]----------
 
@@ -111,11 +111,11 @@ return [
 
     // ----------[ Settings ]----------
 
-    'settings.description.context_percents_at' => 'How full an agent\'s context is when it is asked to write down what it must still know and to weigh its memories.',
-    'settings.description.tokens_between_marks' => 'In a small context two of these marks may lie closer together than this. Only the lower one then counts, so the agent has room left to write.',
-    'settings.description.tool_uses_before' => 'An agent that worked this many steps without keeping anything is asked for a memory before it stops.',
+    'settings.description.context_percents_at' => 'When the context is this full, the agent is asked to save what it needs and review its memories.',
+    'settings.description.tokens_between_marks' => 'If two review points are closer than this, only the lower one is used, so the agent has room to save.',
+    'settings.description.tool_uses_before' => 'An agent that takes this many steps without saving a memory is asked for one before it stops.',
     'settings.label.context_percents_at' => 'Review memories at',
-    'settings.label.tokens_between_marks' => 'Least distance between two marks',
+    'settings.label.tokens_between_marks' => 'Minimum gap between reviews',
     'settings.label.tool_uses_before' => 'Ask for a memory after',
     'settings.unit.percent_full' => '% full',
     'settings.unit.steps' => 'steps',
@@ -123,12 +123,12 @@ return [
 
     // ----------[ Standing ]----------
 
-    'standing.weight' => 'Weight :weight',
+    'standing.weight' => 'Importance :weight',
 
     // ----------[ Status ]----------
 
     'status.label.active' => 'Active',
-    'status.label.faded' => 'Faded',
+    'status.label.faded' => 'Expired',
     'status.label.permanent' => 'Permanent',
 
     // ----------[ Title ]----------

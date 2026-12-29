@@ -7,6 +7,7 @@ namespace Domain\Chat\Tests\Listeners;
 use App\Drivers\Codex\CodexAccountProvider;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorResolver;
+use App\Engine\Drivers\Dto\AgentChoice;
 use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use Domain\Chat\Commands\CreateChatPin\CreateChatPinCommand;
@@ -63,9 +64,7 @@ final class PinMessageLinksTest extends EngineTestCase
 
         $conversation = $this->domain(AgentsApi::class)->start(
             new OnServer(),
-            new CodexAccountProvider(),
-            'gpt-6-luna',
-            'high',
+            new AgentChoice(new CodexAccountProvider(), 'gpt-6-luna', 'high'),
             'Talk',
             new Some($this->codexAccount('Work')),
         )->conversation();

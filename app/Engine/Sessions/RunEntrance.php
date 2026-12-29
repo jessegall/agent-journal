@@ -8,10 +8,12 @@ use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Sessions\Contracts\CurrentRun;
 use App\Engine\Sessions\Models\DriverRun;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Lets the request act as the actor of a run, and be known as that run's.
  */
+#[Scoped]
 final readonly class RunEntrance
 {
     public function __construct(

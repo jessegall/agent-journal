@@ -38,7 +38,8 @@ final readonly class PlanTaskGuard implements TaskEndGuard, TaskStartGuard
             ->option()
             ->map(static fn (Plan $plan): TaskHold => new TaskHold(
                 __('plans.refused.not_approved', ['number' => $plan->number]),
-                new Some(__('plans.prompts.refused.not_approved')),
+                new Some(self::approvalPrompt()),
+                new Some(__('plans.task_wait.line', ['number' => $plan->number])),
             ));
     }
 
@@ -70,6 +71,14 @@ final readonly class PlanTaskGuard implements TaskEndGuard, TaskStartGuard
         $inPlans = $plans->flatMap(static fn (Plan $plan): array => $plan->taskIds())->all();
 
         return array_values(array_intersect($taskIds, $inPlans));
+    }
+
+    /**
+     * What an agent is told to do about a plan that is not approved.
+     */
+    private static function approvalPrompt(): string
+    {
+        return __('plans.prompts.refused.not_approved');
     }
 
     /**

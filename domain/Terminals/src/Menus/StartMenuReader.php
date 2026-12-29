@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Menus;
 
+use App\Engine\Drivers\Accounts\PresentProviders;
 use App\Engine\Drivers\Accounts\AccountFilters;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Accounts\Contracts\AccountsApi;
@@ -25,12 +26,14 @@ use Domain\Terminals\Dto\StartSelection;
 use Domain\Terminals\Dto\StartSettings;
 use Domain\Terminals\Enums\StartItem;
 use Domain\Terminals\Enums\StartNotice;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Reads the start screen of a linked folder's project and the lists its items are chosen from: the drivers the providers
  * offer, the owner's accounts for the driver, and the driver's models and efforts. A choice that is no longer offered
  * is replaced by the first one that is.
  */
+#[Scoped]
 final readonly class StartMenuReader
 {
     public function __construct(
@@ -38,6 +41,7 @@ final readonly class StartMenuReader
         private StartMenuTabReader $tabs,
         private InstallationName $journalName,
         private AccountsApi $accounts,
+        private PresentProviders $present,
     ) {}
 
     /**
@@ -45,12 +49,14 @@ final readonly class StartMenuReader
      */
     public function optionsFor(ProjectContract $project, StartSelection $selection): StartOptions
     {
-        $provider = $this->providerOf($selection->driver);
+        $present = $this->present->forActor($project->actorId);
+        $providers = $present === [] ? $this->providers->all() : $present;
+        $provider = $this->providerOf($providers, $selection->driver);
         $offered = $this->accounts->findMany(AccountFilters::offeredTo($provider, $project->actorId));
         $held = $offered->values()->all();
         $local = $this->accounts->findFirst(AccountFilters::localOf($project->actorId, $provider));
 
-        return new StartOptions($this->providers->all(), $provider, $selection, $held, $local);
+        return new StartOptions($providers, $provider, $selection, $held, $local);
     }
 
     /**
@@ -126,32 +132,21 @@ final readonly class StartMenuReader
     }
 
     /**
-     * The provider of the driver's key, or the first provider when none was chosen or no provider has it.
+     * The provider of the driver's key among those offered, or the first of them when none of them has it.
      *
+     * @param  list<AccountProvider>  $offered
      * @param  Option<string>  $driver
      * @return AccountProvider
      */
-    public function providerOf(Option $driver = new None()): AccountProvider
+    private function providerOf(array $offered, Option $driver = new None()): AccountProvider
     {
-        $offered = $driver->filter($this->isOfferedDriver(...));
+        foreach ($driver as $key) {
+            $chosen = array_find($offered, static fn (AccountProvider $provider): bool => $provider->key() === $key);
 
-        return $offered->map($this->providers->of(...))->getOrCall($this->firstProvider(...));
-    }
+            return $chosen ?? $offered[0];
+        }
 
-    /**
-     * Whether a provider has the driver's key.
-     */
-    private function isOfferedDriver(string $key): bool
-    {
-        return in_array($key, $this->providers->keys(), true);
-    }
-
-    /**
-     * The first provider the journal offers.
-     */
-    private function firstProvider(): AccountProvider
-    {
-        return $this->providers->all()[0];
+        return $offered[0];
     }
 
     /**

@@ -9,12 +9,16 @@ use App\Drivers\Claude\TerminalDriver;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Docker\Contracts\DockerService;
+use App\Engine\Domains\ClassSelection;
+use App\Engine\Domains\Contracts\Journal;
+use App\Engine\Domains\JournalClass;
 use App\Engine\Health\Enums\HealthMeasure;
 use App\Engine\Records\RecordReference;
 use App\Engine\RequestLog\Commands\RecordServedRequest\RecordServedRequestCommand;
 use App\Engine\RequestLog\Data\RecordServedRequestData;
 use App\Engine\RequestLog\Models\RequestLogEntry;
 use App\Engine\Sessions\Models\DriverRun;
+use App\Http\Help\HelpFronts;
 use Domain\Automation\Commands\CreateAutomation\CreateAutomationCommand;
 use Domain\Automation\Commands\CreateAutomationDraft\CreateAutomationDraftCommand;
 use Domain\Automation\Data\ChosenActionData;
@@ -85,6 +89,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use Override;
 use Tests\Drivers\SeenDocker;
+use Tests\Fixtures\HelpFronts\PlayedHelpFront;
 use Tests\Support\RecordsHealth;
 use Tests\Support\SeedsSystemLog;
 
@@ -153,7 +158,24 @@ trait MakesPageRecords
         // Bound and not given as one object, as each visit forgets what the visit before it made.
         $this->app->bind(DockerService::class, SeenDocker::class);
 
+        if ($address === 'help/journal') {
+            $this->playHelpFront();
+        }
+
         $user = $this->actingOwner();
+    }
+
+    /**
+     * Has an extension fill the first page of the help, as the help of the journal has a page of its own only then.
+     */
+    private function playHelpFront(): void
+    {
+        $journal = $this->createStub(Journal::class);
+        $front = new JournalClass(PlayedHelpFront::class, JournalClass::ENGINE);
+
+        $journal->method('extensions')->willReturn(new ClassSelection([$front]));
+
+        $this->app->when(HelpFronts::class)->needs(Journal::class)->give(static fn (): Journal => $journal);
     }
 
     /**

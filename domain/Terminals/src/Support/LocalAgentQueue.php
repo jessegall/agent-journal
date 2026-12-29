@@ -23,12 +23,14 @@ use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use stdClass;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Keeps the child agents that wait until their parent's terminal starts them, each once for its run. The terminal gets
  * the start as it gets any command, so one that was opened before an update starts them as well; the command then takes
  * them with its own key.
  */
+#[Scoped]
 final readonly class LocalAgentQueue
 {
     /**

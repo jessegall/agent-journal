@@ -19,6 +19,8 @@ use App\Engine\States\Contracts\StateBuilder;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\StartWithHook;
 use Domain\Core\Agents\AgentActorType;
+use Domain\Tasks\Commands\NoteTaskWake\NoteTaskWakeCommand;
+use Domain\Tasks\Enums\TaskNews;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Events\TaskEnded;
 use Domain\Tasks\Events\TaskHandedOut;
@@ -73,6 +75,18 @@ final class TasksRootState extends ActorState
      */
     public Option $changedStatus;
 
+    /**
+     * How many tasks the last reminder of each status counted, by the status.
+     *
+     * @var array<string, int>
+     */
+    public array $remindedCounts = [];
+
+    /**
+     * Whether the agent was woken for started tasks and finished no turn since.
+     */
+    public bool $isWakePending = false;
+
     public function __construct(
         private readonly Settings $settings,
         private readonly StateBuilder $states,
@@ -99,14 +113,21 @@ final class TasksRootState extends ActorState
     }
 
     /**
-     * Starts the next-task state when the agent stops with work left.
+     * Starts the next-task state when the agent stops with work left, and notes that a turn it was woken for ran to its
+     * stop.
      *
      * @param  HookCall  $call
-     * @return Generator<mixed, StartWithHook>
+     * @return Generator<mixed, NoteTaskWakeCommand|StartWithHook>
      */
     #[Hook(HookType::StopRequested)]
     public function onStopRequested(HookCall $call): Generator
     {
+        if ($this->isWakePending) {
+            $this->isWakePending = false;
+
+            yield new NoteTaskWakeCommand($this->actorId);
+        }
+
         $left = Task::query()->heldBy($this->actorId)->withStatuses(TaskStatus::Started, TaskStatus::Open);
 
         if ($left->exists()) {
@@ -158,6 +179,8 @@ final class TasksRootState extends ActorState
     public function onTaskNewsReported(TaskNewsReported $event): Generator
     {
         if ($event->holderId === $this->actorId) {
+            $this->isWakePending = $this->isWakePending || $event->news->is(TaskNews::StillStarted);
+
             yield from $this->startUnlessFollowed(NextTaskState::class);
         }
     }
@@ -249,10 +272,33 @@ final class TasksRootState extends ActorState
             [$setting, $prompt] = $threshold;
             $count = Task::query()->heldBy($this->actorId)->withStatuses($status)->count();
 
-            if ($count >= $this->settings->numberOf($setting)) {
+            if ($this->isWorthReminding($status, $count, $this->settings->numberOf($setting))) {
                 yield new ContextLine(__($prompt, ['count' => $count]));
             }
         }
+    }
+
+    /**
+     * Whether so many tasks in the status are worth a line: from the threshold on, and then only once as many were added
+     * again.
+     */
+    private function isWorthReminding(TaskStatus $status, int $count, int $threshold): bool
+    {
+        $counted = Option::fromArraysValue($this->remindedCounts, $status->value)->getOrElse(0);
+
+        if ($count < $threshold) {
+            unset($this->remindedCounts[$status->value]);
+
+            return false;
+        }
+
+        if ($count < $counted + $threshold) {
+            return false;
+        }
+
+        $this->remindedCounts[$status->value] = $count;
+
+        return true;
     }
 
     /**

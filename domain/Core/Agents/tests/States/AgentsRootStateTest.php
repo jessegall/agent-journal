@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Tests\States;
 
+use Domain\Core\Agents\InboxSubject;
+use Domain\Core\Agents\Data\AssignmentReceiptData;
+use Domain\Core\Agents\Commands\AssignAgent\AssignAgentCommand;
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Drivers\Claude\TerminalDriver;
 use App\Drivers\Codex;
@@ -364,6 +367,26 @@ final class AgentsRootStateTest extends EngineTestCase
         $this->callHook($agent, 'UserPromptSubmit', ['journal_compact_window' => 0]);
 
         $this->assertSame([800_000, 0], $this->windowsOf($agent));
+    }
+
+    public function test_a_terminal_that_reports_the_size_of_its_parent_keeps_none_of_its_own(): void
+    {
+        $parent = $this->terminalAgent();
+        $child = $this->terminalAgent();
+        $inbox = $this->openInbox('Work', [$parent, $child]);
+        $digest = hash('sha256', $child->id);
+        $data = AssignmentReceiptData::new(InboxSubject::of('7'), $digest, $digest);
+        $command = new AssignAgentCommand($parent->id, $child->id, $inbox->id, 'Read the routes.', $data);
+
+        $this->asActor($parent, fn () => $this->dispatch($command));
+        $this->dispatch(new UpdateAgentCommand($parent->id, UpdateAgentData::new(compactWindow: 600_000)));
+        $this->callHook($child, 'UserPromptSubmit', ['journal_compact_window' => 600_000]);
+
+        $this->assertSame([0, 600_000], $this->windowsOf($child));
+
+        $this->callHook($child, 'UserPromptSubmit', ['journal_compact_window' => 500_000]);
+
+        $this->assertSame([500_000, 500_000], $this->windowsOf($child));
     }
 
     public function test_an_effort_the_provider_does_not_know_changes_nothing(): void

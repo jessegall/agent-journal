@@ -85,11 +85,11 @@ final readonly class PublicationReviewReader implements Contracts\PublicationRev
      */
     private function allChangesOf(array $behind): array
     {
-        $names = $this->names->namesOf(array_map(static fn (BehindAgent $agent): string => $agent->actorId, $behind));
+        $names = $this->names->namesOrGone(array_map(static fn (BehindAgent $agent): string => $agent->actorId, $behind));
         $changes = [];
 
         foreach ($behind as $agent) {
-            $changes[] = $this->changesOf($agent, $names[$agent->actorId] ?? $agent->actorId);
+            $changes[] = $this->changesOf($agent, $names[$agent->actorId]);
         }
 
         return $changes;

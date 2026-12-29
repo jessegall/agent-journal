@@ -89,3 +89,25 @@ Then `config('box_labels.printer')` gives the value, and whoever runs the journa
 
 Never put a key or a password in the code or in a setting. Put it in `.env`, or let the journal keep it: the domain
 Secrets does that for users and their agents.
+
+## A line where your domain is switched off
+
+Does something stop for good when a user switches your domain off? Say so before they do: write a class on
+`App\Engine\Domains\Contracts\SwitchOffNotice` and name it in `extensions:` of your domain.
+
+```php
+#[Override]
+public function lines(): array
+{
+    return [__('box_labels.switch_off.no_more_printing')];
+}
+```
+
+- **It is read when the page of your domain opens**, and shown in the question above the button that switches off. A
+  domain that goes off along with another says its lines there too.
+- **Give an empty list** when nothing stops. That is the usual case.
+- **Words only**, one line for each. What an update waits for is another contract, `RunningWorkSource`, and it keeps the
+  domain from being switched off while that work runs.
+
+[`NotesSwitchOffNotice`](../../tests/Fixtures/Packages/test-extension/src/Support/NotesSwitchOffNotice.php) of the small
+extension does it.

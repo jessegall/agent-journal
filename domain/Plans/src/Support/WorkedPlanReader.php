@@ -16,10 +16,12 @@ use Domain\Plans\Models\Plan;
 use Domain\Plans\States\PlansRootState;
 use Domain\Tasks\Contracts\TasksApi;
 use Domain\Tasks\TaskFilters;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Finds the one plan an agent works on now.
  */
+#[Scoped]
 final readonly class WorkedPlanReader
 {
     public function __construct(
@@ -48,8 +50,7 @@ final readonly class WorkedPlanReader
      */
     private function readPlanOf(Actor $actor): Option
     {
-        $worked = $this->focusedIdOf($actor)
-            ->flatMap(static fn (string $planId): Option => self::startedPlans()->whereKey($planId)->option());
+        $worked = $this->firstStartedOf($this->workedIdsOf($actor));
 
         if ($worked->isEmpty()) {
             $worked = $this->planWithTaskOf($actor);
@@ -63,30 +64,48 @@ final readonly class WorkedPlanReader
     }
 
     /**
-     * The plans that are worked on, the one changed last first.
+     * The first of the plans that is still worked on.
+     *
+     * @param  list<string>  $planIds
+     * @return Option<Plan>
+     */
+    private function firstStartedOf(array $planIds): Option
+    {
+        if ($planIds === []) {
+            return new None();
+        }
+
+        $started = self::startedPlans()->findMany($planIds)->keyBy('id');
+        $inOrder = array_filter(array_map($started->get(...), $planIds));
+
+        return Option::fromValue(array_first($inOrder));
+    }
+
+    /**
+     * The plans that are worked on, the newest first, so an edit of one changes nothing.
      *
      * @return ModelQuery<Plan>
      */
     private static function startedPlans(): ModelQuery
     {
-        return Plan::query()->withStatuses(PlanStatus::Started)->latest('updated_at');
+        return Plan::query()->withStatuses(PlanStatus::Started)->latest('number');
     }
 
     /**
-     * The plan the state of the agent keeps; none for one that has no state yet.
+     * The plans the state of the agent keeps, in its order; none for one that has no state yet.
      *
      * @param  Actor  $actor
-     * @return Option<string>
+     * @return list<string>
      */
-    private function focusedIdOf(Actor $actor): Option
+    private function workedIdsOf(Actor $actor): array
     {
         foreach ($this->frames->statesLike($actor, PlansRootState::class) as $state) {
             if ($state instanceof PlansRootState) {
-                return $state->focusedPlanId;
+                return $state->workedPlanIds;
             }
         }
 
-        return new None();
+        return [];
     }
 
     /**

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Support;
 
+use App\Engine\Git\RepositoryAddress;
 use App\Engine\Options\Option;
 use App\Enums\Icon;
-use Domain\Integrations\Dto\RepositoryAddress;
 use Domain\Projects\Contracts\RepositoryHostSource;
 use Domain\Projects\Dto\RepositoryHost;
 use Override;

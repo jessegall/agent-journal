@@ -82,6 +82,8 @@ is_journal_reachable() {
 # The script looks once a second; here ten times as often.
 sleep() { command sleep 0.1; }
 cp "$root/domain/Terminals/resources/terminal/give-way.sh" "$JOURNAL_BUNDLE/"
+# With STARTS_AT_ONCE set, a give-way that writes down each turn it runs.
+[ -z "${STARTS_AT_ONCE:-}" ] || printf 'echo "gave way" >> "$JOURNAL_DISPLAY_FOLDER/../turns"\nexec "$@"\n' > "$JOURNAL_BUNDLE/give-way.sh"
 . "$root/resources/terminal/lib/copies-folder.sh"
 . "$root/domain/Terminals/resources/terminal/lib/clean-copy.sh"
 . "$root/domain/Terminals/resources/terminal/lib/headless.sh"

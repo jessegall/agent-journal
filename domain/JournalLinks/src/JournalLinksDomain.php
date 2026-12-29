@@ -66,7 +66,7 @@ use Domain\JournalLinks\Tunnels\Ngrok;
 use Domain\JournalLinks\Tunnels\Tunler;
 use Domain\JournalLinks\Tunnels\TunnelKeeper;
 use Domain\Notifications\NotificationsDomain;
-use Domain\Terminals\TerminalsDomain;
+use Domain\Machines\MachinesDomain;
 use Override;
 
 /**
@@ -151,7 +151,7 @@ final readonly class JournalLinksDomain implements Domain
     {
         return new DependencyDeclaration(
             required: [InboxesDomain::class, AgentsDomain::class],
-            optional: [ChatDomain::class, NotificationsDomain::class, TerminalsDomain::class],
+            optional: [ChatDomain::class, NotificationsDomain::class, MachinesDomain::class],
         );
     }
 

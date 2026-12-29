@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\ProviderModels;
 
+use App\Engine\Drivers\Concerns\HasWorkLevel;
 use App\Engine\Drivers\Contracts\DriverModel;
 use Override;
 
@@ -12,6 +13,8 @@ use Override;
  */
 enum BoatModel: string implements DriverModel
 {
+    use HasWorkLevel;
+
     case Rowing = 'rowing';
     case Sailing = 'sailing';
 
@@ -31,5 +34,21 @@ enum BoatModel: string implements DriverModel
     public function label(): string
     {
         return "The {$this->value} boat";
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    private function providerKey(): string
+    {
+        return 'boat';
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    private function shippedLevel(): int
+    {
+        return 1;
     }
 }

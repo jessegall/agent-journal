@@ -102,6 +102,7 @@ final readonly class ResourcesDataResolver implements PageResolver
             'shortCommands' => $this->choiceOf(ProcessQueue::SHORT_LIMIT, 1, $mostCommands * $shortPerLong, 1),
             'shortPerLong' => $shortPerLong,
             'waitsForMemory' => $this->settings->isOn(ProcessQueue::WAITS_FOR_MEMORY),
+            'waitsForProcessor' => $this->settings->isOn(ProcessQueue::WAITS_FOR_PROCESSOR),
             'divisions' => $divisions,
             'counts' => $counts,
             'servicesInUse' => $this->inUse(isOfAgents: false),

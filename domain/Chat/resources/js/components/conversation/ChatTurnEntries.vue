@@ -21,7 +21,7 @@ import MessageExtensions from "./MessageExtensions.vue";
 // ----------[ Setup ]----------
 
 const props = defineProps<
-    Pick<ChatShowPage, "conversation" | "agentBar" | "agentMessageStates" | "childStates" | "connection"> &
+    Pick<ChatShowPage, "conversation" | "agentBar" | "childStates" | "connection"> &
         Partial<Pick<ChatShowPage, "messageExtensions">> & {
             turns: ChatTurnsState;
             writing: ChatWritingState;
@@ -72,14 +72,12 @@ const {
 
 function factsFor({ type }: ChatEntry) {
     switch (type) {
-        case "work-message":
+        case "talk":
             return {
                 childStates: props.childStates,
                 newestChildIds: newestChildIds.value,
                 arrivedIds: arrivedIds.value,
             };
-        case "agent-message":
-            return { agentMessageStates: props.agentMessageStates };
         case "card":
             return { cardPlaces: cardPlaces.value };
         case "message":

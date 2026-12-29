@@ -16,11 +16,13 @@ use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\Models\ProjectStorage;
 use Domain\Projects\Resources\ProjectStorageResource;
 use Illuminate\Container\Attributes\Config;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Where the agents' Docker finds a project's storage: a volume by its name, a folder as it is inside the shared projects
  * folder, or else where the server gave it.
  */
+#[Scoped]
 final readonly class FolderSourceResolver
 {
     public function __construct(

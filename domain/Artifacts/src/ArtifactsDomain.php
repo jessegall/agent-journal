@@ -1,0 +1,114 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Artifacts;
+
+use App\Engine\Domains\Attributes\Registers;
+use App\Engine\Domains\Contracts\Domain;
+use App\Engine\Domains\DependencyDeclaration;
+use App\Engine\Domains\Navigation;
+use App\Engine\Settings\SettingDeclaration;
+use Domain\Artifacts\Commands\CreateArtifact\CreateArtifactCommand;
+use Domain\Artifacts\Commands\DeleteArtifact\DeleteArtifactCommand;
+use Domain\Artifacts\Commands\PublishArtifact\PublishArtifactCommand;
+use Domain\Artifacts\Commands\RemoveArtifactFiles\RemoveArtifactFilesCommand;
+use Domain\Artifacts\Commands\RenameArtifact\RenameArtifactCommand;
+use Domain\Artifacts\Commands\ReserveArtifactFile\ReserveArtifactFileCommand;
+use Domain\Artifacts\Commands\RestoreArtifactVersion\RestoreArtifactVersionCommand;
+use Domain\Artifacts\Jobs\SweepArtifactFiles;
+use Domain\Artifacts\Models\Artifact;
+use Domain\Artifacts\Models\ArtifactFile;
+use Domain\Artifacts\Models\ArtifactVersion;
+use Domain\Chat\ChatDomain;
+use Domain\Comments\CommentsDomain;
+use Domain\Core\Agents\AgentsDomain;
+use Domain\Core\Inboxes\InboxesDomain;
+use Domain\Projects\ProjectsDomain;
+use Domain\Tags\TagsDomain;
+use Override;
+
+/**
+ * The Artifacts domain: designs and reports an agent makes, private until shared.
+ */
+#[Registers(
+    models: ['artifact' => Artifact::class],
+    commands: [
+        CreateArtifactCommand::class,
+        RenameArtifactCommand::class,
+        DeleteArtifactCommand::class,
+        ReserveArtifactFileCommand::class,
+        PublishArtifactCommand::class,
+        RestoreArtifactVersionCommand::class,
+        RemoveArtifactFilesCommand::class,
+    ],
+    extensions: [ArtifactVersion::class, SweepArtifactFiles::class],
+)]
+final readonly class ArtifactsDomain implements Domain
+{
+    #[Override]
+    public function title(): string
+    {
+        return __('artifacts.domain.title');
+    }
+
+    #[Override]
+    public function description(): string
+    {
+        return __('artifacts.domain.description');
+    }
+
+    #[Override]
+    public function dependencies(): DependencyDeclaration
+    {
+        return new DependencyDeclaration(
+            required: [AgentsDomain::class, InboxesDomain::class],
+            optional: [ChatDomain::class, CommentsDomain::class, ProjectsDomain::class, TagsDomain::class],
+        );
+    }
+
+    #[Override]
+    public function listeners(): array
+    {
+        return [];
+    }
+
+    #[Override]
+    public function migrations(): string
+    {
+        return dirname(__DIR__).'/database/migrations';
+    }
+
+    #[Override]
+    public function routes(): array
+    {
+        return [];
+    }
+
+    #[Override]
+    public function settings(): array
+    {
+        return [
+            SettingDeclaration::number(
+                ArtifactFile::ROOM_SETTING,
+                __('artifacts.settings.label.room'),
+                __('artifacts.settings.description.room'),
+                5_120,
+                __('artifacts.settings.unit.megabytes'),
+            ),
+            SettingDeclaration::number(
+                ArtifactVersion::KEPT,
+                __('artifacts.settings.label.versions'),
+                __('artifacts.settings.description.versions'),
+                2_000,
+                __('artifacts.settings.unit.versions'),
+            ),
+        ];
+    }
+
+    #[Override]
+    public function navigation(): Navigation
+    {
+        return Navigation::none();
+    }
+}

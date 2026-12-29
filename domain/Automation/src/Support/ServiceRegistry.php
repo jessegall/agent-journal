@@ -11,10 +11,12 @@ use Domain\Automation\Contracts\ServiceSource;
 use Domain\Automation\Dto\ServiceStanding;
 use Domain\Automation\Enums\ServiceState;
 use Illuminate\Support\Str;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The integrations the automations of a record can use, as the domains that connect them say.
  */
+#[Scoped]
 final readonly class ServiceRegistry
 {
     /**

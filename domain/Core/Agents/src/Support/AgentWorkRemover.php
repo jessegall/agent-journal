@@ -41,29 +41,38 @@ final readonly class AgentWorkRemover
     ) {}
 
     /**
-     * Counts what the agents made, or deletes it once that is confirmed; refused for an agent that is not below the actor.
+     * How many records of each kind the agents made; refused for an agent that is not below the actor.
+     *
+     * @param  DeleteAgentWorkData  $data
+     * @return array<string, int>
+     */
+    public function countsOf(DeleteAgentWorkData $data): array
+    {
+        $counts = [];
+
+        foreach ($this->idsByModel($data) as $model => $ids) {
+            $counts[self::typeOf($model)] = count($ids);
+        }
+
+        return $counts;
+    }
+
+    /**
+     * Deletes what the agents made; refused for an agent that is not below the actor.
      */
     public function handle(DeleteAgentWorkData $data): AgentWorkOutcome
     {
-        $actorIds = array_map($this->actorIdOf(...), $data->agents);
+        $commands = $this->commandsByModel();
         $records = [];
         $kept = [];
 
-        foreach ($this->commandsByModel() as $model => $command) {
-            $ids = $model::query()->whereIn('actor_id', $actorIds)->limit(self::RECORDS_LIMIT)->textsOf('id');
-
-            if ($ids === []) {
-                continue;
-            }
-
+        foreach ($this->idsByModel($data) as $model => $ids) {
             $records[self::typeOf($model)] = count($ids);
 
-            if ($data->isConfirmed) {
-                $kept = [...$kept, ...$this->deleteAll($model, $ids, $command)];
-            }
+            $kept = [...$kept, ...$this->deleteAll($model, $ids, $commands[$model])];
         }
 
-        return new AgentWorkOutcome($data->isConfirmed, $records, $kept);
+        return new AgentWorkOutcome($records, $kept);
     }
 
     /**
@@ -94,6 +103,28 @@ final readonly class AgentWorkRemover
         }
 
         return $kept;
+    }
+
+    /**
+     * The ids of what the agents made, by the kind of record; a kind they made none of is left out.
+     *
+     * @param  DeleteAgentWorkData  $data
+     * @return array<class-string<RootModel>, list<string>>
+     */
+    private function idsByModel(DeleteAgentWorkData $data): array
+    {
+        $actorIds = array_map($this->actorIdOf(...), $data->agents);
+        $found = [];
+
+        foreach (array_keys($this->commandsByModel()) as $model) {
+            $ids = $model::query()->whereIn('actor_id', $actorIds)->limit(self::RECORDS_LIMIT)->textsOf('id');
+
+            if ($ids !== []) {
+                $found[$model] = $ids;
+            }
+        }
+
+        return $found;
     }
 
     /**

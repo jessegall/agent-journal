@@ -8,16 +8,19 @@ use App\Engine\Options\Option;
 use App\Engine\Secrets\Contracts\SecretStorage;
 use App\Engine\Secrets\Exceptions\SecretServiceUnreachable;
 use App\Engine\Secrets\Exceptions\SecretUnreadable;
+use Closure;
 use Domain\Integrations\Data\DescribedServiceData;
 use Domain\Integrations\Data\SavedSignInData;
 use Domain\Integrations\Dto\KeyPermit;
 use Domain\Integrations\Dto\SealedIntegration;
 use Domain\Integrations\Exceptions\ActionRefused;
 use SensitiveParameter;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Seals what an imported service is signed in to with, and opens it for one request.
  */
+#[Scoped]
 final readonly class SignInSeal
 {
     public function __construct(private SecretStorage $secrets, private LinkedKeyReader $keys) {}
@@ -32,13 +35,18 @@ final readonly class SignInSeal
 
     /**
      * The reviewed service with its new sign-in sealed, when it brings one.
+     *
+     * @param  DescribedServiceData  $service
+     * @param  string  $owner
+     * @param  Closure(string, string): string  $seal
+     * @return SealedIntegration
      */
-    public function sealIntegration(DescribedServiceData $service, string $owner): SealedIntegration
+    public function sealIntegration(DescribedServiceData $service, string $owner, Closure $seal): SealedIntegration
     {
-        $reference = $service->signIn->map($this->seal(?, $owner));
+        $signInReference = $service->signIn->map(static fn (SavedSignInData $new): string => $seal($new->toJson(), $owner));
         $keyToken = $service->signIn->flatMap(static fn (SavedSignInData $signIn): Option => $signIn->keyToken());
 
-        return new SealedIntegration($service, $reference, $keyToken);
+        return new SealedIntegration($service, $signInReference, $keyToken);
     }
 
     /**

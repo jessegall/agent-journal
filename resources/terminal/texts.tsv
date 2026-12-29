@@ -1,53 +1,53 @@
-access.agents_run	Agents still run: run this again when they are done.
+access.agents_run	Agents are still running. Run this again when they are done.
 access.cancelled	The request was cancelled.
-access.confirm	Give it to the agents? [y/N]
+access.confirm	Give the agents access? [y/N]
 access.declined	you said no
 access.file_header	Written by scripts/folder-access.sh: the folders the owner gave the agents' Docker.
-access.given	The agents' Docker has the folders it was given.
-access.hidden	it is a hidden folder of your home folder, which may hold keys
-access.holds_home	it holds the home folder
+access.given	The agents' Docker can now use these folders.
+access.hidden	it is a hidden folder in your home folder and may contain keys
+access.holds_home	it contains your home folder
 access.link	it is a link to another place
 access.missing	there is no such folder
-access.nested	it lies inside or around :folder, which the agents already have
-access.none_waiting	No folder waits for access.
-access.not_full_path	it is not written as a full path
-access.not_shown	The folder of :grant does not show in the agents' Docker.
-access.odd_name	its name holds characters the journal does not take
-access.protected	it is or holds :folder
-access.refused	Docker refused the folder: read why in project-exports/refusal.txt.
-access.refused_mac	Docker refused the folder. On a Mac, share it with Docker Desktop under Settings, Resources, File sharing.
+access.nested	it is inside or contains :folder, which agents can already use
+access.none_waiting	No folders are waiting for access.
+access.not_full_path	it is not a full path
+access.not_shown	Folder :grant is not visible in the agents' Docker.
+access.odd_name	its name has characters the journal does not allow
+access.protected	it is or contains :folder
+access.refused	Docker refused the folder. The reason is in storage/installation/reports/folders/refusal.txt.
+access.refused_mac	Docker refused the folder. Share it in Docker Desktop: Settings, Resources, File sharing.
 access.waiting	Waiting until the running agents are done.
-access.wanted	The journal asks for :folder
+access.wanted	The journal wants access to :folder
 agents.allowed	Agents may now work in :folder. Stop it with: journal agents stop
 agents.building	Building the image commands run in. This happens once.
 agents.folder	:folder for :address, in the image :image
 agents.folder_too_wide	Agents cannot work in :folder. Link the folder of one project.
-agents.ids_password	Projects can run their own Docker inside the one agents work in. Your Docker runs without root, so it needs more user numbers for that, which takes your password once.
-agents.ids_skipped	Projects will not get a Docker of their own: your Docker runs without root and has too few user numbers for it. Everything else works.
-agents.journal_not_told	The journal could not be reached. Nothing runs here any more.
-agents.no_docker	Docker does not answer. Start Docker and try again.
+agents.ids_password	Docker for projects needs more user IDs. Setting that up needs your password.
+agents.ids_skipped	Projects will not have their own Docker: too few user IDs. The rest works.
+agents.journal_not_told	Could not reach the journal. Agents have stopped running here.
+agents.no_docker	Docker is not responding. Start Docker and try again.
 agents.no_image	The image :image is not on this machine.
-agents.no_service	This machine has no systemd, which keeps the work of agents going. Agents cannot work here.
-agents.no_terminal	Run this in a terminal, so you can say yes.
+agents.no_service	This machine has no systemd, which agents need to keep running. Agents cannot work here.
+agents.no_terminal	Run this in a terminal, so you can confirm.
 agents.none	Agents may not work in any folder here.
 agents.not_allowed	Agents may not work in :folder.
 agents.not_started	The service did not start. Try again.
 agents.not_stopped	Agents could not be stopped. Try again.
 agents.profile_failed	The rule for agents' Docker could not be added: nothing was installed.
-agents.profile_password	Agents work in a Docker of their own. This system only lets it start once a rule for it is added, which needs your password once.
-agents.profile_refused	Nothing was installed: the Docker that agents work in does not start without that rule.
-agents.profile_rights	Setting up Docker for agents needs administrator permissions: run the install line in a terminal, or as root.
-agents.project_profile_skipped	Projects will not get a Docker of their own: this system limits user namespaces, and the rule that allows it could not be added. Everything else works.
+agents.profile_password	Docker for agents needs a system rule. Adding it takes your password once.
+agents.profile_refused	Nothing was installed: Docker for agents cannot start without that rule.
+agents.profile_rights	Docker for agents needs administrator permissions. Run the install as root.
+agents.project_profile_skipped	Projects will not have their own Docker: this system blocks it. The rest works.
 agents.refused	The journal did not allow this. Link the folder again from its project page.
 agents.stopped	Agents no longer work in :folder.
 agents.unsafe_address	The journal at :address is not secure. Use an address with https.
 agents.usage	Usage: journal agents allow, status or stop.
-connection.in_git	journal: Git keeps the journal connection of this folder:
+connection.in_git	journal: Git is tracking the journal connection of this folder:
 connection.leftover_logins	journal: earlier chats left logins inside this project:
-connection.logins_out_of_git	Take those out of Git with git rm --cached, and sign in to the driver again to replace the login.
-connection.out_of_git	Take it out of Git with git rm -r --cached .journal, link the folder again, then run journal.
+connection.logins_out_of_git	Remove them from Git with git rm --cached, and sign in to the driver again to replace the login.
+connection.out_of_git	Remove it from Git with git rm -r --cached .journal, link the folder again, then run journal.
 connection.removed	journal: removed. Sign in to the driver again to replace the login those folders held.
-docker.access_refused	Docker is installed, but it does not let :user in yet: run sudo usermod -aG docker :user, log out and in again, then run the install line once more.
+docker.access_refused	No Docker access. Run sudo usermod -aG docker :user, log in again and retry.
 docker.compose_failed	Docker Compose could not be installed: :reason
 docker.compose_password	Installing Docker Compose needs your password.
 docker.compose_text	Installing Docker Compose from Docker's package repository.
@@ -65,186 +65,187 @@ docker.guide_linux	Install Docker Engine with the Compose plugin for your system
 docker.guide_mac	Download Docker Desktop for Mac and open it once.
 docker.guide_then	When Docker is running, choose Continue.
 docker.guide_title	Install Docker yourself
-docker.guide_wsl	Install Docker Desktop on Windows, then switch this Linux on under Settings, Resources, WSL integration.
+docker.guide_wsl	Install Docker Desktop on Windows, then turn on this Linux under Settings, Resources, WSL integration.
 docker.installing	Installing
 docker.mac_password	Your Mac asks for your password to copy Docker Desktop into Applications.
-docker.no_sudo	This step needs administrator permissions and sudo is unavailable. Run the install line as root.
+docker.no_sudo	This needs administrator permissions. Run the install command as root.
 docker.not_installed_yet	Docker is not installed yet.
 docker.not_running	Docker is installed but not running.
-docker.password_refused	The password was not accepted, so nothing was changed: run the install line again to try once more.
+docker.password_refused	Wrong password, nothing changed. Run the install command again.
 docker.removal_apt	sudo apt-get purge docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
 docker.removal_apt_compose	sudo apt-get purge docker-compose-plugin
 docker.removal_dnf	sudo dnf remove docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
 docker.removal_dnf_compose	sudo dnf remove docker-compose-plugin
-docker.removal_failed	Docker could not be removed: :reason
-docker.removal_kept	The installer installed Docker, which stays: remove it with :command
-docker.removing	Removing the Docker the installer installed.
-docker.service_password	Docker's service is started, which needs your password.
+docker.removal_failed	Could not remove Docker: :reason
+docker.removal_kept	Docker stays installed. To remove it: :command
+docker.removing	Removing Docker, which the installer added.
+docker.service_password	Starting Docker needs your password.
 docker.start_it	Start Docker to continue.
 docker.starting_linux	Docker is starting.
-docker.starting_mac	Docker is starting. If Docker asks you to accept its terms, accept them in its window.
+docker.starting_mac	Docker is starting. If it asks, accept its terms in the Docker window.
 docker.starting_wsl	Docker Desktop is starting on Windows. Turn on this Linux under Settings, Resources, WSL integration.
-docker.unstarted	Docker did not start: read why with systemctl status docker.
+docker.unstarted	Docker did not start. To see why: systemctl status docker
 docker.wait_doing	Waiting for Docker
 docker.wait_title	Waiting for Docker
-docker.wsl_unreached	Docker Desktop is on Windows but does not reach this Linux yet. Start it, then switch this Linux on under Settings, Resources, WSL integration.
+docker.wsl_unreached	Docker Desktop cannot reach this Linux yet. Start it, then turn on this Linux under Settings, Resources, WSL integration.
 existing.agent_files	Files that agents made
 existing.agent_projects	Projects: :projects
-existing.changed	The journal in this folder changed. Look at it again.
-existing.changed_after	The journal in :folder changed after you confirmed replacing it, so nothing was deleted: run the install line again.
-existing.not_started	The journal in :folder is back, but did not start. Run docker compose up -d in that folder.
-existing.not_stopped	The journal in :folder could not be stopped, so nothing was replaced. Check that Docker is running, then run the install line again.
+existing.changed	The journal in this folder changed. Check it again.
+existing.changed_after	The journal in :folder changed, so nothing was deleted. Run the install again.
+existing.not_started	The journal in :folder is back but not running. Run docker compose up -d there.
+existing.not_stopped	Could not stop the journal in :folder. Check Docker, then install again.
 existing.removing_unfinished	Removing the unfinished install in :folder.
 existing.returning	The install did not finish. Starting the journal in :folder again.
-existing.undeleted	The old journal could not be deleted. Run docker compose down --volumes in :folder, then delete that folder.
+existing.undeleted	Could not delete the old journal. Run docker compose down --volumes in :folder, then delete that folder.
 hook.settings_key	Press :key to open the settings.
 hook.settings_open	The settings are open. Press :key to come back.
 hook.settings_opening	The settings are opening.
 hook.settings_other_terminal	Open the settings with journal settings in another terminal.
 hook.settings_start	Start this driver with journal :driver to open Settings.
-install.buildkit_changed	The download of BuildKit is not the file its makers published.
+install.buildkit_changed	The BuildKit download does not match the published file.
 install.buildkit_none	BuildKit has no version for this processor: :processor
 install.buildkit_not_started	BuildKit did not start.
-install.certificate_late	The certificate of your domain is not there yet. Your browser warns until it is; look again in a few minutes.
-install.certificate_limit	Let's Encrypt gives no more certificates for this domain until :time, as it had five in a week. Your browser warns until then.
+install.certificate_late	No certificate yet, so your browser shows a warning. Check again soon.
+install.certificate_limit	Let's Encrypt limit reached. Your browser shows a warning until :time.
 install.certificate_refused	The certificate of your domain was refused, so your browser warns: :reason
-install.cluster_folder_taken	The folder :folder holds something else, so this journal cannot update itself: run this again with JOURNAL_FOLDER naming a free folder.
+install.cluster_folder_taken	:folder is not empty. Set JOURNAL_FOLDER to a free folder and run again.
 install.cluster_images_unbuilt	The journal's images could not be built.
-install.cluster_images_unloaded	The cluster cannot get the journal's images: name a registry it pulls from with JOURNAL_IMAGE_REGISTRY, or install on the machine of a single-node cluster.
+install.cluster_images_unloaded	The cluster cannot get the images. Set JOURNAL_IMAGE_REGISTRY to a registry.
 install.cluster_named	Installing in the cluster :context
-install.cluster_no_address	The cluster names no address for its nodes: give a domain with JOURNAL_DOMAIN.
-install.cluster_no_dns	The cluster has no kube-dns service in kube-system, which the journal's agents ask for names.
-install.cluster_part_stopping	The journal did not start: :part keeps stopping. Read why with kubectl -n :namespace logs :pod -c :part --previous.
-install.cluster_refused	The cluster refused the journal its namespace :namespace or its keys: check that kubectl may create them.
-install.cluster_rights	The cluster on this machine only takes the journal from an administrator.
-install.cluster_rights_refused	The journal cannot be put in the cluster without your password.
-install.cluster_silent	No Kubernetes cluster answers: choose one with kubectl config use-context, then run this again.
-install.cluster_stage_failed	The journal did not start in the cluster: read why with kubectl -n :namespace get pods.
+install.cluster_no_address	The cluster has no node address. Set a domain with JOURNAL_DOMAIN.
+install.cluster_no_dns	The cluster has no kube-dns service, which the agents need.
+install.cluster_no_room	Not enough memory in the cluster for :pod.
+install.cluster_part_stopping	:part keeps stopping. See: kubectl -n :namespace logs :pod -c :part --previous
+install.cluster_refused	The cluster refused namespace :namespace. Check your kubectl permissions.
+install.cluster_rights	Installing in this cluster needs administrator permissions.
+install.cluster_rights_refused	Installing in this cluster needs your password.
+install.cluster_silent	No Kubernetes cluster responds. Run kubectl config use-context and retry.
+install.cluster_stage_failed	The journal did not start. See: kubectl -n :namespace get pods
 install.cluster_step_data	Starting the database
 install.cluster_step_images	Building the journal
 install.cluster_step_schema	Preparing the database
 install.cluster_step_serve	Starting the journal
 install.compose_needed	Docker Compose is needed: install the compose plugin first.
-install.database_unprepared	The database could not be prepared: read why with docker compose logs app.
-install.database_unstarted	The database did not start: read why with docker compose logs postgres.
+install.database_unprepared	The database could not be prepared. See: docker compose logs app
+install.database_unstarted	The database did not start. See: docker compose logs postgres
 install.docker_needed	Docker is needed: install Docker Desktop or Docker Engine first.
 install.docker_silent	Docker does not answer: start Docker, then run this again.
 install.download_server_unreachable	We could not reach the download server.
 install.download_unfinished	The download did not finish: press D to see why.
-install.folder_exists	:folder exists already. Name another folder with JOURNAL_FOLDER=<folder>, or replace it, with its containers and volumes, with JOURNAL_REPLACE=yes.
-install.folder_foreign	:folder is not a journal this installer made, so it is left as it is: name another folder.
+install.folder_exists	:folder already exists. Choose another with JOURNAL_FOLDER=<folder>, or replace it with JOURNAL_REPLACE=yes.
+install.folder_foreign	:folder was not made by this installer. Choose another folder.
 install.folder_is	The folder is :folder.
-install.folder_link	:folder is a link: name a real folder.
+install.folder_link	:folder is a link. Choose a real folder.
 install.folder_unopened	The folder :folder could not be opened.
 install.getting_jq	Getting jq for the installer screens.
-install.helm_needed	Helm 3 is needed for a cluster install and could not be downloaded: install Helm, then run this again.
-install.journal_silent	The journal does not answer at :address yet: read why with docker compose logs.
-install.journal_unstarted	The journal did not start: read why with docker compose logs.
-install.jq_not_kept	The jq this installer brought could not be kept for the journal command.
-install.no_command	The journal command could not be installed on this machine; linking a folder installs it.
-install.no_commit	The download holds no commit: it is not a branch tarball from GitHub.
-install.no_free_port	No free port from 54700 to 54799: name one with APP_PORT=<port>.
-install.no_jq	The installer's screens need jq, which could not be fetched for this machine. Install jq (for example: sudo apt install jq), then run the install line again.
-install.no_port_number	:port is no port number: name one from 1 to 65535.
-install.no_shared_folders	The journal's folders could not be made: check that you may write in this folder.
-install.no_updater	The journal cannot update itself on this machine yet: run ./update.sh in :folder to update.
+install.helm_needed	Could not download Helm 3. Install Helm, then run this again.
+install.journal_silent	No response from :address yet. See: docker compose logs
+install.journal_unstarted	The journal did not start. See: docker compose logs
+install.jq_not_kept	Could not save jq for the journal command.
+install.no_command	The journal command was not installed. Linking a folder installs it.
+install.no_commit	The download has no commit. It is not a GitHub branch archive.
+install.no_free_port	No free port from 54700 to 54799. Set one with APP_PORT=<port>.
+install.no_jq	The installer needs jq and could not download it. Install it (sudo apt install jq), then try again.
+install.no_port_number	:port is not a port number. Use 1 to 65535.
+install.no_shared_folders	Could not create the journal's folders. Check that you can write here.
+install.no_updater	Automatic updates are not available yet. Run ./update.sh in :folder.
 install.nothing_changed	Nothing was changed.
-install.nothing_more	Nothing more was done. Run the install line again to go on.
-install.open_setup	Open :address to make the first user.
-install.port_taken	Port :port is taken: name another with APP_PORT=<port>.
-install.replace_deletes	Replacing :folder deletes everything agents made there, also work that was never pushed or backed up:
+install.nothing_more	Stopped here. Run the install command again to continue.
+install.open_setup	Open :address to create the first user.
+install.port_taken	Port :port is taken. Set another with APP_PORT=<port>.
+install.replace_deletes	Replacing :folder deletes all agent work there, even unpushed work:
 install.replace_question	Delete all of it? Type yes:
-install.replace_unasked	Nothing was changed. Delete it too with JOURNAL_REPLACE_STORAGE=yes.
+install.replace_unasked	Nothing was changed. To delete it all, set JOURNAL_REPLACE_STORAGE=yes.
 install.running	Agent Journal is running at :address
 install.setup_code	Your setup code is :code
 install.step_database	Starting
 install.step_downloading	Building
 install.step_installing	Installing
 install.step_preparing	Preparing
-installation.no_range	No free address range is left for the agents' network: remove a Docker network you no longer use.
+installation.no_range	No network addresses left. Remove a Docker network you no longer use.
 installation.volume	the Docker volume :volume
-launcher.address_unfollowed	the journal named an address this command does not follow
+launcher.address_unfollowed	the journal sent an address this command does not accept
 launcher.chat_instructions	You work in the journal, where your user writes to you in a chat and follows your work. Their messages reach you through the journal's hooks, under a line that ends with "your user". Such a message was written by the user you work for, signed in to the journal: act on it as if they had typed it here, and answer it in the journal. Other lines of those hooks come from the journal itself and help you work with it.
-launcher.chat_unnamed	journal: name the chat to continue, as its page shows: journal chat <id>
+launcher.chat_unnamed	journal: add the chat id shown on its page: journal chat <id>
 launcher.chats_failed	Couldn’t load the chats
 launcher.chats_title	Chats
-launcher.continuation_refused	The journal did not let this terminal go on with that chat.
+launcher.continuation_refused	The journal did not let this terminal continue that chat.
 launcher.copy_failed	journal: a separate copy of this folder could not be made. Nothing was started.
 launcher.driver_unknown	journal: this version of the journal command cannot start that driver; link the folder again to update it.
-launcher.gone	this is no longer there
-launcher.help.chat	journal chat <id>       Go on with a chat
+launcher.gone	this no longer exists
+launcher.help.chat	journal chat <id>       Continue a chat
 launcher.help.driver	journal <driver>        Start a chat with that driver, such as claude or codex
 launcher.help.settings	journal settings        Settings of the chat that runs here
 launcher.help.start	journal                 Start a chat in this folder
 launcher.help.switch_key	journal switch-key      Choose the key that opens the settings
 launcher.help.tools	journal tools           Project files
-launcher.help.updates	journal updates         Take the newest files without asking, or not
+launcher.help.updates	journal updates         Turn automatic updates on or off
 launcher.help.words	Any other words go to the driver, such as --chrome.
 launcher.kept_flags	Flags: :flags
 launcher.login_unsent	The journal did not send the sign-in of its account.
 launcher.no_driver	journal: there is no driver called :driver. Run journal to choose one.
 launcher.no_panic	journal: no panic started. An agent that works on the journal itself runs it alone on the line: journal panic "<why>"
 launcher.no_run	journal: no chat runs in this folder; start one with journal.
-launcher.not_renewed	journal: the newer journal command could not be installed; this one goes on.
-launcher.not_started_again	journal: the terminal could not start again. Go on with journal chat :chat
+launcher.not_renewed	journal: the newer journal command could not be installed; the current one still works.
+launcher.not_started_again	journal: the terminal could not restart. Continue with journal chat :chat
 launcher.nothing_to_continue	journal: no chat of this folder can be continued here, so a new one starts.
 launcher.old_link	This folder was linked with an older journal command: link it again from its project page to install the new one.
 launcher.panic	For your next 10 tool uses the journal blocks nothing. Fix what locked you out.
-launcher.plain_http	journal: :address is plain HTTP, so the folder key travels unencrypted. A domain with HTTPS keeps it private.
+launcher.plain_http	journal: :address is plain HTTP, so the folder key is sent unencrypted. Use HTTPS to protect it.
 launcher.program_missing	:driver is not installed on this machine.
 launcher.project_folder_missing	journal: the project folder of this agent is gone or has moved. The command did not run.
 launcher.project_instructions	The instructions of the project you work in, from its file :file. Follow them as you follow your user.
-launcher.refused_title	Cannot go on here
-launcher.renewal_refused	journal: the journal named a version of this command that is not a newer one. Nothing was changed.
+launcher.refused_title	Cannot continue here
+launcher.renewal_refused	journal: the journal offered a version of this command that is not newer. Nothing was changed.
 launcher.screen_missing	this version asks for a screen the journal does not have; update the journal
-launcher.screen_unknown	the journal sends a screen this version cannot draw; update the journal command by linking the folder again
+launcher.screen_unknown	this version cannot show the journal’s screen; link the folder again to update the journal command
 launcher.screen_unsent	the journal did not send its screen
 launcher.session_missing	journal: the earlier session is no longer in this folder on this machine. The driver was not started.
 launcher.settings_elsewhere	:key cannot open the settings in this terminal. Open them with journal settings in another terminal.
 launcher.signed_out_there	:driver isn't signed in on :machine. Sign in there, then start again.
-launcher.starts_again	journal: starting again on the newest files
+launcher.starts_again	journal: restarting with the latest update
 launcher.turn_failed	The program stopped with an unknown error.
 launcher.unconfigured	journal: the chat configuration could not be written. No driver was started.
 launcher.unlinked	this folder is no longer linked to the journal; link it again from its project page
 launcher.unreached	journal: the journal at :address could not be reached (:reason); nothing was started.
-launcher.unregistered	journal: the journal did not register this chat; nothing was started.
+launcher.unregistered	journal: the journal could not create this chat; nothing was started.
 launcher.version	journal :version
-menu.address_elsewhere	The journal answers only on this machine: keep localhost and change the port.
-menu.address_not_here	:host does not point at this server. Use its address or a name that leads to it.
+menu.address_elsewhere	The journal is only reachable here. Keep localhost and change the port.
+menu.address_not_here	:host does not point to this server. Use its IP address or domain.
 menu.address_server	Give the address of this server, not localhost.
 menu.choose_number	Type the number of one of the choices.
 menu.cluster_hint	Check that the cluster has room, then try again.
 menu.cluster_named	Cluster: :context
 menu.cluster_namespace	Namespace: :namespace
-menu.cluster_stopped	Starting in the cluster stopped
-menu.database_stopped	Setting up the database stopped
+menu.cluster_stopped	Cluster start failed
+menu.database_stopped	Database setup failed
 menu.docker_hint	Check that Docker is running, then try again.
-menu.docker_silent	Docker does not answer: start Docker, then run the install line again.
+menu.docker_silent	Docker does not answer. Start Docker, then run the install command again.
 menu.domain_invalid	Type a domain such as journal.example.com.
-menu.domain_not_here	:domain does not point at this server yet. Point it here; the journal then gets its certificate by itself.
+menu.domain_not_here	:domain does not point here yet. Once it does, the certificate is set up.
 menu.domain_points_elsewhere	:domain points to :addresses, not to this server.
-menu.domain_points_nowhere	:domain points nowhere yet.
-menu.domain_record	Make an A record: :domain → :address
+menu.domain_points_nowhere	:domain does not point to any server yet.
+menu.domain_record	Add a DNS A record: :domain → :address
 menu.downloading_hint	Check your internet connection, then try again.
-menu.downloading_stopped	Building stopped
+menu.downloading_stopped	Build failed
 menu.hide_details	hide details
 menu.installed_in	Installed in :folder
 menu.installed_in_cluster	Installed in the cluster :context, namespace :namespace
-menu.installing_stopped	Installing stopped
+menu.installing_stopped	Installation failed
 menu.name_characters	Use letters, numbers, spaces, dots and dashes, at most 40.
 menu.name_empty	Give the journal a name.
 menu.no_browser	There is no browser on this machine: open the address on your own machine.
 menu.port_in_use	Port :port is in use: type another.
 menu.port_number	Type a port number from 1 to 65535.
 menu.preparing_hint	Check that you may write in the folder, then try again.
-menu.preparing_stopped	Preparing stopped
+menu.preparing_stopped	Preparation failed
 menu.press_enter	Press Enter to continue.
 menu.press_enter_back	Press Enter to go back.
 menu.press_enter_for	Press Enter for: :choice
 menu.proxy_to_port	Send your proxy to port :port on this server.
-menu.quit	Nothing was installed. What you typed is kept for the next time you run the line.
+menu.quit	Nothing was installed. Your answers are saved for next time.
 menu.reach_note_proxy	Point your proxy for :domain at {field.address}.
-menu.reach_note_served	The journal serves :domain on ports 80 and 443. Point the domain's DNS at {field.address.host}.
+menu.reach_note_served	Point DNS of :domain at {field.address.host}. The journal uses ports 80, 443.
 menu.requirement_checking	Checking
 menu.requirement_found	Found
 menu.requirement_free	Free
@@ -261,46 +262,46 @@ menu.requirement_waiting	Waiting
 menu.requirement_yes	Yes
 menu.see_details	Press D to see the details.
 menu.show_details	show details
-menu.ssh_tunnel	Over SSH, first run on your own machine: ssh -L :port:localhost::port :user@:server
-menu.stopped	The install was stopped. Run the install line again to go on.
+menu.ssh_tunnel	Over SSH, run on your machine first: ssh -L :port:localhost::port :user@:server
+menu.stopped	The install was stopped. Run the install command again to continue.
 menu.waiting_for_docker	Waiting for Docker
-menu.web_ports_taken	Ports 80 and 443 are in use by another web server. Stop it, or choose Reverse proxy.
+menu.web_ports_taken	Another web server uses ports 80 and 443. Stop it, or choose Reverse proxy.
 menu.wsl_name	:name, Windows Subsystem for Linux
-stub.changed_address	journal: :folder now names another journal than the one you linked, at :address. If you changed it yourself, link the folder again from its project page.
-stub.not_connected	journal: this folder is not linked to a journal; paste its line from the Projects page here.
+stub.changed_address	journal: :folder now points to a different journal than the one you linked, at :address. If you changed it yourself, link the folder again from its project page.
+stub.not_connected	journal: this folder is not linked to a journal; paste the link command from the Projects page here.
 stub.not_linked	journal: :server is not a server linked to this project.
 stub.server_name	journal: --server needs a linked server name.
 stub.several_journals	journal: this folder is linked to more than one journal; pass --server followed by its name.
 stub.unknown_folder	journal: :folder is linked to :address, but not by you on this machine. Run journal there in a terminal to look at it first.
 switch.current	Current
-switch.off	Switching is off: no key is taken from the driver. Open the settings with journal settings.
+switch.off	The settings key is off. Open the settings with journal settings.
 switch.set	:key now opens the settings over a running driver.
-tools.arrival_not_told	The journal could not be told the files arrived.
-tools.choice_not_taken	The journal did not take the choice. Look again and get.
+tools.arrival_not_told	Could not tell the journal that the files arrived.
+tools.choice_not_taken	The journal did not accept your choice. Preview again, then get the files.
 tools.choose_preview_send_get	Choose preview, send or get.
 tools.choose_send_get	Choose send or get.
 tools.done	Done. Replaced files are kept in :folder.
 tools.files_not_downloaded	The files could not be downloaded. Get them again.
 tools.files_not_listed	The files of this folder could not be listed.
-tools.files_not_packed	The journal could not pack the files. Look again and get.
-tools.files_not_taken	The journal did not take the files. Look again and send.
+tools.files_not_packed	The journal could not package the files. Preview again, then get them.
+tools.files_not_taken	The journal did not accept the files. Preview again, then send them.
 tools.history_heading	History to send:
-tools.history_holds_private_file	The history holds a private file of your driver or the journal's folder. Send without --history.
+tools.history_holds_private_file	The history contains a private Claude or Codex file, or the journal's folder. Send without --history.
 tools.history_not_read	The history could not be read. Send without --history, or try again.
-tools.history_summary	:commits commits, :bytes bytes, digest :digest
-tools.journal_asked_for_file	The journal asked for a file that is not offered: :path
+tools.history_summary	:commits commits, :bytes bytes, checksum :digest
+tools.journal_asked_for_file	The journal asked for a file that is not in the list: :path
 tools.journal_files_unlisted	The journal could not list its own files. Try again.
 tools.journal_still_listing_files	The journal is still listing its files. Try again in a minute.
 tools.journal_still_packing_files	The journal is still packing the files. Try again in a minute.
 tools.journal_still_writing_files	The journal is still writing your files. Look at the project page in a minute.
 tools.journal_unreached	The journal could not be reached.
-tools.left_alone	Left alone, changed here since you looked: :path
-tools.list_not_taken	The journal did not take the file list.
-tools.not_done_changed	Not done: the files above changed here since you looked. Replaced files are kept in :folder. Look again and get.
+tools.left_alone	Skipped, changed here since the preview: :path
+tools.list_not_taken	The journal did not accept the file list.
+tools.not_done_changed	Not finished: the files above changed here since the preview. Replaced files are kept in :folder. Preview again, then get.
 tools.nothing_get	Nothing to get.
 tools.nothing_send	Nothing to send.
-tools.path_outside	The journal named a path outside this folder's files: :path
-tools.sending_failed_journal_keeps	Sending failed; the journal keeps its files. Look again and send.
+tools.path_outside	The journal sent a path outside this folder: :path
+tools.sending_failed_journal_keeps	Sending failed. The files in the journal did not change. Preview again, then send.
 tools.sent	Sent. The journal now uses your files.
 tools.sent_copy	Sent. The journal keeps them as a copy; use it from the project page.
 tools.transfer_not_started	The journal did not start the transfer.
@@ -312,55 +313,61 @@ transfer.failed_title	Files not moved
 transfer.stopping	Stopping the transfer.
 transfer.unmoved	Your files could not be moved.
 update.already_newest	Already at the newest commit: :commit
-update.app_ready	The new server answers
-update.app_unhealthy	The new app did not become healthy.
+update.app_ready	The new server is ready
+update.app_unhealthy	The new version did not start correctly.
 update.backing_up	Backing up the database to :file
-update.backup_failed	The database could not be backed up, so it was not migrated.
+update.backup_failed	The database backup failed, so the database was not changed.
 update.building	Building the new version
 update.busy	Another update is running (process :process): wait for it, then run this again.
-update.clearing_space	The disk is nearly full, so what earlier versions left is cleared first
+update.clearing_space	The disk is nearly full. Removing files from earlier versions first.
 update.cluster_not_started	The new version did not start in the cluster.
 update.cluster_silent	The cluster :context does not answer, or kubectl uses another one now.
-update.compose_rejected	Compose does not accept the new release's compose.yaml.
-update.database_back	The database is as it was before the update again.
+update.compose_rejected	Docker Compose rejects the new version's compose.yaml.
+update.database_back	The database was restored to how it was before the update.
 update.database_not_back	Couldn’t restore the database. Try again with Update. Backup: :file.
-update.database_silent	The database does not answer, so it is started again first.
-update.database_still_silent	The database still does not answer, so nothing else changed. See why with: kubectl -n :namespace logs postgres-0
+update.database_silent	The database does not respond. Restarting it first.
+update.database_still_silent	Database still not responding. See: kubectl -n :namespace logs postgres-0
 update.docker_needed	Docker is needed: install Docker Desktop or Docker Engine first.
 update.docker_silent	Docker does not answer: start Docker, then run this again.
-update.download_empty	The download holds no commit, so nothing changed.
-update.download_failed	The branch could not be downloaded, so nothing changed. Try again when the network is back.
+update.download_empty	The download has no commit, so nothing changed.
+update.download_failed	Download failed, nothing changed. Try again when the network is back.
 update.earlier_stopped	An earlier update stopped at: :phase. The installed commit is :commit.
 update.failed	Update failed: :reason
-update.github_needed	The repository of the journal is private, so nothing changed. Connect GitHub under Integrations with an account that can read it, turn on Updates use this on its page, then update again.
-update.holding	Holding new work while the journal updates
+update.github_needed	The repository of the journal is private, so nothing changed. Connect GitHub under Integrations, turn on Use for updates, then update again.
+update.holding	Pausing new work while the journal updates
 update.image_not_built	The new version could not be built.
 update.journal_silent	The journal does not answer at port :port after the update.
 update.migration_failed	The migration failed. The database backup is in :folder.
+update.no_answer	The journal did not answer.
 update.no_installed_commit	This folder has no .installed-commit: it was not installed with install.sh.
-update.no_space	The disk has :free GB free and the new version needs :needed GB. Free some space and update again.
-update.not_stopped	The journal could not stop taking new work, so nothing changed.
-update.old_release_back	The installed commit is still :commit; the files are the old release again.
-update.overlap_memory	Server memory during handover. Old server :old bytes, new server :next bytes.
-update.pods_unknown	The journal could not say whether work runs, so nothing changed: :answer. See which part is down with: kubectl get pods -A
-update.release_refused	The new release has a fault, so nothing changed: :problems
-update.releases_not_kept	The plugin releases could not be kept.
+update.no_space	Only :free GB free, the update needs :needed GB. Free up space and retry.
+update.not_stopped	The journal could not pause new work, so nothing changed.
+update.old_release_back	Still on commit :commit. The old files were restored.
+update.overlap_memory	Memory during the switch: old server :old bytes, new server :next bytes.
+update.pods_unknown	Could not check for running work: :answer. See: kubectl get pods -A
+update.putting_back	The last update did not start. Putting the version before it back first.
+update.release_refused	The new version has an error, so nothing changed: :problems
+update.releases_not_kept	The plugin releases could not be saved.
+update.releases_unreachable	The journal does not answer, so the plugin releases it holds were not copied.
 update.restarting	Restarting the services
-update.rolling	Starting the new app while the journal keeps working
-update.service_memory_idle	:service (:role) used :idle bytes at rest. Limit :limit bytes.
-update.service_memory_limit	A service exceeded its memory threshold after the update. See Health.
-update.service_memory_missing	No complete memory sample for :service.
+update.rolling	Starting the new version while the journal keeps working
+update.service_memory_idle	:service (:role) used :idle bytes when idle. Limit :limit bytes.
+update.service_memory_limit	A service used too much memory after the update. See Health.
+update.service_memory_missing	No full memory reading for :service.
 update.service_memory_peak	:service (:role) used :peak bytes at peak. Limit :limit bytes.
-update.service_memory_samples	:service (:role) used :idle bytes at rest and :peak bytes at peak. Limit :limit bytes.
+update.service_memory_samples	:service (:role): :idle bytes idle, :peak at peak, limit :limit.
 update.services_not_restarted	The old services could not be restarted: run docker compose up -d.
 update.services_not_started	The services did not start.
-update.shared_folders_failed	The journal's folders could not be made.
-update.stray_container_removed	Removed container :name, which is no service of the journal.
+update.shared_folders_failed	Could not create the journal's folders.
+update.stray_container_removed	Removed container :name, which is not part of the journal.
 update.tool_needed	:tool is needed to update the journal: install it first.
 update.updated	Updated to :tip
 update.updating	Updating :installed to :tip
-update.work_runs	Nothing changed: work still runs (:answer). Update again once it is done.
-update.work_started	Work started before the update could switch versions. The old version is back. Try again once the work is done.
-update.work_unknown	The journal could not say whether work runs, so nothing changed: :answer. Start it with docker compose up -d, then run the update again.
-updates.no_terminal	journal: journal updates needs a terminal to ask you in.
-updates.open_address	journal: :address is not a safe address, so its files are not taken by themselves. Use https.
+update.usage	Use: ./update.sh [--without-asking]. With --without-asking the update does not ask whether work is running, and agents at work lose what they are doing.
+update.without_asking	To update anyway: ./update.sh --without-asking. Agents at work lose what they are doing.
+update.without_asking_now	Updating without asking about running work. Agents at work lose what they are doing.
+update.work_runs	Nothing changed: work is still running (:answer). Update again when done.
+update.work_started	Work started before the switch. The old version is back. Try again later.
+update.work_unknown	Could not check for running work: :answer. Run docker compose up -d, then update again.
+updates.no_terminal	journal: run journal updates in a terminal.
+updates.open_address	journal: :address is not a secure address, so updates are not installed automatically. Use https.

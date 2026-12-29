@@ -88,7 +88,7 @@ final readonly class ProjectPluginReader
     {
         $runs = $plugin->checkRuns()->newestOfProject($project->id)->limit(self::RUNS_LIMIT)->get()->toBase();
 
-        $names = $this->names->namesOfOwners($runs);
+        $names = $this->names->namesOfOwnersOrGone($runs);
 
         return $runs->map(static fn (PluginCheckRun $run): PluginRunLineData => PluginRunLineData::from([
             'id' => $run->id,

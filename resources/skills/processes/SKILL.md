@@ -48,7 +48,8 @@ The journal refuses those. Your turn would hang, the user could not reach you, a
 - One that prints nothing and uses no processor time for 3 minutes is stopped as stuck. After 5 minutes of that, and
   for one that works after 15 minutes and every hour, you are asked to look: read it, and stop it when it is stuck. The
   agent that started you hears of it too from the second time on, and once it runs 15 minutes. Without an answer it
-  is stopped after an hour. A `server` is left alone, and a `monitor` or an external one is never stopped as stuck.
+  is stopped after an hour. A `server` is left alone. A `monitor` or an external one is never stopped as stuck, and you
+  are asked about it once an hour.
 - `processes_index` lists yours, with the filter `all` also those that ended. `processes_update` changes a type.
 - Read it with `processes_read` before you report its result.
 

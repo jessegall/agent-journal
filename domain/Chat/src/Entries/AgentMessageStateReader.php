@@ -60,7 +60,7 @@ final readonly class AgentMessageStateReader
         $filters = DriverRunFilters::bySubjects($subjects)->working();
         $working = $this->runs->findMany($filters, new RunActors())->all();
 
-        $names = $this->names->namesOf(array_values($working));
+        $names = $this->names->namesOrGone(array_values($working));
         $states = [];
         $idle = [];
 
@@ -78,7 +78,7 @@ final readonly class AgentMessageStateReader
             $states[] = AgentMessageStateData::from([
                 'inboxId' => $inboxId,
                 'isWorking' => true,
-                'label' => __('chat.agent_message.working', ['name' => $names[$actorId] ?? $actorId]),
+                'label' => __('chat.agent_message.working', ['name' => $names[$actorId]]),
             ]);
         }
 

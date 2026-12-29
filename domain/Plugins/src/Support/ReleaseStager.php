@@ -7,82 +7,88 @@ namespace Domain\Plugins\Support;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use Closure;
 use Domain\Plugins\Data\StagePluginReleaseData;
 use Domain\Plugins\Dto\PluginUpdate;
-use Domain\Plugins\Dto\StagedPackage;
 use Domain\Plugins\Exceptions\PluginRefused;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginRelease;
+use Illuminate\Contracts\Queue\Queue;
+use Illuminate\Database\DatabaseManager;
 use Illuminate\Filesystem\Filesystem;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
- * Stages the exact copy of a source and records it as a release, installing its plugin the first time. Nothing of it is
- * on yet.
+ * Records the staged files of a source as a release, installing its plugin the first time. Nothing of it is on yet.
  */
+#[Scoped]
 final readonly class ReleaseStager
 {
     public function __construct(
         private PackageStager $stager,
         private PluginReleaseDisk $releases,
         private Filesystem $disk,
+        private Queue $queue,
+        private DatabaseManager $database,
     ) {}
 
     /**
-     * The release of the source; the one there is when the same copy was staged before.
+     * The files of the source the closure gives, to be fetched before the transaction.
      *
-     * @param  StagePluginReleaseData  $source
-     * @param  Actor  $actor
-     * @param  Option<PluginUpdate>  $update
-     * @return PluginRelease
+     * @param  Closure(): Option<StagePluginReleaseData>  $source
+     * @return StagedPluginFiles
      */
-    public function stage(
-        StagePluginReleaseData $source,
-        Actor $actor,
-        Option $update = new None(),
-    ): PluginRelease {
-        $staged = $this->stager->stage($source);
-        $folder = $staged->package->folder;
-
-        try {
-            $digest = $staged->package->digest($this->disk);
-            $release = $this->record($actor, $staged, $digest, $update);
-
-            $this->releases->keep($folder, $digest);
-
-            return $release;
-        } finally {
-            $this->releases->forget($folder);
-        }
+    public function filesOf(Closure $source): StagedPluginFiles
+    {
+        return new StagedPluginFiles(
+            $this->stager,
+            $this->releases,
+            $this->disk,
+            $this->queue,
+            $this->database->connection(),
+            $source,
+        );
     }
 
     /**
-     * Records the staged release, or refuses a check that has moved on.
+     * The files of the source for an owner of the journal; refused for anyone else.
      *
      * @param  Actor  $actor
-     * @param  StagedPackage  $staged
-     * @param  string  $digest
+     * @param  Closure(): Option<StagePluginReleaseData>  $source
+     * @return StagedPluginFiles
+     */
+    public function filesForOwner(Actor $actor, Closure $source): StagedPluginFiles
+    {
+        OwnerOnly::assert($actor);
+
+        return $this->filesOf($source);
+    }
+
+    /**
+     * The release of the staged files, the one there is when the same copy was staged before; refuses a check that has
+     * moved on.
+     *
+     * @param  StagedPluginFiles  $files
+     * @param  Actor  $actor
      * @param  Option<PluginUpdate>  $update
      * @return PluginRelease
      */
-    private function record(
-        Actor $actor,
-        StagedPackage $staged,
-        string $digest,
-        Option $update = new None(),
-    ): PluginRelease {
-        $source = $staged->source;
-        $package = $staged->package;
+    public function record(StagedPluginFiles $files, Actor $actor, Option $update = new None()): PluginRelease
+    {
+        $release = $files->take();
+        $source = $release->staged->source;
+        $package = $release->staged->package;
 
         foreach ($update as $checked) {
             $plugin = Plugin::query()->whereKey($checked->pluginId)->option()
                 ->getOrThrow(PluginRefused::revisionMoved());
 
-            return $plugin->stageUpdate($checked, $staged, $digest);
+            return $plugin->stageUpdate($checked, $release->staged, $release->digest);
         }
 
         $plugin = Plugin::query()->where('key', $package->manifest->key)->first()
             ?? Plugin::install($actor, $package->manifest->key, $source->origin());
 
-        return $plugin->stage($source, $package->manifest, $digest);
+        return $plugin->stage($source, $package->manifest, $release->digest);
     }
 }

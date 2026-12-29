@@ -19,12 +19,12 @@ return [
 
     'agent_store_panel.clear_question' => 'Clear the stored values of :agent?',
     'agent_store_panel.deleted_script' => 'A deleted script',
-    'agent_store_panel.empty_line' => 'No agent values yet',
+    'agent_store_panel.empty_line' => 'No stored values yet',
     'agent_store_panel.title' => 'Stored values',
 
     // ----------[ Chain ]----------
 
-    'chain.notice' => 'Scripts kept triggering each other (:limit deep), so they were stopped. Change one so they no longer trigger each other.',
+    'chain.notice' => 'Scripts kept triggering each other (:limit in a row), so they were stopped. Change one to break the loop.',
 
     // ----------[ Chat Start ]----------
 
@@ -53,13 +53,13 @@ return [
 
     // ----------[ Domain ]----------
 
-    'domain.description' => 'Automate what happens when something changes, in short scripts the journal runs for you.',
+    'domain.description' => 'Short scripts that run automatically when something changes.',
     'domain.title' => 'Scripts',
 
     // ----------[ Dto ]----------
 
     'dto.actor_payload.id' => 'The id of the actor the handler runs for.',
-    'dto.actor_payload.name' => 'The name it goes by.',
+    'dto.actor_payload.name' => 'The name of the actor.',
     'dto.actor_payload.type' => 'The scope of its type, such as Journal.Actors.Scope.Agent.',
 
     // ----------[ Empty Notice ]----------
@@ -85,15 +85,15 @@ return [
     'frontend.reader.compilation_panel.no_problems_found' => 'No problems found',
     'frontend.reader.compilation_panel.problem_hint' => 'Select a problem to view its line',
     'frontend.reader.compilation_panel.saved_runs' => 'The saved version is running',
-    'frontend.reader.ctrl_space_completes' => 'Ctrl Space completes',
+    'frontend.reader.ctrl_space_completes' => 'Ctrl+Space to autocomplete',
     'frontend.reader.editor' => 'Editor',
     'frontend.reader.empty.examples' => 'Start from an example',
-    'frontend.reader.empty.line' => 'React to agent activity · Start with ON and a moment, such as ON StopRequested AS hook · End with END',
+    'frontend.reader.empty.line' => 'React to agent activity · Start with ON and an event, such as ON StopRequested AS hook · End with END',
     'frontend.reader.empty.no_script_yet' => 'No script yet',
     'frontend.reader.flow_panel.has_problems' => 'Fix problems to see the flow',
     'frontend.reader.flow_panel.last_working' => 'Last working version · Updates once fixed',
     'frontend.reader.flow_panel.no_handler' => 'Add a handler to see the flow',
-    'frontend.reader.flow_panel.show_large' => 'Show large',
+    'frontend.reader.flow_panel.show_large' => 'Enlarge',
     'frontend.reader.flow_panel.side_by_side' => 'Show side by side',
     'frontend.reader.flow_panel.title' => 'Flow',
     'frontend.reader.format' => 'Format',
@@ -120,23 +120,23 @@ return [
     // ----------[ Keywords ]----------
 
     'keywords.actor_store_keyword.help' => 'ACTOR STORE stops = 0 keeps a value for this script, one for each actor it runs for; AS gives it another name in the script.',
-    'keywords.clear_keyword.help' => 'CLEAR ACTOR STORE stops makes a store start at its first value again; an actor store only for the actor the block runs for.',
-    'keywords.deny_keyword.help' => 'DENY "text" refuses what the hook was about to let happen, with your words. Only in a hook handler.',
-    'keywords.dispatch_keyword.help' => 'DISPATCH CreateMessage(inboxId: event.inboxId, body: "text") runs a command a domain lets scripts run, as the actor; one value needs no name: DISPATCH ReadMessage event.messageId.',
-    'keywords.for_each_keyword.help' => 'FOR EACH file IN hook.files, END runs the statements below it once for each item of the list, under that name; at most 100 rounds.',
-    'keywords.global_scope_keyword.help' => 'GLOBAL SCOPE Journal.Actors.Scope.Agent says whom every handler of the script runs for.',
+    'keywords.clear_keyword.help' => 'CLEAR ACTOR STORE stops resets a store to its first value; an actor store only for the current actor.',
+    'keywords.deny_keyword.help' => 'DENY "text" blocks what was about to happen and shows your text. Only in a hook handler.',
+    'keywords.dispatch_keyword.help' => 'DISPATCH CreateMessage(inboxId: event.inboxId, body: "text") runs a command that scripts are allowed to run, as the actor; a single value needs no name: DISPATCH ReadMessage event.messageId.',
+    'keywords.for_each_keyword.help' => 'FOR EACH file IN hook.files, END runs the statements below it once for each item in the list, using that name; at most 100 times.',
+    'keywords.global_scope_keyword.help' => 'GLOBAL SCOPE Journal.Actors.Scope.Agent sets who every handler in the script runs for.',
     'keywords.global_store_keyword.help' => 'GLOBAL STORE reviews = 0 keeps one value for every script that names it; AS gives it another name in this script.',
-    'keywords.if_keyword.help' => 'IF condition, ELSE, END runs the statements below it when the condition holds, and those after ELSE when it does not. They nest four deep.',
-    'keywords.local_scope_keyword.help' => 'LOCAL SCOPE Journal.Actors.Scope.Agent, directly above an ON, says whom that handler runs for instead.',
+    'keywords.if_keyword.help' => 'IF condition, ELSE, END runs the statements below it when the condition is true, and those after ELSE when it is not. IF blocks can be nested four levels deep.',
+    'keywords.local_scope_keyword.help' => 'LOCAL SCOPE Journal.Actors.Scope.Agent, directly above an ON, sets who that handler runs for instead.',
     'keywords.local_store_keyword.help' => 'LOCAL STORE checked = 0 keeps a value for this script between its runs; AS gives it another name in the script.',
     'keywords.on_keyword.help' => 'ON trigger AS name, END runs the statements below it each time the trigger happens; name is what the block calls the trigger\'s values, such as ON MessageCreated AS message, then message.body.',
-    'keywords.redirect_keyword.help' => 'REDIRECT Chat event.inboxId takes the page the user has open to that page, when they may see it.',
-    'keywords.require_keyword.help' => 'REQUIRE condition goes on when it holds, and else ends the handler there, quietly.',
-    'keywords.send_keyword.help' => 'SEND "text" gives the actor the text: an agent reads it in its work. {hook.command} in the text puts that value in.',
+    'keywords.redirect_keyword.help' => 'REDIRECT Chat event.inboxId opens that page for the user, if they are allowed to see it.',
+    'keywords.require_keyword.help' => 'REQUIRE condition continues if the condition is true, and otherwise ends the handler without a message.',
+    'keywords.send_keyword.help' => 'SEND "text" sends the text to the actor: an agent reads it while it works. {hook.command} in the text inserts that value.',
     'keywords.set_keyword.help' => 'SET stops = stops + 1 gives a store a new value, which the lines after it read.',
     'keywords.stop_keyword.help' => 'STOP ends the turn of the agent. Only in a hook handler.',
-    'keywords.use_keyword.help' => 'USE Journal.Agents.Hooks makes the triggers of that group known by their last part.',
-    'keywords.var_keyword.help' => 'VAR total = hook.count gives a name a value that never changes, until the end of the block it stands in.',
+    'keywords.use_keyword.help' => 'USE Journal.Agents.Hooks lets you write that group\'s triggers by the last part of their name.',
+    'keywords.var_keyword.help' => 'VAR total = hook.count names a value that never changes and lasts until the end of its block.',
 
     // ----------[ Landing ]----------
 
@@ -152,7 +152,7 @@ return [
     'language.grammar.parse_cursor.close.reason' => ':keyword has no END.',
     'language.grammar.parse_cursor.enter.refuse' => 'IF blocks can nest four levels deep at most.',
     'language.grammar.parse_cursor.expect_words.reason' => 'Expected :words.',
-    'language.grammar.parse_cursor.next.refuse.a_text_has' => 'A text has no closing quote.',
+    'language.grammar.parse_cursor.next.refuse.a_text_has' => 'A text is missing its closing quote.',
     'language.grammar.parse_cursor.next.refuse.means_nothing_here' => 'Unexpected :text.',
     'language.grammar.parsers.condition.next_words' => 'Expected :next after :word.',
     'language.grammar.parsers.condition.parse.refuse' => 'Unexpected :cursor in the condition.',
@@ -183,7 +183,7 @@ return [
     'language.guide.scopes' => 'Scopes:',
     'language.guide.statements' => 'Statements, one to a line:',
     'language.guide.triggers' => 'Triggers, each with the values a block reads:',
-    'language.names.add_use' => ':name is not known here. Add USE :group.',
+    'language.names.add_use' => ':name isn\'t recognized. Add USE :group.',
     'language.names.two_groups' => ':name exists in two groups you use. Write its full name.',
     'language.names.unknown' => 'No trigger is named :name.',
     'language.names.unknown_command' => 'No command is named :name.',
@@ -202,19 +202,20 @@ return [
     'language.validator.command.unknown_value' => ':command takes no value :name. Write :form.',
     'language.validator.command.wrong_type' => ':name takes a :type.',
     'language.validator.field.no_field' => ':value has no field :name.',
-    'language.validator.field.refuse' => 'This handler reads its values as :values, not as :path.',
+    'language.validator.field.refuse' => 'In this handler the values are called :values, not :path.',
     'language.validator.field.unknown_value' => ':values has no value :name.',
     'language.validator.name_of_store' => ':name is a store of this script. Give the :words another name.',
-    'language.validator.name_taken' => ':name is a name of a block this one stands in. Give the :words another name.',
-    'language.validator.refuse_before_command' => ':words cannot stand here: nothing may change before the command is allowed.',
+    'language.validator.name_taken' => ':name is already used by an outer block. Give the :words another name.',
+    'language.validator.refuse_before_command' => ':words can\'t be used here: nothing may change before the command is allowed.',
     'language.validator.refuse_under_event' => ':words works only in a hook handler. An event has already happened and cannot be refused.',
+    'language.validator.refuse_under_tool' => ':words cannot change a tool decision. Remove it from the tool handler.',
     'language.validator.second_global_scope' => 'A script has one GLOBAL SCOPE. Use LOCAL SCOPE in a handler for another one.',
     'language.validator.set_of_var' => ':name is a VAR and never changes. Use a STORE for a value that does.',
     'language.validator.store_name_taken' => 'There is a store called :name already, on line :line. Give this one another name here: :words :kept AS another_:kept.',
-    'language.validator.store_twice' => 'This store is here already, on line :line, as :name. Use that name.',
-    'language.validator.store_type' => 'The store :name keeps a :type.',
+    'language.validator.store_twice' => 'This store is already declared on line :line as :name. Use that name.',
+    'language.validator.store_type' => 'The store :name holds a :type.',
     'language.validator.trigger_outside_scope' => ':trigger never happens for the actors of :scope.',
-    'language.validator.unknown_full_name' => 'Nothing is named :name. Write the full name of a scope or of a value of a fixed set.',
+    'language.validator.unknown_full_name' => 'No scope or fixed value is named :name. Write its full name.',
     'language.validator.unknown_store' => 'There is no store called :name. Add LOCAL STORE :name = 0 at the top.',
     'language.validator.unknown_use' => 'There is no group named :group.',
 
@@ -257,8 +258,8 @@ return [
 
     // ----------[ Nodes ]----------
 
-    'nodes.for_each_node.takes_list' => 'FOR EACH walks a list, not a :type.',
-    'nodes.store_node.takes_value' => 'A store starts at a number, a text, or true or false.',
+    'nodes.for_each_node.takes_list' => 'FOR EACH needs a list, not a :type.',
+    'nodes.store_node.takes_value' => 'A store\'s first value must be a number, a text, or true or false.',
 
     // ----------[ Pages ]----------
 
@@ -297,7 +298,7 @@ return [
 
     // ----------[ Reader Needs Approval ]----------
 
-    'reader_needs_approval' => 'Needs approval · Runs only for its writer until then',
+    'reader_needs_approval' => 'Needs approval · Runs only for its author until then',
 
     // ----------[ Refused ]----------
 
@@ -328,7 +329,7 @@ return [
     'store_panel.clear_label' => 'Clear store',
     'store_panel.clear_question' => 'Clear this script\'s stored values for every agent?',
     'store_panel.clear_shared_label' => 'Clear',
-    'store_panel.clear_shared_question' => 'Clear :name for every script that uses it? It is shared with :scripts, and starts at its first value again in each.',
+    'store_panel.clear_shared_question' => 'Clear :name for every script that uses it? It is shared with :scripts, and is reset in each.',
     'store_panel.cleared' => 'Stored values cleared',
     'store_panel.empty_line' => 'No stored values yet',
     'store_panel.more_values' => '{1}:count more stored value|[2,*]:count more stored values',
@@ -357,7 +358,7 @@ return [
     'test_panel.current_script' => 'the current script',
     'test_panel.earlier_version' => 'an earlier version',
     'test_panel.failed_label' => ':failed failed',
-    'test_panel.line' => 'Run by :name in :copy',
+    'test_panel.line' => 'Run by :name on :copy',
     'test_panel.note' => 'Test only · No actions were performed',
     'test_panel.passed_label' => ':passed passed',
     'test_panel.repeat_label' => 'Run again',
@@ -375,7 +376,7 @@ return [
     // ----------[ User Store Panel ]----------
 
     'user_store_panel.clear_question' => 'Clear your stored values?',
-    'user_store_panel.empty_line' => 'No user values yet',
+    'user_store_panel.empty_line' => 'No stored values yet',
     'user_store_panel.title' => 'Your stored values',
 
     // ----------[ Values ]----------
@@ -389,21 +390,21 @@ return [
     'values.message_created_values.body' => 'Its text.',
     'values.message_created_values.inbox_id' => 'The chat it was written in.',
     'values.message_created_values.message_id' => 'The message itself.',
-    'values.message_created_values.number' => 'Its place in the chat, from 1.',
-    'values.message_read_values.inbox_id' => 'The chat it stands in.',
+    'values.message_created_values.number' => 'Its position in the chat, starting at 1.',
+    'values.message_read_values.inbox_id' => 'The chat the message is in.',
     'values.message_read_values.message_id' => 'The message itself.',
-    'values.message_read_values.number' => 'Its place in the chat, from 1.',
+    'values.message_read_values.number' => 'Its position in the chat, starting at 1.',
     'values.message_read_values.reader_id' => 'Who read it.',
-    'values.prompt_values.event' => 'The name the driver gives the hook.',
+    'values.prompt_values.event' => 'The name of the hook in the agent\'s program.',
     'values.prompt_values.prompt' => 'The text the user sent.',
     'values.read_message_input.message_id' => 'The message to mark read.',
-    'values.session_values.event' => 'The name the driver gives the hook.',
+    'values.session_values.event' => 'The name of the hook in the agent\'s program.',
     'values.stop_values.changed_files' => 'The files the agent changed in this run, relative to its folder.',
     'values.stop_values.closing_words' => 'The last thing the agent wrote before it wanted to stop.',
-    'values.stop_values.event' => 'The name the driver gives the hook.',
+    'values.stop_values.event' => 'The name of the hook in the agent\'s program.',
     'values.stop_values.is_after_refused_stop' => 'Whether a stop was refused just before.',
     'values.tool_values.command' => 'The shell command the tool runs; empty when it runs none.',
-    'values.tool_values.event' => 'The name the driver gives the hook.',
+    'values.tool_values.event' => 'The name of the hook in the agent\'s program.',
     'values.tool_values.tool' => 'The name of the tool, such as Bash.',
 
     // ----------[ Versions Panel ]----------

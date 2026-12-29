@@ -124,7 +124,6 @@ use Domain\Chat\Listeners\MarkTurnDone;
 use Domain\Chat\Listeners\NameChatByFirstMessage;
 use Domain\Chat\Listeners\PinMessageLinks;
 use Domain\Chat\Listeners\ShowAgentChange;
-use Domain\Chat\Listeners\ShowAgentMessageState;
 use Domain\Chat\Listeners\ShowAgentText;
 use Domain\Chat\Listeners\ShowAgentTurn;
 use Domain\Chat\Listeners\ShowAgentUsage;
@@ -337,7 +336,6 @@ final readonly class ChatDomain implements Domain, SharedPropsProvider
             DriverRunEnded::class => [ShowAgentUsage::class],
             DriverRunStateEvent::class => [ShowChatTabStanding::class],
             DriverRunShownEvent::class => [
-                ShowAgentMessageState::class,
                 ShowAgentText::class,
                 ShowAgentTurn::class,
                 ShowStartedAgentWork::class,

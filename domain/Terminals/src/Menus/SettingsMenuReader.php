@@ -13,11 +13,13 @@ use Domain\Projects\Contracts\ProjectsApi;
 use Domain\Terminals\Dto\StartSelection;
 use Domain\Terminals\Enums\StartItem;
 use Domain\Terminals\Models\TerminalChat;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Reads the settings of the conversation a run belongs to: its agent's account, model and effort, offered from the same
  * lists as the start screen.
  */
+#[Scoped]
 final readonly class SettingsMenuReader
 {
     /**

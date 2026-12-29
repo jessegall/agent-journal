@@ -11,9 +11,9 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Terminals\Data\MoveMachineAgentData;
-use Domain\Terminals\Enums\MachineStatus;
-use Domain\Terminals\Exceptions\MachineRefused;
-use Domain\Terminals\Resources\MachineResource;
+use Domain\Machines\Enums\MachineStatus;
+use Domain\Terminals\Exceptions\MachineStartRefused;
+use Domain\Machines\Contracts\MachineContract;
 use Domain\Terminals\Resources\TerminalChatResource;
 
 /**
@@ -30,13 +30,13 @@ final readonly class MachineMoveAccess
     /**
      * Refuses a move without permission from the machine's owner.
      */
-    public function authorize(Actor $actor, TerminalChatResource $chat, MachineResource $source, MoveMachineAgentData $data): void
+    public function authorize(Actor $actor, TerminalChatResource $chat, MachineContract $source, MoveMachineAgentData $data): void
     {
         $members = $this->owners->idsUnder($chat->ownerId);
         $filters = InboxFilters::all()->only($chat->inboxId)->withNobodyBut($members);
 
         if (! $this->inboxes->exists($filters)) {
-            throw MachineRefused::sharedChat();
+            throw MachineStartRefused::sharedChat();
         }
 
         if ($this->users->includes($actor) && $actor->actorId() === $chat->ownerId) {
@@ -46,10 +46,10 @@ final readonly class MachineMoveAccess
         }
 
         $message = $data->message->flatMap($this->inboxes->findMessageById(...))
-            ->getOrThrow(MachineRefused::moveNeedsUser());
+            ->getOrThrow(MachineStartRefused::moveNeedsUser());
 
         if (! $this->agrees($message, $chat, $data)) {
-            throw MachineRefused::moveNeedsUser();
+            throw MachineStartRefused::moveNeedsUser();
         }
 
         $this->requireSavedConfirmation($source, $data);
@@ -89,10 +89,10 @@ final readonly class MachineMoveAccess
     /**
      * Refuses an offline move unless the owner chose the last saved work.
      */
-    private function requireSavedConfirmation(MachineResource $source, MoveMachineAgentData $data): void
+    private function requireSavedConfirmation(MachineContract $source, MoveMachineAgentData $data): void
     {
         if ($source->status->isNot(MachineStatus::Online) && ! $data->useSavedSnapshot) {
-            throw MachineRefused::sourceOffline();
+            throw MachineStartRefused::sourceOffline();
         }
     }
 }

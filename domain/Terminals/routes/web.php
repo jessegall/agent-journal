@@ -9,9 +9,7 @@ use App\Http\Support\SensitiveRoute;
 use Domain\Terminals\Http\Controllers\ChooseSettingsMenuController;
 use Domain\Terminals\Http\Controllers\ChooseStartMenuController;
 use Domain\Terminals\Http\Controllers\ChooseTransferMenuController;
-use Domain\Terminals\Http\Controllers\ConnectMachineController;
 use Domain\Terminals\Http\Controllers\EndTerminalChatController;
-use Domain\Terminals\Http\Controllers\OfferMachineController;
 use Domain\Terminals\Http\Controllers\OpenMachineSnapshotController;
 use Domain\Terminals\Http\Controllers\ReconnectTerminalChatController;
 use Domain\Terminals\Http\Controllers\ReportMachineController;
@@ -41,17 +39,6 @@ use Domain\Terminals\Menus\ProjectFilesMenu;
 use Domain\Terminals\Menus\StartMenuTab;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Support\Facades\Route;
-
-Route::post('/settings/machines/line', OfferMachineController::class)
-    ->middleware(['auth', 'throttle:10,1,machines-line'])
-    ->defaults(SensitiveRoute::DEFAULT, true)
-    ->name('machines.offer');
-
-Route::post('/machines/connect', ConnectMachineController::class)
-    ->withoutMiddleware(['auth', PreventRequestForgery::class, ...MachineRoute::BROWSER_MIDDLEWARE])
-    ->middleware(['throttle:10,1,machines-connect', 'cache.headers:no_store'])
-    ->defaults(SensitiveRoute::DEFAULT, true)
-    ->name('machines.connect');
 
 Route::post('/machines/next', ReportMachineController::class)
     ->withoutMiddleware(['auth', PreventRequestForgery::class, ...MachineRoute::BROWSER_MIDDLEWARE])

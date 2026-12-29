@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Support;
 
+use App\Engine\Git\RepositoryAddress;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\AddRunSubject\AddRunSubjectCommand;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
-use Domain\Integrations\Dto\RepositoryAddress;
 use Domain\Integrations\Support\FetchKeyKeeper;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;

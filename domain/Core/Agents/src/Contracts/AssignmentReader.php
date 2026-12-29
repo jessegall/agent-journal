@@ -7,10 +7,12 @@ namespace Domain\Core\Agents\Contracts;
 use App\Engine\Options\Option;
 use Domain\Core\Agents\Messages;
 use Illuminate\Container\Attributes\Bind;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Reads the work a child agent was given, for as long as it stands.
  */
+#[Scoped]
 #[Bind(Messages\AssignmentReader::class)]
 interface AssignmentReader
 {

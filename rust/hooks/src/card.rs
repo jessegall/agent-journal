@@ -1,5 +1,6 @@
 //! The card of an agent: what it may do next, which PHP wrote down while the agent was thinking.
 
+use std::cell::OnceCell;
 use std::collections::HashMap;
 
 use serde::{Deserialize, Deserializer, Serialize};
@@ -7,7 +8,8 @@ use serde::{Deserialize, Deserializer, Serialize};
 use crate::changes::{Changes, is_temporary};
 use crate::hook::Event;
 use crate::reach::Reach;
-use crate::shell_line::{LineAnswer, LineFault};
+use crate::refused_commands::{RefusedCommand, WrittenLine, written_commands};
+use crate::shell_line::{LineAnswer, LineFault, RULES};
 use crate::tool::{ToolType, ToolUse};
 
 /// Where the name of the tool comes in a text.
@@ -62,6 +64,8 @@ struct Rule {
     /// What the agent reads when its line is refused, for a rule about shell lines.
     #[serde(default, rename = "lineRefusals")]
     line_refusals: Option<LineRefusals>,
+    #[serde(default, rename = "refusedCommands")]
+    refused_commands: Vec<RefusedCommand>,
 }
 
 /// What the agent reads for each fault of a line; a fault without a text refuses nothing.
@@ -71,6 +75,7 @@ struct LineRefusals {
     waits: Option<String>,
     belongs_in_process: Option<String>,
     ends_programs: Option<String>,
+    reads_environment: Option<String>,
 }
 
 impl LineRefusals {
@@ -79,6 +84,7 @@ impl LineRefusals {
             LineFault::Waits => &self.waits,
             LineFault::BelongsInProcess => &self.belongs_in_process,
             LineFault::EndsPrograms => &self.ends_programs,
+            LineFault::ReadsEnvironment => &self.reads_environment,
         };
 
         text.as_deref()
@@ -95,7 +101,8 @@ enum Effect {
     ShellLine,
     StaysInFolder,
     OnlyReads,
-    LeaveToStates,
+    FolderPending,
+    RefusedCommands,
 }
 
 /// Which tools a rule is about. An empty list leaves its side open.
@@ -175,26 +182,32 @@ struct FrameAnswer {
 }
 
 impl Card {
-    /// The response to the tool, the same as the states of PHP give; none when they have to look themselves.
+    /// The response to the tool; none when a rule has incomplete data.
     ///
     /// Every state is asked. The topmost one that decides says whether the tool goes on, and a refusal brings those of
     /// the states below it along.
     ///
-    /// Once a tool is done nothing is left to decide about it, so only a state that sees every tool still looks itself.
     pub fn response_to(&self, tool: &ToolUse, event: Event, findings: Findings<'_>) -> Option<Response> {
         let mut gathered = Gathered::default();
+        let commands = OnceCell::new();
 
         for frame in &self.frames {
             let rules: Vec<&Rule> = frame.rules.iter().filter(|rule| rule.condition.holds_for(tool)).collect();
 
-            if rules.iter().any(|rule| rule.is_for_states(event) || rule.condition.is_unsure_of(tool)) {
+            if rules.iter().any(|rule| rule.condition.is_unsure_of(tool)) {
                 return None;
             }
 
             let mut answer = FrameAnswer::default();
 
-            for rule in rules.into_iter().filter(|rule| rule.effect != Effect::LeaveToStates) {
-                rule.apply(tool, event, findings, &mut answer, &mut gathered)?;
+            for rule in rules {
+                if rule.effect == Effect::RefusedCommands {
+                    if event == Event::ToolRequested {
+                        rule.refuse_commands(tool, &commands, &mut answer);
+                    }
+                } else {
+                    rule.apply(tool, event, findings, &mut answer, &mut gathered)?;
+                }
             }
 
             gathered.add(answer);
@@ -260,9 +273,28 @@ fn joined(refusals: &[String], title: &str) -> Option<String> {
 }
 
 impl Rule {
-    /// Whether the states have to see the tool at this moment.
-    fn is_for_states(&self, event: Event) -> bool {
-        self.effect == Effect::LeaveToStates && (event == Event::ToolRequested || self.condition.types.is_empty())
+    /// Adds the refusal of each pattern that matches a command of the tool.
+    fn refuse_commands(&self, tool: &ToolUse, commands: &OnceCell<WrittenLine>, answer: &mut FrameAnswer) {
+        let is_line = match tool.journal_name() {
+            Some(name) => name == "processes_start",
+            None => tool.sort == ToolType::Shell,
+        };
+
+        if !is_line || self.refused_commands.is_empty() {
+            return;
+        }
+
+        let commands = commands.get_or_init(|| {
+            RULES
+                .as_ref()
+                .zip(tool.input.get("command").and_then(serde_json::Value::as_str))
+                .map_or_else(WrittenLine::default, |(rules, source)| written_commands(source, rules))
+        });
+
+        for refusal in commands.refusals(&self.refused_commands) {
+            answer.decision = Decision::Deny;
+            answer.refusals.push(refusal);
+        }
     }
 
     /// Adds what the rule says to the answer of its state, and its text to the lines; none for a rule without the text
@@ -276,6 +308,7 @@ impl Rule {
         gathered: &mut Gathered,
     ) -> Option<()> {
         match self.effect {
+            Effect::RefusedCommands => {}
             Effect::ShellLine => {
                 let refusal = findings.line?.fault.and_then(|fault| self.line_refusals.as_ref()?.text_of(fault));
 
@@ -322,7 +355,14 @@ impl Rule {
 
                 answer.stop.get_or_insert(reason);
             }
-            Effect::LeaveToStates => return None,
+            Effect::FolderPending => {
+                let only_reads = findings.line.is_some_and(|line| line.running.is_read_only);
+
+                if event == Event::ToolRequested && !only_reads && !Reach::stays_in_current_folder(tool) {
+                    answer.decision = Decision::Deny;
+                    answer.refusals.push(self.text_for(tool)?);
+                }
+            }
         }
 
         Some(())

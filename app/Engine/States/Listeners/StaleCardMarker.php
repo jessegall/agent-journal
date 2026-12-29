@@ -14,6 +14,7 @@ use App\Engine\States\Commands\RenewToolCard\RenewToolCardCommand;
 use App\Engine\States\Contracts\OneActorChange;
 use App\Engine\States\Jobs\RenewStaleCards;
 use App\Engine\States\StateTypeRegistry;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Contracts\Bus\Dispatcher;
 use Override;
 
@@ -21,6 +22,7 @@ use Override;
  * Marks the cards of all actors as stale after an event a state named for it, and has them written anew at once, so no
  * tool finds a stale one.
  */
+#[Scoped]
 final readonly class StaleCardMarker implements SelectiveListener
 {
     public function __construct(

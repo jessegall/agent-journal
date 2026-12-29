@@ -15,10 +15,12 @@ use App\Enums\Icon;
 use App\Http\Data\ReceiverChoiceData;
 use App\Http\Data\ReceiverGroupData;
 use App\Http\Dto\RecordReceiver;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The agents, the users and the projects as the choices of a dialog.
  */
+#[Scoped]
 final readonly class ReceiverChoiceReader
 {
     public function __construct(

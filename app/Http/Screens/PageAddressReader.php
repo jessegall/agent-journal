@@ -13,10 +13,12 @@ use Illuminate\Http\Request;
 use Illuminate\Routing\Route;
 use Illuminate\Routing\Router;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Reads which page an address of the journal opens.
  */
+#[Scoped]
 final readonly class PageAddressReader
 {
     public function __construct(private Router $router) {}

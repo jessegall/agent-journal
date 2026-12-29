@@ -10,10 +10,12 @@ use Domain\Core\Agents\Contracts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxMemberFilters;
 use Override;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Reads in which inboxes someone of another journal takes part, from the origin of their members.
  */
+#[Scoped]
 final readonly class OutsiderReader implements Contracts\OutsiderReader
 {
     public function __construct(private InboxesApi $inboxes, private ActorOriginReader $origins) {}

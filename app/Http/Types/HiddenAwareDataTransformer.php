@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Types;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Http\Live\LateOptionalValue;
 use Inertia\AlwaysProp;
 use Inertia\DeferProp;
@@ -13,10 +16,13 @@ use Inertia\OptionalProp;
 use Inertia\ScrollProp;
 use Override;
 use PHPStan\PhpDocParser\Ast\Type\TypeNode;
+use ReflectionProperty;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Optional;
 use Spatie\LaravelTypeScriptTransformer\LaravelData\Transformers\DataClassTransformer;
 use Spatie\TypeScriptTransformer\Data\TransformationContext;
+use Spatie\TypeScriptTransformer\TypeResolvers\Data\ParsedClass;
+use Spatie\TypeScriptTransformer\TypeResolvers\Data\ParsedNameAndType;
 use Spatie\TypeScriptTransformer\PhpNodes\PhpClassNode;
 use Spatie\TypeScriptTransformer\PhpNodes\PhpNamedTypeNode;
 use Spatie\TypeScriptTransformer\PhpNodes\PhpPropertyNode;
@@ -57,6 +63,26 @@ final class HiddenAwareDataTransformer extends DataClassTransformer
     public function __construct()
     {
         parent::__construct(self::INERTIA_PROPERTY_TYPES);
+    }
+
+    /**
+     * The annotation of the property with the class or trait whose imports its names are read by: a property of a trait
+     * names what the trait imports.
+     *
+     * @param  PhpPropertyNode  $phpPropertyNode
+     * @param  PhpClassNode  $phpClassNode
+     * @param  ParsedClass|null  $parsedClass
+     * @return array{0: ParsedNameAndType|null, 1: PhpClassNode}
+     */
+    #[Override]
+    protected function resolvePropertyAnnotation(
+        PhpPropertyNode $phpPropertyNode,
+        PhpClassNode $phpClassNode,
+        ParsedClass|null $parsedClass,
+    ): array {
+        [$annotation, $annotationClass] = parent::resolvePropertyAnnotation($phpPropertyNode, $phpClassNode, $parsedClass);
+
+        return [$annotation, self::traitDeclaring($phpPropertyNode)->getOrElse($annotationClass)];
     }
 
     /**
@@ -105,6 +131,34 @@ final class HiddenAwareDataTransformer extends DataClassTransformer
         }
 
         return $result;
+    }
+
+    /**
+     * The trait whose doc comment the property carries; none for a property a class declares itself.
+     *
+     * @param  PhpPropertyNode  $property
+     * @return Option<PhpClassNode>
+     */
+    private static function traitDeclaring(PhpPropertyNode $property): Option
+    {
+        $name = $property->getName();
+        $comment = $property->getDocComment();
+
+        if ($comment === null) {
+            return new None();
+        }
+
+        foreach (class_uses_recursive($property->getDeclaringClass()->reflection->getName()) as $trait) {
+            if (! trait_exists($trait) || ! property_exists($trait, $name)) {
+                continue;
+            }
+
+            if (new ReflectionProperty($trait, $name)->getDocComment() === $comment) {
+                return new Some(PhpClassNode::fromClassString($trait));
+            }
+        }
+
+        return new None();
     }
 
     /**

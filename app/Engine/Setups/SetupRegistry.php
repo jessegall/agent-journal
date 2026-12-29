@@ -11,11 +11,13 @@ use App\Engine\Setups\Dto\SetupPosition;
 use App\Engine\Setups\Dto\SetupStage;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Router;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The setups of the journal and their stages, declared once: the count, the way back, the way on and the skip of each
  * step follow from this list. A stage whose route nobody serves is left out.
  */
+#[Scoped]
 final readonly class SetupRegistry
 {
     /**

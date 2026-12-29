@@ -9,11 +9,13 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Closure;
 use Illuminate\Cache\Repository;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Lets a request wait for something outside the journal only while enough workers of the web server stay free, so pages,
  * tools and the machine that is waited for are always answered.
  */
+#[Scoped]
 final readonly class WaitingRequests
 {
     /**

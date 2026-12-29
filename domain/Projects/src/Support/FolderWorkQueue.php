@@ -6,19 +6,22 @@ namespace Domain\Projects\Support;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Utils\Contracts\SharedSignals;
 use App\Engine\Utils\Contracts\SharedValues;
+use Carbon\CarbonInterface;
 use Closure;
 use Domain\Projects\Data\FolderWorkData;
 use Domain\Projects\Dto\FolderWorkCollection;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Illuminate\Cache\CacheManager;
-use Illuminate\Support\Sleep;
 use Illuminate\Support\Str;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The commands of agents for the folders on machines of users, kept a day in the cache under the hash of the key the
  * machine sends. Each is given out once.
  */
+#[Scoped]
 final readonly class FolderWorkQueue
 {
     /**
@@ -31,12 +34,11 @@ final readonly class FolderWorkQueue
      */
     private const int SILENT_SECONDS_LIMIT = 15;
 
-    /**
-     * How long it sleeps between two looks at a command it follows.
-     */
-    private const int LOOK_MILLISECONDS = 250;
-
-    public function __construct(private CacheManager $cache, private SharedValues $works) {}
+    public function __construct(
+        private CacheManager $cache,
+        private SharedValues $works,
+        private SharedSignals $signals,
+    ) {}
 
     /**
      * Adds a command for the machine, refused at once while it is offline; gives the command's id.
@@ -160,19 +162,16 @@ final readonly class FolderWorkQueue
      */
     public function follow(string $keyDigest, string $workId, int $mostSeconds): Option
     {
-        $looks = intdiv($mostSeconds * 1000, self::LOOK_MILLISECONDS);
+        $until = now()->addSeconds($mostSeconds);
+        $work = $this->find($keyDigest, $workId);
 
-        for ($look = 0; $look < $looks; $look++) {
+        while (self::isPending($work) && now()->lessThan($until)) {
+            $this->signals->wait(self::overKey($workId), $this->secondsToWait($keyDigest, $until));
+
             $work = $this->find($keyDigest, $workId);
-
-            if ($work->filterNot(static fn (FolderWorkData $found): bool => $found->isOver())->isEmpty()) {
-                return $work;
-            }
-
-            Sleep::for(self::LOOK_MILLISECONDS)->milliseconds();
         }
 
-        return $this->find($keyDigest, $workId);
+        return $work;
     }
 
     /**
@@ -225,11 +224,23 @@ final readonly class FolderWorkQueue
      */
     private function change(string $keyDigest, Closure $change): FolderWorkCollection
     {
+        $overIds = [];
+
         $works = $this->works->change(
             self::worksKey($keyDigest),
             self::KEPT_SECONDS_LIMIT,
-            fn (array $works): array => self::storedFormOf($change($this->shownNow($keyDigest, $works))),
+            function (array $works) use ($keyDigest, $change, &$overIds): array {
+                $before = $this->shownNow($keyDigest, $works);
+                $changed = $change($before);
+                $overIds = $changed->idsOverSince($before);
+
+                return self::storedFormOf($changed);
+            },
         );
+
+        foreach ($overIds as $workId) {
+            $this->signals->ring(self::overKey($workId), self::KEPT_SECONDS_LIMIT);
+        }
 
         return self::collectionOf($works);
     }
@@ -324,6 +335,40 @@ final readonly class FolderWorkQueue
     private static function isRecent(int $seenAt): bool
     {
         return now()->getTimestamp() - $seenAt <= self::SILENT_SECONDS_LIMIT;
+    }
+
+    /**
+     * How long one wait for the end of a command lasts at most: until the given time, or until the machine counts as
+     * silent, which no request says.
+     */
+    private function secondsToWait(string $keyDigest, CarbonInterface $until): int
+    {
+        $untilSilent = $this->lastSeenAt($keyDigest)
+            ->map(static fn (int $seenAt): int => $seenAt + self::SILENT_SECONDS_LIMIT + 1 - now()->getTimestamp())
+            ->getOrElse(1);
+
+        $untilDone = (int) ceil(now()->diffInSeconds($until));
+
+        return max(1, min($untilDone, $untilSilent));
+    }
+
+    /**
+     * Whether the command is there and not over.
+     *
+     * @param  Option<FolderWorkData>  $work
+     * @return bool
+     */
+    private static function isPending(Option $work = new None()): bool
+    {
+        return $work->filterNot(static fn (FolderWorkData $found): bool => $found->isOver())->isDefined();
+    }
+
+    /**
+     * The key of the signal that the command is over.
+     */
+    private static function overKey(string $workId): string
+    {
+        return "folder-work-over:{$workId}";
     }
 
     /**

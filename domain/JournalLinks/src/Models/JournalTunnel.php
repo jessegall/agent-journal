@@ -7,6 +7,7 @@ namespace Domain\JournalLinks\Models;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ReloadSignal;
 use App\Engine\Secrets\Concerns\HoldsOneTimeCode;
@@ -141,14 +142,22 @@ final class JournalTunnel extends RootModel
     /**
      * The tunnel of the service, made when it is used for the first time. It keeps its name, so a service that takes a
      * name gives the same address each time.
+     *
+     * @param  string  $provider
+     * @param  Option<string>  $id  the id a new tunnel gets
+     * @return self
      */
-    public static function of(string $provider): self
+    public static function of(string $provider, Option $id = new None()): self
     {
         foreach (self::query()->forProvider($provider)->option() as $known) {
             return $known;
         }
 
         $tunnel = new self();
+
+        foreach ($id as $given) {
+            $tunnel->id = $given;
+        }
 
         $tunnel->provider = $provider;
         $tunnel->name = self::newName();

@@ -35,6 +35,7 @@ use Domain\Tasks\Http\UnknownProjectReader;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskLog;
 use Domain\Tasks\Support\TaskChoiceReader;
+use Domain\Tasks\Support\TaskPriorityReader;
 use Domain\Tasks\Support\TaskProjectReader;
 use Domain\Tasks\Support\TaskReceivers;
 use Illuminate\Database\Eloquent\Builder;
@@ -83,6 +84,9 @@ abstract class TasksPageLayout extends ListPageLayout
     #[Hidden, FromContainer(TaskProjectReader::class)]
     public TaskProjectReader $projectNames;
 
+    #[Hidden, FromContainer(TaskPriorityReader::class)]
+    public TaskPriorityReader $priorities;
+
     #[Hidden, FromContainer(UnknownProjectReader::class)]
     public UnknownProjectReader $unknownProjects;
 
@@ -108,7 +112,7 @@ abstract class TasksPageLayout extends ListPageLayout
     #[Override]
     final protected function query(): ListSource
     {
-        return new ListQuery(Task::query()->asListed());
+        return new ListQuery(Task::query()->asListed()->withDecidedPriorities());
     }
 
     /**
@@ -380,11 +384,12 @@ abstract class TasksPageLayout extends ListPageLayout
 
         $inNeed = $this->scoped(Task::query())->needingHolder();
         $needingTotal = $inNeed->count();
-        $needing = $inNeed->nextFirst()->limit(self::LANDING_MAXIMUM)->get();
+        $needing = $this->priorities->mostUrgentFirst($inNeed->nextFirst()->limit(self::LANDING_MAXIMUM)->get());
 
         $tasks = new Collection([...$waiting, ...$working, ...$next, ...$finished, ...$needing]);
 
         $this->projectNames->load($tasks);
+        $this->priorities->load($tasks);
 
         $needingLines = $needing->map(self::stateLineOf(...))->values()->all();
         $waitingLines = $waiting->map(self::stateLineOf(...))->values()->all();
@@ -505,7 +510,9 @@ abstract class TasksPageLayout extends ListPageLayout
      */
     private function firstWith(TaskStatus ...$statuses): Collection
     {
-        return $this->tasksWith(...$statuses)->nextFirst()->limit(self::LANDING_MAXIMUM)->get();
+        $tasks = $this->tasksWith(...$statuses)->nextFirst()->limit(self::LANDING_MAXIMUM)->get();
+
+        return $this->priorities->mostUrgentFirst($tasks);
     }
 
     /**

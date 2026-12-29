@@ -82,7 +82,7 @@ fn lists_signals(option: &str) -> bool {
 }
 
 /// The line a shell runs that is given one with `-c`.
-fn inner_line_of(program: &str, arguments: &[&Argument<'_>]) -> Option<String> {
+pub(crate) fn inner_line_of(program: &str, arguments: &[&Argument<'_>]) -> Option<String> {
     let name = program.trim_end_matches(|sign: char| sign.is_ascii_digit() || sign == '.');
 
     if !SHELLS.contains(&name) {

@@ -31,7 +31,7 @@ final class ServiceLogPageTest extends EngineTestCase
 
         $this->folder = sys_get_temp_dir().'/journal-updates-'.bin2hex(random_bytes(4));
 
-        mkdir("{$this->folder}/logs", 0777, true);
+        mkdir("{$this->folder}/reports/logs", 0777, true);
 
         config(['journal.updates.folder' => $this->folder]);
 
@@ -40,7 +40,7 @@ final class ServiceLogPageTest extends EngineTestCase
 
     public function test_the_log_of_the_container_the_address_names_opens_in_the_panel_beside_the_services(): void
     {
-        file_put_contents("{$this->folder}/logs/journal-fake-app-1", "2026-12-15T18:19:23.567393182Z   200    GET /up\nstarting\n");
+        file_put_contents("{$this->folder}/reports/logs/journal-fake-app-1", "2026-12-15T18:19:23.567393182Z   200    GET /up\nstarting\n");
 
         $this->actingOwner();
 
@@ -62,7 +62,7 @@ final class ServiceLogPageTest extends EngineTestCase
 
     public function test_a_line_shows_without_the_colour_codes_its_service_printed(): void
     {
-        file_put_contents("{$this->folder}/logs/journal-fake-web-1", "2026-12-15T18:19:23.567393182Z \e[34mINFO\e[0m\n");
+        file_put_contents("{$this->folder}/reports/logs/journal-fake-web-1", "2026-12-15T18:19:23.567393182Z \e[34mINFO\e[0m\n");
 
         $this->actingOwner();
 

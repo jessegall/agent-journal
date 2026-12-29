@@ -11,10 +11,12 @@ use App\Engine\Options\Option;
 use App\Http\Pages\Contracts\ActionNotice;
 use App\Http\Pages\Contracts\CreatedNotice;
 use Domain\Tasks\Contracts\TaskContract;
+use Domain\Tasks\Enums\OpensWhen;
 use Domain\Tasks\Enums\TaskHolding;
 use Domain\Tasks\Enums\TaskPlace;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Models\TaskLog;
+use Domain\Tasks\Models\TaskWait;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Override;
@@ -49,10 +51,13 @@ final class TaskResource extends JournalResource implements ActionNotice, Create
      * @param  int  $holderRevision
      * @param  TaskHolding  $holding
      * @param  TaskPlace  $place
+     * @param  Option<string>  $blockedReason
+     * @param  OpensWhen  $opensWhen
      * @param  Option<Collection<int, TaskLogResource>>  $importantLogs
      * @param  Option<TaskLogResource>  $lastLog
      * @param  Option<Collection<int, TaskLogResource>>  $logs
      * @param  Option<Collection<int, TaskLogResource>>  $logsInOrder
+     * @param  Option<Collection<int, TaskWaitResource>>  $waits
      */
     public function __construct(
         public readonly string $id,
@@ -75,6 +80,8 @@ final class TaskResource extends JournalResource implements ActionNotice, Create
         public readonly int $holderRevision,
         public readonly TaskHolding $holding,
         public readonly TaskPlace $place,
+        public readonly Option $blockedReason,
+        public readonly OpensWhen $opensWhen,
         #[RelatedResourceOf(TaskLog::class)]
         public readonly Option $importantLogs,
         #[RelatedResourceOf(TaskLog::class)]
@@ -83,6 +90,8 @@ final class TaskResource extends JournalResource implements ActionNotice, Create
         public readonly Option $logs,
         #[RelatedResourceOf(TaskLog::class)]
         public readonly Option $logsInOrder,
+        #[RelatedResourceOf(TaskWait::class)]
+        public readonly Option $waits,
     ) {}
 
     /**

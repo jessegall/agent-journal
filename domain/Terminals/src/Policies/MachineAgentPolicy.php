@@ -4,27 +4,31 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Policies;
 
+use Domain\Machines\Contracts\MachinesApi;
+use Domain\Machines\MachineFilters;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\UserActorType;
 use App\Engine\Options\Some;
-use Domain\Terminals\Models\Machine;
 use Domain\Terminals\Models\MachineAgent;
 use Domain\Terminals\Models\TerminalChat;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * An agent on a machine can be stopped by the user who connected it.
  */
+#[Scoped]
 final readonly class MachineAgentPolicy
 {
-    public function __construct(private UserActorType $users) {}
+    public function __construct(private UserActorType $users, private MachinesApi $machines) {}
 
     /**
      * Whether this user owns the machine for the run.
      */
     public function update(Actor $actor, MachineAgent $machineAgent): bool
     {
-        return $this->users->includes($actor)
-            && Machine::query()->forActor($actor)->whereKey($machineAgent->machine_id)->exists();
+        $filters = MachineFilters::forUser($actor->actorId())->only($machineAgent->machine_id);
+
+        return $this->users->includes($actor) && $this->machines->exists($filters);
     }
 
     /**

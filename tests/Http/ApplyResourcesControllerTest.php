@@ -82,7 +82,7 @@ final class ApplyResourcesControllerTest extends EngineTestCase
         $this->assertSame(12288, $settings->numberOf(MachineShares::TOTAL));
         $this->assertSame(3, $settings->numberOf(MachineShares::AGENTS_AT_ONCE));
         $this->assertSame((string) (4 * MachineShares::GIGABYTE), trim((string) file_get_contents(
-            "{$this->updates}/agent-memory",
+            "{$this->updates}/requests/agent-memory",
         )));
         $this->assertSame(3, $this->storedChoices());
     }
@@ -99,6 +99,7 @@ final class ApplyResourcesControllerTest extends EngineTestCase
                 'commands' => 50,
                 'shortCommands' => 70,
                 'waitsForMemory' => false,
+                'waitsForProcessor' => false,
             ])
             ->assertRedirect(self::PAGE);
 
@@ -108,6 +109,7 @@ final class ApplyResourcesControllerTest extends EngineTestCase
         $this->assertSame(50, $settings->numberOf(ProcessQueue::LIMIT));
         $this->assertSame(70, $settings->numberOf(ProcessQueue::SHORT_LIMIT));
         $this->assertFalse($settings->isOn(ProcessQueue::WAITS_FOR_MEMORY));
+        $this->assertFalse($settings->isOn(ProcessQueue::WAITS_FOR_PROCESSOR));
 
         $this->get(self::PAGE)->assertInertia(
             static fn (AssertableInertia $page) => $page
@@ -115,14 +117,16 @@ final class ApplyResourcesControllerTest extends EngineTestCase
                 ->where('resources.commands.chosen', 50)
                 ->where('resources.shortCommands.chosen', 70)
                 ->where('resources.waitsForMemory', false)
+                ->where('resources.waitsForProcessor', false)
                 ->etc(),
         );
 
         $this->from(self::PAGE)
-            ->post(route('settings.resources.apply'), [...self::CALCULATED, 'waitsForMemory' => true])
+            ->post(route('settings.resources.apply'), [...self::CALCULATED, 'waitsForMemory' => true, 'waitsForProcessor' => true])
             ->assertRedirect(self::PAGE);
 
         $this->assertTrue($settings->isOn(ProcessQueue::WAITS_FOR_MEMORY));
+        $this->assertTrue($settings->isOn(ProcessQueue::WAITS_FOR_PROCESSOR));
     }
 
     public function test_agents_without_a_limit_are_stored_as_such_and_the_other_numbers_need_one(): void

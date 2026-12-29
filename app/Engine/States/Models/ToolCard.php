@@ -10,8 +10,10 @@ use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\States\Data\ToolCardData;
 use App\Engine\States\Resources\ToolCardResource;
+use App\Engine\States\ToolCardForm;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -20,7 +22,7 @@ use Override;
 
 /**
  * What the states of an actor say about its next tool, kept for the run it has open. A stale one was written before a
- * change of something a state reads elsewhere, and is not used until it is written again.
+ * change of something a state reads elsewhere, or in another form, and is not used until it is written again.
  *
  * @property string $id
  * @property string $actor_id
@@ -29,6 +31,7 @@ use Override;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property ClearableOption<string> $source_digest
+ * @property ClearableOption<string> $form
  *
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
@@ -58,6 +61,7 @@ final class ToolCard extends RootModel
             'card' => ToolCardData::class,
             'is_stale' => 'boolean',
             'source_digest' => ClearableOption::class,
+            'form' => ClearableOption::class,
         ];
     }
 
@@ -96,6 +100,7 @@ final class ToolCard extends RootModel
             $this->card = $card;
             $this->is_stale = false;
             $this->source_digest = $digest;
+            $this->form = new Some(ToolCardForm::current());
 
             $this->save();
 
@@ -106,6 +111,7 @@ final class ToolCard extends RootModel
             'card' => $card->toJson(),
             'is_stale' => false,
             'source_digest' => $digest->getOrElse(null),
+            'form' => ToolCardForm::current(),
         ];
 
         // Written as text: saving the model would make both cards anew to compare them once more.
@@ -136,7 +142,7 @@ final class ToolCard extends RootModel
      */
     public function isWrittenFrom(string $digest): bool
     {
-        return ! $this->is_stale && $this->source_digest->select($digest)->isDefined();
+        return $this->isCurrent() && $this->source_digest->select($digest)->isDefined();
     }
 
     /**
@@ -144,7 +150,15 @@ final class ToolCard extends RootModel
      */
     public function holdsFor(string $runId): bool
     {
-        return ! $this->is_stale && $this->card->runId === $runId;
+        return $this->isCurrent() && $this->card->runId === $runId;
+    }
+
+    /**
+     * Whether the card is not marked stale and is written in the form of today.
+     */
+    private function isCurrent(): bool
+    {
+        return ! $this->is_stale && $this->form->select(ToolCardForm::current())->isDefined();
     }
 
     // ----------[ Getters ]----------
@@ -180,7 +194,10 @@ final class ToolCard extends RootModel
     #[Scope]
     protected function stale(Builder $query): void
     {
-        $query->where('is_stale', true);
+        $query->where(static fn (Builder $any) => $any
+            ->where('is_stale', true)
+            ->orWhereNull('form')
+            ->orWhere('form', '!=', ToolCardForm::current()));
     }
 
     /**
@@ -191,6 +208,6 @@ final class ToolCard extends RootModel
     #[Scope]
     protected function notStale(Builder $query): void
     {
-        $query->where('is_stale', false);
+        $query->where('is_stale', false)->where('form', ToolCardForm::current());
     }
 }

@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Support;
 
+use App\Engine\Git\RepositoryAddress;
 use App\Engine\Http\Contracts\PrivateHttpClient;
 use App\Engine\Http\Exceptions\PublicAddressRefused;
 use App\Engine\Http\PausedTransfer;
 use App\Engine\Http\ResponseSizeLimit;
 use Domain\Integrations\Dto\GitLogin;
-use Domain\Integrations\Dto\RepositoryAddress;
 use Domain\Integrations\Enums\GitServerReply;
 use Domain\Integrations\Enums\GitService;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;

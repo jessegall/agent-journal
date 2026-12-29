@@ -11,10 +11,12 @@ use App\Engine\SignIns\Dto\SignInAnswers;
 use App\Engine\SignIns\Enums\SignInFieldType;
 use App\Engine\SignIns\Exceptions\SignInRefused;
 use SensitiveParameter;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Puts the answers of a sign-in form together: what was typed, and the saved keys that were chosen in its place.
  */
+#[Scoped]
 final readonly class SignInAnswerReader
 {
     public function __construct(private SavedKeyReader $savedKeys) {}

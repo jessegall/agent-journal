@@ -475,19 +475,16 @@
                             "message": {
                                 "type": "string"
                             },
-                            "source": [],
-                            "data": [],
-                            "exception": [],
-                            "fingerprint": {
-                                "type": "string"
-                            },
                             "timesLogged": {
                                 "type": "integer"
                             },
                             "lastLoggedAt": {
                                 "type": "string"
                             },
-                            "createdAt": {
+                            "exception": {
+                                "type": "string"
+                            },
+                            "at": {
                                 "type": "string"
                             }
                         },
@@ -495,10 +492,8 @@
                             "id",
                             "severity",
                             "message",
-                            "fingerprint",
                             "timesLogged",
-                            "lastLoggedAt",
-                            "createdAt"
+                            "lastLoggedAt"
                         ]
                     }
                 },
@@ -517,6 +512,78 @@
                 "page",
                 "pageSize",
                 "total"
+            ]
+        },
+        "system_log_read": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "severity": {
+                    "type": "string",
+                    "enum": [
+                        "notice",
+                        "warning",
+                        "error"
+                    ]
+                },
+                "message": {
+                    "type": "string"
+                },
+                "source": [],
+                "data": [],
+                "exception": {
+                    "type": "object",
+                    "properties": {
+                        "class": {
+                            "type": "string"
+                        },
+                        "file": {
+                            "type": "string"
+                        },
+                        "line": {
+                            "type": "integer"
+                        },
+                        "trace": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "required": [
+                        "class",
+                        "file",
+                        "line",
+                        "trace"
+                    ]
+                },
+                "fingerprint": {
+                    "type": "string"
+                },
+                "timesLogged": {
+                    "type": "integer"
+                },
+                "lastLoggedAt": {
+                    "type": "string"
+                },
+                "createdAt": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "id",
+                "severity",
+                "message",
+                "exception",
+                "fingerprint",
+                "timesLogged",
+                "lastLoggedAt",
+                "createdAt"
             ]
         },
         "tool_descriptions_read": {

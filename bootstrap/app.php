@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Engine\Bus\Exceptions\DomainRefusal;
+use App\Engine\Git\RepositoryAddress;
 use App\Engine\Options\Option;
 use App\Http\Middleware\ActAsSignedInUser;
 use App\Http\Middleware\HoldRequestsDuringUpdate;
@@ -23,6 +24,7 @@ use App\Http\Responses\DriverFailureResponder;
 use App\Http\Responses\FieldLabeller;
 use App\Http\Responses\NotFoundResponder;
 use App\Http\Responses\RefusalResponder;
+use Illuminate\Foundation\AliasLoader;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -34,6 +36,9 @@ use Illuminate\Http\Request;
 use Illuminate\Session;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+
+// A shipped migration still names a class that moved.
+AliasLoader::getInstance()->alias('Domain\\Integrations\\Dto\\RepositoryAddress', RepositoryAddress::class);
 
 /*
  * The app as the engine runs it: each domain listed in config/journal.php brings its own routes, listeners and

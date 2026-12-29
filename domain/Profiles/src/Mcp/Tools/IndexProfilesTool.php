@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Profiles\Mcp\Tools;
 
 use App\Mcp\IndexTool;
+use Domain\Profiles\Data\DriverChoiceData;
 use Domain\Profiles\Http\Filters\ProfileListFilter;
 use Domain\Profiles\Models\Profile;
 use Illuminate\Database\Eloquent\Builder;
@@ -35,7 +36,9 @@ final class IndexProfilesTool extends IndexTool
     {
         return [
             'name' => $record->name,
-            'brief' => $record->brief,
+            ...$record->description->map(static fn (string $line): array => ['description' => $line])->getOrElse([]),
+            'driver' => $record->driver->key(),
+            'choices' => array_map(static fn (DriverChoiceData $choice): array => $choice->toArray(), $record->choices),
             'onlyReads' => $record->access->onlyReads,
             'canStartAgents' => $record->access->canStartAgents,
             'canStartNativeAgents' => $record->access->canStartNativeAgents,
@@ -43,6 +46,12 @@ final class IndexProfilesTool extends IndexTool
             'addresses' => $record->access->addressLabels(),
             'waitingAddresses' => $record->waitingAddressRequests->flatMap->addressLabels()->all(),
         ];
+    }
+
+    #[Override]
+    protected function detailsOf(Model $record): array
+    {
+        return ['brief' => $record->brief];
     }
 
     #[Override]

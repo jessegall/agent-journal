@@ -5,7 +5,7 @@
          xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
          bootstrap="tests/bootstrap.php"
          colors="true"
-         defaultTestSuite="Engine,Actors,Agents,Inboxes,Autofill,Automation,Chat,Comments,Documents,Instructions,Integrations,JournalLinks,Memory,Notes,Notifications,Plans,Profiles,Projects,Questions,Secrets,Scripts,Skills,Tasks,Terminals,App,Toolkits,Delegation,Plugins,Books,Tags"
+         defaultTestSuite="Engine,Actors,Agents,Inboxes,Autofill,Automation,Chat,Comments,Documents,Instructions,Integrations,JournalLinks,Memory,Notes,Notifications,Plans,Profiles,Projects,Questions,Secrets,Scripts,Skills,Tasks,Machines,Terminals,App,Toolkits,Delegation,Plugins,Books,Tags,Artifacts"
 >
     <extensions>
         <bootstrap class="Tests\Support\TimeLimits\TimeLimitExtension"/>
@@ -22,6 +22,9 @@
         </testsuite>
         <testsuite name="Inboxes">
             <directory>domain/Core/Inboxes/tests</directory>
+        </testsuite>
+        <testsuite name="Artifacts">
+            <directory>domain/Artifacts/tests</directory>
         </testsuite>
         <testsuite name="Autofill">
             <directory>domain/Autofill/tests</directory>
@@ -88,6 +91,9 @@
         </testsuite>
         <testsuite name="Tasks">
             <directory>domain/Tasks/tests</directory>
+        </testsuite>
+        <testsuite name="Machines">
+            <directory>domain/Machines/tests</directory>
         </testsuite>
         <testsuite name="Terminals">
             <directory>domain/Terminals/tests</directory>

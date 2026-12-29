@@ -7,6 +7,7 @@ namespace Domain\Profiles\Contracts;
 use App\Engine\Domains\Contracts\ApiRecord;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Options\Option;
+use App\Engine\Drivers\Dto\AgentChoice;
 use Domain\Profiles\Data\ProfileAccessData;
 
 /**
@@ -20,7 +21,19 @@ interface ProfileContract extends ApiRecord
     public string $name { get; }
 
     /**
-     * The driver its agents run.
+     * What it is for, in a line for people; none while nobody wrote one.
+     *
+     * @var Option<string>
+     */
+    public Option $description { get; }
+
+    /**
+     * The instructions of its agents.
+     */
+    public string $brief { get; }
+
+    /**
+     * The driver its agents run when it has usage left.
      */
     public AccountProvider $driver { get; }
 
@@ -45,6 +58,12 @@ interface ProfileContract extends ApiRecord
      * @var Option<string>
      */
     public Option $toolkitImageId { get; }
+
+    /**
+     * What its agents run on: the preferred driver's model and effort, with those of the other drivers to take when that
+     * one has no usage left.
+     */
+    public function agentChoice(): AgentChoice;
 
     /**
      * Each address its agents may reach besides the web, with its port.

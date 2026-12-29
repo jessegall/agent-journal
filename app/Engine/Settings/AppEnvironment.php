@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace App\Engine\Settings;
 
 use Illuminate\Container\Attributes\Config;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The environment the journal runs in, as its settings name it.
  */
+#[Scoped]
 final readonly class AppEnvironment
 {
     /**

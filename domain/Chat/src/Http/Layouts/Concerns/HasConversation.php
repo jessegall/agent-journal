@@ -6,7 +6,6 @@ namespace Domain\Chat\Http\Layouts\Concerns;
 
 use App\Engine\Options\Option;
 use App\Http\Live\LateOptionalValue;
-use Domain\Chat\Data\AgentMessageStateData;
 use Domain\Chat\Data\AgentStartsData;
 use Domain\Chat\Data\ChatAgentActivityData;
 use Domain\Chat\Data\ChatAgentBarData;
@@ -99,18 +98,6 @@ trait HasConversation
     #[TypeScriptType('list<'.MissedReplyData::class.'>')]
     public LiveProp|array $missedReplies {
         get => $this->shownConversation->missedReplies();
-    }
-
-    /**
-     * What the agents do that the agent of the chat writes with.
-     *
-     * @var list<AgentMessageStateData>
-     */
-    #[Computed]
-    #[DataCollectionOf(AgentMessageStateData::class)]
-    #[TypeScriptType('list<'.AgentMessageStateData::class.'>')]
-    public LiveProp|array $agentMessageStates {
-        get => $this->shownConversation->agentMessageStates();
     }
 
     /**

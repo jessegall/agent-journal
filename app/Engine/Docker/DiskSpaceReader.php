@@ -18,10 +18,12 @@ use App\Engine\Options\Some;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Str;
 use Override;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Measures the disk a folder or a volume lies on, from the Docker that runs the agents.
  */
+#[Scoped]
 final readonly class DiskSpaceReader implements Contracts\DiskSpaceReader
 {
     private const string IMAGE = 'journal-disk-space';

@@ -102,7 +102,7 @@ final class TurnDispatcherTest extends EngineTestCase
 
         $folder = sys_get_temp_dir().'/journal-updates-'.Str::random(8);
 
-        File::ensureDirectoryExists($folder);
+        File::ensureDirectoryExists("{$folder}/reports");
 
         config(['journal.updates.folder' => $folder]);
 
@@ -114,15 +114,15 @@ final class TurnDispatcherTest extends EngineTestCase
 
         $dispatcher->dispatch(self::ignoreOutput(...));
 
-        File::delete("{$folder}/request");
+        File::delete("{$folder}/requests/request");
 
-        File::put("{$folder}/status", "running=yes\nbeat=".time()."\n");
+        File::put("{$folder}/reports/status", "running=yes\nbeat=".time()."\n");
 
         $dispatcher->dispatch(self::ignoreOutput(...));
 
         Process::assertNothingRan();
 
-        File::put("{$folder}/status", "running=no\nresult=updated\n");
+        File::put("{$folder}/reports/status", "running=no\nresult=updated\n");
 
         $dispatcher->dispatch(self::ignoreOutput(...));
 

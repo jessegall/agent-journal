@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Dto;
 
+use App\Engine\Git\RepositoryAddress;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 

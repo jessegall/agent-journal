@@ -14,6 +14,7 @@ use Domain\Tasks\Jobs\WithdrawTaskNotice;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Support\TaskAccess;
 use Domain\Tasks\Support\TaskProjectFinder;
+use Domain\Tasks\Jobs\HandOutTasks;
 use Generator;
 
 #[Handles(MoveTaskCommand::class)]
@@ -28,7 +29,7 @@ final readonly class MoveTaskHandler extends CommandHandler
      * @param  Task  $task
      * @param  Actor  $actor
      * @param  MoveTaskData  $data
-     * @return Generator<int, NotifyTaskChange|WithdrawTaskNotice, mixed, Task>
+     * @return Generator<int, HandOutTasks|NotifyTaskChange|WithdrawTaskNotice, mixed, Task>
      */
     public function handle(MoveTaskCommand $command, Task $task, Actor $actor, MoveTaskData $data): Generator
     {
@@ -39,6 +40,8 @@ final readonly class MoveTaskHandler extends CommandHandler
         $projectId = $this->projects->named($data->project);
 
         if ($task->moveTo($projectId)) {
+            yield HandOutTasks::of($task);
+
             yield from WithdrawTaskNotice::whenStarted($task);
         }
 

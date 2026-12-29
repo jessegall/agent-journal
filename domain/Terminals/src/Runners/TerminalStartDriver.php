@@ -6,6 +6,7 @@ namespace Domain\Terminals\Runners;
 
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
+use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Options\Some;
 use App\Engine\Publishing\Commands\PublishAgentFiles\PublishAgentFilesCommand;
 use Domain\Core\Agents\Contracts\AgentPlace;
@@ -45,6 +46,17 @@ final readonly class TerminalStartDriver implements AgentStartDriver
     public function accepts(AgentPlace $place): bool
     {
         return $place instanceof InTerminal || $place instanceof AtApprovedTerminal;
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * The user chose the account in the terminal, so there is none to choose.
+     */
+    #[Override]
+    public function accountsOn(AgentStartRequest $request, AccountProvider $provider): array
+    {
+        return [];
     }
 
     /**

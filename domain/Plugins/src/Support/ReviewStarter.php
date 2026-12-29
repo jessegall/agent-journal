@@ -22,11 +22,13 @@ use Domain\Plugins\Resources\PluginCheckRunResource;
 use Domain\Projects\Contracts\ProjectContract;
 use Domain\Projects\Contracts\ProjectsApi;
 use Illuminate\Support\Str;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Starts the agent that reviews a check, as an owner of the journal approved for its project, and says when that is
  * possible.
  */
+#[Scoped]
 final readonly class ReviewStarter
 {
     /**

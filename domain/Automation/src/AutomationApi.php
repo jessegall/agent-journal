@@ -20,10 +20,12 @@ use Domain\Automation\Resources\AutomationRunResource;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Override;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The reads of the automations and their runs for other domains.
  */
+#[Scoped]
 final readonly class AutomationApi implements Contracts\AutomationApi
 {
     /**

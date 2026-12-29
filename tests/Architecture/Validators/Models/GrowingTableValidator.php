@@ -34,6 +34,7 @@ final readonly class GrowingTableValidator extends CodeValidator
     private const array KEPT = [
         'what a user or an agent wrote, or what came of it' => [
             'AddressRequest',
+            'Artifact',
             'PluginProposal',
             'AutomationDraft',
             'Book',
@@ -99,6 +100,7 @@ final readonly class GrowingTableValidator extends CodeValidator
             'ChatPreference',
             'ChatSettings',
             'DomainSwitch',
+            'Extension',
             'IntegrationAccount',
             'JournalInvite',
             'JournalLink',
@@ -142,6 +144,7 @@ final readonly class GrowingTableValidator extends CodeValidator
         ],
         'rows that go by themselves once they are handled' => [
             'ActorFrame',
+            'ArtifactFile',
             'ToolCard',
             'DriverImageUse',
             'HealthAlert',

@@ -140,7 +140,7 @@ final class ResumeCutOffTurnTest extends EngineTestCase
      */
     private function answerTo(string $prompt): void
     {
-        $this->app->instance(DriverLauncher::class, $this->driverShowing(self::RECORDING, self::QUESTION, $prompt));
+        $this->instance(DriverLauncher::class, $this->driverShowing(self::RECORDING, self::QUESTION, $prompt));
     }
 
     /**

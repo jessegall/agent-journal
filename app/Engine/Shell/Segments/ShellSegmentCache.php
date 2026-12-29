@@ -13,11 +13,13 @@ use Illuminate\Cache\CacheManager;
 use Illuminate\Support\Arr;
 use Override;
 use SensitiveParameter;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Keeps the wrapped segments of each shell tool request and background process in the cache, by the id the journal
  * gave it, with when each started and stopped, and the line each requested command was rewritten to; no database.
  */
+#[Scoped]
 final readonly class ShellSegmentCache implements Contracts\ShellSegmentReader, Contracts\ShellSegmentWriter
 {
     /**

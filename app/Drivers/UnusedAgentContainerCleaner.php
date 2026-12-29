@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Drivers;
 
 use App\Engine\Docker\Contracts\DockerService;
+use App\Engine\Docker\ReachableDocker;
 use App\Engine\Drivers\Contracts\DriverLauncher;
 use Carbon\CarbonImmutable;
 
@@ -23,6 +24,7 @@ final readonly class UnusedAgentContainerCleaner
         private DockerService $docker,
         private DriverLauncher $launcher,
         private IdleAgentWork $idleAgents,
+        private ReachableDocker $reachable,
     ) {}
 
     /**
@@ -33,7 +35,7 @@ final readonly class UnusedAgentContainerCleaner
     {
         $made = CarbonImmutable::now()->subMinutes(self::MINUTES_OLD);
 
-        foreach ($this->docker->containers() as $container) {
+        foreach ($this->reachable->listed($this->docker->containers(...)) as $container) {
             if (! $container->isRunning() || ! $container->isMadeBefore($made)) {
                 continue;
             }

@@ -19,11 +19,13 @@ use App\Engine\Sessions\Dto\ImageDefinition;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Support\Arr;
 use Override;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The agent image of a provider: the shared base recipe with the provider's own steps inserted at its marker, written
  * with both recipes' files and the locks of the machine's platform into a build folder.
  */
+#[Scoped]
 final readonly class AgentImageBuilder implements ProviderImageDescriber, TemporaryFolderSource
 {
     /**

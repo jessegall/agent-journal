@@ -61,7 +61,7 @@ final readonly class TextVersionReader
             return array_fill_keys($revisions->pluck('actor_id')->all(), __('core.editor.journal'));
         }
 
-        return $this->names->namesOfOwners($revisions);
+        return $this->names->namesOfOwnersOrGone($revisions);
     }
 
     /**

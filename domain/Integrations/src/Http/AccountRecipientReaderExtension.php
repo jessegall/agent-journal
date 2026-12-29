@@ -27,7 +27,7 @@ final readonly class AccountRecipientReaderExtension implements ReaderExtension
         }
 
         foreach (IntegrationAccount::findById($record->id) as $account) {
-            $recipient = $this->names->nameOf($account->actor_id);
+            $recipient = $this->names->nameOrGone($account->actor_id);
 
             return $reader->withField(__('integrations.account.recipient'), $recipient);
         }

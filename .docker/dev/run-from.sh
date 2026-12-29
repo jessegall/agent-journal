@@ -2,7 +2,6 @@
 # Chooses where the journal of this development folder takes its code from, and starts its services again on that:
 #   sh .docker/dev/run-from.sh checkout [folder]   a checkout of its own with one folder for each installed commit
 #   sh .docker/dev/run-from.sh local               the files of this folder, as they are now
-# What the journal stores stays where it is.
 set -eu
 
 project=$(cd "$(dirname "$0")/../.." && pwd -P)
@@ -24,8 +23,8 @@ main() {
             cp -Rp "$project/.docker/web/." "$releases/.web/"
             build_page_files "$project" "$checkout"
             write_development_checkout "$checkout" "$releases"
-            mkdir -p storage/installation/updates
-            cat "$checkout/.installed-commit" > storage/installation/updates/development-current
+            mkdir -p storage/installation/reports storage/installation/requests
+            cat "$checkout/.installed-commit" > storage/installation/reports/development-current
             stop_vite "$project" "$checkout"
             ;;
         local) write_development_checkout "" "" ;;
@@ -50,7 +49,7 @@ development_checkout() {
 }
 
 show_usage() {
-    sed -n '2,5s/^# *//p' "$1" >&2
+    sed -n '2,4s/^# *//p' "$1" >&2
     exit 64
 }
 

@@ -18,6 +18,7 @@ final class MachineNetworkScriptTest extends EngineTestCase
         $this->beforeApplicationDestroyed($docker->stop(...));
         $this->openMachine($docker);
         $updates = $docker->home.'/updates';
+        File::ensureDirectoryExists($docker->home.'/.update/requests');
         File::ensureDirectoryExists($updates);
         $script = base_path('tests/Fixtures/Install/machine-network-round.sh');
         $environment = ['RELEASE' => base_path()];
@@ -26,13 +27,14 @@ final class MachineNetworkScriptTest extends EngineTestCase
         $this->assertSame(0, $off->exitCode, $off->errorOutput);
         $this->assertSame([], $docker->calls());
 
-        File::put($updates.'/machine-network', "network\n");
+        File::put($docker->home.'/.update/requests/machine-network', "network\n");
         $started = $docker->run($script, $environment);
         $this->assertSame(0, $started->exitCode, $started->errorOutput);
         $reportFile = $updates.'/machine-network-report';
         $report = json_decode(File::get($reportFile), true, flags: JSON_THROW_ON_ERROR);
         $this->assertSame('Ada.local', $report['name']);
         $this->assertSame('192.168.10.2', $report['ip']);
+        $this->assertSame("network\n", File::get($updates.'/network/machines'));
         $this->assertStringStartsWith('sha256//', $report['pin']);
 
         $next = $docker->run($script, $environment);
@@ -40,10 +42,11 @@ final class MachineNetworkScriptTest extends EngineTestCase
         $newReport = json_decode(File::get($reportFile), true, flags: JSON_THROW_ON_ERROR);
         $this->assertSame($report['pin'], $newReport['pin']);
 
-        File::put($updates.'/machine-network', "off\n");
+        File::put($docker->home.'/.update/requests/machine-network', "off\n");
         $stopped = $docker->run($script, $environment);
         $this->assertSame(0, $stopped->exitCode, $stopped->errorOutput);
         $this->assertFileDoesNotExist($reportFile);
+        $this->assertSame("off\n", File::get($updates.'/network/machines'));
         $this->assertSame([
             'compose up -d --no-deps --force-recreate machine-connect',
             'compose ps --status running -q machine-connect',
@@ -56,8 +59,9 @@ final class MachineNetworkScriptTest extends EngineTestCase
         $docker = RecordedDocker::fromFile(base_path('tests/Recordings/Docker/machine-network.json'));
         $this->beforeApplicationDestroyed($docker->stop(...));
         $this->openMachine($docker);
+        File::ensureDirectoryExists($docker->home.'/.update/requests');
         File::ensureDirectoryExists($docker->home.'/updates');
-        File::put($docker->home.'/updates/machine-network', "network\n");
+        File::put($docker->home.'/.update/requests/machine-network', "network\n");
         File::ensureDirectoryExists($docker->home.'/.docker/web');
         File::put($docker->home.'/.docker/web/ConnectCaddyfile', "old\n");
         $script = base_path('tests/Fixtures/Install/machine-network-round.sh');
@@ -77,8 +81,9 @@ final class MachineNetworkScriptTest extends EngineTestCase
         $docker = RecordedDocker::fromFile(base_path('tests/Recordings/Docker/machine-network.json'));
         $this->beforeApplicationDestroyed($docker->stop(...));
         $this->openMachine($docker, takenPort: 54719);
+        File::ensureDirectoryExists($docker->home.'/.update/requests');
         File::ensureDirectoryExists($docker->home.'/updates');
-        File::put($docker->home.'/updates/machine-network', "network\n");
+        File::put($docker->home.'/.update/requests/machine-network', "network\n");
         $script = base_path('tests/Fixtures/Install/machine-network-round.sh');
 
         $first = $docker->run($script, ['RELEASE' => base_path()]);
@@ -97,8 +102,9 @@ final class MachineNetworkScriptTest extends EngineTestCase
         $docker = RecordedDocker::fromFile(base_path('tests/Recordings/Docker/machine-network.json'));
         $this->beforeApplicationDestroyed($docker->stop(...));
         $this->openMachine($docker, takenPort: 54719);
+        File::ensureDirectoryExists($docker->home.'/.update/requests');
         File::ensureDirectoryExists($docker->home.'/updates');
-        File::put($docker->home.'/updates/machine-network', "network\n");
+        File::put($docker->home.'/.update/requests/machine-network', "network\n");
         File::put($docker->home.'/updates/machine-network-bound', "192.168.10.2 1234\n");
 
         $round = $docker->run(base_path('tests/Fixtures/Install/machine-network-round.sh'), ['RELEASE' => base_path()]);

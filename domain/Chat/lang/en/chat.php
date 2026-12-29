@@ -27,7 +27,7 @@ return [
     'agent_bar.offline' => 'Offline',
     'agent_bar.stopping_label' => 'Stopping',
     'agent_bar.thinking_label' => 'Thinking',
-    'agent_bar.until_back' => 'Until the agent is back',
+    'agent_bar.until_back' => 'For the agent to reconnect',
     'agent_bar.waiting_label' => 'Waiting',
     'agent_bar.working_label' => 'Working',
 
@@ -36,6 +36,7 @@ return [
     'agent_change.account' => 'Account',
     'agent_change.effort' => 'Effort',
     'agent_change.model' => 'Model',
+    'agent_change.no_usage_left' => 'No usage left on :provider until :until',
     'agent_change.new_session' => 'New session · Earlier session not found',
     'agent_change.not_started' => 'Not started',
     'agent_change.queued' => 'Queued',
@@ -51,7 +52,8 @@ return [
     // ----------[ Agent Compaction ]----------
 
     'agent_compaction.auto' => 'Auto',
-    'agent_compaction.largest' => ':size · Most for this model',
+    'agent_compaction.largest' => ':size · the most for :model',
+    'agent_compaction.of_main_agent' => ':size · Main agent',
     'agent_compaction.title' => 'Compact at',
     'agent_compaction.title_next_start' => 'Compact at · Next start',
     'agent_compaction.window' => ':size',
@@ -136,12 +138,12 @@ return [
 
     // ----------[ Chat Start Refused ]----------
 
-    'chat_start_refused.unknown_choice' => 'This journal has no choice of a :choice now.',
+    'chat_start_refused.unknown_choice' => 'That :choice is no longer available.',
     'chat_start_refused.unknown_project' => 'No project with this id is ready to work in, so no chat was started. Take the id from projects_index, or leave the project out for a chat without one. A project that was just created needs a moment before its files are ready.',
-    'chat_start_refused.chat_gone' => 'This request started a chat before, and that chat is gone.',
+    'chat_start_refused.chat_gone' => 'The chat this request started was deleted.',
     'chat_start_refused.key_reused' => 'This key started a chat with other choices before. Use a new key for another chat.',
     'chat_start_refused.machines_unavailable' => 'Connected machines are unavailable.',
-    'chat_start_refused.machine_needs_project' => 'Choose a project and open its repository to start on a machine.',
+    'chat_start_refused.machine_needs_project' => 'Choose a project and open its folder on the machine.',
     'chat_start_refused.without_held_account' => 'The new agent needs a :provider account in the journal: yours is the sign-in on the user\'s own machine. Ask the user to add one on the Accounts page.',
     'chat_start_refused.without_user' => 'Only an agent that works in a chat with a user starts a new chat. Tell the agent you work for that one is needed.',
 
@@ -159,7 +161,7 @@ return [
     'command_card.label' => 'Process',
     'command_card.nothing_printed' => 'No output',
     'command_card.numbered_label' => ':type · #:number',
-    'command_card.output_when_ended' => 'Output when done',
+    'command_card.output_when_ended' => 'Output shown when done',
     'command_card.passed' => 'Passed · :time',
     'command_card.running' => 'Running · :time',
     'command_card.running_now' => 'Running now: :processes',
@@ -176,7 +178,7 @@ return [
 
     // ----------[ Dock ]----------
 
-    'dock.close_finished_label' => 'Close done',
+    'dock.close_finished_label' => 'Close done cards',
     'dock.close_label' => 'Close card',
     'dock.from_label' => 'From: :chat',
     'dock.label' => 'Dock',
@@ -229,7 +231,7 @@ return [
 
     // ----------[ File Preview ]----------
 
-    'file_preview.notice.missing_text' => 'Request another upload',
+    'file_preview.notice.missing_text' => 'Ask for the file again',
     'file_preview.notice.missing_title' => 'File unavailable',
     'file_preview.notice.none_text' => ':type · :size · Download to open',
     'file_preview.notice.none_title' => 'Preview unavailable',
@@ -326,7 +328,7 @@ return [
     'frontend.dock.waiting' => '{1} 1 needs you|[2,*] :count need you',
     'frontend.composables.message_edits.not_saved' => 'Change not saved',
     'frontend.exports.conversation.drop_files' => 'Drop the files here',
-    'frontend.exports.conversation.files_gone' => 'Files are gone',
+    'frontend.exports.conversation.files_gone' => 'Files are no longer available',
     'frontend.exports.conversation.files_lost' => 'Upload failed',
     'frontend.exports.conversation.new_messages' => 'New messages',
     'frontend.exports.conversation.to_newest' => 'Newest message',
@@ -350,18 +352,17 @@ return [
     'frontend.layout.hidden_tabs_button.needs_you' => 'Needs you',
     'frontend.list.activity_item.refused' => 'Refused',
     'frontend.list.agent_message.and_more' => ':name and :count more',
-    'frontend.list.agent_message.count' => ':count messages',
     'frontend.list.agent_message.to' => 'to',
     'frontend.list.bulk_message.agents' => '{1} 1 agent|[2,*] :count agents',
     'frontend.list.bulk_message.delivered' => 'Delivered to :delivered of :count',
-    'frontend.list.bulk_message.receivers' => 'Receivers',
+    'frontend.list.bulk_message.receivers' => 'Recipients',
     'frontend.list.file_edit.load_failed' => 'Couldn\'t load',
     'frontend.list.file_edit.loading' => 'Loading',
     'frontend.list.file_edit.recorded_lines' => 'Changed lines only',
     'frontend.list.mark_facts.input' => 'Input',
     'frontend.list.mark_facts.output' => 'Output',
     'frontend.list.mark_group.steps' => ':count steps',
-    'frontend.list.message.answer_requested' => 'Answer requested',
+    'frontend.list.message.answer_requested' => 'Reply requested',
     'frontend.list.message.edited' => 'Edited',
     'frontend.list.pending_message.sending' => 'Sending · :percentage%',
     'frontend.list.started_agent.before' => '{1} 1 earlier message|[2,*] :count earlier messages',
@@ -399,7 +400,7 @@ return [
     'frontend.menu.chat_switcher.none' => 'No matching chats',
     'frontend.new_chat.no_account' => 'Add an account to start a chat',
     'frontend.new_chat.placeholder' => 'Start a chat',
-    'frontend.new_chat.repository' => 'Agents may use :name',
+    'frontend.new_chat.repository' => 'Let agents use :name',
     'frontend.new_chat.send' => 'Send',
     'frontend.new_chat.start_command' => 'Run in the project folder · Opens chat in terminal',
     'frontend.open_chat.dock' => 'Dock',
@@ -451,7 +452,7 @@ return [
     'frontend.search.messages' => '{1} 1 message|[2,*] :count messages',
     'frontend.search.older' => ':count older',
     'frontend.search.results' => '{0} No results|{1} 1 result|[2,*] :count results',
-    'frontend.users.accesses' => 'Agents work here with',
+    'frontend.users.accesses' => 'Agent access',
 
     // ----------[ Landing ]----------
 
@@ -478,7 +479,7 @@ return [
     'mark.detail_label' => 'Looked for',
     'mark.done' => 'Done',
     'mark.message_sent' => 'Sent a message',
-    'mark.panic' => 'Limits off for 10 steps',
+    'mark.panic' => 'Rules off for 10 steps',
     'mark.process' => 'Ran a command',
     'mark.process_gone' => 'Output deleted',
     'mark.refusal_label' => 'Refused',
@@ -607,8 +608,8 @@ return [
     'pages.started_agents.did.read' => '{1} Read :name|[2,*] Read :count files',
     'pages.started_agents.did.refused' => 'Refused',
     'pages.started_agents.did.write' => '{1} Changed :name|[2,*] Changed :count files',
-    'pages.started_agents.empty_notice.text' => 'Agents in this chat',
-    'pages.started_agents.empty_notice.title' => 'No agents yet',
+    'pages.started_agents.empty_notice.text' => 'Subagents in this chat',
+    'pages.started_agents.empty_notice.title' => 'No subagents yet',
     'pages.started_agents.interrupted_reason' => 'Main agent stopped · No report',
     'pages.started_agents.label' => 'Subagents',
     'pages.started_agents.needs_you' => 'Needs you',
@@ -682,10 +683,10 @@ return [
 
     // ----------[ Settings ]----------
 
-    'settings.closed_command_cards_kept.description' => 'The newest closed cards of processes in all chats together. Older ones are deleted.',
-    'settings.closed_command_cards_kept.label' => 'Closed cards kept',
+    'settings.closed_command_cards_kept.description' => 'How many closed process cards are kept across all chats. Older ones are deleted.',
+    'settings.closed_command_cards_kept.label' => 'Process cards kept',
     'settings.closed_command_cards_kept.unit' => 'cards',
-    'settings.steps_kept.description' => 'The newest steps of agents in all chats together. Older ones are deleted; messages and cards always stay.',
+    'settings.steps_kept.description' => 'How many agent steps are kept across all chats. Older ones are deleted. Messages and cards are always kept.',
     'settings.steps_kept.label' => 'Steps kept',
     'settings.steps_kept.unit' => 'steps',
 

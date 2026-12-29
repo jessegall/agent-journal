@@ -150,7 +150,7 @@ final readonly class ChatRepositoryLineReader
     {
         $words = $this->isOpenTo($repository, $account) ? 'uses_account' : 'needs_account';
 
-        return __("integrations.chat_panel.{$words}", ['name' => $this->names->nameOf($account->owner_actor_id)]);
+        return __("integrations.chat_panel.{$words}", ['name' => $this->names->nameOrGone($account->owner_actor_id)]);
     }
 
     /**
@@ -166,7 +166,7 @@ final readonly class ChatRepositoryLineReader
             return new None();
         }
 
-        $name = $this->names->nameOf($account->owner_actor_id);
+        $name = $this->names->nameOrGone($account->owner_actor_id);
 
         return $this->lenders->requestFor($repository, $account)
             ->flatMap(static fn (RepositoryRequest $request): Option => $repository->address()
@@ -191,7 +191,7 @@ final readonly class ChatRepositoryLineReader
             && $this->lenders->requestFor($repository, $account)->isEmpty()
             && $this->policy->use($viewer, $repository);
 
-        $label = __('integrations.chat_panel.ask', ['name' => $this->names->nameOf($account->owner_actor_id)]);
+        $label = __('integrations.chat_panel.ask', ['name' => $this->names->nameOrGone($account->owner_actor_id)]);
 
         return Option::when($canAsk, static fn (): PageActionData => PageActionData::ofCommand(
             $label,

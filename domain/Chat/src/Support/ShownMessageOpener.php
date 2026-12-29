@@ -12,11 +12,13 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\MessageHeaders;
 use Illuminate\Http\Request;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Takes the messages a page shows as read by its viewer, but for the replies to the viewer: the browser says when one of
  * those was on the screen.
  */
+#[Scoped]
 final readonly class ShownMessageOpener
 {
     public function __construct(

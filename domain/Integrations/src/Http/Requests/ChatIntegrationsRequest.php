@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Domain\Integrations\Http\Requests;
 
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use App\Engine\Git\RepositoryAddress;
 use App\Engine\Options\Option;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Http\Requests\ChatRequest;
-use Domain\Integrations\Dto\RepositoryAddress;
 use Illuminate\Container\Attributes\Scoped;
 
 #[Scoped]

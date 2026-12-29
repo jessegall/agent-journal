@@ -23,13 +23,15 @@ final class BoxMessagesTest extends EngineTestCase
     {
         $user = $this->actor();
         [$agent, $other] = [$this->agentActor(), $this->agentActor()];
-        $chatId = $this->openInbox('Talk', [$user, $agent])->id;
         $agentsId = $this->openInbox('Between agents', [$agent, $other])->id;
         $inboxes = $this->domain(InboxesApi::class);
 
         $this->asActor($agent, static fn () => $inboxes->send($agentsId, 'An earlier word.'));
 
         $first = $this->asActor($agent, static fn () => $inboxes->send($agentsId, 'Look at the socket.'));
+
+        // Opened afterwards, so no message stands in it by itself.
+        $chatId = $this->openInbox('Talk', [$user, $agent])->id;
 
         $this->asActor($agent, fn () => $this->dispatch(new BoxMessagesCommand($chatId, $agentsId, $first->id)));
 

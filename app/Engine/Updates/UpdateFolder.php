@@ -8,6 +8,7 @@ use App\Engine\Options\Option;
 use App\Engine\Settings\Contracts\Settings;
 use App\Engine\SignIns\Dto\FoundSignIn;
 use App\Engine\Updates\Dto\ContainerUsage;
+use App\Engine\Updates\Dto\PendingRequest;
 use App\Engine\Updates\Dto\ReportedContainer;
 use App\Engine\Updates\Dto\SecondJournal;
 use App\Engine\Updates\Dto\UpdateStatus;
@@ -16,12 +17,13 @@ use Carbon\CarbonImmutable;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Filesystem\Filesystem;
 use Override;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
- * The folder the journal shares with the host updater (scripts/updater.sh): the journal writes whether it updates by
- * itself and whether the development stack reloads on each change, requests an update there, and reads the status the
- * updater writes.
+ * The folders the journal shares with the host updater (scripts/updater.sh): it reads the updater's reports in one and
+ * writes its requests in the other.
  */
+#[Scoped]
 final readonly class UpdateFolder implements Contracts\UpdateFolder
 {
     /**
@@ -40,6 +42,16 @@ final readonly class UpdateFolder implements Contracts\UpdateFolder
     public const string HOT_RELOAD = 'developer.hot_reload';
 
     /**
+     * The folder the journal writes its requests in.
+     */
+    public const string REQUESTS = 'requests';
+
+    /**
+     * The folder the updater writes its reports in, which the journal reads.
+     */
+    public const string REPORTS = 'reports';
+
+    /**
      * The file the updater keeps what the last update printed in.
      */
     private const string LAST_LOG = 'last.log';
@@ -53,6 +65,7 @@ final readonly class UpdateFolder implements Contracts\UpdateFolder
         private Filesystem $files,
         private SharedFileReader $shared,
         private Settings $settings,
+        private PendingRequestReader $pending,
         #[Config('journal.updates.folder')]
         private string $folder,
     ) {}
@@ -90,7 +103,7 @@ final readonly class UpdateFolder implements Contracts\UpdateFolder
     #[Override]
     public function writeNetworkAddress(): void
     {
-        $this->writeSwitch(NetworkAddress::SETTING, 'network/switch', 'on', 'off');
+        $this->writeSwitch(NetworkAddress::SETTING, 'network-switch', 'on', 'off');
     }
 
     /**
@@ -98,7 +111,7 @@ final readonly class UpdateFolder implements Contracts\UpdateFolder
      */
     private function writeSwitch(string $setting, string $file, string $onWord, string $offWord): void
     {
-        $path = "{$this->folder}/{$file}";
+        $path = $this->requestPath($file);
 
         $this->files->ensureDirectoryExists(dirname($path));
 
@@ -166,7 +179,7 @@ final readonly class UpdateFolder implements Contracts\UpdateFolder
     #[Override]
     public function isUninstalling(): bool
     {
-        return $this->files->exists("{$this->folder}/uninstall");
+        return $this->pending->of('uninstall')->isDefined();
     }
 
     /**
@@ -178,9 +191,19 @@ final readonly class UpdateFolder implements Contracts\UpdateFolder
             throw UpdateRefused::alreadyRunning();
         }
 
-        $this->files->ensureDirectoryExists($this->folder);
+        $path = $this->requestPath($file);
 
-        $this->files->put("{$this->folder}/{$file}", $text.PHP_EOL);
+        $this->files->ensureDirectoryExists(dirname($path));
+
+        $this->files->put($path, $text.PHP_EOL);
+    }
+
+    /**
+     * Where the request file of that name lies.
+     */
+    private function requestPath(string $file): string
+    {
+        return "{$this->folder}/".self::REQUESTS."/{$file}";
     }
 
     /**
@@ -315,22 +338,30 @@ final readonly class UpdateFolder implements Contracts\UpdateFolder
     #[Override]
     public function hasLastLog(): bool
     {
-        return $this->files->exists("{$this->folder}/".self::LAST_LOG);
+        return $this->files->exists($this->reportPath(self::LAST_LOG));
     }
 
     /**
-     * The text of a file of the folder; none when it is not there.
+     * The text of a report; none when it is not there.
      *
      * @param  string  $name
      * @return Option<string>
      */
     private function fileText(string $name): Option
     {
-        return $this->shared->textOf("{$this->folder}/{$name}");
+        return $this->shared->textOf($this->reportPath($name));
     }
 
     /**
-     * The lines of a report file of the folder that hold anything; none when it is not there.
+     * Where the report of that name lies.
+     */
+    private function reportPath(string $name): string
+    {
+        return "{$this->folder}/".self::REPORTS."/{$name}";
+    }
+
+    /**
+     * The lines of a report that hold anything; none when it is not there.
      *
      * @param  string  $name
      * @return list<string>
@@ -363,12 +394,12 @@ final readonly class UpdateFolder implements Contracts\UpdateFolder
     }
 
     /**
-     * When the update request the updater has not taken yet was made; none when no request waits.
+     * When the update request that is not done yet was made or taken; none when no request waits.
      *
      * @return Option<CarbonImmutable>
      */
     private function requestedAt(): Option
     {
-        return $this->shared->writtenAt("{$this->folder}/request");
+        return $this->pending->of('request')->map(static fn (PendingRequest $request): CarbonImmutable => $request->at);
     }
 }

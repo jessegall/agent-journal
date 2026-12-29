@@ -5,13 +5,13 @@ position: 500
 
 A note is one fact of a project, such as the address of its test server or the day of a release.
 
-## Who finds a note
+## Who can find a note
 
-You find every note. An agent finds its own, those of its subagents, what you wrote, and what was shared with it. Share a note with the project when all its agents need it.
+You can find every note. An agent can find its own notes, those of its subagents, yours, and those shared with it. Share a note with the project when all its agents need it.
 
 ## Write one
 
-Make it under [Notes](page:notes.index), or say it in a chat: "Remember that the test server is test.example.com, others need it too."
+Create one under [Notes](page:notes.index), or say it in a chat: "Remember that the test server is test.example.com, others need it too."
 
 > [!WARNING]
 > Never put a key or a password in a note. Use [Secrets](page:secrets.index).

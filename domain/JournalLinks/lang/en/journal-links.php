@@ -18,7 +18,7 @@ return [
 
     // ----------[ Frontend ]----------
 
-    'frontend.invite.breaks' => 'Breaks when the tunnel restarts',
+    'frontend.invite.breaks' => 'Stops working when the tunnel restarts',
     'frontend.invite.copy' => 'Copy link',
     'frontend.invite.done' => 'Done',
     'frontend.invite.label' => 'Chat name',
@@ -41,8 +41,8 @@ return [
     'frontend.shared.no_invites' => 'No new invites',
     'frontend.shared.title' => 'Shared',
     'frontend.shared.tunnels' => 'Tunnels',
-    'frontend.service.kept' => 'Kept',
-    'frontend.service.kept_until' => 'Kept until about :date',
+    'frontend.service.kept' => 'Saved',
+    'frontend.service.kept_until' => 'Saved until about :date',
     'frontend.service.off' => 'Off',
     'frontend.service.on' => 'On',
     'frontend.service.role' => 'Tunnel',
@@ -61,13 +61,13 @@ return [
     'frontend.tunnels.back.ready' => 'The address is ready',
     'frontend.tunnels.back.title' => 'Invite someone',
     'frontend.tunnels.back.waits' => 'Needs a public address',
-    'frontend.tunnels.ends' => 'End :date',
+    'frontend.tunnels.ends' => 'Ends :date',
     'frontend.tunnels.in_use' => 'In use',
     'frontend.tunnels.no_address' => 'No public address',
     'frontend.tunnels.none_on' => 'No service is on',
-    'frontend.tunnels.question.now' => 'Now',
-    'frontend.tunnels.question.stays' => 'Stays',
-    'frontend.tunnels.question.then' => 'Then',
+    'frontend.tunnels.question.now' => 'Current',
+    'frontend.tunnels.question.stays' => 'Not affected',
+    'frontend.tunnels.question.then' => 'New',
     'frontend.tunnels.service' => 'Service',
     'frontend.tunnels.sign_in' => 'Sign in',
     'frontend.tunnels.since' => 'Since :time',
@@ -101,7 +101,7 @@ return [
 
     // ----------[ Held ]----------
 
-    'held.answer' => 'Answer',
+    'held.answer' => 'Let agents answer',
 
     // ----------[ Leave ]----------
 
@@ -118,7 +118,7 @@ return [
     'join_refused.not_accepted' => 'Not accepted',
     'join_refused.not_found' => 'Not found',
     'join_refused.not_public' => 'Not a public address',
-    'join_refused.not_reached' => 'Not reached. Try again.',
+    'join_refused.not_reached' => 'Couldn\'t connect. Try again.',
     'join_refused.used' => 'Already used',
     'join_refused.withdrawn' => 'Withdrawn',
 
@@ -134,7 +134,7 @@ return [
     // ----------[ Link Refused ]----------
 
     'link_refused.ended' => 'Closed',
-    'link_refused.too_many' => 'This journal has :limit shared chats, the most there can be.',
+    'link_refused.too_many' => 'This journal already has the maximum of :limit shared chats.',
 
     // ----------[ Mcp ]----------
 
@@ -164,14 +164,14 @@ return [
     'machine.from' => 'From your machine',
     'machine.key' => ':service key',
     'machine.shared' => 'Shared with your machine',
-    'machine.use' => 'Use it',
+    'machine.use' => 'Use',
 
     // ----------[ Ngrok ]----------
 
     'ngrok.authtoken' => 'Authtoken',
     'ngrok.authtoken_note' => 'From your ngrok account',
     'ngrok.line' => 'One address on a free account',
-    'ngrok.nothing_found' => 'No ngrok key here. Run ngrok config add-authtoken first.',
+    'ngrok.nothing_found' => 'No ngrok key found. Run ngrok config add-authtoken first.',
     'ngrok.name' => 'ngrok',
 
     // ----------[ Settings ]----------
@@ -202,7 +202,7 @@ return [
     'tunler.line' => 'Needs a Tunler server',
     'tunler.name' => 'Tunler',
     'tunler.new_account' => 'New account',
-    'tunler.nothing_found' => 'No Tunler sign-in here. Run tunler login first.',
+    'tunler.nothing_found' => 'No Tunler sign-in found. Run tunler login first.',
     'tunler.notes.master_password' => 'From whoever runs the server',
     'tunler.notes.password' => 'Your own choice · At least 8 characters',
     'tunler.notes.secret' => 'From tunler login on your machine',
@@ -211,7 +211,7 @@ return [
     'tunler.refused.characters' => 'Letters, digits and . _ @ + -',
     'tunler.refused.no_server' => 'No Tunler server',
     'tunler.refused.not_allowed' => 'Not allowed here',
-    'tunler.refused.not_reached' => 'Not reached',
+    'tunler.refused.not_reached' => 'Couldn\'t connect',
     'tunler.refused.taken' => 'Taken',
     'tunler.refused.taken_or_wrong' => 'Taken, or wrong password',
     'tunler.refused.too_short' => 'At least 8 characters',
@@ -220,8 +220,8 @@ return [
 
     // ----------[ Service ]----------
 
-    'service.ends_here' => 'Ends here only',
-    'service.ends_there' => 'Ends at :service too',
+    'service.ends_here' => 'Signs out here only',
+    'service.ends_there' => 'Also signs out at :service',
     'service.role' => 'Tunnel',
     'service.sign_out' => 'Sign out',
     'service.states.failed' => 'Couldn\'t start',
@@ -247,23 +247,23 @@ return [
     'tunnels.faults.in-use' => 'In use elsewhere',
     'tunnels.faults.key-lost' => 'Key lost',
     'tunnels.faults.name-taken' => 'Name taken',
-    'tunnels.faults.not-reached' => 'Not reached · Tries again',
-    'tunnels.faults.too-many' => 'Too many at :service',
+    'tunnels.faults.not-reached' => 'Couldn\'t connect · Retrying',
+    'tunnels.faults.too-many' => 'Limit reached at :service',
     'tunnels.faults.too-old' => 'Update the journal',
     'tunnels.line' => 'Only invites and shared chats are public',
     'tunnels.no_service' => 'No service',
     'tunnels.none_on' => 'No service is on',
     'tunnels.question.account' => 'Use the account :name?',
-    'tunnels.question.and_go_on' => '{0} Go on|{1} End :count chat and go on|[2,*] End :count chats and go on',
+    'tunnels.question.and_go_on' => '{0} Continue|{1} End :count chat and continue|[2,*] End :count chats and continue',
     'tunnels.question.and_switch' => '{0} Switch|{1} End :count chat and switch|[2,*] End :count chats and switch',
     'tunnels.question.ends' => 'Ends for good',
     'tunnels.question.invite' => 'Open invite',
     'tunnels.question.service_off' => 'Turn off :service?',
     'tunnels.question.sign_out' => 'Sign out of :service?',
-    'tunnels.question.stops' => 'Stops · Ends after 30 days off',
+    'tunnels.question.stops' => 'Paused · Ends after 30 days',
     'tunnels.question.switch' => 'Switch to :service?',
     'tunnels.question.turn_off' => 'Turn off the tunnel?',
-    'tunnels.question.warning' => 'Another account ends :count shared chat|Another account ends :count shared chats',
+    'tunnels.question.warning' => 'Changing accounts ends :count shared chat|Changing accounts ends :count shared chats',
     'tunnels.states.failed' => 'Couldn\'t start',
     'tunnels.states.needs-user' => 'Needs you',
     'tunnels.states.off' => 'Off',
@@ -285,10 +285,10 @@ return [
     'tunnels.uses.joined.needs_none' => 'Needs no address',
     'tunnels.uses.new.line' => 'Invite someone to a chat',
     'tunnels.uses.new.name' => 'New invites',
-    'tunnels.uses.new.stopped' => 'Not possible',
-    'tunnels.uses.others' => ':count of someone else|:count of others',
+    'tunnels.uses.new.stopped' => 'Unavailable',
+    'tunnels.uses.others' => ':count from another user|:count from other users',
     'tunnels.uses.waiting' => 'Waiting',
-    'tunnels.uses.works' => 'Works',
+    'tunnels.uses.works' => 'Working',
 
     // ----------[ Unnamed ]----------
 

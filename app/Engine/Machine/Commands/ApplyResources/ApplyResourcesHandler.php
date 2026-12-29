@@ -26,7 +26,8 @@ final readonly class ApplyResourcesHandler extends CommandHandler
     ) {}
 
     /**
-     * Stores each chosen value, and removes the one of what follows from the machine again.
+     * Stores each chosen value, and removes the one of what follows from the machine again. The switches are on by
+     * default, so only one that is off is stored.
      */
     public function handle(ApplyResourcesCommand $command): Generator
     {
@@ -36,7 +37,8 @@ final readonly class ApplyResourcesHandler extends CommandHandler
             MachineShares::AGENTS_AT_ONCE => $command->agentsAtOnce,
             ProcessQueue::LIMIT => $command->commandsAtOnce,
             ProcessQueue::SHORT_LIMIT => $command->shortCommandsAtOnce,
-            ProcessQueue::WAITS_FOR_MEMORY => $command->waitsForMemory,
+            ProcessQueue::WAITS_FOR_MEMORY => Option::when(! $command->waitsForMemory, false),
+            ProcessQueue::WAITS_FOR_PROCESSOR => Option::when(! $command->waitsForProcessor, false),
         ];
 
         foreach ($choices as $key => $chosen) {

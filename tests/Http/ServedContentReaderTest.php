@@ -101,7 +101,7 @@ final class ServedContentReaderTest extends EngineTestCase
     {
         $kept = ServedContentReader::bodyOfResponse(new JsonResponse(['text' => str_repeat('a', 150000), 'token' => 'fake-token']));
 
-        $this->assertStringStartsWith('Left out: ', $kept->get());
+        $this->assertLessThan(1000, strlen($kept->get()));
         $this->assertStringNotContainsString('fake-token', $kept->get());
     }
 

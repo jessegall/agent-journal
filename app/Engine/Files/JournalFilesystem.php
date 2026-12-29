@@ -8,6 +8,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Parsing\MatchRemover;
+use GuzzleHttp\Psr7\Utils;
 use Illuminate\Filesystem\Filesystem;
 use League\Flysystem\UnableToReadFile;
 use Override;
@@ -181,6 +182,21 @@ class JournalFilesystem extends Filesystem implements Contracts\JournalFilesyste
     public function putEmpty(string $path): void
     {
         $this->put($path, contents: '');
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function openText(string $text)
+    {
+        $stream = Utils::tryFopen('php://temp', 'w+b');
+
+        fwrite($stream, $text);
+
+        rewind($stream);
+
+        return $stream;
     }
 
     /**

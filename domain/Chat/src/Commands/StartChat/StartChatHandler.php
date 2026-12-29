@@ -12,9 +12,11 @@ use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\ActorIds;
+use App\Engine\Drivers\Accounts\AccountChooser;
 use App\Engine\Drivers\Accounts\AccountFilters;
 use App\Engine\Drivers\Accounts\Contracts\AccountContract;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
+use App\Engine\Drivers\Accounts\PresentProviders;
 use App\Engine\Drivers\Accounts\Contracts\AccountsApi;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Options\Option;
@@ -35,10 +37,11 @@ use Domain\Chat\Support\ProjectChoiceReader;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
-use Domain\Core\Agents\Dto\AgentChoice;
+use App\Engine\Drivers\Dto\AgentChoice;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxMemberFilters;
 use Generator;
+use Illuminate\Support\Collection;
 
 #[Handles(StartChatCommand::class)]
 final readonly class StartChatHandler extends CommandHandler
@@ -53,9 +56,11 @@ final readonly class StartChatHandler extends CommandHandler
         private CommandBus $commands,
         private CurrentRun $run,
         private AccountProviderRegistry $providers,
+        private PresentProviders $present,
         private AccountsApi $accounts,
         private ChatMachineChoices $machines,
         private ChatStartReceipts $receipts,
+        private AccountChooser $chooser,
         private ChatsBeingStarted $starting,
     ) {}
 
@@ -99,17 +104,44 @@ final readonly class StartChatHandler extends CommandHandler
     }
 
     /**
-     * The account the new agent runs on: that of the agent that starts the chat, or else the newest the user may use.
-     * No container can use an account that is signed in on the user's own machine.
+     * The account the new agent runs on: the first with usage left among the drivers of the choice, taking that of the
+     * agent that starts the chat before the newest the user may use. No container can use an account that is signed in
+     * on the user's own machine.
      */
-    private function accountFor(AccountProvider $provider, AccountContract $account, Actor $user): AccountContract
+    private function accountFor(AgentChoice $choice, AccountContract $account, Actor $user): AccountContract
     {
-        if (! $account->isLocal && $provider->equals($account->provider)) {
-            return $account;
+        $held = $this->accounts->findMany(AccountFilters::allowedFor($user->actorId()))
+            ->reject(static fn (AccountContract $one): bool => $one->isLocal);
+
+        $candidates = array_map(
+            static fn (AgentChoice $one): array => self::accountsOf($one->driver, $account, $held),
+            $choice->all(),
+        );
+
+        return $this->chooser->chosen($candidates)
+            ->getOrThrow(ChatStartRefused::withoutHeldAccount($choice->driver->label()));
+    }
+
+    /**
+     * The accounts of the provider the new agent can run on, that of the agent that starts the chat first.
+     *
+     * @param  AccountProvider  $provider
+     * @param  AccountContract  $account
+     * @param  Collection<string, AccountContract>  $held  what the journal holds that the user may use, the newest first
+     * @return list<AccountContract>
+     */
+    private static function accountsOf(AccountProvider $provider, AccountContract $account, Collection $held): array
+    {
+        $offered = $held
+            ->filter(static fn (AccountContract $one): bool => $one->provider->equals($provider))
+            ->values()
+            ->all();
+
+        if ($account->isLocal || ! $provider->equals($account->provider)) {
+            return $offered;
         }
 
-        return $this->accounts->findFirst(AccountFilters::offeredTo($provider, $user->actorId()))
-            ->getOrThrow(ChatStartRefused::withoutHeldAccount($provider->label()));
+        return [$account, ...$offered];
     }
 
     /**
@@ -127,19 +159,26 @@ final readonly class StartChatHandler extends CommandHandler
         $account = $this->accounts->findOrFailById($agent->accountId);
         $ofAgent = new AgentChoice($account->provider, $agent->model->key(), $agent->effort->key());
 
-        $choices = Option::given($data->profile)
-            ->map(static fn (string $profile): array => ['profile' => $profile])
-            ->getOrElse([]);
+        $choices = NewAgentChoices::chosenProfile(Option::given($data->profile));
 
         $choice = $this->choices->runsOn($choices)
             ->getOrElse($ofAgent)
-            ->with($this->providers, model: Option::given($data->model), effort: Option::given($data->effort));
+            ->with(
+                $this->providers,
+                $this->present->forActor($user->actorId()),
+                model: Option::given($data->model),
+                effort: Option::given($data->effort),
+            );
 
         $machine = Option::given($data->machine);
 
-        $accountId = $machine->isDefined()
-            ? $this->machines->accountFor($user->actorId(), $choice->driver)
-            : $this->accountFor($choice->driver, $account, $user)->id;
+        if ($machine->isDefined()) {
+            $accountId = $this->machines->accountFor($user->actorId(), $choice->driver);
+        } else {
+            $chosen = $this->accountFor($choice, $account, $user);
+            $accountId = $chosen->id;
+            $choice = $choice->on($chosen->provider)->get();
+        }
 
         $chat = CreateChatData::new($data->title, $choice->model, $choice->effort);
         $project = Option::given($data->project)->map($this->projects->requireOffered(...));

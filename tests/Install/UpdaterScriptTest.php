@@ -46,15 +46,15 @@ final class UpdaterScriptTest extends EngineTestCase
     {
         $folder = $this->installation();
 
-        touch("{$folder}/storage/installation/updates/request");
+        file_put_contents("{$folder}/storage/installation/requests/request", "yes\n");
 
         $run = $this->round();
 
         $this->assertSame(0, $run->exitCode, $run->errorOutput);
         $this->assertFileExists("{$folder}/ran");
-        $this->assertFileDoesNotExist("{$folder}/storage/installation/updates/request");
+        $this->assertFileDoesNotExist("{$folder}/storage/installation/requests/request");
 
-        $haystack = (string) file_get_contents("{$folder}/storage/installation/updates/status");
+        $haystack = (string) file_get_contents("{$folder}/storage/installation/reports/status");
 
         $this->assertStringContainsString(
             'result=updated',
@@ -65,17 +65,17 @@ final class UpdaterScriptTest extends EngineTestCase
     public function test_a_request_made_while_an_update_runs_starts_no_second_update(): void
     {
         $folder = $this->installation();
-        $updates = "{$folder}/storage/installation/updates";
+        $updates = "{$folder}/storage/installation/reports";
 
-        file_put_contents("{$folder}/update.sh", "touch {$updates}/request\necho ran >> ran\n");
+        file_put_contents("{$folder}/update.sh", "echo yes > {$folder}/storage/installation/requests/request\necho ran >> ran\n");
 
-        touch("{$updates}/request");
+        file_put_contents("{$folder}/storage/installation/requests/request", "yes\n");
 
         $this->round();
         $this->round();
 
         $this->assertSame(['ran'], file("{$folder}/ran", FILE_IGNORE_NEW_LINES));
-        $this->assertFileDoesNotExist("{$updates}/request");
+        $this->assertFileDoesNotExist("{$folder}/storage/installation/requests/request");
     }
 
     public function test_a_running_update_keeps_its_heartbeat_and_notifies_the_journal_when_it_starts_and_ends(): void
@@ -84,11 +84,11 @@ final class UpdaterScriptTest extends EngineTestCase
 
         $folder = $this->installation();
 
-        touch("{$folder}/storage/installation/updates/request");
+        file_put_contents("{$folder}/storage/installation/requests/request", "yes\n");
 
         $this->round();
 
-        $status = (string) file_get_contents("{$folder}/storage/installation/updates/status");
+        $status = (string) file_get_contents("{$folder}/storage/installation/reports/status");
         $reports = array_keys($this->world()->calls(), 'compose exec -T app php artisan journal:update-reported', true);
 
         $this->assertMatchesRegularExpression('/^beat=\d+$/m', $status);
@@ -98,14 +98,14 @@ final class UpdaterScriptTest extends EngineTestCase
     public function test_a_running_update_reports_its_step_and_a_finished_one_its_finish(): void
     {
         $folder = $this->installation();
-        $updates = "{$folder}/storage/installation/updates";
+        $updates = "{$folder}/storage/installation/reports";
 
         $update = "mkdir -p .update/lock\necho 'swap to ".self::NEWEST."' > .update/lock/phase\nsleep 2\n"
             ."cp {$updates}/status seen\necho ".self::NEWEST." > .installed-commit\n";
 
         file_put_contents("{$folder}/update.sh", $update);
 
-        touch("{$updates}/request");
+        file_put_contents("{$folder}/storage/installation/requests/request", "yes\n");
 
         $this->round();
 
@@ -128,17 +128,17 @@ final class UpdaterScriptTest extends EngineTestCase
 
         $folder = $this->installation();
 
-        touch("{$folder}/storage/installation/updates/request");
+        file_put_contents("{$folder}/storage/installation/requests/request", "yes\n");
 
-        file_put_contents("{$folder}/storage/installation/updates/build-cache", "keep\n");
+        file_put_contents("{$folder}/storage/installation/requests/build-cache", "keep\n");
 
         $this->round();
 
         $callsAfterKeep = $this->docker->calls();
 
-        touch("{$folder}/storage/installation/updates/request");
+        file_put_contents("{$folder}/storage/installation/requests/request", "yes\n");
 
-        file_put_contents("{$folder}/storage/installation/updates/build-cache", "clear\n");
+        file_put_contents("{$folder}/storage/installation/requests/build-cache", "clear\n");
 
         $this->round();
 
@@ -151,10 +151,10 @@ final class UpdaterScriptTest extends EngineTestCase
         $this->docker = RecordedDocker::fromFile(dirname(__DIR__).'/Recordings/Docker/factory-reset.json');
 
         $folder = $this->installation();
-        $updates = "{$folder}/storage/installation/updates";
+        $updates = "{$folder}/storage/installation/reports";
 
-        touch("{$updates}/factory-reset");
-        touch("{$updates}/request");
+        file_put_contents("{$folder}/storage/installation/requests/factory-reset", "yes\n");
+        file_put_contents("{$folder}/storage/installation/requests/request", "yes\n");
         File::ensureDirectoryExists("{$folder}/.update/work");
         File::put("{$folder}/.update/work/dump", "{$folder}/backups/cut-off.sql.gz");
 
@@ -169,8 +169,8 @@ final class UpdaterScriptTest extends EngineTestCase
         $this->assertIsInt($migrated);
         $this->assertLessThan($migrated, $removed);
         $this->assertContains('compose up -d --no-build', $calls);
-        $this->assertFileDoesNotExist("{$updates}/factory-reset");
-        $this->assertFileDoesNotExist("{$updates}/request");
+        $this->assertFileDoesNotExist("{$folder}/storage/installation/requests/factory-reset");
+        $this->assertFileDoesNotExist("{$folder}/storage/installation/requests/request");
         $this->assertFileDoesNotExist("{$folder}/ran");
         $this->assertDirectoryDoesNotExist("{$folder}/.update/lock");
         $this->assertFileDoesNotExist("{$folder}/.update/work/dump");
@@ -181,23 +181,23 @@ final class UpdaterScriptTest extends EngineTestCase
         $this->docker = RecordedDocker::fromFile(dirname(__DIR__).'/Recordings/Docker/factory-reset.json');
 
         $folder = $this->installation();
-        $updates = "{$folder}/storage/installation/updates";
+        $updates = "{$folder}/storage/installation/reports";
 
         $this->holdUpdateLock($folder);
 
-        touch("{$updates}/factory-reset");
+        file_put_contents("{$folder}/storage/installation/requests/factory-reset", "yes\n");
 
         $this->round();
 
         $this->assertNotContains('compose down --volumes --remove-orphans', $this->docker->calls());
-        $this->assertFileExists("{$updates}/factory-reset");
+        $this->assertFileExists("{$folder}/.update/requests/factory-reset");
 
         new Filesystem()->deleteDirectory("{$folder}/.update/lock");
 
         $this->round();
 
         $this->assertContains('compose down --volumes --remove-orphans', $this->docker->calls());
-        $this->assertFileDoesNotExist("{$updates}/factory-reset");
+        $this->assertFileDoesNotExist("{$folder}/storage/installation/requests/factory-reset");
     }
 
     public function test_an_uninstall_waits_until_an_update_run_by_hand_is_done(): void
@@ -205,16 +205,16 @@ final class UpdaterScriptTest extends EngineTestCase
         $this->docker = self::dockerOfUninstall('uninstall-shared');
 
         $folder = $this->installation();
-        $updates = "{$folder}/storage/installation/updates";
+        $updates = "{$folder}/storage/installation/reports";
 
         $this->holdUpdateLock($folder);
 
-        file_put_contents("{$updates}/uninstall", "no\n");
+        file_put_contents("{$folder}/storage/installation/requests/uninstall", "no\n");
 
         $this->round();
 
         $this->assertNotContains('compose down --volumes --remove-orphans --rmi local', $this->docker->calls());
-        $this->assertFileExists("{$updates}/uninstall");
+        $this->assertFileExists("{$folder}/.update/requests/uninstall");
 
         new Filesystem()->deleteDirectory("{$folder}/.update/lock");
 
@@ -249,7 +249,7 @@ final class UpdaterScriptTest extends EngineTestCase
         $folder = $this->installation();
         $apt = $this->dockerPackages();
 
-        file_put_contents("{$folder}/storage/installation/updates/uninstall", "no\n");
+        file_put_contents("{$folder}/storage/installation/requests/uninstall", "no\n");
 
         $this->round();
 
@@ -277,7 +277,7 @@ final class UpdaterScriptTest extends EngineTestCase
 
         $this->docker->addExecutable('id', "#!/bin/sh\necho 501\n");
 
-        file_put_contents("{$folder}/storage/installation/updates/uninstall", "no\n");
+        file_put_contents("{$folder}/storage/installation/requests/uninstall", "no\n");
 
         $this->round();
 
@@ -295,7 +295,7 @@ final class UpdaterScriptTest extends EngineTestCase
         $folder = $this->installation();
         $apt = $this->dockerPackages();
 
-        file_put_contents("{$folder}/storage/installation/updates/uninstall", "yes\n");
+        file_put_contents("{$folder}/storage/installation/requests/uninstall", "yes\n");
 
         $this->round();
 
@@ -335,13 +335,13 @@ final class UpdaterScriptTest extends EngineTestCase
 
         $folder = $this->installation();
         $apt = $this->dockerPackages();
-        $updates = "{$folder}/storage/installation/updates";
+        $updates = "{$folder}/storage/installation/reports";
 
         $this->round();
 
         $this->assertSame("no\n", file_get_contents("{$updates}/docker-alone"));
 
-        file_put_contents("{$updates}/uninstall", "yes\n");
+        file_put_contents("{$folder}/storage/installation/requests/uninstall", "yes\n");
 
         $this->round();
 
@@ -355,7 +355,7 @@ final class UpdaterScriptTest extends EngineTestCase
 
         $this->knowNewest($folder);
 
-        file_put_contents("{$folder}/storage/installation/updates/auto", "on\n");
+        file_put_contents("{$folder}/storage/installation/requests/auto", "on\n");
 
         $this->round();
 
@@ -369,8 +369,8 @@ final class UpdaterScriptTest extends EngineTestCase
 
         $this->knowNewest($folder);
 
-        file_put_contents("{$folder}/storage/installation/updates/auto", "on\n");
-        file_put_contents("{$folder}/storage/installation/updates/status", 'finished='.(time() - 600)."\n");
+        file_put_contents("{$folder}/storage/installation/requests/auto", "on\n");
+        file_put_contents("{$folder}/storage/installation/reports/status", 'finished='.(time() - 600)."\n");
 
         $this->round();
 
@@ -388,15 +388,15 @@ final class UpdaterScriptTest extends EngineTestCase
         bool $isRun,
     ): void {
         $folder = $this->installation();
-        $updates = "{$folder}/storage/installation/updates";
+        $updates = "{$folder}/storage/installation/reports";
 
         $this->knowNewest($folder);
 
-        file_put_contents("{$updates}/auto", "on\n");
+        file_put_contents("{$folder}/storage/installation/requests/auto", "on\n");
         file_put_contents("{$updates}/status", "result=failed\ntarget={$target}\nfinished=".(time() - $secondsAgo)."\n");
 
         if ($isRequested) {
-            touch("{$updates}/request");
+            file_put_contents("{$folder}/storage/installation/requests/request", "yes\n");
         }
 
         $this->round();
@@ -414,7 +414,7 @@ final class UpdaterScriptTest extends EngineTestCase
 
         $this->recordGitReply('0042'.self::LATER.' refs/heads/version-6'."\n0000");
 
-        file_put_contents("{$folder}/storage/installation/updates/checked", (time() - 61)."\n");
+        file_put_contents("{$folder}/.update/checked", (time() - 61)."\n");
 
         $this->round();
 
@@ -439,7 +439,7 @@ final class UpdaterScriptTest extends EngineTestCase
 
         $this->knowNewest($folder);
 
-        file_put_contents("{$folder}/storage/installation/updates/checked", "0\n");
+        file_put_contents("{$folder}/.update/checked", "0\n");
 
         $this->round();
 
@@ -459,7 +459,7 @@ final class UpdaterScriptTest extends EngineTestCase
 
         $this->assertStringNotContainsString(self::NEWEST, $this->statusOf($folder));
 
-        file_put_contents("{$folder}/storage/installation/updates/checked", "0\n");
+        file_put_contents("{$folder}/.update/checked", "0\n");
 
         $github->connectJournal();
 
@@ -481,7 +481,7 @@ final class UpdaterScriptTest extends EngineTestCase
         $this->assertFileDoesNotExist("{$folder}/ran");
 
         $needle = 'newest='.self::NEWEST;
-        $haystack = (string) file_get_contents("{$folder}/storage/installation/updates/status");
+        $haystack = (string) file_get_contents("{$folder}/storage/installation/reports/status");
 
         $this->assertStringContainsString(
             $needle,
@@ -494,7 +494,7 @@ final class UpdaterScriptTest extends EngineTestCase
         $this->docker = RecordedDocker::fromFile(dirname(__DIR__).'/Recordings/Docker/services-reported.json');
 
         $folder = $this->installation();
-        $updates = "{$folder}/storage/installation/updates";
+        $updates = "{$folder}/storage/installation/reports";
 
         $run = $this->round();
 
@@ -534,7 +534,7 @@ final class UpdaterScriptTest extends EngineTestCase
 
         $before = $notices();
 
-        $this->assertStringEqualsFile("{$folder}/storage/installation/updates/sign-ins", "tunler\t1\tada\ta.example\n");
+        $this->assertStringEqualsFile("{$folder}/storage/installation/reports/sign-ins", "tunler\t1\tada\ta.example\n");
 
         $this->round();
 
@@ -549,9 +549,9 @@ final class UpdaterScriptTest extends EngineTestCase
         $this->docker = RecordedDocker::fromFile(dirname(__DIR__).'/Recordings/Docker/agents-limited.json');
 
         $folder = $this->installation();
-        $updates = "{$folder}/storage/installation/updates";
+        $updates = "{$folder}/storage/installation/reports";
 
-        file_put_contents("{$updates}/agent-memory", $bytes.PHP_EOL);
+        file_put_contents("{$folder}/storage/installation/requests/agent-memory", $bytes.PHP_EOL);
 
         $run = $this->round();
 
@@ -565,13 +565,356 @@ final class UpdaterScriptTest extends EngineTestCase
         $this->assertSame($isGiven, $given !== []);
     }
 
+    public function test_a_link_in_the_place_of_a_request_is_never_followed(): void
+    {
+        $this->docker = RecordedDocker::fromFile(dirname(__DIR__).'/Recordings/Docker/services-reported.json');
+
+        $folder = $this->installation();
+        $requests = "{$folder}/storage/installation/requests";
+        $outside = "{$this->world()->home}/outside";
+        $words = [
+            'request' => 'yes',
+            'factory-reset' => 'yes',
+            'uninstall' => 'no',
+            'auto' => 'on',
+            'build-cache' => 'clear',
+            'network-switch' => 'on',
+            'machine-network' => 'network',
+            'docker-memory' => '8192',
+            'docker-memory-cancel' => 'yes',
+            'docker-restart' => 'yes',
+            'agent-memory' => '2147483648',
+        ];
+
+        mkdir($outside);
+
+        foreach ($words as $name => $word) {
+            file_put_contents("{$outside}/{$name}", "{$word}\n");
+            symlink("{$outside}/{$name}", "{$requests}/{$name}");
+        }
+
+        $run = $this->round();
+
+        $this->assertSame(0, $run->exitCode, $run->errorOutput);
+        $this->assertFileDoesNotExist("{$folder}/ran");
+        $this->assertNotContains('compose down --volumes --remove-orphans', $this->docker->calls());
+
+        foreach ($words as $name => $word) {
+            $this->assertStringEqualsFile("{$outside}/{$name}", "{$word}\n");
+            $this->assertFalse(is_link("{$requests}/{$name}"), $name);
+            $this->assertFileDoesNotExist("{$folder}/.update/requests/{$name}");
+        }
+    }
+
+    public function test_a_folder_by_the_name_of_a_request_goes(): void
+    {
+        $folder = $this->installation();
+        $requests = "{$folder}/storage/installation/requests";
+
+        mkdir("{$requests}/request/inside", 0777, true);
+
+        $this->round();
+
+        $this->assertDirectoryDoesNotExist("{$requests}/request");
+
+        file_put_contents("{$requests}/request", "yes\n");
+
+        $this->round();
+
+        $this->assertFileExists("{$folder}/ran");
+    }
+
+    public function test_the_round_takes_nothing_away_outside_while_a_folder_of_requests_is_swapped(): void
+    {
+        $folder = $this->installation();
+        $requests = "{$folder}/storage/installation/requests";
+        $outside = "{$this->world()->home}/outside";
+
+        mkdir($outside);
+        mkdir("{$requests}/a");
+        file_put_contents("{$outside}/kept", "kept\n");
+        symlink("{$outside}/kept", "{$requests}/a/kept");
+        file_put_contents("{$requests}/request", "yes\n");
+
+        $this->world()->addExecutable('rm', <<<SH
+            #!/bin/sh
+            [ -L {$requests}/a ] || { /bin/rm -rf {$requests}/a; ln -s {$outside} {$requests}/a; }
+            exec /bin/rm "\$@"
+
+            SH);
+
+        $run = $this->round();
+
+        $this->assertSame(0, $run->exitCode, $run->errorOutput);
+        $this->assertStringEqualsFile("{$outside}/kept", "kept\n");
+    }
+
+    public function test_a_round_ends_when_a_request_becomes_a_pipe_while_it_is_read(): void
+    {
+        $folder = $this->installation();
+        $request = "{$folder}/storage/installation/requests/request";
+
+        file_put_contents($request, "yes\n");
+
+        $this->world()->addExecutable('head', <<<SH
+            #!/bin/sh
+            [ -p {$request} ] || { rm -f {$request}; mkfifo {$request}; }
+            exec /usr/bin/head "\$@"
+
+            SH);
+
+        $run = $this->round();
+
+        $this->assertSame(0, $run->exitCode, $run->errorOutput);
+        $this->assertFileExists("{$folder}/ran");
+    }
+
+    public function test_a_round_ends_well_whatever_an_earlier_release_left_in_its_folder(): void
+    {
+        $folder = $this->installation();
+        $earlier = "{$folder}/storage/installation/updates";
+
+        mkdir("{$earlier}/status.new", 0777, true);
+        file_put_contents("{$earlier}/logs", "a file\n");
+
+        $run = $this->round();
+
+        $this->assertSame(0, $run->exitCode, $run->errorOutput);
+    }
+
+    public function test_a_reset_that_cannot_be_taken_never_runs_twice(): void
+    {
+        $this->docker = RecordedDocker::fromFile(dirname(__DIR__).'/Recordings/Docker/factory-reset.json');
+
+        $folder = $this->installation();
+        $requests = "{$folder}/storage/installation/requests";
+
+        file_put_contents("{$requests}/factory-reset", "yes\n");
+        chmod($requests, 0500);
+
+        try {
+            $this->round();
+            $this->round();
+        } finally {
+            chmod($requests, 0700);
+        }
+
+        $resets = array_keys($this->docker->calls(), 'compose down --volumes --remove-orphans', true);
+
+        $this->assertLessThanOrEqual(1, count($resets));
+    }
+
+    #[TestWith(["x\"\nurl = \"https://example.org/text\"", false], 'several lines')]
+    #[TestWith(['two words', false], 'two words')]
+    #[TestWith(['ghp_made-up.key_1', true], 'one word of a key')]
+    public function test_only_one_word_of_a_key_is_taken_from_the_journal(string $answer, bool $isTaken): void
+    {
+        $start = "{$this->world()->home}/key.sh";
+        $given = "{$this->world()->home}/answer";
+        $library = dirname(__DIR__, 2).'/scripts/lib/github-key.sh';
+
+        file_put_contents($given, "{$answer}\n");
+        file_put_contents($start, '. '.dirname($library)."/cluster-journal.sh\nrun_in_app() { cat {$given}; }\n. {$library}\nread_github_key\n");
+
+        $run = $this->world()->run($start);
+
+        $this->assertSame($isTaken, $run->exitCode === 0);
+        $this->assertSame($isTaken ? "{$answer}\n" : '', $run->output);
+    }
+
+    public function test_a_round_and_an_update_end_with_an_app_that_never_answers(): void
+    {
+        $folder = $this->installation();
+
+        $this->world()->addExecutable('docker', "#!/bin/sh\ncase \"\$*\" in 'compose exec -T app '*) exec sleep 100 ;; esac\nexit 1\n");
+        file_put_contents("{$folder}/storage/installation/requests/request", "yes\n");
+        $start = "{$this->world()->home}/limited.sh";
+        file_put_contents($start, "exec sh {$folder}/scripts/updater.sh\n");
+
+        $run = $this->world()->run($start, ['UPDATER_ROUND' => 'once', 'JOURNAL_APP_ANSWER_SECONDS' => '0.1']);
+
+        $this->assertSame(0, $run->exitCode, $run->errorOutput);
+        $this->assertFileExists("{$folder}/ran");
+    }
+
+    public function test_a_waiting_request_is_reported_until_the_updater_is_done_with_it(): void
+    {
+        $folder = $this->installation();
+        $reports = "{$folder}/storage/installation/reports";
+
+        file_put_contents("{$folder}/update.sh", "cat {$reports}/taken-request > seen 2> /dev/null || :\n");
+        $this->holdUpdateLock($folder);
+        file_put_contents("{$folder}/storage/installation/requests/uninstall", "no\n");
+
+        $this->round();
+
+        $this->assertMatchesRegularExpression('/^no \d+$/', trim((string) file_get_contents("{$reports}/taken-uninstall")));
+    }
+    #[TestWith(['sh', ''], 'the shell of the machine')]
+    #[TestWith(['bash', '--posix'], 'the shell a Mac has')]
+    public function test_a_command_in_what_the_journal_writes_never_runs(string $shell, string $option): void
+    {
+        $look = "{$this->world()->home}/look.sh";
+
+        file_put_contents($look, "command -v {$shell}\n");
+
+        if ($this->world()->run($look)->exitCode !== 0) {
+            $this->markTestSkipped("This machine has no {$shell}.");
+        }
+
+        $folder = $this->installation();
+        $updates = "{$folder}/storage/installation/reports";
+        $made = "{$this->world()->home}/x";
+        $start = "{$this->world()->home}/round.sh";
+
+        file_put_contents($start, "exec {$shell} {$option} {$folder}/scripts/updater.sh\n");
+
+        foreach (["\$(touch {$made})", "a[\$(touch {$made})]", "HOME[\$(touch {$made})]"] as $text) {
+            $names = ['request', 'factory-reset', 'uninstall', 'auto', 'build-cache', 'network-switch', 'agent-memory', 'docker-restart'];
+
+            foreach ([...$names, 'machine-network', 'docker-memory', 'docker-memory-cancel'] as $name) {
+                file_put_contents("{$folder}/storage/installation/requests/{$name}", "{$text}\n");
+            }
+
+            file_put_contents("{$updates}/checked", "{$text}\n");
+            file_put_contents("{$updates}/docker-low-rounds", "{$text}\n");
+            file_put_contents("{$updates}/status", "result=failed\ntarget=".self::NEWEST."\nfinished={$text}\n");
+            file_put_contents("{$folder}/.update/checked", "{$text}\n");
+
+            $run = $this->world()->run($start, ['UPDATER_ROUND' => 'once']);
+
+            $this->assertSame(0, $run->exitCode, $run->errorOutput);
+            $this->assertFileDoesNotExist($made);
+            $this->assertFileDoesNotExist("{$folder}/ran");
+        }
+    }
+
+    #[TestWith(["yes\nyes\n"], 'two lines')]
+    #[TestWith(["yes\n\n"], 'an empty second line')]
+    #[TestWith([''], 'an empty file')]
+    #[TestWith(["yes please\n"], 'another word')]
+    public function test_a_request_of_another_form_is_refused(string $text): void
+    {
+        $folder = $this->installation();
+
+        file_put_contents("{$folder}/storage/installation/requests/request", $text);
+
+        $this->round();
+
+        $this->assertFileDoesNotExist("{$folder}/ran");
+    }
+
+    #[TestWith([100, true], '100 characters')]
+    #[TestWith([101, false], '101 characters')]
+    public function test_a_request_is_read_up_to_100_characters(int $length, bool $isRead): void
+    {
+        $start = "{$this->world()->home}/read.sh";
+        $request = "{$this->world()->home}/number";
+        $library = dirname(__DIR__, 2).'/scripts/lib/update-requests.sh';
+
+        file_put_contents($request, str_repeat('1', $length)."\n");
+        file_put_contents($start, ". {$library}\nread_request {$request} number\n");
+
+        $this->assertSame($isRead, $this->world()->run($start)->exitCode === 0);
+    }
+
+    public function test_the_switches_of_an_earlier_release_are_read_once_no_update_can_go_back(): void
+    {
+        $folder = $this->installation();
+        $earlier = "{$folder}/storage/installation/updates";
+
+        mkdir($earlier);
+        $this->knowNewest($folder);
+        $this->holdUpdateLock($folder);
+        file_put_contents("{$earlier}/auto", "on\n");
+
+        $this->round();
+
+        $this->assertFileDoesNotExist("{$folder}/.update/requests/auto");
+        $this->assertFileDoesNotExist("{$folder}/ran");
+
+        new Filesystem()->deleteDirectory("{$folder}/.update/lock");
+
+        $this->round();
+
+        $this->assertStringEqualsFile("{$folder}/.update/requests/auto", "on\n");
+        $this->assertStringEqualsFile("{$earlier}/auto", "on\n");
+        $this->assertFileExists("{$folder}/ran");
+
+        file_put_contents("{$earlier}/auto", "off\n");
+        unlink("{$folder}/.update/requests/auto");
+
+        $this->round();
+
+        $this->assertFileDoesNotExist("{$folder}/.update/requests/auto");
+    }
+
+    public function test_an_installation_of_an_earlier_release_keeps_its_switches_and_nothing_it_asked(): void
+    {
+        $this->docker = RecordedDocker::missing();
+        $this->docker->addExecutable('docker', <<<'SH'
+            #!/bin/sh
+            [ "$*" != "compose --profile machine-connect port machine-connect 54719" ] || { echo 192.168.10.2:54721; exit 0; }
+            exit 1
+
+            SH);
+
+        $folder = $this->installation();
+        $earlier = "{$folder}/storage/installation/updates";
+        $files = [
+            'auto' => "off\n",
+            'build-cache' => "clear\n",
+            'hot-reload' => "off\n",
+            'machine-network' => "network\n",
+            'agent-memory' => "2147483648\n",
+            'network/switch' => "off\n",
+            'request' => "yes\n",
+            'factory-reset' => "yes\n",
+            'status' => "result=failed\n",
+        ];
+
+        mkdir("{$earlier}/network", 0777, true);
+
+        foreach ($files as $name => $text) {
+            file_put_contents("{$earlier}/{$name}", $text);
+        }
+
+        $run = $this->round();
+
+        $this->assertSame(0, $run->exitCode, $run->errorOutput);
+        $this->assertFileDoesNotExist("{$folder}/ran");
+        $this->assertStringEqualsFile("{$folder}/.update/requests/build-cache", "clear\n");
+        $this->assertStringEqualsFile("{$folder}/.update/requests/machine-network", "network\n");
+        $this->assertStringEqualsFile("{$folder}/.update/requests/agent-memory", "2147483648\n");
+        $this->assertStringEqualsFile("{$folder}/.update/requests/network-switch", "off\n");
+        $this->assertStringEqualsFile("{$folder}/storage/installation/reports/network/switch", "off\n");
+        $this->assertStringEqualsFile("{$folder}/storage/installation/reports/machine-network-port", "54721\n");
+
+        foreach ($files as $name => $text) {
+            $this->assertStringEqualsFile("{$earlier}/{$name}", $text);
+        }
+    }
+
+    public function test_a_switch_the_journal_gave_since_is_kept_over_the_earlier_one(): void
+    {
+        $folder = $this->installation();
+        $earlier = "{$folder}/storage/installation/updates";
+
+        mkdir($earlier);
+        file_put_contents("{$earlier}/build-cache", "clear\n");
+        file_put_contents("{$folder}/storage/installation/requests/build-cache", "keep\n");
+
+        $this->round();
+
+        $this->assertStringEqualsFile("{$folder}/.update/requests/build-cache", "keep\n");
+    }
     public function test_a_round_without_docker_keeps_no_report(): void
     {
         $folder = $this->installation();
 
         $this->round();
 
-        $this->assertFileDoesNotExist("{$folder}/storage/installation/updates/reported");
+        $this->assertFileDoesNotExist("{$folder}/storage/installation/reports/reported");
     }
 
     /**
@@ -626,7 +969,9 @@ final class UpdaterScriptTest extends EngineTestCase
         $folder = "{$this->world()->home}/journal";
 
         mkdir("{$folder}/scripts", 0777, true);
-        mkdir("{$folder}/storage/installation/updates", 0777, true);
+        mkdir("{$folder}/storage/installation/requests", 0777, true);
+        mkdir("{$folder}/storage/installation/reports");
+        mkdir("{$folder}/.update");
 
         copy(dirname(__DIR__, 2).'/scripts/updater.sh', "{$folder}/scripts/updater.sh");
         copy(dirname(__DIR__, 2).'/scripts/factory-reset.sh', "{$folder}/scripts/factory-reset.sh");
@@ -704,7 +1049,7 @@ final class UpdaterScriptTest extends EngineTestCase
      */
     private function statusOf(string $folder): string
     {
-        return (string) file_get_contents("{$folder}/storage/installation/updates/status");
+        return (string) file_get_contents("{$folder}/storage/installation/reports/status");
     }
 
     /**
@@ -712,8 +1057,8 @@ final class UpdaterScriptTest extends EngineTestCase
      */
     private function knowNewest(string $folder): void
     {
-        file_put_contents("{$folder}/storage/installation/updates/newest", self::NEWEST."\n");
-        file_put_contents("{$folder}/storage/installation/updates/checked", time()."\n");
+        file_put_contents("{$folder}/.update/newest", self::NEWEST."\n");
+        file_put_contents("{$folder}/.update/checked", time()."\n");
     }
 
     /**

@@ -8,10 +8,12 @@ use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\KeptWork;
 use Domain\Core\Inboxes\MessageFilters;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Reads what a turn counts for once messages reach it.
  */
+#[Scoped]
 final readonly class ReceivedWork
 {
     public function __construct(private InboxesApi $inboxes) {}

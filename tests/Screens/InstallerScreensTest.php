@@ -183,7 +183,7 @@ final class InstallerScreensTest extends EngineTestCase
 
             $machine->docker->release();
 
-            $walk->choose('Complete and keep build cache');
+            $walk->choose('Finish and keep cache');
 
             $this->assertSame(0, $walk->end());
         } finally {
