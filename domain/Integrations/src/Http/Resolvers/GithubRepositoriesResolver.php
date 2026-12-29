@@ -11,7 +11,7 @@ use Domain\Integrations\Data\AccountRepositoryData;
 use Domain\Integrations\Data\RepositoryPickerData;
 use Domain\Integrations\Http\Requests\GithubRepositoriesRequest;
 use Domain\Integrations\Support\AccountRepositoryReader;
-use Domain\Integrations\Support\ProviderReadStore;
+use Domain\Integrations\Support\ProviderReadCache;
 use Domain\Integrations\Support\UserAccess;
 use Override;
 
@@ -35,7 +35,7 @@ final readonly class GithubRepositoriesResolver implements PageResolver
         private AccountRepositoryReader $repositories,
         private UserAccess $access,
         private CurrentActor $current,
-        private ProviderReadStore $reads,
+        private ProviderReadCache $reads,
     ) {}
 
     /**

@@ -6,6 +6,7 @@ namespace Domain\Tasks\Commands\ReleaseOfflineTasks;
 
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
+use App\Engine\Options\Some;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Tasks\Enums\TaskStatus;
@@ -40,7 +41,7 @@ final readonly class ReleaseOfflineTasksHandler extends CommandHandler
         foreach ($tasks as $task) {
             $task->takeBack($this->givers->giverOf($task->asResource()));
 
-            yield from WithdrawTaskNotice::forHolder($task->id, $task->holder_actor_id);
+            yield from WithdrawTaskNotice::forHolder($task->id, new Some($command->actorId));
             yield HandOutTasks::of($task);
         }
     }

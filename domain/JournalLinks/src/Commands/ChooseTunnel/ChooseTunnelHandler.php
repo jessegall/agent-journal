@@ -8,6 +8,7 @@ use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use Domain\JournalLinks\Jobs\EraseLinkKey;
 use Domain\JournalLinks\Models\JournalTunnel;
+use Domain\JournalLinks\Support\AddressFingerprint;
 use Domain\JournalLinks\Support\SharedChatCloser;
 use Domain\JournalLinks\Tunnels\TunnelFinder;
 use Generator;
@@ -18,6 +19,7 @@ final readonly class ChooseTunnelHandler extends CommandHandler
     public function __construct(
         private TunnelFinder $services,
         private SharedChatCloser $chats,
+        private AddressFingerprint $asked,
     ) {}
 
     /**
@@ -29,6 +31,8 @@ final readonly class ChooseTunnelHandler extends CommandHandler
     public function handle(ChooseTunnelCommand $command): Generator
     {
         $service = $this->services->get($command->provider);
+
+        $this->asked->requireStill($command->seen);
 
         foreach (JournalTunnel::query()->chosen()->get() as $chosen) {
             if ($chosen->provider === $service->key()) {

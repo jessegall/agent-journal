@@ -27,9 +27,7 @@ final readonly class UpdateNotificationHandler extends CommandHandler
     {
         $chosen = new Collection($notifications)->keyBy('id')->values()->all();
 
-        foreach ($chosen as $notification) {
-            $notification->updateWith($actor, $data);
-        }
+        Notification::updateAllWith($actor, $data, $chosen);
 
         return $chosen;
     }

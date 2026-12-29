@@ -88,7 +88,8 @@ final readonly class PluginRecordReader
 
         $projects = $this->projects->findMany($filters);
         $choices = $plugin->projectPlugins->keyBy('project_id');
-        $runs = self::lastRunsOf($plugin);
+        $projectIds = $projects->keys()->values()->all();
+        $runs = self::lastRunsOf($plugin, $projectIds);
 
         $lines = $projects->map(static function (ProjectContract $project) use (
             $choices,
@@ -106,14 +107,20 @@ final readonly class PluginRecordReader
     }
 
     /**
-     * The last check run of each project, by the project's id.
+     * The last check run of each of the projects, by the project's id.
      *
      * @param  Plugin  $plugin
+     * @param  list<string>  $projectIds
      * @return Collection<string, PluginCheckRun>
      */
-    private static function lastRunsOf(Plugin $plugin): Collection
+    private static function lastRunsOf(Plugin $plugin, array $projectIds): Collection
     {
-        return $plugin->checkRuns()->newestOfEachProject()->get()->toBase()->keyBy('project_id');
+        return $plugin->checkRuns()
+            ->whereIn('project_id', $projectIds)
+            ->newestOfEachProject()
+            ->get()
+            ->toBase()
+            ->keyBy('project_id');
     }
 
     /**

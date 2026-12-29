@@ -64,6 +64,37 @@ final class ExtensionCheckTest extends EngineTestCase
         }
     }
 
+    #[TimeLimit(seconds: 120, reason: 'It runs the checker, type systems and the fixture’s own test suites.')]
+    public function test_an_example_of_two_domains_passes_the_checks_in_each_of_them(): void
+    {
+        $path = base_path('tests/Fixtures/Packages/test-library');
+
+        foreach (['testlibraryshelves', 'testlibraryloans'] as $domain) {
+            $types = resource_path("js/generated/types/{$domain}/index.ts");
+
+            if (! File::exists($types)) {
+                $this->beforeApplicationDestroyed(static fn () => File::delete($types));
+            }
+        }
+
+        $check = Process::timeout(115)->path(base_path())->run([
+            PHP_BINARY,
+            'tests/bin/extension.php',
+            'check',
+            'journal/test-library',
+            '--path='.$path,
+            '--rule=FileFunctionValidator',
+            '--rule=CommentValidator',
+        ]);
+
+        $output = $check->output();
+        $this->assertTrue($check->successful(), $output."\n".$check->errorOutput());
+
+        foreach (['Layout', 'PHP types', 'Architecture', 'PHP tests'] as $step) {
+            $this->assertStringContainsString($step.' · Passed', $output);
+        }
+    }
+
     #[TimeLimit(seconds: 90, reason: 'It reads the journal’s own code once into an empty cache for two rules.')]
     public function test_a_package_that_builds_on_the_journal_gets_no_remark_with_an_empty_or_a_full_cache(): void
     {

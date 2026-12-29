@@ -12,6 +12,7 @@ use PhpParser\Node\Stmt\Class_;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
+use Tests\Architecture\Support\DomainClass;
 use Tests\Architecture\Support\DomainDependencyReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
@@ -25,12 +26,6 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class DomainCommandYieldValidator extends CodeValidator
 {
-    /**
-     * The domain a class belongs to, as its first group, also inside a fixture. The engine's own handlers may yield the
-     * engine's commands that run after the commit, such as starting a process.
-     */
-    private const string MODULE = '/^(.*?Domain\\\\(?:Core\\\\)?\w+)\\\\/';
-
     // ----------[ Rule ]----------
 
     /**
@@ -88,11 +83,7 @@ final readonly class DomainCommandYieldValidator extends CodeValidator
      */
     private static function moduleOf(string $className): string
     {
-        if (self::regexMatch(self::MODULE, $className, $matches) === 1) {
-            return $matches[1];
-        }
-
-        return '';
+        return DomainClass::moduleIn($className);
     }
 
     // ----------[ Tests ]----------

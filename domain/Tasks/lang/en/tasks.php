@@ -326,7 +326,7 @@ return [
     'refused.ended' => 'Task :number is done and cannot be changed to :status.',
     'refused.given_from_above' => 'Task :number was assigned to you, so you cannot reassign or delete it. Ask the agent that started you.',
     'refused.held_by_another' => 'Task :task is assigned to :holder.',
-    'refused.needs_holder' => 'Task :number has no assignee. Only a user can assign it.',
+    'refused.needs_holder' => 'Task :number has no assignee. Only a user, or the agent that gave or made it, can assign it.',
     'refused.needs_reason' => 'Block task :number with a reason and with what opens it again.',
     'refused.no_check_folder' => 'Nothing can run that check here. Wait for something else.',
     'refused.not_open' => 'Task :number is :status. Only an open task can be taken.',

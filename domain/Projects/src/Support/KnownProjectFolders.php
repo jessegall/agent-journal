@@ -14,6 +14,11 @@ use Override;
 final readonly class KnownProjectFolders implements ProjectFolderList
 {
     /**
+     * How many linked projects are read, those that changed last first: every page shows these folders.
+     */
+    private const int MOST_LINKED = 200;
+
+    /**
      * {@inheritDoc}
      */
     #[Override]
@@ -21,7 +26,9 @@ final readonly class KnownProjectFolders implements ProjectFolderList
     {
         $folders = [ProjectFolderSource::FOLDER, WorktreeLayout::WORKTREES_FOLDER.'/*'];
 
-        foreach (Project::query()->with('link')->get() as $project) {
+        $linked = Project::query()->linkedToFolder()->with('link')->latest('updated_at')->limit(self::MOST_LINKED)->get();
+
+        foreach ($linked as $project) {
             $folders = [...$folders, ...$project->linkedFolder()];
         }
 

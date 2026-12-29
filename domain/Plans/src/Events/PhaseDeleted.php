@@ -9,5 +9,5 @@ namespace Domain\Plans\Events;
  */
 final readonly class PhaseDeleted implements PlanEvent
 {
-    public function __construct(public string $planId, public string $phaseId) {}
+    public function __construct(public string $planId, public string $phaseId, public string $mainActorId) {}
 }

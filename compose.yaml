@@ -102,6 +102,7 @@ services:
             # What the journal asks of the host updater, such as Update now (scripts/updater.sh). What the updater
             # reports lies beside it in reports, read only.
             - ./storage/installation/requests:/app/storage/installation/requests
+            - ./storage/installation/tunnel-switch:/app/storage/installation/tunnel-switch
             # The folders of the machine the owner approved (domain/Projects/config/projects.php).
             - ./project-exports:/app/project-exports
             # Every run's committed output bytes, one private volume the web and the workers share.
@@ -164,6 +165,8 @@ services:
             JOURNAL_SITE: ${JOURNAL_DOMAIN:-:54709}
             JOURNAL_APP_RELAY_BIND: journal-app-relay
             JOURNAL_CONNECTIONS_RELAY_BIND: journal-connections-relay
+        volumes:
+            - ./storage/installation/tunnel-switch:/tunnel-switch:ro
         # The agent daemon's network, at the fixed address agents' containers reach the journal at: the front door holds
         # it, since one-off and rolled app containers would ask for the same address while the app holds it. The default
         # network carries the gateway, so the published port reaches the web server on every Docker.
@@ -526,7 +529,22 @@ services:
     background:
         <<: *queue
         networks: *with-hooks
-        volumes: *worker-volumes
+        volumes:
+            - ./storage/installation:/app/storage/installation:ro
+            - ./storage/installation/tunnel-switch:/app/storage/installation/tunnel-switch
+            - ./project-exports:/app/project-exports
+            - ${JOURNAL_BACKUPS_FOLDER:-./backups/projects}:/srv/journal/backups/projects
+            - process-output-data:/app/storage/app/process-output
+            - terminal-work-data:/app/storage/app/process-output/terminal-work
+            - agent-docker-socket:/run/agent-docker
+            - accounts-data:/srv/journal/accounts
+            - session-skills-data:/srv/journal/session-skills
+            - driver-stdio-data:/srv/journal/driver-stdio
+            - project-docker-data:/srv/journal/project-docker
+            - uploads-data:/srv/journal/uploads
+            - artifacts-data:/srv/journal/artifacts
+            - credentials-socket:/run/journal-credentials
+            - machine-data:/srv/journal/machine-data:ro
         cpu_shares: *goes-second
         oom_score_adj: *stays
         mem_reservation: *memory-medium

@@ -44,6 +44,7 @@ use Domain\Core\Inboxes\Data\InboxMemberRow;
 use Domain\Core\Inboxes\Data\InboxReaderData;
 use Domain\Core\Inboxes\Data\RenameInboxData;
 use Domain\Core\Inboxes\Dto\MessageOrigin;
+use Domain\Core\Inboxes\Dto\TaggedReplyBody;
 use Domain\Core\Inboxes\Enums\ColumnMatch;
 use Domain\Core\Inboxes\Enums\InboxAccess;
 use Domain\Core\Inboxes\Enums\MessageGuarding;
@@ -279,10 +280,8 @@ final class Inbox extends RootModel implements
     {
         $inboxId = $this->id;
         $memberActorIds = $this->memberActorIds();
-        $paths = $this->uploads()->pluck('stored_path')->all();
-        $storedPaths = array_map(strval(...), array_values($paths));
 
-        Upload::deleteFilesOnceUnused($storedPaths);
+        Upload::deleteFilesOnceUnused($this->uploads()->textsOf('stored_path'));
 
         $deleted = (bool) parent::delete();
 
@@ -367,11 +366,26 @@ final class Inbox extends RootModel implements
     }
 
     /**
-     * Hides the inbox from the actor's open inboxes.
+     * Hides the inboxes from the actor's open ones, written together; refused for an actor who is no member of one.
+     *
+     * @param  Actor  $actor
+     * @param  list<self>  $inboxes
      */
-    public function hideFrom(Actor $actor): void
+    public static function hideAllFrom(Actor $actor, array $inboxes): void
     {
-        $this->membershipOf($actor)->hide();
+        $members = InboxMember::queryUnder(self::query())
+            ->havingOneOf('inbox_id', array_column($inboxes, 'id'))
+            ->forActor($actor)
+            ->get()
+            ->keyBy('inbox_id');
+
+        foreach ($inboxes as $inbox) {
+            if (! $members->has($inbox->id)) {
+                throw InboxRefused::notMember($inbox->id, $actor->actorId());
+            }
+        }
+
+        InboxMember::hideAll($members->values()->all());
     }
 
     /**
@@ -413,10 +427,14 @@ final class Inbox extends RootModel implements
 
     /**
      * Announces that words the actor addressed with a reply command stay in this inbox.
+     *
+     * @param  Actor  $actor
+     * @param  TaggedReplyBody  $reply
+     * @param  TagRefusal  $reason
      */
-    public function refuseTaggedWords(Actor $actor, string $namedInboxId, TagRefusal $reason): void
+    public function refuseTaggedWords(Actor $actor, TaggedReplyBody $reply, TagRefusal $reason): void
     {
-        $this->raise(new TaggedReplyRefused($this->id, $actor->actorId(), $namedInboxId, $reason));
+        $this->raise(new TaggedReplyRefused($this->id, $actor->actorId(), $reply->inboxId, $reason));
     }
 
     /**

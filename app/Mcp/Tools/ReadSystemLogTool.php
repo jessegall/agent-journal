@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Mcp\Tools;
 
+use App\Authorization\Authorize;
+use App\Authorization\Policy;
 use App\Engine\Actors\Contracts\CurrentActor;
-use App\Engine\Actors\JournalOwners;
 use App\Engine\SystemLog\Data\LoggedExceptionData;
 use App\Engine\SystemLog\Models\SystemLogEntry;
+use App\Engine\SystemLog\Policies\SystemLogEntryPolicy;
 use App\Mcp\Attributes\UseWords;
 use App\Mcp\JournalTool;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -21,6 +23,7 @@ use Override;
  * Reads one entry of the system log whole, with its data and the calls that led to its exception.
  */
 #[Name('system_log_read')]
+#[Policy(SystemLogEntry::class, Authorize::Read)]
 #[UseWords('core.mcp.tools.read_system_log.done')]
 #[Description('core.mcp.tools.read_system_log.description')]
 final class ReadSystemLogTool extends JournalTool
@@ -28,15 +31,16 @@ final class ReadSystemLogTool extends JournalTool
     /**
      * Gives the entry, for the owners of the journal and the agents that work for them alone.
      */
-    public function handle(Request $request, CurrentActor $current, JournalOwners $owners): Response
+    public function handle(Request $request, CurrentActor $current, SystemLogEntryPolicy $policy): Response
     {
-        if (! $owners->standBehind($current->actor())) {
+        if (! $policy->access($current->actor())) {
             return self::unknownEntry();
         }
 
         return SystemLogEntry::query()
             ->whereKey($request->string('entry')->toString())
             ->option()
+            ->filter($this->allows(...))
             ->map(self::entryOf(...))
             ->getOrCall(self::unknownEntry(...));
     }

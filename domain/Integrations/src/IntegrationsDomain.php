@@ -20,6 +20,7 @@ use Domain\Automation\AutomationDomain;
 use Domain\Chat\ChatDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Inboxes\InboxesDomain;
+use Domain\Integrations\Http\Support\BuiltInServicePlace;
 use Domain\Integrations\Actions\ActionApprovalGrant;
 use Domain\Integrations\Actions\GithubIssueOfferSource;
 use Domain\Integrations\Actions\ProfileActionLimit;
@@ -270,6 +271,7 @@ use Override;
         GithubConnectingSetupPage::class,
     ],
     extensions: [
+        BuiltInServicePlace::class,
         WaitingRepositorySource::class,
         WaitingChangeSource::class,
         WaitingProposalSource::class,

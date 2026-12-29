@@ -7,7 +7,6 @@ namespace Domain\Plans\Contracts;
 use App\Engine\Domains\Contracts\ResourceApi;
 use Domain\Plans;
 use Domain\Plans\Dto\PlannedPhase;
-use Domain\Plans\Dto\PlannedPlan;
 use Domain\Plans\Dto\PlannedTask;
 use Domain\Plans\Enums\PlanApproval;
 use Domain\Plans\PlanFilters;
@@ -26,10 +25,21 @@ interface PlansApi extends ResourceApi
     /**
      * Writes a plan of the agent with its phases and tasks at once; it waits for a user unless the signed-in one's yes
      * comes with it.
+     *
+     * @param  string  $agentActorId
+     * @param  string  $title
+     * @param  string  $brief
+     * @param  string  $projectId  the project its tasks are for
+     * @param  list<PlannedPhase>  $phases
+     * @param  PlanApproval  $approval
+     * @return PlanContract
      */
     public function write(
         string $agentActorId,
-        PlannedPlan $plan,
+        string $title,
+        string $brief,
+        string $projectId,
+        array $phases,
         PlanApproval $approval = PlanApproval::LeftToUser,
     ): PlanContract;
 

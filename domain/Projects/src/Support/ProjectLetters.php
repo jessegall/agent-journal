@@ -24,6 +24,11 @@ final class ProjectLetters
     private const int OF_ONE_WORD = 3;
 
     /**
+     * How many choices are given at a time.
+     */
+    private const int GROUP = 50;
+
+    /**
      * What a name without letters of its own is known by.
      */
     private const string FALLBACK = 'PR';
@@ -39,11 +44,39 @@ final class ProjectLetters
     {
         $letters = self::lettersIn($name);
 
-        for ($digit = 2, $free = $letters; in_array($free, $taken, true); $digit++) {
-            $free = substr($letters, 0, self::LONGEST - strlen((string) $digit)).$digit;
+        for ($place = 1, $free = $letters; in_array($free, $taken, true);) {
+            $free = self::choiceAt($letters, ++$place);
         }
 
         return $free;
+    }
+
+    /**
+     * The letters the name can get, a group at a time: the ones without a digit first, then each next digit behind them.
+     *
+     * @param  string  $name
+     * @param  int  $group  which group, from 0
+     * @return list<string>
+     */
+    public static function choicesOf(string $name, int $group): array
+    {
+        $letters = self::lettersIn($name);
+        $first = $group * self::GROUP + 1;
+        $places = range($first, $first + self::GROUP - 1);
+
+        return array_map(static fn (int $place): string => self::choiceAt($letters, $place), $places);
+    }
+
+    /**
+     * The letters with the digit of their place behind them; the first place has none.
+     */
+    private static function choiceAt(string $letters, int $place): string
+    {
+        if ($place === 1) {
+            return $letters;
+        }
+
+        return substr($letters, 0, self::LONGEST - strlen((string) $place)).$place;
     }
 
     /**

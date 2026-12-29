@@ -21,6 +21,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Query;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Override;
 
 /**
@@ -141,6 +142,18 @@ final class ArtifactVersion extends ChildModel implements Prunable
     // ----------[ Getters ]----------
 
     /**
+     * Its files by their names.
+     *
+     * @return Collection<string, ArtifactFile>
+     */
+    public function files(): Collection
+    {
+        return ArtifactFile::query()->forVersion($this->id)->inPartsById()
+            ->keyBy(static fn (ArtifactFile $file): string => $file->name->get())
+            ->collect();
+    }
+
+    /**
      * Every version but the newest of each artifact, the newest first.
      */
     #[Override]
@@ -208,17 +221,21 @@ final class ArtifactVersion extends ChildModel implements Prunable
     }
 
     /**
-     * Leaves out the versions of a design system that are chosen or that an artifact is made with.
+     * Leaves out the versions a frozen copy is of, and those of a design system that are chosen or made with.
      *
      * @param  Builder<self>  $query
      */
     #[Scope]
     protected function unheld(Builder $query): void
     {
-        $query->whereNotExists(static fn (Query\Builder $chosen): Query\Builder => $chosen
-            ->from('artifact_system_choices')
-            ->whereColumn('artifact_system_choices.artifact_id', 'artifact_versions.artifact_id')
-            ->whereColumn('artifact_system_choices.version', 'artifact_versions.number'))
+        $query->whereNotExists(static fn (Query\Builder $copied): Query\Builder => $copied
+            ->from('artifact_releases')
+            ->whereColumn('artifact_releases.artifact_id', 'artifact_versions.artifact_id')
+            ->whereColumn('artifact_releases.version', 'artifact_versions.number'))
+            ->whereNotExists(static fn (Query\Builder $chosen): Query\Builder => $chosen
+                ->from('artifact_system_choices')
+                ->whereColumn('artifact_system_choices.artifact_id', 'artifact_versions.artifact_id')
+                ->whereColumn('artifact_system_choices.version', 'artifact_versions.number'))
             ->whereNotExists(static fn (Query\Builder $made): Query\Builder => $made
                 ->from('artifacts')
                 ->whereColumn('artifacts.system_artifact_id', 'artifact_versions.artifact_id')

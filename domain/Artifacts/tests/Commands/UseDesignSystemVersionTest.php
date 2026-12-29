@@ -10,6 +10,7 @@ use Domain\Artifacts\Commands\ChooseJournalDesignSystem\ChooseJournalDesignSyste
 use Domain\Artifacts\Commands\UseDesignSystemVersion\UseDesignSystemVersionCommand;
 use Domain\Artifacts\Data\ApproveRulesData;
 use Domain\Artifacts\Data\ChooseSystemData;
+use Domain\Artifacts\Data\UseSystemVersionData;
 use Domain\Artifacts\Exceptions\ArtifactRefused;
 use Domain\Artifacts\Models\Artifact;
 use Domain\Artifacts\Models\ArtifactSystemChoice;
@@ -54,12 +55,29 @@ final class UseDesignSystemVersionTest extends EngineTestCase
         $this->assertSame([1, 3], Artifact::query()->findOrFail($id)->versions()->orderBy('number')
             ->pluck('number')->all());
 
-        $this->dispatch(new UseDesignSystemVersionCommand($id));
+        $this->dispatch(new UseDesignSystemVersionCommand($id, UseSystemVersionData::new(3)));
 
         $choice = $this->choiceOf(ArtifactSystemChoice::JOURNAL);
 
         $this->assertSame(3, $choice?->version);
         $this->assertFalse($choice->hasApprovedRules());
+    }
+
+    public function test_a_version_that_is_no_longer_the_newest_is_not_taken(): void
+    {
+        $owner = $this->actingOwner();
+        $id = $this->systemOf($owner);
+
+        $this->dispatch(new ChooseJournalDesignSystemCommand(ChooseSystemData::new($id)));
+        $this->publishNewRules($owner, $id, 1);
+        $this->publishNewRules($owner, $id, 2);
+
+        try {
+            $this->dispatch(new UseDesignSystemVersionCommand($id, UseSystemVersionData::new(2)));
+            $this->fail('An older version was taken.');
+        } catch (ArtifactRefused) {
+            $this->assertSame(1, $this->choiceOf(ArtifactSystemChoice::JOURNAL)?->version);
+        }
     }
 
     public function test_who_chose_it_nowhere_cannot_move_a_version_on(): void
@@ -70,6 +88,6 @@ final class UseDesignSystemVersionTest extends EngineTestCase
 
         $this->expectException(ArtifactRefused::class);
 
-        $this->dispatch(new UseDesignSystemVersionCommand($id));
+        $this->dispatch(new UseDesignSystemVersionCommand($id, UseSystemVersionData::new(1)));
     }
 }

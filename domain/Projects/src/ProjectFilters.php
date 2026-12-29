@@ -99,7 +99,9 @@ final readonly class ProjectFilters extends ResourceFilters
      */
     public function withRepository(): self
     {
-        return $this->loading(static fn (ModelQuery $query): ModelQuery => $query->with(['readySources', 'link']));
+        $relations = ['readySources', 'link', 'folderStorage'];
+
+        return $this->loading(static fn (ModelQuery $query): ModelQuery => $query->with($relations));
     }
 
     /**

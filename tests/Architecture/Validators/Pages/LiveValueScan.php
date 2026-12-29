@@ -7,10 +7,12 @@ namespace Tests\Architecture\Validators\Pages;
 use App\Http\Attributes\DataResolver;
 use App\Http\Attributes\RecordReader;
 use App\Http\Pages\Contracts\PageResolver;
+use App\Http\Pages\Contracts\SignalledResolver;
 use App\Http\Pages\PageObject;
 use Override;
 use PhpParser\Node;
 use PhpParser\Node\Arg;
+use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\New_;
@@ -262,7 +264,15 @@ final readonly class LiveValueScan extends CodeValidator
      */
     private static function isLiveArgument(Arg $argument): bool
     {
-        return $argument->name?->toString() === 'reloadSignals';
+        if ($argument->name?->toString() === 'reloadSignals') {
+            return true;
+        }
+
+        $value = $argument->value;
+
+        return $value instanceof ClassConstFetch
+            && $value->class instanceof Node\Name
+            && ParsedFile::matchesType($value->class->toString(), SignalledResolver::class);
     }
 
     /**

@@ -68,8 +68,10 @@ copy_sources() {
 # installed for the build.
 copy_package_screens() {
     if git diff --quiet HEAD "$1" -- composer.json composer.lock; then
-        find vendor -mindepth 3 -maxdepth 3 \( -name resources -o -name replaces \) -print0 |
-            tar -c --null -T - | tar -x -C "$SOURCE"
+        {
+            find vendor -mindepth 3 -maxdepth 3 \( -name resources -o -name replaces \) -print0
+            find vendor -mindepth 5 -maxdepth 5 -path 'vendor/*/*/domain/*/resources' -print0
+        } | tar -c --null -T - | tar -x -C "$SOURCE"
         tar -c vendor/laravel/framework/src/Illuminate/Pagination/resources/views | tar -x -C "$SOURCE"
         return
     fi

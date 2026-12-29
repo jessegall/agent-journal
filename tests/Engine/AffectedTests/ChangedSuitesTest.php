@@ -77,4 +77,12 @@ final class ChangedSuitesTest extends EngineTestCase
 
         $this->assertSame([$changedTest, 'tests/Http/HomeTest.php'], $isolated->tests);
     }
+
+    public function test_the_calls_of_everything_run_only_when_asked_for(): void
+    {
+        $everyPage = 'tests/Everything/EveryPageTest.php';
+        $changed = ChangedSuites::of([$everyPage], [$everyPage], self::FOLDERS);
+
+        $this->assertSame([], $changed->paths());
+    }
 }

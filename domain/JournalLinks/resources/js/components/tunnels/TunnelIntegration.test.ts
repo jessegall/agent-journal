@@ -50,6 +50,10 @@ const signedIn = {
         isOpen: true,
         canSignIn: false,
         use: null,
+        useQuestion: null,
+        state: null,
+        opens: null,
+        caution: null,
         form: { fields: [], pastedKeyFields: [], storeHref: "/sign-in", keyPicker: null },
         signedInAs: {},
         question: null,
@@ -82,6 +86,15 @@ describe("a service of tunnels among the integrations", () => {
     beforeEach(() => {
         chosen.mockClear();
         document.body.innerHTML = "";
+    });
+
+    it("has the journal use a signed-in service with one press on its button", async () => {
+        const use = { label: "Use" } as TunnelIntegrationData["switch"];
+        const view = show({ service: { ...signedIn.service, use } });
+
+        await view.get("[data-use-tunnel]").trigger("click");
+
+        expect(chosen).toHaveBeenCalledWith(use);
     });
 
     it("opens the form only when somebody signs in again, and at once when nobody is signed in", async () => {

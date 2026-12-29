@@ -213,7 +213,11 @@ abstract class PlansPageLayout extends ListPageLayout
     private function landingSection(string $title, PlanStatus ...$statuses): ReaderSectionData
     {
         $plans = Plan::query()->withStatuses(...$statuses)->lastChangedFirst(self::LANDING_MAXIMUM)->get();
-        $total = Plan::query()->withStatuses(...$statuses)->count();
+        $total = $plans->count();
+
+        if ($total === self::LANDING_MAXIMUM) {
+            $total = Plan::query()->withStatuses(...$statuses)->count();
+        }
 
         $this->progress->count($plans->values()->all());
 

@@ -48,6 +48,14 @@ final class JournalLinkRefused extends DomainRefusal
     }
 
     /**
+     * A change of the address that was confirmed before the choice, the address or what it affects changed.
+     */
+    public static function changedSinceAsked(): self
+    {
+        return new self('journal_tunnel.changed', __('journal-links.tunnels.changed'));
+    }
+
+    /**
      * Another link of a journal that has as many as are allowed.
      */
     public static function tooManyLinks(int $limit): self

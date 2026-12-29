@@ -5,16 +5,16 @@ declare(strict_types=1);
 namespace Domain\Integrations\Http\Resolvers;
 
 use App\Engine\Actors\Contracts\CurrentActor;
-use Domain\Integrations\Data\BranchPickerData;
-use Domain\Integrations\Data\RepositoryPreviewData;
-use Domain\Integrations\Dto\KeyPermit;
-use Domain\Integrations\Http\Requests\SetupRepositoryRequest;
 use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use Domain\Integrations\Data\BranchPickerData;
+use Domain\Integrations\Data\RepositoryPreviewData;
+use Domain\Integrations\Dto\KeyPermit;
 use Domain\Integrations\Enums\ProviderRead;
-use Domain\Integrations\Support\ProviderReadStore;
+use Domain\Integrations\Http\Requests\SetupRepositoryRequest;
+use Domain\Integrations\Support\ProviderReadCache;
 use Domain\Integrations\Support\UserAccess;
 
 /**
@@ -25,7 +25,7 @@ final readonly class RepositoryPreviewResolver
     public function __construct(
         private SetupRepositoryRequest $request,
         private SetupGithubAccountResolver $setup,
-        private ProviderReadStore $reads,
+        private ProviderReadCache $reads,
         private UserAccess $access,
         private CurrentActor $current,
     ) {}

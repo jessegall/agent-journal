@@ -10,6 +10,7 @@ use PhpParser\Node\Stmt\Class_;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
+use Tests\Architecture\Support\DomainClass;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
@@ -35,7 +36,7 @@ final readonly class RecordVerbValidator extends CodeValidator
     /**
      * The part of a namespace that names a domain or a part of the engine.
      */
-    private const string SUBJECT = '/^(?:Domain\\\\(?:Core\\\\)?|App\\\\Engine\\\\|Tests\\\\Fixtures\\\\)(\w+)/';
+    private const string SUBJECT = '/^(?:App\\\\Engine\\\\|Tests\\\\Fixtures\\\\)(\\w+)/';
 
     /**
      * {@inheritDoc}
@@ -138,6 +139,10 @@ final readonly class RecordVerbValidator extends CodeValidator
      */
     private static function subjectOf(string $class): string
     {
+        if (str_starts_with($class, 'Domain\\') || str_starts_with($class, 'Extension\\')) {
+            return Str::singular(DomainClass::nameIn($class));
+        }
+
         $isFound = self::regexMatch(self::SUBJECT, $class, $found);
 
         if ($isFound === 1) {

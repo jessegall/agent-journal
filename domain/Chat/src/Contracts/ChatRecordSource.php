@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Contracts;
 
+use Closure;
+
 /**
- * The records of the model its ForRecord names that a chat used, which its tab lists beside every one that was ever docked in the chat.
+ * The records of the model its ForRecord names that a chat lists.
  */
 interface ChatRecordSource
 {
@@ -15,12 +17,13 @@ interface ChatRecordSource
     public const int LIMIT = 200;
 
     /**
-     * The ids of the records the chat of the inbox used last, no more than the limit.
+     * The ids the chat lists, including whichever docked records belong in the list.
      *
      * @param  string  $inboxId
+     * @param  Closure(): list<string>  $dockedIds
      * @return list<string>
      */
-    public function recordIdsIn(string $inboxId): array;
+    public function recordIdsIn(string $inboxId, Closure $dockedIds): array;
 
     /**
      * The broadcasts after which the chat may have used another record, beside a record that is docked in the chat.

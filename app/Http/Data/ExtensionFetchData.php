@@ -19,7 +19,7 @@ final class ExtensionFetchData extends JournalData
     /**
      * @param  ExtensionFetchState  $state
      * @param  string  $title  what is looked at, or what was not found
-     * @param  string  $text
+     * @param  Option<string>  $text
      * @param  list<ExtensionAccountData>  $accounts
      * @param  Option<string>  $connectHref  none while no account can be connected
      * @param  string  $connectLabel
@@ -30,7 +30,7 @@ final class ExtensionFetchData extends JournalData
     public function __construct(
         public readonly ExtensionFetchState $state,
         public readonly string $title,
-        public readonly string $text,
+        public readonly Option $text,
         #[DataCollectionOf(ExtensionAccountData::class)]
         public readonly array $accounts,
         public readonly Option $connectHref,

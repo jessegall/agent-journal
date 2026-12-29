@@ -95,6 +95,10 @@ return [
 
     'still_started' => ':named is still started: log where it stands and close it, or block it with the reason, before you stop.',
 
+    // ----------[ Still Testing ]----------
+
+    'still_testing' => ':named is still in testing. Check what works, then use tasks_update to complete it with an outcome. If somebody else must check it, ask once and block the task on that answer.',
+
     // ----------[ Task ]----------
 
     'task' => 'task :number ":title" (task::id)',

@@ -11,7 +11,7 @@ use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
 use App\Http\Screens\Contracts\Screen;
 use Domain\Artifacts\Http\Requests\DesignSystemNewRequest;
-use Domain\Artifacts\Support\DesignSystemChoosing;
+use Domain\Artifacts\Support\DesignSystemService;
 use Override;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -31,8 +31,8 @@ final class DesignSystemNewPage extends PageObject implements Screen
     #[Hidden, FromContainer(CurrentActor::class)]
     public CurrentActor $viewer;
 
-    #[Hidden, FromContainer(DesignSystemChoosing::class)]
-    public DesignSystemChoosing $choosing;
+    #[Hidden, FromContainer(DesignSystemService::class)]
+    public DesignSystemService $choosing;
 
     /**
      * Whether the viewer may make it the default of the journal at once.

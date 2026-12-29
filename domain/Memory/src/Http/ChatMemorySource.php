@@ -9,6 +9,7 @@ use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Records\Attributes\ForRecord;
 use App\Engine\Records\RecordReference;
 use App\Http\Attributes\DataResolver;
+use Closure;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Contracts\ChatRecordSource;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -32,13 +33,13 @@ final readonly class ChatMemorySource implements ChatRecordSource
      * {@inheritDoc}
      */
     #[Override]
-    public function recordIdsIn(string $inboxId): array
+    public function recordIdsIn(string $inboxId, Closure $dockedIds): array
     {
         $memberIds = $this->inboxes->findMembers(InboxMemberFilters::inInbox($inboxId), new ActorIds());
         $memories = Memory::query()->forActors($memberIds);
         $ids = $memories->heaviestFirst()->limit(self::LIMIT)->pluck('id')->all();
 
-        return array_map(strval(...), array_values($ids));
+        return [...array_map(strval(...), array_values($ids)), ...$dockedIds()];
     }
 
     /**

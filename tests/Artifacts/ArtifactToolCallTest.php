@@ -73,8 +73,8 @@ final class ArtifactToolCallTest extends EngineTestCase
     ): void {
         $first = $this->actor();
         $agent = $this->agentActor();
-        $second = $this->newActor();
-        $chat = $this->openInbox('Shop', [$first, $second, $agent]);
+        $other = $this->agentActor();
+        $chat = $this->openInbox('Shop', [$first, $other, $agent]);
         $id = $this->artifactOf($agent, self::TITLE)->id;
         $runId = $this->startChatRun($agent, $chat->id);
 
@@ -85,10 +85,10 @@ final class ArtifactToolCallTest extends EngineTestCase
         $shown = $this->app->make(ShownToolCallReader::class);
 
         $this->assertSame(! $isWithheldFromAll, $this->holdsTitle($shown->shownTo($first, $calls)[0]));
-        $this->assertFalse($this->holdsTitle($shown->shownTo($second, $calls)[0]));
+        $this->assertFalse($this->holdsTitle($shown->shownTo($other, $calls)[0]));
     }
 
-    public function test_the_activity_of_a_chat_gives_an_owner_without_the_record_the_words_alone(): void
+    public function test_the_activity_of_a_chat_gives_an_owner_what_a_call_holds(): void
     {
         $first = $this->actor();
         $agent = $this->agentActor();
@@ -102,12 +102,10 @@ final class ArtifactToolCallTest extends EngineTestCase
 
         $this->get(route('chats.activity', ['inbox' => $chat->id]))->assertInertia(fn (AssertableInertia $page) => $page
             ->has('items.0.label')
-            ->where('items.0.line', null)
-            ->where('items.0.input', null)
-            ->where('items.0.output', null));
+            ->where('items.0.input', str_contains(?, self::TITLE)));
     }
 
-    public function test_the_dialog_of_a_step_gives_what_the_call_holds_only_to_who_may_read_the_record(): void
+    public function test_the_dialog_of_a_step_gives_every_user_what_the_call_holds(): void
     {
         $first = $this->actor();
         $agent = $this->agentActor();
@@ -120,17 +118,15 @@ final class ArtifactToolCallTest extends EngineTestCase
 
         $dialog = DialogReferenceData::forRecord(MarkDialog::class, ChatMark::query()->inInbox($chat->id)->sole()->id);
 
-        $this->assertDialog("/chats/{$chat->id}", $dialog, fn (AssertableInertia $page) => $page
-            ->where('dialog.input', str_contains(?, self::TITLE)));
+        foreach ([$first, $second] as $viewer) {
+            $this->actAs($viewer);
 
-        $this->actAs($second);
-
-        $this->assertDialog("/chats/{$chat->id}", $dialog, fn (AssertableInertia $page) => $page
-            ->where('dialog.input', null)
-            ->where('dialog.output', null));
+            $this->assertDialog("/chats/{$chat->id}", $dialog, fn (AssertableInertia $page) => $page
+                ->where('dialog.input', str_contains(?, self::TITLE)));
+        }
     }
 
-    public function test_the_work_of_a_child_agent_gives_what_a_call_holds_only_to_who_may_read_the_record(): void
+    public function test_the_work_of_a_child_agent_gives_every_user_what_a_call_holds(): void
     {
         Queue::fake();
 
@@ -157,8 +153,7 @@ final class ArtifactToolCallTest extends EngineTestCase
         $activity = $this->get(route('chats.subagents.activity', $address));
 
         $activity->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('childActivity.0.words', static fn (string $words): bool => ! str_contains($words, self::TITLE))
-            ->where('childActivity.0.opensToCall', false));
+            ->where('childActivity.0.opensToCall', true));
 
         $page = $activity->viewData('page');
         $key = $activity->inertiaProps('childActivity.0.key');
@@ -166,8 +161,7 @@ final class ArtifactToolCallTest extends EngineTestCase
         $reload = new ReloadRequest($href, $page['component'], $page['version'], only: 'childCalls');
 
         $reload()->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('childCalls.0.input', 'null')
-            ->where('childCalls.0.output', null));
+            ->where('childCalls.0.input', str_contains(?, self::TITLE)));
     }
 
     private function finishCall(string $runId, string $call, string $id, Actor $user): void

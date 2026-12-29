@@ -64,6 +64,16 @@ final class StagePluginReleaseControllerTest extends PluginPageTestCase
         $this->assertSame('main', $release->source_revision->getOrElse(''));
     }
 
+    public function test_a_list_where_the_source_belongs_is_refused_in_words(): void
+    {
+        $this->post(route('plugins.releases.store'), [
+            'source' => ['git'],
+            'location' => 'https://git.example.com/tools/plugin',
+        ])->assertSessionHasErrors('source');
+
+        $this->assertSame(0, Plugin::query()->count());
+    }
+
     public function test_a_refused_source_goes_back_with_why_and_stages_nothing(): void
     {
         $this->from('/plugins/add/folder')

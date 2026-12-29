@@ -7,8 +7,10 @@ namespace Tests\Http\Packages;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Contracts\NavigationCountSource;
 use App\Engine\Domains\Contracts\NavigationExtension;
+use App\Engine\Domains\Contracts\SignalledNavigationCountSource;
 use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationCount;
+use App\Engine\Records\Contracts\WaitingRecordReader;
 use App\Http\Actions\ReaderActionAddress;
 use Domain\TestExtension\Commands\CreateTestNote\CreateTestNoteCommand;
 use Domain\TestExtension\Http\NoteCountReader;
@@ -77,6 +79,39 @@ final class NoteCountReaderTest extends EngineTestCase
             'navigationCounts',
             fn (AssertableInertia $reload) => $reload->has('navigationCounts', 1),
         ));
+    }
+
+    public function test_a_source_that_hands_on_the_signals_of_what_waits_is_counted_again_when_a_question_is_asked(): void
+    {
+        $waiting = $this->app->make(WaitingRecordReader::class);
+
+        $this->app->instance(NoteCountReader::class, new class($waiting) implements SignalledNavigationCountSource
+        {
+            public function __construct(private readonly WaitingRecordReader $waiting) {}
+
+            #[Override]
+            public function routes(): array
+            {
+                return ['test-notes.index'];
+            }
+
+            #[Override]
+            public function countsFor(Actor $viewer): array
+            {
+                return ['test-notes.index' => new NavigationCount(1)];
+            }
+
+            #[Override]
+            public function reloadSignals(): array
+            {
+                return $this->waiting->reloadSignals();
+            }
+        });
+
+        $shown = $this->openWhole('/settings');
+        $events = array_merge(...array_column($shown['liveProps']['navigationCounts']['listeners'], 'events'));
+
+        $this->assertContains('.QuestionEvent', $events);
     }
 
     public function test_the_number_behind_a_hidden_page_is_not_read(): void

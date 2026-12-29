@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Support\Subjects;
 
+use ReflectionClass;
 use RuntimeException;
 use Tests\Support\EngineTestCase;
 
@@ -17,7 +18,12 @@ use Tests\Support\EngineTestCase;
  */
 final readonly class TestSubjectGuard
 {
-    public function __construct(private string $root) {}
+    private TestSubjectIndex $index;
+
+    public function __construct(private string $root)
+    {
+        $this->index = new TestSubjectIndex($root);
+    }
 
     /**
      * The number of walker exemptions, after every test class has passed the subject check.
@@ -26,6 +32,71 @@ final readonly class TestSubjectGuard
     {
         $index = new TestSubjectIndex($this->root);
         $files = $isExtension ? $index->extensionClasses() : $index->classes();
+
+        return $this->verifyFiles($files);
+    }
+
+    /**
+     * Checks the selected classes and the folders where their subjects could be named again.
+     * @param  array<class-string, string>  $selected
+     * @return int
+     */
+    public function verifySelected(array $selected, bool $isExtension = false): int
+    {
+        $files = [];
+        $folders = [];
+
+        foreach ($selected as $name => $path) {
+            $relative = substr($path, strlen($this->root) + 1);
+            $class = new ReflectionClass($name);
+            $declarations = $files[$relative] ?? $this->index->declarationsAt($path);
+
+            foreach ($declarations as &$declaration) {
+                if ($declaration['name'] === $name && $class->isSubclassOf(EngineTestCase::class)) {
+                    $declaration['parent'] = EngineTestCase::class;
+                }
+
+                if (! $isExtension && $declaration['name'] === $name) {
+                    array_push($folders, ...$this->foldersOf($declaration, $relative));
+                }
+            }
+
+            unset($declaration);
+            $files[$relative] = $declarations;
+        }
+
+        $siblings = $isExtension ? $this->index->extensionClasses() : $this->index->classesIn($folders);
+
+        return $this->verifyFiles($files + $siblings);
+    }
+
+    /**
+     * The domain and shared tests of the subject, or the selected test's folder for an engine subject.
+     * @param  TestClass  $class
+     * @param  string  $path
+     * @return list<string>
+     */
+    private function foldersOf(array $class, string $path): array
+    {
+        foreach ($class['subjects'] as $subject) {
+            $name = $subject['name'];
+            $source = $subject['kind'] === 'class' ? str_replace('\\', '/', lcfirst($name)) : $name;
+
+            if (preg_match('~^(domain/(?:Core/)?([^/]+))/~', $source, $matches) === 1) {
+                return [$this->root.'/'.$matches[1].'/tests', $this->root.'/tests/'.$matches[2]];
+            }
+        }
+
+        return [$this->root.'/'.dirname($path)];
+    }
+
+    /**
+     * Checks each declaration and returns the number of walker exemptions.
+     * @param  array<string, list<TestClass>>  $files
+     * @return int
+     */
+    private function verifyFiles(array $files): int
+    {
         $parents = self::parentsOf($files);
         $findings = [];
         $owners = [];

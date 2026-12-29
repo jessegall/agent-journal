@@ -6,6 +6,7 @@ namespace Tools\Refactoring\PHP\Tools\Tests;
 
 use Illuminate\Container\Container;
 use Override;
+use Tests\Architecture\Engine\PackageFixtureRun;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
 use Tools\Refactoring\PHP\Support\ArgumentReceiver;
@@ -66,6 +67,12 @@ final class ToolFixtureRecorder extends RefactorTool implements ArgumentReceiver
      */
     private function recordCase(CodebaseTree $tree, ToolFixtureCase $case): void
     {
+        foreach ($case->packageFolder as $folder) {
+            $this->recordPackage($tree, $case, "{$tree->root()}/{$folder}");
+
+            return;
+        }
+
         $paths = array_map(static fn (string $path): string => $tree->root().'/'.$path, $case->paths);
         $fixtureTree = new CodebaseTree($paths);
 
@@ -84,6 +91,23 @@ final class ToolFixtureRecorder extends RefactorTool implements ArgumentReceiver
             }
 
             $after->rewriteText($code->get());
+        }
+    }
+
+    /**
+     * Makes the after folder of a case on an extension hold what the tool leaves of its before folder.
+     */
+    private function recordPackage(CodebaseTree $tree, ToolFixtureCase $case, string $folder): void
+    {
+        $left = PackageFixtureRun::of($case->tool, "{$folder}/before", new Container());
+        $recorded = is_dir("{$folder}/after") ? PackageFixtureRun::contentsOf("{$folder}/after") : [];
+
+        foreach (array_diff_key($recorded, $left) as $path => $code) {
+            $tree->textFile("{$folder}/after/{$path}")->delete();
+        }
+
+        foreach ($left as $path => $code) {
+            $tree->textFile("{$folder}/after/{$path}")->rewriteText($code);
         }
     }
 

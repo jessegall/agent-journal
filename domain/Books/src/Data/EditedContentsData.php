@@ -41,7 +41,7 @@ final class EditedContentsData extends JournalData
     public static function ofBook(Book $book, array $deleted): self
     {
         return self::from([
-            'chapters' => $book->allChaptersWithPages(),
+            'chapters' => $book->contents(),
             'deleted' => $deleted,
             'addChapterHref' => ReaderActionAddress::of(
                 CreateBookChapterCommand::class,

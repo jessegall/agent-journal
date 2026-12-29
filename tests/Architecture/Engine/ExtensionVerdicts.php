@@ -264,9 +264,13 @@ final class ExtensionVerdicts
     {
         $root = DomainFileReader::extensionFolderOf($file);
 
-        return array_any(
+        $relative = substr($file, strlen("{$root}/"));
+        $inDomain = preg_replace('~^domain/[^/]+/~', '', $relative) ?? $relative;
+
+        return str_starts_with($file, "{$root}/") && array_any(
             $folders,
-            static fn (string $folder): bool => str_starts_with($file, $folder === '' ? "{$root}/" : "{$root}/{$folder}/"),
+            static fn (string $folder): bool => $folder === ''
+                || str_starts_with($relative, "{$folder}/") || str_starts_with($inDomain, "{$folder}/"),
         );
     }
 

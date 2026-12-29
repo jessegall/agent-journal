@@ -6,8 +6,11 @@ required: true
 
 - The task you started last is your task in focus: your overview shows it whole, and it is the one you log on. A log
   line on another task leaves the focus where it is.
-- Work on one task at a time: start it, log what you do with `task_logs_create`, set it to testing while you try it, and
-  complete it with `tasks_update` once you saw it work.
+- Work on one task at a time. Start it, log your work with `task_logs_create`, and set it to testing with `tasks_update`
+  while you check it. Once you see it work, use `tasks_update` to complete it yourself with an outcome that says what you
+  checked.
+- If a user or the agent above you must check something first, ask once. Use `tasks_update` to block the task and put the
+  question in `waitsFor`. When the check is settled, finish the task.
 - When you finish one, the journal starts your next task for you, a critical one first, then the next of your started
   plan, then by priority, and names it in one line. It also takes a
   task nobody has, unless another agent gave you your work. Read a task with `task_overview` before you work on it: it gives the brief, the next step, and every message,

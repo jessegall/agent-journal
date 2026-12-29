@@ -11,6 +11,7 @@ const pages = pageTable({
     ...import.meta.glob<{ default: DefineComponent }>("../../../domain/*/resources/js/pages/**/*.vue"),
     ...import.meta.glob<{ default: DefineComponent }>("../../../domain/Core/*/resources/js/pages/**/*.vue"),
     ...import.meta.glob<{ default: DefineComponent }>("../../../vendor/*/*/resources/js/pages/**/*.vue"),
+    ...import.meta.glob<{ default: DefineComponent }>("../../../vendor/*/*/domain/*/resources/js/pages/**/*.vue"),
 });
 
 /**

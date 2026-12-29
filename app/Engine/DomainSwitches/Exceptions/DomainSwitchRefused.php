@@ -41,6 +41,16 @@ final class DomainSwitchRefused extends DomainRefusal
     }
 
     /**
+     * Refuses switching one domain of an extension of several, which only switches as a whole.
+     */
+    public static function partOfExtension(string $label): self
+    {
+        $message = __('core.engine.domain_switches.refused.part_of_extension', ['label' => $label]);
+
+        return new self('domain_switch.part_of_extension', $message);
+    }
+
+    /**
      * Refuses a key no listed domain has.
      */
     public static function unknown(string $key): self

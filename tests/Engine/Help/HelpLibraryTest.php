@@ -4,9 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Engine\Help;
 
+use App\Engine\Data\ExtensionIcon;
 use App\Engine\Domains\DomainFolder;
+use App\Engine\Help\HelpFolder;
 use App\Engine\Help\HelpLibrary;
+use App\Engine\Help\HelpReader;
 use App\Engine\Help\HelpSubject;
+use App\Engine\Options\Some;
 use App\Engine\Search\Dto\SearchQuery;
 use App\Engine\Search\Search;
 use App\Engine\Search\SearchHit;
@@ -27,6 +31,18 @@ use Tests\Support\MigratesFixtures;
 final class HelpLibraryTest extends EngineTestCase
 {
     use MigratesFixtures;
+
+    public function test_a_help_folder_accepts_an_extension_icon(): void
+    {
+        $this->actor();
+        $path = DomainFolder::pathOf(new TestExtensionDomain()).'/'.HelpLibrary::FOLDER;
+        $icon = new ExtensionIcon('test-extension:note');
+        $folder = new HelpFolder($path, 'test-extension', 'Notes', new Some($icon));
+
+        $subject = $this->app->make(HelpReader::class)->subjectIn($folder)->get();
+
+        $this->assertEquals($icon, $subject->icon);
+    }
 
     public function test_one_file_in_a_package_is_a_subject_of_the_help_with_its_title(): void
     {

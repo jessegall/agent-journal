@@ -22,7 +22,7 @@ use Domain\Integrations\Data\AccountRepositoryData;
 use Domain\Integrations\Http\Dialogs\GithubProjectDialog;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Support\AccountRepositoryReader;
-use Domain\Integrations\Support\ProviderReadStore;
+use Domain\Integrations\Support\ProviderReadCache;
 use Domain\Integrations\Support\UserAccess;
 use Override;
 
@@ -48,7 +48,7 @@ final readonly class GithubRepositoriesMenu implements LazyMenu
     public function __construct(
         private AccountRepositoryReader $repositories,
         private UserAccess $access,
-        private ProviderReadStore $reads,
+        private ProviderReadCache $reads,
     ) {}
 
     /**

@@ -4,11 +4,18 @@ type Listener = (sent: { process: ShownProcessData }) => void;
 
 const listeners = new Set<Listener>();
 
+/** The server sends it under this name, which App\\Http\\Live\\ProcessShown gives; a listener of another hears nothing. */
+const SENT_AS = ".ProcessShown";
+
+function listen(event: string, listener: Listener): void {
+    if (event === SENT_AS) listeners.add(listener);
+}
+
 /**
  * Stands in for @shared/echo: what a test sends with sendProcess reaches every place that follows a process.
  */
 export const echoOfProcesses = {
-    journalEcho: () => ({ private: () => ({ listen: (_event: string, listener: Listener) => listeners.add(listener) }) }),
+    journalEcho: () => ({ private: () => ({ listen }) }),
 };
 
 /**

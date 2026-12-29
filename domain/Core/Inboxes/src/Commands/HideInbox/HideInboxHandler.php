@@ -13,12 +13,13 @@ use Domain\Core\Inboxes\Models\Inbox;
 final readonly class HideInboxHandler extends CommandHandler
 {
     /**
-     * Hides the inbox from the actor's open inboxes.
+     * Hides the inboxes from the actor's open ones; none of them when the actor is no member of one.
+     *
+     * @param  list<Inbox>  $inboxes
+     * @param  Actor  $actor
      */
-    public function handle(Inbox $inbox, Actor $actor): Inbox
+    public function handle(array $inboxes, Actor $actor): void
     {
-        $inbox->hideFrom($actor);
-
-        return $inbox;
+        Inbox::hideAllFrom($actor, $inboxes);
     }
 }

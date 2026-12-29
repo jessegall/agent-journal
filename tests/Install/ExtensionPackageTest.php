@@ -43,6 +43,35 @@ final class ExtensionPackageTest extends EngineTestCase
         $this->assertEqualsCanonicalizing([$source.'Revised.php', $source.'NewFile.php'], $extension->files(true));
     }
 
+    public function test_a_package_of_several_domains_knows_the_sources_tests_and_type_module_of_each(): void
+    {
+        $folder = sys_get_temp_dir().'/extension-library-'.Str::random(8);
+
+        foreach (['src', 'domain/Loans/src', 'domain/Shelves/src'] as $inside) {
+            File::ensureDirectoryExists("{$folder}/{$inside}");
+        }
+
+        $this->beforeApplicationDestroyed(static fn () => File::deleteDirectory($folder));
+
+        $manifest = ['name' => 'example/library', 'autoload' => ['psr-4' => ['Extension\\Library\\' => 'src/']]];
+        File::put($folder.'/composer.json', json_encode($manifest, JSON_THROW_ON_ERROR));
+
+        $extension = ExtensionPackage::named(base_path(), 'example/library', $folder);
+        $root = realpath($folder);
+
+        $this->assertSame(['Loans', 'Shelves'], $extension->domains());
+        $this->assertSame([
+            'Extension\\Library\\' => "{$root}/src",
+            'Extension\\Library\\Loans\\' => "{$root}/domain/Loans/src",
+            'Extension\\Library\\Shelves\\' => "{$root}/domain/Shelves/src",
+        ], $extension->sourceFolders());
+        $this->assertSame("{$root}/domain/Loans/tests", $extension->testFolders()['Extension\\Library\\Loans\\Tests\\']);
+        $this->assertSame(
+            ['generated/types/libraryloans', 'generated/types/libraryshelves'],
+            $extension->typeModules(),
+        );
+    }
+
     /**
      * Runs one successful command inside the test package's checkout.
      *

@@ -27,7 +27,7 @@ final class ExtensionDetailData extends JournalData
      * @param  Option<DomainSwitchData>  $switch  none for one the journal does not run
      * @param  ExtensionActionsData  $actions
      * @param  Option<string>  $notice  how the last removal failed, or that it is switched off from outside
-     * @param  string  $switchWord  whether it is on or off
+     * @param  Option<string>  $switchWord  whether it is on or off
      * @param  string  $dataTitle
      * @param  string  $dataLine  the rows of its tables
      * @param  Option<string>  $sizeLine  none for one without tables
@@ -53,7 +53,7 @@ final class ExtensionDetailData extends JournalData
         public readonly Option $switch,
         public readonly ExtensionActionsData $actions,
         public readonly Option $notice,
-        public readonly string $switchWord,
+        public readonly Option $switchWord,
         public readonly string $dataTitle,
         public readonly string $dataLine,
         public readonly Option $sizeLine,

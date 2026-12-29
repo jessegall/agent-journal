@@ -116,12 +116,17 @@ final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
      */
     private function projectChoicesFor(Actor $actor): array
     {
-        $readyProjects = Project::query()->withReadySource()->get()->load(['link', 'readySources']);
+        $readyProjects = Project::query()->withReadySource()->with(['link', 'readySources'])->inPartsById();
         $projects = $readyProjects->sortBy(self::gitFirst(...))->values()->all();
         $locks = StorageLock::queryUnder(Project::query())->heldByOthersThan($actor->actorId())->get();
 
-        $localProjects = Project::query()->linkedWithoutReadySource()->get()->load('link')->all();
-        $unreadyProjects = Project::query()->unlinkedWithoutReadySource()->get()->load('runningOperations')->all();
+        $localProjects = Project::query()->linkedWithoutReadySource()->with('link')->inPartsById()->all();
+
+        $unreadyProjects = Project::query()
+            ->unlinkedWithoutReadySource()
+            ->with('runningOperations')
+            ->inPartsById()
+            ->all();
 
         $readyChoices = array_map($this->choiceOf(?, $locks), $projects);
         $localChoices = array_map(self::localChoiceOf(...), $localProjects);

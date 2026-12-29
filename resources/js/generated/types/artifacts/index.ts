@@ -71,6 +71,41 @@ readonly screensHref: string | null,
 readonly sourceHref: string | null,
 readonly bringBack: PageActionData | null,
 };
+export type ArtifactLinkEndData = {
+readonly isEnded: boolean,
+readonly generation: number,
+};
+export type ArtifactLinkLeaseResource = {
+readonly id: string,
+readonly leasedUntil: undefined | null,
+readonly origin: string | null,
+readonly door: LinkDoor | null,
+readonly writerRules: string | null,
+readonly viewerBuild: string | null,
+readonly revision: number,
+readonly createdAt: string,
+readonly updatedAt: string,
+};
+export type ArtifactLinkReceiptData = {
+readonly operationId: string,
+readonly generation: number,
+readonly origin: string,
+readonly expiresAt: string,
+};
+export type ArtifactLinkResource = {
+readonly artifactId: string,
+readonly releaseId: string | null,
+readonly issuerActorId: string,
+readonly operationId: string,
+readonly secretDigest: string | null,
+readonly generation: number,
+readonly issuedAt: string,
+readonly expiresAt: string,
+readonly endedAt: undefined | null,
+readonly endReason: LinkEndReason | null,
+readonly createdAt: string,
+readonly updatedAt: string,
+};
 export type ArtifactListFilter = 'all' | 'designs' | 'reports' | 'systems';
 export type ArtifactListItemData = {
 readonly type: string,
@@ -104,6 +139,23 @@ line: ArtifactLineData,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
+export type ArtifactReleaseResource = {
+readonly id: string,
+readonly artifactId: string,
+readonly reviewerActorId: string,
+readonly version: number,
+readonly origin: string,
+readonly door: LinkDoor,
+readonly title: string,
+readonly type: ArtifactType,
+readonly writerRules: string,
+readonly state: ReleaseState,
+readonly reviewDeadline: string,
+readonly manifestHash: string | null,
+readonly bytes: number,
+readonly createdAt: string,
+readonly updatedAt: string,
+};
 export type ArtifactResource = {
 readonly id: string,
 readonly actorId: string,
@@ -120,6 +172,11 @@ readonly updatedAt: string,
 readonly holdsChatFile: boolean,
 readonly systemVersion: number | null,
 readonly versions: ArtifactVersionResource[],
+};
+export type ArtifactReviewData = {
+readonly address: string | null,
+readonly linkEndsAt: string | null,
+readonly generation: number,
 };
 export type ArtifactScreenData = {
 readonly name: string,
@@ -151,6 +208,22 @@ readonly updatedAt: string,
 export type ArtifactScreensPageLayout = {
 sheet: ArtifactSheetData,
 system: SystemPageData | null,
+heading: string,
+head: ArtifactHeadData,
+titleExtensions: ReaderTitleExtensionData[],
+line: ArtifactLineData,
+breadcrumbs: BreadcrumbData[],
+hasTopBar: boolean,
+};
+export type ArtifactShareData = {
+readonly address: string | null,
+readonly tunnels: ArtifactTunnelData[],
+readonly restriction: string | null,
+readonly setUpHref: string | null,
+readonly newest: number,
+};
+export type ArtifactSharePage = {
+review: ArtifactReviewData,
 heading: string,
 head: ArtifactHeadData,
 titleExtensions: ReaderTitleExtensionData[],
@@ -206,6 +279,15 @@ readonly updatedAt: string,
 };
 export type ArtifactTieData = {
 readonly version: number,
+};
+export type ArtifactTunnelData = {
+readonly key: string,
+readonly name: string,
+readonly icon: Icon,
+readonly state: string,
+readonly action: PageActionData | null,
+readonly opens: string | null,
+readonly caution: string | null,
 };
 export type ArtifactType = 'design' | 'report' | 'system';
 export type ArtifactVersionPage = {
@@ -269,6 +351,22 @@ export type KeptVersionsData = {
 readonly count: number,
 };
 export type LeftOutReason = 'from_outside' | 'address' | 'picture' | 'unlisted' | 'attribute' | 'script' | 'use_href' | 'use_address' | 'use_symbol' | 'field_type' | 'part_content' | 'part_depth' | 'part_missing' | 'style_unreadable' | 'style_property' | 'style_function' | 'style_address' | 'shape_function' | 'shape_in_sheet';
+export type LinkAddress = {
+readonly origin: string,
+readonly door: LinkDoor,
+readonly seenAt: undefined | null,
+};
+export type LinkDoor = 'direct' | 'tunnel';
+export type LinkEndReason = 'ended' | 'expired' | 'address-left' | 'account-gone';
+export type LinkIssue = {
+readonly releaseId: string,
+readonly manifestHash: string,
+readonly secretDigest: string,
+readonly lifetime: LinkLifetime,
+readonly generation: number,
+readonly operationId: string,
+};
+export type LinkLifetime = 1 | 7 | 30;
 export type NextVersionData = {
 readonly basedOn: number,
 readonly change: string,
@@ -280,6 +378,7 @@ readonly files: SentFileData[],
 readonly removed: string[],
 readonly change: string,
 };
+export type ReleaseState = 'preparing' | 'ready';
 export type RenameArtifactData = {
 readonly title: string,
 readonly summary: string | null,
@@ -287,7 +386,7 @@ readonly summary: string | null,
 export type RuleLineData = {
 readonly text: string,
 readonly type: string,
-readonly change: string,
+readonly change: string | null,
 };
 export type ScreenEntryData = {
 readonly title: string,
@@ -339,7 +438,7 @@ export type SystemActionData = {
 readonly label: string,
 readonly href: string,
 readonly version: number,
-readonly note: string,
+readonly note: string | null,
 };
 export type SystemChoiceData = {
 readonly value: string,
@@ -372,17 +471,20 @@ export type SystemPartData = {
 readonly name: string,
 readonly href: string,
 readonly frame: ScreenFrameData | null,
-readonly line: string,
+readonly line: string | null,
 };
 export type SystemSource = 'named' | 'project' | 'journal';
 export type TextEditData = {
 readonly old: string,
 readonly new: string,
 };
+export type UseSystemVersionData = {
+readonly version: number,
+};
 export type ZipLineData = {
 readonly title: string,
 readonly detail: string,
-readonly note: string,
+readonly note: string | null,
 };
 export type ZipReportData = {
 readonly fileName: string,

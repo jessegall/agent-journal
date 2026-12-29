@@ -104,7 +104,7 @@ final class ArtifactShowPageTest extends EngineTestCase
             ->where('sheet.screen.frame.height', null));
     }
 
-    public function test_thirty_screens_send_one_frame_and_read_the_screens_twice(): void
+    public function test_thirty_screens_send_one_frame_and_read_the_screens_once(): void
     {
         $agent = $this->agentActor();
         $id = $this->artifactOf($agent)->id;
@@ -128,7 +128,7 @@ final class ArtifactShowPageTest extends EngineTestCase
             ->where('sheet.screen.title', 'Screen3')
             ->where('sheet.rows', [])));
 
-        $this->assertLessThanOrEqual(2, count($queries));
+        $this->assertCount(1, $queries);
     }
 
     public function test_html_in_a_title_stays_text(): void
@@ -170,7 +170,7 @@ final class ArtifactShowPageTest extends EngineTestCase
             ArtifactPageLayout::class,
         ));
 
-        $this->assertCount(5, $pages);
+        $this->assertCount(6, $pages);
 
         foreach ($pages as $page) {
             $route = new ReflectionClass($page)->getAttributes(Route::class)[0]->newInstance();

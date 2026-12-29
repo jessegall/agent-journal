@@ -9,7 +9,8 @@ use App\Engine\Options\Option;
 use Illuminate\Support\Str;
 
 /**
- * The names that follow from a package name <maker>/<name>: its key, the namespace of its classes and its domain.
+ * The names that follow from a package name <maker>/<name>: its key, the namespaces of its classes, its domain and the
+ * class that lists the domains of one with several.
  */
 final class ExtensionName extends JournalDto
 {
@@ -63,5 +64,39 @@ final class ExtensionName extends JournalDto
     public function domainFile(): string
     {
         return "src/{$this->studly()}Domain.php";
+    }
+
+    /**
+     * The namespace of the classes of one with several domains.
+     */
+    public function bundleNamespace(): string
+    {
+        return "Extension\\{$this->studly()}\\";
+    }
+
+    /**
+     * Every namespace its classes can stand in.
+     *
+     * @return list<string>
+     */
+    public function namespaces(): array
+    {
+        return [$this->namespace(), $this->bundleNamespace()];
+    }
+
+    /**
+     * The class that lists the domains of one with several.
+     */
+    public function extensionClass(): string
+    {
+        return "{$this->bundleNamespace()}{$this->studly()}Extension";
+    }
+
+    /**
+     * The file of that class, from the root of the package.
+     */
+    public function extensionFile(): string
+    {
+        return "src/{$this->studly()}Extension.php";
     }
 }

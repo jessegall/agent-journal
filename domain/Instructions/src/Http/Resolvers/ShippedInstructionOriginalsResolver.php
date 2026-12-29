@@ -6,11 +6,11 @@ namespace Domain\Instructions\Http\Resolvers;
 
 use App\Http\Data\ShippedPartData;
 use App\Http\Pages\Contracts\PageResolver;
-use Domain\Instructions\Support\InstructionPartTexts;
 use Domain\Instructions\Data\ShippedInstructionActionsData;
 use Domain\Instructions\Http\Requests\ShippedInstructionRequest;
 use Domain\Instructions\Models\ShippedInstruction;
 use Domain\Instructions\Shipping\ShippedInstructions;
+use Domain\Instructions\Support\InstructionPartTexts;
 use Override;
 
 /**
@@ -35,7 +35,7 @@ final readonly class ShippedInstructionOriginalsResolver implements PageResolver
         $key = $this->request->piece()->key;
         $parts = [];
 
-        foreach (ShippedInstruction::query()->shippedAs($key)->option() as $instruction) {
+        foreach ($this->request->record() as $instruction) {
             foreach ($this->shipped->pieceOfKey($key) as $piece) {
                 $parts = ShippedPartData::changedIn(
                     $instruction,

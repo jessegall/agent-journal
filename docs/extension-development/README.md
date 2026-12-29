@@ -3,7 +3,8 @@
 An extension adds something of your own to the journal: a page, a record, a tool for agents. It can also change what is
 there: other words, other colours, another chat page, or a part that is switched off.
 
-An extension is a normal Composer package with one domain in it, the same thing the journal itself is made of. You need
+An extension is a normal Composer package with a domain in it, the same thing the journal itself is made of; a large one
+can have [several](split-into-domains.md). You need
 to know Laravel, and Vue only when you want to draw something yourself. You do not have to know the journal.
 
 > **Version 6 of the journal is still in development, so what stands here may change.** An extension fits one commit of
@@ -26,6 +27,7 @@ to know Laravel, and Vue only when you want to draw something yourself. You do n
 | You want to | Read |
 |---|---|
 | know what the domain class does | [The domain class](domain-class.md) |
+| split a large extension into parts | [Split an extension into domains](split-into-domains.md) |
 | keep something | [Records and tables](records.md) |
 | change something, and react to a change | [Commands and events](commands-and-events.md) |
 | show something | [Pages](pages.md) |
@@ -49,7 +51,7 @@ to know Laravel, and Vue only when you want to draw something yourself. You do n
 | Word | What it means |
 |---|---|
 | Domain | everything about one subject, such as Tasks, in one folder |
-| Extension | a domain in a Composer package of its own |
+| Extension | one or more domains in a Composer package of their own |
 | Your copy | the fork or copy of the journal that requires your package |
 | Record | one row the journal keeps, such as one task |
 | Command | one change somebody asks for, such as "create a label" |

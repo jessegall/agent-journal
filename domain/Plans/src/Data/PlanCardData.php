@@ -98,27 +98,9 @@ final class PlanCardData extends RecordCardData
             $card = $card->withAction(new Some($approve));
         }
 
-        return $card->withValue(
-            RecordCardValueData::text(self::progressOf($plan)),
-        )->withIconStatus($plan->status->iconStatus());
-    }
+        $line = $plan->progressLine();
 
-    /**
-     * How many of the plan's tasks are done; that it was cancelled or has no tasks, when there is nothing to count.
-     */
-    private static function progressOf(Plan $plan): string
-    {
-        $progress = $plan->taskProgress();
-        $isCounted = $progress->total > 0 && $plan->status->isNot(PlanStatus::Cancelled);
-
-        if (! $isCounted) {
-            return $plan->progressLine();
-        }
-
-        return __('plans.card.from_plan.progress', [
-            'finished' => $progress->done,
-            'total' => $progress->total,
-        ]);
+        return $card->withValue(RecordCardValueData::text($line))->withIconStatus($plan->status->iconStatus());
     }
 
     /**

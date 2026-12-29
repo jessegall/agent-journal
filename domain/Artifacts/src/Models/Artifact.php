@@ -159,6 +159,7 @@ final class Artifact extends RootModel implements
         $artifact->setActor($actor);
 
         $artifact->fillFromData($data);
+
         self::assertMayBeMadeBy($actor, $data);
 
         $artifact->user_id = $userId;
@@ -359,17 +360,19 @@ final class Artifact extends RootModel implements
     }
 
     /**
-     * The design system version it is made with as one text; an empty text for one without.
+     * The design system version it is made with as one text; none for one without.
+     *
+     * @return Option<string>
      */
-    public function systemTie(): string
+    public function systemTie(): Option
     {
         $system = $this->getAttribute('system_artifact_id');
 
         if ($system === null) {
-            return '';
+            return new None();
         }
 
-        return "{$system}@{$this->getAttribute('system_version')}";
+        return new Some("{$system}@{$this->getAttribute('system_version')}");
     }
 
     /**
@@ -395,13 +398,9 @@ final class Artifact extends RootModel implements
      */
     public function filesAt(int $number): Collection
     {
-        foreach ($this->versionNumbered($number) as $version) {
-            return ArtifactFile::query()->forVersion($version->id)->inPartsById()
-                ->keyBy(static fn (ArtifactFile $file): string => $file->name->get())
-                ->collect();
-        }
-
-        return new Collection();
+        return $this->versionNumbered($number)
+            ->map(static fn (ArtifactVersion $version): Collection => $version->files())
+            ->getOrCall(static fn (): Collection => new Collection());
     }
 
     /**

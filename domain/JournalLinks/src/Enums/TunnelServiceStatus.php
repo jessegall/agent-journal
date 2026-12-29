@@ -30,6 +30,11 @@ enum TunnelServiceStatus: string
     case SignedIn = 'signed-in';
 
     /**
+     * The journal goes through it, and its tunnel is turned off.
+     */
+    case TurnedOff = 'turned-off';
+
+    /**
      * It no longer takes the sign-in.
      */
     case NeedsUser = 'needs-user';
@@ -62,7 +67,8 @@ enum TunnelServiceStatus: string
         return match (true) {
             ! $tunnel->is_service_on => self::Off,
             ! $tunnel->isSignedIn() => self::SignedOut,
-            ! $tunnel->is_chosen, ! $tunnel->is_turned_on => self::SignedIn,
+            ! $tunnel->is_chosen => self::SignedIn,
+            ! $tunnel->is_turned_on => self::TurnedOff,
             default => match ($tunnel->state) {
                 TunnelStatus::Starting => self::Starting,
                 TunnelStatus::Open => self::InUse,
@@ -86,7 +92,7 @@ enum TunnelServiceStatus: string
     public function tone(): StateTone
     {
         return match ($this) {
-            self::Off, self::SignedOut => StateTone::Waiting,
+            self::Off, self::SignedOut, self::TurnedOff => StateTone::Waiting,
             self::SignedIn, self::InUse => StateTone::Good,
             self::Starting => StateTone::Busy,
             self::Failed => StateTone::Danger,

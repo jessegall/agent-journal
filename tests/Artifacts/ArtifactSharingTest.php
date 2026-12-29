@@ -46,7 +46,7 @@ final class ArtifactSharingTest extends EngineTestCase
         $user = $this->actor();
         $agent = $this->agentActor();
         $other = $this->agentActor();
-        $reader = $this->newActor();
+        $reader = $this->agentActor();
         $inbox = $this->openInbox('Data', [$agent]);
         $id = $this->artifactOf($agent)->id;
         $record = "artifact:{$id}";
@@ -118,5 +118,21 @@ final class ArtifactSharingTest extends EngineTestCase
 
             $this->assertSame(0, $unused->count());
         }
+    }
+
+    public function test_its_share_dialog_has_a_part_for_anyone_with_the_link(): void
+    {
+        $this->actingOwner();
+        config(['app.url' => 'https://journal.example.com']);
+        $agent = $this->agentActor();
+        $id = $this->artifactOf($agent)->id;
+
+        $this->assertDialog(
+            route('artifacts.show', $id, false),
+            DialogReferenceData::forRecord(ShareRecordDialog::class, "artifact:{$id}"),
+            fn (AssertableInertia $page) => $page
+                ->where('dialog.section.component.path', 'components/share/PublicLinkSection')
+                ->where('dialog.section.content.address', 'https://journal.example.com'),
+        );
     }
 }

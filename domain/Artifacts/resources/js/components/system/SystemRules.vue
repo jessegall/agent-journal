@@ -23,7 +23,7 @@ defineProps<{
                 'rounded-control bg-danger-soft px-1 line-through': line.change === 'removed',
                 'rounded-control bg-hover px-1 font-medium text-text': line.change === 'added',
             }"
-            :data-rule-change="line.change || null"
+            :data-rule-change="line.change"
         >
             {{ line.text }}
         </p>

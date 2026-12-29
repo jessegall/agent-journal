@@ -8,7 +8,9 @@ use App\Engine\Actors\CurrentActor;
 use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Git\RepositoryAddress;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Chat\ChatDomain;
@@ -30,7 +32,7 @@ use Domain\Integrations\Models\ProjectGithubAccount;
 use Domain\Integrations\Policies\ChatRepositoryPolicy;
 use Domain\Integrations\Support\AccountRepositoryReader;
 use Domain\Integrations\Support\LookUpLimiter;
-use Domain\Integrations\Support\ProviderReadStore;
+use Domain\Integrations\Support\ProviderReadCache;
 use Domain\Integrations\Support\UserAccess;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
@@ -53,7 +55,7 @@ final readonly class ChatRepositoryPickerResolver implements PageResolver
         private UserAccess $access,
         private AccountRepositoryReader $repositories,
         private LookUpLimiter $limiter,
-        private ProviderReadStore $reads,
+        private ProviderReadCache $reads,
     ) {}
 
     /**
@@ -160,7 +162,7 @@ final readonly class ChatRepositoryPickerResolver implements PageResolver
 
             if ($reaches->is(RepositoryReach::Reached)) {
                 $option = $this->optionOf($repository, $repository);
-                $group = new RepositoryGroupData('found', '', $this->addHrefOf($account), [$option]);
+                $group = new RepositoryGroupData('found', new None(), $this->addHrefOf($account), [$option]);
 
                 return ChatRepositoryPickerData::ofGroups([$group]);
             }
@@ -214,7 +216,7 @@ final readonly class ChatRepositoryPickerResolver implements PageResolver
 
         return [new RepositoryGroupData(
             'projects',
-            __('integrations.chat_panel.projects'),
+            new Some(__('integrations.chat_panel.projects')),
             $this->addHrefOf($accounts[0]),
             $options,
         )];
@@ -235,7 +237,7 @@ final readonly class ChatRepositoryPickerResolver implements PageResolver
 
         return $byOwner->map(fn (Collection $found, string $owner): RepositoryGroupData => new RepositoryGroupData(
             "{$account->id}/{$owner}",
-            $owner,
+            new Some($owner),
             $this->addHrefOf($account),
             [$this->wholeOwnerOf($account->repositoryHost(), $owner), ...$found->map($this->optionIn(...))],
         ))->values()->all();
@@ -246,24 +248,30 @@ final readonly class ChatRepositoryPickerResolver implements PageResolver
      */
     private function optionIn(AccountRepositoryData $repository): RepositoryOptionData
     {
-        $note = $repository->isReadOnly ? __('integrations.chat_panel.read_only') : '';
+        $note = Option::when($repository->isReadOnly, static fn (): string => __('integrations.chat_panel.read_only'));
 
         return $this->optionOf(
             $repository->fullName,
             Str::afterLast($repository->fullName, '/'),
-            $repository->line,
+            Option::fromValue($repository->line),
             $note,
         );
     }
 
     /**
      * A repository to tick.
+     *
+     * @param  string  $repository
+     * @param  string  $label
+     * @param  Option<string>  $line
+     * @param  Option<string>  $note
+     * @return RepositoryOptionData
      */
     private function optionOf(
         string $repository,
         string $label,
-        string $line = '',
-        string $note = '',
+        Option $line = new None(),
+        Option $note = new None(),
     ): RepositoryOptionData {
         $listed = RepositoryAddress::typed($repository)
             ->flatMap(fn (RepositoryAddress $address): Option => Option::fromValue($this->listed()->first(
@@ -298,8 +306,8 @@ final readonly class ChatRepositoryPickerResolver implements PageResolver
             $repository,
             __('integrations.chat_panel.of_owner', ['owner' => $owner]),
             true,
-            __('integrations.chat_panel.new_ones_too'),
-            '',
+            new Some(__('integrations.chat_panel.new_ones_too')),
+            new None(),
             Option::fromValue($listed)->flatMap($this->removeHrefOf(...)),
             $listed !== null,
         );

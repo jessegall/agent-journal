@@ -1227,7 +1227,7 @@ final class ExtensionChangeScriptTest extends EngineTestCase
         $lines = [
             "@package\t".self::PACKAGE,
             "@key\tbox-labels",
-            "@domain\tDomain\\BoxLabels\\BoxLabelsDomain",
+            "@domains\tDomain\\BoxLabels\\BoxLabelsDomain",
             "@commit\t".self::COMMIT,
             "@digest\t".($digest ?? ExtensionFiles::digestOf($files)),
         ];

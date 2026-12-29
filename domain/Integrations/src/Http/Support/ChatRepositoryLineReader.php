@@ -7,6 +7,7 @@ namespace Domain\Integrations\Http\Support;
 use App\Engine\Actors\ActorNameReader;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use App\Engine\Domains\EveryById;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -26,6 +27,7 @@ use Domain\Integrations\Support\ChatAccountReader;
 use Domain\Integrations\Support\RepositoryLenderReader;
 use Domain\Projects\Contracts\ProjectContract;
 use Domain\Projects\Contracts\ProjectsApi;
+use Domain\Projects\ProjectFilters;
 
 /**
  * Reads the repositories the agents of a chat reach as lines: every one of an account that is on for all, and the list of
@@ -254,11 +256,16 @@ final readonly class ChatRepositoryLineReader
      */
     private function linesOfProjects(string $chatId): array
     {
-        $listed = ChatRepository::query()->forChat($chatId)->whereNotNull('project_id')->toBase()->pluck('project_id');
-        $given = ChatProject::query()->forChat($chatId)->whereNotIn('project_id', $listed)->pluck('project_id');
-        $givenIds = $given->map(strval(...))->values()->all();
+        $listed = ChatRepository::query()->forChat($chatId)->whereNotNull('project_id')->select('project_id');
+        $givenIds = ChatProject::query()->forChat($chatId)->whereNotIn('project_id', $listed)->textsOf('project_id');
 
-        return $this->projects->findManyById($givenIds)
+        if ($givenIds === []) {
+            return [];
+        }
+
+        $filters = ProjectFilters::all()->withRepository()->only($givenIds);
+
+        return $this->projects->findMany($filters, new EveryById())
             ->map(static fn (ProjectContract $project): ChatRepositoryLineData => new ChatRepositoryLineData(
                 key: $project->id,
                 owner: new None(),

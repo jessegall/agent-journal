@@ -22,6 +22,11 @@ use Illuminate\Support\Collection;
 #[ReadsWholeTable('the choices a user made of late, of which there are few', ['task_project_choices'])]
 final readonly class UnknownProjectReader
 {
+    /**
+     * The most choices that are shown to take back, the newest.
+     */
+    private const int CHOICES_LIMIT = 20;
+
     public function __construct(private ActorNameReader $names) {}
 
     /**
@@ -66,13 +71,13 @@ final readonly class UnknownProjectReader
     }
 
     /**
-     * The choices that can still be taken back, the newest first.
+     * The newest choices that can still be taken back, the newest first.
      *
      * @return Collection<int, TaskProjectChoice>
      */
     private function choices(): Collection
     {
-        return TaskProjectChoice::query()->undoable()->latest('id')->get();
+        return TaskProjectChoice::query()->undoable()->latest('id')->limit(self::CHOICES_LIMIT)->get();
     }
 
     /**

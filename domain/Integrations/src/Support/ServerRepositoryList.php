@@ -22,7 +22,7 @@ final readonly class ServerRepositoryList implements RepositoryListSource
     public function __construct(
         private AccountRepositoryReader $repositories,
         private UserAccess $access,
-        private ProviderReadStore $reads,
+        private ProviderReadCache $reads,
     ) {}
 
     /**

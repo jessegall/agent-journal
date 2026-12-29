@@ -200,8 +200,7 @@ readonly showTasksLabel: string,
 readonly phases: PhaseViewData[],
 };
 export type PlanProgressData = {
-doneLine: string,
-testingLine: string,
+line: string,
 readonly done: number,
 readonly testing: number,
 readonly total: number,
@@ -242,6 +241,8 @@ export type PlanResource = {
 readonly id: string,
 readonly actorId: string,
 readonly approvedByActorId: string | null,
+readonly createdInInboxId: string | null,
+readonly mainActorId: string,
 readonly number: number,
 readonly title: string,
 readonly brief: string | null,

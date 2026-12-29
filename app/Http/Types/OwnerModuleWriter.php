@@ -23,8 +23,6 @@ final class OwnerModuleWriter extends ModuleWriter
 
     private const string CORE = 'core';
 
-    private const string DOMAIN_PREFIX = 'Domain\\';
-
     public function __construct(private readonly FieldLimitReader $limits)
     {
         parent::__construct(self::FOLDER);
@@ -94,13 +92,9 @@ final class OwnerModuleWriter extends ModuleWriter
         $reference = $type->getReference();
         $class = $reference instanceof ClassStringReference ? $reference->classString : self::CORE;
 
-        if (! str_starts_with($class, self::DOMAIN_PREFIX)) {
-            return self::CORE;
-        }
-
-        $domain = DomainFolder::nameOf($class);
-
-        return Str::lower($domain);
+        return DomainFolder::find($class)
+            ->map(static fn (): string => Str::lower(DomainFolder::nameOf($class)))
+            ->getOrElse(self::CORE);
     }
 
     /**

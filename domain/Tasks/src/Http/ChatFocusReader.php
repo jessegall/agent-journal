@@ -14,15 +14,14 @@ use App\Engine\Sessions\DriverRunFilters;
 use App\Engine\Sessions\Events\DriverRunShownEvent;
 use App\Http\Attributes\DataResolver;
 use Domain\Chat\ChatDomain;
+use Domain\Chat\Contracts\ChatAgents;
 use Domain\Chat\Events\StartedAgentAddedEvent;
 use Domain\Chat\Events\StartedAgentGoneEvent;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\AgentsAtWork;
+use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
-use Domain\Core\Agents\InboxSubject;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Events\InboxEvent;
-use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Tasks\Dto\ChatFocus;
 use Domain\Tasks\Events\TaskEvent;
@@ -39,7 +38,7 @@ final readonly class ChatFocusReader
 {
     public function __construct(
         private AgentsApi $agents,
-        private InboxesApi $inboxes,
+        private ChatAgents $chatAgents,
         private AgentsAtWork $atWork,
         private DriverRunStore $runs,
         private TaskFocusReader $focus,
@@ -167,13 +166,7 @@ final readonly class ChatFocusReader
      */
     private function memberIdsIn(string $inboxId): array
     {
-        return $this->page->remember(self::class.'.members.'.$inboxId, function () use ($inboxId): array {
-            foreach ($this->inboxes->findFirst(InboxFilters::all()->withMembers()->only($inboxId)) as $inbox) {
-                return $this->agents->findMany(AgentFilters::forActors($inbox->memberActorIds()), new ActorIds());
-            }
-
-            return [];
-        });
+        return $this->chatAgents->membersIn($inboxId)->keys()->values()->all();
     }
 
     /**
@@ -184,11 +177,9 @@ final readonly class ChatFocusReader
      */
     private function childIdsIn(string $inboxId): array
     {
-        $filters = AgentFilters::startedIn(InboxSubject::of($inboxId));
-
-        return $this->page->remember(
-            self::class.'.children.'.$inboxId,
-            fn (): array => $this->agents->findMany($filters, new ActorIds()),
-        );
+        return $this->chatAgents->startedIn($inboxId)
+            ->map(static fn (AgentContract $agent): string => $agent->actorId)
+            ->values()
+            ->all();
     }
 }

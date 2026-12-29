@@ -50,7 +50,7 @@ final class ExtensionVersionSettingsPage extends ExtensionsPageLayout
         return SettingGroupData::from([
             'key' => 'extensions',
             'title' => $version->extension->title->getOrElse($version->extension->package),
-            'line' => $version->facts->description->getOrElse(''),
+            'line' => $version->facts->description,
             'settings' => [],
             'back' => $this->backToList(),
         ]);

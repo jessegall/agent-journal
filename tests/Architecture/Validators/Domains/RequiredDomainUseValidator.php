@@ -12,6 +12,7 @@ use PhpParser\Node\Stmt\ClassLike;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
+use Tests\Architecture\Support\DomainClass;
 use Tests\Architecture\Support\DomainDependencyReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
@@ -27,11 +28,6 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class RequiredDomainUseValidator extends CodeValidator
 {
-    /**
-     * The namespace of the domain a class is in.
-     */
-    private const string DOMAIN = '/^(.*?\bDomain\\\\(?:Core\\\\)?[A-Z][A-Za-z]*)(?:\\\\|$)/';
-
     /**
      * The folders of a domain whose classes can be left out on their own.
      */
@@ -268,11 +264,9 @@ final readonly class RequiredDomainUseValidator extends CodeValidator
      */
     private static function domainOf(string $class): string
     {
-        if (self::regexMatch(self::DOMAIN, $class, $matches) === 1) {
-            return $matches[1];
-        }
-
-        return '';
+        return DomainClass::of($class)
+            ->map(static fn (DomainClass $found): string => $found->module)
+            ->getOrElse('');
     }
 
     // ----------[ Tests ]----------

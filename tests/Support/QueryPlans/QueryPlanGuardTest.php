@@ -91,6 +91,19 @@ final class QueryPlanGuardTest extends EngineTestCase
         $this->assertSame($before, DB::scalar("select reltuples from pg_class where relname = 'tasks'"));
     }
 
+    public function test_new_query_shapes_are_checked_while_the_test_changes_the_table(): void
+    {
+        DB::statement('alter table tasks add column plan_guard_test integer');
+
+        $first = new QueryPlanGuard();
+        $first->check($this->queryOf('select * from tasks where abs(complexity) = ?', [3]), self::CALLER);
+        $this->assertCount(1, $first->failures());
+
+        $second = new QueryPlanGuard();
+        $second->check($this->queryOf('select * from tasks where mod(complexity, 2) = ?', [1]), self::CALLER);
+        $this->assertCount(1, $second->failures());
+    }
+
     /**
      * The query as the database ran it, with the values it was given.
      *

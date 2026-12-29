@@ -10,6 +10,12 @@
 	# The front door asks each second whether the hooks around tools go to Rust; a no is no fault, and is not logged.
 	log {
 		exclude http.handlers.reverse_proxy.health_checker.active
+		format filter {
+			wrap console
+			fields {
+				request>uri delete
+			}
+		}
 	}
 	# The Ingress reaches this from a private address and says whose request it passes on.
 	servers {
@@ -261,16 +267,20 @@
 }
 
 (machine_tunnel) {
-	forward_auth app:54706 {
-		import forwarded
-		import app_transport
-		uri /machine-tunnel/check
-	}
-	request_body {
-		max_size 8MiB
-	}
-	reverse_proxy 127.0.0.1:54708 {
-		import forwarded
+	route {
+		@closed not vars {file./tunnel-switch/machine-tunnel} on
+		respond @closed 404
+		forward_auth app:54706 {
+			import forwarded
+			import app_transport
+			uri /machine-tunnel/check
+		}
+		request_body {
+			max_size 8MiB
+		}
+		reverse_proxy 127.0.0.1:54708 {
+			import forwarded
+		}
 	}
 }
 

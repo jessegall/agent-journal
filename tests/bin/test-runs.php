@@ -126,6 +126,10 @@ function prepareWorkerDatabases(string $root, array $environment, int $processes
 
     $digest = run(['php', 'tests/bin/migration-fingerprint.php'], $environment, $root, true);
 
+    if (preg_match('/\A[0-9a-f]{64}\z/', $digest) !== 1) {
+        throw new RuntimeException('Could not read the migration fingerprint of the test database.');
+    }
+
     $stored = $server->prepare(
         "select shobj_description(oid, 'pg_database') from pg_database where datname = ?",
     );
@@ -136,15 +140,19 @@ function prepareWorkerDatabases(string $root, array $environment, int $processes
         $server->exec(sprintf('drop database if exists "%s" with (force)', $template));
         $server->exec(sprintf('create database "%s"', $template));
 
-        run(
+        $result = run(
             ['php', 'artisan', 'migrate:fresh', '--force'],
             [
                 ...$environment,
                 'DB_DATABASE' => $template,
             ],
             $root,
-            true,
+            false,
         );
+
+        if ($result !== '0') {
+            throw new RuntimeException("The test database template migration failed with exit code {$result}.");
+        }
 
         $server->exec(sprintf('comment on database "%s" is %s', $template, $server->quote($digest)));
     }

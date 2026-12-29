@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import type { TunnelsData } from "@generated/types/journallinks";
+import PageActionButton from "@components/button/PageActionButton.vue";
+import ShareReturnNote from "@components/share/ShareReturnNote.vue";
 import { translate } from "@shared/translate";
 import AddressUse from "./AddressUse.vue";
 import InviteNote from "./InviteNote.vue";
@@ -38,6 +40,7 @@ function signInAgain(): void {
 <template>
     <div class="flex flex-col gap-7.5 px-settings pt-5.5 pb-16" data-tunnels>
         <InviteNote :is-ready="tunnels.address.isWorking" />
+        <ShareReturnNote />
         <PublicAddress :address="tunnels.address" @sign-in="signInAgain" />
         <template v-if="tunnels.services.length > 0">
             <TunnelSection :title="translate('journal-links.frontend.tunnels.service')">
@@ -51,6 +54,9 @@ function signInAgain(): void {
                         />
                     </template>
                 </div>
+                <template v-for="link in tunnels.disabled" :key="link.label">
+                    <PageActionButton class="mt-2 self-start" :action="link" data-tunnel-off />
+                </template>
             </TunnelSection>
         </template>
         <template v-else-if="tunnels.offers.length > 0">

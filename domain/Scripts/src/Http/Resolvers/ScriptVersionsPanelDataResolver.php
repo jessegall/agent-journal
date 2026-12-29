@@ -18,12 +18,17 @@ use Domain\Scripts\Models\ScriptRevision;
 use Override;
 
 /**
- * Every version of the script for its Versions panel, newest first, each with the text before it.
+ * The newest versions of the script for its Versions panel, newest first, each with the text before it.
  *
  * @implements PageResolver<ScriptVersionsPanelData>
  */
 final readonly class ScriptVersionsPanelDataResolver implements PageResolver, PlacedResolver
 {
+    /**
+     * The most versions the panel shows, the newest.
+     */
+    private const int VERSIONS_LIMIT = 100;
+
     public function __construct(private ScriptRequest $request, private ActorResolver $actors) {}
 
     /**
@@ -42,7 +47,8 @@ final readonly class ScriptVersionsPanelDataResolver implements PageResolver, Pl
     public function resolve(): ScriptVersionsPanelData
     {
         $script = $this->request->record();
-        $versions = $this->versionsOf($script->allNewestRevisions()->values()->all());
+        $revisions = $script->newestRevisions()->limit(self::VERSIONS_LIMIT + 1)->get();
+        $versions = $this->versionsOf($revisions->values()->all());
 
         return ScriptVersionsPanelData::from([
             'title' => __('scripts.versions_panel.title'),
@@ -55,7 +61,7 @@ final readonly class ScriptVersionsPanelDataResolver implements PageResolver, Pl
     }
 
     /**
-     * Every version, newest first, each with the text of the version before it.
+     * The versions, newest first, each with the text of the version before it.
      *
      * @param  list<ScriptRevision>  $revisions
      * @return list<ScriptVersionData>
@@ -71,7 +77,7 @@ final readonly class ScriptVersionsPanelDataResolver implements PageResolver, Pl
             $versions[] = $this->versionOf($revision, $index === 0, $sourceBefore);
         }
 
-        return $versions;
+        return array_slice($versions, 0, self::VERSIONS_LIMIT);
     }
 
     /**

@@ -37,7 +37,7 @@ defineProps<{
                     <span class="block">{{ line.title }}</span>
                     <span class="block text-small break-words text-text-3">{{ line.detail }}</span>
                 </span>
-                <span v-if="line.note !== ''" class="shrink-0 text-small text-text-3">{{ line.note }}</span>
+                <span v-if="line.note" class="shrink-0 text-small text-text-3">{{ line.note }}</span>
             </li>
         </ul>
     </section>

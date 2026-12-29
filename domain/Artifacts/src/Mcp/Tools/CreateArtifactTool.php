@@ -73,9 +73,8 @@ final class CreateArtifactTool extends CommandTool
     private function systemOf(ArtifactResource $result): array|string
     {
         $artifact = Artifact::query()->findOrFail($result->id);
-        $tie = $artifact->systemTie();
 
-        if (Option::fromValue($tie)->isDefined()) {
+        if ($artifact->systemTie()->isDefined()) {
             $found = $this->foundFor($artifact);
 
             foreach ($found as $system) {

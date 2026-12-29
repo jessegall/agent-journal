@@ -16,6 +16,7 @@ use App\Http\Screens\PageTry;
 use App\Models\User;
 use Illuminate\Console\Command;
 use Illuminate\Contracts\Auth;
+use Illuminate\Support\Str;
 use Override;
 
 /**
@@ -83,7 +84,7 @@ final class ExtensionPageOpener extends Command
         $addresses = [];
 
         foreach ($journal->pages()->implementing(PageObject::class)->names() as $page) {
-            if (str_starts_with($page, $name->namespace())) {
+            if (Str::startsWith($page, $name->namespaces())) {
                 $addresses[] = $routes->routeOf($page)->path;
             }
         }

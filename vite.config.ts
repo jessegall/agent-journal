@@ -54,6 +54,7 @@ export default defineConfig({
             '@domain/agents': fileURLToPath(new URL('domain/Core/Agents/resources/js', import.meta.url)),
             '@domain/toolkits': fileURLToPath(new URL('domain/Toolkits/resources/js', import.meta.url)),
             '@domain/chat': fileURLToPath(new URL('domain/Chat/resources/js', import.meta.url)),
+            '@domain/questions': fileURLToPath(new URL('domain/Questions/resources/js', import.meta.url)),
             '@domain/automation': fileURLToPath(new URL('domain/Automation/resources/js', import.meta.url)),
             '@domain/profiles': fileURLToPath(new URL('domain/Profiles/resources/js', import.meta.url)),
             '@generated/texts': fileURLToPath(new URL('resources/js/generated/texts.ts', import.meta.url)),

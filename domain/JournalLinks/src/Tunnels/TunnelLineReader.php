@@ -8,6 +8,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\JournalLinks\Contracts\Tunnel;
 use Domain\JournalLinks\Dto\TunnelReading;
+use Domain\JournalLinks\Enums\TunnelFault;
 use Domain\JournalLinks\Enums\TunnelStatus;
 use SensitiveParameter;
 
@@ -34,7 +35,12 @@ final class TunnelLineReader
      */
     public function __construct(private readonly Tunnel $tunnel, Option $ownAddress = new None())
     {
-        $this->newest = new TunnelReading(TunnelStatus::Starting, $ownAddress, $ownAddress->isDefined());
+        $this->newest = new TunnelReading(
+            TunnelStatus::Starting,
+            $ownAddress,
+            $ownAddress->isDefined(),
+            isRemembered: $ownAddress->isDefined(),
+        );
     }
 
     /**
@@ -72,6 +78,14 @@ final class TunnelLineReader
      */
     private function read(#[SensitiveParameter] string $line): void
     {
+        $isFinal = $this->newest->fault
+            ->filter(static fn (TunnelFault $fault): bool => in_array($fault, [TunnelFault::InUse, TunnelFault::NameTaken], true))
+            ->isDefined();
+
+        if ($isFinal) {
+            return;
+        }
+
         foreach ($this->tunnel->read(trim($line)) as $reading) {
             $this->follow($reading);
         }
@@ -85,10 +99,27 @@ final class TunnelLineReader
         $address = $reading->address->orElse($this->newest->address);
         $isAddressKept = $reading->address->isDefined() ? $reading->isAddressKept : $this->newest->isAddressKept;
 
-        if ($reading->state->is(TunnelStatus::Open) && $address->isEmpty()) {
+        if ($reading->state->is(TunnelStatus::Open) && ($address->isEmpty() || $this->isRememberedAddress($reading))) {
             return;
         }
 
-        $this->newest = new TunnelReading($reading->state, $address, $isAddressKept, $reading->fault);
+        $this->newest = new TunnelReading($reading->state, $address, $isAddressKept, $reading->fault, $this->isRemembered($reading));
+    }
+
+    /**
+     * Whether the newest address is only remembered and the reading brings none.
+     */
+    private function isRememberedAddress(TunnelReading $reading): bool
+    {
+        return $this->newest->isRemembered && $reading->address->isEmpty();
+    }
+
+    /**
+     * Whether it is remembered.
+     */
+    private function isRemembered(TunnelReading $reading): bool
+    {
+        return $reading->address->isEmpty()
+            && ($this->newest->isRemembered || $reading->state->isNot(TunnelStatus::Open));
     }
 }

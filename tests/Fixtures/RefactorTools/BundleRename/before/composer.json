@@ -1,0 +1,10 @@
+{
+    "name": "acme/library",
+    "autoload": {
+        "psr-4": {
+            "Extension\\Library\\": "src/",
+            "Extension\\Library\\Shelves\\": "domain/Shelves/src/",
+            "Extension\\Library\\Loans\\": "domain/Loans/src/"
+        }
+    }
+}

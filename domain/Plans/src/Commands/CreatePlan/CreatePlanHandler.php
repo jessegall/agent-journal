@@ -11,16 +11,22 @@ use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Records\Commands\CreateLink\CreateLinkCommand;
 use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\CurrentRun;
+use Domain\Core\Agents\Contracts\CurrentInbox;
 use Domain\Core\Inboxes\Models\Message;
 use Domain\Plans\Data\CreatePlanData;
 use Domain\Plans\Jobs\MarkNewPlan;
 use Domain\Plans\Models\Plan;
+use Domain\Plans\Support\PlanMainActorReader;
 use Generator;
 
 #[Handles(CreatePlanCommand::class)]
 final readonly class CreatePlanHandler extends CommandHandler
 {
-    public function __construct(private CurrentRun $run) {}
+    public function __construct(
+        private CurrentRun $run,
+        private CurrentInbox $inbox,
+        private PlanMainActorReader $owners,
+    ) {}
 
     /**
      * Creates the plan with the next number, links it to the messages it comes from, and marks it in the chat its writer
@@ -32,7 +38,9 @@ final readonly class CreatePlanHandler extends CommandHandler
      */
     public function handle(Actor $actor, CreatePlanData $data): Generator
     {
-        $plan = Plan::create($actor, $data);
+        $inboxId = $this->inbox->id();
+        $mainActorId = $this->owners->mainActorIdOf($actor);
+        $plan = Plan::create($actor, $mainActorId, $inboxId, $data);
 
         $planReference = RecordReference::to(Plan::class, $plan->id)->toText();
 

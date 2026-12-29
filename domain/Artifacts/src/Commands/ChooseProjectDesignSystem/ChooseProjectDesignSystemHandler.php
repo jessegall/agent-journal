@@ -9,14 +9,14 @@ use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use Domain\Artifacts\Models\ArtifactSystemChoice;
-use Domain\Artifacts\Support\DesignSystemChoosing;
+use Domain\Artifacts\Support\DesignSystemService;
 use Domain\Projects\ProjectsDomain;
 
 #[RequiresOptionalDomain(ProjectsDomain::class)]
 #[Handles(ChooseProjectDesignSystemCommand::class)]
 final readonly class ChooseProjectDesignSystemHandler extends CommandHandler
 {
-    public function __construct(private DesignSystemChoosing $choosing) {}
+    public function __construct(private DesignSystemService $choosing) {}
 
     /**
      * Chooses it, or ends the choice.

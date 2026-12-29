@@ -7,6 +7,7 @@ namespace App\Http\AppContext;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Domains\Contracts\NavigationCountSource;
 use App\Engine\Domains\Contracts\NavigationExtension;
+use App\Engine\Domains\Contracts\NavigationRowAddition;
 use App\Engine\Domains\Contracts\NavigationRowSource;
 use App\Engine\Domains\DomainRegistry;
 use App\Engine\Domains\Navigation;
@@ -75,6 +76,25 @@ final readonly class NavigationReader
         return array_values(array_filter(
             $sources,
             static fn (NavigationRowSource $source): bool => in_array($source->key(), $keys, true),
+        ));
+    }
+
+    /**
+     * What adds to the rows of the sources that show.
+     *
+     * @return list<NavigationRowAddition>
+     */
+    public function shownRowAdditions(): array
+    {
+        $keys = array_map(static fn (NavigationRowSource $source): string => $source->key(), $this->shownRowSources());
+
+        if ($keys === []) {
+            return [];
+        }
+
+        return array_values(array_filter(
+            $this->journal->extensions()->implementing(NavigationRowAddition::class)->make(),
+            static fn (NavigationRowAddition $addition): bool => in_array($addition->key(), $keys, true),
         ));
     }
 

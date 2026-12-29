@@ -6,6 +6,7 @@ namespace Domain\Tags\Tests\Pages;
 
 use Domain\Tags\Http\Pages\TagShowPage;
 use Domain\Tags\Models\Tag;
+use Domain\Tags\Tests\Support\CountsQueries;
 use Domain\Tags\Tests\Support\SeedsTags;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
@@ -16,8 +17,32 @@ use Tests\Support\ReadsLiveEvents;
 #[TestSubject(TagShowPage::class)]
 final class TagShowPageTest extends EngineTestCase
 {
+    use CountsQueries;
     use ReadsLiveEvents;
     use SeedsTags;
+
+    public function test_the_show_query_count(): void
+    {
+        $this->actor();
+        $tag = $this->tag('stock', $this->bookmarkReference());
+
+        $count = $this->queryCountOf(fn () => $this->get("/tags/{$tag->id}")->assertOk());
+
+        $this->assertSame(12, $count);
+    }
+
+    public function test_the_groups_reload_query_count(): void
+    {
+        $this->actor();
+        $tag = $this->tag('stock', $this->bookmarkReference());
+        $response = $this->get("/tags/{$tag->id}");
+
+        $count = $this->queryCountOf(fn () => $response->assertInertia(
+            fn (AssertableInertia $page) => $page->reloadOnly('groups', fn (AssertableInertia $reload) => $reload->has('groups')),
+        ));
+
+        $this->assertSame(4, $count);
+    }
 
     public function test_a_tag_shows_its_newest_records_and_the_way_to_all_of_them(): void
     {

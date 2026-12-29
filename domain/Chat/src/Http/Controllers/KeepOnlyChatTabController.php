@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Controllers;
 
 use App\Engine\Actors\Contracts\CurrentActor;
-use App\Engine\Bus\Attributes\SeparateCommands;
 use Domain\Chat\Http\Requests\ChatCloseOthersRequest;
 use Domain\Chat\Support\BrowserChats;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -28,19 +27,20 @@ final readonly class KeepOnlyChatTabController
     /**
      * Closes the other tabs and goes back.
      */
-    #[SeparateCommands('Each other tab is closed on its own, and one that is already closed changes nothing.')]
     public function __invoke(ChatCloseOthersRequest $request): RedirectResponse
     {
         $actor = $this->current->actor();
 
         $otherIds = $this->browser->openOf($actor, static fn (InboxFilters $filters): InboxFilters => $filters->withMembers())
             ->pluck('id')
-            ->reject($request->recordId());
+            ->reject($request->recordId())
+            ->values()
+            ->all();
 
         $this->browser->close($actor, ...$otherIds);
 
-        foreach ($otherIds as $chatId) {
-            $this->inboxes->hide($chatId);
+        if ($otherIds !== []) {
+            $this->inboxes->hide(...$otherIds);
         }
 
         return $this->redirect->back();

@@ -12,11 +12,13 @@ use App\Engine\Options\Some;
 use App\Engine\Secrets\Exceptions\SecretServiceUnreachable;
 use App\Engine\Secrets\Exceptions\SecretUnreadable;
 use Carbon\CarbonImmutable;
+use Domain\JournalLinks\Commands\NoteTunnelSeen\NoteTunnelSeenCommand;
 use Domain\JournalLinks\Commands\RecordTunnelState\RecordTunnelStateCommand;
 use Domain\JournalLinks\Contracts\Tunnel;
 use Domain\JournalLinks\Dto\TunnelReading;
 use Domain\JournalLinks\Enums\TunnelFault;
 use Domain\JournalLinks\Enums\TunnelStatus;
+use Domain\JournalLinks\Listeners\WriteMachineTunnel;
 use Domain\JournalLinks\Models\JournalTunnel;
 use Override;
 
@@ -43,10 +45,13 @@ final class TunnelKeeper implements BackgroundWork
      */
     private CarbonImmutable $restsUntil;
 
+    private bool $hasWrittenSwitch = false;
+
     public function __construct(
         private readonly TunnelStarter $starter,
         private readonly TunnelFinder $services,
         private readonly CommandBus $commands,
+        private readonly WriteMachineTunnel $switch,
     ) {
         $this->running = new None();
         $this->restsUntil = CarbonImmutable::now();
@@ -58,6 +63,12 @@ final class TunnelKeeper implements BackgroundWork
     #[Override]
     public function run(): void
     {
+        if (! $this->hasWrittenSwitch) {
+            $this->switch->write();
+
+            $this->hasWrittenSwitch = true;
+        }
+
         $wanted = JournalTunnel::query()
             ->turnedOn()
             ->option()
@@ -151,10 +162,28 @@ final class TunnelKeeper implements BackgroundWork
             $this->report($tunnel, $reading);
         }
 
+        $isFinal = $reading->fault
+            ->filter(static fn (TunnelFault $fault): bool => in_array($fault, [TunnelFault::InUse, TunnelFault::NameTaken], true))
+            ->isDefined();
+
+        if ($isFinal) {
+            $this->close();
+
+            $this->rest();
+
+            return;
+        }
+
         if (! $running->isRunning()) {
             $this->running = new None();
 
             $this->rest();
+
+            return;
+        }
+
+        if ($tunnel->isOpen() && $tunnel->isSightingDue()) {
+            $this->commands->dispatch(new NoteTunnelSeenCommand($tunnel->id));
         }
     }
 

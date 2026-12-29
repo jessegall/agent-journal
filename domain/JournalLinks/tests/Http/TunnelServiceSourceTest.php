@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\JournalLinks\Tests\Http;
 
 use App\Engine\Options\Some;
+use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\SignIns\Dto\SignIn;
 use App\Engine\SignIns\Dto\SignInDetails;
 use Domain\JournalLinks\Commands\CloseTunnel\CloseTunnelCommand;
@@ -15,6 +16,7 @@ use Domain\JournalLinks\Dto\TunnelReading;
 use Domain\JournalLinks\Enums\TunnelStatus;
 use Domain\JournalLinks\Http\Support\TunnelServiceSource;
 use Domain\JournalLinks\Models\JournalTunnel;
+use Domain\JournalLinks\Support\MachineTunnel;
 use Domain\JournalLinks\Tests\Support\SeedsJournalLinks;
 use Domain\JournalLinks\Tests\Support\SeedsJournalTunnels;
 use Override;
@@ -55,7 +57,7 @@ final class TunnelServiceSourceTest extends EngineTestCase
 
         $this->assertSame([
             'Tunler' => 'Tunnel · In use',
-            'ngrok' => 'Tunnel · Signed in',
+            'ngrok' => 'Tunnel · Signed in, not in use · Another device can use this address',
         ], $lines);
 
         $this->assertTrue($this->source()->has('tunler'));
@@ -67,8 +69,44 @@ final class TunnelServiceSourceTest extends EngineTestCase
         });
     }
 
+    public function test_a_signed_in_service_is_taken_in_one_press_and_a_turned_off_one_turned_on(): void
+    {
+        $this->dispatch(new SignInToTunnelCommand('tunler', new SignIn('key-of-tunler')));
+        $this->dispatch(new SignInToTunnelCommand('ngrok', new SignIn('key-of-ngrok')));
+        $this->dispatch(new CloseTunnelCommand());
+
+        [$tunler, $ngrok] = $this->source()->services();
+
+        $this->assertSame('Turn on', $tunler->action->get()->label);
+        $this->assertSame('Tunnel · Turned off', $tunler->line);
+        $this->assertSame('Use', $ngrok->action->get()->label);
+        $this->assertStringContainsString('provider=ngrok', $ngrok->action->get()->href->get());
+
+        $this->dispatch(new SwitchTunnelServiceCommand('ngrok', false));
+
+        [, $off] = $this->source()->services();
+
+        $this->assertTrue($off->action->isEmpty());
+        $this->assertSame('Tunnel · Off', $off->line);
+    }
+
+    #[TestWith([true, 'Also opens 1 chat · 1 invite · machines'])]
+    #[TestWith([false, 'Also opens 1 chat · 1 invite'])]
+    public function test_the_button_says_what_else_opens_with_it(bool $takesMachines, string $opens): void
+    {
+        $this->dispatch(new UpdateSettingCommand(MachineTunnel::SETTING, $takesMachines));
+        $this->dispatch(new SignInToTunnelCommand('tunler', new SignIn('key-of-tunler')));
+        $this->dispatch(new CloseTunnelCommand());
+        $this->hostLink($this->actingOwner());
+        $this->invite($this->actingOwner());
+
+        [$tunler] = $this->source()->services();
+
+        $this->assertSame("Tunnel · Turned off · {$opens}", $tunler->line);
+    }
+
     #[TestWith([TunnelStatus::Refused, 'Tunnel · Needs you', true])]
-    #[TestWith([TunnelStatus::Starting, 'Tunnel · Starting', false])]
+    #[TestWith([TunnelStatus::Starting, 'Tunnel · Starting…', false])]
     #[TestWith([TunnelStatus::Stopped, "Tunnel · Couldn't start", false])]
     public function test_the_line_of_the_one_in_use_says_how_its_tunnel_is(
         TunnelStatus $state,

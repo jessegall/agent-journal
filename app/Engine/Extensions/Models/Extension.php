@@ -16,6 +16,7 @@ use App\Engine\Extensions\Events\ExtensionDataChanged;
 use App\Engine\Extensions\Events\ExtensionRemovalRequested;
 use App\Engine\Extensions\Events\ExtensionVersionAdded;
 use App\Engine\Extensions\Exceptions\ExtensionYesRefused;
+use App\Engine\Extensions\ExtensionRemovalCheck;
 use App\Engine\Extensions\Models\Concerns\Api\ExtensionRelationApi;
 use App\Engine\Extensions\Resources\ExtensionResource;
 use App\Engine\Options\ClearableOption;
@@ -134,19 +135,31 @@ final class Extension extends RootModel
     }
 
     /**
-     * Notes who approved taking the extension away, and what goes with it; each yes is for one removal.
+     * Notes who approved uninstalling the extension, and what goes with it; refused unless it may be uninstalled.
+     *
+     * @param  Actor  $actor
+     * @param  ExtensionRemovalData  $removal
+     * @param  ExtensionRemovalCheck  $check
      */
-    public function approveRemoval(Actor $actor, ExtensionRemovalData $removal): void
+    public function approveUninstall(Actor $actor, ExtensionRemovalData $removal, ExtensionRemovalCheck $check): void
     {
-        $this->removal_approved_by_actor_id = $actor->actorId();
-        $this->removal_approved_at = now();
-        $this->removal_used_at = null;
-        $this->removal_deletes_data = $removal->deletesData;
-        $this->removal_backs_up = $removal->backsUp;
+        $check->assertMayUninstall($this);
 
-        $this->save();
+        $this->approveRemoval($actor, $removal);
+    }
 
-        $this->raise(new ExtensionRemovalRequested($this->id));
+    /**
+     * Notes who approved deleting the data the extension left behind; refused unless it may be deleted.
+     *
+     * @param  Actor  $actor
+     * @param  ExtensionRemovalData  $removal
+     * @param  ExtensionRemovalCheck  $check
+     */
+    public function approveDeletion(Actor $actor, ExtensionRemovalData $removal, ExtensionRemovalCheck $check): void
+    {
+        $check->assertMayDelete($this);
+
+        $this->approveRemoval($actor, $removal);
     }
 
     /**
@@ -176,10 +189,16 @@ final class Extension extends RootModel
     }
 
     /**
-     * Notes that the data is kept while the extension is not installed.
+     * Notes that the data is kept; refused while the extension is installed.
+     *
+     * @param  CarbonImmutable  $now
+     * @param  ExtensionRemovalCheck  $check
+     * @return self
      */
-    public function keepData(CarbonImmutable $now): self
+    public function keepData(CarbonImmutable $now, ExtensionRemovalCheck $check): self
     {
+        $check->assertNotInstalled($this);
+
         $this->data_kept_at = Carbon::instance($now);
 
         $this->save();
@@ -283,6 +302,24 @@ final class Extension extends RootModel
         $approved = $this->removal_approved_at;
 
         return $approved !== null && $approved->gt($now->subHour()) && $this->removal_used_at === null;
+    }
+
+    // ----------[ Internals ]----------
+
+    /**
+     * Keeps the yes to a removal; each yes is for one removal.
+     */
+    private function approveRemoval(Actor $actor, ExtensionRemovalData $removal): void
+    {
+        $this->removal_approved_by_actor_id = $actor->actorId();
+        $this->removal_approved_at = now();
+        $this->removal_used_at = null;
+        $this->removal_deletes_data = $removal->deletesData;
+        $this->removal_backs_up = $removal->backsUp;
+
+        $this->save();
+
+        $this->raise(new ExtensionRemovalRequested($this->id));
     }
 
     // ----------[ Scopes ]----------

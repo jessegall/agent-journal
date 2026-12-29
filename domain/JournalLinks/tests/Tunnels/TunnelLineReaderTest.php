@@ -54,7 +54,7 @@ final class TunnelLineReaderTest extends EngineTestCase
 
         $address = new Some('https://journal-abc.tunler.example');
 
-        $expected = new TunnelReading(TunnelStatus::Stopped, $address, true, new Some(TunnelFault::NotReached));
+        $expected = new TunnelReading(TunnelStatus::Stopped, $address, true, new Some(TunnelFault::NotReached), true);
 
         $this->assertEquals($expected, $lines->newest);
     }
@@ -68,15 +68,48 @@ final class TunnelLineReaderTest extends EngineTestCase
         $this->assertSame(TunnelStatus::Starting, $lines->newest->state);
     }
 
-    public function test_a_tunnel_with_an_address_of_its_own_opens_without_a_printed_one(): void
+    public function test_a_reconnected_session_waits_for_a_new_address(): void
+    {
+        $lines = $this->reader(Ngrok::class);
+
+        $lines->record('out', '{"lvl":"info","msg":"started tunnel","url":"https://journal.example"}'."\n");
+        $lines->record('out', '{"lvl":"info","msg":"session closed, starting reconnect loop"}'."\n");
+        $lines->record('out', '{"lvl":"info","msg":"client session established"}'."\n");
+
+        $this->assertSame(TunnelStatus::Stopped, $lines->newest->state);
+    }
+
+    public function test_a_taken_name_ends_the_current_run(): void
+    {
+        $lines = $this->reader(Tunler::class);
+
+        $lines->record('out', self::UP."\n");
+        $lines->record('err', "rejected by server: domain is owned by another user (403 Forbidden)\n");
+        $lines->record('out', self::UP."\n");
+
+        $this->assertSame(TunnelStatus::Stopped, $lines->newest->state);
+        $this->assertEquals(new Some(TunnelFault::NameTaken), $lines->newest->fault);
+    }
+
+    public function test_an_address_in_use_ends_the_current_run(): void
+    {
+        $lines = $this->reader(Tunler::class);
+
+        $lines->record('out', self::UP."\n");
+        $lines->record('err', "domain already has an active tunnel (409 Conflict); reconnecting in 1s\n");
+        $lines->record('out', self::UP."\n");
+
+        $this->assertSame(TunnelStatus::Stopped, $lines->newest->state);
+        $this->assertEquals(new Some(TunnelFault::InUse), $lines->newest->fault);
+    }
+
+    public function test_a_tunnel_waits_for_an_address_printed_by_its_program(): void
     {
         $lines = new TunnelLineReader($this->app->make(Ngrok::class), new Some('https://journal.example'));
 
         $lines->record('out', '{"lvl":"info","msg":"client session established"}'."\n");
 
-        $address = new Some('https://journal.example');
-
-        $this->assertEquals(new TunnelReading(TunnelStatus::Open, $address, isAddressKept: true), $lines->newest);
+        $this->assertSame(TunnelStatus::Starting, $lines->newest->state);
     }
 
     /**

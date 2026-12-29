@@ -10,7 +10,6 @@ use Domain\Plans\Commands\WritePlan\WritePlanCommand;
 use Domain\Plans\Contracts\PlanContract;
 use Domain\Plans\Contracts\PlansApi;
 use Domain\Plans\Dto\PlannedPhase;
-use Domain\Plans\Dto\PlannedPlan;
 use Domain\Plans\Dto\PlannedTask;
 use Domain\Plans\Enums\PlanApproval;
 use Domain\Plans\Enums\PlanStatus;
@@ -123,12 +122,13 @@ final class WritePlanTest extends EngineTestCase
         $this->actor();
 
         try {
-            $this->domain(PlansApi::class)->write($agent->actorId(), new PlannedPlan(
+            $this->domain(PlansApi::class)->write(
+                $agent->actorId(),
                 title: 'Ship it',
                 brief: 'Release 6.',
                 projectId: 'no such project',
                 phases: [new PlannedPhase('Build', 'It runs.', [new PlannedTask('Wire it', 'Do it.')])],
-            ));
+            );
 
             $this->fail('The plan was written.');
         } catch (\Throwable) {
@@ -179,7 +179,8 @@ final class WritePlanTest extends EngineTestCase
 
     private function written(Actor $agent, PlanApproval $approval): PlanContract
     {
-        return $this->domain(PlansApi::class)->write($agent->actorId(), new PlannedPlan(
+        return $this->domain(PlansApi::class)->write(
+            $agent->actorId(),
             title: 'Ship it',
             brief: 'Release 6.',
             projectId: 'none',
@@ -187,7 +188,8 @@ final class WritePlanTest extends EngineTestCase
                 new PlannedPhase('Build', 'It runs.', [new PlannedTask('Wire it', 'Do it.')]),
                 new PlannedPhase('Release', 'It is out.', [new PlannedTask('Ship it', 'Do it.')]),
             ],
-        ), $approval);
+            approval: $approval,
+        );
     }
 
     private function assertNotApproved(PlanContract $plan): void

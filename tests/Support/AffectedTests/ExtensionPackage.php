@@ -17,6 +17,12 @@ use Tools\Refactoring\PHP\Support\CodebaseTree;
 final readonly class ExtensionPackage
 {
     /**
+     * The namespace of an extension: that of its one domain, or that under which its domains stand.
+     */
+    private const string NAMESPACE_PATTERN = '/^(?:Domain|Extension)\\\\[A-Z][A-Za-z0-9]*\\\\$/D';
+
+    /**
+     * @param  string  $namespace  the one all its classes stand under: that of its domain, or of an extension of several
      * @param  array<string, non-empty-string>  $retainedModels
      * @param  array<string, non-empty-string>  $ownedWords
      */
@@ -54,7 +60,7 @@ final readonly class ExtensionPackage
             $namespaces = array_keys($package['autoload']['psr-4'] ?? []);
             $namespace = array_find(
                 $namespaces,
-                static fn (string $prefix): bool => preg_match('/^Domain\\\\[A-Z][A-Za-z0-9]*\\\\$/D', $prefix) === 1,
+                static fn (string $prefix): bool => preg_match(self::NAMESPACE_PATTERN, $prefix) === 1,
             );
             $absolute = realpath($path);
 
@@ -143,12 +149,75 @@ final readonly class ExtensionPackage
     }
 
     /**
+     * The names of its domains as their classes spell them: one, or each folder under domain/.
+     *
+     * @return list<string>
+     */
+    public function domains(): array
+    {
+        if (! $this->holdsSeveral()) {
+            return [explode('\\', $this->namespace)[1]];
+        }
+
+        $folders = glob("{$this->path}/domain/*/src", GLOB_ONLYDIR) ?: [];
+
+        return array_map(static fn (string $folder): string => basename(dirname($folder)), $folders);
+    }
+
+    /**
+     * The folder of the classes of each namespace: src/, and that of each domain of an extension of several.
+     *
+     * @return array<string, string>
+     */
+    public function sourceFolders(): array
+    {
+        $folders = [$this->namespace => "{$this->path}/src"];
+
+        if ($this->holdsSeveral()) {
+            foreach ($this->domains() as $domain) {
+                $folders["{$this->namespace}{$domain}\\"] = "{$this->path}/domain/{$domain}/src";
+            }
+        }
+
+        return $folders;
+    }
+
+    /**
+     * The folder of the tests of each domain, by their namespace.
+     *
+     * @return array<string, string>
+     */
+    public function testFolders(): array
+    {
+        if (! $this->holdsSeveral()) {
+            return ["{$this->namespace}Tests\\" => "{$this->path}/tests"];
+        }
+
+        $folders = [];
+
+        foreach ($this->domains() as $domain) {
+            $folders["{$this->namespace}{$domain}\\Tests\\"] = "{$this->path}/domain/{$domain}/tests";
+        }
+
+        return $folders;
+    }
+
+    /**
      * Makes the declared source and test namespaces resolve through the working copy.
      */
     public function registerAutoload(ClassLoader $loader): void
     {
-        $loader->addPsr4($this->namespace, $this->path.'/src', prepend: true);
-        $loader->addPsr4($this->namespace.'Tests\\', $this->path.'/tests', prepend: true);
+        foreach ([...$this->sourceFolders(), ...$this->testFolders()] as $namespace => $folder) {
+            $loader->addPsr4($namespace, $folder, prepend: true);
+        }
+    }
+
+    /**
+     * Whether it is an extension of several domains.
+     */
+    private function holdsSeveral(): bool
+    {
+        return str_starts_with($this->namespace, 'Extension\\');
     }
 
     /**
@@ -165,13 +234,18 @@ final readonly class ExtensionPackage
     }
 
     /**
-     * The relative path of the package's module from the frontend source folder.
+     * The relative path of each of its modules from the frontend source folder, one for each domain.
+     *
+     * @return list<string>
      */
-    public function typeModule(): string
+    public function typeModules(): array
     {
-        $domain = explode('\\', $this->namespace)[1];
+        $first = $this->holdsSeveral() ? explode('\\', $this->namespace)[1] : '';
 
-        return 'generated/types/'.strtolower($domain);
+        return array_map(
+            static fn (string $domain): string => 'generated/types/'.strtolower($first.$domain),
+            $this->domains(),
+        );
     }
 
     /**
@@ -181,31 +255,23 @@ final readonly class ExtensionPackage
      */
     public function tree(array $only = []): CodebaseTree
     {
-        $paths = $this->files(false);
-
-        if ($only !== []) {
-            $paths = array_filter($paths, $this->namedAmong(?, $only));
-        }
-
-        $php = array_filter($paths, str_ends_with(?, '.php'));
-        $written = array_values(array_filter($php, DomainFileReader::isHandWrittenPhp(...)));
-        $generated = array_values(array_diff($php, $written));
-        $vue = array_values(array_filter($paths, str_ends_with(?, '.vue')));
-
-        return new CodebaseTree([...$written, ...$vue], $this->path, $generated, limitsWritesToRoot: true);
+        return CodebaseTree::ofPackage($this->path, $only);
     }
 
     /**
-     * Whether a file is within any named package-relative path.
-     *
-     * @param  string  $file
-     * @param  list<string>  $only
+     * The extension in the folder, under the name its composer.json gives.
      */
-    private function namedAmong(string $file, array $only): bool
+    public static function at(string $root, string $folder): self
     {
-        $relative = substr($file, strlen($this->path) + 1);
+        $manifest = $folder.'/composer.json';
 
-        return array_any($only, static fn (string $path): bool => $relative === $path || str_starts_with($relative, rtrim($path, '/').'/'));
+        if (! is_file($manifest)) {
+            throw new RuntimeException("There is no composer.json in {$folder}.");
+        }
+
+        $name = json_decode((string) file_get_contents($manifest), true, flags: JSON_THROW_ON_ERROR)['name'] ?? '';
+
+        return self::named($root, (string) $name, $folder);
     }
 
     /**

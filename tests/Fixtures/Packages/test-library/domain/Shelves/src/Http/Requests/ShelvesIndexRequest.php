@@ -1,0 +1,13 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Extension\TestLibrary\Shelves\Http\Requests;
+
+use Illuminate\Container\Attributes\Scoped;
+
+/**
+ * The request for the list of shelves.
+ */
+#[Scoped]
+final class ShelvesIndexRequest extends ShelfRequest {}

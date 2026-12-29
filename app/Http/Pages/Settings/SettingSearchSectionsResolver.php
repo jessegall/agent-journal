@@ -7,12 +7,14 @@ namespace App\Http\Pages\Settings;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DomainFolder;
 use App\Engine\Domains\DomainRegistry;
+use App\Engine\Extensions\Models\Extension;
 use App\Engine\Settings\Contracts\Settings;
 use App\Engine\Settings\Enums\SettingGroup;
-use App\Http\Support\DomainSwitchReader;
 use App\Http\Layouts\Settings\JournalSectionRegistry;
 use App\Http\Pages\Contracts\PageResolver;
+use App\Http\Support\BundledExtensionReader;
 use App\Http\Support\DomainSettingsAddress;
+use App\Http\Support\DomainSwitchReader;
 use Override;
 
 /**
@@ -28,10 +30,11 @@ final readonly class SettingSearchSectionsResolver implements PageResolver
         private DomainRegistry $domains,
         private DomainSwitchReader $switches,
         private JournalSectionRegistry $journalSections,
+        private BundledExtensionReader $bundles,
     ) {}
 
     /**
-     * The journal's own sections, then the domains in the order of their names.
+     * The journal's own sections, then the domains in the order of their names, then those of extensions of several.
      *
      * @return list<SettingSearchSectionData>
      */
@@ -42,7 +45,35 @@ final readonly class SettingSearchSectionsResolver implements PageResolver
         $journalSections = array_map($this->journalSectionOf(...), array_keys($sections), $sections);
         $domainSections = array_map($this->domainSectionOf(...), $this->domains->switchableByTitle());
 
-        return [...$journalSections, ...$domainSections];
+        $bundled = array_map($this->bundleSectionsOf(...), $this->bundles->all());
+
+        return [...$journalSections, ...$domainSections, ...array_merge([], ...$bundled)];
+    }
+
+    /**
+     * Each running domain of an extension of several, found on the extension's page.
+     *
+     * @param  Extension  $extension
+     * @return list<SettingSearchSectionData>
+     */
+    private function bundleSectionsOf(Extension $extension): array
+    {
+        $href = route('settings.extensions.show', ['extension' => $extension->id]);
+
+        $running = array_filter(
+            $this->switches->domainsOfExtension($extension),
+            fn (Domain $domain): bool => $this->domains->runs($domain::class),
+        );
+
+        return array_values(array_map(
+            fn (Domain $domain): SettingSearchSectionData => SettingSearchSectionData::from([
+                'title' => $domain->title(),
+                'groupLabel' => __('core.pages.settings.search.extension_label'),
+                'href' => $href,
+                'settings' => $this->settings->ofDomain($domain),
+            ]),
+            $running,
+        ));
     }
 
     /**

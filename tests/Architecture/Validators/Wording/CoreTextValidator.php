@@ -30,7 +30,7 @@ final readonly class CoreTextValidator extends CodeValidator
 
     private const string INTERFACE_LINE = '/^interface /m';
 
-    private const string DOMAIN_IMPORT = '/^use Domain\\\\/';
+    private const string DOMAIN_IMPORT = '/^use (?:Domain|Extension)\\\\/';
 
     // ----------[ Rule ]----------
 

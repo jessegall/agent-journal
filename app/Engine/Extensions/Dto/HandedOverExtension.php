@@ -14,7 +14,7 @@ final class HandedOverExtension extends JournalDto
     /**
      * @param  string  $package
      * @param  string  $key
-     * @param  string  $domain
+     * @param  non-empty-list<string>  $domains
      * @param  string  $commit
      * @param  string  $digest
      * @param  array<string, string>  $files  the contents of each file by its path
@@ -22,7 +22,7 @@ final class HandedOverExtension extends JournalDto
     public function __construct(
         public readonly string $package,
         public readonly string $key,
-        public readonly string $domain,
+        public readonly array $domains,
         public readonly string $commit,
         public readonly string $digest,
         public readonly array $files,

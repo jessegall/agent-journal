@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Engine\Extensions;
 
+use App\Engine\DomainSwitches\Dto\CreateDomainSwitchData;
+use App\Engine\DomainSwitches\Models\DomainSwitch;
 use App\Engine\Extensions\Commands\DeleteExtensionData\DeleteExtensionDataCommand;
 use App\Engine\Extensions\Commands\DeleteKeptData\DeleteKeptDataCommand;
 use App\Engine\Extensions\Commands\HandOverExtensionRemoval\HandOverExtensionRemovalCommand;
@@ -21,6 +23,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\CountsRowsOfTables;
@@ -93,6 +96,33 @@ final class DeleteExtensionDataTest extends EngineTestCase
         $this->deleteData($extension);
 
         $this->assertRaised(RecordTypesDeleted::class);
+    }
+
+    #[WritesRecords('switches and failed jobs of domains whose code is gone')]
+    public function test_it_forgets_the_switches_and_failed_jobs_of_every_domain_it_declared(): void
+    {
+        $domains = ['Extension\\Box\\Shelves\\ShelvesDomain', 'Extension\\Box\\Loans\\LoansDomain'];
+
+        $extension = $this->extensionWithData('box', ExtensionFacts::from(['domains' => $domains]), []);
+
+        foreach ([...$domains, 'Domain\\Box\\BoxDomain', 'Domain\\Boxes\\BoxesDomain'] as $domain) {
+            DomainSwitch::create(new CreateDomainSwitchData($domain));
+        }
+
+        foreach (['Extension\\Box\\Loans\\Jobs\\Lend', 'Domain\\Boxes\\Jobs\\Lend'] as $job) {
+            DB::table('failed_jobs')->insert([
+                'uuid' => (string) Str::uuid(),
+                'connection' => 'redis',
+                'queue' => 'default',
+                'payload' => json_encode(['displayName' => $job]),
+                'exception' => '',
+            ]);
+        }
+
+        $this->deleteData($extension);
+
+        $this->assertSame(['Domain\\Boxes\\BoxesDomain'], DomainSwitch::query()->pluck('domain')->all());
+        $this->assertSame(1, DB::table('failed_jobs')->count());
     }
 
     public function test_it_forgets_how_far_users_came_through_its_setup(): void

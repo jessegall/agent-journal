@@ -9,6 +9,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\ChildModel;
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\Contracts\ApiRecordProvider;
+use App\Engine\Domains\QueryLimit;
 use App\Engine\Domains\QueryPlans\Attributes\ReadsWholeTable;
 use App\Engine\Options\ClearableOption;
 use Domain\Core\Inboxes\Data\CreateUploadData;
@@ -158,10 +159,11 @@ final class Upload extends ChildModel implements ApiRecordProvider
 
         // The parent may be gone by then, so the table itself says which files another upload still uses.
         $connection->afterCommit(static function () use ($paths, $connection, $model): void {
-            $used = $connection->table($model->getTable())->whereIn('stored_path', $paths)->pluck('stored_path')->all();
+            foreach (array_chunk(array_values(array_unique($paths)), QueryLimit::MOST_RECORDS) as $part) {
+                $uploads = $connection->table($model->getTable())->whereIn('stored_path', $part);
+                $used = $uploads->distinct()->pluck('stored_path')->all();
 
-            foreach (array_diff(array_unique($paths), $used) as $path) {
-                self::disk()->delete($path);
+                self::disk()->delete(array_values(array_diff($part, $used)));
             }
         });
     }

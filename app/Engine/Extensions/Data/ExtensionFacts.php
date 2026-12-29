@@ -21,7 +21,7 @@ final class ExtensionFacts extends JournalData
      * @param  Option<string>  $license
      * @param  list<string>  $authors  only what "Says it is made by" names
      * @param  Option<string>  $madeFor  the commit of the journal it says it was made for
-     * @param  list<string>  $requiredDomains
+     * @param  list<string>  $requiredDomains  those it needs of the journal and of others, not its own
      * @param  list<string>  $optionalDomains
      * @param  list<string>  $disables
      * @param  list<string>  $pages
@@ -38,6 +38,7 @@ final class ExtensionFacts extends JournalData
      * @param  list<string>  $everyPage
      * @param  list<string>  $unread  the parts that hold a value that is no literal
      * @param  array<string, string>  $pageTitles  the title of each page that has one of its own, by its class
+     * @param  list<string>  $domains  the class of each of its domains, in their order
      */
     public function __construct(
         public readonly Option $package = new None(),
@@ -64,6 +65,7 @@ final class ExtensionFacts extends JournalData
         public readonly array $everyPage = [],
         public readonly array $unread = [],
         public readonly array $pageTitles = [],
+        public readonly array $domains = [],
     ) {}
 
     /**

@@ -118,7 +118,7 @@ describe("ChatMessage", () => {
     });
 
     it("puts a person's words in a bubble, and leaves an agent's on the page", () => {
-        const person = { name: "Redmar Bakker", initials: "RB", mark: null, isPerson: true };
+        const person = { name: "Robin Baker", initials: "RB", mark: null, isPerson: true };
         const agent = draw({ message: agentMessage, showsName: true });
         const other = draw({ message: { ...agentMessage, author: person }, showsName: true });
         const own = draw({ message: { ...agentMessage, author: person, isByViewer: true }, showsName: false });
@@ -126,7 +126,7 @@ describe("ChatMessage", () => {
         expect(agent.getComponent(ChatBubble).props()).toMatchObject({ isOwn: false, isPerson: false });
         expect(other.getComponent(ChatBubble).props()).toMatchObject({ isOwn: false, isPerson: true });
         expect(own.getComponent(ChatBubble).props("isOwn")).toBe(true);
-        expect(other.get("[data-chat-author]").text()).toContain("Redmar Bakker");
+        expect(other.get("[data-chat-author]").text()).toContain("Robin Baker");
     });
 
     it("names its author only where the page asks for it", () => {

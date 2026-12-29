@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Screens\Console;
 
+use App\Engine\Domains\Contracts\Domain;
+use App\Engine\Domains\Contracts\Extension;
 use App\Engine\Domains\Contracts\NavigationCountSource;
 use App\Engine\Domains\Contracts\NavigationRowSource;
 use App\Engine\Domains\Journal;
@@ -52,6 +54,7 @@ final class ExtensionBootCheck extends Command
 
         $problems = [
             ...$this->missingOf($extensions->active()),
+            ...$this->otherDomainsOf($extensions->active()),
             ...$clashes->clashesOf([
                 ...$pages->implementing(PageObject::class)->names(),
                 ...$pages->implementing(CardObject::class)->names(),
@@ -76,22 +79,62 @@ final class ExtensionBootCheck extends Command
     }
 
     /**
-     * A line for each extension whose domain class cannot be loaded.
+     * A line for each domain class of an extension that cannot be loaded.
      *
      * @param  list<InstalledExtension>  $active
      * @return list<string>
      */
     private function missingOf(array $active): array
     {
-        $missing = array_filter($active, static fn (InstalledExtension $one): bool => ! class_exists($one->domain));
+        $lines = [];
 
-        return array_values(array_map(
-            static fn (InstalledExtension $one): string => __('core.screens.console.extension_boot_check.missing_of', [
-                'package' => $one->package,
-                'domain' => $one->domain,
-            ]),
-            $missing,
-        ));
+        foreach ($active as $one) {
+            foreach ($one->domains as $domain) {
+                if (! class_exists($domain)) {
+                    $lines[] = __('core.screens.console.extension_boot_check.missing_of', [
+                        'package' => $one->package,
+                        'domain' => $domain,
+                    ]);
+                }
+            }
+        }
+
+        return $lines;
+    }
+
+    /**
+     * A line for each extension of several domains whose class is not here or lists other domains than were installed.
+     *
+     * @param  list<InstalledExtension>  $active
+     * @return list<string>
+     */
+    private function otherDomainsOf(array $active): array
+    {
+        $lines = [];
+
+        foreach ($active as $one) {
+            foreach ($one->extensionClass() as $class) {
+                if (! is_subclass_of($class, Extension::class) || $this->listedBy($class) !== $one->domains) {
+                    $lines[] = __('core.screens.console.extension_boot_check.other_domains_of', [
+                        'package' => $one->package,
+                        'extension' => $class,
+                    ]);
+                }
+            }
+        }
+
+        return $lines;
+    }
+
+    /**
+     * The domains the extension class lists.
+     *
+     * @param  class-string<Extension>  $class
+     * @return list<class-string<Domain>>
+     */
+    private function listedBy(string $class): array
+    {
+        return app()->make($class)->domains();
     }
 
     /**

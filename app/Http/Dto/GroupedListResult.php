@@ -23,6 +23,7 @@ final readonly class GroupedListResult
      * @param  list<ListGroupData>  $groups  in the order they stand
      * @param  array<string, string>  $ownerNames  whose each record is, by its id; not there where the group says so
      * @param  array<string, string>  $sharings  the words on who finds each record as well, by its id
+     * @param  int  $hiddenGroupCount  how many groups of a list without sections are left out
      */
     public function __construct(
         public int $total,
@@ -31,6 +32,7 @@ final readonly class GroupedListResult
         public array $groups = [],
         private array $ownerNames = [],
         private array $sharings = [],
+        public int $hiddenGroupCount = 0,
     ) {}
 
     /**
@@ -53,6 +55,17 @@ final readonly class GroupedListResult
     public function withGroups(array $groups): self
     {
         return clone ($this, ['groups' => $groups]);
+    }
+
+    /**
+     * The list without as many of its groups.
+     *
+     * @param  int  $count
+     * @return self<TRecord>
+     */
+    public function hidingGroups(int $count): self
+    {
+        return clone ($this, ['hiddenGroupCount' => $count]);
     }
 
     /**
@@ -129,9 +142,11 @@ final readonly class GroupedListResult
     {
         $labels = array_map(static fn (ListGroupData $group): string => $group->label, $this->groups);
 
+        $groupCount = count(array_unique($labels)) + $this->hiddenGroupCount;
+
         return implode(' · ', [
             __('core.list.owner_landing.found', ['count' => $this->total]),
-            trans_choice('core.list.owner_landing.groups', count(array_unique($labels))),
+            trans_choice('core.list.owner_landing.groups', $groupCount),
         ]);
     }
 }

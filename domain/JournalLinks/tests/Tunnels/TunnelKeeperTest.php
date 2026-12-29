@@ -14,14 +14,17 @@ use Domain\JournalLinks\Tests\Support\SeedsJournalTunnels;
 use Domain\JournalLinks\Tunnels\TunnelKeeper;
 use Illuminate\Process\FakeProcessDescription;
 use Illuminate\Process\PendingProcess;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
+use Tests\Support\WritesUpdaterReports;
 
 #[TestSubject(TunnelKeeper::class)]
 final class TunnelKeeperTest extends EngineTestCase
 {
     use SeedsJournalTunnels;
+    use WritesUpdaterReports;
 
     private const string ADDRESS = 'https://journal-abc.tunler.example';
 
@@ -43,6 +46,38 @@ final class TunnelKeeperTest extends EngineTestCase
         $keeper->run();
 
         Process::assertNothingRan();
+    }
+
+    public function test_the_front_door_gets_the_switch_when_the_keeper_starts(): void
+    {
+        $this->reportFolder();
+        $folder = (string) config('journal.updates.folder');
+        $keeper = $this->keeperOf(Process::describe()->runsFor(20));
+
+        $keeper->run();
+
+        $this->assertSame('off', File::get("{$folder}/tunnel-switch/machine-tunnel"));
+    }
+
+    public function test_it_notes_that_the_program_is_alive_and_a_new_start_forgets_what_was_printed(): void
+    {
+        $keeper = $this->keeperOf(Process::describe()->output(self::UP)->runsFor(20));
+
+        $this->chosenTunnel('tunler');
+
+        $keeper->run();
+        $keeper->run();
+
+        $this->travel(60)->seconds();
+        $keeper->run();
+        $this->travel(60)->seconds();
+
+        $this->assertSame(self::ADDRESS, JournalTunnel::of('tunler')->servingAddress()->get());
+
+        $this->dispatch(new ChooseTunnelCommand('tunler'));
+
+        $this->assertTrue(JournalTunnel::of('tunler')->printed_address->isEmpty());
+        $this->assertTrue(JournalTunnel::of('tunler')->seen_at->isEmpty());
     }
 
     public function test_nothing_runs_while_the_key_is_missing(): void

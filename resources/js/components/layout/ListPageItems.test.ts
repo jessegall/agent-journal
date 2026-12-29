@@ -156,6 +156,17 @@ describe("ListPageItems", () => {
         expect(linesOf(view)).toEqual(["Chat aWren1", "Chat bWren1"]);
     });
 
+    it("ends a list without sections in a line that asks for its other chats", async () => {
+        const results = { ...groupedResults([group("a", 1)]), hiddenGroupCount: 12 };
+        const view = drawn(results);
+
+        expect(linesOf(view)).toEqual(["Chat aWren1", "a-1", "12 more chats"]);
+
+        await view.findAll("button").at(-1)?.trigger("click");
+
+        expect(vi.mocked(router.reload)).toHaveBeenCalledOnce();
+    });
+
     it("ends a chat that does not show all of its rows in a line that says how many are left", () => {
         const view = drawn(groupedResults([group("a", 3, { hiddenCount: 2 })]));
 

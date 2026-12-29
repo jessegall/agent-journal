@@ -51,6 +51,8 @@ final class JournalTunnelResource extends JournalResource
      * @param  Option<string>  $codeDigest  of the code a machine is waited for with; it is never sent out
      * @param  Carbon  $codeExpiresAt
      * @param  int  $machineNumber
+     * @param  Option<string>  $printedAddress
+     * @param  Option<string>  $seenAt
      */
     public function __construct(
         public readonly string $id,
@@ -83,5 +85,7 @@ final class JournalTunnelResource extends JournalResource
         public readonly Option $codeDigest,
         public readonly Carbon $codeExpiresAt,
         public readonly int $machineNumber,
+        public readonly Option $printedAddress,
+        public readonly Option $seenAt,
     ) {}
 }

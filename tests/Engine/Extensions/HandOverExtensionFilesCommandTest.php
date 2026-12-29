@@ -46,7 +46,7 @@ final class HandOverExtensionFilesCommandTest extends EngineTestCase
 
         $this->assertSame(0, $code, $output);
         $this->assertStringContainsString("@package\tacme/box-labels\n", $output);
-        $this->assertStringContainsString("@domain\tDomain\\BoxLabels\\BoxLabelsDomain\n", $output);
+        $this->assertStringContainsString("@domains\tDomain\\BoxLabels\\BoxLabelsDomain\n", $output);
         $this->assertStringContainsString('@digest'."\t".ExtensionFiles::digestOf(SmallPackage::files()), $output);
 
         foreach (SmallPackage::files() as $path => $contents) {

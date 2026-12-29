@@ -26,7 +26,7 @@ final class ChatRepositoryPickerData extends JournalData
      * @param  Option<string>  $failure  why an account could not list its own
      * @param  Option<string>  $notReached  the pasted address none of the accounts reaches
      * @param  bool  $isPending  whether a worker still reads at a service
-     * @param  string  $address  the pasted address this answers; empty for the whole list
+     * @param  Option<string>  $address  the pasted address this answers; none for the whole list
      */
     public function __construct(
         #[DataCollectionOf(RepositoryGroupData::class)]
@@ -35,7 +35,7 @@ final class ChatRepositoryPickerData extends JournalData
         public readonly Option $failure,
         public readonly Option $notReached,
         public readonly bool $isPending = false,
-        public readonly string $address = '',
+        public readonly Option $address = new None(),
     ) {}
 
     /**
@@ -43,7 +43,7 @@ final class ChatRepositoryPickerData extends JournalData
      */
     public function answering(string $address): self
     {
-        return clone ($this, ['address' => $address]);
+        return clone ($this, ['address' => Option::fromValue($address)]);
     }
 
     /**

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Pages;
 
+use Illuminate\Support\Str;
 use Override;
 use PhpParser\Node\Scalar\String_;
 use Tests\Architecture\Engine\CodeValidator;
@@ -87,10 +88,8 @@ final readonly class PageComponentLoadScan extends CodeValidator
      */
     public static function componentFileOf(string $pagePath, string $componentPath): string
     {
-        $package = DomainFileReader::extensionFolderOf($pagePath);
-
-        if ($package !== '') {
-            return "{$package}/resources/js/{$componentPath}.vue";
+        if (DomainFileReader::extensionFolderOf($pagePath) !== '') {
+            return Str::beforeLast($pagePath, '/src/')."/resources/js/{$componentPath}.vue";
         }
 
         $ownerFolder = self::regexMatch('#^(.*/(?:domain/Core|domain|tests/Fixtures)/[^/]+)/#', $pagePath, $match) === 1

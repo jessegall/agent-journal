@@ -66,7 +66,10 @@ final readonly class ClassRenamer
      */
     private function renamedName(array $match): string
     {
-        return $this->names[$match[0]] ?? $match[0];
+        $name = ltrim($match[0], '\\');
+        $leading = substr($match[0], 0, strlen($match[0]) - strlen($name));
+
+        return $leading.($this->names[$name] ?? $name);
     }
 
     /**

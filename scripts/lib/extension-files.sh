@@ -30,7 +30,7 @@ receive_extension_files() {
 }
 
 # Writes the files of <folder>/received into <folder>/files and checks them; the names of the extension go into
-# <folder>/package, key, domain, commit. Fails on anything that is not as it has to be:
+# <folder>/package, key, domains, commit. Fails on anything that is not as it has to be:
 #   unpack_extension_files <folder>
 unpack_extension_files() {
     local folder=$1 tab name value
@@ -40,7 +40,7 @@ unpack_extension_files() {
     : > "$folder/paths"
     while IFS="$tab" read -r name value; do
         case $name in
-            @package | @key | @domain | @commit | @digest)
+            @package | @key | @domains | @commit | @digest)
                 [ ! -e "$folder/${name#@}" ] || return 1
                 printf '%s' "$value" > "$folder/${name#@}" ;;
             @*) return 1 ;;
@@ -70,13 +70,13 @@ is_plain_path() {
 
 # Checks the form of each name the journal gave.
 check_extension_names() {
-    local folder=$1 package key domain commit digest
+    local folder=$1 package key domains commit digest
     package=$(cat "$folder/package" 2> /dev/null) || return 1
     key=$(cat "$folder/key" 2> /dev/null) || return 1
-    domain=$(cat "$folder/domain" 2> /dev/null) || return 1
+    domains=$(cat "$folder/domains" 2> /dev/null) || return 1
     commit=$(cat "$folder/commit" 2> /dev/null) || return 1
     digest=$(cat "$folder/digest" 2> /dev/null) || return 1
-    is_package_name "$package" && is_domain_class "$domain" && is_hex "$commit" 40 && is_hex "$digest" 64 &&
+    is_package_name "$package" && are_domain_classes "$domains" && is_hex "$commit" 40 && is_hex "$digest" 64 &&
         is_key "$key"
 }
 
@@ -93,11 +93,28 @@ is_key() {
     [ "${#1}" -le 200 ]
 }
 
-# Domain\<Name>\<Name>Domain.
+# Domain classes with a space between them, at least one.
+are_domain_classes() {
+    local classes=$1 class
+    [ -n "$classes" ] || return 1
+    case $classes in *[!A-Za-z0-9_\\\ ]*) return 1 ;; esac
+    for class in $classes; do
+        is_domain_class "$class" || return 1
+    done
+}
+
+# Domain\<Name>\<Name>Domain, or Extension\<Extension>\<Name>\<Name>Domain.
 is_domain_class() {
     local LC_ALL=C rest name
-    case $1 in 'Domain\'*'\'*Domain) ;; *) return 1 ;; esac
-    rest=${1#'Domain\'}
+    case $1 in
+        'Domain\'*'\'*Domain) rest=${1#'Domain\'} ;;
+        'Extension\'*'\'*'\'*Domain)
+            rest=${1#'Extension\'}
+            name=${rest%%'\'*}
+            case $name in '' | *[!A-Za-z0-9]*) return 1 ;; esac
+            rest=${rest#*'\'} ;;
+        *) return 1 ;;
+    esac
     name=${rest%%'\'*}
     case $name in '' | *[!A-Za-z0-9]*) return 1 ;; esac
     [ "$rest" = "$name\\${name}Domain" ]
@@ -137,14 +154,27 @@ check_digest() {
     [ "$digest" = "$(cat "$folder/digest")" ]
 }
 
-# The package the files say they are is the one the journal named, and it has the class of its domain.
+# The package the files say they are is the one the journal named, and it has the class of each domain.
 check_composer() {
-    local folder=$1 domain name
+    local folder=$1 domain
     jq -e --arg name "$(cat "$folder/package")" '.name == $name' "$folder/files/composer.json" > /dev/null 2>&1 ||
         return 1
-    domain=$(cat "$folder/domain")
-    name=${domain##*'\'}
-    [ -f "$folder/files/src/$name.php" ]
+    for domain in $(cat "$folder/domains"); do
+        has_domain_file "$folder/files" "$domain" || return 1
+    done
+}
+
+# The file of one domain class, and of the class that lists them for an extension of several: has_domain_file <files> <class>
+has_domain_file() {
+    local files=$1 class=$2 name extension
+    name=${class##*'\'}
+    case $class in
+        'Extension\'*)
+            extension=${class#'Extension\'}
+            extension=${extension%%'\'*}
+            [ -f "$files/src/${extension}Extension.php" ] && [ -f "$files/domain/${name%Domain}/src/$name.php" ] ;;
+        *) [ -f "$files/src/$name.php" ] ;;
+    esac
 }
 
 # Whether installed.json names the package already, which would be an update of an extension.
@@ -203,10 +233,12 @@ replace_extensions() {
 write_installed_list() {
     local folder=$1 new=$2 version=$3 list=$2/installed.json
     [ -f "$list" ] || printf '{"extensions":[]}\n' > "$list"
-    jq --arg package "$(cat "$folder/package")" --arg domain "$(cat "$folder/domain")" --arg version "$version" \
+    # An entry an earlier journal wrote names its one domain alone; it gets a list as the others have.
+    jq --arg package "$(cat "$folder/package")" --arg domains "$(cat "$folder/domains")" --arg version "$version" \
         --arg commit "$(cat "$folder/commit")" \
-        '.extensions |= (map(select(.package != $package)) +
-            [{package: $package, domain: $domain, version: $version, commit: $commit, leftOut: ""}])' \
+        '.extensions |= (map(select(.package != $package) |
+            if has("domain") then . + {domains: [.domain]} | del(.domain) else . end) +
+            [{package: $package, domains: ($domains | split(" ")), version: $version, commit: $commit, leftOut: ""}])' \
         "$list" > "$list.new" && mv -f "$list.new" "$list"
 }
 

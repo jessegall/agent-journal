@@ -121,9 +121,19 @@ final class ChatDocumentsPageTest extends EngineTestCase
         $source = $this->app->make(ChatDocumentSource::class);
 
         $this->assertSameSize(
-            $this->queriesOn('links', fn (): array => $source->recordIdsIn($ofOne)),
-            $this->queriesOn('links', fn (): array => $source->recordIdsIn($ofThree)),
+            $this->queriesOn('links', fn (): array => $source->recordIdsIn($ofOne, self::noDockedDocuments(...))),
+            $this->queriesOn('links', fn (): array => $source->recordIdsIn($ofThree, self::noDockedDocuments(...))),
         );
+    }
+
+    /**
+     * The dock contains no documents.
+     *
+     * @return list<string>
+     */
+    private static function noDockedDocuments(): array
+    {
+        return [];
     }
 
     /**

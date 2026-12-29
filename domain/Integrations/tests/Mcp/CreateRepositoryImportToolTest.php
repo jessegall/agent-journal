@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Mcp;
 
+use App\Engine\Options\Some;
 use App\Mcp\JournalServer;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -105,7 +106,7 @@ final class CreateRepositoryImportToolTest extends EngineTestCase
 
         $this->app->call([new CheckRepositoryImport($import->id), 'handle']);
 
-        $reason = CheckRefusal::BranchGone->words(self::READABLE_REPOSITORY, 'gone');
+        $reason = CheckRefusal::BranchGone->words(self::READABLE_REPOSITORY, new Some('gone'));
 
         $line = __('integrations.import_message.refused', [
             'repository' => self::READABLE_REPOSITORY,

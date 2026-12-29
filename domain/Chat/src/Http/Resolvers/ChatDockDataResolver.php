@@ -166,7 +166,7 @@ final readonly class ChatDockDataResolver implements PageResolver
 
         return $this->page->remember(
             self::class.$this->chat->recordId(),
-            static fn (): Collection => $items->get()->toBase(),
+            static fn (): Collection => $items->inParts()->collect(),
         );
     }
 

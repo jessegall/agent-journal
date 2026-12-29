@@ -12,11 +12,13 @@ use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(ShippedInstructionShowPage::class)]
 final class ShippedInstructionShowPageTest extends EngineTestCase
 {
+    use CountsDatabaseQueries;
     use ShipsInstructions;
 
     public function test_a_piece_without_a_record_is_only_read_on_its_full_page(): void
@@ -50,6 +52,17 @@ final class ShippedInstructionShowPageTest extends EngineTestCase
             ->where('text.body', fn (string $body): bool => trim($body) === 'Mine.')
             ->reloadOnly('originals', static fn (AssertableInertia $read) => $read->has('originals', 1))
             ->reloadOnly('shippedActions', static fn (AssertableInertia $read) => $read->has('shippedActions', 1)));
+    }
+
+    public function test_a_visit_looks_the_record_of_the_piece_up_once(): void
+    {
+        $this->actingOwner();
+        $this->rewrite($this->access(), 'Mine.');
+
+        $queries = $this->queriesOn('shipped_instructions', $this->openAccess(...));
+        $ofPiece = array_filter($queries, static fn (string $sql): bool => str_contains($sql, '"shipped_key" = ?'));
+
+        $this->assertCount(1, $ofPiece);
     }
 
     public function test_a_shipped_piece_shows_no_mark_while_it_stands_as_shipped(): void
@@ -170,5 +183,10 @@ final class ShippedInstructionShowPageTest extends EngineTestCase
         $this->get($href)->assertInertia(static fn (AssertableInertia $page) => $page
             ->where('text.body', 'Ask first.')
             ->where('shipped.isNewVersion', false));
+    }
+
+    private function openAccess(): void
+    {
+        $this->get(route('instructions.built-in', 'access'))->assertOk();
     }
 }

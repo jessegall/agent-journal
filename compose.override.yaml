@@ -367,7 +367,7 @@ services:
                 "--appendonly",
                 "no",
                 "--maxmemory",
-                "3000mb",
+                "1gb",
                 "--maxmemory-policy",
                 "allkeys-lru",
             ]

@@ -65,6 +65,11 @@ final readonly class GroupedListReader
     private const int GROUPS_OF_SECTION = 4;
 
     /**
+     * How many groups a long list without sections shows first.
+     */
+    private const int GROUPS_OF_LIST = 100;
+
+    /**
      * The key all groups of a list without sections stand under.
      */
     private const string WHOLE_LIST = 'whole-list';
@@ -108,10 +113,12 @@ final readonly class GroupedListReader
         $folded = $startsFolded ? self::foldedAmong($shown) : [];
         $sizes = $this->sizesOf($shown, $total, $folded);
         $records = array_values($source->firstOfEach(self::sliceTableOf($columns, $shown, $sizes), $filter));
+        $hiddenGroupCount = $sections->isEmpty() ? count($all) - count($shown) : 0;
 
         return new GroupedListResult($total, $records)
             ->withSections(self::sectionsOf($tallies, $all, $shown, $sections))
             ->withGroups($this->groupDataOf($shown, $sizes, $folded, $records, $chosen))
+            ->hidingGroups($hiddenGroupCount)
             ->withOwnerNames($this->ownerNamesOf($shown, $records, $ownerColumn, $owners))
             ->withSharings($this->sharingsOf($records));
     }
@@ -198,8 +205,8 @@ final readonly class GroupedListReader
     }
 
     /**
-     * The groups the list shows: every one of a short list or one without sections, and of a long one the first few of
-     * each section until a user opens all of them.
+     * The groups the list shows: every one of a short list, and of a long one the first of the list or of each section
+     * until a user opens all of them.
      *
      * @param  list<OwnerGroupTally>  $groups
      * @param  int  $total  how many records the list holds
@@ -225,8 +232,12 @@ final readonly class GroupedListReader
      */
     private function groupLimitOf(string $key, int $groupCount): int
     {
-        if ($key === self::WHOLE_LIST || $this->request->pageCountOf($key) > 1) {
+        if ($this->request->pageCountOf($key) > 1) {
             return $groupCount;
+        }
+
+        if ($key === self::WHOLE_LIST) {
+            return self::GROUPS_OF_LIST;
         }
 
         return self::GROUPS_OF_SECTION;

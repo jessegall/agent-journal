@@ -11,6 +11,10 @@ use App\Http\Support\WalledRoute;
 use Domain\Artifacts\Http\Controllers\CheckDesignSystemController;
 use Domain\Artifacts\Http\Controllers\CreateDesignSystemController;
 use Domain\Artifacts\Http\Controllers\DownloadArtifactController;
+use Domain\Artifacts\Http\Controllers\EndLinkController;
+use Domain\Artifacts\Http\Controllers\IssueLinkController;
+use Domain\Artifacts\Http\Controllers\PrepareReleaseController;
+use Domain\Artifacts\Http\Middleware\AnswerOwnPageOnly;
 use Domain\Artifacts\Http\Controllers\ShowStillScreenController;
 use Domain\Artifacts\Http\ScreenWall;
 use Illuminate\Support\Facades\Route;
@@ -33,6 +37,17 @@ Route::get('/artifact-screens/{screen?}', ShowStillScreenController::class)
 Route::get('/artifacts/{artifact}/versions/{version}/download', DownloadArtifactController::class)
     ->whereNumber('version')
     ->name('artifacts.download');
+
+// Sharing by a link. End is not marked sensitive, so it waits through an update in place of being refused.
+Route::middleware(AnswerOwnPageOnly::class)->group(static function (): void {
+    Route::post('/artifacts/{artifact}/releases', PrepareReleaseController::class)
+        ->defaults(SensitiveRoute::DEFAULT, true)
+        ->name('artifacts.releases.create');
+    Route::post('/artifacts/{artifact}/links', IssueLinkController::class)
+        ->defaults(SensitiveRoute::DEFAULT, true)
+        ->name('artifacts.links.issue');
+    Route::post('/artifacts/{artifact}/links/end', EndLinkController::class)->name('artifacts.links.end');
+});
 
 Route::post('/artifacts/design-systems/check', CheckDesignSystemController::class)->name('artifacts.design_systems.check');
 Route::post('/artifacts/design-systems', CreateDesignSystemController::class)->name('artifacts.design_systems.create');

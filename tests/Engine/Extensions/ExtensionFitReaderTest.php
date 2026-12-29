@@ -106,6 +106,55 @@ final class ExtensionFitReaderTest extends EngineTestCase
         $this->assertContains($type, $this->typesOf($files));
     }
 
+    public function test_an_extension_of_two_domains_fits(): void
+    {
+        $this->assertSame([], $this->refusalsOf(LibraryPackage::files(needs: ['Loans' => ['Shelves']])));
+    }
+
+    /**
+     * @return array<string, array{array<string, string>, ExtensionRefusalType, string}>
+     */
+    public static function brokenLayouts(): array
+    {
+        return [
+            'a listed domain without its class' => [
+                LibraryPackage::files(listed: ['Shelves', 'Loans', 'Readers']),
+                ExtensionRefusalType::NoDomain,
+                'Extension\\Library\\Readers\\ReadersDomain',
+            ],
+            'a folder that is not listed' => [
+                LibraryPackage::files(listed: ['Shelves']),
+                ExtensionRefusalType::UnlistedDomain,
+                'domain/Loans',
+            ],
+            'domains that need each other' => [
+                LibraryPackage::files(needs: ['Loans' => ['Shelves'], 'Shelves' => ['Loans']]),
+                ExtensionRefusalType::CircularDomains,
+                'ShelvesDomain, LoansDomain',
+            ],
+            'a text file named after the extension in a domain' => [
+                LibraryPackage::files(files: ['domain/Loans/lang/en/library.php' => "<?php\n\nreturn [];\n"]),
+                ExtensionRefusalType::ForeignFile,
+                'domain/Loans/lang/en/library.php',
+            ],
+        ];
+    }
+
+    /**
+     * @param  array<string, string>  $files
+     */
+    #[DataProvider('brokenLayouts')]
+    public function test_a_broken_layout_of_several_domains_refuses(
+        array $files,
+        ExtensionRefusalType $type,
+        string $about,
+    ): void {
+        $refusals = $this->refusalsOf($files);
+
+        $this->assertSame([$type], array_column($refusals, 'type'));
+        $this->assertStringContainsString($about, $refusals[0]->about->get());
+    }
+
     public function test_every_reason_is_named_at_once(): void
     {
         $types = $this->typesOf(SmallPackage::files(files: [

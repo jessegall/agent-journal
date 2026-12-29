@@ -35,9 +35,14 @@ final readonly class PlansApi implements Contracts\PlansApi
     #[Override]
     public function write(
         string $agentActorId,
-        PlannedPlan $plan,
+        string $title,
+        string $brief,
+        string $projectId,
+        array $phases,
         PlanApproval $approval = PlanApproval::LeftToUser,
     ): PlanContract {
+        $plan = new PlannedPlan($title, $brief, $projectId, $phases);
+
         return $this->commands->dispatch(new WritePlanCommand($agentActorId, $plan, $approval));
     }
 

@@ -9,19 +9,21 @@ use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
 use Domain\Core\Inboxes\Commands\InboxCommand;
 use Domain\Core\Inboxes\Models\Inbox;
-use Domain\Core\Inboxes\Resources\InboxResource;
 
 /**
- * Hides the inbox from the actor's open inboxes, until the actor opens it again.
+ * Hides the inboxes from the actor's open ones, each until the actor opens it again.
  *
- * @extends InboxCommand<InboxResource>
+ * @extends InboxCommand<null>
  */
 final readonly class HideInboxCommand extends InboxCommand implements AuthenticatedCommand
 {
     use HasAuthenticatedActor;
 
+    /**
+     * @param  list<string>  $inboxIds
+     */
     public function __construct(
         #[Target(Inbox::class)]
-        public string $inboxId,
+        public array $inboxIds,
     ) {}
 }

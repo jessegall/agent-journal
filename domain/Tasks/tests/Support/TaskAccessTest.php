@@ -15,6 +15,7 @@ use Domain\Tasks\Commands\AssignTask\AssignTaskCommand;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\CreateTaskLog\CreateTaskLogCommand;
 use Domain\Tasks\Commands\DeleteTask\DeleteTaskCommand;
+use Domain\Tasks\Commands\ReleaseTasks\ReleaseTasksCommand;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
 use Domain\Tasks\Data\AssignTaskData;
 use Domain\Tasks\Data\CreateTaskData;
@@ -177,6 +178,31 @@ final class TaskAccessTest extends EngineTestCase
 
         $this->assertTrue(Task::query()->findOrFail($taskId)->isHeldBy($user));
         $this->assertSame(TaskHolding::Held, Task::query()->findOrFail($taskId)->holding);
+    }
+
+    public function test_a_task_that_lost_who_had_it_is_taken_or_given_again_by_who_gave_it(): void
+    {
+        $giver = $this->agentActor();
+        [$holder, $other] = [$this->agentOn($giver->accountId), $this->agentOn($giver->accountId)];
+        $taskIds = [$this->taskOf($giver), $this->taskOf($giver)];
+
+        foreach ($taskIds as $taskId) {
+            $this->asActor($giver, fn () => $this->dispatch(
+                new AssignTaskCommand($taskId, AssignTaskData::new($holder->id)),
+            ));
+        }
+
+        $this->dispatch(new ReleaseTasksCommand($holder->actorId()));
+
+        $this->assertRefused($other, $this->moveTo($taskIds[0], TaskStatus::Started), $this->untaken($taskIds[0]));
+
+        $this->asActor($giver, fn () => $this->dispatch($this->moveTo($taskIds[0], TaskStatus::Started)));
+        $this->asActor($giver, fn () => $this->dispatch(
+            new AssignTaskCommand($taskIds[1], AssignTaskData::new($other->id)),
+        ));
+
+        $this->assertTrue(Task::query()->findOrFail($taskIds[0])->isHeldBy($giver));
+        $this->assertTrue(Task::query()->findOrFail($taskIds[1])->isHeldBy($other));
     }
 
     public function test_existing_tasks_stay_with_their_maker_and_those_of_a_deleted_agent_need_somebody(): void

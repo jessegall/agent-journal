@@ -579,7 +579,7 @@ Keep hot reload off while agents work. The owner can apply a commit with Update 
    calls it: `assertInertia` when it answers with a page, otherwise where it leads or the file it gives. Check a value that
    loads later with `reloadOnly`, never with an Inertia header written by hand.
 2. Use PHPUnit with `EngineTestCase`. Read `testing-best-practices` when available. Seed through a command or domain Api. A test may write rows itself only for a state no command can make, such as rows of an older version, or for more rows than a test has time to make. It says which with `#[WritesRecords('…')]`, and writes no more than that state. Assert fields and events, never the words of a sentence. Add frontend tests for behaviour the server cannot show. A change to copy or appearance alone needs no new behaviour test. Commit a Docker mock scenario with each Docker change. Replay sanitised recordings for Docker and drivers.
-3. Run only affected tests, as “Which tests to run” below says. In a plan, run them at phase end. `composer test:affected` checks changed files against architecture rules too. `AffectedTestPicker` normally caps selection at 50 PHP test methods and skips `tests/Screens`. Compare the selected tests with your list. Run missed ones with `composer test:run -- <files>`.
+3. Run only affected tests, as “Which tests to run” below says. In a plan, run them at phase end. `composer test:affected` checks changed files against architecture rules too. `AffectedTestPicker` normally caps selection at 50 PHP test methods and skips `tests/Screens` and `tests/Everything`. Compare the selected tests with your list. Run missed ones with `composer test:run -- <files>`.
 4. For a page, layout or anything they read, also run `composer test:pages`. Run it before installation too. For a new kind of route record, add its example to `PageSwitchTest`. `PageSwitchTestCase` compares switches with full visits and checks that reloading no page value runs no page query. Reload each value alone. For terminal menus or their scripts run `composer test:screens`.
 5. Fix each cause. For a slow test, find the slow work. For example, replace repeated scans in validators with the shared index. Keep the time limit. Advance the clock or await the actual event. Never wait out real time. Rerun failed tests, including slow ones, by file and method with `--filter=method`. For example, use `composer test:run -- domain/Toolkits/tests/Mcp/BuildToolkitImageToolTest.php --filter=without_toolkits`.
 6. Run `vendor/bin/pint --dirty --format agent` on changed PHP before a commit outside a plan or at phase end. `composer test:affected` checks the types. Recheck affected behaviour after fixes.
@@ -594,11 +594,17 @@ Keep hot reload off while agents work. The owner can apply a commit with Update 
 | A change is done, also before installing it in your own journal | The affected ones, with the types and the code rules | `composer test:affected`, once |
 | About twenty changes, or before a push | The whole suite of each changed domain, every changed test, and of the rest what reaches the change | `composer test:changed -- --since=<commit>` |
 | Publishing something new for everyone | The whole suite | When no other agent tests |
+| Before publishing, after the whole suite | Every page, address, action and tool, called in a journal full of records | `composer test:everything -- --processes=4` |
 
 - `composer test:affected` is all a change needs: at most 50 affected tests, then the code rules and PHPStan on the changed
   files and no other file, and the types of the screens when a screen changed. Never run the types or the code rules apart.
 - Code rules that compare files need the whole project, so an affected check leaves them out and says how many. They run,
   like PHPStan over everything, only before publishing for everyone. Never build a check that reads more than what changed.
+- `composer test:everything` finds every route, `#[PageCommand]` and tool by itself and makes its inputs from their rules,
+  so a new one needs nothing there. It fails on an exception, on more than 500 records in one read, on a query without an
+  index and on the same query more than ten times. `-- --filter=tasks` takes one route, action or tool. What cannot be
+  called by itself stands in `UncallableRegistry` under its reason, and a new growing table without a record fails: make
+  one in `tests/Everything/Database`. No other run takes it along.
 - Never run the whole suite to feel safe. When a change touches so much that you doubt what it affects, name the affected folders and run those.
 - Tests run in one process while other agents work on this machine, as their hooks wait for the same processor. Are you
   the only one who tests? Then `--processes=4` at most.

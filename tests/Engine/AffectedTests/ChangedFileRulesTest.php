@@ -6,10 +6,12 @@ namespace Tests\Engine\AffectedTests;
 
 use Tests\Architecture\Engine\CodeValidatorRegistry;
 use Tests\Architecture\Validators\Architecture\RawSqlScan;
+use Tests\Architecture\Validators\CodeStyle\ArrayLineValidator;
 use Tests\Architecture\Validators\CodeStyle\TernaryReturnValidator;
 use Tests\Architecture\Validators\Domains\DomainRequirementValidator;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
+use Tests\Support\ScanCache\ParsedFile;
 use Tests\Support\ScanCache\ScanCache;
 
 /**
@@ -39,5 +41,15 @@ final class ChangedFileRulesTest extends EngineTestCase
 
         $this->assertNotSame([], $rules);
         $this->assertLessThanOrEqual(count($rules) * count($changed), $parsed);
+    }
+
+    public function test_a_rule_that_judges_a_file_apart_leaves_out_a_migration_that_was_shipped(): void
+    {
+        $shipped = base_path('app/Engine/Setups/migrations/2027_02_25_100700_type_the_id_columns_of_setups.php');
+
+        $file = ParsedFile::fromCode($shipped, ScanCache::contentsOf($shipped));
+
+        $this->assertNotSame([], new ArrayLineValidator()->collect($file));
+        $this->assertSame([], CodeValidatorRegistry::findingsIn(ArrayLineValidator::class, [$shipped]));
     }
 }

@@ -6,6 +6,7 @@ namespace App\Http\Middleware;
 
 use App\Engine\Actors\CurrentActor;
 use App\Http\Pages\Login\Data\PendingSignInData;
+use App\Http\Requests\OptionalInput;
 use App\Models\User;
 use Closure;
 use Illuminate\Cache\RateLimiter;
@@ -97,11 +98,13 @@ final readonly class SignInThrottle
     }
 
     /**
-     * The email the form was sent with, in small letters.
+     * The email the form was sent with, in small letters; blank without one.
      */
     private static function emailOf(Request $request): string
     {
-        return Str::lower($request->string('email')->trim()->toString());
+        $email = OptionalInput::stringOf($request, 'email')->getOrElse('');
+
+        return Str::lower(trim($email));
     }
 
     /**

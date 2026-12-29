@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Artifacts\System;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Domain\Artifacts\Dto\HeldUpload;
 
 /**
@@ -17,16 +19,16 @@ final readonly class SystemIntake
      * @param  list<SystemLine>  $leftOut
      * @param  list<SystemLine>  $good
      * @param  list<HeldUpload>  $files
-     * @param  string  $name  what tokens.json calls it, empty when it does not
      * @param  int  $count  how many files the zip holds
+     * @param  Option<string>  $name  what tokens.json calls it
      */
     public function __construct(
         public array $faults,
         public array $leftOut = [],
         public array $good = [],
         public array $files = [],
-        public string $name = '',
         public int $count = 0,
+        public Option $name = new None(),
     ) {}
 
     /**

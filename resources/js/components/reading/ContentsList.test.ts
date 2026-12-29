@@ -27,6 +27,15 @@ function lines(counts: Record<string, number> | null): string[] {
     return view.findAll("[data-contents-link]").map((line) => line.text());
 }
 
+it("names the heading above the chapters that stand together", () => {
+    const chapters = [{ ...group("Shelves", "shelves", 1), heading: "Library" }, group("Loans", "loans", 2)];
+    const view = mount(ContentsList, {
+        props: { contents: { ...CONTENTS, chapters }, currentPath: "/help/tools", label: "Help" },
+    });
+
+    expect(view.text()).toContain("Library");
+});
+
 it("counts what stands in each chapter, and only what is found while something is searched for", () => {
     expect(lines(null)).toEqual(["All tools14", "Agents5", "Tasks9"]);
     expect(lines({ "/help/tools#tasks": 2 })).toEqual(["All tools2", "Agents", "Tasks2"]);

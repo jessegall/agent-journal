@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Actors\UserActorType;
 use App\Engine\Files\FileSizeLimit;
 use App\Engine\Records\RecordReference;
+use App\Http\Requests\Concerns\ParsesOptionalInput;
 use Domain\Automation\Data\AskForAutomationData;
 use Domain\Automation\Support\PlaceAccessRegistry;
 use Illuminate\Container\Attributes\Scoped;
@@ -20,13 +21,15 @@ use Illuminate\Support\Arr;
 #[Scoped]
 final class AskForAutomationRequest extends FormRequest
 {
+    use ParsesOptionalInput;
+
     /**
      * Only a user who can write in the chat.
      */
     public function authorize(CurrentActor $current, UserActorType $users, PlaceAccessRegistry $places): bool
     {
         $actor = $current->actor();
-        $place = RecordReference::findInText($this->string('place')->toString());
+        $place = $this->optionalString('place')->flatMap(RecordReference::findInText(...));
 
         return $users->includes($actor) && $place->filter($places->mayWrite($actor, ?))->isDefined();
     }

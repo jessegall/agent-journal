@@ -54,6 +54,6 @@ final class ArtifactVersionsPage extends ArtifactPageLayout
     #[Override]
     protected function readLine(): ArtifactLineData
     {
-        return $this->reader->lineOf($this->request->record(), $this->request->versionNumber());
+        return $this->reader->lineOf($this->request);
     }
 }

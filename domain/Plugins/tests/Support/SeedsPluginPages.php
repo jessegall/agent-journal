@@ -85,6 +85,13 @@ trait SeedsPluginPages
             ),
         );
 
+        $working->method('projectsOf')->willReturnCallback(
+            static fn (array $actorIds): array => array_intersect_key(
+                [$agent->actorId() => $choice->projectId],
+                array_flip($actorIds),
+            ),
+        );
+
         // Bound, as an instance would be forgotten with the shared services of the request before.
         $this->app->bind(WorkingProjectReader::class, static fn (): WorkingProjectReader => $working);
 

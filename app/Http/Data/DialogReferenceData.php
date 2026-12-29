@@ -50,7 +50,10 @@ final class DialogReferenceData extends JournalData
      */
     public static function to(string $class): self
     {
-        $owner = DomainFolder::find($class)->map(basename(...))->map(Str::kebab(...))->getOrElse(self::CORE);
+        $owner = DomainFolder::find($class)
+            ->map(static fn (): string => Str::kebab(DomainFolder::nameOf($class)))
+            ->getOrElse(self::CORE);
+
         $name = Str::kebab(class_basename($class));
         $component = PageComponentData::namedBy($class, DialogComponent::class);
 

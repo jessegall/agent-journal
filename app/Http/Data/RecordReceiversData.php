@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Http\Data;
 
+use App\Casts\OptionCast;
 use App\Engine\Data\JournalData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -31,6 +33,7 @@ final class RecordReceiversData extends JournalData
      * @param  string  $field  the name under which the one choice is sent
      * @param  bool  $searchesServer  whether the server searches, and gives only some of the choices
      * @param  Option<string>  $note  what to know before choosing
+     * @param  Option<ShareSectionData>  $section  a part a domain puts above the choices
      */
     public function __construct(
         public readonly string $title,
@@ -47,5 +50,7 @@ final class RecordReceiversData extends JournalData
         public readonly string $field = 'receiver',
         public readonly bool $searchesServer = false,
         public readonly Option $note = new None(),
+        #[WithCastAndTransformer(OptionCast::class, ShareSectionData::class)]
+        public readonly Option $section = new None(),
     ) {}
 }

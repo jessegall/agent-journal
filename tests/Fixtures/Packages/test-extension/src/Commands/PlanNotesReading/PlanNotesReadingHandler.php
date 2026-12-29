@@ -9,7 +9,6 @@ use App\Engine\Bus\CommandHandler;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use Domain\Plans\Contracts\PlansApi;
 use Domain\Plans\Dto\PlannedPhase;
-use Domain\Plans\Dto\PlannedPlan;
 use Domain\Plans\Dto\PlannedTask;
 use Domain\Plans\Enums\PlanApproval;
 use Domain\Plans\PlansDomain;
@@ -39,9 +38,14 @@ final readonly class PlanNotesReadingHandler extends CommandHandler
             array_values(array_map($this->readingOf(...), $titles)),
         );
 
-        $plan = new PlannedPlan(__('test_extension.plan.title'), __('test_extension.plan.brief'), $data->project, [$phase]);
-
-        $this->plans->write($data->agent, $plan, PlanApproval::OfSignedInUser);
+        $this->plans->write(
+            $data->agent,
+            __('test_extension.plan.title'),
+            __('test_extension.plan.brief'),
+            $data->project,
+            [$phase],
+            PlanApproval::OfSignedInUser,
+        );
     }
 
     private function readingOf(string $title): PlannedTask

@@ -162,6 +162,7 @@ use Tools\Refactoring\PHP\Tools\Moves\ClassMover;
 use Tools\Refactoring\PHP\Tools\Moves\ContractExtractor;
 use Tools\Refactoring\PHP\Tools\Moves\ContractTypeWriter;
 use Tools\Refactoring\PHP\Tools\Moves\MoveFrontend;
+use Tools\Refactoring\PHP\Tools\Moves\RenameExtension;
 use Tools\Refactoring\PHP\Tools\Moves\ReplacePath;
 use Tools\Refactoring\PHP\Tools\Moves\TextKeyMover;
 use Tools\Refactoring\PHP\Tools\Names\DataKeyRenamer;
@@ -252,6 +253,7 @@ final class RefactorToolRegistry
         'text-keys' => TextKeyWriter::class,
         'frontend-texts' => FrontendTextWriter::class,
         'move-classes' => ClassMover::class,
+        'rename-extension' => RenameExtension::class,
         'replace-path' => ReplacePath::class,
         'move-text-keys' => TextKeyMover::class,
         'contract-types' => ContractTypeWriter::class,

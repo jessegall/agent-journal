@@ -12,6 +12,9 @@ import { AUTOMATIC, CAUSE_HEADER } from "@shared/automaticRequests";
 import { journalEcho } from "@shared/echo";
 import { signedInActorId } from "@shared/signedInActor";
 
+/** The broadcast of what a process did. A name of our own starts with a dot, or Echo listens for an event of Laravel. */
+const PROCESS_SHOWN = ".ProcessShown";
+
 /** How long the page waits for more places before it asks for their processes together. */
 export const TOGETHER_MILLISECONDS = 200;
 
@@ -150,7 +153,7 @@ function listen(): void {
 
     isListening = true;
 
-    journalEcho().private(`journal.user.${signedInActorId()}`).listen("ProcessShown", show);
+    journalEcho().private(`journal.user.${signedInActorId()}`).listen(PROCESS_SHOWN, show);
     document.addEventListener("visibilitychange", readWhenSeen);
 }
 

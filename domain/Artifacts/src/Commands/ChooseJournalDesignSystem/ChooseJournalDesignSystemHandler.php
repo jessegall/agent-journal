@@ -8,12 +8,12 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use Domain\Artifacts\Models\ArtifactSystemChoice;
-use Domain\Artifacts\Support\DesignSystemChoosing;
+use Domain\Artifacts\Support\DesignSystemService;
 
 #[Handles(ChooseJournalDesignSystemCommand::class)]
 final readonly class ChooseJournalDesignSystemHandler extends CommandHandler
 {
-    public function __construct(private DesignSystemChoosing $choosing) {}
+    public function __construct(private DesignSystemService $choosing) {}
 
     /**
      * Chooses it, or ends the choice.

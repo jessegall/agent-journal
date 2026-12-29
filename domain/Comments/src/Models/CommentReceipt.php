@@ -10,7 +10,9 @@ use App\Engine\Domains\ChildModel;
 use App\Engine\Options\ClearableOption;
 use Domain\Comments\Models\Concerns\Api\CommentReceiptRelationApi;
 use Domain\Comments\Resources\CommentReceiptResource;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Override;
@@ -30,6 +32,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorIds(list<string> $actorIds)
+ * @method static \App\Engine\Domains\ModelQuery<static> furthestOfEachComment()
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
@@ -119,5 +122,18 @@ final class CommentReceipt extends ChildModel
     public function asResource(): CommentReceiptResource
     {
         return CommentReceiptResource::from($this);
+    }
+
+    // ----------[ Scopes ]----------
+
+    /**
+     * Keeps one receipt of each comment: of the first agent told of it that read it, or else of the first told of it.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function furthestOfEachComment(Builder $query): void
+    {
+        $query->distinct('comment_id')->reorder('comment_id')->orderByRaw('first_read_at is null')->orderBy('id');
     }
 }

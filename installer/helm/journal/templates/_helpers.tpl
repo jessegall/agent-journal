@@ -149,6 +149,9 @@ priorityClassName: {{ . | quote }}
     - {name: installation-data, subPath: sockets/credentials, mountPath: /run/journal-credentials}
     - {name: journal-network, mountPath: /run/journal-network, readOnly: true}
     - {name: installation-data, mountPath: /app/storage/installation, readOnly: true}
+    {{- if eq .name "background" }}
+    - {name: installation-data, subPath: tunnel-switch, mountPath: /app/storage/installation/tunnel-switch}
+    {{- end }}
     {{- if eq .name "signal-listener" }}
     - {name: signals-key, mountPath: /run/journal-signals, readOnly: true}
     {{- end }}
@@ -196,7 +199,7 @@ priorityClassName: {{ . | quote }}
     - {name: installation-data, subPath: sockets/agent-docker, mountPath: /run/agent-docker}
     - {name: installation-data, subPath: sockets/credentials, mountPath: /run/journal-credentials}
     - {name: installation-data, mountPath: /app/storage/installation, readOnly: true}
-    {{- range $path := list "reset" "resources" "github-cli" "requests" "reports" }}
+    {{- range $path := list "reset" "resources" "github-cli" "requests" "reports" "tunnel-switch" }}
     - {name: installation-data, subPath: {{ $path }}, mountPath: /app/storage/installation/{{ $path }}}
     {{- end }}
     - {name: work-data, subPath: output, mountPath: /app/storage/app/process-output}

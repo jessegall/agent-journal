@@ -19,10 +19,6 @@ const reached = computed(() => props.progress.done + props.progress.testing);
 const donePercent = computed(() => percent(props.progress.done));
 const testingPercent = computed(() => percent(reached.value) - donePercent.value);
 
-const spoken = computed(() =>
-    props.progress.testing ? [props.progress.doneLine, props.progress.testingLine].join(", ") : props.progress.doneLine,
-);
-
 // ----------[ Methods ]----------
 
 function percent(count: number): number {
@@ -36,7 +32,7 @@ function percent(count: number): number {
         :role="progress.total ? 'meter' : undefined"
         :aria-label="progress.total ? label : undefined"
         :aria-valuenow="progress.total ? reached : undefined"
-        :aria-valuetext="progress.total ? spoken : undefined"
+        :aria-valuetext="progress.total ? progress.line : undefined"
         :aria-valuemin="progress.total ? 0 : undefined"
         :aria-valuemax="progress.total || undefined"
         data-plan-progress-bar

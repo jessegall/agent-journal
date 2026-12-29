@@ -5,9 +5,12 @@ declare(strict_types=1);
 namespace Tools\Refactoring\PHP\Tools\Moves;
 
 use App\Engine\Options\Option;
+use Generator;
+use Illuminate\Support\Str;
 use Override;
 use PhpParser\Node\Stmt\ClassLike;
 use ReflectionProperty;
+use Tests\Architecture\Engine\PackageFixtureRun;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
 use Tools\Refactoring\PHP\Steps\MoveClassesStep;
@@ -16,12 +19,14 @@ use Tools\Refactoring\PHP\Support\ArgumentReceiver;
 use Tools\Refactoring\PHP\Support\ClassNameText;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\Exceptions\ClassMoveRefused;
+use Tools\Refactoring\PHP\Support\PackageManifest;
 use Tools\Refactoring\PHP\Support\RefactorTool;
 
 /**
  * Moves or renames classes with every reference, their files and the comments and strings that name them: given as
  * `Old New` pairs, or lines `Old New # why` of a --list file. A new name without a namespace renames the class in its
- * own namespace, and a pair `Old\Space\* New\Space\*` moves every class declared under the old namespace.
+ * own namespace, and a pair `Old\Space\* New\Space\*` moves every class declared under the old namespace. In an extension
+ * a namespace it does not have yet takes its folder from --folder='Domain\New\=src/', which composer.json then declares.
  */
 final class ClassMover extends RefactorTool implements ArgumentReceiver
 {
@@ -30,13 +35,19 @@ final class ClassMover extends RefactorTool implements ArgumentReceiver
      */
     private const string EVERY_CLASS = '\\*';
 
+    /**
+     * The option that declares the folder of a new namespace of an extension.
+     */
+    private const string FOLDER_OPTION = '--folder=';
+
     // ----------[ Steps ]----------
 
     /**
      * @param  array<string, string>  $moves  old full class name to new full class name
      * @param  string  $root
+     * @param  array<string, string>  $folders  the folder of each new namespace of an extension, by its prefix
      */
-    public function __construct(private readonly array $moves, private readonly string $root) {}
+    public function __construct(private readonly array $moves, private readonly string $root, private readonly array $folders = []) {}
 
     /**
      * {@inheritDoc}
@@ -45,8 +56,15 @@ final class ClassMover extends RefactorTool implements ArgumentReceiver
     public static function fromArguments(array $arguments): static
     {
         $words = [];
+        $folders = [];
 
         foreach ($arguments as $argument) {
+            if (str_starts_with($argument, self::FOLDER_OPTION)) {
+                $folders = [...$folders, ...self::folderOf($argument)];
+
+                continue;
+            }
+
             $line = trim(explode('#', $argument, 2)[0]);
 
             array_push($words, ...array_values(array_filter(explode(' ', $line))));
@@ -65,7 +83,26 @@ final class ClassMover extends RefactorTool implements ArgumentReceiver
             $moves[$old] = str_contains($new, '\\') ? $new : ClassNameText::namespaceOf($old).'\\'.$new;
         }
 
-        return new self($moves, dirname(__DIR__, 5));
+        return new self($moves, dirname(__DIR__, 5), $folders);
+    }
+
+    /**
+     * The namespace prefix and the folder of one --folder option.
+     *
+     * @param  string  $option
+     * @return array<string, string>
+     */
+    private static function folderOf(string $option): array
+    {
+        $written = substr($option, strlen(self::FOLDER_OPTION));
+        $prefix = Str::before($written, '=');
+        $folder = Str::after($written, '=');
+
+        if (! str_contains($written, '=') || str_ends_with($written, '=') || ! str_ends_with($prefix, '\\')) {
+            throw ClassMoveRefused::folderUnreadable($option);
+        }
+
+        return [ltrim($prefix, '\\') => $folder];
     }
 
     /**
@@ -83,6 +120,8 @@ final class ClassMover extends RefactorTool implements ArgumentReceiver
      */
     private function moveClasses(CodebaseTree $tree): void
     {
+        $this->declareFolders($tree);
+
         $moves = [];
 
         foreach ($this->moves as $old => $new) {
@@ -90,6 +129,54 @@ final class ClassMover extends RefactorTool implements ArgumentReceiver
         }
 
         new MoveClassesStep($moves, $this->root)($tree);
+
+        $this->forgetEmptied($tree);
+    }
+
+    private function declareFolders(CodebaseTree $tree): void
+    {
+        if ($this->folders !== [] && ! $tree->isPackage()) {
+            throw ClassMoveRefused::folderOutsideExtension();
+        }
+
+        foreach ($this->folders as $prefix => $folder) {
+            PackageManifest::of($tree)->declare($prefix, $folder);
+        }
+
+        foreach ($this->wholeNamespaces($tree) as $from => $to) {
+            PackageManifest::of($tree)->declareTestsAsFor($from, $to);
+        }
+    }
+
+    /**
+     * Takes an extension's old namespace out of its composer.json once every class under it has moved to a declared one.
+     */
+    private function forgetEmptied(CodebaseTree $tree): void
+    {
+        foreach ($this->wholeNamespaces($tree) as $from => $to) {
+            PackageManifest::of($tree)->forgetNamespace($from);
+        }
+    }
+
+    /**
+     * Each namespace of an extension that moves whole to a declared one, by its old name.
+     *
+     * @param  CodebaseTree  $tree
+     * @return array<string, string>
+     */
+    private function wholeNamespaces(CodebaseTree $tree): array
+    {
+        $namespaces = [];
+
+        foreach ($tree->isPackage() ? $this->moves : [] as $old => $new) {
+            $to = substr($new, 0, -1);
+
+            if (str_ends_with($old, self::EVERY_CLASS) && PackageManifest::of($tree)->folderDeclaredFor($to)->isDefined()) {
+                $namespaces[substr($old, 0, -1)] = $to;
+            }
+        }
+
+        return $namespaces;
     }
 
     /**
@@ -111,7 +198,7 @@ final class ClassMover extends RefactorTool implements ArgumentReceiver
         $moves = [];
 
         // A file names its namespace without the trailing separator, so the files are found by the bare namespace.
-        foreach ($tree->nodesOf(ClassLike::class, rtrim($from, '\\')) as [, $class]) {
+        foreach (self::declaredUnder($tree, rtrim($from, '\\')) as $class) {
             $named = Option::fromValue($class->namespacedName?->toString());
 
             foreach ($named as $name) {
@@ -125,6 +212,24 @@ final class ClassMover extends RefactorTool implements ArgumentReceiver
         }
 
         return $moves;
+    }
+
+    /**
+     * Every class of the files that name the namespace, the generated ones of an extension included.
+     *
+     * @param  CodebaseTree  $tree
+     * @param  string  $namespace
+     * @return Generator<int, ClassLike>
+     */
+    public static function declaredUnder(CodebaseTree $tree, string $namespace): Generator
+    {
+        foreach ($tree->nodesOf(ClassLike::class, $namespace) as [, $class]) {
+            yield $class;
+        }
+
+        foreach ($tree->isPackage() ? $tree->generatedFiles() : [] as $file) {
+            yield from $file->nodesOf(ClassLike::class);
+        }
     }
 
     // ----------[ Tests ]----------
@@ -148,6 +253,22 @@ final class ClassMover extends RefactorTool implements ArgumentReceiver
             public function fixtures(): array
             {
                 return [
+                    ToolFixtureCase::onPackage(
+                        'an extension moves to a new namespace in a new folder, its composer.json, tests and texts with it',
+                        ClassMover::fromArguments([
+                            'Domain\\Shelves\\* Domain\\Library\\*',
+                            '--folder=Domain\\Library\\=library/',
+                        ]),
+                        'tests/Fixtures/RefactorTools/PackageClasses',
+                    ),
+                    ToolFixtureCase::onPackage(
+                        'a class and its test move from one domain of an extension of several into another',
+                        ClassMover::fromArguments([
+                            'Extension\\Library\\Shelves\\Books\\Book Extension\\Library\\Loans\\Books\\Book',
+                            'Extension\\Library\\Shelves\\Tests\\BookTest Extension\\Library\\Loans\\Tests\\BookTest',
+                        ]),
+                        'tests/Fixtures/RefactorTools/BundleClasses',
+                    ),
                     new ToolFixtureCase(
                         'a rename in the same namespace changes the declaration, its file and every reference',
                         new ClassMover([self::SPACE.'\Ledger' => self::SPACE.'\Account'], base_path()),
@@ -227,6 +348,23 @@ final class ClassMover extends RefactorTool implements ArgumentReceiver
                         ],
                     ),
                 ];
+            }
+
+            public function test_a_namespace_the_extension_lacks_is_refused_with_the_folder_to_give(): void
+            {
+                $refusals = [];
+
+                try {
+                    PackageFixtureRun::of(
+                        ClassMover::fromArguments(['Domain\Shelves\* Domain\Library\*']),
+                        base_path('tests/Fixtures/RefactorTools/PackageClasses/before'),
+                        app(),
+                    );
+                } catch (ClassMoveRefused $refused) {
+                    $refusals[] = $refused->getMessage();
+                }
+
+                $this->assertStringContainsString("--folder='Domain\\Library\\=src/'", implode($refusals));
             }
 
             public function test_a_new_name_without_a_namespace_stays_in_the_old_namespace(): void

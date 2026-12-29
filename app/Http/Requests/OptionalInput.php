@@ -13,7 +13,7 @@ use Illuminate\Http\Request;
 final readonly class OptionalInput
 {
     /**
-     * The text the request sends under the key; none when it is missing or empty.
+     * The text the request sends under the key; none when it is missing or empty, or when a list stands there.
      *
      * @param  Request  $request
      * @param  string  $key
@@ -21,8 +21,17 @@ final readonly class OptionalInput
      */
     public static function stringOf(Request $request, string $key): Option
     {
-        $text = $request->string($key)->toString();
+        return Option::fromValue($request->input($key))->filter(is_scalar(...))->flatMap(self::textOf(...));
+    }
 
-        return Option::fromValue($text);
+    /**
+     * The value as text; none for an empty one.
+     *
+     * @param  string|int|float|bool  $value
+     * @return Option<string>
+     */
+    private static function textOf(string|int|float|bool $value): Option
+    {
+        return Option::fromValue((string) $value);
     }
 }

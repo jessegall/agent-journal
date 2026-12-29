@@ -61,7 +61,7 @@ final class ExtensionFilesPrinter extends Command
         $names = [
             'package' => $handed->package,
             'key' => $handed->key,
-            'domain' => $handed->domain,
+            'domains' => implode(' ', $handed->domains),
             'commit' => $handed->commit,
             'digest' => $handed->digest,
         ];

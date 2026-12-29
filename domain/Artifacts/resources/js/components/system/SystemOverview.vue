@@ -28,7 +28,8 @@ const pending = ref(false);
 // ----------[ Computed ]----------
 
 const isCut = computed(() => props.system.rules.length > RULES_SHOWN);
-const hasChanges = computed(() => props.system.rules.some((line) => line.change !== ""));
+const hasChanges = computed(() => props.system.rules.some((line) => line.change !== null));
+
 const rules = computed(() =>
     isWhole.value || hasChanges.value ? props.system.rules : props.system.rules.slice(0, RULES_SHOWN),
 );

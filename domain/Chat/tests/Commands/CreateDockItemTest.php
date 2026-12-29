@@ -105,6 +105,14 @@ final class CreateDockItemTest extends EngineTestCase
         $this->assertTrue($this->storedDockItem($docked->id)->is_waiting);
     }
 
+    public function test_a_list_where_the_record_belongs_is_refused_in_words(): void
+    {
+        $this->assertThrows(
+            static fn () => CreateDockItemData::validateAndCreate(['record' => ['task:1']]),
+            ValidationException::class,
+        );
+    }
+
     public function test_a_record_that_is_gone_is_refused(): void
     {
         $inboxId = $this->dockChat();

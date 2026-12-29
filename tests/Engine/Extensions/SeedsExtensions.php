@@ -59,7 +59,8 @@ trait SeedsExtensions
      *
      * @param  array<string, ExtensionVersionResource>  $installed  by the key
      * @param  list<string>  $leftOut  the keys the build passed over
-     * @param  array<string, class-string>  $domains  the class of a key's domain, where the test needs one that is here
+     * @param  array<string, class-string|list<class-string>>  $domains  the classes of a key's domains, where the test
+     *                                                              needs ones that are here
      */
     private function installsList(array $installed, array $leftOut = [], array $domains = []): void
     {
@@ -68,7 +69,7 @@ trait SeedsExtensions
         foreach ($installed as $key => $version) {
             $entries[] = [
                 'package' => "acme/{$key}",
-                'domain' => $domains[$key] ?? 'Domain\\'.Str::studly($key).'\\'.Str::studly($key).'Domain',
+                'domains' => (array) ($domains[$key] ?? 'Domain\\'.Str::studly($key).'\\'.Str::studly($key).'Domain'),
                 'version' => $version->id,
                 'commit' => $version->commit,
                 'leftOut' => in_array($key, $leftOut, true) ? 'Needs a newer journal' : '',

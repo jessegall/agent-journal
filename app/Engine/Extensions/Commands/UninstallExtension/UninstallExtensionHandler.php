@@ -28,14 +28,12 @@ final readonly class UninstallExtensionHandler extends CommandHandler
      */
     public function handle(UninstallExtensionCommand $command, Actor $actor, Extension $extension): Generator
     {
-        $this->check->assertMayUninstall($extension);
-
         $removal = ExtensionRemovalData::from([
             'deletesData' => $command->deletesData,
             'backsUp' => $command->backsUp,
         ]);
 
-        $extension->approveRemoval($actor, $removal);
+        $extension->approveUninstall($actor, $removal, $this->check);
 
         yield new RequestExtensionRemoval($extension->id, $command->deletesData);
 

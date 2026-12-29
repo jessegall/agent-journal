@@ -46,10 +46,6 @@ const lookedUp = ref("");
 // ----------[ Composables ]----------
 
 const place = usePanelListPlace();
-useAskOnceListening(
-    () => props.picker?.isPending === true,
-    () => read(lookedUp.value),
-);
 
 // ----------[ Computed ]----------
 
@@ -62,20 +58,23 @@ const groups = computed(() =>
 );
 
 const isWaiting = computed(() => props.picker === undefined || props.picker.isPending);
-
 const isEmpty = computed(() => !isWaiting.value && !isLooking.value && groups.value.length === 0);
 
 // ----------[ Watchers ]----------
 
-// A read that ended brings the whole list back, so a pasted address is asked about again.
 watch(
     () => props.picker,
     (picker) => {
-        if (picker && !isLooking.value && picker.address !== lookedUp.value) read(lookedUp.value);
+        if (picker && !isLooking.value && picker.address !== (lookedUp.value || null)) read(lookedUp.value);
     },
 );
 
 // ----------[ Lifecycle ]----------
+
+useAskOnceListening(
+    () => props.picker?.isPending === true,
+    () => read(lookedUp.value),
+);
 
 onMounted(() => read(""));
 
@@ -164,8 +163,8 @@ function flip(group: RepositoryGroupData, option: RepositoryOptionData): void {
         </header>
         <div class="flex flex-1 flex-col gap-4 px-4 py-3">
             <template v-for="group in groups" :key="group.key">
-                <section :aria-label="group.name" :data-repository-group="group.key">
-                    <template v-if="group.name !== ''">
+                <section :aria-label="group.name ?? undefined" :data-repository-group="group.key">
+                    <template v-if="group.name">
                         <h4 class="m-0 flex min-h-7 items-center text-small font-normal text-text-3">
                             {{ group.name }}
                         </h4>

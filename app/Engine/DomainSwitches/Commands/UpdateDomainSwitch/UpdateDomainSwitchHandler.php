@@ -37,6 +37,10 @@ final readonly class UpdateDomainSwitchHandler extends CommandHandler
     {
         $unknown = DomainSwitchRefused::unknown($command->domain);
         $domain = $this->domains->listedOf($command->domain)->getOrThrow($unknown);
+
+        $isPart = DomainFolder::isOfExtension($domain::class);
+        throw_if($isPart, DomainSwitchRefused::partOfExtension($domain->title()));
+
         $switched = $this->switchedDomainOf($domain);
         $created = new CreateDomainSwitchData($domain::class);
         $existing = DomainSwitch::query()->forDomain($domain::class)->option();

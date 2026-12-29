@@ -114,6 +114,22 @@ final class ArtifactRefused extends DomainRefusal
     }
 
     /**
+     * The refusal for a choice by an actor who may not choose there.
+     */
+    public static function mayNotChoose(): self
+    {
+        return new self('artifact.may_not_choose', __('artifacts.refused.may_not_choose'));
+    }
+
+    /**
+     * The refusal to use a version of a design system that is no longer its newest.
+     */
+    public static function newerVersion(int $version): self
+    {
+        return new self('artifact.newer_version', __('artifacts.refused.newer_version', ['version' => $version]));
+    }
+
+    /**
      * The refusal for a yes on a design system the person chose nowhere, or for another version.
      */
     public static function notYourSystem(): self

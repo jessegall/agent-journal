@@ -88,8 +88,10 @@ final readonly class AccountChatsResolver implements PageResolver, PlacedResolve
             ->chosenByUser()
             ->turnedOn()
             ->latest('updated_at')
+            ->latest('id')
             ->with('account')
-            ->get();
+            ->inParts()
+            ->collect();
 
         $on = $this->chatAccounts->countingAmong($sets, $account->owner_actor_id);
         $older = $this->chatAccounts->olderAccesses($account->id);
@@ -127,12 +129,15 @@ final readonly class AccountChatsResolver implements PageResolver, PlacedResolve
      */
     private function linesOf(Collection $sets): array
     {
-        $chats = $this->inboxes->findManyById($sets->pluck('inbox_id')->map(strval(...))->values()->all());
+        $inboxIds = $sets->pluck('inbox_id')->map(strval(...))->values()->all();
+        $chats = $this->inboxes->findManyById($inboxIds);
+        $chosen = $sets->filter(static fn (ChatAccount $set): bool => $set->access->is(ChatAccountAccess::Chosen));
+        $names = self::repositoryNamesIn($chosen);
         $lines = [];
 
         foreach ($sets as $set) {
             foreach (Option::fromValue($chats->firstWhere('id', $set->inbox_id)) as $chat) {
-                $lines[] = $this->lineOf($set, $chat);
+                $lines[] = $this->lineOf($set, $chat, $names[$chat->id] ?? []);
             }
         }
 
@@ -140,29 +145,46 @@ final readonly class AccountChatsResolver implements PageResolver, PlacedResolve
     }
 
     /**
-     * One chat with the repositories it reaches.
+     * The names of the repositories on the list of each chat, by the id of the chat, read for all chats together.
+     *
+     * @param  Collection<int, ChatAccount>  $sets  those of the account that open the list of their chat
+     * @return array<string, list<string>>
      */
-    private function lineOf(ChatAccount $set, InboxContract $chat): AccountChatLineData
+    private static function repositoryNamesIn(Collection $sets): array
     {
-        $names = new Collection();
+        $names = [];
+        $inboxIds = $sets->pluck('inbox_id')->map(strval(...))->values()->all();
 
-        if ($set->access->is(ChatAccountAccess::Chosen)) {
-            $names = ChatRepository::query()
-                ->listedIn($chat->id)
+        foreach ($sets->take(1) as $set) {
+            $listed = ChatRepository::query()
+                ->listedInAny($inboxIds)
                 ->onServer($set->account->repositoryHost())
-                ->oldest('id')
-                ->get()
-                ->map(
-                    static fn (ChatRepository $line): string => $line->name->getOrElse(
-                        __('integrations.chat_panel.of_owner', ['owner' => $line->owner]),
-                    ),
-                );
+                ->inPartsById();
+
+            foreach ($listed as $line) {
+                $ofOwner = __('integrations.chat_panel.of_owner', ['owner' => $line->owner]);
+
+                $names[$line->inbox_id][] = $line->name->getOrElse($ofOwner);
+            }
         }
 
+        return $names;
+    }
+
+    /**
+     * One chat with the repositories it reaches.
+     *
+     * @param  ChatAccount  $set
+     * @param  InboxContract  $chat
+     * @param  list<string>  $names  the repositories the account reaches there; none when it reaches no list
+     * @return AccountChatLineData
+     */
+    private function lineOf(ChatAccount $set, InboxContract $chat, array $names): AccountChatLineData
+    {
         return new AccountChatLineData(
             key: $chat->id,
             name: $chat->label,
-            line: $names->join(', '),
+            line: implode(', ', $names),
             access: $set->access->label(),
             href: $this->hrefOf($chat->id),
         );

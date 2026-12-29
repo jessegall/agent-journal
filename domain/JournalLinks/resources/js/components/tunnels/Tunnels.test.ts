@@ -47,7 +47,7 @@ const accountForm = {
 };
 
 function service(key: string, changes: Partial<TunnelServiceData>): TunnelServiceData {
-    const states = { isUsed: false, isOpen: false, canSignIn: false, use: null, form };
+    const states = { isUsed: false, isOpen: false, canSignIn: false, state: null, use: null, useQuestion: null, opens: null, caution: null, form };
 
     return {
         key,
@@ -80,6 +80,7 @@ function show(services: TunnelServiceData[], needsSignIn = false) {
         services,
         uses: [],
         offers: [],
+        disabled: [],
     };
 
     return mount(defineComponent({ render: () => h(Tunnels, { tunnels }) }));
@@ -118,6 +119,17 @@ describe("the page Tunnels", () => {
         expect(chosen).toHaveBeenCalledWith(use);
     });
 
+    it("says a signed-in service is not in use and turns a turned-off one on with its button", async () => {
+        const state = "Signed in, not in use";
+        const view = show([service("first", { use, state }), service("second", { isUsed: true, use, state })]);
+
+        expect(view.get('[data-tunnel-service="first"] [data-tunnel-state]').text()).toBe(state);
+
+        await view.get('[data-tunnel-service="second"] [data-tunnel-use]').trigger("click");
+
+        expect(chosen).toHaveBeenCalledWith(use);
+    });
+
     it("signs in again to the service in use from beside the address", async () => {
         const view = show([service("first", {}), service("second", { isUsed: true, canSignIn: true })], true);
 
@@ -127,7 +139,7 @@ describe("the page Tunnels", () => {
     });
 
     it("names the chats a switch ends before it does it, and leaves them when it is cancelled", async () => {
-        const view = show([service("first", { isUsed: true }), service("second", { use, question })]);
+        const view = show([service("first", { isUsed: true }), service("second", { use, useQuestion: question })]);
 
         await view.get("[data-tunnel-use]").trigger("click");
 

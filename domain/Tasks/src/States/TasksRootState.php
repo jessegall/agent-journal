@@ -128,7 +128,8 @@ final class TasksRootState extends ActorState
             yield new NoteTaskWakeCommand($this->actorId);
         }
 
-        $left = Task::query()->heldBy($this->actorId)->withStatuses(TaskStatus::Started, TaskStatus::Open);
+        $left = Task::query()->heldBy($this->actorId)
+            ->withStatuses(TaskStatus::Started, TaskStatus::Open, TaskStatus::Testing);
 
         if ($left->exists()) {
             yield from $this->startUnlessFollowed(NextTaskState::class);

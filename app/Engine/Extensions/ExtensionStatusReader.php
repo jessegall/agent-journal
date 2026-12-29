@@ -77,7 +77,7 @@ final readonly class ExtensionStatusReader
         return match (true) {
             $installed->leftOut->isDefined() => ExtensionStatus::LeftOut,
             $this->list->isSwitchedOff($installed->package) => ExtensionStatus::SwitchedOffFromOutside,
-            in_array($installed->domain, $switchedOff, true) => ExtensionStatus::Off,
+            array_any($switchedOff, $installed->holds(...)) => ExtensionStatus::Off,
             default => ExtensionStatus::On,
         };
     }

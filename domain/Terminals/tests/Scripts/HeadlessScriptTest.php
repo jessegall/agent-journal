@@ -178,6 +178,14 @@ final class HeadlessScriptTest extends EngineTestCase
         ));
     }
 
+    public function test_a_child_in_a_turn_starts_no_program_and_stops_at_once_when_it_is_interrupted(): void
+    {
+        $this->assertSame(['started:', 'stopped', 'ended'], $this->restingChild(
+            sys_get_temp_dir().'/working-'.Str::random(8),
+            'works',
+        ));
+    }
+
     #[TimeLimit(30, 'the waiter beside the child asks the journal once a second here, as it does for real')]
     public function test_a_resting_child_takes_a_message_and_ends_with_its_parent(): void
     {
@@ -383,9 +391,16 @@ final class HeadlessScriptTest extends EngineTestCase
             sh -c 'sleep 60 & echo "$!" > "$1/child"; wait' - "$1" > /dev/null 2>&1 &
             HEADLESS_TURN=$!
             turn=$!
+            mkfifo "$1/wake"
+            exec 7<> "$1/wake"
+            JOURNAL_DISPLAY_FOLDER="$1"
+            watch_headless_turn "$1" "$turn" "$$" > /dev/null 2>&1 &
+            HEADLESS_WATCH=$!
+            watch=$!
             until [ -s "$1/child" ]; do :; done
             end_headless_turn
-            wait "$turn" 2> /dev/null
+            wait "$turn" "$watch" 2> /dev/null
+            kill -0 "$watch" 2> /dev/null || echo 'its watch ended'
             kill -0 "$turn" 2> /dev/null || echo 'the turn ended'
             kill -0 "$(cat "$1/child")" 2> /dev/null || echo 'what it started ended'
             end_headless_turn && echo 'nothing left'
@@ -394,7 +409,7 @@ final class HeadlessScriptTest extends EngineTestCase
         $result = Process::timeout(20)->run(['sh', '-c', $script, 'sh', $folder, base_path()]);
 
         $this->assertSame(
-            "the turn ended\nwhat it started ended\nnothing left\n",
+            "its watch ended\nthe turn ended\nwhat it started ended\nnothing left\n",
             $result->output(),
             $result->errorOutput(),
         );

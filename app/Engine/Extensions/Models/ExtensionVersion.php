@@ -55,6 +55,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> expiredLooks()
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newestOrAmong(list<string> $extensionIds, list<string> $versionIds)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  *
  * @mixin \Eloquent
@@ -146,10 +147,13 @@ final class ExtensionVersion extends RootModel implements Prunable
 
         $this->save();
 
+        // A version looked at before facts named its domains has the one that follows from its package.
+        $domains = $this->facts->domains === [] ? [$name->domainClass()] : $this->facts->domains;
+
         return new HandedOverExtension(
             $package,
             $this->extension->key,
-            $name->domainClass(),
+            $domains,
             $this->commit,
             $this->digest,
             ExtensionFiles::unpack($this->files),
@@ -323,5 +327,23 @@ final class ExtensionVersion extends RootModel implements Prunable
                 ->select('id')
                 ->fromSub($older, 'used')
                 ->where('place', '>', self::USED_KEPT)));
+    }
+
+    /**
+     * Keeps the newest version of each of the extensions, and those of their versions with one of the ids.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $extensionIds
+     * @param  list<string>  $versionIds
+     */
+    #[Scope]
+    protected function newestOrAmong(Builder $query, array $extensionIds, array $versionIds): void
+    {
+        $newest = self::query()->selectRaw('max(id)')->whereIn('extension_id', $extensionIds)->groupBy('extension_id');
+
+        $query->whereIn('extension_id', $extensionIds)
+            ->where(static fn (Builder $kept): Builder => $kept
+                ->whereIn('id', $newest)
+                ->orWhereIn('id', $versionIds));
     }
 }

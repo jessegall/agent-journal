@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace Domain\Plans\Http;
 
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\Attributes\ForRecord;
 use App\Http\Data\ReaderStateData;
 use App\Http\Support\PanelListEntry;
 use Domain\Chat\ChatDomain;
+use Domain\Chat\Contracts\ChatAwareItemSource;
 use Domain\Chat\Contracts\PanelItemSource;
 use Domain\Plans\Data\PlanPanelItemData;
 use Domain\Plans\Models\Plan;
@@ -22,9 +24,37 @@ use Override;
  */
 #[ForRecord(Plan::class)]
 #[RequiresOptionalDomain(ChatDomain::class)]
-final readonly class PlanPanelItemSource implements PanelItemSource
+final readonly class PlanPanelItemSource implements ChatAwareItemSource
 {
-    public function __construct(private PlanProgressReader $progress) {}
+    /**
+     * The chat for this list, when opened in a chat.
+     *
+     * @var Option<string>
+     */
+    private Option $inboxId;
+
+    public function __construct(private PlanProgressReader $progress, private ChatPlanSource $plans)
+    {
+        $this->inboxId = new None();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function inChat(string $inboxId): PanelItemSource
+    {
+        return clone ($this, ['inboxId' => new Some($inboxId)]);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function changeEventsIn(string $inboxId): array
+    {
+        return [];
+    }
 
     /**
      * {@inheritDoc}
@@ -32,7 +62,7 @@ final readonly class PlanPanelItemSource implements PanelItemSource
     #[Override]
     public function entriesOf(array $recordIds): array
     {
-        $plans = Plan::query()->forPanelList()->findMany($recordIds)->values()->all();
+        $plans = $this->plansOf($recordIds);
 
         $this->progress->count($plans);
 
@@ -45,11 +75,26 @@ final readonly class PlanPanelItemSource implements PanelItemSource
     #[Override]
     public function itemsOf(array $recordIds): array
     {
-        $plans = Plan::query()->latest('updated_at')->findMany($recordIds)->values()->all();
+        $plans = $this->plansOf($recordIds);
 
         $this->progress->count($plans);
 
         return array_values(PlanPanelItemData::collect($plans));
+    }
+
+    /**
+     * The plans for these rows, in the order the plans stand in the list.
+     *
+     * @param  list<string>  $recordIds
+     * @return list<Plan>
+     */
+    private function plansOf(array $recordIds): array
+    {
+        foreach ($this->inboxId as $inboxId) {
+            return $this->plans->plansIn($inboxId)->only($recordIds)->values()->all();
+        }
+
+        return Plan::query()->forPanelList()->findMany($recordIds)->values()->all();
     }
 
     /**

@@ -836,6 +836,14 @@ final class Task extends RootModel implements
     }
 
     /**
+     * Whether the actor gave the task to who has or had it.
+     */
+    public function isGivenBy(Actor $actor): bool
+    {
+        return $this->giver_actor_id->select($actor->actorId())->isDefined();
+    }
+
+    /**
      * Whether the actor wrote the brief as it stands: who changed it last, or else who made the task.
      */
     public function isBriefedBy(string $actorId): bool

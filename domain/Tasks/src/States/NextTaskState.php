@@ -109,8 +109,7 @@ final class NextTaskState extends ActorState
     }
 
     /**
-     * Refuses the stop while the agent has a task started or one it can start, unless it was refused for the same just
-     * before. An agent that takes no new tasks is left alone.
+     * Reminds the agent once about testing it can finish, started work, or a task it can take.
      *
      * @param  HookCall  $call
      * @return Generator<mixed, StateResponse|OnDelivery>
@@ -118,6 +117,17 @@ final class NextTaskState extends ActorState
     #[Hook(HookType::StopRequested)]
     public function onStopRequested(HookCall $call): Generator
     {
+        $testing = Task::query()->heldBy($this->actorId)->withStatuses(TaskStatus::Testing)
+            ->whereDoesntHave('waits')
+            ->nextFirst()
+            ->option();
+
+        foreach ($testing as $task) {
+            yield from $this->refuseStopOnce('tasks.prompts.still_testing', [self::asNext($task)]);
+
+            return;
+        }
+
         if (! $this->tasks->isTakingNewTasks($this->actorId)) {
             return;
         }
@@ -242,7 +252,12 @@ final class NextTaskState extends ActorState
             return;
         }
 
-        $refusedFor = implode(',', array_map(static fn (NextTask $next): string => $next->task->id, $tasks));
+        $ids = array_map(static fn (NextTask $next): string => $next->task->id, $tasks);
+        $refusedFor = implode(',', $ids);
+
+        if ($prompt === 'tasks.prompts.still_testing') {
+            $refusedFor = 'testing:'.$refusedFor;
+        }
 
         // Only this state's own refusal for the same tasks lets the next stop pass; a refusal of another state, such as
         // a memory request, does not.

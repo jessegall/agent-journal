@@ -14,13 +14,13 @@ use Override;
 class PasswordConfirmationRequest extends SettingRequest
 {
     /**
-     * The password must be the user's own.
+     * The password must be the user's own; only a text is compared with it.
      *
      * @return array<string, mixed>
      */
     public function rules(): array
     {
-        return ['password' => ['required', 'string', 'current_password:web']];
+        return ['password' => ['bail', 'required', 'string', 'current_password:web']];
     }
 
     /**

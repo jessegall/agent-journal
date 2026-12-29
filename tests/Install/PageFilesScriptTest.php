@@ -65,6 +65,7 @@ final class PageFilesScriptTest extends EngineTestCase
         $this->write('.gitignore', "vendor\npublic/build\n");
         $this->write('vendor/laravel/framework/src/Illuminate/Pagination/resources/views/list.blade.php', 'pages');
         $this->write('vendor/acme/colours/resources/css/journal.css', 'colours');
+        $this->write('vendor/acme/library/domain/Loans/resources/js/pages/Loans.vue', 'loans');
 
         File::ensureDirectoryExists("{$this->folder}/bin");
         File::put("{$this->folder}/bin/npm", self::NPM);
@@ -95,6 +96,9 @@ final class PageFilesScriptTest extends EngineTestCase
         $this->assertFileExists("{$this->checkout}/public/build/assets/app-two.js");
         $this->assertFileDoesNotExist("{$this->checkout}/public/build/manifest.json");
         $this->assertFileExists("{$this->folder}/page-files/source/vendor/acme/colours/resources/css/journal.css");
+        $this->assertFileExists(
+            "{$this->folder}/page-files/source/vendor/acme/library/domain/Loans/resources/js/pages/Loans.vue",
+        );
 
         $this->runScript('serve')->throw();
 

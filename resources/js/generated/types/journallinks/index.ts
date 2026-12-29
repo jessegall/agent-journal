@@ -32,6 +32,11 @@ readonly invites: AddressedChatData[],
 readonly joined: AddressedChatData[],
 readonly hostedCount: number,
 readonly endsAt: string | null,
+readonly inviteCount: number,
+readonly machines: AddressedChatData | null,
+readonly mark: string,
+readonly isOwnAddress: boolean,
+readonly links: AddressedChatData | null,
 };
 export type AddressUseData = {
 readonly name: string,
@@ -209,6 +214,8 @@ readonly isServiceOn: boolean,
 readonly origin: SignInOrigin,
 readonly codeExpiresAt: string,
 readonly machineNumber: number,
+readonly printedAddress: string | null,
+readonly seenAt: string | null,
 };
 export type LinkChangeResource = {
 readonly id: string,
@@ -385,6 +392,7 @@ readonly state: TunnelStatus,
 readonly address: string | null,
 readonly isAddressKept: boolean,
 readonly fault: TunnelFault | null,
+readonly isRemembered: boolean,
 };
 export type TunnelRequest = {
 readonly name: string,
@@ -399,7 +407,11 @@ readonly line: string,
 readonly isUsed: boolean,
 readonly isOpen: boolean,
 readonly canSignIn: boolean,
+readonly state: string | null,
 readonly use: PageActionData | null,
+readonly useQuestion: AddressQuestionData | null,
+readonly opens: string | null,
+readonly caution: string | null,
 readonly form: SignInFormData,
 readonly signedInAs: Record<string, string>,
 readonly found: FoundSignInData[],
@@ -408,13 +420,14 @@ readonly signedInAt: string | null,
 readonly question: AddressQuestionData | null,
 readonly warning: string | null,
 };
-export type TunnelServiceStatus = 'off' | 'signed-out' | 'signed-in' | 'needs-user' | 'starting' | 'in-use' | 'failed';
+export type TunnelServiceStatus = 'off' | 'signed-out' | 'signed-in' | 'turned-off' | 'needs-user' | 'starting' | 'in-use' | 'failed';
 export type TunnelStatus = 'starting' | 'open' | 'refused' | 'stopped';
 export type TunnelsData = {
 readonly address: PublicAddressData,
 readonly services: TunnelServiceData[],
 readonly uses: AddressUseData[],
 readonly offers: PageActionData[],
+readonly disabled: PageActionData[],
 };
 export type TunnelsPage = {
 tunnels: TunnelsData,

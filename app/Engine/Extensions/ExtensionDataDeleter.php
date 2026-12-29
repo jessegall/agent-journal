@@ -34,16 +34,20 @@ final readonly class ExtensionDataDeleter
         private ExtensionDataReader $data,
         private SettingDeclarationRegistry $settings,
         private StateTypeRegistry $states,
+        private ExtensionRemovalCheck $check,
     ) {}
 
     /**
-     * Deletes it and gives the types of the records that are gone with it; refused without a yes to deleting it.
+     * Deletes it and gives the types of the records that are gone with it; refused while it is installed, and
+     * without a yes to deleting it.
      *
      * @param  Extension  $extension
      * @return list<string>
      */
     public function delete(Extension $extension): array
     {
+        $this->check->assertNotInstalled($extension);
+
         if (! $extension->mayBeDeleted()) {
             throw ExtensionYesRefused::noOpenYes();
         }
@@ -55,7 +59,7 @@ final readonly class ExtensionDataDeleter
 
         $this->forgetMigrations($facts);
         $this->forgetSettings($facts);
-        $this->forgetSwitch($extension);
+        $this->forgetSwitches($extension, $facts);
         $this->forgetSetup($extension);
         $this->forgetStates($facts);
         $this->forgetRecordRows($types);
@@ -120,13 +124,14 @@ final readonly class ExtensionDataDeleter
     }
 
     /**
-     * @param  Extension  $extension
-     * @return void
+     * Forgets the switch of each domain it declared, and of the one it had before it was split.
      */
-    private function forgetSwitch(Extension $extension): void
+    private function forgetSwitches(Extension $extension, ExtensionFacts $facts): void
     {
         foreach (ExtensionName::of($extension->package) as $name) {
-            DomainSwitch::query()->where('domain', $name->domainClass())->delete();
+            $domains = [...$facts->domains, $name->domainClass()];
+
+            DomainSwitch::query()->forDomains($domains)->delete();
         }
     }
 
@@ -177,12 +182,14 @@ final readonly class ExtensionDataDeleter
     private function forgetFailedJobs(Extension $extension): void
     {
         foreach (ExtensionName::of($extension->package) as $name) {
-            // The payload is JSON, so each backslash of the namespace stands there twice.
-            $namespace = trim((string) json_encode($name->namespace()), '"');
+            foreach ($name->namespaces() as $each) {
+                // The payload is JSON, so each backslash of the namespace stands there twice.
+                $namespace = trim((string) json_encode($each), '"');
 
-            $this->database->connection()->table('failed_jobs')
-                ->whereRaw('strpos(payload, ?) > 0', ["\"displayName\":\"{$namespace}"])
-                ->delete();
+                $this->database->connection()->table('failed_jobs')
+                    ->whereRaw('strpos(payload, ?) > 0', ["\"displayName\":\"{$namespace}"])
+                    ->delete();
+            }
         }
     }
 

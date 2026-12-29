@@ -22,6 +22,8 @@ use Tools\Refactoring\PHP\Support\TreeFile;
  * start of a key, and the start itself where the code names it:
  *
  *   php tools/refactor move-text-keys toolkits.image.save:profiles.image.save [--list=<file>] [--apply]
+ *
+ * In an extension the texts of a new owner get a language file of their own, in every locale that has the text.
  */
 final class TextKeyMover extends RefactorTool implements ArgumentReceiver
 {
@@ -34,6 +36,11 @@ final class TextKeyMover extends RefactorTool implements ArgumentReceiver
      * The end of a move that takes every text under the start of a key.
      */
     private const string EVERY_KEY = '.*';
+
+    /**
+     * The locale every text is written in.
+     */
+    private const string FIRST_LOCALE = 'en';
 
     /**
      * Each new start of a key by the old one, for code that names the start alone.
@@ -80,7 +87,7 @@ final class TextKeyMover extends RefactorTool implements ArgumentReceiver
      */
     private function findKeys(CodebaseTree $tree): void
     {
-        $languages = self::languageFilesOf($tree);
+        $languages = array_merge(...array_values(self::languagesByLocale($tree)));
 
         foreach ($this->moves as $old => $new) {
             if (! str_ends_with($old, self::EVERY_KEY)) {
@@ -131,22 +138,46 @@ final class TextKeyMover extends RefactorTool implements ArgumentReceiver
      */
     private function moveTexts(CodebaseTree $tree): void
     {
-        $languages = self::languageFilesOf($tree);
+        foreach (self::languagesByLocale($tree) as $locale => $languages) {
+            $this->moveTextsOf($tree, $locale, $languages);
+        }
+    }
+
+    /**
+     * Moves the texts of one locale; the project has one, and each locale of an extension may lack some texts.
+     *
+     * @param  array<string, TreeFile>  $languages
+     */
+    private function moveTextsOf(CodebaseTree $tree, string $locale, array $languages): void
+    {
         $taken = [];
         $added = [];
 
         foreach ($this->moves as $old => $new) {
-            [$oldOwner, $oldKey] = LanguageFile::splitKey($old);
-            [$newOwner, $newKey] = LanguageFile::splitKey($new);
+            [$oldOwner, $oldKey] = self::splitKey($tree, $old);
+            [$newOwner, $newKey] = self::splitKey($tree, $new);
+            $isOptional = $tree->isPackage() && $locale !== self::FIRST_LOCALE;
 
-            if (LanguageFile::isPrompt($new)) {
-                $languages[$newOwner] ??= self::promptsFileOf($tree, $languages, $newOwner);
+            if ($isOptional && ! isset($languages[$oldOwner])) {
+                continue;
             }
 
             $texts = self::textsOf($languages, $oldOwner);
 
             if (! array_key_exists($oldKey, $texts)) {
+                if ($isOptional) {
+                    continue;
+                }
+
                 throw new InvalidArgumentException("No text has the key {$old}.");
+            }
+
+            if (! $tree->isPackage() && LanguageFile::isPrompt($new)) {
+                $languages[$newOwner] ??= self::promptsFileOf($tree, $languages, $newOwner);
+            }
+
+            if ($tree->isPackage()) {
+                $languages[$newOwner] ??= $tree->textFile("{$tree->root()}/lang/{$locale}/{$newOwner}.php");
             }
 
             if (array_key_exists($newKey, self::textsOf($languages, $newOwner)) && ! array_key_exists($new, $this->moves)) {
@@ -159,28 +190,51 @@ final class TextKeyMover extends RefactorTool implements ArgumentReceiver
         }
 
         foreach ($languages as $owner => $file) {
-            $left = array_diff_key(self::textsOf($languages, $owner), $taken[$owner] ?? []);
-            $moved = $added[$owner] ?? [];
+            if (! isset($taken[$owner]) && ! isset($added[$owner])) {
+                continue;
+            }
 
-            if (isset($taken[$owner]) || $moved !== []) {
-                $file->rewriteText(new LanguageFile($left)->with($moved)->written());
+            $left = array_diff_key(self::textsOf($languages, $owner), $taken[$owner] ?? []);
+            $texts = new LanguageFile($left)->with($added[$owner] ?? []);
+
+            if ($tree->isPackage() && $texts->texts === []) {
+                $file->delete();
+            } else {
+                $file->rewriteText($texts->written());
             }
         }
     }
 
     /**
-     * The language files by the first part of their keys.
+     * The owner of a key and what follows it: an extension has one file for each owner, also for its prompts.
      *
-     * @param  CodebaseTree  $tree
-     * @return array<string, TreeFile>
+     * @return array{string, string}
      */
-    private static function languageFilesOf(CodebaseTree $tree): array
+    private static function splitKey(CodebaseTree $tree, string $key): array
     {
-        $languages = [];
+        if (! $tree->isPackage()) {
+            return LanguageFile::splitKey($key);
+        }
+
+        [$owner, $rest] = explode('.', $key, 2);
+
+        return [$owner, $rest];
+    }
+
+    /**
+     * The language files of each locale by the first part of their keys; the project's share one list.
+     *
+     * @return array<string, array<string, TreeFile>>
+     */
+    private static function languagesByLocale(CodebaseTree $tree): array
+    {
+        $languages = [self::FIRST_LOCALE => []];
 
         foreach ($tree->files('return [') as $file) {
             if (basename(dirname($file->path, 2)) === 'lang') {
-                $languages[LanguageFile::keyStartOf($file->path)] = $file;
+                $locale = $tree->isPackage() ? basename(dirname($file->path)) : self::FIRST_LOCALE;
+
+                $languages[$locale][LanguageFile::keyStartOf($file->path)] = $file;
             }
         }
 
@@ -247,15 +301,33 @@ final class TextKeyMover extends RefactorTool implements ArgumentReceiver
             $quoted["'{$old}'"] = "'{$new}'";
         }
 
-        foreach (self::FRONTEND_FOLDERS as $folder) {
-            foreach ($tree->textFilesUnder($tree->root().'/'.$folder, ['*.vue', '*.ts']) as $file) {
-                $code = strtr($file->code, $quoted);
+        foreach (self::frontendFiles($tree) as $file) {
+            $code = strtr($file->committedCode(), $quoted);
 
-                if ($code !== $file->code) {
-                    $file->rewriteText($code);
-                }
+            if ($code !== $file->committedCode()) {
+                $file->rewriteText($code);
             }
         }
+    }
+
+    /**
+     * The frontend files that may look a text up: the project's two folders of them, or all of an extension.
+     *
+     * @return list<TreeFile>
+     */
+    private static function frontendFiles(CodebaseTree $tree): array
+    {
+        if ($tree->isPackage()) {
+            return $tree->packageTextFiles(['*.vue', '*.ts']);
+        }
+
+        $files = [];
+
+        foreach (self::FRONTEND_FOLDERS as $folder) {
+            array_push($files, ...$tree->textFilesUnder($tree->root().'/'.$folder, ['*.vue', '*.ts']));
+        }
+
+        return $files;
     }
 
     // ----------[ Tests ]----------
@@ -276,6 +348,11 @@ final class TextKeyMover extends RefactorTool implements ArgumentReceiver
             public function fixtures(): array
             {
                 return [
+                    ToolFixtureCase::onPackage(
+                        'the texts of an extension move to an owner it does not have yet, its prompts with them',
+                        TextKeyMover::fromArguments(['shelves.*:library.*']),
+                        'tests/Fixtures/RefactorTools/PackageTexts',
+                    ),
                     new ToolFixtureCase(
                         'a text moves to the language file of another owner with its lookup, and a longer key stays',
                         TextKeyMover::fromArguments(['shelves.image.save:readers.image.save']),

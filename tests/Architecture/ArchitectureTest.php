@@ -11,6 +11,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorRegistry;
 use Tests\Architecture\Engine\FixtureCase;
+use Tests\Architecture\Engine\PackageFixtureRun;
 use Tests\Architecture\Engine\ToolFixtureCase;
 use Tests\Architecture\Support\ChangedCode;
 use Tests\Support\ScanCache\WalkTimer;
@@ -232,6 +233,16 @@ final class ArchitectureTest extends TestCase
      */
     private function assertChangesAsRecorded(ToolFixtureCase $case): void
     {
+        foreach ($case->packageFolder as $folder) {
+            $this->assertEquals(
+                PackageFixtureRun::contentsOf(base_path("{$folder}/after")),
+                PackageFixtureRun::of($case->tool, base_path("{$folder}/before"), app()),
+                "Fixture case {$case->name}",
+            );
+
+            return;
+        }
+
         $paths = array_map(base_path(...), $case->paths);
         $tree = new CodebaseTree($paths);
 

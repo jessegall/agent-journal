@@ -6,6 +6,7 @@ namespace Domain\Questions\Http;
 
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Records\Attributes\ForRecord;
+use Closure;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Contracts\ChatRecordSource;
 use Domain\Questions\Models\Question;
@@ -22,9 +23,11 @@ final readonly class ChatQuestionSource implements ChatRecordSource
      * {@inheritDoc}
      */
     #[Override]
-    public function recordIdsIn(string $inboxId): array
+    public function recordIdsIn(string $inboxId, Closure $dockedIds): array
     {
-        return Question::query()->inInbox($inboxId)->latest('id')->limit(self::LIMIT)->pluck('id')->values()->all();
+        $ids = Question::query()->inInbox($inboxId)->latest('id')->limit(self::LIMIT)->pluck('id')->values()->all();
+
+        return [...$ids, ...$dockedIds()];
     }
 
     /**

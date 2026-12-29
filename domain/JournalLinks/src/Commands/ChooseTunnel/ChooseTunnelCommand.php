@@ -7,6 +7,8 @@ namespace Domain\JournalLinks\Commands\ChooseTunnel;
 use App\Engine\Bus\Attributes\Atomic;
 use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Enums\PageAccess;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Domain\JournalLinks\Commands\JournalTunnelCommand;
 use Domain\JournalLinks\Resources\JournalTunnelResource;
 
@@ -20,5 +22,12 @@ use Domain\JournalLinks\Resources\JournalTunnelResource;
 #[PageCommand(PageAccess::Owners)]
 final readonly class ChooseTunnelCommand extends JournalTunnelCommand
 {
-    public function __construct(public string $provider) {}
+    /**
+     * @param  string  $provider
+     * @param  Option<string>  $seen  the mark of what was asked about before this; none when nothing was
+     */
+    public function __construct(
+        public string $provider,
+        public Option $seen = new None(),
+    ) {}
 }

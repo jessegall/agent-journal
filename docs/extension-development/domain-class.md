@@ -285,6 +285,35 @@ new NavigationRow(
 - **`hint`** says the mark and the number in words, shown on hover and read by a screen reader. Without one a marked row
   says “Running” or “Waiting in a queue”.
 
+### Rows added to the rows of another
+
+A domain can add to rows that another class puts in the menu, such as the books lent under each shelf. Write a class with
+`NavigationRowAddition`, name it in `extensions:`, and give it the `key()` of the rows it adds to:
+
+```php
+#[ReloadSignal(LoanEvent::class)]
+final readonly class LoanRows implements NavigationRowAddition
+{
+    #[Override]
+    public function key(): string
+    {
+        return ShelfRows::KEY;
+    }
+
+    #[Override]
+    public function additionsFor(Actor $viewer, array $rows): NavigationRowAdditions
+    {
+        // …one query for all the rows, then:
+        return new NavigationRowAdditions(under: $under, counts: $counts);
+    }
+}
+```
+
+- **Three things can be added:** rows `above` all of them, rows `under` a row, and a number behind a row (`counts`), which
+  is added to the number the row has.
+- **A row is named by its place** among the rows you are given, the first one 0.
+- **`#[ReloadSignal]`** names your own events, after which the rows are read again.
+
 ### A number behind a page
 
 A page of yours in the menu can show a number, such as how many boxes wait to be packed. Write a class with
@@ -316,6 +345,9 @@ final readonly class WaitingBoxes implements NavigationCountSource
 - **`hint`** says the number in words, shown on hover and read by a screen reader. A 0 shows nothing.
 - **`#[ReloadSignal]`** names the events after which the numbers are read again, as for rows.
 - **A page that is out of the menu** is not counted.
+- **A number that counts what waits in other domains** takes `SignalledNavigationCountSource` instead: its
+  `reloadSignals()` gives their events, such as those of `WaitingRecordReader::reloadSignals()`, beside those of the
+  attribute.
 
 ### Who sees a page
 

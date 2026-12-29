@@ -21,15 +21,11 @@ class ArtifactVersionRequest extends ArtifactRequest
     #[Override]
     public function record(): Artifact
     {
-        $artifact = parent::record();
+        if ($this->version()->isEmpty()) {
+            throw new ModelNotFoundException();
+        }
 
-        return once(function () use ($artifact): Artifact {
-            if ($artifact->versionNumbered($this->versionNumber())->isEmpty()) {
-                throw new ModelNotFoundException();
-            }
-
-            return $artifact;
-        });
+        return parent::record();
     }
 
     /**

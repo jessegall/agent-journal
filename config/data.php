@@ -8,8 +8,10 @@ use App\Engine\Data\ExtensionIcon;
 use App\Engine\Data\Normalizers\PublicPropertiesNormalizer;
 use App\Engine\Data\Validation\EnumRuleReplacer;
 use App\Engine\Data\Validation\OptionalWhenDefaultedRuleInferrer;
+use App\Engine\Data\Validation\OptionTypeRuleInferrer;
 use App\Engine\Drivers\Accounts\Casts\AccountProviderCast;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
+use App\Engine\Drivers\Accounts\Validation\AccountProviderRuleInferrer;
 use App\Engine\Drivers\Casts\DriverModelTransformer;
 use App\Engine\Drivers\Contracts\DriverModel;
 use App\Engine\Options\Option;
@@ -100,6 +102,8 @@ return [
         OptionalWhenDefaultedRuleInferrer::class,
         BuiltInTypesRuleInferrer::class,
         EnumRuleReplacer::class,
+        OptionTypeRuleInferrer::class,
+        AccountProviderRuleInferrer::class,
         AttributesRuleInferrer::class,
     ],
 

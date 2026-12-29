@@ -5,14 +5,13 @@ declare(strict_types=1);
 namespace Tests\Artifacts;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Records\Commands\ShareRecord\ShareRecordCommand;
-use App\Engine\Records\Dto\Audience;
 use App\Engine\Records\RecordReference;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Data\RecordActionsData;
 use App\Http\Dialogs\ShareRecordDialog;
 use App\Http\Live\RecordsChanged;
 use App\Mcp\JournalServer;
+use Closure;
 use Domain\Artifacts\Commands\DeleteArtifact\DeleteArtifactCommand;
 use Domain\Artifacts\Data\ArtifactActionsData;
 use Domain\Artifacts\Mcp\Tools\PublishArtifactTool;
@@ -23,10 +22,10 @@ use Domain\Comments\Tests\Support\SeedsComments;
 use Domain\Core\Agents\Jobs\StartWithNotice;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
-use Closure;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
+use Inertia\Testing\AssertableInertia;
 use Override;
 use Tests\Support\Attributes\WalkerTest;
 use Tests\Support\EngineTestCase;
@@ -48,7 +47,7 @@ final class ArtifactQuietTest extends EngineTestCase
         Queue::fake([StartWithNotice::class]);
     }
 
-    public function test_a_change_of_an_artifact_is_told_by_name_only_to_who_may_read_it(): void
+    public function test_a_change_of_an_artifact_is_told_by_name_to_every_user(): void
     {
         $first = $this->actor();
         $agent = $this->agentActor();
@@ -66,10 +65,10 @@ final class ArtifactQuietTest extends EngineTestCase
         }
 
         $this->assertContains($first->actorId(), $told);
-        $this->assertNotContains($second->actorId(), $told);
+        $this->assertContains($second->actorId(), $told);
     }
 
-    public function test_the_page_of_a_chat_names_a_docked_artifact_only_for_who_may_read_it(): void
+    public function test_the_page_of_a_chat_names_a_docked_artifact_for_every_user(): void
     {
         $first = $this->actor();
         $agent = $this->agentActor();
@@ -80,14 +79,14 @@ final class ArtifactQuietTest extends EngineTestCase
 
         $id = $this->artifactOf($agent)->id;
 
-        foreach ([[$first, true], [$second, false]] as [$viewer, $isNamed]) {
+        foreach ([$first, $second] as $viewer) {
             $this->actingAs($viewer);
             $this->current()->actAs($viewer);
             $this->forgetSharedServices();
 
             $page = (string) $this->get(route('chats.show', ['inbox' => $inbox->id]))->getContent();
 
-            $this->assertSame($isNamed, str_contains($page, "@artifact:{$id}"));
+            $this->assertStringContainsString("@artifact:{$id}", $page);
         }
     }
 
@@ -112,29 +111,27 @@ final class ArtifactQuietTest extends EngineTestCase
         $this->assertSame(0, ChatMark::query()->forRecords($records)->count());
     }
 
-    public function test_a_reader_is_offered_neither_change_nor_sharing(): void
+    public function test_every_user_is_offered_change_and_sharing(): void
     {
         $user = $this->actor();
         $agent = $this->agentActor();
-        $reader = $this->newActor();
+        $other = $this->newActor();
         $id = $this->artifactOf($agent)->id;
-        $record = "artifact:{$id}";
 
-        $this->dispatch(new ShareRecordCommand($record, Audience::ofActor($reader->actorId())));
+        foreach ([$user, $other] as $viewer) {
+            $actions = $this->actionsFor($viewer, $id);
 
-        $ofUser = $this->actionsFor($user, $id);
-        $ofReader = $this->actionsFor($reader, $id);
+            $this->assertCount(1, $actions->forms);
+            $this->assertTrue($actions->delete->isDefined());
+        }
 
-        $this->assertCount(1, $ofUser->forms);
-        $this->assertTrue($ofUser->delete->isDefined());
-        $this->assertSame([], $ofReader->forms);
-        $this->assertTrue($ofReader->delete->isEmpty());
-        $this->actingAs($reader);
-        $this->current()->actAs($reader);
+        $this->actingAs($other);
+        $this->current()->actAs($other);
         $this->forgetSharedServices();
-        $this->assertDialogNotFound(
+        $this->assertDialog(
             route('artifacts.show', $id, false),
-            DialogReferenceData::forRecord(ShareRecordDialog::class, $record),
+            DialogReferenceData::forRecord(ShareRecordDialog::class, "artifact:{$id}"),
+            static fn (AssertableInertia $page): AssertableInertia => $page->has('dialog'),
         );
     }
 

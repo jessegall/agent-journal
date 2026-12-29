@@ -7,9 +7,7 @@ namespace Domain\Chat\Support;
 use App\Engine\Options\Option;
 use App\Http\Data\PageLinkData;
 use Domain\Chat\Data\RecordCardData;
-use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentContract;
-use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 
 /**
@@ -17,7 +15,7 @@ use Domain\Core\Inboxes\Contracts\InboxContract;
  */
 final readonly class RecordCardAuthorReader
 {
-    public function __construct(private AgentsApi $agents) {}
+    public function __construct(private KnownAgents $agents) {}
 
     /**
      * The cards for each inbox, with agent links resolved together across the cards and inboxes.
@@ -64,10 +62,8 @@ final readonly class RecordCardAuthorReader
         }
 
         $unique = array_unique($authorIds);
-        $actorIds = array_values($unique);
-        $filters = AgentFilters::forActors($actorIds);
 
-        return $this->agents->findMany($filters)->keyBy('actorId')->all();
+        return $this->agents->among(array_values($unique))->all();
     }
 
     /**

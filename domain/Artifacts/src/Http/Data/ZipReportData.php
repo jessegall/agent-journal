@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Artifacts\Http\Data;
 
 use App\Engine\Data\JournalData;
-use App\Engine\Options\Option;
 use Domain\Artifacts\System\SystemIntake;
 use Domain\Artifacts\System\SystemLine;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -45,7 +44,7 @@ final class ZipReportData extends JournalData
     public static function ofIntake(SystemIntake $intake, string $fileName, string $size): self
     {
         $line = static fn (SystemLine $found): ZipLineData => new ZipLineData($found->title, $found->detail, $found->note);
-        $title = Option::fromValue($intake->name)->isEmpty() ? pathinfo($fileName, PATHINFO_FILENAME) : $intake->name;
+        $title = $intake->name->getOrElse(pathinfo($fileName, PATHINFO_FILENAME));
 
         return new self(
             $fileName,

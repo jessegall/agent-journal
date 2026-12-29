@@ -14,14 +14,14 @@ final class ExtensionReading extends JournalDto
 {
     /**
      * @param  ExtensionFacts  $facts
-     * @param  list<string>  $usedClasses  every class of App\ or Domain\ the code names
+     * @param  list<string>  $usedClasses  every class of App\, Domain\ or Extension\ the code names
      * @param  list<string>  $requirements  the names composer.json requires
-     * @param  bool  $declaresDomain  whether src/<Name>Domain.php declares the class of the domain
+     * @param  list<ExtensionRefusal>  $refusals  what is wrong with how its domains are laid out
      */
     public function __construct(
         public readonly ExtensionFacts $facts,
         public readonly array $usedClasses,
         public readonly array $requirements,
-        public readonly bool $declaresDomain,
+        public readonly array $refusals,
     ) {}
 }

@@ -10,6 +10,8 @@ use Domain\Terminals\Tests\Concerns\SweepsCopies;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
+use PHPUnit\Framework\Attributes\TestWith;
+use Symfony\Component\Process\ExecutableFinder;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
@@ -233,6 +235,53 @@ final class SweepCopiesScriptTest extends EngineTestCase
         $this->assertCount(2, $sent);
         $this->assertStringStartsWith('removedCopy=journal/eve-3 ', $sent[0]);
         $this->assertStringStartsWith('copy=journal/bob-2 ', $sent[1]);
+    }
+
+    #[TestWith([true])]
+    #[TestWith([false])]
+    public function test_many_removals_are_read_with_as_few_programs_as_one(bool $isHourly): void
+    {
+        $this->copyOf('ada-1');
+        $this->look([]);
+
+        // A command that runs, so the round of every minute asks the journal which commands are over.
+        $command = Process::env([...$this->environment, 'JOURNAL_SEGMENT' => (string) Str::ulid()])
+            ->start('exec sleep 600');
+
+        $forOne = $this->readersStartedFor(1, $isHourly);
+        $forMany = $this->readersStartedFor(20, $isHourly);
+
+        $command->signal(SIGKILL);
+
+        $this->assertGreaterThan(0, $forOne);
+        $this->assertSame($forOne, $forMany);
+    }
+
+    /**
+     * How often a round starts jq when the journal names so many copies that are not on this machine.
+     */
+    private function readersStartedFor(int $removals, bool $isHourly): int
+    {
+        $runs = "{$this->folder}/jq-runs";
+        $program = new ExecutableFinder()->find('jq');
+
+        File::put($runs, '');
+        File::put("{$this->folder}/machine/jq", "#!/bin/sh\necho jq >> {$runs}\nexec {$program} \"\$@\"\n");
+        File::chmod("{$this->folder}/machine/jq", 0755);
+
+        $named = [];
+
+        foreach (range(1, $removals) as $number) {
+            $named['copyRemovals'][] = $this->removalOf("journal/gone-{$number}", str_repeat('a', 40));
+        }
+
+        if ($isHourly) {
+            $this->look($named);
+        } else {
+            $this->look([], hourPassed: false, minuteReply: $named);
+        }
+
+        return substr_count(File::get($runs), 'jq');
     }
 
     /**

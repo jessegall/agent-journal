@@ -7,6 +7,7 @@ namespace Domain\JournalLinks\Tests\Routes;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use Domain\JournalLinks\Http\Controllers\CheckMachineTunnelController;
 use Domain\JournalLinks\Support\MachineTunnel;
+use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
@@ -22,5 +23,18 @@ final class CheckMachineTunnelControllerTest extends EngineTestCase
 
         $this->dispatch(new UpdateSettingCommand(MachineTunnel::SETTING, false));
         $this->get('/machine-tunnel/check')->assertNotFound();
+    }
+
+    public function test_the_tunnel_check_limits_requests(): void
+    {
+        $this->dispatch(new UpdateSettingCommand(MachineTunnel::SETTING, true));
+
+        for ($number = 0; $number < 60; $number++) {
+            $this->get('/machine-tunnel/check')->assertNoContent();
+        }
+
+        $this->expectException(ThrottleRequestsException::class);
+
+        $this->get('/machine-tunnel/check');
     }
 }

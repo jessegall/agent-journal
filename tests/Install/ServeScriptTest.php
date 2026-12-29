@@ -110,4 +110,22 @@ final class ServeScriptTest extends EngineTestCase
     {
         $this->assertStringContainsString('php_ini opcache.file_cache ""', File::get(base_path('.docker/app/Caddyfile')));
     }
+
+    public function test_public_sharing_requests_have_two_workers_of_their_own(): void
+    {
+        $settings = File::get(base_path('.docker/app/Caddyfile'));
+
+        $this->assertMatchesRegularExpression(
+            '~name sharing\s+num 2\s+match /machine-tunnel/check /journal-invites/\* /journal-links/\*~',
+            $settings,
+        );
+    }
+
+    public function test_the_background_worker_can_write_the_tunnel_switch(): void
+    {
+        $compose = File::get(base_path('compose.yaml'));
+        $workers = Str::between($compose, '    background:', '    images:');
+
+        $this->assertStringContainsString('./storage/installation/tunnel-switch:/app/storage/installation/tunnel-switch', $workers);
+    }
 }

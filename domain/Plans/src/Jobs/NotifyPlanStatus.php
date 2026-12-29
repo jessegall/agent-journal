@@ -31,7 +31,13 @@ final readonly class NotifyPlanStatus implements Job
 
         foreach ($plans as $plan) {
             foreach ($agents->findMany(AgentFilters::forActors($plan->actor_id)) as $agent) {
-                $event = new PlanStatusReported($plan->id, $agent->actorId, $this->status, $causerId);
+                $event = new PlanStatusReported(
+                    $plan->id,
+                    $plan->main_actor_id,
+                    $agent->actorId,
+                    $this->status,
+                    $causerId,
+                );
 
                 $delivery->toActor($agent->actorId, $event);
             }

@@ -31,13 +31,15 @@ final readonly class ScreensReport
             return [];
         }
 
-        if ($this->screensOf($version->id) === []) {
+        $screens = $this->screensOf($version->id);
+
+        if ($screens === []) {
             return [];
         }
 
         $reference = RecordReference::of($artifact)->toText();
 
-        return [ScreensNotice::of($event, $reference, $version->number, $this->screensOf($version->id))];
+        return [ScreensNotice::of($event, $reference, $version->number, $screens)];
     }
 
     /**

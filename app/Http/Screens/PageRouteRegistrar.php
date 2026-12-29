@@ -9,6 +9,7 @@ use App\Engine\Domains\JournalClass;
 use App\Http\Controllers\OpenChildCardController;
 use App\Http\Controllers\RenderPageController;
 use App\Http\Pages\PageObject;
+use App\Http\Support\SensitiveRoute;
 use Illuminate\Routing\Router;
 
 /**
@@ -67,10 +68,14 @@ final readonly class PageRouteRegistrar
     {
         $route = $this->reader->routeOf($page);
 
-        $this->router
+        $added = $this->router
             ->get($route->path, RenderPageController::class)
             ->defaults(RenderPageController::PAGE, $page)
             ->middleware([...$sharedMiddleware, ...$route->middleware])
             ->name($route->name);
+
+        if ($route->isSensitive) {
+            $added->defaults(SensitiveRoute::DEFAULT, true);
+        }
     }
 }

@@ -56,8 +56,66 @@ download.head = (args: { type: string | number, id: string | number } | [type: s
     method: 'head',
 })
 
+/**
+* @see \App\Http\Controllers\Records\ReturnToShareController::__invoke
+* @route '/records/{type}/{id}/share-return'
+*/
+export const shareReturn = (args: { type: string | number, id: string | number } | [type: string | number, id: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: shareReturn.url(args, options),
+    method: 'get',
+})
+
+shareReturn.definition = {
+    methods: ["get","head"],
+    url: '/records/{type}/{id}/share-return',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\Records\ReturnToShareController::__invoke
+* @route '/records/{type}/{id}/share-return'
+*/
+shareReturn.url = (args: { type: string | number, id: string | number } | [type: string | number, id: string | number ], options?: RouteQueryOptions) => {
+    if (Array.isArray(args)) {
+        args = {
+            type: args[0],
+            id: args[1],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        type: args.type,
+        id: args.id,
+    }
+
+    return shareReturn.definition.url
+            .replace('{type}', parsedArgs.type.toString())
+            .replace('{id}', parsedArgs.id.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\Records\ReturnToShareController::__invoke
+* @route '/records/{type}/{id}/share-return'
+*/
+shareReturn.get = (args: { type: string | number, id: string | number } | [type: string | number, id: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: shareReturn.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\Records\ReturnToShareController::__invoke
+* @route '/records/{type}/{id}/share-return'
+*/
+shareReturn.head = (args: { type: string | number, id: string | number } | [type: string | number, id: string | number ], options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: shareReturn.url(args, options),
+    method: 'head',
+})
+
 const records = {
     download: Object.assign(download, download),
+    shareReturn: Object.assign(shareReturn, shareReturn),
 }
 
 export default records

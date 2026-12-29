@@ -9,6 +9,7 @@ use Domain\Toolkits\Catalogue\CatalogueEntrySource;
 use Domain\Toolkits\Http\Filters\ToolkitListFilter;
 use Domain\Toolkits\Models\ToolkitEntry;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Server\Attributes\Description;
@@ -33,7 +34,6 @@ final class IndexToolkitsTool extends IndexTool
     #[Override]
     protected function itemOf(Model $record): array
     {
-        $tree = new CatalogueEntrySource()->treeOf([$record]);
         $entry = $record->frozen();
 
         return [
@@ -42,10 +42,29 @@ final class IndexToolkitsTool extends IndexTool
             'version' => $record->version,
             'type' => $record->type->value,
             'origin' => $record->origin->value,
-            'commands' => $tree->commandsUnder($entry),
             'contents' => array_keys($entry->linkedPins()),
-            'isInBase' => $tree->isInBase($entry),
         ];
+    }
+
+    /**
+     * The commands of each toolkit and whether it is part of the base, from everything the toolkits of the page reach.
+     */
+    #[Override]
+    protected function pageFactsOf(Collection $records): array
+    {
+        $tree = new CatalogueEntrySource()->treeOf($records->values()->all());
+        $facts = [];
+
+        foreach ($records as $record) {
+            $entry = $record->frozen();
+
+            $facts[$record->getKey()] = [
+                'commands' => $tree->commandsUnder($entry),
+                'isInBase' => $tree->isInBase($entry),
+            ];
+        }
+
+        return $facts;
     }
 
     #[Override]

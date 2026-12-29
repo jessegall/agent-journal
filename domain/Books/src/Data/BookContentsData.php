@@ -42,7 +42,7 @@ final class BookContentsData extends JournalData
             'number' => $book->number,
             'title' => $book->title,
             'summary' => $book->summary,
-            'chapters' => $book->allChaptersWithPages(),
+            'chapters' => $book->contents(),
         ]);
     }
 }

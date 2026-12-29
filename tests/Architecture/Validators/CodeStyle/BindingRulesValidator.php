@@ -7,6 +7,7 @@ namespace Tests\Architecture\Validators\CodeStyle;
 use App\Engine\Actors\Contracts\CurrentActor;
 use Illuminate\Container\Attributes\Bind;
 use Illuminate\Container\Attributes\Scoped;
+use Illuminate\Support\Str;
 use Override;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorRegistry;
@@ -32,7 +33,7 @@ final readonly class BindingRulesValidator extends CodeValidator
     /**
      * The namespace of the domains, which have no service provider, so an interface of a domain names its class.
      */
-    private const string DOMAINS = 'Domain\\';
+    private const array DOMAINS = ['Domain\\', 'Extension\\'];
 
     /**
      * The owner of a name no area or package of the journal holds, such as a framework's.
@@ -165,7 +166,7 @@ final readonly class BindingRulesValidator extends CodeValidator
         $concreteOwner = self::ownerNameOfClass($definition->concrete, $owners);
 
         if (! str_ends_with($definition->file, 'ServiceProvider.php')
-            && ! str_starts_with($definition->abstract, self::DOMAINS)
+            && ! Str::startsWith($definition->abstract, self::DOMAINS)
             && self::exists($definition->abstract)
             && ParsedFile::reflectionOf($definition->abstract)->isInterface()) {
             return [

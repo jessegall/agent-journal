@@ -77,27 +77,12 @@ final class PhaseViewData extends JournalData
             ->title($phase->title)
             ->goal($phase->goal)
             ->progress($progress)
-            ->progressLine(self::progressLineOf($progress))
+            ->progressLine($progress->line)
             ->isCurrent($isCurrent)
             ->isFinished(self::isFinished($phase, $summaries))
             ->tasks(array_map(self::taskLineOf(...), $tasks))
             ->addTask(self::addTaskActionOf($phase))
             ->build();
-    }
-
-    /**
-     * How many of its tasks are done, in words.
-     */
-    private static function progressLineOf(PlanProgressData $progress): string
-    {
-        if ($progress->total === 0) {
-            return __('plans.progress_line.no_tasks');
-        }
-
-        return __('plans.phase.progress', [
-            'done' => $progress->done,
-            'total' => $progress->total,
-        ]);
     }
 
     /**

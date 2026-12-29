@@ -1,0 +1,16 @@
+{
+    "name": "journal/test-library",
+    "description": "Journal Test Library: shelves and loans, two domains of one extension.",
+    "type": "library",
+    "license": "MIT",
+    "require": {
+        "php": "^8.6"
+    },
+    "autoload": {
+        "psr-4": {
+            "Extension\\TestLibrary\\": "src/",
+            "Extension\\TestLibrary\\Shelves\\": "domain/Shelves/src/",
+            "Extension\\TestLibrary\\Loans\\": "domain/Loans/src/"
+        }
+    }
+}

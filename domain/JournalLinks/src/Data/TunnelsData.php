@@ -20,6 +20,7 @@ final class TunnelsData extends JournalData
      * @param  list<TunnelServiceData>  $services  empty for a journal with a public address of its own
      * @param  list<AddressUseData>  $uses
      * @param  list<PageActionData>  $offers  turns each service on; empty while one is on or none is needed
+     * @param  list<PageActionData>  $disabled  leads to each service that is off among the integrations
      */
     public function __construct(
         public readonly PublicAddressData $address,
@@ -29,5 +30,7 @@ final class TunnelsData extends JournalData
         public readonly array $uses,
         #[DataCollectionOf(PageActionData::class)]
         public readonly array $offers,
+        #[DataCollectionOf(PageActionData::class)]
+        public readonly array $disabled = [],
     ) {}
 }

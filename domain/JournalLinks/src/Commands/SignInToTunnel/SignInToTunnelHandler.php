@@ -18,7 +18,9 @@ use Domain\JournalLinks\Dto\SealedTunnelKey;
 use Domain\JournalLinks\Jobs\EndTunnelSignIn;
 use Domain\JournalLinks\Jobs\EraseLinkKey;
 use Domain\JournalLinks\Models\JournalTunnel;
+use Domain\JournalLinks\Support\AddressFingerprint;
 use Domain\JournalLinks\Support\SharedChatCloser;
+use Domain\JournalLinks\Support\TunnelAddressDependents;
 use Domain\JournalLinks\Tunnels\TunnelKeySafe;
 use Generator;
 use Override;
@@ -33,6 +35,8 @@ final readonly class SignInToTunnelHandler extends CommandHandler implements Sta
         private TunnelKeySafe $keys,
         private SharedChatCloser $chats,
         private StagedSeals $seals,
+        private AddressFingerprint $asked,
+        private TunnelAddressDependents $dependents,
     ) {}
 
     /**
@@ -73,9 +77,15 @@ final readonly class SignInToTunnelHandler extends CommandHandler implements Sta
      */
     public function handle(SignInToTunnelCommand $command, Actor $actor, StagedSeal $seal): Generator
     {
+        $this->asked->requireStill($command->seen);
+
         $tunnel = JournalTunnel::of($command->provider, $seal->take()->map(self::tunnelIdOf(...)));
         $replaced = EndTunnelSignIn::of($tunnel->asResource());
         $sealed = $seal->takeWhen(static fn (SealedTunnelKey $key): bool => $key->tunnelId === $tunnel->id)->get();
+
+        if ($tunnel->isOtherAccount($command->signIn)) {
+            $this->dependents->end();
+        }
 
         $tunnel->signIn($actor, $sealed->reference, $command->signIn);
 

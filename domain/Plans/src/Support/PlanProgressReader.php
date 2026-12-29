@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Support;
 
+use Domain\Plans\Models\PhaseTask;
 use Domain\Plans\Models\Plan;
 use Domain\Tasks\Contracts\TasksApi;
-use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Container\Attributes\Scoped;
+use Illuminate\Database\Eloquent\Collection;
 
 /**
  * Gives plans the counts of their tasks from the tasks as they are now, read for all the plans at once, so a task
@@ -31,13 +32,33 @@ final readonly class PlanProgressReader
             return;
         }
 
-        $uncounted->loadMissing('phaseTasks');
+        self::loadTasksOf($uncounted);
 
         $taskIds = $uncounted->flatMap(self::taskIdsOf(...))->values()->all();
         $tasks = $this->tasks->findManyById($taskIds)->all();
 
         foreach ($uncounted as $plan) {
             $plan->withTaskProgress($tasks);
+        }
+    }
+
+    /**
+     * Gives each plan the places of its tasks in the order of its phases, read in parts.
+     *
+     * @param  Collection<int, Plan>  $plans
+     */
+    private static function loadTasksOf(Collection $plans): void
+    {
+        $places = PhaseTask::queryUnder(Plan::query())
+            ->havingOneOf('plan_id', $plans->modelKeys())
+            ->withAggregate('phase', 'position')
+            ->inPartsById()
+            ->collect()
+            ->sortBy([['phase_position', 'asc'], ['position', 'asc']])
+            ->groupBy('plan_id');
+
+        foreach ($plans as $plan) {
+            $plan->setRelation('phaseTasks', new Collection($places->get($plan->id, [])));
         }
     }
 

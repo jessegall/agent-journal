@@ -802,13 +802,13 @@
                             "origin": {
                                 "type": "string"
                             },
-                            "commands": {
+                            "contents": {
                                 "type": "array",
                                 "items": {
                                     "type": "string"
                                 }
                             },
-                            "contents": {
+                            "commands": {
                                 "type": "array",
                                 "items": {
                                     "type": "string"
@@ -824,8 +824,8 @@
                             "version",
                             "type",
                             "origin",
-                            "commands",
                             "contents",
+                            "commands",
                             "isInBase"
                         ]
                     }

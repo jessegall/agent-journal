@@ -13,6 +13,7 @@ use App\Engine\SignIns\Dto\SignIn;
 use App\Engine\SignIns\Dto\SignInAnswers;
 use App\Engine\SignIns\Enums\SignInFieldType;
 use App\Enums\Icon;
+use Domain\JournalLinks\Contracts\SharedAddressTunnel;
 use Domain\JournalLinks\Contracts\Tunnel;
 use Domain\JournalLinks\Dto\NgrokLogEntry;
 use Domain\JournalLinks\Dto\TunnelReading;
@@ -27,7 +28,7 @@ use SensitiveParameter;
  * Ngrok, which leads an address of its own to the door. What it prints is never repeated: it writes a key it refuses
  * out in full.
  */
-final readonly class Ngrok implements SignInLine, Tunnel
+final readonly class Ngrok implements SharedAddressTunnel, SignInLine, Tunnel
 {
     private const string KEY = 'authtoken';
 
@@ -112,6 +113,15 @@ final readonly class Ngrok implements SignInLine, Tunnel
     public function line(): string
     {
         return __('journal-links.ngrok.line');
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function addressCaution(): string
+    {
+        return __('journal-links.ngrok.caution');
     }
 
     /**

@@ -8,7 +8,6 @@ use App\Authorization\Authorize;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Bus\Exceptions\DomainRefusal;
-use App\Engine\Options\Option;
 use Domain\Artifacts\Commands\PublishArtifact\PublishArtifactCommand;
 use Domain\Artifacts\Data\PublishArtifactData;
 use Domain\Artifacts\Dto\HeldUpload;
@@ -127,7 +126,7 @@ final readonly class ArtifactPublisher
         try {
             // The index is read before any room is taken.
             $tie = $artifact->systemTie();
-            $screens = $this->planner->plan($artifact->asResource(), $digests, $held, $removed, Option::fromValue($tie));
+            $screens = $this->planner->plan($artifact->asResource(), $digests, $held, $removed, $tie);
             $files = $this->staging->reserve($artifact, $held);
         } finally {
             $this->staging->discard($held);

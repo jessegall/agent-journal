@@ -6,6 +6,7 @@ namespace Domain\Automation\Data;
 
 use Domain\Automation\Support\AutomationNamer;
 use Illuminate\Contracts\Support\Arrayable;
+use Illuminate\Validation\ValidationException;
 use Override;
 
 /**
@@ -39,7 +40,21 @@ trait NamedByWork
     {
         $values = $payload instanceof Arrayable ? $payload->toArray() : $payload;
 
+        self::assertReadableTrigger($values['trigger'] ?? []);
+
         return parent::validate(self::prepareForPipeline($values));
+    }
+
+    /**
+     * Refuses a trigger that is no group of values or has a list for its type, as that decides how it is checked.
+     */
+    private static function assertReadableTrigger(mixed $trigger): void
+    {
+        $isListedType = is_array($trigger) && is_array($trigger['type'] ?? null);
+
+        if (is_scalar($trigger) || $isListedType) {
+            throw ValidationException::withMessages(['trigger.type' => __('automation.refused.trigger_type')]);
+        }
     }
 
     /**

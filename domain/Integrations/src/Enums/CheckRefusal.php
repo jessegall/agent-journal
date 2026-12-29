@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Integrations\Enums;
 
 use App\Engine\Bus\Exceptions\DomainRefusal;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 
 /**
  * Why a check of a repository at GitHub was refused.
@@ -35,12 +37,19 @@ enum CheckRefusal: string
 
     /**
      * The reason in words, about the repository and branch checked.
+     *
+     * @param  string  $repository
+     * @param  Option<string>  $branch
+     * @return string
      */
-    public function words(string $repository, string $branch = ''): string
+    public function words(string $repository, Option $branch = new None()): string
     {
-        return __("integrations.check_refusal.{$this->value}", [
-            'repository' => $repository,
-            'branch' => $branch,
-        ]);
+        $values = ['repository' => $repository];
+
+        foreach ($branch as $name) {
+            $values['branch'] = $name;
+        }
+
+        return __("integrations.check_refusal.{$this->value}", $values);
     }
 }

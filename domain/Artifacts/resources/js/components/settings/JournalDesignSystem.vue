@@ -26,7 +26,7 @@ function save(system: string): void {
 
 <template>
     <section class="border-b border-border px-settings pt-3 pb-2" data-journal-design-system>
-        <SettingLine :label="translate('artifacts.frontend.choice.of_journal')">
+        <SettingLine :label="translate('artifacts.frontend.choice.label')">
             <QuietSelect
                 :model-value="settingsBlock.value"
                 :label="translate('artifacts.frontend.choice.label')"
@@ -41,5 +41,6 @@ function save(system: string): void {
                 </template>
             </QuietSelect>
         </SettingLine>
+        <p class="m-0 px-2 pb-1 text-small text-text-3">{{ translate("artifacts.frontend.choice.readable") }}</p>
     </section>
 </template>

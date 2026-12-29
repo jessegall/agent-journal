@@ -56,6 +56,7 @@ export function listPageLayout(given: ListPageGiven = {}): {
             sections: given.sections ?? [],
             groups: given.groups ?? [],
             found: null,
+            hiddenGroupCount: 0,
         },
         frame: {
             title: given.title ?? "Rows",

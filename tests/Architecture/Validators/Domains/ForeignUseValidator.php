@@ -24,6 +24,7 @@ use PhpParser\Node\Stmt\ClassMethod;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
+use Tests\Architecture\Support\DomainClass;
 use Tests\Architecture\Support\DomainDependencyReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
@@ -38,11 +39,6 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class ForeignUseValidator extends CodeValidator
 {
-    /**
-     * The domain of a class and its path inside it: Domain\<Name>\<path>, also inside a fixture's namespace.
-     */
-    private const string DOMAIN_CLASS = '/(?:^|\\\\)Domain\\\\(?:Core\\\\)?([A-Z][A-Za-z]*)\\\\(.+)$/';
-
     /**
      * What a domain offers: its root classes, events, contracts with the traits that fill them, the values its API takes
      * and gives back, the layouts and requests a child page extends, its script words, and its models as a type.
@@ -587,11 +583,10 @@ final readonly class ForeignUseValidator extends CodeValidator
      */
     private static function pathOf(string $class): array
     {
-        if (self::regexMatch(self::DOMAIN_CLASS, $class, $matches) === 1) {
-            return [$matches[1], $matches[2]];
-        }
-
-        return ['', ''];
+        return DomainClass::of($class)
+            ->filter(static fn (DomainClass $found): bool => $found->rest !== '')
+            ->map(static fn (DomainClass $found): array => [$found->name, $found->rest])
+            ->getOrElse(['', '']);
     }
 
     /**

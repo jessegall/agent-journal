@@ -60,6 +60,7 @@ use Spatie\LaravelData\Optional;
  * @method static \App\Engine\Domains\ModelQuery<static> forRecordsOf(class-string<\App\Engine\Domains\RootModel> $recordClass)
  * @method static \App\Engine\Domains\ModelQuery<static> inInbox(string $inboxId)
  * @method static \App\Engine\Domains\ModelQuery<static> inShownOrder()
+ * @method static \App\Engine\Domains\ModelQuery<static> lastShownFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> open()
@@ -473,6 +474,17 @@ final class DockItem extends RootModel implements Prunable
     protected function inShownOrder(Builder $query): void
     {
         $query->orderBy('shown_at')->orderBy('id');
+    }
+
+    /**
+     * Puts the item shown last first.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function lastShownFirst(Builder $query): void
+    {
+        $query->orderByDesc('shown_at')->orderByDesc('id');
     }
 
     /**

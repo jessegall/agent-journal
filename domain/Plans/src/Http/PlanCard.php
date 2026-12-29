@@ -36,13 +36,13 @@ final readonly class PlanCard extends RecordCard
     public function shownRecords(array $records): array
     {
         $plans = Plan::query()->whereKey(array_column($records, 'id'));
-        $taskIds = PhaseTask::queryUnder($plans)->pluck('task_id')->map(strval(...))->values()->all();
+        $taskIds = PhaseTask::queryUnder($plans)->textsOf('task_id');
 
         return [...$records, ...array_map(RecordReference::to(Task::class, ?), $taskIds)];
     }
 
     /**
-     * The plans with these ids, with their phases and tasks read and the progress of their tasks counted at once.
+     * The plans with these ids, with the progress of their tasks counted at once.
      *
      * @param  list<string>  $recordIds
      * @return iterable<Plan>
@@ -50,7 +50,7 @@ final readonly class PlanCard extends RecordCard
     #[Override]
     protected function recordsOf(array $recordIds): iterable
     {
-        $plans = Plan::query()->findMany($recordIds)->load('phases.phaseTasksInOrder');
+        $plans = Plan::query()->findMany($recordIds);
 
         $this->progress->count($plans->values()->all());
 

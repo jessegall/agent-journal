@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Books\Data;
 
+use App\Casts\OptionCast;
 use App\Engine\Data\Attributes\Trimmed;
 use App\Engine\Data\CommandData;
 use App\Engine\Options\Option;
 use Domain\Books\Enums\BookPageStatus;
 use Spatie\LaravelData\Attributes\Validation\Max;
+use Spatie\LaravelData\Attributes\WithCast;
 
 /**
  * What a new page of a book is made with.
@@ -25,6 +27,7 @@ final class CreateBookPageData extends CommandData
         #[Max(200)]
         public readonly string $title,
         public readonly Option $body,
+        #[WithCast(OptionCast::class, BookPageStatus::class)]
         public readonly Option $status,
     ) {}
 

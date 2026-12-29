@@ -45,7 +45,7 @@ const isSignInOffered = computed(() => props.service.canSignIn && !props.isFormO
 function pick(): void {
     if (props.service.isUsed) return;
     if (!props.service.use) return emit("open");
-    if (props.service.question) return void (isSwitching.value = true);
+    if (props.service.useQuestion) return void (isSwitching.value = true);
 
     choose(props.service.use);
 }
@@ -76,14 +76,23 @@ function confirm(): void {
             <span class="min-w-0 flex-1 text-body">
                 <b class="block font-medium text-text">{{ service.name }}</b>
                 <small class="block text-field wrap-anywhere text-text-3">{{ service.line }}</small>
+                <template v-if="service.state && !service.isUsed">
+                    <small class="block text-field text-text-2" data-tunnel-state>{{ service.state }}</small>
+                </template>
+                <template v-if="service.opens">
+                    <small class="block text-field text-text-2" data-tunnel-opens>{{ service.opens }}</small>
+                </template>
+                <template v-if="service.caution">
+                    <small class="block text-field text-text-2" data-tunnel-caution>{{ service.caution }}</small>
+                </template>
             </span>
-            <template v-if="service.isOpen && !service.canSignIn">
+            <template v-if="service.isOpen && !service.canSignIn && !service.use">
                 <span class="flex-none text-body font-medium text-text-2">
                     {{ translate("journal-links.frontend.tunnels.in_use") }}
                 </span>
             </template>
             <template v-else-if="service.use">
-                <ConfirmedActionButton :action="service.use" :question="service.question" data-tunnel-use />
+                <ConfirmedActionButton :action="service.use" :question="service.useQuestion" data-tunnel-use />
             </template>
             <template v-if="isSignInOffered">
                 <SecondaryButton data-tunnel-sign-in @click="emit('open')">
@@ -94,10 +103,10 @@ function confirm(): void {
         <template v-if="isFormOpen">
             <TunnelSignIn class="pt-1 pb-5.5 @2xl/page:pl-19" :service="service" cancelable @close="emit('close')" />
         </template>
-        <template v-if="service.question">
+        <template v-if="service.useQuestion">
             <AddressQuestion
                 :open="isSwitching"
-                :question="service.question"
+                :question="service.useQuestion"
                 @close="isSwitching = false"
                 @confirm="confirm"
             />

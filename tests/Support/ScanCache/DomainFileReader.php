@@ -200,6 +200,8 @@ final class DomainFileReader
 
             foreach (self::$extensionFolders as $folder) {
                 $patterns[] = $folder.$tail;
+                // The domains of an extension of several stand one level further in.
+                $patterns[] = $folder.'/domain/'.$tail;
             }
         }
 

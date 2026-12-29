@@ -112,9 +112,16 @@ final class ServiceHealthTest extends EngineTestCase
             static fn (string $volume): bool => ! str_starts_with($volume, 'connections-keys:'),
         ));
 
-        foreach (['turns', 'background', 'images', 'copies', 'checks', 'signins'] as $worker) {
+        foreach (['turns', 'images', 'copies', 'checks', 'signins'] as $worker) {
             $this->assertSame($shared, $services[$worker]['volumes'], $worker);
         }
+
+        // The jobs of the tunnel run there, and only their switch may be written.
+        $switch = './storage/installation/tunnel-switch:/app/storage/installation/tunnel-switch';
+        $background = $services['background']['volumes'];
+
+        $this->assertContains($switch, $background);
+        $this->assertSame($shared, array_values(array_diff($background, [$switch])));
     }
 
     private function writeProgram(string $folder, string $name, string $line): void

@@ -23,13 +23,19 @@ final class DockSpace extends JournalDto
     public function __construct(public readonly array $openItems) {}
 
     /**
-     * The space in the inbox, whose open cards count when their record types have a card.
+     * The space in the inbox, whose open cards count when their record types have a card: the newest of them, at most
+     * as many as the dock shows.
      */
     public static function in(string $inboxId, CardSupport $cardedTypes): self
     {
-        $openItems = DockItem::query()->openIn($inboxId)->forCardedTypes($cardedTypes->types)->inShownOrder()->get();
+        $newest = DockItem::query()
+            ->openIn($inboxId)
+            ->forCardedTypes($cardedTypes->types)
+            ->lastShownFirst()
+            ->limit(DockItem::OPEN_CARD_LIMIT)
+            ->get();
 
-        return new self($openItems->all());
+        return new self($newest->reverse()->values()->all());
     }
 
     /**

@@ -45,6 +45,9 @@ WAKE_RETRY_SECONDS=61
 
 main() {
     local driver="$1" folder="$2" driver_pid="${4:-$PPID}" root origin client_digest needs_restart=no
+    # An agent without a window has the waiter its launcher keeps. One a hook of its turn starts would wait for the end of
+    # the turn that waits for that hook.
+    [ "${JOURNAL_HEADLESS:-}" != yes ] || [ -n "${4:-}" ] || exit 0
     root=$(real_folder "${3:-}")
     load_wake_file "$driver" || exit 0
     origin=$(read_origin) || exit 0
@@ -88,10 +91,10 @@ wait_for_work() {
         # A waiting line leaves room only for process work and interrupts.
         takes_wake=yes
         ! has_line_to_type || takes_wake=no
-        # Sooner while a process runs, whose life the journal follows, and at once while it asks for that or a line waits.
+        # Sooner while a line waits or a process runs, whose life the journal follows, and soonest while it asks for that.
         interval=$FULL_POLL_SECONDS
-        ! has_processes "$folder" || interval=$PROCESS_POLL_SECONDS
-        if [ "$poll_fast" = yes ] || [ "$takes_wake" = no ]; then interval=2; fi
+        if [ "$takes_wake" = no ] || has_processes "$folder"; then interval=$PROCESS_POLL_SECONDS; fi
+        [ "$poll_fast" != yes ] || interval=2
 
         if [ -n "$signal" ] && [ "$now" -ge "$next_probe" ] && ! is_due "$now" "$last_poll" "$interval" &&
             { [ "$wake_retry" -eq 0 ] || [ "$now" -lt "$wake_retry" ]; }; then
@@ -176,8 +179,13 @@ is_waiting_for() {
 
 # Writes a line to the pipe an agent without a window reads while it rests, when a line or a move waits for it.
 poke_headless() {
+    [ "${JOURNAL_HEADLESS:-}" = yes ] || return 0
+    ! has_line_to_type && ! is_snapshot_pending || wake_headless
+}
+
+# Writes a line to the pipe an agent without a window reads, while it rests and during its turn.
+wake_headless() {
     [ "${JOURNAL_HEADLESS:-}" = yes ] && [ -p "${JOURNAL_DISPLAY_FOLDER:-}/wake" ] || return 0
-    has_line_to_type || is_snapshot_pending || return 0
     printf '\n' 1<> "$JOURNAL_DISPLAY_FOLDER/wake"
 }
 
@@ -647,6 +655,7 @@ leave_line_for_display() {
 leave_interrupt_for_display() {
     : > "$JOURNAL_DISPLAY_FOLDER/interrupted"
     : > "$JOURNAL_DISPLAY_FOLDER/interrupt"
+    wake_headless
 }
 
 longer_delay() {

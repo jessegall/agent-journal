@@ -68,6 +68,8 @@ const props = defineProps<{
 }>();
 
 const RESULTS = "results";
+/** The name a list without sections has when more of its chats are asked for. */
+const WHOLE_LIST = "whole-list";
 const HEADING = { role: "heading", "aria-level": 2 };
 const LIST_PATH = pathOf(props.listHref);
 
@@ -117,13 +119,7 @@ const lines = computed(() => {
 
         for (const group of groups) shown.push(...groupLinesOf(group, items, shown.at(-1)));
 
-        if (heading !== null && heading.hiddenGroupCount > 0) {
-            shown.push({
-                key: `more-chats-${heading.key}`,
-                moreOf: heading.key,
-                label: translate("core.frontend.list.owner_group.more_chats", { count: heading.hiddenGroupCount }),
-            });
-        }
+        shown.push(...moreChatsOf(heading));
     }
 
     return shown;
@@ -196,6 +192,19 @@ function moreLineOf(group: ListGroupData): MoreLine[] {
     const label = translate("core.frontend.list.owner_group.more", { count: group.hiddenCount });
 
     return [{ key: `more-${group.key}`, moreOf: group.key, label }];
+}
+
+function moreChatsOf(heading: ListSectionData | null): MoreLine[] {
+    const { key, hiddenGroupCount: count } = heading ?? {
+        key: WHOLE_LIST,
+        hiddenGroupCount: props.results.hiddenGroupCount,
+    };
+
+    if (count === 0) return [];
+
+    const label = translate("core.frontend.list.owner_group.more_chats", { count });
+
+    return [{ key: `more-chats-${key}`, moreOf: key, label }];
 }
 
 function foldAll(isEveryOpen: boolean): void {

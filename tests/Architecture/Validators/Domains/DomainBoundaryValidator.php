@@ -16,6 +16,7 @@ use PhpParser\Node\UnionType;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
+use Tests\Architecture\Support\DomainClass;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
@@ -29,19 +30,9 @@ use Tests\Support\ScanCache\ParsedFile;
 final readonly class DomainBoundaryValidator extends CodeValidator
 {
     /**
-     * The domain a namespace belongs to, as its first group: Domain\<Name>\..., also inside a fixture's namespace.
-     */
-    private const string DOMAIN_NAMESPACE = '/(?:^|\\\\)Domain\\\\(?:Core\\\\)?([A-Z][A-Za-z]*)(?:\\\\|$)/';
-
-    /**
      * An API: a class named <Something>Api right under its domain's namespace, or the contract it is asked by.
      */
-    private const string API_NAME = '/(?:^|\\\\)Domain\\\\(?:Core\\\\)?[A-Z][A-Za-z]*\\\\(?:Contracts\\\\)?[A-Z][A-Za-z]*Api$/';
-
-    /**
-     * A model: a class in a domain's Models namespace.
-     */
-    private const string MODEL_NAME = '/(?:^|\\\\)Domain\\\\(?:Core\\\\)?[A-Z][A-Za-z]*\\\\Models\\\\/';
+    private const string API_REST = '/^(?:Contracts\\\\)?[A-Z][A-Za-z]*Api$/';
 
     // ----------[ Rule ]----------
 
@@ -99,7 +90,7 @@ final readonly class DomainBoundaryValidator extends CodeValidator
     {
         $className = $class->namespacedName?->toString() ?? '';
         $shortName = $class->name?->toString() ?? '';
-        $isApi = self::regexMatch(self::API_NAME, $className) === 1;
+        $isApi = self::isApi($className);
         $passedOn = array_merge([], ...array_map(self::passedOnBy(...), $class->getMethods()));
         $faults = [];
 
@@ -112,7 +103,7 @@ final readonly class DomainBoundaryValidator extends CodeValidator
                 $faults[] = "{$line}\t{$shortName} uses {$usedName} of the {$usedDomain} domain";
             }
 
-            $isDomainApi = $usedDomain === $domain && self::regexMatch(self::API_NAME, $usedName) === 1;
+            $isDomainApi = $usedDomain === $domain && self::isApi($usedName);
 
             if (! $isApi && $isDomainApi && $shortName !== "{$domain}Domain") {
                 $faults[] = "{$line}\t{$shortName} uses its own domain's API {$usedName}";
@@ -165,7 +156,7 @@ final readonly class DomainBoundaryValidator extends CodeValidator
 
         $model = self::fullNameOf($call->class);
         $modelDomain = self::domainOf($model);
-        $isForeignModel = $modelDomain !== $domain && self::regexMatch(self::MODEL_NAME, $model) === 1;
+        $isForeignModel = $modelDomain !== $domain && self::isModel($model);
 
         if (! $isForeignModel) {
             return '';
@@ -175,15 +166,32 @@ final readonly class DomainBoundaryValidator extends CodeValidator
     }
 
     /**
+     * Whether the class is the Api of a domain, or its contract.
+     */
+    private static function isApi(string $class): bool
+    {
+        return DomainClass::of($class)->filter(static fn (DomainClass $found): bool => self::regexMatch(
+            self::API_REST,
+            $found->rest,
+        ) === 1)->isDefined();
+    }
+
+    /**
+     * Whether the class is a model of a domain.
+     */
+    private static function isModel(string $class): bool
+    {
+        return DomainClass::of($class)
+            ->filter(static fn (DomainClass $found): bool => str_starts_with($found->rest, 'Models\\'))
+            ->isDefined();
+    }
+
+    /**
      * The domain a full class name or namespace belongs to, empty outside every domain.
      */
     private static function domainOf(string $name): string
     {
-        if (self::regexMatch(self::DOMAIN_NAMESPACE, $name, $matches) === 1) {
-            return $matches[1];
-        }
-
-        return '';
+        return DomainClass::nameIn($name);
     }
 
     /**

@@ -185,6 +185,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> underSubject(string $subject)
  * @method static \App\Engine\Domains\ModelQuery<static> undismissed()
  * @method static \App\Engine\Domains\ModelQuery<static> withActivity(list<string> $onlineActorIds, list<string> $containerDriverKeys)
+ * @method static \App\Engine\Domains\ModelQuery<static> withAncestors(list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> withCopy()
  * @method static \App\Engine\Domains\ModelQuery<static> withCopyLag()
  * @method static \App\Engine\Domains\ModelQuery<static> withNativeKey(string $nativeKey)
@@ -1760,6 +1761,28 @@ final class Agent extends RootModel implements
                 select id from family
             ))
             SQL, [$actorId]);
+    }
+
+    /**
+     * Keeps the named actors and their ancestors.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $actorIds
+     */
+    #[Scope]
+    protected function withAncestors(Builder $query, array $actorIds): void
+    {
+        $query->whereRaw(<<<'SQL'
+            agents.id = any(array(
+                with recursive family (id, parent_id) as (
+                    select id, parent_id from agents
+                    where actor_id = any(cast(string_to_array(?, ',') as bpchar[]))
+                    union
+                    select agents.id, agents.parent_id from agents join family on agents.id = family.parent_id
+                )
+                select id from family
+            ))
+            SQL, [implode(',', $actorIds)]);
     }
 
     /**

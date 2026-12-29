@@ -19,6 +19,7 @@ use App\Http\Controllers\Hooks\ShellSegmentOutputController;
 use App\Http\Controllers\Publishing\PublishAgentFilesController;
 use App\Http\Controllers\ReadTabController;
 use App\Http\Controllers\Records\DownloadRecordController;
+use App\Http\Controllers\Records\ReturnToShareController;
 use App\Http\Controllers\RunReaderActionController;
 use App\Http\Controllers\Settings\ApplyResourcesController;
 use App\Http\Controllers\Settings\RequestExtensionDataDeletionController;
@@ -197,6 +198,7 @@ Route::withoutMiddleware([
     });
 
 Route::get('/records/{type}/{id}/download', DownloadRecordController::class)->middleware('auth')->name('records.download');
+Route::get('/records/{type}/{id}/share-return', ReturnToShareController::class)->middleware('auth')->name('records.share-return');
 
 Route::prefix('/uploads/texts/{type}/{record}')->middleware('auth')->group(function (): void {
     Route::post('/', AddTextFileController::class)->name('texts.files.add');

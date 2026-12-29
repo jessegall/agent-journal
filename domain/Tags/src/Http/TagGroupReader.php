@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tags\Http;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -15,19 +16,24 @@ use App\Http\Attributes\DataResolver;
 use App\Http\Data\PageLinkData;
 use App\Http\Data\ReaderLineData;
 use App\Http\Data\ReaderSectionData;
+use App\Http\Pages\Contracts\PageReader;
 use Domain\Tags\Data\TagGroupData;
 use Domain\Tags\Dto\TaggableType;
 use Domain\Tags\Dto\TagUse;
 use Domain\Tags\Events\TagEvent;
+use Domain\Tags\Http\Requests\TagRequest;
 use Domain\Tags\Models\Tag;
 use Domain\Tags\Support\TagContentReader;
 use Domain\Tags\Support\TaggableTypeReader;
 use Domain\Tags\Support\TagUseReader;
+use Override;
 
 /**
  * Reads the records with a tag that a viewer sees: the newest of each sort by number, with how many there are.
+ *
+ * @implements PageReader<list<TagGroupData>>
  */
-final readonly class TagGroupReader
+final readonly class TagGroupReader implements PageReader
 {
     /**
      * How many records of each sort stand on the page of a tag.
@@ -39,17 +45,20 @@ final readonly class TagGroupReader
         private TagUseReader $uses,
         private TagContentReader $content,
         private ReloadSignalReader $signals,
+        private TagRequest $request,
+        private CurrentActor $viewer,
     ) {}
 
     /**
      * A group for each sort the viewer finds with the tag.
      *
-     * @param  Tag  $tag
-     * @param  Actor  $viewer
      * @return list<TagGroupData>
      */
-    public function groupsOf(Tag $tag, Actor $viewer): array
+    #[Override]
+    public function read(): array
     {
+        $tag = $this->request->record();
+        $viewer = $this->viewer->actor();
         $use = $this->useOf($tag, $viewer);
         $groups = [];
 
@@ -64,22 +73,25 @@ final readonly class TagGroupReader
      * The broadcasts that change what stands on the page of a tag: those of the tag, such as a record that gets it, and
      * those of the records shown there.
      *
-     * @param  Tag  $tag
-     * @param  Actor  $viewer
-     * @return list<string>
+     * @return list<array{broadcastName: string}>
      */
-    public function reloadEvents(Tag $tag, Actor $viewer): array
+    #[Override]
+    public function reloadSignals(): array
     {
+        $tag = $this->request->record();
+        $viewer = $this->viewer->actor();
         $types = $this->usedTypes($tag, $viewer);
         $hits = array_merge(...array_map($this->hitsOf($tag, ?, $viewer), $types));
 
-        return [
+        $events = [
             DataResolver::broadcastNameAt(TagEvent::class, RecordReference::of($tag)),
             ...DataResolver::broadcastNamesAt(
                 $this->signals->signalsOf(...array_column($types, 'model')),
                 array_column($hits, 'record'),
             ),
         ];
+
+        return array_map(static fn (string $event): array => ['broadcastName' => $event], $events);
     }
 
     /**

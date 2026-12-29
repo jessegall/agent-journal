@@ -156,6 +156,7 @@ final readonly class GrowingTableValidator extends CodeValidator
         'rows that go by themselves once they are handled' => [
             'ActorFrame',
             'ArtifactFile',
+            'ArtifactRelease',
             'ToolCard',
             'DriverImageUse',
             'HealthAlert',
@@ -167,6 +168,8 @@ final readonly class GrowingTableValidator extends CodeValidator
         'one row for each thing a user starts, which says how that thing stands now' => [
             'AccountLogin',
             'AgentPublication',
+            'ArtifactLink',
+            'ArtifactLinkLease',
             'DriverImage',
             'FolderDocker',
             'ProjectBackup',

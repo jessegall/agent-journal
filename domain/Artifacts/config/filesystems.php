@@ -16,6 +16,15 @@ return [
             'throw' => true,
         ],
 
+        // The frozen copies links show, one folder a copy, which only the journal writes.
+        'artifact-releases' => [
+            'driver' => 'local',
+            'root' => env('JOURNAL_ARTIFACT_RELEASES_ROOT', '/srv/journal/artifact-releases'),
+            'visibility' => 'private',
+            'serve' => false,
+            'throw' => true,
+        ],
+
         // What a still writer's container reads and writes, one folder a run, at the path the agents' Docker knows too.
         'artifact-work' => [
             'driver' => 'local',

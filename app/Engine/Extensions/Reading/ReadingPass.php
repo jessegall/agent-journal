@@ -8,10 +8,13 @@ use App\Engine\Domains\NavigationSection;
 use App\Engine\Extensions\Data\ExtensionFacts;
 use App\Engine\Extensions\Data\ExtensionMenuRowData;
 use App\Engine\Extensions\Dto\ExtensionReading;
+use App\Engine\Extensions\Dto\ExtensionRefusal;
+use App\Engine\Extensions\Enums\ExtensionRefusalType;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Str;
 use PhpParser\Node\Arg;
 use PhpParser\Node\Attribute;
 use PhpParser\Node\Expr;
@@ -33,6 +36,8 @@ final class ReadingPass
     private const string REGISTERS_ATTRIBUTE = 'App\\Engine\\Domains\\Attributes\\Registers';
 
     private const string NAVIGATION_EXTENSION = 'App\\Engine\\Domains\\Contracts\\NavigationExtension';
+
+    private const string NAVIGATION_ROW_ADDITION = 'App\\Engine\\Domains\\Contracts\\NavigationRowAddition';
 
     private const string PAGE_VISIBILITY = 'App\\Engine\\Domains\\Contracts\\PageVisibility';
 
@@ -87,17 +92,236 @@ final class ReadingPass
 
         $name = Arr::get($composer, 'name');
 
-        $domain = self::nameOf($name)
-            ->flatMap(fn (ExtensionName $found): Option => $this->classOf($found, $found->domainFile()));
+        $package = self::nameOf($name);
 
-        $facts = $this->factsOf($composer, ExtensionText::lineOf($name, ExtensionText::NAME_LIMIT), $domain);
+        $extension = $package->flatMap(fn (ExtensionName $found): Option => $this->classOf(
+            $found->extensionClass(),
+            $found->extensionFile(),
+        ));
+
+        $domains = $package->map(fn (ExtensionName $found): array => $this->domainsOf($found, $extension))
+            ->getOrElse([]);
+
+        $title = ExtensionText::lineOf($name, ExtensionText::NAME_LIMIT);
+        $facts = $this->factsOf($composer, $domains, $title, $extension);
+
+        $refusals = $package->map($this->layoutRefusals(?, $domains, $extension))
+            ->getOrElse([]);
 
         return new ExtensionReading(
             $facts,
             $this->usedClasses(),
             array_map(strval(...), array_keys((array) Arr::get($composer, 'require'))),
-            $domain->isDefined(),
+            $refusals,
         );
+    }
+
+    /**
+     * The domains whose classes the files declare: those its extension class lists, or else its only one.
+     *
+     * @param  ExtensionName  $name
+     * @param  Option<Class_>  $extension
+     * @return list<ReadDomain>
+     */
+    private function domainsOf(ExtensionName $name, Option $extension = new None()): array
+    {
+        if ($extension->isEmpty()) {
+            return $this->classOf($name->domainClass(), $name->domainFile())
+                ->map(static fn (Class_ $class): array => [self::loneDomainOf($name, $class)])
+                ->getOrElse([]);
+        }
+
+        $domains = [];
+
+        foreach ($this->listedIn($extension->get()) as $listed) {
+            foreach (self::folderNameOf($name, $listed) as $folder) {
+                $file = "domain/{$folder}/src/{$folder}Domain.php";
+
+                foreach ($this->classOf($listed, $file) as $class) {
+                    $domains[] = new ReadDomain($listed, $class, "domain/{$folder}/");
+                }
+            }
+        }
+
+        return $domains;
+    }
+
+    /**
+     * The one domain of a package without an extension class, at its root.
+     */
+    private static function loneDomainOf(ExtensionName $name, Class_ $class): ReadDomain
+    {
+        return new ReadDomain($name->domainClass(), $class, ReadDomain::PACKAGE_ROOT);
+    }
+
+    /**
+     * The classes domains() of the extension class writes out; none for a list that is worked out.
+     *
+     * @param  Class_  $extension
+     * @return list<string>
+     */
+    private function listedIn(Class_ $extension): array
+    {
+        foreach ($this->returnOf($extension, 'domains') as $expression) {
+            $listed = SyntaxFile::literal($expression)->getOrElse([]);
+
+            if (! is_array($listed)) {
+                return [];
+            }
+
+            return array_values(array_filter($listed, is_string(...)));
+        }
+
+        return [];
+    }
+
+    /**
+     * The folder of domain/ the class belongs in; none for a class that is not Extension\<Name>\<Folder>\<Folder>Domain.
+     *
+     * @param  ExtensionName  $name
+     * @param  string  $class
+     * @return Option<string>
+     */
+    private static function folderNameOf(ExtensionName $name, string $class): Option
+    {
+        $steps = explode('\\', Str::after($class, $name->bundleNamespace()));
+
+        $isDomainClass = str_starts_with($class, $name->bundleNamespace())
+            && count($steps) === 2 && $steps[1] === "{$steps[0]}Domain";
+
+        return Option::when($isDomainClass, $steps[0]);
+    }
+
+    /**
+     * What is wrong with how the domains are laid out: a listed domain without its class, a folder that is not listed
+     * and domains that need each other.
+     *
+     * @param  ExtensionName  $name
+     * @param  list<ReadDomain>  $domains
+     * @param  Option<Class_>  $extension
+     * @return list<ExtensionRefusal>
+     */
+    private function layoutRefusals(ExtensionName $name, array $domains, Option $extension = new None()): array
+    {
+        $refusals = [];
+        $found = array_map(static fn (ReadDomain $domain): string => $domain->class, $domains);
+
+        if ($extension->isEmpty()) {
+            if ($found !== []) {
+                return [];
+            }
+
+            return [self::refusal(ExtensionRefusalType::NoDomain, $name->domainFile())];
+        }
+
+        $listed = $this->listedIn($extension->get());
+
+        if ($listed === []) {
+            $refusals[] = self::refusal(ExtensionRefusalType::NoDomain, $name->extensionFile());
+        }
+
+        foreach (array_diff($listed, $found) as $class) {
+            $refusals[] = self::refusal(ExtensionRefusalType::NoDomain, $class);
+        }
+
+        foreach (array_diff($this->domainFolders(), $this->folderNamesOf($domains)) as $folder) {
+            $refusals[] = self::refusal(ExtensionRefusalType::UnlistedDomain, "domain/{$folder}");
+        }
+
+        foreach ($this->circleOf($domains) as $circle) {
+            $refusals[] = self::refusal(ExtensionRefusalType::CircularDomains, $circle);
+        }
+
+        return $refusals;
+    }
+
+    /**
+     * The names of the folders under domain/.
+     *
+     * @return list<string>
+     */
+    private function domainFolders(): array
+    {
+        $folders = [];
+
+        foreach (array_keys($this->files) as $path) {
+            if (str_starts_with($path, 'domain/') && substr_count($path, '/') > 1) {
+                $folders[explode('/', $path)[1]] = true;
+            }
+        }
+
+        return array_keys($folders);
+    }
+
+    /**
+     * @param  list<ReadDomain>  $domains
+     * @return list<string>
+     */
+    private function folderNamesOf(array $domains): array
+    {
+        return array_map(static fn (ReadDomain $domain): string => basename($domain->folder), $domains);
+    }
+
+    /**
+     * The names of the first domains found that need each other, directly or through others.
+     *
+     * @param  list<ReadDomain>  $domains
+     * @return Option<string>
+     */
+    private function circleOf(array $domains): Option
+    {
+        $required = [];
+
+        foreach ($domains as $domain) {
+            $required[$domain->class] = $this->dependenciesOf($domain->declaration)[0];
+        }
+
+        foreach (array_keys($required) as $class) {
+            $circle = self::pathBackTo($class, $class, $required, []);
+
+            if ($circle !== []) {
+                $names = array_map(class_basename(...), $circle);
+
+                return new Some(implode(', ', $names));
+            }
+        }
+
+        return new None();
+    }
+
+    /**
+     * The classes on the way from the domain back to the start; empty when there is no way back.
+     *
+     * @param  string  $class
+     * @param  string  $start
+     * @param  array<string, list<string>>  $required  the requirements of each domain of the extension
+     * @param  list<string>  $seen
+     * @return list<string>
+     */
+    private static function pathBackTo(string $class, string $start, array $required, array $seen): array
+    {
+        foreach ($required[$class] ?? [] as $next) {
+            if ($next === $start) {
+                return [...$seen, $class];
+            }
+
+            if (in_array($next, [...$seen, $class], true)) {
+                continue;
+            }
+
+            $path = self::pathBackTo($next, $start, $required, [...$seen, $class]);
+
+            if ($path !== []) {
+                return $path;
+            }
+        }
+
+        return [];
+    }
+
+    private static function refusal(ExtensionRefusalType $type, string $about): ExtensionRefusal
+    {
+        return new ExtensionRefusal($type, new Some($about));
     }
 
     /**
@@ -132,65 +356,98 @@ final class ReadingPass
     }
 
     /**
-     * The class of the file, when it is the one of the domain of the name.
+     * The class of the file, when it is the one of the name.
      *
-     * @param  ExtensionName  $name
+     * @param  string  $name
      * @param  string  $file
      * @return Option<Class_>
      */
-    private function classOf(ExtensionName $name, string $file): Option
+    private function classOf(string $name, string $file): Option
     {
         return Option::fromValue($this->trees[$file] ?? null)
             ->flatMap(static fn (SyntaxFile $tree): Option => $tree->declaredClass())
-            ->filter(static fn (Class_ $class): bool => $class->namespacedName?->toString() === $name->domainClass());
+            ->filter(static fn (Class_ $class): bool => $class->namespacedName?->toString() === $name);
     }
 
     /**
+     * The facts of all its domains together, in their order.
+     *
      * @param  array<string, mixed>  $composer
+     * @param  list<ReadDomain>  $domains
      * @param  Option<string>  $package
-     * @param  Option<Class_>  $domain
+     * @param  Option<Class_>  $extension
      * @return ExtensionFacts
      */
     private function factsOf(
         array $composer,
+        array $domains,
         Option $package = new None(),
-        Option $domain = new None(),
+        Option $extension = new None(),
     ): ExtensionFacts {
-        $registered = $domain->map($this->registeredIn(...))->getOrElse([]);
-        $dependencies = $domain->map($this->dependenciesOf(...))->getOrElse([[], []]);
-        $navigation = $domain->map($this->navigationOf(...))->getOrElse([[], false]);
+        $registered = [];
+        $required = [];
+        $optional = [];
+        $rows = [];
+        $settings = [];
+        $isWorkedOut = false;
+
+        foreach ($domains as $domain) {
+            foreach ($this->registeredIn($domain->declaration) as $kind => $values) {
+                $registered[$kind] = [...$registered[$kind] ?? [], ...$values];
+            }
+
+            [$needed, $extra] = $this->dependenciesOf($domain->declaration);
+            [$written, $isPartlyWorkedOut] = $this->navigationOf($domain->declaration);
+            $required = [...$required, ...$needed];
+            $optional = [...$optional, ...$extra];
+            $rows = [...$rows, ...$written];
+            $isWorkedOut = $isWorkedOut || $isPartlyWorkedOut;
+            $settings = [...$settings, ...$this->settingsOf($domain->declaration)];
+        }
+
+        $own = array_map(static fn (ReadDomain $domain): string => $domain->class, $domains);
+
+        $title = $extension->orElse(Option::fromValue($domains[0] ?? null)->map(
+            static fn (ReadDomain $domain): Class_ => $domain->declaration,
+        ));
+
+        $folders = $domains === [] ? [ReadDomain::PACKAGE_ROOT] : array_map(static fn (ReadDomain $domain): string => $domain->folder, $domains);
+
         $extensions = (array) Arr::get($registered, 'extensions');
         $arrangesMenu = array_any($extensions, $this->arrangesMenu(...));
-        $migrations = $this->filesUnder('database/migrations/', '.php');
+
+        $migrations = $this->filesUnderAll($folders, 'database/migrations/', '.php');
+        usort($migrations, static fn (string $first, string $second): int => basename($first) <=> basename($second));
         $pages = array_values(array_filter(self::textsOf($registered, 'pages'), $this->isWholePage(...)));
 
         return new ExtensionFacts(
             package: $package,
-            title: $domain->flatMap($this->titleOf(...)),
+            title: $title->flatMap($this->titleOf(...)),
             description: ExtensionText::lineOf($composer['description'] ?? null, ExtensionText::DESCRIPTION_LIMIT),
             license: ExtensionText::lineOf($composer['license'] ?? null, ExtensionText::NAME_LIMIT),
             authors: $this->authorsOf($composer),
             madeFor: ExtensionText::lineOf($composer['extra']['journal']['commit'] ?? null, ExtensionText::NAME_LIMIT),
-            requiredDomains: $dependencies[0],
-            optionalDomains: $dependencies[1],
+            requiredDomains: array_values(array_unique(array_diff($required, $own))),
+            optionalDomains: array_values(array_unique(array_diff($optional, $own))),
             disables: self::textsOf($registered, 'disables'),
             pages: $pages,
             tools: $this->namedBy((array) Arr::get($registered, 'tools'), self::NAME_ATTRIBUTE, 0, 'tools'),
             recordTypes: array_map(strval(...), array_keys((array) Arr::get($registered, 'models'))),
             states: $this->namedBy((array) Arr::get($registered, 'states'), self::STATE_ATTRIBUTE, 1, 'states'),
             commands: self::textsOf($registered, 'commands'),
-            navigation: $navigation[0],
-            changesMenu: $navigation[1] || $arrangesMenu,
-            settings: $domain->map($this->settingsOf(...))->getOrElse([]),
+            navigation: $rows,
+            changesMenu: $isWorkedOut || $arrangesMenu,
+            settings: $settings,
             migrations: array_map(basename(?, '.php'), $migrations),
             tables: $this->tablesOf($migrations),
-            agentTexts: $this->agentTexts(),
+            agentTexts: $this->agentTexts($folders),
             everyPage: array_values(array_filter(
                 array_keys($this->files),
                 static fn (string $path): bool => in_array(basename($path), self::EVERY_PAGE, true),
             )),
             unread: array_values(array_unique($this->unread)),
             pageTitles: $this->pageTitlesOf($pages),
+            domains: $own,
         );
     }
 
@@ -403,15 +660,27 @@ final class ReadingPass
      */
     private static function sectionOf(Expr\New_ $row): NavigationSection
     {
-        $written = self::argumentOf($row, 'section', 4)->map(static fn (Expr $value): string => match (true) {
-            $value instanceof Expr\ClassConstFetch && $value->name instanceof Identifier => $value->name->toString(),
-            default => '',
-        })->getOrElse('');
+        $written = self::argumentOf($row, 'section', 4)->flatMap(self::constantNameOf(...));
 
         return array_find(
             NavigationSection::cases(),
-            static fn (NavigationSection $section): bool => $section->name === $written,
+            static fn (NavigationSection $section): bool => $written->select($section->name)->isDefined(),
         ) ?? NavigationSection::Main;
+    }
+
+    /**
+     * The name of the class constant the value reads; none for a value that reads none.
+     *
+     * @param  Expr  $value
+     * @return Option<string>
+     */
+    private static function constantNameOf(Expr $value): Option
+    {
+        if ($value instanceof Expr\ClassConstFetch && $value->name instanceof Identifier) {
+            return new Some($value->name->toString());
+        }
+
+        return new None();
     }
 
     /**
@@ -619,7 +888,7 @@ final class ReadingPass
                 $declared->implements,
                 static fn (Name $name): bool => in_array(
                     $name->toString(),
-                    [self::NAVIGATION_EXTENSION, self::PAGE_VISIBILITY],
+                    [self::NAVIGATION_EXTENSION, self::NAVIGATION_ROW_ADDITION, self::PAGE_VISIBILITY],
                     true,
                 ),
             ))
@@ -711,25 +980,45 @@ final class ReadingPass
     /**
      * The texts every agent is told: each instruction, and each skill that is required.
      *
+     * @param  list<string>  $folders
      * @return list<string>
      */
-    private function agentTexts(): array
+    private function agentTexts(array $folders): array
     {
         $skills = array_filter(
-            $this->filesUnder('resources/skills/', 'SKILL.md'),
+            $this->filesUnderAll($folders, 'resources/skills/', 'SKILL.md'),
             fn (string $path): bool => preg_match('~^required:\s*true\s*$~m', $this->files[$path]) === 1,
         );
 
-        return [...$this->filesUnder('resources/instructions/', '.md'), ...array_values($skills)];
+        return [...$this->filesUnderAll($folders, 'resources/instructions/', '.md'), ...array_values($skills)];
     }
 
     /**
-     * Reads the words of lang/en, each file a list written out.
+     * The paths under the folder of each domain, each list in order.
+     *
+     * @param  list<string>  $folders
+     * @param  string  $folder
+     * @param  string  $ending
+     * @return list<string>
+     */
+    private function filesUnderAll(array $folders, string $folder, string $ending): array
+    {
+        $paths = [];
+
+        foreach ($folders as $root) {
+            $paths = [...$paths, ...$this->filesUnder($root.$folder, $ending)];
+        }
+
+        return $paths;
+    }
+
+    /**
+     * Reads the words of lang/en of the package and of each domain, each file a list written out.
      */
     private function readWords(): void
     {
         foreach ($this->trees as $path => $tree) {
-            if (! str_starts_with($path, 'lang/en/')) {
+            if (preg_match('~^(domain/[^/]+/)?lang/en/~', $path) !== 1) {
                 continue;
             }
 
@@ -750,7 +1039,7 @@ final class ReadingPass
     }
 
     /**
-     * Every class of App\ or Domain\ the PHP files name.
+     * Every class of App\, Domain\ or Extension\ the PHP files name.
      *
      * @return list<string>
      */
@@ -768,7 +1057,10 @@ final class ReadingPass
             foreach ($tree->nodes(FullyQualified::class) as $name) {
                 $text = $name->toString();
 
-                if ((str_starts_with($text, 'App\\') || str_starts_with($text, 'Domain\\')) && ! in_array($name, $functions, true)) {
+                $isNamed = str_starts_with($text, 'App\\') || str_starts_with($text, 'Domain\\')
+                    || str_starts_with($text, 'Extension\\');
+
+                if ($isNamed && ! in_array($name, $functions, true)) {
                     $classes[$text] = true;
                 }
             }

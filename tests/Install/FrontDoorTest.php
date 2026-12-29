@@ -26,6 +26,16 @@ final class FrontDoorTest extends EngineTestCase
 
     private const string MACHINES = '.docker/web/ConnectCaddyfile';
 
+    #[TestWith([self::CUSTOM_SERVER])]
+    #[TestWith([self::CLUSTER])]
+    #[TestWith(['.docker/app/Caddyfile'])]
+    public function test_error_logs_leave_out_request_addresses(string $file): void
+    {
+        $settings = File::get(base_path($file));
+
+        $this->assertMatchesRegularExpression('~format filter\s*\{\s*wrap console\s*fields\s*\{\s*request>uri delete~', $settings);
+    }
+
     /**
      * What programs and agents call with a key of their own, which no page needs, and the first setup, open to anyone.
      *
@@ -135,6 +145,14 @@ final class FrontDoorTest extends EngineTestCase
         }
     }
 
+    public function test_the_domain_listeners_trust_no_forwarded_address(): void
+    {
+        $settings = File::get(base_path(self::CUSTOM_SERVER));
+
+        $this->assertMatchesRegularExpression('/servers :80 \{\s*\}/', $settings);
+        $this->assertMatchesRegularExpression('/servers :443 \{\s*\}/', $settings);
+    }
+
     #[TestWith([self::CUSTOM_SERVER, 54700])]
     #[TestWith([self::CUSTOM_SERVER, 54443])]
     #[TestWith([self::CLUSTER, 54708])]
@@ -178,6 +196,19 @@ final class FrontDoorTest extends EngineTestCase
         $this->assertStringNotContainsString('/login', str_replace('/terminal/sessions/login', '', $tunnel));
         $this->assertStringNotContainsString('/settings/*', $tunnel);
         $this->assertMatchesRegularExpression('/handle \{\n\s*respond 404\n\s*\}/', $tunnel);
+    }
+
+    #[TestWith([self::CUSTOM_SERVER])]
+    #[TestWith([self::CLUSTER])]
+    public function test_the_closed_machine_tunnel_is_answered_before_the_app(string $file): void
+    {
+        $settings = File::get(base_path($file));
+        $tunnel = self::blockOf('(machine_tunnel)', $settings);
+
+        $this->assertMatchesRegularExpression(
+            '~route \{\s+@closed not vars \{file\./tunnel-switch/machine-tunnel\} on\s+respond @closed 404\s+forward_auth~',
+            $tunnel,
+        );
     }
 
     #[TestWith([self::CUSTOM_SERVER, ':54707'])]

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support;
 
+use App\Engine\Domains\QueryLimit;
 use App\Engine\Records\Contracts\WaitingRecordReader;
 use App\Engine\Records\RecordReference;
 use Domain\Chat\Models\DockItem;
@@ -23,7 +24,12 @@ final readonly class WaitingChatReader
      */
     public function idsAmong(array $inboxIds): array
     {
-        $docked = DockItem::query()->openInAny($inboxIds)->get(['inbox_id', 'record']);
+        $docked = DockItem::query()
+            ->openInAny($inboxIds)
+            ->select(['id', 'inbox_id', 'record'])
+            ->lazyById(QueryLimit::MOST_RECORDS)
+            ->collect();
+
         $records = $docked->pluck('record')->unique()->map(RecordReference::fromText(...))->values()->all();
 
         $waiting = array_map(

@@ -55,14 +55,17 @@ final readonly class ChatDashboardFinder
      */
     private function projectIdsOf(InboxContract $inbox): array
     {
-        $ids = [];
+        $memberIds = $inbox->memberActorIds();
+        $projectIds = $this->working->projectsOf($memberIds);
+        $inOrder = [];
 
-        foreach ($inbox->memberActorIds() as $actorId) {
-            foreach ($this->working->projectOf($actorId) as $projectId) {
-                $ids[] = $projectId;
+        // In the order of the members, as the first project that has a plugin gives its dashboard.
+        foreach ($memberIds as $memberId) {
+            foreach (Option::fromArraysValue($projectIds, $memberId) as $projectId) {
+                $inOrder[] = $projectId;
             }
         }
 
-        return array_values(array_unique($ids));
+        return array_values(array_unique($inOrder));
     }
 }

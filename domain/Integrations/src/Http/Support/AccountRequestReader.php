@@ -33,7 +33,7 @@ final readonly class AccountRequestReader
      */
     public function requestsOf(IntegrationAccount $account): array
     {
-        $requests = RepositoryRequest::query()->forAccount($account->id)->waiting()->with('account')->oldest('id')->get();
+        $requests = RepositoryRequest::query()->forAccount($account->id)->waiting()->with('account')->inPartsById()->collect();
 
         $inboxIds = $requests->pluck('inbox_id')->map(strval(...))->unique()->values()->all();
         $chatNames = $this->decisions->chatNamesOf($inboxIds);
@@ -51,7 +51,7 @@ final readonly class AccountRequestReader
      */
     public function grantsOf(IntegrationAccount $account): array
     {
-        $grants = RepositoryGrant::query()->forAccount($account->id)->oldest('id')->get();
+        $grants = RepositoryGrant::query()->forAccount($account->id)->inPartsById()->collect();
 
         $inboxIds = $grants->flatMap(static fn (RepositoryGrant $grant): array => [...$grant->inbox_id]);
         $chatNames = $this->decisions->chatNamesOf($inboxIds->unique()->values()->all());

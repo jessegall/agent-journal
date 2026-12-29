@@ -57,6 +57,21 @@ final class AskForAutomationControllerTest extends EngineTestCase
         $this->assertSame([], $this->bodiesIn($home));
     }
 
+    public function test_a_list_where_the_place_belongs_is_refused(): void
+    {
+        $this->workingHome();
+
+        $this->withExceptionHandling()
+            ->post(route('automation_wishes.store'), [
+                'place' => ['chat'],
+                'body' => 'Every hour.',
+                'timezone' => 'Europe/London',
+            ])
+            ->assertForbidden();
+
+        $this->assertSame(0, AutomationDraft::query()->count());
+    }
+
     /**
      * What stands in the chat.
      *

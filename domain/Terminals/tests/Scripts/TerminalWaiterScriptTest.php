@@ -668,6 +668,24 @@ final class TerminalWaiterScriptTest extends EngineTestCase
         $this->assertDirectoryDoesNotExist("{$folder}/chat");
     }
 
+    public function test_a_hook_of_a_turn_without_a_window_never_waits_for_work(): void
+    {
+        $folder = $this->folderWithDisplay();
+
+        File::put("{$folder}/origin", "http://127.0.0.1:9\n");
+
+        $environment = ['JOURNAL_ORIGIN_FILE' => "{$folder}/origin", 'JOURNAL_HEADLESS' => 'yes'];
+        // The shell is the driver here, and it waits for its hook to end.
+        $driver = 'sh "$0" claude "$1" "$2"; ls "$1"';
+
+        $result = Process::env($environment)
+            ->timeout(10)
+            ->run(['sh', '-c', $driver, $this->waiterIn($folder, 'claude'), "{$folder}/chat", $folder]);
+
+        $this->assertTrue($result->successful(), $result->errorOutput());
+        $this->assertSame('', trim($result->output()));
+    }
+
     /**
      * A folder for a waiter, with the folder of a chat and that of the display around its driver.
      */

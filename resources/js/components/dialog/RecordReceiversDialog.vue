@@ -6,6 +6,7 @@ import OpenedDialog from "@components/dialog/OpenedDialog.vue";
 import ReceiverChoiceGroup from "@components/dialog/ReceiverChoiceGroup.vue";
 import Checkbox from "@components/form/Checkbox.vue";
 import SearchField from "@components/form/SearchField.vue";
+import PageComponent from "@components/layout/PageComponent.vue";
 import type { ReceiverChoiceData, RecordReceiversData } from "@/generated/types/core";
 import { translate } from "@shared/translate";
 import { useDialog } from "@shared/useDialog";
@@ -105,6 +106,9 @@ function send(): void {
                 </template>
                 <template v-if="content.note">
                     <p class="m-0 px-4 pt-2 text-small text-text-2" data-receivers-note>{{ content.note }}</p>
+                </template>
+                <template v-if="content.section">
+                    <PageComponent :named="content.section.component" :content="content.section.content" />
                 </template>
                 <div class="px-3 pt-3 pb-2">
                     <SearchField

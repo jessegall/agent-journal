@@ -155,6 +155,36 @@ final class TestSubjectGuardTest extends TestCase
         new TestSubjectGuard($this->root)->verify();
     }
 
+    public function test_a_selected_test_checks_other_classes_in_its_subjects_domain(): void
+    {
+        $path = 'domain/Lamps/tests/SelectedLampTest.php';
+        $mark = '#[\\Tests\\Support\\Attributes\\TestSubject(\\Domain\\Lamps\\Lamp::class)]';
+        $this->write($path, $this->classOf('SelectedLampTest', $mark));
+        $this->write('domain/Lamps/tests/OtherLampTest.php', $this->classOf('OtherLampTest', $mark));
+        require $this->root.'/'.$path;
+
+        $this->expectExceptionMessageMatches('/(?=.*SelectedLampTest\.php)(?=.*OtherLampTest\.php)/s');
+
+        new TestSubjectGuard($this->root)->verifySelected([\SelectedLampTest::class => $this->root.'/'.$path]);
+    }
+
+    public function test_a_whole_run_checks_duplicates_in_domains_outside_the_selected_run(): void
+    {
+        $path = 'domain/Lamps/tests/OnlyLampTest.php';
+        $lamp = '#[\\Tests\\Support\\Attributes\\TestSubject(\\Domain\\Lamps\\Lamp::class)]';
+        $chair = '#[\\Tests\\Support\\Attributes\\TestSubject(\\Domain\\Chairs\\Chair::class)]';
+        $this->write($path, $this->classOf('OnlyLampTest', $lamp));
+        $this->write('domain/Chairs/tests/FirstChairTest.php', $this->classOf('FirstChairTest', $chair));
+        $this->write('domain/Chairs/tests/SecondChairTest.php', $this->classOf('SecondChairTest', $chair));
+        require $this->root.'/'.$path;
+
+        $guard = new TestSubjectGuard($this->root);
+        $this->assertSame(0, $guard->verifySelected([\OnlyLampTest::class => $this->root.'/'.$path]));
+        $this->expectExceptionMessageMatches('/(?=.*FirstChairTest\.php)(?=.*SecondChairTest\.php)/s');
+
+        $guard->verify();
+    }
+
     /**
      * The source of a feature test with the marks.
      */

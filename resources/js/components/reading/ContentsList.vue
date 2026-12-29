@@ -69,6 +69,7 @@ function toggle({ label }: ReadingChapterData): void {
         </template>
         <ul class="m-0 flex list-none flex-col gap-px">
             <template v-for="chapter in shownContents.chapters" :key="chapter.label">
+                <li v-if="chapter.heading" class="px-2 pt-4 pb-2 text-small text-text-3">{{ chapter.heading }}</li>
                 <ContentsChapter
                     :chapter="chapter"
                     :current-path="currentPath"

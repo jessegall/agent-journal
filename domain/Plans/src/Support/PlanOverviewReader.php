@@ -6,6 +6,7 @@ namespace Domain\Plans\Support;
 
 use App\Engine\Records\RecordReference;
 use App\Mcp\OverviewFieldsReader;
+use Domain\Plans\Data\PlanProgressData;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\Plan;
 use Domain\Tasks\Contracts\TaskContract;
@@ -57,14 +58,17 @@ final readonly class PlanOverviewReader
 
         foreach ($phase->phaseTasksInOrder as $place) {
             foreach ($plan->taskAt($place) as $task) {
-                $tasks[] = self::lineOf($task);
+                $tasks[] = $task;
             }
         }
+
+        $progress = PlanProgressData::ofTasks($tasks);
 
         return [
             'title' => $phase->title,
             'goal' => $phase->goal,
-            'tasks' => $tasks,
+            'progress' => $progress->line,
+            'tasks' => array_map(self::lineOf(...), $tasks),
         ];
     }
 

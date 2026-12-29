@@ -1,0 +1,109 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Everything;
+
+use App\Http\Support\EndpointRequestReader;
+use App\Models\User;
+use Closure;
+use Illuminate\Http\Request;
+use Illuminate\Routing\Middleware\ThrottleRequests;
+use Illuminate\Routing\Router;
+use Illuminate\Support\Facades\URL;
+use Illuminate\Testing\TestResponse;
+use PHPUnit\Framework\Attributes\DataProviderExternal;
+use Tests\Everything\Calls\Caller;
+use Tests\Everything\Calls\CallerReader;
+use Tests\Everything\Calls\CallsWithEachInput;
+use Tests\Everything\Calls\Endpoint;
+use Tests\Everything\Calls\EndpointList;
+use Tests\Everything\Inputs\AddressFiller;
+use Tests\Everything\Inputs\CallInput;
+use Tests\Everything\Inputs\RecordFinder;
+use Tests\Everything\Inputs\RouteInputs;
+use Tests\Everything\Inputs\RuleInputs;
+use Tests\Everything\Inputs\RuleValueMaker;
+use Tests\Support\Attributes\WalkerTest;
+use Tests\Support\TimeLimits\TimeLimit;
+
+/**
+ * Calls every address that changes something, with each input the rules of its form give, in a journal full of records.
+ */
+#[WalkerTest]
+#[TimeLimit(60, 'it calls an address with each of its inputs in a journal full of records')]
+final class EveryChangeTest extends FullDatabaseTestCase
+{
+    use CallsWithEachInput;
+
+    #[DataProviderExternal(EndpointList::class, 'changing')]
+    public function test_it_answers_or_refuses_in_words_with_every_input(string $name): void
+    {
+        $this->withExceptionHandling();
+        $this->withoutMiddleware(ThrottleRequests::class);
+
+        $make = fn (RecordFinder $finder, array $heard): array => $this->callOf(
+            Endpoint::named($name),
+            $finder,
+            $heard,
+        );
+
+        $this->assertEachRunsOrIsRefused('address', $name, $make, self::refusalIn(...));
+    }
+
+    /**
+     * The inputs of the endpoint and the call that sends one, at the address with the records of the finder.
+     *
+     * @param  Endpoint  $endpoint
+     * @param  RecordFinder  $finder
+     * @param  array<string, mixed>  $heard  the rules by which it refused so far
+     * @return array{list<CallInput>, Closure(CallInput): TestResponse}
+     */
+    private function callOf(Endpoint $endpoint, RecordFinder $finder, array $heard): array
+    {
+        [$address, $missing] = new AddressFiller($finder)->fill($endpoint->address);
+
+        $this->assertSame([], $missing, 'There is no value for a part of the address.');
+
+        $request = Request::create($address, $endpoint->method);
+        $route = $this->app->make(Router::class)->getRoutes()->match($request);
+        $caller = CallerReader::of($route);
+        $user = User::query()->findOrFail($this->recordIds[self::VIEWER]);
+
+        $request->setUserResolver(static fn (): User => $user);
+
+        $inputs = new RouteInputs(
+            $this->app,
+            $this->app->make(EndpointRequestReader::class),
+            new RuleInputs(new RuleValueMaker($finder)),
+        )->of($route, $request, $heard);
+
+        if (CallerReader::isSigned($route) && ! str_contains($address, 'signature=')) {
+            $address = URL::signedRoute($route->getName(), $route->parameters(), absolute: false);
+        }
+
+        $call = function (CallInput $input) use ($endpoint, $address, $caller, $user): TestResponse {
+            // A call before this one can have signed the user out.
+            $this->actingAs($user);
+            $this->callAs($caller);
+
+            if ($caller !== Caller::User && $caller !== Caller::Visitor) {
+                return $this->json($endpoint->method, $address, $input->values);
+            }
+
+            $values = $input->values;
+            $files = $this->extractFilesFromDataArray($values);
+
+            return $this->call(
+                $endpoint->method,
+                $address,
+                $values,
+                [],
+                $files,
+                ['HTTP_REFERER' => url('/tasks')],
+            );
+        };
+
+        return [$inputs, $call];
+    }
+}

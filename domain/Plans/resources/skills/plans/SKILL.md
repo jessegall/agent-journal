@@ -13,6 +13,8 @@ A plan is approved by the user before any work on it starts.
 - **Work on it** once it is approved: one task at a time, in its order. The plan starts by itself with its first task;
   `plan_overview` shows how far it is, with every comment on it. While it is started, its next
   task comes before your other tasks, except a critical one.
+- **Finish each task** using `tasks_update`. Set it to testing while you check it, then complete it yourself with an
+  outcome once you've seen it work. If someone else must check it, ask once and block the task on their answer.
 - **Find one** with `plans_index`: it lists your own, those of your subagents and of the agent that started you, and with
   `owner` those of others. A plan of another agent is for that agent to change: ask it, or comment on the plan.
 - **Change an approved plan?** Set it back to `draft` first. It then needs approval again. Only a user approves.

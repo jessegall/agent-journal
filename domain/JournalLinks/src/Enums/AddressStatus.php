@@ -38,7 +38,7 @@ enum AddressStatus: string
     case NeedsUser = 'needs-user';
 
     /**
-     * What the tunnel the journal uses means for its address, or else its own address.
+     * The state of the public address: the journal's own domain, or else what the tunnel it uses means.
      *
      * @param  PublicAddress  $own
      * @param  Option<JournalTunnel>  $tunnel
@@ -46,12 +46,11 @@ enum AddressStatus: string
      */
     public static function of(PublicAddress $own, Option $tunnel = new None()): self
     {
-        $withoutTunnel = $own->isPublic() ? self::On : self::Off;
+        if ($own->isPublic()) {
+            return self::On;
+        }
 
-        return $tunnel
-            ->filter(static fn (JournalTunnel $used): bool => $used->is_turned_on || ! $own->isPublic())
-            ->map(self::ofTunnel(...))
-            ->getOrElse($withoutTunnel);
+        return $tunnel->map(self::ofTunnel(...))->getOrElse(self::Off);
     }
 
     /**

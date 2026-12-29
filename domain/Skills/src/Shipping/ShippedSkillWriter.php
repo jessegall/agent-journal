@@ -7,10 +7,12 @@ namespace Domain\Skills\Shipping;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Actors\JournalOwners;
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Options\Option;
 use Domain\Skills\Commands\RemoveShippedSkill\RemoveShippedSkillCommand;
 use Domain\Skills\Commands\WriteShippedSkill\WriteShippedSkillCommand;
 use Domain\Skills\Data\ShippedSkillData;
 use Domain\Skills\Models\Skill;
+use Illuminate\Support\Collection;
 
 /**
  * Keeps the skills the journal ships as this version has them, but for what a user changed, in the name of its first owner.
@@ -31,8 +33,9 @@ final readonly class ShippedSkillWriter
     public function write(): void
     {
         $shipped = $this->reader->all();
-        $changed = array_values(array_filter($shipped, self::isChanged(...)));
         $keys = array_map(static fn (ShippedSkillData $skill): string => $skill->key, $shipped);
+        $written = Skill::query()->withRemoved()->shippedUnder($keys)->get()->keyBy('shipped_key');
+        $changed = array_values(array_filter($shipped, self::isChanged(?, $written)));
         $stale = Skill::query()->unchanged()->shippedOutside($keys)->textsOf('id');
 
         if ($changed === [] && $stale === []) {
@@ -63,10 +66,14 @@ final readonly class ShippedSkillWriter
 
     /**
      * Whether the journal still has to write the skill: one it has not yet, or one that differs from this version.
+     *
+     * @param  ShippedSkillData  $shipped
+     * @param  Collection<string, Skill>  $written  the skills there are, by the key they are shipped under
+     * @return bool
      */
-    private static function isChanged(ShippedSkillData $shipped): bool
+    private static function isChanged(ShippedSkillData $shipped, Collection $written): bool
     {
-        return Skill::query()->withRemoved()->shippedAs($shipped->key)->option()
+        return Option::fromValue($written->get($shipped->key))
             ->map(static fn (Skill $skill): bool => $skill->isBehindShipped(Skill::versionOf($shipped)))
             ->getOrElse(true);
     }

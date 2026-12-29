@@ -131,7 +131,8 @@ final class PlansApiTest extends EngineTestCase
 
         $tablesOfTwo = $this->tablesAskedBy(fn (): array => $this->standingsOf($first->id, $second->id));
 
-        $this->assertSame(['plans', 'plan_phases', 'plan_phase_tasks', 'plan_phase_tasks', 'tasks'], $tablesOfOne);
+        // The fourth reads the places of the tasks, and names first the phases whose position comes with them.
+        $this->assertSame(['plans', 'plan_phases', 'plan_phase_tasks', 'plan_phases', 'tasks'], $tablesOfOne);
         $this->assertSame($tablesOfOne, $tablesOfTwo);
     }
 

@@ -68,7 +68,7 @@ final class Phase extends ChildModel
 
         $phase->save();
 
-        $phase->raise(new PhaseCreated($plan->id, $phase->id));
+        $phase->raise(new PhaseCreated($plan->id, $phase->id, $plan->main_actor_id));
 
         return $phase;
     }
@@ -81,9 +81,10 @@ final class Phase extends ChildModel
     #[Override]
     public function delete(): bool
     {
+        $mainActorId = $this->root->main_actor_id;
         $deleted = (bool) parent::delete();
 
-        $this->raise(new PhaseDeleted($this->plan_id, $this->id));
+        $this->raise(new PhaseDeleted($this->plan_id, $this->id, $mainActorId));
 
         return $deleted;
     }
@@ -97,7 +98,7 @@ final class Phase extends ChildModel
 
         $location = $this->createPhaseTask($task);
 
-        $this->raise(new PhaseTaskAdded($this->plan_id, $this->id, $task->id));
+        $this->raise(new PhaseTaskAdded($this->plan_id, $this->id, $task->id, $plan->main_actor_id));
 
         return $location;
     }

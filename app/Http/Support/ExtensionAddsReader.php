@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Support;
 
+use App\Engine\Domains\DomainFolder;
 use App\Engine\Extensions\Data\ExtensionFacts;
 use App\Engine\Extensions\Data\ExtensionMenuRowData;
 use App\Engine\Extensions\ExtensionTableName;
@@ -70,7 +71,13 @@ final readonly class ExtensionAddsReader
     {
         $pages = array_values(array_filter($facts->pages, self::isPage(...)));
 
+        $domains = count($facts->domains) > 1 ? $facts->domains : [];
+
         return array_filter([
+            'domains' => array_map(
+                static fn (string $domain): string => Str::headline(basename(DomainFolder::of($domain))),
+                $domains,
+            ),
             'menu_rows' => array_map(static fn (ExtensionMenuRowData $row): string => $row->label, $facts->navigation),
             'pages' => array_map(
                 static fn (string $page): string => $facts->pageTitles[$page] ?? self::pageNameOf($page),
@@ -215,11 +222,21 @@ final readonly class ExtensionAddsReader
         $name = $facts->package->flatMap(ExtensionName::of(?));
         $prefix = $name->map(static fn (ExtensionName $found): string => ExtensionTableName::prefixOf($found->key));
 
-        $isOwn = $prefix->filter(
-            static fn (string $found): bool => str_starts_with($tables[0] ?? '', "{$found}_"),
-        );
+        $isOwn = $prefix->filter(self::isPrefixOfFirst(?, $tables));
 
         return $isOwn->map(static fn (string $found): int => count(explode('_', $found)))->getOrElse(0);
+    }
+
+    /**
+     * Whether the first of the tables starts with the prefix.
+     *
+     * @param  string  $prefix
+     * @param  list<string>  $tables
+     * @return bool
+     */
+    private static function isPrefixOfFirst(string $prefix, array $tables): bool
+    {
+        return $tables !== [] && str_starts_with($tables[0], "{$prefix}_");
     }
 
     /**

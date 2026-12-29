@@ -137,7 +137,7 @@ final readonly class DeprecatedUseValidator extends CodeValidator
             return true;
         }
 
-        $isProjectClass = str_starts_with($class, 'App\\') || str_starts_with($class, 'Domain\\') || str_starts_with($class, 'Tests\\');
+        $isProjectClass = str_starts_with($class, 'App\\') || str_starts_with($class, 'Domain\\') || str_starts_with($class, 'Extension\\') || str_starts_with($class, 'Tests\\');
 
         if (! $isProjectClass) {
             return false;

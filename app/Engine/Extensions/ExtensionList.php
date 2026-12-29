@@ -63,18 +63,26 @@ final readonly class ExtensionList
     public function register(ClassLoader $loader, Repository $config): void
     {
         foreach ($this->active() as $extension) {
-            $folder = $extension->sourceFolder();
+            $folders = $extension->domainFolders();
+            $all = [...$extension->extensionFolders(), ...$folders];
 
-            if (! $this->files->isDirectory($folder)) {
+            if (! array_all($all, $this->files->isDirectory(...))) {
                 $this->warn(__('core.engine.extensions.list.register.warn', ['package' => $extension->package]));
 
                 continue;
             }
 
-            $loader->addPsr4($extension->namespace(), $folder);
+            foreach ($all as $namespace => $folder) {
+                $loader->addPsr4($namespace, $folder);
+            }
 
-            $config->push('journal.domains', $extension->domain);
-            $config->push('data.structure_caching.directories', $folder);
+            foreach ($extension->domains as $domain) {
+                $config->push('journal.domains', $domain);
+            }
+
+            foreach ($folders as $folder) {
+                $config->push('data.structure_caching.directories', $folder);
+            }
         }
     }
 
@@ -106,6 +114,26 @@ final readonly class ExtensionList
 
             return [];
         }
+    }
+
+    /**
+     * The classes of the domains of the installed package; none for a package the journal does not hold.
+     *
+     * @param  string  $package
+     * @return list<string>
+     */
+    public function domainsOfPackage(string $package): array
+    {
+        $entry = array_find(
+            $this->installed(),
+            static fn (InstalledExtension $installed): bool => $installed->package === $package,
+        );
+
+        if ($entry === null) {
+            return [];
+        }
+
+        return $entry->domains;
     }
 
     /**

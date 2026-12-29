@@ -26,6 +26,7 @@ final class RequestFactoryResetControllerTest extends EngineTestCase
         $this->post('/actions/RequestFactoryResetCommand')->assertNotFound();
         $this->post('/actions/RequestUninstallCommand', ['removesDocker' => '1'])->assertNotFound();
         $this->post(route('settings.factory-reset'), ['password' => 'wrong'])->assertSessionHasErrors('password');
+        $this->post(route('settings.factory-reset'), ['password' => ['wrong']])->assertSessionHasErrors('password');
 
         $this->assertSame([], glob("{$folder}/*") ?: []);
 

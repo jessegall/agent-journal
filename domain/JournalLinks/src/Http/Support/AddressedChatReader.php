@@ -13,6 +13,10 @@ use Domain\JournalLinks\Dto\AddressUsage;
 use Domain\JournalLinks\Enums\JournalLinkRole;
 use Domain\JournalLinks\Models\JournalInvite;
 use Domain\JournalLinks\Models\JournalLink;
+use Domain\JournalLinks\Support\AddressFingerprint;
+use Domain\JournalLinks\Support\MachineTunnel;
+use Domain\JournalLinks\Support\PublicAddress;
+use Domain\JournalLinks\Support\TunnelAddressDependents;
 use Illuminate\Support\Collection;
 
 /**
@@ -24,6 +28,10 @@ final readonly class AddressedChatReader
         private CurrentActor $current,
         private ActorUserReader $users,
         private InboxesApi $inboxes,
+        private MachineTunnel $machines,
+        private AddressFingerprint $fingerprint,
+        private PublicAddress $own,
+        private TunnelAddressDependents $dependents,
     ) {}
 
     /**
@@ -44,7 +52,28 @@ final readonly class AddressedChatReader
             $this->chatsOf($joined, $visibleIds),
             $hosted->count(),
             Option::fromValue($endings->min()),
+            $invites->count(),
+            Option::when($this->machines->isOn(), AddressedChatData::from([
+                'name' => __('journal-links.tunnels.question.machines'),
+            ])),
+            $this->fingerprint->current(),
+            $this->own->isPublic(),
+            $this->linksNeeding(),
         );
+    }
+
+    /**
+     * The row of what else is kept at the address of the tunnel; none without any.
+     *
+     * @return Option<AddressedChatData>
+     */
+    private function linksNeeding(): Option
+    {
+        $count = $this->dependents->count();
+
+        return Option::when($count > 0, AddressedChatData::from([
+            'name' => trans_choice('journal-links.tunnels.uses.links', $count),
+        ]));
     }
 
     /**

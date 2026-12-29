@@ -164,6 +164,7 @@ abstract class IntegrationsPageLayout extends ListPageLayout
     {
         $item = ListPageItemData::atRoute($service->key, $service->name, $service->icon, 'integrations.services.show')
             ->withLine($service->line)
+            ->withActions([...$service->action])
             ->inSection(IntegrationSection::BuiltIn);
 
         if (! $service->needsUser) {

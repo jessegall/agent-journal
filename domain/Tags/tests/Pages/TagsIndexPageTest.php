@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tags\Tests\Pages;
 
 use Domain\Tags\Http\Pages\TagsIndexPage;
+use Domain\Tags\Tests\Support\CountsQueries;
 use Domain\Tags\Tests\Support\SeedsTags;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\TestSubject;
@@ -13,7 +14,18 @@ use Tests\Support\EngineTestCase;
 #[TestSubject(TagsIndexPage::class)]
 final class TagsIndexPageTest extends EngineTestCase
 {
+    use CountsQueries;
     use SeedsTags;
+
+    public function test_the_index_query_count(): void
+    {
+        $this->actor();
+        $this->tag('stock', $this->bookmarkReference());
+
+        $count = $this->queryCountOf(fn () => $this->get('/tags')->assertOk());
+
+        $this->assertSame(15, $count);
+    }
 
     public function test_the_most_used_tag_stands_first_with_what_it_holds_and_the_last_used_beside_the_list(): void
     {

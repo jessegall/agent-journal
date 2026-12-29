@@ -65,7 +65,7 @@ final readonly class SetupClashReader
     {
         $installed = array_find(
             $this->extensions->installed(),
-            static fn (InstalledExtension $entry): bool => $entry->domain === $domain,
+            static fn (InstalledExtension $entry): bool => $entry->holds($domain),
         );
 
         return Option::fromValue($installed)

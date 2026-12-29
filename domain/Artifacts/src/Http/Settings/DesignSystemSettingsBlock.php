@@ -15,7 +15,7 @@ use Domain\Artifacts\Commands\ChooseJournalDesignSystem\ChooseJournalDesignSyste
 use Domain\Artifacts\Events\ArtifactEvent;
 use Domain\Artifacts\Http\Data\SystemChoiceData;
 use Domain\Artifacts\Models\ArtifactSystemChoice;
-use Domain\Artifacts\Support\DesignSystemChoosing;
+use Domain\Artifacts\Support\DesignSystemService;
 use Domain\Artifacts\Support\SystemOptions;
 use Override;
 
@@ -26,7 +26,7 @@ final readonly class DesignSystemSettingsBlock implements DomainSettingsBlock
 {
     public function __construct(
         private CurrentActor $current,
-        private DesignSystemChoosing $choosing,
+        private DesignSystemService $choosing,
         private SystemOptions $options,
     ) {}
 

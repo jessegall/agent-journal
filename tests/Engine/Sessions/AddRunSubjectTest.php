@@ -85,8 +85,9 @@ final class AddRunSubjectTest extends EngineTestCase
 
         $find = Process::query()->pendingInTurnOf($run->refresh())->orderBy('id')->toBase();
 
-        // The one that runs, found in the index of those that may still do work and then fetched by its id.
-        $this->assertLessThanOrEqual(2, $this->rowsReadBy($find->toSql(), $find->getBindings()));
+        // The one that runs, found in the index of those that may still do work and then fetched by its id, and the one
+        // run there is.
+        $this->assertLessThanOrEqual(3, $this->rowsReadBy($find->toSql(), $find->getBindings()));
     }
 
     /**

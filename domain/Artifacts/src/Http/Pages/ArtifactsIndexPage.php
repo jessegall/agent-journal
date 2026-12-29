@@ -26,6 +26,7 @@ use Domain\Artifacts\Http\Filters\ArtifactListFilter;
 use Domain\Artifacts\Http\Requests\ArtifactIndexRequest;
 use Domain\Artifacts\Http\Resolvers\ArtifactReader;
 use Domain\Artifacts\Models\Artifact;
+use Illuminate\Support\Collection;
 use Override;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
@@ -105,11 +106,7 @@ final class ArtifactsIndexPage extends ListPageLayout
     protected function itemsOf(array $records): array
     {
         $projects = $this->projectNames();
-        $makers = [];
-
-        foreach ($records as $artifact) {
-            $makers[$artifact->actor_id] ??= $this->reader->nameOf($artifact->actor_id);
-        }
+        $makers = $this->reader->makersOf(new Collection($records));
 
         return array_map(
             fn (Artifact $artifact): ArtifactListItemData => $this->rowOf($artifact, $makers, $projects),

@@ -16,7 +16,7 @@ use Spatie\LaravelData\Support\Transformation\TransformationContext;
 use Spatie\LaravelData\Transformers\Transformer;
 
 /**
- * Gives the name of an extension's icon for output, or the icon of a record when that extension does not run.
+ * Gives the name of an extension's icon for output, or the icon of a record when no domain of that extension runs.
  */
 final readonly class ExtensionIconTransformer implements Transformer
 {
@@ -31,7 +31,10 @@ final readonly class ExtensionIconTransformer implements Transformer
          */
         $owner = Str::studly(Str::before($value->name, ':'));
         $domains = Container::getInstance()->make(DomainRegistry::class)->domains();
-        $isRunning = array_any($domains, static fn (object $domain): bool => DomainFolder::nameOf($domain::class) === $owner);
+        $isRunning = array_any(
+            $domains,
+            static fn (object $domain): bool => DomainFolder::extensionNameOf($domain::class) === $owner,
+        );
 
         if ($isRunning) {
             return $value->name;

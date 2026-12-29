@@ -9,6 +9,7 @@ use App\Engine\Options\Option;
 use Illuminate\Container\Container;
 use Override;
 use Tests\Architecture\Engine\RefactorToolTestCase;
+use Tests\Architecture\Engine\ToolFixtureCase;
 use Tools\Refactoring\PHP\Support\ArgumentReceiver;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\Committer;
@@ -19,7 +20,8 @@ use Tools\Refactoring\PHP\Support\TreeFile;
  * Moves Vue and TypeScript files, each with its test beside it, and rewrites every import that names them, in the
  * project's frontend: through an alias of vite.config.ts where the new folder has one, else as a relative path. Given
  * as `old/path.vue:new/path.vue` pairs from the project's root. An import of a domain's file that goes through the
- * shell or leaves its domain goes through the alias of what it names, also when nothing moves.
+ * shell or leaves its domain goes through the alias of what it names, also when nothing moves. In an extension the
+ * paths are from its folder, and only its relative imports change, as its aliases name the journal's own files.
  */
 final class MoveFrontend extends RefactorTool implements ArgumentReceiver
 {
@@ -79,23 +81,23 @@ final class MoveFrontend extends RefactorTool implements ArgumentReceiver
     }
 
     /**
-     * @param  CodebaseTree  $tree
-     * @return void
+     * Moves the files the tool was built with, and rewrites every import that names them.
      */
-    private function moveFiles(CodebaseTree $tree): void
+    public function moveFiles(CodebaseTree $tree): void
     {
-        $files = $this->frontendFiles($tree);
-        $moves = $this->withTests($this->withFolders($files));
-        $aliases = $this->aliasesOf($tree->textFile("{$this->root}/vite.config.ts")->writtenCode());
+        $root = $tree->isPackage() ? $tree->root() : $this->root;
+        $files = $this->frontendFiles($tree, $root);
+        $moves = $this->withTests($this->withFolders($files, $root), $root);
+        $aliases = $tree->isPackage() ? [] : $this->aliasesOf($tree->textFile("{$root}/vite.config.ts")->writtenCode());
 
         foreach ($files as $file) {
-            $path = substr($file->path, strlen($this->root) + 1);
+            $path = substr($file->path, strlen($root) + 1);
             $destination = $moves[$path] ?? $path;
             $source = $file->committedCode();
             $rewritten = $this->rewrittenImports($source, $path, $destination, $moves, $aliases);
 
             if (isset($moves[$path])) {
-                $tree->textFile("{$this->root}/{$destination}")->rewriteText($rewritten);
+                $tree->textFile("{$root}/{$destination}")->rewriteText($rewritten);
 
                 $file->delete();
             } else {
@@ -110,13 +112,13 @@ final class MoveFrontend extends RefactorTool implements ArgumentReceiver
      * @param  list<TreeFile>  $files
      * @return array<string, string>
      */
-    private function withFolders(array $files): array
+    private function withFolders(array $files, string $root): array
     {
         $moves = [];
 
         foreach ($this->moves as $old => $new) {
             foreach ($files as $file) {
-                $path = substr($file->path, strlen($this->root) + 1);
+                $path = substr($file->path, strlen($root) + 1);
 
                 if ($path === $old || str_starts_with($path, "{$old}/")) {
                     $moves[$path] = $new.substr($path, strlen($old));
@@ -133,14 +135,14 @@ final class MoveFrontend extends RefactorTool implements ArgumentReceiver
      * @param  array<string, string>  $moves
      * @return array<string, string>
      */
-    private function withTests(array $moves): array
+    private function withTests(array $moves, string $root): array
     {
         $all = $moves;
 
         foreach ($moves as $old => $new) {
             $oldTest = $this->testOf($old);
 
-            if (is_file("{$this->root}/{$oldTest}")) {
+            if (is_file("{$root}/{$oldTest}")) {
                 $all[$oldTest] = $this->testOf($new);
             }
         }
@@ -184,12 +186,16 @@ final class MoveFrontend extends RefactorTool implements ArgumentReceiver
      * @param  CodebaseTree  $tree
      * @return list<TreeFile>
      */
-    private function frontendFiles(CodebaseTree $tree): array
+    private function frontendFiles(CodebaseTree $tree, string $root): array
     {
+        if ($tree->isPackage()) {
+            return $tree->packageTextFiles(['*.vue', '*.ts']);
+        }
+
         $files = [];
 
         foreach (self::FRONTEND_FOLDERS as $folder) {
-            $textFilesUnder = $tree->textFilesUnder("{$this->root}/{$folder}", self::PATTERNS);
+            $textFilesUnder = $tree->textFilesUnder("{$root}/{$folder}", self::PATTERNS);
 
             array_push($files, ...$textFilesUnder);
         }
@@ -392,6 +398,21 @@ final class MoveFrontend extends RefactorTool implements ArgumentReceiver
     {
         return new class extends RefactorToolTestCase
         {
+            /**
+             * @return list<ToolFixtureCase>
+             */
+            #[Override]
+            public function fixtures(): array
+            {
+                return [
+                    ToolFixtureCase::onPackage(
+                        'a folder of an extension moves with its test, and only its own relative imports follow',
+                        MoveFrontend::fromArguments(['resources/js/components/books:resources/js/components/library']),
+                        'tests/Fixtures/RefactorTools/PackageFrontend',
+                    ),
+                ];
+            }
+
             private const string OLD = 'resources/js/components/form/Pair.vue';
 
             private const string NEW = 'resources/js/pages/account/partials/Pair.vue';

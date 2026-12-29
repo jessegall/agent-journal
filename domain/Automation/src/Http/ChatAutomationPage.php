@@ -11,6 +11,7 @@ use App\Engine\Actors\UserPermissions;
 use App\Engine\Data\PageComponentData;
 use App\Engine\Domains\ActorIds;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use App\Engine\Domains\QueryLimit;
 use App\Engine\Drivers\Contracts\DriverRegistry;
 use App\Engine\Drivers\Data\DriverMarkData;
 use App\Engine\Options\Option;
@@ -63,7 +64,7 @@ final readonly class ChatAutomationPage implements AutomationHomePage
     #[Override]
     public function visiblePlaces(Actor $viewer, array $ids): array
     {
-        return $this->labelsIn(InboxFilters::visibleTo($viewer)->only($ids));
+        return $this->labelsIn(InboxFilters::visibleTo($viewer), $ids);
     }
 
     /**
@@ -73,7 +74,7 @@ final readonly class ChatAutomationPage implements AutomationHomePage
     public function openedPlaces(Actor $viewer, array $ids): array
     {
         if ($this->permissions->coversAll($viewer)) {
-            return $this->labelsIn(InboxFilters::all()->only($ids));
+            return $this->labelsIn(InboxFilters::all(), $ids);
         }
 
         return $this->visiblePlaces($viewer, $ids);
@@ -171,19 +172,22 @@ final readonly class ChatAutomationPage implements AutomationHomePage
     }
 
     /**
-     * The label of each chat the filters keep, keyed by its reference.
+     * The label of each of the chats the filters keep, keyed by its reference.
      *
      * @param  InboxFilters  $filters
+     * @param  list<string>  $ids
      * @return array<string, string>
      */
-    private function labelsIn(InboxFilters $filters): array
+    private function labelsIn(InboxFilters $filters, array $ids): array
     {
         $places = [];
 
-        foreach ($this->inboxes->findMany($filters) as $inbox) {
-            $reference = RecordReference::to(Inbox::class, $inbox->id);
+        foreach (array_chunk($ids, QueryLimit::MOST_RECORDS) as $part) {
+            foreach ($this->inboxes->findMany($filters->only($part)) as $inbox) {
+                $reference = RecordReference::to(Inbox::class, $inbox->id);
 
-            $places[$reference->toText()] = $inbox->label;
+                $places[$reference->toText()] = $inbox->label;
+            }
         }
 
         return $places;

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Books\Http\Support;
 
 use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Domains\QueryLimit;
 use App\Engine\Options\Option;
 use App\Http\Data\Reading\ReadingBlockData;
 use App\Http\Support\ReadingText;
@@ -89,7 +90,8 @@ final class BookNewsReader
             ->started()
             ->withBodyStart()
             ->withReadingsOf($this->current->actor())
-            ->get();
+            ->lazyById(QueryLimit::MOST_RECORDS)
+            ->collect();
 
         $readings = $this->readingsOf($pages);
         $openedAt = $readings->min('created_at');
@@ -120,12 +122,12 @@ final class BookNewsReader
     /**
      * What the viewer saw last of the pages, by the id of the page.
      *
-     * @param  Collection<int, BookPage>  $pages
+     * @param  Support\Collection<int, BookPage>  $pages
      * @return Support\Collection<string, BookPageReading>
      */
-    private function readingsOf(Collection $pages): Support\Collection
+    private function readingsOf(Support\Collection $pages): Support\Collection
     {
-        return $pages->toBase()
+        return $pages
             ->flatMap(static fn (BookPage $page): Collection => $page->readings)
             ->keyBy('page_id');
     }

@@ -276,6 +276,7 @@ const domainTables = {
     ...import.meta.glob<ExecutorModule>("../../../domain/*/resources/js/menuActions.ts", { eager: true }),
     ...import.meta.glob<ExecutorModule>("../../../domain/Core/*/resources/js/menuActions.ts", { eager: true }),
     ...import.meta.glob<ExecutorModule>("../../../vendor/*/*/resources/js/menuActions.ts", { eager: true }),
+    ...import.meta.glob<ExecutorModule>("../../../vendor/*/*/domain/*/resources/js/menuActions.ts", { eager: true }),
 };
 
 /** The executors of core and of the owners that run, in the order of their folders. */

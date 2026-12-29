@@ -19,7 +19,7 @@ final readonly class RemoveDeletedRecordMarksHandler extends CommandHandler
      */
     public function handle(RemoveDeletedRecordMarksCommand $command): void
     {
-        foreach (ChatMark::query()->forRecords($command->records)->get() as $mark) {
+        foreach (ChatMark::query()->forRecords($command->records)->inPartsById() as $mark) {
             $mark->delete();
         }
     }

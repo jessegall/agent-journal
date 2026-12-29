@@ -6,6 +6,7 @@ namespace App\Http\AppContext\Resolvers;
 
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Domains\Contracts\NavigationCountSource;
+use App\Engine\Domains\Contracts\SignalledNavigationCountSource;
 use App\Engine\Domains\NavigationCount;
 use App\Engine\DomainSwitches\Events\DomainSwitchEvent;
 use App\Engine\Records\Contracts\ReloadSignalReader;
@@ -59,11 +60,29 @@ final readonly class NavigationCountsResolver implements PageResolver, Signalled
 
         $classes = array_map(static fn (NavigationCountSource $source): string => $source::class, $sources);
 
+        $own = array_map(self::ownSignalsOf(...), $sources);
+
         return array_values(array_unique([
             DomainSwitchEvent::class,
             ...$this->signals->signalsOf(...$classes),
+            ...array_merge([], ...$own),
             ...$this->visibility->reloadSignals(),
         ]));
+    }
+
+    /**
+     * The event groups a source works out itself; none for one that only names them in its attribute.
+     *
+     * @param  NavigationCountSource  $source
+     * @return list<class-string>
+     */
+    private static function ownSignalsOf(NavigationCountSource $source): array
+    {
+        if ($source instanceof SignalledNavigationCountSource) {
+            return $source->reloadSignals();
+        }
+
+        return [];
     }
 
     /**

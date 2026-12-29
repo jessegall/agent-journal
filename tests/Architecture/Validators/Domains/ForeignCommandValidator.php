@@ -12,6 +12,7 @@ use PhpParser\Node\Stmt\ClassLike;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
+use Tests\Architecture\Support\DomainClass;
 use Tests\Architecture\Support\DomainDependencyReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
@@ -25,11 +26,6 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class ForeignCommandValidator extends CodeValidator
 {
-    /**
-     * The domain a class belongs to, as its first group, also inside a fixture.
-     */
-    private const string MODULE = '/^(.*?Domain\\\\(?:Core\\\\)?\w+)\\\\/';
-
     // ----------[ Rule ]----------
 
     /**
@@ -91,7 +87,7 @@ final readonly class ForeignCommandValidator extends CodeValidator
      */
     private static function moduleOf(string $class): string
     {
-        return self::regexMatch(self::MODULE, $class, $match) === 1 ? $match[1] : '';
+        return DomainClass::moduleIn($class);
     }
 
     // ----------[ Tests ]----------

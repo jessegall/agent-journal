@@ -210,7 +210,7 @@ readonly isCutOff: boolean,
 readonly failure: string | null,
 readonly notReached: string | null,
 readonly isPending: boolean,
-readonly address: string,
+readonly address: string | null,
 };
 export type ChatRepositoryResource = {
 readonly id: string,
@@ -1334,7 +1334,7 @@ readonly account: IntegrationAccountResource | null,
 };
 export type RepositoryGroupData = {
 readonly key: string,
-readonly name: string,
+readonly name: string | null,
 readonly addHref: string,
 readonly options: RepositoryOptionData[],
 };
@@ -1361,8 +1361,8 @@ export type RepositoryOptionData = {
 readonly repository: string,
 readonly label: string,
 readonly isWholeOwner: boolean,
-readonly line: string,
-readonly note: string,
+readonly line: string | null,
+readonly note: string | null,
 readonly removeHref: string | null,
 readonly isListed: boolean,
 };

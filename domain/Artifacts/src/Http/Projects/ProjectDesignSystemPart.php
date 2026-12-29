@@ -11,7 +11,7 @@ use Domain\Artifacts\Commands\ChooseProjectDesignSystem\ChooseProjectDesignSyste
 use Domain\Artifacts\Events\ArtifactEvent;
 use Domain\Artifacts\Http\Data\SystemOptionData;
 use Domain\Artifacts\Models\ArtifactSystemChoice;
-use Domain\Artifacts\Support\DesignSystemChoosing;
+use Domain\Artifacts\Support\DesignSystemService;
 use Domain\Artifacts\Support\SystemOptions;
 use Domain\Projects\Contracts\ProjectPagePart;
 use Domain\Projects\Data\ProjectPageData;
@@ -27,7 +27,7 @@ final readonly class ProjectDesignSystemPart implements ProjectPagePart
 {
     public function __construct(
         private CurrentActor $current,
-        private DesignSystemChoosing $choosing,
+        private DesignSystemService $choosing,
         private SystemOptions $options,
     ) {}
 

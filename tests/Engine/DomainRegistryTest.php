@@ -7,6 +7,7 @@ namespace Tests\Engine;
 use App\Engine\Bus\CommandBus;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
+use App\Engine\Domains\DomainClassFacts;
 use App\Engine\Domains\DomainRegistry;
 use App\Engine\Domains\Exceptions\CircularDomainRequirement;
 use App\Engine\Domains\Exceptions\DependencyRefused;
@@ -21,6 +22,7 @@ use Illuminate\Support\Facades\Bus;
 use Psr\Log\NullLogger;
 use Tests\Engine\Fixtures\BookendsDomain;
 use Tests\Engine\Fixtures\BookendTool;
+use Tests\Engine\Fixtures\BoxedBookendTool;
 use Tests\Engine\Fixtures\BoxLabelsDomain;
 use Tests\Engine\Fixtures\CircleFirstDomain;
 use Tests\Engine\Fixtures\CircleSecondDomain;
@@ -129,6 +131,34 @@ final class DomainRegistryTest extends EngineTestCase
         $this->assertTrue($this->registryOf(TestDomain::class)->loads($missing));
     }
 
+    public function test_new_registries_share_class_lookups_and_use_their_own_enabled_domains(): void
+    {
+        $missing = 'Tests\\Engine\\Fixtures\\MissingBookendTool';
+        $lookups = 0;
+        $count = static function (string $class) use (&$lookups, $missing): void {
+            if ($class === $missing) {
+                $lookups++;
+            }
+        };
+        spl_autoload_register($count, prepend: true);
+
+        try {
+            $with = $this->registryOf(BookendsDomain::class, TestDomain::class);
+            $this->assertTrue($with->loads($missing));
+            $this->assertSame(3, $lookups);
+
+            $again = $this->registryOf(BookendsDomain::class, TestDomain::class);
+            $this->assertTrue($again->loads($missing));
+            $this->assertSame(3, $lookups);
+            $this->assertTrue($again->loads(BoxedBookendTool::class));
+
+            $without = $this->registryOf(BookendsDomain::class);
+            $this->assertFalse($without->loads(BoxedBookendTool::class));
+        } finally {
+            spl_autoload_unregister($count);
+        }
+    }
+
     public function test_a_domain_named_twice_is_refused(): void
     {
         $this->expectExceptionObject(DependencyRefused::namedTwice(TestDomain::class));
@@ -173,7 +203,8 @@ final class DomainRegistryTest extends EngineTestCase
 
         $data = UpdateDomainSwitchData::new(false);
 
-        $this->dispatch(new UpdateDomainSwitchCommand('test', $data));
+        $key = DomainRegistry::keyOf(new TestDomain());
+        $this->dispatch(new UpdateDomainSwitchCommand($key, $data));
 
         $registry = $this->registryOf(TestDomain::class, BoxLabelsDomain::class);
 
@@ -193,7 +224,8 @@ final class DomainRegistryTest extends EngineTestCase
 
         $data = UpdateDomainSwitchData::new(false);
 
-        $this->dispatch(new UpdateDomainSwitchCommand('test', $data));
+        $key = DomainRegistry::keyOf(new TestDomain());
+        $this->dispatch(new UpdateDomainSwitchCommand($key, $data));
 
         $registry = $this->registryOf(TestDomain::class, BoxLabelsDomain::class);
         $installable = array_map(get_class(...), $registry->installable());
@@ -273,6 +305,7 @@ final class DomainRegistryTest extends EngineTestCase
             $this->app->make(ReflectorFactory::class),
             $this->app->make(SwitchedOffDomainReader::class),
             new NullLogger(),
+            $this->app->make(DomainClassFacts::class),
         );
     }
 }

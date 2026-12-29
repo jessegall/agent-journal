@@ -21,11 +21,31 @@ use Tests\Support\ScanCache\DomainFileReader;
  *
  * @phpstan-type IndexEntry array{stamp: string, classes: list<TestClass>}
  */
-final readonly class TestSubjectIndex
+final class TestSubjectIndex
 {
     private const string CACHE = 'storage/framework/testing/scan-cache/test-subjects-v2.json';
 
-    public function __construct(private string $root) {}
+    /** @var array<string, list<TestClass>> */
+    private array $declarations = [];
+
+    /** @var array<string, array<string, list<TestClass>>> */
+    private array $folders = [];
+
+    private readonly TestClassReader $reader;
+
+    public function __construct(private readonly string $root)
+    {
+        $this->reader = new TestClassReader(new ParserFactory()->createForNewestSupportedVersion());
+    }
+
+    /**
+     * The declarations of one file in this run.
+     * @return list<TestClass>
+     */
+    public function declarationsAt(string $path): array
+    {
+        return $this->declarations[$path] ??= $this->reader->in($path);
+    }
 
     /**
      * The current test declarations by project-relative file path, including abstract test bases.
@@ -72,24 +92,40 @@ final readonly class TestSubjectIndex
      */
     public function extensionClasses(): array
     {
+        $domains = DomainFileReader::foldersMatching($this->root.'/domain/*/tests');
+
+        return $this->classesIn([$this->root.'/tests', ...$domains]);
+    }
+
+    /**
+     * The declarations in the folders where a second test of a selected subject can stand.
+     * @param  list<string>  $folders
+     * @return array<string, list<TestClass>>
+     */
+    public function classesIn(array $folders): array
+    {
         $results = [];
-        $folder = $this->root.'/tests';
-        $reader = new TestClassReader(new ParserFactory()->createForNewestSupportedVersion());
 
-        if (! is_dir($folder)) {
-            return [];
-        }
-
-        $entries = new RecursiveDirectoryIterator($folder, RecursiveDirectoryIterator::SKIP_DOTS);
-        $open = new RecursiveCallbackFilterIterator($entries, self::isTestSource(...));
-
-        foreach (new RecursiveIteratorIterator($open) as $file) {
-            $path = $file->getPathname();
-            $relative = substr($path, strlen($this->root) + 1);
-            $results[$relative] = $reader->in($path);
+        foreach (array_unique($folders) as $folder) {
+            $results += $this->folders[$folder] ??= $this->readFolder($folder);
         }
 
         return $results;
+    }
+
+    /**
+     * The test declarations in one folder, keyed by their project-relative paths.
+     * @return array<string, list<TestClass>>
+     */
+    private function readFolder(string $folder): array
+    {
+        $declarations = [];
+
+        foreach ($this->testFilesIn([$folder]) as $relative => $file) {
+            $declarations[$relative] = $this->declarationsAt($file->getPathname());
+        }
+
+        return $declarations;
     }
 
     /**
@@ -122,15 +158,36 @@ final readonly class TestSubjectIndex
         }
 
         $domains = DomainFileReader::foldersMatching($this->root.'/domain/*/tests');
+        $core = DomainFileReader::foldersMatching($this->root.'/domain/Core/*/tests');
 
-        foreach ([$tests, ...$domains] as $folder) {
+        return $this->testFilesIn([$tests, ...$domains, ...$core]);
+    }
+
+    /**
+     * The PHP declarations under the named folders, each file once.
+     * @param  list<string>  $folders
+     * @return Generator<string, SplFileInfo>
+     */
+    private function testFilesIn(array $folders): iterable
+    {
+        $seen = [];
+
+        foreach (array_unique($folders) as $folder) {
+            if (! is_dir($folder)) {
+                continue;
+            }
+
             $entries = new RecursiveDirectoryIterator($folder, RecursiveDirectoryIterator::SKIP_DOTS);
             $open = new RecursiveCallbackFilterIterator($entries, self::isTestSource(...));
 
             foreach (new RecursiveIteratorIterator($open) as $file) {
                 $relative = substr($file->getPathname(), strlen($this->root) + 1);
 
-                yield $relative => $file;
+                if (! isset($seen[$relative])) {
+                    $seen[$relative] = true;
+
+                    yield $relative => $file;
+                }
             }
         }
     }

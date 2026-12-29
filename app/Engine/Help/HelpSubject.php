@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Engine\Help;
 
+use App\Engine\Data\ExtensionIcon;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Enums\Icon;
 
@@ -15,14 +17,16 @@ final readonly class HelpSubject
     /**
      * @param  string  $key  what it is called in an address
      * @param  string  $title
-     * @param  Icon  $icon
+     * @param  Icon|ExtensionIcon  $icon
      * @param  non-empty-list<HelpPage>  $pages
+     * @param  Option<string>  $heading  the name above the subjects that stand together with it
      */
     public function __construct(
         public string $key,
         public string $title,
-        public Icon $icon,
+        public Icon|ExtensionIcon $icon,
         public array $pages,
+        public Option $heading = new None(),
     ) {}
 
     /**

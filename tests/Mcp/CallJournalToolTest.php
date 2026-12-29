@@ -80,6 +80,30 @@ final class CallJournalToolTest extends EngineTestCase
         $this->assertDatabaseEmpty('tasks');
     }
 
+    public function test_an_argument_of_another_type_is_refused_with_the_type_it_has_to_be(): void
+    {
+        $this->actor();
+
+        JournalServer::tool(CreateTaskTool::class, ['title' => ['Fix the socket'], 'brief' => ''])
+            ->assertHasErrors([__('core.mcp.misfit_arguments', ['names' => 'title (string)'])]);
+
+        JournalServer::tool(CreateQuestionTool::class, [
+            'title' => 'Which colour?',
+            'context' => '',
+            'choices' => [['label' => ['Green']]],
+        ])->assertHasErrors([__('core.mcp.misfit_arguments', ['names' => 'choices.0.label (string)'])]);
+
+        $this->assertDatabaseEmpty('tasks');
+        $this->assertDatabaseEmpty('questions');
+    }
+
+    public function test_a_number_written_as_text_and_one_sent_empty_are_taken(): void
+    {
+        $this->actor();
+
+        JournalServer::tool(IndexTasksTool::class, ['page' => '1', 'page_size' => ''])->assertHasNoErrors();
+    }
+
     public function test_a_wrong_name_for_a_required_argument_is_answered_with_the_right_one(): void
     {
         $this->actor();

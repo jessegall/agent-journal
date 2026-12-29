@@ -5,14 +5,12 @@ declare(strict_types=1);
 namespace App\Engine\Domains;
 
 use App\Engine\Domains\Attributes\Registers;
-use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\Exceptions\CircularDomainRequirement;
 use App\Engine\Domains\Exceptions\DependencyRefused;
 use App\Engine\DomainSwitches\SwitchedOffDomainReader;
 use App\Engine\Options\Option;
 use App\Engine\Reflection\Contracts\ReflectorFactory;
-use App\Engine\Reflection\Reflector;
 use Illuminate\Container\Container;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Str;
@@ -59,6 +57,7 @@ final class DomainRegistry
      * @param  ReflectorFactory  $reflectors
      * @param  SwitchedOffDomainReader  $switches
      * @param  LoggerInterface  $log  where a listed domain whose code is gone is written down
+     * @param  DomainClassFacts  $facts
      */
     public function __construct(
         private readonly array $classes,
@@ -67,6 +66,7 @@ final class DomainRegistry
         private readonly ReflectorFactory $reflectors,
         private readonly SwitchedOffDomainReader $switches,
         private readonly LoggerInterface $log,
+        private readonly DomainClassFacts $facts = new DomainClassFacts(),
     ) {}
 
     /**
@@ -131,21 +131,30 @@ final class DomainRegistry
     }
 
     /**
-     * Whether a user can switch the domain: not while another domain disables it or one it requires.
+     * Whether a user can switch the domain alone: not one of an extension of several, and not while another domain
+     * disables it or one it requires.
      */
     public function isSwitchable(Domain $domain): bool
     {
+        if (DomainFolder::isOfExtension($domain::class)) {
+            return false;
+        }
+
         $needed = [$domain::class, ...$this->requiredClassesOf($domain, [])];
 
         return ! array_any($needed, $this->isDisabled(...));
     }
 
     /**
-     * The key of a domain in an address: its class name without Domain, in kebab case, such as box-labels.
+     * The key of a domain in an address: its name in kebab case, such as box-labels.
      */
     public static function keyOf(Domain $domain): string
     {
-        $name = Str::beforeLast(class_basename($domain), 'Domain');
+        $ofItsClass = Str::beforeLast(class_basename($domain), 'Domain');
+
+        $name = DomainFolder::find($domain::class)
+            ->map(static fn (): string => DomainFolder::nameOf($domain::class))
+            ->getOrElse($ofItsClass);
 
         return Str::kebab($name);
     }
@@ -168,6 +177,62 @@ final class DomainRegistry
         }
 
         return $required;
+    }
+
+    /**
+     * The listed domains of the classes, in the order they are listed.
+     *
+     * @param  list<string>  $classes
+     * @return list<Domain>
+     */
+    public function domainsOf(array $classes): array
+    {
+        return array_values(array_filter(
+            $this->listed(),
+            static fn (Domain $domain): bool => in_array($domain::class, $classes, true),
+        ));
+    }
+
+    /**
+     * Every listed domain that one of these requires, followed through, without these themselves.
+     *
+     * @param  list<Domain>  $domains
+     * @return list<Domain>
+     */
+    public function requirementsOfAll(array $domains): array
+    {
+        return self::othersOf($domains, array_map($this->requirementsOf(...), $domains));
+    }
+
+    /**
+     * Every listed domain that requires one of these, followed through, without these themselves.
+     *
+     * @param  list<Domain>  $domains
+     * @return list<Domain>
+     */
+    public function dependantsOfAll(array $domains): array
+    {
+        return self::othersOf($domains, array_map($this->dependantsOf(...), $domains));
+    }
+
+    /**
+     * The domains of the lists, each once, without the given ones.
+     *
+     * @param  list<Domain>  $without
+     * @param  list<list<Domain>>  $lists
+     * @return list<Domain>
+     */
+    private static function othersOf(array $without, array $lists): array
+    {
+        $others = [];
+
+        foreach (array_merge([], ...$lists) as $domain) {
+            if (! in_array($domain, $without, true)) {
+                $others[$domain::class] = $domain;
+            }
+        }
+
+        return array_values($others);
     }
 
     /**
@@ -209,7 +274,7 @@ final class DomainRegistry
      */
     public function classes(): array
     {
-        return [...$this->coreClassRegistry(), ...$this->classes];
+        return [...$this->facts->coreClassesIn($this->coreFolder, $this->files), ...$this->classes];
     }
 
     /**
@@ -224,7 +289,7 @@ final class DomainRegistry
             return false;
         }
 
-        foreach (Reflector::missingTypeOf($class) as $missing) {
+        foreach ($this->facts->missingFrom($class) as $missing) {
             return ! $this->missesDeletedDomainOfOwner($class, $missing);
         }
 
@@ -247,8 +312,8 @@ final class DomainRegistry
      */
     private function hasOptionalDomainsOf(string $class): bool
     {
-        foreach ($this->reflectors->make($class)->attributes(RequiresOptionalDomain::class) as $mark) {
-            if (! $this->runs($mark->domain)) {
+        foreach ($this->facts->optionalFor($class, $this->reflectors) as $domain) {
+            if (! $this->runs($domain)) {
                 return false;
             }
         }
@@ -269,7 +334,7 @@ final class DomainRegistry
             if (str_starts_with($class, "{$namespace}\\")) {
                 $optional = $domain->dependencies()->optional;
 
-                return array_any($optional, self::isDeletedOwnerOf(?, $missing));
+                return array_any($optional, $this->isDeletedOwnerOf(?, $missing));
             }
         }
 
@@ -279,11 +344,11 @@ final class DomainRegistry
     /**
      * Whether the code of the domain is gone and the type lies in its namespace.
      */
-    private static function isDeletedOwnerOf(string $domain, string $type): bool
+    private function isDeletedOwnerOf(string $domain, string $type): bool
     {
         $namespace = Str::beforeLast($domain, '\\');
 
-        return ! Reflector::exists($domain) && str_starts_with($type, "{$namespace}\\");
+        return str_starts_with($type, "{$namespace}\\") && $this->facts->missingFrom($domain)->isDefined();
     }
 
     /**
@@ -439,27 +504,13 @@ final class DomainRegistry
      */
     private function isPresent(string $class): bool
     {
-        if (Reflector::exists($class)) {
+        if ($this->facts->missingFrom($class)->isEmpty()) {
             return true;
         }
 
         $this->log->warning("The domain {$class} is listed but its code is gone; the journal starts without it.");
 
         return false;
-    }
-
-    /**
-     * The class of every core domain: Domain\Core\<Name>\<Name>Domain for each folder under domain/Core.
-     *
-     * @return list<string>
-     */
-    private function coreClassRegistry(): array
-    {
-        $names = array_map(basename(...), $this->files->directories($this->coreFolder));
-
-        return array_values(
-            array_map(static fn (string $name): string => "Domain\\Core\\{$name}\\{$name}Domain", $names),
-        );
     }
 
     /**

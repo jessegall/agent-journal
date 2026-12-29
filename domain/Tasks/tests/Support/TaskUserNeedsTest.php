@@ -9,6 +9,7 @@ use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Records\RecordReference;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Contracts\ChatApi;
+use Domain\Core\Agents\Jobs\StartWithNotice;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Tasks\Commands\AssignTask\AssignTaskCommand;
@@ -23,6 +24,7 @@ use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Support\TaskReceivers;
 use Domain\Tasks\Support\TaskUserNeeds;
+use Illuminate\Support\Facades\Queue;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\CountsDatabaseQueries;
@@ -78,9 +80,10 @@ final class TaskUserNeedsTest extends EngineTestCase
 
     public function test_the_landing_page_the_list_and_the_panel_agree(): void
     {
+        Queue::fake([StartWithNotice::class]);
         $user = $this->actor();
-        $chatId = $this->openInbox('Talk', [$user])->id;
         $agent = $this->agentActor();
+        $chatId = $this->openInbox('Talk', [$user, $agent])->id;
         $stuck = $this->agentTask($agent);
         $mine = $this->userTask($user);
         $theirs = $this->agentTask($agent);

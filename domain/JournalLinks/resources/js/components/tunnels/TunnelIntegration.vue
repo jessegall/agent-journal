@@ -73,6 +73,21 @@ function turnOff(): void {
             <div class="@container/page flex flex-col gap-7 px-6 pb-7" data-tunnel-integration>
                 <p class="-mb-3 text-field text-text-3">{{ translate("journal-links.frontend.service.role") }}</p>
                 <TunnelFacts :service="service" />
+                <template v-if="service.service.use">
+                    <div class="flex gap-2">
+                        <ConfirmedActionButton
+                            :action="service.service.use"
+                            :question="service.service.useQuestion"
+                            data-use-tunnel
+                        />
+                    </div>
+                </template>
+                <template v-if="service.service.opens">
+                    <p class="m-0 text-field text-text-2" data-tunnel-opens>{{ service.service.opens }}</p>
+                </template>
+                <template v-if="service.service.caution">
+                    <p class="m-0 text-field text-text-2" data-tunnel-caution>{{ service.service.caution }}</p>
+                </template>
                 <template v-if="service.isOn && service.signOut">
                     <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
                         <div class="flex gap-2 *:flex-1 sm:*:flex-none">

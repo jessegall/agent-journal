@@ -34,6 +34,7 @@ use PhpParser\NodeVisitor\CloningVisitor;
 use PhpParser\NodeVisitorAbstract;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
+use Tests\Architecture\Support\DomainClass;
 use Tools\Refactoring\PHP\Steps\UnusedImportDropper;
 use Tools\Refactoring\PHP\Support\ClassNameText;
 use Tools\Refactoring\PHP\Support\ClassNameWriter;
@@ -52,14 +53,9 @@ final class StoreCallInliner extends RefactorTool
     // ----------[ Steps ]----------
 
     /**
-     * An API: a class named <Something>Api right under its domain's namespace, the domain as its first group.
+     * An API: a class named <Something>Api right under its domain's namespace.
      */
-    private const string STORE_NAME = '/(?:^|\\\\)Domain\\\\(?:Core\\\\)?([A-Z][A-Za-z]*)\\\\[A-Z][A-Za-z]*Api$/';
-
-    /**
-     * The domain of a namespace, as its first group.
-     */
-    private const string DOMAIN_NAMESPACE = '/(?:^|\\\\)Domain\\\\(?:Core\\\\)?([A-Z][A-Za-z]*)(?:\\\\|$)/';
+    private const string API_REST = '/^[A-Z][A-Za-z]*Api$/';
 
     /**
      * The name the caller's command bus takes when the tool adds it.
@@ -107,7 +103,7 @@ final class StoreCallInliner extends RefactorTool
             foreach ($file->nodesOf(Class_::class) as $class) {
                 $name = $class->namespacedName?->toString();
 
-                if ($name !== null && preg_match(self::STORE_NAME, $name) === 1) {
+                if ($name !== null && self::isStore($name)) {
                     $stores[$name] = $class;
                 }
             }
@@ -640,7 +636,7 @@ final class StoreCallInliner extends RefactorTool
     private static function domainStoreOf(string $domain, array $stores): string|null
     {
         foreach (array_keys($stores) as $store) {
-            if (preg_match(self::STORE_NAME, $store, $matches) === 1 && $matches[1] === $domain && self::domainOf($store)->select($domain)->isDefined()) {
+            if (self::domainOf($store)->select($domain)->isDefined()) {
                 return $store;
             }
         }
@@ -656,11 +652,18 @@ final class StoreCallInliner extends RefactorTool
      */
     private static function domainOf(string $name): Option
     {
-        if (preg_match(self::DOMAIN_NAMESPACE, $name, $matches) === 1) {
-            return new Some($matches[1]);
-        }
+        return DomainClass::of($name)->map(static fn (DomainClass $found): string => $found->name);
+    }
 
-        return new None();
+    /**
+     * Whether the class is the Api of a domain.
+     */
+    private static function isStore(string $class): bool
+    {
+        return DomainClass::of($class)->filter(static fn (DomainClass $found): bool => preg_match(
+            self::API_REST,
+            $found->rest,
+        ) === 1)->isDefined();
     }
 
     /**

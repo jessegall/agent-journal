@@ -10,12 +10,10 @@ use App\Engine\Options\Some;
 use Domain\Artifacts\Enums\ArtifactFileType;
 use Domain\Artifacts\Http\Data\ArtifactSourceData;
 use Domain\Artifacts\Http\Data\SourceFileData;
-use Domain\Artifacts\Models\Artifact;
+use Domain\Artifacts\Http\Requests\ArtifactSourceRequest;
 use Domain\Artifacts\Models\ArtifactFile;
 use Domain\Artifacts\Models\ArtifactScreen;
-use Domain\Artifacts\Models\ArtifactVersion;
 use Domain\Artifacts\Support\ArtifactDisk;
-use Domain\Artifacts\Support\ArtifactLimits;
 use Illuminate\Routing\UrlGenerator;
 use Illuminate\Support\Number;
 
@@ -40,15 +38,15 @@ final readonly class SourceReader
     /**
      * The files of the version, the open one as text, and what its screens leave out.
      *
-     * @param  Artifact  $artifact
-     * @param  int  $number
-     * @param  int  $fileNumber  from 1
+     * @param  ArtifactSourceRequest  $request
      * @return ArtifactSourceData
      */
-    public function sourceOf(Artifact $artifact, int $number, int $fileNumber): ArtifactSourceData
+    public function sourceOf(ArtifactSourceRequest $request): ArtifactSourceData
     {
-        $files = $artifact->filesAt($number)->sortKeys()->values()->all();
-        $open = min($fileNumber, max(1, count($files)));
+        $artifact = $request->record();
+        $number = $request->versionNumber();
+        $files = $request->version()->get()->files()->sortKeys()->values()->all();
+        $open = min($request->fileNumber(), max(1, count($files)));
         $listed = [];
 
         foreach ($files as $index => $file) {
@@ -71,9 +69,13 @@ final readonly class SourceReader
             self::LANGUAGES[pathinfo($file->name->get(), PATHINFO_EXTENSION)] ?? null,
         ));
 
-        $leftOut = $artifact->versionNumbered($number)->map($this->leftOutOf(...))->getOrElse([]);
-
-        return new ArtifactSourceData($listed, $code, $language, $note, $leftOut);
+        return new ArtifactSourceData(
+            $listed,
+            $code,
+            $language,
+            $note,
+            $this->leftOutOf($request->screens()),
+        );
     }
 
     /**
@@ -100,15 +102,14 @@ final readonly class SourceReader
     }
 
     /**
-     * What the screens of the version do not show, each line once.
+     * What the screens do not show, each line once.
      *
-     * @param  ArtifactVersion  $version
+     * @param  list<ArtifactScreen>  $screens
      * @return list<string>
      */
-    private function leftOutOf(ArtifactVersion $version): array
+    private function leftOutOf(array $screens): array
     {
         $lines = [];
-        $screens = ArtifactScreen::query()->forVersion($version->id)->limit(ArtifactLimits::SCREEN_LIMIT)->get();
 
         foreach ($screens as $screen) {
             foreach ($screen->left_out['notes'] ?? [] as $note) {

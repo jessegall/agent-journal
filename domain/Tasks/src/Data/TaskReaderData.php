@@ -181,10 +181,10 @@ final class TaskReaderData extends RecordReaderData
     private static function waitsOf(Task $task, Option $need): array
     {
         $lines = [];
-        $said = $need->map(static fn (ReaderNoticeData $notice): string => $notice->text)->getOrElse('');
+        $said = $need->map(static fn (ReaderNoticeData $notice): string => $notice->text);
 
         foreach ($task->blocked_reason as $reason) {
-            if ($reason !== $said) {
+            if ($said->select($reason)->isEmpty()) {
                 $lines[] = ReaderLineData::from(['text' => $reason]);
             }
         }

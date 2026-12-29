@@ -7,10 +7,12 @@ namespace Tests\Engine;
 use App\Engine\Bus\CommandBuilder;
 use App\Engine\Bus\Contracts\CommandInput;
 use App\Engine\Bus\Exceptions\CommandValueMissing;
+use App\Engine\Bus\Exceptions\CommandValueUnfit;
 use App\Engine\Reflection\ReflectedParameter;
 use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Override;
+use PHPUnit\Framework\Attributes\TestWith;
 use Spatie\LaravelData\Data;
 use Tests\Fixtures\CommandBuilder\PaintColour;
 use Tests\Fixtures\CommandBuilder\PaintCommand;
@@ -71,9 +73,23 @@ final class CommandBuilderTest extends EngineTestCase
     }
 
     /**
+     * @param  array<string, mixed>  $values
+     */
+    #[TestWith([['wallId' => ['w1'], 'colour' => 'blue']])]
+    #[TestWith([['wallId' => 'w1', 'colour' => 'plaid']])]
+    #[TestWith([['wallId' => 'w1', 'colour' => ['blue']]])]
+    public function test_a_value_of_another_type_than_the_command_takes_is_refused(array $values): void
+    {
+        $this->assertThrows(
+            static fn () => new CommandBuilder()->build(PaintCommand::class, self::inputOf($values)),
+            CommandValueUnfit::class,
+        );
+    }
+
+    /**
      * An input that sent the values, by the names of the command.
      *
-     * @param  array<string, string>  $values
+     * @param  array<string, mixed>  $values
      * @return CommandInput
      */
     private static function inputOf(array $values): CommandInput
@@ -81,7 +97,7 @@ final class CommandBuilderTest extends EngineTestCase
         return new readonly class($values, CreateMessageData::new(self::BODY)) implements CommandInput
         {
             /**
-             * @param  array<string, string>  $values
+             * @param  array<string, mixed>  $values
              * @param  Data  $data
              */
             public function __construct(private array $values, private Data $data) {}

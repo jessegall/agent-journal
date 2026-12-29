@@ -43,6 +43,7 @@ final class CallJournalTool extends CallTool
 
     public function __construct(
         private readonly UnknownArgumentReader $arguments,
+        private readonly MisfitArgumentReader $misfits,
         private readonly ToolRefusalReporter $refusals,
         private readonly LoggerInterface $log,
         private readonly ToolIndex $index,
@@ -70,7 +71,7 @@ final class CallJournalTool extends CallTool
     }
 
     /**
-     * What the tool answers, or which arguments it does not take, once the headers of the call fit it.
+     * What the tool answers, or which arguments it does not take or as what, once the headers of the call fit it.
      */
     private function responseOf(Tool $tool, JsonRpcRequest $request, ServerContext $context): Generator|JsonRpcResponse
     {
@@ -85,6 +86,12 @@ final class CallJournalTool extends CallTool
             $reason = self::reasonOf($tool, $unknown, $this->arguments->missingIn($tool, $arguments));
 
             return $this->refusalOf($request, $tool, $reason);
+        }
+
+        $misfits = $this->misfits->typesFor($tool, $arguments);
+
+        if ($misfits !== []) {
+            return $this->refusalOf($request, $tool, self::misfitReasonOf($misfits));
         }
 
         $this->refusals->begin((array) $request->get('_meta', []));
@@ -254,6 +261,23 @@ final class CallJournalTool extends CallTool
         $tool = $context->tools()->first(static fn (Tool $tool): bool => $tool->name() === $name);
 
         return Option::fromValue($tool);
+    }
+
+    /**
+     * Says which type each argument has to be.
+     *
+     * @param  array<string, string>  $misfits
+     * @return string
+     */
+    private static function misfitReasonOf(array $misfits): string
+    {
+        $words = [];
+
+        foreach ($misfits as $name => $type) {
+            $words[] = "{$name} ({$type})";
+        }
+
+        return __('core.mcp.misfit_arguments', ['names' => implode(', ', $words)]);
     }
 
     /**

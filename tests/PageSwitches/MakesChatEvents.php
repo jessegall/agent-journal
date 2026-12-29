@@ -347,9 +347,15 @@ trait MakesChatEvents
     private function dockItemEvents(PageEvent $event): Generator
     {
         $inboxId = $this->chatOf($event);
-        // A question is docked by the agent that asks it.
-        $listed = $event->listedType();
-        $data = CreateDockItemData::new($this->recordOfType($listed === 'question' ? 'task' : $listed));
+
+        $record = match ($event->listedType()) {
+            // A question is docked by the agent that asks it.
+            'question' => $this->recordOfType('task'),
+            'plan' => "plan:{$this->planOf($event)}",
+            default => $this->recordOfType($event->listedType()),
+        };
+
+        $data = CreateDockItemData::new($record);
         $card = $this->dispatch(new CreateDockItemCommand($inboxId, $data));
 
         yield 'a record is docked';

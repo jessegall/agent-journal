@@ -47,12 +47,14 @@ use Domain\Plans\Events\PlanCompleted;
 use Domain\Plans\Events\PlanCreated;
 use Domain\Plans\Events\PlanDeleted;
 use Domain\Plans\Events\PlanEvent;
+use Domain\Plans\Events\PlanOwnerChanged;
 use Domain\Plans\Events\PlanTaskRemoved;
 use Domain\Plans\Events\PlanUpdated;
 use Domain\Plans\Exceptions\PlanRefused;
 use Domain\Plans\Http\Dialogs\AddPhaseTaskDialog;
 use Domain\Plans\Models\Concerns\Api\PlanRelationApi;
 use Domain\Plans\Resources\PlanResource;
+use Domain\Plans\Support\PlanMainActorReader;
 use Domain\Plans\Support\PlanProgressReader;
 use Domain\Tags\Attributes\TakesTags;
 use Domain\Tasks\Contracts\TaskContract;
@@ -81,6 +83,8 @@ use Override;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property ClearableOption<string> $approved_by_actor_id
+ * @property ClearableOption<string> $created_in_inbox_id
+ * @property string $main_actor_id
  * @property-read Collection<int, PhaseTask> $phaseTasks
  * @property-read int|null $phase_tasks_count
  * @property-read Collection<int, Phase> $phases
@@ -131,7 +135,9 @@ final class Plan extends RootModel implements
     use MatchesNumber;
     use MatchesWords;
     use PlanRelationApi;
-    use TransfersToActor;
+    use TransfersToActor {
+        handTo as private __handTo;
+    }
 
     protected const string WORDS_COLUMN = 'title';
 
@@ -164,6 +170,7 @@ final class Plan extends RootModel implements
             'status' => PlanStatus::class,
             'brief' => ClearableOption::class,
             'approved_by_actor_id' => ClearableOption::class,
+            'created_in_inbox_id' => ClearableOption::class,
         ];
     }
 
@@ -171,22 +178,52 @@ final class Plan extends RootModel implements
 
     /**
      * A new draft plan with the next plan number.
+     *
+     * @param  Actor  $actor
+     * @param  string  $mainActorId
+     * @param  Option<string>  $inboxId
+     * @param  CreatePlanData  $data
+     * @return self
      */
-    public static function create(Actor $actor, CreatePlanData $data): self
+    public static function create(Actor $actor, string $mainActorId, Option $inboxId, CreatePlanData $data): self
     {
         $plan = new self();
 
         $plan->setActor($actor);
         $plan->fillFromData($data);
 
+        $plan->created_in_inbox_id = $inboxId;
+        $plan->main_actor_id = $mainActorId;
+
         $plan->save();
 
-        $plan->raise(new PlanCreated($plan->id, $plan->number));
+        $plan->raise(new PlanCreated($plan->id, $plan->number, $mainActorId, $inboxId));
 
         return $plan;
     }
 
     // ----------[ Mutations ]----------
+
+    /**
+     * Gives the plan to the actor, and with it to the main agent above that one.
+     */
+    #[Override]
+    public function handTo(Actor $receiver): void
+    {
+        $previousMainActorId = $this->main_actor_id;
+        $owners = Container::getInstance()->make(PlanMainActorReader::class);
+
+        $this->main_actor_id = $owners->mainActorIdOf($receiver);
+
+        $this->__handTo($receiver);
+
+        $this->raise(new PlanOwnerChanged(
+            $this->id,
+            $this->main_actor_id,
+            $previousMainActorId,
+            $this->created_in_inbox_id,
+        ));
+    }
 
     /**
      * Changes the plan to the given values.
@@ -206,12 +243,12 @@ final class Plan extends RootModel implements
         $this->save();
 
         if ($this->isCompletedNow($previousStatus)) {
-            $this->raise(new PlanCompleted($this->id, $this->status, $previousStatus));
+            $this->raise(new PlanCompleted($this->id, $this->main_actor_id, $this->status, $previousStatus));
 
             return;
         }
 
-        $this->raise(new PlanUpdated($this->id, $this->status, $previousStatus));
+        $this->raise(new PlanUpdated($this->id, $this->main_actor_id, $this->status, $previousStatus));
     }
 
     /**
@@ -230,7 +267,7 @@ final class Plan extends RootModel implements
     {
         $deleted = (bool) parent::delete();
 
-        $this->raise(new PlanDeleted($this->id, $this->number));
+        $this->raise(new PlanDeleted($this->id, $this->number, $this->main_actor_id));
 
         return $deleted;
     }
@@ -244,7 +281,7 @@ final class Plan extends RootModel implements
         $this->assertHolds($task->id);
 
         $this->phaseTasksOf($task->id)->delete();
-        $this->raise(new PlanTaskRemoved($this->id, $task->id));
+        $this->raise(new PlanTaskRemoved($this->id, $task->id, $this->main_actor_id));
     }
 
     /**
@@ -316,8 +353,19 @@ final class Plan extends RootModel implements
         $progress = $this->taskProgress();
 
         return $progress->done === $progress->total
-            && ! $this->phases()->withCount('phaseTasks')->get()->contains('phase_tasks_count', 0)
+            && $this->hasTasksInEveryPhase()
             && $this->firstTaskIn(TaskStatus::Completed)->isDefined();
+    }
+
+    /**
+     * Whether each phase of the plan has at least one task.
+     */
+    private function hasTasksInEveryPhase(): bool
+    {
+        // Keep the task lookup correlated to each phase selected by this plan's indexed id.
+        return $this->phases()
+            ->whereDoesntHave('phaseTasks', static fn (Builder $tasks): Builder => $tasks->offset(0))
+            ->doesntExist();
     }
 
     // ----------[ Getters ]----------
@@ -361,7 +409,15 @@ final class Plan extends RootModel implements
      */
     public function withTaskProgress(array $tasks): self
     {
-        $this->tasks = array_intersect_key($tasks, array_flip($this->taskIds()));
+        $inOrder = [];
+
+        foreach ($this->taskIds() as $taskId) {
+            if (array_key_exists($taskId, $tasks)) {
+                $inOrder[$taskId] = $tasks[$taskId];
+            }
+        }
+
+        $this->tasks = $inOrder;
 
         $this->taskProgress = PlanProgressData::ofTasks($this->tasks);
 
@@ -428,7 +484,11 @@ final class Plan extends RootModel implements
      */
     public function taskIds(): array
     {
-        return $this->phaseTasks->map(self::taskIdOf(...))->values()->all();
+        if ($this->relationLoaded('phaseTasks')) {
+            return $this->phaseTasks->map(self::taskIdOf(...))->values()->all();
+        }
+
+        return $this->phaseTasks()->textsOf('task_id');
     }
 
     /**
@@ -440,19 +500,11 @@ final class Plan extends RootModel implements
      */
     public function firstTaskIn(TaskStatus ...$statuses): Option
     {
-        $this->loadMissing('phases.phaseTasksInOrder');
-
         $this->taskProgress();
 
-        $places = $this->phases->sortBy('position')->flatMap(
-            static fn (Phase $phase): Collection => $phase->phaseTasksInOrder,
-        );
-
-        foreach ($places as $place) {
-            $task = $this->tasks[$place->task_id] ?? null;
-
-            if ($task?->status->isOneOf(...$statuses)) {
-                return Option::fromValue($task);
+        foreach ($this->tasks as $task) {
+            if ($task->status->isOneOf(...$statuses)) {
+                return new Some($task);
             }
         }
 
@@ -477,16 +529,11 @@ final class Plan extends RootModel implements
      */
     public function progressLine(): string
     {
-        $progress = $this->taskProgress();
+        if ($this->status->is(PlanStatus::Cancelled)) {
+            return $this->status->label();
+        }
 
-        return match (true) {
-            $this->status->is(PlanStatus::Cancelled) => __('plans.progress_line.cancelled'),
-            $progress->total === 0 => __('plans.progress_line.no_tasks'),
-            default => __('plans.progress_line.of_tasks_done', [
-                'finished_task_count' => $progress->done,
-                'task_count' => $progress->total,
-            ]),
-        };
+        return $this->taskProgress()->line;
     }
 
     /**

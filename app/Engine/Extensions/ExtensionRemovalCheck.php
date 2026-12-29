@@ -87,7 +87,7 @@ final readonly class ExtensionRemovalCheck
     }
 
     /**
-     * The names of the installed extensions that require the domain of this one.
+     * The names of the installed extensions that require a domain of this one.
      *
      * @param  InstalledExtension  $needed
      * @return list<string>
@@ -104,7 +104,7 @@ final readonly class ExtensionRemovalCheck
 
         foreach ($others as $other) {
             foreach ($other->installedFacts() as $facts) {
-                if (in_array($needed->domain, $facts->requiredDomains, true)) {
+                if (array_any($facts->requiredDomains, $needed->holds(...))) {
                     $titles[] = $other->title->getOrElse($other->package);
                 }
             }

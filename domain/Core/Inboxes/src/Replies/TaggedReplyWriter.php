@@ -178,7 +178,7 @@ final readonly class TaggedReplyWriter
                 $named = Option::fromValue($inbox->getMessages([$messageId])->first());
 
                 if ($named->isEmpty()) {
-                    $turnInbox->refuseTaggedWords($actor, $reply->inboxId, TagRefusal::NoSuchMessage);
+                    $turnInbox->refuseTaggedWords($actor, $reply, TagRefusal::NoSuchMessage);
                 }
 
                 return $named->map(static fn (Message $found): TaggedTarget => new TaggedTarget($inbox, new Some($found)));
@@ -187,7 +187,7 @@ final readonly class TaggedReplyWriter
             return new Some(new TaggedTarget($inbox, new None()));
         }
 
-        $turnInbox->refuseTaggedWords($actor, $reply->inboxId, TagRefusal::MayNotWrite);
+        $turnInbox->refuseTaggedWords($actor, $reply, TagRefusal::MayNotWrite);
 
         return new None();
     }

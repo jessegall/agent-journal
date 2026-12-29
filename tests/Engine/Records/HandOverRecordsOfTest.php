@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Engine\Records;
 
 use App\Engine\Records\Commands\HandOverRecordsOf\HandOverRecordsOfCommand;
+use App\Engine\Records\Exceptions\TransferRefused;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Tests\Support\SeedsDocuments;
@@ -31,5 +32,14 @@ final class HandOverRecordsOfTest extends EngineTestCase
             [$receiver->actorId(), $receiver->actorId(), $other->actorId()],
             Document::query()->orderBy('number')->pluck('actor_id')->all(),
         );
+    }
+
+    public function test_a_type_nobody_offers_is_refused_in_words(): void
+    {
+        [$owner, $receiver] = [$this->agentActor(), $this->agentActor()];
+
+        $this->expectException(TransferRefused::class);
+
+        $this->dispatch(new HandOverRecordsOfCommand('spaceship', $owner->actorId(), $receiver->actorId()));
     }
 }

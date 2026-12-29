@@ -17,6 +17,15 @@ use Spatie\LaravelData\Support\Lazy\ClosureLazy;
  */
 final class TypeOrderPage extends PageObject
 {
+    #[DataResolver(ActorReader::class)]
+    public ClosureLazy|string $readerActor;
+
+    #[DataResolver(WordReader::class)]
+    public ClosureLazy|string $readerWord;
+
+    #[DataResolver(WordReader::class)]
+    public LiveProp|string $liveReaderWord;
+
     #[DataResolver(WordResolver::class)]
     public ClosureLazy|string $lazyFirst;
 

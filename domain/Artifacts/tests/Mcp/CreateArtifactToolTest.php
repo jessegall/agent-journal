@@ -11,6 +11,7 @@ use Domain\Artifacts\Commands\ChooseJournalDesignSystem\ChooseJournalDesignSyste
 use Domain\Artifacts\Commands\UseDesignSystemVersion\UseDesignSystemVersionCommand;
 use Domain\Artifacts\Data\ApproveRulesData;
 use Domain\Artifacts\Data\ChooseSystemData;
+use Domain\Artifacts\Data\UseSystemVersionData;
 use Domain\Artifacts\Enums\ArtifactType;
 use Domain\Artifacts\Mcp\Tools\CreateArtifactTool;
 use Domain\Artifacts\Models\Artifact;
@@ -119,7 +120,7 @@ final class CreateArtifactToolTest extends EngineTestCase
 
         $this->createAs($agent, 'design')->assertSee(['"version":1', 'One button leads'])->assertDontSee('one more');
 
-        $this->dispatch(new UseDesignSystemVersionCommand($id));
+        $this->dispatch(new UseDesignSystemVersionCommand($id, UseSystemVersionData::new(2)));
 
         $this->createAs($agent, 'design')->assertSee('has not said yes')->assertDontSee(['one more', 'One button leads']);
     }

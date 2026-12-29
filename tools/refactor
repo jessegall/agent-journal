@@ -8,22 +8,26 @@ declare(strict_types=1);
  *
  *   php tools/refactor <tool> [<tool>...] [--apply | --check] [--in=<folder or file>,...]
  *   php tools/refactor move-classes <Old> <New> [<Old> <New>...] [--list=<file>] [--apply]
+ *   php tools/refactor rename-extension <old package> <new package> [--package-folder=<path>] [--apply]
  *       --in limits the tree to those folders of the project, for a quick try on part of it; a tool that takes
  *       arguments gets the words after its name, its own --options and the lines of each --list file; --check shows
  *       the diffs and exits with 1 when a file would change.
  *       --package=vendor/name selects an extension and makes --in relative to its folder.
+ *       --package-folder=<path> takes the extension from that folder, such as one beside the journal.
  */
 
 $loader = require __DIR__.'/../vendor/autoload.php';
 
 use Illuminate\Contracts\Console\Kernel;
+use Illuminate\Contracts\Container\Container;
 use Tests\Support\AffectedTests\ExtensionPackage;
+use Tools\Refactoring\PHP\Support\ArgumentReceiver;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\Committer;
+use Tools\Refactoring\PHP\Support\NamesItsPackage;
 use Tools\Refactoring\PHP\Support\Refactorer;
 use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Support\RefactorToolRegistry;
-use Tools\Refactoring\PHP\Support\ArgumentReceiver;
 
 ini_set('memory_limit', '4G');
 
@@ -50,7 +54,7 @@ function isToolOption(string $argument): bool
 {
     $isRunOption = in_array($argument, ['--apply', '--check'], true)
         || str_starts_with($argument, '--in=') || str_starts_with($argument, '--list=')
-        || str_starts_with($argument, '--package=');
+        || str_starts_with($argument, '--package=') || str_starts_with($argument, '--package-folder=');
 
     return str_starts_with($argument, '--') && ! $isRunOption;
 }
@@ -63,7 +67,7 @@ function isToolOption(string $argument): bool
  * @param  list<string>  $listed
  * @return list<RefactorTool>
  */
-function toolsOf(array $words, array $options, array $listed, Illuminate\Contracts\Container\Container $app): array
+function toolsOf(array $words, array $options, array $listed, Container $app): array
 {
     $first = RefactorToolRegistry::classOf($words[0] ?? '');
 
@@ -83,12 +87,19 @@ $listed = $listFile === '' ? [] : array_values(array_filter(array_map(trim(...),
 $options = array_values(array_filter($arguments, isToolOption(...)));
 $only = array_values(array_filter(explode(',', optionValue($arguments, 'in'))));
 $package = optionValue($arguments, 'package');
+$folder = optionValue($arguments, 'package-folder');
 $root = dirname(__DIR__);
 
-if ($package === '') {
+$tool = RefactorToolRegistry::ALL[$words[0] ?? ''] ?? '';
+
+if (is_subclass_of($tool, NamesItsPackage::class)) {
+    $package = $tool::packageNamedIn([...array_slice($words, 1), ...$listed]);
+}
+
+if ($package === '' && $folder === '') {
     $tree = CodebaseTree::ofProject($root, $only);
 } else {
-    $extension = ExtensionPackage::named($root, $package);
+    $extension = $package === '' ? ExtensionPackage::at($root, $folder) : ExtensionPackage::named($root, $package, $folder);
     $extension->registerAutoload($loader);
     $tree = $extension->tree($only);
 }

@@ -137,7 +137,8 @@ COPY --parents package.json package-lock.json vite*.ts tsconfig*.json \
 COPY --from=extended-vendor /app/vendor/laravel/framework/src/Illuminate/Pagination/resources/views \
     /frontend/vendor/laravel/framework/src/Illuminate/Pagination/resources/views/
 # The screens and colours of the packages the journal is extended with, where composer.json requires any.
-COPY --from=extended-vendor --parents /app/./vendor/*/*/resources /app/./vendor/*/*/replaces /frontend/
+COPY --from=extended-vendor --parents /app/./vendor/*/*/resources /app/./vendor/*/*/replaces \
+    /app/./vendor/*/*/domain/*/resources /frontend/
 
 # The fonts of the screens, fetched into the plugin's cache before any code of an extension is in the build.
 FROM node-modules AS fonts

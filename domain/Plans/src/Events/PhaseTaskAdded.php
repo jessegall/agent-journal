@@ -9,5 +9,10 @@ namespace Domain\Plans\Events;
  */
 final readonly class PhaseTaskAdded implements PlanEvent
 {
-    public function __construct(public string $planId, public string $phaseId, public string $taskId) {}
+    public function __construct(
+        public string $planId,
+        public string $phaseId,
+        public string $taskId,
+        public string $mainActorId,
+    ) {}
 }

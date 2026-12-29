@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Contracts;
 
-use Carbon\CarbonInterface;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\ById;
 use App\Engine\Domains\Contracts\ResourceApi;
@@ -13,9 +12,10 @@ use App\Engine\Domains\Paginated;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Dto\RunOrigin;
-use Domain\Core\Inboxes\Enums\MessageGuarding;
+use Carbon\CarbonInterface;
 use Domain\Core\Inboxes;
 use Domain\Core\Inboxes\Dto\MessageCopy;
+use Domain\Core\Inboxes\Enums\MessageGuarding;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\InboxMemberFilters;
@@ -81,9 +81,9 @@ interface InboxesApi extends ResourceApi
     public function open(string $inboxId): void;
 
     /**
-     * Hides the inbox from the acting member's open inboxes, until it opens it again.
+     * Hides the inboxes from the acting member's open ones, each until it opens it again.
      */
-    public function hide(string $inboxId): void;
+    public function hide(string ...$inboxIds): void;
 
     // ----------[ Messages ]----------
 

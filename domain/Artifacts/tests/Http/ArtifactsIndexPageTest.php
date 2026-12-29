@@ -15,11 +15,13 @@ use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Inertia\Testing\AssertableInertia;
 use Override;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(ArtifactsIndexPage::class)]
 final class ArtifactsIndexPageTest extends EngineTestCase
 {
+    use CountsDatabaseQueries;
     use SeedsAccounts;
     use SeedsArtifacts;
 
@@ -67,6 +69,20 @@ final class ArtifactsIndexPageTest extends EngineTestCase
         );
     }
 
+    public function test_many_makers_are_named_with_the_queries_of_one(): void
+    {
+        $this->artifactOf($this->agentActor(), 'Screens');
+        $this->openList();
+
+        $forOne = $this->queriesOn('agents', $this->openList(...));
+
+        foreach (range(1, 4) as $number) {
+            $this->artifactOf($this->agentActor(), "Screens {$number}");
+        }
+
+        $this->assertCount(count($forOne), $this->queriesOn('agents', $this->openList(...)));
+    }
+
     public function test_a_second_user_finds_nothing_also_after_a_share_ended(): void
     {
         $artifact = $this->artifactOf($this->agentActor());
@@ -81,5 +97,10 @@ final class ArtifactsIndexPageTest extends EngineTestCase
         $this->get(route('artifacts.index'))->assertInertia(static fn (AssertableInertia $page) => $page
             ->where('results.items', [])
             ->where('results.total', 0));
+    }
+
+    private function openList(): void
+    {
+        $this->get(route('artifacts.index'))->assertOk();
     }
 }

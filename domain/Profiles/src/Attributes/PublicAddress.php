@@ -4,16 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Attributes;
 
+use App\Engine\Data\Attributes\TextValidationAttribute;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Attribute;
 use Closure;
-use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Support\Str;
 use Override;
-use Spatie\LaravelData\Attributes\Validation\CustomValidationAttribute;
-use Spatie\LaravelData\Support\Validation\ValidationPath;
 use Symfony\Component\HttpFoundation\IpUtils;
 
 /**
@@ -21,7 +19,7 @@ use Symfony\Component\HttpFoundation\IpUtils;
  * address, also as a part of a range. What a host name leads to is checked where it is opened.
  */
 #[Attribute(Attribute::TARGET_PROPERTY | Attribute::TARGET_PARAMETER)]
-final class PublicAddress extends CustomValidationAttribute implements ValidationRule
+final class PublicAddress extends TextValidationAttribute
 {
     /**
      * The ranges that are not on the internet.
@@ -54,25 +52,12 @@ final class PublicAddress extends CustomValidationAttribute implements Validatio
     private const string INNER_NAME = '/\.(?:internal|local|localhost|svc)$/iD';
 
     /**
-     * The attribute itself, which is the rule.
+     * Fails a text that names no address, and an address that is not on the internet.
      */
     #[Override]
-    public function getRules(ValidationPath $path): ValidationRule
+    protected function validateText(string $text, Closure $fail): void
     {
-        return $this;
-    }
-
-    /**
-     * Fails a text that names no address, and an address that is not on the internet. The type refuses what is no text.
-     */
-    #[Override]
-    public function validate(string $attribute, mixed $value, Closure $fail): void
-    {
-        if (! is_string($value)) {
-            return;
-        }
-
-        foreach (self::refusalOf(trim($value)) as $refusal) {
+        foreach (self::refusalOf(trim($text)) as $refusal) {
             $fail($refusal);
         }
     }

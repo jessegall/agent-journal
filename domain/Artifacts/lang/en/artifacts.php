@@ -31,6 +31,7 @@ return [
 
     'frontend.choice.label' => 'Design system',
     'frontend.choice.of_journal' => 'Default of the journal',
+    'frontend.choice.readable' => 'Every agent in this journal can read it',
     'frontend.choice.new' => 'New design system',
     'frontend.column.artifact' => 'Artifact',
     'frontend.column.maker' => 'Made by',
@@ -49,6 +50,12 @@ return [
     'frontend.of' => ':position of :total',
     'frontend.previous' => 'Previous screen',
     'frontend.screens' => 'Screens',
+    'frontend.review.link_ends' => 'Link ends :date',
+    'frontend.review.no_link' => 'No link',
+    'frontend.share.no_address' => 'No public address',
+    'frontend.share.set_up' => 'Set up a tunnel',
+    'frontend.share.title' => 'Anyone with the link',
+    'frontend.share.warning' => 'If this address gets too busy or is blocked, shared chats and connected machines that use it can stop working too.',
     'frontend.source' => 'Source',
     'frontend.views' => 'View',
     'frontend.system.choose' => 'Choose a zip',
@@ -182,7 +189,6 @@ return [
 
     // ----------[ Page ]----------
 
-    'page.gone' => 'No longer available',
     'page.made_by' => 'Made by :name · Version :version',
     'page.version' => 'Version :version',
     'page.wide' => ':width wide',
@@ -199,12 +205,21 @@ return [
 
     'share.holds_chat_file' => 'Contains a file from a chat',
 
+    // ----------[ Link ]----------
+
+    'link.refused.changed' => 'Sharing changed · Check again',
+    'link.refused.no_address' => 'No public address',
+    'link.refused.person_only' => 'Only a signed-in person shares by link',
+    'link.refused.review_again' => 'Review again',
+
     // ----------[ Refused ]----------
 
     'refused.archive' => ':path is an archive, which a design system does not take.',
     'refused.only_version' => 'You may read version :version of this design system, the one in use.',
     'refused.system_not_chosen' => 'No person chose that design system anywhere. Ask your user to choose it under Settings or on the project.',
     'refused.no_system' => 'That is no design system you can choose.',
+    'refused.may_not_choose' => 'You may not choose a design system here.',
+    'refused.newer_version' => 'Version :version came in between. Look at it first.',
     'refused.not_your_system' => 'This version is not chosen where you can change it.',
     'refused.system_by_person_only' => 'Only a person brings in a design system, as a zip under Artifacts.',
     'refused.system_file_missing' => 'A design system keeps :path.',

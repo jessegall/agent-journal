@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Models;
 
+use App\Engine\Domains\QueryLimit;
 use App\Engine\Domains\RootModel;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Integrations\Enums\ChatAccountAccess;
@@ -84,21 +85,24 @@ final class ChatAccount extends RootModel
     }
 
     /**
-     * Keeps what the account is now in a chat where its user chose nothing, so it stays that when they change what it is
-     * in new chats. It counts as long as the account would be on there without a choice.
+     * Keeps what the account is now in the chats where its user chose nothing, so it stays that when they change what it
+     * is in new chats. It counts as long as the account would be on there without a choice.
+     *
+     * @param  IntegrationAccount  $account
+     * @param  list<string>  $inboxIds
      */
-    public static function createUnchosen(IntegrationAccount $account, string $inboxId): self
+    public static function createUnchosen(IntegrationAccount $account, array $inboxIds): void
     {
-        $kept = new self();
+        foreach (array_chunk($inboxIds, QueryLimit::MOST_RECORDS) as $part) {
+            $kept = array_map(static fn (string $inboxId): array => [
+                'inbox_id' => $inboxId,
+                'account_id' => $account->id,
+                'access' => $account->new_chats,
+                'is_chosen' => false,
+            ], $part);
 
-        $kept->inbox_id = $inboxId;
-        $kept->account_id = $account->id;
-        $kept->access = $account->new_chats;
-        $kept->is_chosen = false;
-
-        $kept->save();
-
-        return $kept;
+            new self()->newQuery()->fillAndInsert($kept);
+        }
     }
 
     // ----------[ Relations ]----------

@@ -49,7 +49,7 @@ final class RecordMenuTest extends EngineTestCase
         $actor = $this->actor();
         $inbox = $this->openInbox('Notes', [$actor]);
 
-        $this->dispatch(new HideInboxCommand($inbox->id));
+        $this->dispatch(new HideInboxCommand([$inbox->id]));
 
         $this->assertTrue($this->open("inbox:{$inbox->id}", $actor)->isDefined());
     }

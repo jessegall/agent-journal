@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Instructions\Attributes;
 
+use App\Engine\Data\Attributes\TextValidationAttribute;
 use App\Engine\Instructions\Contracts\InstructionComposer;
 use App\Engine\Instructions\Exceptions\InstructionRefused;
 use Attribute;
@@ -11,14 +12,13 @@ use Closure;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Override;
-use Spatie\LaravelData\Attributes\Validation\CustomValidationAttribute;
 use Spatie\LaravelData\Support\Validation\ValidationPath;
 
 /**
  * Marks a text of instructions: at most 100 KB, with only the placeholders the journal and its domains fill.
  */
 #[Attribute(Attribute::TARGET_PROPERTY | Attribute::TARGET_PARAMETER)]
-final class InstructionText extends CustomValidationAttribute implements ValidationRule
+final class InstructionText extends TextValidationAttribute
 {
     private const int MAX_BYTES = 102400;
 
@@ -38,9 +38,8 @@ final class InstructionText extends CustomValidationAttribute implements Validat
      * Fails a text larger than a piece may hold, or one with a placeholder nobody fills.
      */
     #[Override]
-    public function validate(string $attribute, mixed $value, Closure $fail): void
+    protected function validateText(string $text, Closure $fail): void
     {
-        $text = (string) $value;
         $isTooLarge = strlen($text) > self::MAX_BYTES;
 
         if ($isTooLarge) {

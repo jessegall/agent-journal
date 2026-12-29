@@ -34,6 +34,8 @@ final class PlanResource extends JournalResource implements ActionNotice, Create
      * @param  string  $id
      * @param  string  $actorId
      * @param  Option<string>  $approvedByActorId
+     * @param  Option<string>  $createdInInboxId
+     * @param  string  $mainActorId
      * @param  int  $number
      * @param  string  $title
      * @param  Option<string>  $brief
@@ -47,6 +49,8 @@ final class PlanResource extends JournalResource implements ActionNotice, Create
         public readonly string $id,
         public readonly string $actorId,
         public readonly Option $approvedByActorId,
+        public readonly Option $createdInInboxId,
+        public readonly string $mainActorId,
         public readonly int $number,
         public readonly string $title,
         public readonly Option $brief,

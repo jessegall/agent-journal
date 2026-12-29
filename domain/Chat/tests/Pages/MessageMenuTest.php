@@ -89,7 +89,7 @@ final class MessageMenuTest extends EngineTestCase
 
         $this->assertTrue($this->open($message->id, $this->newActor())->isDefined());
 
-        $this->dispatch(new HideInboxCommand($chat->id));
+        $this->dispatch(new HideInboxCommand([$chat->id]));
 
         $this->assertTrue($this->open($message->id, $member)->isDefined());
         $this->assertTrue($this->open('01jd8x0g9m3qz6v4k2t7r5w1ca', $member)->isEmpty());

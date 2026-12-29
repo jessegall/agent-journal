@@ -8,7 +8,6 @@ use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use Domain\Artifacts\Dto\ScreenOutcome;
 use Domain\Artifacts\Enums\ScreenFault;
 use Domain\Artifacts\Jobs\MakeStillScreens;
 use Domain\Artifacts\Models\Artifact;
@@ -36,11 +35,19 @@ final readonly class RecordStillScreensHandler extends CommandHandler
     {
         $version = ArtifactVersion::queryUnder(Artifact::query())->whereKey($command->versionId)->option();
 
+        $claimed = ArtifactScreen::query()->claimedBy($command->claimId)->get()->keyBy('id');
+
         // A screen made before is made again for a viewer, and its publisher was told then.
-        $isRemake = ArtifactScreen::query()->claimedBy($command->claimId)->whereNotNull('left_out')->exists();
+        $isRemake = $claimed->contains(static fn (ArtifactScreen $screen): bool => $screen->left_out !== null);
 
         foreach ($command->outcomes as $outcome) {
-            $isRecorded = $this->isRecorded($command, $outcome);
+            $isRecorded = Option::fromValue($claimed->get($outcome->screenId))
+                ->filter(static fn (ArtifactScreen $screen): bool => $screen->record(
+                    $outcome,
+                    $command->claimId,
+                    $command->rules,
+                ))
+                ->isDefined();
 
             foreach ($outcome->fileDigest as $digest) {
                 $owner = $version->filter(static fn (): bool => $isRecorded);
@@ -54,17 +61,6 @@ final readonly class RecordStillScreensHandler extends CommandHandler
         if (ArtifactScreen::query()->waitingFor($command->actorId)->exists()) {
             yield new MakeStillScreens($command->actorId);
         }
-    }
-
-    /**
-     * Records the outcome on its screen, when the claim still holds it.
-     */
-    private function isRecorded(RecordStillScreensCommand $command, ScreenOutcome $outcome): bool
-    {
-        return array_any(
-            ArtifactScreen::query()->claimedBy($command->claimId)->whereKey($outcome->screenId)->get()->all(),
-            static fn (ArtifactScreen $screen): bool => $screen->record($outcome, $command->claimId, $command->rules),
-        );
     }
 
     /**

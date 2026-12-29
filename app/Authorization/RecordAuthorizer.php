@@ -6,6 +6,7 @@ namespace App\Authorization;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\UserPermissions;
+use App\Engine\Options\Option;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Contracts\Auth\Access\Gate;
 use Illuminate\Contracts\Container\Container;
@@ -27,12 +28,20 @@ final class RecordAuthorizer
      */
     private WeakMap $made;
 
+    /**
+     * The records read for each request, by their model and id, as the actions of one page are about the same record.
+     *
+     * @var WeakMap<Request, array<string, Option<Model>>>
+     */
+    private WeakMap $records;
+
     public function __construct(
         private readonly Gate $gate,
         private readonly Container $container,
         private readonly UserPermissions $permissions,
     ) {
         $this->made = new WeakMap();
+        $this->records = new WeakMap();
     }
 
     /**
@@ -57,8 +66,25 @@ final class RecordAuthorizer
             return true;
         }
 
-        return $policy->recordWith($recordId)
+        return $this->recordOf($policy, $recordId)
             ->map(fn (Model $record): bool => $this->gate->forUser($actor)->allows($policy->ability, $record))
             ->getOrElse(true);
+    }
+
+    /**
+     * The record the policy decides about, read once in a request; none when it is gone.
+     *
+     * @param  Policy  $policy
+     * @param  string  $recordId
+     * @return Option<Model>
+     */
+    private function recordOf(Policy $policy, string $recordId): Option
+    {
+        $request = $this->container->make(Request::class);
+        $key = "{$policy->model} {$recordId}";
+
+        $this->records[$request] ??= [];
+
+        return $this->records[$request][$key] ??= $policy->recordWith($recordId);
     }
 }

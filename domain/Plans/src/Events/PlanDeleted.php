@@ -14,7 +14,7 @@ use Override;
  */
 final readonly class PlanDeleted implements PlanEvent, RecordDeletedEvent
 {
-    public function __construct(public string $planId, public int $number) {}
+    public function __construct(public string $planId, public int $number, public string $mainActorId) {}
 
     /**
      * {@inheritDoc}

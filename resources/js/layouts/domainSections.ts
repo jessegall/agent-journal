@@ -13,16 +13,19 @@ const placed: Record<SectionLocation, Record<string, () => Promise<ComponentModu
         ...import.meta.glob<ComponentModule>("../../../domain/*/resources/js/layouts/FrameSection.vue"),
         ...import.meta.glob<ComponentModule>("../../../domain/Core/*/resources/js/layouts/FrameSection.vue"),
         ...import.meta.glob<ComponentModule>("../../../vendor/*/*/resources/js/layouts/FrameSection.vue"),
+        ...import.meta.glob<ComponentModule>("../../../vendor/*/*/domain/*/resources/js/layouts/FrameSection.vue"),
     },
     shell: {
         ...import.meta.glob<ComponentModule>("../../../domain/*/resources/js/layouts/ShellSection.vue"),
         ...import.meta.glob<ComponentModule>("../../../domain/Core/*/resources/js/layouts/ShellSection.vue"),
         ...import.meta.glob<ComponentModule>("../../../vendor/*/*/resources/js/layouts/ShellSection.vue"),
+        ...import.meta.glob<ComponentModule>("../../../vendor/*/*/domain/*/resources/js/layouts/ShellSection.vue"),
     },
     "shell-footer": {
         ...import.meta.glob<ComponentModule>("../../../domain/*/resources/js/layouts/ShellFooterSection.vue"),
         ...import.meta.glob<ComponentModule>("../../../domain/Core/*/resources/js/layouts/ShellFooterSection.vue"),
         ...import.meta.glob<ComponentModule>("../../../vendor/*/*/resources/js/layouts/ShellFooterSection.vue"),
+        ...import.meta.glob<ComponentModule>("../../../vendor/*/*/domain/*/resources/js/layouts/ShellFooterSection.vue"),
     },
 };
 

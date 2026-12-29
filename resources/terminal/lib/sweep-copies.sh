@@ -31,11 +31,13 @@ sweep_wanted_copies() {
 # Removes and looks at those of the copies that the answer names.
 #   handle_copies <origin> <branches on this machine> <answer of the journal>
 handle_copies() {
-    local branch removal
-    printf '%s' "$3" | jq -c '.copyRemovals // [] | .[]' 2> /dev/null | while IFS= read -r removal; do
-        branch=$(printf '%s' "$removal" | jq -r .branch)
-        is_named_copy "$2" "$branch" && remove_copies_on "$1" "$branch" "$removal"
-    done
+    local branch removal tab
+    tab=$(printf '\t')
+    # A branch holds no tab, and JSON writes one as \t: the first tab ends the branch.
+    printf '%s' "$3" | jq -r '.copyRemovals // [] | .[] | "\(.branch)\t\(tojson)"' 2> /dev/null |
+        while IFS=$tab read -r branch removal; do
+            is_named_copy "$2" "$branch" && remove_copies_on "$1" "$branch" "$removal"
+        done
     for branch in $(print_answer copiesToRead "$3"); do
         is_named_copy "$2" "$branch" && send_copies_on "$1" "$branch"
     done

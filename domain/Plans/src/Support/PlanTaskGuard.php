@@ -17,6 +17,7 @@ use Domain\Tasks\Contracts\TaskEndGuard;
 use Domain\Tasks\Contracts\TasksApi;
 use Domain\Tasks\Contracts\TaskStartGuard;
 use Domain\Tasks\Dto\TaskHold;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Collection;
 use Override;
 
@@ -84,13 +85,13 @@ final readonly class PlanTaskGuard implements TaskEndGuard, TaskStartGuard
         $plans = Plan::query()
             ->holdingTask(...$taskIds)
             ->withStatuses(PlanStatus::Draft, PlanStatus::AwaitingApproval)
-            ->with('phaseTasks')
+            ->with(['phaseTasks' => static fn (HasMany $tasks): HasMany => $tasks->whereIn('task_id', $taskIds)])
             ->get();
 
         $holds = [];
 
         foreach ($plans as $plan) {
-            foreach (array_intersect($taskIds, $plan->taskIds()) as $taskId) {
+            foreach ($plan->taskIds() as $taskId) {
                 $holds[$taskId] ??= self::holdBy($plan);
             }
         }

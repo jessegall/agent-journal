@@ -8,6 +8,7 @@ use App\Engine\Data\PageComponentData;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DomainFolder;
 use App\Engine\Domains\DomainRegistry;
+use App\Engine\Extensions\Models\Extension;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Settings\Contracts\Settings;
@@ -24,6 +25,7 @@ use App\Http\Screens\Contracts\ChildScreenRegistry;
 use App\Http\Screens\Contracts\Screen;
 use App\Http\Screens\Data\ChildScreenTabData;
 use App\Http\Screens\Data\PagePanelData;
+use App\Http\Support\BundledExtensionReader;
 use App\Http\Support\DomainSettingsAddress;
 use Inertia\OptionalProp;
 use Override;
@@ -52,6 +54,9 @@ abstract class SettingsPageLayout extends PageObject implements Screen
 
     #[Hidden, FromContainer(JournalSectionRegistry::class)]
     public JournalSectionRegistry $journalSections;
+
+    #[Hidden, FromContainer(BundledExtensionReader::class)]
+    public BundledExtensionReader $bundles;
 
     #[Computed]
     public ClosureLazy|string $title {
@@ -286,7 +291,12 @@ abstract class SettingsPageLayout extends PageObject implements Screen
         $extensions = array_filter($switchable, DomainFolder::isPackage(...));
         $own = array_udiff($switchable, $extensions, self::compareByClass(...));
         $domainLinks = array_values(array_map($this->domainLinkOf(...), $own));
-        $extensionLinks = array_values(array_map($this->domainLinkOf(...), $extensions));
+
+        $extensionLinks = [
+            ...array_map($this->domainLinkOf(...), array_values($extensions)),
+            ...array_map($this->bundleLinkOf(...), $this->bundles->all()),
+        ];
+
         $diagnosticLinks = $this->sectionLinksOf($this->journalSections->diagnostics());
 
         $extensionGroups = $extensionLinks === [] ? [] : [
@@ -363,6 +373,17 @@ abstract class SettingsPageLayout extends PageObject implements Screen
         $isCurrent = $href === $this->openHref();
 
         return SectionLinkData::of($domain->title(), $href, $isCurrent);
+    }
+
+    /**
+     * The link to the page of an extension of several domains, marked when it is the open one.
+     */
+    private function bundleLinkOf(Extension $extension): SectionLinkData
+    {
+        $href = route('settings.extensions.show', ['extension' => $extension->id]);
+        $isCurrent = $href === $this->openHref();
+
+        return SectionLinkData::of($extension->title->getOrElse($extension->package), $href, $isCurrent);
     }
 
     /**

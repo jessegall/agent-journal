@@ -28,6 +28,31 @@ final readonly class InboxMemberFilters extends ResourceFilters
     }
 
     /**
+     * The membership of each named actor in their oldest inbox that has a user.
+     *
+     * @param  list<string>  $actorIds
+     * @return self
+     */
+    public static function oldestWithUsers(array $actorIds): self
+    {
+        return new self()->whereBounded(static fn (ModelQuery $query): ModelQuery => $query
+            ->whereIn('inbox_members.actor_id', $actorIds)->oldestWithUsers());
+    }
+
+    /**
+     * The oldest inbox with a user for each member of this inbox.
+     *
+     * @param  string  $inboxId
+     * @param  list<string>  $exceptActorIds
+     * @return self
+     */
+    public static function oldestWithUsersForMembersOf(string $inboxId, array $exceptActorIds): self
+    {
+        return new self()->whereBounded(static fn (ModelQuery $query): ModelQuery => $query
+            ->forMembersOf($inboxId, $exceptActorIds)->oldestWithUsers());
+    }
+
+    /**
      * Keeps the named actors who can write in the inbox.
      *
      * @param  list<string>  $actorIds

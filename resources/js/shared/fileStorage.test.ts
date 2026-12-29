@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import { beforeEach, expect, it, vi } from "vitest";
+import { isProxy, ref } from "vue";
 
 type Row = { key: string; value: unknown };
 
@@ -21,6 +22,9 @@ function memoryDatabase() {
 
     const store = {
         put: (value: unknown, key: string) => {
+            // A browser cannot store a stand-in of Vue.
+            if (isProxy((value as { files: File[] }).files)) throw new DOMException("not cloned", "DataCloneError");
+
             rows = [...rows.filter((row) => row.key !== key), { key, value }];
 
             return answer(key);
@@ -81,6 +85,15 @@ it("keeps the files under their key until they are forgotten", async () => {
     await forgetFiles("chat");
 
     expect(await readFiles("chat")).toEqual([]);
+});
+
+it("keeps the files of a list a page watches", async () => {
+    vi.stubGlobal("indexedDB", memoryDatabase());
+
+    const { keepFiles, readFiles } = await import("./fileStorage");
+
+    expect(await keepFiles("chat", ref([file]).value)).toBe(true);
+    expect(await readFiles("chat")).toEqual([file]);
 });
 
 it("forgets files that were kept before the moment", async () => {

@@ -31,12 +31,7 @@ abstract class ArtifactScreensPageLayout extends ArtifactPageLayout
     #[Computed, DiffersPerPage]
     public LiveProp|ClosureLazy|ArtifactSheetData $sheet {
         get => $this->followed(
-            fn (): ArtifactSheetData => $this->reader->sheetOf(
-                $this->request->record(),
-                $this->request->versionNumber(),
-                $this->request->screenNumber(),
-                $this->request->isOverview(),
-            ),
+            fn (): ArtifactSheetData => $this->reader->sheetOf($this->request),
             [ArtifactEvent::class],
         );
     }
@@ -86,9 +81,12 @@ abstract class ArtifactScreensPageLayout extends ArtifactPageLayout
     #[Override]
     protected function readLine(): ArtifactLineData
     {
-        $request = $this->request;
-        $open = Option::when(! $request->isOverview(), static fn (): int => $request->screenNumber());
+        if ($this->request->isOverview()) {
+            return $this->reader->lineOf($this->request);
+        }
 
-        return $this->reader->lineOf($request->record(), $request->versionNumber(), $open);
+        $open = $this->request->screens()[$this->request->screenNumber() - 1] ?? null;
+
+        return $this->reader->lineOf($this->request, Option::fromValue($open));
     }
 }

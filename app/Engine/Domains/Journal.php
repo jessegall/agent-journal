@@ -87,6 +87,7 @@ final class Journal implements Contracts\Journal
     public function __construct(
         private readonly DomainRegistry $domains,
         private readonly ReflectorFactory $reflectors,
+        private readonly DomainClassFacts $facts = new DomainClassFacts(),
     ) {}
 
     /**
@@ -216,11 +217,11 @@ final class Journal implements Contracts\Journal
         }
 
         $registrations = [
-            JournalClass::ENGINE => $this->reflectors->make(CoreClassRegistry::class)->attribute(Registers::class),
+            JournalClass::ENGINE => $this->facts->registrationOf(CoreClassRegistry::class, $this->reflectors),
         ];
 
         foreach ($this->domains()->all() as $domain) {
-            $registrations[$domain->name] = $domain->attribute(Registers::class);
+            $registrations[$domain->name] = $this->facts->registrationOf($domain->name, $this->reflectors);
         }
 
         return $this->registrations = $registrations;

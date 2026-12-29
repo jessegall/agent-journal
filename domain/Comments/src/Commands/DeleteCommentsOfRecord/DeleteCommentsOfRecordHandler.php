@@ -16,7 +16,10 @@ final readonly class DeleteCommentsOfRecordHandler extends CommandHandler
      */
     public function handle(DeleteCommentsOfRecordCommand $command): void
     {
-        foreach (Comment::query()->onRecord($command->record)->oldestNumberFirst()->get() as $comment) {
+        // Read before the first is deleted, as its replies go with it and each has to be told of too.
+        $comments = Comment::query()->onRecord($command->record)->oldestNumberFirst()->inParts()->collect();
+
+        foreach ($comments as $comment) {
             $comment->delete();
         }
     }

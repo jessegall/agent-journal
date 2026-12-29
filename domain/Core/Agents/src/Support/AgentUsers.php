@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Support;
 
 use App\Engine\Actors\Contracts\ActorUserSource;
+use App\Engine\Domains\PageMemory;
 use App\Engine\Options\Option;
 use Domain\Core\Agents\Models\Agent;
 use Override;
@@ -14,6 +15,8 @@ use Override;
  */
 final readonly class AgentUsers implements ActorUserSource
 {
+    public function __construct(private PageMemory $page) {}
+
     /**
      * {@inheritDoc}
      */
@@ -29,6 +32,9 @@ final readonly class AgentUsers implements ActorUserSource
     #[Override]
     public function actorIdsOf(string $userId): array
     {
-        return Agent::query()->ownedBy($userId)->textsOf('actor_id');
+        return $this->page->remember(
+            self::class.$userId,
+            static fn (): array => Agent::query()->ownedBy($userId)->textsOf('actor_id'),
+        );
     }
 }

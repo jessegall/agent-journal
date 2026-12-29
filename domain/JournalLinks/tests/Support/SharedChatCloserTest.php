@@ -4,14 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\JournalLinks\Tests\Support;
 
-use App\Engine\Options\Some;
 use Domain\JournalLinks\Commands\ChooseTunnel\ChooseTunnelCommand;
 use Domain\JournalLinks\Commands\CloseTunnel\CloseTunnelCommand;
-use Domain\JournalLinks\Commands\RecordTunnelState\RecordTunnelStateCommand;
-use Domain\JournalLinks\Dto\TunnelReading;
 use Domain\JournalLinks\Enums\JournalLinkStatus;
 use Domain\JournalLinks\Enums\LinkEnding;
-use Domain\JournalLinks\Enums\TunnelStatus;
 use Domain\JournalLinks\Models\JournalInvite;
 use Domain\JournalLinks\Models\JournalLink;
 use Domain\JournalLinks\Models\JournalTunnel;
@@ -25,6 +21,7 @@ use Tests\Support\EngineTestCase;
 #[TestSubject(SharedChatCloser::class)]
 final class SharedChatCloserTest extends EngineTestCase
 {
+    use OpensTunnels;
     use SeedsJournalLinks;
     use SeedsJournalTunnels;
 
@@ -73,16 +70,6 @@ final class SharedChatCloserTest extends EngineTestCase
 
         $this->assertSame(JournalLinkStatus::Active, $this->link->refresh()->state);
         $this->assertTrue($this->invite->refresh()->cancelled_at->isEmpty());
-    }
-
-    /**
-     * Has the program of the tunnel say that it opened at the address.
-     */
-    private function openAt(JournalTunnel $tunnel, string $address): void
-    {
-        $reading = new TunnelReading(TunnelStatus::Open, new Some($address), isAddressKept: true);
-
-        $this->dispatch(new RecordTunnelStateCommand($tunnel->id, $reading));
     }
 
     /**

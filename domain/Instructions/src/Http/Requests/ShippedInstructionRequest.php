@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Instructions\Contracts\InstructionComposer;
 use App\Engine\Instructions\Dto\Instruction;
 use App\Engine\Options\Option;
+use Domain\Instructions\Models\ShippedInstruction;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -34,6 +35,24 @@ final class ShippedInstructionRequest extends FormRequest
     public function piece(): Instruction
     {
         return once($this->namedPiece(...));
+    }
+
+    /**
+     * The journal's record of the piece the address names; none before the piece has one.
+     *
+     * @return Option<ShippedInstruction>
+     */
+    public function record(): Option
+    {
+        return once($this->storedRecord(...));
+    }
+
+    /**
+     * @return Option<ShippedInstruction>
+     */
+    private function storedRecord(): Option
+    {
+        return ShippedInstruction::query()->shippedAs($this->piece()->key)->option();
     }
 
     /**

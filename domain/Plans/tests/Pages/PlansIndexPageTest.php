@@ -25,6 +25,7 @@ use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Tests\Support\SeedsTasks;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
@@ -42,7 +43,15 @@ final class PlansIndexPageTest extends EngineTestCase
 
         $newest = $this->plan();
 
-        $this->get('/plans')->assertInertia(fn (AssertableInertia $page) => $page
+        DB::enableQueryLog();
+        DB::flushQueryLog();
+        $response = $this->get('/plans');
+        $queries = DB::getQueryLog();
+        DB::disableQueryLog();
+
+        $this->assertLessThanOrEqual(24, count($queries), implode("\n", array_column($queries, 'query')));
+
+        $response->assertInertia(fn (AssertableInertia $page) => $page
             ->component('list/Index')
             ->where('frame.title', 'Plans')
             ->has('results.items', 2)
@@ -143,7 +152,9 @@ final class PlansIndexPageTest extends EngineTestCase
 
         $this->get('/plans')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('results.items.0.label', "Plan {$plan->number} · Ship it")
-            ->where('results.items.0.line', 'Tester · 1 of 2 tasks done')
+            ->where('results.items.0.line', 'Tester · 1 done · 1 testing · 2')
+            ->where('results.items.0.progress.line', '1 done · 1 testing · 2')
+            ->where('landing.sections.0.lines.0.line', "Plan {$plan->number} · 1 done · 1 testing · 2")
             ->where('results.items.0.progress.done', 1)
             ->where('results.items.0.progress.testing', 1)
             ->where('results.items.0.progress.total', 2));
@@ -167,10 +178,7 @@ final class PlansIndexPageTest extends EngineTestCase
 
         $this->dispatch(new DeleteTaskCommand($deleted->id));
 
-        $line = __('plans.progress_line.of_tasks_done', [
-            'finished_task_count' => 1,
-            'task_count' => 2,
-        ]);
+        $line = '1 done · 2';
 
         $this->get('/plans')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('results.items.0.line', "Tester · {$line}"));

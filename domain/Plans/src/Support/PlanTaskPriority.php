@@ -10,6 +10,7 @@ use Domain\Plans\Models\Plan;
 use Domain\Tasks\Contracts\TaskPrioritySource;
 use Domain\Tasks\Dto\DecidedPriority;
 use Domain\Tasks\Enums\TaskPriority;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Override;
 
 /**
@@ -26,7 +27,7 @@ final readonly class PlanTaskPriority implements TaskPrioritySource
         $plans = Plan::query()
             ->holdingTask(...$taskIds)
             ->withStatuses(PlanStatus::Draft, PlanStatus::AwaitingApproval, PlanStatus::Approved, PlanStatus::Started)
-            ->with('phaseTasks')
+            ->with(['phaseTasks' => static fn (HasMany $tasks): HasMany => $tasks->whereIn('task_id', $taskIds)])
             ->limit(QueryLimit::MOST_RECORDS)
             ->get();
 

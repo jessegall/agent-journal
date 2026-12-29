@@ -4,27 +4,24 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Http;
 
-use App\Engine\Domains\ActorIds;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
-use App\Engine\Domains\Ids;
 use App\Engine\Records\Attributes\ForRecord;
 use App\Engine\Records\Contracts\LinkReader;
 use App\Engine\Records\Events\LinkEvent;
 use App\Engine\Records\RecordReference;
 use App\Http\Attributes\DataResolver;
+use Closure;
 use Domain\Chat\ChatDomain;
+use Domain\Chat\Contracts\ChatAgents;
 use Domain\Chat\Contracts\ChatRecordSource;
-use Domain\Core\Agents\AgentFilters;
-use Domain\Core\Agents\Contracts\AgentsApi;
-use Domain\Core\Agents\InboxSubject;
+use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Models\Agent;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Events\InboxEvent;
-use Domain\Core\Inboxes\InboxMemberFilters;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Documents\Enums\DocumentType;
 use Domain\Documents\Events\DocumentEvent;
 use Domain\Documents\Models\Document;
+use Illuminate\Support\Collection;
 use Override;
 
 /**
@@ -34,16 +31,17 @@ use Override;
 #[RequiresOptionalDomain(ChatDomain::class)]
 final readonly class ChatDocumentSource implements ChatRecordSource
 {
-    public function __construct(private InboxesApi $inboxes, private AgentsApi $agents, private LinkReader $links) {}
+    public function __construct(private ChatAgents $agents, private LinkReader $links) {}
 
     /**
      * {@inheritDoc}
      */
     #[Override]
-    public function recordIdsIn(string $inboxId): array
+    public function recordIdsIn(string $inboxId, Closure $dockedIds): array
     {
-        $actorIds = $this->agentsIn($inboxId, new ActorIds());
-        $agentIds = $this->agentsIn($inboxId, new Ids());
+        $agents = $this->agentsIn($inboxId);
+        $actorIds = $agents->map(static fn (AgentContract $agent): string => $agent->actorId)->values()->all();
+        $agentIds = $agents->map(static fn (AgentContract $agent): string => $agent->id)->values()->all();
         $inbox = RecordReference::to(Inbox::class, $inboxId);
 
         $linkedIds = [
@@ -61,7 +59,7 @@ final readonly class ChatDocumentSource implements ChatRecordSource
             ->limit(self::LIMIT)
             ->pluck('id');
 
-        return $written->concat($linked)->unique()->values()->all();
+        return $written->concat($linked)->concat($dockedIds())->unique()->values()->all();
     }
 
     /**
@@ -70,8 +68,9 @@ final readonly class ChatDocumentSource implements ChatRecordSource
     #[Override]
     public function arrivalEventsIn(string $inboxId): array
     {
-        $actors = array_map(RecordReference::toActor(...), $this->agentsIn($inboxId, new ActorIds()));
-        $agents = array_map(RecordReference::to(Agent::class, ?), $this->agentsIn($inboxId, new Ids()));
+        $agentsInChat = $this->agentsIn($inboxId);
+        $actors = $agentsInChat->pluck('actorId')->map(RecordReference::toActor(...))->values()->all();
+        $agents = $agentsInChat->pluck('id')->map(RecordReference::to(Agent::class, ?))->values()->all();
 
         $chat = RecordReference::to(Inbox::class, $inboxId);
 
@@ -83,20 +82,13 @@ final readonly class ChatDocumentSource implements ChatRecordSource
     }
 
     /**
-     * The ids of the agents in the chat and of the child agents started in it. Only ids are read, as a chat can have
-     * started hundreds.
+     * The agents in the chat and those started in it.
      *
      * @param  string  $inboxId
-     * @param  Ids|ActorIds  $format  whether it gives the agents or their actors
-     * @return list<string>
+     * @return Collection<string, covariant AgentContract>
      */
-    private function agentsIn(string $inboxId, Ids|ActorIds $format): array
+    private function agentsIn(string $inboxId): Collection
     {
-        $memberIds = $this->inboxes->findMembers(InboxMemberFilters::inInbox($inboxId), new ActorIds());
-
-        return [
-            ...$this->agents->findMany(AgentFilters::forActors($memberIds), $format),
-            ...$this->agents->findMany(AgentFilters::startedIn(InboxSubject::of($inboxId)), $format),
-        ];
+        return $this->agents->membersIn($inboxId)->keyBy('id')->union($this->agents->startedIn($inboxId));
     }
 }

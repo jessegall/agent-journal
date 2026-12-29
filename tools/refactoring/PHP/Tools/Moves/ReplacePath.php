@@ -23,6 +23,8 @@ use Tools\Refactoring\PHP\Support\RefactorTool;
  * gets the new one, the rest of the file unchanged. For a folder moved with its classes:
  *
  *   php tools/refactor replace-path app/Support/Files/ app/Files/ [--apply]
+ *
+ * In an extension its other files, such as composer.json, README.md and the frontend, get the new path too.
  */
 final class ReplacePath extends RefactorTool implements ArgumentReceiver
 {
@@ -52,7 +54,7 @@ final class ReplacePath extends RefactorTool implements ArgumentReceiver
     #[Override]
     protected function steps(): array
     {
-        return [$this->replacePaths(...)];
+        return [$this->replacePaths(...), $this->replaceInTexts(...)];
     }
 
     /**
@@ -85,6 +87,17 @@ final class ReplacePath extends RefactorTool implements ArgumentReceiver
             }
 
             $file->rewriteText($code);
+        }
+    }
+
+    private function replaceInTexts(CodebaseTree $tree): void
+    {
+        if (! $tree->isPackage() || Option::fromValue($this->old)->isEmpty()) {
+            return;
+        }
+
+        foreach ($tree->packageTextFiles() as $file) {
+            $file->rewriteText(str_replace($this->old, $this->new, $file->committedCode()));
         }
     }
 
@@ -131,6 +144,11 @@ final class ReplacePath extends RefactorTool implements ArgumentReceiver
             public function fixtures(): array
             {
                 return [
+                    ToolFixtureCase::onPackage(
+                        'the path follows in the strings of an extension, and in its texts and frontend',
+                        ReplacePath::fromArguments(['components/books/', 'components/library/']),
+                        'tests/Fixtures/RefactorTools/PackagePaths',
+                    ),
                     new ToolFixtureCase(
                         'the path in a string follows the folder, and a comment stays',
                         ReplacePath::fromArguments(['old/Shelves/', 'new/Shelves/']),

@@ -52,6 +52,9 @@ composer require acme/box-labels
 There is no separate developer kit. You write an extension inside a copy of the journal, so you have all its classes,
 its tests and its code rules at hand.
 
+A large extension can hold several domains instead of one. Its namespace and folders are then laid out otherwise:
+[Split an extension into domains](split-into-domains.md).
+
 ## Three places
 
 ```text The way to a journal
@@ -73,7 +76,7 @@ files. Install it from your copy instead.
 
 ## One rule about the name
 
-The package has the name of its domain.
+The package has the name of its domain, or, with [several domains](split-into-domains.md), of the extension.
 
 | Package | Namespace | Domain class |
 |---|---|---|

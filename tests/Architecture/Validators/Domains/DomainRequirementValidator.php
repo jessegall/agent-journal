@@ -24,6 +24,7 @@ use PhpParser\Node\Stmt\Trait_;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
+use Tests\Architecture\Support\DomainClass;
 use Tests\Architecture\Support\DomainDependencyReader;
 use Tests\Architecture\Support\NameWordSplitter;
 use Tests\Architecture\Support\OwnedNameReader;
@@ -50,12 +51,6 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class DomainRequirementValidator extends CodeValidator
 {
-    /**
-     * The domain a class belongs to, as its first group: Domain\<Name> or Domain\Core\<Name>, also inside a fixture's
-     * namespace.
-     */
-    private const string DOMAIN_NAMESPACE = '/(?:^|\\\\)Domain\\\\(?:Core\\\\)?([A-Z][A-Za-z]*)(?:\\\\|$)/';
-
     /**
      * The domain a file belongs to by its folder, as its first group: domain/<Name> or domain/Core/<Name>.
      */
@@ -741,11 +736,7 @@ final readonly class DomainRequirementValidator extends CodeValidator
      */
     private static function domainOf(string $class): string
     {
-        if (self::regexMatch(self::DOMAIN_NAMESPACE, $class, $matches) === 1) {
-            return $matches[1];
-        }
-
-        return '';
+        return DomainClass::nameIn($class);
     }
 
     // ----------[ Tests ]----------

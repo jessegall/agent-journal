@@ -10,12 +10,13 @@ use Domain\JournalLinks\Dto\TunnelReading;
 use Domain\JournalLinks\Jobs\EraseLinkKey;
 use Domain\JournalLinks\Models\JournalTunnel;
 use Domain\JournalLinks\Support\SharedChatCloser;
+use Domain\JournalLinks\Support\TunnelAddressDependents;
 use Generator;
 
 #[Handles(RecordTunnelStateCommand::class)]
 final readonly class RecordTunnelStateHandler extends CommandHandler
 {
-    public function __construct(private SharedChatCloser $chats) {}
+    public function __construct(private SharedChatCloser $chats, private TunnelAddressDependents $dependents) {}
 
     /**
      * Has the tunnel follow what its program printed.
@@ -32,6 +33,12 @@ final readonly class RecordTunnelStateHandler extends CommandHandler
 
         if ($isMoved) {
             yield from $this->chats->closeAll();
+        }
+
+        if ($tunnel->isAddressTaken()) {
+            $this->dependents->end();
+        } elseif (! $tunnel->isOpen()) {
+            $this->dependents->pause();
         }
 
         return $tunnel;

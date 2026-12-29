@@ -195,6 +195,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> leastRecentlyTriedFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> linkedByAgentsKeyDigest(string $digest)
  * @method static \App\Engine\Domains\ModelQuery<static> linkedByKeyDigest(string $digest)
+ * @method static \App\Engine\Domains\ModelQuery<static> linkedToFolder()
  * @method static \App\Engine\Domains\ModelQuery<static> linkedWithoutReadySource()
  * @method static \App\Engine\Domains\ModelQuery<static> listable()
  * @method static \App\Engine\Domains\ModelQuery<static> lockedByActor(string $actorId)
@@ -246,9 +247,9 @@ final class Project extends RootModel implements
     use ProjectRelationApi;
 
     /**
-     * The relations that say how the project is connected: the folder it is linked to and its newest copy.
+     * The relations that say how the project is connected: the folder it is linked to, its own folder and its newest copy.
      */
-    public const array CONNECTION = ['link', 'newestVolumeStorage'];
+    public const array CONNECTION = ['link', 'folderStorage', 'newestVolumeStorage'];
 
     protected const string WORDS_COLUMN = 'name';
 
@@ -1955,9 +1956,8 @@ final class Project extends RootModel implements
      */
     private static function assertCapacityFor(VolumeRoom $room): void
     {
-        $kept = (int) self::query()->withSum('runningOperations', 'reserved_bytes')
-            ->get()
-            ->sum('running_operations_sum_reserved_bytes');
+        $sums = self::query()->withSum('runningOperations', 'reserved_bytes');
+        $kept = (int) $sums->toBase()->newQuery()->fromSub($sums, 'projects')->sum('running_operations_sum_reserved_bytes');
 
         $room->assertFitsBeside($kept);
     }
@@ -1967,7 +1967,7 @@ final class Project extends RootModel implements
      */
     private function assertLettersFree(): void
     {
-        if ($this->isDirty('short_name') && in_array($this->short_name, $this->takenLetters(), true)) {
+        if ($this->isDirty('short_name') && $this->hasLettersOfAnother()) {
             throw ProjectRefused::lettersTaken($this->short_name);
         }
     }
@@ -2050,17 +2050,22 @@ final class Project extends RootModel implements
      */
     private function freeLetters(): string
     {
-        return ProjectLetters::of($this->name, $this->takenLetters());
+        for ($group = 0; ; $group++) {
+            $choices = ProjectLetters::choicesOf($this->name, $group);
+            $others = self::query()->whereKeyNot($this->id)->whereIn('short_name', $choices);
+
+            foreach (array_diff($choices, $others->pluck('short_name')->all()) as $free) {
+                return $free;
+            }
+        }
     }
 
     /**
-     * The letters of all other projects.
-     *
-     * @return list<string>
+     * Whether another project is known by the same letters.
      */
-    private function takenLetters(): array
+    private function hasLettersOfAnother(): bool
     {
-        return self::query()->whereKeyNot($this->id)->pluck('short_name')->values()->all();
+        return self::query()->whereKeyNot($this->id)->where('short_name', $this->short_name)->exists();
     }
 
     /**
@@ -2263,6 +2268,17 @@ final class Project extends RootModel implements
         $query->whereNull('joined_project_id')
             ->whereDoesntHave('readySources')
             ->whereDoesntHave('link');
+    }
+
+    /**
+     * Keeps the projects linked to a folder on a user's machine.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function linkedToFolder(Builder $query): void
+    {
+        $query->whereHas('link', static fn (Builder $link): Builder => $link->whereNotNull('folder'));
     }
 
     /**

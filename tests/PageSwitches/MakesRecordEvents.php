@@ -14,6 +14,7 @@ use App\Engine\Records\Commands\DeleteLink\DeleteLinkCommand;
 use App\Engine\Records\Commands\HandOverRecord\HandOverRecordCommand;
 use App\Engine\Records\Commands\ShareRecord\ShareRecordCommand;
 use App\Engine\Records\Dto\Audience;
+use App\Engine\Sessions\CurrentRun;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\Settings\InstallationName;
 use Domain\Autofill\Tests\Support\SeedsDrafts;
@@ -293,7 +294,7 @@ trait MakesRecordEvents
      */
     private function planEvents(PageEvent $event): Generator
     {
-        $planId = $event->idOf('plan')->getOrCall($this->plan(...));
+        $planId = $event->idOf('plan')->getOrCall(fn (): string => $this->planOf($event));
 
         yield 'a plan is made';
 
@@ -304,6 +305,27 @@ trait MakesRecordEvents
         $this->dispatch(new CreatePhaseCommand($planId, CreatePhaseData::new('Build', 'It stands.')));
 
         yield 'a plan gets a phase';
+    }
+
+    /**
+     * A plan the page of the event lists: one its agent makes in the chat, or one of the actor it happens to.
+     */
+    private function planOf(PageEvent $event): string
+    {
+        foreach ($event->idOf('inbox') as $chatId) {
+            $agent = $this->agentIn($chatId);
+            $run = $this->openRunsIn($chatId, $agent)->firstOrFail();
+
+            return $this->asActor($agent, function () use ($run): string {
+                $this->app->make(CurrentRun::class)->enter($run->asResource());
+
+                return $this->plan();
+            });
+        }
+
+        $actorId = $event->actorId()->getOrCall($this->viewer()->actorId(...));
+
+        return $this->asActor($actorId, $this->plan(...));
     }
 
     /**

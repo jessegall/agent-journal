@@ -14,6 +14,7 @@ use App\Engine\Bus\HandlerRegistry;
 use App\Engine\Bus\MessageCollector;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\Contracts\Journal;
+use App\Engine\Domains\DomainClassFacts;
 use App\Engine\Domains\DomainRegistry;
 use App\Engine\Drivers\Accounts\Commands\CreateLocalAccount\CreateLocalAccountCommand;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
@@ -71,8 +72,10 @@ use Inertia\Testing\AssertableInertia;
 use Inertia\Testing\ReloadRequest;
 use LogicException;
 use Override;
+use RuntimeException;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\QueryPlans\GrowingTables;
+use Tests\Support\QueryPlans\PlanConnection;
 use Tests\Support\QueryPlans\QueryPlanGuard;
 use Tests\Support\TimeLimits\TestAlarm;
 use Tests\Support\ToolAnswers\ListeningToolCaller;
@@ -86,9 +89,14 @@ use Throwable;
 abstract class EngineTestCase extends TestCase
 {
     use ForgetsSharedServices;
-    use RefreshDatabase;
+    use RefreshDatabase {
+        beginDatabaseTransaction as beginLaravelDatabaseTransaction;
+    }
     use RunsClockJobsUnattended;
     use SeedsHookEvents;
+
+    /** @var array<string, DomainClassFacts> */
+    private static array $domainClassFacts = [];
 
     private EventFake $events;
 
@@ -176,6 +184,7 @@ abstract class EngineTestCase extends TestCase
 
         $app->afterBootstrapping(LoadConfiguration::class, $this->setBootedDomains(...));
         $app->afterBootstrapping(RegisterProviders::class, self::playRedis(...));
+        $app->afterBootstrapping(RegisterProviders::class, self::reuseDomainClassFacts(...));
 
         $app->make(Kernel::class)->bootstrap();
 
@@ -212,6 +221,16 @@ abstract class EngineTestCase extends TestCase
         $cache->extend('array', static fn (): Cache\Repository => $cache->repository(new NumbersAsTextStore()));
     }
 
+    /** Reuses declarations for the configured domains while each app builds its own registry and services. */
+    private static function reuseDomainClassFacts(Application $app): void
+    {
+        $domains = $app->make(Repository::class)->get('journal.domains');
+        $key = implode("\n", $domains);
+        $facts = self::$domainClassFacts[$key] ??= new DomainClassFacts();
+
+        $app->instance(DomainClassFacts::class, $facts);
+    }
+
     /**
      * Forgets what making the database left shared, as the first test of a process has the bus from the migrations, which
      * a later fake of the jobs would not reach.
@@ -219,6 +238,45 @@ abstract class EngineTestCase extends TestCase
     protected function afterRefreshingDatabase(): void
     {
         $this->app->forgetScopedInstances();
+    }
+
+    /** Keeps a complete PostgreSQL test database while the migration inputs agree. */
+    protected function migrateDatabases(): void
+    {
+        $database = DB::connection();
+
+        if ($database->getDriverName() !== 'pgsql') {
+            parent::migrateDatabases();
+
+            return;
+        }
+
+        $digest = HookDatabase::migrationDigest($this->app);
+
+        if (HookDatabase::hasMigrationDigest($database, $digest)) {
+            return;
+        }
+
+        HookDatabase::invalidateMigrationDigest($database);
+        $result = $this->app->make(Kernel::class)->call('migrate:fresh', $this->migrateFreshUsing());
+
+        if ($result !== 0) {
+            throw new RuntimeException("The test database migration failed with exit code {$result}.");
+        }
+
+        HookDatabase::stampMigrationDigest($database, $digest);
+    }
+
+    /** Prepares the planner while the migrated schema has no open test transaction. */
+    public function beginDatabaseTransaction(): void
+    {
+        $database = DB::connection();
+
+        if ($database->getDriverName() === 'pgsql') {
+            PlanConnection::prepare($database);
+        }
+
+        $this->beginLaravelDatabaseTransaction();
     }
 
     /**

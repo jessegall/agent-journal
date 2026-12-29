@@ -4,12 +4,10 @@ declare(strict_types=1);
 
 namespace App\Http\Support;
 
-use App\Engine\Domains\Contracts\Domain;
-use App\Engine\Domains\DomainRegistry;
-use App\Engine\Extensions\Dto\InstalledExtension;
-use App\Engine\Extensions\ExtensionList;
 use App\Engine\Extensions\Models\Extension;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Http\Data\DomainSwitchData;
 
 /**
@@ -17,11 +15,7 @@ use App\Http\Data\DomainSwitchData;
  */
 final readonly class ExtensionSwitchReader
 {
-    public function __construct(
-        private ExtensionList $list,
-        private DomainRegistry $domains,
-        private DomainSwitchReader $switches,
-    ) {}
+    public function __construct(private DomainSwitchReader $switches) {}
 
     /**
      * The switch of an installed extension; none for one the journal does not run, such as one switched off from outside.
@@ -31,16 +25,12 @@ final readonly class ExtensionSwitchReader
      */
     public function of(Extension $extension): Option
     {
-        $running = array_find(
-            $this->list->installed(),
-            static fn (InstalledExtension $entry): bool => $entry->package === $extension->package,
-        );
+        $domains = $this->switches->domainsOfExtension($extension);
 
-        $domain = array_find(
-            $this->domains->listed(),
-            static fn (Domain $listed): bool => $listed::class === $running?->domain,
-        );
+        if ($domains === []) {
+            return new None();
+        }
 
-        return Option::fromValue($domain)->map($this->switches->of(...));
+        return new Some($this->switches->ofExtension($extension, $domains));
     }
 }

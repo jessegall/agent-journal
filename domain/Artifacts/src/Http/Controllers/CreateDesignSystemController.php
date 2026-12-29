@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Artifacts\Http\Controllers;
 
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Options\None;
 use App\Http\Responses\PageActionResponder;
 use Domain\Artifacts\Commands\ChooseJournalDesignSystem\ChooseJournalDesignSystemCommand;
 use Domain\Artifacts\Data\ChooseSystemData;
@@ -49,6 +50,6 @@ final readonly class CreateDesignSystemController
             $this->commands->dispatch(new ChooseJournalDesignSystemCommand($choice));
         }
 
-        return $this->responder->redirectWithNotice($this->urls->route('artifacts.show', $made->id), '');
+        return $this->responder->redirectWithNotice($this->urls->route('artifacts.show', $made->id), new None());
     }
 }

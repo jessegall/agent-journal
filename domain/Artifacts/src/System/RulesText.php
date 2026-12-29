@@ -6,6 +6,7 @@ namespace Domain\Artifacts\System;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Parsing\MatchRemover;
 
 /**
@@ -27,7 +28,7 @@ final readonly class RulesText
      *
      * @param  string  $rules
      * @param  Option<string>  $earlier
-     * @return list<array{text: string, type: string, change: string}>
+     * @return list<array{text: string, type: string, change: Option<string>}>
      */
     public function lines(string $rules, Option $earlier = new None()): array
     {
@@ -37,7 +38,7 @@ final readonly class RulesText
             return $this->compared($this->split($before), $now);
         }
 
-        return array_map($this->lineOf(?, ''), $now);
+        return array_map($this->lineOf(...), $now);
     }
 
     /**
@@ -56,10 +57,10 @@ final readonly class RulesText
 
     /**
      * @param  string  $line
-     * @param  string  $change
-     * @return array{text: string, type: string, change: string}
+     * @param  Option<string>  $change
+     * @return array{text: string, type: string, change: Option<string>}
      */
-    private function lineOf(string $line, string $change): array
+    private function lineOf(string $line, Option $change = new None()): array
     {
         $type = match (true) {
             preg_match(self::HEADING, $line) === 1 => 'heading',
@@ -83,7 +84,7 @@ final readonly class RulesText
      *
      * @param  list<string>  $before
      * @param  list<string>  $after
-     * @return list<array{text: string, type: string, change: string}>
+     * @return list<array{text: string, type: string, change: Option<string>}>
      */
     private function compared(array $before, array $after): array
     {
@@ -103,14 +104,14 @@ final readonly class RulesText
 
         while ($i < count($before) || $j < count($after)) {
             if ($i < count($before) && $j < count($after) && $before[$i] === $after[$j]) {
-                $lines[] = $this->lineOf($after[$j], '');
+                $lines[] = $this->lineOf($after[$j]);
 
                 $i++;
                 $j++;
             } elseif ($i < count($before) && ($j === count($after) || $shared[$i + 1][$j] >= $shared[$i][$j + 1])) {
-                $lines[] = $this->lineOf($before[$i++], 'removed');
+                $lines[] = $this->lineOf($before[$i++], new Some('removed'));
             } else {
-                $lines[] = $this->lineOf($after[$j++], 'added');
+                $lines[] = $this->lineOf($after[$j++], new Some('added'));
             }
         }
 

@@ -15,7 +15,7 @@ use Domain\Integrations\Data\RepositoryBranchData;
 use Domain\Integrations\Dto\KeyPermit;
 use Domain\Integrations\Enums\ProviderRead;
 use Domain\Integrations\Models\IntegrationAccount;
-use Domain\Integrations\Support\ProviderReadStore;
+use Domain\Integrations\Support\ProviderReadCache;
 use Domain\Integrations\Support\RepositoryPreviewReader;
 use Domain\Integrations\Support\UserAccess;
 use Domain\Integrations\Support\VersionControlFinder;
@@ -44,7 +44,7 @@ final class ReadFromProvider implements Job, ShouldQueue
     public function handle(
         ActorResolver $actors,
         UserAccess $access,
-        ProviderReadStore $reads,
+        ProviderReadCache $reads,
         VersionControlFinder $services,
         RepositoryPreviewReader $previews,
         CommandBus $commands,

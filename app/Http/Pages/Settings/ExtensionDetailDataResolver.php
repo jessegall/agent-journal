@@ -83,7 +83,7 @@ final readonly class ExtensionDetailDataResolver implements PageResolver
             $switch,
             $shownActions,
             $this->noticeOf($extension),
-            $switch->map(self::wordOf(...))->getOrElse(''),
+            $switch->map(self::wordOf(...)),
             __('core.pages.settings.extensions.data_title'),
             ExtensionActionsReader::countsLineOf($counts),
             $this->sizeLineOf($extension),

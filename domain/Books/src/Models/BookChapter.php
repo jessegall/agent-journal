@@ -20,9 +20,7 @@ use Domain\Books\Models\Concerns\Api\BookChapterRelationApi;
 use Domain\Books\Models\Concerns\CanBePutBack;
 use Domain\Books\Models\Concerns\StandsInOrder;
 use Domain\Books\Resources\BookChapterResource;
-use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -57,7 +55,6 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> onlyDeleted()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> withDeleted()
- * @method static \App\Engine\Domains\ModelQuery<static> withPageStarts()
  *
  * @mixin \Eloquent
  */
@@ -153,7 +150,7 @@ final class BookChapter extends ChildModel
     {
         $this->markDeleted($actor);
 
-        foreach ($this->allPages() as $page) {
+        foreach ($this->pages()->inPartsById() as $page) {
             $page->removeBy($actor);
         }
 
@@ -247,18 +244,5 @@ final class BookChapter extends ChildModel
     public function asResource(): BookChapterResource
     {
         return BookChapterResource::from($this);
-    }
-
-    // ----------[ Scopes ]----------
-
-    /**
-     * Loads the pages of each chapter in their order, with only the start of their texts.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function withPageStarts(Builder $query): void
-    {
-        $query->with(['pagesInOrder' => static fn (HasMany $pages): HasMany => $pages->withBodyStart()]);
     }
 }

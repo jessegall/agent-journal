@@ -12,6 +12,7 @@ use App\Engine\Extensions\Dto\InstalledExtension;
 use App\Engine\Extensions\Enums\ExtensionRefusalType;
 use App\Engine\Extensions\Models\Extension;
 use App\Engine\Extensions\Reading\ExtensionName;
+use App\Engine\Extensions\Reading\ReadDomain;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -129,22 +130,20 @@ final readonly class ExtensionFitReader
         array $paths,
     ): array {
         $known = Extension::query()->forPackage($name->package)->option();
-        $refusals = [...$this->addressRefusals($name, $address, $known), ...$this->foreignFiles($name, $paths)];
+
+        $refusals = [
+            ...$this->addressRefusals($name, $address, $known),
+            ...$this->foreignFiles($name, $reading, $paths),
+        ];
 
         if (in_array($name->package, $this->lockedPackages(), true)) {
             $refusals[] = self::refusal(ExtensionRefusalType::PackageTaken, $name->package);
         }
 
-        if (! $reading->declaresDomain) {
-            $refusals[] = self::refusal(ExtensionRefusalType::NoDomain, $name->domainFile());
-        }
-
-        if ($this->isDomainNameTaken($name)) {
-            $refusals[] = self::refusal(ExtensionRefusalType::DomainNameTaken, $name->studly());
-        }
-
         return [
             ...$refusals,
+            ...$reading->refusals,
+            ...$this->takenNameRefusals($name, $reading),
             ...$this->prefixRefusals($name, $known),
             ...$this->migrationRefusals($name, $reading),
             ...$this->dataRefusals($reading, $known),
@@ -176,23 +175,51 @@ final readonly class ExtensionFitReader
     }
 
     /**
-     * The files of lang and config that are not named after the extension.
+     * The files of lang and config that are not named after the extension, or after the domain whose folder holds them.
      *
      * @param  ExtensionName  $name
+     * @param  ExtensionReading  $reading
      * @param  list<string>  $paths
      * @return list<ExtensionRefusal>
      */
-    private function foreignFiles(ExtensionName $name, array $paths): array
+    private function foreignFiles(ExtensionName $name, ExtensionReading $reading, array $paths): array
     {
-        $own = [$name->key, ExtensionTableName::prefixOf($name->key)];
+        $own = self::ownFileNamesOf($name, $reading);
 
         $foreign = array_filter(
             $paths,
-            static fn (string $path): bool => preg_match('~^(lang|config)/~', $path) === 1
-                && ! in_array(pathinfo($path, PATHINFO_FILENAME), $own, true),
+            static fn (string $path): bool => preg_match('~^((?:domain/[^/]+/)?)(?:lang|config)/~', $path, $found) === 1
+                && ! in_array(pathinfo($path, PATHINFO_FILENAME), $own[$found[1]] ?? [], true),
         );
 
         return array_values(array_map(self::refusal(ExtensionRefusalType::ForeignFile, ?), $foreign));
+    }
+
+    /**
+     * The names a text or config file may have, by the folder of the package it stands in.
+     *
+     * @param  ExtensionName  $name
+     * @param  ExtensionReading  $reading
+     * @return array<string, list<string>>
+     */
+    private static function ownFileNamesOf(ExtensionName $name, ExtensionReading $reading): array
+    {
+        $domains = array_filter($reading->facts->domains, DomainFolder::isOfExtension(...));
+
+        if ($domains === []) {
+            return [ReadDomain::PACKAGE_ROOT => [$name->key, ExtensionTableName::prefixOf($name->key)]];
+        }
+
+        $own = [];
+
+        foreach ($domains as $domain) {
+            $called = DomainFolder::nameOf($domain);
+            $folder = basename(DomainFolder::of($domain));
+
+            $own["domain/{$folder}/"] = [Str::kebab($called), Str::snake($called)];
+        }
+
+        return $own;
     }
 
     /**
@@ -302,10 +329,12 @@ final readonly class ExtensionFitReader
      */
     private function domainRefusals(ExtensionReading $reading): array
     {
-        $here = [
-            ...$this->domains->classes(),
-            ...array_map(static fn (InstalledExtension $extension): string => $extension->domain, $this->installed->active()),
-        ];
+        $installed = array_map(
+            static fn (InstalledExtension $extension): array => $extension->domains,
+            $this->installed->active(),
+        );
+
+        $here = array_merge($this->domains->classes(), ...$installed);
 
         $missing = array_diff($reading->facts->requiredDomains, $here);
 
@@ -329,7 +358,7 @@ final readonly class ExtensionFitReader
     {
         $missing = array_filter(
             $reading->usedClasses,
-            static fn (string $class): bool => ! str_starts_with($class, $name->namespace())
+            static fn (string $class): bool => ! Str::startsWith($class, $name->namespaces())
                 && ! class_exists($class) && ! interface_exists($class) && ! trait_exists($class),
         );
 
@@ -343,20 +372,28 @@ final readonly class ExtensionFitReader
     }
 
     /**
-     * Whether a domain the journal lists has the name, other than the one of this extension when it is installed.
+     * Each of its domains whose name a domain the journal lists has, other than the ones of this extension when it is
+     * installed.
+     *
+     * @param  ExtensionName  $name
+     * @param  ExtensionReading  $reading
+     * @return list<ExtensionRefusal>
      */
-    private function isDomainNameTaken(ExtensionName $name): bool
+    private function takenNameRefusals(ExtensionName $name, ExtensionReading $reading): array
     {
+        $domains = $reading->facts->domains === [] ? [$name->domainClass()] : $reading->facts->domains;
+
         $isInstalled = array_any(
             $this->installed->active(),
             static fn (InstalledExtension $extension): bool => $extension->package === $name->package,
         );
+        $mine = $isInstalled ? $domains : [];
 
-        return array_any(
-            $this->domains->classes(),
-            static fn (string $domain): bool => DomainFolder::nameOf($domain) === $name->studly()
-                && ! ($isInstalled && $domain === $name->domainClass()),
-        );
+        $others = array_diff($this->domains->classes(), $mine);
+        $taken = array_map(DomainFolder::nameOf(...), $others);
+        $refused = array_intersect(array_map(DomainFolder::nameOf(...), $domains), $taken);
+
+        return array_values(array_map(self::refusal(ExtensionRefusalType::DomainNameTaken, ?), $refused));
     }
 
     /**

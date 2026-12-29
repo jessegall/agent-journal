@@ -16,9 +16,7 @@ return [
 
     // ----------[ Card ]----------
 
-    'card.from_plan.done' => '{0} No tasks done yet|{1} :count task done|[2,*] :count tasks done',
     'card.from_plan.label' => 'Plan :number',
-    'card.from_plan.progress' => ':finished of :total tasks',
 
     // ----------[ Chat Panel ]----------
 
@@ -131,7 +129,6 @@ return [
     'phase.add_task_form.title' => 'Add a task to :title',
     'phase.label' => 'Phase :position',
     'phase.label_now' => 'Phase :position · Current',
-    'phase.progress' => ':done of :total done',
     'phase.task_line' => 'Task :number · :title',
 
     // ----------[ Phases ]----------
@@ -141,11 +138,10 @@ return [
 
     // ----------[ Progress Line ]----------
 
-    'progress_line.cancelled' => 'Cancelled',
+    'progress_line.done' => ':done done · :total',
     'progress_line.no_tasks' => 'No tasks',
-    'progress_line.of_tasks_done' => ':finished_task_count of :task_count tasks done',
-    'progress_line.testing' => ':count in testing',
     'progress_line.with_status' => ':status · :progress',
+    'progress_line.with_testing' => ':done done · :testing testing · :total',
 
     // ----------[ Reader ]----------
 

@@ -53,6 +53,7 @@ function content(given: Partial<RecordReceiversData> = {}): RecordReceiversData 
         field: "receiver",
         searchesServer: false,
         note: null,
+        section: null,
         ...given,
     };
 }

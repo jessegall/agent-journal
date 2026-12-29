@@ -7,8 +7,7 @@ namespace Domain\JournalLinks\States;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Contracts\DriverRunContract;
-use App\Engine\Sessions\Contracts\DriverRunStore;
-use App\Engine\Sessions\DriverRunFilters;
+use App\Engine\Sessions\Contracts\OpenRunReader;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\ForActor;
 use App\Engine\States\Attributes\StaleAfter;
@@ -36,7 +35,7 @@ final class JournalLinksRootState extends ActorState implements ToolRuleSource
 {
     public function __construct(
         private readonly StateBuilder $states,
-        private readonly DriverRunStore $runs,
+        private readonly OpenRunReader $runs,
         private readonly LinkedJournalsCache $links,
         private readonly OnlyTalk $onlyTalk,
     ) {}
@@ -85,7 +84,7 @@ final class JournalLinksRootState extends ActorState implements ToolRuleSource
             return new None();
         }
 
-        return $this->runs->findFirst(DriverRunFilters::byActors($this->actorId)->open())
+        return $this->runs->openRunOf($this->actorId)
             ->flatMap(static fn (DriverRunContract $run): Option => InboxSubject::inboxIdOf($run->subject));
     }
 }

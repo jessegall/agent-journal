@@ -59,7 +59,10 @@ final readonly class ExtensionGenerator
      */
     public function hasScreenTypes(): bool
     {
-        return is_file($this->app->resourcePath('js/'.$this->package->typeModule().'/index.ts'));
+        return array_all(
+            $this->package->typeModules(),
+            fn (string $module): bool => is_file($this->app->resourcePath("js/{$module}/index.ts")),
+        );
     }
 
     /**
@@ -67,16 +70,22 @@ final readonly class ExtensionGenerator
      */
     private function writeModelDocs(Kernel $kernel): void
     {
-        $models = $this->package->path.'/src/Models';
+        $models = array_values(array_filter(
+            array_map(
+                static fn (string $folder): string => "{$folder}/Models",
+                array_values($this->package->sourceFolders()),
+            ),
+            is_dir(...),
+        ));
 
-        if (! is_dir($models)) {
+        if ($models === []) {
             return;
         }
 
         $this->app->bind(ModelsCommand::class, ModelDocumentsCommand::class);
         $this->app['config']->set('ide-helper.model_locations', []);
         $arguments = [
-            '--dir' => [$models],
+            '--dir' => $models,
             '--write' => true,
             '--reset' => true,
             '--no-interaction' => true,
@@ -117,7 +126,7 @@ final readonly class ExtensionGenerator
      */
     private function typeConfig(TypeScriptTransformerConfig $existing, string $staging): TypeScriptTransformerConfig
     {
-        $sources = [$this->package->path.'/src'];
+        $sources = array_values($this->package->sourceFolders());
         $provider = new TransformerProvider($existing->transformers, $sources);
         $generated = $this->app->resourcePath('js/generated/types');
         $imports = new ExtensionTypeProvider($provider, $this->app->make(Filesystem::class), $generated);
@@ -140,11 +149,12 @@ final readonly class ExtensionGenerator
      */
     private function publishTypeModule(Filesystem $files, string $staging): void
     {
-        $module = $this->package->typeModule();
-        $source = $staging.'/'.$module;
+        foreach ($this->package->typeModules() as $module) {
+            $source = $staging.'/'.$module;
 
-        if (is_dir($source) && ! $files->copyDirectory($source, $this->app->resourcePath('js/'.$module))) {
-            throw new RuntimeException('Could not copy the extension type module.');
+            if (is_dir($source) && ! $files->copyDirectory($source, $this->app->resourcePath('js/'.$module))) {
+                throw new RuntimeException('Could not copy the extension type module.');
+            }
         }
     }
 }

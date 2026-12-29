@@ -5,14 +5,15 @@ declare(strict_types=1);
 namespace Domain\JournalLinks\Support;
 
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Domain\JournalLinks\Exceptions\JournalLinkRefused;
 use Domain\JournalLinks\Models\JournalTunnel;
 use Illuminate\Contracts\Routing\UrlGenerator;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
- * The address the links of invites are made with: that of the tunnel while it is open, else the public address of the
- * journal itself.
+ * The public address of the journal that links are made with: the https domain it is set up on, else that of the
+ * tunnel that runs.
  */
 #[Scoped]
 final readonly class InviteAddress
@@ -40,7 +41,7 @@ final readonly class InviteAddress
      */
     public function isTemporary(): bool
     {
-        return $this->openTunnel()
+        return ! $this->publicAddress->isPublic() && $this->servingTunnel()
             ->filter(static fn (JournalTunnel $tunnel): bool => $tunnel->isAddressTemporary())
             ->isDefined();
     }
@@ -62,29 +63,32 @@ final readonly class InviteAddress
     }
 
     /**
-     * The address another journal reaches this one at; none while there is none.
+     * The address another journal reaches this one at; none while there is none. The domain the journal is set up on
+     * comes first, and without one the tunnel that runs.
      *
      * @return Option<string>
      */
     private function reachable(): Option
     {
-        $public = Option::when($this->publicAddress->isPublic(), $this->publicAddress->written());
+        if ($this->publicAddress->isPublic()) {
+            return new Some($this->publicAddress->written());
+        }
 
-        return $this->openTunnel()
-            ->flatMap(static fn (JournalTunnel $tunnel): Option => $tunnel->openAddress())
-            ->orElse($public);
+        return $this->servingTunnel()->flatMap(static fn (JournalTunnel $tunnel): Option => $tunnel->servingAddress());
     }
 
     /**
-     * The tunnel that is open now.
+     * The tunnel a link can be made with now.
      *
      * @return Option<JournalTunnel>
      */
-    private function openTunnel(): Option
+    public function servingTunnel(): Option
     {
         return JournalTunnel::query()
             ->chosen()
             ->option()
-            ->filter(static fn (JournalTunnel $tunnel): bool => $tunnel->openAddress()->isDefined());
+            ->filter(static fn (JournalTunnel $tunnel): bool => $tunnel->servingAddress()
+                ->filter(static fn (string $address): bool => PublicAddress::hostOf($address)->isDefined())
+                ->isDefined());
     }
 }

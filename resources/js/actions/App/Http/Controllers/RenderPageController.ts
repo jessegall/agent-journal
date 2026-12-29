@@ -7770,6 +7770,63 @@ RenderPageController1aae9b49215927063143e2e41160ebd8.head = (args: { artifact: s
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/artifacts/{artifact}/versions/{version}/share'
+*/
+const RenderPageController9b53aee8d712029725d9350f5ba76f1d = (args: { artifact: string | number, version: string | number } | [artifact: string | number, version: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController9b53aee8d712029725d9350f5ba76f1d.url(args, options),
+    method: 'get',
+})
+
+RenderPageController9b53aee8d712029725d9350f5ba76f1d.definition = {
+    methods: ["get","head"],
+    url: '/artifacts/{artifact}/versions/{version}/share',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/artifacts/{artifact}/versions/{version}/share'
+*/
+RenderPageController9b53aee8d712029725d9350f5ba76f1d.url = (args: { artifact: string | number, version: string | number } | [artifact: string | number, version: string | number ], options?: RouteQueryOptions) => {
+    if (Array.isArray(args)) {
+        args = {
+            artifact: args[0],
+            version: args[1],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        artifact: args.artifact,
+        version: args.version,
+    }
+
+    return RenderPageController9b53aee8d712029725d9350f5ba76f1d.definition.url
+            .replace('{artifact}', parsedArgs.artifact.toString())
+            .replace('{version}', parsedArgs.version.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/artifacts/{artifact}/versions/{version}/share'
+*/
+RenderPageController9b53aee8d712029725d9350f5ba76f1d.get = (args: { artifact: string | number, version: string | number } | [artifact: string | number, version: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController9b53aee8d712029725d9350f5ba76f1d.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/artifacts/{artifact}/versions/{version}/share'
+*/
+RenderPageController9b53aee8d712029725d9350f5ba76f1d.head = (args: { artifact: string | number, version: string | number } | [artifact: string | number, version: string | number ], options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: RenderPageController9b53aee8d712029725d9350f5ba76f1d.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/books'
 */
 const RenderPageController96e5b65c6848771ddbbaeb506ce6ca70 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -10160,6 +10217,7 @@ const RenderPageController = {
     '/artifacts/{artifact}/versions/{version}/source': RenderPageController417f90adca60c3b137531cee96b8e1c4,
     '/artifacts/{artifact}/versions': RenderPageController3e0cfd08e930168fe6a35baafa6df54b,
     '/artifacts/{artifact}/comments': RenderPageController1aae9b49215927063143e2e41160ebd8,
+    '/artifacts/{artifact}/versions/{version}/share': RenderPageController9b53aee8d712029725d9350f5ba76f1d,
     '/books': RenderPageController96e5b65c6848771ddbbaeb506ce6ca70,
     '/books/new/{type}': RenderPageControllereb3f4d5433230a197707a95524e03228,
     '/books/{book}': RenderPageControllerc31b7e7cdbd17ee07930d1c41ba9113d,

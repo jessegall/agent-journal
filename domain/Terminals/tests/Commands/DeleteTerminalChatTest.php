@@ -16,6 +16,7 @@ use Domain\Terminals\Exceptions\TerminalChatRefused;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(DeleteTerminalChatCommand::class)]
@@ -58,6 +59,18 @@ final class DeleteTerminalChatTest extends EngineTestCase
         $chat = $this->closedChat();
 
         $this->assertRefused(TerminalChatRefused::accountMissing('Codex'), $chat);
+    }
+
+    #[WritesRecords('a chat whose agent was deleted before its tie to the terminal went with it')]
+    public function test_of_an_agent_that_is_gone_only_the_tie_is_deleted(): void
+    {
+        $chat = $this->closedChat();
+
+        Agent::query()->forActorIds([$chat->agent_actor_id])->toBase()->delete();
+
+        $this->dispatch(new DeleteTerminalChatCommand($chat->id));
+
+        $this->assertDatabaseMissing('terminal_chats', ['id' => $chat->id]);
     }
 
     public function test_a_chat_that_is_open_in_its_terminal_is_refused(): void

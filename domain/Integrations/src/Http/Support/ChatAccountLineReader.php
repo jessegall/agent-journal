@@ -9,6 +9,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Domains\ActorIds;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use App\Engine\Domains\PageMemory;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -45,6 +46,7 @@ final readonly class ChatAccountLineReader
         private ActorResolver $actors,
         private ActorUserReader $users,
         private ServiceSwitchReader $switches,
+        private PageMemory $page,
     ) {}
 
     /**
@@ -156,9 +158,23 @@ final readonly class ChatAccountLineReader
             return [__('integrations.chat_panel.of_user', ['name' => $name])];
         }
 
-        $alone = InboxFilters::all()->only($chatId)->withNobodyBut($this->users->idsBeside($viewer));
+        if ($this->isAlone($chatId, $viewer)) {
+            return [];
+        }
 
-        return $this->inboxes->exists($alone) ? [] : [__('integrations.chat_panel.yours')];
+        return [__('integrations.chat_panel.yours')];
+    }
+
+    /**
+     * Whether no other user takes part in the chat, asked once for all accounts of a page.
+     */
+    private function isAlone(string $chatId, Actor $viewer): bool
+    {
+        return $this->page->remember(self::class.$chatId.$viewer->actorId(), function () use ($chatId, $viewer): bool {
+            $filters = InboxFilters::all()->only($chatId)->withNobodyBut($this->users->idsBeside($viewer));
+
+            return $this->inboxes->exists($filters);
+        });
     }
 
     /**

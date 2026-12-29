@@ -56,7 +56,7 @@ final readonly class HelpReader
 
         usort($pages, self::inOrder(...));
 
-        return new Some(new HelpSubject($folder->key, $title, $icon->getOrElse(Icon::Book), $pages));
+        return new Some(new HelpSubject($folder->key, $title, $icon->getOrElse(Icon::Book), $pages, $folder->heading));
     }
 
     /**

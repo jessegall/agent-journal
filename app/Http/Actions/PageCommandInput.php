@@ -39,7 +39,7 @@ final readonly class PageCommandInput implements CommandInput
     public function valueFor(ReflectedParameter $parameter): mixed
     {
         if ($parameter->typeAssignableTo(Option::class)->isDefined()) {
-            return $this->request->string($parameter->name())->toString();
+            return $this->sentText($parameter->name());
         }
 
         if ($this->isSentBoolean($parameter)) {
@@ -70,6 +70,19 @@ final readonly class PageCommandInput implements CommandInput
     }
 
     /**
+     * What the form sent under the name as a text, blank for nothing; a list stays one, which the command refuses.
+     *
+     * @param  string  $name
+     * @return string|list<mixed>
+     */
+    private function sentText(string $name): string|array
+    {
+        $sent = $this->request->input($name);
+
+        return is_array($sent) ? array_values($sent) : $this->request->string($name)->toString();
+    }
+
+    /**
      * Whether the form sent a yes or no for the parameter.
      */
     private function isSentBoolean(ReflectedParameter $parameter): bool
@@ -90,14 +103,13 @@ final readonly class PageCommandInput implements CommandInput
      *
      * @param  ReflectedParameter  $parameter
      * @param  string  $name
-     * @return string|list<string>
+     * @return string|list<mixed>
      */
     private function targetFor(ReflectedParameter $parameter, string $name): string|array
     {
-        $chosen = $this->request->string($name)->toString();
-        $recordId = Option::fromValue($chosen)->getOrCall($this->addressedId(...));
+        $recordId = Option::fromValue($this->sentText($name))->getOrCall($this->addressedId(...));
 
-        if ($parameter->isArray()) {
+        if ($parameter->isArray() && is_string($recordId)) {
             return [$recordId];
         }
 

@@ -18,13 +18,22 @@ use Illuminate\Container\Attributes\Scoped;
 #[Scoped]
 final readonly class SharedChatCloser
 {
+    public function __construct(private PublicAddress $address, private TunnelAddressDependents $dependents) {}
+
     /**
-     * Ends them all, with the jobs that erase their keys. A chat somebody here joined goes on.
+     * Ends them all, and what else is kept at the tunnel's address, with the jobs that erase their keys. A chat somebody here joined goes on. A journal with a public
+     * domain of its own keeps them all, as their links use that.
      *
      * @return Generator<int, EraseLinkKey>
      */
     public function closeAll(): Generator
     {
+        $this->dependents->end();
+
+        if ($this->address->isPublic()) {
+            return;
+        }
+
         foreach (JournalInvite::query()->open()->get() as $invite) {
             $invite->cancel();
         }

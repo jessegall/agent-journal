@@ -22,4 +22,12 @@ describe("sectionsFor", () => {
         expect(domainOwnerOf(`../../../vendor/acme/notes/${page}`)).toBe("Notes");
         expect(domainOwnerOf(`../../../vendor/acme/box-labels/${page}`)).toBe("BoxLabels");
     });
+
+    it("names the owner of a domain inside a package of several after both", () => {
+        const page = "resources/js/pages/Index.vue";
+
+        expect(domainOwnerOf(`../../../vendor/acme/test-library/domain/Shelves/${page}`)).toBe(
+            "TestLibrary/Shelves",
+        );
+    });
 });

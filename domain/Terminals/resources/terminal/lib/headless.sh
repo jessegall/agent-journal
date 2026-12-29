@@ -303,30 +303,57 @@ read_login_refusal() {
 
 # One turn in a process group of its own, so a stop ends all it started; fails when the driver did, but not for a stop.
 run_headless_turn() {
-    local config=$1 turn stopped='' status
+    local config=$1 turn status
+    rm -f -- "$JOURNAL_DISPLAY_FOLDER/interrupt" "$config/turn-stopped"
     # A Mac has no setsid; its shell makes the group itself, which one on Linux does only in a terminal.
     command -v setsid > /dev/null 2>&1 || set -m
     run_turn "$@" < "$config/prompt" > "$config/turn.jsonl" 2> "$config/turn.errors" 7>&- &
     turn=$!
     HEADLESS_TURN=$turn
     set +m
-    rm -f -- "$JOURNAL_DISPLAY_FOLDER/interrupt"
-    while kill -0 "$turn" 2> /dev/null; do
-        if [ -e "$JOURNAL_DISPLAY_FOLDER/interrupt" ] || ! is_subagent_wanted "$config"; then
-            rm -f -- "$JOURNAL_DISPLAY_FOLDER/interrupt"
-            stopped=yes
-            if [ -n "${JOURNAL_MACHINE_RUN:-}" ]; then
-                sh -c '. "$1" && end_tree "$2"' - "$JOURNAL_BUNDLE/lib/end-programs.sh" "$turn"
-            else
-                kill -s TERM -- "-$turn" 2> /dev/null
-            fi
-        fi
-        sleep 1
-    done
+    watch_headless_turn "$config" "$turn" "$$" > /dev/null 2>&1 &
+    HEADLESS_WATCH=$!
     wait "$turn" 2> /dev/null
     status=$?
+    # A signal this shell passes over ends the wait, not the turn.
+    while kill -0 "$turn" 2> /dev/null; do
+        wait "$turn" 2> /dev/null
+        status=$?
+    done
     HEADLESS_TURN=
-    [ -n "$stopped" ] || [ "$status" -eq 0 ]
+    # The watch ends by itself, so a stop it is busy with is finished first.
+    printf '\n' >&7
+    wait "$HEADLESS_WATCH" 2> /dev/null
+    HEADLESS_WATCH=
+    [ "$status" -eq 0 ] || [ -e "$config/turn-stopped" ] || ! is_subagent_wanted "$config"
+}
+
+# Stops the turn once it is interrupted or the agent is no longer wanted. It starts no program while it waits: a line in
+# the pipe comes with both, and with the end of the turn.
+#   watch_headless_turn <chat folder> <id of the turn> <id of the launcher>
+watch_headless_turn() {
+    while kill -0 "$2" 2> /dev/null && kill -0 "$3" 2> /dev/null; do
+        if [ -e "$JOURNAL_DISPLAY_FOLDER/interrupt" ] || ! is_subagent_wanted "$1"; then
+            rm -f -- "$JOURNAL_DISPLAY_FOLDER/interrupt"
+            # Not with `:`, whose failure ends the shell when the folder of the chat is gone.
+            printf '' > "$1/turn-stopped"
+            stop_headless_turn "$2"
+        fi
+        if is_subagent_wanted "$1"; then
+            read -r _ <&7 || return 0
+        else
+            sleep 1 7>&-
+        fi
+    done
+}
+
+# Asks the turn to end with all it started: stop_headless_turn <id of the turn>
+stop_headless_turn() {
+    if [ -n "${JOURNAL_MACHINE_RUN:-}" ]; then
+        sh -c '. "$1" && end_tree "$2"' - "$JOURNAL_BUNDLE/lib/end-programs.sh" "$1" 7>&-
+    else
+        kill -s TERM -- "-$1" 2> /dev/null
+    fi
 }
 
 # Ends the turn that runs with all it started, for a launcher that is stopped itself: its driver stands in a process group
@@ -335,6 +362,8 @@ end_headless_turn() {
     [ -n "${HEADLESS_TURN:-}" ] || return 0
     sh -c '. "$1" && end_tree "$2"' - "$JOURNAL_BUNDLE/lib/end-programs.sh" "$HEADLESS_TURN"
     HEADLESS_TURN=
+    [ -z "${HEADLESS_WATCH:-}" ] || kill "$HEADLESS_WATCH" 2> /dev/null
+    HEADLESS_WATCH=
 }
 
 # Runs the driver in the place of this shell, as the first of a new process group and behind the programs of the user,

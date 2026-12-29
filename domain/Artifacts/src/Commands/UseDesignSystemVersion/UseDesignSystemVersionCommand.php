@@ -11,6 +11,7 @@ use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
 use Domain\Artifacts\Commands\ArtifactCommand;
+use Domain\Artifacts\Data\UseSystemVersionData;
 use Domain\Artifacts\Models\Artifact;
 
 /**
@@ -27,5 +28,6 @@ final readonly class UseDesignSystemVersionCommand extends ArtifactCommand imple
     public function __construct(
         #[Target(Artifact::class)]
         public string $artifactId,
+        public UseSystemVersionData $data,
     ) {}
 }

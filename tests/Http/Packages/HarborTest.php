@@ -34,7 +34,9 @@ final class HarborTest extends EngineTestCase
 
     public function test_it_opens_at_its_own_address_once_its_owner_signed_in(): void
     {
-        Process::fake(['*' => Process::describe()->output('the harbor is open')->runsFor(20)]);
+        $opened = Process::describe()->output('the harbor is open at https://east.harbor.example')->runsFor(20);
+
+        Process::fake(['*' => $opened]);
 
         $this->post(route('journal-tunnels.sign-in', 'harbor'), ['answers' => [
             'berth' => 'east',

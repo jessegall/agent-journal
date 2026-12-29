@@ -12,24 +12,33 @@ use App\Engine\Domains\NavigationItem;
 use App\Engine\Domains\NavigationSection;
 use App\Engine\Settings\SettingDeclaration;
 use App\Enums\Icon;
+use App\Events\ActorLeft;
 use Domain\Artifacts\Commands\ApproveDesignSystemRules\ApproveDesignSystemRulesCommand;
 use Domain\Artifacts\Commands\ChooseJournalDesignSystem\ChooseJournalDesignSystemCommand;
 use Domain\Artifacts\Commands\ChooseProjectDesignSystem\ChooseProjectDesignSystemCommand;
 use Domain\Artifacts\Commands\ClaimStillScreens\ClaimStillScreensCommand;
 use Domain\Artifacts\Commands\CreateArtifact\CreateArtifactCommand;
 use Domain\Artifacts\Commands\DeleteArtifact\DeleteArtifactCommand;
+use Domain\Artifacts\Commands\EndArtifactLink\EndArtifactLinkCommand;
+use Domain\Artifacts\Commands\EndArtifactLinks\EndArtifactLinksCommand;
 use Domain\Artifacts\Commands\GiveBackStillScreens\GiveBackStillScreensCommand;
+use Domain\Artifacts\Commands\IssueArtifactLink\IssueArtifactLinkCommand;
+use Domain\Artifacts\Commands\PauseArtifactLinks\PauseArtifactLinksCommand;
+use Domain\Artifacts\Commands\PrepareArtifactRelease\PrepareArtifactReleaseCommand;
 use Domain\Artifacts\Commands\PublishArtifact\PublishArtifactCommand;
 use Domain\Artifacts\Commands\RecordStillScreens\RecordStillScreensCommand;
 use Domain\Artifacts\Commands\RemakeStillScreen\RemakeStillScreenCommand;
 use Domain\Artifacts\Commands\RemoveArtifactFiles\RemoveArtifactFilesCommand;
 use Domain\Artifacts\Commands\RenameArtifact\RenameArtifactCommand;
+use Domain\Artifacts\Commands\RenewArtifactLinkLease\RenewArtifactLinkLeaseCommand;
 use Domain\Artifacts\Commands\ReserveArtifactFile\ReserveArtifactFileCommand;
 use Domain\Artifacts\Commands\RestoreArtifactVersion\RestoreArtifactVersionCommand;
+use Domain\Artifacts\Commands\SweepArtifactLinks\SweepArtifactLinksCommand;
 use Domain\Artifacts\Commands\UseDesignSystemVersion\UseDesignSystemVersionCommand;
 use Domain\Artifacts\Http\ArtifactCard;
 use Domain\Artifacts\Http\ArtifactCommentsLink;
 use Domain\Artifacts\Http\Pages\ArtifactCommentsPage;
+use Domain\Artifacts\Http\Pages\ArtifactSharePage;
 use Domain\Artifacts\Http\Pages\ArtifactShowPage;
 use Domain\Artifacts\Http\Pages\ArtifactsIndexPage;
 use Domain\Artifacts\Http\Pages\ArtifactSourcePage;
@@ -38,8 +47,11 @@ use Domain\Artifacts\Http\Pages\ArtifactVersionsPage;
 use Domain\Artifacts\Http\Pages\DesignSystemNewPage;
 use Domain\Artifacts\Http\Projects\ProjectDesignSystemPart;
 use Domain\Artifacts\Http\Settings\DesignSystemSettingsBlock;
+use Domain\Artifacts\Http\Support\ArtifactShareSection;
 use Domain\Artifacts\Jobs\ResumeStillScreens;
 use Domain\Artifacts\Jobs\SweepArtifactFiles;
+use Domain\Artifacts\Jobs\SweepArtifactLinks;
+use Domain\Artifacts\Listeners\EndLinksOfDepartedUser;
 use Domain\Artifacts\Mcp\Tools\CreateArtifactTool;
 use Domain\Artifacts\Mcp\Tools\IndexArtifactsTool;
 use Domain\Artifacts\Mcp\Tools\PublishArtifactTool;
@@ -48,6 +60,7 @@ use Domain\Artifacts\Models\Artifact;
 use Domain\Artifacts\Models\ArtifactFile;
 use Domain\Artifacts\Models\ArtifactVersion;
 use Domain\Artifacts\States\ArtifactsRootState;
+use Domain\Artifacts\Support\ArtifactLinkLeaseKeeper;
 use Domain\Artifacts\Support\ProjectNames;
 use Domain\Chat\ChatDomain;
 use Domain\Comments\CommentsDomain;
@@ -70,6 +83,7 @@ use Override;
         ArtifactSourcePage::class,
         ArtifactVersionsPage::class,
         ArtifactCommentsPage::class,
+        ArtifactSharePage::class,
     ],
     tools: [CreateArtifactTool::class, PublishArtifactTool::class, ReadArtifactTool::class, IndexArtifactsTool::class],
     commands: [
@@ -88,6 +102,13 @@ use Override;
         ChooseProjectDesignSystemCommand::class,
         UseDesignSystemVersionCommand::class,
         ApproveDesignSystemRulesCommand::class,
+        PrepareArtifactReleaseCommand::class,
+        IssueArtifactLinkCommand::class,
+        EndArtifactLinkCommand::class,
+        EndArtifactLinksCommand::class,
+        PauseArtifactLinksCommand::class,
+        RenewArtifactLinkLeaseCommand::class,
+        SweepArtifactLinksCommand::class,
     ],
     states: [ArtifactsRootState::class],
     extensions: [
@@ -99,6 +120,9 @@ use Override;
         ProjectDesignSystemPart::class,
         ArtifactCard::class,
         ArtifactCommentsLink::class,
+        ArtifactShareSection::class,
+        ArtifactLinkLeaseKeeper::class,
+        SweepArtifactLinks::class,
     ],
 )]
 final readonly class ArtifactsDomain implements Domain
@@ -127,7 +151,7 @@ final readonly class ArtifactsDomain implements Domain
     #[Override]
     public function listeners(): array
     {
-        return [];
+        return [ActorLeft::class => [EndLinksOfDepartedUser::class]];
     }
 
     #[Override]

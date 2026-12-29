@@ -11,6 +11,7 @@ use App\Engine\Domains\Contracts\ResultFormat;
 use App\Engine\Domains\Exceptions\InvalidSelection;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\Paginated;
+use App\Engine\Domains\QueryLimit;
 use App\Engine\Domains\ResourceFilters;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\Option;
@@ -76,7 +77,13 @@ trait AccessesResources
     #[Override]
     public function findManyById(array $ids): Collection
     {
-        return $this->findMany($this->unfiltered()->only($ids));
+        $found = new Collection();
+
+        foreach (array_chunk($ids, QueryLimit::MOST_RECORDS) as $part) {
+            $found = $found->union($this->findMany($this->unfiltered()->only($part)));
+        }
+
+        return $found;
     }
 
     /**

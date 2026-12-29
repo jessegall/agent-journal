@@ -92,7 +92,7 @@ final class MarkMenuTest extends EngineTestCase
 
         $this->assertTrue($this->open($mark->id, $this->newActor())->isEmpty());
 
-        $this->dispatch(new HideInboxCommand($chat->id));
+        $this->dispatch(new HideInboxCommand([$chat->id]));
 
         $this->assertTrue($this->open($mark->id, $member)->isDefined());
     }

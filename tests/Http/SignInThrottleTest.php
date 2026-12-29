@@ -34,6 +34,16 @@ final class SignInThrottleTest extends EngineTestCase
         $this->assertAuthenticated();
     }
 
+    public function test_a_list_where_the_email_belongs_is_refused_in_words(): void
+    {
+        $this->user();
+        $this->withExceptionHandling();
+
+        $this->post('/login', ['email' => ['ada@example.com'], 'password' => 'secret-words'])->assertSessionHasErrors('email');
+
+        $this->assertGuest();
+    }
+
     public function test_capitals_and_spaces_in_the_email_give_no_more_guesses(): void
     {
         $this->user();

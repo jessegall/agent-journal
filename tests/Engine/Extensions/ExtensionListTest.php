@@ -35,6 +35,10 @@ final class ExtensionListTest extends EngineTestCase
     private const string SECOND = '{"package":"acme/box-labels",'
         .'"domain":"Domain\\\\BoxLabels\\\\BoxLabelsDomain","version":"v2","commit":"def","leftOut":""}';
 
+    private const string BUNDLE = '{"package":"journal/library","domains":['
+        .'"Extension\\\\Library\\\\Shelves\\\\ShelvesDomain",'
+        .'"Extension\\\\Library\\\\Loans\\\\LoansDomain"],"version":"v1","commit":"abc"}';
+
     private const string LEFT_OUT = '{"package":"acme/old","domain":"Domain\\\\Old\\\\OldDomain",'
         .'"version":"v1","commit":"abc","leftOut":"Needs a newer journal"}';
 
@@ -54,8 +58,10 @@ final class ExtensionListTest extends EngineTestCase
         $active = $this->listWith([self::FIRST, self::SECOND])->active();
 
         $this->assertSame(['journal/test-extension', 'acme/box-labels'], $this->packagesOf($active));
-        $this->assertSame('Domain\\BoxLabels\\', $active[1]->namespace());
-        $this->assertSame(base_path('vendor/acme/box-labels/src'), $active[1]->sourceFolder());
+        $this->assertSame(
+            ['Domain\\BoxLabels\\' => base_path('vendor/acme/box-labels/src')],
+            $active[1]->domainFolders(),
+        );
     }
 
     public function test_one_the_build_left_out_takes_no_part(): void
@@ -141,6 +147,33 @@ final class ExtensionListTest extends EngineTestCase
         $this->assertSame([TestExtensionDomain::class], $config->get('journal.domains'));
         $this->assertSame([$folder], $config->get('data.structure_caching.directories'));
         $this->assertSame([$folder], $loader->getPrefixesPsr4()['Domain\\TestExtension\\']);
+    }
+
+    public function test_an_extension_of_two_domains_gives_each_its_classes_and_its_extension_class(): void
+    {
+        $loader = new ClassLoader();
+        $config = new Repository([
+            'journal' => ['domains' => []],
+            'data' => ['structure_caching' => []],
+        ]);
+
+        $this->listReading('{"extensions":['.self::BUNDLE.']}')->register($loader, $config);
+
+        $folder = base_path('vendor/journal/library');
+
+        $this->assertSame(
+            ['Extension\\Library\\Shelves\\ShelvesDomain', 'Extension\\Library\\Loans\\LoansDomain'],
+            $config->get('journal.domains'),
+        );
+        $this->assertSame(
+            ["{$folder}/domain/Shelves/src", "{$folder}/domain/Loans/src"],
+            $config->get('data.structure_caching.directories'),
+        );
+        $this->assertSame(["{$folder}/src"], $loader->getPrefixesPsr4()['Extension\\Library\\']);
+        $this->assertSame(
+            ["{$folder}/domain/Loans/src"],
+            $loader->getPrefixesPsr4()['Extension\\Library\\Loans\\'],
+        );
     }
 
     public function test_the_journal_runs_the_domain_of_an_extension_with_its_page(): void

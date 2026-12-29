@@ -261,6 +261,37 @@ The screen types go in the extension's module under `@generated/types`. The chec
 The journal's
 [development guide](../../.ai/guidelines/developing-the-journal.md) explains the rules.
 
+## Move and rename
+
+Never move or rename by hand: the journal's tools change every place at once and nothing outside your folder. Without
+`--apply` they only show what they would change. Give `--package=acme/box-labels`, or `--package-folder=<path>` for a
+folder of your own beside the journal.
+
+Move classes to a namespace your extension does not have yet, and say in which folder it stands:
+
+```sh
+docker compose exec app php tools/refactor move-classes 'Domain\BoxLabels\Printing\*' 'Domain\Printing\*' \
+    '--folder=Domain\Printing\=printing/' --package=acme/box-labels
+```
+
+`move-text-keys`, `move-frontend` and `replace-path` move texts, Vue and TypeScript files, and paths the same way:
+
+```sh
+docker compose exec app php tools/refactor move-text-keys 'box_labels.print.*:printing.print.*' --package=acme/box-labels
+```
+
+Give the whole extension another name, with its classes, texts, tables, routes, icons, tools and file names:
+
+```sh
+docker compose exec app php tools/refactor rename-extension acme/box-labels acme/box-organization \
+    --package-folder=/path/to/box-labels
+```
+
+It lists what it saw and left, such as a short form, a text of a test or a name of a method. Read that list and rename
+those yourself. Your migrations stay as journals ran them, and a new one renames the tables. It lists apart the record
+types and settings that rows of a journal still hold by their old name. Was the extension never installed anywhere?
+Add `--never-installed`, and your migrations get the new names themselves.
+
 ## Look at it
 
 A test does not see what a user sees. Open the page in your journal, try the action, and look at it in a narrow window

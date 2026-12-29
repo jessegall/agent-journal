@@ -17,19 +17,11 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class PlanProgressData extends JournalData
 {
     /**
-     * The done count on a card or spoken by the meter.
+     * The progress shown wherever a plan or phase gives its task counts.
      */
     #[Computed]
-    public string $doneLine {
-        get => trans_choice('plans.card.from_plan.done', $this->done);
-    }
-
-    /**
-     * The separate count of tasks in testing.
-     */
-    #[Computed]
-    public string $testingLine {
-        get => __('plans.progress_line.testing', ['count' => $this->testing]);
+    public string $line {
+        get => $this->describe();
     }
 
     public function __construct(
@@ -55,5 +47,25 @@ final class PlanProgressData extends JournalData
             $counts[TaskStatus::Testing->value] ?? 0,
             count($tasks) - $cancelled,
         );
+    }
+
+    /**
+     * Formats the counts, leaving out Testing when there are no tasks in it.
+     */
+    private function describe(): string
+    {
+        if ($this->total === 0) {
+            return __('plans.progress_line.no_tasks');
+        }
+
+        $counts = [
+            'done' => $this->done,
+            'testing' => $this->testing,
+            'total' => $this->total,
+        ];
+
+        $text = $this->testing > 0 ? 'plans.progress_line.with_testing' : 'plans.progress_line.done';
+
+        return __($text, $counts);
     }
 }

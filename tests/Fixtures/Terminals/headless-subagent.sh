@@ -33,6 +33,7 @@ give 'second line' "$2" 1
 give 'a long turn' "$2" 2
 while [ ! -e "$2/long" ]; do sleep 0.1; done
 : > "$JOURNAL_DISPLAY_FOLDER/interrupt"
+printf '\n' 1<> "$JOURNAL_DISPLAY_FOLDER/wake"
 while [ -e "$JOURNAL_DISPLAY_FOLDER/interrupt" ]; do sleep 0.1; done
 [ "${AFTER:-}" != failure ] || { give 'broken' "$2" 2; sleep 20; }
 : > "$2/disconnected"

@@ -100,4 +100,27 @@ final class BrowserChatsTest extends EngineTestCase
         $this->inBrowser(self::FIRST)->get('/last-chat')->assertRedirect("/chats/{$kept}");
         $this->assertSame([$kept], $this->tabsIn(self::FIRST, $kept));
     }
+
+    public function test_of_more_chats_than_it_shows_a_browser_begins_with_the_first_and_keeps_the_one_it_opened(): void
+    {
+        $user = $this->actor();
+        $opened = $this->openInbox('Opened', [$user])->id;
+
+        $this->inBrowser(self::FIRST)->post("/chats/{$opened}/open")->assertNoContent();
+        $this->travel(1)->minutes();
+
+        foreach (range(1, BrowserChats::MOST_SHOWN) as $number) {
+            $newest = $this->openInbox("Chat {$number}", [$user])->id;
+        }
+
+        $this->assertContains($opened, $this->tabsIn(self::FIRST, $newest));
+
+        // A browser without a session of its own would go on with what the request before it left in memory.
+        $this->flushSession();
+
+        $shown = $this->tabsIn(self::SECOND, $newest);
+
+        $this->assertCount(BrowserChats::MOST_SHOWN, $shown);
+        $this->assertNotContains($opened, $shown);
+    }
 }

@@ -787,6 +787,7 @@ abstract class ListPageLayout extends PageObject implements Screen
             'isBlank' => $this->isBlank($list->total),
             'sections' => array_values(array_filter($list->sections, self::holdsItems(...))),
             'groups' => $list->groups,
+            'hiddenGroupCount' => $list->hiddenGroupCount,
             'found' => Option::fromValue($this->searchWords())->map($list->foundWords(...)),
         ]);
     }

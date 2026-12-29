@@ -7,6 +7,7 @@ namespace Domain\Integrations\Http;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\UserReader;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use App\Engine\Domains\QueryLimit;
 use App\Engine\Domains\QueryPlans\Attributes\ReadsWholeTable;
 use App\Engine\Git\RepositoryAddress;
 use Domain\Chat\ChatDomain;
@@ -15,8 +16,10 @@ use Domain\Chat\Data\StartRepositoryData;
 use Domain\Integrations\Enums\ChatAccountAccess;
 use Domain\Integrations\Models\ChatRepository;
 use Domain\Integrations\Models\IntegrationAccount;
+use Domain\Projects\Contracts\ProjectContract;
 use Domain\Projects\Contracts\ProjectsApi;
 use Domain\Projects\ProjectFilters;
+use Generator;
 use Illuminate\Support\Collection;
 use Override;
 
@@ -41,12 +44,11 @@ final readonly class ProjectRepositorySource implements StartRepositorySource
         }
 
         $usedLines = ChatRepository::query()->addedBy($viewer->actorId())->distinct()->get(['host', 'owner', 'name']);
-        $found = $this->projects->findMany(ProjectFilters::all()->withRepository()->only(...$projects));
         $limited = self::limitedAccountsOf($viewer);
         $userActorIds = array_map(static fn (Actor $user): string => $user->actorId(), $this->users->all());
         $repositories = [];
 
-        foreach ($found as $project) {
+        foreach ($this->projectsWithRepository($projects) as $project) {
             foreach ($project->repositoryAddress()->flatMap(RepositoryAddress::read(...)) as $address) {
                 if (self::isAnyOnServerOf($limited, $address)) {
                     $isMadeByUser = in_array($project->actorId, $userActorIds, true);
@@ -61,6 +63,21 @@ final readonly class ProjectRepositorySource implements StartRepositorySource
         }
 
         return $repositories;
+    }
+
+    /**
+     * The projects with their repositories, read in parts, as an owner can have more than one question gives.
+     *
+     * @param  list<string>  $projectIds
+     * @return Generator<int, ProjectContract>
+     */
+    private function projectsWithRepository(array $projectIds): Generator
+    {
+        foreach (array_chunk($projectIds, QueryLimit::MOST_RECORDS) as $part) {
+            $filters = ProjectFilters::all()->withRepository()->only($part);
+
+            yield from $this->projects->findMany($filters)->values();
+        }
     }
 
     /**

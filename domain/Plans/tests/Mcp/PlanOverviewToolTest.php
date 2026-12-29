@@ -14,7 +14,10 @@ use Domain\Plans\Data\CreatePhaseData;
 use Domain\Plans\Data\CreatePlanData;
 use Domain\Plans\Mcp\Tools\PlanOverviewTool;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
+use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
+use Domain\Tasks\Data\UpdateTaskData;
+use Domain\Tasks\Enums\TaskStatus;
 use Illuminate\Support\Facades\DB;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
@@ -37,12 +40,17 @@ final class PlanOverviewToolTest extends EngineTestCase
             new CreatePhaseCommand($plan->id, CreatePhaseData::new(title: 'Build', goal: 'It runs.')),
         );
 
-        foreach (['Fix the socket', 'Ship the fix', 'Write the notes'] as $title) {
+        foreach ([
+            'Fix the socket' => TaskStatus::Completed,
+            'Ship the fix' => TaskStatus::Testing,
+            'Write the notes' => TaskStatus::Cancelled,
+        ] as $title => $status) {
             $task = $this->dispatch(new CreateTaskCommand(
                 CreateTaskData::new(title: $title, brief: 'The port is wrong.'),
             ));
 
             $this->dispatch(new AddPhaseTaskCommand($plan->id, $phase->id, $task->id));
+            $this->dispatch(new UpdateTaskCommand($task->id, UpdateTaskData::new(status: $status, outcome: 'Checked.')));
         }
 
         DB::enableQueryLog();
@@ -54,9 +62,10 @@ final class PlanOverviewToolTest extends EngineTestCase
                 'It runs.',
                 'Please ship it this week.',
                 "message:{$message->id}",
-                '"title":"Fix the socket","status":"open"',
-                '"title":"Ship the fix","status":"open"',
-                '"title":"Write the notes","status":"open"',
+                '"progress":"1 done · 1 testing · 2"',
+                '"title":"Fix the socket","status":"completed"',
+                '"title":"Ship the fix","status":"testing"',
+                '"title":"Write the notes","status":"cancelled"',
             ])
             ->assertDontSee('The port is wrong.');
 

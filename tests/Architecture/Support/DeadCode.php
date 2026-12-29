@@ -9,6 +9,7 @@ use App\Engine\States\StateReceiver;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Support\Str;
 use Tests\Architecture\Engine\CodeValidatorRegistry;
 use Tests\Architecture\Validators\Domains\DeadCodeValidator;
 use Tests\Support\ScanCache\DeprecatedFile;
@@ -486,7 +487,7 @@ final class DeadCode
         return array_any($parents, static function (Reflector $parent) use ($method): bool {
             $namespace = $parent->namespaceName();
 
-            return ! str_starts_with($namespace, 'App') && ! str_starts_with($namespace, 'Domain')
+            return ! Str::startsWith($namespace, ['App', 'Domain', 'Extension\\'])
                 && $parent->hasMethod($method);
         });
     }

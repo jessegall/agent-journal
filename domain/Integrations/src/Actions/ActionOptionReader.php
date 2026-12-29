@@ -51,7 +51,7 @@ final readonly class ActionOptionReader
     private function services(): Collection
     {
         return once(static function (): Collection {
-            $services = DescribedService::query()->byName()->get();
+            $services = new Collection(DescribedService::query()->byName()->inParts());
 
             foreach ($services as $service) {
                 $service->account->setRelation('describedService', $service);

@@ -8,7 +8,7 @@ use Domain\Integrations\Enums\ProviderRead;
 use Domain\Integrations\Exceptions\ProviderReadFailed;
 use Domain\Integrations\Jobs\ReadFromProvider;
 use Domain\Integrations\Support\AccountRepositoryReader;
-use Domain\Integrations\Support\ProviderReadStore;
+use Domain\Integrations\Support\ProviderReadCache;
 use Domain\Integrations\Support\UserAccess;
 use Domain\Integrations\Tests\Support\SeedsChatAccounts;
 use Illuminate\Support\Facades\Http;
@@ -66,7 +66,7 @@ final class ReadFromProviderTest extends EngineTestCase
     {
         $permit = $this->app->make(UserAccess::class)->permitFor($this->ada, $this->account);
 
-        $reads = $this->app->make(ProviderReadStore::class);
+        $reads = $this->app->make(ProviderReadCache::class);
 
         $reads->fail(ProviderRead::Listing, $permit, '', 'No answer');
 
@@ -76,7 +76,7 @@ final class ReadFromProviderTest extends EngineTestCase
 
         $this->assertThrows(fn () => $reader->repositoriesOf($permit), ProviderReadFailed::class);
 
-        $this->app->forgetInstance(ProviderReadStore::class);
+        $this->app->forgetInstance(ProviderReadCache::class);
         $this->app->forgetInstance(AccountRepositoryReader::class);
 
         $this->assertTrue($this->app->make(AccountRepositoryReader::class)->repositoriesOf($permit)->isEmpty());

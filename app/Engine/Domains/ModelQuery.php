@@ -7,6 +7,7 @@ namespace App\Engine\Domains;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use Generator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Query;
@@ -56,7 +57,18 @@ final class ModelQuery extends Builder
      */
     public function inPartsById(): LazyCollection
     {
-        return $this->lazyById(QueryLimit::MOST_RECORDS);
+        return LazyCollection::make(function (): Generator {
+            // Asked without an order, so an index on the condition finds them, not a walk through every id there is.
+            $records = $this->clone()->limit(QueryLimit::MOST_RECORDS)->get();
+
+            if ($records->count() === QueryLimit::MOST_RECORDS) {
+                yield from $this->lazyById(QueryLimit::MOST_RECORDS);
+
+                return;
+            }
+
+            yield from $records->sortBy($this->getModel()->getKeyName())->values();
+        });
     }
 
     /**

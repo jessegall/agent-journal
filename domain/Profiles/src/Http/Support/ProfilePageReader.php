@@ -5,9 +5,10 @@ declare(strict_types=1);
 namespace Domain\Profiles\Http\Support;
 
 use App\Engine\Actors\Contracts\CurrentActor;
-use App\Engine\Domains\ActorIds;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Domains\Contracts\WrittenText;
+use App\Engine\Domains\Counted;
+use App\Engine\Domains\QueryLimit;
 use App\Engine\Drivers\Accounts\PresentProviders;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Contracts\DriverEffort;
@@ -241,9 +242,16 @@ final readonly class ProfilePageReader
      */
     private function agentsLabelOf(Profile $profile): string
     {
-        $filters = AgentFilters::forActors($profile->agentActorIds())->listed()->ableToWork();
-        $total = count($this->agents->findMany($filters, new ActorIds()));
-        $main = count($this->agents->findMany($filters->withoutStarted(), new ActorIds()));
+        $total = 0;
+        $main = 0;
+
+        foreach (array_chunk($profile->agentActorIds(), QueryLimit::MOST_RECORDS) as $actorIds) {
+            $filters = AgentFilters::forActors($actorIds)->listed()->ableToWork();
+
+            $total += $this->agents->findMany($filters, new Counted())->sum();
+            $main += $this->agents->findMany($filters->withoutStarted(), new Counted())->sum();
+        }
+
         $children = $total - $main;
         $label = trans_choice('profiles.profile_page.agents', $main);
 

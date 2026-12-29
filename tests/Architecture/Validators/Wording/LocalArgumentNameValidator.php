@@ -94,7 +94,7 @@ final readonly class LocalArgumentNameValidator extends CodeValidator
      */
     private static function isProjectClass(string $class): bool
     {
-        return str_starts_with($class, 'App\\') || str_starts_with($class, 'Domain\\') || str_starts_with($class, 'Tests\\');
+        return str_starts_with($class, 'App\\') || str_starts_with($class, 'Domain\\') || str_starts_with($class, 'Extension\\') || str_starts_with($class, 'Tests\\');
     }
 
     /**

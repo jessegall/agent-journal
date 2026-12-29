@@ -21,7 +21,7 @@ final readonly class AccountRepositoryReader
 {
     public function __construct(
         private VersionControlFinder $services,
-        private ProviderReadStore $reads,
+        private ProviderReadCache $reads,
     ) {}
 
     /**

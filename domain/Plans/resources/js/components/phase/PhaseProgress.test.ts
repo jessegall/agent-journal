@@ -5,9 +5,9 @@ import type { PhaseViewData } from "@generated/types/plans";
 import PhaseProgress from "./PhaseProgress.vue";
 
 function phase(title: string, isCurrent = false): PhaseViewData {
-    const progress = { done: 1, testing: 0, total: 2, doneLine: "1 of 2 done", testingLine: "" };
+    const progress = { done: 1, testing: 0, total: 2, line: "1 done · 2" };
 
-    return { label: title, title, progress, progressLine: "1 of 2 done", isCurrent } as unknown as PhaseViewData;
+    return { label: title, title, progress, progressLine: progress.line, isCurrent } as unknown as PhaseViewData;
 }
 
 describe("PhaseProgress", () => {

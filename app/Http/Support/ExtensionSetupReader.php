@@ -96,7 +96,7 @@ final readonly class ExtensionSetupReader
 
         $installed = array_find(
             $this->list->installed(),
-            static fn (InstalledExtension $entry): bool => $entry->domain === $added->domain,
+            static fn (InstalledExtension $entry): bool => $entry->holds($added->domain),
         );
 
         return Option::fromValue($installed)

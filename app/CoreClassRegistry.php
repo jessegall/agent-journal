@@ -18,6 +18,7 @@ use App\Engine\Domains\Attributes\Registers;
 use App\Engine\Domains\NavigationOrder;
 use App\Engine\DomainSwitches\Commands\AnnounceReloadedDomains\AnnounceReloadedDomainsCommand;
 use App\Engine\DomainSwitches\Commands\UpdateDomainSwitch\UpdateDomainSwitchCommand;
+use App\Engine\DomainSwitches\Commands\UpdateExtensionSwitch\UpdateExtensionSwitchCommand;
 use App\Engine\Drivers\Accounts\Commands\CancelAccountLogin\CancelAccountLoginCommand;
 use App\Engine\Drivers\Accounts\Commands\CreateLocalAccount\CreateLocalAccountCommand;
 use App\Engine\Drivers\Accounts\Commands\DeleteAccount\DeleteAccountCommand;
@@ -448,6 +449,7 @@ final class CoreClassRegistry
         IgnoreHealthAlertCommand::class,
         ResumeHealthAlertCommand::class,
         UpdateDomainSwitchCommand::class,
+        UpdateExtensionSwitchCommand::class,
         AnnounceReloadedDomainsCommand::class,
         LearnShellClassificationCommand::class,
         ListenHookCommand::class,

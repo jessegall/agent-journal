@@ -29,7 +29,7 @@ final readonly class CommentTalks
     {
         $comments = Comment::query()
             ->onRecord($record->toText())
-            ->with('receipts')
+            ->withFurthestReceipt()
             ->lastNumbers(self::COMMENT_LIMIT)
             ->get()
             ->reverse();
@@ -67,15 +67,21 @@ final readonly class CommentTalks
     }
 
     /**
-     * The whole talk the comment stands in, the comment that starts it first, with the receipts of each; the comment
-     * alone once it is deleted.
+     * The whole talk the comment stands in, the comment that starts it first, with the furthest receipt of each;
+     * the comment alone once it is deleted.
      *
      * @param  Comment  $comment
      * @return non-empty-list<Comment>
      */
     public static function talkOf(Comment $comment): array
     {
-        $talk = Comment::query()->inTalkOf($comment)->with('receipts')->oldestNumberFirst()->get()->values()->all();
+        $talk = Comment::query()
+            ->inTalkOf($comment)
+            ->withFurthestReceipt()
+            ->oldestNumberFirst()
+            ->get()
+            ->values()
+            ->all();
 
         if ($talk === []) {
             return [$comment];

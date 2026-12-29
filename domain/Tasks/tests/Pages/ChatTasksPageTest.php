@@ -24,12 +24,12 @@ use Domain\Core\Inboxes\Events\InboxEvent;
 use Domain\Core\Inboxes\Events\MessageEvent;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
-use Domain\Tasks\Data\BlockTaskData;
 use Domain\Tasks\Commands\BlockTask\BlockTaskCommand;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\CreateTaskLog\CreateTaskLogCommand;
 use Domain\Tasks\Commands\DeleteTask\DeleteTaskCommand;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
+use Domain\Tasks\Data\BlockTaskData;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Data\CreateTaskLogData;
 use Domain\Tasks\Data\UpdateTaskData;
@@ -38,6 +38,7 @@ use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Events\TaskEvent;
 use Domain\Tasks\Http\Pages\ChatTasksPage;
 use Domain\Tasks\Models\Task;
+use Domain\Tasks\Resources\TaskResource;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Str;
@@ -65,7 +66,13 @@ final class ChatTasksPageTest extends EngineTestCase
             'record' => $recordId,
         ], absolute: false);
 
-        $this->get(route('chats.tasks', ['inbox' => $chatId]))->assertInertia(fn (AssertableInertia $page) => $page
+        DB::enableQueryLog();
+        DB::flushQueryLog();
+        $response = $this->get(route('chats.tasks', ['inbox' => $chatId]));
+        $queries = DB::getQueryLog();
+        DB::disableQueryLog();
+        $this->assertLessThanOrEqual(36, count($queries));
+        $response->assertInertia(fn (AssertableInertia $page) => $page
             ->where('panel.openKey', ChildScreen::of(ChatTasksPage::class)->key)
             ->has('items.items', 1)
             ->where('items.items.0.href', $panelAddress)
@@ -87,6 +94,30 @@ final class ChatTasksPageTest extends EngineTestCase
 
         $this->assertSame(['priority'], array_column($items['Outage']['settings'], 'mark'));
         $this->assertSame([], $items['Socket']['settings']);
+    }
+
+    public function test_a_task_held_elsewhere_stays_in_the_dock_but_leaves_the_tab(): void
+    {
+        $user = $this->actor();
+        $holder = $this->host();
+        $other = $this->host();
+        $home = $this->openInbox('Home', [$user, $holder])->id;
+        $chat = $this->openInbox('Other chat', [$user, $other])->id;
+        $command = new CreateTaskCommand(CreateTaskData::new(title: 'Roadmap'));
+        $task = $this->asActor($holder, fn (): TaskResource => $this->dispatch($command));
+        $reference = RecordReference::to(Task::class, $task->id);
+
+        $this->domain(InboxesApi::class)->send($home, "Look at task {$task->number}.");
+        $this->domain(InboxesApi::class)->send($chat, "Look at task {$task->number}.");
+        $this->domain(ChatApi::class)->dockRecord($chat, $reference);
+
+        $this->get(route('chats.tasks', ['inbox' => $home]))->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('items.items', 1)
+            ->where('items.items.0.key', $task->id));
+        $this->get(route('chats.tasks', ['inbox' => $chat]))->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('dock.items', 1)
+            ->has('items.items', 0)
+            ->reloadOnly('items', fn (AssertableInertia $reload) => $reload->has('items.items', 0)));
     }
 
     public function test_the_tasks_in_focus_of_the_agents_stand_first_and_a_finished_one_makes_way(): void
@@ -174,6 +205,7 @@ final class ChatTasksPageTest extends EngineTestCase
 
         $this->assertSame([], array_filter(array_column($items, 'focus')), 'An agent that is done works on nothing.');
     }
+
     public function test_the_tab_and_its_record_are_read_again_only_when_their_own_task_changes(): void
     {
         [$chatId, $recordId] = $this->dockedChat();
@@ -232,6 +264,7 @@ final class ChatTasksPageTest extends EngineTestCase
 
         $this->assertSame($queryCount, $this->queriesOfStartedList($chatId, 50));
     }
+
     public function test_the_tab_is_not_read_again_for_a_message_or_a_command(): void
     {
         [$chatId] = $this->dockedChat();

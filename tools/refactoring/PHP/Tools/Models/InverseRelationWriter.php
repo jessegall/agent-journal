@@ -162,11 +162,7 @@ final class InverseRelationWriter extends RefactorTool implements FailureSkipper
      */
     private static function domainOf(string $class): Option
     {
-        if (str_starts_with($class, 'Domain\\')) {
-            return Option::fromValue(DomainFolder::nameOf($class));
-        }
-
-        return new None();
+        return DomainFolder::find($class)->map(static fn (): string => DomainFolder::nameOf($class));
     }
 
     /**

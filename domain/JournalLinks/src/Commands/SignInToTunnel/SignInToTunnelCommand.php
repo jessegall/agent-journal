@@ -8,6 +8,8 @@ use App\Engine\Bus\Attributes\Atomic;
 use App\Engine\Bus\Attributes\InternalCommand;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\SignIns\Dto\SignIn;
 use Domain\JournalLinks\Commands\JournalTunnelCommand;
 use Domain\JournalLinks\Resources\JournalTunnelResource;
@@ -24,9 +26,15 @@ final readonly class SignInToTunnelCommand extends JournalTunnelCommand implemen
 {
     use HasAuthenticatedActor;
 
+    /**
+     * @param  string  $provider
+     * @param  SignIn  $signIn
+     * @param  Option<string>  $seen  the mark of what was asked about before another account signs in
+     */
     public function __construct(
         public string $provider,
         #[SensitiveParameter]
         public SignIn $signIn,
+        public Option $seen = new None(),
     ) {}
 }

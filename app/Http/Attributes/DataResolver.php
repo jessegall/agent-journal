@@ -14,6 +14,7 @@ use App\Http\Live\LateOnceValue;
 use App\Http\Live\LateOptionalValue;
 use App\Http\Live\LiveGroup;
 use App\Http\Live\ViewerChannel;
+use App\Http\Pages\Contracts\PageReader;
 use App\Http\Pages\Contracts\PageResolver;
 use App\Http\Pages\Contracts\PlacedResolver;
 use App\Http\Pages\Contracts\SignalledResolver;
@@ -62,7 +63,7 @@ final readonly class DataResolver implements InjectsPropertyValue
     private const string SCROLLED_ITEMS = 'items';
 
     /**
-     * @param  class-string<PageResolver<mixed>>  $resolver
+     * @param  class-string<PageResolver<mixed>|PageReader<mixed>>  $resolver
      * @param  list<class-string>  $reloadSignals  the event groups whose changes reload a LiveProp
      * @param  array<string, mixed>  $parameters  the values the resolver's constructor takes by name beside its services
      * @param  string  $group  the request a DeferProp is read in, with the others of its group
@@ -151,6 +152,21 @@ final readonly class DataResolver implements InjectsPropertyValue
     }
 
     /**
+     * A live page value supplied by a reader.
+     *
+     * @param  PageReader<mixed>  $reader
+     * @param  Option<int>  $pauseMilliseconds
+     */
+    public static function liveReadOfReader(PageReader $reader, Option $pauseMilliseconds = new None()): LiveProp
+    {
+        return self::liveReadWithLateEvents(
+            $reader->read(...),
+            static fn (): array => array_map(self::signalName(...), $reader->reloadSignals()),
+            $pauseMilliseconds,
+        );
+    }
+
+    /**
      * A prop whose named broadcast events are resolved only when the prop is sent.
      *
      * @param  Closure  $read
@@ -232,6 +248,10 @@ final readonly class DataResolver implements InjectsPropertyValue
      */
     private function liveProperty(Closure $read): LiveProp
     {
+        if (is_a($this->resolver, PageReader::class, true)) {
+            return self::liveReadWithLateEvents($read, $this->lateEvents(...), $this->reloadPauseMilliseconds);
+        }
+
         $resolver = $this->resolverObject();
 
         if ($resolver instanceof SignalledResolver) {
@@ -268,9 +288,25 @@ final readonly class DataResolver implements InjectsPropertyValue
     private function lateEvents(): array
     {
         $resolver = $this->resolverObject();
-        $signals = $resolver instanceof SignalledResolver ? $resolver->reloadSignals() : $this->reloadSignals;
+        $signals = $resolver instanceof SignalledResolver || $resolver instanceof PageReader
+            ? $resolver->reloadSignals()
+            : $this->reloadSignals;
 
-        return array_map(self::broadcastNameOf(...), $signals);
+        return array_map(self::signalName(...), $signals);
+    }
+
+    /**
+     * The broadcast name for an event group or an exact broadcast.
+     *
+     * @param  class-string|array{broadcastName: string}  $signal
+     */
+    private static function signalName(string|array $signal): string
+    {
+        if (is_array($signal)) {
+            return $signal['broadcastName'];
+        }
+
+        return self::broadcastNameOf($signal);
     }
 
     /**
@@ -367,15 +403,17 @@ final readonly class DataResolver implements InjectsPropertyValue
      */
     private function read(): mixed
     {
-        return $this->resolverObject()->resolve();
+        $resolver = $this->resolverObject();
+
+        return $resolver instanceof PageReader ? $resolver->read() : $resolver->resolve();
     }
 
     /**
      * The resolver, made by the container.
      *
-     * @return PageResolver<mixed>
+     * @return PageResolver<mixed>|PageReader<mixed>
      */
-    private function resolverObject(): PageResolver
+    private function resolverObject(): PageResolver|PageReader
     {
         return Container::getInstance()->make($this->resolver, $this->parameters);
     }

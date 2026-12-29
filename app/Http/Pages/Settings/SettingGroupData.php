@@ -23,7 +23,7 @@ final class SettingGroupData extends JournalData
     /**
      * @param  string  $key
      * @param  string  $title
-     * @param  string  $line
+     * @param  Option<string>  $line
      * @param  list<SettingData>  $settings
      * @param  Option<string>  $settingsLabel
      * @param  list<SettingGroupData>  $groups  the groups below its own settings, each under its title and line
@@ -32,7 +32,7 @@ final class SettingGroupData extends JournalData
     public function __construct(
         public readonly string $key,
         public readonly string $title,
-        public readonly string $line,
+        public readonly Option $line,
         #[DataCollectionOf(SettingData::class)]
         public readonly array $settings,
         public readonly Option $settingsLabel,

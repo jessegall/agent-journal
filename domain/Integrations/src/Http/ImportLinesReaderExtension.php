@@ -117,7 +117,7 @@ final readonly class ImportLinesReaderExtension implements ReaderExtension
 
         return ReaderLineData::withLineAndAction(
             $import->repository,
-            $import->refusal->get()->words($import->repository, $import->branch->getOrElse('')),
+            $import->refusal->get()->words($import->repository, $import->branch),
             $again,
         );
     }

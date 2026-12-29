@@ -44,6 +44,18 @@ final class GrowingTables
     }
 
     /**
+     * The names of all of them.
+     *
+     * @return list<string>
+     */
+    public static function names(): array
+    {
+        self::read();
+
+        return array_values(array_unique(array_filter(self::$names, self::includes(...))));
+    }
+
+    /**
      * Whether the names were read.
      */
     public static function isRead(): bool

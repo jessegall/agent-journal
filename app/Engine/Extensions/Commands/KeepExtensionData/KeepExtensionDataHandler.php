@@ -19,8 +19,6 @@ final readonly class KeepExtensionDataHandler extends CommandHandler
      */
     public function handle(KeepExtensionDataCommand $command, Extension $extension): Extension
     {
-        $this->check->assertNotInstalled($extension);
-
-        return $extension->keepData($command->now);
+        return $extension->keepData($command->now, $this->check);
     }
 }

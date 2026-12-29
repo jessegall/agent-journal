@@ -26,6 +26,19 @@ final class CreateAutomationTest extends EngineTestCase
 {
     use MakesAutomations;
 
+    public function test_a_trigger_of_a_wrong_type_is_refused_in_words(): void
+    {
+        foreach (['made up', ['type' => ['time']]] as $trigger) {
+            try {
+                CreateAutomationData::validateAndCreate(['title' => 'Release watch', 'trigger' => $trigger]);
+
+                $this->fail('A trigger that cannot be read went through.');
+            } catch (ValidationException $refused) {
+                $this->assertSame(['trigger.type'], $refused->validator->errors()->keys());
+            }
+        }
+    }
+
     public function test_a_new_automation_is_on_and_waits_for_its_time_on_the_clock_of_its_zone(): void
     {
         $actor = $this->actor();

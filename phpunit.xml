@@ -8,6 +8,7 @@
          defaultTestSuite="Engine,Actors,Agents,Inboxes,Autofill,Automation,Chat,Comments,Documents,Instructions,Integrations,JournalLinks,Memory,Notes,Notifications,Plans,Profiles,Projects,Questions,Secrets,Scripts,Skills,Tasks,Machines,Terminals,App,Toolkits,Delegation,Plugins,Books,Tags,Artifacts"
 >
     <extensions>
+        <bootstrap class="Tests\Support\Subjects\TestSubjectExtension"/>
         <bootstrap class="Tests\Support\TimeLimits\TimeLimitExtension"/>
         <bootstrap class="Tests\Support\LeftPrograms\LeftProgramsExtension"/>
     </extensions>
@@ -123,6 +124,10 @@
         <testsuite name="PageSwitches">
             <directory>tests/PageActions</directory>
             <directory>tests/PageSwitches</directory>
+        </testsuite>
+        <!-- Every page, address, action and tool called in a journal full of records: run on demand with test:everything. -->
+        <testsuite name="Everything">
+            <directory>tests/Everything</directory>
         </testsuite>
         <!-- The architecture rules, their fixtures and their own tests: run on demand with test:architecture. -->
         <testsuite name="Architecture">

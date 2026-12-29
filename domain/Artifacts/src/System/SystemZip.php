@@ -18,7 +18,6 @@ use Domain\Artifacts\Support\ArtifactDisk;
 use Domain\Artifacts\Support\ArtifactLimits;
 use Domain\Artifacts\Support\ArtifactStaging;
 use Illuminate\Support\Number;
-use Illuminate\Support\Str;
 use ZipArchive;
 
 /**
@@ -32,6 +31,11 @@ final readonly class SystemZip
     private const string ARCHIVE = '/\.(zip|tar|gz|tgz|bz2|xz|7z|rar)\z/i';
 
     private const string PICTURE = '/\.(png|jpe?g|gif|webp|avif|ico|bmp)\z/i';
+
+    /**
+     * The widest a design system's name is kept.
+     */
+    private const int NAME_WIDTH = 200;
 
     public function __construct(
         private ArtifactDisk $disk,
@@ -103,8 +107,8 @@ final readonly class SystemZip
                 $intake->faults,
                 $intake->leftOut,
                 $intake->good,
-                name: $intake->name,
                 count: $intake->count,
+                name: $intake->name,
             );
         }
 
@@ -117,7 +121,7 @@ final readonly class SystemZip
     private function take(ZipArchive $zip, ZipEntry $entry, ZipReading $reading): void
     {
         if (preg_match(self::SCRIPT, $entry->name) === 1) {
-            $reading->leftOut[] = SystemLine::of('script', $entry->name, __('artifacts.zip.not_run'));
+            $reading->leftOut[] = SystemLine::of('script', $entry->name, new Some(__('artifacts.zip.not_run')));
 
             return;
         }
@@ -236,7 +240,7 @@ final readonly class SystemZip
     private function judge(ZipReading $reading): SystemIntake
     {
         $good = [];
-        $name = '';
+        $name = new None();
         $rules = $reading->files['README.md'] ?? null;
         $tokens = $reading->files['tokens.json'] ?? null;
 
@@ -263,7 +267,7 @@ final readonly class SystemZip
             $good[] = SystemLine::of('bundle', __('artifacts.zip.bundle_detail', ['size' => $size]));
 
             foreach ($this->content->outsideHosts($this->disk->readHeld($sheets[0]->held)) as $host) {
-                $reading->leftOut[] = SystemLine::of('outside_font', $host, __('artifacts.zip.not_loaded'));
+                $reading->leftOut[] = SystemLine::of('outside_font', $host, new Some(__('artifacts.zip.not_loaded')));
             }
         }
 
@@ -280,8 +284,9 @@ final readonly class SystemZip
             foreach ($read as $values) {
                 $good = [...$good, ...$this->tokenLines($values)];
 
-                $name = Str::limit(Option::fromValue(json_decode($json, true)['name'] ?? null)
-                    ->filter(is_string(...))->getOrElse(''), 200, '');
+                $name = Option::fromValue(json_decode($json, true)['name'] ?? null)
+                    ->filter(is_string(...))
+                    ->map($this->shortenedName(...));
             }
         }
 
@@ -301,8 +306,8 @@ final readonly class SystemZip
             $reading->leftOut,
             $good,
             array_values($reading->files),
-            $name,
             $reading->count,
+            $name,
         );
     }
 
@@ -321,5 +326,17 @@ final readonly class SystemZip
             .', '.trans_choice('artifacts.zip.sizes', $sizes, ['count' => $sizes]);
 
         return [SystemLine::of('colours', (string) count($tokens->colours())), SystemLine::of('type', $type)];
+    }
+
+    /**
+     * The name of a design system, cut to the width it is kept at.
+     */
+    private function shortenedName(string $name): string
+    {
+        if (mb_strwidth($name) <= self::NAME_WIDTH) {
+            return $name;
+        }
+
+        return rtrim(mb_strimwidth($name, 0, self::NAME_WIDTH));
     }
 }

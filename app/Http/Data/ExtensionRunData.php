@@ -21,7 +21,7 @@ final class ExtensionRunData extends JournalData
      * @param  bool  $isFailed
      * @param  float  $progress  from 0 to 1
      * @param  list<ExtensionStepData>  $steps
-     * @param  string  $footText
+     * @param  Option<string>  $footText
      * @param  Option<PageActionData>  $stop
      * @param  Option<PageActionData>  $retry
      * @param  Option<string>  $report  plain text from outside, to copy and send
@@ -34,7 +34,7 @@ final class ExtensionRunData extends JournalData
         public readonly float $progress,
         #[DataCollectionOf(ExtensionStepData::class)]
         public readonly array $steps,
-        public readonly string $footText,
+        public readonly Option $footText,
         public readonly Option $stop,
         public readonly Option $retry,
         public readonly Option $report,

@@ -59,8 +59,10 @@ final class PlanCardTest extends EngineTestCase
         $before = $this->cardOf($planId)->value?->text->get();
 
         $this->dispatch(new UpdateTaskCommand($taskIds[0], UpdateTaskData::new(status: TaskStatus::Testing)));
-        $testing = $this->cardOf($planId)->progress;
+        $testingCard = $this->cardOf($planId);
+        $testing = $testingCard->progress;
         $this->assertSame([0, 1, 2], [$testing->done, $testing->testing, $testing->total]);
+        $this->assertSame('0 done · 1 testing · 2', $testingCard->value?->text->get());
 
         $this->dispatch(new UpdateTaskCommand($taskIds[0], UpdateTaskData::new(status: TaskStatus::Completed)));
 
@@ -71,21 +73,15 @@ final class PlanCardTest extends EngineTestCase
             [$finished->progress->done, $finished->progress->testing, $finished->progress->total],
         );
 
-        $this->assertSame(__('plans.card.from_plan.progress', [
-            'finished' => 0,
-            'total' => 2,
-        ]), $before);
-
-        $this->assertSame(__('plans.card.from_plan.progress', [
-            'finished' => 1,
-            'total' => 2,
-        ]), $after);
+        $this->assertSame('0 done · 2', $before);
+        $this->assertSame('1 done · 2', $after);
 
         $this->assertSame(PlanStatus::Draft->label(), $this->cardOf($planId)->badge->label);
 
         $this->dispatch(new UpdateTaskCommand($taskIds[1], UpdateTaskData::new(status: TaskStatus::Cancelled)));
         $cancelled = $this->cardOf($planId)->progress;
         $this->assertSame([1, 0, 1], [$cancelled->done, $cancelled->testing, $cancelled->total]);
+        $this->assertSame('1 done · 1', $cancelled->line);
     }
 
     public function test_an_ended_plan_is_an_ended_card_and_three_plans_are_read_at_once(): void
@@ -115,7 +111,7 @@ final class PlanCardTest extends EngineTestCase
 
         $cards = $this->domain(RecordCardRegistry::class)->cardsOf($references);
 
-        $this->assertCount(5, DB::getQueryLog());
+        $this->assertCount(3, DB::getQueryLog());
         $taskReads = array_filter(
             DB::getQueryLog(),
             static fn (array $query): bool => str_contains($query['query'], 'from "tasks"'),

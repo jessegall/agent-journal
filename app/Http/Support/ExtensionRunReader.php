@@ -152,11 +152,10 @@ final readonly class ExtensionRunReader
                 };
 
                 $took = $state === ExtensionStepState::Done
-                    ? $run->map(static fn (ExtensionRun $found): string => self::tookOf($found, $each->value))
-                        ->getOrElse('')
-                    : '';
+                    ? $run->flatMap(self::tookOf(?, $each->value))
+                    : new None();
 
-                return new ExtensionStepData($each->label(), $state, took: Option::fromValue($took));
+                return new ExtensionStepData($each->label(), $state, took: $took);
             },
             ExtensionStep::cases(),
         );
@@ -181,7 +180,7 @@ final readonly class ExtensionRunReader
             false,
             $position->map(static fn (int $at): float => ($at + 0.4) / 6)->getOrElse(0.0),
             $steps,
-            __('core.pages.settings.extensions.run.foot'),
+            new Some(__('core.pages.settings.extensions.run.foot')),
             $stop,
             new None(),
             new None(),
@@ -220,11 +219,10 @@ final readonly class ExtensionRunReader
                 };
 
                 $took = $state === ExtensionStepState::Done
-                    ? $run->map(static fn (ExtensionRun $found): string => self::tookOf($found, $each->value))
-                        ->getOrElse('')
-                    : '';
+                    ? $run->flatMap(self::tookOf(?, $each->value))
+                    : new None();
 
-                return new ExtensionStepData(self::removalLabelOf($each), $state, took: Option::fromValue($took));
+                return new ExtensionStepData(self::removalLabelOf($each), $state, took: $took);
             },
             $parts,
             array_keys($parts),
@@ -239,7 +237,7 @@ final readonly class ExtensionRunReader
         $canStop = $step->map(static fn (ExtensionStep $found): bool => $found->canStop($change))->getOrElse(true);
         $title = $takesOut ? 'title' : 'data_title';
         $count = count($parts);
-        $footText = $takesOut ? __('core.pages.settings.extensions.run.foot') : '';
+        $footText = Option::when($takesOut, static fn (): string => __('core.pages.settings.extensions.run.foot'));
 
         return new ExtensionRunData(
             __("core.pages.settings.extensions.removal.{$title}", ['name' => self::titleOf($extension)]),
@@ -272,16 +270,16 @@ final readonly class ExtensionRunReader
             ->map(static fn (ExtensionStep $found): int => (int) array_search($found, $parts, true))
             ->getOrElse(0);
 
-        $note = $run->failure->map(static fn ($failure): string => $failure->words())->getOrElse('');
+        $note = $run->failure->map(static fn ($failure): string => $failure->words());
 
         $steps = array_map(
             static fn (ExtensionStep $each, int $place): ExtensionStepData => $place < $failedAt
                 ? new ExtensionStepData(
                     self::removalLabelOf($each),
                     ExtensionStepState::Done,
-                    took: Option::fromValue(self::tookOf($run, $each->value)),
+                    took: self::tookOf($run, $each->value),
                 )
-                : new ExtensionStepData(self::removalLabelOf($each), ExtensionStepState::Failed, Option::fromValue($note)),
+                : new ExtensionStepData(self::removalLabelOf($each), ExtensionStepState::Failed, $note),
             array_slice($parts, 0, $failedAt + 1),
             range(0, $failedAt),
         );
@@ -290,7 +288,7 @@ final readonly class ExtensionRunReader
             $steps[] = new ExtensionStepData(
                 __('core.pages.settings.extensions.run.put_back'),
                 ExtensionStepState::Done,
-                took: Option::fromValue(self::tookOf($run, 'back')),
+                took: self::tookOf($run, 'back'),
             );
         }
 
@@ -311,10 +309,10 @@ final readonly class ExtensionRunReader
             true,
             0.0,
             $steps,
-            '',
+            new None(),
             new None(),
             $retry,
-            new Some($run->detail->getOrElse($note)),
+            $run->detail->orElse($note),
             __('core.pages.settings.extensions.run.close'),
         );
     }
@@ -394,7 +392,7 @@ final readonly class ExtensionRunReader
     private function failed(ExtensionVersion $version, ExtensionRun $run, Option $retry = new None()): ExtensionRunData
     {
         $at = $run->step->map(static fn (ExtensionStep $found): int => $found->position())->getOrElse(0);
-        $note = $run->failure->map(static fn ($failure): string => $failure->words())->getOrElse('');
+        $note = $run->failure->map(static fn ($failure): string => $failure->words());
 
         $reached = array_slice(ExtensionStep::cases(), 0, $at + 1);
 
@@ -403,9 +401,9 @@ final readonly class ExtensionRunReader
                 ? new ExtensionStepData(
                     $each->label(),
                     ExtensionStepState::Done,
-                    took: Option::fromValue(self::tookOf($run, $each->value)),
+                    took: self::tookOf($run, $each->value),
                 )
-                : new ExtensionStepData($each->label(), ExtensionStepState::Failed, Option::fromValue($note)),
+                : new ExtensionStepData($each->label(), ExtensionStepState::Failed, $note),
             $reached,
         );
 
@@ -413,7 +411,7 @@ final readonly class ExtensionRunReader
             $steps[] = new ExtensionStepData(
                 __('core.pages.settings.extensions.run.put_back'),
                 ExtensionStepState::Done,
-                took: Option::fromValue(self::tookOf($run, 'back')),
+                took: self::tookOf($run, 'back'),
             );
         }
 
@@ -423,19 +421,23 @@ final readonly class ExtensionRunReader
             default => __('core.pages.settings.extensions.run.back'),
         };
 
-        $report = implode("\n", array_filter([
-            $run->detail->getOrElse($note),
+        $report = implode("\n", [
+            ...$run->detail->orElse($note),
             __('core.pages.settings.extensions.run.report_version', [
                 'name' => self::nameOf($version),
                 'version' => $version->version,
             ]),
-        ]));
+        ]);
 
         $maker = RepositoryAddress::ownerNameOf($version->extension->address);
 
         // A try that did not run says nothing of the extension, so there is nothing for its maker.
         $isUnrun = $run->failure->select(ExtensionFailure::Try)->isDefined();
-        $footText = $isUnrun ? '' : __('core.pages.settings.extensions.run.send', ['maker' => $maker]);
+
+        $footText = Option::when(
+            ! $isUnrun,
+            static fn (): string => __('core.pages.settings.extensions.run.send', ['maker' => $maker]),
+        );
 
         return new ExtensionRunData(
             __('core.pages.settings.extensions.run.failed_title', ['name' => self::nameOf($version)]),
@@ -452,16 +454,20 @@ final readonly class ExtensionRunReader
     }
 
     /**
-     * How long the part lasted in words, such as "1 min 40 s"; empty when the status holds no time for it.
+     * How long the part lasted in words, such as "1 min 40 s"; none when the status holds no time for it.
+     *
+     * @param  ExtensionRun  $run
+     * @param  string  $part
+     * @return Option<string>
      */
-    private static function tookOf(ExtensionRun $run, string $part): string
+    private static function tookOf(ExtensionRun $run, string $part): Option
     {
         return $run->secondsOf($part)->map(static fn (int $seconds): string => $seconds < 60
             ? __('core.pages.settings.extensions.run.seconds', ['seconds' => $seconds])
             : __('core.pages.settings.extensions.run.minutes', [
                 'minutes' => intdiv($seconds, 60),
                 'seconds' => $seconds % 60,
-            ]))->getOrElse('');
+            ]));
     }
 
     /**

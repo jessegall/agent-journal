@@ -12,6 +12,7 @@ use App\Engine\Sessions\DriverRunFilters;
 use App\Engine\Shell\Commands\StopProcess\StopProcessCommand;
 use App\Engine\Shell\Enums\StopReason;
 use App\Engine\Shell\Models\Process;
+use Domain\Core\Agents\Jobs\EndProgramsOfAgent;
 
 /**
  * Gives what ends all work of an agent that goes: its processes, its open runs and its presence, so its container stops.
@@ -21,7 +22,7 @@ final readonly class AgentWorkEnder
     public function __construct(private DriverRunStore $runs) {}
 
     /**
-     * The commands that end the work, with those that wait in the line first.
+     * The commands that end the work at once, with those that wait in the line first.
      *
      * @param  string  $actorId
      * @param  StopReason  $reason
@@ -29,19 +30,55 @@ final readonly class AgentWorkEnder
      */
     public function commandsFor(string $actorId, StopReason $reason): array
     {
-        $processes = Process::query()->onMachineOf($actorId)->pendingInBackground()->oldest('status')->get();
-        $commands = [];
+        $ends = array_map(
+            static fn (string $runId): EndDriverRunCommand => new EndDriverRunCommand($runId),
+            $this->openRunIdsOf($actorId),
+        );
 
-        foreach ($processes as $process) {
-            $commands[] = new StopProcessCommand($process->id, $reason);
+        return [...$this->stopsFor($actorId, $reason), ...$ends, new MarkActorOfflineCommand($actorId)];
+    }
+
+    /**
+     * The same for an agent that only leaves the lists: its programs end right after, so nobody waits for that.
+     *
+     * @param  string  $actorId
+     * @param  StopReason  $reason
+     * @return list<StopProcessCommand|EndProgramsOfAgent|MarkActorOfflineCommand>
+     */
+    public function messagesFor(string $actorId, StopReason $reason): array
+    {
+        $runIds = $this->openRunIdsOf($actorId);
+        $ends = $runIds === [] ? [] : [new EndProgramsOfAgent($runIds)];
+
+        return [...$this->stopsFor($actorId, $reason), new MarkActorOfflineCommand($actorId), ...$ends];
+    }
+
+    /**
+     * The commands that stop its processes, those that wait in the line first.
+     *
+     * @param  string  $actorId
+     * @param  StopReason  $reason
+     * @return list<StopProcessCommand>
+     */
+    private function stopsFor(string $actorId, StopReason $reason): array
+    {
+        $stops = [];
+
+        foreach (Process::query()->onMachineOf($actorId)->pendingInBackground()->oldest('status')->get() as $process) {
+            $stops[] = new StopProcessCommand($process->id, $reason);
         }
 
-        foreach ($this->runs->findMany(DriverRunFilters::byActors($actorId)->open(), new Ids()) as $runId) {
-            $commands[] = new EndDriverRunCommand($runId);
-        }
+        return $stops;
+    }
 
-        $commands[] = new MarkActorOfflineCommand($actorId);
-
-        return $commands;
+    /**
+     * The ids of its runs that did not end.
+     *
+     * @param  string  $actorId
+     * @return list<string>
+     */
+    private function openRunIdsOf(string $actorId): array
+    {
+        return array_values($this->runs->findMany(DriverRunFilters::byActors($actorId)->open(), new Ids()));
     }
 }

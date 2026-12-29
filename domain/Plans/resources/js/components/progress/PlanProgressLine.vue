@@ -2,7 +2,7 @@
 import type { PlanProgressData } from "@generated/types/plans";
 
 /**
- * The done count with the testing count alongside it when any task is being tested.
+ * The counts of a plan or phase, with the testing count when it is present.
  */
 
 // ----------[ Setup ]----------
@@ -14,12 +14,5 @@ defineProps<{
 </script>
 
 <template>
-    <span>
-        <span data-plan-progress-done-count>{{ line ?? progress.doneLine }}</span>
-        <template v-if="progress.testing > 0">
-            <span class="ml-2 text-tone-work" data-plan-progress-testing-count>
-                {{ progress.testingLine }}
-            </span>
-        </template>
-    </span>
+    <span data-plan-progress-line>{{ line ?? progress.line }}</span>
 </template>

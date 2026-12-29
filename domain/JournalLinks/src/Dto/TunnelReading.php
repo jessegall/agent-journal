@@ -22,12 +22,14 @@ final class TunnelReading extends JournalDto
      * @param  Option<string>  $address
      * @param  bool  $isAddressKept
      * @param  Option<TunnelFault>  $fault  why it is not open
+     * @param  bool  $isRemembered  whether the address is one from before, which this run did not print
      */
     public function __construct(
         public readonly TunnelStatus $state,
         public readonly Option $address = new None(),
         public readonly bool $isAddressKept = false,
         public readonly Option $fault = new None(),
+        public readonly bool $isRemembered = false,
     ) {}
 
     /**

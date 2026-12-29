@@ -25,7 +25,7 @@ use Domain\Artifacts\Models\ArtifactScreen;
 use Domain\Artifacts\Models\ArtifactSystemChoice;
 use Domain\Artifacts\Support\ArtifactDisk;
 use Domain\Artifacts\Support\ArtifactLimits;
-use Domain\Artifacts\Support\DesignSystemChoosing;
+use Domain\Artifacts\Support\DesignSystemService;
 use Domain\Artifacts\System\RulesText;
 use Domain\Artifacts\System\SystemContent;
 use Domain\Artifacts\System\SystemToken;
@@ -42,7 +42,7 @@ final readonly class SystemReader
 
     public function __construct(
         private ArtifactDisk $disk,
-        private DesignSystemChoosing $choosing,
+        private DesignSystemService $choosing,
         private RulesText $rulesText,
         private UrlGenerator $urls,
     ) {}
@@ -115,10 +115,10 @@ final readonly class SystemReader
             __('artifacts.system.use_version', ['version' => $system->version]),
             ReaderActionAddress::of(UseDesignSystemVersionCommand::class, $system->id),
             $system->version,
-            __('artifacts.system.newer', [
+            new Some(__('artifacts.system.newer', [
                 'version' => $system->version,
                 'used' => min($used),
-            ]),
+            ])),
         ));
     }
 
@@ -172,9 +172,13 @@ final readonly class SystemReader
         return Option::when($waiting !== [], function () use ($system, $files, $mine): SystemActionData {
             $changed = count(array_filter(
                 $this->rulesOf($system, $files, $mine),
-                static fn (RuleLineData $line): bool => $line->change === 'added',
+                static fn (RuleLineData $line): bool => $line->change->select('added')->isDefined(),
             ));
-            $note = $changed === 0 ? '' : trans_choice('artifacts.system.changed', $changed, ['count' => $changed]);
+
+            $note = Option::when(
+                $changed > 0,
+                static fn (): string => trans_choice('artifacts.system.changed', $changed, ['count' => $changed]),
+            );
 
             return new SystemActionData(
                 __('artifacts.system.use_rules'),
@@ -295,11 +299,9 @@ final readonly class SystemReader
             'screen' => $number,
         ]);
 
-        $line = '';
-
-        if (! $isShown) {
-            $line = $screen->isWaiting() ? __('artifacts.screen.getting_ready') : __('artifacts.screen.not_shown');
-        }
+        $line = Option::when(! $isShown, static fn (): string => $screen->isWaiting()
+            ? __('artifacts.screen.getting_ready')
+            : __('artifacts.screen.not_shown'));
 
         return new SystemPartData($screen->title, $href, $frame, $line);
     }

@@ -4,14 +4,18 @@ declare(strict_types=1);
 
 namespace Domain\Artifacts\Tests\Http;
 
+use Domain\Artifacts\Commands\ChooseJournalDesignSystem\ChooseJournalDesignSystemCommand;
+use Domain\Artifacts\Data\ChooseSystemData;
 use Domain\Artifacts\Enums\ArtifactType;
 use Domain\Artifacts\Enums\ScreenState;
 use Domain\Artifacts\Exceptions\ArtifactRefused;
 use Domain\Artifacts\Http\Controllers\CreateDesignSystemController;
 use Domain\Artifacts\Models\Artifact;
 use Domain\Artifacts\Models\ArtifactScreen;
+use Domain\Artifacts\Models\ArtifactSystemChoice;
 use Domain\Artifacts\Tests\Support\MakesSystemZips;
 use Domain\Artifacts\Tests\Support\PublishesArtifacts;
+use Domain\Artifacts\Tests\Support\SeedsDesignSystems;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -25,6 +29,7 @@ final class CreateDesignSystemTest extends EngineTestCase
     use MakesSystemZips;
     use PublishesArtifacts;
     use SeedsAccounts;
+    use SeedsDesignSystems;
 
     /**
      * {@inheritDoc}
@@ -63,6 +68,26 @@ final class CreateDesignSystemTest extends EngineTestCase
 
         $this->assertStringContainsString('--blue:#2f6cc9', (string) $html);
         $this->assertStringContainsString('.spoke-button', (string) $html);
+    }
+
+    public function test_a_user_who_does_not_own_the_journal_leaves_the_choice_of_the_owner(): void
+    {
+        $owner = $this->actingOwner();
+        $id = $this->systemOf($owner);
+
+        $this->dispatch(new ChooseJournalDesignSystemCommand(ChooseSystemData::new($id)));
+        $this->actor();
+        $this->withExceptionHandling();
+
+        $this->post(route('artifacts.design_systems.create'), [
+            'file' => $this->upload($this->systemFiles()),
+            'title' => 'Spoke',
+            'asDefault' => true,
+        ]);
+
+        $choice = $this->choiceOf(ArtifactSystemChoice::JOURNAL);
+
+        $this->assertSame([$id, $owner->actorId()], [$choice?->artifact_id, $choice?->chosen_by]);
     }
 
     public function test_a_zip_with_something_wrong_makes_nothing_and_says_what(): void

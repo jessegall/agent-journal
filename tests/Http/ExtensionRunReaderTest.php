@@ -112,7 +112,7 @@ final class ExtensionRunReaderTest extends EngineTestCase
         $this->writeRun($version, 'failed', 'build', "reason=try\nback=yes\n");
 
         $this->open($version, fn (AssertableInertia $page) => $page
-            ->where('look.run.footText', '')
+            ->where('look.run.footText', null)
             ->where('look.run.report', fn (string $report) => str_starts_with($report, 'The try could not run.'))
             ->etc());
     }

@@ -39,7 +39,7 @@ final class BookChaptersReader
      */
     private static function readChaptersIn(Book $book): Collection
     {
-        $chapters = $book->allChaptersWithPages();
+        $chapters = $book->contents();
 
         foreach ($chapters as $chapter) {
             $chapter->pagesInOrder->each->setRelation('book', $book);

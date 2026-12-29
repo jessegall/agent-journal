@@ -44,7 +44,7 @@ final readonly class WriteImportOutcome implements Job
 
         return __('integrations.import_message.refused', [
             ...$values,
-            'reason' => $import->refusal->get()->words($import->repository, $import->branch->getOrElse('')),
+            'reason' => $import->refusal->get()->words($import->repository, $import->branch),
         ]);
     }
 }

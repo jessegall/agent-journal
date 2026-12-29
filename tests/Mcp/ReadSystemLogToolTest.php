@@ -7,6 +7,7 @@ namespace Tests\Mcp;
 use App\Engine\SystemLog\Data\LoggedExceptionData;
 use App\Mcp\JournalServer;
 use App\Mcp\Tools\ReadSystemLogTool;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use LogicException;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
@@ -16,6 +17,7 @@ use Tests\Support\SeedsSystemLog;
 final class ReadSystemLogToolTest extends EngineTestCase
 {
     use SeedsSystemLog;
+    use SeedsAccounts;
 
     public function test_an_agent_of_an_owner_reads_one_entry_with_the_calls_of_its_exception(): void
     {
@@ -33,13 +35,35 @@ final class ReadSystemLogToolTest extends EngineTestCase
     {
         $this->actingOwner();
 
-        $id = $this->loggedError('broken-answer');
+        $id = $this->loggedException(new LogicException('broken-answer'));
         $refusal = __('core.mcp.tools.read_system_log.unknown');
 
         JournalServer::tool(ReadSystemLogTool::class, ['entry' => 'gone'])->assertHasErrors([$refusal]);
 
         $this->asActor($this->newActor(), static function () use ($id, $refusal): void {
             JournalServer::tool(ReadSystemLogTool::class, ['entry' => $id])->assertHasErrors([$refusal]);
+        });
+    }
+
+    public function test_only_an_owners_agent_reads_an_entry(): void
+    {
+        $this->actingOwner();
+        $ownerAgent = $this->agentActor();
+        $id = $this->loggedException(new LogicException('private-log-entry'));
+
+        $this->asActor($ownerAgent, static function () use ($id): void {
+            JournalServer::tool(ReadSystemLogTool::class, ['entry' => $id])
+                ->assertHasNoErrors()
+                ->assertSee('private-log-entry');
+        });
+
+        $this->actor();
+        $otherAgent = $this->agentActor();
+        $refusal = __('core.mcp.tools.read_system_log.unknown');
+
+        $this->asActor($otherAgent, static function () use ($id, $refusal): void {
+            JournalServer::tool(ReadSystemLogTool::class, ['entry' => $id])->assertHasErrors([$refusal]);
+            JournalServer::tool(ReadSystemLogTool::class, ['entry' => 'gone'])->assertHasErrors([$refusal]);
         });
     }
 

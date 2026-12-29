@@ -53,7 +53,7 @@ Route::withoutMiddleware([
 ])
     ->group(function (): void {
         Route::get('/machine-tunnel/check', CheckMachineTunnelController::class)
-            ->middleware('cache.headers:no_store')
+            ->middleware(['cache.headers:no_store', 'throttle:60,1,machine-tunnel-check'])
             ->name('machine-tunnel.check');
 
         Route::get('/journal-tunnels/line/{code}', ShowTunnelLineController::class)

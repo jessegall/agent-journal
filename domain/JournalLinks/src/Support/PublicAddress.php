@@ -56,7 +56,19 @@ final readonly class PublicAddress
      */
     public function host(): Option
     {
-        $components = parse_url($this->address) ?: [];
+        return self::hostOf($this->address);
+    }
+
+    /**
+     * The name of an address that is https on a name of the public internet, without a path or anything else; none for
+     * any other, such as one with a number or a local name.
+     *
+     * @param  string  $address
+     * @return Option<string>
+     */
+    public static function hostOf(string $address): Option
+    {
+        $components = parse_url($address) ?: [];
         $path = Option::fromArraysValue($components, 'path')->getOrElse('/');
         $port = Option::fromArraysValue($components, 'port')->getOrElse(self::HTTPS_PORT);
         $scheme = Option::fromArraysValue($components, 'scheme');

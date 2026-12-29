@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Support;
 
 use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Database\Connection;
 use Illuminate\Database\DatabaseManager;
 use Illuminate\Testing\ParallelTesting;
 use Tests\Support\Database\PostgresDatabase;
@@ -104,9 +105,6 @@ final class HookDatabase
     }
 
     /**
-     * Whether this process is a worker of a parallel run, which Laravel gives its own copy of the test database.
-     */
-    /**
      * A fingerprint of every migration file the application runs, so a database built from other files is known.
      */
     public static function migrationDigest(Application $app): string
@@ -116,11 +114,40 @@ final class HookDatabase
 
         ksort($files);
 
-        return hash('sha256', implode("\n", array_map(
+        $entries = array_map(
             fn (string $name, string $path): string => $name.' '.hash_file('sha256', $path),
             array_keys($files),
             $files,
-        )));
+        );
+
+        return hash('sha256', implode("\n", ['journal-test-migrations-v2', ...$entries]));
+    }
+
+    /** Whether the last completed migration used these files. */
+    public static function hasMigrationDigest(Connection $connection, string $digest): bool
+    {
+        $stored = $connection->scalar(
+            "select shobj_description(oid, 'pg_database') from pg_database where datname = current_database()",
+        );
+
+        return $stored === $digest;
+    }
+
+    /** Records the schema fingerprint after a migration completes successfully. */
+    public static function stampMigrationDigest(Connection $connection, string $digest): void
+    {
+        $database = str_replace('"', '""', $connection->getDatabaseName());
+        $stamp = $connection->getPdo()->quote($digest);
+
+        $connection->statement("comment on database \"{$database}\" is {$stamp}");
+    }
+
+    /** Invalidates the fingerprint before a change that can leave the database incomplete. */
+    public static function invalidateMigrationDigest(Connection $connection): void
+    {
+        $database = str_replace('"', '""', $connection->getDatabaseName());
+
+        $connection->statement("comment on database \"{$database}\" is null");
     }
 
     /**

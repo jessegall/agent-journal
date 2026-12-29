@@ -136,9 +136,9 @@ final readonly class InboxesApi implements Contracts\InboxesApi
      * {@inheritDoc}
      */
     #[Override]
-    public function hide(string $inboxId): void
+    public function hide(string ...$inboxIds): void
     {
-        $this->commands->dispatch(new HideInboxCommand($inboxId));
+        $this->commands->dispatch(new HideInboxCommand(array_values($inboxIds)));
     }
 
     // ----------[ Messages ]----------

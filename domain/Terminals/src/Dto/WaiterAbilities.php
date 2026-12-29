@@ -63,7 +63,7 @@ final class WaiterAbilities extends JournalDto
     public function asksAgainSoon(bool $isWorking, bool $isWaitedFor): bool
     {
         if ($this->usesSignal) {
-            return $isWaitedFor || $this->isFull();
+            return $isWaitedFor;
         }
 
         return $isWorking && $this->room->is(LineRoom::Elsewhere);

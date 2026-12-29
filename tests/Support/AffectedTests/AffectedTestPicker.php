@@ -39,6 +39,7 @@ final readonly class AffectedTestPicker
      */
     private const array SEPARATE_RUN_FOLDERS = [
         'tests/Architecture/',
+        'tests/Everything/',
         'tests/Fixtures/',
         'tests/Recordings/',
         'tests/Screens/',

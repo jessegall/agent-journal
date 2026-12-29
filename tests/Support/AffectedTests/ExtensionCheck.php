@@ -86,6 +86,16 @@ final class ExtensionCheck
     }
 
     /**
+     * Whether the file lies in one of the folders.
+     *
+     * @param  list<string>  $folders
+     */
+    private static function liesIn(string $file, array $folders): bool
+    {
+        return array_any($folders, static fn (string $folder): bool => str_starts_with($file, "{$folder}/"));
+    }
+
+    /**
      * Checks PHP layout using the journal's Pint profile.
      */
     private function layout(): bool|null
@@ -101,10 +111,10 @@ final class ExtensionCheck
      */
     private function phpTypes(): bool|null
     {
-        $source = $this->package->path.'/src/';
+        $sources = array_values($this->package->sourceFolders());
         $files = array_filter(
             $this->files,
-            static fn (string $file): bool => str_starts_with($file, $source) && str_ends_with($file, '.php'),
+            static fn (string $file): bool => self::liesIn($file, $sources) && str_ends_with($file, '.php'),
         );
 
         if ($files === []) {
@@ -141,7 +151,10 @@ final class ExtensionCheck
      */
     private function architecture(): bool
     {
-        $declarations = glob($this->package->path.'/src/*Domain.php') ?: [];
+        $declarations = array_merge([], ...array_map(
+            static fn (string $folder): array => glob("{$folder}/*Domain.php") ?: [],
+            array_values($this->package->sourceFolders()),
+        ));
         $result = CodeValidatorRegistry::extensionFindings(
             $this->package->path,
             $this->package->namespace,
@@ -262,10 +275,10 @@ final class ExtensionCheck
      */
     private function phpTests(): bool|null
     {
-        $folder = $this->package->path.'/tests/';
+        $folders = array_values($this->package->testFolders());
         $files = array_filter(
             $this->files,
-            static fn (string $file): bool => str_starts_with($file, $folder) && str_ends_with($file, 'Test.php'),
+            static fn (string $file): bool => self::liesIn($file, $folders) && str_ends_with($file, 'Test.php'),
         );
 
         if ($files === []) {

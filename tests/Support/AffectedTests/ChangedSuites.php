@@ -11,10 +11,11 @@ namespace Tests\Support\AffectedTests;
 final readonly class ChangedSuites
 {
     /**
-     * The folders in tests that hold no suite: what tests share, and the code rules, which run by themselves.
+     * The folders in tests that hold no suite: what tests share, and what runs by itself, such as the code rules.
      */
     public const array WITHOUT_SUITE = [
         'tests/Architecture',
+        'tests/Everything',
         'tests/Fixtures',
         'tests/Recordings',
         'tests/Support',
@@ -41,6 +42,11 @@ final readonly class ChangedSuites
         'tests/Screens' => ['resources/terminal/', 'tests/Screens/'],
         'tests/PageSwitches' => ['app/Http/Layouts/', 'app/Http/Pages/', 'tests/PageSwitches/'],
     ];
+
+    /**
+     * The tests that run only when asked for by name, as they call all there is in the journal.
+     */
+    private const string ON_DEMAND = 'tests/Everything/';
 
     /**
      * A file of a domain, with the folder of the domain and the path in it.
@@ -81,7 +87,7 @@ final readonly class ChangedSuites
 
         $outside = array_filter(
             array_unique([...$changedTests, ...$reached]),
-            static fn (string $file): bool => ! self::isIn($names, $file),
+            static fn (string $file): bool => ! self::isIn($names, $file) && ! str_starts_with($file, self::ON_DEMAND),
         );
 
         sort($outside);

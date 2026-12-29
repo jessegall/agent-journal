@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Http\AppContext\Resolvers;
 
-use App\Engine\DomainSwitches\Events\DomainSwitchEvent;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Domains\Contracts\NavigationRowSource;
 use App\Engine\Domains\NavigationMark;
 use App\Engine\Domains\NavigationRow;
-use App\Engine\Options\Option;
+use App\Engine\Domains\NavigationRowAdditions;
+use App\Engine\DomainSwitches\Events\DomainSwitchEvent;
 use App\Engine\Records\Contracts\ReloadSignalReader;
 use App\Enums\Icon;
 use App\Http\AppContext\NavigationReader;
@@ -58,9 +58,9 @@ final readonly class NavigationRowsResolver implements PageResolver, SignalledRe
     #[Override]
     public function reloadSignals(): array
     {
-        $sources = $this->navigation->shownRowSources();
+        $sources = [...$this->navigation->shownRowSources(), ...$this->navigation->shownRowAdditions()];
 
-        $classes = array_map(static fn (NavigationRowSource $source): string => $source::class, $sources);
+        $classes = array_map(get_class(...), $sources);
 
         return array_values(array_unique([
             DomainSwitchEvent::class,
@@ -70,7 +70,7 @@ final readonly class NavigationRowsResolver implements PageResolver, SignalledRe
     }
 
     /**
-     * The first rows of the source, and the way to all of them when there are more.
+     * The first rows of the source with what others add to them, and the way to all of them when there are more.
      *
      * @param  NavigationRowSource  $source
      * @return list<NavigationRowData>
@@ -78,7 +78,9 @@ final readonly class NavigationRowsResolver implements PageResolver, SignalledRe
     private function rowsOf(NavigationRowSource $source): array
     {
         $rows = $source->rowsFor($this->current->actor());
-        $shown = $this->inMenu(array_map($this->dataOf(...), array_slice($rows, 0, NavigationRow::LIMIT)));
+        $first = array_slice($rows, 0, NavigationRow::LIMIT);
+        $added = $this->additionsTo($source->key(), $first)->appliedTo($first);
+        $shown = $this->inMenu(array_map($this->dataOf(...), $added));
 
         if (count($rows) > NavigationRow::LIMIT) {
             $all = NavigationRowData::from([
@@ -91,6 +93,27 @@ final readonly class NavigationRowsResolver implements PageResolver, SignalledRe
         }
 
         return $shown;
+    }
+
+    /**
+     * Everything that is added to the rows of the source of the key.
+     *
+     * @param  string  $key
+     * @param  list<NavigationRow>  $rows
+     * @return NavigationRowAdditions
+     */
+    private function additionsTo(string $key, array $rows): NavigationRowAdditions
+    {
+        $viewer = $this->current->actor();
+        $all = new NavigationRowAdditions();
+
+        foreach ($this->navigation->shownRowAdditions() as $addition) {
+            if ($addition->key() === $key) {
+                $all = $all->and($addition->additionsFor($viewer, $rows));
+            }
+        }
+
+        return $all;
     }
 
     /**

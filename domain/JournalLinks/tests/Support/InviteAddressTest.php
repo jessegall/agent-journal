@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\JournalLinks\Tests\Support;
 
 use App\Engine\Options\Some;
-use Domain\JournalLinks\Commands\CloseTunnel\CloseTunnelCommand;
+use Domain\JournalLinks\Commands\ChooseTunnel\ChooseTunnelCommand;
 use Domain\JournalLinks\Commands\CreateJournalInvite\CreateJournalInviteCommand;
 use Domain\JournalLinks\Commands\RecordTunnelState\RecordTunnelStateCommand;
 use Domain\JournalLinks\Data\CreateJournalInviteData;
@@ -15,6 +15,7 @@ use Domain\JournalLinks\Enums\TunnelStatus;
 use Domain\JournalLinks\Exceptions\JournalLinkRefused;
 use Domain\JournalLinks\Models\JournalTunnel;
 use Domain\JournalLinks\Support\InviteAddress;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
@@ -46,17 +47,48 @@ final class InviteAddressTest extends EngineTestCase
         $this->assertFalse($made->isTemporary);
     }
 
-    public function test_the_tunnel_goes_before_a_public_address(): void
+    public function test_the_domain_of_the_journal_goes_before_the_tunnel(): void
     {
         config(['app.url' => 'https://journal.example']);
 
         $this->openTunnel('tunler');
 
-        $this->assertStringStartsWith(self::TUNNEL, $this->made()->link);
+        $made = $this->made();
 
-        $this->dispatch(new CloseTunnelCommand());
+        $this->assertStringStartsWith('https://journal.example/', $made->link);
+        $this->assertFalse($made->isTemporary);
+    }
 
-        $this->assertStringStartsWith('https://journal.example/', $this->made()->link);
+    #[TestWith(['http://plain.tunler.example'])]
+    #[TestWith(['https://192.168.1.10'])]
+    #[TestWith(['https://journal.local'])]
+    #[TestWith(['https://journal-abc.tunler.example/elsewhere'])]
+    public function test_an_address_that_is_not_https_on_a_public_name_makes_no_link(string $address): void
+    {
+        config(['app.url' => 'http://localhost']);
+
+        $tunnel = $this->chosenTunnel('tunler');
+
+        $this->dispatch(new RecordTunnelStateCommand($tunnel->id, new TunnelReading(TunnelStatus::Open, new Some($address))));
+
+        $this->assertThrows($this->made(...), JournalLinkRefused::class);
+    }
+
+    public function test_a_name_from_before_and_a_program_not_seen_of_late_make_no_link(): void
+    {
+        config(['app.url' => 'http://localhost']);
+
+        $tunnel = $this->openTunnel('tunler');
+
+        $this->travel(91)->seconds();
+
+        $this->assertThrows($this->made(...), JournalLinkRefused::class);
+
+        $this->dispatch(new ChooseTunnelCommand('tunler'));
+        $remembered = new TunnelReading(TunnelStatus::Open, new Some(self::TUNNEL), isRemembered: true);
+        $this->dispatch(new RecordTunnelStateCommand($tunnel->id, $remembered));
+
+        $this->assertThrows($this->made(...), JournalLinkRefused::class);
     }
 
     public function test_a_link_through_an_address_that_changes_says_so(): void

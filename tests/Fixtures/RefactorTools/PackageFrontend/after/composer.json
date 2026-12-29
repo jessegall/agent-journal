@@ -1,0 +1,8 @@
+{
+    "name": "acme/shelves",
+    "autoload": {
+        "psr-4": {
+            "Domain\\Shelves\\": "src/"
+        }
+    }
+}

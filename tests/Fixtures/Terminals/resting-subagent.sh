@@ -1,7 +1,8 @@
 #!/bin/sh
-# Lets a subagent rest in run_headless: resting-subagent.sh <folder> <root of the repository> <counts|lives>
+# Lets a subagent rest in run_headless: resting-subagent.sh <folder> <root of the repository> <counts|works|lives>
 # "counts" writes how many programs it started while at rest, for REST_SECONDS seconds, beside a waiter that says
-# nothing. "lives" runs it beside the waiter of the bundle: the journal gets a message, and then the parent ends.
+# nothing, and "works" how many during a turn, which it then stops. "lives" runs it beside the waiter of the bundle: the
+# journal gets a message, and then the parent ends.
 set -u
 
 folder=$1
@@ -21,13 +22,19 @@ print_text() { printf '%s' "$1"; }
 . "$root/domain/Terminals/resources/terminal/lib/headless.sh"
 is_journal_reachable() { return 0; }
 pull_context_window() { :; }
-run_headless_turn() { cat "$1/prompt" >> "$1/turns"; }
+if [ "$3" = works ]; then
+    STARTS_AT_ONCE=yes
+    run_turn() { run_in_new_group tail -f /dev/null; }
+else
+    run_headless_turn() { cat "$1/prompt" >> "$1/turns"; }
+fi
 
 # Waits in the script of the test itself, past the programs it counts.
 await() {
     until "$@"; do command -p sleep 0.1; done
 }
 
+# Counts while so many programs run beside it, the waiter and the turn: count_programs <how many>
 count_programs() {
     printf 'exec tail -f /dev/null\n' > "$JOURNAL_BUNDLE/wait-for-work.sh"
     STARTED="$folder/started"
@@ -39,17 +46,36 @@ count_programs() {
     PATH="$folder/shims:$PATH"
     run_headless codex "$config" model low &
     agent=$!
-    # The waiter beside it is a program too, started once: it is counted from when that one runs.
-    await grep -qs tail "$STARTED"
-    command -p sleep 1
+    # The waiter beside it is a program too, started once, and so is a turn: it is counted from when those run.
+    await has_started "$1"
+    command -p sleep 0.5
     : > "$STARTED"
-    command -p sleep "${REST_SECONDS:-3}"
+    command -p sleep "${REST_SECONDS:-1.5}"
     # Their names, so a program that was started is told apart.
     printf 'started:%s\n' "$(command -p paste -sd ' ' - < "$STARTED")"
+    [ "$1" -eq 1 ] || stop_turn
     : > "$config/disconnected"
     printf '\n' 1<> "$config/display/wake"
     wait "$agent"
     echo ended
+}
+
+# Whether so many programs of the test run: has_started <how many>
+has_started() {
+    [ -f "$STARTED" ] && [ "$(command -p grep -c tail "$STARTED")" -ge "$1" ]
+}
+
+stop_turn() {
+    : > "$config/display/interrupt"
+    printf '\n' 1<> "$config/display/wake"
+    await test -e "$config/session"
+    [ ! -e "$config/turn-stopped" ] || echo stopped
+}
+
+start_with_a_turn() {
+    mkdir -p "$config/display"
+    : > "$JOURNAL_ORIGIN_FILE"
+    printf 'A long turn.' > "$config/display/wake-line"
 }
 
 live_beside_the_waiter() {
@@ -72,6 +98,7 @@ live_beside_the_waiter() {
 }
 
 case "$3" in
-    counts) count_programs ;;
+    counts) count_programs 1 ;;
+    works) start_with_a_turn && count_programs 2 ;;
     lives) live_beside_the_waiter ;;
 esac

@@ -106,6 +106,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> replyingTo(\Illuminate\Database\Eloquent\Collection<int, self> $comments)
  * @method static \App\Engine\Domains\ModelQuery<static> startingThreads()
  * @method static \App\Engine\Domains\ModelQuery<static> visibleTo(\App\Engine\Actors\Contracts\Actor $actor)
+ * @method static \App\Engine\Domains\ModelQuery<static> withFurthestReceipt()
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
  *
  * @mixin \Eloquent
@@ -685,5 +686,16 @@ final class Comment extends RootModel implements
     protected function lastNumbers(Builder $query, int $count): void
     {
         $query->orderByDesc('number')->limit($count);
+    }
+
+    /**
+     * Loads of each comment the one receipt that says how far it has come.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withFurthestReceipt(Builder $query): void
+    {
+        $query->with(['receipts' => static fn (HasMany $receipts): HasMany => $receipts->furthestOfEachComment()]);
     }
 }

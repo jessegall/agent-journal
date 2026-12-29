@@ -200,6 +200,6 @@ abstract class ShippedInstructionPageLayout extends EditorPageLayout
      */
     private function record(): Option
     {
-        return ShippedInstruction::query()->shippedAs($this->request->piece()->key)->option();
+        return $this->request->record();
     }
 }

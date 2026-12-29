@@ -14,6 +14,7 @@ use PhpParser\Node\Stmt\ClassLike;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
+use Tests\Architecture\Support\DomainClass;
 use Tests\Architecture\Support\DomainDependencyReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
@@ -27,12 +28,6 @@ use Throwable;
  */
 final readonly class ForeignMessageValidator extends CodeValidator
 {
-    /**
-     * The domain a class belongs to, as its first group: Domain\<Name> or Domain\Core\<Name>, also inside a fixture's
-     * namespace.
-     */
-    private const string DOMAIN_NAMESPACE = '/(?:^|\\\\)Domain\\\\(?:Core\\\\)?([A-Z][A-Za-z]*)(?:\\\\|$)/';
-
     /**
      * The class every state extends.
      */
@@ -143,11 +138,7 @@ final readonly class ForeignMessageValidator extends CodeValidator
      */
     private static function domainOf(string $className): string
     {
-        if (self::regexMatch(self::DOMAIN_NAMESPACE, $className, $matches) === 1) {
-            return $matches[1];
-        }
-
-        return '';
+        return DomainClass::nameIn($className);
     }
 
     // ----------[ Tests ]----------

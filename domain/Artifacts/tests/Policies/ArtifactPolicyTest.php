@@ -131,4 +131,25 @@ final class ArtifactPolicyTest extends EngineTestCase
             $this->assertFalse($authorizer->allows($other, $policy, $artifact->id));
         }
     }
+
+    public function test_every_signed_in_person_shares_any_artifact_by_link_and_nobody_else_does(): void
+    {
+        $this->actor();
+
+        $agent = $this->agentActor();
+        $artifact = $this->artifactOf($agent);
+        $model = Artifact::query()->findOrFail($artifact->id);
+        $policy = $this->app->make(ArtifactPolicy::class);
+        $second = $this->newActor();
+
+        $this->assertFalse($policy->use($agent, $model));
+
+        $this->actingAs($second);
+        $this->current()->actAs($second);
+
+        $this->assertTrue($policy->use($second, $model));
+
+        $this->asActor($agent, fn () => $this->assertFalse($policy->use($agent, $model)));
+        $this->asActor($agent, fn () => $this->assertFalse($policy->use($second, $model)));
+    }
 }

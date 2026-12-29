@@ -9,6 +9,7 @@ use Domain\Artifacts\Commands\ChooseJournalDesignSystem\ChooseJournalDesignSyste
 use Domain\Artifacts\Commands\UseDesignSystemVersion\UseDesignSystemVersionCommand;
 use Domain\Artifacts\Data\ApproveRulesData;
 use Domain\Artifacts\Data\ChooseSystemData;
+use Domain\Artifacts\Data\UseSystemVersionData;
 use Domain\Artifacts\Http\Resolvers\SystemReader;
 use Domain\Artifacts\Tests\Support\SeedsDesignSystems;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
@@ -61,7 +62,7 @@ final class DesignSystemPageTest extends EngineTestCase
                 ->where('system.rules.0.change', 'removed'),
         );
 
-        $this->dispatch(new UseDesignSystemVersionCommand($id));
+        $this->dispatch(new UseDesignSystemVersionCommand($id, UseSystemVersionData::new(2)));
 
         $this->get(route('artifacts.show', $id))->assertInertia(
             fn (AssertableInertia $page) => $page->where('system.newer', null)->where('system.approve.version', 2),

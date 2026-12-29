@@ -19,6 +19,8 @@ enum ExtensionRefusalType: string
     case OtherAddress = 'other_address';
     case NoDomain = 'no_domain';
     case DomainNameTaken = 'domain_name_taken';
+    case UnlistedDomain = 'unlisted_domain';
+    case CircularDomains = 'circular_domains';
     case PrefixTaken = 'prefix_taken';
     case MigrationTaken = 'migration_taken';
     case RequirementRefused = 'requirement_refused';

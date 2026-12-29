@@ -147,7 +147,7 @@ final class FileMenuTest extends EngineTestCase
 
         $this->assertFalse($this->open($upload->id, $this->newActor())->isEmpty());
 
-        $this->dispatch(new HideInboxCommand($chat->id));
+        $this->dispatch(new HideInboxCommand([$chat->id]));
 
         $this->assertTrue($this->open($upload->id, $member)->isDefined());
     }

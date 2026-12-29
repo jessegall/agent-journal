@@ -51,8 +51,8 @@ final class ArtifactCommentsTest extends EngineTestCase
     {
         $first = $this->actor();
         $agent = $this->agentActor();
-        $second = $this->newActor();
-        $owner = $this->makeOwner($this->newActor());
+        $second = $this->agentActor();
+        $outsider = $this->agentActor();
         $record = 'artifact:'.$this->artifactOf($agent)->id;
         $comment = $this->commentOf($first, $record);
 
@@ -61,10 +61,10 @@ final class ArtifactCommentsTest extends EngineTestCase
         $document = $this->dispatch(new CreateDocumentCommand(CreateDocumentData::new(title: 'Stock', body: 'Counted.')));
         $onDocument = $this->commentOf($first, "document:{$document->id}");
 
-        $this->assertSame([$onDocument->id], Comment::query()->visibleTo($owner)->textsOf('id'));
-        $this->assertFalse(Comment::query()->findOrFail($comment->id)->isVisibleTo($owner));
+        $this->assertSame([$onDocument->id], Comment::query()->visibleTo($outsider)->textsOf('id'));
+        $this->assertFalse(Comment::query()->findOrFail($comment->id)->isVisibleTo($outsider));
         $this->assertSame([], $this->asActor(
-            $owner,
+            $outsider,
             fn (): array => $this->app->make(CommentMoments::class)->momentsOf([$comment->id]),
         ));
         $this->assertNotSame([], $this->app->make(CommentMoments::class)->momentsOf([$comment->id]));

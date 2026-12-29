@@ -31,7 +31,7 @@ const { default: ChatRepositoryPicker } = await import("./ChatRepositoryPicker.v
 beforeEach(() => vi.clearAllMocks());
 
 /** What GitHub gives for an address; all repositories without one. */
-function pickerOf(repository: string, address = ""): ChatRepositoryPickerData {
+function pickerOf(repository: string, address: string | null = null): ChatRepositoryPickerData {
     const option = {
         repository,
         label: repository,

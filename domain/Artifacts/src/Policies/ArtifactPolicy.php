@@ -8,13 +8,18 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\StartedAgentReader;
 use App\Engine\Actors\UserActorType;
 use Domain\Artifacts\Models\Artifact;
+use Domain\Artifacts\Support\LinkSharer;
 
 /**
  * Who reads an artifact, who changes and shares it, and who deletes it. It builds on no other policy.
  */
 final readonly class ArtifactPolicy
 {
-    public function __construct(private StartedAgentReader $startedAgents, private UserActorType $users) {}
+    public function __construct(
+        private StartedAgentReader $startedAgents,
+        private UserActorType $users,
+        private LinkSharer $sharer,
+    ) {}
 
     /**
      * Whether the actor may read the artifact.
@@ -35,6 +40,14 @@ final readonly class ArtifactPolicy
         return $actorId === $artifact->actor_id
             || $actorId === $artifact->user_id
             || in_array($artifact->actor_id, $this->startedAgents->idsBelow($actorId), true);
+    }
+
+    /**
+     * Whether the actor may share the artifact with anyone who has a link: any person signed in, of any artifact.
+     */
+    public function use(Actor $actor, Artifact $artifact): bool
+    {
+        return $this->sharer->isPerson($actor) && $this->users->includes($actor);
     }
 
     /**

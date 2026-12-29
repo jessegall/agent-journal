@@ -148,7 +148,7 @@ final readonly class SetupGithubAccountResolver
         $import = $this->import();
 
         foreach ($import->refusal as $reason) {
-            return $reason->words($import->repository, $import->branch->getOrElse(''));
+            return $reason->words($import->repository, $import->branch);
         }
 
         return __('integrations.pages.setups.github_connecting.failed_text');

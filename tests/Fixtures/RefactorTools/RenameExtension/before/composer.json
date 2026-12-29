@@ -1,0 +1,9 @@
+{
+    "name": "acme/box-org",
+    "description": "Box Org: boxes of an organization.",
+    "autoload": {
+        "psr-4": {
+            "Domain\\BoxOrg\\": "src/"
+        }
+    }
+}

@@ -91,7 +91,7 @@ final class ChatSwitcherResolverTest extends EngineTestCase
         $this->domain(InboxesApi::class)->send($older->id, 'One more thing.');
 
         foreach ([$older, $newer] as $closed) {
-            $this->dispatch(new HideInboxCommand($closed->id));
+            $this->dispatch(new HideInboxCommand([$closed->id]));
         }
 
         $this->get("/chats/{$open->id}")->assertInertia(fn (AssertableInertia $page) => $page

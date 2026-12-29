@@ -21,8 +21,8 @@ final class RepositoryOptionData extends JournalData
      * @param  string  $repository  what is sent: owner/name, or the owner alone
      * @param  string  $label
      * @param  bool  $isWholeOwner
-     * @param  string  $line  since when, or what it covers
-     * @param  string  $note
+     * @param  Option<string>  $line  since when, or what it covers
+     * @param  Option<string>  $note
      * @param  Option<string>  $removeHref  takes it off the list; none for who may not, or when it is not on it
      * @param  bool  $isListed
      */
@@ -30,8 +30,8 @@ final class RepositoryOptionData extends JournalData
         public readonly string $repository,
         public readonly string $label,
         public readonly bool $isWholeOwner,
-        public readonly string $line,
-        public readonly string $note,
+        public readonly Option $line,
+        public readonly Option $note,
         public readonly Option $removeHref,
         public readonly bool $isListed,
     ) {}

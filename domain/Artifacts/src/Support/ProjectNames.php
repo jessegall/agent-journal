@@ -6,6 +6,7 @@ namespace Domain\Artifacts\Support;
 
 use App\Engine\Actors\ActorUserReader;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\UserPermissions;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use Domain\Artifacts\Contracts\ArtifactProjectSource;
 use Domain\Projects\Contracts\ProjectContract;
@@ -24,6 +25,7 @@ final readonly class ProjectNames implements ArtifactProjectSource
         private ProjectFinder $projects,
         private ProjectsApi $api,
         private ActorUserReader $users,
+        private UserPermissions $permissions,
     ) {}
 
     #[Override]
@@ -36,7 +38,8 @@ final readonly class ProjectNames implements ArtifactProjectSource
     public function isManagedBy(Actor $actor, string $key): bool
     {
         return $this->api->findById($key)
-            ->filter(fn (ProjectContract $project): bool => $this->users->manages($actor, $project->actorId))
+            ->filter(fn (ProjectContract $project): bool => $this->permissions->coversAll($actor)
+                || $this->users->manages($actor, $project->actorId))
             ->isDefined();
     }
 }

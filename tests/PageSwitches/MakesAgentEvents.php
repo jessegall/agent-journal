@@ -243,7 +243,7 @@ trait MakesAgentEvents
 
         yield 'a user stops a run';
 
-        $this->dispatch(new EndDriverRunCommand($runId, new Some(40)));
+        $this->dispatch(new EndDriverRunCommand($runId, contextPercent: new Some(40)));
 
         yield 'a run ends';
     }

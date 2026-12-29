@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Listeners;
 
+use App\Engine\Domains\QueryLimit;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Enums\StartStep;
 use App\Engine\Sessions\Events\DriverImageBuildFailed;
@@ -29,28 +30,32 @@ final readonly class FailStartsOfUnbuiltImage
      */
     public function handle(DriverImageBuildFailed $failed): void
     {
-        foreach (AgentStart::query()->withStatus(AgentStartStatus::Running)->inPartsById() as $start) {
-            if (! $this->waitsFor($failed->providerKey, $start)) {
-                continue;
+        $running = AgentStart::query()->withStatus(AgentStartStatus::Running)->inPartsById();
+        $building = $running->filter(self::isBuildingImage(...));
+
+        foreach ($building->chunk(QueryLimit::MOST_RECORDS) as $starts) {
+            $agents = Agent::query()->forActorIds($starts->pluck('actor_id')->values()->all())->get();
+            $actorIds = $agents->filter($this->isOfProvider(?, $failed->providerKey))->pluck('actor_id')->all();
+
+            foreach ($starts->whereIn('actor_id', $actorIds) as $start) {
+                $this->failer->fail($start, StartFailureData::ofBuild($failed->output));
             }
-
-            $failure = StartFailureData::ofBuild($failed->output);
-
-            $this->failer->fail($start, $failure);
         }
     }
 
     /**
-     * Whether the start waits for the image of the provider; not that of an agent deleted meanwhile.
+     * Whether the start waits for an image.
      */
-    private function waitsFor(string $providerKey, AgentStart $start): bool
+    private static function isBuildingImage(AgentStart $start): bool
     {
-        $isOfProvider = Agent::query()
-            ->forActorId($start->actor_id)
-            ->option()
-            ->filter(fn (Agent $agent): bool => $this->providers->ofDriver($agent->driver)->key() === $providerKey)
-            ->isDefined();
+        return in_array(StartStep::BuildImage, $start->stepsThatAre(StartStepStatus::Running), true);
+    }
 
-        return $isOfProvider && in_array(StartStep::BuildImage, $start->stepsThatAre(StartStepStatus::Running), true);
+    /**
+     * Whether the agent runs on a driver of the provider.
+     */
+    private function isOfProvider(Agent $agent, string $providerKey): bool
+    {
+        return $this->providers->ofDriver($agent->driver)->key() === $providerKey;
     }
 }

@@ -1084,7 +1084,7 @@ readonly hideLabel: string,
 readonly switch: DomainSwitchData | null,
 readonly actions: ExtensionActionsData,
 readonly notice: string | null,
-readonly switchWord: string,
+readonly switchWord: string | null,
 readonly dataTitle: string,
 readonly dataLine: string,
 readonly sizeLine: string | null,
@@ -1125,12 +1125,13 @@ readonly agentTexts: string[],
 readonly everyPage: string[],
 readonly unread: string[],
 readonly pageTitles: Record<string, string>,
+readonly domains: string[],
 };
 export type ExtensionFailure = 'refused' | 'files' | 'build' | 'check' | 'try' | 'backup' | 'copy' | 'tables' | 'page' | 'load' | 'start' | 'stopped' | 'interrupted' | 'space' | 'unsupported' | 'delete';
 export type ExtensionFetchData = {
 readonly state: ExtensionFetchState,
 readonly title: string,
-readonly text: string,
+readonly text: string | null,
 readonly accounts: ExtensionAccountData[],
 readonly connectHref: string | null,
 readonly connectLabel: string,
@@ -1212,13 +1213,13 @@ export type ExtensionReading = {
 readonly facts: ExtensionFacts,
 readonly usedClasses: string[],
 readonly requirements: string[],
-readonly declaresDomain: boolean,
+readonly refusals: ExtensionRefusal[],
 };
 export type ExtensionRefusal = {
 readonly type: ExtensionRefusalType,
 readonly about: string | null,
 };
-export type ExtensionRefusalType = 'bad_path' | 'same_name_but_capitals' | 'bad_package_name' | 'package_taken' | 'other_address' | 'no_domain' | 'domain_name_taken' | 'prefix_taken' | 'migration_taken' | 'requirement_refused' | 'php_extension_missing' | 'domain_missing' | 'classes_missing' | 'replaces_screens' | 'changes_colors' | 'foreign_file' | 'older_than_data';
+export type ExtensionRefusalType = 'bad_path' | 'same_name_but_capitals' | 'bad_package_name' | 'package_taken' | 'other_address' | 'no_domain' | 'domain_name_taken' | 'unlisted_domain' | 'circular_domains' | 'prefix_taken' | 'migration_taken' | 'requirement_refused' | 'php_extension_missing' | 'domain_missing' | 'classes_missing' | 'replaces_screens' | 'changes_colors' | 'foreign_file' | 'older_than_data';
 export type ExtensionRemovalData = {
 readonly deletesData: boolean,
 readonly backsUp: boolean,
@@ -1270,7 +1271,7 @@ readonly line: string,
 readonly isFailed: boolean,
 readonly progress: number,
 readonly steps: ExtensionStepData[],
-readonly footText: string,
+readonly footText: string | null,
 readonly stop: PageActionData | null,
 readonly retry: PageActionData | null,
 readonly report: string | null,
@@ -1498,7 +1499,7 @@ type: string,
 export type HandedOverExtension = {
 readonly package: string,
 readonly key: string,
-readonly domain: string,
+readonly domains: string[],
 readonly commit: string,
 readonly digest: string,
 readonly files: Record<string, string>,
@@ -1954,7 +1955,7 @@ readonly isDevelopment: boolean,
 };
 export type InstalledExtension = {
 readonly package: string,
-readonly domain: string,
+readonly domains: string[],
 readonly version: string,
 readonly commit: string,
 readonly leftOut: string | null,
@@ -2229,6 +2230,7 @@ readonly isBlank: boolean,
 readonly sections: ListSectionData[],
 readonly groups: ListGroupData[],
 readonly found: string | null,
+readonly hiddenGroupCount: number,
 };
 export type ListSearchData = {
 readonly label: string,
@@ -2253,6 +2255,7 @@ readonly name: string,
 readonly line: string,
 readonly icon: Icon,
 readonly needsUser: boolean,
+readonly action: PageActionData | null,
 };
 export type LockedFile = {
 readonly url: string,
@@ -2597,6 +2600,11 @@ readonly count: number | null,
 readonly rows: NavigationRow[],
 readonly mark: NavigationMark | null,
 readonly hint: string | null,
+};
+export type NavigationRowAdditions = {
+readonly above: NavigationRow[],
+readonly under: NavigationRow[][],
+readonly counts: number[],
 };
 export type NavigationRowData = {
 readonly label: string,
@@ -3166,6 +3174,7 @@ readonly href: string | null,
 readonly count: number | null,
 readonly isOpen: boolean,
 readonly mark: ReadingMark | null,
+readonly heading?: string,
 };
 export type ReadingCodeData = {
 readonly label: string,
@@ -3330,6 +3339,7 @@ readonly keepLabel: string | null,
 readonly field: string,
 readonly searchesServer: boolean,
 readonly note: string | null,
+readonly section: ShareSectionData | null,
 };
 export type RecordServedRequestData = {
 readonly method: string,
@@ -3874,7 +3884,7 @@ export type SettingGroup = 'system' | 'resources' | 'health' | 'system-log' | 'r
 export type SettingGroupData = {
 readonly key: string,
 readonly title: string,
-readonly line: string,
+readonly line: string | null,
 readonly settings: SettingData[],
 readonly settingsLabel: string | null,
 readonly groups: SettingGroupData[],
@@ -4016,6 +4026,10 @@ readonly type: string,
 readonly name: string,
 readonly table: string,
 readonly definition: string,
+};
+export type ShareSectionData = {
+readonly component: PageComponentData,
+readonly content: JournalData,
 };
 export type SharedFiles = {
 readonly key: string,

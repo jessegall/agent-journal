@@ -5,7 +5,11 @@ declare(strict_types=1);
 namespace Domain\Plans\Tests\States;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Drivers\Enums\HookDecision;
+use App\Engine\Drivers\HookCall;
 use App\Engine\States\Commands\ListenEvent\ListenEventCommand;
+use App\Engine\States\Commands\ListenHook\ListenHookCommand;
+use App\Engine\States\Enums\HookType;
 use Domain\Core\Agents\Jobs\StartWithNotice;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Domain\Plans\Commands\AddPhaseTask\AddPhaseTaskCommand;
@@ -84,13 +88,38 @@ final class PlansRootStateTest extends EngineTestCase
         $owner = $this->agentActor();
         $command = new CreatePlanCommand(CreatePlanData::new(title: 'Release train', brief: 'Prepare the release.'));
         $plan = $this->asActor($owner, fn () => $this->dispatch($command));
-        $event = new PlanStatusReported($plan->id, $owner->actorId(), PlanStatus::Approved);
+        $event = new PlanStatusReported($plan->id, $owner->actorId(), $owner->actorId(), PlanStatus::Approved);
 
         $this->dispatch(new ListenEventCommand($owner->actorId(), $event));
 
         Queue::assertNotPushed(StartWithNotice::class);
 
         $this->assertTrue($this->toolRequestOf($owner)->context->isEmpty());
+    }
+
+    public function test_the_worker_finishes_a_task_in_testing_and_the_plan_completes(): void
+    {
+        $this->actor();
+        $worker = $this->agentActor();
+        $task = $this->planWithTaskFor($this->agentActor(), $worker, 'Paint the house');
+        $this->startTask($task);
+        $testing = new UpdateTaskCommand($task->id, UpdateTaskData::fromTaskStatus(TaskStatus::Testing));
+        $this->asActor($worker, fn (): TaskResource => $this->dispatch($testing));
+
+        $stop = HookCall::ofHookType(HookType::StopRequested);
+        $reminder = $this->dispatch(new ListenHookCommand($worker->actorId(), $stop));
+
+        $this->assertSame(HookDecision::Deny, $reminder->decision);
+        $this->assertStringContainsString('task:'.$task->id, $reminder->reason->getOrElse(''));
+        $this->assertSame(PlanStatus::Started, Plan::query()->holdingTask($task->id)->sole()->status);
+
+        $data = UpdateTaskData::new(status: TaskStatus::Completed, outcome: 'The paint dried evenly.');
+        $finish = new UpdateTaskCommand($task->id, $data);
+        $done = $this->asActor($worker, fn (): TaskResource => $this->dispatch($finish));
+
+        $this->assertSame(TaskStatus::Completed, $done->status);
+        $this->assertSame('The paint dried evenly.', $done->outcome->get());
+        $this->assertSame(PlanStatus::Completed, Plan::query()->holdingTask($task->id)->sole()->status);
     }
 
     public function test_an_edit_changes_nothing_and_the_plan_before_comes_back_when_the_one_in_focus_ends(): void

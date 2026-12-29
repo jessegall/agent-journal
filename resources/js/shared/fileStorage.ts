@@ -1,3 +1,5 @@
+import { toRaw } from "vue";
+
 /**
  * The files this browser keeps for what a user wrote and did not send, each list under a key, in its IndexedDB: they are
  * too big for the storage of texts. A browser may refuse it, as in some private windows. This is the one place that
@@ -18,7 +20,8 @@ export async function keepFiles(key: string, files: File[]): Promise<boolean> {
         return true;
     }
 
-    const kept: KeptFiles = { files, keptAt: Date.now() };
+    // A list a page watches is a stand-in of Vue, which a browser cannot store.
+    const kept: KeptFiles = { files: files.map((file) => toRaw(file)), keptAt: Date.now() };
 
     return (await run("readwrite", (store) => store.put(kept, key))) !== null;
 }

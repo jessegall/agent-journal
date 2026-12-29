@@ -16,6 +16,12 @@ final readonly class Route
      * @param  string  $path
      * @param  string  $name
      * @param  list<string>  $middleware
+     * @param  bool  $isSensitive  whether nothing may keep, log or refer to the page
      */
-    public function __construct(public string $path, public string $name, public array $middleware = []) {}
+    public function __construct(
+        public string $path,
+        public string $name,
+        public array $middleware = [],
+        public bool $isSensitive = false,
+    ) {}
 }

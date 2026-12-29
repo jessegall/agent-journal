@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Http\Requests;
 
-use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Http\Requests\Concerns\ParsesOptionalInput;
 use Domain\Plugins\Data\StagePluginReleaseData;
@@ -71,7 +70,7 @@ final class StagePluginReleaseRequest extends PluginRequest
      */
     private function isGitWithoutCommit(): bool
     {
-        return Option::fromValue($this->enum('source', PluginSourceType::class))->isSameAs(new Some(PluginSourceType::Git))
+        return $this->optionalString('source')->isSameAs(new Some(PluginSourceType::Git->value))
             && $this->optionalString('commit')->isEmpty();
     }
 }

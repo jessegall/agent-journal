@@ -40,4 +40,30 @@ final class ClassMoveRefused extends RuntimeException
     {
         return new self("No PSR-4 prefix of the project holds {$class}, so it has no file to move to.");
     }
+
+    /**
+     * A new name outside every namespace of the extension, with the option that declares one.
+     */
+    public static function noPackageLocation(string $class): self
+    {
+        $prefix = implode('\\', array_slice(explode('\\', $class), 0, 2)).'\\';
+
+        return new self("No PSR-4 prefix of the extension holds {$class}. Say its folder with --folder='{$prefix}=src/'.");
+    }
+
+    /**
+     * A folder given for a run on the project, whose composer.json a move never changes.
+     */
+    public static function folderOutsideExtension(): self
+    {
+        return new self('--folder declares a namespace of an extension: name it with --package or --package-folder.');
+    }
+
+    /**
+     * A --folder option that is not a namespace and its folder.
+     */
+    public static function folderUnreadable(string $option): self
+    {
+        return new self("Write {$option} as --folder='Domain\\New\\=src/'.");
+    }
 }

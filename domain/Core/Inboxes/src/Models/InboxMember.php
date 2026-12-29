@@ -37,10 +37,12 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorIds(list<string> $actorIds)
+ * @method static \App\Engine\Domains\ModelQuery<static> forMembersOf(string $inboxId, list<string> $exceptActorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> inInbox(string|list<string> $inboxId)
  * @method static \App\Engine\Domains\ModelQuery<static> joinedFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> oldestWithUsers()
  * @method static \App\Engine\Domains\ModelQuery<static> onlyJoinedSecond()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> withFullAccess()
@@ -141,19 +143,28 @@ final class InboxMember extends ChildModel
     }
 
     /**
-     * Hides the inbox from the member's open inboxes; nothing for one that is hidden already.
+     * Hides the inbox of each membership from the member's open inboxes, written together; one that is hidden already is
+     * left as it is.
+     *
+     * @param  list<self>  $members
      */
-    public function hide(): void
+    public static function hideAll(array $members): void
     {
-        if ($this->is_hidden) {
+        $shown = array_values(array_filter($members, static fn (self $member): bool => ! $member->is_hidden));
+
+        if ($shown === []) {
             return;
         }
 
-        $this->is_hidden = true;
+        new self()->newQuery()->whereKey(array_column($shown, 'id'))->update(['is_hidden' => true]);
 
-        $this->save();
+        foreach ($shown as $member) {
+            $member->is_hidden = true;
 
-        $this->raise(new InboxMemberHidden($this->inbox_id, $this->actor_id));
+            $member->syncOriginal();
+
+            $member->raise(new InboxMemberHidden($member->inbox_id, $member->actor_id));
+        }
     }
 
     /**
@@ -213,6 +224,41 @@ final class InboxMember extends ChildModel
     protected function inInbox(Builder $query, string|array $inboxId): void
     {
         $query->whereIn('inbox_id', (array) $inboxId);
+    }
+
+    /**
+     * Keeps one membership per actor, in the oldest inbox that has a user.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function oldestWithUsers(Builder $query): void
+    {
+        $inboxes = Inbox::query()->withUsers()->select(['id', 'created_at']);
+
+        $query->select('inbox_members.*')
+            ->joinSub($inboxes, 'user_inboxes', 'inbox_members.inbox_id', '=', 'user_inboxes.id')
+            ->distinct('inbox_members.actor_id')
+            ->orderBy('inbox_members.actor_id')
+            ->oldest('user_inboxes.created_at')
+            ->orderBy('user_inboxes.id');
+    }
+
+    /**
+     * Keeps the memberships of actors in the given inbox, excluding the named actors.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $inboxId
+     * @param  list<string>  $exceptActorIds
+     */
+    #[Scope]
+    protected function forMembersOf(Builder $query, string $inboxId, array $exceptActorIds): void
+    {
+        $members = self::queryUnder(Inbox::query())->inInbox($inboxId)
+            ->whereNotIn('actor_id', $exceptActorIds)
+            ->select('actor_id');
+
+        $query->whereIn('inbox_members.actor_id', $members);
     }
 
     /**

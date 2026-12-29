@@ -4,8 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Artifacts\Http\Requests;
 
+use App\Engine\Options\Option;
 use App\Http\Requests\RecordRequest;
 use Domain\Artifacts\Models\Artifact;
+use Domain\Artifacts\Models\ArtifactScreen;
+use Domain\Artifacts\Models\ArtifactVersion;
+use Domain\Artifacts\Support\ArtifactLimits;
 use Illuminate\Container\Attributes\Scoped;
 use Override;
 
@@ -21,7 +25,25 @@ class ArtifactRequest extends RecordRequest
     #[Override]
     public function record(): Artifact
     {
+        return $this->artifact();
+    }
+
+    /**
+     * The artifact of the address, whichever version is asked for.
+     */
+    private function artifact(): Artifact
+    {
         return once(fn (): Artifact => Artifact::query()->findOrFail($this->recordId()));
+    }
+
+    /**
+     * @param  ArtifactVersion  $version
+     * @return list<ArtifactScreen>
+     */
+    private function screensOf(ArtifactVersion $version): array
+    {
+        return ArtifactScreen::query()->forVersion($version->id)->limit(ArtifactLimits::SYSTEM_SCREEN_LIMIT)->get()
+            ->values()->all();
     }
 
     /**
@@ -29,7 +51,27 @@ class ArtifactRequest extends RecordRequest
      */
     public function versionNumber(): int
     {
-        return $this->record()->version;
+        return $this->artifact()->version;
+    }
+
+    /**
+     * The version the page shows; none when nothing was published, or it is no longer kept.
+     *
+     * @return Option<ArtifactVersion>
+     */
+    public function version(): Option
+    {
+        return once(fn (): Option => $this->artifact()->versionNumbered($this->versionNumber()));
+    }
+
+    /**
+     * The screens of that version, in their order.
+     *
+     * @return list<ArtifactScreen>
+     */
+    public function screens(): array
+    {
+        return once(fn (): array => $this->version()->map($this->screensOf(...))->getOrElse([]));
     }
 
     /**

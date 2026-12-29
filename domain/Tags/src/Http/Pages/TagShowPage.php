@@ -39,9 +39,6 @@ final class TagShowPage extends TagsPageLayout
     #[Hidden, FromContainer(TagRequest::class)]
     public TagRequest $request;
 
-    #[Hidden, FromContainer(TagGroupReader::class)]
-    public TagGroupReader $groupReader;
-
     #[RecordReader(TagRequest::class)]
     public LiveProp|RecordReaderData $reader;
 
@@ -58,14 +55,9 @@ final class TagShowPage extends TagsPageLayout
      *
      * @var LiveProp|list<TagGroupData>
      */
-    #[Computed]
+    #[DataResolver(TagGroupReader::class)]
     #[DataCollectionOf(TagGroupData::class)]
-    public LiveProp|array $groups {
-        get => DataResolver::liveReadWithLateEvents(
-            fn (): array => $this->groupReader->groupsOf($this->request->record(), $this->viewer->actor()),
-            fn (): array => $this->groupReader->reloadEvents($this->request->record(), $this->viewer->actor()),
-        );
-    }
+    public LiveProp|array $groups;
 
     /**
      * {@inheritDoc}

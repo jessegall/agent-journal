@@ -25,6 +25,7 @@ final class ListResultsData extends JournalData
      * @param  list<ListSectionData>  $sections
      * @param  list<ListGroupData>  $groups
      * @param  Option<string>  $found  how many records a search left in how many groups, in words
+     * @param  int  $hiddenGroupCount  how many groups of a list without sections it leaves out until a user opens them
      */
     public function __construct(
         #[DataCollectionOf(ListPageItemData::class)]
@@ -37,5 +38,6 @@ final class ListResultsData extends JournalData
         #[DataCollectionOf(ListGroupData::class)]
         public readonly array $groups,
         public readonly Option $found,
+        public readonly int $hiddenGroupCount = 0,
     ) {}
 }

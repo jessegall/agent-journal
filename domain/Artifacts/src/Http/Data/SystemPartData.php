@@ -18,12 +18,12 @@ final class SystemPartData extends JournalData
      * @param  string  $name
      * @param  string  $href
      * @param  Option<ScreenFrameData>  $frame
-     * @param  string  $line  what stands in place of a screen that is not there
+     * @param  Option<string>  $line  what stands in place of a screen that is not there
      */
     public function __construct(
         public readonly string $name,
         public readonly string $href,
         public readonly Option $frame,
-        public readonly string $line,
+        public readonly Option $line,
     ) {}
 }

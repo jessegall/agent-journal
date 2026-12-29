@@ -14,9 +14,9 @@ use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Enums\ArchiveFilter;
 use Domain\Core\Inboxes\InboxFilters;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Contracts\Session\Session;
 use Illuminate\Support\Collection;
-use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The chats an actor has open in the browser of the request, which stay as they are while it opens and closes others in
@@ -25,6 +25,12 @@ use Illuminate\Container\Attributes\Scoped;
 #[Scoped]
 final readonly class BrowserChats
 {
+    /**
+     * The most chats a browser begins with or shows by itself: those never opened, then those opened last. One it keeps
+     * open stays beside them.
+     */
+    public const int MOST_SHOWN = 100;
+
     public function __construct(private Session $session, private InboxesApi $inboxes) {}
 
     /**
@@ -36,7 +42,7 @@ final readonly class BrowserChats
      */
     public function openOf(Actor $actor, Closure $withFacts): Collection
     {
-        $shown = $this->inboxes->findMany($withFacts(InboxFilters::shownTo($actor)));
+        $shown = $this->inboxes->findMany($withFacts(self::firstShownTo($actor)));
 
         return BrowserChatsData::fromSession($this->session, $actor->actorId())
             ->map($this->openAmong($shown, ?, $actor, $withFacts))
@@ -84,13 +90,22 @@ final readonly class BrowserChats
             fn (): BrowserChatsData => new BrowserChatsData(
                 $actor->actorId(),
                 CarbonImmutable::now(),
-                $this->inboxes->findMany(InboxFilters::shownTo($actor))->pluck('id')->values()->all(),
+                $this->inboxes->findMany(self::firstShownTo($actor))->pluck('id')->values()->all(),
             ),
         );
     }
 
     /**
-     * The chats the browser has open: of those open anywhere the ones it keeps, and the ones closed elsewhere.
+     * The first of the chats the actor has open anywhere: those never opened, then those opened last.
+     */
+    private static function firstShownTo(Actor $actor): InboxFilters
+    {
+        return InboxFilters::shownTo($actor)->limit(self::MOST_SHOWN);
+    }
+
+    /**
+     * The chats the browser has open: of those open anywhere the ones it keeps, and the others it keeps, such as one that
+     * was closed elsewhere.
      *
      * @param  Collection<string, covariant InboxContract>  $shown
      * @param  BrowserChatsData  $kept
@@ -104,10 +119,10 @@ final readonly class BrowserChats
             static fn (InboxContract $chat): bool => $kept->hasOpen($chat->id, $chat->joinedAtOf($actor->actorId())),
         );
 
-        $closedElsewhere = array_values(array_diff($kept->openIds, $shown->pluck('id')->all()));
+        $others = array_values(array_diff($kept->openIds, $shown->pluck('id')->all()));
 
-        if ($closedElsewhere !== []) {
-            $filters = InboxFilters::forActor($actor)->matching(ArchiveFilter::Active)->only($closedElsewhere);
+        if ($others !== []) {
+            $filters = InboxFilters::forActor($actor)->matching(ArchiveFilter::Active)->only($others);
 
             $open = $open->concat($this->inboxes->findMany($withFacts($filters)));
         }

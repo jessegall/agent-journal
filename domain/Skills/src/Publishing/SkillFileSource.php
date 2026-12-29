@@ -108,7 +108,7 @@ final readonly class SkillFileSource implements AgentFileSource
      */
     private function currentTextsOf(Actor $actor, array $projectSkills): array
     {
-        $skills = Skill::offeredQuery()->readable()->oldestNumberFirst()->get();
+        $skills = Skill::offeredQuery()->readable()->oldestNumberFirst()->inParts();
         $knownKeys = $this->journal->isRequiredOf($actor) ? [] : [JournalSkill::KEY];
         $leftOutKeys = [...$knownKeys, ...$this->refusedKeys->refusedKeysFor($actor)];
         $current = [];

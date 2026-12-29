@@ -1086,6 +1086,12 @@ There are more in `domain/Chat/src/Http/Menus`. The item in the menu at the left
 
 ## Pages that keep up
 
+For answer rows, import `QuestionChoices` from `@domain/questions/exports/QuestionChoices.vue`. Give it a label,
+choices, whether several answers may be chosen, and a `v-model` of chosen labels.
+
+A resolver implementing `SignalledResolver` supplies its own reload signals. The example extension's
+`WaitingCountResolver` and `NotesIndexPage` show the resolver and its live value.
+
 An open page follows what others change. Your events do that: `reloadSignals:` of a value, and `#[ReloadSignal]` above
 the model for a list and a page about one record. The page then reads only that value again. See
 [Commands and events](commands-and-events.md#an-event).

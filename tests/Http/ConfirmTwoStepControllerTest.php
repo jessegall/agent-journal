@@ -37,6 +37,17 @@ final class ConfirmTwoStepControllerTest extends EngineTestCase
         $this->assertNull($user->refresh()->two_factor_confirmed_at);
     }
 
+    public function test_a_user_who_linked_no_app_yet_is_refused_in_words(): void
+    {
+        $this->withExceptionHandling();
+
+        $user = $this->dispatch(new CreateFirstUserCommand('Ada', 'Lovelace', 'ada@example.com', 'secret-words'));
+
+        $this->actingAs($user)->post('/setup/scan', ['code' => '000000'])->assertSessionHasErrors('code');
+
+        $this->assertNull($user->refresh()->two_factor_confirmed_at);
+    }
+
     /**
      * A user who turned two-step on but has not confirmed it yet.
      */

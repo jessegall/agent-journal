@@ -23,6 +23,7 @@ use App\Engine\Git\RemoteSettingsReader;
 use App\Engine\Git\RepositoryAddress;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\ExtensionAccountData;
 use App\Http\Data\ExtensionActionsData;
@@ -115,19 +116,22 @@ final readonly class ExtensionListDataResolver implements PageResolver
     }
 
     /**
-     * The versions of the extensions by the id of each, the newest last, without their files.
+     * The version each extension runs and its newest one, by the id of the extension, the newest last, without their
+     * files.
      *
      * @param  Collection<int, Extension>  $extensions
      * @return array<string, list<ExtensionVersion>>
      */
     private function versionsOf(Collection $extensions): array
     {
+        $extensionIds = $extensions->pluck('id')->map(strval(...))->values()->all();
+        $runningIds = array_column($this->list->installed(), 'version');
+
         $versions = ExtensionVersion::query()
             ->select(['id', 'extension_id', 'version', 'facts', 'created_at'])
-            ->whereIn('extension_id', $extensions->modelKeys())
-            ->orderBy('created_at')
-            ->orderBy('id')
-            ->limit(self::ROWS_LIMIT * 4)
+            ->newestOrAmong($extensionIds, $runningIds)
+            ->oldest('created_at')
+            ->oldest('id')
             ->get();
 
         $byExtension = [];
@@ -234,7 +238,10 @@ final readonly class ExtensionListDataResolver implements PageResolver
      */
     private function copiedRows(): array
     {
-        $installed = array_map(static fn (InstalledExtension $entry): string => $entry->domain, $this->list->installed());
+        $installed = array_merge([], ...array_map(
+            static fn (InstalledExtension $entry): array => $entry->domains,
+            $this->list->installed(),
+        ));
 
         $copied = array_filter(
             $this->domains->switchableByTitle(),
@@ -276,12 +283,12 @@ final readonly class ExtensionListDataResolver implements PageResolver
         ];
 
         [$title, $text] = match ($note->state) {
-            ExtensionFetchState::Looking => [__('core.pages.settings.extensions.looking', $values), ''],
+            ExtensionFetchState::Looking => [__('core.pages.settings.extensions.looking', $values), new None()],
             ExtensionFetchState::Missing => [
                 __('core.pages.settings.extensions.missing', $values),
-                __('core.pages.settings.extensions.missing_text', $values),
+                new Some(__('core.pages.settings.extensions.missing_text', $values)),
             ],
-            ExtensionFetchState::Found => [$note->repository, ''],
+            ExtensionFetchState::Found => [$note->repository, new None()],
         };
 
         $accounts = array_map(

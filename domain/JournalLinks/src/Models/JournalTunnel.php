@@ -60,6 +60,8 @@ use Override;
  * @property Carbon $code_expires_at
  * @property ClearableOption<string> $code_actor_id
  * @property int $machine_number
+ * @property ClearableOption<string> $printed_address
+ * @property ClearableOption<string> $seen_at
  *
  * @method static \App\Engine\Domains\ModelQuery<static> chosen()
  * @method static \App\Engine\Domains\ModelQuery<static> forProvider(string $provider)
@@ -86,6 +88,16 @@ final class JournalTunnel extends RootModel
      * How many letters make the name of the tunnel one nobody else has.
      */
     private const int NAME_LETTERS = 12;
+
+    /**
+     * How long after its program was last seen a tunnel still counts as running.
+     */
+    private const int SEEN_SECONDS = 90;
+
+    /**
+     * How long a sighting stands before the next one is written.
+     */
+    private const int SIGHTING_SECONDS = 30;
 
     /**
      * The values a new row starts with.
@@ -134,6 +146,8 @@ final class JournalTunnel extends RootModel
             'code_expires_at' => 'datetime',
             'code_actor_id' => ClearableOption::class,
             'machine_number' => 'integer',
+            'printed_address' => ClearableOption::class,
+            'seen_at' => ClearableOption::class,
         ];
     }
 
@@ -309,6 +323,20 @@ final class JournalTunnel extends RootModel
 
         $this->fault = $reading->fault;
 
+        if ($reading->state->isNot(TunnelStatus::Open)) {
+            $this->clearAll($this->printed_address, $this->seen_at);
+        } else {
+            foreach ($reading->address as $address) {
+                if (! $reading->isRemembered) {
+                    $this->printed_address = $address;
+                }
+            }
+
+            if ($reading->state->is(TunnelStatus::Open)) {
+                $this->seen_at = now();
+            }
+        }
+
         if ($this->isNameTaken() && ! $this->is_renamed) {
             $this->is_renamed = true;
             $this->name = self::newName();
@@ -319,6 +347,16 @@ final class JournalTunnel extends RootModel
         }
 
         $this->enter($reading->state);
+    }
+
+    /**
+     * Keeps that its program is alive now. Nothing that is shown changes by it, so no event follows.
+     */
+    public function noteSeen(): void
+    {
+        $this->seen_at = now();
+
+        $this->save();
     }
 
     /**
@@ -358,6 +396,27 @@ final class JournalTunnel extends RootModel
     {
         return $this->fault
             ->filter(static fn (TunnelFault $fault): bool => $fault->is(TunnelFault::NameTaken))
+            ->isDefined();
+    }
+
+    /**
+     * Whether the sign-in is of another account than the one the journal is reached with now.
+     */
+    public function isOtherAccount(SignIn $signIn): bool
+    {
+        $details = $signIn->details;
+
+        return $this->is_chosen && $this->isSignedIn()
+            && (! $this->username->isSameAs($details->username) || ! $this->server->isSameAs($details->server));
+    }
+
+    /**
+     * Whether someone else holds its name or has its address open.
+     */
+    public function isAddressTaken(): bool
+    {
+        return $this->is_renamed || $this->fault
+            ->filter(static fn (TunnelFault $fault): bool => $fault->isOneOf(TunnelFault::NameTaken, TunnelFault::InUse))
             ->isDefined();
     }
 
@@ -408,7 +467,7 @@ final class JournalTunnel extends RootModel
      */
     public function isOpen(): bool
     {
-        return $this->isUsed() && $this->state->is(TunnelStatus::Open);
+        return $this->isUsed() && $this->state->is(TunnelStatus::Open) && $this->printed_address->isDefined();
     }
 
     /**
@@ -419,8 +478,29 @@ final class JournalTunnel extends RootModel
         $address = $reading->address->orElse($this->address);
 
         return $reading->state->isNot($this->state)
+            || $this->isNewlyPrinted($reading)
             || ! $address->isSameAs($this->address)
             || ! $reading->fault->isSameAs($this->fault);
+    }
+
+    /**
+     * Whether it is newly printed.
+     */
+    private function isNewlyPrinted(TunnelReading $reading): bool
+    {
+        return ! $reading->isRemembered
+            && $reading->address->isDefined()
+            && ! $reading->address->isSameAs($this->printed_address);
+    }
+
+    /**
+     * Whether its program is due to be noted as alive again.
+     */
+    public function isSightingDue(): bool
+    {
+        return $this->seen_at
+            ->filter(static fn (string $at): bool => Carbon::parse($at)->addSeconds(self::SIGHTING_SECONDS)->isFuture())
+            ->isEmpty();
     }
 
     /**
@@ -458,7 +538,26 @@ final class JournalTunnel extends RootModel
      */
     public function openAddress(): Option
     {
-        return $this->address->filter($this->isOpen(...));
+        $isSeen = $this->seen_at
+            ->filter(static fn (string $at): bool => Carbon::parse($at)->addSeconds(self::SEEN_SECONDS)->isFuture())
+            ->isDefined();
+
+        return $this->printed_address->filter(fn (): bool => $this->isOpen() && $isSeen);
+    }
+
+    /**
+     * The address a link can be made with now: that of a tunnel that is chosen, switched on, signed in to and open,
+     * whose program was seen of late and printed the address in this run. A name remembered from before is none.
+     *
+     * @return Option<string>
+     */
+    public function servingAddress(): Option
+    {
+        if (! $this->isServing()) {
+            return new None();
+        }
+
+        return $this->printed_address;
     }
 
     /**
@@ -471,6 +570,24 @@ final class JournalTunnel extends RootModel
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * Whether the tunnel is chosen, switched on, signed in to and open, with its program seen of late.
+     */
+    private function isServing(): bool
+    {
+        return $this->isOpen() && $this->is_service_on && $this->isSignedIn() && $this->isSeenOfLate();
+    }
+
+    /**
+     * Whether its program was seen of late.
+     */
+    private function isSeenOfLate(): bool
+    {
+        return $this->seen_at
+            ->filter(static fn (string $at): bool => Carbon::parse($at)->addSeconds(self::SEEN_SECONDS)->isFuture())
+            ->isDefined();
+    }
 
     /**
      * Whether a machine can still send its sign-in with the code.
@@ -503,7 +620,7 @@ final class JournalTunnel extends RootModel
      */
     private function startAnew(): void
     {
-        $this->clearAll($this->fault, $this->owners_told_at, $this->closed_at);
+        $this->clearAll($this->fault, $this->owners_told_at, $this->closed_at, $this->printed_address, $this->seen_at);
 
         $this->is_renamed = false;
 

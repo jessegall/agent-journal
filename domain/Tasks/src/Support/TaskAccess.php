@@ -73,7 +73,7 @@ final readonly class TaskAccess
      */
     public function assertMayGive(Actor $actor, Task $task): void
     {
-        if ($task->isForAnyone()) {
+        if ($task->holder_actor_id->isEmpty()) {
             $this->assertMayTake($actor, $task);
 
             return;
@@ -83,8 +83,8 @@ final readonly class TaskAccess
     }
 
     /**
-     * Refuses an agent a task it may not take: one that is no longer open, that lost who had it, or of a project it does
-     * not work in.
+     * Refuses an agent a task it may not take: one that is no longer open, of a project it does not work in, or that
+     * lost who had it when the agent neither made nor gave it.
      */
     public function assertMayTake(Actor $actor, Task $task): void
     {
@@ -94,7 +94,7 @@ final readonly class TaskAccess
 
         $this->assertAgentThere($actor);
 
-        if ($task->holding->is(TaskHolding::Lost)) {
+        if ($task->holding->is(TaskHolding::Lost) && ! $this->isGiverOrMaker($actor, $task)) {
             throw TaskRefused::untaken($task);
         }
 
@@ -129,6 +129,14 @@ final readonly class TaskAccess
         if (! $this->agents->exists(AgentFilters::forActors($actor->actorId()))) {
             throw TaskRefused::strangeActor();
         }
+    }
+
+    /**
+     * Whether the actor gave the task to who had it last, made it, or started the agent that did.
+     */
+    private function isGiverOrMaker(Actor $actor, Task $task): bool
+    {
+        return $task->isGivenBy($actor) || $this->isMakerOrAbove($actor, $task);
     }
 
     /**

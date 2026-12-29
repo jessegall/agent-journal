@@ -7,6 +7,7 @@ namespace Domain\Chat\Support;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Domains\DomainModel;
 use App\Engine\Domains\JournalClass;
+use App\Engine\Domains\QueryLimit;
 use App\Engine\Options\Option;
 use App\Engine\Records\Contracts\ReloadSignalReader;
 use App\Engine\Records\RecordReference;
@@ -81,9 +82,7 @@ final readonly class RecordCardRegistry
         $cards = [];
 
         foreach ($this->cards as $type => $card) {
-            $recordIds = self::idsOfType($type, $records);
-
-            if ($recordIds !== []) {
+            foreach (array_chunk(self::idsOfType($type, $records), QueryLimit::MOST_RECORDS) as $recordIds) {
                 $cards = [...$cards, ...self::cardsOfType($type, $card->make()->cardsOf($recordIds))];
             }
         }

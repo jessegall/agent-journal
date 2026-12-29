@@ -45,6 +45,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> forChat(string $inboxId)
  * @method static \App\Engine\Domains\ModelQuery<static> forWholeOwner(string $host, string $owner)
  * @method static \App\Engine\Domains\ModelQuery<static> listedIn(string $inboxId)
+ * @method static \App\Engine\Domains\ModelQuery<static> listedInAny(list<string> $inboxIds)
  * @method static \App\Engine\Domains\ModelQuery<static> named(\App\Engine\Git\RepositoryAddress $address)
  * @method static \App\Engine\Domains\ModelQuery<static> namedLike(\App\Engine\Git\RepositoryAddress $address)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
@@ -282,6 +283,18 @@ final class ChatRepository extends RootModel
     protected function listedIn(Builder $query, string $inboxId): void
     {
         $query->where('inbox_id', $inboxId)->whereNull('removed_at');
+    }
+
+    /**
+     * Keeps what is on the lists of the chats.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $inboxIds
+     */
+    #[Scope]
+    protected function listedInAny(Builder $query, array $inboxIds): void
+    {
+        $query->whereIn('inbox_id', $inboxIds)->whereNull('removed_at');
     }
 
     /**

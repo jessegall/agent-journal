@@ -6,10 +6,10 @@ namespace Tests\Artifacts;
 
 use App\Engine\Drivers\Enums\ToolType;
 use Domain\Artifacts\Tests\Support\SeedsArtifacts;
-use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Chat\Entries\ShownSearchReader;
 use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
@@ -29,7 +29,7 @@ final class ArtifactSearchMarkTest extends EngineTestCase
     {
         $first = $this->actor();
         $agent = $this->agentActor();
-        $second = $this->newActor();
+        $second = $this->agentActor();
         $chat = $this->openInbox('Shop', [$first, $second, $agent]);
         $id = $this->artifactOf($agent, self::TITLE)->id;
         $runId = $this->startChatRun($agent, $chat->id);

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Notifications\Http\Controllers;
 
 use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Domains\QueryLimit;
 use App\Http\Actions\Contracts\PageCommandDispatcher;
 use App\Http\Responses\Contracts\PageActionResponder;
 use Domain\Notifications\Commands\UpdateNotification\UpdateNotificationCommand;
@@ -19,11 +20,6 @@ use Illuminate\Http\RedirectResponse;
  */
 final readonly class UpdateUnreadNotificationsController
 {
-    /**
-     * How many notifications one command marks.
-     */
-    private const int MARKED_AT_ONCE = 100;
-
     public function __construct(
         private PageCommandDispatcher $commands,
         private CurrentActor $current,
@@ -39,7 +35,7 @@ final readonly class UpdateUnreadNotificationsController
         $notificationIds = Notification::query()->unreadFor($mailbox)->textsOf('id');
 
         // One command names a bounded number of records, so many of them go in parts.
-        array_map($this->markAsRead(...), array_chunk($notificationIds, self::MARKED_AT_ONCE));
+        array_map($this->markAsRead(...), array_chunk($notificationIds, QueryLimit::MOST_RECORDS));
 
         $count = count($notificationIds);
 

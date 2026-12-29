@@ -129,15 +129,33 @@ final class Notification extends RootModel implements
     // ----------[ Mutations ]----------
 
     /**
-     * Changes the notification by the given values and raises its update event.
+     * Changes the notifications by the given values, written together, and raises the update event of each.
+     *
+     * @param  Actor  $actor
+     * @param  UpdateNotificationData  $data
+     * @param  list<self>  $notifications
      */
-    public function updateWith(Actor $actor, UpdateNotificationData $data): void
+    public static function updateAllWith(Actor $actor, UpdateNotificationData $data, array $notifications): void
     {
-        $this->assertHeldBy($this->recipient, $actor);
+        $changes = [];
 
-        $this->fillFromData($data);
-        $this->save();
-        $this->raise(new NotificationUpdated($this->id, $this->number));
+        foreach ($notifications as $notification) {
+            $notification->assertHeldBy($notification->recipient, $actor);
+
+            $notification->fillFromData($data);
+
+            $changes = [...$changes, ...$notification->getDirty()];
+        }
+
+        if ($changes !== []) {
+            self::query()->whereKey(array_column($notifications, 'id'))->update($changes);
+        }
+
+        foreach ($notifications as $notification) {
+            $notification->syncOriginal();
+
+            $notification->raise(new NotificationUpdated($notification->id, $notification->number));
+        }
     }
 
     /**

@@ -8,12 +8,12 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use Domain\Artifacts\Models\Artifact;
-use Domain\Artifacts\Support\DesignSystemChoosing;
+use Domain\Artifacts\Support\DesignSystemService;
 
 #[Handles(ApproveDesignSystemRulesCommand::class)]
 final readonly class ApproveDesignSystemRulesHandler extends CommandHandler
 {
-    public function __construct(private DesignSystemChoosing $choosing) {}
+    public function __construct(private DesignSystemService $choosing) {}
 
     /**
      * Notes the yes on each choice of that version the person may change.

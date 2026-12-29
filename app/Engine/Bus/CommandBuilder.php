@@ -6,7 +6,9 @@ namespace App\Engine\Bus;
 
 use App\Engine\Bus\Contracts\CommandInput;
 use App\Engine\Bus\Exceptions\CommandValueMissing;
+use App\Engine\Bus\Exceptions\CommandValueUnfit;
 use App\Engine\Options\Option;
+use App\Engine\Reflection\DeclaredType;
 use App\Engine\Reflection\ReflectedMethod;
 use App\Engine\Reflection\ReflectedParameter;
 use App\Engine\Reflection\Reflector;
@@ -25,7 +27,7 @@ final readonly class CommandBuilder
     private const string IDS = 'Ids';
 
     /**
-     * The command with every constructor value; refused when one it needs was not sent.
+     * The command with every constructor value; refused when one it needs was not sent or cannot be used.
      *
      * @template TCommand of Command
      *
@@ -34,6 +36,7 @@ final readonly class CommandBuilder
      * @return TCommand
      *
      * @throws CommandValueMissing
+     * @throws CommandValueUnfit
      */
     public function build(string $command, CommandInput $input): Command
     {
@@ -61,10 +64,13 @@ final readonly class CommandBuilder
         $enumType = $parameter->typeAssignableTo(BackedEnum::class);
 
         foreach ($enumType->filter(static fn (): bool => $isSentScalar) as $enum) {
-            return $enum::from($value);
+            return $enum::tryFrom($value) ?? throw CommandValueUnfit::named($command, $parameter->name());
         }
 
         if ($parameter->typeAssignableTo(Option::class)->isDefined()) {
+            // The Option of a command holds one plain value, never a list.
+            throw_if(is_array($value), CommandValueUnfit::named($command, $parameter->name()));
+
             return Option::fromValue($value);
         }
 
@@ -74,7 +80,23 @@ final readonly class CommandBuilder
             return $parameter->defaultValue();
         }
 
-        return $value ?? throw CommandValueMissing::named($command, $parameter->name());
+        $sent = $value ?? throw CommandValueMissing::named($command, $parameter->name());
+
+        if (! self::fits($parameter, $sent)) {
+            throw CommandValueUnfit::named($command, $parameter->name());
+        }
+
+        return $sent;
+    }
+
+    /**
+     * Whether the parameter takes the value, by its declared type.
+     */
+    private static function fits(ReflectedParameter $parameter, mixed $value): bool
+    {
+        return $parameter->type()
+            ->filter(static fn (DeclaredType $type): bool => ! $type->accepts($value))
+            ->isEmpty();
     }
 
     /**

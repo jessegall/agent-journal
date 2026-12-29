@@ -7,7 +7,6 @@ namespace Domain\Instructions\Http\Resolvers;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Instructions\Data\ShippedInstructionActionsData;
 use Domain\Instructions\Http\Requests\ShippedInstructionRequest;
-use Domain\Instructions\Models\ShippedInstruction;
 use Override;
 
 /**
@@ -25,10 +24,9 @@ final readonly class ShippedInstructionActionsResolver implements PageResolver
     #[Override]
     public function resolve(): array
     {
-        $key = $this->request->piece()->key;
         $actions = [];
 
-        foreach (ShippedInstruction::query()->shippedAs($key)->option() as $instruction) {
+        foreach ($this->request->record() as $instruction) {
             $actions[] = ShippedInstructionActionsData::fromShippedInstruction($instruction);
         }
 

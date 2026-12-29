@@ -4,24 +4,40 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support;
 
+use App\Engine\Actors\Contracts\UserReader;
+use App\Engine\Domains\ActorIds;
+use App\Engine\Domains\PageMemory;
 use App\Engine\Options\Option;
+use Domain\Chat\Contracts\ChatAgents;
+use Domain\Chat\Policies\ChatPolicy;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\AwayActorIds;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Contracts\InboxContract;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Contracts\InboxMemberContract;
+use Domain\Core\Inboxes\InboxMemberFilters;
 use Illuminate\Container\Attributes\Scoped;
+use Illuminate\Contracts\Container\Container;
+use Illuminate\Support\Collection;
+use Override;
 
 /**
- * Reads the one agent a chat shows, so every part of the chat page names the same agent.
+ * Reads the agents of a chat and where their work belongs.
  */
 #[Scoped]
-final readonly class ChatAgentReader
+final readonly class ChatAgentReader implements ChatAgents
 {
     public function __construct(
         private AgentsApi $agents,
         private AwayActorIds $away,
         private KnownAgents $knownAgents,
+        private InboxesApi $inboxes,
+        private Container $container,
+        private PageMemory $page,
+        private UserReader $users,
     ) {}
 
     /**
@@ -32,7 +48,150 @@ final readonly class ChatAgentReader
      */
     public function agentOf(InboxContract $inbox): Option
     {
-        return Option::fromValue($this->knownAgents->among($inbox->memberActorIds())->first());
+        return Option::fromValue($this->membersOf($inbox)->first());
+    }
+
+    /**
+     * The member agents, by actor id, newest first.
+     *
+     * @param  InboxContract  $inbox
+     * @return Collection<string, AgentContract>
+     */
+    private function membersOf(InboxContract $inbox): Collection
+    {
+        return $this->knownAgents->among($inbox->memberActorIds());
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function membersIn(string $inboxId): Collection
+    {
+        return $this->page->remember(
+            self::class.'.members.'.$inboxId,
+            fn (): Collection => $this->policy()->visibleInbox($inboxId)
+                ->map($this->membersOf(...))
+                ->getOrElse(new Collection()),
+        );
+    }
+
+    /**
+     * Who may see a chat, made only for a question that needs it, as each hook of an agent makes this reader.
+     */
+    private function policy(): ChatPolicy
+    {
+        return $this->container->make(ChatPolicy::class);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function startedIn(string $inboxId): Collection
+    {
+        $filters = AgentFilters::startedIn(InboxSubject::of($inboxId));
+
+        return $this->page->remember(
+            self::class.'.started.'.$inboxId,
+            fn (): Collection => $this->agents->findMany($filters),
+        );
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function homeMainActorIds(string $inboxId): array
+    {
+        return $this->page->remember(self::class.'.home.'.$inboxId, fn (): array => $this->readHomeActors($inboxId));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function homeInboxIdsOf(array $actorIds): array
+    {
+        if ($actorIds === []) {
+            return [];
+        }
+
+        $actorIds = array_values(array_diff($actorIds, $this->users->ids()));
+
+        if ($actorIds === []) {
+            return [];
+        }
+
+        $family = $this->agents->findMany(AgentFilters::withAncestors($actorIds));
+        $byActor = $family->keyBy('actorId');
+        $roots = [];
+
+        foreach ($byActor->only($actorIds) as $actorId => $agent) {
+            $roots[$actorId] = self::rootOf($agent, $family)->actorId;
+        }
+
+        $homes = $this->oldestInboxesOf(array_values(array_unique($roots)));
+
+        return array_map(static fn (string $root): Option => Option::fromArraysValue($homes, $root), $roots);
+    }
+
+    /**
+     * The main agents for whom this is the oldest chat with a user.
+     *
+     * @param  string  $inboxId
+     * @return list<string>
+     */
+    private function readHomeActors(string $inboxId): array
+    {
+        $userIds = $this->users->ids();
+        $filters = InboxMemberFilters::oldestWithUsersForMembersOf($inboxId, $userIds);
+        $homes = $this->inboxes->findMembers($filters);
+        $roots = $homes->where('inboxId', $inboxId)
+            ->map(static fn (InboxMemberContract $member): string => $member->actorId)
+            ->values()
+            ->all();
+
+        if ($roots === []) {
+            return [];
+        }
+
+        $mainFilters = AgentFilters::forActors($roots)->withoutParent();
+
+        return $this->agents->findMany($mainFilters, new ActorIds());
+    }
+
+    /**
+     * The oldest chat with a user, by its member actor id.
+     *
+     * @param  list<string>  $actorIds
+     * @return array<string, string>
+     */
+    private function oldestInboxesOf(array $actorIds): array
+    {
+        return $this->page->rememberEach(self::class.'.oldest', $actorIds, function (array $unreadIds): array {
+            $filters = InboxMemberFilters::oldestWithUsers($unreadIds);
+
+            return $this->inboxes->findMembers($filters)->pluck('inboxId', 'actorId')->all();
+        });
+    }
+
+    /**
+     * The main agent above this agent, or the agent itself if nothing stands above it.
+     *
+     * @param  AgentContract  $agent
+     * @param  Collection<string, covariant AgentContract>  $family
+     * @return AgentContract
+     */
+    private static function rootOf(AgentContract $agent, Collection $family): AgentContract
+    {
+        foreach ($agent->parentId as $parentId) {
+            if ($family->has($parentId)) {
+                return self::rootOf($family->get($parentId), $family);
+            }
+        }
+
+        return $agent;
     }
 
     /**

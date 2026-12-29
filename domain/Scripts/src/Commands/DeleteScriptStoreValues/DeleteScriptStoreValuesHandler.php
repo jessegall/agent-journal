@@ -21,7 +21,7 @@ final readonly class DeleteScriptStoreValuesHandler extends CommandHandler
      */
     public function handle(Script $script, Actor $actor): Script
     {
-        foreach ($script->allStoreValues() as $storeValue) {
+        foreach ($script->storeValues()->inPartsById() as $storeValue) {
             if ($this->policy->delete($actor, $storeValue)) {
                 $storeValue->delete();
             }

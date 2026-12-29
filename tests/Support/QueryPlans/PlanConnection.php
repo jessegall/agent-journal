@@ -86,6 +86,21 @@ final class PlanConnection
         where starelid = pg_class.oid and relnamespace = 'public'::regnamespace and relname in
         SQL;
 
+    /** Keeps PostgreSQL from replacing the synthetic statistics of the private planner tables. */
+    private const string KEEP_STATISTICS = <<<'SQL'
+        do $keep$
+        declare
+            relation record;
+        begin
+            for relation in
+                select relname from pg_class where relkind = 'r' and relnamespace = 'public'::regnamespace
+            loop
+                execute format('alter table public.%I set (autovacuum_enabled = false)', relation.relname);
+            end loop;
+        end
+        $keep$
+        SQL;
+
     /**
      * How often the plan is asked for when something else holds a row of the catalogue.
      */
@@ -100,6 +115,12 @@ final class PlanConnection
      */
     private static array $kept = [];
 
+    /** @var array<string, self> */
+    private static array $prepared = [];
+
+    /** @var array<string, true> */
+    private static array $unavailable = [];
+
     /**
      * The tables that were given a page, which they keep until the database cleans them up, and those that cannot have one.
      *
@@ -109,7 +130,7 @@ final class PlanConnection
 
     private readonly PlanExplainer $explainer;
 
-    private function __construct(private readonly PDO $pdo)
+    private function __construct(private readonly PDO $pdo, private readonly bool $sized = false)
     {
         $this->explainer = new PlanExplainer($pdo);
     }
@@ -121,11 +142,65 @@ final class PlanConnection
     {
         $database = $connection->getDatabaseName();
 
+        if (isset(self::$prepared[$database])) {
+            return self::$prepared[$database];
+        }
+
         if (! array_key_exists($database, self::$kept) || ! self::$kept[$database]->isOpen()) {
             self::$kept[$database] = new self(self::connect($connection));
         }
 
         return self::$kept[$database];
+    }
+
+    /** Prepares a private copy of the clean schema with large-table statistics for every query batch in this process. */
+    public static function prepare(Connection $connection): void
+    {
+        $database = $connection->getDatabaseName();
+
+        if (isset(self::$prepared[$database]) || isset(self::$unavailable[$database])) {
+            return;
+        }
+
+        $source = str_replace('"', '""', $database);
+        $suffix = bin2hex(random_bytes(6));
+        $copy = "journal_plan_test_{$suffix}";
+        $server = self::connect($connection, 'postgres');
+        $connection->disconnect();
+
+        try {
+            $server->exec("create database \"{$copy}\" template \"{$source}\"");
+        } catch (PDOException $failure) {
+            if ($failure->getCode() !== '55006' && $failure->getCode() !== self::LOCK_NOT_AVAILABLE) {
+                throw $failure;
+            }
+
+            self::$unavailable[$database] = true;
+
+            return;
+        }
+
+        register_shutdown_function(static fn () => $server->exec("drop database \"{$copy}\" with (force)"));
+        $planner = self::connect($connection, $copy);
+        self::sizeTables($planner);
+        self::$prepared[$database] = new self($planner, sized: true);
+    }
+
+    /** Gives the private planner database large-table statistics without changing the schema used by tests. */
+    private static function sizeTables(PDO $planner): void
+    {
+        $planner->exec(self::KEEP_STATISTICS);
+        $planner->beginTransaction();
+
+        try {
+            $planner->exec(self::FILL_PAGES);
+        } finally {
+            $planner->rollBack();
+        }
+
+        $tables = "(select relname from pg_class where relkind = 'r' and relnamespace = 'public'::regnamespace)";
+        $planner->exec(self::MAKE_LARGE.' '.$tables);
+        $planner->exec(self::FORGET_VALUES.' '.$tables);
     }
 
     /**
@@ -149,6 +224,18 @@ final class PlanConnection
      */
     public function plansOf(array $queries): array
     {
+        if ($this->sized) {
+            $plans = [];
+
+            foreach ($queries as $key => $query) {
+                foreach ($this->findPlanOf($query) as $plan) {
+                    $plans[$key] = $plan;
+                }
+            }
+
+            return $plans;
+        }
+
         $plans = array_filter(array_map($this->findPlanOf(...), $queries), static fn (Option $plan): bool => $plan->isDefined());
         $tables = [];
 
@@ -322,10 +409,11 @@ final class PlanConnection
      * A connection as the test has it, that never waits for what a test holds. A test that runs out of time can end the
      * check halfway: the database then takes back what it did, so nothing waits for that.
      */
-    private static function connect(Connection $connection): PDO
+    private static function connect(Connection $connection, string $database = ''): PDO
     {
         $settings = $connection->getConfig();
-        $address = "pgsql:host={$settings['host']};port={$settings['port']};dbname={$connection->getDatabaseName()}";
+        $database = $database === '' ? $connection->getDatabaseName() : $database;
+        $address = "pgsql:host={$settings['host']};port={$settings['port']};dbname={$database}";
 
         $pdo = new PDO($address, $settings['username'], $settings['password'], [
             PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,

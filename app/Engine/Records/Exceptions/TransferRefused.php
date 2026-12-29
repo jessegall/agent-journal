@@ -20,6 +20,16 @@ final class TransferRefused extends DomainRefusal
     }
 
     /**
+     * For a type no domain offers records of.
+     */
+    public static function unknownType(string $type): self
+    {
+        return new self('transfer.unknown_type', __('core.engine.records.transfer_refused.unknown_type', [
+            'type' => $type,
+        ]));
+    }
+
+    /**
      * For a name that is of no agent and no user.
      */
     public static function unknownReceiver(string $name): self

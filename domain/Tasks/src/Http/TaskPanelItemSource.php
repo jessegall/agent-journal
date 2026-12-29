@@ -12,6 +12,7 @@ use App\Engine\Records\Attributes\ForRecord;
 use App\Http\Data\ReaderStateData;
 use App\Http\Support\PanelListEntry;
 use Domain\Chat\ChatDomain;
+use Domain\Chat\Contracts\ChatAgents;
 use Domain\Chat\Contracts\ChatAwareItemSource;
 use Domain\Chat\Contracts\PanelItemSource;
 use Domain\Tasks\Data\TaskPanelItemData;
@@ -19,6 +20,7 @@ use Domain\Tasks\Dto\ChatFocus;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Support\TaskUserNeeds;
+use Illuminate\Database\Eloquent\Collection;
 use Override;
 
 /**
@@ -35,8 +37,12 @@ final readonly class TaskPanelItemSource implements ChatAwareItemSource
      */
     private Option $inboxId;
 
-    public function __construct(private ChatFocusReader $focus, private TaskUserNeeds $needs)
-    {
+    public function __construct(
+        private ChatFocusReader $focus,
+        private TaskUserNeeds $needs,
+        private ChatAgents $agents,
+        private ChatTaskSource $source,
+    ) {
         $this->inboxId = new None();
     }
 
@@ -72,6 +78,10 @@ final readonly class TaskPanelItemSource implements ChatAwareItemSource
         $tasks = Task::query()->forPanelList()->withDecidedPriorities()->findMany($recordIds)
             ->sortBy(static fn (Task $task): int => $places[$task->id] ?? count($places));
 
+        foreach ($this->inboxId as $inboxId) {
+            $tasks = $this->withoutOtherHomes($inboxId, $tasks, $focus);
+        }
+
         $this->needs->load($tasks);
 
         foreach ($tasks as $task) {
@@ -88,6 +98,47 @@ final readonly class TaskPanelItemSource implements ChatAwareItemSource
         }
 
         return $entries;
+    }
+
+    /**
+     * Keeps focus and tasks without a holder who belongs to another chat.
+     *
+     * @param  string  $inboxId
+     * @param  Collection<int, Task>  $tasks
+     * @param  array<string, ChatFocus>  $focus
+     * @return Collection<int, Task>
+     */
+    private function withoutOtherHomes(string $inboxId, Collection $tasks, array $focus): Collection
+    {
+        $holders = [];
+
+        foreach ($tasks as $task) {
+            if (isset($focus[$task->id])) {
+                continue;
+            }
+
+            foreach ($task->holder_actor_id as $holderId) {
+                $holders[$task->id] = $holderId;
+            }
+        }
+
+        $homes = $this->agents->homeInboxIdsOf(array_values(array_unique($holders)));
+
+        if ($homes === []) {
+            return $tasks;
+        }
+
+        $linked = array_fill_keys($this->source->linkedIdsIn($inboxId), true);
+
+        return $tasks->reject(static function (Task $task) use ($holders, $homes, $linked, $inboxId): bool {
+            if (! isset($holders[$task->id], $homes[$holders[$task->id]])) {
+                return false;
+            }
+
+            $home = $homes[$holders[$task->id]];
+
+            return $home->map(static fn (string $id): bool => $id !== $inboxId)->getOrElse(! isset($linked[$task->id]));
+        });
     }
 
     /**

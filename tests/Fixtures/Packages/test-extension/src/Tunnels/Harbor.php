@@ -18,6 +18,7 @@ use App\Enums\Icon;
 use Domain\JournalLinks\Contracts\Tunnel;
 use Domain\JournalLinks\Dto\TunnelReading;
 use Domain\JournalLinks\Dto\TunnelRequest;
+use Domain\JournalLinks\Enums\TunnelStatus;
 use Domain\JournalLinks\JournalLinksDomain;
 use Override;
 use SensitiveParameter;
@@ -32,6 +33,11 @@ final readonly class Harbor implements Tunnel
      * The one pin it lets in.
      */
     private const string PIN = '4711';
+
+    /**
+     * What it prints once it is open, before its address.
+     */
+    private const string OPENED = 'the harbor is open at ';
 
     /**
      * The key used to choose this tunnel.
@@ -117,15 +123,17 @@ final readonly class Harbor implements Tunnel
     }
 
     /**
-     * Whether the tunnel has announced that it is open.
+     * Whether the tunnel has announced that it is open, with the address it printed, which stays the same.
      */
     #[Override]
     public function read(#[SensitiveParameter] string $line): Option
     {
-        if ($line === 'the harbor is open') {
-            return new Some(TunnelReading::opened());
+        if (! str_starts_with($line, self::OPENED)) {
+            return new None();
         }
 
-        return new None();
+        $address = substr($line, strlen(self::OPENED));
+
+        return new Some(new TunnelReading(TunnelStatus::Open, new Some($address), isAddressKept: true));
     }
 }

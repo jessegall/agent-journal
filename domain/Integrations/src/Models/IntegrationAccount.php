@@ -703,9 +703,7 @@ final class IntegrationAccount extends RootModel implements
 
         throw_unless(in_array($access, $this->chatAccesses(), true), IntegrationAccountRefused::unavailable());
 
-        foreach ($followingIds as $inboxId) {
-            ChatAccount::createUnchosen($this, $inboxId);
-        }
+        ChatAccount::createUnchosen($this, $followingIds);
 
         $this->new_chats = $access;
 

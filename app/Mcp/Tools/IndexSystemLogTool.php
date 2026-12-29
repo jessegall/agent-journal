@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Mcp\Tools;
 
 use App\Engine\Actors\Contracts\CurrentActor;
-use App\Engine\Actors\JournalOwners;
 use App\Engine\SystemLog\Data\LoggedExceptionData;
 use App\Engine\SystemLog\Models\SystemLogEntry;
+use App\Engine\SystemLog\Policies\SystemLogEntryPolicy;
 use App\Http\Filters\SystemLogFilter;
 use App\Mcp\Attributes\UseWords;
 use App\Mcp\IndexTool;
@@ -37,7 +37,7 @@ final class IndexSystemLogTool extends IndexTool
 
     protected bool $isNumbered = false;
 
-    public function __construct(private readonly CurrentActor $current, private readonly JournalOwners $owners) {}
+    public function __construct(private readonly CurrentActor $current, private readonly SystemLogEntryPolicy $policy) {}
 
     /**
      * What the journal logged, for its owners and the agents that work for them alone.
@@ -47,7 +47,7 @@ final class IndexSystemLogTool extends IndexTool
     {
         $entries = SystemLogEntry::query()->newestFirst()->containingWords($request->string('words')->toString());
 
-        if (! $this->owners->standBehind($this->current->actor())) {
+        if (! $this->policy->access($this->current->actor())) {
             $entries->whereKey([]);
         }
 

@@ -33,7 +33,8 @@ final readonly class HelpContentsBuilder
      */
     public function ofSubjects(): ReadingContentsData
     {
-        $chapters = array_map(self::chapterOfSubject(...), $this->library->subjects());
+        $subjects = $this->library->subjects();
+        $chapters = array_map($this->chapterUnderHeading(...), array_keys($subjects), $subjects);
 
         return ReadingContentsData::ofChapters($chapters, $this->sectionsBeside(HelpArea::Subjects));
     }
@@ -151,6 +152,29 @@ final readonly class HelpContentsBuilder
             'label' => $subject->title,
             'pages' => array_map(self::linkTo(...), $subject->pages),
         ]);
+    }
+
+    /**
+     * The chapter of the subject, with its heading when it is the first under it.
+     *
+     * @param  int  $place
+     * @param  HelpSubject  $subject
+     * @return ReadingChapterData
+     */
+    private function chapterUnderHeading(int $place, HelpSubject $subject): ReadingChapterData
+    {
+        $chapter = self::chapterOfSubject($subject);
+
+        $before = Option::fromValue($this->library->subjects()[$place - 1] ?? null)
+            ->flatMap(static fn (HelpSubject $previous): Option => $previous->heading);
+
+        foreach ($subject->heading as $heading) {
+            if ($before->filter(static fn (string $name): bool => $name === $heading)->isEmpty()) {
+                return $chapter->under($heading);
+            }
+        }
+
+        return $chapter;
     }
 
     /**

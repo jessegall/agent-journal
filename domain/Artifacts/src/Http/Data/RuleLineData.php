@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Artifacts\Http\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Options\Option;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -16,11 +17,11 @@ final class RuleLineData extends JournalData
     /**
      * @param  string  $text
      * @param  string  $type  heading, item or text
-     * @param  string  $change  added, removed or empty
+     * @param  Option<string>  $change  added or removed; none for a line that stayed
      */
     public function __construct(
         public readonly string $text,
         public readonly string $type,
-        public readonly string $change,
+        public readonly Option $change,
     ) {}
 }

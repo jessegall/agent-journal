@@ -580,6 +580,7 @@ final class EngineServiceProvider extends ServiceProvider
      */
     private function registerDomains(): void
     {
+        $this->app->singletonIf(DomainClassFacts::class);
         $this->app->singleton(DomainRegistry::class);
 
         $this->app->singleton(StateTypeRegistry::class);

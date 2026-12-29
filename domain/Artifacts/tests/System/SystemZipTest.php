@@ -44,7 +44,7 @@ final class SystemZipTest extends EngineTestCase
         $intake = $this->read($this->zipOf($wrapped));
 
         $this->assertSame([], $intake->faults);
-        $this->assertSame('Spoke', $intake->name);
+        $this->assertSame('Spoke', $intake->name->getOrElse(''));
         $this->assertSame(['components/bundle.js'], array_column($intake->leftOut, 'detail'));
         $this->assertEqualsCanonicalizing(
             array_values(array_diff(array_keys($this->systemFiles()), ['components/bundle.js'])),

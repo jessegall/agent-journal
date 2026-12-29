@@ -28,14 +28,12 @@ final readonly class DeleteKeptDataHandler extends CommandHandler
      */
     public function handle(DeleteKeptDataCommand $command, Actor $actor, Extension $extension): Generator
     {
-        $this->check->assertMayDelete($extension);
-
         $removal = ExtensionRemovalData::from([
             'deletesData' => true,
             'backsUp' => $command->backsUp,
         ]);
 
-        $extension->approveRemoval($actor, $removal);
+        $extension->approveDeletion($actor, $removal, $this->check);
 
         yield new RequestExtensionRemoval($extension->id, true);
 

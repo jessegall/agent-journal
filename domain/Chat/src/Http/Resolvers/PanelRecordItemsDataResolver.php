@@ -7,6 +7,7 @@ namespace Domain\Chat\Http\Resolvers;
 use App\Engine\Domains\ClassSelection;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Domains\ModelQuery;
+use App\Engine\Domains\PageMemory;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ForRecord;
@@ -51,6 +52,7 @@ final class PanelRecordItemsDataResolver implements PageResolver
         private readonly PanelListReader $lists,
         private readonly RecordCardRegistry $cards,
         private readonly RecordTypeRegistry $types,
+        private readonly PageMemory $page,
     ) {}
 
     /**
@@ -193,18 +195,39 @@ final class PanelRecordItemsDataResolver implements PageResolver
             return self::recordsOn($cards->openIn($inboxId)->inShownOrder());
         }
 
-        $docked = self::recordsOn($cards->inInbox($inboxId)->latest('record')->limit(ChatRecordSource::LIMIT));
-
         $used = array_map(
-            static fn (ChatRecordSource $source): array => $source->recordIdsIn($inboxId),
+            fn (ChatRecordSource $source): array => $source->recordIdsIn(
+                $inboxId,
+                fn (): array => $this->dockedIdsIn($inboxId, $recordClass),
+            ),
             $sources,
         );
 
-        $ids = array_unique([...array_merge(...$used), ...array_column($docked, 'id')]);
+        $ids = array_unique(array_merge(...$used));
 
         rsort($ids);
 
         return array_map(RecordReference::to($recordClass, ?), array_slice($ids, 0, ChatRecordSource::LIMIT));
+    }
+
+    /**
+     * The newest records of the class ever docked in the chat.
+     *
+     * @param  string  $inboxId
+     * @param  class-string<RootModel>  $recordClass
+     * @return list<string>
+     */
+    private function dockedIdsIn(string $inboxId, string $recordClass): array
+    {
+        return $this->page->remember(self::class.'.docked.'.$inboxId.'.'.$recordClass, function () use (
+            $inboxId,
+            $recordClass,
+        ): array {
+            $cards = DockItem::query()->forRecordsOf($recordClass);
+            $records = self::recordsOn($cards->inInbox($inboxId)->latest('record')->limit(ChatRecordSource::LIMIT));
+
+            return array_column($records, 'id');
+        });
     }
 
     /**

@@ -23,13 +23,14 @@ use Tools\Refactoring\PHP\Support\ClassRenamer;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\Exceptions\ClassMoveRefused;
 use Tools\Refactoring\PHP\Support\NamespacePrefix;
+use Tools\Refactoring\PHP\Support\PackageManifest;
 use Tools\Refactoring\PHP\Support\RefactorStep;
 use Tools\Refactoring\PHP\Support\TreeFile;
 
 /**
  * Moves or renames classes on the shared tree: every name that points at a moved class, its imports, the strings and
- * comments that write it, the declaration's name and namespace, and its file's place by the project's PSR-4 map. Built
- * with its moves, it is a step any tool lists: new MoveClassesStep($moves, $root).
+ * comments that write it, the declaration's name and namespace, and its file's place by the project's PSR-4 map, or by
+ * the composer.json of an extension. Built with its moves, it is a step any tool lists: new MoveClassesStep($moves, $root).
  */
 final readonly class MoveClassesStep implements RefactorStep
 {
@@ -46,7 +47,7 @@ final readonly class MoveClassesStep implements RefactorStep
     public function __invoke(CodebaseTree $tree): void
     {
         $moves = $this->moves;
-        $paths = $this->pathMoves($moves);
+        $paths = $this->pathMoves($tree, $moves);
         $shortNames = array_values(array_unique(array_map(ClassNameText::shortName(...), array_keys($moves))));
 
         $renames = ClassRenamer::of($moves, $paths);
@@ -55,8 +56,30 @@ final readonly class MoveClassesStep implements RefactorStep
             $this->rewrite($file, $moves, $renames);
         }
 
+        if ($tree->isPackage()) {
+            $this->rewritePackage($tree, $moves, $renames);
+        }
+
         foreach ($moves as $old => $new) {
             $this->moveDeclaration($tree, $old, $new);
+        }
+    }
+
+    /**
+     * Rewrites what else an extension holds that names a class: its generated PHP and its texts, such as a README.
+     *
+     * @param  array<string, string>  $moves
+     */
+    private function rewritePackage(CodebaseTree $tree, array $moves, ClassRenamer $renames): void
+    {
+        foreach ($tree->generatedFiles() as $file) {
+            $this->rewrite($file, $moves, $renames);
+        }
+
+        foreach ($tree->packageTextFiles() as $file) {
+            if (! $file->isDeleted()) {
+                $file->rewriteText($renames->renamedText($file->committedCode()));
+            }
         }
     }
 
@@ -66,12 +89,12 @@ final readonly class MoveClassesStep implements RefactorStep
      * @param  array<string, string>  $moves
      * @return array<string, string>
      */
-    private function pathMoves(array $moves): array
+    private function pathMoves(CodebaseTree $tree, array $moves): array
     {
         $paths = [];
 
         foreach ($moves as $old => $new) {
-            $paths[$this->relative($this->pathOf($old))] = $this->relative($this->pathOf($new));
+            $paths[$this->relative($tree, $this->pathOf($tree, $old))] = $this->relative($tree, $this->pathOf($tree, $new));
         }
 
         return $paths;
@@ -387,7 +410,7 @@ final readonly class MoveClassesStep implements RefactorStep
             $namespace->name = new Name($newNamespace);
         }
 
-        $file->moveTo($this->pathOf($new));
+        $file->moveTo($this->pathOf($tree, $new));
     }
 
     /**
@@ -481,10 +504,16 @@ final readonly class MoveClassesStep implements RefactorStep
     }
 
     /**
-     * Where a class's file lives, or would live, by the project's PSR-4 map: the longest prefix that names it.
+     * Where a class's file lives, or would live, by the PSR-4 map: the longest prefix that names it.
      */
-    private function pathOf(string $class): string
+    private function pathOf(CodebaseTree $tree, string $class): string
     {
+        if ($tree->isPackage()) {
+            $path = PackageManifest::of($tree)->pathOf($class)->getOrThrow(ClassMoveRefused::noPackageLocation($class));
+
+            return "{$tree->root()}/{$path}";
+        }
+
         $longest = 0;
         $best = new None();
 
@@ -526,10 +555,12 @@ final readonly class MoveClassesStep implements RefactorStep
      * @param  string  $path
      * @return string
      */
-    private function relative(string $path): string
+    private function relative(CodebaseTree $tree, string $path): string
     {
-        if (str_starts_with($path, $this->root.'/')) {
-            return substr($path, strlen($this->root) + 1);
+        $root = $tree->isPackage() ? $tree->root() : $this->root;
+
+        if (str_starts_with($path, "{$root}/")) {
+            return substr($path, strlen($root) + 1);
         }
 
         return $path;

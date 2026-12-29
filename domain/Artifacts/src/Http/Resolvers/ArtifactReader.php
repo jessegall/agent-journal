@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Artifacts\Http\Resolvers;
 
-use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Actors\Contracts\ActorResolver;
+use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -28,6 +27,7 @@ use Domain\Artifacts\Http\Data\ScreenEntryData;
 use Domain\Artifacts\Http\Data\ScreenFrameData;
 use Domain\Artifacts\Http\Data\ScreenRowData;
 use Domain\Artifacts\Http\Data\ShownScreenData;
+use Domain\Artifacts\Http\Requests\ArtifactRequest;
 use Domain\Artifacts\Models\Artifact;
 use Domain\Artifacts\Models\ArtifactFile;
 use Domain\Artifacts\Models\ArtifactScreen;
@@ -37,6 +37,7 @@ use Domain\Artifacts\Support\ArtifactDisk;
 use Domain\Artifacts\Support\ArtifactLimits;
 use Domain\Artifacts\Support\StillRules;
 use Illuminate\Routing\UrlGenerator;
+use Illuminate\Support\Collection;
 
 /**
  * Reads what the pages of an artifact show of one of its versions.
@@ -49,7 +50,7 @@ final readonly class ArtifactReader
     private const int MADE_LENGTH = 12;
 
     public function __construct(
-        private ActorResolver $actors,
+        private ActorNameReader $names,
         private UrlGenerator $urls,
         private StillRules $rules,
         private ArtifactDisk $disk,
@@ -93,18 +94,17 @@ final readonly class ArtifactReader
     /**
      * The line of the version: who made it, the path to what is open and what can be done with it.
      *
-     * @param  Artifact  $artifact
-     * @param  int  $number
-     * @param  Option<int>  $openScreen  the number of the screen that is open; none when none is
+     * @param  ArtifactRequest  $request
+     * @param  Option<ArtifactScreen>  $open  the screen that is open; none when none is
      * @return ArtifactLineData
      */
-    public function lineOf(Artifact $artifact, int $number, Option $openScreen = new None()): ArtifactLineData
+    public function lineOf(ArtifactRequest $request, Option $open = new None()): ArtifactLineData
     {
-        $version = $artifact->versionNumbered($number);
-        $screens = $version->map($this->screensOf(...))->getOrElse([]);
+        $artifact = $request->record();
+        $number = $request->versionNumber();
+        $version = $request->version();
         $artifacts = BreadcrumbData::to(__('artifacts.domain.title'), $this->urls->route('artifacts.index'));
-        $open = $openScreen->flatMap(static fn (int $at): Option => Option::fromValue($screens[$at - 1] ?? null));
-        $isInside = $open->isDefined() && count($screens) > 1;
+        $isInside = $open->isDefined() && count($request->screens()) > 1;
         $steps = [$artifacts];
 
         if ($isInside) {
@@ -136,20 +136,18 @@ final readonly class ArtifactReader
     /**
      * The open screen of the version, or every one in its rows.
      *
-     * @param  Artifact  $artifact
-     * @param  int  $number
-     * @param  int  $screenNumber
-     * @param  bool  $isOverview
+     * @param  ArtifactRequest  $request
      * @return ArtifactSheetData
      */
-    public function sheetOf(Artifact $artifact, int $number, int $screenNumber, bool $isOverview): ArtifactSheetData
+    public function sheetOf(ArtifactRequest $request): ArtifactSheetData
     {
-        $version = $artifact->versionNumbered($number);
-        $screens = $version->map($this->screensOf(...))->getOrElse([]);
+        $artifact = $request->record();
+        $number = $request->versionNumber();
+        $screens = $request->screens();
         $total = count($screens);
 
-        if ($isOverview) {
-            $rows = $version->map(fn (ArtifactVersion $found): array => $this->rowsOf($artifact, $found, $screens))
+        if ($request->isOverview()) {
+            $rows = $request->version()->map(fn (ArtifactVersion $found): array => $this->rowsOf($artifact, $found, $screens))
                 ->getOrElse([]);
 
             return new ArtifactSheetData(
@@ -162,7 +160,7 @@ final readonly class ArtifactReader
             );
         }
 
-        $position = min($screenNumber, max(1, $total));
+        $position = min($request->screenNumber(), max(1, $total));
         $screen = Option::fromValue($screens[$position - 1] ?? null)->map($this->shownScreenOf(...));
 
         $previousHref = Option::when(
@@ -194,11 +192,9 @@ final readonly class ArtifactReader
     public function versionsOf(Artifact $artifact): array
     {
         $versions = $artifact->versions()->orderByDesc('number')->limit(ArtifactLimits::VERSION_LIST_LIMIT)->get();
-        $names = [];
+        $names = $this->makersOf($versions);
 
-        return $versions->map(function (ArtifactVersion $version) use ($artifact, &$names): EditorVersionData {
-            $names[$version->actor_id] ??= $this->nameOf($version->actor_id);
-
+        return $versions->map(function (ArtifactVersion $version) use ($artifact, $names): EditorVersionData {
             $href = $version->number === $artifact->version
                 ? $this->urls->route('artifacts.show', $artifact->id)
                 : $this->versionHref($artifact, $version->number);
@@ -216,13 +212,14 @@ final readonly class ArtifactReader
     }
 
     /**
-     * The name the actor goes by, or that it is gone.
+     * The name of whoever made each of the records, by actor id, with a word for one that is gone.
+     *
+     * @param  Collection<array-key, covariant object>  $records
+     * @return array<string, string>
      */
-    public function nameOf(string $actorId): string
+    public function makersOf(Collection $records): array
     {
-        return $this->actors->findActor($actorId)
-            ->map(static fn (Actor $actor): string => $actor->name())
-            ->getOrElse(__('artifacts.page.gone'));
+        return $this->names->namesOfOwnersOrGone($records);
     }
 
     /**
@@ -231,7 +228,7 @@ final readonly class ArtifactReader
     private function madeByOf(ArtifactVersion $version): string
     {
         return __('artifacts.page.made_by', [
-            'name' => $this->nameOf($version->actor_id),
+            'name' => $this->names->nameOrGone($version->actor_id),
             'version' => $version->number,
         ]);
     }
@@ -262,18 +259,6 @@ final readonly class ArtifactReader
         return new Some($restore->withConfirm(__('artifacts.actions.restore_question', ['version' => $number]))
             ->withConfirmLine(__('artifacts.actions.restore_line'))
             ->withConfirmLabel(__('artifacts.actions.restore')));
-    }
-
-    /**
-     * The screens of the version in their order.
-     *
-     * @param  ArtifactVersion  $version
-     * @return list<ArtifactScreen>
-     */
-    private function screensOf(ArtifactVersion $version): array
-    {
-        return ArtifactScreen::query()->forVersion($version->id)->limit(ArtifactLimits::SYSTEM_SCREEN_LIMIT)->get()
-            ->values()->all();
     }
 
     /**

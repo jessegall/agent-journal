@@ -140,15 +140,20 @@ button:
 
 ```php
 use Domain\Plans\Dto\PlannedPhase;
-use Domain\Plans\Dto\PlannedPlan;
 use Domain\Plans\Dto\PlannedTask;
 use Domain\Plans\Enums\PlanApproval;
 
 $tasks = [new PlannedTask(__('box_labels.print'), __('box_labels.print_brief'))];
 $phases = [new PlannedPhase(__('box_labels.phase'), __('box_labels.goal'), $tasks)];
-$planned = new PlannedPlan(__('box_labels.plan'), __('box_labels.brief'), $projectId, $phases);
 
-$plan = $this->plans->write($agentActorId, $planned, PlanApproval::OfSignedInUser);
+$plan = $this->plans->write(
+    $agentActorId,
+    __('box_labels.plan'),
+    __('box_labels.brief'),
+    $projectId,
+    $phases,
+    PlanApproval::OfSignedInUser,
+);
 ```
 
 - **The plan and its tasks are the agent's.** One thing that cannot be written writes nothing.

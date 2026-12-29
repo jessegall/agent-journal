@@ -21,6 +21,7 @@ use Illuminate\Support\Facades\Queue;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
+use Tests\Support\HookDatabase;
 
 #[TestSubject(StartNextTaskCommand::class)]
 final class StartNextTaskTest extends EngineTestCase
@@ -71,6 +72,7 @@ final class StartNextTaskTest extends EngineTestCase
     #[WritesRecords('the other agent takes the task on a connection of its own, as two workers do')]
     private function takeBesideAnother(Actor $first, Actor $second, string $taskId): void
     {
+        HookDatabase::invalidateMigrationDigest(DB::connection());
         DB::commit();
 
         try {

@@ -161,6 +161,62 @@ final class CodebaseTree
     }
 
     /**
+     * The files of an extension that is not the project: nothing is written outside its folder, and its classes are
+     * found by its own composer.json.
+     *
+     * @param  string  $root  the folder of the extension
+     * @param  list<string>  $only  folders and files relative to that folder
+     */
+    public static function ofPackage(string $root, array $only = []): self
+    {
+        $paths = DomainFileReader::extensionFiles($root);
+
+        if ($only !== []) {
+            $paths = array_values(array_filter($paths, static fn (string $path): bool => self::isWithin($path, $root, $only)));
+        }
+
+        $php = array_values(array_filter($paths, static fn (string $path): bool => str_ends_with($path, '.php')));
+        $written = array_values(array_filter($php, DomainFileReader::isHandWrittenPhp(...)));
+        $generated = array_values(array_diff($php, $written));
+        $vue = array_values(array_filter($paths, static fn (string $path): bool => str_ends_with($path, '.vue')));
+
+        return new self([...$written, ...$vue], $root, $generated, limitsWritesToRoot: true);
+    }
+
+    /**
+     * Whether the tree holds an extension in its own folder rather than the project.
+     */
+    public function isPackage(): bool
+    {
+        return $this->limitsWritesToRoot;
+    }
+
+    /**
+     * Every file of the extension as text, PHP left out, the deleted ones too.
+     *
+     * @param  list<string>  $patterns  base names such as *.md or *.vue
+     * @return list<TreeFile>
+     */
+    public function packageTextFiles(array $patterns = ['*.md', '*.json', '*.ts', '*.js', '*.vue', '*.css', '*.yml', '*.yaml', '*.sh', '*.txt', '*.html']): array
+    {
+        $paths = DomainFileReader::namedLikeAny(DomainFileReader::extensionFiles($this->root()), $patterns);
+
+        return array_map($this->textFile(...), $paths);
+    }
+
+    /**
+     * Whether a file is within any of the folders and files named from the root.
+     *
+     * @param  list<string>  $only
+     */
+    private static function isWithin(string $file, string $root, array $only): bool
+    {
+        $relative = substr($file, strlen($root) + 1);
+
+        return array_any($only, static fn (string $path): bool => $relative === $path || str_starts_with($relative, rtrim($path, '/').'/'));
+    }
+
+    /**
      * The tree of the project's PHP code under its root, or of the given folders and files of it only; the fixtures are
      * in it only when a given path names them.
      *
@@ -288,7 +344,7 @@ final class CodebaseTree
      */
     public function classDeclaration(string $class): ClassLike|null
     {
-        $path = self::pathOfClass($class);
+        $path = $this->pathOfClass($class);
 
         if (! $this->holds($path)) {
             return null;
@@ -312,7 +368,7 @@ final class CodebaseTree
      */
     public function declaringFileOf(string $class): TreeFile|null
     {
-        $path = self::pathOfClass($class);
+        $path = $this->pathOfClass($class);
 
         if (! $this->holds($path)) {
             return null;
@@ -502,8 +558,14 @@ final class CodebaseTree
     /**
      * The file the autoloader loads the class from, without loading it.
      */
-    private static function pathOfClass(string $class): string|null
+    private function pathOfClass(string $class): string|null
     {
+        if ($this->isPackage()) {
+            return PackageManifest::of($this)->pathOf($class)
+                ->map(fn (string $path): string => "{$this->root()}/{$path}")
+                ->getOrElse(null);
+        }
+
         foreach (ClassLoader::getRegisteredLoaders() as $loader) {
             $path = $loader->findFile($class);
 

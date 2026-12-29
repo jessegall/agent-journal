@@ -84,5 +84,7 @@ final readonly class BoxLabelsHelpFront implements HelpFrontExtension
 }
 ```
 
+`HelpFolder` accepts an `ExtensionIcon` in its icon option, such as `new Some(new ExtensionIcon('test-extension:note'))`.
+
 `subjects()` names your own subjects, from `resources/help` or a `HelpSource`, in the order they stand there. With two
 such extensions both stand on the page, each under its own title.

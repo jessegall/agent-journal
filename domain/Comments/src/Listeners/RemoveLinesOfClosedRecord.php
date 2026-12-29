@@ -31,12 +31,9 @@ final readonly class RemoveLinesOfClosedRecord
             return;
         }
 
-        $comments = Comment::query()->onRecord($record->toText())->oldestNumberFirst()->get();
+        $commentIds = Comment::query()->onRecord($record->toText())->textsOf('id');
+        $references = array_map(RecordReference::to(Comment::class, ?), $commentIds);
 
-        $references = $comments->map(
-            static fn (Comment $comment): RecordReference => RecordReference::of($comment),
-        );
-
-        $this->chats->removeDeletedRecordMarks([$record, ...$references->values()->all()]);
+        $this->chats->removeDeletedRecordMarks([$record, ...$references]);
     }
 }

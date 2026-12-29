@@ -21,6 +21,7 @@ use Domain\Tasks\Contracts\TasksApi;
 use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Tests\Support\SeedsTasks;
+use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
@@ -40,13 +41,19 @@ final class PlanShowPageTest extends EngineTestCase
 
         $this->dispatch(new AddPhaseTaskCommand($plan->id, $phase->id, $task->id));
 
-        $this->get("/plans/{$plan->id}")->assertInertia(fn (AssertableInertia $page) => $page
+        DB::enableQueryLog();
+        DB::flushQueryLog();
+        $response = $this->get("/plans/{$plan->id}");
+        $queries = DB::getQueryLog();
+        DB::disableQueryLog();
+        $this->assertLessThanOrEqual(19, count($queries));
+        $response->assertInertia(fn (AssertableInertia $page) => $page
             ->component('list/Index')
             ->where('selectedKey', $plan->id)
             ->where('reader.meta', __('plans.from_plan.with_meta', ['number' => $plan->number]))
             ->where('reader.title', 'Ship it')
             ->missing('reader.state')
-            ->where('reader.facts.0', 'Draft · 0 of 1 tasks done')
+            ->where('reader.facts.0', 'Draft · 0 done · 1')
             ->where('reader.icon', 'flag')
             ->where('reader.bodyHtml', SafeMarkdown::htmlOf('Release 6.'))
             ->where('detail.component.path', 'components/reader/PlanReader')
@@ -96,7 +103,7 @@ final class PlanShowPageTest extends EngineTestCase
         $this->approvePlan($plan->id);
 
         $this->get("/plans/{$plan->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('reader.facts.0', 'Approved · 0 of 1 tasks done')
+            ->where('reader.facts.0', 'Approved · 0 done · 1')
             ->where('phases.phases.0.isCurrent', true));
     }
 
@@ -139,6 +146,7 @@ final class PlanShowPageTest extends EngineTestCase
             $page->reloadOnly('phases', fn (AssertableInertia $reload) => $reload
                 ->where('phases.phases.0.progress.done', 0)
                 ->where('phases.phases.0.progress.testing', 1)
+                ->where('phases.phases.0.progressLine', '0 done · 1 testing · 1')
                 ->where('phases.phases.0.isFinished', false));
         });
     }

@@ -62,6 +62,33 @@ final class NextTaskStateTest extends EngineTestCase
         $this->assertNotSame(HookDecision::Deny, $passed->decision);
     }
 
+    public function test_an_agent_with_a_task_in_testing_is_reminded_once_and_can_complete_it(): void
+    {
+        $this->actor();
+        $agent = $this->agentActor();
+        $task = $this->taskOf($agent, 'Check the socket');
+        $testing = new UpdateTaskCommand($task->id, UpdateTaskData::new(status: TaskStatus::Testing));
+        $this->asActor($agent, fn (): TaskResource => $this->dispatch($testing));
+
+        $refused = $this->dispatch(new ListenHookCommand($agent->actorId(), $this->stopCall(false)));
+        $second = $this->dispatch(new ListenHookCommand($agent->actorId(), $this->stopCall(true)));
+
+        $this->assertSame(HookDecision::Deny, $refused->decision);
+        $reason = $refused->reason->getOrElse('');
+        $this->assertStringContainsString('task:'.$task->id, $reason);
+        $this->assertStringContainsString('tasks_update', $reason);
+        $this->assertNotSame(HookDecision::Deny, $second->decision);
+        $this->assertSame(TaskStatus::Testing, Task::query()->whereKey($task->id)->sole()->status);
+
+        $result = UpdateTaskData::new(status: TaskStatus::Completed, outcome: 'The socket stayed up.');
+        $finished = new UpdateTaskCommand($task->id, $result);
+        $this->asActor($agent, fn (): TaskResource => $this->dispatch($finished));
+
+        $after = $this->dispatch(new ListenHookCommand($agent->actorId(), $this->stopCall(false)));
+        $this->assertNotSame(HookDecision::Deny, $after->decision);
+        $this->assertSame(TaskStatus::Completed, Task::query()->whereKey($task->id)->sole()->status);
+    }
+
     public function test_an_agent_that_takes_no_new_tasks_is_never_refused_its_stop(): void
     {
         $agent = $this->agentWithStartedTask();

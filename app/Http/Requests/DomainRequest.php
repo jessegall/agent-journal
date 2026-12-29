@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Requests;
 
 use App\Engine\Domains\Contracts\Domain;
+use App\Engine\Domains\DomainFolder;
 use App\Engine\Domains\DomainRegistry;
 use App\Engine\Options\Option;
 use App\Http\Support\DomainSettingsAddress;
@@ -58,7 +59,8 @@ final class DomainRequest extends FormRequest
 
         return Option::fromValue($named)
             ->orElse($domains->listedOf($this->key()))
-            ->filter($domains->isSwitchable(...))
+            ->filter(static fn (Domain $domain): bool => $domains->isSwitchable($domain)
+                || DomainFolder::isOfExtension($domain::class))
             ->getOrThrow(new NotFoundHttpException());
     }
 

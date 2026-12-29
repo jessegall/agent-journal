@@ -13,6 +13,7 @@ use Domain\Plans\Http\Requests\PlanRequest;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\Plan;
 use Domain\Tasks\Contracts\TasksApi;
+use Illuminate\Database\Eloquent\Collection;
 use Override;
 
 /**
@@ -35,7 +36,7 @@ final readonly class PlanPhasesResolver implements PageResolver, PlacedResolver
     public function resolve(): PlanPhasesData
     {
         $plan = $this->request->record();
-        $phases = $plan->phases()->inOrder()->get()->load('phaseTasks')->values()->all();
+        $phases = $this->phasesOf($plan);
         $taskIds = $this->taskIdsOf($phases);
         $held = $this->tasks->findManyById($taskIds);
 
@@ -49,6 +50,24 @@ final readonly class PlanPhasesResolver implements PageResolver, PlacedResolver
     public function place(): RecordReference
     {
         return RecordReference::to(Plan::class, $this->request->recordId());
+    }
+
+    /**
+     * The phases of the plan in order, each with its tasks, read in parts.
+     *
+     * @param  Plan  $plan
+     * @return list<Phase>
+     */
+    private function phasesOf(Plan $plan): array
+    {
+        $places = $plan->phaseTasks()->inPartsById()->collect()->groupBy('phase_id');
+        $phases = array_values($plan->phases()->inPartsById()->sortBy('position')->all());
+
+        foreach ($phases as $phase) {
+            $phase->setRelation('phaseTasks', new Collection($places->get($phase->id, [])));
+        }
+
+        return $phases;
     }
 
     /**

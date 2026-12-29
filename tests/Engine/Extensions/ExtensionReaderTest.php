@@ -31,7 +31,7 @@ final class ExtensionReaderTest extends EngineTestCase
         $reading = new ExtensionReader()->read($files);
         $facts = $reading->facts;
 
-        $this->assertTrue($reading->declaresDomain);
+        $this->assertSame([], $reading->refusals);
         $this->assertSame('journal/test-extension', $facts->package->get());
         $this->assertSame('Test extension', $facts->title->get());
         $this->assertSame('MIT', $facts->license->get());
@@ -50,6 +50,31 @@ final class ExtensionReaderTest extends EngineTestCase
         $this->assertSame(['test_extension_notes'], $facts->tables);
         $this->assertSame(['2027_01_10_100000_create_test_extension_notes_table'], $facts->migrations);
         $this->assertSame([], $facts->unread);
+    }
+
+    public function test_the_facts_of_several_domains_are_those_of_all_of_them(): void
+    {
+        $migration = static fn (string $table): string => "<?php\n\\Illuminate\\Support\\Facades\\Schema::create("
+            ."'{$table}', null);\n";
+
+        $reading = new ExtensionReader()->read(LibraryPackage::files(
+            files: [
+                'domain/Loans/database/migrations/2027_03_01_000000_loans.php' => $migration('library_loans'),
+                'domain/Shelves/database/migrations/2027_03_02_000000_shelves.php' => $migration('library_shelves'),
+                'domain/Loans/resources/instructions/loans.md' => 'Lend.',
+            ],
+            needs: ['Loans' => ['Shelves']],
+        ));
+
+        $this->assertSame([], $reading->refusals);
+        $this->assertSame('Library', $reading->facts->title->get());
+        $this->assertSame(
+            ['Extension\\Library\\Shelves\\ShelvesDomain', 'Extension\\Library\\Loans\\LoansDomain'],
+            $reading->facts->domains,
+        );
+        $this->assertSame([], $reading->facts->requiredDomains);
+        $this->assertSame(['library_loans', 'library_shelves'], $reading->facts->tables);
+        $this->assertSame(['domain/Loans/resources/instructions/loans.md'], $reading->facts->agentTexts);
     }
 
     public function test_a_menu_row_keeps_the_part_of_the_menu_and_its_place(): void
@@ -166,7 +191,7 @@ final class ExtensionReaderTest extends EngineTestCase
             'lang/en/box_labels.php' => "<?php\n{$code}\n",
         ]));
 
-        $this->assertTrue($reading->declaresDomain);
+        $this->assertSame([], $reading->refusals);
         $this->assertFalse(class_exists('Domain\\BoxLabels\\BoxLabelsDomain', false));
     }
 

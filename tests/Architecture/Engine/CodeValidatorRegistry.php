@@ -7,6 +7,7 @@ namespace Tests\Architecture\Engine;
 use App\Engine\Reflection\Reflector;
 use Illuminate\Support\Str;
 use RuntimeException;
+use Tests\Architecture\Support\ShippedMigrationList;
 use Tests\Architecture\Validators\Architecture\BaselineScan;
 use Tests\Architecture\Validators\Architecture\BindingDefinitionScan;
 use Tests\Architecture\Validators\Architecture\ClosedHookPointScan;
@@ -935,6 +936,11 @@ final class CodeValidatorRegistry
     private static array $judgedFiles = [];
 
     /**
+     * The migrations that were shipped, none while nobody asked for them.
+     */
+    private static ShippedMigrationList|null $shippedMigrations = null;
+
+    /**
      * The files of each folder for each set of file names, listed once a process.
      *
      * @var array<string, list<string>>
@@ -1324,11 +1330,12 @@ final class CodeValidatorRegistry
     private static function judgedAmong(CodeValidator $rule, array $files): array
     {
         $patterns = $rule->fileNames();
-
-        return array_values(array_filter(
+        $judged = array_filter(
             self::coveredAmong($rule, $files),
             static fn (string $file): bool => self::judgedFilesAt([$file], $patterns) !== [],
-        ));
+        );
+
+        return self::withoutShipped($rule, array_values($judged));
     }
 
     /**
@@ -1795,7 +1802,41 @@ final class CodeValidatorRegistry
      */
     private static function filesOf(CodeValidator $validator): array
     {
-        return self::judgedFilesAt($validator->paths(), $validator->fileNames());
+        $files = self::judgedFilesAt($validator->paths(), $validator->fileNames());
+
+        return self::withoutShipped($validator, $files);
+    }
+
+    /**
+     * The files without the migrations that were shipped, which nobody may edit, for a rule that judges a file apart. A
+     * rule that compares files still reads them.
+     *
+     * @param  CodeValidator<mixed>  $validator
+     * @param  list<string>  $files
+     * @return list<string>
+     */
+    private static function withoutShipped(CodeValidator $validator, array $files): array
+    {
+        if (! in_array($validator::class, self::VALIDATORS, true) || ! self::judgesFilesApart($validator::class)) {
+            return $files;
+        }
+
+        $shipped = self::shippedMigrations();
+
+        return array_values(array_filter(
+            $files,
+            static fn (string $file): bool => ! ShippedMigrationList::isMigration($file) || ! $shipped->names($file),
+        ));
+    }
+
+    /**
+     * The migrations of the journal that were shipped, read once a process.
+     */
+    private static function shippedMigrations(): ShippedMigrationList
+    {
+        return self::$shippedMigrations ??= ShippedMigrationList::fromText(
+            ScanCache::contentsOf(base_path(ShippedMigrationList::PATH)),
+        );
     }
 
     /**

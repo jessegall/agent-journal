@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\JournalLinks\Tests\Models;
 
+use App\Engine\Options\Some;
+use Domain\JournalLinks\Commands\RecordTunnelState\RecordTunnelStateCommand;
+use Domain\JournalLinks\Dto\TunnelReading;
+use Domain\JournalLinks\Enums\TunnelStatus;
 use Domain\JournalLinks\Models\JournalTunnel;
 use Domain\JournalLinks\Tests\Support\SeedsJournalTunnels;
 use Illuminate\Database\Migrations\Migration;
@@ -16,6 +20,22 @@ use Tests\Support\EngineTestCase;
 final class JournalTunnelTest extends EngineTestCase
 {
     use SeedsJournalTunnels;
+
+    public function test_an_old_sighting_does_not_give_an_open_address(): void
+    {
+        $this->actingOwner();
+        $this->fakeSecrets();
+        $tunnel = $this->chosenTunnel('tunler');
+        $reading = new TunnelReading(TunnelStatus::Open, new Some('https://journal.example'));
+
+        $this->dispatch(new RecordTunnelStateCommand($tunnel->id, $reading));
+
+        $this->assertTrue($tunnel->fresh()->openAddress()->isDefined());
+
+        $this->travel(91)->seconds();
+
+        $this->assertTrue($tunnel->fresh()->openAddress()->isEmpty());
+    }
 
     #[WritesRecords('A row of an older version, from before a tunnel kept its sign-in.')]
     public function test_a_tunnel_that_was_open_before_the_update_opens_after_it(): void

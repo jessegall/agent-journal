@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Domain\JournalLinks\Http\Support;
 
 use App\Engine\Data\PageComponentData;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Updates\Events\UpdateEvent;
+use App\Http\Data\PageActionData;
 use App\Http\Dto\ListedIntegration;
 use App\Http\Pages\Contracts\ListedServiceSource;
 use App\Http\Support\OwnerCheck;
@@ -29,6 +31,8 @@ final readonly class TunnelServiceSource implements ListedServiceSource
         private TunnelFinder $services,
         private TunnelIntegrationReader $integrations,
         private OwnerCheck $owner,
+        private TunnelServiceReader $offers,
+        private AddressedChatReader $chats,
     ) {}
 
     /**
@@ -43,11 +47,20 @@ final readonly class TunnelServiceSource implements ListedServiceSource
 
         $tunnels = JournalTunnel::query()->get()->toBase()->keyBy('provider');
 
+        $chosen = Option::fromValue($tunnels->firstWhere('is_chosen', true));
+        $chats = $this->chats->read();
+
         return array_map(
-            static fn (Tunnel $service): ListedIntegration => self::listed(
-                $service,
-                TunnelServiceStatus::of(Option::fromValue($tunnels->get($service->key()))),
-            ),
+            function (Tunnel $service) use ($tunnels, $chosen, $chats): ListedIntegration {
+                $tunnel = Option::fromValue($tunnels->get($service->key()));
+                $use = $this->offers->offer($service, $chats, $tunnel, $chosen);
+
+                $status = TunnelServiceStatus::of($tunnel);
+                $opens = $use->isDefined() ? TunnelServiceReader::opensWith($chats, $status, $chosen) : new None();
+                $notes = [...$opens, ...($use->isDefined() ? TunnelServiceReader::cautionOf($service) : new None())];
+
+                return self::listed($service, $status, $notes, $use);
+            },
             $this->services->all(),
         );
     }
@@ -89,13 +102,29 @@ final readonly class TunnelServiceSource implements ListedServiceSource
     }
 
     /**
-     * The service with how it is now.
+     * The service with how it is now, and the button that has the journal use it.
+     *
+     * @param  Tunnel  $service
+     * @param  TunnelServiceStatus  $status
+     * @param  list<string>  $notes  what to know before pressing it
+     * @param  Option<PageActionData>  $use
+     * @return ListedIntegration
      */
-    private static function listed(Tunnel $service, TunnelServiceStatus $status): ListedIntegration
-    {
-        $line = implode(' · ', [__('journal-links.service.role'), $status->label()]);
-        $needsUser = $status->is(TunnelServiceStatus::NeedsUser);
+    private static function listed(
+        Tunnel $service,
+        TunnelServiceStatus $status,
+        array $notes = [],
+        Option $use = new None(),
+    ): ListedIntegration {
+        $line = implode(' · ', [__('journal-links.service.role'), $status->label(), ...$notes]);
 
-        return new ListedIntegration($service->key(), $service->name(), $line, $service->icon(), $needsUser);
+        return new ListedIntegration(
+            $service->key(),
+            $service->name(),
+            $line,
+            $service->icon(),
+            $status->is(TunnelServiceStatus::NeedsUser),
+            $use,
+        );
     }
 }

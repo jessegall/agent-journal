@@ -76,12 +76,11 @@ final readonly class RecordOwnerPillReader
      */
     private function sharedPill(RecordReference $record, array $actions): ReaderPillData
     {
-        $shared = RecordShare::query()->forRecords($record->type, [$record->id])->get()
+        $shared = RecordShare::query()->forRecords($record->type, [$record->id])->inPartsById()
             ->map(static fn (RecordShare $share): Audience => $share->audience())
-            ->values()
             ->all();
 
-        $names = $this->audiences->namesOf($shared);
+        $names = $this->audiences->namesOf(array_values($shared));
 
         if ($names === []) {
             return ReaderPillData::from([

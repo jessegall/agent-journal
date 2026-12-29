@@ -112,13 +112,18 @@ final class HelpLibrary
             }
         }
 
-        usort(
-            $subjects,
-            static fn (HelpSubject $first, HelpSubject $second): int => [$first->position(), $first->title]
-                <=> [$second->position(), $second->title],
-        );
+        usort($subjects, self::inOrder(...));
 
         return $subjects;
+    }
+
+    /**
+     * Orders subjects by position and name, with those under a heading after the others and together.
+     */
+    private static function inOrder(HelpSubject $first, HelpSubject $second): int
+    {
+        return [iterator_to_array($first->heading, false), $first->position(), $first->title]
+            <=> [iterator_to_array($second->heading, false), $second->position(), $second->title];
     }
 
     /**
@@ -160,6 +165,24 @@ final class HelpLibrary
         $ownIcon = Option::when($isNamed, static fn (): Icon => $named->attribute(HelpIcon::class)->icon);
         $icon = $domain->navigation()->journalIcon()->orElse($ownIcon);
 
-        return new HelpFolder($path, DomainRegistry::keyOf($domain), $domain->title(), $icon);
+        $heading = self::headingOf($domain);
+
+        return new HelpFolder($path, DomainRegistry::keyOf($domain), $domain->title(), $icon, $heading);
+    }
+
+    /**
+     * The title of the extension of several the domain belongs to; none for any other domain.
+     *
+     * @param  Domain  $domain
+     * @return Option<string>
+     */
+    private static function headingOf(Domain $domain): Option
+    {
+        $isPart = DomainFolder::isOfExtension($domain::class);
+
+        return Option::when(
+            $isPart,
+            static fn (): string => app()->make(DomainFolder::extensionClassOf($domain::class))->title(),
+        );
     }
 }

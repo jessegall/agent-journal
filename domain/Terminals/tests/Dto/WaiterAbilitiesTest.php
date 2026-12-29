@@ -33,7 +33,8 @@ final class WaiterAbilitiesTest extends EngineTestCase
     #[TestWith([['Journal-Takes-Wake' => 'yes'], true, true, false])]
     #[TestWith([['Journal-Work-Signal' => 'yes', 'Journal-Takes-Wake' => 'yes'], true, false, false])]
     #[TestWith([['Journal-Work-Signal' => 'yes', 'Journal-Takes-Wake' => 'yes'], false, true, true])]
-    #[TestWith([['Journal-Work-Signal' => 'yes', 'Journal-Takes-Wake' => 'no'], false, false, true])]
+    #[TestWith([['Journal-Work-Signal' => 'yes', 'Journal-Takes-Wake' => 'no'], true, false, false])]
+    #[TestWith([['Journal-Work-Signal' => 'yes', 'Journal-Takes-Wake' => 'no'], false, true, true])]
     #[TestWith([['Journal-Work-Signal' => 'yes', 'Journal-Takes-Wake' => 'yes'], false, false, false])]
     public function test_it_asks_again_soon_only_when_nothing_else_wakes_it(
         array $headers,

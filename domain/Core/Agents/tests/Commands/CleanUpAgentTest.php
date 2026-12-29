@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Tests\Commands;
 
 use App\Engine\Docker\Contracts\DockerService;
+use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Enums\StopReason;
 use App\Engine\Shell\Models\Process;
 use Domain\Core\Agents\Commands\CleanUpAgent\CleanUpAgentCommand;
@@ -15,6 +16,7 @@ use Domain\Core\Agents\Data\UpdateAgentData;
 use Domain\Core\Agents\Dto\WorkWords;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Jobs\DeliverNotice;
+use Domain\Core\Agents\Jobs\EndProgramsOfAgent;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Tests\Support\AssertsRefusals;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
@@ -88,6 +90,8 @@ final class CleanUpAgentTest extends EngineTestCase
     {
         [$parent, $child, $inboxId] = $this->assignedFamily();
         $processId = $this->backgroundProcessOf($child, $inboxId, 'search', 'grep -r routes app');
+        $this->openRun($child, $inboxId);
+        $runId = DriverRun::query()->openOfActor($child->actorId())->firstOrFail()->id;
         $this->endTurnsOf($child);
         $this->app->instance(DockerService::class, new SeenDocker());
 
@@ -98,6 +102,11 @@ final class CleanUpAgentTest extends EngineTestCase
 
         $this->assertFalse($process->status->isPending());
         $this->assertSame(StopReason::CleanedUp, $process->stop_reason->get());
+
+        Queue::assertPushed(
+            EndProgramsOfAgent::class,
+            static fn (EndProgramsOfAgent $job): bool => $job->runIds === [$runId],
+        );
         Queue::assertNotPushed(DeliverNotice::class);
     }
 

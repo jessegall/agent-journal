@@ -67,4 +67,14 @@ final class ProjectLettersTest extends EngineTestCase
             Project::query()->orderBy('number')->pluck('short_name')->all(),
         );
     }
+
+    public function test_the_choices_come_a_group_at_a_time_and_each_once(): void
+    {
+        $first = ProjectLetters::choicesOf('Website', 0);
+        $second = ProjectLetters::choicesOf('Website', 1);
+
+        $this->assertSame(['WEB', 'WEB2', 'WEB3'], array_slice($first, 0, 3));
+        $this->assertSame([], array_intersect($first, $second));
+        $this->assertSame(ProjectLetters::of('Website', $first), $second[0]);
+    }
 }

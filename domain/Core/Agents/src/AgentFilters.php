@@ -88,6 +88,25 @@ final readonly class AgentFilters extends ResourceFilters
     }
 
     /**
+     * The named agents and every agent above them.
+     *
+     * @param  list<string>  $actorIds
+     * @return self
+     */
+    public static function withAncestors(array $actorIds): self
+    {
+        return self::all()->whereBounded(static fn (ModelQuery $query): ModelQuery => $query->withAncestors($actorIds));
+    }
+
+    /**
+     * Keeps the agents with no remaining agent above them.
+     */
+    public function withoutParent(): self
+    {
+        return $this->where(static fn (ModelQuery $query): ModelQuery => $query->withoutParent());
+    }
+
+    /**
      * The agent that started that of the actor; none for an agent no other started.
      */
     public static function parentOf(string $actorId): self

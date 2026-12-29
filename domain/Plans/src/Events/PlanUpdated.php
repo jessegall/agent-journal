@@ -16,7 +16,12 @@ use Override;
  */
 readonly class PlanUpdated implements PlanEvent, RecordSettledEvent
 {
-    public function __construct(public string $planId, public PlanStatus $status, public PlanStatus $previousStatus) {}
+    public function __construct(
+        public string $planId,
+        public string $mainActorId,
+        public PlanStatus $status,
+        public PlanStatus $previousStatus,
+    ) {}
 
     /**
      * {@inheritDoc}

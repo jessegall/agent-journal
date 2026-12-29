@@ -48,11 +48,7 @@ final class ArtifactSourcePage extends ArtifactPageLayout
     #[Computed, DiffersPerPage]
     public LiveProp|ClosureLazy|ArtifactSourceData $source {
         get => $this->followed(
-            fn (): ArtifactSourceData => $this->sources->sourceOf(
-                $this->request->record(),
-                $this->request->versionNumber(),
-                $this->sourceRequest->fileNumber(),
-            ),
+            fn (): ArtifactSourceData => $this->sources->sourceOf($this->sourceRequest),
             [ArtifactEvent::class],
         );
     }
@@ -66,6 +62,6 @@ final class ArtifactSourcePage extends ArtifactPageLayout
     #[Override]
     protected function readLine(): ArtifactLineData
     {
-        return $this->reader->lineOf($this->request->record(), $this->request->versionNumber());
+        return $this->reader->lineOf($this->request);
     }
 }

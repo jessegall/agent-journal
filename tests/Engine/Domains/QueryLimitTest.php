@@ -13,11 +13,14 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(QueryLimit::class)]
 final class QueryLimitTest extends EngineTestCase
 {
+    use CountsDatabaseQueries;
+
     public function test_a_query_with_as_many_records_as_allowed_passes_and_one_more_fails(): void
     {
         $this->dispatch(new UpdateSettingCommand(QueryLimit::SWITCH, true));
@@ -64,6 +67,23 @@ final class QueryLimitTest extends EngineTestCase
         $records = HealthPoint::query()->fromSub($numbers, 'health_points')->orderBy('id')->inParts();
 
         $this->assertSame(range(1, $count), $records->pluck('id')->map(intval(...))->all());
+    }
+
+    public function test_records_read_by_their_id_come_in_that_order_and_a_few_of_them_are_asked_without_an_order(): void
+    {
+        $this->dispatch(new UpdateSettingCommand(QueryLimit::SWITCH, true));
+
+        foreach ([3, QueryLimit::MOST_RECORDS, QueryLimit::MOST_RECORDS + 1] as $count) {
+            $numbers = DB::table(DB::raw("generate_series({$count}, 1, -1) as id"))->select('id');
+            $query = HealthPoint::query()->fromSub($numbers, 'health_points');
+
+            $this->assertSame(range(1, $count), $query->inPartsById()->pluck('id')->map(intval(...))->all());
+        }
+
+        $queries = $this->questionsOf(static fn () => HealthPoint::query()->inPartsById()->all());
+
+        $this->assertCount(1, $queries);
+        $this->assertStringNotContainsString('order by', $queries[0]);
     }
 
     public function test_the_ids_of_more_records_than_one_query_gives_come_in_their_order_each_once(): void

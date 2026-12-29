@@ -114,6 +114,9 @@
             "Domain\\Core\\Agents\\Tests\\": "domain/Core/Agents/tests/",
             "Domain\\Core\\Inboxes\\Tests\\": "domain/Core/Inboxes/tests/",
             "Domain\\TestExtension\\": "tests/Fixtures/Packages/test-extension/src/",
+            "Extension\\TestLibrary\\": "tests/Fixtures/Packages/test-library/src/",
+            "Extension\\TestLibrary\\Shelves\\": "tests/Fixtures/Packages/test-library/domain/Shelves/src/",
+            "Extension\\TestLibrary\\Loans\\": "tests/Fixtures/Packages/test-library/domain/Loans/src/",
             "Tests\\Fixtures\\Modules\\DispatchFixture\\": "tests/Fixtures/Modules/DispatchFixture/src/",
             "Tests\\Fixtures\\Modules\\NumberAllocation\\": "tests/Fixtures/Modules/NumberAllocation/src/",
             "Tests\\Fixtures\\Modules\\Notes\\": "tests/Fixtures/Modules/Notes/src/",
@@ -220,6 +223,14 @@
         "test:pages-inside": [
             "Composer\\Config::disableProcessTimeout",
             "@php artisan test --parallel --processes=1 --functional --recreate-databases --testsuite=PageSwitches"
+        ],
+        "test:everything": [
+            "Composer\\Config::disableProcessTimeout",
+            "@php tests/bin/in-docker.php test:everything-inside"
+        ],
+        "test:everything-inside": [
+            "Composer\\Config::disableProcessTimeout",
+            "@php tests/bin/run-everything.php"
         ],
         "test:run": [
             "Composer\\Config::disableProcessTimeout",
