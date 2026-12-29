@@ -103,11 +103,12 @@ refusal_of_tree() {
     done
 }
 
-# Whether the path belongs to a package: its manifest, its folders and the texts about it.
+# Whether the path belongs to a package: its manifest, its folders and the texts about it. The screens it wants to replace
+# come along too, so the look at it can refuse them.
 is_kept() {
     case "$1" in
         composer.json | src | src/* | lang | lang/* | config | config/* | database | database/*) return 0 ;;
-        resources | resources/*) return 0 ;;
+        resources | resources/* | routes | routes/* | replaces | replaces/*) return 0 ;;
         */*) return 1 ;;
         README* | CHANGELOG* | LICENSE*) return 0 ;;
     esac

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Policies;
 
+use App\Engine\Actors\Attributes\DecidesForUsers;
 use App\Engine\Actors\Contracts\Actor;
 use Domain\Plugins\Models\ProjectPlugin;
 use Domain\Plugins\Support\PluginUpdateAccess;
@@ -11,6 +12,7 @@ use Domain\Plugins\Support\PluginUpdateAccess;
 /**
  * A plugin on a project is read and set by the owners of the journal, and by the owner of the project once allowed.
  */
+#[DecidesForUsers]
 final class ProjectPluginPolicy
 {
     public function __construct(private PluginUpdateAccess $access) {}

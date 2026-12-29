@@ -41,21 +41,16 @@ final class CommentShowPageTest extends EngineTestCase
             ->where('reader.menu.groups.0.items.0.label', 'Reply'));
     }
 
-    public function test_a_comment_on_a_chat_opens_only_for_who_may_open_that_chat(): void
+    public function test_a_comment_on_a_chat_opens_for_every_user(): void
     {
         $this->actor();
 
         $chat = RecordReference::to(Inbox::class, $this->inboxWith($this->actor())->id);
         $comment = $this->dispatch(new CreateCommentCommand(CreateCommentData::new('Only for us', $chat->toText())));
 
-        $this->withExceptionHandling();
-
-        $this->get("/comments/{$comment->id}")->assertOk();
-
         $this->actor();
 
-        $this->get("/comments/{$comment->id}")->assertNotFound();
-        $this->get('/comments')->assertOk()->assertDontSee('Only for us');
+        $this->get("/comments/{$comment->id}")->assertOk();
     }
 
     public function test_the_reply_form_replies_to_the_comment(): void

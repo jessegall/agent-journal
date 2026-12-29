@@ -43,6 +43,7 @@ use Override;
  * @property ClearableOption<MachinePreparationData> $preparation
  * @property ClearableOption<MachineMoveData> $move
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> forChat(string $terminalChatId)
  * @method static \App\Engine\Domains\ModelQuery<static> forRun(string $runId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
@@ -410,6 +411,18 @@ final class MachineAgent extends RootModel
     protected function usingRoom(Builder $query): void
     {
         $query->whereNull('ended_at')->whereNotIn('state', [MachineAgentState::Refused, MachineAgentState::Stopped]);
+    }
+
+    /**
+     * The starts of the chat on a machine.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $terminalChatId
+     */
+    #[Scope]
+    protected function forChat(Builder $query, string $terminalChatId): void
+    {
+        $query->where('terminal_chat_id', $terminalChatId);
     }
 
     /**

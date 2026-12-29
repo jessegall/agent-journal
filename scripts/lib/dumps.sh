@@ -22,7 +22,7 @@ clear_old_dumps() {
 # Makes the user of the program for hooks where it is missing, as on another machine: a dump holds what that user may do. An
 # update of the tables gives it its password (app/Engine/Sessions/Models/Support/HookDatabaseUser.php).
 add_hooks_user() {
-    ask_postgres "$1" "DO \$\$ BEGIN CREATE ROLE \"$2_hooks\"; EXCEPTION WHEN duplicate_object THEN NULL; END \$\$"
+    ask_postgres_in "${3:-}" "$1" "DO \$\$ BEGIN CREATE ROLE \"$2_hooks\"; EXCEPTION WHEN duplicate_object THEN NULL; END \$\$"
 }
 
 # Puts the database back as the dump holds it. The dump is read into a database of its own first, which then takes the
@@ -57,10 +57,21 @@ print_dump() {
 # Runs each statement by itself, as Postgres makes and renames no database inside a transaction; stops at the first that
 # fails.
 ask_postgres() {
-    local user=$1 statement
-    shift
+    ask_postgres_in "" "$@"
+}
+
+# The same in the Postgres of another container, or in the journal's own for none:
+#   ask_postgres_in <container> <user> <statement>...
+ask_postgres_in() {
+    local container=$1 user=$2 statement
+    shift 2
     for statement in "$@"; do
-        docker compose exec -T -e PGOPTIONS=--client-min-messages=warning postgres \
-            psql -q -X -v ON_ERROR_STOP=1 -U "$user" -d postgres -c "$statement" < /dev/null > /dev/null || return 1
+        if [ -n "$container" ]; then
+            docker exec -e PGOPTIONS=--client-min-messages=warning "$container" \
+                psql -q -X -v ON_ERROR_STOP=1 -U "$user" -d postgres -c "$statement" < /dev/null > /dev/null || return 1
+        else
+            docker compose exec -T -e PGOPTIONS=--client-min-messages=warning postgres \
+                psql -q -X -v ON_ERROR_STOP=1 -U "$user" -d postgres -c "$statement" < /dev/null > /dev/null || return 1
+        fi
     done
 }

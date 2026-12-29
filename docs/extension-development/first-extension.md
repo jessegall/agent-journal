@@ -262,7 +262,7 @@ final class CreateBoxLabelData extends CommandData
 }
 ```
 
-**`src/Events/BoxLabelCreated.php`**
+**`src/Events/BoxLabelEvent.php`**
 
 ```php
 <?php
@@ -274,9 +274,33 @@ namespace Domain\BoxLabels\Events;
 use App\Engine\Bus\Contracts\BusMessage;
 
 /**
+ * Something happened to a label. A page that shows labels listens for this.
+ */
+interface BoxLabelEvent extends BusMessage
+{
+    /**
+     * The id of the label.
+     */
+    public string $labelId { get; }
+}
+```
+
+An open page follows this group of events, never one event by itself. So every event of a label that you add later
+reaches the page too.
+
+**`src/Events/BoxLabelCreated.php`**
+
+```php
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\BoxLabels\Events;
+
+/**
  * A label was created.
  */
-final readonly class BoxLabelCreated implements BusMessage
+final readonly class BoxLabelCreated implements BoxLabelEvent
 {
     public function __construct(public string $labelId) {}
 }
@@ -327,6 +351,7 @@ use App\Http\Data\ListPageItemData;
 use App\Http\Pages\Contracts\ListedRecord;
 use Domain\BoxLabels\Data\CreateBoxLabelData;
 use Domain\BoxLabels\Events\BoxLabelCreated;
+use Domain\BoxLabels\Events\BoxLabelEvent;
 use Domain\BoxLabels\Resources\BoxLabelResource;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Override;
@@ -339,7 +364,7 @@ use Override;
  * @property string $title
  */
 #[Table('box_labels')]
-#[ReloadSignal(BoxLabelCreated::class)]
+#[ReloadSignal(BoxLabelEvent::class)]
 final class BoxLabel extends RootModel implements ListedRecord
 {
     use BelongsToOneActor;

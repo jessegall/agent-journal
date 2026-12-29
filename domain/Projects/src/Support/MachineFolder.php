@@ -49,7 +49,7 @@ final readonly class MachineFolder
 
         return $this->waiting->run(fn (): FolderWorkData => $this->endOf(
             $keyDigest,
-            $this->start($actor, $command, $input)->id,
+            $this->added($keyDigest, $actor, $command, $input)->id,
         ));
     }
 
@@ -63,9 +63,7 @@ final readonly class MachineFolder
      */
     public function start(Actor $actor, string $command, Option $input = new None()): FolderWorkData
     {
-        $keyDigest = $this->keyDigestOf($actor);
-
-        return $this->workOf($keyDigest, $this->queue->add($keyDigest, $actor->actorId(), $command, $input));
+        return $this->added($this->keyDigestOf($actor), $actor, $command, $input);
     }
 
     /**
@@ -152,6 +150,20 @@ final readonly class MachineFolder
     public function outputOf(FolderWorkData $work): Option
     {
         return $this->queue->outputOf($work->id);
+    }
+
+    /**
+     * Puts the command in the queue of the machine with the key, and gives it back.
+     *
+     * @param  string  $keyDigest
+     * @param  Actor  $actor
+     * @param  string  $command
+     * @param  Option<string>  $input
+     * @return FolderWorkData
+     */
+    private function added(string $keyDigest, Actor $actor, string $command, Option $input = new None()): FolderWorkData
+    {
+        return $this->workOf($keyDigest, $this->queue->add($keyDigest, $actor->actorId(), $command, $input));
     }
 
     /**

@@ -23,11 +23,6 @@ final readonly class TerminalUpdateOffer
     public const string SETTING = 'terminals.updates_by_themselves';
 
     /**
-     * The header with the yes to the question the chat requested.
-     */
-    public const string QUESTION_HEADER = 'Journal-Asks-Updates';
-
-    /**
      * The header with the chat and the code a terminal starts again with.
      */
     public const string RESTART_HEADER = 'Journal-Restart';
@@ -64,7 +59,7 @@ final readonly class TerminalUpdateOffer
         $headers = [TerminalSignRequest::DIGEST_HEADER => $digest];
 
         if ($state->canAsk && $this->isAsked($chat)) {
-            $headers[self::QUESTION_HEADER] = 'yes';
+            $headers[__('terminals.update_offer.question_header')] = 'yes';
         }
 
         if ($this->canStartAgain($chat, $state)) {

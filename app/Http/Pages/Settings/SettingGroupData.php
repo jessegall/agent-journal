@@ -8,12 +8,14 @@ use App\Engine\Data\JournalData;
 use App\Engine\Options\Option;
 use App\Engine\Settings\Data\SettingData;
 use App\Engine\Settings\Enums\SettingGroup;
+use App\Http\Data\PageLinkData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One section of the settings page: the settings of one subject, under its name and a line on what they change, with
- * the small label above its settings where the section shows more than its settings.
+ * the small label above its settings where the section shows more than its settings. A page below a section names
+ * that section as the way back.
  */
 #[TypeScript]
 final class SettingGroupData extends JournalData
@@ -25,6 +27,7 @@ final class SettingGroupData extends JournalData
      * @param  list<SettingData>  $settings
      * @param  Option<string>  $settingsLabel
      * @param  list<SettingGroupData>  $groups  the groups below its own settings, each under its title and line
+     * @param  Option<PageLinkData>  $back
      */
     public function __construct(
         public readonly string $key,
@@ -35,6 +38,7 @@ final class SettingGroupData extends JournalData
         public readonly Option $settingsLabel,
         #[DataCollectionOf(self::class)]
         public readonly array $groups,
+        public readonly Option $back,
     ) {}
 
     /**

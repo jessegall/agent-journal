@@ -34,11 +34,6 @@ final readonly class HookProtocol extends JsonHookProtocol
     private const int FOREGROUND_MILLISECONDS = 30_000;
 
     /**
-     * The tool that sends a message to another agent, and the inputs that say to whom and what.
-     */
-    private const string MESSAGE_TOOL = 'SendMessage';
-
-    /**
      * The input of the message tool that names the agent it is for: the id of a native child, or its parent.
      */
     private const string RECIPIENT = 'to';
@@ -78,11 +73,6 @@ final readonly class HookProtocol extends JsonHookProtocol
      * the hook relay in the agent's transcript.
      */
     private const string REFUSED_CALLS = 'journal_refused_calls';
-
-    /**
-     * The tool that runs a command.
-     */
-    private const string SHELL_TOOL = 'Bash';
 
     /**
      * The tool that loads the descriptions of other tools into the conversation.
@@ -375,7 +365,7 @@ final readonly class HookProtocol extends JsonHookProtocol
     {
         $hook = HookPayload::fromArray($payload);
 
-        if ($hook->toolName()->select(self::MESSAGE_TOOL)->isEmpty() || ! $hook->isToolSuccess()) {
+        if ($hook->toolName()->select(__('core.drivers.claude.hook_protocol.message_tool'))->isEmpty() || ! $hook->isToolSuccess()) {
             return new None();
         }
 
@@ -529,7 +519,7 @@ final readonly class HookProtocol extends JsonHookProtocol
     #[Override]
     protected function purposeOf(HookPayload $hook): Option
     {
-        if ($hook->toolName()->select(self::SHELL_TOOL)->isEmpty()) {
+        if ($hook->toolName()->select(__('core.drivers.claude.hook_protocol.shell_tool'))->isEmpty()) {
             return new None();
         }
 

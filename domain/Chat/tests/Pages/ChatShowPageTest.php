@@ -704,7 +704,7 @@ final class ChatShowPageTest extends EngineTestCase
         $this->assertStringNotContainsString('.TaskEvent', $listeners);
     }
 
-    public function test_someone_removed_from_a_chat_no_longer_reads_it_at_its_address(): void
+    public function test_a_user_removed_from_a_chat_still_reads_it_at_its_address(): void
     {
         $viewer = $this->actor();
         $inboxes = $this->domain(InboxesApi::class);
@@ -714,7 +714,7 @@ final class ChatShowPageTest extends EngineTestCase
 
         $this->dispatch(new RemoveInboxMemberCommand($chat->id, $viewer->actorId()));
 
-        $this->withExceptionHandling()->get("/chats/{$chat->id}")->assertNotFound();
+        $this->get("/chats/{$chat->id}")->assertOk();
     }
 
     public function test_the_newest_entries_come_only_when_they_are_read_again(): void
@@ -1096,7 +1096,7 @@ final class ChatShowPageTest extends EngineTestCase
             ->where('agentUsage.context.label', UsageData::ofContext(42)->label));
     }
 
-    public function test_who_only_reads_along_gets_no_agent_menu_and_nothing_is_read_for_one(): void
+    public function test_a_user_who_only_reads_along_gets_the_agent_menu_too(): void
     {
         $member = $this->actor();
         $chat = $this->openInbox('Talk', [$member, $this->agentActor()]);
@@ -1113,7 +1113,7 @@ final class ChatShowPageTest extends EngineTestCase
         };
 
         $this->assertSame(1, $offered($member));
-        $this->assertSame(0, $offered($guest));
+        $this->assertSame(1, $offered($guest));
     }
 
     public function test_a_chat_offers_the_model_and_effort_of_its_agent_also_when_that_runs_in_a_terminal(): void

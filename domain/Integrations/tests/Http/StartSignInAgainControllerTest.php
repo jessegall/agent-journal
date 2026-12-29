@@ -19,17 +19,15 @@ final class StartSignInAgainControllerTest extends EngineTestCase
 {
     use SeedsServices;
 
-    public function test_only_the_owner_signs_in_again(): void
+    public function test_another_user_signs_in_again(): void
     {
         $this->fakeSecrets();
 
         $account = $this->refusedAccount();
 
-        $this->withExceptionHandling();
-
         $this->actingAs($this->newActor());
 
-        $this->post(route('integrations.sign-in-again', $account->id))->assertNotFound();
+        $this->post(route('integrations.sign-in-again', $account->id))->assertSessionHasNoErrors();
     }
 
     /**

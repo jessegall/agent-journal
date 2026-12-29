@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Search;
 
+use App\Engine\Actors\UserPermissions;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\QueryPlans\Attributes\ReadsWholeTable;
 use App\Engine\Domains\RootModel;
@@ -15,6 +16,7 @@ use App\Engine\Search\Attributes\FoundAs;
 use App\Engine\Search\Contracts\PrivateRecord;
 use App\Engine\Search\Contracts\SearchableRecord;
 use App\Engine\Search\Dto\SearchQuery;
+use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -164,7 +166,9 @@ final readonly class ModelSearch
              */
             $private = $found;
 
-            $query->viewer->forAll($this->model::limitToViewer($private, ?));
+            $permissions = Container::getInstance()->make(UserPermissions::class);
+
+            $query->viewer->forAll($permissions->limitToViewer($private, $this->model, ?));
         }
 
         foreach ($query->viewer as $viewer) {

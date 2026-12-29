@@ -60,10 +60,10 @@ final class TerminalProjectAgentsTest extends EngineTestCase
 
         $this->assertStringContainsString(
             $name,
-            $this->app->make(ProjectDeletionReader::class)->deletionOf($project)->toJson(),
+            $this->app->make(ProjectDeletionReader::class)->deletionOf($project)->get()->toJson(),
         );
 
-        $prompt = new HookCall(
+        $call = new HookCall(
             'UserPromptSubmit',
             [],
             ToolType::Other,
@@ -71,7 +71,7 @@ final class TerminalProjectAgentsTest extends EngineTestCase
             toolSummary: None::create(),
         );
 
-        $this->dispatch(new RecordHookCallCommand($run->id, $prompt, HookResponse::neutral()));
+        $this->dispatch(new RecordHookCallCommand($run->id, $call, HookResponse::neutral()));
 
         $this->showsProjectOf($chat, fn (AssertableInertia $page) => $page
             ->where('sections.agents.rows.0.state.label', ChatAgentStatus::Working->label()));
@@ -106,9 +106,9 @@ final class TerminalProjectAgentsTest extends EngineTestCase
 
         $this->dispatch(new DisconnectTerminalChatCommand($chat->id));
 
-        $request = RequestTerminalChatContinuationData::new('ABC123', hash('sha256', 'a-secret'), 'laptop');
+        $data = RequestTerminalChatContinuationData::new('ABC123', hash('sha256', 'a-secret'), 'laptop');
 
-        $this->dispatch(new RequestTerminalChatContinuationCommand($chat->id, $request));
+        $this->dispatch(new RequestTerminalChatContinuationCommand($chat->id, $data));
 
         $this->showsProjectOf($chat, fn (AssertableInertia $page) => $page
             ->where('sections.notices.0.tone', StateTone::Warn->value)

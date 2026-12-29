@@ -1,6 +1,6 @@
 #!/bin/sh
 # Builds the journal's images on a machine without Docker and gives them to its k3s. BuildKit, which Docker builds
-# with too, runs only while this script does. Reads the GitHub key for private packages, which may be empty, from its
+# with too, runs only while this script does, and gives way to what runs on the machine. Reads the GitHub key for private packages, which may be empty, from its
 # standard input. Runs as root:
 #   sh build-in-k3s.sh <release folder> <registry> <commit>
 #   sh build-in-k3s.sh clear
@@ -25,6 +25,10 @@ main() {
     . "$scripts/scripts/lib/jq.sh"
     # shellcheck disable=SC1091
     . "$scripts/resources/terminal/lib/texts.sh"
+    # shellcheck disable=SC1091
+    . "$scripts/scripts/lib/build.sh"
+    JOBS=$(count_build_jobs "$(nproc)")
+    CGROUP=
     umask 077
     mkdir -p "$STORE"
     # A build that was cut off left its work behind; the installer runs one build at a time.
@@ -38,7 +42,7 @@ main() {
     build_image "$release" "$registry" "$commit" app app --opt target=app --opt build-arg:VITE_REVERB_APP_KEY=journal6
     build_image "$release" "$registry" "$commit" credentials app --opt target=credentials
     build_image "$release" "$registry" "$commit" web web
-    build_image "$release" "$registry" "$commit" hooks hooks
+    build_image "$release" "$registry" "$commit" hooks hooks ${JOBS:+--opt "build-arg:BUILD_JOBS=$JOBS"}
     run_buildctl prune --keep-duration 168h > /dev/null 2>&1 || :
 }
 
@@ -64,11 +68,19 @@ provide_buildkit() {
     export PATH
 }
 
-# Starts BuildKit and waits until it answers.
+# Starts BuildKit at the lowest priority and waits until it answers. On a machine with two to four processors it runs
+# one build step at a time.
 start_builder() {
     local tries=0
-    buildkitd --root "$STORE/cache" --addr "unix://$WORK/buildkit.sock" --containerd-worker=false --oci-worker=true \
-        --oci-worker-net=host > "$WORK/buildkit.log" 2>&1 &
+    set -- buildkitd --root "$STORE/cache" --addr "unix://$WORK/buildkit.sock" --containerd-worker=false \
+        --oci-worker=true --oci-worker-net=host
+    [ -z "$JOBS" ] || set -- "$@" --oci-max-parallelism 1
+    ! command -v ionice > /dev/null 2>&1 || set -- ionice -c 2 -n 7 "$@"
+    if limit_build_slice "$(nproc)"; then
+        CGROUP=$BUILD_SLICE
+        set -- systemd-run --scope --quiet --collect --slice="$BUILD_SLICE" "$@"
+    fi
+    nice -n 19 "$@" > "$WORK/buildkit.log" 2>&1 &
     BUILDER=$!
     until run_buildctl debug workers > /dev/null 2>&1; do
         tries=$((tries + 1))
@@ -85,16 +97,23 @@ start_builder() {
 build_image() {
     local release=$1 image=$2/$4:$3 name=$4 recipe=$1/.docker/$5
     shift 5
+    # An earlier try of this commit may have built the image already.
+    ! holds_image "$image" || { protect_image "$image" && return 0; }
     run_buildctl build --progress=plain --frontend dockerfile.v0 --local "context=$release" --local "dockerfile=$recipe" \
-        --secret id=github_key,env=JOURNAL_GITHUB_KEY "$@" --output "type=docker,name=$image,dest=$WORK/$name.tar"
+        --secret id=github_key,env=JOURNAL_GITHUB_KEY "$@" ${CGROUP:+--opt "cgroup-parent=$CGROUP"} --output "type=docker,name=$image,dest=$WORK/$name.tar"
     hand_over_image "$WORK/$name.tar" "$image"
     rm -f -- "$WORK/$name.tar"
+}
+
+# Whether k3s has this image with all of its content.
+holds_image() {
+    [ -n "$(k3s ctr images check -q "name==$1" 2> /dev/null)" ]
 }
 
 # Gives the image to k3s and has it kept, again when that fails: k3s restarts when the machine upgrades it.
 hand_over_image() {
     local tries=1
-    until k3s ctr images import "$1" && protect_image "$2"; do
+    until nice -n 19 k3s ctr images import "$1" && protect_image "$2"; do
         [ "$tries" -lt 3 ] || return 1
         tries=$((tries + 1))
         wait_for_k3s || return 1

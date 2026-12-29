@@ -96,18 +96,17 @@ final class WindowConversationsResolverTest extends EngineTestCase
         $this->assertSame([$sent->id], array_column($conversations[$second->id]['newestEntries']['items'], 'id'));
     }
 
-    public function test_a_chat_of_others_is_null(): void
+    public function test_a_chat_of_others_opens_too(): void
     {
-        // The first user owns the journal, and reads along in every chat.
-        $owner = $this->newActor();
+        $other = $this->newActor();
 
         $this->actor();
 
-        $hidden = $this->openInbox('Of others', [$owner]);
+        $hidden = $this->openInbox('Of others', [$other]);
 
         $response = $this->tabValues("openConversations.{$hidden->id}");
 
-        $this->assertSame([$hidden->id => null], $response['props']['openConversations']);
+        $this->assertSame('Of others', $response['props']['openConversations'][$hidden->id]['conversation']['title']);
     }
 
     /**

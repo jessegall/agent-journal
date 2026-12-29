@@ -123,6 +123,11 @@ interface AgentsApi extends ResourceApi
     public function startWith(AgentNotice $notice): void;
 
     /**
+     * Stops the turn the agent works on, as its Stop button does; refused for who may not stop it.
+     */
+    public function stop(string $agentId): void;
+
+    /**
      * Cleans up after a child agent as the journal does, when these loose files may be lost.
      *
      * @param  string  $agentId

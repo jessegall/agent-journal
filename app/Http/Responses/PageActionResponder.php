@@ -7,12 +7,12 @@ namespace App\Http\Responses;
 use App\Engine\Options\Option;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Dialogs\OpenDialogReader;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
 use Illuminate\Support\Str;
 use Inertia\ResponseFactory;
 use Override;
-use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The answer to a page's action: back to the page, with a notice the frame shows as a toast.
@@ -24,11 +24,6 @@ final readonly class PageActionResponder implements Contracts\PageActionResponde
      * The flash key the frame shows as a toast.
      */
     private const string NOTICE = 'notice';
-
-    /**
-     * The name that tells one notice from the next, so a page that gets it twice shows it once.
-     */
-    private const string NOTICE_ID = 'noticeId';
 
     /**
      * The flash key of the reference of the record a form goes on with.
@@ -157,7 +152,7 @@ final readonly class PageActionResponder implements Contracts\PageActionResponde
     {
         foreach (Option::ensure($notice) as $shown) {
             $this->inertia->flash(self::NOTICE, $shown);
-            $this->inertia->flash(self::NOTICE_ID, (string) Str::ulid());
+            $this->inertia->flash(__('core.responses.page_action_responder.notice_id'), (string) Str::ulid());
         }
     }
 }

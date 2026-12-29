@@ -7,9 +7,7 @@ namespace Domain\Notifications\Tests\Pages;
 use App\Http\Support\SafeMarkdown;
 use Domain\Notifications\Http\Pages\NotificationShowPage;
 use Domain\Notifications\Tests\Support\SeedsNotifications;
-use Inertia\Inertia;
 use Inertia\Testing\AssertableInertia;
-use Inertia\Testing\ReloadRequest;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
@@ -42,33 +40,15 @@ final class NotificationShowPageTest extends EngineTestCase
         $this->get('/notifications/01JABCDEFGHJKMNPQRSTVWXYZ0')->assertNotFound();
     }
 
-    public function test_only_the_recipient_opens_the_notification(): void
+    public function test_every_user_opens_the_notification(): void
     {
         $this->actor();
 
         $recipient = $this->newActor();
         $sent = $this->notificationFor($recipient->actorId());
 
-        $this->withExceptionHandling();
-        $this->get(route('notifications.show', $sent->id))->assertNotFound();
+        $this->get(route('notifications.show', $sent->id))->assertOk();
 
         $this->actingAs($recipient)->get(route('notifications.show', $sent->id))->assertOk();
-    }
-
-    public function test_who_made_a_notification_for_somebody_else_reads_it_on_no_partial_visit(): void
-    {
-        $sender = $this->actor();
-
-        $recipient = $this->newActor();
-        $address = route('notifications.show', $this->notificationFor($recipient->actorId())->id);
-
-        $this->actingAs($recipient)->get($address)->assertInertia(fn (AssertableInertia $page) => $page
-            ->reloadOnly('reader', fn (AssertableInertia $reload) => $reload->has('reader.title')));
-
-        $this->withExceptionHandling()->actingAs($sender);
-
-        $reload = new ReloadRequest($address, 'list/Index', (string) Inertia::getVersion(), 'reader');
-
-        $reload()->assertNotFound();
     }
 }

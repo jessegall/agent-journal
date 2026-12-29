@@ -5,10 +5,10 @@ import ScreenFrame from "./ScreenFrame.vue";
 
 const ADDRESS = "/artifact-screens/01screen";
 
-function mounted(height: number | null = 800) {
+function mounted(height: number | null = 800, fills = false) {
     const frame = { address: ADDRESS, title: "Checkout", width: 1280, height };
 
-    return mount(ScreenFrame, { props: { frame }, attachTo: document.body });
+    return mount(ScreenFrame, { props: { frame, fills }, attachTo: document.body });
 }
 
 function iframe(screen: ReturnType<typeof mounted>): HTMLIFrameElement {
@@ -42,6 +42,19 @@ describe("ScreenFrame", () => {
 
         expect(frame.hasAttribute("height")).toBe(false);
         expect(frame.classList.contains("h-full")).toBe(true);
+    });
+
+    it("fills the room it has with a design when it may, and keeps the width of a report", () => {
+        const design = iframe(mounted(800, true));
+        const report = iframe(mounted(null, true));
+
+        expect([...design.classList]).toEqual(expect.arrayContaining(["h-full", "w-full"]));
+        expect(design.hasAttribute("height")).toBe(false);
+        expect(design.getAttribute("style")).toBeNull();
+        expect(design.getAttribute("sandbox")).toBe("");
+        expect(design.hasAttribute("allowfullscreen")).toBe(false);
+        expect(report.classList.contains("w-full")).toBe(false);
+        expect(report.getAttribute("width")).toBe("1280");
     });
 
     it("puts a new frame in place at a new address when the browser shows the page again", async () => {

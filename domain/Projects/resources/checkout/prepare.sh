@@ -16,6 +16,7 @@ COMMON=${COMMON:-/projects/common/.git}
 . "$(dirname "$0")/lib/clean-copy.sh"
 . "$(dirname "$0")/lib/contents.sh"
 . "$(dirname "$0")/lib/copy-state.sh"
+. "$(dirname "$0")/lib/extra-files.sh"
 . "$(dirname "$0")/lib/git-settings.sh"
 . "$(dirname "$0")/lib/newest.sh"
 . "$(dirname "$0")/lib/plain-settings.sh"
@@ -154,6 +155,7 @@ make_copy() {
         git -C "$COPY" update-ref "$COPY_START" HEAD
     fi
     copy_checkout_guides "$SOURCE" "$COPY"
+    [ -z "${EXTRA_FILES:-}" ] || copy_extra_files "$SOURCE" "$COPY" "$EXTRA_FILES"
 }
 
 # Copies the instructions and skills the drivers declared for this checkout.

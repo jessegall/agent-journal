@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Commands\UndockItem;
 
+use App\Authorization\Authorize;
+use App\Authorization\Policy;
 use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
@@ -20,6 +22,7 @@ use Domain\Core\Inboxes\Models\Inbox;
  * @extends ChatCommand<DockItemResource>
  */
 #[PageCommand]
+#[Policy(Inbox::class, Authorize::Use)]
 final readonly class UndockItemCommand extends ChatCommand implements AuthenticatedCommand
 {
     use HasAuthenticatedActor;

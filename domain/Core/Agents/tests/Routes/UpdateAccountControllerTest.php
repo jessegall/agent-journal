@@ -34,21 +34,19 @@ final class UpdateAccountControllerTest extends EngineTestCase
         ]);
     }
 
-    public function test_nobody_else_changes_the_account(): void
+    public function test_another_user_changes_the_account(): void
     {
         $this->actor();
 
         $accountId = $this->codexAccount('Work');
 
-        $this->withExceptionHandling();
-
         $this->actingAs($this->newActor())
             ->post(ReaderActionAddress::of(UpdateAccountCommand::class, $accountId), ['label' => 'Home'])
-            ->assertNotFound();
+            ->assertSessionHasNoErrors();
 
         $this->assertDatabaseHas('accounts', [
             'id' => $accountId,
-            'label' => 'Work',
+            'label' => 'Home',
         ]);
     }
 }

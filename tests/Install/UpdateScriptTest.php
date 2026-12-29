@@ -172,6 +172,7 @@ final class UpdateScriptTest extends EngineTestCase
 
         $this->assertIsInt($copy);
         $this->assertGreaterThan(array_search(self::COMPOSE_BUILD, $calls, true), $copy);
+
         $ups = preg_grep('/^compose up /', $calls);
 
         $this->assertNotSame([], $ups);
@@ -307,6 +308,7 @@ final class UpdateScriptTest extends EngineTestCase
             $dump = "{$this->folder()}/backups/2026010{$day}-100000-old.sql";
 
             file_put_contents($dump, 'dump');
+
             touch($dump, strtotime("2026-01-0{$day}"));
         }
 
@@ -453,6 +455,7 @@ final class UpdateScriptTest extends EngineTestCase
         $updates = $this->folder().'/storage/installation/updates';
 
         File::ensureDirectoryExists($updates);
+
         file_put_contents("{$updates}/auto", "on\n");
         file_put_contents("{$updates}/status", "result=updated\n");
 
@@ -466,6 +469,7 @@ final class UpdateScriptTest extends EngineTestCase
         $this->assertSame("on\n", file_get_contents("{$updates}/auto"));
         $this->assertSame("result=updated\n", file_get_contents("{$updates}/status"));
     }
+
     public function test_a_failed_build_keeps_the_old_release_and_shows_what_docker_says(): void
     {
         $this->installation();
@@ -539,6 +543,7 @@ final class UpdateScriptTest extends EngineTestCase
             $dump = "{$this->folder()}/backups/2026010{$day}-100000-old.sql";
 
             file_put_contents($dump, 'dump');
+
             touch($dump, strtotime("2026-01-0{$day}"));
         }
 
@@ -568,8 +573,10 @@ final class UpdateScriptTest extends EngineTestCase
         $this->assertStringContainsString(self::DATABASE_BACK, $run->errorOutput);
         $this->assertGreaterThan($migrated, $kept);
         $this->assertGreaterThan($kept, $restored);
+
         $starts = array_keys($calls, self::COMPOSE_UP, true);
         $restarted = array_pop($starts);
+
         $this->assertIsInt($restarted);
         $this->assertGreaterThan($restored, $restarted);
         $this->assertGreaterThan($restarted, array_search(self::MAINTENANCE_OFF, $calls, true));
@@ -588,11 +595,14 @@ final class UpdateScriptTest extends EngineTestCase
         $this->publishWebChange();
 
         $texts = $this->folder().'/test-texts.tsv';
+
         File::put($texts, "update.database_back\tdatabase-status=restored\nupdate.database_not_back\tbackup-file=:file\n");
+
         $run = $this->update(['JOURNAL_TEXTS' => $texts]);
 
         $this->assertSame(1, $run->exitCode);
         $this->assertStringNotContainsString('database-status=restored', $run->errorOutput);
+
         $backups = File::glob($this->folder().'/backups/*.sql.gz');
 
         $this->assertCount(1, $backups);
@@ -604,7 +614,9 @@ final class UpdateScriptTest extends EngineTestCase
         $this->installation('database-restored');
 
         $this->docker()->respondOnceFrom($this->recording('migration-failed'), self::NEW_RELEASE_MIGRATE);
+
         $drop = self::ASK_POSTGRES.'DROP DATABASE IF EXISTS "journal_restored"';
+
         $this->docker()->respondOnceFrom($this->recording('database-restore-failed'), $drop);
         $this->docker()->respondOnceFrom($this->recording('database-restore-failed'), $drop);
 
@@ -769,7 +781,9 @@ final class UpdateScriptTest extends EngineTestCase
     public function test_a_failed_service_start_keeps_the_new_release_and_retries_without_restoring_the_backup(): void
     {
         $this->installation('database-restored');
+
         $this->docker()->respondOnceFrom($this->recording('update-services-failed'), self::COMPOSE_UP);
+
         $tip = $this->publishWebChange();
 
         $failed = $this->update();
@@ -782,7 +796,9 @@ final class UpdateScriptTest extends EngineTestCase
 
         $this->assertTrue($retried->hasSucceeded(), $retried->errorOutput);
         $this->assertWholeRelease($tip);
+
         $calls = $this->docker()->calls();
+
         $this->assertNotContains(self::ASK_POSTGRES.'ALTER DATABASE "journal" RENAME TO "journal_failed"', $calls);
         $this->assertNotContains(self::IMAGE_RESTORE, $calls);
         $this->assertCount(1, array_keys($calls, self::NEW_RELEASE_MIGRATE, true));
@@ -799,6 +815,7 @@ final class UpdateScriptTest extends EngineTestCase
             }
 
             $environment = $service['environment'];
+
             $this->assertSame('cache', $environment['APP_MAINTENANCE_DRIVER'], $name);
             $this->assertSame('redis', $environment['APP_MAINTENANCE_STORE'], $name);
             $this->assertNotContains('--sleep=0', $service['command'] ?? [], $name);
@@ -884,14 +901,18 @@ final class UpdateScriptTest extends EngineTestCase
     public function test_a_rolling_update_switches_traffic_only_after_the_candidate_is_healthy(): void
     {
         $this->installation('rolling-release');
+
         $docker = $this->docker();
+
         $docker->respondOnceFrom($this->recording('updated'), 'compose ps -q app');
+
         $tip = $this->publishWebChange();
 
         $run = $this->update();
 
         $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
         $this->assertWholeRelease($tip);
+
         $calls = $docker->calls();
         $pinned = array_search(self::PIN_APP.'journal-fake-app-1'.self::RELOAD_APP, $calls, true);
         $ready = array_search(self::ROLL_APP, $calls, true);
@@ -913,9 +934,13 @@ final class UpdateScriptTest extends EngineTestCase
     public function test_an_interruption_after_rolling_cutover_finishes_the_committed_release(): void
     {
         $this->installation('rolling-release');
+
         $docker = $this->docker();
+
         $docker->respondOnceFrom($this->recording('updated'), 'compose ps -q app');
+
         $docker->cutAt('stop '.self::OLD_APP);
+
         $tip = $this->publishWebChange();
 
         $cut = $this->update();
@@ -934,18 +959,23 @@ final class UpdateScriptTest extends EngineTestCase
     public function test_a_failed_rolling_candidate_leaves_the_old_app_serving(): void
     {
         $this->installation('rolling-release');
+
         $docker = $this->docker();
         $failedStart = $this->recording('app-crashed');
+
         $docker->respondOnceFrom($this->recording('updated'), 'compose ps -q app');
         $docker->respondOnceFrom($failedStart, self::ROLL_APP);
         $docker->respondOnceFrom($failedStart, self::ROLL_APP);
+
         $this->publishWebChange();
 
         $run = $this->update(['JOURNAL_UPDATE_WAIT' => '600']);
 
         $this->assertSame(1, $run->exitCode);
         $this->assertSame($this->installedCommit, $this->commitFile());
+
         $calls = $docker->calls();
+
         $this->assertCount(2, array_keys($calls, self::ROLL_APP, true));
         $this->assertContains('rm '.str_repeat('b', 64), $calls);
         $this->assertContains(self::PIN_APP.'app'.self::RELOAD_APP, $calls);
@@ -957,17 +987,24 @@ final class UpdateScriptTest extends EngineTestCase
     public function test_pending_migrations_use_the_hold_even_with_a_reloadable_front_door(): void
     {
         $this->installation('rolling-release');
+
         $docker = $this->docker();
+
         $docker->respondOnceFrom($this->recording('updated'), 'compose ps -q app');
         $docker->respondOnceFrom($this->recording('updated'), 'compose ps -q app');
+
         $pending = $this->recording('pending-migration');
+
         $docker->respondOnceFrom($pending, 'compose run --rm --no-deps -T app php artisan migrate:status --pending=1');
+
         $this->publishWebChange();
 
         $run = $this->update();
 
         $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
+
         $calls = $docker->calls();
+
         $this->assertContains(self::MAINTENANCE_ON, $calls);
         $this->assertContains(self::NEW_RELEASE_MIGRATE, $calls);
         $this->assertNotContains(self::PIN_APP.'journal-fake-app-2'.self::RELOAD_APP, $calls);
@@ -993,6 +1030,7 @@ final class UpdateScriptTest extends EngineTestCase
     public function test_a_service_over_its_memory_threshold_fails_after_installing_without_restoring_the_old_release(): void
     {
         $this->installation('service-memory-limit');
+
         $tip = $this->publishWebChange();
 
         $run = $this->update();
@@ -1202,9 +1240,12 @@ final class UpdateScriptTest extends EngineTestCase
     {
         $this->installation();
         $this->silenceTheApp();
+
         $this->repository()->write('database/migrations/2026_12_11_000000_create_widgets_table.php', "<?php\n");
         $this->repository()->publish();
+
         $script = $this->docker()->home.'/by-hand.sh';
+
         file_put_contents($script, 'exec sh '.$this->folder()."/update.sh --without-asking\n");
 
         $run = $this->docker()->run($script, ['JOURNAL_APP_ANSWER_SECONDS' => '0.1'] + $this->sourceOf());
@@ -1217,6 +1258,7 @@ final class UpdateScriptTest extends EngineTestCase
     {
         $this->installation();
         $this->silenceTheApp();
+
         $this->repository()->write('database/migrations/2026_12_11_000000_create_widgets_table.php', "<?php\n");
         $this->repository()->publish();
 
@@ -1255,7 +1297,9 @@ final class UpdateScriptTest extends EngineTestCase
      */
     private function update(array $environment = []): ShellRun
     {
-        return $this->docker()->run($this->folder().'/update.sh', $environment + $this->sourceOf());
+        $once = ['JOURNAL_ANSWER_RETRY_SECONDS' => '0'];
+
+        return $this->docker()->run($this->folder().'/update.sh', $environment + $once + $this->sourceOf());
     }
 
     /**

@@ -467,49 +467,13 @@
                         "01J…"
                     ]
                 },
-                "actorId": {
-                    "type": "string",
-                    "examples": [
-                        "01J…"
-                    ]
-                },
-                "accountId": {
-                    "type": "string",
-                    "examples": [
-                        "01J…"
-                    ]
-                },
-                "projectId": {
-                    "type": "string",
-                    "examples": [
-                        "01J…"
-                    ]
-                },
-                "fillOperationId": {
-                    "type": "string",
-                    "examples": [
-                        "01J…"
-                    ]
-                },
-                "number": {
-                    "type": "integer"
-                },
-                "commit": {
+                "next": {
                     "type": "string"
-                },
-                "attempt": {
-                    "type": "integer"
                 }
             },
             "required": [
                 "id",
-                "actorId",
-                "accountId",
-                "projectId",
-                "fillOperationId",
-                "number",
-                "commit",
-                "attempt"
+                "next"
             ]
         },
         "integrations_index": {

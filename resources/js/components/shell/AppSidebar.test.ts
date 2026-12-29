@@ -20,6 +20,7 @@ const page = reactive({
         },
         navigation: { items: [], groups: [], places: [] } as NavigationData,
         navigationRows: {},
+        navigationCounts: {},
         navigationCurrent: [] as string[],
         health: null as object | null,
     },

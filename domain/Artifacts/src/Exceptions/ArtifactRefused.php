@@ -74,6 +74,62 @@ final class ArtifactRefused extends DomainRefusal
     }
 
     /**
+     * The refusal for an archive inside a design system.
+     */
+    public static function archive(string $path): self
+    {
+        return new self('artifact.archive', __('artifacts.refused.archive', ['path' => $path]));
+    }
+
+    /**
+     * The refusal for a design system that would lack a file it needs.
+     */
+    public static function systemFileMissing(string $path): self
+    {
+        return new self('artifact.system_file_missing', __('artifacts.refused.system_file_missing', ['path' => $path]));
+    }
+
+    /**
+     * The refusal for a design system that is named and nobody chose.
+     */
+    public static function systemNotChosen(): self
+    {
+        return new self('artifact.system_not_chosen', __('artifacts.refused.system_not_chosen'));
+    }
+
+    /**
+     * The refusal for another version of a design system than the one in use.
+     */
+    public static function onlyVersion(int $version): self
+    {
+        return new self('artifact.only_version', __('artifacts.refused.only_version', ['version' => $version]));
+    }
+
+    /**
+     * The refusal for a choice of what is no design system the person may see.
+     */
+    public static function noSystem(): self
+    {
+        return new self('artifact.no_system', __('artifacts.refused.no_system'));
+    }
+
+    /**
+     * The refusal for a yes on a design system the person chose nowhere, or for another version.
+     */
+    public static function notYourSystem(): self
+    {
+        return new self('artifact.not_your_system', __('artifacts.refused.not_your_system'));
+    }
+
+    /**
+     * The refusal for a design system an agent would make.
+     */
+    public static function systemByPersonOnly(): self
+    {
+        return new self('artifact.system_by_person_only', __('artifacts.refused.system_by_person_only'));
+    }
+
+    /**
      * The refusal for a font file that is no WOFF2 font.
      */
     public static function font(string $path): self

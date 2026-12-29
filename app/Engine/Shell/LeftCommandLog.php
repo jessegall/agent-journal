@@ -29,8 +29,12 @@ final readonly class LeftCommandLog
     {
         $agent = $this->names->nameOf($actorId);
 
-        $text = "Ended {$command->name} in container {$command->container} of {$agent} after {$command->minutes} "
-            .'minutes, as no command used it.';
+        $text = __('core.engine.shell.left_command_log.record.text', [
+            'command' => $command->name,
+            'container' => $command->container,
+            'agent' => $agent,
+            'minutes' => $command->minutes,
+        ]);
 
         $this->log->warning($text, [
             'command' => $command->name,

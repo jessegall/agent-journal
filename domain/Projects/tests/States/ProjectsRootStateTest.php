@@ -4,22 +4,34 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\States;
 
+use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Actors\CurrentActor;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
+use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
+use App\Engine\Sessions\Contracts\CurrentRun;
+use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Shell\Contracts\ProcessLauncher;
+use App\Engine\Shell\Enums\ProcessType;
+use App\Engine\Shell\Models\Process;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Projects\Commands\AddProjectFolderAgent\AddProjectFolderAgentCommand;
+use Domain\Projects\Commands\ChangeProjectCopy\ChangeProjectCopyCommand;
 use Domain\Projects\Commands\EndProjectCheckout\EndProjectCheckoutCommand;
 use Domain\Projects\Contracts\WorkingProjectReader;
+use Domain\Projects\Data\ChangeProjectCopyData;
+use Domain\Projects\Enums\FolderMode;
 use Domain\Projects\Models\Project;
 use Domain\Projects\States\ProjectsRootState;
 use Domain\Projects\Support\ProjectFolderSource;
 use Domain\Projects\Support\ProjectLineReader;
 use Domain\Projects\Tests\Support\AllowsFolderAgents;
 use Domain\Projects\Tests\Support\SeedsAgentProjects;
+use Mockery\ExpectationInterface;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
@@ -74,9 +86,13 @@ final class ProjectsRootStateTest extends EngineTestCase
         $projects = $this->createStub(WorkingProjectReader::class);
 
         $projects->method('projectOf')->willReturn(new Some($project->id));
+
         $this->app->instance(WorkingProjectReader::class, $projects);
 
-        $line = __('projects.prompts.worked_project', ['id' => $project->id, 'name' => $project->name]);
+        $line = __('projects.prompts.worked_project', [
+            'id' => $project->id,
+            'name' => $project->name,
+        ]);
 
         $this->assertSame([$line], $this->app->make(ProjectLineReader::class)->linesFor($agent->actorId));
     }
@@ -136,6 +152,106 @@ final class ProjectsRootStateTest extends EngineTestCase
         $this->assertSame([$line, $line, $line, '', ''], $reasons);
     }
 
+    #[TestWith(['npm ci'])]
+    #[TestWith(['go mod download'])]
+    #[TestWith(['pip install -r requirements.txt'])]
+    #[TestWith(['composer install 2>&1 | tail -n 5'])]
+    public function test_the_setup_commands_of_an_agents_own_copy_start_once_as_its_process(string $command): void
+    {
+        [$agent, $start] = $this->agentInOwnCopy($command);
+
+        $start->once();
+
+        $this->projectLinesAt('SessionStart', $agent);
+        $this->projectLinesAt('SessionStart', $agent);
+
+        $process = Process::query()->forActor($agent->actorId)->sole();
+
+        $this->assertSame(
+            [$command, __('projects.copy_setup.name'), ProcessType::Build, true],
+            [$process->command, $process->name->get(), $process->type, $process->is_end_quoted],
+        );
+    }
+
+    public function test_a_copy_made_anew_is_set_up_once_more(): void
+    {
+        [$agent, $start] = $this->agentInOwnCopy('make setup');
+
+        $start->twice();
+
+        $this->projectLinesAt('SessionStart', $agent);
+        $this->projectLinesAt('UserPromptSubmit', $agent);
+
+        $this->assertSame(1, Process::query()->forActor($agent->actorId)->count());
+
+        [$checkout] = $this->checkoutsOf($agent);
+        $project = Project::query()->findOrFail($checkout->project_id);
+
+        $this->dispatch(new EndProjectCheckoutCommand($project->id, $checkout->id));
+        $this->asActor($agent, fn () => $this->readyCopy($project, $this->agentsDocker(), FolderMode::Worktree));
+
+        $this->projectLinesAt('UserPromptSubmit', $agent);
+        $this->projectLinesAt('UserPromptSubmit', $agent);
+
+        $this->assertSame(2, Process::query()->forActor($agent->actorId)->count());
+    }
+
+    public function test_a_copy_of_a_project_without_setup_commands_starts_no_process_and_asks_no_more(): void
+    {
+        [$agent, $start] = $this->agentInOwnCopy();
+
+        $start->never();
+
+        $queries = $this->queriesOn('terminal_chats', fn () => $this->projectLinesAt('SessionStart', $agent));
+
+        $this->assertSame([], $queries);
+        $this->assertFalse(Process::query()->forActor($agent->actorId)->exists());
+    }
+
+    /**
+     * An agent at work in a worktree of its own, of a project with these setup commands or none, with what starts its
+     * processes.
+     *
+     * @param  string  $command
+     * @return array{AgentResource, ExpectationInterface}
+     */
+    private function agentInOwnCopy(string $command = ''): array
+    {
+        $this->actor();
+
+        $project = $this->readyProject('/projects/atlas');
+        $agent = $this->agentOn($this->codexAccount('Agent'));
+
+        if ($command !== '') {
+            $data = ChangeProjectCopyData::validateAndCreate([
+                'alsoSend' => [],
+                'prepareCommand' => $command,
+            ]);
+
+            $this->dispatch(new ChangeProjectCopyCommand($project->id, $data));
+        }
+
+        $this->asActor($agent, fn () => $this->readyCopy($project, $this->agentsDocker(), FolderMode::Worktree));
+
+        $this->agentsDocker();
+
+        $runId = $this->dispatch(new CreateDriverRunCommand(
+            $agent->actorId,
+            'chat',
+            DriverRun::hashOf('run-token'),
+            StreamJsonDriver::class,
+            workingFolder: new Some(ProjectFolderSource::FOLDER),
+        ))->id;
+
+        $this->app->make(CurrentRun::class)->enter(DriverRun::query()->whereKey($runId)->sole()->asResource());
+
+        $launcher = $this->mock(ProcessLauncher::class)->shouldIgnoreMissing();
+
+        $launcher->shouldReceive('refusalFor')->andReturn(None::create());
+
+        return [$agent, $launcher->shouldReceive('start')->andReturnTrue()];
+    }
+
     /**
      * What the agent is sent at the hook.
      *
@@ -153,7 +269,7 @@ final class ProjectsRootStateTest extends EngineTestCase
             toolSummary: None::create(),
         );
 
-        $response = $this->dispatch(new ListenHookCommand($agent->actorId, $call));
+        $response = $this->asActor($agent, fn () => $this->dispatch(new ListenHookCommand($agent->actorId, $call)));
 
         return $response->context->map(explode("\n", ?))->getOrElse([]);
     }

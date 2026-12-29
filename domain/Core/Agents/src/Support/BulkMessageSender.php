@@ -19,6 +19,7 @@ use Domain\Core\Agents\Dto\SentMessage;
 use Domain\Core\Agents\Exceptions\AgentRefused;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Enums\MessageGuarding;
 
 /**
  * Sends one message to several agents, each in the inbox it shares with the acting actor. Each is a message of its own,
@@ -149,6 +150,7 @@ final readonly class BulkMessageSender
                 key: $message->keyFor($agent->id),
                 requestsAnswer: new Some($message->requestsAnswer),
                 bulkId: $bulkId,
+                guarding: new Some(MessageGuarding::Answered),
             );
         } catch (DomainRefusal $refusal) {
             return new LeftOutAgent($name, $refusal->messageForAgent());

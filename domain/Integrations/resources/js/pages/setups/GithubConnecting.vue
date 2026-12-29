@@ -19,6 +19,7 @@ defineProps<GithubConnectingSetupPage>();
                 :layout="layout"
                 :progress="progress"
                 :import-status="importStatus"
+                :import-failure="importFailure"
                 :import-steps="importSteps"
                 :next-step="nextStep"
                 :retry-step="retryStep"

@@ -14,6 +14,8 @@ const props = defineProps<{
     action: ChangedActionData;
 }>();
 
+const SPACE = "\u00a0";
+
 const STYLES: Record<LineChange, string> = {
     added: "added-words px-0.5",
     removed: "removed-words px-0.5",
@@ -34,7 +36,7 @@ const isOpen = ref(props.action.isOpen);
             <span class="truncate text-text-3">
                 <span class="font-mono text-meta">{{ action.request }}</span>
                 <template v-if="action.runs">
-                    <span class="text-small">&nbsp;· {{ action.runs }}</span>
+                    <span class="text-small">{{ SPACE }}· {{ action.runs }}</span>
                 </template>
             </span>
             <template v-if="isOpen">
@@ -44,7 +46,7 @@ const isOpen = ref(props.action.isOpen);
                             <span :class="STYLES[line.change]">
                                 <template v-if="line.name">
                                     <span class="font-mono text-meta">{{ line.name }}</span>
-                                    &nbsp;
+                                    {{ SPACE }}
                                 </template>
                                 {{ line.text }}
                             </span>

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Artifacts\Support;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Domain\Artifacts\Exceptions\ArtifactRefused;
 use Domain\Artifacts\Models\Artifact;
 use Domain\Artifacts\Models\ArtifactFile;
@@ -23,9 +25,10 @@ final readonly class ArtifactContent
      * @param  Artifact  $artifact
      * @param  int  $number  0 for an artifact without a version
      * @param  list<string>  $paths
+     * @param  Option<int>  $newest  the newest version the reader may know of
      * @return array<string, mixed>
      */
-    public function of(Artifact $artifact, int $number, array $paths): array
+    public function of(Artifact $artifact, int $number, array $paths, Option $newest = new None()): array
     {
         $files = $number === 0 && $artifact->version === 0
             ? new Collection()
@@ -39,7 +42,7 @@ final readonly class ArtifactContent
             'type' => $artifact->type->value,
             'title' => $artifact->title,
             'version' => $number,
-            'newestVersion' => $artifact->version,
+            'newestVersion' => $newest->getOrElse($artifact->version),
             'files' => $files->map(static fn (ArtifactFile $file, string $path): array => [
                 'path' => $path,
                 'bytes' => $file->size,

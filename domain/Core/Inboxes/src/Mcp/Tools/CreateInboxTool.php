@@ -11,6 +11,7 @@ use App\Engine\Records\Contracts\RecordTypeRegistry;
 use App\Mcp\CommandTool;
 use Domain\Core\Inboxes\Commands\CreateInbox\CreateInboxCommand;
 use Domain\Core\Inboxes\Data\CreateInboxData;
+use Domain\Core\Inboxes\Support\AgentMessageGate;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Server\Attributes\Description;
@@ -27,6 +28,7 @@ final class CreateInboxTool extends CommandTool
         private readonly CurrentActor $current,
         private readonly RecordTypeRegistry $types,
         private readonly WorkerAccess $workers,
+        private readonly AgentMessageGate $gate,
     ) {}
 
     /**
@@ -60,6 +62,8 @@ final class CreateInboxTool extends CommandTool
         }
 
         $memberIds = array_values(array_unique([$actor->actorId(), ...$namedIds]));
+
+        $this->gate->assertMayOpen($actor->actorId(), $memberIds, isAnswered: true);
 
         return new CreateInboxCommand(CreateInboxData::from($request), $memberIds);
     }

@@ -37,13 +37,12 @@ final class IntegrationChangePageTest extends EngineTestCase
         Http::assertSentCount(1);
     }
 
-    public function test_someone_else_does_not_find_it(): void
+    public function test_someone_else_finds_it_too(): void
     {
         $change = $this->preparedChange();
 
-        $this->withExceptionHandling()
-            ->actingAs($this->newActor())
+        $this->actingAs($this->newActor())
             ->get("/integrations/changes/{$change->id}")
-            ->assertNotFound();
+            ->assertOk();
     }
 }

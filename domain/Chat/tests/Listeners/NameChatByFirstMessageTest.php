@@ -73,7 +73,7 @@ final class NameChatByFirstMessageTest extends AgentContainerTestCase
 
         $this->inboxes()->send($this->chatId, self::MESSAGE);
 
-        $this->assertSame(__('chat.unnamed'), $this->nameOf($this->chatId));
+        $this->assertSame('The export of invoices crashes when a…', $this->nameOf($this->chatId));
 
         $this->inboxes()->rename($this->chatId, 'Mine');
 

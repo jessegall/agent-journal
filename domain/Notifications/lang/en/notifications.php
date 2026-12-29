@@ -47,6 +47,13 @@ return [
     'empty_notice.text' => 'Updates from agents',
     'empty_notice.title' => 'No notifications yet',
 
+    // ----------[ Extension ]----------
+
+    'extension.failed' => 'Settings, Extensions says why.',
+    'extension.failed_title' => 'Couldn’t install :name',
+    'extension.installed' => 'Settings, Extensions shows what it adds.',
+    'extension.installed_title' => ':name is installed',
+
     // ----------[ Filters ]----------
 
     'filters.list.label.all' => 'All',

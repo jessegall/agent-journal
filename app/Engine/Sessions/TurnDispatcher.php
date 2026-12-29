@@ -220,7 +220,7 @@ final class TurnDispatcher
      */
     private function isHeldByUpdate(): bool
     {
-        return $this->updates->status()->isUpdating(CarbonImmutable::now());
+        return $this->updates->status()->isHoldingWork(CarbonImmutable::now());
     }
 
     /**

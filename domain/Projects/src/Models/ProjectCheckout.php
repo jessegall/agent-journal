@@ -399,6 +399,14 @@ final class ProjectCheckout extends RootModel
     }
 
     /**
+     * Whether it is a copy only its own actor works in: not the project's folder, and no share of another's copy.
+     */
+    public function isOwnCopy(): bool
+    {
+        return $this->mode->isNot(FolderMode::ProjectFolder) && $this->shared_from_id->isEmpty();
+    }
+
+    /**
      * Whether the checkout was ready before, so it has a branch or a commit it started from.
      */
     public function wasPrepared(): bool
@@ -492,6 +500,21 @@ final class ProjectCheckout extends RootModel
     public function asResource(): ProjectCheckoutResource
     {
         return ProjectCheckoutResource::from($this);
+    }
+
+    /**
+     * The checkout the run mounted while it is still there; none, without a look, for a run that mounted no folder.
+     *
+     * @param  DriverRunContract  $run
+     * @return Option<ProjectCheckout>
+     */
+    public static function findMountedFor(DriverRunContract $run): Option
+    {
+        if ($run->folderKey->isEmpty()) {
+            return new None();
+        }
+
+        return self::query()->forRun($run)->option();
     }
 
     // ----------[ Asserts ]----------

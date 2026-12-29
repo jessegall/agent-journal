@@ -41,6 +41,12 @@ final readonly class UpdatePlanHandler extends CommandHandler
             throw PlanRefused::onlyUsersApprove($plan->number);
         }
 
+        if ($data->status === PlanStatus::Approved && $plan->status->isNot(PlanStatus::Approved)) {
+            $approver = $this->current->actor();
+
+            $plan->keepApprover($approver);
+        }
+
         $plan->updateWith($data);
 
         // A plan whose work began before it had to be approved goes on at once.

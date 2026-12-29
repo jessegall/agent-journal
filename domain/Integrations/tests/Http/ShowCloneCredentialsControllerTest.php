@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Integrations\Tests\Http;
 
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
-use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCommand;
 use Domain\Integrations\Commands\EndCloneAttempt\EndCloneAttemptCommand;
 use Domain\Integrations\Commands\StartCloneAttempt\StartCloneAttemptCommand;
 use Domain\Integrations\Data\StartCloneAttemptData;
@@ -76,7 +75,7 @@ final class ShowCloneCredentialsControllerTest extends EngineTestCase
         $this->agentsDisk();
 
         $account = $this->connectedAccount($this->actor());
-        $import = $this->dispatch(new CreateRepositoryImportCommand($account->id, $this->importData()));
+        $import = $this->imported($account->id, $this->importData());
         $data = StartCloneAttemptData::new(hash('sha256', self::CLONE_TOKEN));
 
         return $this->dispatch(new StartCloneAttemptCommand($import->id, $data));

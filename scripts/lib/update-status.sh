@@ -9,7 +9,7 @@ read_status_value() {
 
 # The status the journal reads: one name=value line each, written whole so a reader never sees half of it. The step,
 # the start, the target commit and the finish are written only when given:
-#   write_status <folder> <installed> <newest> <running> <result> [step] [started] [target] [finished]
+#   write_status <folder> <installed> <newest> <running> <result> [step] [started] [target] [finished] [change lines]
 write_status() {
     {
         printf 'installed=%s\nnewest=%s\nrunning=%s\nresult=%s\n' "$2" "$3" "$4" "$5"
@@ -17,10 +17,17 @@ write_status() {
         print_value started "${7:-}"
         print_value target "${8:-}"
         print_value finished "${9:-}"
+        [ -z "${10:-}" ] || printf '%s\n' "${10}"
         # A running update writes this every second; a heartbeat that stopped means the updater did.
         print_value beat "$(date +%s)"
     } > "$1/status.new"
     mv -f "$1/status.new" "$1/status"
+}
+
+# The lines of a run for an extension, which the rounds after it keep: print_change_lines <folder>
+print_change_lines() {
+    sed -n -e '/^change=/p' -e '/^id=/p' -e '/^subject=/p' -e '/^reason=/p' -e '/^detail=/p' -e '/^back=/p' \
+        -e '/^ran=/p' -e '/^times=/p' "$1/status" 2> /dev/null || :
 }
 
 print_value() {

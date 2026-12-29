@@ -161,6 +161,7 @@ readonly writtenAt: undefined | null,
 readonly requestsAnswer: boolean,
 readonly isGrowing: boolean,
 readonly bulkId: string | null,
+readonly writtenForActorId: string | null,
 };
 export type MessageHeaderData = {
 readonly id: string,
@@ -178,6 +179,8 @@ readonly revision: number,
 readonly sendKey: string | null,
 readonly writtenAt: undefined | null,
 readonly bulkId: string | null,
+readonly guarding: undefined,
+readonly writtenForActorId: string | null,
 };
 export type MessageReactionData = {
 readonly reaction: Reaction,
@@ -214,6 +217,7 @@ readonly id: string,
 readonly inboxId: string,
 readonly actorId: string,
 readonly repliesToMessageId: string | null,
+readonly writtenForActorId: string | null,
 readonly number: number,
 readonly body: string,
 readonly createdAt: string,
@@ -235,14 +239,24 @@ export type Reaction = '👍' | '❤️' | '😂' | '🎉' | '👀' | '✅';
 export type RenameInboxData = {
 readonly label: string,
 };
+export type TagRefusal = 'may_not_write' | 'no_such_message';
+export type TaggedPiece = {
+readonly text: string,
+readonly isEnded: boolean,
+};
 export type TaggedReplyBody = {
 readonly inboxId: string,
-readonly messageId: string,
+readonly messageId: string | null,
 readonly body: string,
 };
 export type TaggedReplyText = {
 readonly lead: string,
 readonly replies: TaggedReplyBody[],
+readonly after: string,
+};
+export type TaggedTarget = {
+readonly inbox: undefined,
+readonly message: undefined | null,
 };
 export type UpdateMessageData = {
 readonly body: string,

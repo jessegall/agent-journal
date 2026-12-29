@@ -21,12 +21,13 @@ const emit = defineEmits<{
 
 const IS_IN_DIALOG = stepHeadingSize() === "dialog";
 const CARD = IS_IN_DIALOG ? ArrowCard : ActionCard;
+const SPACING = IS_IN_DIALOG ? "-mx-2 self-stretch" : "w-full gap-2.5";
 </script>
 
 <template>
     <nav
         class="flex flex-col"
-        :class="IS_IN_DIALOG ? '-mx-2 self-stretch' : 'w-full gap-2.5'"
+        :class="SPACING"
         :aria-label="label"
         data-setup-options
     >

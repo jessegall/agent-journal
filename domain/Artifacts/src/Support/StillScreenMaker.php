@@ -14,7 +14,6 @@ use App\Engine\Docker\Exceptions\ImageBuildFailed;
 use App\Engine\Options\Some;
 use Domain\Artifacts\Dto\ScreenOutcome;
 use Domain\Artifacts\Enums\ArtifactFileType;
-use Domain\Artifacts\Enums\ArtifactType;
 use Domain\Artifacts\Enums\ScreenFault;
 use Domain\Artifacts\Models\Artifact;
 use Domain\Artifacts\Models\ArtifactScreen;
@@ -22,6 +21,7 @@ use Domain\Artifacts\Models\ArtifactVersion;
 use Domain\Artifacts\Still\LeftOut;
 use Domain\Artifacts\Still\LeftOutReason;
 use Domain\Artifacts\Still\NotShownReason;
+use Domain\Artifacts\System\SystemTokens;
 use Illuminate\Contracts\Config\Repository;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Str;
@@ -45,6 +45,16 @@ final readonly class StillScreenMaker
     private const int FILE_LIMIT = 5 * 1024 * 1024;
 
     private const int RESULT_LIMIT = 64 * 1024;
+
+    /**
+     * The stylesheet the journal writes of the values of a design system, under a name no file of an artifact takes.
+     */
+    private const string TOKEN_SHEET = 'journal-tokens.css';
+
+    /**
+     * Where the files of the design system of a design stand in the run, a folder no artifact names files in.
+     */
+    private const string SYSTEM_FOLDER = 'journal-system/';
 
     public function __construct(
         private ShortLivedContainerRunner $containers,
@@ -115,6 +125,14 @@ final readonly class StillScreenMaker
 
             $this->files->put($folder.'/in/'.$name, $this->disk->read($file->digest));
 
+            if ($file->type->is(ArtifactFileType::Tokens)) {
+                $job['styles'] = [$this->tokenSheet($folder, $file->digest), ...$job['styles']];
+            }
+
+            if ($file->type->is(ArtifactFileType::Bundle)) {
+                $job['styles'][] = $name;
+            }
+
             if ($file->type->is(ArtifactFileType::Style)) {
                 $job['styles'][] = $name;
             }
@@ -128,16 +146,77 @@ final readonly class StillScreenMaker
             }
         }
 
+        $this->addSystem($folder, $artifact, $job);
+
         foreach ($screens as $screen) {
             $job['screens'][] = [
-                'file' => "screens/{$screen->name}.html",
+                'file' => $artifact->type->sourceOfScreen($screen->name),
                 'width' => $screen->width,
                 'height' => $screen->height,
-                'flows' => $artifact->type->is(ArtifactType::Report),
+                'flows' => $artifact->type->isAsWideAsItsReader(),
             ];
         }
 
         $this->files->put($folder.'/in/screens.json', json_encode($job, JSON_THROW_ON_ERROR));
+    }
+
+    /**
+     * Puts the values, the stylesheet and the fonts of the design system the artifact is made with before its own.
+     *
+     * @param  string  $folder
+     * @param  Artifact  $artifact
+     * @param  array{screens: list<mixed>, styles: list<string>, parts: array<string, string>, fonts: array<string, string>}  $job
+     * @return void
+     */
+    private function addSystem(string $folder, Artifact $artifact, array &$job): void
+    {
+        $sheets = [];
+
+        foreach ($artifact->systemFiles() as $name => $file) {
+            $isUsed = in_array(
+                $file->type,
+                [ArtifactFileType::Tokens, ArtifactFileType::Bundle, ArtifactFileType::Font],
+                true,
+            );
+
+            if (! $isUsed) {
+                continue;
+            }
+
+            if ($file->type->is(ArtifactFileType::Tokens)) {
+                $sheets = [$this->tokenSheet($folder, $file->digest), ...$sheets];
+
+                continue;
+            }
+
+            $path = self::SYSTEM_FOLDER.$name;
+
+            $this->files->ensureDirectoryExists(dirname($folder.'/in/'.$path));
+
+            $this->files->put($folder.'/in/'.$path, $this->disk->read($file->digest));
+
+            if ($file->type->is(ArtifactFileType::Bundle)) {
+                $sheets[] = $path;
+            } else {
+                $job['fonts'][$name] ??= $path;
+            }
+        }
+
+        $job['styles'] = [...$sheets, ...$job['styles']];
+    }
+
+    /**
+     * Writes the values of a design system as a stylesheet of the run, and gives its name.
+     */
+    private function tokenSheet(string $folder, string $digest): string
+    {
+        $css = SystemTokens::read($this->disk->read($digest))
+            ->map(static fn (SystemTokens $tokens): string => $tokens->css())
+            ->getOrElse('');
+
+        $this->files->put($folder.'/in/'.self::TOKEN_SHEET, $css);
+
+        return self::TOKEN_SHEET;
     }
 
     /**

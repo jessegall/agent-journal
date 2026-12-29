@@ -37,6 +37,7 @@ final class ExtensionFacts extends JournalData
      * @param  list<string>  $agentTexts
      * @param  list<string>  $everyPage
      * @param  list<string>  $unread  the parts that hold a value that is no literal
+     * @param  array<string, string>  $pageTitles  the title of each page that has one of its own, by its class
      */
     public function __construct(
         public readonly Option $package = new None(),
@@ -62,5 +63,17 @@ final class ExtensionFacts extends JournalData
         public readonly array $agentTexts = [],
         public readonly array $everyPage = [],
         public readonly array $unread = [],
+        public readonly array $pageTitles = [],
     ) {}
+
+    /**
+     * The same facts with the tables the installed version made.
+     *
+     * @param  list<string>  $tables
+     * @return self
+     */
+    public function withTables(array $tables): self
+    {
+        return clone ($this, ['tables' => $tables]);
+    }
 }

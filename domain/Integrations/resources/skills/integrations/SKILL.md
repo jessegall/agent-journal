@@ -23,6 +23,8 @@ Outside services your user connected. Look in `integration_actions_index` for an
 - **GitHub**: in a container of the journal `git` and `gh` work without a login, with the accounts and repositories your
   user allowed in the chat. Issues, pull requests, releases and workflows go through; settings, keys and most deletes are
   refused. Never run `gh auth login`.
+- **Make a project of a repository** with `integrations_import`. It answers at once; the outcome is written to you
+  in the chat.
 - **A repository is refused?** Your user is asked by itself when their account reaches it. Go on with other work: the
   answer comes in the chat. Off in this chat? Ask your user to turn GitHub on, under Integrations in the chat.
 - **Only some repositories allowed?** Name one with each `gh` command: `gh issue list -R owner/name`, and `repo:owner/name`

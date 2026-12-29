@@ -32,11 +32,11 @@ final class FloatingCardMenuTest extends EngineTestCase
         $this->assertCount(2, $chatItems);
     }
 
-    public function test_a_window_of_a_chat_the_viewer_is_not_in_has_no_menu(): void
+    public function test_a_window_of_a_chat_the_viewer_is_not_in_has_its_menu_too(): void
     {
         $item = $this->dockBookmark($this->dockChat());
 
-        $this->assertTrue($this->open($item->id, $this->newActor())->isEmpty());
+        $this->assertFalse($this->open($item->id, $this->newActor())->isEmpty());
     }
 
     /**

@@ -22,6 +22,8 @@
 !rust
 !tsconfig.json
 !tsconfig.paths.json
+!vite.fetch-fonts.config.ts
+!vite.fonts.ts
 !vite.config.ts
 !vite.install-restarts.ts
 !vite.quiet-reloads.ts

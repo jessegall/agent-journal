@@ -17,12 +17,15 @@ use Domain\Comments\CommentsDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Inboxes\InboxesDomain;
 use Domain\Plans\Commands\AddPhaseTask\AddPhaseTaskCommand;
+use Domain\Plans\Commands\AddPlannedPhases\AddPlannedPhasesCommand;
+use Domain\Plans\Commands\AddPlannedTasks\AddPlannedTasksCommand;
 use Domain\Plans\Commands\CreatePhase\CreatePhaseCommand;
 use Domain\Plans\Commands\CreatePlan\CreatePlanCommand;
 use Domain\Plans\Commands\DeletePhase\DeletePhaseCommand;
 use Domain\Plans\Commands\DeletePlan\DeletePlanCommand;
 use Domain\Plans\Commands\RemovePlanTask\RemovePlanTaskCommand;
 use Domain\Plans\Commands\UpdatePlan\UpdatePlanCommand;
+use Domain\Plans\Commands\WritePlan\WritePlanCommand;
 use Domain\Plans\Events\PlanTaskRemoved;
 use Domain\Plans\Http\ChatPlanSource;
 use Domain\Plans\Http\Pages\ChatPlanPage;
@@ -77,6 +80,9 @@ use Override;
         DeletePhaseCommand::class,
         AddPhaseTaskCommand::class,
         RemovePlanTaskCommand::class,
+        WritePlanCommand::class,
+        AddPlannedPhasesCommand::class,
+        AddPlannedTasksCommand::class,
     ],
     tools: [
         IndexPlansTool::class,

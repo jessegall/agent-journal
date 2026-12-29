@@ -7,6 +7,7 @@ import AnswerRequested from "../display/AnswerRequested.vue";
 import ChatAvatar from "../display/ChatAvatar.vue";
 import { messageTime } from "@shared/format";
 import AnswerLine from "../conversation/AnswerLine.vue";
+import WrittenForLine from "../display/WrittenForLine.vue";
 import MessageControls from "../conversation/MessageControls.vue";
 import ChatMessageBody from "./ChatMessageBody.vue";
 import MessageRecords from "./MessageRecords.vue";
@@ -109,6 +110,9 @@ function run(item: MenuItemData): void {
                     <span class="truncate" data-chat-author-journal>· {{ message.author.journalName }}</span>
                 </template>
             </span>
+        </template>
+        <template v-if="message.writtenFor">
+            <WrittenForLine :agent="message.writtenFor" />
         </template>
         <ChatBubble :is-own="message.isByViewer" :is-person="message.author.isPerson" class="flex flex-col gap-0.5">
             <template v-if="message.replyTo && !message.isByViewer">

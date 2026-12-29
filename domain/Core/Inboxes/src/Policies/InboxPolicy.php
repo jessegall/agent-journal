@@ -29,6 +29,14 @@ final class InboxPolicy
     }
 
     /**
+     * Whether the actor may leave the chat.
+     */
+    public function leave(Actor $actor, Inbox $inbox): bool
+    {
+        return $inbox->hasMember($actor);
+    }
+
+    /**
      * Whether the actor may change the chat's name, members and settings.
      */
     public function update(Actor $actor, Inbox $inbox): bool

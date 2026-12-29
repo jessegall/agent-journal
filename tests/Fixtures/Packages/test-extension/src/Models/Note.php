@@ -104,6 +104,21 @@ final class Note extends RootModel implements ListedRecord
     }
 
     /**
+     * Selects the actor's notes with one of the titles, the oldest first.
+     *
+     * @param  Builder<self>  $query
+     * @param  Actor  $actor
+     * @param  list<string>  $titles
+     */
+    #[Scope]
+    protected function titledAmong(Builder $query, Actor $actor, array $titles): void
+    {
+        $this->forActor($query, $actor);
+
+        $query->whereIn('title', $titles)->oldest('id');
+    }
+
+    /**
      * Selects notes whose title ends with a question mark.
      *
      * @param  Builder<self>  $query

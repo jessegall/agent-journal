@@ -6,12 +6,9 @@ namespace Domain\Integrations\Support;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\UserActorType;
-use App\Engine\Options\Option;
 use Domain\Integrations\Dto\KeyPermit;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\Models\IntegrationAccount;
-use Domain\Integrations\Models\ProjectGithubAccount;
-use Domain\Integrations\Policies\IntegrationAccountPolicy;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
@@ -20,8 +17,6 @@ use Illuminate\Container\Attributes\Scoped;
 #[Scoped]
 final readonly class UserAccess
 {
-    public function __construct(private IntegrationAccountPolicy $policy) {}
-
     /**
      * The permit for the key of the account.
      *
@@ -29,11 +24,11 @@ final readonly class UserAccess
      * @param  IntegrationAccount  $account
      * @return KeyPermit
      *
-     * @throws IntegrationAccountRefused for anyone who may not use the account
+     * @throws IntegrationAccountRefused for anyone who is no user
      */
     public function permitFor(Actor $user, IntegrationAccount $account): KeyPermit
     {
-        $this->assertUsableBy($user, $account);
+        self::assertUser($user);
 
         return KeyPermit::of($account);
     }
@@ -62,45 +57,21 @@ final readonly class UserAccess
      * @param  string  $reference  where the new key is sealed
      * @return KeyPermit
      *
-     * @throws IntegrationAccountRefused for anyone who may not use the account
+     * @throws IntegrationAccountRefused for anyone who is no user
      */
     public function permitToTry(Actor $user, IntegrationAccount $account, string $reference): KeyPermit
     {
-        $this->assertUsableBy($user, $account);
+        self::assertUser($user);
 
         return KeyPermit::toTry($account, $reference);
     }
 
     /**
-     * The permit for work on the project, for which its own GitHub account may be used by everybody who works on it.
-     *
-     * @param  Actor  $user
-     * @param  IntegrationAccount  $account
-     * @param  string  $projectId
-     * @return KeyPermit
-     *
-     * @throws IntegrationAccountRefused for an account that is neither of the user nor of the project
+     * Refuses an agent, as every user may use every account.
      */
-    public function permitForProject(Actor $user, IntegrationAccount $account, string $projectId): KeyPermit
+    private static function assertUser(Actor $actor): void
     {
-        $isOfProject = ProjectGithubAccount::query()->forProject($projectId)->option()
-            ->flatMap(static fn (ProjectGithubAccount $chosen): Option => $chosen->findAccount())
-            ->filter(static fn (IntegrationAccount $found): bool => $found->is($account))
-            ->isDefined();
-
-        if (! $isOfProject || ! self::isUser($user)) {
-            $this->assertUsableBy($user, $account);
-        }
-
-        return KeyPermit::of($account);
-    }
-
-    /**
-     * Refuses an agent, and a user who may not use the account.
-     */
-    private function assertUsableBy(Actor $user, IntegrationAccount $account): void
-    {
-        if (! self::isUser($user) || ! $this->policy->view($user, $account)) {
+        if (! self::isUser($actor)) {
             throw IntegrationAccountRefused::unavailable();
         }
     }

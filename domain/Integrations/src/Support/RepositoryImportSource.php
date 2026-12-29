@@ -6,10 +6,12 @@ namespace Domain\Integrations\Support;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Domain\Integrations\Commands\EndCloneAttempt\EndCloneAttemptCommand;
+use Domain\Integrations\Commands\NoteImportCommit\NoteImportCommitCommand;
 use Domain\Integrations\Commands\RenewRepositoryImport\RenewRepositoryImportCommand;
 use Domain\Integrations\Commands\StartCloneAttempt\StartCloneAttemptCommand;
 use Domain\Integrations\Data\RenewRepositoryImportData;
@@ -37,6 +39,8 @@ final readonly class RepositoryImportSource implements ImportSource
         private GitAttemptRunner $attempts,
         private IntegrationAccountPolicy $accounts,
         private CommandBus $commands,
+        private RepositoryPreviewReader $previews,
+        private WorkAccess $access,
     ) {}
 
     /**
@@ -55,6 +59,13 @@ final readonly class RepositoryImportSource implements ImportSource
     public function bring(string $fillId, string $volume): Option
     {
         $import = self::importOf($fillId);
+
+        try {
+            $this->noteNewestCommit($import);
+        } catch (DomainRefusal $refusal) {
+            return new Some($refusal->getMessage());
+        }
+
         $start = $this->startClone($import, $volume, ?);
         $exitCode = $this->attempts->run($start, $import->lastContainerName());
 
@@ -88,11 +99,30 @@ final readonly class RepositoryImportSource implements ImportSource
     }
 
     /**
+     * Reads the newest commit of the branch for an import that has none yet; an empty repository keeps none.
+     */
+    private function noteNewestCommit(RepositoryImport $import): void
+    {
+        if ($import->commit->isDefined()) {
+            return;
+        }
+
+        $permit = $this->access->permitForImport($import);
+        $preview = $this->previews->previewOf($permit, $import->repository, $import->branch);
+
+        foreach ($preview->commit as $commit) {
+            $this->commands->dispatch(new NoteImportCommitCommand($import->id, $commit));
+        }
+
+        $import->refresh();
+    }
+
+    /**
      * The import whose project that work fills.
      */
     private static function importOf(string $fillId): RepositoryImport
     {
-        return RepositoryImport::query()->forFill($fillId)->firstOrFail();
+        return RepositoryImport::query()->forFill($fillId)->oldest('number')->firstOrFail();
     }
 
     /**
@@ -112,7 +142,7 @@ final readonly class RepositoryImportSource implements ImportSource
         return $this->copier->start(new CloneAttempt(
             containerName: $import->containerName(),
             repository: $import->repository,
-            branch: $import->branch,
+            branch: $import->branch->get(),
             commit: $import->commit,
             volume: $volume,
             cloneToken: $cloneToken,

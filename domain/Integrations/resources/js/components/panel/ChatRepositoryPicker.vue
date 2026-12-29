@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { router } from "@inertiajs/vue3";
-import { computed, onMounted, ref } from "vue";
+import { computed, onMounted, ref, watch } from "vue";
 import IconButton from "@components/button/IconButton.vue";
 import PrimaryButton from "@components/button/PrimaryButton.vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
 import SkeletonLines from "@components/feedback/SkeletonLines.vue";
 import SearchField from "@components/form/SearchField.vue";
+import { useAskOnceListening } from "@shared/liveListening";
 import { usePanelListPlace } from "@shared/panelListPlace";
 import { translate } from "@shared/translate";
 import type {
@@ -45,6 +46,10 @@ const lookedUp = ref("");
 // ----------[ Composables ]----------
 
 const place = usePanelListPlace();
+useAskOnceListening(
+    () => props.picker?.isPending === true,
+    () => read(lookedUp.value),
+);
 
 // ----------[ Computed ]----------
 
@@ -56,7 +61,19 @@ const groups = computed(() =>
         .filter((group) => group.options.length > 0),
 );
 
-const isEmpty = computed(() => props.picker !== undefined && !isLooking.value && groups.value.length === 0);
+const isWaiting = computed(() => props.picker === undefined || props.picker.isPending);
+
+const isEmpty = computed(() => !isWaiting.value && !isLooking.value && groups.value.length === 0);
+
+// ----------[ Watchers ]----------
+
+// A read that ended brings the whole list back, so a pasted address is asked about again.
+watch(
+    () => props.picker,
+    (picker) => {
+        if (picker && !isLooking.value && picker.address !== lookedUp.value) read(lookedUp.value);
+    },
+);
 
 // ----------[ Lifecycle ]----------
 
@@ -160,7 +177,7 @@ function flip(group: RepositoryGroupData, option: RepositoryOptionData): void {
                     </ul>
                 </section>
             </template>
-            <template v-if="picker === undefined || (isLooking && groups.length === 0)">
+            <template v-if="(isWaiting || isLooking) && groups.length === 0">
                 <SkeletonLines :label="translate('integrations.frontend.chat_panel.loading')" :count="4" />
             </template>
             <template v-if="picker?.failure">

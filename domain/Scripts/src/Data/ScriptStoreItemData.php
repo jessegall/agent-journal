@@ -6,6 +6,7 @@ namespace Domain\Scripts\Data;
 
 use App\Engine\Data\JournalData;
 use App\Http\Data\PageActionData;
+use App\Http\Support\ViewerTimeZone;
 use Domain\Scripts\Models\ScriptStoreValue;
 use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -41,10 +42,10 @@ final class ScriptStoreItemData extends JournalData
     /**
      * The kept value as the panel shows it, with whose it is.
      */
-    public static function ofValue(ScriptStoreValue $value, string $owner): self
+    public static function ofValue(ScriptStoreValue $value, string $owner, ViewerTimeZone $zone): self
     {
         $resource = $value->asResource();
-        $changed = $resource->updatedAt->format(self::CHANGED_FORMAT);
+        $changed = $zone->timeOf($resource->updatedAt->toImmutable())->format(self::CHANGED_FORMAT);
 
         return new self($value->id, $value->name, $owner, self::textOf($resource->value->value), $changed);
     }
@@ -64,9 +65,13 @@ final class ScriptStoreItemData extends JournalData
     /**
      * A shared value as the panel shows it, with its own Clear.
      */
-    public static function ofSharedValue(ScriptStoreValue $value, string $owner, PageActionData $clear): self
-    {
-        $item = self::ofValue($value, $owner);
+    public static function ofSharedValue(
+        ScriptStoreValue $value,
+        string $owner,
+        PageActionData $clear,
+        ViewerTimeZone $zone,
+    ): self {
+        $item = self::ofValue($value, $owner, $zone);
 
         return new self(
             $item->key,

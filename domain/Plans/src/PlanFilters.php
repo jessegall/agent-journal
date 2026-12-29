@@ -26,7 +26,7 @@ final readonly class PlanFilters extends ResourceFilters
     }
 
     /**
-     * Gives each plan with the ids of its tasks.
+     * Gives each plan with its phases and the ids of their tasks.
      */
     public function withTasks(): self
     {

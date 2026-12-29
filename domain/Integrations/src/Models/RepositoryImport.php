@@ -11,9 +11,14 @@ use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
+use Domain\Integrations\Data\CreateRepositoryImportData;
+use Domain\Integrations\Data\ImportCommitData;
 use Domain\Integrations\Data\RenewRepositoryImportData;
 use Domain\Integrations\Data\RepositoryPreviewData;
 use Domain\Integrations\Data\StartCloneAttemptData;
+use Domain\Integrations\Enums\CheckRefusal;
+use Domain\Integrations\Enums\ImportCheck;
 use Domain\Integrations\Events\RepositoryImportCreated;
 use Domain\Integrations\Events\RepositoryImportUpdated;
 use Domain\Integrations\Models\Concerns\Api\RepositoryImportRelationApi;
@@ -39,12 +44,15 @@ use Override;
  * @property ClearableOption<string> $project_id
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property string $branch
+ * @property ClearableOption<string> $branch
  * @property ClearableOption<string> $commit
  * @property int $attempt
  * @property ClearableOption<string> $token_digest
  * @property ClearableOption<string> $fill_operation_id
  * @property list<string> $work_subjects
+ * @property ImportCheck $check_status
+ * @property ClearableOption<CheckRefusal> $refusal
+ * @property int $check_attempts
  * @property-read IntegrationAccount $account
  * @property-read Project|null $project
  *
@@ -59,6 +67,8 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> requestedAs(string $accountId, \Domain\Integrations\Data\CreateRepositoryImportData $data)
+ * @method static \App\Engine\Domains\ModelQuery<static> uncheckedSince(\Illuminate\Support\Carbon $moment)
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
  *
  * @mixin \Eloquent
@@ -79,7 +89,11 @@ final class RepositoryImport extends RootModel
     /**
      * {@inheritDoc}
      */
-    protected $attributes = ['attempt' => 0];
+    protected $attributes = [
+        'attempt' => 0,
+        'check_attempts' => 0,
+        'check_status' => ImportCheck::Passed,
+    ];
 
     /**
      * What the import works for is internal to the domain.
@@ -98,6 +112,9 @@ final class RepositoryImport extends RootModel
     {
         return [
             'project_id' => ClearableOption::class,
+            'branch' => ClearableOption::class,
+            'check_status' => ImportCheck::class,
+            'refusal' => ClearableOption::asCast(CheckRefusal::class),
             'commit' => ClearableOption::class,
             'token_digest' => ClearableOption::class,
             'fill_operation_id' => ClearableOption::class,
@@ -108,36 +125,38 @@ final class RepositoryImport extends RootModel
     // ----------[ Constructors ]----------
 
     /**
-     * The import of the repository that fills the project of the work.
+     * The import of the repository as it was asked for, which has no project before its check passes.
      */
-    public static function create(
-        IntegrationAccount $account,
-        Actor $actor,
-        ImportOperation $fill,
-        RepositoryPreviewData $preview,
-    ): self {
+    public static function requested(IntegrationAccount $account, Actor $actor, CreateRepositoryImportData $data): self
+    {
         $import = self::madeBy($account, $actor);
 
-        $import->fillFromData($preview);
+        $import->repository = $data->repository;
+        $import->check_status = ImportCheck::Checking;
 
-        $import->project_id = $fill->projectId;
-        $import->fill_operation_id = $fill->id;
+        foreach ($data->branch as $branch) {
+            $import->branch = $branch;
+        }
+
+        foreach ($data->commit as $commit) {
+            $import->commit = $commit;
+        }
 
         return $import->start($account);
     }
 
     /**
-     * The import of the same project for new work that fills it, with the account the project uses now.
+     * The import of the same project and branch for new work, without a commit until the clone reads the newest.
      */
     public function renewFor(
         IntegrationAccount $account,
         Actor $actor,
-        RepositoryPreviewData $preview,
         RenewRepositoryImportData $data,
     ): self {
         $import = self::madeBy($account, $actor);
 
-        $import->fillFromData($preview);
+        $import->repository = $this->repository;
+        $import->branch = $this->branch->get();
 
         $import->project_id = $this->project_id->get();
         $import->fill_operation_id = $data->fillId;
@@ -210,6 +229,69 @@ final class RepositoryImport extends RootModel
     {
         $this->attempt++;
 
+        $this->fillFromData($data);
+
+        $this->save();
+
+        $this->raise($this->updatedEvent());
+    }
+
+    /**
+     * Gives the checked import its project, with the branch and commit that were read.
+     */
+    public function pass(RepositoryPreviewData $preview, ImportOperation $fill): void
+    {
+        $this->branch = $preview->branch;
+
+        foreach ($preview->commit as $commit) {
+            $this->commit = $commit;
+        }
+
+        $this->endCheck($fill->projectId, $fill->id);
+    }
+
+    /**
+     * Gives the checked import the project an earlier one made of the same branch and commit.
+     */
+    public function passAs(self $earlier): void
+    {
+        $this->branch = $earlier->branch->get();
+
+        foreach ($earlier->commit as $commit) {
+            $this->commit = $commit;
+        }
+
+        $this->endCheck($earlier->project_id->get(), $earlier->fill_operation_id->get());
+    }
+
+    /**
+     * Keeps why the import gets no project.
+     */
+    public function refuseCheck(CheckRefusal $reason): void
+    {
+        $this->check_status = ImportCheck::Refused;
+        $this->refusal = new Some($reason);
+
+        $this->save();
+
+        $this->raise($this->updatedEvent());
+    }
+
+    /**
+     * Counts one more try of a check whose worker did not end it.
+     */
+    public function countCheckAttempt(): void
+    {
+        $this->check_attempts++;
+
+        $this->save();
+    }
+
+    /**
+     * Keeps the commit the clone takes, which was read when it began.
+     */
+    public function cloneFrom(ImportCommitData $data): void
+    {
         $this->fillFromData($data);
 
         $this->save();
@@ -291,6 +373,20 @@ final class RepositoryImport extends RootModel
     // ----------[ Internals ]----------
 
     /**
+     * Passes the check with the project and the work that fills it.
+     */
+    private function endCheck(string $projectId, string $fillId): void
+    {
+        $this->project_id = $projectId;
+        $this->fill_operation_id = $fillId;
+        $this->check_status = ImportCheck::Passed;
+
+        $this->save();
+
+        $this->raise($this->updatedEvent());
+    }
+
+    /**
      * The event of a change, carrying what a project made from the clone is made with.
      */
     private function updatedEvent(): RepositoryImportUpdated
@@ -318,9 +414,40 @@ final class RepositoryImport extends RootModel
     protected function confirmedAs(Builder $query, string $accountId, RepositoryPreviewData $preview): void
     {
         $query->where('account_id', $accountId)
+            ->where('check_status', ImportCheck::Passed)
             ->where('repository', $preview->repository)
             ->where('branch', $preview->branch)
             ->where('commit', $preview->commit->getOrElse(null));
+    }
+
+    /**
+     * Keeps the imports of the account that were asked for with the same repository, branch and commit.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $accountId
+     * @param  CreateRepositoryImportData  $data
+     * @return void
+     */
+    #[Scope]
+    protected function requestedAs(Builder $query, string $accountId, CreateRepositoryImportData $data): void
+    {
+        $query->where('account_id', $accountId)
+            ->where('repository', $data->repository)
+            ->where('branch', $data->branch->getOrElse(null))
+            ->where('commit', $data->commit->getOrElse(null));
+    }
+
+    /**
+     * Keeps the imports still being checked that nothing changed since the moment.
+     *
+     * @param  Builder<self>  $query
+     * @param  Carbon  $moment
+     * @return void
+     */
+    #[Scope]
+    protected function uncheckedSince(Builder $query, Carbon $moment): void
+    {
+        $query->where('check_status', ImportCheck::Checking)->where('updated_at', '<', $moment);
     }
 
     /**

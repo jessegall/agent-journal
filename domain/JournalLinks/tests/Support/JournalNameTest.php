@@ -19,7 +19,7 @@ final class JournalNameTest extends EngineTestCase
 
         config([
             'app.url' => 'https://journal.example',
-            'app.name' => InstallationName::UNNAMED,
+            'app.name' => InstallationName::unnamed(),
         ]);
 
         $this->assertSame('journal.example', $this->app->make(JournalName::class)->value());

@@ -13,6 +13,7 @@ use App\Http\Data\WayData;
 use App\Http\Enums\StateTone;
 use Domain\Integrations\Commands\ChooseProjectGithubAccount\ChooseProjectGithubAccountCommand;
 use Domain\Integrations\Commands\CreateRepositoryPublication\CreateRepositoryPublicationCommand;
+use Domain\Integrations\Enums\CheckRefusal;
 use Domain\Integrations\Events\IntegrationAccountEvent;
 use Domain\Integrations\Events\RepositoryImportEvent;
 use Domain\Integrations\Events\RepositoryPublicationEvent;
@@ -83,11 +84,17 @@ final readonly class ProjectRepositoryPart implements ProjectPagePart
     private function withAccount(ProjectPageData $page, string $projectId): ProjectPageData
     {
         foreach (ProjectGithubAccount::query()->forProject($projectId)->option() as $chosen) {
-            return $chosen->findAccount()
+            $shown = $chosen->findAccount()
                 ->map(static fn (IntegrationAccount $account): ProjectPageData => $page->withField(
                     self::fieldOf($account),
                 ))
                 ->getOrCall(fn (): ProjectPageData => $page->withNotice($this->goneNoticeOf($chosen)));
+
+            foreach ($chosen->refusal as $reason) {
+                return $shown->withNotice($this->refusedNoticeOf($chosen, $reason));
+            }
+
+            return $shown;
         }
 
         return $page;
@@ -124,6 +131,24 @@ final readonly class ProjectRepositoryPart implements ProjectPagePart
     }
 
     /**
+     * Why the project did not get the account that was chosen, with the choice to make again.
+     */
+    private function refusedNoticeOf(ProjectGithubAccount $chosen, CheckRefusal $reason): ProjectNoticeData
+    {
+        $again = PageActionData::dialog(
+            __('integrations.project_account.try_again'),
+            DialogReferenceData::to(ChooseProjectGithubAccountCommand::class),
+        );
+
+        return ProjectNoticeData::from([
+            'tone' => StateTone::Warn,
+            'title' => __('integrations.project_account.refused_title'),
+            'text' => $reason->words($chosen->repository),
+            'actions' => $this->hasAccounts() ? [$again] : [],
+        ]);
+    }
+
+    /**
      * Whether the viewer connected a GitHub account.
      */
     private function hasAccounts(): bool
@@ -151,7 +176,7 @@ final readonly class ProjectRepositoryPart implements ProjectPagePart
     private static function withOrigin(ProjectPageData $page, RepositoryImport $import): ProjectPageData
     {
         $commit = ProjectCommitData::from([
-            'branch' => $import->branch,
+            'branch' => $import->branch->get(),
             'commit' => $import->shortCommit(),
         ]);
 
@@ -160,7 +185,7 @@ final readonly class ProjectRepositoryPart implements ProjectPagePart
         ]);
 
         $fetchedAt = ProjectMomentData::at($import->updated_at, __('integrations.project_page.fetched_moment', [
-            'branch' => $import->branch,
+            'branch' => $import->branch->get(),
         ]));
 
         return $page->changingPlaces(self::placesWith(?, $commit, $fetched))->withMoments($fetchedAt);

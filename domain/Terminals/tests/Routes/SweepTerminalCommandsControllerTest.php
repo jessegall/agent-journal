@@ -108,7 +108,10 @@ final class SweepTerminalCommandsControllerTest extends EngineTestCase
         $this->travel(5)->minutes();
         $this->assertSame([], $this->endedAmong($command));
 
-        $this->recordShellHook($this->runId, 'PostToolUse', [...$call, 'tool_response' => ''], $line);
+        $this->recordShellHook($this->runId, 'PostToolUse', [
+            ...$call,
+            'tool_response' => '',
+        ], $line);
         $this->assertSame([], $this->endedAmong($command));
 
         $this->travel(2)->minutes();
@@ -120,6 +123,7 @@ final class SweepTerminalCommandsControllerTest extends EngineTestCase
         $command = $this->segmentOf($this->requestShellOfNative($this->runId, 'bun sheet.ts'), isOfNative: true);
 
         $this->travel(5)->minutes();
+
         $this->assertSame([], $this->endedAmong($command));
 
         $stop = new HookProtocol()->callOf([
@@ -135,6 +139,7 @@ final class SweepTerminalCommandsControllerTest extends EngineTestCase
         ));
 
         $this->travel(2)->minutes();
+
         $this->assertSame([$command], $this->endedAmong($command));
     }
 
@@ -176,14 +181,19 @@ final class SweepTerminalCommandsControllerTest extends EngineTestCase
         [$dead, $live] = $this->processesOf($run, ['dead', 'live']);
 
         $this->travel(5)->minutes();
+
         $startedAt = now()->getTimestamp();
+
         config()->set('journal.started_at', $startedAt);
+
         [$later] = $this->processesOf($run, ['later']);
+
         $this->travel(2)->hours();
 
         $this->reportRestart($run, $startedAt, [$live]);
 
         $stopped = Process::query()->findOrFail($dead);
+
         $this->assertSame(ProcessStatus::Stopped, $stopped->status);
         $this->assertSame(StopReason::EndedWhileAway, $stopped->stop_reason->get());
         $this->assertSame(ProcessStatus::Running, Process::query()->findOrFail($live)->status);
@@ -196,9 +206,11 @@ final class SweepTerminalCommandsControllerTest extends EngineTestCase
         [$process] = $this->processesOf($run, ['quiet']);
 
         $this->travel(5)->minutes();
+
         config()->set('journal.started_at', now()->getTimestamp());
 
         $this->withToken('restart-token')->post(route('terminals.commands'), ['running' => ''])->assertOk();
+
         $this->withToken('restart-token')->post(route('terminals.commands'), [
             'restarted' => now()->getTimestamp(),
             'folders' => (string) Str::ulid(),
@@ -213,7 +225,9 @@ final class SweepTerminalCommandsControllerTest extends EngineTestCase
         [$waiting] = $this->processesOf($run, ['waiting'], isTaken: false);
 
         $this->travel(5)->minutes();
+
         config()->set('journal.started_at', now()->getTimestamp());
+
         $this->reportRestart($run, now()->getTimestamp(), []);
 
         $this->assertSame(ProcessStatus::Running, Process::query()->findOrFail($waiting)->status);
@@ -222,19 +236,23 @@ final class SweepTerminalCommandsControllerTest extends EngineTestCase
     public function test_the_report_of_fifty_live_processes_asks_as_often_as_that_of_one(): void
     {
         $this->dispatch(new UpdateSettingCommand(ProcessQueue::LIMIT, 100));
+
         $run = $this->startedChat('restart-token');
+
         $this->dispatch(new UpdateSettingCommand(ProcessQueue::WAITS_FOR_MEMORY, false));
         $this->dispatch(new UpdateSettingCommand(ProcessQueue::WAITS_FOR_PROCESSOR, false));
 
         $names = array_map(static fn (int $number): string => "process {$number}", range(1, 50));
         $first = $this->processesOf($run, ['one']);
         $startedAt = now()->addHour()->getTimestamp();
+
         config()->set('journal.started_at', $startedAt);
 
         $report = fn (array $ids): array => $this->queriesOn(
             'processes',
             fn () => $this->reportRestart($run, $startedAt, $ids),
         );
+
         $withOne = count($report($first));
 
         $all = [...$first, ...$this->processesOf($run, array_slice($names, 1))];
@@ -249,11 +267,15 @@ final class SweepTerminalCommandsControllerTest extends EngineTestCase
         $unnamed = $this->moveCommandToBackground($run->id, 'gone', 'call-gone');
         $named = $this->moveCommandToBackground($run->id, 'kept', 'call-kept');
         $unseen = $this->moveCommandToBackground($run->id, 'unseen', 'call-unseen');
+
         $this->startedPartOf($unnamed);
+
         $part = $this->startedPartOf($named);
 
         $this->travel(5)->minutes();
+
         config()->set('journal.started_at', now()->getTimestamp());
+
         $this->reportRestart($run, now()->getTimestamp(), [$part]);
 
         $this->assertSame(ProcessStatus::Stopped, Process::query()->findOrFail($unnamed->id)->status);
@@ -282,10 +304,12 @@ final class SweepTerminalCommandsControllerTest extends EngineTestCase
 
         if ($isTaken) {
             $this->takenIds = [...$this->takenIds, ...$ids];
+
             $live = 'ids='.implode(',', $this->takenIds);
 
             $this->withToken('restart-token')->withHeader(WaiterHeader::LiveProcesses->value, $live)
                 ->post(route('terminals.processes'));
+
             $this->flushHeaders();
         }
 
@@ -297,14 +321,17 @@ final class SweepTerminalCommandsControllerTest extends EngineTestCase
      */
     private function startedPartOf(Process $process): string
     {
-        $id = (string) Str::ulid();
-        $parts = [WrappedSegmentData::from(['id' => $id, 'text' => $process->command])];
-        $start = RecordShellSegmentSignalData::new(ShellSegmentSignal::Started, now()->getTimestamp(), 0);
+        $segmentId = (string) Str::ulid();
+        $segments = [WrappedSegmentData::from([
+            'id' => $segmentId,
+            'text' => $process->command,
+        ])];
+        $data = RecordShellSegmentSignalData::new(ShellSegmentSignal::Started, now()->getTimestamp(), 0);
 
-        $this->dispatch(new RecordShellSegmentsCommand($process->actor_id, $process->tool_call_id, $parts));
-        $this->dispatch(new RecordShellSegmentSignalCommand($id, $start));
+        $this->dispatch(new RecordShellSegmentsCommand($process->actor_id, $process->tool_call_id, $segments));
+        $this->dispatch(new RecordShellSegmentSignalCommand($segmentId, $data));
 
-        return $id;
+        return $segmentId;
     }
 
     /**
@@ -334,7 +361,10 @@ final class SweepTerminalCommandsControllerTest extends EngineTestCase
 
         $log->shouldHaveReceived('warning')->once()->with(
             Mockery::on(static fn (string $message): bool => str_contains($message, ' 90 minutes ')),
-            ['command' => 'node sizes.cjs', 'id' => $command],
+            [
+                'command' => 'node sizes.cjs',
+                'id' => $command,
+            ],
         );
     }
 
@@ -360,13 +390,21 @@ final class SweepTerminalCommandsControllerTest extends EngineTestCase
 
         $this->app->instance(LoggerInterface::class, $log);
 
-        $fields = ['run' => $this->runId, 'stopped' => 'x-test-php,x-test-postgres,$(no name)', 'removed' => ''];
+        $fields = [
+            'run' => $this->runId,
+            'stopped' => 'x-test-php,x-test-postgres,$(no name)',
+            'removed' => '',
+        ];
 
         $this->withToken(self::TOKEN)->post(route('terminals.commands'), $fields)->assertOk();
 
         $log->shouldHaveReceived('warning')->once()->with(
             Mockery::type('string'),
-            ['stopped' => ['x-test-php', 'x-test-postgres'], 'removed' => [], 'run' => $this->runId],
+            [
+                'stopped' => ['x-test-php', 'x-test-postgres'],
+                'removed' => [],
+                'run' => $this->runId,
+            ],
         );
     }
 
@@ -405,15 +443,24 @@ final class SweepTerminalCommandsControllerTest extends EngineTestCase
     {
         $this->startedParent();
 
-        foreach (['/home/ada/shop' => '2048', '/home/ada/site' => '1'] as $project => $size) {
+        foreach ([
+            '/home/ada/shop' => '2048',
+            '/home/ada/site' => '1',
+        ] as $project => $size) {
             $this->withToken(self::TOKEN)
-                ->post(route('terminals.commands'), ['chatProject' => $project, 'chatKilobytes' => $size])
+                ->post(route('terminals.commands'), [
+                    'chatProject' => $project,
+                    'chatKilobytes' => $size,
+                ])
                 ->assertOk();
         }
 
         $sizes = $this->app->make(MachineSizeCache::class)->allOf(HealthMeasure::ChatFolders);
 
-        $this->assertSame(['/home/ada/shop' => 2048 * 1024, '/home/ada/site' => 1024], $sizes);
+        $this->assertSame([
+            '/home/ada/shop' => 2048 * 1024,
+            '/home/ada/site' => 1024,
+        ], $sizes);
     }
 
     public function test_a_copy_is_no_longer_needed_once_its_child_was_deleted(): void
@@ -428,12 +475,17 @@ final class SweepTerminalCommandsControllerTest extends EngineTestCase
 
         $this->dispatch(new DisconnectTerminalChatCommand($chat->id));
         $this->dispatch(new DeleteAgentCommand($agent->id, DeleteAgentData::new()));
+
         $this->travel(6)->minutes();
 
         $this->withToken(self::TOKEN)
             ->post(route('terminals.commands'), ['copies' => "{$branch},journal/another-abc123,no branch"])
             ->assertOk()
-            ->assertJson(['ended' => [$branch], 'idle' => [], 'idleTests' => []]);
+            ->assertJson([
+                'ended' => [$branch],
+                'idle' => [],
+                'idleTests' => [],
+            ]);
     }
 
     public function test_an_agent_that_rests_needs_no_test_container_and_a_child_none_at_all(): void
@@ -443,10 +495,33 @@ final class SweepTerminalCommandsControllerTest extends EngineTestCase
         $this->assertSame([[], []], $this->idleAmong($parent, $child));
 
         $this->travel(6)->minutes();
+
         $this->assertSame(
             [[$child->driver_run_id], [$parent->driver_run_id]],
             $this->idleAmong($parent, $child),
         );
+    }
+
+    #[WritesRecords('a chat with each window, parent and report, as the ways of starting one leave them')]
+    public function test_the_report_of_a_resting_run_decides_which_containers_rest_and_nothing_else_does(): void
+    {
+        [$parent, $child] = $this->parentAndChild();
+
+        $this->travel(6)->minutes();
+
+        $cases = [[true, true, true], [true, false, false], [false, true, false], [false, false, true]];
+
+        foreach ($cases as [$ends, $window, $parented]) {
+            TerminalChat::query()->whereKey($child->id)->update([
+                'ends_with_report' => $ends,
+                'has_terminal_window' => $window,
+                'parent_actor_id' => $parented ? $parent->agent_actor_id : null,
+            ]);
+
+            $run = [$child->driver_run_id];
+
+            $this->assertSame($ends ? [$run, []] : [[], $run], $this->idleAmong($child));
+        }
     }
 
     #[WritesRecords('a terminal that is open again, which only its program on a machine says')]
@@ -455,6 +530,7 @@ final class SweepTerminalCommandsControllerTest extends EngineTestCase
         [$parent, $child] = $this->parentAndChild();
 
         $this->travel(6)->minutes();
+
         $this->backgroundProcessOf($child->agentActor, $child->inbox_id, 'server', 'php artisan serve');
 
         // Its terminal is still open, as the process would have ended with it.
@@ -466,8 +542,14 @@ final class SweepTerminalCommandsControllerTest extends EngineTestCase
     public function test_an_agent_gets_a_notice_of_the_containers_that_were_stopped(): void
     {
         $parent = $this->startedParent();
-        $fields = ['run' => $parent->driver_run_id, 'stopped' => 'x-test-php,x-test-postgres'];
-        $words = ['containers' => 'x-test-php x-test-postgres', 'minutes' => 5];
+        $fields = [
+            'run' => $parent->driver_run_id,
+            'stopped' => 'x-test-php,x-test-postgres',
+        ];
+        $words = [
+            'containers' => 'x-test-php x-test-postgres',
+            'minutes' => 5,
+        ];
 
         $this->recordEvents();
         $this->withToken(self::TOKEN)->post(route('terminals.commands'), $fields)->assertOk();
@@ -481,10 +563,16 @@ final class SweepTerminalCommandsControllerTest extends EngineTestCase
 
         $this->app->instance(LoggerInterface::class, $log);
 
-        $fields = ['sweptRun' => $this->runId, 'left' => 'x-test-php|107:php router.php'];
+        $fields = [
+            'sweptRun' => $this->runId,
+            'left' => 'x-test-php|107:php router.php',
+        ];
 
         $this->withToken(self::TOKEN)->post(route('terminals.commands'), $fields)->assertOk();
-        $this->withToken(self::TOKEN)->post(route('terminals.commands'), [...$fields, 'left' => '$(id)'])->assertOk();
+        $this->withToken(self::TOKEN)->post(route('terminals.commands'), [
+            ...$fields,
+            'left' => '$(id)',
+        ])->assertOk();
 
         $log->shouldHaveReceived('warning')->once()->with(Mockery::type('string'), [
             'command' => 'php router.php',
@@ -542,6 +630,7 @@ final class SweepTerminalCommandsControllerTest extends EngineTestCase
     /**
      * The runs of the chats whose containers are not needed now, and those of which only the test containers are not.
      *
+     * @param  TerminalChat  ...$chats
      * @return array{list<string>, list<string>}
      */
     private function idleAmong(TerminalChat ...$chats): array
@@ -575,7 +664,10 @@ final class SweepTerminalCommandsControllerTest extends EngineTestCase
         CarbonInterface|null $startedAt = null,
     ): string {
         $commandId = (string) Str::ulid($startedAt);
-        $segment = WrappedSegmentData::from(['id' => $commandId, 'text' => 'node sizes.cjs']);
+        $segment = WrappedSegmentData::from([
+            'id' => $commandId,
+            'text' => 'node sizes.cjs',
+        ]);
 
         $this->app->make(ShellSegmentCache::class)
             ->register($this->actor()->actorId(), $callId, [$segment], $isOfNative);
@@ -586,6 +678,7 @@ final class SweepTerminalCommandsControllerTest extends EngineTestCase
     /**
      * Those of the commands the terminal has to end.
      *
+     * @param  string  ...$commandIds
      * @return list<string>
      */
     private function endedAmong(string ...$commandIds): array

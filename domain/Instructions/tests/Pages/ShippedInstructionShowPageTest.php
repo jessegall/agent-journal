@@ -8,6 +8,7 @@ use App\Engine\Domains\ShippedText;
 use Domain\Instructions\Http\Pages\ShippedInstructionShowPage;
 use Domain\Instructions\Models\ShippedInstruction;
 use Domain\Instructions\Tests\Support\ShipsInstructions;
+use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
@@ -79,6 +80,52 @@ final class ShippedInstructionShowPageTest extends EngineTestCase
                 ->where('originals.0.hasNewVersion', false)));
     }
 
+    public function test_one_changed_word_marks_one_line_of_a_text_the_original_wraps(): void
+    {
+        $this->actingOwner();
+
+        $this->access();
+
+        $shell = ShippedInstruction::query()->shippedAs('shell')->sole();
+        $unwrapped = (string) preg_replace('/\n  +/', ' ', $shell->body);
+
+        $this->assertNotSame($shell->body, $unwrapped);
+
+        $this->rewrite($shell, str_replace('before you try again', 'before you go on', $unwrapped));
+
+        $isOne = static fn (Collection $runs): bool => $runs->flatMap(static fn (array $run): array => $run['lines'])
+            ->where('isDifferent', true)
+            ->count() === 1;
+
+        $this->get(route('instructions.built-in', 'shell'))->assertInertia(static fn (AssertableInertia $page) => $page
+            ->reloadOnly('originals', static fn (AssertableInertia $read) => $read
+                ->where('originals.0.mine', $isOne)
+                ->where('originals.0.original', $isOne)));
+    }
+
+    public function test_a_placeholder_reads_as_words_and_stays_a_placeholder_when_saved(): void
+    {
+        $this->actingOwner();
+
+        $this->access();
+
+        $shell = ShippedInstruction::query()->shippedAs('shell')->sole();
+        $href = route('instructions.built-in', 'shell');
+
+        $page = $this->get($href)->assertInertia(static fn (AssertableInertia $page) => $page
+            ->where('text.body', static fn (string $body): bool => ! str_contains($body, '{{')
+                && str_contains($body, '‹'.__('core.instructions.placeholders.container').'›')));
+
+        $body = $page->inertiaProps('text.body')."\n- Ask first.";
+
+        $this->from($href)->post($page->inertiaProps('text.saveHref'), [
+            'name' => 'Shell',
+            'body' => $body,
+        ]);
+
+        $this->assertStringContainsString('- {{ agent.container }}', $shell->refresh()->body);
+    }
+
     #[WritesRecords('A newer text of a piece comes only with another version of the journal.')]
     public function test_a_new_version_of_a_changed_piece_can_be_taken_or_kept(): void
     {
@@ -113,7 +160,10 @@ final class ShippedInstructionShowPageTest extends EngineTestCase
         $page = $this->get($href)->assertInertia(static fn (AssertableInertia $page) => $page
             ->where('text.isTitleFixed', true));
 
-        $this->from($href)->post($page->inertiaProps('text.saveHref'), ['name' => 'Access', 'body' => 'Ask first.']);
+        $this->from($href)->post($page->inertiaProps('text.saveHref'), [
+            'name' => 'Access',
+            'body' => 'Ask first.',
+        ]);
 
         $this->assertSame("# Access\n\nAsk first.", ShippedInstruction::query()->findOrFail($instruction->id)->body);
 

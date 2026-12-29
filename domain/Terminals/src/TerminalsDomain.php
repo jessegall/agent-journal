@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Terminals;
 
+use App\Engine\Domains\Attributes\HelpIcon;
 use App\Engine\Domains\Attributes\Registers;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
@@ -12,6 +13,7 @@ use App\Engine\Sessions\Events\DriverRunEnded;
 use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Settings\SettingDeclaration;
+use App\Enums\Icon;
 use Domain\Chat\ChatDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Agents\Events\AgentCompactWindowTaken;
@@ -38,6 +40,7 @@ use Domain\Terminals\Commands\MoveMachineAgent\MoveMachineAgentCommand;
 use Domain\Terminals\Commands\OpenTerminalQuestion\OpenTerminalQuestionCommand;
 use Domain\Terminals\Commands\ReconnectTerminalChat\ReconnectTerminalChatCommand;
 use Domain\Terminals\Commands\RecordFailedRestart\RecordFailedRestartCommand;
+use Domain\Terminals\Commands\RecordRemadeCopy\RecordRemadeCopyCommand;
 use Domain\Terminals\Commands\RecordTerminalUpdate\RecordTerminalUpdateCommand;
 use Domain\Terminals\Commands\RecordTypedSettings\RecordTypedSettingsCommand;
 use Domain\Terminals\Commands\RefuseMachineMove\RefuseMachineMoveCommand;
@@ -56,6 +59,7 @@ use Domain\Terminals\Http\Extensions\ContinuationPagePart;
 use Domain\Terminals\Http\Extensions\TerminalAgentMenuExtension;
 use Domain\Terminals\Http\Extensions\TerminalChatNotice;
 use Domain\Terminals\Http\Extensions\TerminalFolderShell;
+use Domain\Terminals\Http\Extensions\TerminalOwnCopy;
 use Domain\Terminals\Http\Extensions\TerminalProjectAgents;
 use Domain\Terminals\Http\Extensions\TerminalWorkingProject;
 use Domain\Terminals\Http\Extensions\TypedChoice;
@@ -98,14 +102,15 @@ use Domain\Terminals\Support\MachineKeptCopies;
 use Domain\Terminals\Support\TemporarySizeGauge;
 use Domain\Terminals\Support\TerminalChatMachines;
 use Domain\Terminals\Support\TerminalMachineWork;
-use Domain\Terminals\Support\TerminalWorkerFiles;
 use Domain\Terminals\Support\TerminalUpdateOffer;
+use Domain\Terminals\Support\TerminalWorkerFiles;
 use Override;
 
 /**
  * The Terminals domain: Claude or Codex started on the user's own machine, in a linked folder, as an agent of the
  * journal.
  */
+#[HelpIcon(Icon::Laptop)]
 #[Registers(
     models: [
         'terminal_chat' => TerminalChat::class,
@@ -130,6 +135,7 @@ use Override;
         RefuseTerminalChatContinuationCommand::class,
         WithdrawTerminalChatContinuationCommand::class,
         ReconnectTerminalChatCommand::class,
+        RecordRemadeCopyCommand::class,
         RecordTypedSettingsCommand::class,
         RecordTerminalUpdateCommand::class,
         RecordFailedRestartCommand::class,
@@ -150,6 +156,7 @@ use Override;
         ContinuationPagePart::class,
         TerminalProjectAgents::class,
         TerminalWorkingProject::class,
+        TerminalOwnCopy::class,
         MachineKeptCopies::class,
         TerminalFolderShell::class,
         TerminalChatNotice::class,

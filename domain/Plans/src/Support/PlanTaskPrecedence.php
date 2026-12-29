@@ -29,22 +29,61 @@ final readonly class PlanTaskPrecedence implements TaskPrecedence
      * {@inheritDoc}
      */
     #[Override]
-    public function groupsOf(string $actorId, array $openTaskIds): array
+    public function groupsOfEach(array $openTaskIds): array
     {
+        $allIds = array_values(array_unique(array_merge([], ...array_values($openTaskIds))));
+
+        if ($allIds === []) {
+            return [];
+        }
+
         $plans = Plan::query()
-            ->holdingTask(...$openTaskIds)
+            ->holdingTask(...$allIds)
             ->withStatuses(PlanStatus::Started)
             ->latest('updated_at')
             ->withTasksInOrder()
             ->limit(QueryLimit::MOST_RECORDS)
             ->get();
 
-        // Which plan is in focus only matters once there is another one.
-        if ($plans->count() > 1) {
-            $plans = $this->focusedFirst($plans, $actorId);
+        $groups = [];
+
+        foreach ($openTaskIds as $actorId => $taskIds) {
+            $groups[$actorId] = $this->groupsFor($plans, $actorId, $taskIds);
         }
 
-        return $plans->map(self::groupOf(...))->values()->all();
+        return $groups;
+    }
+
+    /**
+     * The groups of one actor, out of the started plans of all of them.
+     *
+     * @param  Collection<int, Plan>  $plans
+     * @param  string  $actorId
+     * @param  list<string>  $openTaskIds
+     * @return list<TaskGroup>
+     */
+    private function groupsFor(Collection $plans, string $actorId, array $openTaskIds): array
+    {
+        $own = $plans->filter(static fn (Plan $plan): bool => self::holdsAny($plan, $openTaskIds))->values();
+
+        // Which plan is in focus only matters once there is another one.
+        if ($own->count() > 1) {
+            $own = $this->focusedFirst($own, $actorId);
+        }
+
+        return $own->map(self::groupOf(...))->values()->all();
+    }
+
+    /**
+     * Whether the plan holds one of the tasks.
+     *
+     * @param  Plan  $plan
+     * @param  list<string>  $taskIds
+     * @return bool
+     */
+    private static function holdsAny(Plan $plan, array $taskIds): bool
+    {
+        return array_intersect(self::groupOf($plan)->taskIds, $taskIds) !== [];
     }
 
     /**

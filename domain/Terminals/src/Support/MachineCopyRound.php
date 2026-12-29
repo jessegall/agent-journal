@@ -16,13 +16,13 @@ use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Support\Collection;
 
 /**
- * Gives a terminal the copies of child agents on its machine it is to remove and those it is to look at, only those of
+ * Gives a terminal the copies of agents on its machine it is to remove and those it is to look at, only those of
  * its own user.
  */
 final readonly class MachineCopyRound
 {
     /**
-     * The minutes the program of a child agent has to be gone before its copy is looked at, as it may be started again.
+     * The minutes the program of an agent has to be gone before its copy is looked at, as it may be started again.
      */
     private const int SETTLE_MINUTES = 5;
 
@@ -33,7 +33,7 @@ final readonly class MachineCopyRound
 
     public function __construct(
         private MachineCopyLog $log,
-        private EndedAgentReader $children,
+        private EndedAgentReader $ended,
         private AgentCleaner $cleaner,
         private SweepLog $sweepLog,
         private Dispatcher $events,
@@ -41,7 +41,7 @@ final readonly class MachineCopyRound
     ) {}
 
     /**
-     * Notes what the machine found in the copy on the branch, and that it kept one it was to remove. The copy of a child
+     * Notes what the machine found in the copy on the branch, and that it kept one it was to remove. The copy of an
      * agent nobody comes back to is settled at once, as what was found no longer counts at the next round.
      */
     public function recordState(string $actorId, string $branch, CopyStateData $state, bool $isKept): void
@@ -62,13 +62,13 @@ final readonly class MachineCopyRound
             $this->wishes->fulfil($chat, $branch, $wish);
         }
 
-        if ($this->children->unusedCopiesAmong([$branch]) !== []) {
+        if ($this->ended->unusedCopiesAmong([$branch]) !== []) {
             $this->settle($chat, $branch);
         }
     }
 
     /**
-     * Cleans up after the child agent, or lists its copy as kept while something keeps it.
+     * Cleans up after the agent, or lists its copy as kept while something keeps it.
      */
     private function settle(TerminalChat $chat, string $branch): void
     {
@@ -113,7 +113,7 @@ final readonly class MachineCopyRound
     }
 
     /**
-     * The chat behind each of the branches, of the child agents with the same owner as the agent in the terminal.
+     * The chat behind each of the branches, of the agents with the same owner as the agent in the terminal.
      *
      * @param  string  $actorId
      * @param  list<string>  $branches
@@ -166,7 +166,7 @@ final readonly class MachineCopyRound
     }
 
     /**
-     * The copies the machine is to remove: those somebody had cleaned up, and those of child agents that are dismissed
+     * The copies the machine is to remove: those somebody had cleaned up, and those of agents that are dismissed
      * or deleted, once nothing keeps them. One that got new work keeps its copy; one that is removed by force goes once
      * its program is gone.
      *
@@ -179,7 +179,7 @@ final readonly class MachineCopyRound
 
         $this->log->noteFound($branches);
 
-        foreach ($this->children->unusedCopiesAmong($branches) as $branch) {
+        foreach ($this->ended->unusedCopiesAmong($branches) as $branch) {
             $this->cleanUpAfter($chats[$branch], $branch);
         }
 
@@ -196,7 +196,7 @@ final readonly class MachineCopyRound
     }
 
     /**
-     * The branches of the copies the machine is to look at: of child agents whose program is gone, a few at a time. One
+     * The branches of the copies the machine is to look at: of agents whose program is gone, a few at a time. One
      * somebody asked to remove comes first, then one whose last look no longer counts, so each gets its turn.
      *
      * @param  Collection<string, TerminalChat>  $chats
@@ -221,7 +221,7 @@ final readonly class MachineCopyRound
     }
 
     /**
-     * Has the driver of a child agent nobody comes back to clean up after it, unless something keeps its copy.
+     * Has the driver of an agent nobody comes back to clean up after it, unless something keeps its copy.
      */
     private function cleanUpAfter(TerminalChat $chat, string $branch): void
     {

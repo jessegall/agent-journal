@@ -11,6 +11,7 @@ use App\Engine\Actors\WorkerAccess;
 use App\Engine\Bus\Command;
 use App\Mcp\CommandTool;
 use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
+use Domain\Core\Inboxes\Support\AgentMessageGate;
 use Domain\Core\Inboxes\Models\Inbox;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
@@ -25,7 +26,11 @@ final class AddInboxMemberTool extends CommandTool
 {
     protected string $command = AddInboxMemberCommand::class;
 
-    public function __construct(private readonly CurrentActor $current, private readonly WorkerAccess $workers) {}
+    public function __construct(
+        private readonly CurrentActor $current,
+        private readonly WorkerAccess $workers,
+        private readonly AgentMessageGate $gate,
+    ) {}
 
     /**
      * The input the tool takes.
@@ -54,6 +59,7 @@ final class AddInboxMemberTool extends CommandTool
         assert($command instanceof AddInboxMemberCommand);
 
         $this->workers->assertOpenTo($this->current->actor(), $command->memberId);
+        $this->gate->assertMayAdd($this->current->actor()->actorId(), $command->inboxId, $command->memberId);
 
         return $command;
     }

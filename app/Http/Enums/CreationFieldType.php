@@ -21,6 +21,8 @@ enum CreationFieldType: string
     case Files = 'files';
     case Toggle = 'toggle';
     case Time = 'time';
+    case Cards = 'cards';
+    case SwitchLine = 'switch_line';
 
     /**
      * Whether a terminal can show a field of the type: one line of text, or a choice of one or more.
@@ -29,7 +31,7 @@ enum CreationFieldType: string
     {
         return match ($this) {
             self::Text, self::Choice, self::Choices => true,
-            self::Password, self::Multiline, self::Files, self::Toggle, self::Component, self::Time => false,
+            self::Password, self::Multiline, self::Files, self::Toggle, self::Component, self::Time, self::Cards, self::SwitchLine => false,
         };
     }
 }

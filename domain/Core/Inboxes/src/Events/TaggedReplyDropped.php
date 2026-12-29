@@ -7,7 +7,7 @@ namespace Domain\Core\Inboxes\Events;
 use Domain\Core\Inboxes\Contracts\MessageLineEvent;
 
 /**
- * An answer given with the reply command was not written, because its writer had already replied to the message.
+ * An answer given with the reply command was not written, as its writer had already replied to the message with it.
  */
 final readonly class TaggedReplyDropped implements MessageEvent, MessageLineEvent
 {

@@ -7,8 +7,8 @@ namespace Domain\Terminals\Tests\Http;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
-use App\Engine\Sessions\Events\DriverRunSessionEvent;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
+use App\Engine\Sessions\Events\DriverRunSessionEvent;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Http\Attributes\DataResolver;
@@ -229,9 +229,9 @@ final class TerminalChatNoticeTest extends EngineTestCase
     public function test_the_chat_of_a_user_who_did_not_choose_offers_a_button_that_asks_in_the_terminal(): void
     {
         $chat = $this->terminalChat();
-        $asking = self::olderFiles('ask', [TerminalSignRequest::QUESTION_HEADER => 'yes']);
+        $asking = self::olderFiles('ask', [__('terminals.requests.sign.question_header') => 'yes']);
 
-        $this->signWith(self::TOKEN, $asking)->assertHeaderMissing(TerminalUpdateOffer::QUESTION_HEADER);
+        $this->signWith(self::TOKEN, $asking)->assertHeaderMissing(__('terminals.update_offer.question_header'));
 
         $action = $this->noticeOf($chat)->get()->action->get();
 
@@ -240,8 +240,8 @@ final class TerminalChatNoticeTest extends EngineTestCase
         $this->dispatch(new AskAboutTerminalUpdatesCommand($chat->id));
         $this->assertSame(__('terminals.chat_notice.asking'), $this->noticeOf($chat)->get()->text);
 
-        $this->signWith(self::TOKEN, $asking)->assertHeader(TerminalUpdateOffer::QUESTION_HEADER, 'yes');
-        $this->signWith(self::TOKEN, $asking)->assertHeaderMissing(TerminalUpdateOffer::QUESTION_HEADER);
+        $this->signWith(self::TOKEN, $asking)->assertHeader(__('terminals.update_offer.question_header'), 'yes');
+        $this->signWith(self::TOKEN, $asking)->assertHeaderMissing(__('terminals.update_offer.question_header'));
     }
 
     public function test_a_terminal_that_cannot_show_the_question_gets_the_command_that_asks_it(): void

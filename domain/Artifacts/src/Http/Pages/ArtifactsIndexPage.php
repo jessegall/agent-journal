@@ -13,6 +13,8 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Enums\Icon;
 use App\Http\Data\ListLandingData;
+use App\Http\Data\PageActionData;
+use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageNoticeData;
 use App\Http\Layouts\ListPageLayout;
 use App\Http\Menus\RecordMenu;
@@ -133,6 +135,26 @@ final class ArtifactsIndexPage extends ListPageLayout
     protected function landing(): Option
     {
         return new None();
+    }
+
+    /**
+     * A person brings in a design system from here; an agent makes designs and reports.
+     */
+    #[Override]
+    protected function actions(): PageActionSetData
+    {
+        $href = route('artifacts.design_systems.new');
+
+        return PageActionSetData::withPrimary(PageActionData::visit(__('artifacts.system.new'), $href));
+    }
+
+    /**
+     * The line on what bringing in a design system does.
+     */
+    #[Override]
+    protected function wayLine(): string
+    {
+        return __('artifacts.system.way');
     }
 
     /**

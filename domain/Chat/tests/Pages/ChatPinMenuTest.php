@@ -37,11 +37,11 @@ final class ChatPinMenuTest extends EngineTestCase
         $this->assertTrue($this->open($pin->id)->isEmpty());
     }
 
-    public function test_a_pin_of_a_chat_the_viewer_is_not_in_has_no_menu(): void
+    public function test_a_pin_of_a_chat_the_viewer_is_not_in_has_its_menu_too(): void
     {
         $pin = $this->pin($this->dockChat(), 'https://example.com/booking');
 
-        $this->asActor($this->newActor(), fn () => $this->assertTrue($this->open($pin->id)->isEmpty()));
+        $this->asActor($this->newActor(), fn () => $this->assertFalse($this->open($pin->id)->isEmpty()));
     }
 
     /**

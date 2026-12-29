@@ -538,7 +538,7 @@ it("shows Idle once a turn ended, though the news of its start arrives after tha
     expect(line.props("bar").restingLabel).toBe("Starting");
 });
 
-it("keeps your message on the screen while the agent gets ready", async () => {
+it("keeps your message and the message box on the screen while the agent gets ready", async () => {
     const starts = {
         title: "Ada is getting ready",
         readyTitle: "Ada is ready",
@@ -554,6 +554,8 @@ it("keeps your message on the screen while the agent gets ready", async () => {
 
     expect(page.findComponent({ name: "ChatTurnList" }).classes()).not.toContain("invisible");
     expect(page.find("[data-chat-start-show]").exists()).toBe(true);
+    expect(page.get("[data-chat-footer]").classes()).not.toContain("invisible");
+    expect(page.findComponent({ name: "ChatWriting" }).exists()).toBe(true);
 });
 
 it("draws the card of a record and reads its place in the chat again once the card changed the record", async () => {

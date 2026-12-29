@@ -6,6 +6,7 @@ namespace Domain\Plans\Support;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\UserActorType;
+use App\Engine\Domains\PageMemory;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -25,7 +26,7 @@ use Override;
  */
 final readonly class PlanTaskGuard implements TaskEndGuard, TaskStartGuard
 {
-    public function __construct(private TasksApi $tasks) {}
+    public function __construct(private TasksApi $tasks, private PageMemory $page) {}
 
     /**
      * {@inheritDoc}
@@ -33,15 +34,7 @@ final readonly class PlanTaskGuard implements TaskEndGuard, TaskStartGuard
     #[Override]
     public function holdOf(string $taskId): Option
     {
-        return Plan::query()
-            ->holdingTask($taskId)
-            ->withStatuses(PlanStatus::Draft, PlanStatus::AwaitingApproval)
-            ->option()
-            ->map(static fn (Plan $plan): TaskHold => new TaskHold(
-                __('plans.refused.not_approved', ['number' => $plan->number]),
-                new Some(self::approvalPrompt()),
-                new Some(__('plans.task_wait.line', ['number' => $plan->number])),
-            ));
+        return Option::fromArraysValue($this->holdsOf([$taskId]), $taskId);
     }
 
     /**
@@ -63,18 +56,58 @@ final readonly class PlanTaskGuard implements TaskEndGuard, TaskStartGuard
     #[Override]
     public function heldIds(array $taskIds): array
     {
+        return array_values(array_intersect($taskIds, array_keys($this->holdsOf($taskIds))));
+    }
+
+    /**
+     * What holds back each of the tasks that is held, by its id, read once for a page or a reader that asks again.
+     *
+     * @param  list<string>  $taskIds
+     * @return array<string, TaskHold>
+     */
+    private function holdsOf(array $taskIds): array
+    {
         // The same tasks in one order are one query for a page that asks about them in several places.
         $sortedIds = new Collection($taskIds)->sort()->values()->all();
 
+        return $this->page->rememberEach('plan-holds', $sortedIds, $this->readHolds(...));
+    }
+
+    /**
+     * The hold of each task that stands in a plan nobody approved.
+     *
+     * @param  list<string>  $taskIds
+     * @return array<string, TaskHold>
+     */
+    private function readHolds(array $taskIds): array
+    {
         $plans = Plan::query()
-            ->holdingTask(...$sortedIds)
+            ->holdingTask(...$taskIds)
             ->withStatuses(PlanStatus::Draft, PlanStatus::AwaitingApproval)
             ->with('phaseTasks')
             ->get();
 
-        $inPlans = $plans->flatMap(static fn (Plan $plan): array => $plan->taskIds())->all();
+        $holds = [];
 
-        return array_values(array_intersect($taskIds, $inPlans));
+        foreach ($plans as $plan) {
+            foreach (array_intersect($taskIds, $plan->taskIds()) as $taskId) {
+                $holds[$taskId] ??= self::holdBy($plan);
+            }
+        }
+
+        return $holds;
+    }
+
+    /**
+     * The hold of a plan that is not approved.
+     */
+    private static function holdBy(Plan $plan): TaskHold
+    {
+        return new TaskHold(
+            __('plans.refused.not_approved', ['number' => $plan->number]),
+            new Some(self::approvalPrompt()),
+            new Some(__('plans.task_wait.line', ['number' => $plan->number])),
+        );
     }
 
     /**

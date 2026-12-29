@@ -5,11 +5,14 @@ declare(strict_types=1);
 namespace Domain\Projects\Tests\Jobs;
 
 use App\Engine\Actors\Contracts\ActorNameReader;
+use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\Mount;
 use App\Engine\Docker\Dto\MountSource;
 use App\Engine\Domains\QueryLimit;
 use App\Engine\Sessions\TurnQueue;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Domain\Projects\Commands\ChangeProjectCopy\ChangeProjectCopyCommand;
+use Domain\Projects\Data\ChangeProjectCopyData;
 use Domain\Projects\Enums\FolderMode;
 use Domain\Projects\Enums\ProjectCheckoutStatus;
 use Domain\Projects\Enums\ProjectStorageStatus;
@@ -116,6 +119,38 @@ final class PrepareProjectCheckoutTest extends EngineTestCase
         $this->assertSame($branch, $checkout->fresh()->branch->get());
     }
 
+    #[TestWith([FolderMode::Worktree])]
+    #[TestWith([FolderMode::SeparateCopy])]
+    public function test_a_new_copy_takes_the_extra_files_from_the_folder_of_the_project(FolderMode $mode): void
+    {
+        $this->actor();
+
+        $project = $this->readyProject();
+        $data = ChangeProjectCopyData::validateAndCreate(['alsoSend' => ['.env', 'certs/local.pem']]);
+
+        $this->dispatch(new ChangeProjectCopyCommand($project->id, $data));
+
+        $checkout = $this->createCheckoutFor($project->fresh(), $mode);
+        $storage = $project->getStorage($checkout->storage_id);
+        $branch = "journal/{$project->number}/{$storage->id}";
+        $docker = $this->printing('commit '.self::COMMIT."\nbranch {$branch}\nsize 4096\n");
+
+        $this->runJob($project->fresh(), $checkout);
+
+        $made = array_values(array_filter(
+            $docker->startedContainers,
+            static fn (ContainerStart $start): bool => $start->environment->valueOf('EXTRA_FILES')->isDefined(),
+        ));
+
+        $this->assertCount(1, $made);
+        $this->assertSame(".env\ncerts/local.pem", $made[0]->environment->valueOf('EXTRA_FILES')->get());
+
+        if ($mode === FolderMode::Worktree) {
+            $this->assertEquals(MountSource::of('/projects/atlas')->readOnlyAt('/project-files'), array_last($made[0]->mounts));
+            $this->assertSame('/project-files', $made[0]->environment->valueOf('EXTRA_FOLDER')->get());
+        }
+    }
+
     public function test_a_new_copy_is_made_beside_more_open_checkouts_than_one_query_gives(): void
     {
         $this->actor();
@@ -215,6 +250,7 @@ final class PrepareProjectCheckoutTest extends EngineTestCase
         $key = "projects.moved-to-newest:{$checkout->storage_id}:writers";
 
         Cache::put("{$key}:reading", true, 60);
+
         Sleep::fake();
 
         Sleep::whenFakingSleep(static function () use ($key): void {
@@ -224,6 +260,7 @@ final class PrepareProjectCheckoutTest extends EngineTestCase
                 'isRemoteUnread' => false,
                 'hasSettings' => false,
             ], 60);
+
             Cache::forget("{$key}:reading");
         });
 

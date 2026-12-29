@@ -143,7 +143,10 @@ final readonly class ChatEntryFactoryReader
         $childIds = array_map(static fn (StartedAgentTalk $talk): string => $talk->child->actorId, $talks);
         $receiverIds = array_column(array_merge(...array_values($receivers)), 'actorId');
 
+        $askerIds = $messages->flatMap(static fn (MessageContract $message): array => [...$message->writtenForActorId]);
+
         return $messages->concat($quotes)->pluck('actorId')
+            ->concat($askerIds)
             ->concat($page->marks()->pluck('actor_id'))
             ->concat(array_merge(...array_column($marked, 'memberIds')))
             ->concat($childIds)

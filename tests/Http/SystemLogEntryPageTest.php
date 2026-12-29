@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Http;
 
+use App\Engine\SystemLog\Models\SystemLogEntry;
 use App\Http\Pages\Settings\SystemLogEntryPage;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 use Tests\Support\SeedsSystemLog;
 
@@ -29,6 +31,25 @@ final class SystemLogEntryPageTest extends EngineTestCase
             ->where('systemLogEntry.entry.message', 'broken')
             ->has('systemLogEntry.entry.loggedTimes', 1)
             ->where('systemLog.items.0.href', route('settings.system-log.show', $entryId))
+            ->etc());
+    }
+
+    #[WritesRecords('Only an entry from before each time was kept holds fewer times than it counted.')]
+    public function test_an_entry_that_kept_fewer_times_than_it_counted_says_how_many_of_how_many(): void
+    {
+        $this->actingOwner();
+
+        $entryId = $this->loggedError('broken');
+
+        SystemLogEntry::query()->whereKey($entryId)->update(['times_logged' => 676]);
+
+        $label = __('core.pages.settings.system_log.newest_times_label', [
+            'count' => 1,
+            'total' => 676,
+        ]);
+
+        $this->get(route('settings.system-log.show', $entryId))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('systemLogEntry.eachTimeLabel', $label)
             ->etc());
     }
 

@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\JournalLinks;
 
+use App\Engine\Domains\Attributes\HelpIcon;
 use App\Engine\Domains\Attributes\Registers;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Settings\SettingDeclaration;
+use App\Enums\Icon;
 use App\Http\Attributes\SettingsAddress;
 use Domain\Chat\ChatDomain;
 use Domain\Core\Agents\AgentsDomain;
@@ -65,13 +67,14 @@ use Domain\JournalLinks\Support\TunnelMachineAddress;
 use Domain\JournalLinks\Tunnels\Ngrok;
 use Domain\JournalLinks\Tunnels\Tunler;
 use Domain\JournalLinks\Tunnels\TunnelKeeper;
-use Domain\Notifications\NotificationsDomain;
 use Domain\Machines\MachinesDomain;
+use Domain\Notifications\NotificationsDomain;
 use Override;
 
 /**
  * The JournalLinks domain: chats that two journals share, each with its own copy.
  */
+#[HelpIcon(Icon::Users)]
 #[SettingsAddress('shared-chats')]
 #[Registers(
     models: [

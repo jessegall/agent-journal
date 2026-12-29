@@ -12,8 +12,6 @@ use Carbon\CarbonImmutable;
  */
 final class KeyEnd extends JournalDto
 {
-    private const string DAY_FORMAT = 'D MMM YYYY';
-
     private function __construct(private readonly CarbonImmutable $day) {}
 
     /**
@@ -29,7 +27,7 @@ final class KeyEnd extends JournalDto
      */
     public function line(): string
     {
-        $day = $this->day->isoFormat(self::DAY_FORMAT);
+        $day = $this->day->isoFormat(__('integrations.dto.key_end.day_format'));
 
         if ($this->day->isPast()) {
             return __('integrations.key_end.ended', ['day' => $day]);

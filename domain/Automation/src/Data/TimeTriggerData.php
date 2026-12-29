@@ -93,7 +93,9 @@ final class TimeTriggerData extends TriggerData
         $parts = [$this->listLabel($names, $events), $city];
 
         foreach ($this->repeat->until as $until) {
-            $parts[] = __('automation.page.until', ['day' => CarbonImmutable::parse($until)->isoFormat('D MMM YYYY')]);
+            $parts[] = __('automation.page.until', [
+                'day' => CarbonImmutable::parse($until)->isoFormat(__('automation.time_trigger.page_label.day.iso_format')),
+            ]);
         }
 
         return implode(' · ', $parts);

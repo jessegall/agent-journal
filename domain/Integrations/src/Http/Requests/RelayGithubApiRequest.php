@@ -42,20 +42,6 @@ class RelayGithubApiRequest extends GitRequest
     private const string GRAPHQL = 'graphql';
 
     /**
-     * The headers GitHub needs; every other header stays here.
-     *
-     * @var list<string>
-     */
-    private const array PASSED_HEADERS = [
-        'Accept',
-        'Content-Type',
-        'Content-Encoding',
-        'Content-Length',
-        'GraphQL-Features',
-        'X-GitHub-Api-Version',
-    ];
-
-    /**
      * The request is passed on as it is; nothing is validated as a form.
      *
      * @return array<string, mixed>
@@ -206,7 +192,14 @@ class RelayGithubApiRequest extends GitRequest
      */
     public function passedHeaders(): array
     {
-        return $this->headersNamed(self::PASSED_HEADERS);
+        return $this->headersNamed([
+            'Accept',
+            'Content-Type',
+            'Content-Encoding',
+            'Content-Length',
+            'GraphQL-Features',
+            'X-GitHub-Api-Version',
+        ]);
     }
 
     /**

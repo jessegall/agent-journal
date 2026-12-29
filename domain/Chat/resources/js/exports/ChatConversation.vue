@@ -57,7 +57,6 @@ defineOptions({
 const emit = defineEmits<{
     arrive: [entries: ChatEntry[]];
     send: [];
-    startShow: [isAlone: boolean];
 }>();
 
 const NO_STATES: StartedAgentStateData[] = [];
@@ -106,7 +105,6 @@ const {
 const {
     shown: startShown,
     isShowing: isStartShowing,
-    isAlone: isStartAlone,
     isFading: isStartFading,
 } = useStartShow(startsToShow, () => props.conversation.key);
 
@@ -123,7 +121,6 @@ watch(
 );
 
 watch([arrivedIds, isProcessing], tellOfArrivals);
-watch(isStartAlone, tellOfStartShow, { immediate: true });
 
 // ----------[ Lifecycle ]----------
 
@@ -139,10 +136,6 @@ onMounted(openChat);
 
 function startsToShow(): AgentStartsData | null {
     return isAnswering.value ? null : props.agentStarts;
-}
-
-function tellOfStartShow(isAlone: boolean): void {
-    emit("startShow", isAlone);
 }
 
 function writeMessage(): void {
@@ -207,11 +200,7 @@ defineExpose({
             :is-start-fading="isStartFading"
             :is-start-showing="isStartShowing"
         />
-        <div
-            class="relative flex flex-col gap-1.5 pb-1.5 transition-opacity duration-[600ms]"
-            :class="isStartAlone ? 'invisible opacity-0' : 'opacity-100'"
-            data-chat-footer
-        >
+        <div class="relative flex flex-col gap-1.5 pb-1.5" data-chat-footer>
             <ChatMarksAbove
                 :dock="shownDock"
                 :dock-overflow="dockOverflow"

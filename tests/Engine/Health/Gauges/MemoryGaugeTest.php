@@ -32,7 +32,7 @@ final class MemoryGaugeTest extends EngineTestCase
         $this->assertTrue($reading->isOverLimit());
         $this->assertSame(15.0 * 1024 ** 3, $reading->value);
         $this->assertSame(16.0 * 1024 ** 3, $reading->total->get());
-        $this->assertSame(['Other', 'Agents', 'Journal'], array_column($reading->causes, 'name'));
+        $this->assertSame(['System and apps', 'Agents', 'Journal'], array_column($reading->causes, 'name'));
         $this->assertSame(['8.5 GB', '6 GB', '0.5 GB'], array_column($reading->causes, 'value'));
     }
 
@@ -45,6 +45,7 @@ final class MemoryGaugeTest extends EngineTestCase
             'app' => ['1.00%', '1GiB'],
             'postgres' => ['1.00%', '1GiB'],
         ]);
+
         $this->writeOutsideContainers([
             'copy-test-php' => ['3GiB', '', '/home/ada/.local/share/journal/worktrees/one/shop,cache'],
             'copy-test-postgres' => ['2GiB', '', ''],
@@ -56,12 +57,21 @@ final class MemoryGaugeTest extends EngineTestCase
         $causes = $this->reading()->causes;
         $taken = array_column($causes, 'value', 'name');
 
-        $this->assertSame(['Tests', 'Agents', 'Other projects', 'Journal', 'Other'], array_column($causes, 'name'));
+        $this->assertSame(['Tests', 'Agents', 'Other projects', 'Journal', 'System and apps'], array_column($causes, 'name'));
+
         $this->assertSame(
-            ['Tests' => '5 GB', 'Agents' => '3 GB', 'Other projects' => '3 GB', 'Journal' => '2 GB', 'Other' => '1 GB'],
+            [
+                'Tests' => '5 GB',
+                'Agents' => '3 GB',
+                'Other projects' => '3 GB',
+                'Journal' => '2 GB',
+                'System and apps' => '1 GB',
+            ],
             $taken,
         );
+
         $this->assertSame(14.0, array_sum(array_map(floatval(...), $taken)));
+        $this->assertSame(['2'], array_column($causes[0]->facts, 'value'));
     }
 
     public function test_it_reads_the_memory_also_where_no_updater_reports(): void

@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Command;
 use App\Engine\Domains\Attributes\TextColumns;
+use App\Engine\Domains\Contracts\ShippedRecord;
 use App\Engine\Domains\Contracts\TextRevision;
 use App\Engine\Domains\Contracts\WrittenText;
 use App\Engine\Domains\RootModel;
@@ -57,7 +58,7 @@ final readonly class EditorTextReader
             ->getOrElse($this->current->actor()->actorId());
 
         $authorTime = $newest
-            ->filterNot(static fn (): bool => $text->isDraft())
+            ->filterNot(fn (): bool => $text->isDraft() || $this->isAsShipped($text))
             ->map(static fn (TextRevision $revision): string => $revision->updated_at->toIso8601String());
 
         $saveHref = $saveCommand->map(ReaderActionAddress::of(?, $text->id, ReaderActionAddress::QUIET));
@@ -144,6 +145,10 @@ final readonly class EditorTextReader
             return __('core.editor.draft_line');
         }
 
+        if ($this->isAsShipped($text)) {
+            return __('core.editor.built_in');
+        }
+
         if ($text->isShipped()) {
             return __('core.editor.journal');
         }
@@ -153,5 +158,13 @@ final readonly class EditorTextReader
         }
 
         return __('core.editor.author_line', ['name' => $this->names->nameOrGone($writerId)]);
+    }
+
+    /**
+     * Whether the text is one that comes with the journal and holds what it ships.
+     */
+    private function isAsShipped(WrittenText $text): bool
+    {
+        return $text instanceof ShippedRecord && $text->isShipped() && $text->changedParts() === [];
     }
 }

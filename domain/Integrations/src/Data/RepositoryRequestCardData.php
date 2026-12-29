@@ -50,7 +50,9 @@ final class RepositoryRequestCardData extends RecordCardData
     {
         $container = Container::getInstance();
         $names = $container->make(ActorNameReader::class);
-        $decision = $container->make(RepositoryDecisionReader::class)->decisionOf($repositoryRequest);
+        $decisions = $container->make(RepositoryDecisionReader::class);
+        $chatNames = $decisions->chatNamesOf([$repositoryRequest->inbox_id]);
+        $decision = $decisions->decisionOf($repositoryRequest, $chatNames);
 
         $isWaiting = $repositoryRequest->isWaiting();
         $userName = $names->nameOrGone($repositoryRequest->account->owner_actor_id);
@@ -58,7 +60,9 @@ final class RepositoryRequestCardData extends RecordCardData
         $value = match (true) {
             ! $isWaiting => RecordCardValueData::text(self::outcomeOf($decision)),
             $decision->repositories !== [] => RecordCardValueData::waitsForViewer(),
-            default => RecordCardValueData::text(__('integrations.repository_request.waits_for', ['name' => $userName])),
+            default => RecordCardValueData::text(__('integrations.repository_request.waits_for', [
+                'name' => $userName,
+            ])),
         };
 
         $title = match (true) {

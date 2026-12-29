@@ -43,10 +43,23 @@ return [
     'continuation.refused' => 'Denied in the chat',
     'continuation.still_open' => 'Already open in another terminal',
 
+    // ----------[ Copies ]----------
+
+    'copies.kept' => ':name\'s copy stays: :reasons',
+    'copies.kept_title' => 'A copy stays',
+    'copies.wished' => 'Its copy goes once its machine looked at it, within minutes. You hear only if something keeps it.',
+    'copies.wished_away' => 'Its machine is not connected. The copy goes once it looked at it; you hear only if something keeps it.',
+    'copies.wished_away_notice' => 'Waiting for machine',
+    'copies.wished_notice' => 'Cleaning up',
+
     // ----------[ Domain ]----------
 
     'domain.description' => 'Work with agents in your own terminal, with the same chats and records as in the browser.',
     'domain.title' => 'Terminals',
+
+    // ----------[ Local Agent Queue ]----------
+
+    'local_agent_queue.command_text' => "JOURNAL_RUNS_COMMIT=:installed\n",
 
     // ----------[ Lost Schedules ]----------
 
@@ -290,6 +303,10 @@ return [
 
     'registration.already_used' => 'Chat already created · Start again for a new one',
 
+    // ----------[ Requests ]----------
+
+    'requests.sign.question_header' => 'Journal-Shows-Updates',
+
     // ----------[ Run Without ]----------
 
     'run_without.label' => 'Run without terminal',
@@ -310,6 +327,11 @@ return [
     'started_agent.signed_out' => ':account is signed out. Sign in again.',
     'started_agent.stopped' => 'I had to stop: :reason',
     'started_agent.terminal_too_old' => 'the journal command on this machine is older than the journal. Run journal in a new terminal and choose Update.',
+
+    // ----------[ Sweep Log ]----------
+
+    'sweep_log.agent_of.get_or_else' => 'an agent',
+    'sweep_log.record.get_or_else' => 'an agent',
 
     // ----------[ Terminal Texts ]----------
 
@@ -383,12 +405,7 @@ return [
     'update_failure.unstarted' => 'Agent did not start',
     'update_failure.unwritten' => 'Files not saved',
 
-    // ----------[ Copies ]----------
+    // ----------[ Update Offer ]----------
 
-    'copies.kept' => ':name\'s copy stays: :reasons',
-    'copies.kept_title' => 'A copy stays',
-    'copies.wished' => 'Its copy goes once its machine looked at it, within minutes. You hear only if something keeps it.',
-    'copies.wished_away' => 'Its machine is not connected. The copy goes once it looked at it; you hear only if something keeps it.',
-    'copies.wished_away_notice' => 'Waiting for machine',
-    'copies.wished_notice' => 'Cleaning up',
+    'update_offer.question_header' => 'Journal-Asks-Updates',
 ];

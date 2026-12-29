@@ -56,6 +56,7 @@ use Spatie\LaravelData\Optional;
  * @method static \App\Engine\Domains\ModelQuery<static> forCardedTypes(list<string> $types)
  * @method static \App\Engine\Domains\ModelQuery<static> forCommands()
  * @method static \App\Engine\Domains\ModelQuery<static> forRecordIn(string $inboxId, \App\Engine\Records\RecordReference $record)
+ * @method static \App\Engine\Domains\ModelQuery<static> forRecordType(string $type)
  * @method static \App\Engine\Domains\ModelQuery<static> forRecordsOf(class-string<\App\Engine\Domains\RootModel> $recordClass)
  * @method static \App\Engine\Domains\ModelQuery<static> inInbox(string $inboxId)
  * @method static \App\Engine\Domains\ModelQuery<static> inShownOrder()
@@ -425,6 +426,18 @@ final class DockItem extends RootModel implements Prunable
     protected function forRecordsOf(Builder $query, string $recordClass): void
     {
         $query->whereLike('record', RecordReference::to($recordClass, '%')->toText());
+    }
+
+    /**
+     * Limits the cards to those of records of one type.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $type
+     */
+    #[Scope]
+    protected function forRecordType(Builder $query, string $type): void
+    {
+        $query->whereLike('record', addcslashes($type, '\\%_').':%');
     }
 
     /**

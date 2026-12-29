@@ -33,6 +33,7 @@ final class MenuData extends JournalData implements ActionOffer
      * @param  string|Optional  $heading  what it is about, in full
      * @param  string|Optional  $source  where that comes from, shown below it
      * @param  ReaderSettingData|Optional  $setting  the setting whose values it offers
+     * @param  list<string>|Optional  $readAgainOn  the events after which it is read again, while a part is still read
      */
     public function __construct(
         public readonly string $key,
@@ -45,6 +46,7 @@ final class MenuData extends JournalData implements ActionOffer
         public readonly string|Optional $heading = new Optional(),
         public readonly string|Optional $source = new Optional(),
         public readonly ReaderSettingData|Optional $setting = new Optional(),
+        public readonly array|Optional $readAgainOn = new Optional(),
     ) {}
 
     /**
@@ -146,6 +148,17 @@ final class MenuData extends JournalData implements ActionOffer
             'groups' => $this->groupsWith($pageGroup),
             'forms' => [...$this->forms, ...$page->forms],
         ]);
+    }
+
+    /**
+     * The menu that is read again after one of the events.
+     *
+     * @param  list<string>  $events
+     * @return self
+     */
+    public function withReadAgainOn(array $events): self
+    {
+        return clone ($this, ['readAgainOn' => $events]);
     }
 
     /**

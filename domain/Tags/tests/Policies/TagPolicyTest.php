@@ -21,7 +21,7 @@ final class TagPolicyTest extends EngineTestCase
     #[TestWith(['RenameTagCommand'])]
     #[TestWith(['JoinTagsCommand'])]
     #[TestWith(['DeleteTagCommand'])]
-    public function test_a_user_changes_no_tag_they_do_not_find(string $action): void
+    public function test_a_user_changes_a_tag_on_a_record_hidden_from_others(string $action): void
     {
         $this->actor();
 
@@ -34,9 +34,8 @@ final class TagPolicyTest extends EngineTestCase
 
         $data = ['name' => 'mine', 'into' => $shown->id];
 
-        $this->withExceptionHandling()->post("/actions/{$action}/{$tag->id}", $data)->assertClientError();
+        $this->post("/actions/{$action}/{$tag->id}", $data)->assertSessionHasNoErrors();
 
-        $this->assertDatabaseHas('tags', ['id' => $tag->id, 'name' => 'stock']);
-        $this->assertDatabaseHas('tagged_records', ['tag_id' => $tag->id]);
+        $this->assertDatabaseMissing('tags', ['id' => $tag->id, 'name' => 'stock']);
     }
 }

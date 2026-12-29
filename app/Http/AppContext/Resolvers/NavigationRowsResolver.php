@@ -4,15 +4,19 @@ declare(strict_types=1);
 
 namespace App\Http\AppContext\Resolvers;
 
+use App\Engine\DomainSwitches\Events\DomainSwitchEvent;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Domains\Contracts\NavigationRowSource;
+use App\Engine\Domains\NavigationMark;
 use App\Engine\Domains\NavigationRow;
+use App\Engine\Options\Option;
 use App\Engine\Records\Contracts\ReloadSignalReader;
 use App\Enums\Icon;
 use App\Http\AppContext\NavigationReader;
 use App\Http\AppContext\NavigationRowData;
 use App\Http\Pages\Contracts\PageResolver;
 use App\Http\Pages\Contracts\SignalledResolver;
+use App\Http\Support\PageVisibilityReader;
 use Illuminate\Routing\UrlGenerator;
 use Override;
 
@@ -28,6 +32,7 @@ final readonly class NavigationRowsResolver implements PageResolver, SignalledRe
         private CurrentActor $current,
         private ReloadSignalReader $signals,
         private UrlGenerator $urls,
+        private PageVisibilityReader $visibility,
     ) {}
 
     /**
@@ -55,9 +60,13 @@ final readonly class NavigationRowsResolver implements PageResolver, SignalledRe
     {
         $sources = $this->navigation->shownRowSources();
 
-        return $this->signals->signalsOf(
-            ...array_map(static fn (NavigationRowSource $source): string => $source::class, $sources),
-        );
+        $classes = array_map(static fn (NavigationRowSource $source): string => $source::class, $sources);
+
+        return array_values(array_unique([
+            DomainSwitchEvent::class,
+            ...$this->signals->signalsOf(...$classes),
+            ...$this->visibility->reloadSignals(),
+        ]));
     }
 
     /**
@@ -69,21 +78,39 @@ final readonly class NavigationRowsResolver implements PageResolver, SignalledRe
     private function rowsOf(NavigationRowSource $source): array
     {
         $rows = $source->rowsFor($this->current->actor());
-        $shown = array_map($this->dataOf(...), array_slice($rows, 0, NavigationRow::LIMIT));
+        $shown = $this->inMenu(array_map($this->dataOf(...), array_slice($rows, 0, NavigationRow::LIMIT)));
 
         if (count($rows) > NavigationRow::LIMIT) {
-            $shown[] = NavigationRowData::from([
+            $all = NavigationRowData::from([
                 'label' => __('core.navigation.all_rows'),
                 'icon' => Icon::Continue,
                 'url' => $this->urls->route($source->listRoute(), absolute: false),
             ]);
+
+            array_push($shown, ...$this->inMenu([$all]));
         }
 
         return $shown;
     }
 
     /**
-     * The row as the sidebar draws it.
+     * The rows whose pages stand in the menu of the viewer.
+     *
+     * @param  list<NavigationRowData>  $rows
+     * @return list<NavigationRowData>
+     */
+    private function inMenu(array $rows): array
+    {
+        $viewer = $this->current->actor();
+
+        return array_values(array_filter(
+            $rows,
+            fn (NavigationRowData $row): bool => $this->visibility->showsInMenu($viewer, $row->url),
+        ));
+    }
+
+    /**
+     * The row as the sidebar draws it; one with a mark and no words of its own says what the mark means.
      */
     private function dataOf(NavigationRow $row): NavigationRowData
     {
@@ -91,7 +118,21 @@ final readonly class NavigationRowsResolver implements PageResolver, SignalledRe
             'label' => $row->label,
             'icon' => $row->icon,
             'url' => $this->urls->route($row->routeName, $row->parameters, absolute: false),
-            'count' => $row->count,
+            'count' => $row->count->filter(static fn (int $count): bool => $count !== 0),
+            'rows' => $this->inMenu(array_map($this->dataOf(...), $row->rows)),
+            'mark' => $row->mark,
+            'hint' => $row->hint->orElse($row->mark->map(self::wordsOf(...))),
         ]);
+    }
+
+    /**
+     * What a mark means in words.
+     */
+    private static function wordsOf(NavigationMark $mark): string
+    {
+        return match ($mark) {
+            NavigationMark::Running => __('core.navigation.mark_running'),
+            NavigationMark::Queued => __('core.navigation.mark_queued'),
+        };
     }
 }

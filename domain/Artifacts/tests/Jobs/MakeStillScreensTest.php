@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Artifacts\Tests\Jobs;
 
-use Illuminate\Bus\UniqueLock;
-use Illuminate\Contracts\Cache\Repository;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Docker\Dto\Mount;
 use Domain\Artifacts\Enums\ScreenState;
@@ -15,11 +13,14 @@ use Domain\Artifacts\Models\ArtifactScreen;
 use Domain\Artifacts\Support\StillRules;
 use Domain\Artifacts\Tests\Support\PublishesArtifacts;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Illuminate\Bus\UniqueLock;
+use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 use Override;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
@@ -155,6 +156,105 @@ final class MakeStillScreensTest extends EngineTestCase
         $this->assertCount(1, $this->containers);
         $this->assertSame([ScreenState::NotShown], $this->states());
         $this->assertSame('too_deep', ArtifactScreen::query()->orderByDesc('id')->firstOrFail()->reason->get());
+
+        $screenId = ArtifactScreen::query()->orderByDesc('id')->firstOrFail()->id;
+        $framed = [
+            'Sec-Fetch-Dest' => 'iframe',
+            'Sec-Fetch-Site' => 'same-origin',
+        ];
+
+        foreach (range(1, 20) as $opening) {
+            $this->get("/artifact-screens/{$screenId}", $framed)->assertOk();
+        }
+
+        $this->assertCount(1, $this->containers);
+    }
+
+    #[TestWith(['another digest'])]
+    #[TestWith(['cut off at the end'])]
+    #[TestWith(['cut off at the front'])]
+    #[TestWith(['a link in it, with a digest that fits'])]
+    public function test_a_result_that_was_tampered_with_is_not_shown(string $spoiling): void
+    {
+        $this->spoil = static function (string $out) use ($spoiling): void {
+            $html = File::get($out.'/1.html');
+            $result = json_decode(File::get($out.'/1.json'), true);
+
+            match ($spoiling) {
+                'cut off at the end' => File::put($out.'/1.html', substr($html, 0, -10)),
+                'cut off at the front' => File::put($out.'/1.html', substr($html, 10)),
+                'another digest' => $result['digest'] = str_repeat('0', 64),
+                default => File::put($out.'/1.html', $html = str_replace('<h1>', '<link href=//x><h1>', $html)),
+            };
+
+            if ($spoiling === 'a link in it, with a digest that fits') {
+                $result['length'] = strlen($html);
+                $result['digest'] = hash('sha256', $html);
+            }
+
+            File::put($out.'/1.json', json_encode($result));
+        };
+
+        [$agent, $id] = $this->agentWithArtifact();
+
+        $this->publishScreens($agent, $id, 0, ['home']);
+
+        $screen = ArtifactScreen::query()->firstOrFail();
+
+        $this->assertSame(ScreenState::NotShown, $screen->state);
+        $this->assertSame('not_checked', $screen->reason->get());
+    }
+
+    public function test_a_result_for_a_screen_nobody_asked_for_is_not_kept(): void
+    {
+        $this->spoil = static function (string $out): void {
+            File::copy($out.'/1.html', $out.'/2.html');
+            File::copy($out.'/1.json', $out.'/2.json');
+        };
+
+        [$agent, $id] = $this->agentWithArtifact();
+
+        $this->publishScreens($agent, $id, 0, ['home']);
+
+        $this->assertSame(1, ArtifactScreen::query()->count());
+        $this->assertSame([ScreenState::Shown], $this->states());
+    }
+
+    public function test_sixty_screens_that_never_finish_are_given_up_after_the_second_container(): void
+    {
+        $this->spoil = static function (string $out): void {
+            File::delete(File::glob($out.'/*.json'));
+        };
+
+        [$agent, $id] = $this->agentWithArtifact();
+        $names = array_map(static fn (int $at): string => 's'.$at, range(1, 60));
+
+        $this->publishScreens($agent, $id, 0, $names);
+
+        $this->assertCount(2, $this->containers);
+        $this->assertSame([ScreenState::NotShown], $this->states());
+        $this->assertSame('took_too_long', ArtifactScreen::query()->orderByDesc('id')->firstOrFail()->reason->get());
+    }
+
+    public function test_a_second_agent_waits_for_one_container_of_the_first_at_most(): void
+    {
+        $queued = Queue::fake();
+        [$first, $firstId] = $this->agentWithArtifact();
+        $second = $this->agentActor();
+        $secondId = $this->artifactOf($second)->id;
+        $names = array_map(static fn (int $at): string => 's'.$at, range(1, 12));
+
+        $this->publishScreens($first, $firstId, 0, $names);
+        $this->publishScreens($second, $secondId, 0, ['home']);
+
+        new UniqueLock($this->app->make(Repository::class))->release(new MakeStillScreens($first->actorId()));
+
+        $this->app->call([new MakeStillScreens($first->actorId()), 'handle']);
+
+        $this->assertSame(
+            [$first->actorId(), $second->actorId(), $first->actorId()],
+            $queued->pushed(MakeStillScreens::class)->pluck('actorId')->all(),
+        );
     }
 
     public function test_a_writer_that_changes_while_it_writes_leaves_the_screen_of_the_old_number(): void
@@ -165,6 +265,7 @@ final class MakeStillScreensTest extends EngineTestCase
 
         File::ensureDirectoryExists($root.'/src/Still');
         File::ensureDirectoryExists($root.'/resources/still');
+
         File::put($root.'/still.Dockerfile', 'before');
 
         $this->app->bind(StillRules::class, static fn (): StillRules => new StillRules(new Filesystem(), $root));

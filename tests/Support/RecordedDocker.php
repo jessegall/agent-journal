@@ -43,6 +43,7 @@ final class RecordedDocker
         'gzip',
         'head',
         'hostname',
+        'iconv',
         'id',
         'jq',
         'kill',
@@ -52,6 +53,8 @@ final class RecordedDocker
         'mkfifo',
         'mktemp',
         'mv',
+        'nice',
+        'nproc',
         'od',
         'pgrep',
         'readlink',
@@ -60,6 +63,8 @@ final class RecordedDocker
         'script',
         'sed',
         'sh',
+        'sha256sum',
+        'shasum',
         'sleep',
         'sort',
         'stat',
@@ -69,6 +74,7 @@ final class RecordedDocker
         'touch',
         'tr',
         'uname',
+        'uniq',
         'wc',
     ];
 
@@ -306,6 +312,22 @@ final class RecordedDocker
         $this->writeResponse($name, $this->recordedAs($recording, $call, $call));
 
         file_put_contents($this->state.'/answers/'.$name.'/while', $marker);
+    }
+
+    /**
+     * Responds to the call with these arguments, unless an earlier recording holds it; unlike respondAs, an argument may
+     * hold spaces.
+     *
+     * @param  list<string>  $arguments
+     * @param  string  $output
+     * @param  int  $exit
+     * @param  string  $error
+     */
+    public function respond(array $arguments, string $output = '', int $exit = 0, string $error = ''): void
+    {
+        $name = str_pad((string) $this->recorded++, 3, '0', STR_PAD_LEFT);
+
+        $this->writeResponse($name, new RecordedCall($arguments, $output, $error, $exit));
     }
 
     /**

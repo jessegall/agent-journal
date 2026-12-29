@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Integrations\Tests\Commands;
 
 use App\Engine\Options\Some;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Integrations\Commands\UpdateDescribedService\UpdateDescribedServiceCommand;
 use Domain\Integrations\Data\ServiceDraftData;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
@@ -17,6 +18,7 @@ use Throwable;
 #[TestSubject(UpdateDescribedServiceCommand::class)]
 final class UpdateDescribedServiceTest extends EngineTestCase
 {
+    use SeedsAccounts;
     use SeedsServices;
 
     public function test_an_action_that_stayed_the_same_keeps_its_name_and_a_changed_one_gets_a_new_one(): void
@@ -102,8 +104,10 @@ final class UpdateDescribedServiceTest extends EngineTestCase
         $current = $this->weatherDraft($this->weatherSpecification(), new Some($account->fresh()));
 
         $this->assertThrows(
-            fn () => $this->asActor($this->newActor(), fn () => $this->replaceService($account, $current)),
+            fn () => $this->asActor($this->agentActor(), fn () => $this->replaceService($account, $current)),
             Throwable::class,
         );
+
+        $this->asActor($this->newActor(), fn () => $this->replaceService($account, $current));
     }
 }

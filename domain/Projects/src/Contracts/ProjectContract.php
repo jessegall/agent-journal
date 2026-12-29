@@ -38,6 +38,13 @@ interface ProjectContract extends ApiRecord
     public Option $branch { get; }
 
     /**
+     * The ignored files a new copy of it takes from its folder, as the owner listed them.
+     *
+     * @var list<string>
+     */
+    public array $alsoSend { get; }
+
+    /**
      * The project it joined, which holds the folder of both; none for a project that holds its own.
      *
      * @var Option<string>

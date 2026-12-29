@@ -476,7 +476,7 @@ final class AutomationsCardTest extends EngineTestCase
         $this->assertTrue($this->badgeIn($chat->id, AutomationsCard::class)['needsViewer']);
     }
 
-    public function test_someone_removed_from_the_chat_cannot_read_its_automation_history(): void
+    public function test_a_user_removed_from_the_chat_still_reads_its_automation_history(): void
     {
         $viewer = $this->actor();
         $chat = $this->inboxWith($viewer, $this->newActor());
@@ -484,7 +484,7 @@ final class AutomationsCardTest extends EngineTestCase
 
         $this->dispatch(new RemoveInboxMemberCommand($chat->id, $viewer->actorId()));
 
-        $this->withExceptionHandling()->getJson(route('automations.history', $automation->id))->assertNotFound();
+        $this->getJson(route('automations.history', $automation->id))->assertOk();
     }
 
     public function test_who_may_only_read_a_chat_without_automations_has_no_button_and_cannot_make_one(): void

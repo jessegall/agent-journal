@@ -14,6 +14,7 @@ use Domain\Chat\Data\UpdateChatMarkData;
 use Domain\Chat\Entries\ShownSearchReader;
 use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Models\ChatMark;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
@@ -21,14 +22,16 @@ use Tests\Support\EngineTestCase;
 #[TestSubject(ShownSearchReader::class)]
 final class ShownSearchReaderTest extends EngineTestCase
 {
+    use SeedsAccounts;
     use SeedsInbox;
 
-    public function test_a_viewer_sees_the_messages_of_the_chats_they_may_read_and_no_count_of_others(): void
+    public function test_an_agent_sees_the_messages_of_its_chats_alone_and_a_user_of_every_chat(): void
     {
         $other = $this->actor();
         $hiddenId = $this->openInbox('Secret', [$other])->id;
         $viewer = $this->actor();
-        $chatId = $this->openInbox('Talk', [$viewer, $other])->id;
+        $agent = $this->agentActor();
+        $chatId = $this->openInbox('Talk', [$viewer, $other, $agent])->id;
 
         $this->markSearch($chatId, [
             self::chatHit('Talk', $chatId, 2),
@@ -37,9 +40,11 @@ final class ShownSearchReaderTest extends EngineTestCase
 
         $forViewer = $this->searchShownTo($viewer, $chatId);
         $forOther = $this->searchShownTo($other, $chatId);
+        $forAgent = $this->searchShownTo($agent, $chatId);
 
-        $this->assertSame(2, $forViewer->count);
-        $this->assertSame(['Talk'], array_column($forViewer->hits, 'title'));
+        $this->assertSame(2, $forAgent->count);
+        $this->assertSame(['Talk'], array_column($forAgent->hits, 'title'));
+        $this->assertSame(7, $forViewer->count);
         $this->assertSame(7, $forOther->count);
         $this->assertSame(['Talk', 'Secret'], array_column($forOther->hits, 'title'));
     }

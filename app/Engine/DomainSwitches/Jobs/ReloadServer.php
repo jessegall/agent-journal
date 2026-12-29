@@ -15,10 +15,11 @@ use Illuminate\Process\Factory;
 final readonly class ReloadServer implements Job
 {
     /**
-     * Reloads the app server from a process of its own, which nothing waits for: the server first lets each worker end
-     * its request, so a worker that waits for the reload itself would hang them all.
+     * Reloads the app server and then announces it, from a process of its own, which nothing waits for: the server first
+     * lets each worker end its request, so a worker that waits for the reload itself would hang them all.
      */
-    private const string RELOAD_COMMAND = 'php artisan octane:reload > /dev/null 2>&1 &';
+    private const string RELOAD_COMMAND = '(php artisan octane:reload && php artisan journal:announce-domains) '
+        .'> /dev/null 2>&1 &';
 
     /**
      * Has the queue workers restart after their current job and the signal listener after its current signals, and the

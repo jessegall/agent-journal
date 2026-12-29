@@ -12,8 +12,8 @@ use App\Engine\Sessions\DriverRunFilters;
 use Domain\Core\Agents\Contracts;
 use Domain\Core\Agents\Dto\ContextSize;
 use Domain\Core\Agents\Models\Agent;
-use Override;
 use Illuminate\Container\Attributes\Scoped;
+use Override;
 
 /**
  * After how many tokens the context of an agent is compacted: the size chosen for it, else that of the parents above it,
@@ -118,6 +118,10 @@ final readonly class ContextSizeReader implements Contracts\ContextSizeReader
      */
     private static function parentsOf(Agent $agent): array
     {
+        if ($agent->parent_id->isEmpty()) {
+            return [];
+        }
+
         $parents = [];
 
         foreach ($agent->findParent() as $parent) {

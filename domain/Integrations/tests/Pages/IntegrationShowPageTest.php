@@ -8,7 +8,6 @@ use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Enums\IconStatus;
 use Closure;
-use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCommand;
 use Domain\Integrations\Commands\RequestUpdateUse\RequestUpdateUseCommand;
 use Domain\Integrations\Enums\IntegrationReadiness;
 use Domain\Integrations\Http\Dialogs\GithubRepositoriesDialog;
@@ -53,7 +52,7 @@ final class IntegrationShowPageTest extends EngineTestCase
         $account = $this->accountAwaitingApproval($actor);
         $data = $this->importData();
 
-        $this->dispatch(new CreateRepositoryImportCommand($account->id, $data));
+        $this->imported($account->id, $data);
 
         $this->get("/integrations/{$account->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->missing('reader.state')
@@ -147,7 +146,7 @@ final class IntegrationShowPageTest extends EngineTestCase
         $this->get('/integrations/01JABCDEFGHJKMNPQRSTVWXYZ0')->assertNotFound();
     }
 
-    public function test_another_user_finds_neither_the_account_nor_its_lists(): void
+    public function test_another_user_opens_the_account_and_its_lists(): void
     {
         $this->fakeSecrets();
         $this->fakeGithub();
@@ -155,10 +154,9 @@ final class IntegrationShowPageTest extends EngineTestCase
         $account = $this->connectedAccount($this->actor());
 
         $this->actor();
-        $this->withExceptionHandling();
 
-        $this->get(route('integrations.show', $account->id))->assertNotFound();
-        $this->get(route('integrations.list', [$account->id, 'repositories']))->assertNotFound();
+        $this->get(route('integrations.show', $account->id))->assertOk();
+        $this->get(route('integrations.list', [$account->id, 'repositories']))->assertOk();
     }
 
     /**

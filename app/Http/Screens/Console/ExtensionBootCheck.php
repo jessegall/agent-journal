@@ -1,0 +1,142 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Screens\Console;
+
+use App\Engine\Domains\Contracts\NavigationCountSource;
+use App\Engine\Domains\Contracts\NavigationRowSource;
+use App\Engine\Domains\Journal;
+use App\Engine\Extensions\Dto\InstalledExtension;
+use App\Engine\Extensions\ExtensionList;
+use App\Engine\Extensions\SetupClashReader;
+use App\Http\Pages\PageObject;
+use App\Http\Screens\CardObject;
+use App\Http\Screens\PageClashReader;
+use Illuminate\Console\Command;
+use Illuminate\Routing\Router;
+use Override;
+
+/**
+ * The first try of a new image, run with no database and no network. It gets this far only when the journal started
+ * with its extensions, so it names those that are not here, the pages that share an address or a name, the setups
+ * whose key is wrong, and the rows and numbers of the menu that are for no page.
+ */
+final class ExtensionBootCheck extends Command
+{
+    /**
+     * {@inheritDoc}
+     */
+    protected $signature = 'journal:check-extension';
+
+    /**
+     * Names the command with its text.
+     */
+    #[Override]
+    protected function configure(): void
+    {
+        $this->setDescription(__('core.engine.extensions.console.extension_boot_check.description'));
+    }
+
+    /**
+     * Gives success when every installed extension is here and no page clashes with another.
+     */
+    public function handle(
+        ExtensionList $extensions,
+        Journal $journal,
+        PageClashReader $clashes,
+        SetupClashReader $setups,
+        Router $router,
+    ): int {
+        $pages = $journal->pages();
+
+        $problems = [
+            ...$this->missingOf($extensions->active()),
+            ...$clashes->clashesOf([
+                ...$pages->implementing(PageObject::class)->names(),
+                ...$pages->implementing(CardObject::class)->names(),
+            ]),
+            ...$setups->lines(),
+            ...$this->unroutedRowsOf($journal->extensions()->implementing(NavigationRowSource::class)->make(), $router),
+            ...$this->wrongNumbersOf(
+                $journal->extensions()->implementing(NavigationCountSource::class)->make(),
+                $router,
+            ),
+        ];
+
+        foreach ($problems as $problem) {
+            $this->line($problem);
+        }
+
+        if ($problems === []) {
+            return self::SUCCESS;
+        }
+
+        return self::FAILURE;
+    }
+
+    /**
+     * A line for each extension whose domain class cannot be loaded.
+     *
+     * @param  list<InstalledExtension>  $active
+     * @return list<string>
+     */
+    private function missingOf(array $active): array
+    {
+        $missing = array_filter($active, static fn (InstalledExtension $one): bool => ! class_exists($one->domain));
+
+        return array_values(array_map(
+            static fn (InstalledExtension $one): string => __('core.screens.console.extension_boot_check.missing_of', [
+                'package' => $one->package,
+                'domain' => $one->domain,
+            ]),
+            $missing,
+        ));
+    }
+
+    /**
+     * A line for each source of rows whose page with all of them is no route.
+     *
+     * @param  list<NavigationRowSource>  $sources
+     * @param  Router  $router
+     * @return list<string>
+     */
+    private function unroutedRowsOf(array $sources, Router $router): array
+    {
+        $unrouted = array_filter(
+            $sources,
+            static fn (NavigationRowSource $source): bool => ! $router->has($source->listRoute()),
+        );
+
+        return array_values(array_map(
+            static fn (NavigationRowSource $source): string => __('core.screens.console.extension_boot_check.unrouted_rows_of', [
+                'source' => $source->key(),
+                'list_route' => $source->listRoute(),
+            ]),
+            $unrouted,
+        ));
+    }
+
+    /**
+     * A line for each page a source of numbers names that is no route, or that another source names too.
+     *
+     * @param  list<NavigationCountSource>  $sources
+     * @param  Router  $router
+     * @return list<string>
+     */
+    private function wrongNumbersOf(array $sources, Router $router): array
+    {
+        $routes = array_merge(
+            [],
+            ...array_map(static fn (NavigationCountSource $source): array => $source->routes(), $sources),
+        );
+
+        $unrouted = array_filter($routes, static fn (string $route): bool => ! $router->has($route));
+        $twice = array_keys(array_filter(array_count_values($routes), static fn (int $count): bool => $count > 1));
+
+        return [
+            ...array_map(static fn (string $route): string => __('core.screens.console.extension_boot_check.wrong_numbers_of.a_number_for', ['route' => $route]), $unrouted),
+            ...array_map(static fn (string $route): string => __('core.screens.console.extension_boot_check.wrong_numbers_of.two_sources_give', ['route' => $route]), $twice),
+        ];
+    }
+}

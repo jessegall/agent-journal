@@ -13,7 +13,7 @@ import type { IconStatus } from "@/generated/types/core";
 // ----------[ Types ]----------
 
 export type IconName = ShapeName;
-/** The name of an icon an extension brings, such as agentic-org:goal. */
+/** The name of an icon an extension brings, such as ticket-board:goal. */
 export type ExtensionIconName = `${string}:${string}`;
 /** The icon of a record as the server names it: one of the journal's own or an extension's. */
 export type ShownIconName = IconName | ExtensionIconName;

@@ -7,8 +7,8 @@ import type { ArtifactHeadData, ArtifactLineData } from "@generated/types/artifa
 import type { ReaderTitleExtensionData } from "@generated/types/core";
 
 /**
- * The line above a version, which stays while the page scrolls: who made it, that a newer one is there, and Bring back
- * for an earlier one.
+ * The line above a version, which stays while the page scrolls: who made it, the way to the newest version, and restoring
+ * an older one.
  */
 
 // ----------[ Setup ]----------

@@ -27,6 +27,7 @@ services:
             - ./storage:/app/storage
             # In development the output stays in the checkout, where every service already reads it.
             - ./storage/app/process-output:/app/storage/app/process-output
+            # The packages of the image, on Docker's own disk. Only app, vite and updater run Node.
             - /app/node_modules
             # The test caches (parsed trees, architecture findings) live on the Docker VM's own disk, not across the
             # shared folder from the host, so a test run reads and writes them at disk speed.
@@ -84,7 +85,6 @@ services:
         volumes:
             - ${JOURNAL_SOURCE_FOLDER:-.}:/app
             - ./storage:/app/storage
-            - /app/node_modules
 
     queue:
         # The mounted project's .env is read by Laravel itself, so phpunit.xml can still choose the test database;
@@ -113,7 +113,6 @@ services:
             - ./storage/app/process-output:/app/storage/app/process-output
             # The same test caches as the app's, on the Docker VM's own disk.
             - test-cache-data:/app/storage/framework/testing
-            - /app/node_modules
 
     turns:
         # The mounted project's .env is read by Laravel itself, as in the other services.
@@ -127,7 +126,6 @@ services:
             - ${JOURNAL_SOURCE_FOLDER:-.}:/app
             - ./storage:/app/storage
             - ./storage/app/process-output:/app/storage/app/process-output
-            - /app/node_modules
 
     signal-listener:
         # The mounted project's .env is read by Laravel itself, as in the other services.
@@ -137,7 +135,6 @@ services:
         volumes:
             - ${JOURNAL_SOURCE_FOLDER:-.}:/app
             - ./storage:/app/storage
-            - /app/node_modules
 
     background:
         # The mounted project's .env is read by Laravel itself, as in the other services.
@@ -147,7 +144,6 @@ services:
         volumes:
             - ${JOURNAL_SOURCE_FOLDER:-.}:/app
             - ./storage:/app/storage
-            - /app/node_modules
 
     images:
         # The mounted project's .env is read by Laravel itself, as in the other services.
@@ -170,7 +166,6 @@ services:
             - ${JOURNAL_SOURCE_FOLDER:-.}:/app
             - ./storage:/app/storage
             - ./storage/app/process-output:/app/storage/app/process-output
-            - /app/node_modules
 
     copies:
         # The mounted project's .env is read by Laravel itself, as in the other services.
@@ -193,7 +188,6 @@ services:
             - ${JOURNAL_SOURCE_FOLDER:-.}:/app
             - ./storage:/app/storage
             - ./storage/app/process-output:/app/storage/app/process-output
-            - /app/node_modules
 
     long:
         # The mounted project's .env is read by Laravel itself, as in the other services.
@@ -216,7 +210,6 @@ services:
             - ${JOURNAL_SOURCE_FOLDER:-.}:/app
             - ./storage:/app/storage
             - ./storage/app/process-output:/app/storage/app/process-output
-            - /app/node_modules
 
     checks:
         # The mounted project's .env is read by Laravel itself, as in the other services.
@@ -238,7 +231,6 @@ services:
             - ${JOURNAL_SOURCE_FOLDER:-.}:/app
             - ./storage:/app/storage
             - ./storage/app/process-output:/app/storage/app/process-output
-            - /app/node_modules
 
     signins:
         # The mounted project's .env is read by Laravel itself, as in the other services.
@@ -260,7 +252,6 @@ services:
             - ${JOURNAL_SOURCE_FOLDER:-.}:/app
             - ./storage:/app/storage
             - ./storage/app/process-output:/app/storage/app/process-output
-            - /app/node_modules
 
     scheduler:
         # The mounted project's .env is read by Laravel itself, as in the other services.
@@ -273,7 +264,6 @@ services:
         volumes:
             - ${JOURNAL_SOURCE_FOLDER:-.}:/app
             - ./storage:/app/storage
-            - /app/node_modules
 
     # The front door reads its settings from the checkout and takes a change over by itself, as an update in development
     # builds no image.

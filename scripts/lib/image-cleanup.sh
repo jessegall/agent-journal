@@ -58,10 +58,16 @@ has_build_space() {
 
 # The whole gigabytes free where Docker keeps its images; nothing when Docker runs on another machine.
 read_free_gigabytes() {
-    local folder kilobytes
+    local folder
     folder=$(docker info --format '{{.DockerRootDir}}' 2> /dev/null) || return 0
     [ -d "$folder" ] || return 0
-    df -Pk "$folder" 2> /dev/null | sed -n '2s/^.* \([0-9][0-9]*\)  *[0-9][0-9]*% .*$/\1/p' | while read -r kilobytes; do
+    df -Pk "$folder" 2> /dev/null | print_free_gigabytes
+}
+
+# The whole gigabytes free in what df -Pk printed, read from standard input.
+print_free_gigabytes() {
+    local kilobytes
+    sed -n '2s/^.* \([0-9][0-9]*\)  *[0-9][0-9]*% .*$/\1/p' | while read -r kilobytes; do
         echo $((kilobytes / 1024 / 1024))
     done
 }

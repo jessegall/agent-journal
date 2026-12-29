@@ -110,7 +110,10 @@ final readonly class CheckScript
      */
     private static function readOf(string $id, string $quote): string
     {
-        $read = '$(cat '.self::FOLDER."/secrets/{$id})";
+        $read = __('automation.check_script.read_of.read', [
+            'folder' => self::FOLDER,
+            'id' => $id,
+        ]);
 
         return match ($quote) {
             '"' => $read,

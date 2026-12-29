@@ -7,6 +7,11 @@ return [
 
     'disposable_agent' => 'Reply to the question with JSON in its reply schema, and nothing else.',
 
+    // ----------[ Missing Tool ]----------
+
+    'missing_tool.off' => ':tool belongs to :title, which is off. Do without it, or ask your user to switch it on.',
+    'missing_tool.uninstalled' => ':tool belongs to :title, which was uninstalled. Do without it.',
+
     // ----------[ Refused Call ]----------
 
     'refused_call' => 'You may not use this tool now.',

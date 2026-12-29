@@ -22,6 +22,7 @@ final class MessageCopy extends JournalDto
      * @param  bool  $requestsAnswer  whether its writer needs an answer to it
      * @param  bool  $isGrowing  whether its writer was still writing it, so a longer version is the rest of it and no change
      * @param  Option<string>  $bulkId  the same for each message of one that goes to several agents; none for one alone
+     * @param  Option<string>  $writtenForActorId  the agent whose message started the turn the message opens
      */
     public function __construct(
         public readonly Option $key = new None(),
@@ -30,6 +31,7 @@ final class MessageCopy extends JournalDto
         public readonly bool $requestsAnswer = false,
         public readonly bool $isGrowing = false,
         public readonly Option $bulkId = new None(),
+        public readonly Option $writtenForActorId = new None(),
     ) {}
 
     /**

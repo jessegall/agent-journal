@@ -5,16 +5,20 @@ declare(strict_types=1);
 namespace Domain\Integrations\Tests\Commands;
 
 use App\Engine\Git\RepositoryAddress;
-use App\Engine\Records\Exceptions\RecordMissing;
 use Domain\Integrations\Commands\ChooseProjectGithubAccount\ChooseProjectGithubAccountCommand;
+use Domain\Integrations\Enums\CheckRefusal;
 use Domain\Integrations\Events\ProjectGithubAccountChosen;
-use Domain\Integrations\Exceptions\RepositoryImportRefused;
+use Domain\Integrations\Jobs\ChooseAccountForProject;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Models\ProjectGithubAccount;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
+use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
@@ -42,22 +46,30 @@ final class ChooseProjectGithubAccountTest extends EngineTestCase
 
         $this->recordEvents();
 
-        $chosen = $this->dispatch(new ChooseProjectGithubAccountCommand($second->id, $projectId));
+        $this->chooseAccount($second->id, $projectId);
 
-        $this->assertSame($second->id, $chosen->accountId->get());
-        $this->assertSame(self::READABLE_REPOSITORY, $chosen->repository);
+        $this->assertDatabaseHas('project_github_accounts', [
+            'project_id' => $projectId,
+            'account_id' => $second->id,
+            'repository' => self::READABLE_REPOSITORY,
+            'refusal' => null,
+        ]);
+
         $this->assertDatabaseCount('project_github_accounts', 1);
         $this->assertRaised(ProjectGithubAccountChosen::class);
     }
 
-    public function test_the_account_of_another_user_is_refused(): void
+    public function test_the_account_of_another_user_is_chosen_too(): void
     {
         $projectId = $this->failedImport()->projectId->get();
-        $another = $this->connectedAccount($this->newActor());
+        $another = $this->namedAccount($this->newActor(), 'Build checker', 'a-second-fake-token');
 
-        $this->expectException(RecordMissing::class);
+        $this->chooseAccount($another->id, $projectId);
 
-        $this->dispatch(new ChooseProjectGithubAccountCommand($another->id, $projectId));
+        $this->assertDatabaseHas('project_github_accounts', [
+            'project_id' => $projectId,
+            'account_id' => $another->id,
+        ]);
     }
 
     public function test_an_account_that_cannot_read_the_repository_is_refused(): void
@@ -70,9 +82,30 @@ final class ChooseProjectGithubAccountTest extends EngineTestCase
             static fn () => ProjectGithubAccount::create($account, $projectId, 'octo-test/out-of-reach'),
         );
 
-        $this->expectException(RepositoryImportRefused::class);
+        $this->chooseAccount($account->id, $projectId);
 
-        $this->dispatch(new ChooseProjectGithubAccountCommand($account->id, $projectId));
+        $this->assertDatabaseHas('project_github_accounts', [
+            'project_id' => $projectId,
+            'refusal' => CheckRefusal::Unreadable->value,
+        ]);
+
+        $text = CheckRefusal::Unreadable->words('octo-test/out-of-reach');
+
+        $this->get("/projects/{$projectId}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('sections.notices', fn (Collection $notices): bool => $notices->contains('text', $text)));
+    }
+
+    public function test_the_request_asks_github_nothing_and_leaves_the_check_to_a_worker(): void
+    {
+        $projectId = $this->failedImport()->projectId->get();
+        $second = $this->namedAccount($this->current()->actor(), 'Build checker', 'a-second-fake-token');
+
+        $asked = Http::recorded()->count();
+
+        $this->dispatch(new ChooseProjectGithubAccountCommand($second->id, $projectId));
+
+        Http::assertSentCount($asked);
+        Bus::assertDispatched(ChooseAccountForProject::class);
     }
 
     #[WritesRecords('the account of a project as an older version kept it')]
@@ -100,7 +133,10 @@ final class ChooseProjectGithubAccountTest extends EngineTestCase
             'host' => 'github.com',
         ]);
 
-        foreach (['github.com' => 1, 'git.example.com' => 0] as $host => $count) {
+        foreach ([
+            'github.com' => 1,
+            'git.example.com' => 0,
+        ] as $host => $count) {
             $address = RepositoryAddress::on($host, self::READABLE_REPOSITORY)->get();
 
             $this->assertSame($count, ProjectGithubAccount::query()->forRepository($address)->count(), $host);

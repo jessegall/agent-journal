@@ -9,16 +9,19 @@ use App\Engine\Settings\Contracts\Settings;
 use App\Engine\SignIns\Dto\FoundSignIn;
 use App\Engine\Updates\Dto\ContainerOrigin;
 use App\Engine\Updates\Dto\ContainerUsage;
+use App\Engine\Updates\Dto\ExtensionRun;
 use App\Engine\Updates\Dto\PendingRequest;
 use App\Engine\Updates\Dto\ReportedContainer;
 use App\Engine\Updates\Dto\SecondJournal;
 use App\Engine\Updates\Dto\StoppedService;
 use App\Engine\Updates\Dto\UpdateStatus;
+use App\Engine\Updates\Enums\ExtensionChange;
 use App\Engine\Updates\Exceptions\UpdateRefused;
 use Carbon\CarbonImmutable;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Filesystem\Filesystem;
+use Illuminate\Support\Str;
 use Override;
 
 /**
@@ -42,6 +45,16 @@ final readonly class UpdateFolder implements Contracts\UpdateFolder
      * The setting that says whether the development stack restarts its services on each change of the code.
      */
     public const string HOT_RELOAD = 'developer.hot_reload';
+
+    /**
+     * The request of an install or uninstall of an extension.
+     */
+    private const string EXTENSION_REQUEST = 'extension-request';
+
+    /**
+     * How long a taken request counts while the updater has not written its status yet.
+     */
+    private const int TAKEN_SECONDS = 120;
 
     /**
      * The folder the journal writes its requests in.
@@ -141,6 +154,80 @@ final readonly class UpdateFolder implements Contracts\UpdateFolder
      * {@inheritDoc}
      */
     #[Override]
+    public function requestedExtensionVersion(): Option
+    {
+        return $this->requestedExtensionId(ExtensionChange::Install);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function requestedExtensionRemoval(): Option
+    {
+        return $this->requestedExtensionId(ExtensionChange::UninstallKeep, ExtensionChange::UninstallDelete);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function requestExtensionRemoval(string $extensionId, bool $deletesData, CarbonImmutable $now): void
+    {
+        $change = $deletesData ? ExtensionChange::UninstallDelete : ExtensionChange::UninstallKeep;
+
+        $this->writeRequest(self::EXTENSION_REQUEST, $change->value.' '.Str::lower($extensionId), $now);
+    }
+
+    /**
+     * The id of a request of one of these changes that waits for the updater.
+     *
+     * @param  ExtensionChange  ...$changes
+     * @return Option<string>
+     */
+    private function requestedExtensionId(ExtensionChange ...$changes): Option
+    {
+        $written = $this->shared->textOf($this->requestPath(self::EXTENSION_REQUEST));
+        $idIn = static fn (string $line): Option => self::requestedIdIn($line, ...$changes);
+
+        if ($written->isDefined()) {
+            return $written->flatMap($idIn);
+        }
+
+        return $this->shared->textOf($this->reportPath('taken-'.self::EXTENSION_REQUEST))
+            ->filter($this->isJustTaken(...))
+            ->filter(fn (string $report): bool => ! $this->hasStatusSince($report))
+            ->flatMap($idIn);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function requestExtensionInstall(string $versionId, CarbonImmutable $now): void
+    {
+        $line = ExtensionChange::Install->value.' '.Str::lower($versionId);
+
+        $this->writeRequest(self::EXTENSION_REQUEST, $line, $now);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function requestExtensionStop(): void
+    {
+        $path = $this->requestPath('extension-stop');
+
+        $this->files->ensureDirectoryExists(dirname($path));
+
+        $this->files->put($path, 'yes'.PHP_EOL);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function requestFactoryReset(CarbonImmutable $now): void
     {
         $this->writeRequest('factory-reset', 'yes', $now);
@@ -182,6 +269,48 @@ final readonly class UpdateFolder implements Contracts\UpdateFolder
     public function isUninstalling(): bool
     {
         return $this->pending->of('uninstall')->isDefined();
+    }
+
+    /**
+     * Whether the report of a taken request, whose last word is the time, is young enough to still count.
+     */
+    private function isJustTaken(string $report): bool
+    {
+        $words = explode(' ', trim($report));
+        $taken = CarbonImmutable::createFromTimestamp((int) end($words));
+
+        return $taken->isAfter(CarbonImmutable::now()->subSeconds(self::TAKEN_SECONDS));
+    }
+
+    /**
+     * What a request for one of these changes names; none for any other request.
+     *
+     * @param  string  $line
+     * @param  ExtensionChange  ...$changes
+     * @return Option<string>
+     */
+    private static function requestedIdIn(string $line, ExtensionChange ...$changes): Option
+    {
+        $words = explode(' ', trim($line));
+        $values = array_map(static fn (ExtensionChange $change): string => $change->value, $changes);
+        $isAsked = count($words) > 1 && in_array($words[0], $values, true);
+
+        return Option::when($isAsked, static fn (): string => $words[1]);
+    }
+
+    /**
+     * Whether the status is that of the run the taken request started, not of an earlier run of the same request.
+     */
+    private function hasStatusSince(string $report): bool
+    {
+        $words = explode(' ', trim($report));
+        $taken = (int) end($words);
+        $id = Option::fromArraysValue($words, 1);
+
+        return $this->status()->extension->filter(
+            static fn (ExtensionRun $found): bool => $id->select($found->id)->isDefined()
+                && $found->started->filter(static fn ($at): bool => $at->getTimestamp() >= $taken)->isDefined(),
+        )->isDefined();
     }
 
     /**

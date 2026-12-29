@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import IconButton from "@components/button/IconButton.vue";
+import PageActionButton from "@components/button/PageActionButton.vue";
 import PageBar from "@components/layout/PageBar.vue";
 import PagesButton from "@components/layout/PagesButton.vue";
 import ItemMenuButton from "@components/list/ItemMenuButton.vue";
@@ -10,7 +11,7 @@ import { translate } from "@shared/translate";
 import type { ArtifactHeadData, ArtifactLineData } from "@generated/types/artifacts";
 
 /**
- * The header of an artifact's pages: its path and menu, Screens and Source, and its history.
+ * The header of an artifact's pages: its path and menu, Screens and Source, its history, what a page adds, and Share.
  */
 
 // ----------[ Setup ]----------
@@ -29,7 +30,11 @@ const tabs = computed(() => {
     if (screensHref === null || sourceHref === null) return [];
 
     return [
-        { label: translate("artifacts.frontend.screens"), href: screensHref, isOpen: props.open === "screens" },
+        {
+            label: translate(props.head.isSystem ? "artifacts.frontend.page" : "artifacts.frontend.screens"),
+            href: screensHref,
+            isOpen: props.open === "screens",
+        },
         { label: translate("artifacts.frontend.source"), href: sourceHref, isOpen: props.open === "source" },
     ];
 });
@@ -61,5 +66,7 @@ const tabs = computed(() => {
             :href="head.historyHref"
             :pressed="open === 'history'"
         />
+        <slot />
+        <PageActionButton class="ml-1" :action="head.share" is-primary data-artifact-share />
     </PageBar>
 </template>

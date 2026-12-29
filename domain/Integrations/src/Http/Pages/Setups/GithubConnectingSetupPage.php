@@ -52,6 +52,14 @@ final class GithubConnectingSetupPage extends SetupStepPageLayout
     }
 
     /**
+     * Why it did not become a project, reloaded when an import changes.
+     */
+    #[Computed]
+    public LiveProp|string $importFailure {
+        get => DataResolver::liveReadWithLateEvents($this->setup->importFailure(...), $this->setup->importEvents(...));
+    }
+
+    /**
      * The steps of the clone, each with where it stands, reloaded when an import changes.
      *
      * @var LiveProp|list<StepLineData>

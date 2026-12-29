@@ -94,6 +94,8 @@ final class RemoveProjectLeftoverTest extends EngineTestCase
             [StorageContentsData::fromPrinted('fingerprint of-nothing')],
         )->fingerprint;
 
+        $this->inspectFiles($project);
+
         $deleted = $this->dispatch(new DeleteProjectCommand($project->id, DeleteProjectData::new($agreed)));
 
         return [$deleted->id, $copy->location, $docker];

@@ -5,18 +5,72 @@ declare(strict_types=1);
 return [
     // ----------[ Actions ]----------
 
-    'actions.bring_back' => 'Bring back',
+    'actions.bring_back' => 'Restore this version',
     'actions.delete' => 'Delete',
     'actions.delete_question' => 'Delete this artifact?',
     'actions.deleted' => 'Artifact deleted',
     'actions.download' => 'Download source',
     'actions.open' => 'Open artifact',
     'actions.rename' => 'Rename',
+    'actions.restore' => 'Restore',
+    'actions.restore_line' => 'It becomes the newest version. All other versions stay in the history.',
+    'actions.restore_question' => 'Restore version :version?',
 
     // ----------[ Card ]----------
 
     'card.label' => 'Artifact',
     'card.version' => 'Version :version',
+
+    // ----------[ Choice ]----------
+
+    'choice.as_journal' => 'As the journal',
+    'choice.label' => 'Design system',
+    'choice.none' => 'None',
+
+    // ----------[ Frontend ]----------
+
+    'frontend.choice.label' => 'Design system',
+    'frontend.choice.of_journal' => 'Default of the journal',
+    'frontend.choice.new' => 'New design system',
+    'frontend.column.artifact' => 'Artifact',
+    'frontend.column.maker' => 'Made by',
+    'frontend.column.project' => 'Project',
+    'frontend.column.type' => 'Type',
+    'frontend.column.updated' => 'Updated',
+    'frontend.comments' => 'Comments',
+    'frontend.earlier' => 'Older version',
+    'frontend.exit_full_screen' => 'Exit full screen',
+    'frontend.full_screen' => 'Full screen',
+    'frontend.history' => 'History',
+    'frontend.left_out' => 'Removed from the screens',
+    'frontend.newer' => 'Go to newest version',
+    'frontend.next' => 'Next screen',
+    'frontend.none' => 'Nothing published yet',
+    'frontend.of' => ':position of :total',
+    'frontend.previous' => 'Previous screen',
+    'frontend.screens' => 'Screens',
+    'frontend.source' => 'Source',
+    'frontend.views' => 'View',
+    'frontend.system.choose' => 'Choose a zip',
+    'frontend.system.choose_another' => 'Choose another',
+    'frontend.system.create' => 'Create',
+    'frontend.system.file' => 'Zip file',
+    'frontend.system.files' => ':count files · :size',
+    'frontend.system.good' => 'Good',
+    'frontend.system.left_out' => 'Left out',
+    'frontend.system.new' => 'New design system',
+    'frontend.system.reading' => 'Reading',
+    'frontend.system.title' => 'Title',
+    'frontend.system.what' => 'What is in it',
+    'frontend.system.wrong' => 'Wrong',
+    'frontend.page' => 'Page',
+    'frontend.system.agents_get' => 'Agents get',
+    'frontend.system.colours' => 'Colours',
+    'frontend.system.components' => 'Components',
+    'frontend.system.read_all' => 'Read all',
+    'frontend.system.read_less' => 'Read less',
+    'frontend.system.rules' => 'Rules',
+    'frontend.system.type' => 'Type',
 
     // ----------[ Domain ]----------
 
@@ -33,51 +87,31 @@ return [
     'fields.summary' => 'Summary',
     'fields.title' => 'Title',
 
-    // ----------[ Frontend ]----------
-
-    'frontend.column.artifact' => 'Artifact',
-    'frontend.column.maker' => 'Made by',
-    'frontend.column.project' => 'Project',
-    'frontend.column.type' => 'Type',
-    'frontend.column.updated' => 'Updated',
-    'frontend.comments' => 'Comments',
-    'frontend.earlier' => 'Earlier version',
-    'frontend.history' => 'History',
-    'frontend.left_out' => 'Left out',
-    'frontend.newer' => 'Version :version is there',
-    'frontend.next' => 'Next screen',
-    'frontend.none' => 'Nothing published yet',
-    'frontend.of' => ':position of :total',
-    'frontend.previous' => 'Previous screen',
-    'frontend.screens' => 'Screens',
-    'frontend.source' => 'Source',
-    'frontend.views' => 'View',
-
     // ----------[ Landing ]----------
 
     'landing.count' => ':count artifact|:count artifacts',
 
     // ----------[ Left Out ]----------
 
-    'left_out.address' => ':name is not loaded. Nothing comes from outside.',
-    'left_out.attribute' => 'The attribute :name is left out.',
-    'left_out.field_type' => 'The field type :name is left out.',
-    'left_out.from_outside' => ':name is not loaded. Nothing comes from outside.',
-    'left_out.part_content' => 'The content of the part :name is left out.',
-    'left_out.part_depth' => 'The part :name stands too deep.',
-    'left_out.part_missing' => 'The part :name is not there.',
-    'left_out.picture' => 'Pictures are not shown yet: :name.',
-    'left_out.script' => 'Scripts do not run.',
-    'left_out.shape_function' => 'The shape function :name is left out.',
-    'left_out.shape_in_sheet' => 'The shape :name in the style sheet is left out.',
-    'left_out.style_address' => 'The style address :name is left out.',
-    'left_out.style_function' => 'The style function :name is left out.',
-    'left_out.style_property' => 'The style :name is left out.',
-    'left_out.style_unreadable' => 'A style could not be read: :name.',
-    'left_out.unlisted' => ':name is left out.',
-    'left_out.use_address' => ':name in a use element is left out.',
-    'left_out.use_href' => ':name in a use element is left out.',
-    'left_out.use_symbol' => ':name in a use element is left out.',
+    'left_out.address' => ':name wasn’t loaded. An artifact can’t load anything from the internet.',
+    'left_out.attribute' => 'The attribute :name isn’t allowed, so it was removed.',
+    'left_out.field_type' => 'The field type :name isn’t allowed, so it was removed.',
+    'left_out.from_outside' => ':name wasn’t loaded. An artifact can’t load anything from the internet.',
+    'left_out.part_content' => 'The content inside the part :name is ignored.',
+    'left_out.part_depth' => 'The part :name is nested too deep.',
+    'left_out.part_missing' => 'The part :name doesn’t exist.',
+    'left_out.picture' => 'Images aren’t supported yet: :name.',
+    'left_out.script' => 'Scripts don’t run.',
+    'left_out.shape_function' => 'The shape function :name isn’t allowed, so it was removed.',
+    'left_out.shape_in_sheet' => 'The shape :name in the style sheet isn’t allowed, so it was removed.',
+    'left_out.style_address' => 'The style address :name isn’t allowed, so it was removed.',
+    'left_out.style_function' => 'The style function :name isn’t allowed, so it was removed.',
+    'left_out.style_property' => 'The style :name isn’t allowed, so it was removed.',
+    'left_out.style_unreadable' => 'A style couldn’t be read: :name.',
+    'left_out.unlisted' => ':name isn’t allowed, so it was removed.',
+    'left_out.use_address' => ':name in a use element isn’t allowed, so it was removed.',
+    'left_out.use_href' => ':name in a use element isn’t allowed, so it was removed.',
+    'left_out.use_symbol' => ':name in a use element isn’t allowed, so it was removed.',
 
     // ----------[ Navigation ]----------
 
@@ -85,26 +119,46 @@ return [
 
     // ----------[ Not Shown ]----------
 
-    'not_shown.control_character' => 'It holds characters that cannot be shown',
-    'not_shown.draws_itself' => 'It draws itself without end',
+    'not_shown.control_character' => 'It contains unsupported characters',
+    'not_shown.draws_itself' => 'It includes itself',
     'not_shown.file_too_large' => 'A file is too large',
-    'not_shown.not_utf8' => 'It is not UTF-8 text',
-    'not_shown.other' => 'It could not be made',
+    'not_shown.not_utf8' => 'It isn’t UTF-8 text',
+    'not_shown.other' => 'Something went wrong',
     'not_shown.page_too_large' => 'The screen is too large',
-    'not_shown.reads_differently' => 'It does not read the same twice',
+    'not_shown.reads_differently' => 'It couldn’t be read reliably',
     'not_shown.too_deep' => 'It is nested too deep',
-    'not_shown.too_much_drawn' => 'It draws too much',
+    'not_shown.too_much_drawn' => 'It’s too complex',
 
     // ----------[ Filters ]----------
 
     'filters.list.label.all' => 'All',
     'filters.list.label.designs' => 'Designs',
     'filters.list.label.reports' => 'Reports',
+    'filters.list.label.systems' => 'Design systems',
+
+    // ----------[ System ]----------
+
+    'system.changed' => ':count line changed|:count lines changed',
+    'system.gets_rules' => 'Rules',
+    'system.gets_rules_detail' => 'What it says to do',
+    'system.gets_values' => 'Values',
+    'system.gets_values_detail' => 'Colours, sizes, components',
+    'system.new' => 'New design system',
+    'system.newer' => 'Version :version is there · You use :used',
+    'system.not_chosen' => 'Not chosen',
+    'system.not_yet' => 'Not yet',
+    'system.of_journal' => 'Default of the journal',
+    'system.use_rules' => 'Use these rules',
+    'system.use_version' => 'Use version :version',
+    'system.used_by' => 'Used by :count project|Used by :count projects',
+    'system.version_line' => 'Version :version · :when',
+    'system.way' => 'From a zip with its rules, colours and components',
 
     // ----------[ Mcp ]----------
 
     'mcp.tools.create.description' => 'Makes a design or a report with the next artifact number, and answers with the guide of its type.',
     'mcp.tools.create.project.description' => 'The id of the project it is for; the one you work in when left out.',
+    'mcp.tools.create.system.description' => 'The id of a design system a person chose, when your user names one; else the chosen one counts.',
     'mcp.tools.create.summary.description' => 'What it shows, in one line.',
     'mcp.tools.create.title.description' => 'The title, in one line. For a report, what came out.',
     'mcp.tools.create.type.description' => 'design for screens, report for one page to read.',
@@ -128,25 +182,32 @@ return [
 
     // ----------[ Page ]----------
 
-    'page.gone' => 'No longer here',
+    'page.gone' => 'No longer available',
     'page.made_by' => 'Made by :name · Version :version',
     'page.version' => 'Version :version',
     'page.wide' => ':width wide',
 
     // ----------[ Screen ]----------
 
-    'screen.getting_ready' => 'Getting ready',
-    'screen.not_shown' => 'Not shown',
-    'screen.not_shown_because' => 'Not shown · :reason',
+    'screen.getting_ready' => 'Preparing…',
+    'screen.not_shown' => 'Couldn’t show this screen',
+    'screen.not_shown_because' => 'Couldn’t show this screen · :reason',
     'screen.refused' => 'Not available',
     'screen.reload' => 'Reload the page to see this screen',
 
     // ----------[ Share ]----------
 
-    'share.holds_chat_file' => 'Holds a file of a chat',
+    'share.holds_chat_file' => 'Contains a file from a chat',
 
     // ----------[ Refused ]----------
 
+    'refused.archive' => ':path is an archive, which a design system does not take.',
+    'refused.only_version' => 'You may read version :version of this design system, the one in use.',
+    'refused.system_not_chosen' => 'No person chose that design system anywhere. Ask your user to choose it under Settings or on the project.',
+    'refused.no_system' => 'That is no design system you can choose.',
+    'refused.not_your_system' => 'This version is not chosen where you can change it.',
+    'refused.system_by_person_only' => 'Only a person brings in a design system, as a zip under Artifacts.',
+    'refused.system_file_missing' => 'A design system keeps :path.',
     'refused.call_too_large' => 'One call takes :limit bytes of text. Publish the files in more than one call.',
     'refused.changed_meanwhile' => ':name published version :version first and changed :files. Read it and publish on that version.',
     'refused.expired' => ':path waited too long to be published. Publish it again.',
@@ -184,28 +245,73 @@ return [
 
     // ----------[ Source ]----------
 
-    'source.cut' => 'Only the start is shown. Download the source for all of it.',
-    'source.font' => 'A font',
+    'source.cut' => 'This is only the beginning. Download the source to see all of it.',
+    'source.font' => 'Font file',
     'source.left_out' => '==== :path (:size, not in this file) ====',
-    'source.no_text' => 'This file is no text',
+    'source.no_text' => 'This file can’t be shown as text',
 
     // ----------[ Type ]----------
 
     'type.design' => 'Design',
     'type.report' => 'Report',
+    'type.system' => 'Design system',
+
+    // ----------[ Zip ]----------
+
+    'zip.at_most' => ':count, :limit at most',
+    'zip.at_the_top' => 'Belongs at the top',
+    'zip.bad_tokens' => 'tokens.json cannot be read',
+    'zip.both_bundles' => 'bundle.css · components/bundle.css',
+    'zip.bundle_detail' => 'bundle.css, :size',
+    'zip.beside_rules' => 'Belongs beside README.md',
+    'zip.bundle' => 'Stylesheet',
+    'zip.colours' => 'Colours',
+    'zip.components' => 'Components',
+    'zip.file_too_large' => 'A file is too large',
+    'zip.fonts' => ':count font|:count fonts',
+    'zip.leads_outside' => 'A name leads outside',
+    'zip.link' => 'A link',
+    'zip.locked' => 'A locked file',
+    'zip.nested_archive' => 'An archive inside',
+    'zip.no_bundle' => 'No bundle.css',
+    'zip.no_rules' => 'No README.md',
+    'zip.no_tokens' => 'No tokens.json',
+    'zip.not_a_zip' => 'Not a zip file',
+    'zip.not_loaded' => 'Not loaded',
+    'zip.not_plain' => 'Not a plain file',
+    'zip.not_run' => 'Not run',
+    'zip.not_taken' => 'Not part of a design system',
+    'zip.outside_font' => 'A font from outside',
+    'zip.picture' => 'Pictures are not taken yet',
+    'zip.refused' => 'Not taken',
+    'zip.rules' => 'Rules',
+    'zip.rules_detail' => 'README.md, :count rule|README.md, :count rules',
+    'zip.same_name' => 'Two files with one name',
+    'zip.script' => 'A script',
+    'zip.size_of' => ':name :size, :limit at most',
+    'zip.sizes' => ':count size|:count sizes',
+    'zip.too_large_unpacked' => 'Unpacks to too much',
+    'zip.too_large_zip' => 'The zip is too large',
+    'zip.too_many_entries' => 'Too many files',
+    'zip.too_many_files' => 'Too many files',
+    'zip.two_bundles' => 'Two stylesheets',
+    'zip.type' => 'Type',
+    'zip.unreadable' => 'A file cannot be read',
+    'zip.wrong_size' => 'A file is not the size the zip says',
 
     // ----------[ Settings ]----------
 
-    'settings.description.room' => 'How much disk the files of all artifacts may take.',
-    'settings.description.versions_each' => 'Each artifact keeps its newest versions, up to this number.',
-    'settings.description.versions' => 'Older versions beyond this number go. The newest of each artifact stays.',
-    'settings.label.room' => 'Room for artifacts',
-    'settings.label.versions_each' => 'Versions kept of each',
-    'settings.label.versions' => 'Versions kept',
+    'settings.description.room' => 'How much disk space all artifacts together may use.',
+    'settings.description.versions_each' => 'Above this number, the oldest versions of an artifact are deleted.',
+    'settings.description.versions' => 'Above this number, the oldest versions are deleted. The newest version of each artifact always stays.',
+    'settings.label.room' => 'Storage for artifacts',
+    'settings.label.versions_each' => 'Versions per artifact',
+    'settings.label.versions' => 'Versions in total',
     'settings.unit.megabytes' => 'MB',
     'settings.unit.versions' => 'versions',
 
     // ----------[ Version ]----------
 
-    'version.brought_back' => 'Brought back version :version',
+    'version.brought_back' => 'Restored version :version',
+    'version.brought_in' => 'Brought in from a zip',
 ];

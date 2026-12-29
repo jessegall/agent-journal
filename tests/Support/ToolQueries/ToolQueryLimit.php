@@ -24,11 +24,11 @@ final readonly class ToolQueryLimit
     private const array MORE = [
         'agents_dispatch' => [
             'queries' => 79,
-            'alike' => 6,
+            'alike' => 5,
         ],
         'agents_dispatch_many' => [
-            'queries' => 250,
-            'alike' => 16,
+            'queries' => 141,
+            'alike' => 8,
         ],
         'chats_create' => [
             'queries' => 77,
@@ -41,10 +41,6 @@ final readonly class ToolQueryLimit
         'folder_stop' => [
             'queries' => 167,
             'alike' => 82,
-        ],
-        'folder_write' => [
-            'queries' => 60,
-            'alike' => 6,
         ],
     ];
 

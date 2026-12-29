@@ -1,4 +1,4 @@
-import { DialogChoiceData, PageComponentData, StepProgressData, SetupStepLayoutData, ReaderLineData, SetupHeaderData, BreadcrumbData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, PageActionData, ListDetailData, Icon, IconStatus, MenuReferenceData, DriverMarkData, NextStepData, Mount, VolumeInspectionData, CreationOptionData, CreationFormData, ReaderStateData, PageLinkData, StateTone, WayData, ReaderFieldData, UsageData, BadgeData, RecordReaderData } from '../core';
+import { DialogChoiceData, PageComponentData, StepProgressData, SetupStepLayoutData, ReaderLineData, SetupHeaderData, BreadcrumbData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, PageActionData, ListDetailData, Icon, IconStatus, MenuReferenceData, DriverMarkData, NextStepData, Mount, VolumeInspectionData, CreationOptionData, CreationFormData, ReaderStateData, PageLinkData, DeletionData, StateTone, WayData, ReaderFieldData, UsageData, BadgeData, RecordReaderData } from '../core';
 import { RecordCardStatus, RecordCardValueData } from '../chat';
 export type AddProjectDialog = {
 choice: DialogChoiceData,
@@ -50,6 +50,10 @@ readonly startCommit: string | null,
 export type CheckoutChangesData = {
 readonly checkoutId: string,
 readonly files: string[],
+readonly notice: string,
+};
+export type CheckoutChangesDialog = {
+changes: CheckoutChangesData,
 };
 export type CheckoutLocation = {
 readonly role: CheckoutRole,
@@ -84,6 +88,16 @@ header: SetupHeaderData,
 layout: SetupStepLayoutData,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
+};
+export type ContentsRecord = {
+readonly contents: StorageContentsData | null,
+readonly changed: string[],
+readonly at: number,
+};
+export type CopySetup = {
+readonly copyId: string,
+readonly command: string,
+readonly name: string,
 };
 export type CreateProjectCheckoutData = {
 readonly mode: FolderMode,
@@ -125,8 +139,14 @@ export type DeleteProjectData = {
 readonly agreedDigest: string | null,
 readonly destination: string | null,
 };
+export type DeleteProjectDialog = {
+deletion: ProjectDeletionData,
+};
 export type DeleteProjectStorageData = {
 readonly agreedDigest: string,
+};
+export type DeleteStorageDialog = {
+deletion: ProjectDeletionData,
 };
 export type DeletedProjectsPage = {
 results: ListResultsData,
@@ -292,6 +312,11 @@ readonly readMode: string,
 readonly source: string,
 readonly branch: string | null,
 readonly lockReason: string | null,
+};
+export type HeldProjects = {
+readonly lines: string[],
+readonly worked: undefined | null,
+readonly copyId: string | null,
 };
 export type HostFolderAvailability = {
 readonly isAvailable: boolean,
@@ -579,6 +604,11 @@ folder: string,
 readonly linkLine: string | null,
 readonly prepareCommand: string | null,
 };
+export type ProjectDeletionData = {
+readonly deletion: DeletionData | null,
+readonly title: string,
+readonly notice: string,
+};
 export type ProjectDockerData = {
 readonly note: string,
 readonly diskLabel: string,
@@ -693,6 +723,7 @@ readonly fields: ReaderFieldData[],
 readonly removal?: ProjectSectionData,
 readonly hasWatchedComputer: boolean,
 readonly tabs: ProjectTabData[],
+readonly choices: ProjectSelectData[],
 };
 export type ProjectPlaceData = {
 readonly key: string,
@@ -720,6 +751,7 @@ readonly isDockerAllowed: boolean,
 readonly remote: string | null,
 readonly shortName: string,
 readonly branch: string | null,
+readonly alsoSend: string[],
 readonly backups: ProjectBackupResource[] | null,
 readonly checkouts: ProjectCheckoutResource[] | null,
 readonly dockerStores: FolderDockerResource[] | null,
@@ -769,6 +801,19 @@ readonly action?: PageActionData,
 readonly switch?: ProjectSwitchData,
 readonly text?: string,
 readonly rows: ProjectRowData[],
+};
+export type ProjectSelectData = {
+readonly key: string,
+readonly label: string,
+readonly value: string,
+readonly options: ProjectSelectOptionData[],
+readonly save: string,
+readonly linkLabel: string,
+readonly linkHref: string,
+};
+export type ProjectSelectOptionData = {
+readonly value: string,
+readonly label: string,
 };
 export type ProjectShowPage = {
 reader: RecordReaderData,
@@ -923,6 +968,7 @@ readonly note: string,
 export type RepositoryChoicesData = {
 readonly choices: RepositoryChoiceData[],
 readonly failure: string | null,
+readonly loading: string | null,
 };
 export type RepositoryHost = {
 readonly name: string,

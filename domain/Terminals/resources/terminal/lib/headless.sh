@@ -396,6 +396,8 @@ prepare_subagent_folder() {
             rmdir "$copy" "$(dirname "$copy")" 2> /dev/null
             return 1
         }
+        # One that starts again had a copy before, so this one holds nothing that was set up in it.
+        [ -z "${START_PREVIOUS_RUN:-}" ] || tell_copy_remade > /dev/null 2>&1
     fi
     printf '%s\n' "$copy"
 }
@@ -420,6 +422,21 @@ make_subagent_copy() {
         add_project_copy "$JOURNAL_PROJECT_ROOT" "$2" "${start:-HEAD}" -b "$1" || return 1
     fi
     copy_terminal_guides "$JOURNAL_PROJECT_ROOT" "$2"
+    add_extra_files "$2"
+}
+
+# Notifies the journal that the child's copy was made anew, so it is set up once more; a journal that does not answer
+# holds up no start.
+tell_copy_remade() {
+    send_signed "$START_TOKEN" --fail --max-time 20 --retry 5 --retry-delay 2 --retry-connrefused --request POST \
+        "$(head -n 1 "$JOURNAL_SERVER_FOLDER/origin")/terminal/sessions/copy" || :
+}
+
+# Copies the extra files the project names into the new copy, when it names any: add_extra_files <copy>
+add_extra_files() {
+    [ -n "${START_EXTRA_FILES:-}" ] || return 0
+    . "$JOURNAL_BUNDLE/lib/extra-files.sh"
+    copy_extra_files "$JOURNAL_PROJECT_ROOT" "$1" "$START_EXTRA_FILES"
 }
 
 # Copies the ignored instructions and skills declared by the drivers in this terminal bundle.

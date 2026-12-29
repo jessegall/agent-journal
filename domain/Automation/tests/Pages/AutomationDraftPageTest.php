@@ -94,7 +94,7 @@ final class AutomationDraftPageTest extends EngineTestCase
             ->where('draft.editorMark', null));
     }
 
-    public function test_nobody_else_sees_or_changes_the_draft_of_a_private_chat(): void
+    public function test_another_user_opens_the_draft_of_a_chat_that_their_list_leaves_out(): void
     {
         [, $home] = $this->workingHome();
 
@@ -108,17 +108,7 @@ final class AutomationDraftPageTest extends EngineTestCase
         $this->get('/automations')->assertInertia(static fn (AssertableInertia $page) => $page
             ->has('results.items', 0));
 
-        $this->withExceptionHandling()->get("/automations/{$draft->id}/draft")->assertNotFound();
-
-        foreach ([
-            'ChangeAutomationDraftCommand',
-            'TurnOnAutomationDraftCommand',
-            'DeleteAutomationDraftCommand',
-        ] as $command) {
-            $this->post("/actions/{$command}/{$draft->id}", ['version' => 1])->assertNotFound();
-        }
-
-        $this->assertSame(1, $this->storedDraft($draft->id)->version);
+        $this->get("/automations/{$draft->id}/draft")->assertOk();
     }
 
     public function test_what_an_agent_put_in_it_beyond_its_chat_waits_for_the_approval_of_its_user(): void

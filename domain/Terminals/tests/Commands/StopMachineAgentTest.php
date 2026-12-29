@@ -54,7 +54,7 @@ final class StopMachineAgentTest extends EngineTestCase
         $this->assertFalse($runs->findById($work->run_id)->get()->isActive());
     }
 
-    public function test_another_journal_user_cannot_stop_this_machine_run_from_the_web(): void
+    public function test_another_journal_user_stops_this_machine_run_from_the_web(): void
     {
         $parent = $this->startedChat();
         $machine = $this->onlineMachine();
@@ -62,11 +62,10 @@ final class StopMachineAgentTest extends EngineTestCase
         $this->asActor($parent->actorId, fn () => $this->dispatch($start));
         $work = MachineAgent::query()->sole();
         $this->actor();
-        $this->withExceptionHandling();
         $action = PageActionData::ofCommand('Stop', StopMachineAgentCommand::class, $work->id);
 
-        $this->post($action->href->get())->assertNotFound();
+        $this->post($action->href->get())->assertRedirect();
 
-        $this->assertSame(MachineAgentState::Preparing, $work->refresh()->state);
+        $this->assertNotSame(MachineAgentState::Preparing, $work->refresh()->state);
     }
 }

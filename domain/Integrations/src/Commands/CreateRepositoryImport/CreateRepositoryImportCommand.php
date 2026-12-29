@@ -6,7 +6,6 @@ namespace Domain\Integrations\Commands\CreateRepositoryImport;
 
 use App\Authorization\Authorize;
 use App\Authorization\Policy;
-use App\Engine\Bus\Attributes\Atomic;
 use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
@@ -18,11 +17,10 @@ use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Resources\RepositoryImportResource;
 
 /**
- * Creates a waiting import of a repository the account can read, and starts its clone.
+ * Saves the import of a repository, which a worker checks and then makes a project of.
  *
  * @extends RepositoryImportCommand<RepositoryImportResource>
  */
-#[Atomic]
 #[PageCommand(outcome: PageOutcome::NewRecord)]
 #[Policy(IntegrationAccount::class, Authorize::Use)]
 final readonly class CreateRepositoryImportCommand extends RepositoryImportCommand implements AuthenticatedCommand

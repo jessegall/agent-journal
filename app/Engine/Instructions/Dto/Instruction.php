@@ -115,8 +115,11 @@ final class Instruction extends JournalDto
      */
     public function firstSentence(): string
     {
-        $opening = Str::before($this->textUnderTitle(), "\n\n");
-        $withoutCode = MatchRemover::remove('/`/', $opening);
+        $lines = explode("\n", $this->textUnderTitle());
+        $words = array_filter($lines, static fn (string $line): bool => ! Str::startsWith($line, ['#', '- {{']));
+        $opening = Str::before(ltrim(implode("\n", $words)), "\n\n");
+        $item = Str::before(Str::chopStart($opening, '- '), "\n- ");
+        $withoutCode = MatchRemover::remove('/`|\*\*/', $item);
         $plain = str_replace("\n", ' ', $withoutCode);
         $sentence = Str::before($plain, '. ');
 

@@ -5,7 +5,8 @@ import DataTableCells, { type DataTableColumn } from "./DataTableCells.vue";
 
 /**
  * A plain table of items under a line of column labels; each cell is drawn by the `cell` slot. Given the address of
- * each item, every row opens it on a click or with Enter, takes the keyboard focus, and the open one is marked.
+ * each item, every row opens it on a click or with Enter, takes the keyboard focus, and the open one is marked. A table
+ * with a filling column that has little room puts that column on a line of its own.
  */
 
 // ----------[ Setup ]----------
@@ -25,8 +26,8 @@ defineSlots<{
 const OPENABLE_ITEM_CLASS =
     "cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus";
 
-const PHONE_TABLE_CLASS = "max-[760px]:block";
-const PHONE_ITEM_CLASS = "max-[760px]:flex max-[760px]:flex-wrap max-[760px]:items-center max-[760px]:py-1.5";
+const PHONE_TABLE_CLASS = "@max-[760px]/table:block";
+const PHONE_ITEM_CLASS = "@max-[760px]/table:flex @max-[760px]/table:flex-wrap @max-[760px]/table:items-center @max-[760px]/table:py-1.5";
 
 // ----------[ Computed ]----------
 
@@ -48,36 +49,38 @@ function itemClass(item: Item): string[] {
 </script>
 
 <template>
-    <table class="w-full border-collapse text-body" :class="{ [PHONE_TABLE_CLASS]: hasFilling }" data-data-table>
-        <thead :class="{ 'max-[760px]:hidden': hasFilling }">
-            <tr class="border-b border-line">
-                <template v-for="column in columns" :key="column.key">
-                    <th
-                        scope="col"
-                        class="h-8 px-3 first:pl-4 last:pr-4 @2xl/page:first:pl-8 @2xl/page:last:pr-8 text-small font-medium whitespace-nowrap text-text-3"
-                        :class="column.isNumeric ? 'text-right' : 'text-left'"
-                    >
-                        {{ column.label }}
-                    </th>
-                </template>
-            </tr>
-        </thead>
-        <tbody :class="{ [PHONE_TABLE_CLASS]: hasFilling }">
-            <template v-for="item in items" :key="itemKey(item)">
-                <tr
-                    class="border-b border-line"
-                    :class="[itemClass(item), { [PHONE_ITEM_CLASS]: hasFilling }]"
-                    :tabindex="itemHref ? 0 : undefined"
-                    :aria-current="isOpen?.(item) ? 'true' : undefined"
-                    data-data-table-row
-                    @click="open(item)"
-                    @keydown.enter="open(item)"
-                >
-                    <DataTableCells v-slot="{ column }" :columns="columns">
-                        <slot name="cell" :column="column" :item="item" />
-                    </DataTableCells>
+    <div class="@container/table">
+        <table class="w-full border-collapse text-body" :class="{ [PHONE_TABLE_CLASS]: hasFilling }" data-data-table>
+            <thead :class="{ '@max-[760px]/table:hidden': hasFilling }">
+                <tr class="border-b border-line">
+                    <template v-for="column in columns" :key="column.key">
+                        <th
+                            scope="col"
+                            class="h-8 px-3 first:pl-4 last:pr-4 @2xl/page:first:pl-8 @2xl/page:last:pr-8 text-small font-medium whitespace-nowrap text-text-3"
+                            :class="column.isNumeric ? 'text-right' : 'text-left'"
+                        >
+                            {{ column.label }}
+                        </th>
+                    </template>
                 </tr>
-            </template>
-        </tbody>
-    </table>
+            </thead>
+            <tbody :class="{ [PHONE_TABLE_CLASS]: hasFilling }">
+                <template v-for="item in items" :key="itemKey(item)">
+                    <tr
+                        class="border-b border-line"
+                        :class="[itemClass(item), { [PHONE_ITEM_CLASS]: hasFilling }]"
+                        :tabindex="itemHref ? 0 : undefined"
+                        :aria-current="isOpen?.(item) ? 'true' : undefined"
+                        data-data-table-row
+                        @click="open(item)"
+                        @keydown.enter="open(item)"
+                    >
+                        <DataTableCells v-slot="{ column }" :columns="columns">
+                            <slot name="cell" :column="column" :item="item" />
+                        </DataTableCells>
+                    </tr>
+                </template>
+            </tbody>
+        </table>
+    </div>
 </template>

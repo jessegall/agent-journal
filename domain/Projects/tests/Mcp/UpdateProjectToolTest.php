@@ -41,14 +41,20 @@ final class UpdateProjectToolTest extends EngineTestCase
     {
         $project = $this->project();
 
-        $this->asActor($this->newActor(), static function () use ($project): void {
-            JournalServer::tool(UpdateProjectTool::class, [
-                'project' => $project->id,
-                'name' => self::NEW_NAME,
-            ])->assertHasErrors();
+        $this->actor();
+
+        $change = [
+            'project' => $project->id,
+            'name' => self::NEW_NAME,
+        ];
+
+        $this->asActor($this->agentActor(), static function () use ($change): void {
+            JournalServer::tool(UpdateProjectTool::class, $change)->assertHasErrors();
         });
 
         $this->assertDatabaseMissing('projects', ['name' => self::NEW_NAME]);
+
+        JournalServer::tool(UpdateProjectTool::class, $change)->assertHasNoErrors();
     }
 
     public function test_an_agent_changes_a_project_that_another_agent_of_its_person_made(): void

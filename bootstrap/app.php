@@ -7,6 +7,7 @@ use App\Engine\Docker\LostDockerConnection;
 use App\Engine\Git\RepositoryAddress;
 use App\Engine\Options\Option;
 use App\Http\Middleware\ActAsSignedInUser;
+use App\Http\Middleware\CloseHiddenPages;
 use App\Http\Middleware\HoldRequestsDuringUpdate;
 use App\Http\Middleware\InertiaMiddleware;
 use App\Http\Middleware\KeepOwnCookies;
@@ -26,6 +27,7 @@ use App\Http\Responses\DriverFailureResponder;
 use App\Http\Responses\FieldLabeller;
 use App\Http\Responses\NotFoundResponder;
 use App\Http\Responses\RefusalResponder;
+use App\Http\Support\ViewerTimeZone;
 use Illuminate\Foundation\AliasLoader;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -61,6 +63,9 @@ return Application::configure(basePath: dirname(__DIR__))
         // What is left is the visitor's own address, which the sign-in limit counts by.
         $middleware->trustProxies(at: ['private_ranges']);
 
+        // The browser writes this one itself.
+        $middleware->encryptCookies(except: [ViewerTimeZone::COOKIE]);
+
         // Only a form's fields are trimmed: a driver's call keeps its text as it was sent.
         $middleware->remove([TrimStrings::class, ConvertEmptyStringsToNull::class]);
 
@@ -83,6 +88,7 @@ return Application::configure(basePath: dirname(__DIR__))
                 LimitActionResponse::class,
                 LoadChildPage::class,
                 InertiaMiddleware::class,
+                CloseHiddenPages::class,
                 RecordActorSign::class,
                 ResumeUnfinishedSetup::class,
                 ServedRequestRecorder::class,

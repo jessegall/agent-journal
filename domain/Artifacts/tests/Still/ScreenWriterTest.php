@@ -11,6 +11,7 @@ use Domain\Artifacts\Still\ScreenNotShown;
 use Domain\Artifacts\Still\ScreenSource;
 use Domain\Artifacts\Still\ScreenWriter;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
@@ -61,7 +62,7 @@ final class ScreenWriterTest extends EngineTestCase
             'inside xmp' => ['<xmp>'.$link.'</xmp>', '', 'xmp'],
             'after plaintext' => ['<plaintext>'.$link, '', 'plaintext'],
             'every rel' => [
-                '<link rel=prefetch href=//x><link rel=preload href=//x><link rel=modulepreload href=//x>'
+                '<link rel=prefetch href=//x><link rel=preload href=//x><link rel=modulepreload href=//x>'.self::LINK
                 .'<link rel=dns-prefetch href=//x><link rel=preconnect href=//x><link rel=stylesheet href=//x>'
                 .'<link rel=icon href=//x><link rel=manifest href=//x>',
                 '',
@@ -218,6 +219,18 @@ final class ScreenWriterTest extends EngineTestCase
         $this->assertCount(20, $screen->leftOut);
         $this->assertSame(['from_outside', 'link'], $this->leftOut($screen)[0]);
         $this->assertSame(6, $screen->more);
+    }
+
+    #[TestWith(['<use href="//x#a"></use>'])]
+    #[TestWith(['<rect fill="url(//x#a)"/>'])]
+    #[TestWith(['<use xlink:href="//x#a"></use>'])]
+    #[TestWith(['<rect style="fill:url(//x#a)"/>'])]
+    #[TestWith(['<symbol id="a"></symbol><use href="#a" xlink:href="//x#a"></use>'])]
+    public function test_a_shape_names_nothing_elsewhere(string $shape): void
+    {
+        $screen = $this->written('<svg>'.$shape.'</svg>');
+
+        $this->assertStringNotContainsString('//x', $screen->html);
     }
 
     public function test_the_hostile_screen_of_the_trial_leaves_nothing_that_loads(): void

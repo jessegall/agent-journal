@@ -294,7 +294,7 @@ wait_for_up() {
 # Prints the top-level names of an installation that belong to its owner and its data, never to a release: an update
 # leaves them as they are.
 list_kept_entries() {
-    printf '%s\n' .env .credentials.env .installed-commit .installed-commit.new .update backups storage extensions projects project-exports project-checkouts
+    printf '%s\n' .env .credentials.env .installed-commit .installed-commit.new .installed-extensions .installed-extensions.new .update backups storage extensions projects project-exports project-checkouts
 }
 
 # Prints the commit the installation is at, which is written once it answers; fails when the file is missing.
@@ -307,6 +307,14 @@ read_installed_commit() {
 write_installed_commit() {
     printf '%s\n' "$1" > .installed-commit.new
     mv -f .installed-commit.new .installed-commit
+    print_extensions_mark > .installed-extensions.new
+    mv -f .installed-extensions.new .installed-extensions
+}
+
+# A mark for what extensions are installed, beside the commit: a change of an extension moves only this one.
+print_extensions_mark() {
+    [ -f extensions/installed.json ] || { printf 'none\n' && return 0; }
+    cksum < extensions/installed.json
 }
 
 # Makes every folder the services share with this machine before they start, as a folder Docker makes is root's.

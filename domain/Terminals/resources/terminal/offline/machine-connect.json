@@ -20,7 +20,8 @@
                 "chosen": [],
                 "hint": null,
                 "parentName": null,
-                "component": null
+                "component": null,
+                "enabledWhile": null
             },
             "error": "{state.name_error}"
         },

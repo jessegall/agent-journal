@@ -5,12 +5,16 @@ declare(strict_types=1);
 namespace Domain\Artifacts\Tests\Http;
 
 use App\Engine\Domains\Attributes\Registers;
+use App\Engine\Records\RecordReference;
+use App\Http\Data\DialogReferenceData;
+use App\Http\Dialogs\ShareRecordDialog;
 use App\Http\Screens\Attributes\Route;
 use Domain\Artifacts\ArtifactsDomain;
 use Domain\Artifacts\Enums\ArtifactType;
 use Domain\Artifacts\Http\Layouts\ArtifactPageLayout;
 use Domain\Artifacts\Http\Middleware\KeepScreenPageApart;
 use Domain\Artifacts\Http\Pages\ArtifactShowPage;
+use Domain\Artifacts\Models\Artifact;
 use Domain\Artifacts\Tests\Support\ShowsScreens;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Illuminate\Support\Facades\Storage;
@@ -30,6 +34,9 @@ final class ArtifactShowPageTest extends EngineTestCase
     use SeedsAccounts;
     use ShowsScreens;
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function setUp(): void
     {
@@ -48,6 +55,7 @@ final class ArtifactShowPageTest extends EngineTestCase
             ->component('artifacts/Show')
             ->where('heading', 'Payment screens')
             ->where('head.newest', 1)
+            ->where('head.share.label', __('core.receivers.share.pill'))
             ->where('line.madeBy', "Made by {$agent->name()} · Version 1")
             ->where('line.bringBack', null)
             ->where('sheet.total', 1)
@@ -56,10 +64,24 @@ final class ArtifactShowPageTest extends EngineTestCase
             ->where('sheet.screen.frame.height', $screen->height));
     }
 
+    public function test_share_opens_with_the_title_of_the_artifact(): void
+    {
+        [, $id] = $this->publishedScreen();
+
+        $record = RecordReference::to(Artifact::class, $id)->toText();
+
+        $this->assertDialog(
+            route('artifacts.show', $id),
+            DialogReferenceData::forRecord(ShareRecordDialog::class, $record),
+            static fn (AssertableInertia $page) => $page->where('dialog.line', 'Payment screens'),
+        );
+    }
+
     public function test_a_report_gets_a_frame_without_a_height_of_its_own(): void
     {
         $agent = $this->agentActor();
         $id = $this->artifactOf($agent, 'Findings', ArtifactType::Report)->id;
+
         $named = [
             'name' => 'report',
             'title' => 'Report',
@@ -87,6 +109,7 @@ final class ArtifactShowPageTest extends EngineTestCase
         $agent = $this->agentActor();
         $id = $this->artifactOf($agent)->id;
         $names = array_map(static fn (int $number): string => "screen{$number}", range(1, 30));
+
         $screens = array_map(static fn (string $name): array => [
             'path' => "screens/{$name}.html",
             'text' => "<h1>{$name}</h1>",
@@ -95,7 +118,10 @@ final class ArtifactShowPageTest extends EngineTestCase
         $this->publish($agent, $id, 0, [$this->index(...$names), ...$screens]);
 
         $queries = $this->queriesOn('artifact_screens', fn () => $this->get(
-            route('artifacts.show', [$id, 'screen' => 3]),
+            route('artifacts.show', [
+                $id,
+                'screen' => 3,
+            ]),
         )->assertInertia(static fn (AssertableInertia $page) => $page
             ->where('sheet.total', 30)
             ->where('sheet.position', 3)
@@ -128,6 +154,7 @@ final class ArtifactShowPageTest extends EngineTestCase
 
         $this->assertContains($frames, $own);
         $this->assertContains("frame-src 'self' blob:", $other);
+
         $this->assertSame(
             array_values(array_diff($other, ["frame-src 'self' blob:"])),
             array_values(array_diff($own, [$frames])),
@@ -137,6 +164,7 @@ final class ArtifactShowPageTest extends EngineTestCase
     public function test_every_page_that_can_show_a_frame_is_kept_apart(): void
     {
         $registers = new ReflectionClass(ArtifactsDomain::class)->getAttributes(Registers::class)[0]->newInstance();
+
         $pages = array_filter($registers->pages, static fn (string $page): bool => is_subclass_of(
             $page,
             ArtifactPageLayout::class,
@@ -166,13 +194,13 @@ final class ArtifactShowPageTest extends EngineTestCase
         $this->visitFrom($address, $own)->assertOk();
     }
 
-    public function test_who_may_not_read_it_finds_no_page(): void
+    public function test_another_user_reads_it_too(): void
     {
         [, $id] = $this->publishedScreen();
 
         $this->actor();
 
-        $this->withExceptionHandling()->get(route('artifacts.show', $id))->assertNotFound();
+        $this->get(route('artifacts.show', $id))->assertOk();
     }
 
     /**
@@ -189,6 +217,7 @@ final class ArtifactShowPageTest extends EngineTestCase
     }
 
     /**
+     * @param  TestResponse  $response
      * @return list<string>
      */
     private function policyOf(TestResponse $response): array

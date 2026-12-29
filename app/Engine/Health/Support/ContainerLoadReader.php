@@ -139,13 +139,7 @@ final readonly class ContainerLoadReader
      */
     private static function groupCause(MemoryGroup $group, int $bytes, array $members, array $commandFacts): HealthCauseData
     {
-        $facts = collect($members)
-            ->groupBy('name')
-            ->map(static fn (Collection $alike): int => (int) $alike->sum('memoryBytes'))
-            ->sortDesc()
-            ->take(self::NAMED_LIMIT)
-            ->map(static fn (int $taken): string => HealthUnit::Bytes->write($taken))
-            ->all();
+        $facts = self::factsOfMembers($group, $members);
 
         if ($group->is(MemoryGroup::Agents)) {
             $facts = [...$facts, ...$commandFacts];
@@ -154,6 +148,28 @@ final readonly class ContainerLoadReader
         $href = Option::when($group->is(MemoryGroup::Journal), static fn (): string => route('settings.services'));
 
         return HealthCauseData::of($group->label(), HealthUnit::Bytes->write($bytes), $facts, $href);
+    }
+
+    /**
+     * How many containers of agents or tests there are, whose names say nothing; else those that take most.
+     *
+     * @param  MemoryGroup  $group
+     * @param  list<ContainerLoad>  $members
+     * @return array<string, string>
+     */
+    private static function factsOfMembers(MemoryGroup $group, array $members): array
+    {
+        if ($members !== [] && ($group->is(MemoryGroup::Agents) || $group->is(MemoryGroup::Tests))) {
+            return [__('core.engine.health.fact.containers') => (string) count($members)];
+        }
+
+        return collect($members)
+            ->groupBy('name')
+            ->map(static fn (Collection $alike): int => (int) $alike->sum('memoryBytes'))
+            ->sortDesc()
+            ->take(self::NAMED_LIMIT)
+            ->map(static fn (int $taken): string => HealthUnit::Bytes->write($taken))
+            ->all();
     }
 
     /**

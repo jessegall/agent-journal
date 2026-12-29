@@ -9,6 +9,7 @@ use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Models\DriverRun;
 use Domain\Projects\Http\Controllers\StartProjectDockerController;
+use Domain\Projects\Jobs\MeasureDockerDisk;
 use Domain\Projects\Jobs\StartProjectDocker;
 use Illuminate\Support\Facades\Queue;
 use Tests\Support\Attributes\TestSubject;
@@ -24,10 +25,10 @@ final class StartProjectDockerControllerTest extends EngineTestCase
     public function test_a_container_has_the_docker_started_for_the_agent_of_its_run_also_once_that_ended(): void
     {
         $agent = $this->newActor();
-        $token = DriverRun::hashOf(self::TOKEN);
+        $tokenHash = DriverRun::hashOf(self::TOKEN);
 
         $run = $this->dispatch(
-            new CreateDriverRunCommand($agent->actorId(), 'inbox:one', $token, StreamJsonDriver::class),
+            new CreateDriverRunCommand($agent->actorId(), 'inbox:one', $tokenHash, StreamJsonDriver::class),
         );
 
         Queue::fake();
@@ -36,6 +37,8 @@ final class StartProjectDockerControllerTest extends EngineTestCase
             ->post(route('projects.docker'), ['container' => self::CONTAINER])
             ->assertAccepted()
             ->assertJsonStructure(['message']);
+
+        Queue::assertPushed(MeasureDockerDisk::class);
 
         $job = Queue::pushed(StartProjectDocker::class)->sole();
 
@@ -58,10 +61,10 @@ final class StartProjectDockerControllerTest extends EngineTestCase
             ->post(route('projects.docker'), ['container' => self::CONTAINER])
             ->assertUnauthorized();
 
-        $token = DriverRun::hashOf(self::TOKEN);
+        $tokenHash = DriverRun::hashOf(self::TOKEN);
 
         $this->dispatch(
-            new CreateDriverRunCommand($this->newActor()->actorId(), 'inbox:one', $token, StreamJsonDriver::class),
+            new CreateDriverRunCommand($this->newActor()->actorId(), 'inbox:one', $tokenHash, StreamJsonDriver::class),
         );
 
         $this->withToken(self::TOKEN)

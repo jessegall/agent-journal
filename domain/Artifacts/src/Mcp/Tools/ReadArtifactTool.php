@@ -6,11 +6,19 @@ namespace Domain\Artifacts\Mcp\Tools;
 
 use App\Authorization\Authorize;
 use App\Authorization\Policy;
+use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Exceptions\DomainRefusal;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
+use App\Engine\Projects\Contracts\WorkingFolderReader;
 use App\Mcp\Attributes\WholeOutput;
 use App\Mcp\JournalTool;
+use Domain\Artifacts\Enums\ArtifactType;
+use Domain\Artifacts\Exceptions\ArtifactRefused;
 use Domain\Artifacts\Models\Artifact;
 use Domain\Artifacts\Support\ArtifactContent;
+use Domain\Artifacts\Support\DesignSystemsInForce;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use JsonException;
 use Laravel\Mcp\Request;
@@ -28,7 +36,12 @@ use Override;
 #[Description('artifacts.mcp.tools.read.description')]
 final class ReadArtifactTool extends JournalTool
 {
-    public function __construct(private readonly ArtifactContent $content) {}
+    public function __construct(
+        private readonly ArtifactContent $content,
+        private readonly DesignSystemsInForce $systems,
+        private readonly CurrentActor $current,
+        private readonly WorkingFolderReader $folders,
+    ) {}
 
     /**
      * Gives a version of an artifact the agent may read.
@@ -40,12 +53,12 @@ final class ReadArtifactTool extends JournalTool
      */
     public function handle(Request $request): Response
     {
-        $artifacts = Artifact::query()->whereKey($request->string('artifact')->toString())->option()
-            ->filter($this->allows(...));
+        $named = Artifact::query()->whereKey($request->string('artifact')->toString())->option();
+        $artifacts = $named->filter($this->allows(...));
+        $paths = array_values(array_filter($request->array('files'), is_string(...)));
 
         foreach ($artifacts as $artifact) {
             $version = $request->filled('version') ? $request->integer('version') : $artifact->version;
-            $paths = array_values(array_filter($request->array('files'), is_string(...)));
 
             try {
                 return self::textResponseOf($this->content->of($artifact, $version, $paths));
@@ -54,7 +67,54 @@ final class ReadArtifactTool extends JournalTool
             }
         }
 
+        foreach ($named as $system) {
+            foreach ($this->openedVersionOf($system) as $version) {
+                return $this->readOpened($request, $system, $version, $paths);
+            }
+        }
+
         return Response::error(__('core.policy.unavailable'));
+    }
+
+    /**
+     * The version of a design system the agent may read because it counts for the agent.
+     *
+     * @param  Artifact  $system
+     * @return Option<int>
+     */
+    private function openedVersionOf(Artifact $system): Option
+    {
+        if (! $system->type->is(ArtifactType::System)) {
+            return new None();
+        }
+
+        $actor = $this->current->actor();
+
+        return $this->systems->openedTo($actor, $system->id, $this->folders->projectKeyOf($actor));
+    }
+
+    /**
+     * That one version, and no word of any other.
+     *
+     * @param  Request  $request
+     * @param  Artifact  $system
+     * @param  int  $version
+     * @param  list<string>  $paths
+     * @return Response
+     *
+     * @throws JsonException
+     */
+    private function readOpened(Request $request, Artifact $system, int $version, array $paths): Response
+    {
+        try {
+            if ($request->filled('version') && $request->integer('version') !== $version) {
+                throw ArtifactRefused::onlyVersion($version);
+            }
+
+            return self::textResponseOf($this->content->of($system, $version, $paths, new Some($version)));
+        } catch (DomainRefusal $refusal) {
+            return Response::error($refusal->messageForAgent());
+        }
     }
 
     /**

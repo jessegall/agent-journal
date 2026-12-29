@@ -198,15 +198,14 @@ final class HostExchangerTest extends EngineTestCase
         $this->assertTrue($this->guest->refresh()->key_reference->isEmpty());
     }
 
-    public function test_only_who_the_chat_is_for_leaves_it(): void
+    public function test_every_user_leaves_the_chat_for_who_it_is_for(): void
     {
-        $this->withExceptionHandling();
         $this->connect();
 
         $this->actor();
-        $this->post(ReaderActionAddress::of(LeaveJournalLinkCommand::class, $this->guest->id))->assertNotFound();
+        $this->post(ReaderActionAddress::of(LeaveJournalLinkCommand::class, $this->guest->id))->assertSessionHasNoErrors();
 
-        $this->assertTrue($this->guest->refresh()->state->is(JournalLinkStatus::Active));
+        $this->assertFalse($this->guest->refresh()->state->is(JournalLinkStatus::Active));
     }
 
     public function test_a_reaction_crosses_once_and_is_taken_back_on_both_sides(): void

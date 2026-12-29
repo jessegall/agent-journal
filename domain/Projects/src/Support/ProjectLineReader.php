@@ -11,6 +11,7 @@ use App\Engine\Overview\ShortList;
 use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Sessions\Contracts\OpenRunReader;
 use Domain\Projects\Contracts\WorkingProjectReader;
+use Domain\Projects\Dto\HeldProjects;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\Models\ProjectFolderAgent;
@@ -49,10 +50,18 @@ final readonly class ProjectLineReader
      */
     public function linesFor(string $actorId): array
     {
+        return $this->heldBy($actorId)->lines;
+    }
+
+    /**
+     * The lines about the agent's projects, with the one it works in and its own copy of that one in a volume.
+     */
+    public function heldBy(string $actorId): HeldProjects
+    {
         $run = $this->runs->openRunOf($actorId);
 
         if ($run->filterNot(self::worksInContainer(...))->isDefined()) {
-            return $this->workedLinesFor($actorId);
+            return $this->workedProjectsOf($actorId);
         }
 
         $lines = [];
@@ -73,25 +82,28 @@ final readonly class ProjectLineReader
         }
 
         if ($lines === []) {
-            return $this->workedLinesFor($actorId);
+            return $this->workedProjectsOf($actorId);
         }
 
-        return [...$lines, ...ShortList::restOf($held, $shown->count(), 'projects.overview.left_out')];
+        $lines = [...$lines, ...ShortList::restOf($held, $shown->count(), 'projects.overview.left_out')];
+        $current = Option::fromValue($shown->first());
+
+        return new HeldProjects(
+            $lines,
+            $current->map(static fn (ProjectCheckout $checkout): Project => $checkout->project),
+            $current->filter(static fn (ProjectCheckout $checkout): bool => $checkout->isOwnCopy())
+                ->map(static fn (ProjectCheckout $checkout): string => $checkout->id),
+        );
     }
 
     /**
-     * The line about the project of the folder the agent runs in; empty for one that works in none.
-     *
-     * @param  string  $actorId
-     * @return list<string>
+     * The project of the folder the agent runs in, with its line; empty for one that works in none.
      */
-    private function workedLinesFor(string $actorId): array
+    private function workedProjectsOf(string $actorId): HeldProjects
     {
-        $line = $this->projects->projectOf($actorId)
-            ->flatMap(Project::findById(...))
-            ->map(self::workedProjectPromptOf(...));
+        $worked = $this->projects->projectOf($actorId)->flatMap(Project::findById(...));
 
-        return [...$line];
+        return new HeldProjects([...$worked->map(self::workedProjectPromptOf(...))], $worked);
     }
 
     /**

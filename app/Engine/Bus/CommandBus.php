@@ -7,6 +7,7 @@ namespace App\Engine\Bus;
 use App\Engine\Bus\Attributes\Atomic;
 use App\Engine\Bus\Attributes\ChangesOwnRows;
 use App\Engine\Bus\Contracts\BusMessage;
+use App\Engine\Bus\Contracts\OutlivesRefusal;
 use App\Engine\Bus\Contracts\CommandMiddleware;
 use App\Engine\Bus\Contracts\CompletingCommand;
 use App\Engine\Bus\Contracts\RecoverableMessage;
@@ -326,6 +327,8 @@ final class CommandBus implements Contracts\CommandBus
         // database refuses one of them as it writes, and that one is done again.
         $level = $this->levelOf($command);
 
+        $outliving = [];
+
         try {
             return retry(
                 self::ATTEMPTS,
@@ -337,11 +340,27 @@ final class CommandBus implements Contracts\CommandBus
                 $this->isDoneAgain(...),
             );
         } catch (Throwable $failure) {
+            $outliving = $this->messages->outliving();
+
             $this->messages->clear();
 
             throw self::causeOf($failure);
         } finally {
             $this->running = new None();
+
+            $this->sendOutliving($outliving);
+        }
+    }
+
+    /**
+     * Sends what outlives the failed command; a failure of one is reported, so the command's own comes through.
+     *
+     * @param  list<OutlivesRefusal>  $messages
+     */
+    private function sendOutliving(array $messages): void
+    {
+        foreach ($messages as $message) {
+            rescue(fn () => $this->sendLoaded($message));
         }
     }
 

@@ -13,6 +13,6 @@ final class AgentGone extends RuntimeException
 {
     public function __construct(string $actorId)
     {
-        parent::__construct("The agent of actor {$actorId} was deleted before its turn started.");
+        parent::__construct(__('agents.gone', ['actor_id' => $actorId]));
     }
 }

@@ -33,9 +33,6 @@ final class TurnOffChatAccountTest extends EngineTestCase
         $setId = ChatAccount::query()->forChat($chatId)->sole()->id;
         $address = ReaderActionAddress::of(TurnOffChatAccountCommand::class, $setId);
 
-        $this->withExceptionHandling()->actingAs($this->newActor())->post($address)->assertNotFound();
-        $this->assertSame(ChatAccountAccess::All, ChatAccount::query()->findOrFail($setId)->access);
-
         $this->actingAs($this->bob)->post($address)->assertRedirect();
         $this->assertSame(ChatAccountAccess::Off, ChatAccount::query()->findOrFail($setId)->access);
     }

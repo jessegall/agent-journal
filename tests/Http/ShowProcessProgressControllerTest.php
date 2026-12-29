@@ -49,7 +49,7 @@ final class ShowProcessProgressControllerTest extends EngineTestCase
 
         $this->actor();
 
-        $this->assertSame([], $this->getJson($address)->assertOk()->json('lines'));
+        $this->assertSame([$processId], array_keys($this->getJson($address)->assertOk()->json('lines')));
     }
 
     #[WritesRecords('a process that ended well, whose program only a machine ends')]
@@ -73,7 +73,7 @@ final class ShowProcessProgressControllerTest extends EngineTestCase
         $this->assertNotContains($processId, array_column($followers->all(), 'processId'));
     }
 
-    public function test_a_process_the_viewer_may_not_see_is_left_out_and_ids_are_needed(): void
+    public function test_a_second_user_sees_the_progress_of_a_process_and_ids_are_needed(): void
     {
         $processId = $this->printingProcessOf($this->ownedAgent());
 
@@ -81,7 +81,7 @@ final class ShowProcessProgressControllerTest extends EngineTestCase
 
         $this->getJson(route('processes.progress', ['processes' => [$processId]]))
             ->assertOk()
-            ->assertExactJson(['progress' => [], 'memory' => [], 'lines' => []]);
+            ->assertJsonPath("progress.{$processId}.percentage", 45);
 
         $this->withExceptionHandling();
 

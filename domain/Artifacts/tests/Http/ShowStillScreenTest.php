@@ -36,6 +36,9 @@ final class ShowStillScreenTest extends EngineTestCase
     private const string POLICY = "sandbox; default-src 'none'; style-src 'unsafe-inline'; font-src data:; "
         ."base-uri 'none'; form-action 'none'; frame-ancestors 'self'";
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function setUp(): void
     {
@@ -44,6 +47,7 @@ final class ShowStillScreenTest extends EngineTestCase
         Storage::fake('artifacts');
 
         $this->actor();
+
         $this->withExceptionHandling();
     }
 
@@ -65,7 +69,10 @@ final class ShowStillScreenTest extends EngineTestCase
 
         foreach (['iframe', 'document', 'frame', 'embed', 'object', 'image', 'script', 'empty', null] as $destination) {
             foreach (['same-origin', 'same-site', 'cross-site', 'none', null] as $site) {
-                $headers = array_filter(['Sec-Fetch-Dest' => $destination, 'Sec-Fetch-Site' => $site]);
+                $headers = array_filter([
+                    'Sec-Fetch-Dest' => $destination,
+                    'Sec-Fetch-Site' => $site,
+                ]);
                 $pair = "{$destination} from {$site}";
 
                 $this->flushHeaders();
@@ -93,7 +100,7 @@ final class ShowStillScreenTest extends EngineTestCase
         }
     }
 
-    public function test_hidden_missing_and_signed_out_get_the_same_line_without_a_word_of_the_artifact(): void
+    public function test_missing_and_signed_out_get_the_same_line_without_a_word_of_the_artifact(): void
     {
         [, , $screen] = $this->publishedScreen();
 
@@ -103,14 +110,13 @@ final class ShowStillScreenTest extends EngineTestCase
 
         $this->actor();
 
-        $hidden = $this->open($screen->id);
-        $visit = $this->visit($screen->id);
+        $this->open($screen->id)->assertOk();
 
         $this->signOut();
 
         $signedOut = $this->open($screen->id);
 
-        foreach ([$missing, $unknown, $deeper, $hidden, $visit, $signedOut] as $response) {
+        foreach ([$missing, $unknown, $deeper, $signedOut] as $response) {
             $response->assertNotFound();
 
             $this->assertSame($missing->getContent(), $response->getContent());
@@ -170,11 +176,11 @@ final class ShowStillScreenTest extends EngineTestCase
         $this->assertWalled($response);
     }
 
-    #[TestWith([ScreenState::Shown, 'another number', 'Getting ready', true])]
-    #[TestWith([ScreenState::NotShown, 'another number', 'Getting ready', true])]
-    #[TestWith([ScreenState::Unmade, null, 'Getting ready', true])]
-    #[TestWith([ScreenState::Waiting, null, 'Getting ready', false])]
-    #[TestWith([ScreenState::NotShown, null, 'Not shown', false])]
+    #[TestWith([ScreenState::Unmade, null, 'Preparing…', true])]
+    #[TestWith([ScreenState::Waiting, null, 'Preparing…', false])]
+    #[TestWith([ScreenState::Shown, 'another number', 'Preparing…', true])]
+    #[TestWith([ScreenState::NotShown, 'another number', 'Preparing…', true])]
+    #[TestWith([ScreenState::NotShown, null, 'Couldn’t show this screen', false])]
     #[WritesRecords('a screen as a writer before an update, or one that gave up, leaves it')]
     public function test_the_number_is_compared_before_a_file_is_given(
         ScreenState $state,
@@ -246,10 +252,12 @@ final class ShowStillScreenTest extends EngineTestCase
         $response->assertHeader('Cache-Control', 'no-store, no-transform, private');
         $response->assertHeader('Referrer-Policy', 'no-referrer');
         $response->assertHeader('X-DNS-Prefetch-Control', 'off');
+
         $response->assertHeader(
             'Permissions-Policy',
             'camera=(), microphone=(), clipboard-read=(), clipboard-write=(), fullscreen=()',
         );
+
         $response->assertHeader('X-Content-Type-Options', 'nosniff');
         $response->assertHeader('X-Frame-Options', 'SAMEORIGIN');
     }

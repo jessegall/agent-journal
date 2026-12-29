@@ -30,7 +30,7 @@ final readonly class SweepTerminalCommandsController
 {
     public function __construct(
         private EndedCommandReader $commands,
-        private EndedAgentReader $children,
+        private EndedAgentReader $ended,
         private IdleAgentReader $idleAgents,
         private SweepLog $log,
         private ContainerNotices $notices,
@@ -43,7 +43,7 @@ final readonly class SweepTerminalCommandsController
 
     /**
      * Those of the named commands and runs that are over, and of the copies that nobody needs any more. Of an agent that
-     * rests the containers are not needed now; of one a user talks with that holds for its test containers only.
+     * rests the containers are not needed now; of one a user comes back to that holds for its test containers only.
      */
     public function __invoke(TerminalCommandsRequest $request): JsonResponse
     {
@@ -77,21 +77,21 @@ final readonly class SweepTerminalCommandsController
         $copies = $this->copies->chatsOf($actorId, $request->copyBranches());
         // Only the round of every minute names running commands, and it gets the copies somebody waits for.
         $wanted = $runningIds === [] ? new Collection() : $this->copies->wantedChatsOf($actorId);
-        $endedRunIds = $this->children->endedAmong($request->runIds());
+        $endedRunIds = $this->ended->endedAmong($request->runIds());
 
-        [$children, $agents] = $this->idleAgents
+        [$reporting, $lasting] = $this->idleAgents
             ->idleAmong(array_values(array_diff($request->runIds(), $endedRunIds)))
-            ->partition(static fn (TerminalChat $chat): bool => $chat->parent_actor_id->isDefined());
+            ->partition(static fn (TerminalChat $chat): bool => $chat->ends_with_report);
 
         return new JsonResponse([
             // A client of before the removals takes the branches from this list, and never removes one with work in it.
             'ended' => [
                 ...$this->commands->endedAmong($runningIds),
                 ...$endedRunIds,
-                ...$this->children->unusedCopiesAmong($request->copyBranches()),
+                ...$this->ended->unusedCopiesAmong($request->copyBranches()),
             ],
-            'idle' => $children->keys(),
-            'idleTests' => $agents->keys(),
+            'idle' => $reporting->keys(),
+            'idleTests' => $lasting->keys(),
             'copyRemovals' => $this->copies->removalsAmong($copies->union($wanted)),
             'copiesToRead' => $runningIds === []
                 ? $this->copies->pendingBranches($copies)

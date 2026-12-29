@@ -23,8 +23,6 @@ const labels: ServicesLabelsData = {
     container: "Container",
     purpose: "Purpose",
     reported: "Reported",
-    noAgentsTitle: "No agent containers",
-    noAgentsText: "None run now.",
     copyLog: "Copy log",
     emptyLog: "No lines yet.",
 };

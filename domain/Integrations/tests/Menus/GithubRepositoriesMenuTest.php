@@ -8,8 +8,10 @@ use App\Http\Data\DialogReferenceData;
 use App\Http\Menus\Data\MenuReferenceData;
 use Domain\Integrations\Http\Dialogs\GithubProjectDialog;
 use Domain\Integrations\Http\Menus\GithubRepositoriesMenu;
+use Domain\Integrations\Jobs\ReadFromProvider;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Queue;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
@@ -63,6 +65,7 @@ final class GithubRepositoriesMenuTest extends EngineTestCase
         $actor = $this->actor();
 
         $this->connectedAccount($actor);
+
         $this->namedAccount($actor, 'Build checker', 'a-second-fake-token');
 
         $items = $this->menuReply(
@@ -71,6 +74,20 @@ final class GithubRepositoriesMenuTest extends EngineTestCase
 
         $this->assertSame(['Build checker', self::FAKE_LOGIN], array_column($items, 'label'));
         $this->assertSame(self::READABLE_REPOSITORY, $items[0]['items'][0]['label']);
+    }
+
+    public function test_a_menu_whose_list_is_still_read_names_what_it_is_read_again_after(): void
+    {
+        $this->fakeSecrets();
+        $this->fakeGithub();
+
+        $this->connectedAccount($this->actor());
+
+        Queue::fake([ReadFromProvider::class]);
+
+        $mark = MenuReferenceData::to(GithubRepositoriesMenu::class, GithubRepositoriesMenu::SUBJECT)->mark;
+
+        $this->assertNotSame([], $this->menuReply($mark)['menu']['readAgainOn']);
     }
 
     public function test_without_an_account_it_stays_closed(): void

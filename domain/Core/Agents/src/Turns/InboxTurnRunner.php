@@ -41,12 +41,14 @@ use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Models\TurnDelivery;
 use Domain\Core\Agents\Support\AgentStartsReader;
 use Domain\Core\Agents\Support\ContextSizeReader;
+use Domain\Core\Agents\Support\HeldBackMessages;
 use Domain\Core\Agents\Support\OutsiderReader;
 use Domain\Core\Agents\Support\OwnerInboxReader;
 use Domain\Core\Agents\Support\ShownTextKeeper;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\Dto\MessageCopy;
+use Domain\Core\Inboxes\Enums\MessageGuarding;
 use Domain\Core\Inboxes\MessageFilters;
 use Illuminate\Container\Attributes\Scoped;
 
@@ -99,7 +101,7 @@ final readonly class InboxTurnRunner
     {
         $this->starts->finish($actorId, $inboxId);
 
-        $this->inboxes->send($inboxId, $refusal->getMessage());
+        $this->writeNotice($inboxId, $refusal->getMessage());
     }
 
     /**
@@ -166,7 +168,7 @@ final readonly class InboxTurnRunner
         $this->starts->finish($actorId, $inboxId);
 
         if (! $isKnown) {
-            $this->inboxes->send($inboxId, $failure->reason);
+            $this->writeNotice($inboxId, $failure->reason);
         }
     }
 
@@ -245,14 +247,16 @@ final readonly class InboxTurnRunner
                     $answered = $newestId->filter(static fn (): bool => $awaitingId === $inboxId);
 
                     foreach ($this->wordsFor($awaitingId, $reply) as $words) {
-                        $this->inboxes->send($awaitingId, self::bodyOf($words), $answered, $origin);
+                        $send = fn () => $this->inboxes->send($awaitingId, self::bodyOf($words), $answered, $origin);
+
+                        HeldBackMessages::unlessHeldBack($send);
                     }
                 }
 
                 return;
             }
 
-            if ($this->hasAnswered($inboxId, $newestId, $actor)) {
+            if (! $this->texts->isAddressed($reply) && $this->hasAnswered($inboxId, $newestId, $actor)) {
                 $this->texts->withdraw($reply->origin);
 
                 return;
@@ -262,13 +266,25 @@ final readonly class InboxTurnRunner
                 $writtenAt = $this->texts->writtenAtOf($reply);
                 $copy = new Some(MessageCopy::placedAt($writtenAt));
 
-                $this->inboxes->send($inboxId, self::bodyOf($words), $newestId, $origin, $copy);
+                $send = fn () => $this->inboxes->send($inboxId, self::bodyOf($words), $newestId, $origin, $copy);
+
+                if (HeldBackMessages::unlessHeldBack($send)->isEmpty()) {
+                    $this->texts->withdraw($reply->origin);
+                }
 
                 return;
             }
 
             $this->texts->withdraw($reply->origin);
         }
+    }
+
+    /**
+     * Writes what the journal has to say in the agent's name, which no guard judges.
+     */
+    private function writeNotice(string $inboxId, string $notice): void
+    {
+        $this->inboxes->send($inboxId, $notice, guarding: new Some(MessageGuarding::JournalWords));
     }
 
     /**
@@ -290,7 +306,7 @@ final readonly class InboxTurnRunner
 
         $this->starts->finish($actorId, $inboxId);
 
-        $this->inboxes->send($inboxId, $failure->reason);
+        $this->writeNotice($inboxId, $failure->reason);
     }
 
     /**

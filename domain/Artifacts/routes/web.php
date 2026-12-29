@@ -8,6 +8,8 @@ use App\Http\Middleware\LoadChildPage;
 use App\Http\Middleware\ResumeUnfinishedSetup;
 use App\Http\Support\SensitiveRoute;
 use App\Http\Support\WalledRoute;
+use Domain\Artifacts\Http\Controllers\CheckDesignSystemController;
+use Domain\Artifacts\Http\Controllers\CreateDesignSystemController;
 use Domain\Artifacts\Http\Controllers\DownloadArtifactController;
 use Domain\Artifacts\Http\Controllers\ShowStillScreenController;
 use Domain\Artifacts\Http\ScreenWall;
@@ -31,3 +33,6 @@ Route::get('/artifact-screens/{screen?}', ShowStillScreenController::class)
 Route::get('/artifacts/{artifact}/versions/{version}/download', DownloadArtifactController::class)
     ->whereNumber('version')
     ->name('artifacts.download');
+
+Route::post('/artifacts/design-systems/check', CheckDesignSystemController::class)->name('artifacts.design_systems.check');
+Route::post('/artifacts/design-systems', CreateDesignSystemController::class)->name('artifacts.design_systems.create');

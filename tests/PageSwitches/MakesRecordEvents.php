@@ -7,6 +7,7 @@ namespace Tests\PageSwitches;
 use App\Engine\Docker\Contracts\VolumeDiskReader;
 use App\Engine\Docker\Dto\DiskSpace;
 use App\Engine\Health\Enums\HealthMeasure;
+use App\Engine\Health\Models\HealthAlert;
 use App\Engine\Options\Option;
 use App\Engine\Records\Commands\CreateLink\CreateLinkCommand;
 use App\Engine\Records\Commands\DeleteLink\DeleteLinkCommand;
@@ -446,7 +447,7 @@ trait MakesRecordEvents
     }
 
     /**
-     * The name of the journal, changed.
+     * The name of the journal and the warnings above every page, changed.
      *
      * @return Generator<int, string>
      */
@@ -455,5 +456,9 @@ trait MakesRecordEvents
         $this->dispatch(new UpdateSettingCommand(InstallationName::SETTING, 'Another journal'));
 
         yield 'the journal gets another name';
+
+        $this->dispatch(new UpdateSettingCommand(HealthAlert::SHOWN_ABOVE_PAGES, true));
+
+        yield 'the warnings show above every page';
     }
 }

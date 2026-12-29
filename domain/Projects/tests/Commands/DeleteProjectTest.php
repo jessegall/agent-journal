@@ -59,8 +59,8 @@ final class DeleteProjectTest extends EngineTestCase
         $this->assertDirectoryDoesNotExist($folder);
     }
 
-    #[TestWith(['project_github_accounts'])]
     #[TestWith(['repository_imports'])]
+    #[TestWith(['project_github_accounts'])]
     #[TestWith(['repository_publications'])]
     public function test_what_is_kept_of_a_project_and_github_goes_with_it(string $table): void
     {
@@ -110,6 +110,8 @@ final class DeleteProjectTest extends EngineTestCase
 
         $this->expectExceptionObject(ProjectRefused::lossNeedsUser());
 
+        $this->inspectFiles($project);
+
         try {
             $this->dispatch(new DeleteProjectCommand($project->id, DeleteProjectData::new()));
         } finally {
@@ -132,6 +134,8 @@ final class DeleteProjectTest extends EngineTestCase
         Bus::fake([RemoveProjectLeftover::class]);
 
         $agreed = StorageContentsData::combined([StorageContentsData::fromPrinted(self::CONTENTS)])->fingerprint;
+
+        $this->inspectFiles($project);
 
         $deleted = $this->dispatch(new DeleteProjectCommand($project->id, DeleteProjectData::new($agreed)));
 

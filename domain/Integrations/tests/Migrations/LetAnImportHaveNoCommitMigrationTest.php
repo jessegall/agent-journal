@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Migrations;
 
-use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCommand;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Bus;
@@ -24,10 +23,11 @@ final class LetAnImportHaveNoCommitMigrationTest extends EngineTestCase
         Bus::fake();
         $this->fakeSecrets();
         $this->fakeGithub();
+
         $this->agentsDisk();
 
         $account = $this->connectedAccount($this->actor());
-        $import = $this->dispatch(new CreateRepositoryImportCommand($account->id, $this->importData()));
+        $import = $this->imported($account->id, $this->importData());
 
         Schema::table('repository_imports', static function (Blueprint $table): void {
             $table->string('commit', 64)->nullable(false)->change();
@@ -40,6 +40,9 @@ final class LetAnImportHaveNoCommitMigrationTest extends EngineTestCase
         $commit = collect(Schema::getColumns('repository_imports'))->firstWhere('name', 'commit');
 
         $this->assertTrue($commit['nullable']);
-        $this->assertDatabaseHas('repository_imports', ['id' => $import->id, 'commit' => self::READABLE_COMMIT]);
+        $this->assertDatabaseHas('repository_imports', [
+            'id' => $import->id,
+            'commit' => self::READABLE_COMMIT,
+        ]);
     }
 }

@@ -17,13 +17,13 @@ use App\Engine\Shell\Contracts\ShellSegmentWriter;
 use App\Engine\Updates\Contracts\UpdateFolder;
 use Carbon\CarbonImmutable;
 use Domain\Terminals\Data\TerminalAgentStartData;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Contracts\Encryption\Encrypter;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use stdClass;
-use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Keeps the child agents that wait until their parent's terminal starts them, each once for its run. The terminal gets
@@ -327,7 +327,9 @@ final readonly class LocalAgentQueue
     private function commandText(): string
     {
         $commit = $this->updates->status()->installed
-            ->map(static fn (string $installed): string => "JOURNAL_RUNS_COMMIT={$installed}\n")
+            ->map(static fn (string $installed): string => __('terminals.local_agent_queue.command_text', [
+                'installed' => $installed,
+            ]))
             ->getOrElse('');
 
         return $commit.$this->files->get(base_path(self::COMMAND_PATH));

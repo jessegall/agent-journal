@@ -10,6 +10,7 @@ use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Domains\NavigationSection;
+use App\Engine\Records\Events\RecordTypesDeleted;
 use App\Enums\Icon;
 use App\Http\AppContext\Contracts\SharedPropsProvider;
 use Domain\Tags\Commands\DeleteTag\DeleteTagCommand;
@@ -17,11 +18,13 @@ use Domain\Tags\Commands\JoinTags\JoinTagsCommand;
 use Domain\Tags\Commands\RenameTag\RenameTagCommand;
 use Domain\Tags\Commands\TagRecords\TagRecordsCommand;
 use Domain\Tags\Commands\UntagRecords\UntagRecordsCommand;
+use Domain\Tags\Commands\UntagTypes\UntagTypesCommand;
 use Domain\Tags\Data\TagChoicesPropsData;
 use Domain\Tags\Http\Pages\TagShowPage;
 use Domain\Tags\Http\Pages\TagsIndexPage;
 use Domain\Tags\Http\TagFilterExtension;
 use Domain\Tags\Http\TagLineExtension;
+use Domain\Tags\Listeners\UntagDeletedTypes;
 use Domain\Tags\Mcp\TagsOverviewExtension;
 use Domain\Tags\Mcp\Tools\AddTagsTool;
 use Domain\Tags\Mcp\Tools\IndexTagsTool;
@@ -39,6 +42,7 @@ use Override;
     commands: [
         TagRecordsCommand::class,
         UntagRecordsCommand::class,
+        UntagTypesCommand::class,
         RenameTagCommand::class,
         JoinTagsCommand::class,
         DeleteTagCommand::class,
@@ -75,7 +79,7 @@ final readonly class TagsDomain implements Domain, SharedPropsProvider
     #[Override]
     public function listeners(): array
     {
-        return [];
+        return [RecordTypesDeleted::class => [UntagDeletedTypes::class]];
     }
 
     #[Override]

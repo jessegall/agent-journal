@@ -20,7 +20,7 @@ final class ArtifactCommentsPageTest extends EngineTestCase
     use SeedsAccounts;
     use SeedsArtifacts;
 
-    public function test_its_readers_open_the_comments_and_nobody_else(): void
+    public function test_every_user_opens_the_comments(): void
     {
         $this->actor();
 
@@ -35,6 +35,6 @@ final class ArtifactCommentsPageTest extends EngineTestCase
 
         $this->actor();
 
-        $this->withExceptionHandling()->get(route('artifacts.comments', $id))->assertNotFound();
+        $this->get(route('artifacts.comments', $id))->assertOk();
     }
 }

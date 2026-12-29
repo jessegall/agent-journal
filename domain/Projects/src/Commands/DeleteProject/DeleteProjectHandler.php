@@ -14,13 +14,13 @@ use Domain\Projects\Jobs\RemoveProjectDocker;
 use Domain\Projects\Jobs\RemoveProjectLeftover;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectLeftover;
-use Domain\Projects\Support\StorageContentsReader;
+use Domain\Projects\Support\RecordedContents;
 use Generator;
 
 #[Handles(DeleteProjectCommand::class)]
 final readonly class DeleteProjectHandler extends CommandHandler
 {
-    public function __construct(private StorageContentsReader $storageContents, private Journal $journal) {}
+    public function __construct(private RecordedContents $recorded, private Journal $journal) {}
 
     /**
      * Deletes the project, once what stays of it found another place, and writes down what is left of it in the same transaction; its cleanup and the removal of its
@@ -42,7 +42,7 @@ final readonly class DeleteProjectHandler extends CommandHandler
             $records->leave($command->projectId, $data->destination, $actor);
         }
 
-        $contents = $this->storageContents->contentsOfEach($project->allVolumeStorages());
+        $contents = $this->recorded->contentsOfEach($project->allVolumeStorages());
         $deleted = ProjectLeftover::create($actor, $project, $project->leftovers($contents));
         $folders = $project->dockerFolders();
 

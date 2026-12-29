@@ -40,16 +40,15 @@ final class ReportLostMessageControllerTest extends EngineTestCase
         $log->shouldHaveReceived('warning')->once()->with(Mockery::any(), $facts);
     }
 
-    public function test_nobody_logs_about_a_chat_they_are_not_in(): void
+    public function test_a_user_logs_about_a_chat_they_are_not_in(): void
     {
         $log = Log::spy();
         $this->actor();
-        $this->withExceptionHandling();
         $chat = $this->openInbox('Talk', [$this->newActor(), $this->newActor()]);
 
-        $this->postJson("/chats/{$chat->id}/lost-messages", self::FACTS)->assertNotFound();
+        $this->postJson("/chats/{$chat->id}/lost-messages", self::FACTS)->assertNoContent();
 
-        $log->shouldNotHaveReceived('warning');
+        $log->shouldHaveReceived('warning')->once();
     }
 
     public function test_a_word_in_place_of_a_number_is_refused(): void

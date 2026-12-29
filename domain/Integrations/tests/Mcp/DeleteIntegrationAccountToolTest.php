@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Integrations\Tests\Mcp;
 
 use App\Mcp\JournalServer;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Integrations\Mcp\Tools\DeleteIntegrationAccountTool;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Tests\Support\Attributes\TestSubject;
@@ -13,6 +14,7 @@ use Tests\Support\EngineTestCase;
 #[TestSubject(DeleteIntegrationAccountTool::class)]
 final class DeleteIntegrationAccountToolTest extends EngineTestCase
 {
+    use SeedsAccounts;
     use SeedsIntegrations;
 
     public function test_the_account_goes(): void
@@ -45,10 +47,13 @@ final class DeleteIntegrationAccountToolTest extends EngineTestCase
 
         $this->actor();
 
-        JournalServer::tool(DeleteIntegrationAccountTool::class, ['account' => $account->id])->assertHasErrors([
-            __('core.policy.unavailable'),
-        ]);
+        $this->asActor($this->agentActor(), fn () => JournalServer::tool(
+            DeleteIntegrationAccountTool::class,
+            ['account' => $account->id],
+        )->assertHasErrors([__('core.policy.unavailable')]));
 
         $this->assertDatabaseHas('integration_accounts', ['id' => $account->id]);
+
+        JournalServer::tool(DeleteIntegrationAccountTool::class, ['account' => $account->id])->assertHasNoErrors();
     }
 }

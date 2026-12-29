@@ -28,6 +28,7 @@ enum ExtensionRefusalType: string
     case ReplacesScreens = 'replaces_screens';
     case ChangesColors = 'changes_colors';
     case ForeignFile = 'foreign_file';
+    case OlderThanData = 'older_than_data';
 
     /**
      * The reason in words, with the name it is about when it has one.

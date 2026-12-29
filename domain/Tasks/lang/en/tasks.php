@@ -39,11 +39,23 @@ return [
     'automation.for' => 'for',
     'automation.in' => 'in',
     'automation.made' => 'Task created',
-    'automation.open_on_check' => 'Open task',
-    'automation.opened_on_check' => 'Task opened',
     'automation.make' => 'Create task',
     'automation.needs_chat' => 'Choose a chat.',
+    'automation.open_on_check' => 'Open task',
+    'automation.opened_on_check' => 'Task opened',
     'automation.outside' => 'Creates a task in another project',
+
+    // ----------[ Block Dialog ]----------
+
+    'block_dialog.check' => 'Until a command passes',
+    'block_dialog.check_hint' => 'Such as a test command',
+    'block_dialog.nothing' => 'Nothing',
+    'block_dialog.reason' => 'Why',
+    'block_dialog.reason_placeholder' => 'What stops it',
+    'block_dialog.submit' => 'Block',
+    'block_dialog.title' => 'Block task :task',
+    'block_dialog.until' => 'Until',
+    'block_dialog.waits_for' => 'Waits for',
 
     // ----------[ Card ]----------
 
@@ -191,18 +203,22 @@ return [
     'mcp.tools.overview.next.testing' => 'Check it works for real; complete it once you saw it working.',
     'mcp.tools.overview.task.description' => 'The id of the task.',
     'mcp.tools.update.brief.description' => 'The new brief.',
-    'mcp.tools.update.description' => 'Changes the title, brief, status, outcome, priority or complexity of a task of yours or of your subagents; what is left out stays. Starting an open task nobody has makes it yours.',
-    'mcp.tools.update.outcome.description' => 'What was done, when the status ends the task, or why it is cancelled.',
-    'mcp.tools.update.status.description' => 'The new status.',
-    'mcp.tools.update.task.description' => 'The id of the task.',
-    'mcp.tools.update.reason.description' => 'With the status blocked: why it is blocked. Required.',
-    'mcp.tools.update.waits_for.description' => 'With blocked: what it waits for, such as task:01J…, question:01J…, plan:01J…, process:01J… or agent:01J…. At most 10.',
     'mcp.tools.update.check.description' => 'With blocked: a command that opens it once it passes. Your user approves it first.',
-    'mcp.tools.update.until.description' => 'With blocked: the time it opens at, such as 2026-12-30T09:00:00+00:00.',
-    'mcp.tools.update.opens_when.description' => 'With blocked: all, the default, or any of what it waits for.',
+    'mcp.tools.update.description' => 'Changes the title, brief, status, outcome, priority or complexity of a task of yours or of your subagents; what is left out stays. Starting an open task nobody has makes it yours.',
     'mcp.tools.update.no_opener' => 'Nothing opens this task again. Still block it? Say why.',
     'mcp.tools.update.no_opener_named' => 'Nothing opens this task again, though the reason names :record. Still block it without waiting for that? Say why.',
+    'mcp.tools.update.opens_when.description' => 'With blocked: all, the default, or any of what it waits for.',
+    'mcp.tools.update.outcome.description' => 'What was done, when the status ends the task, or why it is cancelled.',
+    'mcp.tools.update.reason.description' => 'With the status blocked: why it is blocked. Required.',
+    'mcp.tools.update.status.description' => 'The new status.',
+    'mcp.tools.update.task.description' => 'The id of the task.',
     'mcp.tools.update.title.description' => 'The new title.',
+    'mcp.tools.update.until.description' => 'With blocked: the time it opens at, such as 2026-12-30T09:00:00+00:00.',
+    'mcp.tools.update.waits_for.description' => 'With blocked: what it waits for, such as task:01J…, question:01J…, plan:01J…, process:01J… or agent:01J…. At most 10.',
+
+    // ----------[ Menus ]----------
+
+    'menus.reference_extension.add_to.text' => 'task :number',
 
     // ----------[ Model Log ]----------
 
@@ -301,21 +317,18 @@ return [
     // ----------[ Refused ]----------
 
     'refused.already_over' => 'There is nothing to wait for: :line.',
-    'refused.needs_reason' => 'Block task :number with a reason and with what opens it again.',
+    'refused.blocked' => 'Task :number is blocked and needs an assignee. Clear the block first, or assign it.',
+    'refused.chat_unavailable' => 'Chat unavailable',
     'refused.check_needs_automations' => 'Your profile does not let you set up automations, so it runs no check.',
     'refused.check_needs_chat' => 'Nothing was blocked: you share no chat where your user could approve the check.',
     'refused.check_needs_project' => 'Give the task a project: a check runs in it.',
     'refused.check_on_server_only' => 'A check runs only in a project on the server. Wait for something else.',
-    'refused.no_check_folder' => 'Nothing can run that check here. Wait for something else.',
-    'refused.too_many_waits' => 'A task waits for at most :limit things.',
-    'refused.unknown_wait' => 'You cannot wait for :wait: it is not there or not yours to see.',
-    'refused.wait_circle' => 'Task :number cannot wait for a task that waits for it.',
-    'refused.blocked' => 'Task :number is blocked and needs an assignee. Clear the block first, or assign it.',
-    'refused.chat_unavailable' => 'Chat unavailable',
     'refused.ended' => 'Task :number is done and cannot be changed to :status.',
     'refused.given_from_above' => 'Task :number was assigned to you, so you cannot reassign or delete it. Ask the agent that started you.',
     'refused.held_by_another' => 'Task :task is assigned to :holder.',
     'refused.needs_holder' => 'Task :number has no assignee. Only a user can assign it.',
+    'refused.needs_reason' => 'Block task :number with a reason and with what opens it again.',
+    'refused.no_check_folder' => 'Nothing can run that check here. Wait for something else.',
     'refused.not_open' => 'Task :number is :status. Only an open task can be taken.',
     'refused.only_users' => 'Only a user can choose the projects of older tasks.',
     'refused.other_project' => 'Task :task is for :project, and you do not work there now. An agent that works there can do it.',
@@ -327,6 +340,9 @@ return [
     'refused.start_first' => 'Task :number has no assignee. Start it first to change it.',
     'refused.strange_actor' => 'Only a user or an agent of this journal can change a task.',
     'refused.strange_started_agent' => ':name is a subagent of :parent. Assign the task to :parent, or to an agent of your own.',
+    'refused.too_many_waits' => 'A task waits for at most :limit things.',
+    'refused.unknown_wait' => 'You cannot wait for :wait: it is not there or not yours to see.',
+    'refused.wait_circle' => 'Task :number cannot wait for a task that waits for it.',
 
     // ----------[ Resource ]----------
 
@@ -339,6 +355,10 @@ return [
     'scripting.task_created_payload.number' => 'The number of the task.',
     'scripting.task_created_payload.status' => 'The status of the task, such as Journal.Tasks.Enums.Status.Open.',
     'scripting.task_created_payload.title' => 'The title of the task.',
+
+    // ----------[ Search ]----------
+
+    'search.task' => 'Task',
 
     // ----------[ Settings ]----------
 
@@ -353,12 +373,12 @@ return [
     'settings.many_started.description' => 'An agent with this many started tasks is reminded to complete them or move them to testing.',
     'settings.many_started.label' => 'Started task reminder after',
     'settings.many_started.unit' => 'tasks',
-    'settings.tool_uses_before_reading.description' => 'An agent must read a task the journal starts for it within this many steps.',
-    'settings.tool_uses_before_reading.label' => 'Read an assigned task within',
-    'settings.tool_uses_before_reading.unit' => 'steps',
     'settings.offline_hours.description' => 'An agent that is offline this long loses its open and started tasks.',
     'settings.offline_hours.label' => 'Give up tasks after',
     'settings.offline_hours.unit' => 'hours offline',
+    'settings.tool_uses_before_reading.description' => 'An agent must read a task the journal starts for it within this many steps.',
+    'settings.tool_uses_before_reading.label' => 'Read an assigned task within',
+    'settings.tool_uses_before_reading.unit' => 'steps',
 
     // ----------[ Started Agent ]----------
 
@@ -379,39 +399,22 @@ return [
     'status_action.label.block' => 'Block',
     'status_action.label.cancel_task' => 'Cancel task',
     'status_action.label.finish_task' => 'Mark done',
+    'status_action.label.open' => 'Unblock',
     'status_action.label.start' => 'Start',
     'status_action.outcome_label.reason' => 'Reason',
     'status_action.outcome_label.result' => 'Result',
     'status_action.outcome_placeholder.what_was_done' => 'What was done',
     'status_action.outcome_placeholder.why_it_is' => 'Reason for cancelling',
-    'status_action.label.open' => 'Open',
 
     // ----------[ Title ]----------
 
     'title' => 'Tasks',
 
-    // ----------[ Block Dialog ]----------
-
-    'block_dialog.check' => 'Until a command passes',
-    'block_dialog.check_hint' => 'Such as a test command',
-    'block_dialog.nothing' => 'Nothing',
-    'block_dialog.reason' => 'Why',
-    'block_dialog.reason_placeholder' => 'What stops it',
-    'block_dialog.submit' => 'Block',
-    'block_dialog.title' => 'Block task :task',
-    'block_dialog.until' => 'Until',
-    'block_dialog.waits_for' => 'Waits for',
-
     // ----------[ Waits ]----------
 
-    'waits.by_hand' => 'Starts by hand',
-    'waits.no_agent' => 'No agent online',
-    'waits.stronger_model' => 'Needs a stronger model',
-    'waits.takes_no_new' => 'Takes no new tasks',
     'waits.agent.line' => 'Waits for :name',
-    'waits.agent_done' => 'the agent is done',
     'waits.agent.over' => ':name is done',
-    'waits.check_passed' => 'the check passes',
+    'waits.agent_done' => 'the agent is done',
     'waits.approval.about' => ':project · every :minutes min',
     'waits.approval.approve' => 'Approve',
     'waits.approval.declined' => 'Check declined',
@@ -419,24 +422,25 @@ return [
     'waits.approval.ended_agent_gone' => 'Check ended: its agent is dismissed',
     'waits.approval.ended_not_allowed' => 'Check ended: not allowed any more',
     'waits.approval.ended_removed' => 'Check removed',
-    'waits.approval.not_yours' => 'Waits for a check somebody else has to approve.',
-    'waits.approval.scripts_change' => 'Scripts it runs may change.',
     'waits.approval.needed' => 'Needs approval',
+    'waits.approval.not_yours' => 'Waits for a check somebody else has to approve.',
     'waits.approval.off' => 'Check is off',
     'waits.approval.project_gone' => 'Project deleted',
+    'waits.approval.scripts_change' => 'Scripts it runs may change.',
     'waits.approval.title' => 'Check for task :number',
+    'waits.by_hand' => 'Starts by hand',
     'waits.check.line' => 'Waits for a check',
     'waits.check.problem' => 'Check can’t run · :reason',
+    'waits.check_passed' => 'the check passes',
     'waits.deleted' => 'what it waited for was deleted',
+    'waits.no_agent' => 'No agent online',
     'waits.opened' => 'Opened: :line.',
     'waits.process.line' => 'Waits for process :number',
     'waits.process.over' => 'Process :number ended',
+    'waits.stronger_model' => 'Needs a stronger model',
+    'waits.takes_no_new' => 'Takes no new tasks',
     'waits.task.line' => 'Waits for task :number',
     'waits.task.over' => 'Task :number is done',
     'waits.time.line' => 'Waits until :time',
     'waits.time_came' => 'the time came',
-
-    // ----------[ Search ]----------
-
-    'search.task' => 'Task',
 ];

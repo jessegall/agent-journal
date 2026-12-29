@@ -74,6 +74,10 @@ export type AddedItemData = {
 readonly list: string,
 readonly text: string,
 };
+export type AddedSetup = {
+readonly setup: undefined,
+readonly domain: string,
+};
 export type AgentActivity = {
 readonly isTurnFree: boolean,
 readonly hasOpenRun: boolean,
@@ -112,6 +116,11 @@ readonly deliveryFailure: string | null,
 readonly currentDigest: string | null,
 readonly newestVersion: PublicationVersionResource[],
 };
+export type AgentServicesData = {
+readonly items: AgentContainerItemData[],
+readonly noAgentsTitle: string,
+readonly noAgentsText: string,
+};
 export type AgentSessionResource = {
 readonly id: string,
 readonly actorId: string,
@@ -141,6 +150,7 @@ viewer: ViewerData,
 shell: ShellData,
 navigation: NavigationData,
 navigationRows: Record<string, NavigationRowData[]>,
+navigationCounts: Record<string, NavigationCountData>,
 navigationCurrent: string[],
 system: SystemData,
 updateBar: UpdateBarData | null,
@@ -156,6 +166,7 @@ export type AppearanceSettingsPage = {
 title: string,
 section: SettingGroupData,
 sectionGroups: SectionLinkGroupData[],
+sectionHeaderComponent: PageComponentData | null,
 sectionComponent: PageComponentData | null,
 sectionBlockComponent: PageComponentData | null,
 sectionFooterComponent: PageComponentData | null,
@@ -184,7 +195,7 @@ readonly text: string | null,
 export type ArgumentValueType = 'literal' | 'escape' | 'single_quoted' | 'double_quoted' | 'parameter' | 'arithmetic' | 'command_substitution' | 'process_substitution';
 export type AttributeMatch = 'exact' | 'implementing';
 export type AudienceType = 'actor' | 'project';
-export type Authorize = 'view' | 'create' | 'update' | 'delete' | 'use';
+export type Authorize = 'view' | 'create' | 'update' | 'delete' | 'use' | 'leave' | 'dismiss';
 export type BackupCodeChallengePage = {
 codeLabel: string,
 switchLabel: string,
@@ -432,6 +443,10 @@ readonly commit: string,
 readonly commits: number,
 readonly files: string[],
 };
+export type CopySnapshot = {
+readonly objects: Record<string, ShapeObject>,
+readonly migrations: string[],
+};
 export type CopyTextMenuActionData = {
 readonly text: string,
 type: string,
@@ -443,6 +458,7 @@ readonly type: ProcessType,
 readonly isShort: boolean,
 readonly isExternal: boolean,
 readonly memoryMegabytes: number | null,
+readonly isEndQuoted: boolean,
 };
 export type CreateDomainSwitchData = {
 readonly domain: string,
@@ -534,6 +550,10 @@ readonly key: string,
 export type CreateSetupRunData = {
 readonly setup: string,
 };
+export type CreationConditionData = {
+readonly field: string,
+readonly value: string,
+};
 export type CreationFieldData = {
 readonly name: string,
 readonly label: string,
@@ -547,8 +567,9 @@ readonly parentName: string | null,
 readonly component: PageComponentData | null,
 readonly lineCount?: number,
 readonly searchesServer?: boolean,
+readonly enabledWhile: CreationConditionData | null,
 };
-export type CreationFieldType = 'text' | 'password' | 'multiline' | 'choice' | 'choices' | 'component' | 'files' | 'toggle' | 'time';
+export type CreationFieldType = 'text' | 'password' | 'multiline' | 'choice' | 'choices' | 'component' | 'files' | 'toggle' | 'time' | 'cards' | 'switch_line';
 export type CreationFormData = {
 readonly dialog: DialogReferenceData,
 readonly title: string,
@@ -558,6 +579,7 @@ readonly cancel: string,
 readonly url: string,
 readonly draftUrl: string | null,
 readonly description: string | null,
+readonly isDangerous: boolean,
 };
 export type CreationOptionData = {
 readonly value: string,
@@ -568,6 +590,7 @@ readonly isUnavailable: boolean,
 readonly icon: Icon | null,
 readonly dialog: DialogReferenceData | null,
 readonly group?: string,
+readonly dangerSubmit: string | null,
 };
 export type CursorPaginatedDataCollection<TKey, TValue> = CursorPaginator<TKey, TValue>;
 export type CursorPaginator<TKey, TValue> = {
@@ -617,6 +640,7 @@ export type DeveloperSettingsPage = {
 title: string,
 section: SettingGroupData,
 sectionGroups: SectionLinkGroupData[],
+sectionHeaderComponent: PageComponentData | null,
 sectionComponent: PageComponentData | null,
 sectionBlockComponent: PageComponentData | null,
 sectionFooterComponent: PageComponentData | null,
@@ -682,6 +706,7 @@ settingsBlock: Record<string, unknown> | null,
 title: string,
 section: SettingGroupData,
 sectionGroups: SectionLinkGroupData[],
+sectionHeaderComponent: PageComponentData | null,
 sectionComponent: PageComponentData | null,
 sectionBlockComponent: PageComponentData | null,
 sectionFooterComponent: PageComponentData | null,
@@ -703,6 +728,7 @@ settingsBlock: Record<string, unknown> | null,
 title: string,
 section: SettingGroupData,
 sectionGroups: SectionLinkGroupData[],
+sectionHeaderComponent: PageComponentData | null,
 sectionComponent: PageComponentData | null,
 sectionBlockComponent: PageComponentData | null,
 sectionFooterComponent: PageComponentData | null,
@@ -724,6 +750,7 @@ settingsBlock: Record<string, unknown> | null,
 title: string,
 section: SettingGroupData,
 sectionGroups: SectionLinkGroupData[],
+sectionHeaderComponent: PageComponentData | null,
 sectionComponent: PageComponentData | null,
 sectionBlockComponent: PageComponentData | null,
 sectionFooterComponent: PageComponentData | null,
@@ -957,6 +984,7 @@ readonly time: string,
 readonly href: string,
 readonly isShown: boolean,
 readonly detail: string | null,
+readonly change: string | null,
 };
 export type EffortLevel = 'low' | 'medium' | 'high' | 'xhigh' | 'max' | 'ultra';
 export type ElapsedTime = {
@@ -1026,6 +1054,53 @@ export type ExpectedMemory = {
 readonly bytes: number,
 readonly runCount: number,
 };
+export type ExtensionAccountData = {
+readonly name: string,
+readonly line: string,
+};
+export type ExtensionActionsData = {
+readonly buttons: PageActionData[],
+readonly forms: CreationFormData[],
+};
+export type ExtensionAddsData = {
+readonly name: string,
+readonly what: string,
+readonly count: number,
+readonly folded: string[],
+readonly moreLabel: string,
+readonly fewerLabel: string,
+};
+export type ExtensionChange = 'install' | 'uninstall-keep' | 'uninstall-delete';
+export type ExtensionDataChoice = 'keep' | 'delete';
+export type ExtensionDetailData = {
+readonly versionTitle: string,
+readonly version: string | null,
+readonly from: string,
+readonly addsLabel: string,
+readonly addsSummary: string,
+readonly adds: ExtensionAddsData[],
+readonly showLabel: string,
+readonly hideLabel: string,
+readonly switch: DomainSwitchData | null,
+readonly actions: ExtensionActionsData,
+readonly notice: string | null,
+readonly switchWord: string,
+readonly dataTitle: string,
+readonly dataLine: string,
+readonly sizeLine: string | null,
+readonly uninstallName: string,
+readonly uninstallLine: string,
+readonly isInstalled: boolean,
+readonly setup: ExtensionSetupRowData | null,
+readonly run: ExtensionRunData | null,
+readonly listHref: string,
+readonly goneNotice: string | null,
+readonly copyLabel: string,
+};
+export type ExtensionFactData = {
+readonly label: string,
+readonly value: string,
+};
 export type ExtensionFacts = {
 readonly package: string | null,
 readonly title: string | null,
@@ -1049,10 +1124,85 @@ readonly tables: string[],
 readonly agentTexts: string[],
 readonly everyPage: string[],
 readonly unread: string[],
+readonly pageTitles: Record<string, string>,
+};
+export type ExtensionFailure = 'refused' | 'files' | 'build' | 'check' | 'try' | 'backup' | 'copy' | 'tables' | 'page' | 'load' | 'start' | 'stopped' | 'interrupted' | 'space' | 'unsupported' | 'delete';
+export type ExtensionFetchData = {
+readonly state: ExtensionFetchState,
+readonly title: string,
+readonly text: string,
+readonly accounts: ExtensionAccountData[],
+readonly connectHref: string | null,
+readonly connectLabel: string,
+readonly againText: string,
+readonly href: string | null,
+readonly asked: string | null,
+};
+export type ExtensionFetchNote = {
+readonly state: ExtensionFetchState,
+readonly repository: string,
+readonly host: string,
+readonly accounts: string[],
+readonly versionId: string | null,
+readonly asked: string | null,
+};
+export type ExtensionFetchState = 'looking' | 'missing' | 'found';
+export type ExtensionListData = {
+readonly fetchUrl: string,
+readonly placeholder: string,
+readonly fieldLabel: string,
+readonly reviewLabel: string,
+readonly againLabel: string,
+readonly likeLabel: string,
+readonly examples: string[],
+readonly fetch: ExtensionFetchData | null,
+readonly installedTitle: string,
+readonly installed: ExtensionRowData[],
+readonly emptyText: string,
+readonly keptTitle: string,
+readonly kept: ExtensionRowData[],
+};
+export type ExtensionLookData = {
+readonly backLabel: string,
+readonly backHref: string,
+readonly facts: ExtensionFactData[],
+readonly readAs: string | null,
+readonly connectHref: string | null,
+readonly connectLabel: string,
+readonly fitsLabel: string,
+readonly fitsText: string | null,
+readonly refusals: string[],
+readonly addsTitle: string,
+readonly adds: ExtensionAddsData[],
+readonly textsTitle: string,
+readonly texts: ExtensionTextData[],
+readonly menuTitle: string,
+readonly menu: ExtensionMenuPreviewData[],
+readonly newLabel: string,
+readonly menuNote: string | null,
+readonly noteTitle: string,
+readonly noteText: string,
+readonly install: PageActionData | null,
+readonly cancelLabel: string,
+readonly forms: CreationFormData[],
+readonly run: ExtensionRunData | null,
+readonly installedHref: string | null,
+readonly opensSetup: boolean,
+readonly installedLabel: string,
+readonly copyLabel: string,
+readonly notYet: string | null,
+readonly stoppedNotice: string | null,
+};
+export type ExtensionMenuPreviewData = {
+readonly label: string,
+readonly isNew: boolean,
+readonly startsBlock: boolean,
 };
 export type ExtensionMenuRowData = {
 readonly route: string,
 readonly label: string,
+readonly section: NavigationSection,
+readonly position: number,
 };
 export type ExtensionName = {
 readonly package: string,
@@ -1068,10 +1218,15 @@ export type ExtensionRefusal = {
 readonly type: ExtensionRefusalType,
 readonly about: string | null,
 };
-export type ExtensionRefusalType = 'bad_path' | 'same_name_but_capitals' | 'bad_package_name' | 'package_taken' | 'other_address' | 'no_domain' | 'domain_name_taken' | 'prefix_taken' | 'migration_taken' | 'requirement_refused' | 'php_extension_missing' | 'domain_missing' | 'classes_missing' | 'replaces_screens' | 'changes_colors' | 'foreign_file';
+export type ExtensionRefusalType = 'bad_path' | 'same_name_but_capitals' | 'bad_package_name' | 'package_taken' | 'other_address' | 'no_domain' | 'domain_name_taken' | 'prefix_taken' | 'migration_taken' | 'requirement_refused' | 'php_extension_missing' | 'domain_missing' | 'classes_missing' | 'replaces_screens' | 'changes_colors' | 'foreign_file' | 'older_than_data';
+export type ExtensionRemovalData = {
+readonly deletesData: boolean,
+readonly backsUp: boolean,
+};
 export type ExtensionResource = {
 readonly id: string,
 readonly addedByActorId: string,
+readonly removalApprovedByActorId: string | null,
 readonly package: string,
 readonly key: string,
 readonly title: string | null,
@@ -1080,7 +1235,101 @@ readonly facts: ExtensionFacts | null,
 readonly dataKeptAt: undefined | null,
 readonly createdAt: string,
 readonly updatedAt: string,
+readonly removalApprovedAt: undefined | null,
+readonly removalUsedAt: undefined | null,
+readonly removalDeletesData: boolean,
+readonly removalBacksUp: boolean,
 readonly versions: ExtensionVersionResource[],
+};
+export type ExtensionRowData = {
+readonly name: string,
+readonly line: string,
+readonly href: string,
+readonly isOff: boolean,
+readonly switch: DomainSwitchData | null,
+readonly actions: ExtensionActionsData,
+readonly menu: MenuReferenceData | null,
+};
+export type ExtensionRun = {
+readonly change: ExtensionChange,
+readonly id: string,
+readonly subject: string | null,
+readonly result: UpdateResult | null,
+readonly step: ExtensionStep | null,
+readonly failure: ExtensionFailure | null,
+readonly detail: string | null,
+readonly isBack: boolean,
+readonly hasRun: boolean,
+readonly started: undefined | null,
+readonly finished: undefined | null,
+readonly times: Record<string, number>,
+};
+export type ExtensionRunData = {
+readonly title: string,
+readonly line: string,
+readonly isFailed: boolean,
+readonly progress: number,
+readonly steps: ExtensionStepData[],
+readonly footText: string,
+readonly stop: PageActionData | null,
+readonly retry: PageActionData | null,
+readonly report: string | null,
+readonly closeLabel: string,
+};
+export type ExtensionSettingsPage = {
+detail: ExtensionDetailData,
+title: string,
+section: SettingGroupData,
+sectionGroups: SectionLinkGroupData[],
+sectionHeaderComponent: PageComponentData | null,
+sectionComponent: PageComponentData | null,
+sectionBlockComponent: PageComponentData | null,
+sectionFooterComponent: PageComponentData | null,
+changedLabel: string,
+savingLabel: string,
+savedLabel: string,
+searchLabel: string,
+clearSearchLabel: string,
+openSectionLabel: string,
+searchSections?: SettingSearchSectionData[],
+emptyText: string,
+panel: PagePanelData,
+breadcrumbs: BreadcrumbData[],
+hasTopBar: boolean,
+};
+export type ExtensionSetupFrameData = {
+readonly pathLabel: string,
+readonly pathHref: string,
+readonly here: string,
+readonly stepWord: string,
+readonly laterLabel: string,
+};
+export type ExtensionSetupRowData = {
+readonly heading: string,
+readonly name: string,
+readonly line: string,
+readonly buttonLabel: string,
+readonly href: string,
+};
+export type ExtensionSetupStepPageLayout = {
+frame: ExtensionSetupFrameData,
+header: SetupHeaderData,
+layout: SetupStepLayoutData,
+breadcrumbs: BreadcrumbData[],
+hasTopBar: boolean,
+};
+export type ExtensionStatus = 'installing' | 'uninstalling' | 'couldnt_install' | 'on' | 'off' | 'switched_off_from_outside' | 'left_out' | 'kept_data' | 'not_installed';
+export type ExtensionStep = 'fetch' | 'build' | 'backup' | 'try' | 'tables' | 'switch';
+export type ExtensionStepData = {
+readonly name: string,
+readonly state: ExtensionStepState,
+readonly note: string | null,
+readonly took: string | null,
+};
+export type ExtensionStepState = 'done' | 'now' | 'waiting' | 'failed';
+export type ExtensionTextData = {
+readonly name: string,
+readonly text: string,
 };
 export type ExtensionVersionResource = {
 readonly id: string,
@@ -1101,6 +1350,68 @@ readonly createdAt: string,
 readonly updatedAt: string,
 readonly extension: ExtensionResource | null,
 };
+export type ExtensionVersionSettingsPage = {
+look: ExtensionLookData,
+title: string,
+section: SettingGroupData,
+sectionGroups: SectionLinkGroupData[],
+sectionHeaderComponent: PageComponentData | null,
+sectionComponent: PageComponentData | null,
+sectionBlockComponent: PageComponentData | null,
+sectionFooterComponent: PageComponentData | null,
+changedLabel: string,
+savingLabel: string,
+savedLabel: string,
+searchLabel: string,
+clearSearchLabel: string,
+openSectionLabel: string,
+searchSections?: SettingSearchSectionData[],
+emptyText: string,
+panel: PagePanelData,
+breadcrumbs: BreadcrumbData[],
+hasTopBar: boolean,
+};
+export type ExtensionsPageLayout = {
+title: string,
+section: SettingGroupData,
+sectionGroups: SectionLinkGroupData[],
+sectionHeaderComponent: PageComponentData | null,
+sectionComponent: PageComponentData | null,
+sectionBlockComponent: PageComponentData | null,
+sectionFooterComponent: PageComponentData | null,
+changedLabel: string,
+savingLabel: string,
+savedLabel: string,
+searchLabel: string,
+clearSearchLabel: string,
+openSectionLabel: string,
+searchSections?: SettingSearchSectionData[],
+emptyText: string,
+panel: PagePanelData,
+breadcrumbs: BreadcrumbData[],
+hasTopBar: boolean,
+};
+export type ExtensionsSettingsPage = {
+extensions: ExtensionListData,
+title: string,
+section: SettingGroupData,
+sectionGroups: SectionLinkGroupData[],
+sectionHeaderComponent: PageComponentData | null,
+sectionComponent: PageComponentData | null,
+sectionBlockComponent: PageComponentData | null,
+sectionFooterComponent: PageComponentData | null,
+changedLabel: string,
+savingLabel: string,
+savedLabel: string,
+searchLabel: string,
+clearSearchLabel: string,
+openSectionLabel: string,
+searchSections?: SettingSearchSectionData[],
+emptyText: string,
+panel: PagePanelData,
+breadcrumbs: BreadcrumbData[],
+hasTopBar: boolean,
+};
 export type ExtraSecuritySetupPage = {
 notNowLabel: string,
 notNowHref: string,
@@ -1116,6 +1427,7 @@ readonly failure: string | null,
 export type FetchExtensionData = {
 readonly link: string,
 readonly version: string | null,
+readonly asked: string | null,
 };
 export type FetchedRepository = {
 readonly commit: string,
@@ -1183,6 +1495,20 @@ readonly depth: number,
 export type FullScreenMenuActionData = {
 type: string,
 };
+export type HandedOverExtension = {
+readonly package: string,
+readonly key: string,
+readonly domain: string,
+readonly commit: string,
+readonly digest: string,
+readonly files: Record<string, string>,
+};
+export type HandedOverRemoval = {
+readonly package: string,
+readonly key: string,
+readonly deletesData: boolean,
+readonly backsUp: boolean,
+};
 export type HealthAlertItemData = {
 readonly measure: HealthMeasure,
 readonly title: string,
@@ -1247,6 +1573,7 @@ healthMeasures: HealthData,
 title: string,
 section: SettingGroupData,
 sectionGroups: SectionLinkGroupData[],
+sectionHeaderComponent: PageComponentData | null,
 sectionComponent: PageComponentData | null,
 sectionBlockComponent: PageComponentData | null,
 sectionFooterComponent: PageComponentData | null,
@@ -1280,6 +1607,7 @@ healthMeasures: HealthData,
 title: string,
 section: SettingGroupData,
 sectionGroups: SectionLinkGroupData[],
+sectionHeaderComponent: PageComponentData | null,
 sectionComponent: PageComponentData | null,
 sectionBlockComponent: PageComponentData | null,
 sectionFooterComponent: PageComponentData | null,
@@ -1327,6 +1655,7 @@ healthMeasures: HealthData,
 title: string,
 section: SettingGroupData,
 sectionGroups: SectionLinkGroupData[],
+sectionHeaderComponent: PageComponentData | null,
 sectionComponent: PageComponentData | null,
 sectionBlockComponent: PageComponentData | null,
 sectionFooterComponent: PageComponentData | null,
@@ -1348,6 +1677,7 @@ readonly alerts: HealthAlertItemData[],
 readonly near: HealthAlertItemData[],
 readonly solved: SolvedAlertData | null,
 readonly href: string,
+readonly hasBar: boolean,
 };
 export type HelpArea = 'subjects' | 'guide' | 'tools';
 export type HelpFrontData = {
@@ -2021,6 +2351,7 @@ readonly at?: string,
 readonly heading?: string,
 readonly source?: string,
 readonly setting?: ReaderSettingData,
+readonly readAgainOn?: string[],
 };
 export type MenuDetailsData = {
 type: string,
@@ -2219,6 +2550,16 @@ readonly session: string,
 readonly isStarted: boolean,
 readonly name: string | null,
 };
+export type NavigationCount = {
+readonly count: number,
+readonly waitsOnViewer: boolean,
+readonly hint: string | null,
+};
+export type NavigationCountData = {
+readonly count: number,
+readonly waitsOnViewer: boolean,
+readonly hint: string | null,
+};
 export type NavigationData = {
 readonly items: NavigationItemData[],
 readonly groups: NavigationGroupData[],
@@ -2241,6 +2582,7 @@ readonly url: string,
 readonly entryUrl: string,
 readonly group: string,
 };
+export type NavigationMark = 'running' | 'queued';
 export type NavigationPlaceData = {
 readonly key: string,
 readonly group: string,
@@ -2252,12 +2594,18 @@ readonly icon: Icon | `${string}:${string}`,
 readonly routeName: string,
 readonly parameters: Record<string, string>,
 readonly count: number | null,
+readonly rows: NavigationRow[],
+readonly mark: NavigationMark | null,
+readonly hint: string | null,
 };
 export type NavigationRowData = {
 readonly label: string,
 readonly icon: Icon | `${string}:${string}`,
 readonly url: string,
 readonly count: number | null,
+readonly rows: NavigationRowData[],
+readonly mark: NavigationMark | null,
+readonly hint: string | null,
 };
 export type NavigationSection = 'main' | 'work' | 'knowledge' | 'projects';
 export type NewChild = {
@@ -2278,6 +2626,10 @@ readonly call: undefined,
 readonly response: undefined,
 readonly isSensitive: boolean,
 readonly wasStopped: boolean,
+};
+export type OpenAddressMenuActionData = {
+readonly url: string,
+type: string,
 };
 export type OpenSearchMenuActionData = {
 type: string,
@@ -2523,6 +2875,7 @@ processes: ProcessListData,
 title: string,
 section: SettingGroupData,
 sectionGroups: SectionLinkGroupData[],
+sectionHeaderComponent: PageComponentData | null,
 sectionComponent: PageComponentData | null,
 sectionBlockComponent: PageComponentData | null,
 sectionFooterComponent: PageComponentData | null,
@@ -2606,6 +2959,7 @@ processes: ProcessListData,
 title: string,
 section: SettingGroupData,
 sectionGroups: SectionLinkGroupData[],
+sectionHeaderComponent: PageComponentData | null,
 sectionComponent: PageComponentData | null,
 sectionBlockComponent: PageComponentData | null,
 sectionFooterComponent: PageComponentData | null,
@@ -2626,6 +2980,7 @@ processes: ProcessListData,
 title: string,
 section: SettingGroupData,
 sectionGroups: SectionLinkGroupData[],
+sectionHeaderComponent: PageComponentData | null,
 sectionComponent: PageComponentData | null,
 sectionBlockComponent: PageComponentData | null,
 sectionFooterComponent: PageComponentData | null,
@@ -3109,6 +3464,7 @@ requestLog: RequestLogData,
 title: string,
 section: SettingGroupData,
 sectionGroups: SectionLinkGroupData[],
+sectionHeaderComponent: PageComponentData | null,
 sectionComponent: PageComponentData | null,
 sectionBlockComponent: PageComponentData | null,
 sectionFooterComponent: PageComponentData | null,
@@ -3160,6 +3516,7 @@ requestLog: RequestLogData,
 title: string,
 section: SettingGroupData,
 sectionGroups: SectionLinkGroupData[],
+sectionHeaderComponent: PageComponentData | null,
 sectionComponent: PageComponentData | null,
 sectionBlockComponent: PageComponentData | null,
 sectionFooterComponent: PageComponentData | null,
@@ -3180,6 +3537,7 @@ requestLog: RequestLogData,
 title: string,
 section: SettingGroupData,
 sectionGroups: SectionLinkGroupData[],
+sectionHeaderComponent: PageComponentData | null,
 sectionComponent: PageComponentData | null,
 sectionBlockComponent: PageComponentData | null,
 sectionFooterComponent: PageComponentData | null,
@@ -3241,6 +3599,7 @@ resources: ResourcesData | null | ResourcesData,
 title: string,
 section: SettingGroupData,
 sectionGroups: SectionLinkGroupData[],
+sectionHeaderComponent: PageComponentData | null,
 sectionComponent: PageComponentData | null,
 sectionBlockComponent: PageComponentData | null,
 sectionFooterComponent: PageComponentData | null,
@@ -3257,6 +3616,10 @@ breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type RevisionType = 'branch' | 'tag' | 'commit';
+export type RoutedPage = {
+readonly routeName: string,
+readonly parameters: Record<string, string>,
+};
 export type RunParticipant = {
 readonly actorId: string,
 readonly recordId: string,
@@ -3391,14 +3754,16 @@ readonly slowest: HealthCauseData[],
 export type ServiceLogData = {
 readonly container: string,
 readonly lines: LogLineData[],
-readonly cutNote: string | null,
+readonly note: string | null,
 };
 export type ServiceLogPage = {
-serviceLog: ServiceLogData,
+serviceLog?: ServiceLogData,
 services: ServicesData,
+agentServices?: AgentServicesData,
 title: string,
 section: SettingGroupData,
 sectionGroups: SectionLinkGroupData[],
+sectionHeaderComponent: PageComponentData | null,
 sectionComponent: PageComponentData | null,
 sectionBlockComponent: PageComponentData | null,
 sectionFooterComponent: PageComponentData | null,
@@ -3416,7 +3781,6 @@ hasTopBar: boolean,
 };
 export type ServicesData = {
 readonly engine: EngineServiceItemData[],
-readonly agents: AgentContainerItemData[],
 readonly reportedAt: string | null,
 readonly staleNotice: string | null,
 readonly labels: ServicesLabelsData,
@@ -3434,16 +3798,16 @@ readonly memory: string,
 readonly container: string,
 readonly purpose: string,
 readonly reported: string,
-readonly noAgentsTitle: string,
-readonly noAgentsText: string,
 readonly copyLog: string,
 readonly emptyLog: string,
 };
 export type ServicesPageLayout = {
 services: ServicesData,
+agentServices?: AgentServicesData,
 title: string,
 section: SettingGroupData,
 sectionGroups: SectionLinkGroupData[],
+sectionHeaderComponent: PageComponentData | null,
 sectionComponent: PageComponentData | null,
 sectionBlockComponent: PageComponentData | null,
 sectionFooterComponent: PageComponentData | null,
@@ -3461,9 +3825,11 @@ hasTopBar: boolean,
 };
 export type ServicesSettingsPage = {
 services: ServicesData,
+agentServices?: AgentServicesData,
 title: string,
 section: SettingGroupData,
 sectionGroups: SectionLinkGroupData[],
+sectionHeaderComponent: PageComponentData | null,
 sectionComponent: PageComponentData | null,
 sectionBlockComponent: PageComponentData | null,
 sectionFooterComponent: PageComponentData | null,
@@ -3504,7 +3870,7 @@ readonly unit: string | null,
 readonly isChanged: boolean,
 readonly choices: SettingChoiceData[],
 };
-export type SettingGroup = 'system' | 'resources' | 'health' | 'system-log' | 'request-log' | 'processes' | 'services' | 'domain' | 'disposable-agents' | 'developer' | 'appearance';
+export type SettingGroup = 'system' | 'resources' | 'health' | 'system-log' | 'request-log' | 'processes' | 'services' | 'extensions' | 'domain' | 'disposable-agents' | 'developer' | 'appearance';
 export type SettingGroupData = {
 readonly key: string,
 readonly title: string,
@@ -3512,11 +3878,13 @@ readonly line: string,
 readonly settings: SettingData[],
 readonly settingsLabel: string | null,
 readonly groups: SettingGroupData[],
+readonly back: PageLinkData | null,
 };
 export type SettingGroupPageLayout = {
 title: string,
 section: SettingGroupData,
 sectionGroups: SectionLinkGroupData[],
+sectionHeaderComponent: PageComponentData | null,
 sectionComponent: PageComponentData | null,
 sectionBlockComponent: PageComponentData | null,
 sectionFooterComponent: PageComponentData | null,
@@ -3554,6 +3922,7 @@ danger: DangerSectionData,
 title: string,
 section: SettingGroupData,
 sectionGroups: SectionLinkGroupData[],
+sectionHeaderComponent: PageComponentData | null,
 sectionComponent: PageComponentData | null,
 sectionBlockComponent: PageComponentData | null,
 sectionFooterComponent: PageComponentData | null,
@@ -3573,6 +3942,7 @@ export type SettingsPageLayout = {
 title: string,
 section: SettingGroupData,
 sectionGroups: SectionLinkGroupData[],
+sectionHeaderComponent: PageComponentData | null,
 sectionComponent: PageComponentData | null,
 sectionBlockComponent: PageComponentData | null,
 sectionFooterComponent: PageComponentData | null,
@@ -3640,6 +4010,12 @@ export type SetupsData = {
 readonly title: string,
 readonly note: string,
 readonly items: ListPageItemData[],
+};
+export type ShapeObject = {
+readonly type: string,
+readonly name: string,
+readonly table: string,
+readonly definition: string,
 };
 export type SharedFiles = {
 readonly key: string,
@@ -3890,6 +4266,7 @@ systemLog: SystemLogData,
 title: string,
 section: SettingGroupData,
 sectionGroups: SectionLinkGroupData[],
+sectionHeaderComponent: PageComponentData | null,
 sectionComponent: PageComponentData | null,
 sectionBlockComponent: PageComponentData | null,
 sectionFooterComponent: PageComponentData | null,
@@ -3948,6 +4325,7 @@ systemLog: SystemLogData,
 title: string,
 section: SettingGroupData,
 sectionGroups: SectionLinkGroupData[],
+sectionHeaderComponent: PageComponentData | null,
 sectionComponent: PageComponentData | null,
 sectionBlockComponent: PageComponentData | null,
 sectionFooterComponent: PageComponentData | null,
@@ -3968,6 +4346,7 @@ systemLog: SystemLogData,
 title: string,
 section: SettingGroupData,
 sectionGroups: SectionLinkGroupData[],
+sectionHeaderComponent: PageComponentData | null,
 sectionComponent: PageComponentData | null,
 sectionBlockComponent: PageComponentData | null,
 sectionFooterComponent: PageComponentData | null,
@@ -4122,6 +4501,11 @@ readonly leastBytes: number,
 readonly mostBytes: number,
 readonly comfortableBytes: number | null,
 };
+export type TriedPage = {
+readonly address: string,
+readonly isTried: boolean,
+readonly fault: string | null,
+};
 export type TurnEnding = 'finished' | 'refused_by_image';
 export type TypeShape = 'named' | 'union' | 'intersection';
 export type UnresolvedReason = 'unknown_program' | 'unknown_subcommand' | 'unknown_option' | 'unknown_wrapper_option' | 'interpreted_source' | 'dynamic_argument' | 'unresolved_executable' | 'unsupported_syntax' | 'uncertain_option';
@@ -4168,6 +4552,7 @@ readonly finished: undefined | null,
 readonly target: string | null,
 readonly heartbeat: undefined | null,
 readonly requested: undefined | null,
+readonly extension: ExtensionRun | null,
 };
 export type UpdateStep = 'build' | 'install' | 'restart';
 export type UsageData = {

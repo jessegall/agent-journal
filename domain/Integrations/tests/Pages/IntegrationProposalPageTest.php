@@ -15,7 +15,7 @@ final class IntegrationProposalPageTest extends EngineTestCase
 {
     use SeedsProposals;
 
-    public function test_the_user_sees_what_is_proposed_and_someone_else_sees_nothing(): void
+    public function test_every_user_sees_what_is_proposed(): void
     {
         $proposal = $this->proposal();
         $address = route('integrations.proposals.show', $proposal->id);
@@ -27,8 +27,6 @@ final class IntegrationProposalPageTest extends EngineTestCase
             ->where('decision.facts', '1 without asking · 1 needs approval · Key needed')
             ->where('decision.review.label', __('integrations.proposal.review')));
 
-        $this->withExceptionHandling();
-
-        $this->actingAs($this->newActor())->get($address)->assertNotFound();
+        $this->actingAs($this->newActor())->get($address)->assertOk();
     }
 }

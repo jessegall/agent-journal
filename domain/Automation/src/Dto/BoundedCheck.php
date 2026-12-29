@@ -54,7 +54,10 @@ final class BoundedCheck extends JournalDto
      */
     public function line(): string
     {
-        return 'exec timeout --kill-after=2s '.self::SECONDS."s sh -c {$this->word}";
+        return __('automation.dto.bounded_check.line', [
+            'seconds' => self::SECONDS,
+            'word' => $this->word,
+        ]);
     }
 
     /**

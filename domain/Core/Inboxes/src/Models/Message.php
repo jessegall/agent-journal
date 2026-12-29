@@ -27,6 +27,7 @@ use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Data\MessageReactionData;
 use Domain\Core\Inboxes\Data\UpdateMessageData;
 use Domain\Core\Inboxes\Dto\MessageOrigin;
+use Domain\Core\Inboxes\Enums\MessageGuarding;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\Events\BulkDeliveryChanged;
 use Domain\Core\Inboxes\Events\MessageCreated;
@@ -41,6 +42,7 @@ use Domain\Core\Inboxes\Events\MessageUpdated;
 use Domain\Core\Inboxes\Models\Concerns\Api\MessageRelationApi;
 use Domain\Core\Inboxes\Models\Concerns\BelongsToInbox;
 use Domain\Core\Inboxes\Resources\MessageResource;
+use Domain\Core\Inboxes\Support\AgentMessageGate;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -71,6 +73,7 @@ use Override;
  * @property ClearableOption<ChainData> $chain
  * @property array<array-key, mixed>|null $work_subjects
  * @property ClearableOption<string> $bulk_id
+ * @property ClearableOption<string> $written_for_actor_id
  * @property-read Collection<int, AwaitedReader> $awaitedReaders
  * @property-read int $awaited_readers_count
  * @property-read Collection<int, MessageReaction> $reactions
@@ -174,6 +177,7 @@ final class Message extends ChildModel implements ApiRecordProvider, SearchedPar
             'version' => 'integer',
             'requests_answer' => 'boolean',
             'bulk_id' => ClearableOption::class,
+            'written_for_actor_id' => ClearableOption::class,
         ];
     }
 
@@ -208,6 +212,7 @@ final class Message extends ChildModel implements ApiRecordProvider, SearchedPar
 
         $message->chain = $origin->chain;
         $message->bulk_id = $origin->bulkId;
+        $message->written_for_actor_id = $origin->writtenForActorId;
 
         if ($origin->workSubjects !== []) {
             $message->work_subjects = $origin->workSubjects;
@@ -253,9 +258,11 @@ final class Message extends ChildModel implements ApiRecordProvider, SearchedPar
     /**
      * Changes the message body; another text is a new version, which nobody who was shown the one before has read.
      */
-    public function updateWith(UpdateMessageData $data): void
+    public function updateWith(UpdateMessageData $data, MessageGuarding $guarding = MessageGuarding::Answered): void
     {
         $this->fillFromData($data);
+
+        $this->assertMayBeWorded($guarding);
 
         if ($this->isDirty('body')) {
             $this->version++;
@@ -284,13 +291,18 @@ final class Message extends ChildModel implements ApiRecordProvider, SearchedPar
      * Gives the message the rest of a text that was still being written when its start was kept, which is no change of it.
      * An older or the same revision changes nothing.
      */
-    public function growWith(UpdateMessageData $data, int $revision): void
-    {
+    public function growWith(
+        UpdateMessageData $data,
+        int $revision,
+        MessageGuarding $guarding = MessageGuarding::Noticed,
+    ): void {
         if ($revision <= $this->send_revision) {
             return;
         }
 
         $this->fillFromData($data);
+
+        $this->assertMayBeWorded($guarding);
 
         $this->send_revision = $revision;
 
@@ -307,15 +319,18 @@ final class Message extends ChildModel implements ApiRecordProvider, SearchedPar
      * Gives the message the words of a newer version its browser sent under its key; an older or the same version
      * changes nothing.
      */
-    public function reviseFromBrowser(UpdateMessageData $data, int $revision): void
-    {
+    public function reviseFromBrowser(
+        UpdateMessageData $data,
+        int $revision,
+        MessageGuarding $guarding = MessageGuarding::Noticed,
+    ): void {
         if ($revision <= $this->send_revision) {
             return;
         }
 
         $this->send_revision = $revision;
 
-        $this->updateWith($data);
+        $this->updateWith($data, $guarding);
     }
 
     /**
@@ -714,6 +729,22 @@ final class Message extends ChildModel implements ApiRecordProvider, SearchedPar
     public function asResource(): MessageResource
     {
         return MessageResource::from($this);
+    }
+
+    // ----------[ Asserts ]----------
+
+    /**
+     * Refuses other words that a guard does not let the writer say here; the journal's own words are never asked about.
+     */
+    private function assertMayBeWorded(MessageGuarding $guarding): void
+    {
+        if ($guarding === MessageGuarding::JournalWords || ! $this->isDirty('body')) {
+            return;
+        }
+
+        $isAnswered = $guarding === MessageGuarding::Answered;
+
+        app(AgentMessageGate::class)->assertMayWrite($this->actor_id, $this->inbox_id, $this->body, $isAnswered);
     }
 
     // ----------[ Internals ]----------

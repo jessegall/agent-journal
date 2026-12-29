@@ -8,6 +8,7 @@ use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Publishing\AutomaticPublishing;
 use App\Engine\Settings\Exceptions\SettingRefused;
 use App\Engine\Settings\Models\SettingValue;
+use App\Engine\Updates\UpdateFolder;
 use App\Mcp\JournalServer;
 use App\Mcp\Tools\UpdateSettingTool;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
@@ -19,14 +20,16 @@ use Tests\Support\EngineTestCase;
 #[TestSubject(UpdateSettingTool::class)]
 final class UpdateSettingToolTest extends EngineTestCase
 {
-    public function test_an_agent_cannot_turn_on_a_setting_only_a_user_changes(): void
+    #[TestWith([UpdateFolder::AUTOMATIC])]
+    #[TestWith([AutomaticPublishing::SETTING])]
+    public function test_an_agent_cannot_turn_on_a_setting_only_a_user_changes(string $setting): void
     {
         $this->actor();
 
-        $refusal = SettingRefused::forUsers(AutomaticPublishing::SETTING);
+        $refusal = SettingRefused::forUsers($setting);
 
         JournalServer::tool(UpdateSettingTool::class, [
-            'key' => AutomaticPublishing::SETTING,
+            'key' => $setting,
             'value' => 'true',
         ])
             ->assertHasErrors([$refusal->getMessage()]);
@@ -38,7 +41,10 @@ final class UpdateSettingToolTest extends EngineTestCase
     {
         $this->actingOwner();
 
-        JournalServer::tool(UpdateSettingTool::class, ['key' => $key, 'value' => $value])->assertHasNoErrors();
+        JournalServer::tool(UpdateSettingTool::class, [
+            'key' => $key,
+            'value' => $value,
+        ])->assertHasNoErrors();
 
         $this->assertSame($stored, SettingValue::query()->where('key', $key)->sole()->value);
     }
@@ -51,13 +57,19 @@ final class UpdateSettingToolTest extends EngineTestCase
         $this->actor();
 
         $this->asActor($this->agentOfActor(), function () use ($key, $refusal): void {
-            JournalServer::tool(UpdateSettingTool::class, ['key' => $key, 'value' => '12'])->assertHasErrors([$refusal]);
+            JournalServer::tool(UpdateSettingTool::class, [
+                'key' => $key,
+                'value' => '12',
+            ])->assertHasErrors([$refusal]);
         });
 
         $this->actingOwner();
 
         $this->asActor($this->agentOfActor(), function () use ($key): void {
-            JournalServer::tool(UpdateSettingTool::class, ['key' => $key, 'value' => '12'])->assertHasNoErrors();
+            JournalServer::tool(UpdateSettingTool::class, [
+                'key' => $key,
+                'value' => '12',
+            ])->assertHasNoErrors();
         });
 
         $this->assertSame(12, SettingValue::query()->where('key', $key)->sole()->value);

@@ -78,6 +78,8 @@ Other ways: `->map(…)`, `->getOrElse('…')` and `->isDefined()`.
 
 There are domains without an Api, such as Notes. Then nothing of it is meant for others, except its events.
 
+**A command that calls an Api which changes something needs `#[Atomic]`**, or the journal refuses the call.
+
 **Which doors there are**, with the class whose steps say which records you get. Open that file to see them all:
 
 | You look for | Ask | With |
@@ -121,8 +123,85 @@ foreach ($this->plans->findMany($filters, $this->standings) as $planId => $stand
 - **Say how many you want**, with `only($ids)` or `limit(20)`. The journal refuses filters that could read everything.
 - **Ask once for all of them.** Ten plans take as many queries as one, and a find inside a loop takes ten times as many.
 
+A plan read with `withTasks()` also has its phases. Their tasks come from Tasks, one read for all of them:
+
+```php
+$phases = $plan->phasesInOrder();                      // id, title, goal, position and taskIds
+$tasks = $this->tasks->findManyById($plan->taskIds()); // title, status and holderActorId
+```
+
 [`CreateNoteOfPlan`](../../tests/Fixtures/Packages/test-extension/src/Listeners/CreateNoteOfPlan.php) of the small
 extension does this after a plan is completed.
+
+### Write a plan
+
+`PlansApi` writes a plan of an agent with its phases and their tasks in one go. In the handler of the command behind a
+button:
+
+```php
+use Domain\Plans\Dto\PlannedPhase;
+use Domain\Plans\Dto\PlannedPlan;
+use Domain\Plans\Dto\PlannedTask;
+use Domain\Plans\Enums\PlanApproval;
+
+$tasks = [new PlannedTask(__('box_labels.print'), __('box_labels.print_brief'))];
+$phases = [new PlannedPhase(__('box_labels.phase'), __('box_labels.goal'), $tasks)];
+$planned = new PlannedPlan(__('box_labels.plan'), __('box_labels.brief'), $projectId, $phases);
+
+$plan = $this->plans->write($agentActorId, $planned, PlanApproval::OfSignedInUser);
+```
+
+- **The plan and its tasks are the agent's.** One thing that cannot be written writes nothing.
+- **Only a user approves a plan.** `PlanApproval::OfSignedInUser` hands in the yes of the user who is signed in, in the
+  request in which they press your button, and `$plan->approvedByActorId` keeps who it was. From a job, a tool of an
+  agent, a console command or without a user the plan waits for approval. Without the argument it waits too.
+- **`$projectId`** is the project the tasks are for, or `'none'`.
+- **Add to it** with `$this->plans->addPhases($planId, $projectId, $phases, $approval)` and
+  `$this->plans->addTasks($planId, $phaseId, $projectId, $tasks, $approval)`. A plan that waits or is approved goes back
+  to draft for it and then waits again, so it needs a new yes. Work added to a started plan needs none.
+- **Guard your own button.** The Api does not ask who may change the plan.
+
+[`PlanNotesReading`](../../tests/Fixtures/Packages/test-extension/src/Commands/PlanNotesReading/PlanNotesReadingHandler.php)
+of the small extension does it.
+
+### Where a task stands
+
+A task has `endedAt` once it is completed or cancelled, and `waitingSince` while it is blocked. Two more facts are read
+for many tasks at once, each only when you ask:
+
+```php
+use Domain\Tasks\TaskFilters;
+use Domain\Tasks\TaskPlacesInLine;
+use Domain\Tasks\TaskWaitWords;
+
+$filters = TaskFilters::heldBy($agentActorId)->notEnded()->limit(20);
+
+$places = $this->tasks->findMany($filters, $this->places); // 1 is next; a task in no line is left out
+$words = $this->tasks->findMany($filters, $this->words);   // why it waits, as its page says it
+```
+
+- **A place** is that of an open task the journal starts by itself, among the tasks of the agent that has it.
+- **`$this->places` and `$this->words`** are `TaskPlacesInLine` and `TaskWaitWords` from your constructor.
+- **An open task that is held back has words and no `waitingSince`.**
+
+[`NoteWaitingTasks`](../../tests/Fixtures/Packages/test-extension/src/Commands/NoteWaitingTasks/NoteWaitingTasksHandler.php)
+of the small extension does it.
+
+### Stop an agent
+
+```php
+$this->agents->stop($agentId); // Domain\Core\Agents\Contracts\AgentsApi
+```
+
+- **It does what the Stop button does:** the turn the agent works on stops at its next step. An agent that does nothing is
+  left as it is, and it keeps its tasks and its chat.
+- **For who may stop it.** The one who acts, a user or an agent, is refused when the button would refuse them. With
+  nobody acting, as in a job nobody queued, it is refused too.
+- **To start it again, give it work.** Write it a message with `InboxesApi::send()`, or give it a task with
+  `TasksApi::assign()`.
+
+[`StopNotesAgent`](../../tests/Fixtures/Packages/test-extension/src/Commands/StopNotesAgent/StopNotesAgentHandler.php)
+of the small extension does it.
 
 ### Start a chat with a new agent
 
@@ -286,6 +365,27 @@ final readonly class PrintLabelsFirst implements TaskEndGuard
 - **`TaskHold` takes a second text**, in a `Some`: what an agent does about it. Only agents read that one.
 - **Hold back the start** with `TaskStartGuard` in the same way. It has a second method, `heldIds`, which gives the held
   ones of many tasks with one query: the journal asks it before it starts a task by itself.
+
+## What an agent may send
+
+Implement [`AgentMessageGuard`](../../domain/Core/Inboxes/src/Contracts/AgentMessageGuard.php) and name it under
+`extensions` to refuse what an agent writes. Each method gives nothing, or a text that names the right way; the agent
+reads that text as the refusal.
+
+```php
+public function refusalOf(string $writerId, string $inboxId): Option
+{
+    return $this->isDesk($inboxId) ? new None() : new Some(__('desk.write_at_the_desk'));
+}
+```
+
+- **`refusalOf` is asked before a message of an agent is saved**, however it was written: a tool, a reply command, the
+  final words of a turn, an automation or a script. `refusalToOpen` and `refusalToAdd` are asked when an agent makes an
+  inbox or adds someone to one.
+- **It is never asked for what a user writes, nor for what the journal writes.**
+- **Words nobody was answered about are not lost in silence**: the agent reads the reason at its next tool.
+- **To keep a list of refusals**, listen to `AgentMessageRefused`: who, which inbox, the reason and the words. It arrives
+  also when the change around the message is undone.
 
 ## What waits for a user
 

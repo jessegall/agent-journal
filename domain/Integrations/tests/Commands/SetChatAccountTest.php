@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Integrations\Tests\Commands;
 
 use App\Engine\Git\RepositoryAddress;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Integrations\Commands\SetChatAccount\SetChatAccountCommand;
 use Domain\Integrations\Data\SetChatAccountData;
@@ -20,6 +21,7 @@ use Tests\Support\EngineTestCase;
 #[TestSubject(SetChatAccountCommand::class)]
 final class SetChatAccountTest extends EngineTestCase
 {
+    use SeedsAccounts;
     use SeedsChatAccounts;
 
     protected function setUp(): void
@@ -40,13 +42,14 @@ final class SetChatAccountTest extends EngineTestCase
         $this->assertAccess(ChatAccountAccess::Off, $chatId);
     }
 
-    public function test_nobody_sets_the_account_of_somebody_else_or_one_in_a_chat_they_are_not_in(): void
+    public function test_no_agent_sets_an_account_and_no_user_one_in_a_chat_they_are_not_in(): void
     {
         $chatId = $this->chatOf($this->ada, $this->bob);
         $command = new SetChatAccountCommand($this->account->id, SetChatAccountData::new($chatId, ChatAccountAccess::All));
+        $agent = $this->agentActor();
 
         $this->assertThrows(
-            fn () => $this->asActor($this->bob, fn () => $this->dispatch($command)),
+            fn () => $this->asActor($agent, fn () => $this->dispatch($command)),
             RuntimeException::class,
         );
 
@@ -56,6 +59,10 @@ final class SetChatAccountTest extends EngineTestCase
         );
 
         $this->assertAccess(ChatAccountAccess::Off, $chatId);
+
+        $this->asActor($this->bob, fn () => $this->dispatch($command));
+
+        $this->assertAccess(ChatAccountAccess::All, $chatId);
     }
 
     public function test_an_account_counts_in_a_chat_only_while_its_user_may_write_there(): void

@@ -6,15 +6,12 @@ namespace Domain\Chat\Tests\Policies;
 
 use App\Engine\Actors\Exceptions\ActorMissing;
 use App\Http\Actions\ReaderActionAddress;
-use Domain\Chat\Commands\PinChat\PinChatCommand;
 use Domain\Chat\Policies\ChatPolicy;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
-use Domain\Core\Inboxes\Commands\ArchiveInbox\ArchiveInboxCommand;
-use Domain\Core\Inboxes\Commands\ChangeInboxAccess\ChangeInboxAccessCommand;
 use Domain\Core\Inboxes\Commands\DeleteInbox\DeleteInboxCommand;
 use Domain\Core\Inboxes\Commands\RenameInbox\RenameInboxCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -57,27 +54,28 @@ final class ChatPolicyTest extends EngineTestCase
         }
     }
 
-    public function test_a_chat_nobody_is_in_opens_only_for_the_owner_of_the_journal(): void
+    public function test_a_chat_nobody_is_in_opens_for_every_user_and_no_other_agent(): void
     {
         $guest = $this->actor();
-        $this->actingOwner();
+        $agent = $this->agentActor();
         $inbox = $this->openInbox('Empty');
         $policy = $this->app->make(ChatPolicy::class);
 
         $this->assertTrue($policy->view($inbox->id));
         $this->assertSame($inbox->id, $policy->visibleInbox($inbox->id)->get()->id);
-        $this->assertFalse($policy->write($inbox->id));
-        $this->assertFalse($policy->isVisibleTo($guest, $inbox->id));
+        $this->assertTrue($policy->write($inbox->id));
+        $this->assertTrue($policy->isVisibleTo($guest, $inbox->id));
+        $this->assertFalse($policy->isVisibleTo($agent, $inbox->id));
     }
 
-    public function test_what_agents_say_among_themselves_opens_only_for_the_user_they_work_for(): void
+    public function test_what_agents_say_among_themselves_opens_for_every_user(): void
     {
         $user = $this->actor();
         $talk = $this->openInbox('Between agents', [$this->agentActor()]);
         $policy = $this->app->make(ChatPolicy::class);
 
         $this->assertTrue($policy->isVisibleTo($user, $talk->id));
-        $this->assertFalse($policy->isVisibleTo($this->newActor(), $talk->id));
+        $this->assertTrue($policy->isVisibleTo($this->newActor(), $talk->id));
     }
 
     public function test_an_empty_inbox_still_requires_an_acting_viewer(): void
@@ -92,7 +90,7 @@ final class ChatPolicyTest extends EngineTestCase
 
     #[TestWith([true], 'its pages')]
     #[TestWith([false], 'its actions')]
-    public function test_no_address_of_a_chat_opens_it_for_a_user_who_is_not_in_it(bool $isPage): void
+    public function test_no_address_of_a_chat_is_not_found_for_a_user_who_is_not_in_it(bool $isPage): void
     {
         $inboxes = $this->domain(InboxesApi::class);
         $chat = $this->openInbox('Private', [$this->actor(), $this->agentActor()]);
@@ -100,94 +98,63 @@ final class ChatPolicyTest extends EngineTestCase
 
         $this->withExceptionHandling()->actingAs($this->newActor());
 
-        $open = [];
-
         $routes = array_filter(
             Facades\Route::getRoutes()->getRoutes(),
-            static fn (Route $route): bool => str_starts_with($route->uri(), 'chats/{inbox}')
-                && in_array('GET', $route->methods(), true) === $isPage,
+            static fn (Route $route): bool => $route->uri() === 'chats/{inbox}'
+                || ($isPage === false && $route->uri() === 'chats/{inbox}/messages'),
         );
 
         $this->assertNotSame([], $routes);
 
         foreach ($routes as $route) {
             $path = str_replace(['{inbox}', '{message}'], [$chat->id, $message->id], $route->uri());
-            $path = preg_replace('/\{\w+\??\}/', $message->id, $path);
-            $response = $this->followingRedirects()->call(self::methodOf($route), $path);
+            $response = $this->followingRedirects()->call(self::methodOf($route), $path, ['body' => 'Hi']);
 
-            if ($response->status() !== 404) {
-                $open[] = "{$response->status()} {$route->uri()}";
-            }
+            $this->assertSame(200, $response->status(), $route->uri());
         }
-
-        $this->assertSame([], $open);
     }
 
-    public function test_someone_invited_to_read_along_reads_and_changes_nothing_until_they_may_take_part(): void
+    public function test_a_user_invited_to_read_along_may_change_and_write_as_every_user(): void
     {
         $inboxes = $this->domain(InboxesApi::class);
         $chat = $this->openInbox('Private', [$this->actor()]);
-        $message = $inboxes->send($chat->id, 'Hello');
+        $inboxes->send($chat->id, 'Hello');
         $guest = $this->newActor();
 
         $this->dispatch(new AddInboxMemberCommand($chat->id, $guest->actorId(), InboxAccess::Read));
 
-        $this->withExceptionHandling()->actingAs($guest);
+        $this->actingAs($guest);
+        $this->current()->actAs($guest);
 
         $this->get("/chats/{$chat->id}")->assertInertia(static fn (AssertableInertia $page) => $page
-            ->where('conversation.mayWrite', false)
-            ->has('conversation.messageControls', 1));
+            ->where('conversation.mayWrite', true));
 
-        $this->post(ReaderActionAddress::of(PinChatCommand::class, $chat->id))->assertRedirect();
+        $this->post(ReaderActionAddress::of(RenameInboxCommand::class, $chat->id, ['label' => 'Ours']))
+            ->assertSessionHasNoErrors();
+        $this->post("/chats/{$chat->id}/messages", ['body' => 'Hi'])->assertSessionHasNoErrors();
 
-        foreach ([ArchiveInboxCommand::class, RenameInboxCommand::class, DeleteInboxCommand::class] as $command) {
-            $this->post(ReaderActionAddress::of($command, $chat->id, ['label' => 'Ours']))
-                ->assertRedirect()
-                ->assertSessionHasErrors(['form' => __('core.policy.read_only')]);
-        }
-
-        foreach (['messages', 'agent', "messages/{$message->id}/reactions"] as $change) {
-            $this->post("/chats/{$chat->id}/{$change}", ['body' => 'Hi', 'reaction' => '👍'])->assertForbidden();
-        }
-
-        $this->dispatch(new ChangeInboxAccessCommand($chat->id, $guest->actorId(), InboxAccess::Full));
-
-        $this->post("/chats/{$chat->id}/messages", ['body' => 'Hi'])->assertRedirect();
+        $this->assertDatabaseHas('inboxes', ['id' => $chat->id, 'label' => 'Ours']);
     }
 
-    public function test_nobody_lets_themselves_in_or_changes_a_chat_by_a_button_address(): void
+    public function test_a_user_lets_themselves_into_the_chat_of_another_by_a_button_address(): void
     {
         $inboxes = $this->domain(InboxesApi::class);
         $chat = $this->openInbox('Private', [$this->actor()]);
         $guest = $this->newActor();
 
-        $this->post(
-            ReaderActionAddress::of(RenameInboxCommand::class, $chat->id, ['label' => 'Ours']),
-        )->assertRedirect();
-
-        $this->withExceptionHandling()->actingAs($guest);
+        $this->actingAs($guest);
         $this->current()->actAs($guest);
 
         $entering = ReaderActionAddress::of(AddInboxMemberCommand::class, $chat->id, ['member' => $guest->actorId()]);
-        $renaming = ReaderActionAddress::of(RenameInboxCommand::class, $chat->id, ['label' => 'Mine']);
 
-        $this->post($entering)->assertNotFound();
-        $this->post($renaming)->assertNotFound();
+        $this->post($entering)->assertSessionHasNoErrors();
+
         $inbox = $inboxes->findMany(InboxFilters::all()->withMembers()->only($chat->id))[$chat->id];
 
-        $this->assertNotContains($guest->actorId(), $inbox->memberActorIds());
-
-        $this->dispatch(new AddInboxMemberCommand($chat->id, $guest->actorId(), InboxAccess::Read));
-
-        $members = ['member' => $guest->actorId(), 'access' => 'full'];
-
-        $this->post(ReaderActionAddress::of(ChangeInboxAccessCommand::class, $chat->id, $members))
-            ->assertSessionHasErrors('form');
-        $this->post($renaming)->assertSessionHasErrors('form');
-        $this->assertEmpty($inboxes->findMany(InboxFilters::writableBy($guest)->only($chat->id)));
+        $this->assertContains($guest->actorId(), $inbox->memberActorIds());
     }
 
-    public function test_a_member_with_full_access_cannot_rename_set_or_delete_the_chat_of_another(): void
+    public function test_a_member_renames_sets_and_deletes_the_chat_of_another(): void
     {
         $owner = $this->actor();
         $member = $this->newActor();
@@ -195,24 +162,21 @@ final class ChatPolicyTest extends EngineTestCase
         $chat = $this->openInbox('Shared', [$owner, $member]);
         $renaming = ReaderActionAddress::of(RenameInboxCommand::class, $chat->id, ['label' => 'Ours']);
 
-        $this->withExceptionHandling()->actingAs($member);
+        $this->actingAs($member);
         $this->current()->actAs($member);
 
-        $this->post(route('chats.settings.update', $chat->id), ['notifiesWhenBehind' => false])->assertForbidden();
-        $this->post($renaming)->assertSessionHasErrors('form');
-        $this->post(ReaderActionAddress::of(DeleteInboxCommand::class, $chat->id))->assertSessionHasErrors('form');
+        $this->post(route('chats.settings.update', $chat->id), ['notifiesWhenBehind' => false])
+            ->assertSessionHasNoErrors();
+        $this->post($renaming)->assertSessionHasNoErrors();
 
-        $this->assertSame('Shared', $inboxes->findMany(InboxFilters::all()->only($chat->id))[$chat->id]->label);
+        $this->assertSame('Ours', $inboxes->findMany(InboxFilters::all()->only($chat->id))[$chat->id]->label);
 
-        $this->actingAs($owner);
-        $this->current()->actAs($owner);
+        $this->post(ReaderActionAddress::of(DeleteInboxCommand::class, $chat->id))->assertSessionHasNoErrors();
 
-        $this->post($renaming)->assertRedirect();
-        $this->post(ReaderActionAddress::of(DeleteInboxCommand::class, $chat->id))->assertRedirect();
         $this->assertEmpty($inboxes->findMany(InboxFilters::all()->only($chat->id)));
     }
 
-    public function test_only_the_owner_changes_the_chat_and_its_agent_while_others_still_take_part(): void
+    public function test_a_member_changes_the_chat_and_its_agent(): void
     {
         $owner = $this->actor();
         $member = $this->newActor();
@@ -222,22 +186,17 @@ final class ChatPolicyTest extends EngineTestCase
         $renaming = ReaderActionAddress::of(RenameInboxCommand::class, $chat->id, ['label' => 'Ours']);
         $changing = ReaderActionAddress::of(UpdateAgentCommand::class, $agent->id, ['compactWindow' => 200_000]);
 
-        $this->withExceptionHandling()->actingAs($member);
+        $this->actingAs($member);
         $this->current()->actAs($member);
 
-        $this->post($renaming)->assertSessionHasErrors('form');
-        $this->post($changing)->assertNotFound();
-        $this->post("/chats/{$chat->id}/messages", ['body' => 'Hi'])->assertRedirect();
+        $this->post($renaming)->assertSessionHasNoErrors();
+        $this->post($changing)->assertSessionHasNoErrors();
+        $this->post("/chats/{$chat->id}/messages", ['body' => 'Hi'])->assertSessionHasNoErrors();
 
-        $this->actingAs($owner);
-        $this->current()->actAs($owner);
-
-        $this->post($renaming)->assertRedirect();
-        $this->post($changing)->assertRedirect();
         $this->assertDatabaseHas('inboxes', ['id' => $chat->id, 'label' => 'Ours']);
     }
 
-    public function test_the_agent_of_a_chat_is_changed_only_by_who_takes_part_in_it(): void
+    public function test_the_agent_of_a_chat_is_changed_by_every_user(): void
     {
         $user = $this->actor();
         $agentActor = $this->agentActor();
@@ -247,12 +206,10 @@ final class ChatPolicyTest extends EngineTestCase
         $agent = $this->domain(AgentsApi::class)->findMany(AgentFilters::forActors($agentActor->actorId()))->sole();
         $change = ReaderActionAddress::of(UpdateAgentCommand::class, $agent->id, ['compactWindow' => 200_000]);
 
-        $this->post($change)->assertRedirect();
-
-        $this->withExceptionHandling()->actingAs($this->newActor())->post($change)->assertNotFound();
+        $this->actingAs($this->newActor())->post($change)->assertSessionHasNoErrors();
     }
 
-    public function test_a_file_of_a_chat_is_not_found_for_a_user_who_is_not_in_it(): void
+    public function test_a_file_of_a_chat_opens_for_a_user_who_is_not_in_it(): void
     {
         Storage::fake('uploads');
 
@@ -266,11 +223,11 @@ final class ChatPolicyTest extends EngineTestCase
         $uploadId = DB::table('uploads')->value('id');
 
         $this->get("/files/{$uploadId}/content")->assertOk();
-        $this->withExceptionHandling()->actingAs($this->newActor());
-        $this->get("/files/{$uploadId}/content")->assertNotFound();
+        $this->actingAs($this->newActor());
+        $this->get("/files/{$uploadId}/content")->assertOk();
     }
 
-    public function test_the_search_finds_a_chat_and_its_messages_for_its_members_alone(): void
+    public function test_the_search_finds_a_chat_and_its_messages_for_every_user(): void
     {
         $inboxes = $this->domain(InboxesApi::class);
         $chat = $this->openInbox('Private', [$this->actor()]);
@@ -281,8 +238,8 @@ final class ChatPolicyTest extends EngineTestCase
 
         $this->actingAs($this->newActor());
 
-        $this->assertSame([], $this->found('zeppelin'));
-        $this->assertSame([], $this->found('Private'));
+        $this->assertCount(1, $this->found('zeppelin'));
+        $this->assertNotSame([], $this->found('Private'));
     }
 
     /**

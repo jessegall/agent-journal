@@ -12,7 +12,6 @@ use App\Http\Layouts\Setups\SetupStepPageLayout;
 use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
 use Domain\Integrations\Data\GithubCommandData;
-use Domain\Integrations\Events\IntegrationAccountEvent;
 use Domain\Integrations\Http\Requests\SetupConnectGithubCommandRequest;
 use Domain\Integrations\Http\Resolvers\SetupGithubAccountResolver;
 use Inertia\LiveProp;
@@ -45,11 +44,14 @@ final class GithubCommandSetupPage extends SetupStepPageLayout
     }
 
     /**
-     * Whether the command ran and connected the account, reloaded when an account changes.
+     * Whether the command ran and connected the account, reloaded when that account changes.
      */
     #[Computed]
     public LiveProp|bool $isConnected {
-        get => DataResolver::liveReadOf($this->setup->isConnected(...), [IntegrationAccountEvent::class]);
+        get => DataResolver::liveReadWithLateEvents(
+            $this->setup->isConnected(...),
+            $this->setup->connectionEvents(...),
+        );
     }
 
     /**

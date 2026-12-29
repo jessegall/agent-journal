@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Domain\Integrations\Http\Resolvers;
 
 use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Records\RecordReference;
 use App\Http\Data\ReaderLineData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Pages\Contracts\PageResolver;
+use App\Http\Pages\Contracts\PlacedResolver;
 use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\Data\IntegrationToolData;
 use Domain\Integrations\Dto\IntegrationItem;
@@ -25,7 +27,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  *
  * @implements PageResolver<RecordReaderData>
  */
-final readonly class IntegrationListResolver implements PageResolver
+final readonly class IntegrationListResolver implements PageResolver, PlacedResolver
 {
     public function __construct(
         private IntegrationRequest $request,
@@ -33,6 +35,15 @@ final readonly class IntegrationListResolver implements PageResolver
         private UserAccess $access,
         private CurrentActor $current,
     ) {}
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function place(): RecordReference
+    {
+        return RecordReference::of($this->request->account());
+    }
 
     /**
      * The list's items under a line back to the account, or what keeps it from being read; not found for a

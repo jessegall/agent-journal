@@ -15,6 +15,7 @@ use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\Models\StorageOperation;
 use Domain\Projects\Support\CheckoutGitRunner;
 use Domain\Projects\Support\FolderSourceResolver;
+use Domain\Projects\Support\RecordedContents;
 use Illuminate\Contracts\Events\Dispatcher;
 use Override;
 
@@ -43,15 +44,22 @@ final class DeleteProjectVolume extends StorageJob
         CheckoutGitRunner $git,
         DockerService $docker,
         Dispatcher $events,
+        RecordedContents $recorded,
     ): StorageStepResultData {
         $storage = $project->getStorage($operation->storage_id);
         $agreed = $operation->agreed_files->getOrThrow(ProjectRefused::filesChangedSinceLooked());
         $folder = $folders->gitFolderOf($storage->asResource());
 
-        if ($storage->purpose->is(StoragePurpose::Worktree)) {
-            $git->removeWorktree($folder, $agreed->fingerprint);
-        } else {
-            $git->contentsOf($folder)->assertAgreed($agreed->fingerprint);
+        try {
+            if ($storage->purpose->is(StoragePurpose::Worktree)) {
+                $git->removeWorktree($folder, $agreed->fingerprint);
+            } else {
+                $git->contentsOf($folder)->assertAgreed($agreed->fingerprint);
+            }
+        } catch (ProjectRefused $refused) {
+            $recorded->inspectAgain($storage);
+
+            throw $refused;
         }
 
         foreach ($storage->volume as $volume) {

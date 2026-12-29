@@ -17,4 +17,12 @@ interface RepositoryListSource
      * not list its own.
      */
     public function repositoriesFor(Actor $user): RepositoryChoicesData;
+
+    /**
+     * The broadcasts after which a list of the user that was still read is there.
+     *
+     * @param  Actor  $user
+     * @return list<string>
+     */
+    public function eventsFor(Actor $user): array;
 }

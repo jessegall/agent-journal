@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Pages\Setups;
 
+use App\Http\Attributes\DataResolver;
+use Inertia\LiveProp;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Http\Data\NextStepData;
@@ -34,19 +36,21 @@ final class GithubRepositoryPreviewSetupPage extends SetupStepPageLayout
     public RepositoryPreviewResolver $previews;
 
     /**
-     * The repository, its default branch and the commit at its tip.
+     * The repository, its default branch and the commit at its tip, once a worker read them.
+     *
+     * @var LiveProp|Option<RepositoryPreviewData>
      */
     #[Computed]
-    public ClosureLazy|RepositoryPreviewData $preview {
-        get => Lazy::closure($this->previews->preview(...));
+    public LiveProp|Option $preview {
+        get => DataResolver::liveReadWithLateEvents($this->previews->preview(...), $this->previews->events(...));
     }
 
     /**
      * The branches to choose from, with the texts of the field.
      */
     #[Computed]
-    public ClosureLazy|BranchPickerData $branchPicker {
-        get => Lazy::closure($this->previews->branchPicker(...));
+    public LiveProp|BranchPickerData $branchPicker {
+        get => DataResolver::liveReadWithLateEvents($this->previews->branchPicker(...), $this->previews->events(...));
     }
 
     /**
@@ -82,7 +86,7 @@ final class GithubRepositoryPreviewSetupPage extends SetupStepPageLayout
     #[Override]
     public function title(): string
     {
-        return $this->previews->preview()->title();
+        return RepositoryPreviewData::titleOf($this->previews->repository());
     }
 
     /**

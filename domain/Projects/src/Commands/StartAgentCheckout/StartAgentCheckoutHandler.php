@@ -61,7 +61,7 @@ final readonly class StartAgentCheckoutHandler extends CommandHandler
         Actor $childActor,
         StartAgentCheckoutData $data,
     ): Generator {
-        $mounted = ProjectCheckout::query()->forRun($run->asResource())->option();
+        $mounted = ProjectCheckout::findMountedFor($run->asResource());
 
         $worksInProject = $run->working_folder->reject(WorkingFolderReader::SCRATCH_FOLDER)->isDefined();
 

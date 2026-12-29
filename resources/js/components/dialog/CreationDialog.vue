@@ -6,6 +6,7 @@ import { computed, ref, useId, watch } from "vue";
 import Dialog from "@components/dialog/Dialog.vue";
 import GhostButton from "@components/button/GhostButton.vue";
 import PrimaryButton from "@components/button/PrimaryButton.vue";
+import DangerButton from "@components/button/DangerButton.vue";
 import DraftConflictNote from "@components/dialog/DraftConflictNote.vue";
 import DraftBar from "@components/dialog/DraftBar.vue";
 import type { CreationFieldData, CreationFormData, DialogDraftData } from "@/generated/types/core";
@@ -42,12 +43,14 @@ const emit = defineEmits<{
 
 const FIELD_NAMES = props.form.fields.map((field) => field.name);
 const DRAFTED = translate("core.frontend.dialog.creation.drafted");
+const CHOOSE_ONE = translate("core.frontend.dialog.creation.choose_one");
 const LABELS = Object.fromEntries(props.form.fields.map((field) => [field.name, field.label]));
 
 // ----------[ State ]----------
 
 const sentence = ref("");
 const isDraftTaken = ref(false);
+const wasSent = ref(false);
 const isDrafting = ref(false);
 const refusal = ref<string | null>(null);
 const conflicts = ref<Record<string, string>>({});
@@ -70,6 +73,16 @@ const conflictLabels = computed(() =>
 );
 
 const hasConflicts = computed(() => Object.keys(conflicts.value).length > 0);
+
+const dangerSubmit = computed(() => {
+    const chosen = props.form.fields.flatMap((field) =>
+        field.options.filter((option) => option.value === values[field.name] && option.dangerSubmit),
+    );
+
+    return chosen[0]?.dangerSubmit ?? null;
+});
+
+const submitButton = computed(() => (dangerSubmit.value || props.form.isDangerous ? DangerButton : PrimaryButton));
 
 // ----------[ Watchers ]----------
 
@@ -103,7 +116,21 @@ function optionsOf(field: CreationFieldData): CreationFieldData["options"] {
     return field.options.filter((option) => option.parentValue === values[parentName]);
 }
 
+function isDisabled(field: CreationFieldData): boolean {
+    const condition = field.enabledWhile;
+
+    return condition ? values[condition.field] !== condition.value : false;
+}
+
+function isUnchosen(field: CreationFieldData): boolean {
+    return field.type === "cards" && !field.options.some((option) => option.value === values[field.name]);
+}
+
 function errorOf(name: string): string | undefined {
+    if (wasSent.value && props.form.fields.some((field) => field.name === name && isUnchosen(field))) {
+        return CHOOSE_ONE;
+    }
+
     const key = Object.keys(values.errors).find(
         (path) => path.split(".").find((segment) => FIELD_NAMES.includes(segment)) === name,
     );
@@ -112,6 +139,10 @@ function errorOf(name: string): string | undefined {
 }
 
 function send(): void {
+    wasSent.value = true;
+
+    if (props.form.fields.some(isUnchosen)) return;
+
     values.transform((sent) => ({ ...sent, labels: LABELS }));
     values.post(props.form.url, { preserveScroll: true, onSuccess: () => emit("close") });
 }
@@ -225,9 +256,10 @@ function stopDraftingWithoutModal(): false {
                     v-model="values[field.name]!"
                     :field="field"
                     :options="optionsOf(field)"
-                    :is-label-hidden="form.fields.length === 1"
+                    :is-label-hidden="form.fields.length === 1 && field.type !== 'password'"
                     :is-drafting="isDrafting"
                     :error="errorOf(field.name)"
+                    :is-disabled="isDisabled(field)"
                     @submit="send"
                     @search="emit('read', { words: $event })"
                 />
@@ -243,9 +275,15 @@ function stopDraftingWithoutModal(): false {
         </template>
         <template #footer>
             <GhostButton @click="emit('close')">{{ form.cancel }}</GhostButton>
-            <PrimaryButton type="submit" :form="FORM_ID" :pending="values.processing" data-creation-send>
-                {{ form.submit }}
-            </PrimaryButton>
+            <component
+                :is="submitButton"
+                type="submit"
+                :form="FORM_ID"
+                :pending="values.processing"
+                data-creation-send
+            >
+                {{ dangerSubmit ?? form.submit }}
+            </component>
         </template>
     </Dialog>
 </template>

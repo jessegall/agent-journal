@@ -13,6 +13,7 @@ use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Updates\Dto\ReportedContainer;
 use App\Http\Pages\Settings\ServicesSettingsPage;
 use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
 use Override;
 use Symfony\Component\Yaml\Yaml;
@@ -65,8 +66,11 @@ final class ServicesSettingsPageTest extends EngineTestCase
             ->where('services.engine.0.memory', '312.4MiB')
             ->where('services.engine.1.cpu', null)
             ->where('services.staleNotice', null)
-            ->has('services.agents', 0)
+            ->missing('agentServices')
             ->missing('serviceLog')
+            ->loadDeferredProps(fn (AssertableInertia $later) => $later
+                ->has('agentServices.items', 0)
+                ->etc())
             ->etc());
     }
 
@@ -102,8 +106,10 @@ final class ServicesSettingsPageTest extends EngineTestCase
         $this->actingOwner();
 
         $this->get(route('settings.services'))->assertInertia(fn (AssertableInertia $page) => $page
-            ->has('services.agents', 1)
-            ->where('services.agents.0.container', str_starts_with(?, 'journal-agent-'))
+            ->loadDeferredProps(fn (AssertableInertia $later) => $later
+                ->has('agentServices.items', 1)
+                ->where('agentServices.items.0.container', str_starts_with(?, 'journal-agent-'))
+                ->etc())
             ->etc());
     }
 
@@ -119,8 +125,10 @@ final class ServicesSettingsPageTest extends EngineTestCase
 
         $this->get(route('settings.services'))->assertInertia(fn (AssertableInertia $page) => $page
             ->has('services.engine', 2)
-            ->has('services.agents', 0)
-            ->where('services.labels.noAgentsTitle', __('core.pages.settings.services.labels.docker_down_title'))
+            ->loadDeferredProps(fn (AssertableInertia $later) => $later
+                ->has('agentServices.items', 0)
+                ->where('agentServices.noAgentsTitle', __('core.pages.settings.services.labels.docker_down_title'))
+                ->etc())
             ->etc());
     }
 
@@ -137,7 +145,9 @@ final class ServicesSettingsPageTest extends EngineTestCase
         $this->writeReport(time());
 
         $this->get(route('settings.services'))->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('services.agents.0.owner', $this->app->make(ActorNameReader::class)->nameOf($user->actorId()))
+            ->loadDeferredProps(fn (AssertableInertia $later) => $later
+                ->where('agentServices.items.0.owner', $this->app->make(ActorNameReader::class)->nameOf($user->actorId()))
+                ->etc())
             ->etc());
     }
 
@@ -158,17 +168,38 @@ final class ServicesSettingsPageTest extends EngineTestCase
 
         $this->actingOwner();
 
-        $agents = $this->get(route('settings.services'))->inertiaProps('services.agents');
+        $this->get(route('settings.services'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->loadDeferredProps(fn (AssertableInertia $later) => $later
+                ->where('agentServices.items', function (Collection $items): bool {
+                    $this->assertSame([
+                        'odd-agent' => ContainerPurpose::Agent->label(),
+                        'odd-driver' => ContainerPurpose::Driver->label(),
+                        'odd-sign-in' => ContainerPurpose::SignIn->label(),
+                        'odd-docker' => ContainerPurpose::Docker->label(),
+                        'odd-task' => ContainerPurpose::Task->label(),
+                        'journal-agent-old' => ContainerPurpose::Agent->label(),
+                        'journal-login-old' => ContainerPurpose::SignIn->label(),
+                    ], array_column($items->all(), 'purpose', 'container'));
 
-        $this->assertSame([
-            'odd-agent' => ContainerPurpose::Agent->label(),
-            'odd-driver' => ContainerPurpose::Driver->label(),
-            'odd-sign-in' => ContainerPurpose::SignIn->label(),
-            'odd-docker' => ContainerPurpose::Docker->label(),
-            'odd-task' => ContainerPurpose::Task->label(),
-            'journal-agent-old' => ContainerPurpose::Agent->label(),
-            'journal-login-old' => ContainerPurpose::SignIn->label(),
-        ], array_column($agents, 'purpose', 'container'));
+                    return true;
+                })
+                ->etc())
+            ->etc());
+    }
+
+    public function test_the_first_load_of_the_page_asks_docker_nothing(): void
+    {
+        $docker = new SeenDocker();
+
+        $this->app->instance(DockerService::class, $docker);
+
+        $this->writeReport(time());
+
+        $this->actingOwner();
+
+        $this->get(route('settings.services'))->assertOk();
+
+        $this->assertSame(0, $docker->containerListings);
     }
 
     public function test_a_silent_updater_is_named_and_one_that_never_reported_too(): void

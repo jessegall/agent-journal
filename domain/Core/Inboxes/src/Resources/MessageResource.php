@@ -40,6 +40,7 @@ final class MessageResource extends JournalResource implements ActionNotice, Mes
      * @param  string  $actorId
      * @param  Option<string>  $repliesToMessageId
      * @param  Option<string>  $bulkId
+     * @param  Option<string>  $writtenForActorId
      * @param  int  $number
      * @param  string  $body
      * @param  Carbon  $createdAt
@@ -64,6 +65,7 @@ final class MessageResource extends JournalResource implements ActionNotice, Mes
         public readonly Option $repliesToMessageId,
         #[Hidden]
         public readonly Option $bulkId,
+        public readonly Option $writtenForActorId,
         public readonly int $number,
         public readonly string $body,
         public readonly Carbon $createdAt,

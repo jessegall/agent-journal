@@ -34,6 +34,7 @@ final class CreationFieldData extends JournalData
      * @param  Option<PageComponentData>  $component  what draws a field of a domain; none for any other field
      * @param  int|Optional  $lineCount  how many lines a field of several lines shows, when it is not the usual few
      * @param  bool|Optional  $searchesServer  whether the server searches the options, and only some are given
+     * @param  Option<CreationConditionData>  $enabledWhile  none for a field that can always be used
      */
     public function __construct(
         public readonly string $name,
@@ -49,6 +50,7 @@ final class CreationFieldData extends JournalData
         public readonly Option $component = new None(),
         public readonly int|Optional $lineCount = new Optional(),
         public readonly bool|Optional $searchesServer = new Optional(),
+        public readonly Option $enabledWhile = new None(),
     ) {}
 
     /**
@@ -76,6 +78,45 @@ final class CreationFieldData extends JournalData
             Option::fromValue($value),
             hint: Option::fromValue($hint),
         );
+    }
+
+    /**
+     * A radio group of cards, one for each option, its note below its label.
+     *
+     * @param  string  $name
+     * @param  string  $label
+     * @param  list<CreationOptionData>  $options
+     * @param  string  $value
+     * @return self
+     */
+    public static function cards(string $name, string $label, array $options, string $value): self
+    {
+        return new self(
+            $name,
+            $label,
+            CreationFieldType::Cards,
+            new None(),
+            new Some($value),
+            options: $options,
+        );
+    }
+
+    /**
+     * A line with a switch at its end that is on or off, sent as 1 or 0.
+     */
+    public static function switchLine(string $name, string $label, bool $isOn): self
+    {
+        $value = $isOn ? '1' : '0';
+
+        return new self($name, $label, CreationFieldType::SwitchLine, new None(), new Some($value));
+    }
+
+    /**
+     * The field that can be used only while the other field has the value.
+     */
+    public function enabledWhile(string $field, string $value): self
+    {
+        return clone ($this, ['enabledWhile' => new Some(new CreationConditionData($field, $value))]);
     }
 
     /**

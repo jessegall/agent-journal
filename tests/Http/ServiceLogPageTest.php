@@ -51,11 +51,14 @@ final class ServiceLogPageTest extends EngineTestCase
             ->where('panel.closeHref', route('settings.services'))
             ->where('panel.heading', ChildScreen::of(ServiceLogPage::class)->label())
             ->has('panel.tabs', 1)
-            ->where('serviceLog.container', 'journal-fake-app-1')
-            ->has('serviceLog.lines', 2)
-            ->where('serviceLog.lines.0.time', '2026-12-15T18:19:23.567393182Z')
-            ->where('serviceLog.lines.1.time', null)
-            ->where('serviceLog.cutNote', null)
+            ->missing('serviceLog')
+            ->loadDeferredProps(fn (AssertableInertia $later) => $later
+                ->where('serviceLog.container', 'journal-fake-app-1')
+                ->has('serviceLog.lines', 2)
+                ->where('serviceLog.lines.0.time', '2026-12-15T18:19:23.567393182Z')
+                ->where('serviceLog.lines.1.time', null)
+                ->where('serviceLog.note', null)
+                ->etc())
             ->where('sectionGroups.2.links.2.isCurrent', true)
             ->etc());
     }
@@ -67,7 +70,9 @@ final class ServiceLogPageTest extends EngineTestCase
         $this->actingOwner();
 
         $this->get(route('settings.services.log', 'journal-fake-web-1'))->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('serviceLog.lines.0.text', 'INFO')
+            ->loadDeferredProps(fn (AssertableInertia $later) => $later
+                ->where('serviceLog.lines.0.text', 'INFO')
+                ->etc())
             ->etc());
     }
 
@@ -88,8 +93,38 @@ final class ServiceLogPageTest extends EngineTestCase
             SettingServiceLogRequest::AGENT => '1',
         ];
 
+        $inspections = $docker->inspectionCount;
+
+        $this->get(route('settings.services.log', $values))->assertOk();
+
+        $this->assertSame($inspections, $docker->inspectionCount);
+        $this->assertSame(0, $docker->containerListings);
+
         $this->get(route('settings.services.log', $values))->assertInertia(fn (AssertableInertia $page) => $page
-            ->has('serviceLog.lines', 0)
+            ->loadDeferredProps(fn (AssertableInertia $later) => $later
+                ->has('serviceLog.lines', 0)
+                ->etc())
+            ->etc());
+    }
+
+    public function test_a_log_that_cannot_be_read_from_docker_says_so(): void
+    {
+        $docker = new SeenDocker();
+        $docker->isUnreachable = true;
+        $this->app->instance(DockerService::class, $docker);
+
+        $this->actingOwner();
+
+        $values = [
+            'container' => 'journal-agent-gone',
+            SettingServiceLogRequest::AGENT => '1',
+        ];
+
+        $this->get(route('settings.services.log', $values))->assertInertia(fn (AssertableInertia $page) => $page
+            ->loadDeferredProps(fn (AssertableInertia $later) => $later
+                ->has('serviceLog.lines', 0)
+                ->where('serviceLog.note', __('core.pages.settings.services.log_failed'))
+                ->etc())
             ->etc());
     }
 

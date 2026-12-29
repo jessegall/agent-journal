@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Memory;
 
+use App\Engine\Domains\Attributes\HelpIcon;
 use App\Engine\Domains\Attributes\Registers;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Settings\SettingDeclaration;
+use App\Enums\Icon;
 use Domain\Chat\ChatDomain;
 use Domain\Comments\CommentsDomain;
 use Domain\Core\Agents\AgentsDomain;
@@ -50,6 +52,7 @@ use Override;
 /**
  * The Memory domain: text an agent needs after its context is compacted, kept while its weight lasts.
  */
+#[HelpIcon(Icon::Bulb)]
 #[Registers(
     models: ['memory' => Memory::class],
     commands: [

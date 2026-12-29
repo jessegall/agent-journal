@@ -38,13 +38,12 @@ final class RenewIntegrationAccountControllerTest extends EngineTestCase
         $this->assertSame(IntegrationReadiness::ApprovalNeeded, $readiness);
     }
 
-    public function test_its_owner_approves_the_account_with_a_fresh_token_and_nobody_else_does(): void
+    public function test_every_user_approves_the_account_with_a_fresh_token(): void
     {
         $this->fakeSecrets();
         $this->fakeGithub();
 
-        $owner = $this->actor();
-        $connected = $this->accountAwaitingApproval($owner);
+        $connected = $this->accountAwaitingApproval($this->actor());
         $account = IntegrationAccount::query()->findOrFail($connected->id);
 
         $address = URL::temporarySignedRoute('integrations.approve.store', now()->addMinute(), [
@@ -54,12 +53,7 @@ final class RenewIntegrationAccountControllerTest extends EngineTestCase
 
         $form = ['token' => 'fake-token-for-tests'];
 
-        $this->withExceptionHandling()->actingAs($this->newActor());
-        $this->post($address, $form)->assertNotFound();
-
-        $this->assertSame(IntegrationReadiness::ApprovalNeeded, $account->refresh()->readiness());
-
-        $this->actingAs($owner);
+        $this->actingAs($this->newActor());
 
         $this->post($address, $form)
             ->assertSessionHasNoErrors()

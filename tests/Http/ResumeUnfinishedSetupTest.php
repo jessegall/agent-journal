@@ -5,13 +5,29 @@ declare(strict_types=1);
 namespace Tests\Http;
 
 use App\Http\Middleware\ResumeUnfinishedSetup;
+use Domain\TestExtension\TestExtensionDomain;
 use Illuminate\Support\Facades\DB;
+use Override;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
+use Tests\Support\MigratesFixtures;
 
 #[TestSubject(ResumeUnfinishedSetup::class)]
 final class ResumeUnfinishedSetupTest extends EngineTestCase
 {
+    use MigratesFixtures;
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->migrateFixtures(new TestExtensionDomain()->migrations());
+    }
+
     public function test_a_setup_that_stopped_halfway_opens_where_it_stopped(): void
     {
         $this->actor();
@@ -42,6 +58,17 @@ final class ResumeUnfinishedSetupTest extends EngineTestCase
         $this->assertNotSame(route('setup.security'), $response->headers->get('Location'));
     }
 
+    public function test_the_setup_of_an_extension_never_holds_a_user(): void
+    {
+        $this->actingOwner();
+
+        $this->get(route('test-notes.setup.writing'));
+
+        $response = $this->get(route('home'));
+
+        $this->assertNotSame(route('test-notes.setup.writing'), $response->headers->get('Location'));
+    }
+
     public function test_a_setup_page_itself_is_never_sent_elsewhere(): void
     {
         $this->actor();
@@ -66,6 +93,15 @@ final class ResumeUnfinishedSetupTest extends EngineTestCase
         $this->withHeader('X-Inertia-Partial-Data', 'items')->get(route('tasks.index'));
 
         $this->assertCount(0, $this->questionsOnSetups());
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function extraDomains(): array
+    {
+        return [TestExtensionDomain::class];
     }
 
     /**

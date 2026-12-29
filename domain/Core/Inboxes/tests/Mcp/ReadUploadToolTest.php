@@ -9,6 +9,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Mcp\JournalServer;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Commands\CreateUpload\CreateUploadCommand;
 use Domain\Core\Inboxes\Data\CreateUploadData;
 use Domain\Core\Inboxes\Mcp\Tools\ReadUploadTool;
@@ -24,6 +25,7 @@ use Tests\Support\EngineTestCase;
 #[TestSubject(ReadUploadTool::class)]
 final class ReadUploadToolTest extends EngineTestCase
 {
+    use SeedsAccounts;
     use SeedsInbox;
 
     /**
@@ -81,7 +83,10 @@ final class ReadUploadToolTest extends EngineTestCase
     {
         $file = UploadedFile::fake()->createWithContent('Archive.zip', 'PK');
 
-        $this->readUpload($file, new Some($this->newActor()))->assertHasErrors()->assertDontSee('/uploads/');
+        $this->actor();
+
+        $this->readUpload($file, new Some($this->agentActor()))->assertHasErrors()->assertDontSee('/uploads/');
+        $this->readUpload($file, new Some($this->newActor()))->assertHasNoErrors();
     }
 
     /**

@@ -62,7 +62,7 @@ final class IntegrationCallsPageTest extends EngineTestCase
         $this->assertContains($place, $sentNames);
     }
 
-    public function test_only_who_may_read_the_integration_sees_its_calls(): void
+    public function test_every_user_sees_the_calls_of_the_integration(): void
     {
         $this->startCalls();
 
@@ -82,12 +82,10 @@ final class IntegrationCallsPageTest extends EngineTestCase
                 ->where('reader.menu.groups.0.items.0.label', 'Sign in'),
         );
 
-        $this->withExceptionHandling();
-
         $this->actingAs($this->newActor());
 
-        $this->get(route('integrations.calls', $this->account->id))->assertNotFound();
-        $this->get(route('integrations.show', $this->account->id))->assertNotFound();
+        $this->get(route('integrations.calls', $this->account->id))->assertOk();
+        $this->get(route('integrations.show', $this->account->id))->assertOk();
     }
 
     public function test_a_change_stands_in_the_history_with_undo_for_the_owner(): void

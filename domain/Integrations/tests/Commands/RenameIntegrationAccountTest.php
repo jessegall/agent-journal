@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Integrations\Tests\Commands;
 
 use App\Engine\Records\Exceptions\RecordMissing;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Integrations\Commands\RenameIntegrationAccount\RenameIntegrationAccountCommand;
 use Domain\Integrations\Data\RenameIntegrationAccountData;
 use Domain\Integrations\Models\IntegrationAccount;
@@ -15,9 +16,10 @@ use Tests\Support\EngineTestCase;
 #[TestSubject(RenameIntegrationAccountCommand::class)]
 final class RenameIntegrationAccountTest extends EngineTestCase
 {
+    use SeedsAccounts;
     use SeedsIntegrations;
 
-    public function test_only_its_user_gives_an_account_another_name(): void
+    public function test_a_user_gives_an_account_another_name_and_an_agent_does_not(): void
     {
         $this->fakeSecrets();
         $this->fakeGithub();
@@ -30,7 +32,7 @@ final class RenameIntegrationAccountTest extends EngineTestCase
             RenameIntegrationAccountData::new(' Build checker '),
         );
 
-        $this->asActor($this->newActor(), fn () => $this->assertThrows(
+        $this->asActor($this->agentActor(), fn () => $this->assertThrows(
             fn () => $this->dispatch($rename()),
             RecordMissing::class,
         ));

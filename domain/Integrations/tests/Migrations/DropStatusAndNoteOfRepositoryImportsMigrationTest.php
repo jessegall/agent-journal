@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Migrations;
 
-use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCommand;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
@@ -26,20 +25,28 @@ final class DropStatusAndNoteOfRepositoryImportsMigrationTest extends EngineTest
         Bus::fake();
         $this->fakeSecrets();
         $this->fakeGithub();
+
         $this->agentsDisk();
 
         $account = $this->connectedAccount($this->actor());
-        $import = $this->dispatch(new CreateRepositoryImportCommand($account->id, $this->importData()));
+        $import = $this->imported($account->id, $this->importData());
 
         $migration = require base_path(self::MIGRATION);
 
         $migration->down();
-        DB::table('repository_imports')->where('id', $import->id)->update(['status' => 'cloned', 'note' => 'Cloned.']);
+
+        DB::table('repository_imports')->where('id', $import->id)->update([
+            'status' => 'cloned',
+            'note' => 'Cloned.',
+        ]);
 
         $migration->up();
 
         $this->assertFalse(Schema::hasColumn('repository_imports', 'status'));
         $this->assertFalse(Schema::hasColumn('repository_imports', 'note'));
-        $this->assertDatabaseHas('repository_imports', ['id' => $import->id, 'repository' => self::READABLE_REPOSITORY]);
+        $this->assertDatabaseHas('repository_imports', [
+            'id' => $import->id,
+            'repository' => self::READABLE_REPOSITORY,
+        ]);
     }
 }

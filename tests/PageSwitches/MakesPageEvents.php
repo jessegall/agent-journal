@@ -18,6 +18,7 @@ trait MakesPageEvents
     /**
      * What makes the event happen, one step after another, each named in a few words once it was done.
      *
+     * @param  PageEvent  $event
      * @return Generator<int, string>
      */
     private function happeningsOf(PageEvent $event): Generator
@@ -61,6 +62,7 @@ trait MakesPageEvents
             'ProjectEvent', 'ProjectRecordEvent' => $this->projectEvents($event),
             'QuestionEvent' => $this->questionEvents($event),
             'RecordShareEvent' => $this->recordShareEvents($event),
+            'ProviderReadEvent' => $this->providerReadEvents(),
             'RepositoryRequestEvent' => $this->repositoryRequestEvents($event),
             'SettingEvent' => $this->settingEvents(),
             'StartedAgentAddedEvent' => $this->addedAgentEvents($event),

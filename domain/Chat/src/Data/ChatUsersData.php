@@ -25,14 +25,6 @@ final class ChatUsersData extends JournalData
     }
 
     /**
-     * What an invitation does, or that there is nobody to invite.
-     */
-    #[Computed]
-    public string $line {
-        get => $this->users === [] ? __('chat.users.nobody') : __('chat.users.line');
-    }
-
-    /**
      * The label of the button that closes the dialog.
      */
     #[Computed]
@@ -41,10 +33,12 @@ final class ChatUsersData extends JournalData
     }
 
     /**
+     * @param  string  $line  what an invitation does, or why there is nothing to choose
      * @param  list<ReaderSettingData>  $users  each user with the choice of what they may do
      * @param  list<AgentAccessLineData>  $accesses  what the agents of the chat work with there
      */
     public function __construct(
+        public readonly string $line,
         #[DataCollectionOf(ReaderSettingData::class)]
         public readonly array $users,
         #[DataCollectionOf(AgentAccessLineData::class)]

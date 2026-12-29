@@ -64,6 +64,8 @@ secrets/*
 
 /.installed-commit
 /.installed-commit.new
+/.installed-extensions
+/.installed-extensions.new
 /.failed-commit
 
 # Local build output.

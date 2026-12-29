@@ -37,10 +37,9 @@ use Spatie\LaravelData\Support\DataProperty;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 
 /**
- * Fills a page's property with the value its resolver returns. The property's declared type says when: a plain type at
- * once, ClosureLazy when the prop is sent, OptionalProp when a partial reload requests it, DeferProp after the page
- * shows, OnceProp once per client, and with LiveProp beside it again after its events, AlwaysProp on every visit, partial
- * ones too, and ScrollProp a page at a time.
+ * Fills a page's property from its resolver; the declared type says when it is read, such as ClosureLazy when the prop
+ * is sent, OptionalProp on a partial reload, DeferProp after the page shows, OnceProp once per client, AlwaysProp on
+ * every visit and ScrollProp a page at a time, and LiveProp beside it reads it again after its events.
  */
 #[Attribute(Attribute::TARGET_PROPERTY)]
 final readonly class DataResolver implements InjectsPropertyValue
@@ -66,12 +65,14 @@ final readonly class DataResolver implements InjectsPropertyValue
      * @param  class-string<PageResolver<mixed>>  $resolver
      * @param  list<class-string>  $reloadSignals  the event groups whose changes reload a LiveProp
      * @param  array<string, mixed>  $parameters  the values the resolver's constructor takes by name beside its services
+     * @param  string  $group  the request a DeferProp is read in, with the others of its group
      * @param  Option<int>  $reloadPauseMilliseconds  the least time between two reloads of a LiveProp
      */
     public function __construct(
         public string $resolver,
         public array $reloadSignals = [],
         public array $parameters = [],
+        public string $group = 'default',
         public Option $reloadPauseMilliseconds = new None(),
     ) {}
 
@@ -96,7 +97,7 @@ final readonly class DataResolver implements InjectsPropertyValue
         return match ($this->propertyTypeOf($dataProperty)->getOrElse(null)) {
             ClosureLazy::class => Lazy::closure($read),
             OptionalProp::class => new OptionalProp($read),
-            DeferProp::class => new DeferProp($read),
+            DeferProp::class => new DeferProp($read, $this->group),
             OnceProp::class => $this->onceProperty($dataProperty, $read),
             AlwaysProp::class => new AlwaysProp($read),
             LiveProp::class => $this->liveProperty($read),

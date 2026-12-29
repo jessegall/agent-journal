@@ -187,6 +187,13 @@ readonly driverMark: DriverMarkData | null,
 readonly detail: string | null,
 readonly tag: string | null,
 };
+export type PlanPhase = {
+readonly id: string,
+readonly title: string,
+readonly goal: string,
+readonly position: number,
+readonly taskIds: string[],
+};
 export type PlanPhasesData = {
 readonly title: string,
 readonly showTasksLabel: string,
@@ -234,6 +241,7 @@ readonly image: string | null,
 export type PlanResource = {
 readonly id: string,
 readonly actorId: string,
+readonly approvedByActorId: string | null,
 readonly number: number,
 readonly title: string,
 readonly brief: string | null,
@@ -274,6 +282,21 @@ detail: ListDetailData | null,
 selectedKey: string | null,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
+};
+export type PlannedPhase = {
+readonly title: string,
+readonly goal: string,
+readonly tasks: PlannedTask[],
+};
+export type PlannedPlan = {
+readonly title: string,
+readonly brief: string,
+readonly projectId: string,
+readonly phases: PlannedPhase[],
+};
+export type PlannedTask = {
+readonly title: string,
+readonly brief: string,
 };
 export type PlansIndexPage = {
 results: ListResultsData,

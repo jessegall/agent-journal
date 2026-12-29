@@ -37,16 +37,18 @@ final class TaskReaderData extends RecordReaderData
      */
     public static function fromTask(Task $task): RecordReaderData
     {
+        $need = self::needOf($task);
+
         $reader = self::ofStatus($task->title, Icon::Todos, $task->iconStatus(), self::metaOf($task))
             ->withState(ReaderStateData::of($task->status->label(), $task->status->tone()))
             ->withMarkdownBodyWhenSet($task->brief)
             ->withBodyTitle(__('tasks.reader.brief'))
             ->withFoldedBody()
             ->withLeadingSectionWhenSet(self::outcomeLabel($task), $task->outcome)
-            ->withSectionWhenSet(__('tasks.reader.waits'), self::waitsOf($task))
+            ->withSectionWhenSet(__('tasks.reader.waits'), self::waitsOf($task, $need))
             ->withSettings(self::settingsOf($task));
 
-        foreach (self::needOf($task) as $notice) {
+        foreach ($need as $notice) {
             $reader = $reader->withNotice($notice);
         }
 
@@ -169,17 +171,22 @@ final class TaskReaderData extends RecordReaderData
     }
 
     /**
-     * Why the task is blocked and what it waits for, each wait with its link and a way to take it away.
+     * What the task waits for, each wait with its link and a way to take it away, under why it is blocked unless the
+     * notice says that already.
      *
      * @param  Task  $task
+     * @param  Option<ReaderNoticeData>  $need
      * @return list<ReaderLineData>
      */
-    private static function waitsOf(Task $task): array
+    private static function waitsOf(Task $task, Option $need): array
     {
         $lines = [];
+        $said = $need->map(static fn (ReaderNoticeData $notice): string => $notice->text)->getOrElse('');
 
         foreach ($task->blocked_reason as $reason) {
-            $lines[] = ReaderLineData::from(['text' => $reason]);
+            if ($reason !== $said) {
+                $lines[] = ReaderLineData::from(['text' => $reason]);
+            }
         }
 
         foreach ($task->waitLines() as $wait) {

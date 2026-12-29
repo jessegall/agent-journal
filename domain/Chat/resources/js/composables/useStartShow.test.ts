@@ -36,7 +36,7 @@ function stepsOf(starts: AgentStartsData | null): string[] {
     return starts?.starts[0].steps.map((step) => step.status) ?? [];
 }
 
-it("plays a start that ended early to its end, stays, fades, and only then gives the chat back", async () => {
+it("plays a start that ended early to its end, stays, fades, and is then gone", async () => {
     const given = shallowRef<AgentStartsData | null>(startsWith("done", "running", "waiting"));
     const show = scope.run(() =>
         useStartShow(
@@ -103,26 +103,6 @@ it("leaves a start that ended without an answer to the chat at once, drawing no 
     expect(show.isShowing.value).toBe(false);
 });
 
-it("stands alone from the first frame and gives the chat back while it fades", async () => {
-    const given = shallowRef<AgentStartsData | null>(startsWith("done", "done"));
-    const show = scope.run(() =>
-        useStartShow(
-            () => given.value,
-            () => "chat",
-        ),
-    )!;
-
-    expect(show.isAlone.value).toBe(true);
-
-    given.value = null;
-    await nextTick();
-    vi.advanceTimersByTime(2500);
-
-    expect(show.isFading.value).toBe(true);
-    expect(show.isAlone.value).toBe(false);
-    expect(show.isShowing.value).toBe(true);
-});
-
 it("plays once per chat, and again for another chat", async () => {
     const given = shallowRef<AgentStartsData | null>(startsWith("done", "done"));
     const chatKey = shallowRef("first");
@@ -145,7 +125,7 @@ it("plays once per chat, and again for another chat", async () => {
     chatKey.value = "second";
     await nextTick();
 
-    expect(show.isAlone.value).toBe(true);
+    expect(show.isShowing.value).toBe(true);
 });
 
 it("calls the agent ready only once the last step is drawn as done", async () => {

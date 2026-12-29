@@ -6,6 +6,7 @@ use App\Http\Middleware\ActAsDriverRun;
 use App\Http\Middleware\PolledRoute;
 use App\Http\Support\MachineRoute;
 use App\Http\Support\SensitiveRoute;
+use Domain\Terminals\Http\Controllers\RecordRemadeCopyController;
 use Domain\Terminals\Http\Controllers\ChooseSettingsMenuController;
 use Domain\Terminals\Http\Controllers\ChooseStartMenuController;
 use Domain\Terminals\Http\Controllers\ChooseTransferMenuController;
@@ -141,6 +142,8 @@ Route::withoutMiddleware([
     Route::post('/terminal/sessions/login', TakeAgentLoginController::class)->name('terminals.login');
 
     Route::post('/terminal/sessions/context-window', ShowContextWindowController::class)->name('terminals.context_window');
+
+    Route::post('/terminal/sessions/copy', RecordRemadeCopyController::class)->name('terminals.copy');
 
     Route::post('/terminal/sessions/sign', SignTerminalChatController::class)
         ->defaults(PolledRoute::DEFAULT, PolledRoute::BY_CONTAINER)

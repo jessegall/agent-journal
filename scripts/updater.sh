@@ -25,7 +25,7 @@ set -eu
 
 # Every request the updater takes, a cancel before what it cancels.
 ALL_REQUESTS="request factory-reset uninstall auto build-cache network-switch machine-network docker-memory-cancel
-docker-memory docker-restart agent-memory"
+docker-memory docker-restart agent-memory extension-request extension-stop"
 
 main() {
     local folder reports digest
@@ -65,7 +65,8 @@ run_round() {
     known=$(read_status_value "$reports" newest)
     newest=$(newest_commit "$folder" "$requested")
     report_status "$folder" "$reports" "$installed" "$newest" no "$(read_status_value "$reports" result)" "$(read_status_value "$reports" step)" \
-        "$(read_status_value "$reports" started)" "$(read_status_value "$reports" target)" "$(read_status_value "$reports" finished)"
+        "$(read_status_value "$reports" started)" "$(read_status_value "$reports" target)" "$(read_status_value "$reports" finished)" \
+        "$(print_change_lines "$reports")"
     [ "$newest" = "$known" ] || notify_update "$folder"
     write_services "$folder" "$reports"
     divide_memory "$folder" "$reports"
@@ -79,6 +80,10 @@ run_round() {
         update_network_address "$folder" "$reports" || :
     fi
     ! is_removal_held_back "$folder" || return 0
+    if is_change_cut_off "$folder"; then
+        run_extension_recovery "$folder" "$reports" "$installed" "$newest"
+        return 0
+    fi
     if is_uninstall_asked "$folder"; then
         run_uninstall "$folder" "$reports"
     fi
@@ -87,7 +92,9 @@ run_round() {
         run_factory_reset "$folder" "$reports"
         return
     fi
-    if [ "$requested" = yes ]; then
+    if read_taken "$folder" extension-request > /dev/null && ! lock_is_held "$folder/.update/lock"; then
+        run_extension_change "$folder" "$reports" "$installed" "$newest"
+    elif [ "$requested" = yes ]; then
         run_update "$folder" "$reports" "$installed" "$newest"
     elif is_automatic "$folder" && is_time_past "$reports" 3600 && [ -n "$newest" ] && [ "$newest" != "$installed" ] &&
         ! has_just_failed "$reports" "$newest"; then
@@ -214,6 +221,80 @@ run_update() {
     installed=$(cat "$folder/.installed-commit" 2> /dev/null || printf '%s' "$installed")
     report_status "$folder" "$reports" "$installed" "$newest" no "$result" "$step" "$started" "$target" "$(date +%s)"
     notify_update "$folder"
+}
+
+# Runs update.sh for the change of an extension that was asked, and writes its step and then how it ended. The status
+# has no target, as the journal stays on its commit.
+run_extension_change() {
+    local folder=$1 reports=$2 installed=$3 newest=$4 line change id result=updated started pid step= reported lines
+    line=$(read_taken "$folder" extension-request) || return 0
+    change=${line%% *}
+    id=${line#* }
+    started=$(date +%s)
+    rm -rf "$folder/.update/extension" "$folder/.update/requests/extension-stop" "$folder/.update/recovery-tried"
+    lines=$(print_extension_lines "$folder" "$change" "$id")
+    report_status "$folder" "$reports" "$installed" "$newest" yes running "" "$started" "" "" "$lines"
+    drop_taken "$folder" "$reports" extension-request
+    notify_update "$folder"
+    (cd "$folder" && JOURNAL_EXTENSION_CHANGE="$line" exec sh ./update.sh) > "$reports/last.log" 2>&1 &
+    pid=$!
+    while kill -0 "$pid" 2> /dev/null; do
+        follow_network_switches "$folder" "$reports"
+        take_requests "$folder" "$reports" extension-stop
+        reported=$step
+        step=$(read_change_step "$folder")
+        lines=$(print_extension_lines "$folder" "$change" "$id")
+        report_status "$folder" "$reports" "$installed" "$newest" yes running "$step" "$started" "" "" "$lines"
+        [ "$step" = "$reported" ] || notify_update "$folder"
+        sleep 1
+    done
+    wait "$pid" || result=failed
+    drop_taken "$folder" "$reports" extension-request extension-stop
+    # A short run can end before the loop read its last step.
+    step=$(read_change_step "$folder")
+    [ "$result" = failed ] || step=
+    lines=$(print_extension_lines "$folder" "$change" "$id")
+    report_status "$folder" "$reports" "$installed" "$newest" no "$result" "$step" "$started" "" "$(date +%s)" "$lines"
+    notify_update "$folder"
+}
+
+read_change_step() {
+    cat "$1/.update/extension/step" 2> /dev/null || :
+}
+
+# Whether a change of an extension was cut off and can be put right now: nothing holds the lock, Docker answers and no
+# earlier try to put it right failed.
+is_change_cut_off() {
+    [ -d "$1/.update/work/change" ] && ! lock_is_held "$1/.update/lock" && [ ! -f "$1/.update/recovery-tried" ] &&
+        docker info > /dev/null 2>&1
+}
+
+# Has update.sh put a cut-off change back, or finish one that already took over, and reports which it was.
+run_extension_recovery() {
+    local folder=$1 reports=$2 installed=$3 newest=$4 change id result=failed step= lines
+    change=$(read_status_value "$reports" change)
+    id=$(read_status_value "$reports" id)
+    : > "$folder/.update/recovery-tried"
+    (cd "$folder" && JOURNAL_EXTENSION_CHANGE=recover exec sh ./update.sh) >> "$reports/last.log" 2>&1 || :
+    [ -d "$folder/.update/work/change" ] || rm -f "$folder/.update/recovery-tried"
+    if [ -f "$folder/.update/extension/reason" ] || [ -d "$folder/.update/work/change" ]; then
+        step=$(read_change_step "$folder")
+    else
+        result=updated
+    fi
+    lines=$(print_extension_lines "$folder" "${change:-install}" "$id")
+    report_status "$folder" "$reports" "$installed" "$newest" no "$result" "$step" \
+        "$(read_status_value "$reports" started)" "" "$(date +%s)" "$lines"
+    notify_update "$folder"
+}
+
+# The lines of the status that only a run for an extension has: print_extension_lines <folder> <change> <id>
+print_extension_lines() {
+    local name
+    printf 'change=%s\nid=%s\n' "$2" "$3"
+    for name in subject reason detail back ran times; do
+        [ ! -f "$1/.update/extension/$name" ] || printf '%s=%s\n' "$name" "$(cat "$1/.update/extension/$name")"
+    done
 }
 
 # Removes the journal from the machine, and Docker when the request asks for it; the updater ends with it.

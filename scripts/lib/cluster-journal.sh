@@ -57,6 +57,33 @@ with_errors() {
     "$@" 2>&1
 }
 
+# Prints what work the journal says runs, asking again for a minute while it gives no answer, as its name service may
+# just have started again. Fails with the last error when the minute is over.
+ask_running_work() {
+    local answer deadline
+    deadline=$(($(date +%s) + ${JOURNAL_ANSWER_RETRY_SECONDS:-60}))
+    while ! answer=$(run_limited "$APP_ANSWER_SECONDS" with_errors run_in_app php artisan journal:running-work); do
+        [ "$(date +%s)" -lt "$deadline" ] || { printf '%s' "$answer"; return 1; }
+        sleep 5
+    done
+    printf '%s' "$answer"
+}
+
+# Runs the migrations in a new container of the new image, and again when they did not reach the database.
+migrate_in_new_container() {
+    local tries=1 status output
+    while :; do
+        status=0
+        output=$(docker compose run --rm app php artisan migrate --force 2>&1) || status=$?
+        printf '%s\n' "$output"
+        [ "$status" -ne 0 ] || return 0
+        case $output in *'SQLSTATE[08'*) ;; *) return "$status" ;; esac
+        [ "$tries" -lt 3 ] || return "$status"
+        tries=$((tries + 1))
+        sleep 5
+    done
+}
+
 # Runs the command without keeping what it prints, so a long one is never cut off.
 quietly() {
     "$@" > /dev/null 2>&1

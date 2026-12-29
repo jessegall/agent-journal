@@ -10,6 +10,7 @@ use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
 use Domain\Comments\Data\CreateCommentData;
 use Domain\Comments\Mcp\Tools\DeleteCommentTool;
 use Domain\Comments\Tests\Support\CommentsOnBookmark;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Tests\Support\Attributes\TestSubject;
@@ -19,6 +20,7 @@ use Tests\Support\EngineTestCase;
 final class DeleteCommentToolTest extends EngineTestCase
 {
     use CommentsOnBookmark;
+    use SeedsAccounts;
     use SeedsInbox;
 
     public function test_the_comment_goes(): void
@@ -39,8 +41,13 @@ final class DeleteCommentToolTest extends EngineTestCase
 
         $this->actor();
 
-        JournalServer::tool(DeleteCommentTool::class, ['comment' => $comment->id])->assertHasErrors();
+        $this->asActor($this->agentActor(), fn () => JournalServer::tool(
+            DeleteCommentTool::class,
+            ['comment' => $comment->id],
+        )->assertHasErrors());
 
         $this->assertDatabaseHas('comments', ['id' => $comment->id, 'text' => 'Only for us']);
+
+        JournalServer::tool(DeleteCommentTool::class, ['comment' => $comment->id])->assertHasNoErrors();
     }
 }

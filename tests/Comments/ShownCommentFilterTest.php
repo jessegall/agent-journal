@@ -12,6 +12,7 @@ use Domain\Comments\Mcp\Tools\IndexCommentsTool;
 use Domain\Comments\Models\Comment;
 use Domain\Comments\Support\ShownCommentFilter;
 use Domain\Comments\Tests\Support\CommentsOnBookmark;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -26,6 +27,7 @@ final class ShownCommentFilterTest extends EngineTestCase
 {
     use CommentsOnBookmark;
     use CountsDatabaseQueries;
+    use SeedsAccounts;
     use SeedsArtifacts;
     use SeedsInbox;
 
@@ -34,7 +36,7 @@ final class ShownCommentFilterTest extends EngineTestCase
      */
     private const int MANY = 501;
 
-    public function test_comments_on_closed_records_stay_out_however_many_records_have_comments(): void
+    public function test_comments_on_closed_records_stay_out_of_what_an_agent_reads_and_not_of_a_second_user(): void
     {
         $this->commentsOnRecordsThatAreGone();
 
@@ -43,40 +45,24 @@ final class ShownCommentFilterTest extends EngineTestCase
 
         $this->actor();
 
-        $this->assertSame(['Zebra for all'], $this->textsReadByViewer());
+        $this->asActor($this->agentActor(), function (): void {
+            $this->assertSame(['Zebra for all'], $this->textsReadByViewer());
 
-        JournalServer::tool(IndexCommentsTool::class)
-            ->assertSee(['Zebra for all', '"total":1'])
-            ->assertDontSee(['Zebra in the chat', 'Zebra on the artifact']);
+            JournalServer::tool(IndexCommentsTool::class)
+                ->assertSee(['Zebra for all', '"total":1'])
+                ->assertDontSee(['Zebra in the chat', 'Zebra on the artifact']);
 
-        JournalServer::tool(SearchTool::class, ['words' => 'Zebra', 'owner' => 'all'])
-            ->assertSee('Zebra for all')
-            ->assertDontSee(['Zebra in the chat', 'Zebra on the artifact']);
-
-        $this->get('/comments')->assertInertia(fn (AssertableInertia $page) => $page
-            ->has('results.items', 1)
-            ->where('results.items.0.label', 'Zebra for all'));
-    }
-
-    public function test_who_may_see_a_record_reads_its_comments_and_an_owner_sees_no_closed_artifact(): void
-    {
-        $this->commentsOnRecordsThatAreGone();
-
-        $owner = $this->actingOwner();
-        $writer = $this->actor();
-        $this->commentsOnClosedRecords($writer);
+            JournalServer::tool(SearchTool::class, ['words' => 'Zebra', 'owner' => 'all'])
+                ->assertSee('Zebra for all')
+                ->assertDontSee(['Zebra in the chat', 'Zebra on the artifact']);
+        });
 
         $this->assertEqualsCanonicalizing(
             ['Zebra for all', 'Zebra in the chat', 'Zebra on the artifact'],
             $this->textsReadByViewer(),
         );
 
-        $this->asActor($owner, function (): void {
-            $texts = $this->textsReadByViewer();
-
-            $this->assertContains('Zebra in the chat', $texts);
-            $this->assertNotContains('Zebra on the artifact', $texts);
-        });
+        $this->get('/comments')->assertInertia(fn (AssertableInertia $page) => $page->has('results.items', 3));
     }
 
     public function test_one_comment_is_decided_as_the_list_decides_it(): void
@@ -85,9 +71,11 @@ final class ShownCommentFilterTest extends EngineTestCase
         $this->commentsOnClosedRecords($writer);
 
         $viewer = $this->actor();
+        $agent = $this->agentActor();
 
         foreach (Comment::query()->get() as $comment) {
-            $this->assertSame($comment->text === 'Zebra for all', $comment->isVisibleTo($viewer), $comment->text);
+            $this->assertSame($comment->text === 'Zebra for all', $comment->isVisibleTo($agent), $comment->text);
+            $this->assertTrue($comment->isVisibleTo($viewer), $comment->text);
         }
     }
 

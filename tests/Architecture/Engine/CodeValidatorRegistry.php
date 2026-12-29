@@ -278,6 +278,7 @@ use Tests\Architecture\Validators\Models\HandedModelValidator;
 use Tests\Architecture\Validators\Models\HandedPieceValidator;
 use Tests\Architecture\Validators\Models\HandWrittenFindByIdValidator;
 use Tests\Architecture\Validators\Models\HandWrittenLinkTypeValidator;
+use Tests\Architecture\Validators\Models\IdColumnValidator;
 use Tests\Architecture\Validators\Models\IdRelationValidator;
 use Tests\Architecture\Validators\Models\JoinedCastValidator;
 use Tests\Architecture\Validators\Models\LinkAssignmentValidator;
@@ -494,6 +495,7 @@ final class CodeValidatorRegistry
         DataClassScan::class,
         DataExitValidator::class,
         AgentColumnValidator::class,
+        IdColumnValidator::class,
         ApiCommandValidator::class,
         OptionalDomainReturnValidator::class,
         EmptyDefaultScan::class,
@@ -963,6 +965,7 @@ final class CodeValidatorRegistry
     /**
      * The rule of that short class name, as a finding shows it.
      *
+     * @param  string  $name
      * @return class-string<CodeValidator<mixed>>
      */
     public static function validatorNamed(string $name): string
@@ -1054,6 +1057,7 @@ final class CodeValidatorRegistry
      * the project and reads none beside those it judges.
      *
      * @param  class-string<CodeValidator<mixed>>  $validator
+     * @return bool
      */
     public static function judgesFilesApart(string $validator): bool
     {
@@ -1121,6 +1125,7 @@ final class CodeValidatorRegistry
             static fn (): array => ScanCache::walkScoped($rules, $paths),
             $namespace,
         );
+
         $findings = [];
 
         self::collectJournalFacts($rules, $onBatch);
@@ -1182,13 +1187,13 @@ final class CodeValidatorRegistry
      */
     private static function addPackageRetentionFindings(array &$findings, array $facts, array $retainedModels): void
     {
-        $byReason = [];
+        $kept = [];
 
         foreach ($retainedModels as $model => $reason) {
-            $byReason[$reason][] = $model;
+            $kept[$reason][] = $model;
         }
 
-        $reported = new GrowingTableValidator($byReason)->validate($facts);
+        $reported = new GrowingTableValidator($kept)->validate($facts);
 
         if ($reported !== []) {
             $findings[GrowingTableValidator::class] = $reported;
@@ -1208,8 +1213,10 @@ final class CodeValidatorRegistry
         return static function () use ($files, $domainDeclarations, $only): array {
             $rules = [];
             $paths = [];
+
             $files = array_values(array_filter($files, static fn (string $file): bool => DomainFileReader::isCheckedExtensionFile($file)
                 && (! str_ends_with($file, '.php') || DomainFileReader::isHandWrittenPhp($file))));
+
             $domainDeclarations = array_values(array_filter(
                 $domainDeclarations,
                 DomainFileReader::isCheckedExtensionFile(...),
@@ -1221,6 +1228,7 @@ final class CodeValidatorRegistry
                 }
 
                 $rule = self::validatorOf($validator);
+
                 $judged = ExtensionVerdicts::judgesFolders($validator)
                     ? ExtensionVerdicts::filesJudged($rule, $files)
                     : self::judgedAmong($rule, $files);
@@ -1230,6 +1238,7 @@ final class CodeValidatorRegistry
                 }
 
                 $rules[] = $rule;
+
                 $paths[] = in_array($validator, [DomainRequirementValidator::class, GrowingTableValidator::class], true)
                     ? array_values(array_unique([...$judged, ...$domainDeclarations]))
                     : $judged;
@@ -1275,6 +1284,7 @@ final class CodeValidatorRegistry
      * they are judges each file alone.
      *
      * @param  CodeValidator<mixed>  $rule
+     * @return bool
      */
     private static function needsJournalFacts(CodeValidator $rule): bool
     {

@@ -10,6 +10,7 @@ use App\Engine\Bus\CommandHandler;
 use App\Engine\Options\Some;
 use Domain\Core\Agents\Messages\AssignmentAnswer;
 use Domain\Core\Agents\Models\AgentAssignment;
+use Domain\Core\Agents\Support\HeldBackMessages;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Dto\MessageCopy;
 
@@ -42,12 +43,14 @@ final readonly class ReportStoppedWorkHandler extends CommandHandler
         $key = sprintf(self::REPORT_KEY, $command->runId);
         $copy = MessageCopy::keyed($key, 1);
 
-        $this->current->actingAs($assignment->child_actor_id, fn (): mixed => $this->inboxes->send(
+        $send = fn (): mixed => $this->inboxes->send(
             $assignment->inbox_id,
             $command->report,
             new Some($instructionId),
             copy: new Some($copy),
-        ));
+        );
+
+        HeldBackMessages::unlessHeldBack(fn (): mixed => $this->current->actingAs($assignment->child_actor_id, $send));
 
         return $assignment;
     }

@@ -45,6 +45,7 @@ const { default: CreationDialog } = await import("@components/dialog/CreationDia
 const form: CreationFormData = {
     dialog: { key: "notes.create", recordId: null, component: null },
     title: "New note",
+    isDangerous: false,
     fields: [
         {
             name: "title",
@@ -57,6 +58,7 @@ const form: CreationFormData = {
             hint: "",
             parentName: null,
             component: null,
+            enabledWhile: null,
         },
         {
             name: "brief",
@@ -69,6 +71,7 @@ const form: CreationFormData = {
             hint: "",
             parentName: null,
             component: null,
+            enabledWhile: null,
         },
     ],
     submit: "Create note",
@@ -112,6 +115,90 @@ describe("CreationDialog", () => {
         );
         expect(buttonLabelled("Create note")).toBeDefined();
         expect(buttonLabelled("Cancel")).toBeDefined();
+    });
+
+    it("locks a switch until its card is chosen, then offers the red button of that card", async () => {
+        const field = {
+            placeholder: null,
+            value: "keep",
+            options: [],
+            chosen: [],
+            hint: null,
+            parentName: null,
+            component: null,
+            enabledWhile: null,
+        };
+        const option = { parentValue: null, isUnavailable: false, icon: null, dialog: null };
+        const uninstall: CreationFormData = {
+            ...form,
+            submit: "Uninstall",
+            fields: [
+                {
+                    ...field,
+                    name: "data",
+                    label: "Its data",
+                    type: "cards",
+                    options: [
+                        { ...option, value: "keep", label: "Keep its data", note: "They wait.", dangerSubmit: null },
+                        { ...option, value: "delete", label: "Delete its data", note: "Gone.", dangerSubmit: "Uninstall and delete" },
+                    ],
+                },
+                {
+                    ...field,
+                    name: "backup",
+                    label: "Make a backup first",
+                    type: "switch_line",
+                    value: "1",
+                    enabledWhile: { field: "data", value: "delete" },
+                },
+            ],
+        };
+        mount(CreationDialog, { attachTo: document.body, props: { open: true, form: uninstall } });
+        const backup = document.body.querySelector("[data-switch-line]") as HTMLButtonElement;
+
+        expect(backup.disabled).toBe(true);
+        expect(buttonLabelled("Uninstall")).toBeDefined();
+
+        document.body.querySelector<HTMLElement>('[data-option="delete"]')?.click();
+        await flushPromises();
+
+        expect(backup.disabled).toBe(false);
+        expect(buttonLabelled("Uninstall and delete")).toBeDefined();
+    });
+
+    it("shows the label of a password that is the only field", () => {
+        const field = { ...form.fields[0]!, name: "password", label: "Your password", type: "password" as const };
+
+        mount(CreationDialog, { attachTo: document.body, props: { open: true, form: { ...form, fields: [field] } } });
+
+        const label = document.body.querySelector("[data-creation-field='password'] label");
+
+        expect(label?.textContent).toContain("Your password");
+        expect(label?.closest(".sr-only")).toBeNull();
+    });
+
+    it("sends nothing while no card is chosen, and says so beside the cards", async () => {
+        const option = { parentValue: null, isUnavailable: false, icon: null, dialog: null, dangerSubmit: null };
+        const field = {
+            name: "dataChoice",
+            label: "Its data",
+            type: "cards" as const,
+            placeholder: null,
+            value: "",
+            options: [{ ...option, value: "keep", label: "Keep its data", note: "They wait." }],
+            chosen: [],
+            hint: null,
+            parentName: null,
+            component: null,
+            enabledWhile: null,
+        };
+        mount(CreationDialog, { attachTo: document.body, props: { open: true, form: { ...form, fields: [field] } } });
+
+        buttonLabelled("Create note").click();
+        await flushPromises();
+
+        expect(posts).toEqual([]);
+        expect(document.body.querySelector("[data-creation-field='dataChoice']")?.textContent).toContain("Choose one");
     });
 
     it("says what to know before it is sent", () => {
@@ -206,6 +293,7 @@ describe("CreationDialog", () => {
                 parentValue: null,
                 note: null,
                 isUnavailable: false,
+                dangerSubmit: null,
                 icon: null,
                 dialog: null,
             },
@@ -215,6 +303,7 @@ describe("CreationDialog", () => {
                 parentValue: null,
                 note: null,
                 isUnavailable: false,
+                dangerSubmit: null,
                 icon: null,
                 dialog: null,
             },
@@ -226,6 +315,7 @@ describe("CreationDialog", () => {
                 parentValue: "claude",
                 note: null,
                 isUnavailable: false,
+                dangerSubmit: null,
                 icon: null,
                 dialog: null,
             },
@@ -235,6 +325,7 @@ describe("CreationDialog", () => {
                 parentValue: "codex",
                 note: null,
                 isUnavailable: false,
+                dangerSubmit: null,
                 icon: null,
                 dialog: null,
             },
@@ -244,6 +335,7 @@ describe("CreationDialog", () => {
                 parentValue: "codex",
                 note: null,
                 isUnavailable: false,
+                dangerSubmit: null,
                 icon: null,
                 dialog: null,
             },
@@ -258,6 +350,7 @@ describe("CreationDialog", () => {
                 options: drivers,
                 parentName: null,
                 component: null,
+                enabledWhile: null,
             },
             {
                 ...blank,
@@ -268,6 +361,7 @@ describe("CreationDialog", () => {
                 options: models,
                 parentName: "driver",
                 component: null,
+                enabledWhile: null,
             },
         ];
         const view = mount(CreationDialog, {

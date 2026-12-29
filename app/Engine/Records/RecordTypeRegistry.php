@@ -6,6 +6,7 @@ namespace App\Engine\Records;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Actors\UserPermissions;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\None;
@@ -19,6 +20,7 @@ use App\Engine\Records\Exceptions\RecordTypeUnknown;
 use App\Engine\Reflection\Reflector;
 use App\Engine\Search\Contracts\PrivateRecord;
 use Illuminate\Container\Attributes\Scoped;
+use Illuminate\Contracts\Container\Container;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Str;
 use Override;
@@ -30,7 +32,7 @@ use Override;
 #[Scoped]
 final readonly class RecordTypeRegistry implements Contracts\RecordTypeRegistry
 {
-    public function __construct(private CurrentActor $current) {}
+    public function __construct(private CurrentActor $current, private Container $container) {}
 
     /**
      * The type name that stands for the record's class.
@@ -98,7 +100,7 @@ final readonly class RecordTypeRegistry implements Contracts\RecordTypeRegistry
              */
             $private = $query;
 
-            $class::limitToViewer($private, $viewer);
+            $this->permissions()->limitToViewer($private, $class, $viewer);
         }
 
         return $query;
@@ -135,7 +137,7 @@ final readonly class RecordTypeRegistry implements Contracts\RecordTypeRegistry
 
                 $ofType = array_filter($references, static fn (RecordReference $one): bool => $one->type === $type);
 
-                array_push($hidden, ...self::hiddenOf($class, $viewer, array_values($ofType)));
+                array_push($hidden, ...$this->hiddenOf($class, $viewer, array_values($ofType)));
             }
         }
 
@@ -195,11 +197,11 @@ final readonly class RecordTypeRegistry implements Contracts\RecordTypeRegistry
      * @param  list<RecordReference>  $references
      * @return list<RecordReference>
      */
-    private static function hiddenOf(string $class, Actor $viewer, array $references): array
+    private function hiddenOf(string $class, Actor $viewer, array $references): array
     {
         $shown = $class::shownQuery()->whereKey(array_column($references, 'id'));
 
-        $class::limitToViewer($shown, $viewer);
+        $this->permissions()->limitToViewer($shown, $class, $viewer);
 
         $shownIds = $shown->textsOf('id');
 
@@ -249,7 +251,7 @@ final readonly class RecordTypeRegistry implements Contracts\RecordTypeRegistry
              */
             $private = $query;
 
-            $this->current->acting()->forAll($class::limitToViewer($private, ?));
+            $this->current->acting()->forAll($this->permissions()->limitToViewer($private, $class, ?));
         }
 
         return $query;
@@ -269,6 +271,14 @@ final readonly class RecordTypeRegistry implements Contracts\RecordTypeRegistry
         }
 
         return $found;
+    }
+
+    /**
+     * What a user may, made only where private records are read.
+     */
+    private function permissions(): UserPermissions
+    {
+        return $this->container->make(UserPermissions::class);
     }
 
     /**

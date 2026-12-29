@@ -114,12 +114,10 @@ final class ChatProcessesPageTest extends EngineTestCase
             ->etc());
     }
 
-    public function test_who_takes_no_part_in_the_chat_does_not_see_its_processes(): void
+    public function test_a_user_who_takes_no_part_in_the_chat_sees_its_processes_too(): void
     {
         $this->actor();
-        $this->withExceptionHandling();
-
-        $this->assertNotSame(200, $this->get(route('chats.processes', $this->chatId))->status());
+        $this->get(route('chats.processes', $this->chatId))->assertOk();
     }
 
     /**

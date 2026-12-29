@@ -15,6 +15,7 @@ use Domain\Comments\Exceptions\CommentRefused;
 use Domain\Comments\Models\Comment;
 use Domain\Comments\Resources\CommentResource;
 use Domain\Comments\Tests\Support\CommentsOnBookmark;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Tests\Support\Attributes\TestSubject;
@@ -24,6 +25,7 @@ use Tests\Support\EngineTestCase;
 final class UpdateCommentTest extends EngineTestCase
 {
     use CommentsOnBookmark;
+    use SeedsAccounts;
     use SeedsInbox;
 
     private const string NEW_TEXT = 'This needs two tests.';
@@ -74,10 +76,18 @@ final class UpdateCommentTest extends EngineTestCase
 
         $chat = RecordReference::to(Inbox::class, $this->inboxWith($this->actor())->id);
         $comment = $this->comment();
+        $stranger = $this->agentActor();
         $move = new UpdateCommentCommand($comment->id, UpdateCommentData::new(record: $chat->toText()));
 
-        $this->assertThrows(fn () => $this->dispatch($move), CommentRefused::class);
+        $this->assertThrows(
+            fn () => $this->asActor($stranger, fn () => $this->dispatch($move)),
+            CommentRefused::class,
+        );
         $this->assertDatabaseMissing('comments', ['record' => $chat->toText()]);
+
+        $this->dispatch($move);
+
+        $this->assertDatabaseHas('comments', ['record' => $chat->toText()]);
     }
 
     public function test_a_reply_cannot_move_away_from_its_parent(): void

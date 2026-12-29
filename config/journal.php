@@ -358,6 +358,8 @@ return [
         // Half of the four workers of the app may wait for Redis, so it goes on serving the other requests.
         'waiting_folder' => storage_path('framework/waiting'),
         'waiting_limit' => 2,
+        // Whether a script on this one machine takes requests from the journal; a cluster has none.
+        'host_updater' => env('JOURNAL_HOST_UPDATER', 'yes') === 'yes',
     ],
 
     /*

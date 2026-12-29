@@ -20,6 +20,7 @@ defineProps<{
     layout: SetupStepLayoutData;
     progress: CloneProgressData;
     importStatus: string;
+    importFailure: string;
     importSteps: StepLineData[];
     nextStep: NextStepData;
     retryStep: NextStepData;
@@ -37,7 +38,7 @@ defineOptions({
         </div>
         <template v-if="importStatus === 'failed'">
             <div class="flex flex-col items-center gap-3" data-github-failed>
-                <NoteBox tone="danger" role="alert">{{ progress.failedText }}</NoteBox>
+                <NoteBox tone="danger" role="alert">{{ importFailure }}</NoteBox>
                 <SecondaryButton @click="goToStep(retryStep)">
                     {{ progress.tryAgainLabel }}
                 </SecondaryButton>

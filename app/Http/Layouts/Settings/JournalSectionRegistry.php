@@ -60,6 +60,20 @@ final readonly class JournalSectionRegistry
     }
 
     /**
+     * The sections that close the journal's own group, after those the domains add: Extensions for an owner.
+     *
+     * @return array<string, SettingGroup>
+     */
+    public function closing(): array
+    {
+        if ($this->owner->passes()) {
+            return ['settings.extensions' => SettingGroup::Extensions];
+        }
+
+        return [];
+    }
+
+    /**
      * The sections that show what the journal is doing: all of them for an owner, and the processes of their own agents
      * for anyone else.
      *

@@ -9,6 +9,7 @@ use App\Engine\Data\JournalData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Http\Actions\ReaderActionAddress;
+use App\Http\Exceptions\CreationFormRefused;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -20,6 +21,40 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class CreationFormData extends JournalData
 {
     /**
+     * The names Inertia's useForm keeps for itself, which a test of the screens compares with its keys.
+     */
+    private const array RESERVED_NAMES = [
+        '__remember',
+        '__rememberable',
+        '__restore',
+        'cancel',
+        'clearErrors',
+        'data',
+        'defaults',
+        'delete',
+        'dontRemember',
+        'errors',
+        'get',
+        'hasErrors',
+        'isDirty',
+        'optimistic',
+        'patch',
+        'post',
+        'processing',
+        'progress',
+        'put',
+        'query',
+        'recentlySuccessful',
+        'reset',
+        'resetAndClearErrors',
+        'setError',
+        'submit',
+        'transform',
+        'wasSuccessful',
+        'withPrecognition',
+    ];
+
+    /**
      * @param  DialogReferenceData  $dialog
      * @param  string  $title
      * @param  list<CreationFieldData>  $fields
@@ -28,6 +63,7 @@ final class CreationFormData extends JournalData
      * @param  string  $url
      * @param  Option<string>  $draftUrl  where an agent drafts the form from a sentence; null when nobody does
      * @param  Option<string>  $description  what to know before it is sent, above the fields
+     * @param  bool  $isDangerous  whether what it sends cannot be undone
      */
     public function __construct(
         public readonly DialogReferenceData $dialog,
@@ -39,7 +75,16 @@ final class CreationFormData extends JournalData
         public readonly string $url,
         public readonly Option $draftUrl,
         public readonly Option $description,
+        public readonly bool $isDangerous = false,
     ) {}
+
+    /**
+     * The form whose button is red, as what it sends cannot be undone.
+     */
+    public function asDangerous(): self
+    {
+        return clone ($this, ['isDangerous' => true]);
+    }
 
     /**
      * The form with where an agent drafts it; none for a form nobody can draft now.
@@ -71,6 +116,12 @@ final class CreationFormData extends JournalData
         string $url,
         Option $description = new None(),
     ): self {
+        foreach ($fields as $field) {
+            if (in_array($field->name, self::RESERVED_NAMES, true)) {
+                throw CreationFormRefused::reservedName($field->name);
+            }
+        }
+
         return self::from([
             'dialog' => $dialog,
             'title' => $title,

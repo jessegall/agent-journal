@@ -7,7 +7,6 @@ namespace Domain\Integrations\Tests\Support;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCommand;
 use Domain\Integrations\Commands\DeleteIntegrationAccount\DeleteIntegrationAccountCommand;
 use Domain\Integrations\Models\RepositoryImport;
 use Domain\Integrations\Resources\RepositoryImportResource;
@@ -394,7 +393,7 @@ final class RepositoryImportSourceTest extends EngineTestCase
 
         $this->agentsDisk();
 
-        $import = $this->dispatch(new CreateRepositoryImportCommand($account->id, $this->importData($branch)));
+        $import = $this->imported($account->id, $this->importData($branch));
 
         $this->app->instance(DockerService::class, $this->dockerEndingWith($exitCode, ''));
 

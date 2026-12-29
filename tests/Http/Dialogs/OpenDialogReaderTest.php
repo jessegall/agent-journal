@@ -44,7 +44,6 @@ use Domain\Profiles\Http\Dialogs\ProfileReviewDialog;
 use Domain\Projects\Http\Dialogs\AgentProjectsDialog;
 use Domain\Projects\Http\Dialogs\CheckoutChangesDialog;
 use Domain\Projects\Http\Dialogs\DeleteProjectDialog;
-use Domain\Projects\Http\Dialogs\DeleteStorageDialog;
 use Domain\Projects\Http\Dialogs\FolderProjectDialog;
 use Domain\Projects\Tests\Support\SeedsAgentProjects;
 use Domain\Tags\Http\Dialogs\JoinTagDialog;
@@ -163,7 +162,7 @@ final class OpenDialogReaderTest extends EngineTestCase
         $this->assertSame([], array_values(array_filter($dialogs, self::isUnguarded(...))));
     }
 
-    public function test_the_dialogs_of_an_agent_and_its_work_are_not_found_for_a_second_user(): void
+    public function test_the_dialogs_of_an_agent_and_its_work_open_for_a_second_user(): void
     {
         $this->fakeSecrets();
 
@@ -173,7 +172,7 @@ final class OpenDialogReaderTest extends EngineTestCase
         $agent = $this->agentWithProjects($project);
         $scratch = $this->dispatch(new ReserveScratchVolumeCommand($agent->actorId));
 
-        $this->assertNotFoundForSecondUser([
+        $this->assertOpenForSecondUser([
             DialogReferenceData::forRecord(AgentFilesDialog::class, $scratch->id),
             DialogReferenceData::forRecord(AgentProjectsDialog::class, $agent->id),
             DialogReferenceData::forRecord(DeleteProjectDialog::class, $project->id),
@@ -181,30 +180,29 @@ final class OpenDialogReaderTest extends EngineTestCase
         ]);
     }
 
-    public function test_the_dialogs_of_a_service_and_of_the_files_of_a_project_are_not_found_for_a_second_user(): void
+    public function test_the_dialog_of_a_service_opens_for_a_second_user(): void
     {
         $this->fakeSecrets();
 
         $account = $this->weatherAccount($this->actor());
-        $storages = $this->readyProject()->storages;
 
-        $this->assertNotFoundForSecondUser([
+        $this->assertOpenForSecondUser([
             DialogReferenceData::forRecord(ServiceSourceDialog::class, $account->id),
-            DialogReferenceData::forRecord(DeleteStorageDialog::class, $storages->firstOrFail()->id),
         ]);
     }
 
     /**
-     * Asserts that a second user finds none of the dialogs.
+     * Asserts that a second user opens each of the dialogs.
      *
      * @param  list<DialogReferenceData>  $dialogs
      */
-    private function assertNotFoundForSecondUser(array $dialogs): void
+    private function assertOpenForSecondUser(array $dialogs): void
     {
         $this->actor();
 
         foreach ($dialogs as $dialog) {
-            $this->assertDialogNotFound(route('projects.index'), $dialog);
+            $this->assertDialog(route('projects.index'), $dialog, static fn (AssertableInertia $page) => $page
+                ->has('dialog'));
         }
     }
 

@@ -7,6 +7,7 @@ namespace Domain\Integrations\Http\Pages\Setups;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Http\Attributes\DataResolver;
+use App\Http\Live\LateOptionalValue;
 use App\Http\Data\NextStepData;
 use App\Http\Layouts\Setups\SetupStepPageLayout;
 use App\Http\Screens\Attributes\PageRequest;
@@ -16,7 +17,6 @@ use Domain\Integrations\Data\RepositoryPickerData;
 use Domain\Integrations\Http\Requests\SetupConnectGithubRepositoriesRequest;
 use Domain\Integrations\Http\Resolvers\GithubRepositoriesResolver;
 use Domain\Integrations\Http\Resolvers\SetupGithubAccountResolver;
-use Inertia\OptionalProp;
 use Override;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -37,6 +37,9 @@ final class GithubRepositoriesSetupPage extends SetupStepPageLayout
     #[Hidden, FromContainer(SetupGithubAccountResolver::class)]
     public SetupGithubAccountResolver $setup;
 
+    #[Hidden, FromContainer(GithubRepositoriesResolver::class)]
+    public GithubRepositoriesResolver $listed;
+
     /**
      * The texts of the search and the list.
      */
@@ -46,13 +49,20 @@ final class GithubRepositoriesSetupPage extends SetupStepPageLayout
     }
 
     /**
-     * The repositories the account reads, read after the page shows, or why GitHub did not list them; the note says that
-     * the account reads more than are listed.
+     * The repositories the account reads, read after the page shows and again once a worker listed them, or why GitHub
+     * did not; the note says that the account reads more than are listed.
      *
-     * @var OptionalProp|array{repositories: list<AccountRepositoryData>, failure: string|null, note: string|null}
+     * @var LateOptionalValue|array{
+     *     repositories: list<AccountRepositoryData>,
+     *     isPending: bool,
+     *     failure: string|null,
+     *     note: string|null,
+     * }
      */
-    #[DataResolver(GithubRepositoriesResolver::class)]
-    public OptionalProp|array $listing;
+    #[Computed]
+    public LateOptionalValue|array $listing {
+        get => DataResolver::optionalReadWithLateEvents($this->listed->resolve(...), $this->listed->events(...));
+    }
 
     /**
      * Where choosing a repository shows what it would clone.

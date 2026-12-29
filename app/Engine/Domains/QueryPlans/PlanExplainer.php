@@ -20,7 +20,17 @@ final readonly class PlanExplainer
     private const string INDEX_FACTS = <<<'SQL'
         select tbl.relname as table_name,
                case when i.indpred is null then 0 else 1 end as partial,
-               (select a.attname from pg_attribute a where a.attrelid = i.indrelid and a.attnum = i.indkey[0]) as first_column
+               (select a.attname from pg_attribute a where a.attrelid = i.indrelid and a.attnum = i.indkey[0]) as first_column,
+               (select coalesce(json_agg(distinct a.attname), '[]')
+                from pg_index other
+                join pg_attribute a on a.attrelid = other.indrelid and a.attnum = other.indkey[0]
+                where other.indrelid = i.indrelid and other.indexrelid <> i.indexrelid
+                  and other.indpred is null) as other_first_columns,
+               (select coalesce(json_agg(distinct a.attname), '[]')
+                from pg_index other
+                join pg_attribute a on a.attrelid = other.indrelid and a.attnum = other.indkey[0]
+                where other.indrelid = i.indrelid and other.indisunique and other.indnkeyatts = 1
+                  and other.indpred is null) as unique_columns
         from pg_index i
         join pg_class idx on idx.oid = i.indexrelid
         join pg_class tbl on tbl.oid = i.indrelid
@@ -105,7 +115,13 @@ final readonly class PlanExplainer
             $statement->execute([$name]);
 
             foreach ($statement->fetchAll(PDO::FETCH_ASSOC) as $row) {
-                $facts[$name] = new IndexFact($row['table_name'], (bool) $row['partial'], Option::fromValue($row['first_column']));
+                $facts[$name] = new IndexFact(
+                    $row['table_name'],
+                    (bool) $row['partial'],
+                    json_decode((string) $row['other_first_columns'], true, flags: JSON_THROW_ON_ERROR),
+                    json_decode((string) $row['unique_columns'], true, flags: JSON_THROW_ON_ERROR),
+                    Option::fromValue($row['first_column']),
+                );
             }
         }
 

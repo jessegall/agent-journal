@@ -83,6 +83,14 @@ final class OpenChatPage
     }
 
     /**
+     * Reads a piece the page starts without, such as what a card holds once it opens.
+     */
+    public function show(string $piece): void
+    {
+        $this->read([$piece]);
+    }
+
+    /**
      * The pieces the page reads again for what the work changes, in the order of their names.
      *
      * @param  Closure(): mixed  $work

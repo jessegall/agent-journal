@@ -7,6 +7,7 @@ namespace Domain\Integrations\Tests\RemoteMcp;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\Some;
 use App\Mcp\JournalServer;
+use Domain\Integrations\Commands\ClaimSignInRenewal\ClaimSignInRenewalCommand;
 use Domain\Integrations\Commands\CreateDescribedService\CreateDescribedServiceCommand;
 use Domain\Integrations\Data\ActionChoiceData;
 use Domain\Integrations\Data\OAuthGrantData;
@@ -70,6 +71,41 @@ final class RemoteToolCallerTest extends EngineTestCase
         $this->assertCount(1, $renewals);
     }
 
+    public function test_a_call_while_another_renews_is_refused_at_once_until_the_renewal_is_given_up(): void
+    {
+        [$agent, $account] = $this->reader();
+
+        $reference = $account->secret_reference->get();
+
+        $this->travel(2)->hours();
+        $this->dispatch(new ClaimSignInRenewalCommand($account->id, $reference));
+
+        $this->forecastFor($agent, $account)->assertHasErrors([ActionRefused::renewing()->getMessage()]);
+
+        $this->assertSame(0, $this->renewalsSent());
+
+        $this->travel(31)->seconds();
+
+        $this->forecastFor($agent, $account)->assertHasNoErrors();
+
+        $this->assertSame(1, $this->renewalsSent());
+    }
+
+    public function test_a_failed_renewal_is_free_for_the_next_call(): void
+    {
+        [$agent, $account] = $this->reader();
+
+        $this->travel(2)->hours();
+
+        $this->refreshConnectionFails = true;
+
+        $this->forecastFor($agent, $account)->assertHasErrors([ActionRefused::unreachable()->getMessage()]);
+
+        $this->refreshConnectionFails = false;
+
+        $this->forecastFor($agent, $account)->assertHasNoErrors();
+    }
+
     public function test_a_token_the_server_turns_down_before_it_ends_is_renewed_once_and_the_call_goes_through(): void
     {
         [$agent, $account] = $this->reader();
@@ -88,6 +124,7 @@ final class RemoteToolCallerTest extends EngineTestCase
         [$agent, $account] = $this->reader();
 
         $this->travel(2)->hours();
+
         $this->refreshStatus = 503;
 
         $this->forecastFor($agent, $account)
@@ -101,6 +138,7 @@ final class RemoteToolCallerTest extends EngineTestCase
         [$agent, $account] = $this->reader();
 
         $this->travel(2)->hours();
+
         $this->discoveryStatus = 401;
 
         $this->forecastFor($agent, $account)
@@ -114,6 +152,7 @@ final class RemoteToolCallerTest extends EngineTestCase
         [$agent, $account] = $this->reader();
 
         $this->travel(2)->hours();
+
         $this->refreshConnectionFails = true;
 
         $this->forecastFor($agent, $account)
@@ -127,6 +166,7 @@ final class RemoteToolCallerTest extends EngineTestCase
         [$agent, $account] = $this->reader();
 
         $this->travel(2)->hours();
+
         $this->refreshStatus = 400;
 
         $this->forecastFor($agent, $account)
@@ -140,6 +180,7 @@ final class RemoteToolCallerTest extends EngineTestCase
         [$agent, $account] = $this->reader();
 
         $this->travel(2)->hours();
+
         $this->refreshStatus = 401;
 
         $this->forecastFor($agent, $account)
@@ -159,6 +200,14 @@ final class RemoteToolCallerTest extends EngineTestCase
         [$agent, $account] = $this->readerOf($this->draftOf($reading));
 
         $this->forecastFor($agent, $account)->assertHasErrors([__('integrations.action_refused.sign_in_missing')]);
+    }
+
+    /**
+     * How often a refresh token was sent to the server.
+     */
+    private function renewalsSent(): int
+    {
+        return Http::recorded(static fn (Request $request): bool => str_ends_with($request->url(), '/token'))->count();
     }
 
     /**
@@ -212,14 +261,15 @@ final class RemoteToolCallerTest extends EngineTestCase
      */
     private function readerOf(ServiceDraftData $draft): array
     {
-        $service = $draft->toService('Weather tools', ActionChoiceData::from(['isAll' => true]));
+        $data = $draft->toService('Weather tools', ActionChoiceData::from(['isAll' => true]));
 
-        $this->asActor($this->newActor(), fn () => $this->dispatch(new CreateDescribedServiceCommand($service)));
+        $this->asActor($this->newActor(), fn () => $this->dispatch(new CreateDescribedServiceCommand($data)));
 
         $account = IntegrationAccount::query()->findOrFail($draft->accountId);
         $agent = $this->newActor();
 
         $this->offer($agent, reads: [$this->nameOf($account, 'forecast')]);
+
         $this->workForOwnerOf($account, $agent);
 
         return [$agent, $account];

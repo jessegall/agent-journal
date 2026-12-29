@@ -1826,27 +1826,27 @@ final class Agent extends RootModel implements
             'account as has_held_account' => self::onHeldAccount(...),
         ]);
 
-        $status = <<<'SQL'
-            case
-                when states.is_working then ?
-                when case
-                    when states.has_held_account and agents.driver in (select jsonb_array_elements_text(?::jsonb))
-                        then agents.actor_id in (select jsonb_array_elements_text(?::jsonb))
-                    else states.is_connected
-                end then ?
-                else ?
-            end as status
-            SQL;
+        $bindings = [
+            MainAgentStatus::Working->value,
+            json_encode($containerDriverKeys, JSON_THROW_ON_ERROR),
+            json_encode($onlineActorIds, JSON_THROW_ON_ERROR),
+            MainAgentStatus::Idle->value,
+            MainAgentStatus::Offline->value,
+        ];
 
         $query->joinSub($states, 'states', 'states.agent_id', '=', 'agents.id')
             ->select('agents.*')
-            ->selectRaw($status, [
-                MainAgentStatus::Working->value,
-                json_encode($containerDriverKeys, JSON_THROW_ON_ERROR),
-                json_encode($onlineActorIds, JSON_THROW_ON_ERROR),
-                MainAgentStatus::Idle->value,
-                MainAgentStatus::Offline->value,
-            ]);
+            ->selectRaw(<<<'SQL'
+                case
+                    when states.is_working then ?
+                    when case
+                        when states.has_held_account and agents.driver in (select jsonb_array_elements_text(?::jsonb))
+                            then agents.actor_id in (select jsonb_array_elements_text(?::jsonb))
+                        else states.is_connected
+                    end then ?
+                    else ?
+                end as status
+                SQL, $bindings);
     }
 
     /**

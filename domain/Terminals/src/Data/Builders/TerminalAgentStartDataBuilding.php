@@ -154,6 +154,17 @@ final class TerminalAgentStartDataBuilding extends ValueBuilding
     }
 
     /**
+     * The builder with the extra files set.
+     *
+     * @param  Option<string>|string  $extraFiles
+     * @return self
+     */
+    public function extraFiles(mixed $extraFiles): self
+    {
+        return $this->with('extraFiles', $extraFiles);
+    }
+
+    /**
      * The TerminalAgentStartData of the values set; refused while a required value is missing.
      *
      * @return TerminalAgentStartData

@@ -63,13 +63,14 @@ const action = {
     key: null,
 } as unknown as PageActionData;
 
-const field = { placeholder: null, value: "", options: [], chosen: [], hint: null, parentName: null, component: null };
+const field = { placeholder: null, value: "", options: [], chosen: [], hint: null, parentName: null, component: null, enabledWhile: null };
 const me = {
     value: "me",
     label: "Me",
     parentValue: null,
     note: null,
     isUnavailable: false,
+    dangerSubmit: null,
     icon: null,
     dialog: null,
 };

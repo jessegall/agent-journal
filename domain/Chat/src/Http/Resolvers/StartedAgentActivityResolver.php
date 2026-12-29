@@ -7,10 +7,7 @@ namespace Domain\Chat\Http\Resolvers;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Chat\Data\StartedAgentActivityData;
 use Domain\Chat\Http\Requests\StartedAgentRequest;
-use Domain\Chat\Support\StartedAgentActivityReader;
-use Domain\Core\Agents\AgentFilters;
-use Domain\Core\Agents\Contracts\AgentsApi;
-use Domain\Core\Agents\WorkToolCalls;
+use Domain\Chat\Support\StartedAgentHistoryReader;
 use Override;
 
 /**
@@ -22,9 +19,7 @@ final readonly class StartedAgentActivityResolver implements PageResolver
 {
     public function __construct(
         private StartedAgentRequest $request,
-        private AgentsApi $agents,
-        private WorkToolCalls $calls,
-        private StartedAgentActivityReader $activities,
+        private StartedAgentHistoryReader $work,
     ) {}
 
     /**
@@ -35,8 +30,6 @@ final readonly class StartedAgentActivityResolver implements PageResolver
     #[Override]
     public function resolve(): array
     {
-        $filters = AgentFilters::all()->only($this->request->record()->id);
-
-        return $this->activities->linesOf($this->agents->findMany($filters, $this->calls)->sole());
+        return $this->work->activityOf($this->request->record()->id);
     }
 }

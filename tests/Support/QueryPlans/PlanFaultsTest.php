@@ -34,7 +34,7 @@ final class PlanFaultsTest extends EngineTestCase
     {
         $plan = ['Node Type' => 'Index Scan', 'Index Name' => 'runs_number_index', 'Filter' => '(event = $1)'];
 
-        $faults = PlanFaults::of($plan, ['runs_number_index' => new IndexFact('driver_runs', false, new Some('driver_run_id'))]);
+        $faults = PlanFaults::of($plan, ['runs_number_index' => new IndexFact('driver_runs', false, firstColumn: new Some('driver_run_id'))]);
 
         $this->assertCount(1, $faults);
         $this->assertSame('driver_runs', $faults[0]->table);
@@ -81,7 +81,7 @@ final class PlanFaultsTest extends EngineTestCase
             'Index Cond' => '(driver_run_id = $1)',
         ];
 
-        $indexes = ['driver_runs_driver_run_id_number_index' => new IndexFact('driver_runs', false, new Some('driver_run_id'))];
+        $indexes = ['driver_runs_driver_run_id_number_index' => new IndexFact('driver_runs', false, firstColumn: new Some('driver_run_id'))];
 
         $this->assertSame([], PlanFaults::of($plan, $indexes));
     }
@@ -94,7 +94,7 @@ final class PlanFaultsTest extends EngineTestCase
             'Index Cond' => '(number = $1)',
         ];
 
-        $indexes = ['driver_runs_driver_run_id_number_index' => new IndexFact('driver_runs', false, new Some('driver_run_id'))];
+        $indexes = ['driver_runs_driver_run_id_number_index' => new IndexFact('driver_runs', false, firstColumn: new Some('driver_run_id'))];
 
         $faults = PlanFaults::of($plan, $indexes);
 
@@ -102,11 +102,31 @@ final class PlanFaultsTest extends EngineTestCase
         $this->assertSame(PlanFaultType::SkipsFirstColumn, $faults[0]->type);
     }
 
+    public function test_a_skip_is_no_fault_when_another_index_of_the_table_begins_with_the_column(): void
+    {
+        $plan = ['Node Type' => 'Index Scan', 'Index Name' => 'readers_unique', 'Index Cond' => '(actor_id = $1)'];
+        $fitting = new IndexFact('message_readers', false, ['message_id', 'actor_id'], firstColumn: new Some('message_id'));
+        $other = new IndexFact('message_readers', false, ['created_at'], firstColumn: new Some('message_id'));
+
+        $this->assertSame([], PlanFaults::of($plan, ['readers_unique' => $fitting]));
+        $this->assertCount(1, PlanFaults::of($plan, ['readers_unique' => $other]));
+    }
+
+    public function test_rows_asked_for_by_their_id_are_no_fault_in_whatever_order_a_small_table_is_read(): void
+    {
+        $fact = new IndexFact('agents', false, [], ['id', 'number'], new Some('number'));
+        $byId = ['Node Type' => 'Index Scan', 'Index Name' => 'agents_number', 'Filter' => '(agents.id = ANY ((InitPlan 2).col1))'];
+        $byStatus = [...$byId, 'Filter' => "(agents.status = 'open')"];
+
+        $this->assertSame([], PlanFaults::of($byId, ['agents_number' => $fact]));
+        $this->assertCount(1, PlanFaults::of($byStatus, ['agents_number' => $fact]));
+    }
+
     public function test_a_column_that_only_contains_the_name_of_the_first_column_is_a_skip(): void
     {
         $plan = ['Node Type' => 'Index Scan', 'Index Name' => 'runs_index', 'Index Cond' => '(run_actor_id = $1)'];
 
-        $faults = PlanFaults::of($plan, ['runs_index' => new IndexFact('runs', false, new Some('actor_id'))]);
+        $faults = PlanFaults::of($plan, ['runs_index' => new IndexFact('runs', false, firstColumn: new Some('actor_id'))]);
 
         $this->assertCount(1, $faults);
         $this->assertSame(PlanFaultType::SkipsFirstColumn, $faults[0]->type);
@@ -116,7 +136,7 @@ final class PlanFaultsTest extends EngineTestCase
     {
         $plan = ['Node Type' => 'Index Scan', 'Index Name' => 'open_tasks_index', 'Filter' => '(status = $1)'];
 
-        $this->assertSame([], PlanFaults::of($plan, ['open_tasks_index' => new IndexFact('tasks', true, new Some('project_id'))]));
+        $this->assertSame([], PlanFaults::of($plan, ['open_tasks_index' => new IndexFact('tasks', true, firstColumn: new Some('project_id'))]));
     }
 
     public function test_an_index_the_database_does_not_name_is_not_judged(): void
@@ -136,7 +156,7 @@ final class PlanFaultsTest extends EngineTestCase
             ],
         ];
 
-        $indexes = ['messages_inbox_index' => new IndexFact('messages', false, new Some('inbox_id'))];
+        $indexes = ['messages_inbox_index' => new IndexFact('messages', false, firstColumn: new Some('inbox_id'))];
 
         $faults = PlanFaults::of($plan, $indexes);
 
@@ -195,8 +215,8 @@ final class PlanFaultsTest extends EngineTestCase
         ];
 
         return PlanFaults::of($join, [
-            'agents_parent_id_id_index' => new IndexFact('agents', false, new Some('parent_id')),
-            'driver_runs_actor_id_index' => new IndexFact('driver_runs', false, new Some('actor_id')),
+            'agents_parent_id_id_index' => new IndexFact('agents', false, firstColumn: new Some('parent_id')),
+            'driver_runs_actor_id_index' => new IndexFact('driver_runs', false, firstColumn: new Some('actor_id')),
         ]);
     }
 }

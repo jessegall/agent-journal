@@ -33,6 +33,8 @@ const emit = defineEmits<{
     remove: [];
 }>();
 
+const GRIP_KEYS = ["Alt+ArrowUp", "Alt+ArrowDown"].join(" ");
+
 // ----------[ Computed ]----------
 
 const title = computed(() => props.line.part.title);
@@ -67,7 +69,7 @@ function pressKey(event: KeyboardEvent): void {
         <BaseButton
             class="grid h-7 w-5 flex-none cursor-grab touch-none place-items-center rounded-control text-text-4 hover:text-text-2 focus-visible:outline-2 focus-visible:outline-focus max-[760px]:h-11 max-[760px]:w-11"
             :aria-label="translate('books.frontend.contents.drag', { title })"
-            aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"
+            :aria-keyshortcuts="GRIP_KEYS"
             data-contents-grip
             @pointerdown="emit('grab', $event)"
         >

@@ -127,7 +127,7 @@ FROM runtime AS extension-types
 
 COPY --from=extended-vendor /app/vendor ./vendor
 COPY . .
-RUN sh .docker/app/write-extension-types.sh
+RUN --network=none sh .docker/app/write-extension-types.sh
 
 # Only inputs read by Vite and Tailwind, with their project paths kept.
 FROM scratch AS frontend-sources
@@ -139,8 +139,15 @@ COPY --from=extended-vendor /app/vendor/laravel/framework/src/Illuminate/Paginat
 # The screens and colours of the packages the journal is extended with, where composer.json requires any.
 COPY --from=extended-vendor --parents /app/./vendor/*/*/resources /app/./vendor/*/*/replaces /frontend/
 
+# The fonts of the screens, fetched into the plugin's cache before any code of an extension is in the build.
+FROM node-modules AS fonts
+
+COPY vite.fonts.ts vite.fetch-fonts.config.ts ./
+RUN npx vp build --config vite.fetch-fonts.config.ts
+
 # The frontend build, in Node alone: the routes and types are written already, so the Wayfinder plugin does not call PHP.
-FROM node-modules AS frontend
+# It has no network, as the screens of an extension are part of it.
+FROM fonts AS frontend
 
 COPY --from=frontend-sources /frontend/ ./
 COPY --from=extension-types /app/resources/js/routes ./resources/js/routes
@@ -150,15 +157,15 @@ COPY --from=extension-types /app/resources/js/generated ./resources/js/generated
 
 # The websocket's public key is built into the frontend; the image never sees the .env it comes from.
 ARG VITE_REVERB_APP_KEY=""
-RUN WAYFINDER_GENERATED=1 npm run build:frontend
+RUN --network=none WAYFINDER_GENERATED=1 npm run build:frontend
 
 # The journal's PHP console: the runtime, the packages and the code, copied last. Its data classes are studied once here,
-# so no program that starts does it again.
+# so no program that starts does it again. Extensions are off meanwhile, so none of their code runs in this image.
 FROM runtime AS console
 
 COPY --from=extended-vendor /app/vendor ./vendor
 COPY . .
-RUN JOURNAL_WITHOUT_DATABASE=yes php artisan data:cache-structures --no-ansi
+RUN --network=none JOURNAL_EXTENSIONS_OFF=all JOURNAL_WITHOUT_DATABASE=yes php artisan data:cache-structures --no-ansi
 
 # Local development on the Mac: the runtime with Node and the npm packages, for the Vite dev server and the frontend
 # commands run in the app container. The source is mounted over /app; the code copied last keeps the image whole.
@@ -186,7 +193,7 @@ FROM runtime AS app
 COPY --from=extended-vendor /app/vendor ./vendor
 COPY --from=frontend /app/public/build ./public/build
 COPY . .
-RUN JOURNAL_WITHOUT_DATABASE=yes php artisan data:cache-structures --no-ansi
+RUN --network=none JOURNAL_EXTENSIONS_OFF=all JOURNAL_WITHOUT_DATABASE=yes php artisan data:cache-structures --no-ansi
 
 EXPOSE 54706
 

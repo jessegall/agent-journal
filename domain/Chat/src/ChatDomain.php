@@ -12,6 +12,7 @@ use App\Engine\Domains\NavigationItem;
 use App\Engine\Domains\NavigationSection;
 use App\Engine\Options\Some;
 use App\Engine\Records\Events\RecordDeletedEvent;
+use App\Engine\Records\Events\RecordTypesDeleted;
 use App\Engine\Sessions\Events\AgentSessionLost;
 use App\Engine\Sessions\Events\DriverRunCutOff;
 use App\Engine\Sessions\Events\DriverRunEnded;
@@ -40,6 +41,7 @@ use Domain\Chat\Commands\CreateChatPin\CreateChatPinCommand;
 use Domain\Chat\Commands\CreateDockItem\CreateDockItemCommand;
 use Domain\Chat\Commands\DeleteChatMark\DeleteChatMarkCommand;
 use Domain\Chat\Commands\DeleteChatPin\DeleteChatPinCommand;
+use Domain\Chat\Commands\DeleteDockItemsOfTypes\DeleteDockItemsOfTypesCommand;
 use Domain\Chat\Commands\DockIfRoom\DockIfRoomCommand;
 use Domain\Chat\Commands\DockRecord\DockRecordCommand;
 use Domain\Chat\Commands\LetAgentsReadOutside\LetAgentsReadOutsideCommand;
@@ -51,8 +53,8 @@ use Domain\Chat\Commands\NotifyWhenBehind\NotifyWhenBehindCommand;
 use Domain\Chat\Commands\OpenChatPin\OpenChatPinCommand;
 use Domain\Chat\Commands\PinChat\PinChatCommand;
 use Domain\Chat\Commands\PlaceChatCard\PlaceChatCardCommand;
-use Domain\Chat\Commands\RemoveFavoriteChat\RemoveFavoriteChatCommand;
 use Domain\Chat\Commands\RemoveDeletedRecordMarks\RemoveDeletedRecordMarksCommand;
+use Domain\Chat\Commands\RemoveFavoriteChat\RemoveFavoriteChatCommand;
 use Domain\Chat\Commands\RemoveRecordMarks\RemoveRecordMarksCommand;
 use Domain\Chat\Commands\ReplyToChatMark\ReplyToChatMarkCommand;
 use Domain\Chat\Commands\StartChat\StartChatCommand;
@@ -106,6 +108,7 @@ use Domain\Chat\Http\Pages\StartedAgentTerminalPage;
 use Domain\Chat\Http\Ways\NewChatLandingWay;
 use Domain\Chat\Listeners\BoxAgentMessage;
 use Domain\Chat\Listeners\ClearAgentActivity;
+use Domain\Chat\Listeners\DeleteDockItemsOfDeletedTypes;
 use Domain\Chat\Listeners\ExpireEndedProcessDock;
 use Domain\Chat\Listeners\ForgetChatMembership;
 use Domain\Chat\Listeners\ForgetStartedAgent;
@@ -217,6 +220,7 @@ use Override;
         DockRecordCommand::class,
         DockIfRoomCommand::class,
         UndockRecordCommand::class,
+        DeleteDockItemsOfTypesCommand::class,
         UndockChatItemsCommand::class,
         ReplyToChatMarkCommand::class,
         WriteChatMarkCommand::class,
@@ -264,6 +268,7 @@ use Override;
         CommandCard::class,
         Http\ChatProcessAddress::class,
         ChatNameSource::class,
+        Http\ChatTriedPage::class,
         ChatMenu::class,
         MessageMenu::class,
         MarkMenu::class,
@@ -337,11 +342,7 @@ final readonly class ChatDomain implements Domain, SharedPropsProvider
             DriverRunStarted::class => [ClearAgentActivity::class],
             DriverRunEnded::class => [ShowAgentUsage::class],
             DriverRunStateEvent::class => [ShowChatTabStanding::class],
-            DriverRunShownEvent::class => [
-                ShowAgentText::class,
-                ShowAgentTurn::class,
-                ShowStartedAgentWork::class,
-            ],
+            DriverRunShownEvent::class => [ShowAgentText::class, ShowAgentTurn::class, ShowStartedAgentWork::class],
             ShellSegmentStarted::class => [LogAgentShellSegment::class],
             AgentEvent::class => [ShowStartedAgentWork::class],
             AgentLinked::class => [ForgetStartedAgent::class],
@@ -374,6 +375,7 @@ final readonly class ChatDomain implements Domain, SharedPropsProvider
             ProcessFinished::class => [ExpireEndedProcessDock::class],
             ProcessesPruned::class => [UndockPrunedProcess::class],
             RecordDeletedEvent::class => [UndockDeletedRecord::class],
+            RecordTypesDeleted::class => [DeleteDockItemsOfDeletedTypes::class],
             InboxDeleted::class => [ForgetChatMembership::class],
             InboxMemberAdded::class => [ForgetChatMembership::class],
             InboxMemberRemoved::class => [ForgetChatMembership::class],
@@ -436,6 +438,7 @@ final readonly class ChatDomain implements Domain, SharedPropsProvider
                 section: NavigationSection::Main,
                 position: 10,
                 entryRoute: new Some('chats.last'),
+                tabRoutes: ['inboxes.index'],
             ),
             new NavigationItem(
                 'files.index',

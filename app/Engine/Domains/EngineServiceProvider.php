@@ -9,6 +9,7 @@ use App\Engine\Actors\ActorResolver;
 use App\Engine\Actors\Contracts;
 use App\Engine\Actors\CurrentActor;
 use App\Engine\Actors\JournalOwners;
+use App\Engine\Actors\UserPermissions;
 use App\Engine\Actors\UserReader;
 use App\Engine\Background\Console\BackgroundRunner;
 use App\Engine\Bus;
@@ -28,13 +29,23 @@ use App\Engine\Domains;
 use App\Engine\Domains\Attributes\RunEvery;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\Exceptions\RecordTypeTaken;
+use App\Engine\DomainSwitches\Console\ReloadedDomainsAnnouncer;
 use App\Engine\Drivers\Accounts\Listeners\GiveAccountsOfDeletedUser;
 use App\Engine\Drivers\Accounts\UsageReceiptLog;
 use App\Engine\Drivers\Contracts\HookLog;
 use App\Engine\Drivers\DisposableAgents\DisposableAttemptLog;
 use App\Engine\Drivers\DisposableAgents\DisposableUsageRecorder;
 use App\Engine\Drivers\Events\AgentContainerStopped;
+use App\Engine\Extensions\Console\ExtensionCopyComparer;
+use App\Engine\Extensions\Console\ExtensionCopySnapshotter;
+use App\Engine\Extensions\Console\ExtensionDataKeeper;
+use App\Engine\Extensions\Console\ExtensionDataRemover;
+use App\Engine\Extensions\Console\ExtensionFilesPrinter;
+use App\Engine\Extensions\Console\ExtensionRemovalPrinter;
+use App\Engine\Extensions\Console\ExtensionTablesInstaller;
+use App\Engine\Extensions\Console\ExtensionTablesKeeper;
 use App\Engine\Extensions\ExtensionList;
+use App\Engine\Extensions\Listeners\AnnounceEndedInstall;
 use App\Engine\Http\Contracts\DnsHostResolver;
 use App\Engine\Instructions\UpdatedInstructionSender;
 use App\Engine\Machine\Events\ResourcesApplied;
@@ -96,6 +107,7 @@ use App\Engine\Updates\Console\BuildCacheChoiceWriter;
 use App\Engine\Updates\Console\GithubKeyPrinter;
 use App\Engine\Updates\Console\MigrationHoldCheck;
 use App\Engine\Updates\Console\UpdateChangeNotifier;
+use App\Engine\Updates\Events\UpdateChanged;
 use App\Engine\Updates\Listeners\DivideMemory;
 use App\Engine\Updates\Listeners\WriteUpdateSwitch;
 use App\Events\ActorLeft;
@@ -104,6 +116,7 @@ use App\Models\User;
 use Closure;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Container\Container;
+use Illuminate\Contracts\Auth\Access\Gate;
 use Illuminate\Contracts\Bus\QueueingDispatcher;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -189,6 +202,7 @@ final class EngineServiceProvider extends ServiceProvider
         JournalWorkEnded::class => [EndJournalProcess::class],
         AgentContainerStopped::class => [StopProcessesOfContainer::class],
         ToolRefused::class => [RecordRefusedToolCall::class],
+        UpdateChanged::class => [AnnounceEndedInstall::class],
         MigrationsEnded::class => [RenewHookDatabaseUser::class],
         NoPendingMigrations::class => [RenewHookDatabaseUser::class],
     ];
@@ -227,6 +241,23 @@ final class EngineServiceProvider extends ServiceProvider
     }
 
     /**
+     * Allows a user ahead of the policy; nothing for anyone else, whom the policy decides about.
+     *
+     * @param  Contracts\Actor  $actor
+     * @param  string  $ability
+     * @param  array<int, mixed>  $arguments
+     * @return ?bool
+     */
+    private function allowUser(Contracts\Actor $actor, string $ability, array $arguments): bool|null
+    {
+        if ($arguments === []) {
+            return null;
+        }
+
+        return $this->app->make(UserPermissions::class)->skipsPolicyOf($actor, $arguments[0]) ? true : null;
+    }
+
+    /**
      * Has the language files loaded with the prompts beside them.
      */
     private function registerTexts(): void
@@ -242,6 +273,8 @@ final class EngineServiceProvider extends ServiceProvider
      */
     public function boot(DomainRegistry $domains, Domains\Contracts\Journal $journal, Dispatcher $events): void
     {
+        $this->app->make(Gate::class)->before($this->allowUser(...));
+
         $this->bootEngine($events);
 
         $this->loadFilesOf($domains);
@@ -331,9 +364,18 @@ final class EngineServiceProvider extends ServiceProvider
                 BackgroundRunner::class,
                 HookEventListener::class,
                 BuildCacheChoiceWriter::class,
+                ExtensionCopyComparer::class,
+                ExtensionCopySnapshotter::class,
+                ExtensionDataKeeper::class,
+                ExtensionDataRemover::class,
+                ExtensionFilesPrinter::class,
+                ExtensionRemovalPrinter::class,
+                ExtensionTablesInstaller::class,
+                ExtensionTablesKeeper::class,
                 GithubKeyPrinter::class,
                 HookHourPrinter::class,
                 MigrationHoldCheck::class,
+                ReloadedDomainsAnnouncer::class,
                 SignalListenerRunner::class,
                 TurnDispatcherRunner::class,
                 UpdateChangeNotifier::class,

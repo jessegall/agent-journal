@@ -24,16 +24,13 @@ final class DeleteRepositoryGrantTest extends EngineTestCase
         $this->seedAda();
     }
 
-    public function test_only_the_user_of_the_account_takes_back_what_they_gave(): void
+    public function test_every_user_takes_back_what_the_user_of_the_account_gave(): void
     {
         $address = RepositoryAddress::on('github.com', 'acme/shop')->get();
         $grant = $this->seedAsCommand(fn () => RepositoryGrant::create($this->account, $address));
         $stop = ReaderActionAddress::of(DeleteRepositoryGrantCommand::class, $grant->id);
 
-        $this->withExceptionHandling()->actingAs($this->bob)->post($stop)->assertNotFound();
-        $this->assertTrue(RepositoryGrant::query()->exists());
-
-        $this->actingAs($this->ada)->post($stop)->assertRedirect();
+        $this->actingAs($this->bob)->post($stop)->assertRedirect();
         $this->assertFalse(RepositoryGrant::query()->exists());
     }
 }

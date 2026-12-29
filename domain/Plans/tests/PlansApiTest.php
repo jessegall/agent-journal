@@ -57,6 +57,33 @@ final class PlansApiTest extends EngineTestCase
         $this->assertSame([$first, $second, $last], $found->taskIds());
     }
 
+    public function test_the_phases_stand_in_their_order_with_what_they_are_for_and_their_tasks(): void
+    {
+        $plan = $this->plan();
+        $build = $this->phaseOf($plan);
+        $release = $this->phaseOf($plan);
+        $task = $this->taskIn($build)->id;
+
+        $phases = $this->domain(Contracts\PlansApi::class)
+            ->findFirst(PlanFilters::all()->withTasks()->only($plan->id))
+            ->get()
+            ->phasesInOrder();
+
+        $this->assertSame([$build->id, $release->id], array_column($phases, 'id'));
+        $this->assertSame([[$task], []], array_column($phases, 'taskIds'));
+        $this->assertSame(['Build', 'It runs.'], [$phases[0]->title, $phases[0]->goal]);
+        $this->assertGreaterThan($phases[0]->position, $phases[1]->position);
+    }
+
+    public function test_the_phases_are_refused_when_they_were_not_asked_for(): void
+    {
+        $found = $this->domain(Contracts\PlansApi::class)->findOrFailById($this->plan()->id);
+
+        $this->expectException(RelationNotSelected::class);
+
+        $found->phasesInOrder();
+    }
+
     public function test_the_tasks_are_refused_when_they_were_not_asked_for(): void
     {
         $found = $this->domain(Contracts\PlansApi::class)->findOrFailById($this->plan()->id);
@@ -74,6 +101,7 @@ final class PlansApiTest extends EngineTestCase
 
         $this->moveTo($this->taskIn($phase)->id, TaskStatus::Completed);
         $this->moveTo($this->taskIn($phase)->id, TaskStatus::Testing);
+
         $this->taskIn($phase);
         $this->dispatch(new DeleteTaskCommand($this->taskIn($phase)->id));
 
@@ -133,6 +161,9 @@ final class PlansApiTest extends EngineTestCase
         return [$progress->done, $progress->testing, $progress->total];
     }
 
+    /**
+     * @return void
+     */
     private function moveTo(string $taskId, TaskStatus $status): void
     {
         $this->dispatch(new UpdateTaskCommand($taskId, UpdateTaskData::fromTaskStatus($status)));

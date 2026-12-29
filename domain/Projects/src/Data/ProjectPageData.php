@@ -51,6 +51,7 @@ final class ProjectPageData extends JournalData implements ActionOffer
      * @param  ProjectSectionData|Optional  $removal
      * @param  bool  $hasWatchedComputer
      * @param  list<ProjectTabData>  $tabs
+     * @param  list<ProjectSelectData>  $choices
      */
     public function __construct(
         public readonly ReaderStateData $state,
@@ -75,6 +76,8 @@ final class ProjectPageData extends JournalData implements ActionOffer
         public readonly bool $hasWatchedComputer,
         #[DataCollectionOf(ProjectTabData::class)]
         public readonly array $tabs,
+        #[DataCollectionOf(ProjectSelectData::class)]
+        public readonly array $choices = [],
     ) {}
 
     /**
@@ -178,6 +181,14 @@ final class ProjectPageData extends JournalData implements ActionOffer
         ]);
 
         return clone ($this, ['tabs' => [...$this->tabs, $tab]]);
+    }
+
+    /**
+     * The page with one more setting to choose a value for.
+     */
+    public function withChoice(ProjectSelectData $choice): self
+    {
+        return clone ($this, ['choices' => [...$this->choices, $choice]]);
     }
 
     /**

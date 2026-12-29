@@ -18,32 +18,102 @@ use Domain\Projects\Commands\DeleteProject\DeleteProjectCommand;
 use Domain\Projects\Commands\DeleteProjectStorage\DeleteProjectStorageCommand;
 use Domain\Projects\Contracts\ProjectRecords;
 use Domain\Projects\Data\DockerStoreFolderData;
+use Domain\Projects\Data\ProjectDeletionData;
 use Domain\Projects\Data\StorageContentsData;
 use Domain\Projects\Data\StorageEntryData;
+use Domain\Projects\Dto\ContentsRecord;
 use Domain\Projects\Enums\StorageEntryType;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectStorage;
-use Domain\Projects\Support\StorageContentsReader;
+use Domain\Projects\Support\RecordedContents;
 use Illuminate\Support\Number;
 
 /**
- * What would be lost with the project the address names, or with the one copy the dialog shows, read with Git in each
- * volume it needs.
+ * What would be lost with a project, or with one of its copies, as the last inspection of each volume recorded it.
  */
 final readonly class ProjectDeletionReader
 {
     public function __construct(
-        private StorageContentsReader $storageContents,
+        private RecordedContents $recorded,
         private WorkingAgentReader $agents,
         private Journal $journal,
     ) {}
 
     /**
-     * What would be lost with the copy, and the Delete that agrees to exactly that.
+     * The deletion as a dialog shows it: itself, or why it cannot be shown yet.
+     *
+     * @param  string  $title
+     * @param  iterable<ProjectStorage>  $storages
+     * @param  Option<DeletionData>  $deletion
+     * @return ProjectDeletionData
      */
-    public function storageDeletionOf(Project $project, ProjectStorage $storage): DeletionData
+    public function shownOf(string $title, iterable $storages, Option $deletion = new None()): ProjectDeletionData
     {
-        $contents = $this->storageContents->contentsOf($storage->asResource());
+        $notice = __('projects.storage_delete_dialog.checking');
+
+        foreach ($storages as $storage) {
+            foreach ($this->recorded->find($storage) as $record) {
+                if ($record->contents->isEmpty()) {
+                    $notice = __('projects.refused.changes_unread');
+                }
+            }
+        }
+
+        return ProjectDeletionData::from([
+            'deletion' => $deletion,
+            'title' => $title,
+            'notice' => $notice,
+        ]);
+    }
+
+    /**
+     * What would be lost with the copy, and the Delete that agrees to exactly that; none until the copy was read.
+     *
+     * @param  Project  $project
+     * @param  ProjectStorage  $storage
+     * @return Option<DeletionData>
+     */
+    public function storageDeletionOf(Project $project, ProjectStorage $storage): Option
+    {
+        return $this->readContentsOf([$storage])->map(
+            fn (array $contents): DeletionData => self::storageDeletion($project, $storage, $contents[$storage->id]),
+        );
+    }
+
+    /**
+     * What was recorded of each storage, asking for each inspection that is due; none until all were read.
+     *
+     * @param  iterable<ProjectStorage>  $storages
+     * @return Option<array<string, StorageContentsData>>
+     */
+    private function readContentsOf(iterable $storages): Option
+    {
+        $contents = [];
+        $isComplete = true;
+
+        foreach ($storages as $storage) {
+            $this->recorded->inspectWhenDue($storage);
+
+            $found = $this->recorded->find($storage)->flatMap(static fn (ContentsRecord $record): Option => $record->contents);
+
+            foreach ($found as $read) {
+                $contents[$storage->id] = $read;
+            }
+
+            $isComplete = $isComplete && $found->isDefined();
+        }
+
+        return Option::when($isComplete, static fn (): array => $contents);
+    }
+
+    /**
+     * The deletion of the copy with what was read of it.
+     */
+    private static function storageDeletion(
+        Project $project,
+        ProjectStorage $storage,
+        StorageContentsData $contents,
+    ): DeletionData {
 
         $delete = PageActionData::ofCommand(
             __('core.frontend.words.delete'),
@@ -94,11 +164,26 @@ final readonly class ProjectDeletionReader
 
     /**
      * The agents that work in the project, what only each of its volumes holds and its backups, with the Delete that
-     * agrees to lose exactly that.
+     * agrees to lose exactly that; none until every volume was read.
+     *
+     * @param  Project  $project
+     * @return Option<DeletionData>
      */
-    public function deletionOf(Project $project): DeletionData
+    public function deletionOf(Project $project): Option
     {
-        $contents = $this->storageContents->contentsOfEach($project->allVolumeStorages());
+        return $this->readContentsOf($project->allVolumeStorages())
+            ->map(fn (array $contents): DeletionData => $this->projectDeletion($project, $contents));
+    }
+
+    /**
+     * The deletion of the project with what was read of its volumes.
+     *
+     * @param  Project  $project
+     * @param  array<string, StorageContentsData>  $contents
+     * @return DeletionData
+     */
+    private function projectDeletion(Project $project, array $contents): DeletionData
+    {
 
         $delete = PageActionData::ofCommand(__('core.frontend.words.delete'), DeleteProjectCommand::class, $project->id, [
             'agreedDigest' => StorageContentsData::combined(array_values($contents))->fingerprint,

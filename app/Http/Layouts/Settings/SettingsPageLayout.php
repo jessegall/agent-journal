@@ -77,6 +77,16 @@ abstract class SettingsPageLayout extends PageObject implements Screen
     }
 
     /**
+     * What the open section shows at the right of its title; none for a section without it.
+     *
+     * @var ClosureLazy|Option<PageComponentData>
+     */
+    #[Computed]
+    public ClosureLazy|Option $sectionHeaderComponent {
+        get => DataResolver::lazyReadOf($this->sectionHeader(...));
+    }
+
+    /**
      * What the open section shows above its settings; none for a section with only its settings.
      *
      * @var ClosureLazy|Option<PageComponentData>
@@ -199,6 +209,16 @@ abstract class SettingsPageLayout extends PageObject implements Screen
     abstract protected function openHref(): string;
 
     /**
+     * The component the open section shows at the right of its title; none by default.
+     *
+     * @return Option<PageComponentData>
+     */
+    protected function sectionHeader(): Option
+    {
+        return None::create();
+    }
+
+    /**
      * The component the open section shows above its settings; none by default.
      *
      * @return Option<PageComponentData>
@@ -259,6 +279,7 @@ abstract class SettingsPageLayout extends PageObject implements Screen
         $journalLinks = [
             ...$this->sectionLinksOf($this->journalSections->all()),
             ...array_map($this->addedLinkOf(...), $this->journalSections->added()),
+            ...$this->sectionLinksOf($this->journalSections->closing()),
         ];
 
         $switchable = $this->domains->switchableByTitle();
@@ -349,16 +370,12 @@ abstract class SettingsPageLayout extends PageObject implements Screen
      */
     private function panelOf(): PagePanelData
     {
-        $open = $this->openPanelPage();
-        $tabs = $this->panelTabs();
-        $closeHref = $this->openHref();
-
         return PagePanelData::ofChildScreens(
             'settings',
             __('core.pages.settings.panel_label'),
-            $tabs,
-            $open,
-            $closeHref,
+            $this->panelTabs(),
+            $this->openPanelPage(),
+            $this->openHref(),
         );
     }
 

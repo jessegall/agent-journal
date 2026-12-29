@@ -12,6 +12,7 @@ use App\Engine\Drivers\Contracts\DriverLauncher;
 use App\Engine\Drivers\Contracts\ProviderHookProtocol;
 use App\Engine\Drivers\DriverReleaseLog;
 use App\Engine\Extensions\Models\ExtensionVersion;
+use App\Engine\Health\Models\HealthAlert;
 use App\Engine\Machine\MachineShares;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -411,6 +412,12 @@ final class SettingDeclarationRegistry
                 __('core.engine.settings.declaration_registry.engine_settings.processes_wait_for_memory_description'),
                 SettingGroup::Resources,
                 isOnByDefault: true,
+            ),
+            SettingDeclaration::switch(
+                HealthAlert::SHOWN_ABOVE_PAGES,
+                __('core.engine.settings.declaration_registry.engine_settings.health_bar'),
+                __('core.engine.settings.declaration_registry.engine_settings.health_bar_description'),
+                SettingGroup::Resources,
             ),
             SettingDeclaration::switch(
                 ProcessQueue::WAITS_FOR_PROCESSOR,

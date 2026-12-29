@@ -108,7 +108,7 @@ final class ShowChatStepTest extends EngineTestCase
         $this->assertSame(['inboxId' => $chatId], $sent->broadcastWith());
     }
 
-    public function test_each_viewer_gets_only_the_hits_of_a_search_they_may_open(): void
+    public function test_every_user_who_views_gets_the_hits_of_every_chat(): void
     {
         $other = $this->actor();
         $secretId = $this->openInbox('Secret', [$other])->id;
@@ -160,7 +160,7 @@ final class ShowChatStepTest extends EngineTestCase
             $titles[$sent->viewerIds[0]] = str_contains((string) $line, 'Secret');
         }
 
-        $this->assertEquals([$viewer->actorId() => false, $other->actorId() => true], $titles);
+        $this->assertEquals([$viewer->actorId() => true, $other->actorId() => true], $titles);
         $this->assertLessThan(2 * count($singleViewerQueries), count($manyViewerQueries));
     }
 

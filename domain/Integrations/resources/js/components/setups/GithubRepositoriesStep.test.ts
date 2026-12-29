@@ -20,6 +20,18 @@ vi.mock("@inertiajs/vue3", () => ({
 
 vi.mock("@shared/usePageError", () => ({ usePageError: () => ({ value: null }) }));
 
+const channel = vi.hoisted(() => ({
+    subscription: { subscribed: false },
+    heard: null as null | (() => void),
+    subscribed(then: () => void) {
+        this.heard = then;
+    },
+}));
+
+vi.mock("@shared/echo", () => ({
+    journalEcho: () => ({ connector: { channels: { "private-journal.user.1": channel } } }),
+}));
+
 const { default: GithubRepositoriesStep } = await import("./GithubRepositoriesStep.vue");
 
 describe("GithubRepositoriesStep", () => {
@@ -47,5 +59,25 @@ describe("GithubRepositoriesStep", () => {
 
         expect(cancel).toHaveBeenCalledOnce();
         expect(reloads.map((reload) => reload.data.words)).toEqual(["", "so", "sock"]);
+    });
+
+    it("asks again once the tab listens, for a list that came before it did", async () => {
+        vi.useFakeTimers();
+        reloads.length = 0;
+        mount(GithubRepositoriesStep, {
+            props: {
+                layout: { title: "Repositories", line: "", options: [] } as never,
+                picker: { searchLabel: "Search", loadingText: "", tryAgainLabel: "", noMatchText: "" } as never,
+                previewStep: { href: "/preview", dialog: null },
+                listing: { repositories: [], isPending: true, failure: null, note: null },
+            },
+        });
+        vi.runAllTimers();
+        const before = reloads.length;
+
+        channel.heard?.();
+
+        expect(reloads).toHaveLength(before + 1);
+        vi.useRealTimers();
     });
 });

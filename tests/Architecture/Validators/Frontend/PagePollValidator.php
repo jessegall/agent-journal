@@ -32,6 +32,7 @@ final readonly class PagePollValidator extends CodeValidator
      */
     private const array UNANNOUNCED_VALUES = [
         'services' => 'Docker starts and stops the containers',
+        'agentServices' => 'Docker starts and stops the containers',
         'serviceLog' => 'a container prints its log',
         'dialog' => 'the updater on the host prints its log, which the open dialog shows',
         'updateBar' => 'the updater on the host works on while the journal restarts',

@@ -8,6 +8,7 @@ use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
@@ -69,6 +70,20 @@ final readonly class RemoteSettingsReader
         }
 
         return $names;
+    }
+
+    /**
+     * The address of the page where a user connects an account; none while no domain knows accounts.
+     *
+     * @return Option<string>
+     */
+    public function accountsAddress(): Option
+    {
+        foreach ($this->sources() as $source) {
+            return new Some($source->accountsAddress());
+        }
+
+        return new None();
     }
 
     /**

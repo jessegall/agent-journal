@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, useTemplateRef } from "vue";
+import { computed, useTemplateRef } from "vue";
 import CardPlaceButtons from "@components/layout/CardPlaceButtons.vue";
 import ChildCardContent from "@components/layout/ChildCardContent.vue";
 import ChildCards from "@components/layout/ChildCards.vue";
@@ -60,7 +60,6 @@ defineOptions({
 // ----------[ State ]----------
 
 const conversationView = useTemplateRef<InstanceType<typeof ChatConversation>>("conversationView");
-const isStartAlone = ref(false);
 
 // ----------[ Composables ]----------
 
@@ -74,16 +73,10 @@ const shownBadges = useCardBadges(() => props.cardBadges);
 // ----------[ Computed ]----------
 
 const tabCard = computed(() => cardInPanel(props.cards, props.panel));
-
-// ----------[ Methods ]----------
-
-function followStartShow(isAlone: boolean): void {
-    isStartAlone.value = isAlone;
-}
 </script>
 
 <template>
-    <ChatPageLayout :layout="layout" :panel="panel" :is-alone="isStartAlone">
+    <ChatPageLayout :layout="layout" :panel="panel">
         <template #cards>
             <template v-if="connection"><ChatConnectionLine :connection="connection" /></template>
             <ChildCards
@@ -118,7 +111,6 @@ function followStartShow(isAlone: boolean): void {
             :dock-overflow="dockOverflow"
             @arrive="openArrival"
             @send="allowOpening"
-            @start-show="followStartShow"
         />
         <template v-if="tabCard" #panelActions>
             <CardPlaceButtons :card="tabCard" @move="moveCard(tabCard, $event)" />

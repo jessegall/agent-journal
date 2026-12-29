@@ -37,7 +37,7 @@ final readonly class CreateProjectCheckoutHandler extends CommandHandler
         $checkout = $project->startCheckoutFor(
             $actor,
             $data,
-            $this->volumes->room(),
+            $this->volumes->lastRoom(),
         );
 
         yield new PrepareProjectCheckout($command->projectId, $checkout->operation_id);

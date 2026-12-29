@@ -21,6 +21,7 @@ use App\Http\Actions\Contracts\ActionOffer;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Data\PageActionData;
 use App\Http\Enums\PageActionMethod;
+use App\Http\Support\PageVisibilityReader;
 use App\Http\Support\RouteClass;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Route;
@@ -40,6 +41,7 @@ final readonly class PageActionAccess
         private JournalOwners $owners,
         private RecordAuthorizer $records,
         private ReflectorFactory $reflectors,
+        private PageVisibilityReader $visibility,
     ) {}
 
     /**
@@ -67,6 +69,10 @@ final readonly class PageActionAccess
 
         foreach ($action->href->filter(static fn (): bool => $action->method->isNot(PageActionMethod::Get)) as $href) {
             return $this->allowsAddress($href, $viewer);
+        }
+
+        foreach ($action->href as $href) {
+            return $this->visibility->seesAddress($viewer, $href);
         }
 
         return true;

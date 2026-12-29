@@ -20,6 +20,7 @@ use App\Engine\Options\Option;
 use App\Http\Data\CreationOptionData;
 use App\Http\Data\ShippedStateData;
 use App\Http\Support\SafeMarkdown;
+use App\Http\Support\ViewerTimeZone;
 use Carbon\CarbonImmutable;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
@@ -58,6 +59,7 @@ final readonly class ProfilePageReader
 
     public function __construct(
         private ProfileRunsOn $runsOn,
+        private ViewerTimeZone $zone,
         private PresentProviders $providers,
         private ToolIndex $tools,
         private ProfileGrantRegistry $grants,
@@ -295,7 +297,7 @@ final readonly class ProfilePageReader
     ): ProfileDriverData {
         $usedUp = $this->runsOn->usedUpUntil();
 
-        $until = Option::fromArraysValue($usedUp, $driver->value)->map(self::usedUpLine(...));
+        $until = Option::fromArraysValue($usedUp, $driver->value)->map($this->usedUpLine(...));
 
         $isStandIn = isset($usedUp[$preferred]) && ! isset($usedUp[$driver->value])
             && $running->filter(static fn (AccountProvider $provider): bool => $provider->key() === $driver->value)
@@ -307,9 +309,9 @@ final readonly class ProfilePageReader
     /**
      * The words on that no usage is left until the time.
      */
-    private static function usedUpLine(CarbonImmutable $until): string
+    private function usedUpLine(CarbonImmutable $until): string
     {
-        $time = $until->setTimezone(config('app.timezone'))->isoFormat(__('profiles.profile_page.used_up_format'));
+        $time = $this->zone->timeOf($until)->isoFormat(__('profiles.profile_page.used_up_format'));
 
         return __('profiles.profile_page.used_up', ['time' => $time]);
     }

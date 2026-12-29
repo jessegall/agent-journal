@@ -6,6 +6,7 @@ namespace Domain\Artifacts\Http\Data;
 
 use App\Engine\Data\JournalData;
 use App\Engine\Options\Option;
+use App\Http\Data\PageActionData;
 use App\Http\Menus\Data\MenuReferenceData;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -21,7 +22,9 @@ final class ArtifactHeadData extends JournalData
      * @param  int  $newest  the number of the newest version; 0 without one
      * @param  string  $newestHref
      * @param  string  $historyHref
+     * @param  PageActionData  $share
      * @param  Option<string>  $commentsHref  none while nothing takes comments
+     * @param  bool  $isSystem
      */
     public function __construct(
         public readonly string $title,
@@ -29,6 +32,8 @@ final class ArtifactHeadData extends JournalData
         public readonly int $newest,
         public readonly string $newestHref,
         public readonly string $historyHref,
+        public readonly PageActionData $share,
         public readonly Option $commentsHref,
+        public readonly bool $isSystem = false,
     ) {}
 }

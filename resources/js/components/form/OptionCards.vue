@@ -17,6 +17,7 @@ const props = defineProps<{
         title: string;
         line: string;
     }[];
+    isDot?: boolean;
 }>();
 
 defineSlots<{
@@ -62,6 +63,7 @@ function isTabStop(value: TValue, index: number): boolean {
                 :data-option="option.value"
                 :line="option.line"
                 :is-chosen="selected === option.value"
+                :is-dot="isDot"
                 :is-tab-stop="isTabStop(option.value, index)"
                 @choose="selected = option.value"
                 @confirm="

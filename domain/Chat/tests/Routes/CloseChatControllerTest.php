@@ -32,7 +32,7 @@ final class CloseChatControllerTest extends EngineTestCase
         $this->get('/last-chat')->assertRedirect('/chats');
     }
 
-    public function test_a_chat_the_viewer_may_not_see_is_not_found(): void
+    public function test_a_chat_the_viewer_is_no_member_of_has_no_tab_to_close(): void
     {
         $this->actor();
 
@@ -40,6 +40,6 @@ final class CloseChatControllerTest extends EngineTestCase
 
         $this->withExceptionHandling()->actingAs($this->newActor());
 
-        $this->post("/chats/{$chat->id}/close")->assertNotFound();
+        $this->post("/chats/{$chat->id}/close")->assertSessionHasErrors();
     }
 }

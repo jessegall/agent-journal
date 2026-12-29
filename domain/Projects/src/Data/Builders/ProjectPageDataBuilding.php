@@ -223,6 +223,17 @@ final class ProjectPageDataBuilding extends ValueBuilding
     }
 
     /**
+     * The builder with the choices set.
+     *
+     * @param  array<mixed>  $choices
+     * @return self
+     */
+    public function choices(array $choices): self
+    {
+        return $this->with('choices', $choices);
+    }
+
+    /**
      * The ProjectPageData of the values set; refused while a required value is missing.
      *
      * @return ProjectPageData

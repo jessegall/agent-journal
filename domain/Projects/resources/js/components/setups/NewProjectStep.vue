@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import LoadingText from "@components/feedback/LoadingText.vue";
+import { useAskOnceListening } from "@shared/liveListening";
 import type { NextStepData, SetupStepLayoutData } from "@generated/types/core";
 import { postToStep } from "@shared/nextStep";
 import { useForm } from "@inertiajs/vue3";
@@ -66,6 +68,8 @@ const choices = computed(() => host.values.value.repositoryChoices as Repository
 const isReadingBranches = computed(() => remote.value !== "" && remoteBranches.value === undefined);
 const isBranchMissing = computed(() => remote.value !== "" && project.branch === "");
 
+useAskOnceListening(() => choices.value?.loading != null, readChoices);
+
 // ----------[ Watchers ]----------
 
 watch(chosen, takeChoice);
@@ -80,9 +84,13 @@ provideSetupSubmission(() => ({
     isDisabled: !project.name.trim() || isBranchMissing.value,
 }));
 
-onMounted(() => host.reload({ only: ["repositoryChoices"], preserveUrl: true, preserveErrors: true }));
+onMounted(readChoices);
 
 // ----------[ Methods ]----------
+
+function readChoices(): void {
+    host.reload({ only: ["repositoryChoices"], preserveUrl: true, preserveErrors: true });
+}
 
 function takeChoice(address: string | null): void {
     const choice = choices.value?.choices.find((offered) => offered.value === address);
@@ -126,6 +134,7 @@ function create(): void {
             :error="project.errors.name"
             data-new-project-name
         />
+        <template v-if="choices?.loading"><LoadingText :text="choices.loading" /></template>
         <template v-if="choices?.choices.length">
             <Field v-slot="{ id, describedBy }" :label="form.choiceLabel" data-repository-choice>
                 <Select

@@ -14,6 +14,7 @@ use Domain\Terminals\Support\EndedAgentReader;
 use Domain\Terminals\Tests\Concerns\DispatchesLocalAgents;
 use Illuminate\Support\Str;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(EndedAgentReader::class)]
@@ -36,6 +37,7 @@ final class EndedAgentReaderTest extends EngineTestCase
 
         $this->dispatch(new DisconnectTerminalChatCommand($chat->id));
         $this->dispatch(new DisconnectTerminalChatCommand($parent->id));
+
         $this->assertSame([], $reader->endedAmong($runIds));
 
         $this->travel(6)->minutes();
@@ -85,6 +87,61 @@ final class EndedAgentReaderTest extends EngineTestCase
             [$branches[0], $branches[1]],
             $reader->unusedCopiesAmong([...$branches, 'journal/unknown-abc123']),
         );
+    }
+
+    #[WritesRecords('a chat with each window, parent and report, as the ways of starting one leave them')]
+    public function test_the_report_of_a_run_decides_about_its_cleanup_and_nothing_else_does(): void
+    {
+        $parent = $this->startedParent();
+        $dismissed = $this->writerOf($parent, 'Ada');
+        $waiting = $this->writerOf($parent, 'Eve');
+
+        $this->dismissAgentOf($dismissed);
+
+        $this->travel(6)->minutes();
+
+        $reader = $this->app->make(EndedAgentReader::class);
+        $branches = [$dismissed->copy_branch->get(), $waiting->copy_branch->get()];
+        $runIds = [$dismissed->driver_run_id, $waiting->driver_run_id];
+
+        $cases = [[true, true, true], [true, false, false], [false, true, false], [false, false, true]];
+
+        foreach ($cases as [$ends, $window, $parented]) {
+            TerminalChat::query()->whereKey([$dismissed->id, $waiting->id])->update([
+                'ends_with_report' => $ends,
+                'has_terminal_window' => $window,
+                'parent_actor_id' => $parented ? $parent->agent_actor_id : null,
+            ]);
+
+            $this->assertSame($ends ? $runIds : [], $reader->endedAmong($runIds));
+            $this->assertSame($ends ? [$branches[0]] : [], $reader->unusedCopiesAmong($branches));
+        }
+    }
+
+    #[WritesRecords('a reporting chat that is gone while its child agent still has its terminal')]
+    public function test_a_run_whose_child_still_works_is_not_over(): void
+    {
+        $parent = $this->startedParent();
+
+        $this->dispatchedBy($parent);
+
+        $child = TerminalChat::query()->whereKeyNot($parent->id)->sole();
+
+        TerminalChat::query()->whereKey($parent->id)->update(['ends_with_report' => true]);
+
+        $this->dispatch(new DisconnectTerminalChatCommand($parent->id));
+
+        TerminalChat::query()->whereKey($child->id)->update(['is_connected' => true]);
+
+        $this->travel(6)->minutes();
+
+        $reader = $this->app->make(EndedAgentReader::class);
+
+        $this->assertSame([], $reader->endedAmong([$parent->driver_run_id]));
+
+        $this->dispatch(new DisconnectTerminalChatCommand($child->id));
+
+        $this->assertSame([$parent->driver_run_id], $reader->endedAmong([$parent->driver_run_id]));
     }
 
     /**

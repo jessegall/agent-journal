@@ -20,6 +20,14 @@ final class AgentRefused extends DomainRefusal
     }
 
     /**
+     * Refuses stopping an agent the one who asks may not stop.
+     */
+    public static function cannotStop(): self
+    {
+        return new self('agent.cannot_stop', __('agents.refused.cannot_stop'));
+    }
+
+    /**
      * Refuses a clean-up requested by an agent that is not above the child agent.
      */
     public static function cleanUpFromOutside(string $name): self

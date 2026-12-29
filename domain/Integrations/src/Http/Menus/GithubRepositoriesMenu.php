@@ -22,6 +22,7 @@ use Domain\Integrations\Data\AccountRepositoryData;
 use Domain\Integrations\Http\Dialogs\GithubProjectDialog;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Support\AccountRepositoryReader;
+use Domain\Integrations\Support\ProviderReadStore;
 use Domain\Integrations\Support\UserAccess;
 use Override;
 
@@ -44,7 +45,11 @@ final readonly class GithubRepositoriesMenu implements LazyMenu
      */
     private const string ACCOUNTS = 'accounts';
 
-    public function __construct(private AccountRepositoryReader $repositories, private UserAccess $access) {}
+    public function __construct(
+        private AccountRepositoryReader $repositories,
+        private UserAccess $access,
+        private ProviderReadStore $reads,
+    ) {}
 
     /**
      * {@inheritDoc}
@@ -63,9 +68,33 @@ final readonly class GithubRepositoriesMenu implements LazyMenu
             return new None();
         }
 
-        $menu = MenuData::forSubject(self::KEY, self::SUBJECT, [$this->groupOf($request->actor, $accounts)]);
+        $waiting = array_values(array_filter($accounts, fn (IntegrationAccount $account): bool => $this->isStillRead(
+            $request->actor,
+            $account,
+        )));
 
-        return new Some($menu->withGroup(self::connectGroup()));
+        $menu = MenuData::forSubject(self::KEY, self::SUBJECT, [$this->groupOf($request->actor, $accounts)])
+            ->withGroup(self::connectGroup());
+
+        if ($waiting === []) {
+            return new Some($menu);
+        }
+
+        $events = $this->reads->eventsOf($waiting);
+
+        return new Some($menu->withReadAgainOn($events));
+    }
+
+    /**
+     * Whether a worker still reads the repositories of the account.
+     */
+    private function isStillRead(Actor $user, IntegrationAccount $account): bool
+    {
+        try {
+            return $this->repositories->repositoriesOf($this->access->permitFor($user, $account))->isEmpty();
+        } catch (DomainRefusal) {
+            return false;
+        }
     }
 
     /**
@@ -124,9 +153,24 @@ final readonly class GithubRepositoriesMenu implements LazyMenu
             return [self::refusalItemOf($account, $refused)];
         }
 
-        $actions = array_map(self::choiceOf($account, ?), $repositories);
+        foreach ($repositories as $listed) {
+            $actions = array_map(self::choiceOf($account, ?), $listed);
 
-        return array_values(MenuItemData::collect($actions));
+            return array_values(MenuItemData::collect($actions));
+        }
+
+        return [self::pendingItem()];
+    }
+
+    /**
+     * The item that stands while the repositories are read, which opens the picker that shows them once they are.
+     */
+    private static function pendingItem(): MenuItemData
+    {
+        $dialog = DialogReferenceData::to(GithubProjectDialog::class);
+        $open = PageActionData::dialog(__('integrations.github_menu.loading'), $dialog);
+
+        return MenuItemData::fromPageActionData($open);
     }
 
     /**

@@ -34,6 +34,7 @@ final class CreationOptionData extends JournalData implements InstanceComparator
      * @param  Option<Icon>  $icon
      * @param  Option<DialogReferenceData>  $dialog  the dialog it opens in place of being chosen
      * @param  string|Optional  $group  the name the option stands under, with the others of it
+     * @param  Option<string>  $dangerSubmit  what the red button of the form says while this is chosen
      */
     public function __construct(
         public readonly string $value,
@@ -44,6 +45,7 @@ final class CreationOptionData extends JournalData implements InstanceComparator
         public readonly Option $icon = new None(),
         public readonly Option $dialog = new None(),
         public readonly string|Optional $group = new Optional(),
+        public readonly Option $dangerSubmit = new None(),
     ) {}
 
     /**

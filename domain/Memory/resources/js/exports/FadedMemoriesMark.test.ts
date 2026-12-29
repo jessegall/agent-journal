@@ -8,7 +8,7 @@ const memory = { number: 4, text: "Tests run in Docker", line: "Weight 3, was 4"
 it("lists each memory with its number, text and weight, under what became of it", () => {
     const shown = mount(FadedMemoriesMark, { props: { content: { removed: [], faded: [memory] } } });
 
-    expect(shown.findAll("[data-list-group]").map((group) => group.text())).toEqual(["Lowered1"]);
+    expect(shown.findAll("[data-list-group]").map((group) => group.text())).toEqual(["Faded1"]);
     expect(shown.get("[data-faded-memory]").text()).toContain("#4");
     expect(shown.get("[data-faded-memory]").text()).toContain("Weight 3, was 4");
     expect(shown.get("[data-faded-memory]").attributes("href")).toBe("/memories/4");

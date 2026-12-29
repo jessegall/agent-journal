@@ -38,19 +38,19 @@ final class ChatWindowsResolverTest extends EngineTestCase
         $this->assertArrayHasKey("openChats.{$chat->id}", $response['liveProps']);
     }
 
-    public function test_a_chat_that_is_gone_or_of_others_is_null(): void
+    public function test_a_chat_of_others_opens_and_one_that_is_gone_is_null(): void
     {
-        // The first user owns the journal, and reads along in every chat.
-        $owner = $this->newActor();
+        $other = $this->newActor();
 
         $this->actor();
 
-        $hidden = $this->openInbox('Of others', [$owner]);
+        $hidden = $this->openInbox('Of others', [$other]);
         $gone = '01JAAAAAAAAAAAAAAAAAAAAAAA';
 
         $response = $this->tabValues("openChats.{$hidden->id},openChats.{$gone}");
 
-        $this->assertSame([$hidden->id => null, $gone => null], $response['props']['openChats']);
+        $this->assertSame('Of others', $response['props']['openChats'][$hidden->id]['label']);
+        $this->assertNull($response['props']['openChats'][$gone]);
     }
 
     public function test_a_page_without_an_open_chat_reads_nothing_of_it(): void

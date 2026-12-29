@@ -8,13 +8,17 @@ return [
     'copy.save' => 'Save',
     'copy.user_only' => 'Only a user can change these copy settings.',
 
+    // ----------[ Copy Setup ]----------
+
+    'copy_setup.name' => 'Setup commands',
+
     // ----------[ Frontend ]----------
 
     'frontend.copy.prepare' => 'Setup commands',
-    'frontend.copy.also_send' => 'Extra files to send',
+    'frontend.copy.prepare_hint' => 'Also runs for agents without shell commands',
+    'frontend.copy.also_send' => 'Extra files',
     'frontend.copy.paths' => 'One ignored file path per line',
     'frontend.copy.folders' => 'Linked folders',
-    'frontend.checkout.checkout_changes_dialog.nothing_changed' => 'No changes since last commit',
     'frontend.checkout.checkout_changes_dialog.title' => 'Changed files',
     'frontend.docker.project_docker_dialog.title' => 'Docker',
     'frontend.form.folder_field.choose_a_folder' => 'Choose a folder',
@@ -27,6 +31,11 @@ return [
     'frontend.reader.project_tab' => 'Project',
     'frontend.transfer.transfer_dialog.unsupported' => 'Cannot be moved',
     'frontend.unused_files.more' => ':count more',
+
+    // ----------[ Checkout Changes Dialog ]----------
+
+    'checkout_changes_dialog.nothing_changed' => 'No changes since last commit',
+    'checkout_changes_dialog.review' => 'Review',
 
     // ----------[ Bundle ]----------
 
@@ -138,10 +147,6 @@ return [
     'checkout_card.status.failed' => 'Failed',
     'checkout_card.status.preparing' => 'Preparing',
     'checkout_card.status.ready' => 'Ready',
-
-    // ----------[ Checkout Changes Dialog ]----------
-
-    'checkout_changes_dialog.review' => 'Review',
 
     // ----------[ Checkout Menu ]----------
 
@@ -606,6 +611,7 @@ return [
     'refused.copy_failed' => 'Copying failed, so the project keeps using the folder. It will try again later.',
     'refused.disk_full' => 'Not enough disk space. :missing more is needed. Free some space under Cleanup.',
     'refused.empty_repository' => 'This repository has no commits yet, so it cannot have a separate copy. Make a first commit, or use the project folder.',
+    'refused.files_not_checked' => 'Files are being checked. Try again in a moment.',
     'refused.files_changed_since_looked' => 'The files changed, so nothing was deleted. Review them and try again.',
     'refused.folder_agents_not_allowed' => 'Agents may not work in this folder. Allow it on that machine with: journal agents allow',
     'refused.folder_busy' => 'An agent is working in this folder. It will be moved later.',
@@ -653,6 +659,27 @@ return [
     'refused.transfer_server_changed' => 'The files on the server changed. Check them again before you send.',
     'refused.unknown_folder_work' => 'There is no such command.',
     'refused.worktree_not_removed' => 'This copy changed since the check. Look again before you delete it.',
+
+    // ----------[ Storage Delete Dialog ]----------
+
+    'storage_delete_dialog.checking' => 'Checking files…',
+    'storage_delete_dialog.backup' => 'Backup',
+    'storage_delete_dialog.branch_commits' => 'Commits only in this copy',
+    'storage_delete_dialog.changed' => 'Changed files',
+    'storage_delete_dialog.commits' => ':count commit|:count commits',
+    'storage_delete_dialog.deleting' => 'Will be deleted when no agent is using it…',
+    'storage_delete_dialog.files' => 'Files',
+    'storage_delete_dialog.ignored' => 'Ignored files',
+    'storage_delete_dialog.line' => 'Everything listed below will be deleted.',
+    'storage_delete_dialog.new' => 'New files',
+    'storage_delete_dialog.no_tested_backup' => 'No tested backup',
+    'storage_delete_dialog.nothing_lost' => 'Nothing would be lost.',
+    'storage_delete_dialog.reflog' => 'Commits outside any branch',
+    'storage_delete_dialog.side' => 'Commits on other branches',
+    'storage_delete_dialog.staged' => 'Staged files',
+    'storage_delete_dialog.stash' => 'Stashed changes',
+    'storage_delete_dialog.tested_backup' => 'Tested backup',
+    'storage_delete_dialog.title' => 'Delete this copy?',
 
     // ----------[ Resource ]----------
 
@@ -702,26 +729,6 @@ return [
     'storage.label.moved' => 'Files copied :time',
     'storage.label.restored' => 'Files restored :time',
     'storage.label.worktree' => 'Separate copy',
-
-    // ----------[ Storage Delete Dialog ]----------
-
-    'storage_delete_dialog.backup' => 'Backup',
-    'storage_delete_dialog.branch_commits' => 'Commits only in this copy',
-    'storage_delete_dialog.changed' => 'Changed files',
-    'storage_delete_dialog.commits' => ':count commit|:count commits',
-    'storage_delete_dialog.deleting' => 'Will be deleted when no agent is using it…',
-    'storage_delete_dialog.files' => 'Files',
-    'storage_delete_dialog.ignored' => 'Ignored files',
-    'storage_delete_dialog.line' => 'Everything listed below will be deleted.',
-    'storage_delete_dialog.new' => 'New files',
-    'storage_delete_dialog.no_tested_backup' => 'No tested backup',
-    'storage_delete_dialog.nothing_lost' => 'Nothing would be lost.',
-    'storage_delete_dialog.reflog' => 'Commits outside any branch',
-    'storage_delete_dialog.side' => 'Commits on other branches',
-    'storage_delete_dialog.staged' => 'Staged files',
-    'storage_delete_dialog.stash' => 'Stashed changes',
-    'storage_delete_dialog.tested_backup' => 'Tested backup',
-    'storage_delete_dialog.title' => 'Delete this copy?',
 
     // ----------[ Storage Job ]----------
 

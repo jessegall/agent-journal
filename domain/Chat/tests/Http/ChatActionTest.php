@@ -61,7 +61,7 @@ final class ChatActionTest extends EngineTestCase
     private const array FOR_ALL = ['archive', 'unarchive', 'share file', 'delete file'];
 
     /**
-     * What only the owner of the chat may do, who also wrote its message.
+     * What changes the name of the chat, deletes it or changes a message.
      */
     private const array OF_OWNER = ['change message', 'delete message', 'rename', 'delete'];
 
@@ -291,10 +291,8 @@ final class ChatActionTest extends EngineTestCase
         $this->assertTrue($this->get("/chats/{$chat->id}")->inertiaProps('entries')['items'][0]['isEdited']);
     }
 
-    public function test_a_message_of_somebody_else_is_left_alone(): void
+    public function test_a_user_changes_and_deletes_the_message_of_another(): void
     {
-        $this->withExceptionHandling();
-
         $other = $this->newActor();
         $inboxes = $this->domain(InboxesApi::class);
         $chat = $this->openInbox('Talk', [$this->actor(), $other]);
@@ -303,31 +301,29 @@ final class ChatActionTest extends EngineTestCase
         $this->post(
             $this->addressOf(UpdateMessageCommand::class, $chat->id, ['message' => $theirs->id]),
             ['body' => 'Yours'],
-        )->assertSessionHasErrors('form');
+        )->assertSessionHasNoErrors();
+
+        $this->assertSame(['Yours'], $this->bodiesIn($chat->id));
+
         $this->post(
             $this->addressOf(DeleteMessageCommand::class, $chat->id, ['message' => $theirs->id]),
-        )->assertSessionHasErrors('form');
+        )->assertSessionHasNoErrors();
 
-        $this->assertSame(['Mine'], $this->bodiesIn($chat->id));
+        $this->assertSame([], $this->bodiesIn($chat->id));
     }
 
-    public function test_a_stranger_may_nothing(): void
+    public function test_a_user_outside_the_chat_may_everything_but_change_its_tab(): void
     {
-        $this->assertSame([], $this->allowedTo(fn (): User => $this->newActor()));
+        $allowed = $this->allowedTo(fn (): User => $this->newActor());
+
+        $this->assertSame([...self::FOR_ALL, ...self::OF_OWNER], $allowed);
     }
 
-    public function test_who_reads_along_changes_only_the_tab(): void
+    public function test_every_member_may_everything_also_one_who_reads_along(): void
     {
         $allowed = $this->allowedTo(fn (string $chatId): User => $this->memberOf($chatId, InboxAccess::Read));
 
-        $this->assertSame(self::OWN_TAB, $allowed);
-    }
-
-    public function test_a_member_changes_the_chat_but_neither_its_name_nor_a_message_of_another(): void
-    {
-        $allowed = $this->allowedTo(fn (string $chatId): User => $this->memberOf($chatId, InboxAccess::Full));
-
-        $this->assertSame([...self::OWN_TAB, ...self::FOR_ALL], $allowed);
+        $this->assertSame([...self::OWN_TAB, ...self::FOR_ALL, ...self::OF_OWNER], $allowed);
     }
 
     public function test_the_owner_may_everything(): void

@@ -13,18 +13,33 @@ use App\Engine\DomainSwitches\Exceptions\DomainSwitchRefused;
 use App\Engine\DomainSwitches\Jobs\ReloadServer;
 use App\Engine\DomainSwitches\SwitchedOffDomainReader;
 use Domain\Autofill\AutofillDomain;
+use Domain\Chat\Commands\CreateDockItem\CreateDockItemCommand;
+use Domain\Chat\Data\CreateDockItemData;
+use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
+use Domain\Comments\Data\CreateCommentData;
 use Domain\Core\Agents\AgentsDomain;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Memory\MemoryDomain;
+use Domain\Notes\Tests\Support\SeedsNotes;
+use Domain\Tags\Commands\TagRecords\TagRecordsCommand;
+use Domain\Tags\Data\TagRecordsData;
+use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
+use Domain\Tasks\Data\CreateTaskData;
 use Domain\Toolkits\Images\RunningToolkitWork;
 use Domain\Toolkits\ToolkitsDomain;
 use Illuminate\Support\Facades\Bus;
 use Override;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\CountsRowsOfTables;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(UpdateDomainSwitchCommand::class)]
 final class UpdateDomainSwitchTest extends EngineTestCase
 {
+    use CountsRowsOfTables;
+    use SeedsInbox;
+    use SeedsNotes;
+
     /**
      * {@inheritDoc}
      */
@@ -38,6 +53,36 @@ final class UpdateDomainSwitchTest extends EngineTestCase
         $this->app->forgetInstance(CommandBus::class);
 
         $this->actor();
+    }
+
+    public function test_fifty_times_off_and_on_leaves_what_names_its_records_and_nothing_more(): void
+    {
+        $chatId = $this->openInbox('Talk', [$this->actor()])->id;
+        $taskId = $this->recordsAroundANote($chatId);
+        $pages = [route('chats.show', ['inbox' => $chatId]), route('tasks.show', ['task' => $taskId])];
+        $before = $this->rowsOfTables();
+
+        $this->switch('notes', false);
+
+        foreach ($pages as $page) {
+            $this->get($page)->assertOk();
+        }
+
+        $this->switch('notes', true);
+
+        $once = $this->rowsOfTables();
+
+        foreach (range(2, 50) as $time) {
+            $this->switch('notes', false);
+            $this->switch('notes', true);
+        }
+
+        $this->assertSame([], $this->switchedOff());
+        $this->assertSame($once, $this->rowsOfTables());
+
+        foreach (['notes', 'tags', 'tagged_records', 'comments', 'chat_dock_items', 'tasks'] as $table) {
+            $this->assertSame($before[$table], $once[$table], $table);
+        }
     }
 
     public function test_switching_a_domain_off_records_it_and_reloads_the_workers(): void
@@ -128,6 +173,21 @@ final class UpdateDomainSwitchTest extends EngineTestCase
         $data = UpdateDomainSwitchData::new($isOn);
 
         $this->dispatch(new UpdateDomainSwitchCommand($domain, $data));
+    }
+
+    /**
+     * A note with a tag and a comment, a task that names it and its card in a chat.
+     */
+    private function recordsAroundANote(string $chatId): string
+    {
+        $note = $this->note($this->project()->id, 'Boxes', 'Count them.');
+        $record = "note:{$note->id}";
+
+        $this->dispatch(new TagRecordsCommand(TagRecordsData::new([$record], ['boxes'], true)));
+        $this->dispatch(new CreateCommentCommand(CreateCommentData::new('Twice.', $record)));
+        $this->dispatch(new CreateDockItemCommand($chatId, CreateDockItemData::new($record)));
+
+        return $this->dispatch(new CreateTaskCommand(CreateTaskData::new("Read {$record}")))->id;
     }
 
     /**

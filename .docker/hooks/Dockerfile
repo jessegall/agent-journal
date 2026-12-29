@@ -13,8 +13,10 @@ COPY rust ./
 COPY resources/shell/classification-rules.json /journal/resources/shell/
 COPY resources/hooks/tools.json /journal/resources/hooks/
 COPY resources/machines /journal/resources/machines/
+# The jobs cargo runs at once, on a machine that has to keep processors and memory for what runs on it.
+ARG BUILD_JOBS=""
 RUN --mount=type=cache,target=/usr/local/cargo/registry,sharing=locked --mount=type=cache,target=/target,sharing=locked \
-    CARGO_TARGET_DIR=/target cargo build --release --locked --package hooks --package file-edits --package connections \
+    CARGO_TARGET_DIR=/target cargo build ${BUILD_JOBS:+--jobs "$BUILD_JOBS"} --release --locked --package hooks --package file-edits --package connections \
     && mkdir -p /out && cp /target/release/hooks /target/release/file-edits /target/release/connections /out/ \
     && cc -O2 -Wall -Wextra -Werror hooks/watch-terminal-work.c -o /out/watch-terminal-work
 

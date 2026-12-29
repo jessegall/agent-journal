@@ -1,6 +1,9 @@
 import RequestUpdateController from './RequestUpdateController'
 import RequestUninstallController from './RequestUninstallController'
 import RequestFactoryResetController from './RequestFactoryResetController'
+import RequestExtensionInstallController from './RequestExtensionInstallController'
+import RequestExtensionUninstallController from './RequestExtensionUninstallController'
+import RequestExtensionDataDeletionController from './RequestExtensionDataDeletionController'
 import ApplyResourcesController from './ApplyResourcesController'
 import UpdateSettingController from './UpdateSettingController'
 import ResetSettingController from './ResetSettingController'
@@ -9,6 +12,9 @@ const Settings = {
     RequestUpdateController: Object.assign(RequestUpdateController, RequestUpdateController),
     RequestUninstallController: Object.assign(RequestUninstallController, RequestUninstallController),
     RequestFactoryResetController: Object.assign(RequestFactoryResetController, RequestFactoryResetController),
+    RequestExtensionInstallController: Object.assign(RequestExtensionInstallController, RequestExtensionInstallController),
+    RequestExtensionUninstallController: Object.assign(RequestExtensionUninstallController, RequestExtensionUninstallController),
+    RequestExtensionDataDeletionController: Object.assign(RequestExtensionDataDeletionController, RequestExtensionDataDeletionController),
     ApplyResourcesController: Object.assign(ApplyResourcesController, ApplyResourcesController),
     UpdateSettingController: Object.assign(UpdateSettingController, UpdateSettingController),
     ResetSettingController: Object.assign(ResetSettingController, ResetSettingController),

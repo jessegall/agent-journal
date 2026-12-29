@@ -9,7 +9,6 @@ use App\Http\Attributes\StepComponent;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Data\NextStepData;
 use Domain\Integrations\Data\GithubCommandData;
-use Domain\Integrations\Events\IntegrationAccountEvent;
 use Domain\Integrations\Http\Resolvers\SetupGithubAccountResolver;
 use Inertia\LiveProp;
 use Override;
@@ -40,11 +39,14 @@ final class GithubCommandDialog extends GithubStepDialog
     }
 
     /**
-     * Whether the command ran and connected the account, reloaded when an account changes.
+     * Whether the command ran and connected the account, reloaded when that account changes.
      */
     #[Computed]
     public LiveProp|bool $isConnected {
-        get => DataResolver::liveReadOf($this->setup->isConnected(...), [IntegrationAccountEvent::class]);
+        get => DataResolver::liveReadWithLateEvents(
+            $this->setup->isConnected(...),
+            $this->setup->connectionEvents(...),
+        );
     }
 
     /**

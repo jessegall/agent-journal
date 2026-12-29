@@ -31,8 +31,6 @@ final class ServicesLabelsDataBuilding extends ValueBuilding
         'container',
         'purpose',
         'reported',
-        'noAgentsTitle',
-        'noAgentsText',
         'copyLog',
         'emptyLog',
     ];
@@ -131,22 +129,6 @@ final class ServicesLabelsDataBuilding extends ValueBuilding
     public function reported(string $reported): self
     {
         return $this->with('reported', $reported);
-    }
-
-    /**
-     * The builder with the no agents title set.
-     */
-    public function noAgentsTitle(string $noAgentsTitle): self
-    {
-        return $this->with('noAgentsTitle', $noAgentsTitle);
-    }
-
-    /**
-     * The builder with the no agents text set.
-     */
-    public function noAgentsText(string $noAgentsText): self
-    {
-        return $this->with('noAgentsText', $noAgentsText);
     }
 
     /**

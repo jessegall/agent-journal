@@ -20,6 +20,7 @@ use Domain\Core\Inboxes\Commands\DeleteMessage\DeleteMessageCommand;
 use Domain\Core\Inboxes\Commands\DeleteUpload\DeleteUploadCommand;
 use Domain\Core\Inboxes\Commands\GiveInbox\GiveInboxCommand;
 use Domain\Core\Inboxes\Commands\HideInbox\HideInboxCommand;
+use Domain\Core\Inboxes\Commands\LeaveInbox\LeaveInboxCommand;
 use Domain\Core\Inboxes\Commands\OpenDirectInbox\OpenDirectInboxCommand;
 use Domain\Core\Inboxes\Commands\OpenInbox\OpenInboxCommand;
 use Domain\Core\Inboxes\Commands\ReadMessage\ReadMessageCommand;
@@ -31,6 +32,7 @@ use Domain\Core\Inboxes\Commands\RenameInbox\RenameInboxCommand;
 use Domain\Core\Inboxes\Commands\ShareUpload\ShareUploadCommand;
 use Domain\Core\Inboxes\Commands\UnarchiveInbox\UnarchiveInboxCommand;
 use Domain\Core\Inboxes\Commands\UpdateMessage\UpdateMessageCommand;
+use Domain\Core\Inboxes\Commands\WriteTaggedWords\WriteTaggedWordsCommand;
 use Domain\Core\Inboxes\Commands\WriteTurnReply\WriteTurnReplyCommand;
 use Domain\Core\Inboxes\Http\InboxCommandGuard;
 use Domain\Core\Inboxes\Http\Pages\InboxesIndexPage;
@@ -77,10 +79,12 @@ use Override;
         UnarchiveInboxCommand::class,
         AddInboxMemberCommand::class,
         HideInboxCommand::class,
+        LeaveInboxCommand::class,
         RemoveInboxMemberCommand::class,
         ChangeInboxAccessCommand::class,
         GiveInboxCommand::class,
         CreateMessageCommand::class,
+        WriteTaggedWordsCommand::class,
         WriteTurnReplyCommand::class,
         OpenInboxCommand::class,
         ReadMessageCommand::class,

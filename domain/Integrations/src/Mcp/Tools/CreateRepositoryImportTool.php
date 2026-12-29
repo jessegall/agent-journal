@@ -26,6 +26,18 @@ final class CreateRepositoryImportTool extends CommandTool
     protected string $command = CreateRepositoryImportCommand::class;
 
     /**
+     * The id of the import, and that its outcome comes by itself.
+     */
+    #[Override]
+    protected function outputOf(mixed $result): mixed
+    {
+        return [
+            'id' => $result->id,
+            'next' => __('integrations.mcp.tools.create_repository_import.answer'),
+        ];
+    }
+
+    /**
      * The arguments the tool takes.
      */
     #[Override]

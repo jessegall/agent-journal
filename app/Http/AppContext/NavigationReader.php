@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\AppContext;
 
 use App\Engine\Domains\Contracts\Journal;
+use App\Engine\Domains\Contracts\NavigationCountSource;
 use App\Engine\Domains\Contracts\NavigationExtension;
 use App\Engine\Domains\Contracts\NavigationRowSource;
 use App\Engine\Domains\DomainRegistry;
@@ -68,17 +69,65 @@ final readonly class NavigationReader
             return [];
         }
 
-        $members = array_merge(
-            ...array_map(static fn (NavigationEntry $entry): array => $entry->members(), $this->read()->entries),
-        );
-
-        $shown = array_filter($members, self::areShownRows(...));
+        $shown = array_filter($this->members(), self::areShownRows(...));
         $keys = array_column($shown, 'key');
 
         return array_values(array_filter(
             $sources,
             static fn (NavigationRowSource $source): bool => in_array($source->key(), $keys, true),
         ));
+    }
+
+    /**
+     * The sources of numbers with a page that shows in the sidebar.
+     *
+     * @return list<NavigationCountSource>
+     */
+    public function shownCountSources(): array
+    {
+        $sources = $this->journal->extensions()->implementing(NavigationCountSource::class)->make();
+
+        if ($sources === []) {
+            return [];
+        }
+
+        $shown = $this->shownRoutesOf($this->members());
+
+        return array_values(array_filter(
+            $sources,
+            static fn (NavigationCountSource $source): bool => array_intersect($source->routes(), $shown) !== [],
+        ));
+    }
+
+    /**
+     * The pages and rows of every entry.
+     *
+     * @return list<NavigationItem|NavigationRows>
+     */
+    private function members(): array
+    {
+        return array_merge(
+            ...array_map(static fn (NavigationEntry $entry): array => $entry->members(), $this->read()->entries),
+        );
+    }
+
+    /**
+     * The routes of the pages that show in the sidebar, with those of the pages under them.
+     *
+     * @param  list<NavigationItem|NavigationRows>  $members
+     * @return list<string>
+     */
+    private function shownRoutesOf(array $members): array
+    {
+        $routes = [];
+
+        foreach ($members as $member) {
+            if ($member instanceof NavigationItem && $member->isInSidebar) {
+                array_push($routes, $member->routeName, ...$this->shownRoutesOf($member->children));
+            }
+        }
+
+        return $routes;
     }
 
     /**

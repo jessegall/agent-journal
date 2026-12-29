@@ -177,6 +177,11 @@ final class PlanFaults
         }
 
         if (! isset($node['Index Cond'])) {
+            // Rows asked for by a unique value are found by it once the table is larger than a few rows.
+            if (self::asksByUniqueColumn($node['Filter'] ?? '', $index)) {
+                return new None();
+            }
+
             return new Some(new PlanFault(
                 $index->table,
                 PlanFaultType::WithoutCondition,
@@ -185,8 +190,14 @@ final class PlanFaults
             ));
         }
 
+        // In a small table the database takes any index; once it grows it takes the one that begins with the column.
+        $hasFittingIndex = array_any(
+            $index->otherFirstColumns,
+            static fn (string $column): bool => self::conditionNames($node['Index Cond'], $column),
+        );
+
         foreach ($index->firstColumn as $firstColumn) {
-            if (! self::conditionNames($node['Index Cond'], $firstColumn)) {
+            if (! $hasFittingIndex && ! self::conditionNames($node['Index Cond'], $firstColumn)) {
                 return new Some(new PlanFault(
                     $index->table,
                     PlanFaultType::SkipsFirstColumn,
@@ -197,6 +208,17 @@ final class PlanFaults
         }
 
         return new None();
+    }
+
+    /**
+     * Whether the filter compares a column that holds each value once with the values asked for.
+     */
+    private static function asksByUniqueColumn(string $filter, IndexFact $index): bool
+    {
+        return array_any(
+            $index->uniqueColumns,
+            static fn (string $column): bool => preg_match('/^\(+(?:\w+\.)?'.preg_quote($column, '/').' = /', $filter) === 1,
+        );
     }
 
     /**

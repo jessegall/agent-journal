@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Mcp\Tools;
 
+use App\Authorization\Authorize;
+use App\Authorization\Policy;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Command;
 use App\Engine\Sessions\RunDeliveries;
@@ -15,6 +17,8 @@ use App\Mcp\CommandTool;
 use Domain\Core\Inboxes\Attributes\WritesMessage;
 use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
 use Domain\Core\Inboxes\Data\CreateMessageData;
+use Domain\Core\Inboxes\Enums\MessageGuarding;
+use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\SharedInboxResolver;
 use Domain\Core\Inboxes\Support\AnsweredMessageReader;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -27,6 +31,7 @@ use Override;
 #[WritesMessage]
 #[AlwaysAvailable]
 #[Name('messages_create')]
+#[Policy(Inbox::class, Authorize::Use)]
 #[SafeWithOutsiders(onlyOnThatChat: true)]
 #[UseWords('inboxes.mcp.tools.create_message.done')]
 #[Description('inboxes.mcp.tools.create_message.description')]
@@ -71,7 +76,7 @@ final class CreateMessageTool extends CommandTool
     {
         CreateMessageData::from($request);
 
-        $inboxId = $this->recipients->inboxIdOf($request->string('to')->toString());
+        $inboxId = $this->recipients->inboxIdOf($request->string('to')->toString(), isAnswered: true);
 
         $arguments = [
             ...$request->all(),
@@ -87,6 +92,8 @@ final class CreateMessageTool extends CommandTool
         }
 
         unset($arguments['deliveryRequest']);
+
+        $arguments['guarding'] = MessageGuarding::Answered;
 
         $deliveryRequests = $this->deliveries->requestOf($this->name(), $request->meta() ?? []);
 

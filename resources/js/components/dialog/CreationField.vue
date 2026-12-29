@@ -2,6 +2,8 @@
 import ChoiceField from "@components/form/ChoiceField.vue";
 import Field from "@components/form/Field.vue";
 import FileField from "@components/form/FileField.vue";
+import OptionCards from "@components/form/OptionCards.vue";
+import SwitchLine from "@components/form/SwitchLine.vue";
 import Select from "@components/form/Select.vue";
 import SwitchCase from "@components/tabs/SwitchCase.vue";
 import TimeField from "@components/form/TimeField.vue";
@@ -22,6 +24,7 @@ defineProps<{
     error: string | undefined;
     isDrafting?: boolean;
     isLabelHidden?: boolean;
+    isDisabled?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -30,6 +33,12 @@ const emit = defineEmits<{
 }>();
 
 const value = defineModel<CreationValue>({ required: true });
+
+// ----------[ Methods ]----------
+
+function cardOf(option: CreationFieldData["options"][number]): { value: string; title: string; line: string } {
+    return { value: option.value, title: option.label, line: option.note ?? "" };
+}
 </script>
 
 <template>
@@ -53,6 +62,27 @@ const value = defineModel<CreationValue>({ required: true });
                     :aria-describedby="describedBy"
                 />
             </Field>
+        </template>
+        <template #cards>
+            <div :data-creation-field="field.name">
+                <OptionCards v-model="value as string" :label="field.label" :options="options.map(cardOf)" is-dot />
+                <template v-if="error">
+                    <p class="m-0 pt-1 text-small text-danger" role="alert">{{ error }}</p>
+                </template>
+            </div>
+        </template>
+        <template #switch_line>
+            <div :data-creation-field="field.name">
+                <SwitchLine
+                    :label="field.label"
+                    :disabled="isDisabled"
+                    :model-value="value === '1'"
+                    @update:model-value="value = $event ? '1' : '0'"
+                />
+                <template v-if="error">
+                    <p class="m-0 pt-1 text-small text-danger" role="alert">{{ error }}</p>
+                </template>
+            </div>
         </template>
         <template #toggle>
             <Field

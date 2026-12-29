@@ -10,57 +10,48 @@ use App\Engine\Options\Some;
 use Domain\Integrations\Contracts\RepositoryListReader;
 use Domain\Integrations\Data\AccountRepositoryData;
 use Domain\Integrations\Dto\KeyPermit;
-use Illuminate\Cache\CacheManager;
+use Domain\Integrations\Enums\ProviderRead;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
- * Lists the repositories an account reads at its service, for the pickers. The list is kept a minute, so typing in the
- * search of a picker requests it once.
+ * Lists the repositories an account reads at its service, for the pickers, from what a worker read in the last minute.
  */
 #[Scoped]
 final readonly class AccountRepositoryReader
 {
-    /**
-     * How long a list is kept, in seconds.
-     */
-    private const int KEPT_SECONDS_LIMIT = 60;
-
     public function __construct(
         private VersionControlFinder $services,
-        private CacheManager $cache,
+        private ProviderReadStore $reads,
     ) {}
 
     /**
-     * The repositories of the account, most recently updated first, whose names hold the words; empty for a
-     * service without a list, and refused when the service does not give it.
+     * The repositories of the account, most recently updated first, whose names hold the words; none while they are
+     * read, empty for a service without a list, and refused when the service does not give them.
      *
      * @param  KeyPermit  $permit
      * @param  Option<string>  $words
-     * @return list<AccountRepositoryData>
+     * @return Option<list<AccountRepositoryData>>
      */
-    public function repositoriesOf(KeyPermit $permit, Option $words = new None()): array
+    public function repositoriesOf(KeyPermit $permit, Option $words = new None()): Option
     {
-        $repositories = [];
-
         foreach ($this->serviceOf($permit) as $service) {
-            $named = array_filter($this->listOf($service, $permit), self::nameHolds(?, $words));
-
-            array_push($repositories, ...array_map(AccountRepositoryData::listed(?, $service->icon()), $named));
+            return $this->reads->get(ProviderRead::Listing, $permit)->map(
+                static fn (array $listed): array => self::named(array_values($listed), $service, $words),
+            );
         }
 
-        return $repositories;
+        return new Some([]);
     }
 
     /**
-     * Whether the account may read more repositories than are listed.
+     * Whether the account may read more repositories than are listed; not before they are read.
      */
     public function isCutOff(KeyPermit $permit): bool
     {
-        return $this->serviceOf($permit)->filter(
-            fn (RepositoryListReader $service): bool => (
-                count($this->listOf($service, $permit)) >= RepositoryListReader::COUNT_LIMIT
-            ),
-        )->isDefined();
+        return $this->serviceOf($permit)->isDefined()
+            && $this->reads->get(ProviderRead::Listing, $permit)
+                ->filter(static fn (array $listed): bool => count($listed) >= RepositoryListReader::COUNT_LIMIT)
+                ->isDefined();
     }
 
     /**
@@ -81,21 +72,18 @@ final readonly class AccountRepositoryReader
     }
 
     /**
-     * The repositories of the account, read again once a minute has passed.
+     * The listed repositories whose names hold the words.
      *
+     * @param  list<array{full_name: string, private: bool, updated_at: string, can_push: bool}>  $listed
      * @param  RepositoryListReader  $service
-     * @param  KeyPermit  $permit
-     * @return list<array{full_name: string, private: bool, updated_at: string, can_push: bool}>
+     * @param  Option<string>  $words
+     * @return list<AccountRepositoryData>
      */
-    private function listOf(RepositoryListReader $service, KeyPermit $permit): array
+    private static function named(array $listed, RepositoryListReader $service, Option $words = new None()): array
     {
-        $reference = $permit->referenceFor($permit->host());
+        $named = array_filter($listed, self::nameHolds(?, $words));
 
-        return $this->cache->remember(
-            "listed-repositories:{$reference}",
-            self::KEPT_SECONDS_LIMIT,
-            static fn (): array => $service->repositoriesOf($permit),
-        );
+        return array_values(array_map(AccountRepositoryData::listed(?, $service->icon()), $named));
     }
 
     /**

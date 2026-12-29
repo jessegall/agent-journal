@@ -8,13 +8,14 @@ use App\Engine\Extensions\Dto\InstalledExtension;
 use Composer\Autoload\ClassLoader;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Contracts\Config\Repository;
+use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Filesystem\Filesystem;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
  * The extensions this version of the journal was built with, as extensions/installed.json names them. It is read before
- * the other providers register, so with nothing but the file system and the log.
+ * the other providers register, so with nothing but the file system, and its warnings wait until the app has booted.
  */
 final readonly class ExtensionList
 {
@@ -29,6 +30,7 @@ final readonly class ExtensionList
     private const string EVERY_EXTENSION = 'all';
 
     public function __construct(
+        private Application $app,
         private Filesystem $files,
         private LoggerInterface $log,
         #[Config('journal.extensions_off')]
@@ -46,6 +48,16 @@ final readonly class ExtensionList
     }
 
     /**
+     * Whether JOURNAL_EXTENSIONS_OFF switches the package off.
+     */
+    public function isSwitchedOff(string $package): bool
+    {
+        $off = array_map(trim(...), explode(',', $this->switchedOff));
+
+        return in_array(self::EVERY_EXTENSION, $off, true) || in_array($package, $off, true);
+    }
+
+    /**
      * Gives their classes to the loader, and their domains and data folders to the config.
      */
     public function register(ClassLoader $loader, Repository $config): void
@@ -54,7 +66,7 @@ final readonly class ExtensionList
             $folder = $extension->sourceFolder();
 
             if (! $this->files->isDirectory($folder)) {
-                $this->log->warning("The extension {$extension->package} is listed, but its files are not here.");
+                $this->warn(__('core.engine.extensions.list.register.warn', ['package' => $extension->package]));
 
                 continue;
             }
@@ -71,14 +83,12 @@ final readonly class ExtensionList
      *
      * @return list<InstalledExtension>
      */
-    private function installed(): array
+    public function installed(): array
     {
         $path = base_path(self::FILE);
 
         // A journal without extensions has no file, so this is no fault to show anybody.
         if (! $this->files->exists($path)) {
-            $this->log->debug('No extensions are installed.');
-
             return [];
         }
 
@@ -92,10 +102,32 @@ final readonly class ExtensionList
 
             return array_values(array_map($this->extensionOf(...), $entries));
         } catch (Throwable $unreadable) {
-            $this->log->warning('The list of extensions cannot be read, so none is used.', ['reason' => $unreadable]);
+            $this->warn(__('core.engine.extensions.list.installed.warn'), ['exception' => $unreadable]);
 
             return [];
         }
+    }
+
+    /**
+     * Whether the journal holds the package.
+     */
+    public function holds(string $package): bool
+    {
+        return array_any(
+            $this->installed(),
+            static fn (InstalledExtension $entry): bool => $entry->package === $package,
+        );
+    }
+
+    /**
+     * Writes the warning once the app has booted, as the log of the journal sends its lines as jobs.
+     *
+     * @param  string  $warning
+     * @param  array<string, mixed>  $context
+     */
+    private function warn(string $warning, array $context = []): void
+    {
+        $this->app->booted(fn () => $this->log->warning($warning, $context));
     }
 
     /**
@@ -115,10 +147,6 @@ final readonly class ExtensionList
      */
     private function takesPart(InstalledExtension $extension): bool
     {
-        $off = array_map(trim(...), explode(',', $this->switchedOff));
-
-        return $extension->leftOut->isEmpty()
-            && ! in_array(self::EVERY_EXTENSION, $off, true)
-            && ! in_array($extension->package, $off, true);
+        return $extension->leftOut->isEmpty() && ! $this->isSwitchedOff($extension->package);
     }
 }

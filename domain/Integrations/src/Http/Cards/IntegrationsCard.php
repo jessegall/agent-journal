@@ -7,6 +7,8 @@ namespace Domain\Integrations\Http\Cards;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Enums\Icon;
 use App\Http\Attributes\DataResolver;
+use App\Http\Live\LateOptionalValue;
+use Spatie\LaravelData\Attributes\Computed;
 use App\Http\Screens\Attributes\ChildCard;
 use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\PanelComponent;
@@ -23,7 +25,6 @@ use Domain\Integrations\Http\Requests\ChatIntegrationsRequest;
 use Domain\Integrations\Http\Resolvers\ChatIntegrationsResolver;
 use Domain\Integrations\Http\Resolvers\ChatRepositoryPickerResolver;
 use Inertia\LiveProp;
-use Inertia\OptionalProp;
 use Override;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
@@ -51,6 +52,9 @@ final class IntegrationsCard extends ChatCard
     #[Hidden, FromContainer(ChatIntegrationsResolver::class)]
     public ChatIntegrationsResolver $ownIntegrations;
 
+    #[Hidden, FromContainer(ChatRepositoryPickerResolver::class)]
+    public ChatRepositoryPickerResolver $pickable;
+
     /**
      * The accounts with what the agents may do with each, and the repositories they reach.
      */
@@ -61,10 +65,12 @@ final class IntegrationsCard extends ChatCard
     public LiveProp|ChatIntegrationsData $integrations;
 
     /**
-     * The repositories to put on the list, read once a user asks for them.
+     * The repositories to put on the list, read once a user asks for them and again once a worker listed them.
      */
-    #[DataResolver(ChatRepositoryPickerResolver::class)]
-    public OptionalProp|ChatRepositoryPickerData $picker;
+    #[Computed]
+    public LateOptionalValue|ChatRepositoryPickerData $picker {
+        get => DataResolver::optionalReadWithLateEvents($this->pickable->resolve(...), $this->pickable->events(...));
+    }
 
     /**
      * {@inheritDoc}

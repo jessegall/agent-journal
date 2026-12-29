@@ -31,18 +31,16 @@ final class DeleteAccountControllerTest extends EngineTestCase
         $this->assertDatabaseMissing('accounts', ['id' => $accountId]);
     }
 
-    public function test_nobody_else_changes_the_account(): void
+    public function test_another_user_deletes_the_account(): void
     {
         $this->actor();
 
         $accountId = $this->codexAccount('Work');
 
-        $this->withExceptionHandling();
-
         $this->actingAs($this->newActor())
-            ->post(ReaderActionAddress::of(DeleteAccountCommand::class, $accountId), ['label' => 'Home'])
-            ->assertNotFound();
+            ->post(ReaderActionAddress::of(DeleteAccountCommand::class, $accountId))
+            ->assertSessionHasNoErrors();
 
-        $this->assertDatabaseHas('accounts', ['id' => $accountId]);
+        $this->assertDatabaseMissing('accounts', ['id' => $accountId]);
     }
 }

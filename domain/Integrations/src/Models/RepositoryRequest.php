@@ -16,8 +16,9 @@ use App\Engine\Records\Attributes\ReloadSignal;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Integrations\Data\RequestedRepositoryData;
 use Domain\Integrations\Enums\RepositoryAnswer;
+use Domain\Integrations\Events\RepositoryRequestAnswered;
+use Domain\Integrations\Events\RepositoryRequested;
 use Domain\Integrations\Events\RepositoryRequestEvent;
-use Domain\Integrations\Events\RepositoryRequestUpdated;
 use Domain\Integrations\Models\Concerns\Api\RepositoryRequestRelationApi;
 use Domain\Integrations\Resources\RepositoryRequestResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -108,12 +109,15 @@ final class RepositoryRequest extends RootModel
         $request->inbox_id = $inboxId;
         $request->actor_id = $actor->actorId();
         $request->is_for_others = $isForOthers;
+
         $request->repositories = DataCollection::of(RequestedRepositoryData::class, [
             ...$request->repositories,
             $repository,
         ]);
 
-        $request->saveChange();
+        $request->save();
+
+        $request->raise(new RepositoryRequested($request->id, $request->inbox_id, $request->account_id));
 
         return $request;
     }
@@ -148,7 +152,9 @@ final class RepositoryRequest extends RootModel
             $this->ended_at = now();
         }
 
-        $this->saveChange();
+        $this->save();
+
+        $this->raise(new RepositoryRequestAnswered($this->id, $this->inbox_id, $this->account_id));
 
         return $addresses;
     }
@@ -315,16 +321,6 @@ final class RepositoryRequest extends RootModel
         $names = implode(', ', array_column($repositories, 'repository'));
 
         return [__("integrations.repository_request.{$answer}", ['repositories' => $names])];
-    }
-
-    /**
-     * Saves the request and says that it changed.
-     */
-    private function saveChange(): void
-    {
-        $this->save();
-
-        $this->raise(new RepositoryRequestUpdated($this->id, $this->inbox_id));
     }
 
     // ----------[ Scopes ]----------

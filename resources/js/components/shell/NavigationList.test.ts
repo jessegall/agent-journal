@@ -2,7 +2,7 @@
 import { mount } from "@vue/test-utils";
 import { defineComponent, h, reactive } from "vue";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { NavigationItemData, NavigationPlaceData, NavigationRowData } from "@/generated/types/all";
+import type { NavigationCountData, NavigationItemData, NavigationPlaceData, NavigationRowData } from "@/generated/types/all";
 
 const page = reactive({
     url: "/chats",
@@ -14,6 +14,7 @@ const page = reactive({
         },
         navigationCurrent: [] as string[],
         navigationRows: {} as Record<string, NavigationRowData[]>,
+        navigationCounts: {} as Record<string, NavigationCountData>,
     },
 });
 
@@ -44,8 +45,19 @@ function item(key: string, label: string): NavigationItemData {
     };
 }
 
-function row(name: string, count: number | null): NavigationRowData {
-    return { label: name, icon: "layers", url: `/shelves/${name.toLowerCase()}`, count };
+function row(name: string, count: number | null, fields: Partial<NavigationRowData> = {}): NavigationRowData {
+    const url = `/shelves/${name.toLowerCase()}`;
+
+    return { label: name, icon: "layers", url, count, rows: [], mark: null, hint: null, ...fields };
+}
+
+/** The shelves with two boxes under the northern one. */
+function withBoxes(): void {
+    const boxes = [row("Lamps", 2, { mark: "queued", hint: "Waiting in a queue" }), row("Ropes", null)];
+
+    page.props.navigationRows = {
+        "store.shelves": [row("North", null, { rows: boxes, mark: "running", hint: "Running" })],
+    };
 }
 
 describe("the pages of the sidebar", () => {
@@ -62,6 +74,7 @@ describe("the pages of the sidebar", () => {
             ],
         };
         page.props.navigationCurrent = ["chats"];
+        page.props.navigationCounts = {};
         page.props.navigationRows = { "store.shelves": [row("North", 3), row("South", null)] };
     });
 
@@ -104,5 +117,69 @@ describe("the pages of the sidebar", () => {
 
         expect(view.find("[data-navigation-group]").exists()).toBe(false);
         expect(view.findAll("[data-navigation-section]")).toHaveLength(0);
+    });
+
+    it("folds the rows under a row with the arrow beside it, which the browser keeps", async () => {
+        withBoxes();
+
+        const view = mount(NavigationList, { props: { isMini: false } });
+        const arrow = view.get("[data-navigation-fold]");
+
+        expect(arrow.attributes("aria-expanded")).toBe("false");
+        expect(view.text()).not.toContain("Lamps");
+
+        await arrow.trigger("click");
+
+        expect(arrow.attributes("aria-expanded")).toBe("true");
+        expect(view.text()).toContain("Lamps");
+        view.unmount();
+
+        const again = mount(NavigationList, { props: { isMini: false } });
+
+        await again.vm.$nextTick();
+        expect(again.get("[data-navigation-fold]").attributes("aria-expanded")).toBe("true");
+    });
+
+    it("opens the row whose row below is the open page, and marks only that one", async () => {
+        withBoxes();
+        page.url = "/shelves/lamps";
+
+        const view = mount(NavigationList, { props: { isMini: false } });
+        await view.vm.$nextTick();
+
+        expect(view.findAll('[aria-current="page"]').map((entry) => entry.text())).toEqual([
+            "Lamps2Waiting in a queue",
+        ]);
+    });
+
+    it("shows the mark, the number and the words of a row, and no arrow without rows below", () => {
+        withBoxes();
+
+        const view = mount(NavigationList, { props: { isMini: false } });
+        const north = view.get("[data-navigation-row]");
+
+        expect(north.find('[data-row-mark="running"]').exists()).toBe(true);
+        expect(north.attributes("title")).toBe("Running");
+        expect(north.text()).toBe("NorthRunning");
+
+        page.props.navigationRows = { "store.shelves": [row("South", null)] };
+        const bare = mount(NavigationList, { props: { isMini: false } });
+
+        expect(bare.find("[data-navigation-fold]").exists()).toBe(false);
+        expect(bare.find("[data-tab-count]").exists()).toBe(false);
+    });
+
+    it("shows the number behind a page, in colour when it waits on the user, with its words", () => {
+        page.props.navigationCounts = {
+            chats: { count: 3, waitsOnViewer: true, hint: "3 wait for you" },
+            shelves: { count: 24, waitsOnViewer: false, hint: null },
+        };
+
+        const view = mount(NavigationList, { props: { isMini: false } });
+        const [chats] = view.findAll("a");
+
+        expect(chats.get("[data-waiting-count]").text()).toBe("33 wait for you");
+        expect(chats.attributes("title")).toBe("3 wait for you");
+        expect(view.findAll("[data-tab-count]").map((entry) => entry.text())).toContain("24");
     });
 });

@@ -111,6 +111,7 @@ final class RelayGithubApiControllerTest extends EngineTestCase
         $this->assertStringNotContainsString(self::FAKE_TOKEN, (string) $response->headers);
 
         Http::assertSent(static fn (Request $sent): bool => $sent->hasHeader('Authorization', 'Bearer '.self::FAKE_TOKEN)
+            && $sent->hasHeader('Accept', 'application/vnd.github+json')
             && $sent->url() === 'https://'.self::ISSUES.'?page=1&state=open');
     }
 
@@ -411,10 +412,12 @@ final class RelayGithubApiControllerTest extends EngineTestCase
         string $body = '',
         string $token = self::TOKEN,
         string $name = 'journal',
+        string $accept = 'application/vnd.github+json',
     ): TestResponse {
         return $this->call($method, "/git/github/{$address}", server: [
             'HTTP_AUTHORIZATION' => "token {$name}:{$token}",
             'CONTENT_TYPE' => 'application/json; charset=utf-8',
+            'HTTP_ACCEPT' => $accept,
             ...($body === '' ? [] : ['CONTENT_LENGTH' => (string) strlen($body)]),
         ], content: $body);
     }

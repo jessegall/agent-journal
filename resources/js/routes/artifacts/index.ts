@@ -1,5 +1,6 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../wayfinder'
 import screens from './screens'
+import design_systems from './design_systems'
 /**
 * @see \Domain\Artifacts\Http\Controllers\DownloadArtifactController::__invoke
 * @route '/artifacts/{artifact}/versions/{version}/download'
@@ -388,6 +389,7 @@ comments.head = (args: { artifact: string | number } | [artifact: string | numbe
 const artifacts = {
     screens: Object.assign(screens, screens),
     download: Object.assign(download, download),
+    design_systems: Object.assign(design_systems, design_systems),
     index: Object.assign(index, index),
     show: Object.assign(show, show),
     version: Object.assign(version, version),

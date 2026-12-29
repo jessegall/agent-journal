@@ -6,42 +6,27 @@ namespace Domain\Projects\Http\Dialogs;
 
 use App\Authorization\Authorize;
 use App\Authorization\Policy;
+use App\Http\Attributes\DataResolver;
 use App\Http\Attributes\DialogComponent;
-use App\Http\Dialogs\Contracts\PageDialog;
-use App\Http\Requests\DialogRequest;
+use App\Http\Dialogs\DialogObject;
 use Domain\Projects\Data\CheckoutChangesData;
+use Domain\Projects\Events\ProjectEvent;
+use Domain\Projects\Http\Resolvers\CheckoutChangesResolver;
 use Domain\Projects\Models\ProjectCheckout;
-use Domain\Projects\Support\CheckoutGitRunner;
-use Domain\Projects\Support\FolderSourceResolver;
-use Override;
+use Inertia\LiveProp;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * The files one agent changed in its checkout since the last commit, read with Git.
+ * The files one agent changed in its checkout since the last commit.
  */
+#[TypeScript]
 #[Policy(ProjectCheckout::class, Authorize::Read)]
 #[DialogComponent('components/checkout/CheckoutChangesDialog')]
-final readonly class CheckoutChangesDialog implements PageDialog
+final class CheckoutChangesDialog extends DialogObject
 {
-    public function __construct(
-        private DialogRequest $request,
-        private CheckoutGitRunner $git,
-        private FolderSourceResolver $folderSources,
-    ) {}
-
     /**
-     * {@inheritDoc}
+     * Read again when the files were.
      */
-    #[Override]
-    public function content(): CheckoutChangesData
-    {
-        $checkoutId = $this->request->recordId();
-        $checkout = ProjectCheckout::query()->notEnded()->with('project')->findOrFail($checkoutId);
-        $storage = $checkout->project->getStorage($checkout->storage_id);
-        $files = $this->git->changedFiles($this->folderSources->gitFolderOf($storage->asResource()));
-
-        return CheckoutChangesData::from([
-            'checkoutId' => $checkout->id,
-            'files' => $files,
-        ]);
-    }
+    #[DataResolver(CheckoutChangesResolver::class, reloadSignals: [ProjectEvent::class])]
+    public LiveProp|CheckoutChangesData $changes;
 }

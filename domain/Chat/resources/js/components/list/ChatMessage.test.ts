@@ -77,6 +77,7 @@ const agentMessage: ChatMessageEntryData = {
     isEdited: false,
     isMissed: false,
     requestsAnswer: false,
+    writtenFor: null,
     records: [],
     textBlocks: [],
 };
@@ -165,7 +166,7 @@ describe("ChatMessage", () => {
         const shown = draw({ message: answer, showsName: false });
         const picture = draw({ message: { ...answer, replyTo: { ...replyTo, text: "" } }, showsName: false });
 
-        expect(shown.get("[data-to-viewer]").text()).toBe("To you");
+        expect(shown.get("[data-to-viewer]").text()).toBe("Reply to you");
         expect(shown.get("[data-chat-reply-to]").text()).toContain("Run the tests");
         expect(picture.get("[data-chat-reply-to]").text()).toContain("Picture");
     });
@@ -182,7 +183,7 @@ describe("ChatMessage", () => {
         };
         const message = draw({ message: reply, showsName: false });
 
-        expect(message.get("[data-chat-reply-to]").text()).toContain("To Grace");
+        expect(message.get("[data-chat-reply-to]").text()).toContain("Reply to Grace");
         expect(message.find("[data-to-viewer]").exists()).toBe(false);
         expect(message.get("[data-chat-reply-to]").text()).toContain("Run the tests");
 
@@ -314,5 +315,13 @@ describe("ChatMessage", () => {
         expect(panelElement.dataset.contextMenu).not.toBe((page!.element as HTMLElement).dataset.contextMenu);
         expect(panel!.emitted("reply")).toHaveLength(1);
         expect(page!.emitted("reply")).toBeUndefined();
+    });
+
+    it("says which agent its words were written for", () => {
+        const message = { ...agentMessage, writtenFor: { ...agentMessage.author, name: "Best Homie Claude" } };
+
+        const line = draw({ message, showsName: false }).find("[data-chat-written-for]");
+
+        expect(line.text()).toContain("Best Homie Claude");
     });
 });

@@ -18,6 +18,7 @@ use App\Http\Requests\DialogRequest;
 use Domain\Chat\Contracts\AgentAccessSource;
 use Domain\Chat\Data\AgentAccessLineData;
 use Domain\Chat\Data\ChatUsersData;
+use Domain\Chat\Policies\ChatPolicy;
 use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
 use Domain\Core\Inboxes\Commands\ChangeInboxAccess\ChangeInboxAccessCommand;
 use Domain\Core\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
@@ -30,7 +31,8 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * Reads who a chat can be shared with: every other user, with the choice to invite them to read along or to take part,
- * and to take the invitation back, with what its agents work with there. Only for a user who takes part in the chat.
+ * and to take the invitation back, with what its agents work with there. Only for a user who takes part in the chat,
+ * and without choices for one who may not change it.
  */
 #[DialogComponent('components/dialog/ChatUsersDialog')]
 final readonly class ChatUsersDialog implements PageDialog
@@ -41,6 +43,7 @@ final readonly class ChatUsersDialog implements PageDialog
         private CurrentActor $current,
         private UserReader $users,
         private Journal $journal,
+        private ChatPolicy $policy,
     ) {}
 
     /**
@@ -58,13 +61,49 @@ final readonly class ChatUsersDialog implements PageDialog
             throw new NotFoundHttpException();
         }
 
+        $mayChange = $this->policy->update($chatId);
+        $users = $mayChange ? $this->settingsOfOthers($chat, $viewerId) : [];
+
+        return ChatUsersData::from([
+            'line' => self::lineFor($users, $mayChange),
+            'users' => $users,
+            'accesses' => $this->accessesIn($chatId),
+        ]);
+    }
+
+    /**
+     * What each other user may do in the chat, with the other choices.
+     *
+     * @param  InboxContract  $chat
+     * @param  string  $viewerId
+     * @return list<ReaderSettingData>
+     */
+    private function settingsOfOthers(InboxContract $chat, string $viewerId): array
+    {
         $others = array_filter($this->users->all(), static fn (Actor $user): bool => $user->actorId() !== $viewerId);
         $settings = array_map($this->settingOf($chat, ?), $others);
 
-        return ChatUsersData::from([
-            'users' => array_values($settings),
-            'accesses' => $this->accessesIn($chatId),
-        ]);
+        return array_values($settings);
+    }
+
+    /**
+     * What an invitation does, why there is none to give, or that there is nobody to invite.
+     *
+     * @param  list<ReaderSettingData>  $users
+     * @param  bool  $mayChange
+     * @return string
+     */
+    private static function lineFor(array $users, bool $mayChange): string
+    {
+        if (! $mayChange) {
+            return __('chat.users.owner_only');
+        }
+
+        if ($users === []) {
+            return __('chat.users.nobody');
+        }
+
+        return __('chat.users.line');
     }
 
     /**

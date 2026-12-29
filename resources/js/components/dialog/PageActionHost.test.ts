@@ -85,6 +85,7 @@ function editForm(title: string): CreationFormData {
         url: "/documents/1",
         draftUrl: null,
         description: null,
+        isDangerous: false,
     };
 }
 

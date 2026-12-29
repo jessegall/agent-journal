@@ -3,12 +3,12 @@ import { wayfinder } from '@laravel/vite-plugin-wayfinder';
 import tailwindcss from '@tailwindcss/vite';
 import vue from '@vitejs/plugin-vue';
 import laravel from 'laravel-vite-plugin';
-import { bunny } from 'laravel-vite-plugin/fonts';
 import { fileURLToPath } from 'node:url';
 import { defineConfig, lazyPlugins, loadEnv } from 'vite-plus';
 import { installRestarts, isHotReloadOn, watchesOnlyInstalls } from './vite.install-restarts';
 import { quietReloads } from './vite.quiet-reloads';
 import { replacedFiles } from './vite.replaced-files';
+import { fonts } from './vite.fonts';
 
 // The Developer settings switch hot reload while the journal runs; JOURNAL_HOT_RELOAD in .env is its default.
 const hotReloadByDefault = loadEnv('development', process.cwd(), 'JOURNAL_').JOURNAL_HOT_RELOAD === 'yes';
@@ -28,14 +28,7 @@ export default defineConfig({
             input: ['resources/css/app.css', 'resources/js/app.ts'],
             // A PHP change never reloads the page: Octane reloads its workers and the next request gets the new code.
             refresh: false,
-            fonts: [
-                bunny('Geist', {
-                    weights: [400, 500, 600],
-                }),
-                bunny('Geist Mono', {
-                    weights: [400, 500],
-                }),
-            ],
+            fonts,
         }),
         inertia(),
         tailwindcss(),

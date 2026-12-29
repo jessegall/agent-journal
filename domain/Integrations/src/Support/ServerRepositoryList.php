@@ -19,7 +19,11 @@ use Override;
  */
 final readonly class ServerRepositoryList implements RepositoryListSource
 {
-    public function __construct(private AccountRepositoryReader $repositories, private UserAccess $access) {}
+    public function __construct(
+        private AccountRepositoryReader $repositories,
+        private UserAccess $access,
+        private ProviderReadStore $reads,
+    ) {}
 
     /**
      * {@inheritDoc}
@@ -27,7 +31,7 @@ final readonly class ServerRepositoryList implements RepositoryListSource
     #[Override]
     public function repositoriesFor(Actor $user): RepositoryChoicesData
     {
-        $accounts = IntegrationAccount::query()->onGitServers()->forActor($user->actorId())->newestNumberFirst()->get();
+        $accounts = $this->accountsOf($user);
         $found = new RepositoryChoicesData();
 
         foreach ($accounts as $account) {
@@ -35,6 +39,28 @@ final readonly class ServerRepositoryList implements RepositoryListSource
         }
 
         return $found;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function eventsFor(Actor $user): array
+    {
+        return $this->reads->eventsOf($this->accountsOf($user));
+    }
+
+    /**
+     * The accounts of the user on Git servers, the newest first.
+     *
+     * @param  Actor  $user
+     * @return list<IntegrationAccount>
+     */
+    private function accountsOf(Actor $user): array
+    {
+        return IntegrationAccount::query()->onGitServers()->forActor($user->actorId())->newestNumberFirst()->get()
+            ->values()
+            ->all();
     }
 
     /**
@@ -49,7 +75,11 @@ final readonly class ServerRepositoryList implements RepositoryListSource
             return RepositoryChoicesData::failed($refusal->getMessage());
         }
 
-        return new RepositoryChoicesData(array_map(self::choiceOf(...), $listed));
+        foreach ($listed as $repositories) {
+            return new RepositoryChoicesData(array_map(self::choiceOf(...), $repositories));
+        }
+
+        return RepositoryChoicesData::pending(__('integrations.provider_read.pending'));
     }
 
     /**

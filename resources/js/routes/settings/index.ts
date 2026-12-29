@@ -5,6 +5,7 @@ import requestLog127614 from './request-log'
 import services11ad26 from './services'
 import healthC4695b from './health'
 import domains from './domains'
+import extensions47f2c8 from './extensions'
 /**
 * @see \App\Http\Controllers\Settings\RequestUninstallController::__invoke
 * @route '/settings/uninstall'
@@ -487,6 +488,46 @@ health.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/extensions'
+*/
+export const extensions = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: extensions.url(options),
+    method: 'get',
+})
+
+extensions.definition = {
+    methods: ["get","head"],
+    url: '/settings/extensions',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/extensions'
+*/
+extensions.url = (options?: RouteQueryOptions) => {
+    return extensions.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/extensions'
+*/
+extensions.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: extensions.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/extensions'
+*/
+extensions.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: extensions.url(options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/settings/domains/{domain}/store'
 */
 export const store = (args: { domain: string | number } | [domain: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -633,6 +674,7 @@ const settings = {
     resources: Object.assign(resources, resources),
     health: Object.assign(health, healthC4695b),
     domains: Object.assign(domains, domains),
+    extensions: Object.assign(extensions, extensions47f2c8),
     store: Object.assign(store, store),
     machines: Object.assign(machines, machines),
     tunnels: Object.assign(tunnels, tunnels),

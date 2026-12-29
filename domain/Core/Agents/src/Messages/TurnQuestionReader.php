@@ -84,14 +84,10 @@ final readonly class TurnQuestionReader implements Contracts\TurnQuestionReader
     }
 
     /**
-     * The question the journal's own prompt started the turn for.
-     *
-     * @param  string  $prompt
-     * @param  string  $actorId
-     * @param  string  $chatInboxId
-     * @return Option<MessageContract>
+     * {@inheritDoc}
      */
-    private function questionStartedBy(string $prompt, string $actorId, string $chatInboxId): Option
+    #[Override]
+    public function questionStartedBy(string $prompt, string $actorId, string $chatInboxId): Option
     {
         $givenMessageIds = MessageTextWriter::messageIdsIn($prompt);
         $filters = $this->startingMessages($actorId, $givenMessageIds);

@@ -9,9 +9,14 @@ use App\Engine\Docker\Dto\DiskSpace;
 use App\Engine\Docker\Dto\MountSource;
 use App\Engine\Docker\Dto\VolumeReservation;
 use App\Engine\Docker\Enums\VolumePurpose;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Settings\Contracts\InstallationId;
 use Illuminate\Cache\Repository;
 use Override;
+
+use function Illuminate\Support\defer;
 
 /**
  * Measures the disk the agents' Docker keeps its volumes on, through one small volume of the installation kept for it.
@@ -32,7 +37,7 @@ final readonly class VolumeDiskReader implements Contracts\VolumeDiskReader
      * For how many seconds a size counts as new, and for how many it is still given while a new one is measured after the
      * work that asked. Measuring starts two containers, and those who ask hold a transaction open.
      */
-    private const array KEPT_SECONDS = [60, 3600];
+    private const array KEPT_SECONDS = [60, 604800];
 
     public function __construct(
         private DockerService $docker,
@@ -50,6 +55,21 @@ final readonly class VolumeDiskReader implements Contracts\VolumeDiskReader
         $kept = $this->cache->flexible(self::KEPT_KEY, self::KEPT_SECONDS, $this->measure(...));
 
         return new DiskSpace($kept['totalBytes'], $kept['freeBytes']);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function lastSpace(): Option
+    {
+        if ($this->cache->has(self::KEPT_KEY)) {
+            return new Some($this->space());
+        }
+
+        defer($this->space(...), self::KEPT_KEY);
+
+        return new None();
     }
 
     /**

@@ -28,24 +28,24 @@ final class HookEventLogTest extends EngineTestCase
         $first = self::eventOf('mvn verify');
         $second = self::eventOf('go test ./...');
 
-        $this->seedHookEvent('actor-1', $first);
-        $this->seedHookEvent('actor-2', self::eventOf('npm test'));
-        $this->seedHookEvent('actor-1', $second);
+        $this->seedHookEvent(self::actorId(1), $first);
+        $this->seedHookEvent(self::actorId(2), self::eventOf('npm test'));
+        $this->seedHookEvent(self::actorId(1), $second);
 
-        $this->assertEquals([$first, $second], $log->waitingFor('actor-1', 10));
-        $this->assertEquals([$first], $log->waitingFor('actor-1', 1));
-        $this->assertSame(['actor-1', 'actor-2'], $log->waitingActorIds());
+        $this->assertEquals([$first, $second], $log->waitingFor(self::actorId(1), 10));
+        $this->assertEquals([$first], $log->waitingFor(self::actorId(1), 1));
+        $this->assertSame([self::actorId(1), self::actorId(2)], $log->waitingActorIds());
 
         $log->forget([$first]);
 
-        $this->assertEquals([$second], $log->waitingFor('actor-1', 10));
-        $this->assertSame(['actor-2', 'actor-1'], $log->waitingActorIds());
+        $this->assertEquals([$second], $log->waitingFor(self::actorId(1), 10));
+        $this->assertSame([self::actorId(2), self::actorId(1)], $log->waitingActorIds());
     }
 
     public function test_every_actor_falls_to_the_share_of_one_worker(): void
     {
         $log = $this->app->make(HookEventLog::class);
-        $actorIds = array_map(static fn (int $number): string => "actor-{$number}", range(1, 12));
+        $actorIds = array_map(self::actorId(...), range(1, 12));
 
         foreach ($actorIds as $actorId) {
             $this->seedHookEvent($actorId, self::eventOf('cargo test'));
@@ -64,14 +64,14 @@ final class HookEventLogTest extends EngineTestCase
         $first = self::eventOf('mvn verify');
         $later = self::eventOf('go test ./...', self::LATER_RUN_ID);
 
-        $this->seedHookEvent('actor-1', $first);
-        $this->seedHookEvent('actor-1', $later);
+        $this->seedHookEvent(self::actorId(1), $first);
+        $this->seedHookEvent(self::actorId(1), $later);
 
-        $this->assertEquals([$first], $log->waitingFor('actor-1', 10));
+        $this->assertEquals([$first], $log->waitingFor(self::actorId(1), 10));
 
         $log->forget([$first]);
 
-        $this->assertEquals([$later], $log->waitingFor('actor-1', 10));
+        $this->assertEquals([$later], $log->waitingFor(self::actorId(1), 10));
     }
 
     public function test_only_an_old_hook_that_was_set_aside_is_let_go(): void
@@ -79,11 +79,11 @@ final class HookEventLogTest extends EngineTestCase
         $log = $this->app->make(HookEventLog::class);
         $waiting = self::eventOf('mvn verify');
 
-        $this->seedHookEvent('actor-1', $waiting);
-        $this->seedHookEvent('actor-2', self::eventOf('npm test'));
+        $this->seedHookEvent(self::actorId(1), $waiting);
+        $this->seedHookEvent(self::actorId(2), self::eventOf('npm test'));
 
         foreach (range(1, 3) as $ignored) {
-            $log->countFailure('actor-2');
+            $log->countFailure(self::actorId(2));
         }
 
         $log->deleteOld();
@@ -95,7 +95,7 @@ final class HookEventLogTest extends EngineTestCase
         $log->deleteOld();
 
         $this->assertDatabaseCount('hook_events', 1);
-        $this->assertEquals([$waiting], $log->waitingFor('actor-1', 10));
+        $this->assertEquals([$waiting], $log->waitingFor(self::actorId(1), 10));
     }
 
     public function test_a_hook_that_was_set_aside_is_tried_ten_minutes_later_and_once_more_after_an_hour(): void
@@ -106,40 +106,40 @@ final class HookEventLogTest extends EngineTestCase
         $failing = self::eventOf('mvn verify');
         $newer = self::eventOf('npm test');
 
-        $this->seedHookEvent('actor-1', $failing);
+        $this->seedHookEvent(self::actorId(1), $failing);
 
         foreach (range(1, 3) as $ignored) {
-            $log->countFailure('actor-1');
+            $log->countFailure(self::actorId(1));
         }
 
-        $this->seedHookEvent('actor-1', $newer);
+        $this->seedHookEvent(self::actorId(1), $newer);
 
-        $this->assertEquals([$newer], $log->waitingFor('actor-1', 10));
+        $this->assertEquals([$newer], $log->waitingFor(self::actorId(1), 10));
 
         $log->forget([$newer]);
         $this->travel(9)->minutes();
         $log->reopenDue();
-        $this->assertSame([], $log->waitingFor('actor-1', 10));
+        $this->assertSame([], $log->waitingFor(self::actorId(1), 10));
 
         $this->travel(1)->minutes();
         $log->reopenDue();
-        $this->assertEquals([$failing], $log->waitingFor('actor-1', 10));
-        $log->countFailure('actor-1');
-        $this->assertSame([], $log->waitingFor('actor-1', 10));
+        $this->assertEquals([$failing], $log->waitingFor(self::actorId(1), 10));
+        $log->countFailure(self::actorId(1));
+        $this->assertSame([], $log->waitingFor(self::actorId(1), 10));
         $this->assertSame(0, $log->countSetAsideForGood());
 
         $this->travel(59)->minutes();
         $log->reopenDue();
-        $this->assertSame([], $log->waitingFor('actor-1', 10));
+        $this->assertSame([], $log->waitingFor(self::actorId(1), 10));
 
         $this->travel(1)->minutes();
         $log->reopenDue();
-        $this->assertEquals([$failing], $log->waitingFor('actor-1', 10));
-        $log->countFailure('actor-1');
+        $this->assertEquals([$failing], $log->waitingFor(self::actorId(1), 10));
+        $log->countFailure(self::actorId(1));
 
         $this->travel(2)->hours();
         $log->reopenDue();
-        $this->assertSame([], $log->waitingFor('actor-1', 10));
+        $this->assertSame([], $log->waitingFor(self::actorId(1), 10));
         $this->assertSame(1, $log->countSetAsideForGood());
     }
 
@@ -150,10 +150,10 @@ final class HookEventLogTest extends EngineTestCase
         $fixtures = File::json($path);
         $hookPayload = json_encode($fixtures['hook'], JSON_THROW_ON_ERROR);
         $reportPayload = json_encode($fixtures['report'], JSON_THROW_ON_ERROR);
-        $this->seedHookPayload('actor-1', 'hook-1', self::RUN_ID, $hookPayload);
-        $this->seedHookPayload('actor-1', 'hook-2', self::RUN_ID, $reportPayload);
+        $this->seedHookPayload(self::actorId(1), 'hook-1', self::RUN_ID, $hookPayload);
+        $this->seedHookPayload(self::actorId(1), 'hook-2', self::RUN_ID, $reportPayload);
 
-        [$hook, $report] = $log->waitingFor('actor-1', 2);
+        [$hook, $report] = $log->waitingFor(self::actorId(1), 2);
 
         $this->assertSame($fixtures['hook']['call'], $hook->payload);
         $this->assertSame(HookDecision::Neutral, $hook->response->decision);
@@ -173,6 +173,14 @@ final class HookEventLogTest extends EngineTestCase
         $this->assertSame(1.5, $part->startedAt);
         $this->assertSame(2.25, $part->stoppedAt->get());
         $this->assertSame(0, $part->exitCode);
+    }
+
+    /**
+     * The id of the actor with the number, as long as every id is.
+     */
+    private static function actorId(int $number): string
+    {
+        return sprintf('01mas%021d', $number);
     }
 
     /**

@@ -9,6 +9,7 @@ use App\Engine\Docker\Dto\ContainerResult;
 use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Docker\Dto\Mount;
+use App\Engine\Docker\Dto\MountSource;
 use App\Engine\Docker\Dto\ShortLivedContainer;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Git\RemoteSettingsReader;
@@ -54,6 +55,11 @@ final readonly class CheckoutGitRunner
      * Where the container that adds a worktree sees the clean copies of its repository.
      */
     private const string CLEAN_FOLDER = '/clean';
+
+    /**
+     * Where the container that adds a worktree sees the project's folder, for the extra files it takes from there.
+     */
+    private const string EXTRA_FOLDER = '/project-files';
 
     /**
      * The new commits of a remote, as one file without settings and hooks.
@@ -277,13 +283,18 @@ final readonly class CheckoutGitRunner
      * @param  GitFolder  $source
      * @param  string  $volume
      * @param  string  $branch
+     * @param  GitFolder  $source
+     * @param  string  $volume
+     * @param  string  $branch
+     * @param  list<string>  $extraFiles
+     * @return CheckoutStart
      * @return CheckoutStart
      *
      * @throws ProjectRefused when the source has no Git repository or no commit
      */
-    public function copy(GitFolder $source, string $volume, string $branch): CheckoutStart
+    public function copy(GitFolder $source, string $volume, string $branch, array $extraFiles): CheckoutStart
     {
-        $environment = new EnvironmentVariableBag()->with('BRANCH', $branch);
+        $environment = self::withExtraFiles(new EnvironmentVariableBag()->with('BRANCH', $branch), $extraFiles);
         $result = $this->run('copy', $source, [Mount::writable($volume, self::COPY_FOLDER)], $environment);
 
         return self::reportOf($result);
@@ -297,6 +308,8 @@ final readonly class CheckoutGitRunner
      * @param  string  $base
      * @param  CheckoutSettings  $settings
      * @param  string  $cleanVolume  the volume with clean copies of the repository
+     * @param  list<string>  $extraFiles
+     * @param  Option<MountSource>  $projectFolder  where the extra files are, none without any
      * @return CheckoutStart
      *
      * @throws ProjectRefused when the base commit is not in the repository or the worktree is not the one asked for
@@ -306,9 +319,18 @@ final readonly class CheckoutGitRunner
         string $base,
         CheckoutSettings $settings,
         string $cleanVolume,
+        array $extraFiles,
+        Option $projectFolder = new None(),
     ): CheckoutStart {
         $environment = $settings->environment()->with('BASE', $base)->with('CLEAN', self::CLEAN_FOLDER);
         $mounts = [Mount::writable($cleanVolume, self::CLEAN_FOLDER)];
+
+        foreach ($projectFolder as $folder) {
+            $mounts[] = $folder->readOnlyAt(self::EXTRA_FOLDER);
+
+            $environment = self::withExtraFiles($environment, $extraFiles)->with('EXTRA_FOLDER', self::EXTRA_FOLDER);
+        }
+
         $result = $this->run('worktree', $worktree->writable(), $mounts, $environment);
 
         return self::reportOf($result);
@@ -452,6 +474,22 @@ final readonly class CheckoutGitRunner
     private static function isAboutContents(string $line): bool
     {
         return ! str_starts_with($line, self::LOOSE) && ! str_starts_with($line, self::UNMERGED);
+    }
+
+    /**
+     * The values with the extra files the copy takes, one on each line; unchanged without any.
+     *
+     * @param  EnvironmentVariableBag  $environment
+     * @param  list<string>  $extraFiles
+     * @return EnvironmentVariableBag
+     */
+    private static function withExtraFiles(EnvironmentVariableBag $environment, array $extraFiles): EnvironmentVariableBag
+    {
+        if ($extraFiles === []) {
+            return $environment;
+        }
+
+        return $environment->with('EXTRA_FILES', implode("\n", $extraFiles));
     }
 
     /**

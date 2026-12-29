@@ -7,6 +7,7 @@ namespace App\Engine\Bus;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\CompletingCommand;
 use App\Engine\Bus\Contracts\EventJobSource;
+use App\Engine\Bus\Contracts\OutlivesRefusal;
 use App\Engine\Bus\Exceptions\EventRaiseRefused;
 use App\Engine\Domains\Contracts\Journal;
 use Closure;
@@ -131,6 +132,27 @@ final class MessageCollector
         $this->clear();
 
         return $messages;
+    }
+
+    /**
+     * Whether a command runs that sends what is collected.
+     */
+    public function isOpen(): bool
+    {
+        return $this->isOpen;
+    }
+
+    /**
+     * The collected messages that are sent though the command fails.
+     *
+     * @return list<OutlivesRefusal>
+     */
+    public function outliving(): array
+    {
+        return array_values(array_filter(
+            $this->pending(),
+            static fn (BusMessage $message): bool => $message instanceof OutlivesRefusal,
+        ));
     }
 
     /**

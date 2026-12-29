@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Commands\RenameInbox;
 
+use App\Authorization\Authorize;
+use App\Authorization\Policy;
 use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Options\None;
@@ -19,6 +21,7 @@ use Domain\Core\Inboxes\Resources\InboxResource;
  * @extends InboxCommand<InboxResource>
  */
 #[PageCommand]
+#[Policy(Inbox::class, Authorize::Update)]
 final readonly class RenameInboxCommand extends InboxCommand
 {
     /**

@@ -12,11 +12,10 @@ use Domain\Tasks\Dto\TaskGroup;
 interface TaskPrecedence
 {
     /**
-     * The groups that hold some of the tasks the actor may take, the first group first, each in its own order.
+     * For each actor the groups that hold some of the tasks it may take, the first group first, each in its own order.
      *
-     * @param  string  $actorId
-     * @param  list<string>  $openTaskIds
-     * @return list<TaskGroup>
+     * @param  array<string, list<string>>  $openTaskIds  by the actor's id
+     * @return array<string, list<TaskGroup>> by the actor's id
      */
-    public function groupsOf(string $actorId, array $openTaskIds): array;
+    public function groupsOfEach(array $openTaskIds): array;
 }

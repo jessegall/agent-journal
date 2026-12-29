@@ -3,6 +3,105 @@
         "artifacts_create": {
             "type": "object",
             "properties": {
+                "designSystem": {
+                    "anyOf": [
+                        {
+                            "type": "object",
+                            "properties": {
+                                "id": {
+                                    "type": "string",
+                                    "examples": [
+                                        "01J…"
+                                    ]
+                                },
+                                "title": {
+                                    "type": "string"
+                                },
+                                "version": {
+                                    "type": "integer"
+                                },
+                                "countsBecause": {
+                                    "type": "string"
+                                },
+                                "from": {
+                                    "type": "string"
+                                },
+                                "values": {
+                                    "type": "object",
+                                    "properties": {
+                                        "fonts": {
+                                            "type": "object",
+                                            "properties": {
+                                                "sans": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "required": [
+                                                "sans"
+                                            ]
+                                        },
+                                        "color": {
+                                            "type": "object",
+                                            "properties": {
+                                                "blue": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "light": {
+                                                            "type": "string"
+                                                        },
+                                                        "dark": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "light",
+                                                        "dark"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "blue"
+                                            ]
+                                        },
+                                        "textSize": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "required": [
+                                        "fonts",
+                                        "color",
+                                        "textSize"
+                                    ]
+                                },
+                                "components": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string"
+                                    }
+                                },
+                                "rules": {
+                                    "type": "string"
+                                },
+                                "rulesNote": {
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "id",
+                                "title",
+                                "version",
+                                "countsBecause",
+                                "from",
+                                "values",
+                                "components",
+                                "rules"
+                            ]
+                        },
+                        {
+                            "type": "string"
+                        }
+                    ]
+                },
                 "id": {
                     "type": "string",
                     "examples": [
@@ -49,6 +148,7 @@
                 }
             },
             "required": [
+                "designSystem",
                 "id",
                 "number",
                 "link",
@@ -79,7 +179,8 @@
                                 "type": "string",
                                 "enum": [
                                     "design",
-                                    "report"
+                                    "report",
+                                    "system"
                                 ]
                             },
                             "title": {
@@ -165,7 +266,8 @@
                     "type": "string",
                     "enum": [
                         "design",
-                        "report"
+                        "report",
+                        "system"
                     ]
                 },
                 "title": {

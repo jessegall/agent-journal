@@ -22,7 +22,7 @@ type RemovedLine = { line: ChatRepositoryLineData; place: number };
 
 const props = defineProps<{
     repositories: ChatRepositoryLineData[];
-    emptyNote: string;
+    emptyNote: string | null;
     canAdd: boolean;
 }>();
 

@@ -48,7 +48,7 @@ final readonly class ScreensReport
      */
     private function screensOf(string $versionId): array
     {
-        $screens = ArtifactScreen::query()->forVersion($versionId)->limit(ArtifactLimits::SCREEN_LIMIT)->get();
+        $screens = ArtifactScreen::query()->forVersion($versionId)->limit(ArtifactLimits::SYSTEM_SCREEN_LIMIT)->get();
 
         return array_values(array_filter($screens->all(), self::isShort(...)));
     }

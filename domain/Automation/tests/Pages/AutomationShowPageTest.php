@@ -64,17 +64,16 @@ final class AutomationShowPageTest extends EngineTestCase
         $this->assertDatabaseMissing('automations', ['id' => $automation->id]);
     }
 
-    public function test_a_hidden_rule_has_no_reader_or_history(): void
+    public function test_another_user_opens_the_reader_and_history_of_a_rule(): void
     {
         $maker = $this->actor();
         $chat = $this->openInbox('Private', $maker);
         $automation = $this->automationIn($chat->id);
 
         $this->actor();
-        $this->withExceptionHandling();
 
-        $this->get(route('automations.show', $automation->id))->assertNotFound();
-        $this->getJson(route('automations.history', $automation->id))->assertNotFound();
+        $this->get(route('automations.show', $automation->id))->assertOk();
+        $this->getJson(route('automations.history', $automation->id))->assertOk();
     }
 
     public function test_editing_from_the_reader_keeps_the_selected_rule_and_its_list_filter(): void

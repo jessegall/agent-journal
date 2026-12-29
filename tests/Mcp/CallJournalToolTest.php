@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Mcp;
 
+use App\Engine\Extensions\Data\ExtensionFacts;
+use App\Engine\Extensions\Models\Extension;
+use App\Engine\Extensions\Resources\ExtensionVersionResource;
 use App\Engine\Sessions\Events\ToolRefused;
 use App\Mcp\CallJournalTool;
 use App\Mcp\JournalServer;
@@ -17,12 +20,14 @@ use Domain\Tasks\Mcp\Tools\IndexTasksTool;
 use Illuminate\Support\Facades\DB;
 use Mockery;
 use Psr\Log\LoggerInterface;
+use Tests\Engine\Extensions\SeedsExtensions;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(CallJournalTool::class)]
 final class CallJournalToolTest extends EngineTestCase
 {
+    use SeedsExtensions;
     use SeedsInbox;
 
     /**
@@ -39,6 +44,25 @@ final class CallJournalToolTest extends EngineTestCase
             ],
         ],
     ];
+
+    public function test_a_tool_of_an_extension_that_was_uninstalled_says_so(): void
+    {
+        $this->actor();
+        $this->keptTool();
+
+        $this->assertMissingBecause('prompts.missing_tool.uninstalled');
+    }
+
+    public function test_a_tool_of_an_installed_extension_that_does_not_run_says_it_is_off(): void
+    {
+        $this->actor();
+
+        $version = $this->keptTool();
+
+        $this->installsList(['box-labels' => $version]);
+
+        $this->assertMissingBecause('prompts.missing_tool.off');
+    }
 
     public function test_an_argument_the_schema_does_not_name_is_refused_by_its_name_and_nothing_changes(): void
     {
@@ -95,6 +119,7 @@ final class CallJournalToolTest extends EngineTestCase
         $inbox = $this->openInbox('Garden', $agent);
 
         $this->workInRun($agent, $inbox->id);
+
         $this->recordEvents();
 
         JournalServer::tool(IndexTasksTool::class, ['colour' => 'red'])->assertHasErrors();
@@ -111,10 +136,14 @@ final class CallJournalToolTest extends EngineTestCase
         $inbox = $this->openInbox('Garden', $agent);
 
         $this->workInRun($agent, $inbox->id);
+
         $this->recordEvents();
 
         JournalServer::tool(ReadHelpTool::class, ['page' => 'gone'])->assertHasErrors();
-        JournalServer::tool(CreateTaskTool::class, ['title' => '', 'brief' => ''])->assertHasErrors();
+        JournalServer::tool(CreateTaskTool::class, [
+            'title' => '',
+            'brief' => '',
+        ])->assertHasErrors();
 
         $this->assertRaised(
             ToolRefused::class,
@@ -142,5 +171,36 @@ final class CallJournalToolTest extends EngineTestCase
             static fn (string $message, array $data): bool => str_contains($message, 'tasks_index')
                 && $data['seconds'] >= CallJournalTool::SLOW_SECONDS,
         );
+    }
+
+    /**
+     * An extension whose installed version declared one tool.
+     */
+    private function keptTool(): ExtensionVersionResource
+    {
+        $version = $this->keptVersion('box-labels', ExtensionFacts::from(['tools' => ['box_labels_create']]));
+
+        Extension::query()->sole()->keepInstalled($version->facts);
+
+        return $version;
+    }
+
+    /**
+     * @return void
+     */
+    private function assertMissingBecause(string $line): void
+    {
+        $this->postJson('/mcp', [
+            'jsonrpc' => '2.0',
+            'id' => 1,
+            'method' => 'tools/call',
+            'params' => [
+                'name' => 'box_labels_create',
+                'arguments' => [],
+            ],
+        ])->assertJsonPath('error.message', __($line, [
+            'tool' => 'box_labels_create',
+            'title' => 'Box Labels',
+        ]));
     }
 }

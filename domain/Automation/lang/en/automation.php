@@ -45,12 +45,13 @@ return [
     'check.mcp.explanation' => 'What the command does, for a user who reads no shell: one short line, then a line starting with "- " for each thing it checks. Say whether it changes anything.',
     'check.mcp.target' => 'Where it runs: project:01J… in the folder of a project, or agent:01J… as that agent would, on its image, with the addresses its profile may reach and the secrets it can use. A secret goes in the command as its token.',
     'check.mcp.title' => 'The name. Leave it out and the automation is named after what it does.',
+    'check.reason.already_running' => 'This check is already running.',
     'check.reason.cannot_start' => 'Command could not start',
-    'check.reason.not_read_only' => 'Only server projects',
     'check.reason.command_missing' => 'Command not found',
     'check.reason.exit_code' => 'Exit code :code',
     'check.reason.folder_missing' => 'Folder not found',
     'check.reason.not_executable' => 'Command not executable',
+    'check.reason.not_read_only' => 'Only server projects',
     'check.reason.secret_missing' => 'Secret not shared with this agent',
     'check.reason.secret_unsaved' => 'Save the automation to use a secret',
     'check.reason.timed_out' => 'Timed out',
@@ -63,7 +64,10 @@ return [
     'check.status.passing' => 'Passed',
     'check.status.running' => 'Running',
     'check.status.waiting' => 'Waiting for your machine',
-    'check.reason.already_running' => 'This check is already running.',
+
+    // ----------[ Check Script ]----------
+
+    'check_script.read_of.read' => '$(cat :folder/secrets/:id)',
 
     // ----------[ Domain ]----------
 
@@ -82,6 +86,10 @@ return [
     'draft.new' => 'New automation',
     'draft.turn_on' => 'Turn on',
     'draft.turn_on_question' => 'Turn on :name?',
+
+    // ----------[ Dto ]----------
+
+    'dto.bounded_check.line' => 'exec timeout --kill-after=2s :secondss sh -c :word',
 
     // ----------[ Example ]----------
 
@@ -303,8 +311,6 @@ return [
     'refused.draft_of_someone_else' => 'Only its creator or a user can turn on this draft.',
     'refused.event_subject' => 'Choose a record in this chat.',
     'refused.hidden_character' => 'The command holds a hidden character, :letter. Write it without control, direction or zero-width characters; line ends and tabs are fine.',
-    'refused.starts_by_itself' => 'This check of a task runs by itself. Only a user starts it by hand.',
-    'refused.turned_off_by_user' => 'Your user turned this off, so only a user turns it on. Ask them if it has to run.',
     'refused.limit_reached' => 'Limit reached. It can run again at :time.',
     'refused.limit_reached.iso_format' => 'D MMM HH:mm:ss',
     'refused.maker_may_not_write' => ':maker created this and can no longer write here. Create a new one.',
@@ -314,10 +320,12 @@ return [
     'refused.outside_home' => 'Actions outside your current chat need approval. Choose an action in this chat.',
     'refused.service_owner_only' => 'Only the owner of the integration can allow all of its changes.',
     'refused.service_unavailable' => 'Integration not found, or it doesn\'t belong to the owner of this chat.',
+    'refused.starts_by_itself' => 'This check of a task runs by itself. Only a user starts it by hand.',
     'refused.still_running' => 'It is still running. Try again in a moment.',
     'refused.time_passed' => 'Choose a time in the future.',
     'refused.time_skipped' => 'This time doesn\'t exist in :timezone because the clock skips it. Choose another.',
     'refused.trigger_type' => 'Choose an available trigger.',
+    'refused.turned_off_by_user' => 'Your user turned this off, so only a user turns it on. Ask them if it has to run.',
     'refused.unavailable_reach' => 'Chat unavailable',
     'refused.unavailable_to_agent' => 'Choose a chat that both you and your user can write in.',
     'refused.used_once' => 'It already ran once, which is its limit. Change the limit to run it again.',
@@ -400,4 +408,5 @@ return [
     // ----------[ Time Trigger ]----------
 
     'time_trigger.list_label.iso_format' => 'D MMM YYYY HH:mm',
+    'time_trigger.page_label.day.iso_format' => 'D MMM YYYY',
 ];

@@ -21,6 +21,23 @@ final readonly class RepositoryChoicesResolver implements PageResolver
     public function __construct(private Journal $journal, private CurrentActor $current) {}
 
     /**
+     * The broadcasts after which a list that was still read is there.
+     *
+     * @return list<string>
+     */
+    public function events(): array
+    {
+        $events = [];
+        $viewer = $this->current->actor();
+
+        foreach ($this->journal->extensions()->implementing(RepositoryListSource::class)->make() as $source) {
+            array_push($events, ...$source->eventsFor($viewer));
+        }
+
+        return $events;
+    }
+
+    /**
      * The repositories, with why a list could not be read.
      */
     #[Override]

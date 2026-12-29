@@ -7,32 +7,33 @@ namespace Domain\Integrations\Commands\ChooseProjectGithubAccount;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
+use Domain\Integrations\Jobs\ChooseAccountForProject;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Models\ProjectGithubAccount;
-use Domain\Integrations\Support\RepositoryPreviewReader;
 use Domain\Integrations\Support\UserAccess;
+use Generator;
 
 #[Handles(ChooseProjectGithubAccountCommand::class)]
 final readonly class ChooseProjectGithubAccountHandler extends CommandHandler
 {
-    public function __construct(
-        private RepositoryPreviewReader $previews,
-        private UserAccess $access,
-    ) {}
+    public function __construct(private UserAccess $access) {}
 
     /**
-     * Gives the project the account; refused for an account of somebody else and for one that cannot read the project's
-     * repository.
+     * The project's account as it is now, while a worker checks the chosen one; refused for one of somebody else.
      */
     public function handle(
         ChooseProjectGithubAccountCommand $command,
         IntegrationAccount $account,
         Actor $actor,
-    ): ProjectGithubAccount {
+    ): Generator {
         $chosen = ProjectGithubAccount::query()->forProject($command->projectId)->sole();
 
-        $preview = $this->previews->previewOf($this->access->permitToChoose($actor, $account), $chosen->repository);
+        $this->access->permitToChoose($actor, $account);
 
-        return ProjectGithubAccount::create($account, $command->projectId, $preview->repository);
+        $chosen->clearRefusal();
+
+        yield new ChooseAccountForProject($account->id, $command->projectId, $actor->actorId());
+
+        return $chosen;
     }
 }

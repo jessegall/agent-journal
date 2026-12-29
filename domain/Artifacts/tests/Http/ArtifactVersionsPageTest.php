@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Artifacts\Tests\Http;
 
+use App\Engine\Actors\Contracts\Actor;
 use Domain\Artifacts\Http\Pages\ArtifactVersionsPage;
 use Domain\Artifacts\Tests\Support\ShowsScreens;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
@@ -19,6 +20,9 @@ final class ArtifactVersionsPageTest extends EngineTestCase
     use SeedsAccounts;
     use ShowsScreens;
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function setUp(): void
     {
@@ -48,12 +52,39 @@ final class ArtifactVersionsPageTest extends EngineTestCase
             ->where('versions.1.href', route('artifacts.version', [$id, 1])));
     }
 
-    public function test_another_user_finds_no_page(): void
+    public function test_each_version_says_what_changed_in_it(): void
+    {
+        [$agent, $id] = $this->publishedScreen();
+
+        $this->publishHome($agent, $id, 1, '<h1>Orders by date</h1>', 'Added the date.');
+        $this->publishHome($agent, $id, 2, '<h1>Orders and total</h1>', 'Added the total.');
+
+        $this->get(route('artifacts.versions', $id))->assertInertia(static fn (AssertableInertia $page) => $page
+            ->has('versions', 3)
+            ->where('versions.0.change', 'Added the total.')
+            ->where('versions.1.change', 'Added the date.')
+            ->where('versions.2.change', 'Changed the screens.'));
+    }
+
+    public function test_another_user_reads_them_too(): void
     {
         [, $id] = $this->publishedScreen();
 
         $this->actor();
 
-        $this->withExceptionHandling()->get(route('artifacts.versions', $id))->assertNotFound();
+        $this->get(route('artifacts.versions', $id))->assertOk();
+    }
+
+    /**
+     * Publishes a new home screen on the version, with what changed.
+     */
+    private function publishHome(Actor $agent, string $id, int $basedOn, string $text, string $change): void
+    {
+        $home = [
+            'path' => 'screens/home.html',
+            'text' => $text,
+        ];
+
+        $this->publish($agent, $id, $basedOn, [$home], change: $change);
     }
 }

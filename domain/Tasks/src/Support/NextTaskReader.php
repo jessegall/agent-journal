@@ -23,6 +23,7 @@ use Domain\Tasks\Dto\IdleAgent;
 use Domain\Tasks\Dto\NextTask;
 use Domain\Tasks\Dto\TaskGroup;
 use Domain\Tasks\Enums\TaskComplexity;
+use Domain\Tasks\Enums\TaskPlace;
 use Domain\Tasks\Enums\TaskPriority;
 use Domain\Tasks\Enums\TaskStart;
 use Domain\Tasks\Enums\TaskStatus;
@@ -111,6 +112,102 @@ final readonly class NextTaskReader
         [$priorities, $reach] = $this->freePoolOf($actorId, $projectId);
 
         return array_values(array_unique($this->leftToCheaper($priorities, $reach)));
+    }
+
+    /**
+     * The place of each of the tasks in the line of the agent that has it, from 1, by the task's id; a task that is not
+     * open, starts by hand or is nobody's has none. The line holds the agent's own tasks in the order it takes them.
+     *
+     * @param  Collection<array-key, Task>  $tasks
+     * @return array<string, int>
+     */
+    public function placesInLine(Collection $tasks): array
+    {
+        $waiting = $tasks->filter(static fn (Task $task): bool => $task->status === TaskStatus::Open
+            && $task->start === TaskStart::ByItself
+            && $task->holder_actor_id->isDefined());
+
+        $holderIds = $waiting->map(static fn (Task $task): string => $task->holder_actor_id->get())->unique();
+
+        if ($holderIds->isEmpty()) {
+            return [];
+        }
+
+        $places = [];
+
+        foreach ($this->linesOf($holderIds->values()->all()) as $line) {
+            foreach ($line as $index => $taskId) {
+                $places[$taskId] = $index + 1;
+            }
+        }
+
+        return array_intersect_key($places, $waiting->keyBy('id')->all());
+    }
+
+    /**
+     * The open tasks of each of the agents in the order it takes them, read together.
+     *
+     * @param  list<string>  $holderIds
+     * @return array<string, list<string>>
+     */
+    private function linesOf(array $holderIds): array
+    {
+        $filters = AgentFilters::forActors($holderIds)->limit(QueryLimit::MOST_RECORDS);
+        $agentIds = $this->agents->findMany($filters)->pluck('actorId')->values()->all();
+
+        if ($agentIds === []) {
+            return [];
+        }
+
+        $projects = $this->projects->projectsOf($agentIds);
+
+        $own = Task::query()
+            ->heldBy(...$agentIds)
+            ->withStatuses(TaskStatus::Open)
+            ->starting(TaskStart::ByItself)
+            ->lowestNumberFirst()
+            ->inParts()
+            ->collect()
+            ->filter(static fn (Task $task): bool => self::isWorkable($task, $projects))
+            ->keyBy('id');
+
+        $decided = $this->priorities->decidedFor(self::idsOf($own));
+        $counted = [];
+
+        foreach ($own->groupBy(static fn (Task $task): string => $task->holder_actor_id->get()) as $holderId => $held) {
+            $counted[$holderId] = $held
+                ->mapWithKeys(static fn (Task $task): array => [
+                    $task->id => self::countedOf($task->id, $task->priority, $decided),
+                ])
+                ->sortDesc();
+        }
+
+        $groups = $this->groupsOfEach(array_map(self::idsOf(...), $counted));
+        $lines = [];
+
+        foreach ($counted as $holderId => $priorities) {
+            $lines[$holderId] = self::inOrder($priorities, $groups[$holderId] ?? []);
+        }
+
+        return $lines;
+    }
+
+    /**
+     * Whether the task is one the agent can work on where it works.
+     *
+     * @param  Task  $task
+     * @param  array<string, string>  $projects  the project of each agent, by its actor id
+     * @return bool
+     */
+    private static function isWorkable(Task $task, array $projects): bool
+    {
+        if ($task->place === TaskPlace::Outside) {
+            return true;
+        }
+
+        return Option::fromArraysValue($projects, $task->holder_actor_id->get())
+            ->filter(static fn (string $projectId): bool => $task->project_id->select($projectId)->isDefined())
+            ->isDefined();
     }
 
     /**
@@ -296,10 +393,23 @@ final readonly class NextTaskReader
      */
     private function groupsOf(string $actorId, array $openTaskIds): array
     {
+        return $this->groupsOfEach([$actorId => $openTaskIds])[$actorId] ?? [];
+    }
+
+    /**
+     * The same for several agents at once, by their actor ids.
+     *
+     * @param  array<string, list<string>>  $openTaskIds
+     * @return array<string, list<TaskGroup>>
+     */
+    private function groupsOfEach(array $openTaskIds): array
+    {
         $groups = [];
 
         foreach ($this->journal->extensions()->implementing(TaskPrecedence::class)->make() as $precedence) {
-            array_push($groups, ...$precedence->groupsOf($actorId, $openTaskIds));
+            foreach ($precedence->groupsOfEach($openTaskIds) as $actorId => $found) {
+                $groups[$actorId] = [...($groups[$actorId] ?? []), ...$found];
+            }
         }
 
         return $groups;

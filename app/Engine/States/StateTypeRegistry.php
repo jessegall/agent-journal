@@ -101,6 +101,14 @@ final class StateTypeRegistry
     }
 
     /**
+     * Whether a state of the journal is stored under the name.
+     */
+    public function isDeclared(string $name): bool
+    {
+        return Option::fromArraysValue($this->statesByName(), $name)->isDefined();
+    }
+
+    /**
      * The State attribute of the state class: its name, whether it is a root, where it stands and what keys it.
      *
      * @param  class-string<ActorState>  $class

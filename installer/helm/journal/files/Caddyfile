@@ -181,7 +181,7 @@
 	# Only a push of Git and a file of a release are larger than the rest, and they have a limit too, also when they do not
 	# say their length. Caddy decides on this before it rewrites an address, so the names of GitHub stand here themselves.
 	@small {
-		not path /git/github/* /git/server/* /file-edits
+		not path /git/github/* /git/server/* /file-edits /artifacts/design-systems /artifacts/design-systems/check
 		not host api.github.com uploads.github.com
 	}
 	request_body @small {
@@ -189,6 +189,11 @@
 	}
 	request_body /file-edits {
 		max_size 16MiB
+	}
+	# The zip of a design system, 20 MB at most, with its form around it.
+	@zips path /artifacts/design-systems /artifacts/design-systems/check
+	request_body @zips {
+		max_size 22MiB
 	}
 	@transfer {
 		not {

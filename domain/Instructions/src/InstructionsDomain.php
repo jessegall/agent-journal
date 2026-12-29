@@ -90,13 +90,14 @@ use Override;
     ],
     pages: [
         InstructionsIndexPage::class,
+        // Stands before the pages of one instruction, whose addresses such as /{instruction}/comments match it too.
+        ShippedInstructionShowPage::class,
+        ShippedInstructionDetailsPage::class,
         InstructionShowPage::class,
         InstructionHistoryPage::class,
         InstructionCommentsPage::class,
         InstructionDetailsPage::class,
         InstructionRevisionPage::class,
-        ShippedInstructionShowPage::class,
-        ShippedInstructionDetailsPage::class,
     ],
     extensions: [
         WaitingInstructionSource::class,

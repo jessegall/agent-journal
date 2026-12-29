@@ -27,23 +27,6 @@ final readonly class RedisProbe
      */
     private const string DRIVER = 'redis';
 
-    /**
-     * What a failure says when Redis went away, and no other one.
-     */
-    private const array LOST = [
-        'went away',
-        'socket',
-        'read error on connection',
-        'Error while reading',
-        'Connection lost',
-        'Connection refused',
-        'Connection closed',
-        'Connection reset',
-        'Broken pipe',
-        'getaddrinfo',
-        'LOADING',
-    ];
-
     public function __construct(
         private Factory $redis,
         #[Config('session.driver')]
@@ -76,7 +59,19 @@ final readonly class RedisProbe
      */
     public static function isLost(Throwable $failure): bool
     {
-        return $failure instanceof RedisException && Str::contains($failure->getMessage(), self::LOST);
+        return $failure instanceof RedisException && Str::contains($failure->getMessage(), [
+            'went away',
+            'socket',
+            'read error on connection',
+            'Error while reading',
+            'Connection lost',
+            'Connection refused',
+            'Connection closed',
+            'Connection reset',
+            'Broken pipe',
+            'getaddrinfo',
+            'LOADING',
+        ]);
     }
 
     /**

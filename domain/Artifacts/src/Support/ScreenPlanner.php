@@ -4,14 +4,17 @@ declare(strict_types=1);
 
 namespace Domain\Artifacts\Support;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Artifacts\Data\ArtifactIndexData;
 use Domain\Artifacts\Data\ArtifactScreenData;
 use Domain\Artifacts\Dto\HeldUpload;
 use Domain\Artifacts\Dto\ScreenPlan;
 use Domain\Artifacts\Enums\ArtifactFileType;
+use Domain\Artifacts\Enums\ArtifactType;
 use Domain\Artifacts\Exceptions\ArtifactRefused;
 use Domain\Artifacts\Resources\ArtifactResource;
+use Domain\Artifacts\System\SystemScreens;
 
 /**
  * Reads which screens a new version has, from the index it will hold.
@@ -20,7 +23,7 @@ final readonly class ScreenPlanner
 {
     private const string INDEX = 'artifact.json';
 
-    public function __construct(private ArtifactDisk $disk) {}
+    public function __construct(private ArtifactDisk $disk, private SystemScreens $systems) {}
 
     /**
      * A plan for each screen of the files of the version before with those given and removed; refused when the index or
@@ -30,19 +33,33 @@ final readonly class ScreenPlanner
      * @param  array<string, string>  $digests  the digest of each file of the version before, by its name
      * @param  list<HeldUpload>  $files
      * @param  list<string>  $removed
+     * @param  Option<string>  $systemTie
      * @return list<ScreenPlan>
      */
-    public function plan(ArtifactResource $artifact, array $digests, array $files, array $removed): array
-    {
+    public function plan(
+        ArtifactResource $artifact,
+        array $digests,
+        array $files,
+        array $removed,
+        Option $systemTie = new None(),
+    ): array {
         $sent = [];
+        $uploads = [];
 
         foreach ($files as $file) {
             $digests[$file->path] = $file->held->digest;
 
             $sent[$file->path] = $file->held;
+
+            $uploads[$file->path] = $file;
         }
 
         $digests = array_diff_key($digests, array_flip($removed));
+
+        if ($artifact->type->is(ArtifactType::System)) {
+            return $this->systems->plan($digests, $uploads);
+        }
+
         $index = $digests[self::INDEX] ?? throw ArtifactRefused::index();
 
         $json = Option::fromArraysValue($sent, self::INDEX)
@@ -51,6 +68,10 @@ final readonly class ScreenPlanner
 
         $screens = ArtifactIndexData::read($json, $artifact->type)->screens;
         $shared = $this->sharedBy($digests);
+
+        if ($systemTie->isDefined()) {
+            $shared['journal-system'] = $systemTie->get();
+        }
 
         return array_map(
             $this->planOf(

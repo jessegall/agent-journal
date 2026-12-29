@@ -1,6 +1,9 @@
 import { PageActionData, CreationFormData, Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, PageLinkData, ReaderTitleExtensionData, BreadcrumbData, DriverMarkData, EditorVersionData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData } from '../core';
 import { RecordCardStatus, RecordCardValueData } from '../chat';
 import { RecordCommentsData } from '../comments';
+export type ApproveRulesData = {
+readonly version: number,
+};
 export type ArtifactActionsData = {
 readonly actions: PageActionData[],
 readonly primaryActions: PageActionData[],
@@ -45,14 +48,16 @@ readonly type: ArtifactFileType,
 readonly createdAt: string,
 readonly updatedAt: string,
 };
-export type ArtifactFileType = 'index' | 'style' | 'screen' | 'part' | 'data' | 'font' | 'finished';
+export type ArtifactFileType = 'index' | 'style' | 'screen' | 'part' | 'data' | 'font' | 'rules' | 'tokens' | 'bundle' | 'guide' | 'preview' | 'page' | 'extra' | 'finished';
 export type ArtifactHeadData = {
 readonly title: string,
 readonly contextMenu: MenuReferenceData | null,
 readonly newest: number,
 readonly newestHref: string,
 readonly historyHref: string,
+readonly share: PageActionData,
 readonly commentsHref: string | null,
+readonly isSystem: boolean,
 };
 export type ArtifactIndexData = {
 readonly screens: ArtifactScreenData[],
@@ -66,7 +71,7 @@ readonly screensHref: string | null,
 readonly sourceHref: string | null,
 readonly bringBack: PageActionData | null,
 };
-export type ArtifactListFilter = 'all' | 'designs' | 'reports';
+export type ArtifactListFilter = 'all' | 'designs' | 'reports' | 'systems';
 export type ArtifactListItemData = {
 readonly type: string,
 readonly maker: string,
@@ -103,6 +108,7 @@ export type ArtifactResource = {
 readonly id: string,
 readonly actorId: string,
 readonly userId: string,
+readonly systemArtifactId: string | null,
 readonly number: number,
 readonly type: ArtifactType,
 readonly title: string,
@@ -112,6 +118,7 @@ readonly version: number,
 readonly createdAt: string,
 readonly updatedAt: string,
 readonly holdsChatFile: boolean,
+readonly systemVersion: number | null,
 readonly versions: ArtifactVersionResource[],
 };
 export type ArtifactScreenData = {
@@ -143,6 +150,7 @@ readonly updatedAt: string,
 };
 export type ArtifactScreensPageLayout = {
 sheet: ArtifactSheetData,
+system: SystemPageData | null,
 heading: string,
 head: ArtifactHeadData,
 titleExtensions: ReaderTitleExtensionData[],
@@ -160,6 +168,7 @@ readonly rows: ScreenRowData[],
 };
 export type ArtifactShowPage = {
 sheet: ArtifactSheetData,
+system: SystemPageData | null,
 heading: string,
 head: ArtifactHeadData,
 titleExtensions: ReaderTitleExtensionData[],
@@ -183,9 +192,25 @@ line: ArtifactLineData,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
-export type ArtifactType = 'design' | 'report';
+export type ArtifactSystemChoiceResource = {
+readonly id: string,
+readonly artifactId: string,
+readonly scope: string,
+readonly version: number,
+readonly chosenBy: string,
+readonly rulesVersion: number | null,
+readonly rulesBy: string | null,
+readonly rulesAt: undefined | null,
+readonly createdAt: string,
+readonly updatedAt: string,
+};
+export type ArtifactTieData = {
+readonly version: number,
+};
+export type ArtifactType = 'design' | 'report' | 'system';
 export type ArtifactVersionPage = {
 sheet: ArtifactSheetData,
+system: SystemPageData | null,
 heading: string,
 head: ArtifactHeadData,
 titleExtensions: ReaderTitleExtensionData[],
@@ -224,11 +249,21 @@ selectedKey: string | null,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
+export type ChooseSystemData = {
+readonly system: string | null,
+};
 export type CreateArtifactData = {
 readonly type: ArtifactType,
 readonly title: string,
 readonly summary: string | null,
 readonly projectKey: string | null,
+};
+export type DesignSystemNewPage = {
+canSetDefault: boolean,
+checkHref: string,
+createHref: string,
+breadcrumbs: BreadcrumbData[],
+hasTopBar: boolean,
 };
 export type KeptVersionsData = {
 readonly count: number,
@@ -248,6 +283,11 @@ readonly change: string,
 export type RenameArtifactData = {
 readonly title: string,
 readonly summary: string | null,
+};
+export type RuleLineData = {
+readonly text: string,
+readonly type: string,
+readonly change: string,
 };
 export type ScreenEntryData = {
 readonly title: string,
@@ -291,10 +331,71 @@ readonly size: string,
 readonly href: string,
 readonly isShown: boolean,
 };
+export type SwatchData = {
+readonly name: string,
+readonly color: string,
+};
+export type SystemActionData = {
+readonly label: string,
+readonly href: string,
+readonly version: number,
+readonly note: string,
+};
+export type SystemChoiceData = {
+readonly value: string,
+readonly options: SystemOptionData[],
+readonly save: string,
+readonly newHref: string,
+};
+export type SystemGetData = {
+readonly title: string,
+readonly detail: string,
+readonly value: string,
+readonly isGiven: boolean,
+};
+export type SystemOptionData = {
+readonly value: string,
+readonly label: string,
+};
+export type SystemPageData = {
+readonly chosenLine: string,
+readonly versionLine: string,
+readonly newer: SystemActionData | null,
+readonly rules: RuleLineData[],
+readonly approve: SystemActionData | null,
+readonly gets: SystemGetData[],
+readonly colours: SwatchData[],
+readonly fonts: string[],
+readonly parts: SystemPartData[],
+};
+export type SystemPartData = {
+readonly name: string,
+readonly href: string,
+readonly frame: ScreenFrameData | null,
+readonly line: string,
+};
+export type SystemSource = 'named' | 'project' | 'journal';
 export type TextEditData = {
 readonly old: string,
 readonly new: string,
 };
+export type ZipLineData = {
+readonly title: string,
+readonly detail: string,
+readonly note: string,
+};
+export type ZipReportData = {
+readonly fileName: string,
+readonly files: number,
+readonly size: string,
+readonly title: string,
+readonly wrong: ZipLineData[],
+readonly leftOut: ZipLineData[],
+readonly good: ZipLineData[],
+};
+export const chooseSystemLimits = {
+    "system": 26
+}
 export const createArtifactLimits = {
     "title": 200,
     "summary": 400,

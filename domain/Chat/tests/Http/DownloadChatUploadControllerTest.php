@@ -19,14 +19,14 @@ final class DownloadChatUploadControllerTest extends EngineTestCase
 {
     use SeedsInbox;
 
-    public function test_a_member_of_the_chat_downloads_its_file_and_nobody_else_finds_it(): void
+    public function test_a_member_of_the_chat_and_every_other_user_download_its_file(): void
     {
         $address = $this->addressOfFile($this->actor());
 
         $this->get($address)->assertDownload('notes.txt');
 
-        $this->withExceptionHandling()->actingAs($this->newActor());
-        $this->get($address)->assertNotFound();
+        $this->actingAs($this->newActor());
+        $this->get($address)->assertDownload('notes.txt');
     }
 
     /**

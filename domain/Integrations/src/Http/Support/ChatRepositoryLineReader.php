@@ -73,7 +73,7 @@ final readonly class ChatRepositoryLineReader
     public function linesOfList(string $chatId, Actor $viewer): array
     {
         $listed = ChatRepository::query()->listedIn($chatId)->oldest('id')->get();
-        $lines = $listed->map($this->lineOf(?, $viewer))->values()->all();
+        $lines = $listed->map($this->lineWithLenderOf(?, $viewer))->values()->all();
 
         return [...$lines, ...$this->linesOfProjects($chatId)];
     }
@@ -87,27 +87,53 @@ final readonly class ChatRepositoryLineReader
      */
     public function linesOfLenders(string $chatId, Actor $viewer): array
     {
-        return ChatRepository::query()->listedIn($chatId)->oldest('id')->get()
-            ->filter(fn (ChatRepository $line): bool => $this->lenders->lenderOf($line)->isDefined())
-            ->map($this->lineOf(?, $viewer))
-            ->values()
-            ->all();
+        $lines = [];
+
+        foreach (ChatRepository::query()->listedIn($chatId)->oldest('id')->get() as $line) {
+            $lender = $this->lenders->lenderOf($line);
+
+            if ($lender->isDefined()) {
+                $lines[] = $this->lineOf($line, $viewer, $lender);
+            }
+        }
+
+        return $lines;
     }
 
     /**
      * What is on the list while no account uses it; empty when nothing is.
+     *
+     * @param  string  $chatId
+     * @return Option<string>
      */
-    public function keptNote(string $chatId): string
+    public function keptNote(string $chatId): Option
     {
         $count = ChatRepository::query()->listedIn($chatId)->count();
 
-        return $count === 0 ? '' : __('integrations.chat_panel.kept', ['count' => $count]);
+        if ($count === 0) {
+            return new None();
+        }
+
+        return new Some(__('integrations.chat_panel.kept', ['count' => $count]));
+    }
+
+    /**
+     * One line of the list, with the account of somebody else it needs when it needs one.
+     */
+    private function lineWithLenderOf(ChatRepository $repository, Actor $viewer): ChatRepositoryLineData
+    {
+        return $this->lineOf($repository, $viewer, $this->lenders->lenderOf($repository));
     }
 
     /**
      * One line of the list, with the cross for who may take it off.
+     *
+     * @param  ChatRepository  $repository
+     * @param  Actor  $viewer
+     * @param  Option<IntegrationAccount>  $lender  the account of somebody else it needs
+     * @return ChatRepositoryLineData
      */
-    private function lineOf(ChatRepository $repository, Actor $viewer): ChatRepositoryLineData
+    private function lineOf(ChatRepository $repository, Actor $viewer, Option $lender = new None()): ChatRepositoryLineData
     {
         $isWhole = $repository->name->isEmpty();
         $all = __('integrations.chat_panel.of_owner', ['owner' => $repository->ownerName()]);
@@ -115,7 +141,6 @@ final readonly class ChatRepositoryLineReader
         $owner = Option::when(! $isWhole, "{$repository->ownerName()}/");
         $canRemove = $this->policy->delete($viewer, $repository);
         $label = __('integrations.chat_panel.remove', ['repository' => $name]);
-        $lender = $this->lenders->lenderOf($repository);
         $answer = $lender->flatMap($this->answerOf($repository, ?));
 
         return new ChatRepositoryLineData(
@@ -186,18 +211,29 @@ final readonly class ChatRepositoryLineReader
      */
     private function askOf(ChatRepository $repository, Actor $viewer, IntegrationAccount $account): Option
     {
-        $canAsk = ! $account->isOwnedBy($viewer)
-            && ! $this->isOpenTo($repository, $account)
-            && $this->lenders->requestFor($repository, $account)->isEmpty()
-            && $this->policy->use($viewer, $repository);
-
         $label = __('integrations.chat_panel.ask', ['name' => $this->names->nameOrGone($account->owner_actor_id)]);
 
-        return Option::when($canAsk, static fn (): PageActionData => PageActionData::ofCommand(
+        return Option::when($this->canAsk($repository, $viewer, $account), static fn (): PageActionData => PageActionData::ofCommand(
             $label,
             AskForChatRepositoryCommand::class,
             $repository->id,
         ));
+    }
+
+    /**
+     * Whether it can ask.
+     *
+     * @param  ChatRepository  $repository
+     * @param  Actor  $viewer
+     * @param  IntegrationAccount  $account
+     * @return bool
+     */
+    private function canAsk(ChatRepository $repository, Actor $viewer, IntegrationAccount $account): bool
+    {
+        return ! $account->isOwnedBy($viewer)
+            && ! $this->isOpenTo($repository, $account)
+            && $this->lenders->requestFor($repository, $account)->isEmpty()
+            && $this->policy->use($viewer, $repository);
     }
 
     /**

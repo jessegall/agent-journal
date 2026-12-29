@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Integrations\Tests\Commands;
 
 use App\Http\Actions\ReaderActionAddress;
-use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCommand;
 use Domain\Integrations\Commands\DeleteIntegrationAccount\DeleteIntegrationAccountCommand;
 use Domain\Integrations\Commands\RenewIntegrationAccount\RenewIntegrationAccountCommand;
 use Domain\Integrations\Data\IntegrationManifestData;
@@ -54,12 +53,12 @@ final class DeleteIntegrationAccountTest extends EngineTestCase
         $account = $this->accountAwaitingApproval($this->actor());
         $service = $this->app->make(IntegrationRegistry::class)->get(IntegrationManifestData::GITHUB);
 
-        $approval = RenewIntegrationAccountData::new(
+        $data = RenewIntegrationAccountData::new(
             self::FAKE_TOKEN,
             $service->readsHash(),
         );
 
-        $this->dispatch(new RenewIntegrationAccountCommand($account->id, $approval));
+        $this->dispatch(new RenewIntegrationAccountCommand($account->id, $data));
         $this->dispatch(new DeleteIntegrationAccountCommand($account->id));
 
         $expected = [
@@ -90,13 +89,14 @@ final class DeleteIntegrationAccountTest extends EngineTestCase
         $this->agentsDisk();
 
         $account = $this->connectedAccount($this->actor());
-        $import = $this->dispatch(new CreateRepositoryImportCommand($account->id, $this->importData()));
+        $import = $this->imported($account->id, $this->importData());
 
         $this->dispatch(new DeleteIntegrationAccountCommand($account->id));
 
         $project = $this->domain(ProjectsApi::class)->findOrFailById($import->projectId->get());
 
         $this->assertDatabaseCount('repository_imports', 0);
+
         $this->assertDatabaseHas('project_github_accounts', [
             'project_id' => $project->id,
             'account_id' => null,
@@ -119,17 +119,17 @@ final class DeleteIntegrationAccountTest extends EngineTestCase
         $this->assertDatabaseMissing('integration_accounts', ['id' => $account->id]);
     }
 
-    public function test_nobody_else_disconnects_it(): void
+    public function test_another_user_disconnects_it(): void
     {
         $this->fakeSecrets();
 
         $account = $this->waitingAccount($this->newActor());
 
         $this->actor();
-        $this->withExceptionHandling();
-        $this->post(ReaderActionAddress::of(DeleteIntegrationAccountCommand::class, $account->id))->assertNotFound();
+        $this->post(ReaderActionAddress::of(DeleteIntegrationAccountCommand::class, $account->id))
+            ->assertSessionHasNoErrors();
 
-        $this->assertDatabaseHas('integration_accounts', ['id' => $account->id]);
+        $this->assertDatabaseMissing('integration_accounts', ['id' => $account->id]);
     }
 
     public function test_a_waiting_account_goes_with_no_secret_to_erase(): void

@@ -12,6 +12,8 @@ import type { ScreenFrameData } from "@generated/types/artifacts";
 
 const props = defineProps<{
     frame: ScreenFrameData;
+    fills?: boolean;
+    isLazy?: boolean;
 }>();
 
 // ----------[ State ]----------
@@ -24,6 +26,12 @@ const room = useElementSize(useTemplateRef<HTMLElement>("box"));
 
 // ----------[ Computed ]----------
 
+/** Whether the screen keeps the size it was made for, which a design in full screen does not. */
+const isSized = computed(() => !props.fills && props.frame.height !== null);
+
+/** Whether a design takes the whole room, in both directions. */
+const isStretched = computed(() => props.fills && props.frame.height !== null);
+
 const src = computed(() => {
     const { address } = props.frame;
 
@@ -34,7 +42,7 @@ const src = computed(() => {
 const scale = computed(() => {
     const width = room.width.value;
 
-    return props.frame.height === null || width === 0 ? 1 : Math.min(1, width / props.frame.width);
+    return !isSized.value || width === 0 ? 1 : Math.min(1, width / props.frame.width);
 });
 
 // ----------[ Lifecycle ]----------
@@ -69,26 +77,30 @@ function wasReachedByHistory(): boolean {
 </script>
 
 <template>
-    <div ref="box" class="w-full min-w-0" :class="frame.height === null ? 'flex min-h-0 flex-1 justify-center' : ''">
+    <div ref="box" class="w-full min-w-0" :class="isSized ? '' : 'flex min-h-0 flex-1 justify-center'">
         <div
             class="overflow-hidden"
-            :class="frame.height === null ? 'flex max-w-full min-h-0' : 'mx-auto'"
+            :class="isSized ? 'mx-auto' : ['flex min-h-0', isStretched ? 'flex-1' : 'max-w-full']"
             :style="
-                frame.height === null
-                    ? undefined
-                    : { width: `${frame.width * scale}px`, height: `${frame.height * scale}px` }
+                isSized && frame.height !== null
+                    ? { width: `${frame.width * scale}px`, height: `${frame.height * scale}px` }
+                    : undefined
             "
         >
             <iframe
                 :key="src"
+                :loading="isLazy ? 'lazy' : 'eager'"
                 sandbox=""
                 referrerpolicy="no-referrer"
                 :src="src"
                 :title="frame.title"
                 :width="frame.width"
-                :height="frame.height === null ? undefined : frame.height"
-                class="block shrink-0 origin-top-left border border-border-1 bg-white"
-                :class="{ 'h-full max-w-full': frame.height === null }"
+                :height="isSized && frame.height !== null ? frame.height : undefined"
+                class="block shrink-0 origin-top-left bg-white"
+                :class="[
+                    isStretched ? 'h-full w-full' : 'border border-border-1',
+                    { 'h-full max-w-full': frame.height === null },
+                ]"
                 :style="scale === 1 ? undefined : { transform: `scale(${scale})` }"
                 data-screen-frame
             />

@@ -124,11 +124,17 @@ final class ProjectRefused extends DomainRefusal
         return new self('project.import_not_failed', __('projects.refused.import_not_failed'));
     }
 
+    /**
+     * @return self
+     */
     public static function importSourceGone(): self
     {
         return new self('project.import_source_gone', __('projects.refused.import_source_gone'));
     }
 
+    /**
+     * @return self
+     */
     public static function copyFailed(): self
     {
         return new self('project.copy_failed', __('projects.refused.copy_failed'));
@@ -233,6 +239,14 @@ final class ProjectRefused extends DomainRefusal
     public static function filesChangedSinceLooked(): self
     {
         return new self('project.files_changed_since_looked', __('projects.refused.files_changed_since_looked'));
+    }
+
+    /**
+     * The refusal to delete files that were not read lately.
+     */
+    public static function filesNotChecked(): self
+    {
+        return new self('project.files_not_checked', __('projects.refused.files_not_checked'));
     }
 
     /**

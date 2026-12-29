@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Commands\DeleteInbox;
 
+use App\Authorization\Authorize;
+use App\Authorization\Policy;
 use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Enums\PageOutcome;
@@ -15,6 +17,7 @@ use Domain\Core\Inboxes\Models\Inbox;
  *
  * @extends InboxCommand<null>
  */
+#[Policy(Inbox::class, Authorize::Delete)]
 #[PageCommand(outcome: PageOutcome::List)]
 final readonly class DeleteInboxCommand extends InboxCommand
 {

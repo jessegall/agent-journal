@@ -229,13 +229,10 @@ describe("ChatPageLayout", () => {
 
     it("keeps the open chats, the new one among them, above a chat whose agent gets ready", () => {
         const waiting = { ...tabsOf(["other", "new"], "new"), notice: { ...notice, text: "Offline" } };
-        const page = mount(menuHosted(ChatPageLayout), { props: { layout: waiting, panel, isAlone: true }, slots });
-        const hidden = page.get("[data-chat-surroundings]");
+        const page = mount(menuHosted(ChatPageLayout), { props: { layout: waiting, panel }, slots });
 
         expect(tabKeysIn(page)).toEqual(["other", "new"]);
-        expect(hidden.classes()).toContain("invisible");
-        expect(hidden.find("[data-chat-bar]").exists()).toBe(false);
-        expect(hidden.find("[data-notice-bar]").exists()).toBe(true);
+        expect(page.find("[data-notice-bar]").exists()).toBe(true);
     });
 
     it("leaves out the panel button while a panel is open", () => {

@@ -466,11 +466,11 @@ final class AgentAssignment extends RootModel
                     and given.actor_id is distinct from agent_assignments.child_actor_id
                     and given.number > coalesce((
                         select max(report.number) from messages as report
-                        where report.inbox_id = given.inbox_id
+                        where report.inbox_id = agent_assignments.inbox_id
                             and report.actor_id = agent_assignments.child_actor_id
                             and report.number < (
                                 select max(reply.number) from messages as reply
-                                where reply.inbox_id = report.inbox_id
+                                where reply.inbox_id = agent_assignments.inbox_id
                                     and reply.actor_id is distinct from agent_assignments.child_actor_id
                             )
                     ), 0)

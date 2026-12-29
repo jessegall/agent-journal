@@ -1,0 +1,158 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Artifacts\Support;
+
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\Contracts\ActorResolver;
+use App\Engine\Domains\Contracts\Journal;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
+use Domain\Artifacts\Contracts\ArtifactProjectSource;
+use Domain\Artifacts\Dto\SystemInForce;
+use Domain\Artifacts\Enums\ArtifactType;
+use Domain\Artifacts\Enums\SystemSource;
+use Domain\Artifacts\Exceptions\ArtifactRefused;
+use Domain\Artifacts\Models\Artifact;
+use Domain\Artifacts\Models\ArtifactSystemChoice;
+
+/**
+ * Says which design system counts: the one that is named, else the one of the project, else that of the journal. A
+ * choice holds only while who made it may still see the design system.
+ */
+final readonly class DesignSystemsInForce
+{
+    public function __construct(private ActorResolver $actors, private Journal $journal) {}
+
+    /**
+     * The one a person chose somewhere and was named; none when nothing holds for it.
+     *
+     * @param  string  $systemId
+     * @return Option<SystemInForce>
+     */
+    public function named(string $systemId): Option
+    {
+        $choices = ArtifactSystemChoice::query()->forSystem($systemId)->orderByDesc('version')
+            ->limit(ArtifactLimits::CHOICE_LIMIT)->get();
+
+        foreach ($choices as $choice) {
+            $found = $this->held($choice, SystemSource::Named);
+
+            if ($found->isDefined()) {
+                return $found;
+            }
+        }
+
+        return new None();
+    }
+
+    /**
+     * The named system as it counts; refused for one nobody chose.
+     *
+     * @param  string  $systemId
+     * @return SystemInForce
+     */
+    public function requireNamed(string $systemId): SystemInForce
+    {
+        return $this->named($systemId)->getOrThrow(ArtifactRefused::systemNotChosen());
+    }
+
+    /**
+     * The one of the project, else that of the journal; none when neither holds.
+     *
+     * @param  Option<string>  $projectKey
+     * @return Option<SystemInForce>
+     */
+    public function forProject(Option $projectKey = new None()): Option
+    {
+        $isNextInRow = false;
+
+        foreach ($projectKey as $key) {
+            $scope = ArtifactSystemChoice::scopeOfProject($key);
+
+            foreach (ArtifactSystemChoice::query()->inScope($scope)->get() as $choice) {
+                $found = $this->areProjectsOn() ? $this->held($choice, SystemSource::Project) : new None();
+
+                if ($found->isDefined()) {
+                    return $found;
+                }
+
+                $isNextInRow = true;
+            }
+        }
+
+        foreach (ArtifactSystemChoice::query()->inScope(ArtifactSystemChoice::JOURNAL)->get() as $choice) {
+            return $this->held($choice, SystemSource::Journal, $isNextInRow);
+        }
+
+        return new None();
+    }
+
+    /**
+     * The version of the design system the actor may read because it counts for the actor: in the project, in the
+     * journal, or for a design the actor made with it; none when it does not.
+     *
+     * @param  Actor  $actor
+     * @param  string  $systemId
+     * @param  Option<string>  $projectKey
+     * @return Option<int>
+     */
+    public function openedTo(Actor $actor, string $systemId, Option $projectKey = new None()): Option
+    {
+        $counting = $this->forProject($projectKey)
+            ->filter(static fn (SystemInForce $found): bool => $found->system->id === $systemId);
+
+        foreach ($counting as $found) {
+            return new Some($found->version);
+        }
+
+        $made = Artifact::query()->forActor($actor)->where('system_artifact_id', $systemId)
+            ->orderByDesc('system_version')->value('system_version');
+
+        if ($made === null || $this->named($systemId)->isEmpty()) {
+            return new None();
+        }
+
+        return new Some((int) $made);
+    }
+
+    /**
+     * What the choice gives, while the design system and the version are there and its chooser may see it.
+     *
+     * @param  ArtifactSystemChoice  $choice
+     * @param  SystemSource  $source
+     * @param  bool  $isNextInRow
+     * @return Option<SystemInForce>
+     */
+    private function held(ArtifactSystemChoice $choice, SystemSource $source, bool $isNextInRow = false): Option
+    {
+        foreach ($this->actors->findActor($choice->chosen_by) as $chooser) {
+            $system = Artifact::query()->visibleTo($chooser)->forType(ArtifactType::System)
+                ->whereKey($choice->artifact_id)->first();
+
+            if ($system === null || $system->versionNumbered($choice->version)->isEmpty()) {
+                break;
+            }
+
+            return new Some(new SystemInForce(
+                $system,
+                $choice->version,
+                $choice->hasApprovedRules(),
+                $source,
+                $isNextInRow,
+            ));
+        }
+
+        return new None();
+    }
+
+    /**
+     * Whether the journal has projects now.
+     */
+    private function areProjectsOn(): bool
+    {
+        return $this->journal->extensions()->implementing(ArtifactProjectSource::class)->make() !== [];
+    }
+}

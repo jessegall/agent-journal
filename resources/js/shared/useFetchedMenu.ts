@@ -1,5 +1,6 @@
 import { router, usePage } from "@inertiajs/vue3";
-import { ref, shallowRef, useId } from "vue";
+import { onScopeDispose, ref, shallowRef, useId } from "vue";
+import { followAnswer } from "@shared/liveListening";
 import type { MenuData, MenuReplyData } from "@/generated/types/core";
 
 /**
@@ -11,11 +12,14 @@ export function useFetchedMenu(mark: () => string) {
     const id = useId();
     const status = ref<"loading" | "ready" | "failed">("loading");
     let openings = 0;
+    let stopFollowing: (() => void) | null = null;
+    let hasAskedListening = false;
 
     function read(): void {
         const opening = `fetched-${id}-${++openings}`;
 
         status.value = "loading";
+        stopFollowing?.();
 
         router.reload({
             only: ["menuReply"],
@@ -27,11 +31,30 @@ export function useFetchedMenu(mark: () => string) {
     }
 
     function take(opening: string): void {
+        if (opening !== `fetched-${id}-${openings}`) return;
+
         const reply = page.props.menuReply;
 
         menu.value = reply?.opening === opening ? reply.menu : null;
         status.value = menu.value ? "ready" : "failed";
+        follow(menu.value?.readAgainOn ?? []);
     }
+
+    /** Reads the menu again once a part still read arrives, also one that arrived before the tab listened. */
+    function follow(events: string[]): void {
+        if (events.length === 0) {
+            hasAskedListening = false;
+
+            return;
+        }
+
+        const isAskedNow = !hasAskedListening;
+
+        hasAskedListening = true;
+        stopFollowing = followAnswer(events, isAskedNow, read);
+    }
+
+    onScopeDispose(() => stopFollowing?.());
 
     return { menu, status, read };
 }

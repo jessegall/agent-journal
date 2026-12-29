@@ -13,6 +13,7 @@ use App\Engine\Updates\Events\UpdateEvent;
 use App\Http\AppContext\Resolvers\HealthSummaryResolver;
 use App\Http\AppContext\Resolvers\InstallationDataResolver;
 use App\Http\AppContext\Resolvers\MenuReplyResolver;
+use App\Http\AppContext\Resolvers\NavigationCountsResolver;
 use App\Http\AppContext\Resolvers\NavigationCurrentResolver;
 use App\Http\AppContext\Resolvers\NavigationDataResolver;
 use App\Http\AppContext\Resolvers\NavigationRowsResolver;
@@ -43,7 +44,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class AppContextData extends JournalData implements ProvidesInertiaProperties
 {
     /**
-     * The least time between two reads of the rows, as many records can change at once.
+     * The least time between two reads of the rows and the numbers, as many records can change at once.
      */
     private const int ROWS_PAUSE_MILLISECONDS = 2_000;
 
@@ -59,8 +60,11 @@ final class AppContextData extends JournalData implements ProvidesInertiaPropert
     #[DataResolver(ShellDataResolver::class)]
     public OnceProp|ShellData $shell;
 
+    /**
+     * The side navigation, got once and read again as a feature is switched or what a user sees changes.
+     */
     #[DataResolver(NavigationDataResolver::class)]
-    public OnceProp|NavigationData $navigation;
+    public OnceProp|LiveProp|NavigationData $navigation;
 
     /**
      * The rows the domains make of their records for the side navigation, by the key of their source. A browser gets them
@@ -70,6 +74,15 @@ final class AppContextData extends JournalData implements ProvidesInertiaPropert
      */
     #[DataResolver(NavigationRowsResolver::class, reloadPauseMilliseconds: new Some(self::ROWS_PAUSE_MILLISECONDS))]
     public OnceProp|LiveProp|array $navigationRows;
+
+    /**
+     * The numbers behind pages of the side navigation, by the name of each page's route. A browser gets them once, and
+     * reads them again only after an event their source names.
+     *
+     * @var OnceProp|LiveProp|array<string, NavigationCountData>
+     */
+    #[DataResolver(NavigationCountsResolver::class, reloadPauseMilliseconds: new Some(self::ROWS_PAUSE_MILLISECONDS))]
+    public OnceProp|LiveProp|array $navigationCounts;
 
     /**
      * The keys of the side navigation's entries the page stands under, its own entry last.
@@ -95,12 +108,12 @@ final class AppContextData extends JournalData implements ProvidesInertiaPropert
     public LiveProp|Option $updateBar;
 
     /**
-     * The alerts on the journal's health, read again whenever one shows, ends or is kept quiet; none for a user who does
-     * not own the journal.
+     * The alerts on the journal's health, read again whenever one shows, ends or is kept quiet, or a setting changes; none
+     * for a user who does not own the journal.
      *
      * @var LiveProp|Option<HealthSummaryData>
      */
-    #[DataResolver(HealthSummaryResolver::class, reloadSignals: [HealthEvent::class])]
+    #[DataResolver(HealthSummaryResolver::class, reloadSignals: [HealthEvent::class, SettingEvent::class])]
     public LiveProp|Option $health;
 
     /**

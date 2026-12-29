@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Http\Contracts\DnsHostResolver;
 use App\Engine\Options\Some;
+use Domain\Integrations\Commands\ChooseProjectGithubAccount\ChooseProjectGithubAccountCommand;
 use Domain\Integrations\Commands\CreateIntegrationAccount\CreateIntegrationAccountCommand;
 use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCommand;
 use Domain\Integrations\Commands\UpdateIntegrationAccount\UpdateIntegrationAccountCommand;
@@ -17,7 +18,10 @@ use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\Data\UpdateIntegrationAccountData;
 use Domain\Integrations\Enums\ChatAccountAccess;
 use Domain\Integrations\IntegrationRegistry;
+use Domain\Integrations\Jobs\CheckRepositoryImport;
+use Domain\Integrations\Jobs\ChooseAccountForProject;
 use Domain\Integrations\Models\IntegrationAccount;
+use Domain\Integrations\Models\RepositoryImport;
 use Domain\Integrations\Resources\IntegrationAccountResource;
 use Domain\Integrations\Resources\RepositoryImportResource;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
@@ -90,9 +94,7 @@ trait SeedsIntegrations
      */
     protected function setUpSeedsIntegrations(): void
     {
-        $hosts = new NamedHostResolver([
-            'api.github.com' => [self::GITHUB_ADDRESS],
-        ]);
+        $hosts = new NamedHostResolver(['api.github.com' => [self::GITHUB_ADDRESS]]);
 
         $this->app->instance(DnsHostResolver::class, $hosts);
     }
@@ -308,6 +310,30 @@ trait SeedsIntegrations
     }
 
     /**
+     * Gives the project the account and has a worker check it, as the acting user.
+     */
+    protected function chooseAccount(string $accountId, string $projectId): void
+    {
+        $this->dispatch(new ChooseProjectGithubAccountCommand($accountId, $projectId));
+
+        $job = new ChooseAccountForProject($accountId, $projectId, $this->current()->actor()->actorId());
+
+        $this->app->call([$job, 'handle']);
+    }
+
+    /**
+     * The import of the repository after a worker checked it.
+     */
+    protected function imported(string $accountId, CreateRepositoryImportData $data): RepositoryImportResource
+    {
+        $import = $this->dispatch(new CreateRepositoryImportCommand($accountId, $data));
+
+        $this->app->call([new CheckRepositoryImport($import->id), 'handle']);
+
+        return RepositoryImport::query()->findOrFail($import->id)->asResource();
+    }
+
+    /**
      * An import of the readable repository whose clone failed, made with GitHub and the jobs faked.
      */
     protected function failedImport(string $branch = self::READABLE_BRANCH): RepositoryImportResource
@@ -319,7 +345,7 @@ trait SeedsIntegrations
         $this->agentsDisk();
 
         $account = $this->connectedAccount($this->actor());
-        $import = $this->dispatch(new CreateRepositoryImportCommand($account->id, $this->importData($branch)));
+        $import = $this->imported($account->id, $this->importData($branch));
 
         $this->failImport($import);
 
@@ -359,18 +385,22 @@ trait SeedsIntegrations
      */
     protected function connectGithubInAnotherWay(): void
     {
-        $file = storage_path('framework/testing/github-'.uniqid().'.json');
+        $githubFile = storage_path('framework/testing/github-'.uniqid().'.json');
         $files = new Filesystem();
 
         $shipped = $files->json(IntegrationRegistry::GITHUB_FILE);
-        $changed = json_encode([...$shipped, 'version' => 3], JSON_THROW_ON_ERROR);
+        $changed = json_encode([
+            ...$shipped,
+            'version' => 3,
+        ], JSON_THROW_ON_ERROR);
 
-        $files->ensureDirectoryExists(dirname($file));
-        $files->put($file, $changed);
+        $files->ensureDirectoryExists(dirname($githubFile));
 
-        $this->app->instance(IntegrationRegistry::class, new IntegrationRegistry($files, $file));
+        $files->put($githubFile, $changed);
 
-        $this->beforeApplicationDestroyed(static fn (): bool => $files->delete($file));
+        $this->app->instance(IntegrationRegistry::class, new IntegrationRegistry($files, $githubFile));
+
+        $this->beforeApplicationDestroyed(static fn (): bool => $files->delete($githubFile));
     }
 
     /**

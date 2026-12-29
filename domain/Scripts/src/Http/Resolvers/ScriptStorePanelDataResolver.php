@@ -10,6 +10,7 @@ use App\Engine\Domains\QueryPlans\Attributes\ReadsWholeTable;
 use App\Engine\Options\Option;
 use App\Http\Data\PageActionData;
 use App\Http\Pages\Contracts\PageResolver;
+use App\Http\Support\ViewerTimeZone;
 use Domain\Scripts\Commands\DeleteScriptStoreValue\DeleteScriptStoreValueCommand;
 use Domain\Scripts\Commands\DeleteScriptStoreValues\DeleteScriptStoreValuesCommand;
 use Domain\Scripts\Data\ScriptStoreItemData;
@@ -28,7 +29,12 @@ use Override;
 #[ReadsWholeTable('a panel somebody opened, over the versions of few scripts', ['script_revisions'])]
 final readonly class ScriptStorePanelDataResolver implements PageResolver
 {
-    public function __construct(private ScriptRequest $request, private ActorNameReader $names, private CurrentActor $current) {}
+    public function __construct(
+        private ScriptRequest $request,
+        private ActorNameReader $names,
+        private CurrentActor $current,
+        private ViewerTimeZone $zone,
+    ) {}
 
     /**
      * The Store panel's content.
@@ -83,7 +89,7 @@ final readonly class ScriptStorePanelDataResolver implements PageResolver
         foreach ($values as $value) {
             $owner = $value->actor_id->flatMap(Option::fromArraysValue($actorNames, ?))->getOrElse($forAll);
 
-            $items[] = ScriptStoreItemData::ofValue($value, $owner);
+            $items[] = ScriptStoreItemData::ofValue($value, $owner, $this->zone);
         }
 
         return $items;
@@ -170,6 +176,8 @@ final readonly class ScriptStorePanelDataResolver implements PageResolver
 
         $action = $clear->withConfirm($question)->asDangerous()->reading(['store']);
 
-        return ScriptStoreItemData::ofSharedValue($value, __('scripts.store_panel.owner_shared'), $action);
+        $owner = __('scripts.store_panel.owner_shared');
+
+        return ScriptStoreItemData::ofSharedValue($value, $owner, $action, $this->zone);
     }
 }

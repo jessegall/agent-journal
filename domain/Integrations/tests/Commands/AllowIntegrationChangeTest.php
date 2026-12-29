@@ -6,6 +6,7 @@ namespace Domain\Integrations\Tests\Commands;
 
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use Domain\Chat\ChatDomain;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Commands\DeleteInbox\DeleteInboxCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\MessageFilters;
@@ -34,6 +35,7 @@ use Throwable;
 #[TestSubject(AllowIntegrationChangeCommand::class)]
 final class AllowIntegrationChangeTest extends EngineTestCase
 {
+    use SeedsAccounts;
     use SeedsChanges;
 
     public function test_the_owner_has_exactly_what_was_prepared_sent_and_the_agent_is_told(): void
@@ -101,7 +103,7 @@ final class AllowIntegrationChangeTest extends EngineTestCase
 
         $change = $this->preparedChange();
 
-        $this->asActor($this->agent, fn () => $this->assertNotAllowed($change->id, Throwable::class));
+        $this->asActor($this->agentActor(), fn () => $this->assertNotAllowed($change->id, Throwable::class));
 
         $this->travel(61)->minutes();
 

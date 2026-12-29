@@ -38,7 +38,7 @@ final class ReviewProposalControllerTest extends EngineTestCase
         $this->assertSame(0, IntegrationAccount::query()->count());
     }
 
-    public function test_only_the_user_it_waits_for_reviews_it_and_only_while_it_waits(): void
+    public function test_another_user_reviews_it_too_and_only_while_it_waits(): void
     {
         $proposal = $this->proposal();
 
@@ -46,7 +46,7 @@ final class ReviewProposalControllerTest extends EngineTestCase
 
         $address = route('integrations.proposals.review', $proposal->id);
 
-        $this->actingAs($this->newActor())->post($address)->assertNotFound();
+        $this->actingAs($this->newActor())->post($address)->assertSessionHasNoErrors();
 
         $this->actingAs($this->user);
 

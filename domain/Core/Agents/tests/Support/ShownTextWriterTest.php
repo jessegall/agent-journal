@@ -25,6 +25,7 @@ use App\Engine\Sessions\Contracts\RunTextLog;
 use App\Engine\Sessions\Data\RunTextPieceData;
 use App\Engine\Sessions\Dto\HookEvent;
 use App\Engine\Sessions\Dto\RunOrigin;
+use App\Engine\Sessions\Dto\TurnReply;
 use App\Engine\Sessions\Dto\TurnTextPiece;
 use App\Engine\Sessions\HookEventRunner;
 use App\Engine\Sessions\Models\DriverRun;
@@ -36,24 +37,34 @@ use App\Engine\Shell\Models\Support\ShapeClassificationSchemaBuilder;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use Carbon\CarbonImmutable;
 use Domain\Core\Agents\InboxSubject;
+use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\States\ShellLineState;
+use Domain\Core\Agents\Support\ShownTextKeeper;
 use Domain\Core\Agents\Support\ShownTextWriter;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Illuminate\Log\Context\Repository;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\TestWith;
 use RuntimeException;
 use Tests\Support\ArraySharedValues;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(ShownTextWriter::class)]
 final class ShownTextWriterTest extends EngineTestCase
 {
+    use CountsDatabaseQueries;
     use SeedsAccounts;
     use SeedsAssignments;
     use SeedsOutsiders;
+
+    /**
+     * The most queries the write of words without a reply command takes.
+     */
+    private const int MOST_QUERIES = 27;
 
     private const string LINE = 'I look at the folder.';
 
@@ -140,7 +151,11 @@ final class ShownTextWriterTest extends EngineTestCase
 
         $this->toolRequestOf(
             $agent,
-            ['journal_texts' => [['id' => 'a', 'text' => self::LINE, 'secondsAgo' => 6]]],
+            ['journal_texts' => [[
+                'id' => 'a',
+                'text' => self::LINE,
+                'secondsAgo' => 6,
+            ]]],
         );
 
         $message = DB::table('messages')->sole();
@@ -164,7 +179,11 @@ final class ShownTextWriterTest extends EngineTestCase
         $writtenAt = now()->subSeconds(6);
 
         foreach ([self::LINE, 'It is there.'] as $number => $line) {
-            $text = ['id' => "text-{$number}", 'text' => $line, 'secondsAgo' => 6];
+            $text = [
+                'id' => "text-{$number}",
+                'text' => $line,
+                'secondsAgo' => 6,
+            ];
 
             $this->handleRead($origin, [$text]);
         }
@@ -317,6 +336,7 @@ final class ShownTextWriterTest extends EngineTestCase
         $values = $this->app->make(ArraySharedValues::class);
 
         $this->show($origin, 1, self::LINE);
+
         $this->toolRequestOf($agent);
 
         $before = $values->requests;
@@ -378,7 +398,11 @@ final class ShownTextWriterTest extends EngineTestCase
         $this->replyIn($agent, $origin);
         $this->toolRequestOf($agent);
 
-        $reported = ['journal_texts' => [['id' => 'a', 'text' => 'It is there.', 'secondsAgo' => 2]]];
+        $reported = ['journal_texts' => [[
+            'id' => 'a',
+            'text' => 'It is there.',
+            'secondsAgo' => 2,
+        ]]];
 
         $this->replyIn($agent, $origin, $reported);
         $this->show($origin, 2, 'It is there.');
@@ -388,7 +412,10 @@ final class ShownTextWriterTest extends EngineTestCase
         $this->assertSame([], $this->app->make(RunTextLog::class)->textsOf($origin));
 
         $this->assertSame(
-            ['text-1' => 21, 'text-2' => 12],
+            [
+                'text-1' => 21,
+                'text-2' => 12,
+            ],
             $this->app->make(RunTextLog::class)->lengthsInMessagesOf($origin),
         );
     }
@@ -405,7 +432,10 @@ final class ShownTextWriterTest extends EngineTestCase
     ): void {
         $agent = $this->agentActor();
         $origin = $this->runIn($agent, $this->actor());
-        $call = new HookProtocol()->callOf(['hook_event_name' => 'PreToolUse', 'tool_name' => $tool], None::create());
+        $call = new HookProtocol()->callOf([
+            'hook_event_name' => 'PreToolUse',
+            'tool_name' => $tool,
+        ], None::create());
 
         $this->show($origin, 1, self::LINE);
         $this->useJournalTool($agent, 'tasks_update');
@@ -517,6 +547,172 @@ final class ShownTextWriterTest extends EngineTestCase
         $this->assertSame([], $texts->textsOf($origin));
     }
 
+    public function test_a_block_with_a_reply_command_goes_out_before_the_next_tool_once_and_the_rest_stays(): void
+    {
+        $agent = $this->agentActor();
+        $origin = $this->runIn($agent, $this->actor());
+        [$otherId, $questionId] = $this->askedElsewhere($agent);
+
+        $this->show($origin, 1, $this->taggedLine($otherId, $questionId));
+
+        $this->toolRequestOf($agent);
+        $this->toolRequestOf($agent);
+
+        $this->assertSame(['Status?', 'On it.'], $this->bodiesIn($otherId));
+        $this->assertSame(["Looking.\n\nBack to work."], $this->bodiesIn($this->inboxOf($origin)));
+        $this->assertSame([], $this->app->make(RunTextLog::class)->textsOf($origin));
+
+        $this->assertDatabaseHas('messages', [
+            'body' => 'On it.',
+            'replies_to_message_id' => $questionId,
+        ]);
+    }
+
+    public function test_a_block_with_a_reply_command_does_not_wait_for_a_reply_as_other_lines_do(): void
+    {
+        $agent = $this->agentActor();
+        $origin = $this->runIn($agent, $this->actor());
+        [$otherId, $questionId] = $this->askedElsewhere($agent);
+
+        $this->show($origin, 1, $this->taggedLine($otherId, $questionId));
+        $this->useJournalTool($agent, 'tasks_update');
+
+        $this->assertSame(['Status?', 'On it.'], $this->bodiesIn($otherId));
+    }
+
+    public function test_a_command_for_a_message_that_is_not_there_leaves_its_words_in_the_agents_chat(): void
+    {
+        $agent = $this->agentActor();
+        $origin = $this->runIn($agent, $this->actor());
+        [$otherId] = $this->askedElsewhere($agent);
+
+        $this->show($origin, 1, $this->taggedLine($otherId, (string) Str::ulid()));
+        $this->toolRequestOf($agent);
+
+        $this->assertSame(['Status?'], $this->bodiesIn($otherId));
+        $this->assertSame(["Looking.\nOn it.\n\nBack to work."], $this->bodiesIn($this->inboxOf($origin)));
+    }
+
+    public function test_where_another_agent_reads_only_a_text_that_is_tagged_whole_goes_out_at_once(): void
+    {
+        $agent = $this->agentActor();
+        $origin = $this->runIn($agent, $this->agentActor());
+        [$otherId, $questionId] = $this->askedElsewhere($agent);
+
+        $this->show($origin, 1, $this->taggedLine($otherId, $questionId));
+        $this->show($origin, 2, "![reply:inbox={$otherId}] Halfway.");
+
+        $this->toolRequestOf($agent);
+
+        $this->assertSame(['Status?', 'Halfway.'], $this->bodiesIn($otherId));
+        $this->assertSame([], $this->bodiesIn($this->inboxOf($origin)));
+    }
+
+    public function test_an_earlier_line_with_a_command_is_read_with_the_closing_words(): void
+    {
+        $agent = $this->agentActor();
+        $origin = $this->runIn($agent, $this->actor());
+        $reply = new TurnReply($origin, ["![reply:inbox={$this->inboxOf($origin)}] Halfway.", 'All done.']);
+
+        $left = $this->app->make(ShownTextKeeper::class)->keepLines($this->inboxOf($origin), $reply);
+
+        $this->assertSame($reply->text(), $left);
+        $this->assertSame([], $this->bodies());
+    }
+
+    public function test_a_second_block_for_one_message_in_a_turn_is_a_second_message_there(): void
+    {
+        $agent = $this->agentActor();
+        $origin = $this->runIn($agent, $this->actor());
+        [$otherId, $questionId] = $this->askedElsewhere($agent);
+
+        $this->show($origin, 1, "![reply:inbox={$otherId},message={$questionId}] On it.");
+        $this->toolRequestOf($agent);
+        $this->show($origin, 2, "![reply:inbox={$otherId},message={$questionId}] Done now.");
+        $this->toolRequestOf($agent);
+
+        $this->assertSame(['Status?', 'On it.', 'Done now.'], $this->bodiesIn($otherId));
+    }
+
+    public function test_a_block_for_an_inbox_the_agent_is_no_member_of_stays_in_its_chat_and_it_is_told_why(): void
+    {
+        $agent = $this->agentActor();
+        $origin = $this->runIn($agent, $this->actor());
+        [$closedId, $questionId] = $this->askedElsewhere($this->agentActor());
+
+        $this->show($origin, 1, $this->taggedLine($closedId, $questionId));
+        $this->toolRequestOf($agent);
+
+        $this->assertSame(['Status?'], $this->bodiesIn($closedId));
+        $this->assertSame(["Looking.\nOn it.\n\nBack to work."], $this->bodiesIn($this->inboxOf($origin)));
+
+        $told = $this->toolRequestOf($agent)->context->getOrElse('');
+
+        $this->assertStringContainsString(__('agents.prompts.tag_refused_inbox', ['inbox' => $closedId]), $told);
+    }
+
+    public function test_a_line_without_a_command_takes_no_more_queries_than_before_tags(): void
+    {
+        $agent = $this->agentActor();
+        $origin = $this->runIn($agent, $this->actor());
+
+        $this->toolRequestOf($agent);
+
+        $this->show($origin, 1, self::LINE);
+
+        $queries = $this->questionsOf(fn () => $this->toolRequestOf($agent));
+
+        $this->assertLessThanOrEqual(self::MOST_QUERIES, count($queries));
+    }
+
+    /**
+     * A message with a tagged block between two lines.
+     */
+    private function taggedLine(string $inboxId, string $messageId): string
+    {
+        return "Looking.\n![reply:inbox={$inboxId},message={$messageId}]\nOn it.\n![end]\nBack to work.";
+    }
+
+    /**
+     * Another inbox of the agent with a question of another agent in it: its id and the question's.
+     *
+     * @param  Actor  $agent
+     * @return array{string, string}
+     */
+    private function askedElsewhere(Actor $agent): array
+    {
+        Queue::fake([ReplyToMessage::class]);
+
+        $asker = $this->agentActor();
+        $inbox = $this->sharedInbox($asker, $agent);
+
+        $question = $this->asActor($asker, fn () => $this->domain(InboxesApi::class)->send($inbox->id, 'Status?'));
+
+        return [$inbox->id, $question->id];
+    }
+
+    /**
+     * @return string
+     */
+    private function inboxOf(RunOrigin $origin): string
+    {
+        return InboxSubject::inboxIdOf($origin->subject)->get();
+    }
+
+    /**
+     * @param  string  $inboxId
+     * @return list<string>
+     */
+    private function bodiesIn(string $inboxId): array
+    {
+        return DB::table('messages')
+            ->where('inbox_id', $inboxId)
+            ->orderBy('created_at')
+            ->orderBy('id')
+            ->pluck('body')
+            ->all();
+    }
+
     /**
      * A turn of the agent in an inbox it shares with the other one, which its hooks call with.
      */
@@ -574,6 +770,7 @@ final class ShownTextWriterTest extends EngineTestCase
         $event = new HookEvent((string) Str::ulid(), $origin->runId, $payload, HookResponse::neutral());
 
         $this->seedHookEvent($origin->actorId, $event);
+
         $this->app->make(HookEventRunner::class)->handleWaiting($origin->actorId);
     }
 
@@ -599,12 +796,15 @@ final class ShownTextWriterTest extends EngineTestCase
     {
         $name = 'mcp__journal__messages_create';
         $callId = (string) Str::ulid();
-        $request = new HookCall('PreToolUse', ['tool_use_id' => $callId], ToolType::Journal, toolName: new Some($name));
-        $finish = [...$payload, 'tool_use_id' => $callId];
+        $call = new HookCall('PreToolUse', ['tool_use_id' => $callId], ToolType::Journal, toolName: new Some($name));
+        $finish = [
+            ...$payload,
+            'tool_use_id' => $callId,
+        ];
 
         $this->journalHookOf($agent, 'PreToolUse', 'messages_create', $finish);
 
-        $record = new RecordHookCallCommand($origin->runId, $request, HookResponse::neutral());
+        $record = new RecordHookCallCommand($origin->runId, $call, HookResponse::neutral());
         $requestId = $this->dispatch($record)->id;
 
         $this->asActor($agent, fn () => $this->app->make(RunDeliveries::class)->record($requestId, $origin->subject));

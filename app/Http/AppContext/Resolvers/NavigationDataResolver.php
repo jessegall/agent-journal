@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Http\AppContext\Resolvers;
 
+use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Domains\NavigationEntry;
 use App\Engine\Domains\NavigationGroup;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Domains\NavigationRows;
+use App\Engine\DomainSwitches\Events\DomainSwitchEvent;
 use App\Engine\Options\Option;
 use App\Enums\Icon;
 use App\Http\AppContext\JournalPages;
@@ -17,6 +19,8 @@ use App\Http\AppContext\NavigationItemData;
 use App\Http\AppContext\NavigationPlaceData;
 use App\Http\AppContext\NavigationReader;
 use App\Http\Pages\Contracts\PageResolver;
+use App\Http\Pages\Contracts\SignalledResolver;
+use App\Http\Support\PageVisibilityReader;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Router;
@@ -30,7 +34,7 @@ use Override;
  * @implements PageResolver<NavigationData>
  */
 #[Scoped]
-final readonly class NavigationDataResolver implements PageResolver
+final readonly class NavigationDataResolver implements PageResolver, SignalledResolver
 {
     public function __construct(
         private NavigationReader $navigation,
@@ -38,10 +42,21 @@ final readonly class NavigationDataResolver implements PageResolver
         private UrlGenerator $urls,
         private Request $request,
         private JournalPages $pages,
+        private PageVisibilityReader $visibility,
+        private CurrentActor $current,
     ) {}
 
     /**
-     * The side navigation, the same on every page.
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function reloadSignals(): array
+    {
+        return [DomainSwitchEvent::class, ...$this->visibility->reloadSignals()];
+    }
+
+    /**
+     * The side navigation the viewer sees, the same on every page.
      */
     #[Override]
     public function resolve(): NavigationData
@@ -85,9 +100,11 @@ final readonly class NavigationDataResolver implements PageResolver
             $group = $entry instanceof NavigationItem ? $entry->section->value : $entry->key();
 
             foreach ($entry->members() as $member) {
-                array_push($items, ...$this->itemsOf([$member], $group));
+                $own = $this->itemsOf([$member], $group);
 
-                if ($this->standsInSidebar($member)) {
+                array_push($items, ...$own);
+
+                if ($this->standsInSidebar($member) && ($member instanceof NavigationRows || $own !== [])) {
                     $places[] = self::placeOf($member, $group);
                 }
             }
@@ -161,7 +178,7 @@ final readonly class NavigationDataResolver implements PageResolver
         $items = [];
 
         foreach ($pages as $page) {
-            if ($this->isUnroutedPage($page)) {
+            if ($this->isUnroutedPage($page) || $this->isOutOfMenu($page)) {
                 continue;
             }
 
@@ -257,7 +274,7 @@ final readonly class NavigationDataResolver implements PageResolver
     }
 
     /**
-     * Whether the path is the address or lies below it on a path segment boundary; the root address matches only itself.
+     * Whether the path is the address or lies below it; the root address matches only itself.
      *
      * @param  string  $path
      * @param  string  $address
@@ -270,6 +287,14 @@ final readonly class NavigationDataResolver implements PageResolver
         }
 
         return $path === $address || str_starts_with($path, $address.'/');
+    }
+
+    /**
+     * Whether an extension keeps the page out of the menu of the viewer.
+     */
+    private function isOutOfMenu(NavigationItem $page): bool
+    {
+        return ! $this->visibility->showsInMenu($this->current->actor(), $this->addressOf($page->routeName));
     }
 
     /**

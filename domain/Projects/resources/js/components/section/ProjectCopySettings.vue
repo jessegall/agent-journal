@@ -61,6 +61,7 @@ function save(): void {
             <Field
                 v-model="form.prepareCommand"
                 :label="translate('projects.frontend.copy.prepare')"
+                :hint="translate('projects.frontend.copy.prepare_hint')"
                 :error="form.errors.prepareCommand"
                 multiline
                 :rows="2"

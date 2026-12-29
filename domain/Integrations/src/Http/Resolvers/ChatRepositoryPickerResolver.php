@@ -18,7 +18,10 @@ use Domain\Integrations\Data\AccountRepositoryData;
 use Domain\Integrations\Data\ChatRepositoryPickerData;
 use Domain\Integrations\Data\RepositoryGroupData;
 use Domain\Integrations\Data\RepositoryOptionData;
+use Domain\Integrations\Dto\KeyPermit;
 use Domain\Integrations\Enums\ChatAccountAccess;
+use Domain\Integrations\Enums\ProviderRead;
+use Domain\Integrations\Enums\RepositoryReach;
 use Domain\Integrations\Http\Requests\ChatIntegrationsRequest;
 use Domain\Integrations\Http\Support\ChatAccountLineReader;
 use Domain\Integrations\Models\ChatRepository;
@@ -27,8 +30,8 @@ use Domain\Integrations\Models\ProjectGithubAccount;
 use Domain\Integrations\Policies\ChatRepositoryPolicy;
 use Domain\Integrations\Support\AccountRepositoryReader;
 use Domain\Integrations\Support\LookUpLimiter;
+use Domain\Integrations\Support\ProviderReadStore;
 use Domain\Integrations\Support\UserAccess;
-use Domain\Integrations\Support\VersionControlFinder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use Override;
@@ -49,9 +52,19 @@ final readonly class ChatRepositoryPickerResolver implements PageResolver
         private ChatRepositoryPolicy $policy,
         private UserAccess $access,
         private AccountRepositoryReader $repositories,
-        private VersionControlFinder $services,
         private LookUpLimiter $limiter,
+        private ProviderReadStore $reads,
     ) {}
+
+    /**
+     * The broadcasts after which a read for one of the accounts has ended.
+     *
+     * @return list<string>
+     */
+    public function events(): array
+    {
+        return $this->reads->eventsOf($this->accounts());
+    }
 
     /**
      * The groups, with why one could not be read.
@@ -59,31 +72,69 @@ final readonly class ChatRepositoryPickerResolver implements PageResolver
     #[Override]
     public function resolve(): ChatRepositoryPickerData
     {
+        return $this->groups()->answering($this->request->typedAddress());
+    }
+
+    /**
+     * The groups of the whole list, or the one of the pasted address.
+     */
+    private function groups(): ChatRepositoryPickerData
+    {
         $accounts = $this->accounts();
 
         foreach ($this->request->address() as $address) {
-            return $this->limiter->during(
-                $this->current->actor()->actorId(),
-                fn (): ChatRepositoryPickerData => $this->foundAt($address, $accounts),
-            )->getOrElse(ChatRepositoryPickerData::failed([], __('integrations.chat_panel.look_up_busy')));
+            return $this->lookedUp($address, $accounts);
         }
 
         $ofGithub = array_filter($accounts, static fn (IntegrationAccount $account): bool => $account->isOfGithub());
 
         $groups = $this->projectGroup(array_values($ofGithub));
-        $isCutOff = false;
+        $permits = [];
+        $isPending = false;
 
         try {
             foreach ($accounts as $account) {
                 $permit = $this->access->permitFor($this->current->actor(), $account);
-                $groups = [...$groups, ...$this->groupsOf($account, $this->repositories->repositoriesOf($permit))];
-                $isCutOff = $isCutOff || $this->repositories->isCutOff($permit);
+
+                $permits[] = $permit;
+
+                $listed = $this->repositories->repositoriesOf($permit);
+                $groups = [...$groups, ...$this->groupsOf($account, $listed->getOrElse([]))];
+                $isPending = $isPending || $listed->isEmpty();
             }
         } catch (DomainRefusal $refusal) {
             return ChatRepositoryPickerData::failed($groups, $refusal->getMessage());
         }
 
-        return ChatRepositoryPickerData::ofGroups($groups, $isCutOff);
+        $isCutOff = $this->isAnyCutOff($permits);
+
+        return ChatRepositoryPickerData::ofGroups($groups, $isCutOff, $isPending);
+    }
+
+    /**
+     * Whether one of the accounts of the permits may read more repositories than are listed.
+     *
+     * @param  list<KeyPermit>  $permits
+     * @return bool
+     */
+    private function isAnyCutOff(array $permits): bool
+    {
+        return array_any($permits, $this->repositories->isCutOff(...));
+    }
+
+    /**
+     * The repository at the address, unless the viewer looks up too many at once.
+     *
+     * @param  RepositoryAddress  $address
+     * @param  list<IntegrationAccount>  $accounts
+     * @return ChatRepositoryPickerData
+     */
+    private function lookedUp(RepositoryAddress $address, array $accounts): ChatRepositoryPickerData
+    {
+        return $this->limiter->during(
+            $this->current->actor()->actorId(),
+            fn (): ChatRepositoryPickerData => $this->foundAt($address, $accounts),
+        )->getOrElse(ChatRepositoryPickerData::failed([], __('integrations.chat_panel.look_up_busy')));
     }
 
     /**
@@ -97,13 +148,26 @@ final readonly class ChatRepositoryPickerResolver implements PageResolver
     {
         $repository = $address->displayName();
 
+        $isPending = false;
+
         foreach ($accounts as $account) {
-            if ($account->isOnServerOf($address) && $this->reaches($account, $address)) {
+            if (! $account->isOnServerOf($address)) {
+                continue;
+            }
+
+            $reaches = $this->reaches($account, $address);
+            $isPending = $isPending || $reaches->is(RepositoryReach::Reading);
+
+            if ($reaches->is(RepositoryReach::Reached)) {
                 $option = $this->optionOf($repository, $repository);
                 $group = new RepositoryGroupData('found', '', $this->addHrefOf($account), [$option]);
 
                 return ChatRepositoryPickerData::ofGroups([$group]);
             }
+        }
+
+        if ($isPending) {
+            return ChatRepositoryPickerData::ofGroups([], isPending: true);
         }
 
         return ChatRepositoryPickerData::notReached($repository);
@@ -112,14 +176,16 @@ final readonly class ChatRepositoryPickerResolver implements PageResolver
     /**
      * Whether the service shows the repository to the account.
      */
-    private function reaches(IntegrationAccount $account, RepositoryAddress $address): bool
+    private function reaches(IntegrationAccount $account, RepositoryAddress $address): RepositoryReach
     {
         try {
             $permit = $this->access->permitFor($this->current->actor(), $account);
 
-            return $this->services->get($permit->provider)->rightsOf($permit, $address)->isDefined();
+            return $this->reads->get(ProviderRead::Rights, $permit, $address->displayName())
+                ->map(RepositoryReach::ofAnswer(...))
+                ->getOrElse(RepositoryReach::Reading);
         } catch (DomainRefusal) {
-            return false;
+            return RepositoryReach::NotReached;
         }
     }
 
@@ -180,11 +246,13 @@ final readonly class ChatRepositoryPickerResolver implements PageResolver
      */
     private function optionIn(AccountRepositoryData $repository): RepositoryOptionData
     {
+        $note = $repository->isReadOnly ? __('integrations.chat_panel.read_only') : '';
+
         return $this->optionOf(
             $repository->fullName,
             Str::afterLast($repository->fullName, '/'),
             $repository->line,
-            $repository->isReadOnly ? __('integrations.chat_panel.read_only') : '',
+            $note,
         );
     }
 
@@ -204,7 +272,15 @@ final readonly class ChatRepositoryPickerResolver implements PageResolver
 
         $removeHref = $listed->flatMap($this->removeHrefOf(...));
 
-        return new RepositoryOptionData($repository, $label, false, $line, $note, $removeHref, $listed->isDefined());
+        return new RepositoryOptionData(
+            $repository,
+            $label,
+            false,
+            $line,
+            $note,
+            $removeHref,
+            $listed->isDefined(),
+        );
     }
 
     /**

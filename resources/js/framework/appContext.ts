@@ -13,6 +13,7 @@ export type AppContext = {
     navigation: ComputedRef<NavigationData>;
     navigationCurrent: ComputedRef<string[]>;
     navigationRows: ComputedRef<AppContextData["navigationRows"]>;
+    navigationCounts: ComputedRef<AppContextData["navigationCounts"]>;
     system: ComputedRef<SystemData>;
 };
 
@@ -25,6 +26,7 @@ export function useAppContext(): AppContext {
         navigation: computed(() => page.props.navigation),
         navigationCurrent: computed(() => page.props.navigationCurrent),
         navigationRows: computed(() => page.props.navigationRows),
+        navigationCounts: computed(() => page.props.navigationCounts),
         system: computed(() => page.props.system),
     };
 }

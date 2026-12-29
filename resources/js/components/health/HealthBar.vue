@@ -14,9 +14,9 @@ import { useQuietPost } from "@shared/useQuietPost";
 import { pathOf } from "@shared/pathOf";
 
 /**
- * The red bar above every page while a measure of the journal is over its limit: the heaviest alert with its value, since
- * when and its cause, the others in a list, and the ways to see it or keep it quiet for an hour. An update that runs takes
- * its place, as that slows the journal down on purpose. A solved alert shows a moment as a green line.
+ * The red bar above every page while a measure of the journal is over its limit, once the user turned it on in Settings.
+ * It names the heaviest alert with its value and its cause, lists the others, and can be kept quiet for an hour. An
+ * update that runs takes its place.
  */
 
 // ----------[ Composables ]----------
@@ -30,6 +30,7 @@ const { isSending, send } = useQuietPost();
 // ----------[ Computed ]----------
 
 const isUpdating = computed(() => page.props.updateBar?.status === "working");
+const hasBar = computed(() => health.value?.hasBar ?? false);
 const alert = computed(() => health.value?.alerts[0] ?? null);
 const lasted = computed(() => (alert.value?.since ? span(alert.value.since, now.value) : ""));
 
@@ -53,7 +54,7 @@ useHealthBroadcasts();
 </script>
 
 <template>
-    <SlidingBar :is-shown="!isUpdating && (alert !== null || solved !== null)">
+    <SlidingBar :is-shown="hasBar && !isUpdating && (alert !== null || solved !== null)">
         <template v-if="health && alert">
             <div
                 role="alert"

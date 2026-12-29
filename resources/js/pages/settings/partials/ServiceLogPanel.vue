@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import IconButton from "@components/button/IconButton.vue";
+import LoadingBar from "@components/feedback/LoadingBar.vue";
 import NoteBox from "@components/feedback/NoteBox.vue";
 import TerminalScreen from "@components/terminal/TerminalScreen.vue";
 import ServiceLogLines from "@/pages/settings/partials/ServiceLogLines.vue";
@@ -16,7 +17,7 @@ import { computed } from "vue";
 // ----------[ Setup ]----------
 
 const props = defineProps<{
-    serviceLog: ServiceLogData;
+    serviceLog?: ServiceLogData;
     services: ServicesData;
 }>();
 
@@ -30,7 +31,7 @@ const { copy } = useCopy();
 
 // ----------[ Computed ]----------
 
-const text = computed(() => props.serviceLog.lines.map(lineText).join("\n"));
+const text = computed(() => props.serviceLog?.lines.map(lineText).join("\n") ?? "");
 
 // ----------[ Methods ]----------
 
@@ -44,23 +45,30 @@ function copyLog(): void {
 </script>
 
 <template>
-    <section class="absolute inset-0 flex min-h-0 flex-col bg-bg-2" data-service-log>
-        <header class="flex flex-none items-center gap-2 border-b border-line py-2 pr-2 pl-4">
-            <h3 class="min-w-0 flex-1 truncate font-mono text-body font-medium">{{ serviceLog.container }}</h3>
-            <IconButton icon="copy" size="sm" :label="services.labels.copyLog" @click="copyLog" />
-        </header>
-        <template v-if="serviceLog.cutNote">
-            <NoteBox role="status">{{ serviceLog.cutNote }}</NoteBox>
-        </template>
-        <div class="min-h-0 flex-1">
-            <TerminalScreen :content="serviceLog.lines">
-                <template v-if="serviceLog.lines.length > 0">
-                    <ServiceLogLines :service-log="serviceLog" />
-                </template>
-                <template v-else>
-                    <p class="px-3.5 py-2 text-term-dim">{{ services.labels.emptyLog }}</p>
-                </template>
-            </TerminalScreen>
+    <template v-if="serviceLog">
+        <section class="absolute inset-0 flex min-h-0 flex-col bg-bg-2" data-service-log>
+            <header class="flex flex-none items-center gap-2 border-b border-line py-2 pr-2 pl-4">
+                <h3 class="min-w-0 flex-1 truncate font-mono text-body font-medium">{{ serviceLog.container }}</h3>
+                <IconButton icon="copy" size="sm" :label="services.labels.copyLog" @click="copyLog" />
+            </header>
+            <template v-if="serviceLog.note">
+                <NoteBox role="status">{{ serviceLog.note }}</NoteBox>
+            </template>
+            <div class="min-h-0 flex-1">
+                <TerminalScreen :content="serviceLog.lines">
+                    <template v-if="serviceLog.lines.length > 0">
+                        <ServiceLogLines :service-log="serviceLog" />
+                    </template>
+                    <template v-else>
+                        <p class="px-3.5 py-2 text-term-dim">{{ services.labels.emptyLog }}</p>
+                    </template>
+                </TerminalScreen>
+            </div>
+        </section>
+    </template>
+    <template v-else>
+        <div class="absolute inset-0 bg-bg-2">
+            <LoadingBar is-loading />
         </div>
-    </section>
+    </template>
 </template>

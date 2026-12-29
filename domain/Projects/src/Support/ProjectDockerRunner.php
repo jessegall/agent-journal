@@ -241,14 +241,6 @@ final readonly class ProjectDockerRunner implements ContainerExtension
     }
 
     /**
-     * Whether the daemon of the store's folder runs now.
-     */
-    public function isRunning(FolderDockerResource $store): bool
-    {
-        return $this->daemons->isRunning($this->storeFolderOf($store));
-    }
-
-    /**
      * The space of the disk every folder keeps its Docker on.
      */
     public function diskSpace(): DiskSpace

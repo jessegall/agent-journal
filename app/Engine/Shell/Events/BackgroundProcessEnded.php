@@ -32,6 +32,7 @@ final readonly class BackgroundProcessEnded implements ProcessEvent, ProcessLine
      * @param  Option<string>  $stopperActorId  who stopped it, for one that was requested
      * @param  bool  $isReportedByDriver  whether the driver tells the agent of the end itself
      * @param  bool  $isJournalWork  whether the journal did it itself, and gives its result in its own way
+     * @param  Option<string>  $lastLines  the last lines it printed, for one whose end is quoted
      */
     public function __construct(
         public string $processId,
@@ -47,6 +48,7 @@ final readonly class BackgroundProcessEnded implements ProcessEvent, ProcessLine
         public Option $stopperActorId = new None(),
         public bool $isReportedByDriver = false,
         public bool $isJournalWork = false,
+        public Option $lastLines = new None(),
     ) {}
 
     /**

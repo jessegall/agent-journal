@@ -100,6 +100,15 @@ final readonly class GitRemoteSettings implements RemoteSettingsSource
     }
 
     /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function accountsAddress(): string
+    {
+        return route('integrations.index');
+    }
+
+    /**
      * Whether the actor may reach the repository through the journal: at GitHub, and at a Git server they connected.
      * Nobody does at a service that is off for the whole journal.
      */

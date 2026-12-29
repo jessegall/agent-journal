@@ -56,17 +56,15 @@ final class UndoIntegrationVersionControllerTest extends EngineTestCase
         $this->assertSame(2, $this->serviceOf($account)->version);
     }
 
-    public function test_only_the_owner_undoes(): void
+    public function test_another_user_undoes(): void
     {
         $account = $this->changedAccount();
 
-        $this->withExceptionHandling();
-
         $this->actingAs($this->newActor());
 
-        $this->undo($account, 2)->assertNotFound();
+        $this->undo($account, 2)->assertSessionHasNoErrors();
 
-        $this->assertSame(2, $this->serviceOf($account)->version);
+        $this->assertSame(3, $this->serviceOf($account)->version);
     }
 
     /**

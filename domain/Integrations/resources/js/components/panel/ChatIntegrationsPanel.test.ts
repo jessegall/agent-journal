@@ -172,6 +172,8 @@ it("reads the repositories once Add opens them, and a tick saves at once", async
         isCutOff: false,
         failure: null,
         notReached: null,
+        isPending: false,
+        address: "/chats/one/repositories",
     };
     const panel = draw({}, picker);
 

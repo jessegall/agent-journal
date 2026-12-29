@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Integrations\Tests\Commands;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Records\Exceptions\RecordMissing;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Integrations\Commands\RequestUpdateUse\RequestUpdateUseCommand;
 use Domain\Integrations\Commands\SetUpdateUse\SetUpdateUseCommand;
 use Domain\Integrations\Data\SetUpdateUseData;
@@ -22,6 +22,7 @@ use Throwable;
 final class SetUpdateUseTest extends EngineTestCase
 {
     use PlaysPrivateJournal;
+    use SeedsAccounts;
 
     private Actor $owner;
 
@@ -59,11 +60,11 @@ final class SetUpdateUseTest extends EngineTestCase
         $this->assertSame(UpdateUse::NotRequested, $this->stored($this->account)->update_use);
     }
 
-    public function test_neither_another_owner_nor_a_user_who_owns_no_journal_chooses(): void
+    public function test_neither_an_agent_nor_a_user_who_owns_no_journal_chooses(): void
     {
         $this->dispatch(new RequestUpdateUseCommand($this->account->id));
 
-        $this->assertRefused($this->makeOwner($this->newActor()), RecordMissing::class);
+        $this->assertRefused($this->agentActor(), IntegrationAccountRefused::class);
 
         $user = $this->newActor();
         $usersAccount = $this->asActor($user, fn () => $this->connectedAccount($user));

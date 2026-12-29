@@ -21,11 +21,15 @@ use App\Http\Controllers\ReadTabController;
 use App\Http\Controllers\Records\DownloadRecordController;
 use App\Http\Controllers\RunReaderActionController;
 use App\Http\Controllers\Settings\ApplyResourcesController;
+use App\Http\Controllers\Settings\RequestExtensionDataDeletionController;
+use App\Http\Controllers\Settings\RequestExtensionInstallController;
+use App\Http\Controllers\Settings\RequestExtensionUninstallController;
 use App\Http\Controllers\Settings\RequestFactoryResetController;
 use App\Http\Controllers\Settings\RequestUninstallController;
 use App\Http\Controllers\Settings\RequestUpdateController;
 use App\Http\Controllers\Settings\ResetSettingController;
 use App\Http\Controllers\Settings\UpdateSettingController;
+use App\Http\Controllers\Setup\CompleteSetupController;
 use App\Http\Controllers\Setup\ConfirmTwoStepController;
 use App\Http\Controllers\Setup\CreateFirstUserController;
 use App\Http\Controllers\Setup\EnableTwoStepController;
@@ -87,6 +91,21 @@ Route::post('/settings/factory-reset', RequestFactoryResetController::class)->mi
     OwnerGuard::class,
     SignInThrottle::class.':password,password',
 ])->defaults(SensitiveRoute::DEFAULT, true)->name('settings.factory-reset');
+Route::post('/settings/extensions/versions/{version}/install', RequestExtensionInstallController::class)->middleware([
+    'auth',
+    OwnerGuard::class,
+    SignInThrottle::class.':password,password',
+])->defaults(SensitiveRoute::DEFAULT, true)->name('settings.extensions.install');
+Route::post('/settings/extensions/{extension}/uninstall', RequestExtensionUninstallController::class)->middleware([
+    'auth',
+    OwnerGuard::class,
+    SignInThrottle::class.':password,password',
+])->defaults(SensitiveRoute::DEFAULT, true)->name('settings.extensions.uninstall');
+Route::post('/settings/extensions/{extension}/delete-data', RequestExtensionDataDeletionController::class)->middleware([
+    'auth',
+    OwnerGuard::class,
+    SignInThrottle::class.':password,password',
+])->defaults(SensitiveRoute::DEFAULT, true)->name('settings.extensions.delete-data');
 Route::post('/users', AddUserController::class)->middleware(['auth', OwnerGuard::class])->name('users.store');
 Route::post('/users/{user}/role', ChangeUserRoleController::class)->middleware(['auth', OwnerGuard::class])->name('users.role');
 Route::post('/users/{user}/delete', DeleteUserController::class)->middleware(['auth', OwnerGuard::class])->name('users.delete');
@@ -120,6 +139,7 @@ Route::post('/setup', CreateFirstUserController::class)->middleware([
 Route::post('/setup/security', EnableTwoStepController::class)->middleware(['auth', TwoStepSetupGuard::class])->name('setup.security.store');
 Route::post('/setup/scan', ConfirmTwoStepController::class)->middleware(['auth', TwoStepSetupGuard::class])->name('setup.scan.store');
 Route::post('/setups/{setup}', RecordSetupProgressController::class)->middleware('auth')->name('setups.update');
+Route::get('/setups/{setup}/done', CompleteSetupController::class)->middleware('auth')->name('setups.done');
 Route::post('/accounts/logins', StartAccountLoginController::class)->middleware('auth')->name('accounts.logins.store');
 Route::post('/accounts/logins/{login}/code', SubmitAccountLoginCodeController::class)
     ->middleware('auth')
@@ -168,9 +188,11 @@ Route::withoutMiddleware([
         Route::get('/file-changes', FileChangeAccessController::class)
             ->middleware(ActAsDriverRun::ALSO_ENDED)
             ->name('file-changes.access');
+
         Route::post('/file-changes', FileChangesController::class)
             ->middleware(ActAsDriverRun::ALSO_ENDED)
             ->name('file-changes');
+
         Route::post('/run-texts', RunTextController::class)->middleware(ActAsDriverRun::class)->name('run-texts');
     });
 

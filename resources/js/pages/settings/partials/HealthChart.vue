@@ -23,7 +23,6 @@ const props = defineProps<{
 const STEP_MILLISECONDS = 5 * 60_000;
 const AXIS_HOURS = 2;
 const AXIS_EDGE = { start: 7, end: 76 };
-const LOWEST_CAPTION = 88;
 
 // ----------[ State ]----------
 
@@ -36,12 +35,6 @@ const lastStep = computed(() => measure.value.points.length - 1);
 const newestAt = computed(() => Math.floor(props.now.getTime() / STEP_MILLISECONDS) * STEP_MILLISECONDS);
 const threshold = computed(() => (measure.value.state === "near" ? measure.value.nearPoint : measure.value.limitPoint));
 const lastShare = computed(() => props.panel.sharePoints.at(-1) ?? null);
-
-const limitHeight = computed(() => {
-    const height = heightOf(measure.value.limitPoint, props.panel.top);
-
-    return height > LOWEST_CAPTION ? 0 : height;
-});
 
 const label = computed(() =>
     translate("core.frontend.pages.settings.health.chart", {
@@ -95,8 +88,11 @@ function pointAt(event: PointerEvent): void {
 
 <template>
     <div data-health-chart>
+        <p class="m-0 mt-3.5 text-right text-[11px] leading-3.5 text-text-3 tabular-nums" data-health-limit>
+            {{ translate("core.frontend.pages.settings.health.limit_value", { value: measure.limit }) }}
+        </p>
         <div
-            class="relative mt-3.5 h-26 border-b border-border-3 text-[11px] leading-3.5 text-text-3 tabular-nums"
+            class="relative mt-1 h-26 border-b border-border-3 text-[11px] leading-3.5 text-text-3 tabular-nums"
             @pointermove="pointAt"
             @pointerleave="pointed = null"
         >
@@ -111,12 +107,6 @@ function pointAt(event: PointerEvent): void {
                 :threshold="threshold"
                 :tone="LINE_TONES[measure.state]"
             />
-            <span
-                class="pointer-events-none absolute left-0 -translate-y-full pb-px"
-                :style="{ top: `${limitHeight}%` }"
-            >
-                {{ translate("core.frontend.pages.settings.health.limit_value", { value: measure.limit }) }}
-            </span>
             <template v-if="measure.share && lastShare !== null">
                 <span
                     class="pointer-events-none absolute right-0 -translate-y-full pb-px"

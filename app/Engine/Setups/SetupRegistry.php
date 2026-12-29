@@ -4,8 +4,12 @@ declare(strict_types=1);
 
 namespace App\Engine\Setups;
 
+use App\Engine\Domains\Contracts\Journal;
+use App\Engine\Domains\JournalClass;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Setups\Contracts\SetupSource;
+use App\Engine\Setups\Dto\AddedSetup;
 use App\Engine\Setups\Dto\Setup;
 use App\Engine\Setups\Dto\SetupPosition;
 use App\Engine\Setups\Dto\SetupStage;
@@ -14,8 +18,8 @@ use Illuminate\Routing\Router;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
- * The setups of the journal and their stages, declared once: the count, the way back, the way on and the skip of each
- * step follow from this list. A stage whose route nobody serves is left out.
+ * The setups of the journal, then those of the running extensions: the count, the way back, the way on and the skip of
+ * each step follow from their stages. A stage whose route nobody serves is left out.
  */
 #[Scoped]
 final readonly class SetupRegistry
@@ -30,7 +34,12 @@ final readonly class SetupRegistry
      */
     public const string WELCOME = 'welcome';
 
-    public function __construct(private Router $router) {}
+    /**
+     * The keys of the journal's own setups.
+     */
+    public const array OWN_KEYS = [self::FIRST_ACCOUNT, self::WELCOME];
+
+    public function __construct(private Router $router, private Journal $journal) {}
 
     /**
      * Every setup a user can start from the settings, in order.
@@ -45,13 +54,44 @@ final readonly class SetupRegistry
     }
 
     /**
-     * Every setup the journal serves, in the order a new journal goes through them.
+     * The journal's own setups it serves, in the order a new journal goes through them.
      *
      * @return list<Setup>
      */
-    public function inOrder(): array
+    public function own(): array
     {
-        return $this->served();
+        return array_values(array_filter($this->journalSetups(), $this->isServed(...)));
+    }
+
+    /**
+     * Every setup of a running extension with the domain that names it, also one that no page serves.
+     *
+     * @return list<AddedSetup>
+     */
+    public function added(): array
+    {
+        $sources = $this->journal->extensions()->implementing(SetupSource::class)->all();
+
+        return array_map(self::addedOf(...), $sources);
+    }
+
+    /**
+     * The setup of a running extension with the key; none for a key no extension adds.
+     *
+     * @param  string  $key
+     * @return Option<AddedSetup>
+     */
+    public function ofExtension(string $key): Option
+    {
+        $found = array_find(
+            $this->added(),
+            fn (AddedSetup $added): bool => $added->setup->key === $key && $this->isServed($this->servedStagesOf($added)),
+        );
+
+        return Option::fromValue($found)->map(fn (AddedSetup $added): AddedSetup => new AddedSetup(
+            $this->servedStagesOf($added),
+            $added->domain,
+        ));
     }
 
     /**
@@ -111,6 +151,18 @@ final readonly class SetupRegistry
      */
     private function served(): array
     {
+        $added = array_map($this->servedStagesOf(...), $this->added());
+
+        return [...$this->own(), ...array_values(array_filter($added, $this->isServed(...)))];
+    }
+
+    /**
+     * The journal's own setups with their stages.
+     *
+     * @return list<Setup>
+     */
+    private function journalSetups(): array
+    {
         $accountStages = [
             SetupStage::at('setup.name'),
             SetupStage::at('setup.email'),
@@ -128,7 +180,7 @@ final readonly class SetupRegistry
             SetupStage::at('setup.accounts'),
         ];
 
-        $setups = [
+        return [
             new Setup(
                 self::FIRST_ACCOUNT,
                 __('core.engine.setups.registry.served.title.first_account'),
@@ -144,8 +196,25 @@ final readonly class SetupRegistry
                 isOptional: true,
             ),
         ];
+    }
 
-        return array_values(array_filter($setups, $this->isServed(...)));
+    /**
+     * The extension's setup with the stages whose routes are served.
+     */
+    private function servedStagesOf(AddedSetup $added): Setup
+    {
+        return $added->setup->withStages($this->servedOf($added->setup->stages));
+    }
+
+    /**
+     * What a source adds; an extension's setup can always be skipped.
+     *
+     * @param  JournalClass<SetupSource>  $source
+     * @return AddedSetup
+     */
+    private static function addedOf(JournalClass $source): AddedSetup
+    {
+        return new AddedSetup($source->make()->setup()->asOptional(), $source->owner);
     }
 
     /**

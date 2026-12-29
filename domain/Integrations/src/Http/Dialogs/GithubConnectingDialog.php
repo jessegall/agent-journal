@@ -50,6 +50,14 @@ final class GithubConnectingDialog extends GithubStepDialog
     }
 
     /**
+     * Why it did not become a project, reloaded when an import changes.
+     */
+    #[Computed]
+    public LiveProp|string $importFailure {
+        get => DataResolver::liveReadWithLateEvents($this->setup->importFailure(...), $this->setup->importEvents(...));
+    }
+
+    /**
      * The steps of the clone, each with where it stands, reloaded when an import changes.
      *
      * @var LiveProp|list<StepLineData>
@@ -64,10 +72,8 @@ final class GithubConnectingDialog extends GithubStepDialog
      * Where the step goes once the repository is a project: the project added.
      */
     #[Computed]
-    public NextStepData $nextStep {
-        get => NextStepData::opening(
-            DialogReferenceData::forRecord(ProjectAddedDialog::class, $this->setup->import()->project_id->get()),
-        );
+    public LiveProp|NextStepData $nextStep {
+        get => DataResolver::liveReadWithLateEvents($this->nextStepNow(...), $this->setup->importEvents(...));
     }
 
     /**
@@ -76,6 +82,16 @@ final class GithubConnectingDialog extends GithubStepDialog
     #[Computed]
     public NextStepData $retryStep {
         get => NextStepData::opening(DialogReferenceData::to(GithubRepositoriesDialog::class));
+    }
+
+    /**
+     * The project added once there is one.
+     */
+    private function nextStepNow(): NextStepData
+    {
+        return NextStepData::opening($this->setup->importedProjectId()
+            ->map(static fn (string $id): DialogReferenceData => DialogReferenceData::forRecord(ProjectAddedDialog::class, $id))
+            ->getOrElse(DialogReferenceData::to(GithubRepositoriesDialog::class)));
     }
 
     /**

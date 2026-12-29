@@ -45,7 +45,7 @@ final readonly class SetChatAccountHandler extends CommandHandler
         throw_unless($isWriter, IntegrationAccountRefused::notInChat());
 
         if ($data->access->is(ChatAccountAccess::Chosen)) {
-            $lines = ChatRepository::query()->listedIn($data->inboxId)->addedByOthers($actor->actorId())->get();
+            $lines = ChatRepository::query()->listedIn($data->inboxId)->addedByOthers($account->owner_actor_id)->get();
 
             $lines->each(static fn (ChatRepository $line): RepositoryGrant => RepositoryGrant::createForLine(
                 $account,

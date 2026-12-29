@@ -11,9 +11,9 @@ use Domain\Plugins\Dto\FindingFilter;
 use Domain\Plugins\Dto\FindingGroup;
 use Domain\Plugins\Models\PluginCheckRun;
 use Domain\Plugins\Models\PluginFinding;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Reads the findings of a check run: a page of those a filter leaves, how many there are by rule and by folder, and the
@@ -22,6 +22,16 @@ use Illuminate\Container\Attributes\Scoped;
 #[Scoped]
 final readonly class FindingReader
 {
+    /**
+     * The order that puts the fullest file first.
+     */
+    private const string FULLEST_QUERY = 'count(*) desc, path';
+
+    /**
+     * The order that keeps the files of a folder together, the fullest folder first.
+     */
+    private const string BY_FOLDER_QUERY = 'sum(count(*)) over (partition by folder) desc, folder, count(*) desc, path';
+
     /**
      * The most rules or folders counted, those with the most findings.
      */
@@ -102,7 +112,7 @@ final readonly class FindingReader
      */
     public function fullestFiles(PluginCheckRun $run, FindingFilter $filter, int $limit): array
     {
-        return $this->filesOf($run, $filter, $limit, 'count(*) desc, path');
+        return $this->filesOf($run, $filter, $limit, self::FULLEST_QUERY);
     }
 
     /**
@@ -116,9 +126,7 @@ final readonly class FindingReader
      */
     public function filesByFolder(PluginCheckRun $run, FindingFilter $filter, int $limit): array
     {
-        $order = 'sum(count(*)) over (partition by folder) desc, folder, count(*) desc, path';
-
-        return $this->filesOf($run, $filter, $limit, $order);
+        return $this->filesOf($run, $filter, $limit, self::BY_FOLDER_QUERY);
     }
 
     /**

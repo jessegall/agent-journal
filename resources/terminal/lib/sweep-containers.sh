@@ -104,13 +104,13 @@ print_left_containers() {
     done
 }
 
-# Whether the folder was a child agent's copy that is now gone.
+# Whether the folder was an agent's copy that is now gone.
 is_copy_gone() {
     case "$1" in "$COPIES/"*) [ ! -d "$1" ] ;; *) return 1 ;; esac
 }
 
 # Clears the containers of each agent that is over for the journal, and stops those of one that rests for a while: all
-# of a child agent, and the test containers of an agent a user talks with.
+# of an agent whose work ends with a report, and the test containers of one a user comes back to.
 #   clear_unused_containers <folder of the chats> <origin> <lines of print_left_containers>
 clear_unused_containers() {
     local reply run commands

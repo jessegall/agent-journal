@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Integrations\Tests\Cards;
 
 use App\Engine\Options\Option;
+use Domain\Chat\Tests\Support\OpenChatPage;
 use Domain\Chat\Tests\Support\OpensCards;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -69,18 +70,20 @@ final class IntegrationsCardTest extends EngineTestCase
     public function test_anyone_else_sees_an_account_that_is_on_without_a_control_and_none_that_is_off(): void
     {
         $this->setUpSeedsIntegrations();
+
         $this->fakeSecrets();
         $this->fakeGithub();
 
         $owner = $this->newActor();
         $member = $this->actor();
         $chatId = $this->domain(InboxesApi::class)->createFor($owner, 'Work', [$owner, $member])->id;
-        $account = $this->asActor($owner, fn (): string => $this->connectedAccount($owner)->id);
+        $accountId = $this->asActor($owner, fn (): string => $this->connectedAccount($owner)->id);
 
         $this->assertSame([], $this->shownIn($chatId)['accounts']);
 
         $data = SetChatAccountData::new($chatId, ChatAccountAccess::All);
-        $this->asActor($owner, fn () => $this->dispatch(new SetChatAccountCommand($account, $data)));
+
+        $this->asActor($owner, fn () => $this->dispatch(new SetChatAccountCommand($accountId, $data)));
 
         $card = $this->shownIn($chatId);
         $shown = $card['accounts'][0];
@@ -92,17 +95,20 @@ final class IntegrationsCardTest extends EngineTestCase
     }
 
     /**
+     * @param  ChatAccountAccess  $access
      * @param  list<string|null>  $owners  what stands before each name on the list, if anything does
+     * @param  bool  $canAdd
      */
+    #[TestWith([ChatAccountAccess::Off, [], false])]
     #[TestWith([ChatAccountAccess::All, [null], false])]
     #[TestWith([ChatAccountAccess::Chosen, ['acme/'], true])]
-    #[TestWith([ChatAccountAccess::Off, [], false])]
     public function test_the_card_shows_the_list_of_the_chat_only_while_an_account_uses_it(
         ChatAccountAccess $access,
         array $owners,
         bool $canAdd,
     ): void {
         $this->setUpSeedsIntegrations();
+
         $this->fakeSecrets();
         $this->fakeGithub();
 
@@ -117,57 +123,88 @@ final class IntegrationsCardTest extends EngineTestCase
 
         $this->assertSame($owners, array_column($shown['repositories'], 'owner'));
         $this->assertSame($canAdd, $shown['canAdd']);
-        $this->assertNotSame('', $shown['emptyNote']);
+        $this->assertNotNull($shown['emptyNote']);
     }
 
-    public function test_the_list_holds_each_project_of_the_chat_once_with_its_repository_or_without_one(): void
+    public function test_the_open_card_is_read_again_for_its_own_chat_alone(): void
     {
         $this->setUpSeedsIntegrations();
+
         $this->fakeSecrets();
         $this->fakeGithub();
 
         $owner = $this->actor();
         $account = $this->connectedAccount($owner);
-        $chatId = $this->domain(InboxesApi::class)->createFor($owner, 'Work', [$owner, $this->agentActor()])->id;
+        $here = $this->domain(InboxesApi::class)->createFor($owner, 'Work', [$owner, $this->agentActor()])->id;
+        $away = $this->domain(InboxesApi::class)->createFor($owner, 'Play', [$owner, $this->agentActor()])->id;
+        $piece = IntegrationsCard::valueName('integrations');
 
-        foreach (['Shop' => 'https://github.com/acme/shop', 'Plans' => null] as $name => $repository) {
+        $open = OpenChatPage::open($this, route('chats.show', $here));
+
+        $open->show($piece);
+
+        $elsewhere = new AddChatRepositoryCommand($account->id, AddChatRepositoryData::new($away, 'acme/shop'));
+        $own = new AddChatRepositoryCommand($account->id, AddChatRepositoryData::new($here, 'acme/site'));
+
+        $this->assertNotContains($piece, $open->readsFor(fn () => $this->dispatch($elsewhere)));
+        $this->assertContains($piece, $open->readsFor(fn () => $this->dispatch($own)));
+    }
+
+    public function test_the_list_holds_each_project_of_the_chat_once_with_its_repository_or_without_one(): void
+    {
+        $this->setUpSeedsIntegrations();
+
+        $this->fakeSecrets();
+        $this->fakeGithub();
+
+        $owner = $this->actor();
+        $account = $this->connectedAccount($owner);
+        $inboxId = $this->domain(InboxesApi::class)->createFor($owner, 'Work', [$owner, $this->agentActor()])->id;
+
+        foreach ([
+            'Shop' => 'https://github.com/acme/shop',
+            'Plans' => null,
+        ] as $name => $repository) {
             $project = $this->dispatch(new CreateProjectCommand(CreateProjectData::new(name: $name)));
 
             $this->dispatch(new ListProjectOfChatCommand(
-                $chatId,
+                $inboxId,
                 $project->id,
                 $owner->actorId(),
                 Option::fromValue($repository),
             ));
         }
 
-        $access = SetChatAccountData::new($chatId, ChatAccountAccess::Chosen);
+        $data = SetChatAccountData::new($inboxId, ChatAccountAccess::Chosen);
 
-        $this->dispatch(new SetChatAccountCommand($account->id, $access));
+        $this->dispatch(new SetChatAccountCommand($account->id, $data));
 
-        $this->assertSame(['shop', 'Plans'], array_column($this->shownIn($chatId)['repositories'], 'name'));
+        $this->assertSame(['shop', 'Plans'], array_column($this->shownIn($inboxId)['repositories'], 'name'));
     }
 
     public function test_the_picker_holds_what_the_account_reads_and_a_tick_puts_it_on_the_list(): void
     {
         $this->setUpSeedsIntegrations();
+
         $this->fakeSecrets();
         $this->fakeGithub();
 
         $owner = $this->actor();
         $account = $this->connectedAccount($owner);
         $chatId = $this->domain(InboxesApi::class)->createFor($owner, 'Work', [$owner, $this->agentActor()])->id;
-        $chosen = SetChatAccountData::new($chatId, ChatAccountAccess::Chosen);
+        $data = SetChatAccountData::new($chatId, ChatAccountAccess::Chosen);
 
-        $this->dispatch(new SetChatAccountCommand($account->id, $chosen));
+        $this->dispatch(new SetChatAccountCommand($account->id, $data));
 
         $group = $this->pickerIn($chatId)['groups'][0];
 
         $this->assertSame('octo-test', $group['name']);
+
         $this->assertSame(['octo-test', self::READABLE_REPOSITORY, 'octo-test/notes'], array_column(
             $group['options'],
             'repository',
         ));
+
         $this->assertSame([false, false, false], array_column($group['options'], 'isListed'));
 
         $this->post($group['addHref'], ['repository' => self::READABLE_REPOSITORY])->assertRedirect();
@@ -184,6 +221,7 @@ final class IntegrationsCardTest extends EngineTestCase
     public function test_the_picker_lists_the_projects_of_gitlab_by_group_and_a_tick_opens_one(): void
     {
         $this->fakeSecrets();
+
         $this->playGitlab();
 
         $owner = $this->actor();
@@ -197,7 +235,10 @@ final class IntegrationsCardTest extends EngineTestCase
         $this->assertSame(['acme/web', 'gitlab.com/acme/web/site'], array_column($groups[1]['options'], 'repository'));
 
         $this->post($groups[1]['addHref'], ['repository' => 'gitlab.com/acme/web/site'])->assertRedirect();
-        $this->post($groups[0]['addHref'], ['repository' => 'ada', 'isWholeOwner' => true])->assertRedirect();
+        $this->post($groups[0]['addHref'], [
+            'repository' => 'ada',
+            'isWholeOwner' => true,
+        ])->assertRedirect();
 
         $listed = $this->pickerIn($chatId)['groups'];
 
@@ -208,6 +249,7 @@ final class IntegrationsCardTest extends EngineTestCase
     public function test_the_picker_opens_with_the_repositories_of_the_projects_first(): void
     {
         $this->setUpSeedsIntegrations();
+
         $this->fakeSecrets();
         $this->fakeGithub();
 
@@ -225,9 +267,9 @@ final class IntegrationsCardTest extends EngineTestCase
             ));
         }
 
-        $chosen = SetChatAccountData::new($chatId, ChatAccountAccess::Chosen);
+        $data = SetChatAccountData::new($chatId, ChatAccountAccess::Chosen);
 
-        $this->dispatch(new SetChatAccountCommand($account->id, $chosen));
+        $this->dispatch(new SetChatAccountCommand($account->id, $data));
 
         $this->assertArrayNotHasKey('picker', $this->cardIn($chatId, IntegrationsCard::class));
 
@@ -239,15 +281,16 @@ final class IntegrationsCardTest extends EngineTestCase
     public function test_a_pasted_address_is_found_when_the_account_reaches_it(): void
     {
         $this->setUpSeedsIntegrations();
+
         $this->fakeSecrets();
         $this->fakeGithub();
 
         $owner = $this->actor();
         $account = $this->connectedAccount($owner);
         $chatId = $this->domain(InboxesApi::class)->createFor($owner, 'Work', [$owner, $this->agentActor()])->id;
-        $chosen = SetChatAccountData::new($chatId, ChatAccountAccess::Chosen);
+        $data = SetChatAccountData::new($chatId, ChatAccountAccess::Chosen);
 
-        $this->dispatch(new SetChatAccountCommand($account->id, $chosen));
+        $this->dispatch(new SetChatAccountCommand($account->id, $data));
 
         $found = $this->pickerIn($chatId, 'https://github.com/'.self::READABLE_REPOSITORY);
 
@@ -285,6 +328,7 @@ final class IntegrationsCardTest extends EngineTestCase
     /**
      * What the card of the chat shows.
      *
+     * @param  string  $chatId
      * @return array<string, mixed>
      */
     private function shownIn(string $chatId): array
@@ -295,6 +339,7 @@ final class IntegrationsCardTest extends EngineTestCase
     /**
      * The first account the card shows.
      *
+     * @param  string  $chatId
      * @return array<string, mixed>
      */
     private function accountIn(string $chatId): array
@@ -305,6 +350,8 @@ final class IntegrationsCardTest extends EngineTestCase
     /**
      * What the picker of the card holds, for a pasted address when there is one.
      *
+     * @param  string  $chatId
+     * @param  string  $address
      * @return array<string, mixed>
      */
     private function pickerIn(string $chatId, string $address = ''): array

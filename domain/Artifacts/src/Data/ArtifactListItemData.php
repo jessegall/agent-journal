@@ -55,7 +55,7 @@ final class ArtifactListItemData extends ListPageItemData
     /**
      * An artifact where other records stand beside it: its title, its icon and the address of its page.
      */
-    public static function fromArtifact(Artifact $artifact): ListPageItemData
+    public static function besideRecords(Artifact $artifact): ListPageItemData
     {
         return ListPageItemData::of($artifact->id, $artifact->title, Icon::Layers, $artifact->address());
     }

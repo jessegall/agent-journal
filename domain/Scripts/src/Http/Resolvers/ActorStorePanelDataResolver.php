@@ -10,6 +10,7 @@ use App\Engine\Records\RecordReference;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\PageActionData;
 use App\Http\Pages\Contracts\PageResolver;
+use App\Http\Support\ViewerTimeZone;
 use Domain\Scripts\Data\ScriptStoreItemData;
 use Domain\Scripts\Data\ScriptStorePanelData;
 use Domain\Scripts\Events\ScriptEvent;
@@ -26,6 +27,8 @@ use Override;
 #[ReadsWholeTable('a panel somebody opened', ['script_store_values'])]
 abstract readonly class ActorStorePanelDataResolver implements PageResolver
 {
+    public function __construct(private ViewerTimeZone $zone) {}
+
     /**
      * The Store panel's content.
      */
@@ -41,7 +44,7 @@ abstract readonly class ActorStorePanelDataResolver implements PageResolver
             'emptyLine' => $this->emptyLine(),
             'moreLine' => ScriptStorePanelData::moreLineOf($count - count($values)),
             'clear' => $this->clearAction(),
-            'items' => self::itemsOf($values),
+            'items' => $this->itemsOf($values),
         ]);
     }
 
@@ -77,7 +80,7 @@ abstract readonly class ActorStorePanelDataResolver implements PageResolver
      * @param  list<ScriptStoreValue>  $values
      * @return list<ScriptStoreItemData>
      */
-    private static function itemsOf(array $values): array
+    private function itemsOf(array $values): array
     {
         $scriptIds = array_merge(...array_map(self::scriptIdsOf(...), $values));
         $scripts = Script::query()->findMany(array_unique($scriptIds));
@@ -89,7 +92,7 @@ abstract readonly class ActorStorePanelDataResolver implements PageResolver
         foreach ($values as $value) {
             $owner = $value->script_id->flatMap(Option::fromArraysValue($scriptNames, ?))->getOrElse($deleted);
 
-            $items[] = ScriptStoreItemData::ofValue($value, $owner);
+            $items[] = ScriptStoreItemData::ofValue($value, $owner, $this->zone);
         }
 
         return $items;

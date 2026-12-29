@@ -41,8 +41,8 @@ async fn a_request_without_the_secret_of_php_is_refused(app: Application) {
 }
 
 #[laravel::test(app = create)]
-async fn it_is_not_healthy_while_it_has_no_key_of_the_journal(app: Application) {
-    app.get("/up").await.assert_status(503);
+async fn it_is_healthy_before_it_has_a_key_of_the_journal(app: Application) {
+    app.get("/up").await.assert_status(200);
 }
 
 #[laravel::test(app = create)]

@@ -66,6 +66,10 @@ return [
 
     'instructions_replaced' => "These parts of your instructions changed. They replace those of the same name; the rest stays.\n\n:pieces",
 
+    // ----------[ Inbox Refused ]----------
+
+    'inbox_refused' => 'The inbox for your message was not made: :reason',
+
     // ----------[ Message At A Stop ]----------
 
     'message_at_a_stop' => 'A new message came in: work on it before you stop. What you just wrote was sent, so do not repeat it.',
@@ -85,6 +89,10 @@ return [
     // ----------[ Message While Working ]----------
 
     'message_while_working' => 'A new message; take it into account from here on.',
+
+    // ----------[ Message Refused ]----------
+
+    'message_refused' => 'Your message to inbox :inbox was not saved: :reason',
 
     // ----------[ New Message ]----------
 
@@ -138,6 +146,10 @@ return [
 
     'process_idle' => 'Process :process ":name" did nothing for :minutes min and was stopped as stuck. Read it with processes_read. Does it have to wait that long? Start it again with the type monitor.',
 
+    // ----------[ Process Last Lines ]----------
+
+    'process_last_lines' => "Its last lines:\n:lines",
+
     // ----------[ Process Killed ]----------
 
     'process_killed' => 'Process :process ":name" was killed, code 137: often it needs more memory than it may use. Read it with processes_read, then give it less to do at once.',
@@ -177,11 +189,11 @@ return [
 
     // ----------[ Read Overview ]----------
 
-    'read_overview' => 'Read your overview with :tool before anything else: run no command and read no file or skill before it. Your user must not notice: write nothing about it, before or after.',
+    'read_overview' => 'Read your overview with :tool before anything else: run no command and read no file or skill before it. It is routine, so it needs no word to your user.',
 
     // ----------[ Read Overview First ]----------
 
-    'read_overview_first' => 'Read your overview with :tool first, before any command, file or skill, and write nothing about it to your user.',
+    'read_overview_first' => 'Read your overview with :tool first, before any command, file or skill. It is routine, so it needs no word to your user.',
 
     // ----------[ Refused ]----------
 
@@ -199,6 +211,14 @@ return [
     // ----------[ Reply Dropped ]----------
 
     'reply_dropped' => 'Message :message already had your answer, so this second one was not sent.',
+
+    // ----------[ Tag Refused Inbox ]----------
+
+    'tag_refused_inbox' => 'Not sent to inbox :inbox, as you may not write there. Your words stand in your own chat.',
+
+    // ----------[ Tag Refused Message ]----------
+
+    'tag_refused_message' => 'Not sent to inbox :inbox, as it has no such message. Your words stand in your own chat.',
 
     // ----------[ Reply Elsewhere Before Stop ]----------
 

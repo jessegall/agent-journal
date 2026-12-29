@@ -177,6 +177,11 @@ final class SeenDocker implements DockerService
     public array $heldImages = [];
 
     /**
+     * Whether no connection to it can be made, so looking up containers fails.
+     */
+    public bool $isUnreachable = false;
+
+    /**
      * How often Docker was asked for all its containers.
      */
     public int $containerListings = 0;
@@ -424,6 +429,7 @@ final class SeenDocker implements DockerService
     public function inspectNamed(string $name): Option
     {
         $this->inspectionCount++;
+        $this->assertReachable();
 
         // Docker takes the id of a container in the place of its name.
         $byId = array_find($this->kept, static fn (ContainerInspection $kept): bool => $kept->id === $name);
@@ -447,6 +453,7 @@ final class SeenDocker implements DockerService
     public function containers(): array
     {
         $this->containerListings++;
+        $this->assertReachable();
 
         $summaries = [];
 
@@ -882,5 +889,15 @@ final class SeenDocker implements DockerService
     private static function notMade(string $call): LogicException
     {
         return new LogicException("A launch makes no {$call} call.");
+    }
+
+    /**
+     * Fails as the HTTP client does when no connection can be made.
+     */
+    private function assertReachable(): void
+    {
+        if ($this->isUnreachable) {
+            throw new ConnectionException('Failed to connect to docker');
+        }
     }
 }

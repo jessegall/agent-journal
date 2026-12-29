@@ -24,7 +24,7 @@ final class ProcessOutputPageTest extends EngineTestCase
     use StartsBackgroundProcesses;
 
     #[WritesRecords('a process that ended long ago, with a page of others after it')]
-    public function test_the_process_of_the_address_stands_open_in_the_list_for_an_owner_alone(): void
+    public function test_the_process_of_the_address_stands_open_in_the_list_for_every_user(): void
     {
         $owner = $this->actingOwner();
         $agent = $this->agentActor();
@@ -60,9 +60,7 @@ final class ProcessOutputPageTest extends EngineTestCase
             ->etc());
 
         $this->actor();
-        $this->withExceptionHandling();
-
-        $this->get($address)->assertRedirect(route('settings.processes'));
+        $this->get($address)->assertOk();
     }
 
     #[WritesRecords('a run for something that is no chat')]

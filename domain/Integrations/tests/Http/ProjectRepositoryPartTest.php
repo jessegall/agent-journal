@@ -11,6 +11,7 @@ use Domain\Integrations\Commands\CreateRepositoryPublication\CreateRepositoryPub
 use Domain\Integrations\Commands\DeleteIntegrationAccount\DeleteIntegrationAccountCommand;
 use Domain\Integrations\Http\ProjectRepositoryPart;
 use Domain\Integrations\Models\RepositoryImport;
+use Domain\Integrations\Commands\NoteImportCommit\NoteImportCommitCommand;
 use Domain\Integrations\Resources\RepositoryImportResource;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
@@ -61,7 +62,11 @@ final class ProjectRepositoryPartTest extends EngineTestCase
         $failed = $this->failedImport();
         $fill = $this->dispatch(new RetryProjectImportCommand($failed->projectId->get()));
 
-        $again = RepositoryImport::query()->forFill($fill->id)->firstOrFail();
+        $newest = RepositoryImport::query()->forFill($fill->id)->firstOrFail();
+
+        $this->dispatch(new NoteImportCommitCommand($newest->id, self::READABLE_COMMIT));
+
+        $again = $newest->refresh();
         $commit = $again->shortCommit()->get();
 
         $this->completeImport($again->asResource());
@@ -117,7 +122,7 @@ final class ProjectRepositoryPartTest extends EngineTestCase
         $failed = $this->failedImport();
         $second = $this->namedAccount($this->current()->actor(), 'Build checker', 'a-second-fake-token');
 
-        $this->dispatch(new ChooseProjectGithubAccountCommand($second->id, $failed->projectId->get()));
+        $this->chooseAccount($second->id, $failed->projectId->get());
 
         $label = __('integrations.project_account.label');
 

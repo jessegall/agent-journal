@@ -7,6 +7,10 @@ return [
 
     'add_profile' => 'New profile for notes',
 
+    // ----------[ Agent ]----------
+
+    'agent.title' => 'Agent',
+
     // ----------[ Create ]----------
 
     'create' => 'Create note',
@@ -42,10 +46,16 @@ return [
 
     'limit_profile' => 'Let its agents only read',
 
+    // ----------[ Kept Quiet ]----------
+
+    'kept_quiet' => 'The notes are quiet. Tell your user in your own chat instead.',
+
     // ----------[ Navigation ]----------
 
     'navigation.label' => 'Notes',
     'navigation.more' => 'More',
+    'navigation.note' => 'Note :number',
+    'navigation.waiting' => ':count note waits for you|:count notes wait for you',
     'navigation.writing' => 'Writing',
 
     // ----------[ New ]----------
@@ -60,6 +70,20 @@ return [
 
     'note_of_plan' => ':plan, :done of :total done: :tasks',
 
+    // ----------[ Note Of Refusal ]----------
+
+    'note_of_refusal' => 'Refused: :reason',
+
+    // ----------[ Plan ]----------
+
+    'plan.again' => 'Read the notes again',
+    'plan.brief' => 'See what changed since the first reading.',
+    'plan.goal' => 'Each note is read.',
+    'plan.phase' => 'Read',
+    'plan.report' => 'Report',
+    'plan.task' => 'Read: :title',
+    'plan.title' => 'Read the notes',
+
     // ----------[ Profile ]----------
 
     'profile.brief' => "Read the notes of your user, and answer with what they say.\n\n:brief",
@@ -69,6 +93,10 @@ return [
 
     'prompts.push_main' => 'Push to a separate branch and open a pull request.',
 
+    // ----------[ Quiet Note ]----------
+
+    'quiet_note' => 'Quiet',
+
     // ----------[ Reader ]----------
 
     'reader.role' => 'Reader of notes',
@@ -77,6 +105,7 @@ return [
     // ----------[ Refused ]----------
 
     'refused.without_account' => 'Sign in to an account for agents first, under Settings, Accounts.',
+    'refused.without_plan' => 'That plan is gone.',
 
     // ----------[ Remove Profile ]----------
 
@@ -89,6 +118,13 @@ return [
     'role.new' => 'New role',
     'role.one' => 'Role',
     'role.title' => 'Roles',
+
+    // ----------[ Setup ]----------
+
+    'setup.reading.line' => 'They stand above the list and beside every chat.',
+    'setup.reading.title' => 'Read them anywhere',
+    'setup.writing.line' => 'A note keeps what you want to find again.',
+    'setup.writing.title' => 'Your notes',
 
     // ----------[ Start Chat ]----------
 
@@ -104,9 +140,18 @@ return [
 
     // ----------[ Tools ]----------
 
+    'tools.add.description' => 'Writes a note. While one named Quiet stands, agents may not write messages.',
+    'tools.add.title' => 'What the note says.',
+    'tools.read_agent.agent' => 'The id of the agent.',
+    'tools.read_agent.description' => 'Says what an agent did with its tools, one line each, when you may read it.',
+    'tools.read_agent.nothing' => 'Nothing to read.',
     'tools.start_reader.description' => 'Starts a subagent of yours that answers a question from the newest notes. Its answer comes in your inbox with it.',
     'tools.start_reader.profile' => 'The id of the profile it works by, from profiles_index.',
     'tools.start_reader.question' => 'What you want to know from the notes.',
+
+    // ----------[ Waiting Task ]----------
+
+    'waiting_task' => ':title · place :place · :why · waiting since :since · ended :ended',
 
     // ----------[ Way ]----------
 

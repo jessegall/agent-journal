@@ -35,6 +35,9 @@ final class ProcessProgress extends JournalDto
             return "{$this->percentage}%";
         }
 
-        return "{$this->percentage}% of step {$this->step}";
+        return __('core.engine.shell.dto.process_progress.text', [
+            'percentage' => $this->percentage,
+            'step' => $this->step,
+        ]);
     }
 }

@@ -10,6 +10,7 @@ use App\Engine\DomainSwitches\Data\UpdateDomainSwitchData;
 use App\Engine\Records\Exceptions\RecordMissing;
 use Domain\Chat\ChatDomain;
 use Domain\Core\Agents\Events\AgentNoticeHeld;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Integrations\Commands\RefuseIntegrationProposal\RefuseIntegrationProposalCommand;
@@ -24,6 +25,7 @@ use Tests\Support\EngineTestCase;
 #[TestSubject(RefuseIntegrationProposalCommand::class)]
 final class RefuseIntegrationProposalTest extends EngineTestCase
 {
+    use SeedsAccounts;
     use SeedsProposals;
 
     public function test_the_user_denies_a_proposal_once_and_nothing_is_saved(): void
@@ -64,13 +66,13 @@ final class RefuseIntegrationProposalTest extends EngineTestCase
         );
     }
 
-    public function test_the_agent_that_proposed_cannot_decide(): void
+    public function test_an_agent_cannot_decide(): void
     {
         $proposal = $this->proposal();
 
         $this->expectException(RecordMissing::class);
 
-        $this->asActor($this->agent, fn () => $this->dispatch(new RefuseIntegrationProposalCommand($proposal->id)));
+        $this->asActor($this->agentActor(), fn () => $this->dispatch(new RefuseIntegrationProposalCommand($proposal->id)));
     }
 
     public function test_a_proposal_that_ran_out_cannot_be_refused(): void

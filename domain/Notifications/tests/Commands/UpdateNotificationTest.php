@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Notifications\Tests\Commands;
 
 use App\Engine\Records\Exceptions\RecordMissing;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Notifications\Commands\UpdateNotification\UpdateNotificationCommand;
 use Domain\Notifications\Data\UpdateNotificationData;
 use Domain\Notifications\Enums\NotificationStatus;
@@ -16,6 +17,7 @@ use Tests\Support\EngineTestCase;
 #[TestSubject(UpdateNotificationCommand::class)]
 final class UpdateNotificationTest extends EngineTestCase
 {
+    use SeedsAccounts;
     use SeedsNotifications;
 
     private const string NEW_TITLE = 'Task 12 is done and merged';
@@ -63,7 +65,7 @@ final class UpdateNotificationTest extends EngineTestCase
         $this->assertRaisedTimes(NotificationUpdated::class, 2);
     }
 
-    public function test_nothing_changes_when_one_moved_to_another_mailbox(): void
+    public function test_an_agent_changes_nothing_when_one_is_of_somebody_else(): void
     {
         $mailbox = $this->actor()->actorId();
         $first = $this->notificationFor($mailbox);
@@ -73,7 +75,7 @@ final class UpdateNotificationTest extends EngineTestCase
         $this->recordEvents();
 
         $this->assertThrows(
-            fn () => $this->dispatch(new UpdateNotificationCommand([$first->id, $moved->id], $data)),
+            fn () => $this->asActor($this->agentActor(), fn () => $this->dispatch(new UpdateNotificationCommand([$first->id, $moved->id], $data))),
             RecordMissing::class,
         );
 

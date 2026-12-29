@@ -20,11 +20,6 @@ use Illuminate\Support\Str;
 final class StartFailureData extends JournalData
 {
     /**
-     * The words Docker uses on a full disk.
-     */
-    private const string DISK_FULL = 'no space left on device';
-
-    /**
      * The most characters of the driver's own words the chat shows.
      */
     private const int WORDS_LIMIT = 300;
@@ -73,7 +68,7 @@ final class StartFailureData extends JournalData
      */
     public static function ofBuild(string $output): self
     {
-        $isDiskFull = Str::contains($output, self::DISK_FULL, ignoreCase: true);
+        $isDiskFull = Str::contains($output, __('agents.start_failure.disk_full'), ignoreCase: true);
         $reason = $isDiskFull ? __('agents.starts.failure.disk_full') : __('agents.starts.failure.build');
 
         return new self($reason, new Some($output));

@@ -7,6 +7,7 @@ namespace Domain\Projects\Dto;
 use App\Engine\Data\JournalDto;
 use App\Engine\Docker\Dto\DiskSpace;
 use App\Engine\Docker\Dto\VolumeReservation;
+use App\Engine\Options\Option;
 use Domain\Projects\Enums\StoragePurpose;
 use Domain\Projects\Exceptions\ProjectRefused;
 
@@ -15,9 +16,14 @@ use Domain\Projects\Exceptions\ProjectRefused;
  */
 final class VolumeRoom extends JournalDto
 {
+    /**
+     * @param  Installation  $installation
+     * @param  Option<DiskSpace>  $space  none while the disk was never measured
+     * @param  int  $neededBytes
+     */
     public function __construct(
         private readonly Installation $installation,
-        private readonly DiskSpace $space,
+        private readonly Option $space,
         public readonly int $neededBytes,
     ) {}
 
@@ -30,14 +36,17 @@ final class VolumeRoom extends JournalDto
     }
 
     /**
-     * Refuses a new volume while the disk, less the bytes running work keeps, lacks what it needs.
+     * Refuses a new volume while the disk, less the bytes running work keeps, lacks what it needs; a disk that was never
+     * measured refuses none.
      */
     public function assertFitsBeside(int $keptBytes): void
     {
-        $missing = $this->neededBytes - ($this->space->freeBytes - $keptBytes);
+        foreach ($this->space as $space) {
+            $missing = $this->neededBytes - ($space->freeBytes - $keptBytes);
 
-        if ($missing > 0) {
-            throw ProjectRefused::diskFull($missing);
+            if ($missing > 0) {
+                throw ProjectRefused::diskFull($missing);
+            }
         }
     }
 }

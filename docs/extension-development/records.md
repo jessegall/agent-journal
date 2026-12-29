@@ -6,6 +6,21 @@ status.
 
 ## The table
 
+**Every table, sequence and index of your extension begins with its name.** The name is that of your package after the
+slash, with underscores for dashes: `acme/box-labels` gives `box_labels`. A table is called `box_labels` or
+`box_labels_…`, in small letters, digits and underscores.
+
+An install from a link runs your migrations on a copy of the database and refuses anything else they make or change:
+
+- a table, sequence or index with another name;
+- a column, constraint, trigger, function, view, type or default outside your own tables;
+- an extension of Postgres, or a database user;
+- **a foreign key to a table of the journal.** Keep the id in a column, without a foreign key. A foreign key between
+  two tables of your own is fine.
+
+A name that a table of the journal already begins with is refused, and so are two extensions of which one name begins
+the other, such as `box` and `box-labels`.
+
 **`database/migrations/2027_02_01_100000_create_box_labels_table.php`**
 
 ```php
@@ -543,7 +558,7 @@ root.
  * @property string $text
  * @property-read BoxLabel $root
  */
-#[Table('box_label_lines')]
+#[Table('box_labels_lines')]
 final class LabelLine extends ChildModel
 {
     use LabelLineRelationApi;

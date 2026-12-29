@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Policies;
 
+use App\Engine\Actors\Attributes\DecidesForUsers;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\JournalOwners;
 use Domain\Plugins\Models\Plugin;
@@ -12,6 +13,7 @@ use Illuminate\Auth\Access\Response;
 /**
  * A plugin, its releases and its projects are the business of the journal's owners alone.
  */
+#[DecidesForUsers]
 final class PluginPolicy
 {
     public function __construct(private JournalOwners $owners) {}

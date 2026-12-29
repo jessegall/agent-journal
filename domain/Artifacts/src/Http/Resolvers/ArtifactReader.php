@@ -10,13 +10,16 @@ use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Records\RecordReference;
 use App\Http\AppContext\BreadcrumbData;
 use App\Http\Data\EditorVersionData;
 use App\Http\Data\PageActionData;
 use App\Http\Menus\RecordMenu;
+use App\Http\Menus\RecordShareMenuExtension;
 use Domain\Artifacts\Commands\RestoreArtifactVersion\RestoreArtifactVersionCommand;
 use Domain\Artifacts\Contracts\ArtifactCommentsPlace;
 use Domain\Artifacts\Data\ArtifactIndexData;
+use Domain\Artifacts\Enums\ArtifactType;
 use Domain\Artifacts\Enums\ScreenState;
 use Domain\Artifacts\Http\Data\ArtifactHeadData;
 use Domain\Artifacts\Http\Data\ArtifactLineData;
@@ -58,13 +61,17 @@ final readonly class ArtifactReader
      */
     public function headOf(Artifact $artifact): ArtifactHeadData
     {
+        $share = RecordShareMenuExtension::share(RecordReference::of($artifact));
+
         return new ArtifactHeadData(
             $artifact->title,
             RecordMenu::referenceOf($artifact),
             $artifact->version,
             $this->urls->route('artifacts.show', $artifact->id),
             $this->urls->route('artifacts.versions', $artifact->id),
+            $share->named(__('core.receivers.share.pill')),
             $this->commentsAddressOf($artifact),
+            $artifact->type->is(ArtifactType::System),
         );
     }
 
@@ -203,6 +210,7 @@ final readonly class ArtifactReader
                 $href,
                 false,
                 new Some(__('artifacts.page.version', ['version' => $version->number])),
+                new Some($version->change),
             );
         })->values()->all();
     }
@@ -229,7 +237,7 @@ final readonly class ArtifactReader
     }
 
     /**
-     * The action that brings an older version back; none for the newest.
+     * The action that makes an older version the newest again, once the user confirms it; none for the newest.
      *
      * @param  Artifact  $artifact
      * @param  int  $number
@@ -237,7 +245,11 @@ final readonly class ArtifactReader
      */
     private function bringBackOf(Artifact $artifact, int $number): Option
     {
-        return Option::when($number > 0 && $number < $artifact->version, static fn (): PageActionData => PageActionData::ofCommand(
+        if ($number < 1 || $number >= $artifact->version) {
+            return new None();
+        }
+
+        $restore = PageActionData::ofCommand(
             __('artifacts.actions.bring_back'),
             RestoreArtifactVersionCommand::class,
             $artifact->id,
@@ -245,7 +257,11 @@ final readonly class ArtifactReader
                 'version' => $number,
                 'basedOn' => $artifact->version,
             ],
-        ));
+        );
+
+        return new Some($restore->withConfirm(__('artifacts.actions.restore_question', ['version' => $number]))
+            ->withConfirmLine(__('artifacts.actions.restore_line'))
+            ->withConfirmLabel(__('artifacts.actions.restore')));
     }
 
     /**
@@ -256,7 +272,7 @@ final readonly class ArtifactReader
      */
     private function screensOf(ArtifactVersion $version): array
     {
-        return ArtifactScreen::query()->forVersion($version->id)->limit(ArtifactLimits::SCREEN_LIMIT)->get()
+        return ArtifactScreen::query()->forVersion($version->id)->limit(ArtifactLimits::SYSTEM_SCREEN_LIMIT)->get()
             ->values()->all();
     }
 

@@ -13,6 +13,7 @@ use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Drivers\Accounts\Commands\CreateLocalAccount\CreateLocalAccountCommand;
 use App\Engine\Drivers\Accounts\Commands\ShareAccount\ShareAccountCommand;
 use App\Engine\Drivers\Accounts\Data\CreateLocalAccountData;
+use App\Engine\Drivers\Dto\AgentChoice;
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
@@ -25,7 +26,6 @@ use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\RunSightingLog;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Enums\HookType;
-use App\Engine\Drivers\Dto\AgentChoice;
 use Domain\Core\Agents\Commands\ReportStoppedWork\ReportStoppedWorkCommand;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Data\StartedConversationData;
@@ -43,6 +43,8 @@ use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\MessageHeaders;
 use Domain\Core\Inboxes\Tests\Support\ResolvesMessages;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
+use Domain\Projects\Commands\ChangeProjectCopy\ChangeProjectCopyCommand;
+use Domain\Projects\Data\ChangeProjectCopyData;
 use Domain\Terminals\Commands\DisconnectTerminalChat\DisconnectTerminalChatCommand;
 use Domain\Terminals\Dto\AtPreviousHost;
 use Domain\Terminals\Exceptions\TerminalChatRefused;
@@ -88,6 +90,8 @@ final class HeadlessStartDriverTest extends EngineTestCase
             [$start->driver, $start->model, $start->effort, $start->previousRun],
         );
 
+        $this->assertTrue($start->extraFiles->isEmpty());
+
         $this->assertTrue($start->branch->isEmpty());
 
         $run = DriverRun::query()->withToken($start->token)->sole();
@@ -107,8 +111,8 @@ final class HeadlessStartDriverTest extends EngineTestCase
      * @param  string  $flag
      * @return void
      */
-    #[TestWith([['read'], '--config=web_search="disabled"'])]
     #[TestWith([['read', 'web'], ''])]
+    #[TestWith([['read'], '--config=web_search="disabled"'])]
     public function test_a_child_starts_without_the_web_when_its_profile_leaves_it_out(array $tools, string $flag): void
     {
         $parent = $this->startedParent();
@@ -116,6 +120,20 @@ final class HeadlessStartDriverTest extends EngineTestCase
         $this->dispatchedBy($parent, $tools);
 
         $this->assertSame($flag, $this->startsOf($parent)[0]->webFlag->getOrElse(''));
+    }
+
+    public function test_a_child_is_told_which_extra_files_a_new_copy_takes(): void
+    {
+        $parent = $this->startedParent();
+        $data = ChangeProjectCopyData::validateAndCreate(['alsoSend' => ['.env', 'certs/local.pem']]);
+
+        $this->asActor($parent->owner_id, fn () => $this->dispatch(
+            new ChangeProjectCopyCommand($parent->project_id, $data),
+        ));
+
+        $this->dispatchedBy($parent);
+
+        $this->assertSame(".env\ncerts/local.pem", $this->startsOf($parent)[0]->extraFiles->getOrElse(''));
     }
 
     public function test_a_child_runs_headless_on_the_users_machine_and_runs_its_processes_there(): void
@@ -202,11 +220,11 @@ final class HeadlessStartDriverTest extends EngineTestCase
 
         $this->assertTrue($run->working_folder->isEmpty());
 
-        $start = new HookCall(HookType::SessionStarted->value, ['cwd' => '/copies/ada'], ToolType::Other);
-        $inside = new HookCall(HookType::SessionStarted->value, ['cwd' => '/copies/ada/src'], ToolType::Other);
+        $startCall = new HookCall(HookType::SessionStarted->value, ['cwd' => '/copies/ada'], ToolType::Other);
+        $insideCall = new HookCall(HookType::SessionStarted->value, ['cwd' => '/copies/ada/src'], ToolType::Other);
 
-        $this->dispatch(new RecordHookCallCommand($run->id, $start, HookResponse::neutral()));
-        $this->dispatch(new RecordHookCallCommand($run->id, $inside, HookResponse::neutral()));
+        $this->dispatch(new RecordHookCallCommand($run->id, $startCall, HookResponse::neutral()));
+        $this->dispatch(new RecordHookCallCommand($run->id, $insideCall, HookResponse::neutral()));
 
         $this->assertSame('/copies/ada', $run->refresh()->working_folder->get());
     }
@@ -243,6 +261,7 @@ final class HeadlessStartDriverTest extends EngineTestCase
         $chat = TerminalChat::query()->forAgent($child->actor_id)->sole();
 
         $this->startsOf($parent);
+
         $this->travel(TerminalChat::QUIET_MINUTES + 1)->minutes();
 
         $message = $this->domain(InboxesApi::class)->send($chat->inbox_id, 'One more thing.');
@@ -349,15 +368,15 @@ final class HeadlessStartDriverTest extends EngineTestCase
     public function test_a_child_runs_on_the_login_its_user_has_on_that_machine(): void
     {
         $parent = $this->startedParent();
-        $login = (string) Str::ulid();
+        $accountId = (string) Str::ulid();
 
         $this->asActor($parent->owner_id, fn (): mixed => $this->dispatch(
-            new CreateLocalAccountCommand($login, CreateLocalAccountData::new(new CodexAccountProvider())),
+            new CreateLocalAccountCommand($accountId, CreateLocalAccountData::new(new CodexAccountProvider())),
         ));
 
         $receipt = $this->dispatchedBy($parent);
 
-        $this->assertSame($login, Agent::query()->findOrFail($receipt->agentId)->account_id);
+        $this->assertSame($accountId, Agent::query()->findOrFail($receipt->agentId)->account_id);
     }
 
     public function test_the_terminal_is_told_as_of_any_command_and_takes_the_child_once(): void
@@ -530,9 +549,9 @@ final class HeadlessStartDriverTest extends EngineTestCase
         $this->assertFalse($run->refresh()->is_ended);
     }
 
-    #[TestWith(['/Users/ada/.local/share/journal/worktrees/ada-builder/project', '/domain/Plugins'])]
     #[TestWith(['/Users/ada/project', '/src'])]
     #[WritesRecords('the folder of a run, which only a program on a machine reports')]
+    #[TestWith(['/Users/ada/.local/share/journal/worktrees/ada-builder/project', '/domain/Plugins'])]
     public function test_a_child_that_went_into_a_folder_of_its_own_can_go_back_and_no_further(
         string $folder,
         string $inside,
@@ -629,10 +648,10 @@ final class HeadlessStartDriverTest extends EngineTestCase
     public function test_a_parent_in_many_inboxes_with_its_children_still_runs_them_on_its_users_login(): void
     {
         $parent = $this->startedParent();
-        $login = (string) Str::ulid();
+        $accountId = (string) Str::ulid();
 
         $this->asActor($parent->owner_id, fn (): mixed => $this->dispatch(
-            new CreateLocalAccountCommand($login, CreateLocalAccountData::new(new CodexAccountProvider())),
+            new CreateLocalAccountCommand($accountId, CreateLocalAccountData::new(new CodexAccountProvider())),
         ));
 
         $agent = Agent::query()->forActorId($parent->agent_actor_id)->firstOrFail();
@@ -645,7 +664,7 @@ final class HeadlessStartDriverTest extends EngineTestCase
 
         $receipt = $this->dispatchedBy($parent);
 
-        $this->assertSame($login, Agent::query()->findOrFail($receipt->agentId)->account_id);
+        $this->assertSame($accountId, Agent::query()->findOrFail($receipt->agentId)->account_id);
     }
 
     /**
@@ -663,8 +682,8 @@ final class HeadlessStartDriverTest extends EngineTestCase
             fn () => $this->domain(InboxesApi::class)->read($work->inbox_id, [$work->message_id => 1]),
         );
 
-        $ended = new HookCall('Stop', ['last_assistant_message' => $words], ToolType::Other);
-        $response = $this->dispatch(new ListenHookCommand($childId, $ended));
+        $call = new HookCall('Stop', ['last_assistant_message' => $words], ToolType::Other);
+        $response = $this->dispatch(new ListenHookCommand($childId, $call));
 
         $this->assertSame(HookDecision::Neutral, $response->decision, $response->reason->getOrElse(''));
     }
@@ -681,6 +700,7 @@ final class HeadlessStartDriverTest extends EngineTestCase
             $writer->parent_actor_id->get(),
             $writer->owner_id,
         ]);
+
         $this->assertSame([false, true], [$reader->is_in_copy, $writer->is_in_copy]);
         $this->assertTrue($readerStart->branch->isEmpty());
         $this->assertStringStartsWith('journal/bo-', $writerStart->branch->get());
@@ -695,6 +715,7 @@ final class HeadlessStartDriverTest extends EngineTestCase
     {
         $parent = $this->startedParent();
         $chat = $this->chatOf($this->dispatchedBy($parent));
+
         $this->startsOf($parent);
 
         $this->dispatch(new DisconnectTerminalChatCommand($chat->id));
@@ -750,6 +771,7 @@ final class HeadlessStartDriverTest extends EngineTestCase
     public function test_work_for_a_child_whose_account_was_taken_away_waits_and_starts_nothing(): void
     {
         $this->actor();
+
         $accountId = $this->codexAccount('Work');
         $parent = $this->startedParent();
         $place = new BesideRun($parent->driverRun->asResource()->origin());
@@ -764,6 +786,7 @@ final class HeadlessStartDriverTest extends EngineTestCase
         ))->conversation();
 
         $this->startsOf($parent);
+
         $this->dispatch(new ShareAccountCommand($accountId, isAllowed: false));
         $this->dispatch(new EndDriverRunCommand(TerminalChat::query()->forAgent($child->agentActorId)->sole()->driver_run_id));
 
@@ -800,8 +823,8 @@ final class HeadlessStartDriverTest extends EngineTestCase
     private function assertWorkWaitsFor(string $actorId, string $inboxId): void
     {
         $agent = $this->app->make(ActorResolver::class)->actorOf($actorId);
-        $waiting = MessageFilters::inInbox($inboxId)->unreadBy($agent);
+        $filters = MessageFilters::inInbox($inboxId)->unreadBy($agent);
 
-        $this->assertTrue($this->domain(InboxesApi::class)->messageExists($waiting));
+        $this->assertTrue($this->domain(InboxesApi::class)->messageExists($filters));
     }
 }

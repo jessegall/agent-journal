@@ -11,12 +11,15 @@ use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Mcp\Tools\DeleteAgentTool;
 use Domain\Core\Agents\Resources\AgentResource;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(DeleteAgentTool::class)]
 final class DeleteAgentToolTest extends EngineTestCase
 {
+    use SeedsAccounts;
+
     public function test_the_agent_goes(): void
     {
         $actor = $this->actor();
@@ -43,8 +46,11 @@ final class DeleteAgentToolTest extends EngineTestCase
 
         $agent = $this->asActor($this->newActor(), fn (): AgentResource => $this->dispatch($making));
 
-        JournalServer::tool(DeleteAgentTool::class, ['agent' => $agent->id])->assertHasErrors();
+        $this->asActor($this->agentActor(), fn () => JournalServer::tool(DeleteAgentTool::class, ['agent' => $agent->id])
+            ->assertHasErrors());
 
         $this->assertDatabaseHas('agents', ['id' => $agent->id]);
+
+        JournalServer::tool(DeleteAgentTool::class, ['agent' => $agent->id])->assertHasNoErrors();
     }
 }

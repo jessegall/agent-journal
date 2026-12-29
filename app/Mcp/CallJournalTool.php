@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Mcp;
 
 use App\Engine\Drivers\Contracts\ToolIndex;
+use App\Engine\Extensions\MissingToolReader;
 use App\Engine\Options\Option;
 use App\Engine\States\StackRefusalReader;
 use App\Mcp\Contracts\AddsRemark;
@@ -48,6 +49,7 @@ final class CallJournalTool extends CallTool
         private readonly ConfirmationQuestions $questions,
         private readonly KeptCallCache $calls,
         private readonly StackRefusalReader $stack,
+        private readonly MissingToolReader $missing,
     ) {}
 
     /**
@@ -58,6 +60,10 @@ final class CallJournalTool extends CallTool
     {
         foreach ($this->toolOf($request, $context) as $tool) {
             return $this->responseOf($tool, $request, $context);
+        }
+
+        foreach ($this->missing->reasonFor((string) $request->get('name')) as $reason) {
+            return JsonRpcResponse::error($request->id, -32602, $reason);
         }
 
         return parent::handle($request, $context);

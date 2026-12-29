@@ -40,4 +40,9 @@ interface RemoteSettingsSource
      * @return list<string>
      */
     public function accountNamesFor(string $remote, string $actorId): array;
+
+    /**
+     * The address of the page where a user connects an account.
+     */
+    public function accountsAddress(): string;
 }

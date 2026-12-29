@@ -17,6 +17,7 @@ use App\Engine\Sessions\Contracts\CurrentRun;
 use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\DriverRunFilters;
+use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Events\DriverRunStopRequested;
 use App\Engine\Shell\Enums\StopReason;
 use App\Engine\Shell\Events\BackgroundProcessEnded;
@@ -57,6 +58,7 @@ use Domain\Core\Agents\Events\AgentWaitStarted;
 use Domain\Core\Agents\Events\WorkProgressReported;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Jobs\DeliverNotice;
+use Domain\Core\Agents\Messages\MessageTextWriter;
 use Domain\Core\Agents\Messages\TakeoverTextWriter;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Overview\OverviewLineWriter;
@@ -68,8 +70,13 @@ use Domain\Core\Agents\Support\ProcessEndPrompt;
 use Domain\Core\Agents\Support\ProcessReviewPrompt;
 use Domain\Core\Agents\Support\ShownTextWriter;
 use Domain\Core\Agents\Support\WalkedAgentReader;
+use Domain\Core\Agents\Support\WordsForReader;
+use Domain\Core\Inboxes\Enums\TagRefusal;
+use Domain\Core\Inboxes\Events\AgentMessageRefused;
 use Domain\Core\Inboxes\Events\TaggedReplyDropped;
+use Domain\Core\Inboxes\Events\TaggedReplyRefused;
 use Generator;
+use Illuminate\Container\Container;
 use Override;
 
 /**
@@ -80,6 +87,13 @@ use Override;
 final class AgentsRootState extends ActorState implements ToolRuleSource
 {
     use HasNoToolRules;
+
+    /**
+     * The agent whose message started the running turn and when; none for a turn anything else started.
+     *
+     * @var Option<array{actorId: string, since: string}>
+     */
+    public Option $asked;
 
     public function __construct(
         private readonly StateBuilder $states,
@@ -166,9 +180,9 @@ final class AgentsRootState extends ActorState implements ToolRuleSource
     }
 
     /**
-     * Writes what the agent showed since its last message before it uses the next tool, whether the tool goes on or not,
-     * so the text stands above that tool and above the messages that follow. Before a tool of the journal the newest text
-     * waits, as a reply may follow it. A native launch in a container gets a notice about when its access ends.
+     * Writes what the agent showed since its last message before its next tool, so the text stands above that tool; before
+     * a tool of the journal the newest text waits for a reply. A native agent in a container gets a notice about when its
+     * access ends.
      *
      * @param  HookCall  $call
      * @return list<AgentCommand<mixed>|AtomicCommandBatch|ContextLine>
@@ -178,7 +192,7 @@ final class AgentsRootState extends ActorState implements ToolRuleSource
     {
         return [
             ...$this->settingsChangeOf($call),
-            ...$this->shownTexts->batchesBefore($call),
+            ...$this->shownTexts->batchesBefore($call, $this->asked),
             ...$this->nativeWaitNotice($call),
         ];
     }
@@ -193,6 +207,8 @@ final class AgentsRootState extends ActorState implements ToolRuleSource
     #[Hook(HookType::PromptSubmitted)]
     public function onPromptSubmitted(HookCall $call): array
     {
+        $this->asked = $this->askedBy($call);
+
         return [...$this->settingsChangeOf($call), ...$this->branchChangeOf($call), ...$this->lagChangeOf($call)];
     }
 
@@ -321,7 +337,49 @@ final class AgentsRootState extends ActorState implements ToolRuleSource
     }
 
     /**
-     * Pushes a stop of the agent's turn when the user requested one, and what its next turn hears of that.
+     * Adds a notice to the agent's next hook call that a guard held back words nobody answered it about.
+     *
+     * @param  AgentMessageRefused  $event
+     * @return Generator<mixed, ActorState>
+     */
+    #[ForActor('writerId')]
+    public function onAgentMessageRefused(AgentMessageRefused $event): Generator
+    {
+        if ($event->writerId !== $this->actorId || $event->isAnswered) {
+            return;
+        }
+
+        $text = $event->inboxId
+            ->map(static fn (string $inboxId): string => __('agents.prompts.message_refused', [
+                'inbox' => $inboxId,
+                'reason' => $event->reason,
+            ]))
+            ->getOrElse(__('agents.prompts.inbox_refused', ['reason' => $event->reason]));
+
+        $key = sha1(implode("\n", [$text, ...$event->body]));
+
+        yield $this->holding("message-refused:{$key}", HeldNoticeData::from(['text' => $text]));
+    }
+
+    /**
+     * Adds a notice to the agent's next hook call that words it addressed with a reply command were not sent there.
+     *
+     * @param  TaggedReplyRefused  $event
+     * @return Generator<mixed, ActorState>
+     */
+    #[ForActor('writerId')]
+    public function onTaggedReplyRefused(TaggedReplyRefused $event): Generator
+    {
+        if ($event->writerId === $this->actorId) {
+            $key = $event->reason === TagRefusal::MayNotWrite ? 'tag_refused_inbox' : 'tag_refused_message';
+            $text = __("agents.prompts.{$key}", ['inbox' => $event->namedInboxId]);
+
+            yield $this->holding("tag-refused:{$event->namedInboxId}", HeldNoticeData::from(['text' => $text]));
+        }
+    }
+
+    /**
+     * Pushes a stop of the agent's turn when the user requested one, and what its next turn is told of that.
      *
      * @param  DriverRunStopRequested  $event
      * @return Generator<mixed, ActorState>
@@ -458,6 +516,43 @@ final class AgentsRootState extends ActorState implements ToolRuleSource
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * Who the turn of the prompt is for, when another agent's message started it in one of the agent's chats.
+     *
+     * @param  HookCall  $call
+     * @return Option<array{actorId: string, since: string}>
+     */
+    private function askedBy(HookCall $call): Option
+    {
+        if (MessageTextWriter::messageIdsIn((string) $call->promptText()) === []) {
+            return new None();
+        }
+
+        $inboxId = $this->currentRun->origin()->flatMap(self::inboxOf(...));
+
+        foreach ($inboxId as $chatId) {
+            $at = $call->cameAt->map(CarbonImmutable::instance(...))->getOrElse(CarbonImmutable::now());
+
+            // Made only now, as every hook makes this state and what it takes.
+            $words = Container::getInstance()->make(WordsForReader::class);
+
+            return $words->askedIn((string) $call->promptText(), $this->actorId, $chatId, $at);
+        }
+
+        return new None();
+    }
+
+    /**
+     * The inbox the run works in.
+     *
+     * @param  RunOrigin  $origin
+     * @return Option<string>
+     */
+    private static function inboxOf(RunOrigin $origin): Option
+    {
+        return InboxSubject::inboxIdOf($origin->subject);
+    }
 
     /**
      * The wait notice for a native agent that just started, as its access ends with the turn.

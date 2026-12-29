@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tests\Http;
 
 use App\Engine\Health\Enums\HealthMeasure;
+use App\Engine\Health\Models\HealthAlert;
+use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\Updates\Enums\UpdateBarStatus;
 use App\Engine\Updates\Events\UpdateEvent;
 use App\Http\AppContext\AppContextData;
@@ -136,6 +138,13 @@ final class AppContextTest extends TestDomainTestCase
             ->has('health.alerts', 1)
             ->where('health.alerts.0.title', HealthMeasure::Queue->alertTitle())
             ->where('health.href', route('settings.health', absolute: false))
+            ->where('health.hasBar', false)
+            ->etc());
+
+        $this->dispatch(new UpdateSettingCommand(HealthAlert::SHOWN_ABOVE_PAGES, true));
+
+        $this->get('/settings')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('health.hasBar', true)
             ->etc());
     }
 

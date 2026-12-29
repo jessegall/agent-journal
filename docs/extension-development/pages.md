@@ -796,6 +796,32 @@ Know this about your Vue files:
   package.
 - **`PageActionButton`** draws a `PageActionData`, with its question, its form and its refusal.
 
+## Reading along with an agent
+
+[`AgentWorkReader`](../../domain/Chat/src/Contracts/AgentWorkReader.php) gives what an agent did and what it and the agent
+that started it wrote each other. It gives nothing, not even a number, to a viewer who may not read the agent. Ask for it
+in your page or tool and give it the id of the agent.
+
+```php
+public LiveProp|array $agentActivity {
+    get => DataResolver::liveReadWithLateEvents(
+        fn (): array => $this->work->activityOf($this->request->agentId()),
+        fn (): array => $this->work->activityEvents($this->request->agentId()),
+    );
+}
+```
+
+The talk is `talkOf` with `talkEvents`. Both lists of names make the page read again for that agent alone. In your Vue
+file, `StartedAgentActivity` and `AgentTalk` draw them:
+
+```ts
+import { AgentTalk, StartedAgentActivity } from "@domain/chat/exports/agentWork";
+```
+
+A line opens to what its tool was given and answered. Declare an `OptionalProp` named `childCalls` for that, which calls
+`openedCallOf` with the `call` of the request. The whole page is
+[`NotesAgentPage`](../../tests/Fixtures/Packages/test-extension/src/Http/Pages/NotesAgentPage.php).
+
 ## A page on the form of a profile
 
 A role, a job or a persona of your own can be a profile underneath, shown on pages of yours with your words. Your list

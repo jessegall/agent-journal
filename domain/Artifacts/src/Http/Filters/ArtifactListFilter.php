@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Override;
 
 /**
- * Which artifacts a list shows: every one, the designs or the reports.
+ * Which artifacts a list shows: every one, the designs, the reports or the design systems.
  */
 enum ArtifactListFilter: string implements ListFilter
 {
@@ -20,6 +20,7 @@ enum ArtifactListFilter: string implements ListFilter
     case All = 'all';
     case Designs = 'designs';
     case Reports = 'reports';
+    case Systems = 'systems';
 
     #[Override]
     public function label(): string
@@ -28,6 +29,7 @@ enum ArtifactListFilter: string implements ListFilter
             self::All => __('artifacts.filters.list.label.all'),
             self::Designs => __('artifacts.filters.list.label.designs'),
             self::Reports => __('artifacts.filters.list.label.reports'),
+            self::Systems => __('artifacts.filters.list.label.systems'),
         };
     }
 
@@ -38,6 +40,7 @@ enum ArtifactListFilter: string implements ListFilter
             self::All => null,
             self::Designs => $query->scopes(['forType' => [ArtifactType::Design]]),
             self::Reports => $query->scopes(['forType' => [ArtifactType::Report]]),
+            self::Systems => $query->scopes(['forType' => [ArtifactType::System]]),
         };
     }
 }

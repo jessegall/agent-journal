@@ -225,7 +225,7 @@ final class StartedAgentPageTest extends EngineTestCase
     }
 
     #[TimeLimit(seconds: 5, reason: 'Records subagent messages and tool calls and renders their child page together.')]
-    public function test_stop_of_a_running_child_is_there_for_who_writes_in_the_chat_and_not_for_who_reads_along(): void
+    public function test_stop_of_a_running_child_is_there_for_a_user_who_reads_along_too(): void
     {
         Queue::fake();
 
@@ -244,7 +244,7 @@ final class StartedAgentPageTest extends EngineTestCase
         $this->current()->actAs($reader);
 
         $this->open($chatId, $child)->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('child.stop', null));
+            ->where('child.stop.label', __('chat.pages.started_agents.stop')));
     }
 
     public function test_a_journal_tool_opens_to_what_it_was_given_and_answered(): void

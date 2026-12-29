@@ -7,11 +7,15 @@ namespace Domain\Integrations\Tests\Mcp;
 use App\Mcp\JournalServer;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
-use Domain\Integrations\Exceptions\RepositoryImportRefused;
+use Domain\Core\Inboxes\MessageFilters;
+use Domain\Integrations\Enums\CheckRefusal;
+use Domain\Integrations\Jobs\CheckRepositoryImport;
 use Domain\Integrations\Mcp\Tools\CreateRepositoryImportTool;
+use Domain\Integrations\Models\RepositoryImport;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Domain\Projects\Jobs\PrepareProjectVolume;
 use Illuminate\Support\Facades\Bus;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
@@ -55,7 +59,7 @@ final class CreateRepositoryImportToolTest extends EngineTestCase
         $this->agentsDisk();
 
         $user = $this->actor();
-        $agent = $this->newActor();
+        $agent = $this->agentActor();
         $stranger = $this->newActor();
         $strangersAccount = $this->connectedAccount($stranger);
         $missingId = Str::lower((string) Str::ulid());
@@ -74,28 +78,43 @@ final class CreateRepositoryImportToolTest extends EngineTestCase
         Bus::assertNotDispatched(PrepareProjectVolume::class);
     }
 
-    public function test_an_import_is_created_and_its_volume_queued(): void
+    public function test_the_agent_is_answered_at_once_and_written_the_outcome(): void
     {
-        Bus::fake();
         $this->fakeSecrets();
         $this->fakeGithub();
 
         $this->agentsDisk();
 
-        $account = $this->connectedAccount($this->actor());
+        $user = $this->actor();
+        $agent = $this->agentActor();
+        $account = $this->openEverywhere($this->connectedAccount($user));
 
-        JournalServer::tool(CreateRepositoryImportTool::class, [
+        $chat = $this->domain(InboxesApi::class)->createFor($user, 'Garden', [$user, $agent]);
+
+        $this->workInRun($agent, $chat->id);
+
+        Queue::fake([CheckRepositoryImport::class]);
+
+        $this->asActor($agent, fn () => JournalServer::tool(CreateRepositoryImportTool::class, [
             'account' => $account->id,
             'repository' => self::READABLE_REPOSITORY,
-        ])->assertHasNoErrors();
+            'branch' => 'gone',
+        ])->assertHasNoErrors()->assertSee(__('integrations.mcp.tools.create_repository_import.answer')));
 
-        $this->assertDatabaseHas('repository_imports', [
-            'account_id' => $account->id,
+        $import = RepositoryImport::query()->firstOrFail();
+
+        $this->app->call([new CheckRepositoryImport($import->id), 'handle']);
+
+        $reason = CheckRefusal::BranchGone->words(self::READABLE_REPOSITORY, 'gone');
+
+        $line = __('integrations.import_message.refused', [
             'repository' => self::READABLE_REPOSITORY,
-            'commit' => self::READABLE_COMMIT,
+            'reason' => $reason,
         ]);
 
-        Bus::assertDispatched(PrepareProjectVolume::class);
+        $messages = $this->domain(InboxesApi::class)->findMessages(MessageFilters::inInbox($chat->id)->last(5));
+
+        $this->assertSame([$line], $messages->map(static fn (object $message): string => $message->body)->values()->all());
     }
 
     public function test_a_named_branch_is_the_one_that_is_cloned(): void
@@ -114,27 +133,14 @@ final class CreateRepositoryImportToolTest extends EngineTestCase
             'branch' => self::SECOND_BRANCH,
         ])->assertHasNoErrors();
 
+        $this->app->call([new CheckRepositoryImport(RepositoryImport::query()->firstOrFail()->id), 'handle']);
+
         $this->assertDatabaseHas('repository_imports', [
             'account_id' => $account->id,
             'branch' => self::SECOND_BRANCH,
             'commit' => self::SECOND_COMMIT,
         ]);
-    }
 
-    public function test_a_branch_that_is_gone_is_refused_with_the_repository(): void
-    {
-        Bus::fake();
-        $this->fakeSecrets();
-        $this->fakeGithub();
-
-        $account = $this->connectedAccount($this->actor());
-
-        JournalServer::tool(CreateRepositoryImportTool::class, [
-            'account' => $account->id,
-            'repository' => self::READABLE_REPOSITORY,
-            'branch' => 'gone',
-        ])->assertHasErrors([RepositoryImportRefused::branchGone(self::READABLE_REPOSITORY, 'gone')->getMessage()]);
-
-        $this->assertDatabaseEmpty('repository_imports');
+        Bus::assertDispatched(PrepareProjectVolume::class);
     }
 }

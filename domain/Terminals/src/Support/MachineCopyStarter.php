@@ -131,6 +131,7 @@ final readonly class MachineCopyStarter
             copyBranch: LocalAgentLauncher::branchFor($copy->role, $conversation->agentActorId),
             isInCopy: true,
             hasTerminalWindow: false,
+            endsWithReport: $copy->parent->isDefined(),
         );
 
         return TerminalChat::create(

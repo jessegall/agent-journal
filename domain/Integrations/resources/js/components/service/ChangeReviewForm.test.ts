@@ -59,6 +59,8 @@ describe("ChangeReviewForm", () => {
         expect(shown.get("del").text()).toBe("https://api.stock.example/v1");
         expect(shown.get("ins").text()).toBe("https://api.stock.example/v2");
         expect(shown.get('[data-changed-action="order"] .removed-words').text()).toContain("Text");
+        expect(shown.get('[data-changed-action="order"]').text()).toContain("\u00a0· Asks you");
+        expect(shown.text()).not.toContain("&nbsp;");
         expect(shown.get('[data-changed-action="order"] .added-words').text()).toContain("Whole number");
         expect(shown.text()).toContain('Turns off "Without asking"');
         expect(shown.find('[data-changed-action="stock"]').exists()).toBe(false);

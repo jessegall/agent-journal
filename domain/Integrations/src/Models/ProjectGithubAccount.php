@@ -8,7 +8,9 @@ use App\Engine\Domains\RootModel;
 use App\Engine\Git\RepositoryAddress;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Some;
+use Domain\Integrations\Enums\CheckRefusal;
 use Domain\Integrations\Events\ProjectGithubAccountChosen;
+use Domain\Integrations\Events\ProjectGithubAccountRefused;
 use Domain\Integrations\Models\Concerns\Api\ProjectGithubAccountRelationApi;
 use Domain\Integrations\Resources\ProjectGithubAccountResource;
 use Domain\Projects\Models\Project;
@@ -29,6 +31,7 @@ use Override;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property string $host
+ * @property ClearableOption<CheckRefusal> $refusal
  * @property-read IntegrationAccount|null $account
  * @property-read Project $project
  *
@@ -52,7 +55,10 @@ final class ProjectGithubAccount extends RootModel
     #[Override]
     protected function casts(): array
     {
-        return ['account_id' => ClearableOption::class];
+        return [
+            'account_id' => ClearableOption::class,
+            'refusal' => ClearableOption::asCast(CheckRefusal::class),
+        ];
     }
 
     // ----------[ Constructors ]----------
@@ -70,11 +76,39 @@ final class ProjectGithubAccount extends RootModel
 
         $chosen->setAccount($account);
 
+        if ($chosen->exists) {
+            $chosen->refusal->clear();
+        }
+
         $chosen->save();
 
         $chosen->raise(new ProjectGithubAccountChosen($account->id, $account->number, $account->actor_id));
 
         return $chosen;
+    }
+
+    // ----------[ Mutations ]----------
+
+    /**
+     * Keeps why the project did not get the account.
+     */
+    public function refuse(IntegrationAccount $account, CheckRefusal $reason): void
+    {
+        $this->refusal = new Some($reason);
+
+        $this->save();
+
+        $this->raise(new ProjectGithubAccountRefused($account->id, $account->number, $account->actor_id));
+    }
+
+    /**
+     * Takes away why an earlier choice was refused.
+     */
+    public function clearRefusal(): void
+    {
+        $this->refusal->clear();
+
+        $this->save();
     }
 
     // ----------[ Relations ]----------

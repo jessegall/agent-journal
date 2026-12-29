@@ -6,12 +6,16 @@ namespace Tests\Engine\Extensions;
 
 use App\Engine\Extensions\Dto\InstalledExtension;
 use App\Engine\Extensions\ExtensionList;
+use Closure;
 use Composer\Autoload\ClassLoader;
 use Domain\TestExtension\TestExtensionDomain;
 use Illuminate\Config\Repository;
+use Illuminate\Contracts\Foundation;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Foundation\Application;
 use Inertia\Testing\AssertableInertia;
+use Monolog\Handler\TestHandler;
+use Monolog\Logger;
 use Override;
 use PHPUnit\Framework\Attributes\TestWith;
 use Psr\Log\NullLogger;
@@ -34,6 +38,9 @@ final class ExtensionListTest extends EngineTestCase
     private const string LEFT_OUT = '{"package":"acme/old","domain":"Domain\\\\Old\\\\OldDomain",'
         .'"version":"v1","commit":"abc","leftOut":"Needs a newer journal"}';
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function setUp(): void
     {
@@ -58,9 +65,9 @@ final class ExtensionListTest extends EngineTestCase
         $this->assertSame(['acme/box-labels'], $this->packagesOf($active));
     }
 
+    #[TestWith(['all', []])]
     #[TestWith(['journal/test-extension', ['acme/box-labels']])]
     #[TestWith(['journal/test-extension, acme/box-labels', []])]
-    #[TestWith(['all', []])]
     #[TestWith(['', ['journal/test-extension', 'acme/box-labels']])]
     public function test_one_switched_off_from_outside_takes_no_part(string $off, array $packages): void
     {
@@ -81,6 +88,7 @@ final class ExtensionListTest extends EngineTestCase
         $built = [];
 
         DataContainer::get()->reset();
+
         $this->app->beforeResolving(static function (string $abstract) use (&$built): void {
             $built[] = $abstract;
         });
@@ -92,15 +100,39 @@ final class ExtensionListTest extends EngineTestCase
     public function test_a_missing_file_gives_no_extension(): void
     {
         $files = $this->createStub(Filesystem::class);
+
         $files->method('exists')->willReturn(false);
 
-        $this->assertSame([], new ExtensionList($files, new NullLogger(), '')->active());
+        $this->assertSame([], new ExtensionList($this->app, $files, new NullLogger(), '')->active());
+    }
+
+    public function test_a_warning_waits_until_the_app_has_booted(): void
+    {
+        $waiting = [];
+        $written = new TestHandler();
+        $app = $this->createStub(Foundation\Application::class);
+
+        $app->method('booted')->willReturnCallback(static function (Closure $once) use (&$waiting): void {
+            $waiting[] = $once;
+        });
+
+        $list = new ExtensionList($app, $this->filesWith('not json'), new Logger('test', [$written]), '');
+
+        $this->assertSame([], $list->active());
+        $this->assertSame([], $written->getRecords());
+
+        $waiting[0]();
+
+        $this->assertTrue($written->hasWarningRecords());
     }
 
     public function test_an_extension_gives_its_classes_its_domain_and_its_data_folder(): void
     {
         $loader = new ClassLoader();
-        $config = new Repository(['journal' => ['domains' => []], 'data' => ['structure_caching' => []]]);
+        $config = new Repository([
+            'journal' => ['domains' => []],
+            'data' => ['structure_caching' => []],
+        ]);
 
         $this->listReading('{"extensions":['.self::FIRST.']}')->register($loader, $config);
 
@@ -158,7 +190,7 @@ final class ExtensionListTest extends EngineTestCase
      */
     private function listReading(string $contents, string $off = ''): ExtensionList
     {
-        return new ExtensionList($this->filesWith($contents), new NullLogger(), $off);
+        return new ExtensionList($this->app, $this->filesWith($contents), new NullLogger(), $off);
     }
 
     /**
@@ -179,7 +211,11 @@ final class ExtensionListTest extends EngineTestCase
             #[Override]
             public function get($path, $lock = false): string
             {
-                return str_ends_with($path, ExtensionList::FILE) ? $this->contents : parent::get($path, $lock);
+                if (str_ends_with($path, ExtensionList::FILE)) {
+                    return $this->contents;
+                }
+
+                return parent::get($path, $lock);
             }
 
             #[Override]

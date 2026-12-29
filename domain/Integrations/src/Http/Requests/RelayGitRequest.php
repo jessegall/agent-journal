@@ -34,13 +34,6 @@ class RelayGitRequest extends GitRequest
     private const string ENDING = '.git';
 
     /**
-     * The headers of Git that a server needs; every other header stays here.
-     *
-     * @var list<string>
-     */
-    private const array PASSED_HEADERS = ['Accept', 'Content-Type', 'Content-Encoding', 'Git-Protocol'];
-
-    /**
      * Git's bytes are passed on as they are; nothing is validated as a form.
      *
      * @return array<string, mixed>
@@ -158,7 +151,7 @@ class RelayGitRequest extends GitRequest
      */
     public function passedHeaders(): array
     {
-        return $this->headersNamed(self::PASSED_HEADERS);
+        return $this->headersNamed(['Accept', 'Content-Type', 'Content-Encoding', 'Git-Protocol']);
     }
 
     /**

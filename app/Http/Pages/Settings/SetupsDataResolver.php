@@ -16,6 +16,7 @@ use App\Http\Enums\IconStatus;
 use App\Http\Menus\Data\MenuReferenceData;
 use App\Http\Menus\SetupMenu;
 use App\Http\Pages\Contracts\PageResolver;
+use App\Http\Support\ExtensionSetupReader;
 use Override;
 
 /**
@@ -28,6 +29,7 @@ final readonly class SetupsDataResolver implements PageResolver
     public function __construct(
         private CurrentActor $current,
         private SetupRegistry $setups,
+        private ExtensionSetupReader $extensions,
     ) {}
 
     /**
@@ -39,8 +41,18 @@ final readonly class SetupsDataResolver implements PageResolver
         return SetupsData::from([
             'title' => __('core.pages.settings.setups_index.title'),
             'note' => __('core.pages.settings.setups_index.note'),
-            'items' => array_map($this->itemOf(...), $this->setups->all()),
+            'items' => array_map($this->itemOf(...), $this->offered()),
         ]);
+    }
+
+    /**
+     * The setups the viewer may open.
+     *
+     * @return list<Setup>
+     */
+    private function offered(): array
+    {
+        return array_values(array_filter($this->setups->all(), $this->extensions->isOffered(...)));
     }
 
     /**

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Commands;
 
+use App\Engine\Docker\Contracts\VolumeDiskReader;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
 use Domain\Projects\Commands\CreateStorageLock\CreateStorageLockCommand;
 use Domain\Projects\Data\CreateProjectCheckoutData;
@@ -20,10 +21,12 @@ use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Facades\Bus;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
+use Tests\Support\HoldsDeferredWork;
 
 #[TestSubject(CreateProjectCheckoutCommand::class)]
 final class CreateProjectCheckoutTest extends EngineTestCase
 {
+    use HoldsDeferredWork;
     use SeedsStorage;
 
     public function test_the_project_folder_is_given_and_prepared_after_the_commit(): void
@@ -142,9 +145,28 @@ final class CreateProjectCheckoutTest extends EngineTestCase
 
         $project = $this->readyProject();
 
+        $this->app->make(VolumeDiskReader::class)->space();
+
         $this->expectExceptionObject(ProjectRefused::diskFull(50 * 1024 ** 3 - 44040192 * 1024));
 
         $this->createCheckoutFor($project, FolderMode::SeparateCopy);
+    }
+
+    public function test_on_a_disk_never_measured_a_checkout_starts_no_container(): void
+    {
+        config(['projects.volume_bytes' => 50 * 1024 ** 3]);
+
+        $this->actor();
+
+        $project = $this->readyProject();
+        $docker = $this->agentsDocker();
+
+        $this->holdDeferredWork();
+
+        $checkout = $this->createCheckoutFor($project, FolderMode::SeparateCopy);
+
+        $this->assertSame(ProjectCheckoutStatus::Preparing, $checkout->status);
+        $this->assertSame([], $docker->startedContainers);
     }
 
     /**

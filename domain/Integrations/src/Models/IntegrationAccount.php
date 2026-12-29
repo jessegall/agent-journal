@@ -35,6 +35,7 @@ use App\Http\Data\RecordReaderData;
 use App\Http\Pages\Contracts\ActionableRecord;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
+use Carbon\CarbonImmutable;
 use Domain\Core\Inboxes\Attributes\Mentionable;
 use Domain\Core\Inboxes\Enums\ColumnMatch;
 use Domain\Integrations\Contracts\ConnectedService;
@@ -122,6 +123,8 @@ use Override;
  * @property ClearableOption<KeyScope> $key_scope
  * @property ClearableOption<string> $service_icon_id
  * @property ClearableOption<string> $icon_sought_at
+ * @property string|null $renewing_reference
+ * @property string|null $renewing_until
  * @property-read Option<string> $connect_command
  * @property-read DescribedService|null $describedService
  * @property-read Collection<int, RepositoryImport> $imports
@@ -153,6 +156,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> onServer(string $server)
  * @method static \App\Engine\Domains\ModelQuery<static> onServerAs(string $server, string $username)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> renewableOf(string $reference)
  * @method static \App\Engine\Domains\ModelQuery<static> visibleTo(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> waitingOnCode(string $code)
  * @method static \App\Engine\Domains\ModelQuery<static> whereUpdateUse(\Domain\Integrations\Enums\UpdateUse $use)
@@ -184,6 +188,11 @@ final class IntegrationAccount extends RootModel implements
     protected const string WORDS_COLUMN = 'login';
 
     private const int CODE_MINUTES = 10;
+
+    /**
+     * The most seconds one caller holds the renewal of a sign-in, so a lost worker frees it.
+     */
+    private const int RENEWAL_SECONDS_LIMIT = 30;
 
     /**
      * The unique key that keeps one account per actor and service, of every service but GitHub.
@@ -391,6 +400,32 @@ final class IntegrationAccount extends RootModel implements
         $this->raise(new IntegrationAccountRenewed($this->id, $this->number, $this->actor_id));
 
         return $previous;
+    }
+
+    /**
+     * Takes the renewal of the sign-in the reference names, unless another caller holds it; whether it is taken now.
+     */
+    public function claimRenewal(string $reference): bool
+    {
+        $until = CarbonImmutable::now()->addSeconds(self::RENEWAL_SECONDS_LIMIT);
+
+        return self::query()->whereKey($this->id)->renewableOf($reference)->toBase()
+            ->update([
+                'renewing_reference' => $reference,
+                'renewing_until' => $until,
+            ]) === 1;
+    }
+
+    /**
+     * Gives the renewal of the sign-in the reference names free again.
+     */
+    public function releaseRenewal(string $reference): void
+    {
+        self::query()->whereKey($this->id)->where('renewing_reference', $reference)->toBase()
+            ->update([
+                'renewing_reference' => null,
+                'renewing_until' => null,
+            ]);
     }
 
     /**
@@ -1651,6 +1686,28 @@ final class IntegrationAccount extends RootModel implements
 
     /**
      * Reads each account with the service its owner described with it, when it is of one.
+     *
+     * @param  Builder<self>  $query
+     */
+    /**
+     * The accounts that sign in with the reference while no caller renews it.
+     *
+     * @param  Builder<IntegrationAccount>  $query
+     * @param  string  $reference
+     */
+    #[Scope]
+    protected function renewableOf(Builder $query, string $reference): void
+    {
+        $now = CarbonImmutable::now();
+
+        $query->where('secret_reference', $reference)
+            ->where(static fn (Builder $claim): Builder => $claim->whereNull('renewing_reference')
+                ->orWhere('renewing_reference', '!=', $reference)
+                ->orWhere('renewing_until', '<', $now));
+    }
+
+    /**
+     * Loads the service each account was described by along with it.
      *
      * @param  Builder<self>  $query
      */

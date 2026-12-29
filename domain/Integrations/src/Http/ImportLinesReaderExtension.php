@@ -5,9 +5,12 @@ declare(strict_types=1);
 namespace Domain\Integrations\Http;
 
 use App\Engine\Records\RecordReference;
+use App\Http\Data\PageActionData;
 use App\Http\Data\ReaderLineData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Pages\Contracts\ReaderExtension;
+use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCommand;
+use Domain\Integrations\Enums\ImportCheck;
 use Domain\Integrations\Events\RepositoryImportEvent;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Models\RepositoryImport;
@@ -46,7 +49,11 @@ final readonly class ImportLinesReaderExtension implements ReaderExtension
     #[Override]
     public function reloadSignals(RecordReference $record): array
     {
-        return $record->isOf(IntegrationAccount::class) ? [RepositoryImportEvent::class, ProjectEvent::class] : [];
+        if ($record->isOf(IntegrationAccount::class)) {
+            return [RepositoryImportEvent::class, ProjectEvent::class];
+        }
+
+        return [];
     }
 
     /**
@@ -60,20 +67,59 @@ final readonly class ImportLinesReaderExtension implements ReaderExtension
         $projectIds = [];
 
         foreach ($imports as $import) {
-            $projectIds[$import->fill_operation_id->get()] = $import->project_id->get();
+            if ($import->check_status->is(ImportCheck::Passed)) {
+                $projectIds[$import->fill_operation_id->get()] = $import->project_id->get();
+            }
         }
 
         $statuses = $this->statuses->statusesOf($projectIds);
-        $lines = [];
 
-        foreach ($imports as $import) {
-            $lines[] = ReaderLineData::from([
+        return array_map(static fn (RepositoryImport $import): ReaderLineData => self::lineOf($import, $statuses), $imports);
+    }
+
+    /**
+     * The line of one import: being checked, refused with Try again, or how far its files came.
+     *
+     * @param  RepositoryImport  $import
+     * @param  array<string, ImportStatus>  $statuses
+     * @return ReaderLineData
+     */
+    private static function lineOf(RepositoryImport $import, array $statuses): ReaderLineData
+    {
+        return match ($import->check_status) {
+            ImportCheck::Checking => ReaderLineData::withNote($import->repository, __('integrations.import_line.checking')),
+            ImportCheck::Refused => self::refusedLineOf($import),
+            ImportCheck::Passed => ReaderLineData::from([
                 'text' => $import->repository,
                 'note' => self::wordOf($statuses[$import->fill_operation_id->get()] ?? ImportStatus::Failed),
-            ]);
+                'href' => route('projects.show', $import->project_id->get()),
+            ]),
+        };
+    }
+
+    /**
+     * Why the import was refused, with the request to make again.
+     */
+    private static function refusedLineOf(RepositoryImport $import): ReaderLineData
+    {
+        $values = ['repository' => $import->repository];
+
+        foreach ($import->branch as $branch) {
+            $values['branch'] = $branch;
         }
 
-        return $lines;
+        $again = PageActionData::ofCommand(
+            __('integrations.import_line.try_again'),
+            CreateRepositoryImportCommand::class,
+            $import->account_id,
+            $values,
+        );
+
+        return ReaderLineData::withLineAndAction(
+            $import->repository,
+            $import->refusal->get()->words($import->repository, $import->branch->getOrElse('')),
+            $again,
+        );
     }
 
     /**

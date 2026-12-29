@@ -55,4 +55,14 @@ interface TurnQuestionReader
      * @return Option<MessageContract>
      */
     public function questionFor(RunOrigin $origin, string $chatInboxId): Option;
+
+    /**
+     * The question the journal's own prompt started the turn for, as questionFor() takes it.
+     *
+     * @param  string  $prompt
+     * @param  string  $actorId
+     * @param  string  $chatInboxId
+     * @return Option<MessageContract>
+     */
+    public function questionStartedBy(string $prompt, string $actorId, string $chatInboxId): Option;
 }

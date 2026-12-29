@@ -110,6 +110,7 @@ final class ClusterUpdateScriptTest extends EngineTestCase
         parent::setUp();
 
         $this->docker = RecordedDocker::fromFile(dirname(__DIR__).'/Recordings/Cluster/docker.json');
+
         $this->docker->addExecutable('kubectl', self::KUBECTL);
         $this->docker->addExecutable('helm', self::HELM);
         $this->docker->addExecutable('k3s', "#!/bin/sh\necho \"k3s \$*\" >> \"\$HOME/calls\"\ncat > /dev/null\n");
@@ -134,9 +135,12 @@ final class ClusterUpdateScriptTest extends EngineTestCase
         }
 
         File::copy(dirname(__DIR__, 2).'/update.sh', "{$this->folder}/update.sh");
+
         File::ensureDirectoryExists("{$this->docker->home}/pod/requests");
         File::ensureDirectoryExists("{$this->docker->home}/pod/reports");
+
         File::put("{$this->folder}/.installed-commit", self::INSTALLED."\n");
+
         File::put("{$this->folder}/.env", implode("\n", [
             'JOURNAL_PLACE=cluster',
             'JOURNAL_CLUSTER=k3s-here',
@@ -183,15 +187,19 @@ final class ClusterUpdateScriptTest extends EngineTestCase
         $calls = $this->calls();
 
         $this->assertStringContainsString('stage=beside', $calls);
+
         $beside = strpos($calls, 'stage=beside');
         $secrets = strpos($calls, 'get secret journal-connections');
+
         $this->assertIsInt($secrets);
         $this->assertGreaterThan($secrets, $beside);
+
         $ready = strpos($calls, 'php artisan about --only=environment --json');
         $switch = strpos($calls, 'stage=update --set holdRuntime=true');
         $route = strpos($calls, 'endpointslices -l kubernetes.io/service-name=app');
         $released = strpos($calls, 'exec deployment/app -c app -- php artisan up');
         $runtime = strrpos($calls, 'stage=update');
+
         $this->assertGreaterThan($beside, $ready);
         $this->assertGreaterThan($ready, $switch);
         $this->assertGreaterThan($switch, $route);
@@ -206,6 +214,7 @@ final class ClusterUpdateScriptTest extends EngineTestCase
     public function test_a_failure_after_the_service_switch_recovers_the_new_release(): void
     {
         $failure = "{$this->docker->home}/breaks-after-switch";
+
         File::put($failure, '');
         File::put("{$this->docker->home}/held", '');
 
@@ -230,6 +239,7 @@ final class ClusterUpdateScriptTest extends EngineTestCase
         $handover = strrpos($calls, 'php artisan journal:hand-over');
         $runtime = strrpos($calls, 'stage=update');
         $released = strrpos($calls, 'exec deployment/app -c app -- php artisan up');
+
         $this->assertGreaterThan($route, $handover);
         $this->assertGreaterThan($handover, $runtime);
         $this->assertGreaterThan($runtime, $released);
@@ -291,7 +301,7 @@ final class ClusterUpdateScriptTest extends EngineTestCase
             str_replace("{$asked};;", "{$asked}echo '{$answer}'; exit 1 ;;", self::KUBECTL),
         );
 
-        $run = $this->docker->run("{$this->folder}/update.sh");
+        $run = $this->docker->run("{$this->folder}/update.sh", ['JOURNAL_ANSWER_RETRY_SECONDS' => '0']);
 
         $this->assertFalse($run->hasSucceeded());
         $this->assertStringContainsString('The port is closed', $run->errorOutput);
@@ -386,6 +396,7 @@ final class ClusterUpdateScriptTest extends EngineTestCase
             'psql -X -v ON_ERROR_STOP=1 -U postgres -d journal -q -1',
             'php artisan up',
         ];
+
         $places = array_map(static fn (string $step): int => (int) strpos($calls, $step), $steps);
         $inOrder = $places;
 
@@ -416,6 +427,7 @@ final class ClusterUpdateScriptTest extends EngineTestCase
     public function test_an_update_that_was_cut_off_before_it_changed_anything_lets_requests_in_again(): void
     {
         File::ensureDirectoryExists("{$this->folder}/.update/work");
+
         File::put("{$this->folder}/.update/work/held", '');
 
         $run = $this->docker->run("{$this->folder}/update.sh");
@@ -437,6 +449,21 @@ final class ClusterUpdateScriptTest extends EngineTestCase
 
         $this->assertSame(['app', 'credentials', 'web'], $removed[1]);
         $this->assertNotContains(self::INSTALLED, $removed[2]);
+    }
+
+    public function test_a_journal_that_cannot_say_what_runs_stops_the_update_before_anything_is_built(): void
+    {
+        $this->docker->addExecutable('kubectl', str_replace(
+            "*' exec -i journal-0 '*'php artisan'*) ;;",
+            "*' exec -i journal-0 '*'php artisan'*) echo 'could not translate host name'; exit 1 ;;",
+            self::KUBECTL,
+        ));
+
+        $run = $this->docker->run("{$this->folder}/update.sh", ['JOURNAL_ANSWER_RETRY_SECONDS' => '0']);
+
+        $this->assertFalse($run->hasSucceeded());
+        $this->assertStringNotContainsString('docker build', $this->calls());
+        $this->assertStringNotContainsString('build -f', implode("\n", $this->docker->calls()));
     }
 
     public function test_a_kubectl_that_uses_another_cluster_now_changes_nothing(): void

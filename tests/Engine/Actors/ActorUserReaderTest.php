@@ -70,8 +70,8 @@ use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
 /**
- * What belongs to one user and the agents of that user is not found by a second user, on a page, through an address
- * that changes it, or by a tool of an agent.
+ * What belongs to one user and the agents of that user is opened by every user, and by no tool of an agent of another
+ * user.
  */
 #[TestSubject(ActorUserReader::class)]
 final class ActorUserReaderTest extends EngineTestCase
@@ -100,36 +100,27 @@ final class ActorUserReaderTest extends EngineTestCase
         $this->inbox = $this->inboxWith($this->first, $this->agent);
     }
 
-    public function test_the_store_of_an_agent_is_cleared_by_its_user_and_an_owner_alone(): void
+    public function test_the_store_of_an_agent_is_cleared_by_every_user(): void
     {
         $address = route('agents.store.clear', $this->agent->id);
 
         $this->keepValue();
 
-        $this->assertRefused(fn () => $this->post($address));
-        $this->assertDatabaseCount('script_store_values', 1);
-
-        $this->enter($this->first);
-        $this->post($address)->assertRedirect();
-        $this->assertDatabaseCount('script_store_values', 0);
-
-        $this->keepValue();
-        $this->actingOwner();
+        $this->actor();
         $this->post($address)->assertRedirect();
         $this->assertDatabaseCount('script_store_values', 0);
     }
 
-    public function test_a_memory_is_not_read_changed_or_deleted(): void
+    public function test_a_memory_is_opened_by_every_user_and_not_by_the_agent_of_another(): void
     {
         $command = new CreateMemoryCommand(CreateMemoryData::new(text: self::WORDS, weight: 9));
         $memory = $this->asActor($this->agent, fn () => $this->dispatch($command));
 
         $this->get(route('memories.show', $memory->id))->assertOk();
 
-        $this->assertRefused(fn () => $this->get(route('memories.show', $memory->id)));
-        $this->assertRefused(fn () => $this->post("/actions/UpdateMemoryCommand/{$memory->id}", ['text' => 'Taken']));
-        $this->assertRefused(fn () => $this->post("/actions/DeleteMemoryCommand/{$memory->id}"));
         $this->assertNothingListed('memories.index');
+        $this->get(route('memories.show', $memory->id))->assertOk();
+        $this->enterAsAgentOfSecondUser();
 
         $this->assertToolRefused(UpdateMemoryTool::class, [
             'memory' => $memory->id,
@@ -144,21 +135,16 @@ final class ActorUserReaderTest extends EngineTestCase
         ]);
     }
 
-    public function test_a_question_is_not_read_answered_or_deleted(): void
+    public function test_a_question_is_opened_by_every_user_and_not_by_the_agent_of_another(): void
     {
         $command = new CreateQuestionCommand(CreateQuestionData::new(title: self::WORDS, context: 'Which one?'));
         $question = $this->asActor($this->agent, fn () => $this->dispatch($command));
 
         $this->get(route('questions.show', $question->id))->assertOk();
 
-        $this->assertRefused(fn () => $this->get(route('questions.show', $question->id)));
-
-        $this->assertRefused(fn () => $this->post("/actions/AnswerQuestionCommand/{$question->id}", [
-            'answer' => 'Me',
-        ]));
-
-        $this->assertRefused(fn () => $this->post("/actions/DeleteQuestionCommand/{$question->id}"));
         $this->assertNothingListed('questions.index');
+        $this->get(route('questions.show', $question->id))->assertOk();
+        $this->enterAsAgentOfSecondUser();
 
         $this->assertToolRefused(AnswerQuestionTool::class, [
             'question' => $question->id,
@@ -175,7 +161,7 @@ final class ActorUserReaderTest extends EngineTestCase
         ]);
     }
 
-    public function test_a_chat_is_not_read_or_changed(): void
+    public function test_a_chat_is_opened_by_every_user_and_not_by_the_agent_of_another(): void
     {
         $message = $this->dispatch(new CreateMessageCommand($this->inbox->id, CreateMessageData::new(self::WORDS)));
 
@@ -186,7 +172,9 @@ final class ActorUserReaderTest extends EngineTestCase
 
         $this->get(route('inboxes.show', $this->inbox->id))->assertOk();
 
-        $this->assertRefused(fn () => $this->get(route('inboxes.show', $this->inbox->id)));
+        $this->actor();
+        $this->get(route('inboxes.show', $this->inbox->id))->assertOk();
+        $this->enterAsAgentOfSecondUser();
 
         JournalServer::tool(IndexMessagesTool::class, ['inbox' => $this->inbox->id])->assertHasErrors();
 
@@ -227,7 +215,7 @@ final class ActorUserReaderTest extends EngineTestCase
         ]);
     }
 
-    public function test_a_process_is_not_read_changed_or_stopped(): void
+    public function test_a_process_is_opened_by_every_user_and_not_by_the_agent_of_another(): void
     {
         $processId = $this->backgroundProcessOf($this->agent, $this->inbox->id, 'tests', 'make test');
 
@@ -236,6 +224,9 @@ final class ActorUserReaderTest extends EngineTestCase
         JournalServer::tool(ReadProcessTool::class, ['process' => $processId])->assertHasNoErrors();
 
         $this->actor();
+
+        $this->get(route('settings.processes.show', $processId))->assertOk();
+        $this->enterAsAgentOfSecondUser();
 
         JournalServer::tool(ReadProcessTool::class, ['process' => $processId])->assertHasErrors();
 
@@ -252,17 +243,12 @@ final class ActorUserReaderTest extends EngineTestCase
         ]);
     }
 
-    public function test_an_agent_and_a_project_are_not_worked_with(): void
+    public function test_a_project_is_not_restored_by_the_agent_of_another_user(): void
     {
         $data = CreateProjectData::new(name: 'Lighthouse', folder: '/Users/someone/projects/lighthouse');
         $project = $this->dispatch(new CreateProjectCommand($data));
 
-        $this->assertRefused(fn () => $this->post(route('projects.link', $project->id)));
-
-        $this->assertRefused(fn () => $this->post(route('projects.agents.store', $this->agent->id), [
-            'project' => $project->id,
-            'folder' => 'copy',
-        ]));
+        $this->enterAsAgentOfSecondUser();
 
         $this->assertToolRefused(RestoreProjectBackupTool::class, [
             'project' => $project->id,
@@ -270,24 +256,18 @@ final class ActorUserReaderTest extends EngineTestCase
         ]);
     }
 
-    public function test_the_folder_an_agent_works_in_is_left_by_its_user_alone(): void
+    public function test_the_folder_an_agent_works_in_is_left_by_every_user(): void
     {
         $project = $this->readyProject();
         $command = new CreateProjectCheckoutCommand($project->id, new CreateProjectCheckoutData(FolderMode::ProjectFolder));
         $checkoutId = $this->asActor($this->agent, fn (): string => $this->dispatch($command)->id);
 
-        foreach (['ChooseProjectCheckoutCommand', 'EndProjectCheckoutCommand'] as $name) {
-            $address = "/actions/{$name}/{$project->id}";
-
-            $this->assertRefused(fn () => $this->post($address, ['checkout' => $checkoutId]));
-        }
-
-        $this->enter($this->first);
+        $this->actor();
 
         $this->post("/actions/EndProjectCheckoutCommand/{$project->id}", ['checkout' => $checkoutId])->assertRedirect();
     }
 
-    public function test_what_an_agent_makes_is_decided_by_its_user(): void
+    public function test_what_an_agent_makes_is_decided_by_every_user(): void
     {
         $profile = $this->asActor($this->agent, fn () => $this->profile());
         $invite = $this->invite($this->app->make(ActorResolver::class)->actorOf($this->agent->actorId));
@@ -298,14 +278,12 @@ final class ActorUserReaderTest extends EngineTestCase
 
         $address = ReaderActionAddress::of(WithdrawJournalInviteCommand::class, $invite->id);
 
-        $this->assertRefused(fn () => $this->post($address));
-
-        $this->enter($this->first);
+        $this->actor();
         $this->post($address)->assertRedirect();
         $this->assertEquals(new Some(InviteRefusal::Withdrawn), $invite->refresh()->refusal());
     }
 
-    public function test_an_agent_is_put_to_work_by_its_user_and_an_owner_alone(): void
+    public function test_an_agent_is_not_put_to_work_by_the_agent_of_another_user(): void
     {
         $agentId = $this->agent->actorId;
 
@@ -342,13 +320,11 @@ final class ActorUserReaderTest extends EngineTestCase
             ],
         ];
 
+        $this->enter($this->agentActor());
+
         foreach ($calls as $tool => $arguments) {
             JournalServer::tool($tool, $arguments)->assertHasErrors();
         }
-
-        $this->withExceptionHandling()
-            ->post("/actions/AddInboxMemberCommand/{$inbox->id}", ['member' => $agentId])
-            ->assertSessionHasErrors('form');
 
         $this->assertDatabaseMissing('agent_profiles', ['actor_id' => $agentId]);
 
@@ -371,7 +347,7 @@ final class ActorUserReaderTest extends EngineTestCase
     }
 
     #[WritesRecords('an agent of an older version, from before each had a user')]
-    public function test_an_agent_without_a_user_is_changed_by_an_owner_of_the_journal_alone(): void
+    public function test_an_agent_without_a_user_is_not_changed_by_the_agent_of_another_user(): void
     {
         $agent = $this->agent;
 
@@ -392,8 +368,11 @@ final class ActorUserReaderTest extends EngineTestCase
         $this->keepValue();
 
         foreach ($addresses as $address) {
-            $this->assertRefused(fn () => $this->post($address));
+            $this->actor();
+            $this->post($address)->assertRedirect();
         }
+
+        $this->enterAsAgentOfSecondUser();
 
         JournalServer::tool(UpdateAgentTool::class, $values)->assertHasErrors();
 
@@ -459,7 +438,16 @@ final class ActorUserReaderTest extends EngineTestCase
     }
 
     /**
-     * Asserts that a second user finds nothing.
+     * Acts from now on as an agent that works for a second user.
+     */
+    private function enterAsAgentOfSecondUser(): void
+    {
+        $this->actor();
+        $this->enter($this->agentActor());
+    }
+
+    /**
+     * Asserts that a second user who owns nothing is refused a page or action of the owners.
      */
     private function assertRefused(callable $request): void
     {

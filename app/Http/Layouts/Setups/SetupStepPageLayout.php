@@ -166,7 +166,7 @@ abstract class SetupStepPageLayout extends PageObject implements RedirectingPage
      *
      * @return Option<SetupPosition>
      */
-    private function position(): Option
+    final protected function position(): Option
     {
         return $this->setups->positionOf($this->request);
     }

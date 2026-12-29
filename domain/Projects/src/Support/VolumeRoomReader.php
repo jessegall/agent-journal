@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects\Support;
 
 use App\Engine\Docker\Contracts\VolumeDiskReader;
+use App\Engine\Options\Some;
 use App\Engine\Settings\Contracts\InstallationId;
 use Domain\Projects\Dto\Installation;
 use Domain\Projects\Dto\VolumeRoom;
@@ -29,6 +30,16 @@ final readonly class VolumeRoomReader
      */
     public function room(): VolumeRoom
     {
-        return new VolumeRoom(Installation::of($this->installation), $this->disk->space(), $this->neededBytes);
+        $space = new Some($this->disk->space());
+
+        return new VolumeRoom(Installation::of($this->installation), $space, $this->neededBytes);
+    }
+
+    /**
+     * The room as it was measured last, for a request that must not wait for Docker.
+     */
+    public function lastRoom(): VolumeRoom
+    {
+        return new VolumeRoom(Installation::of($this->installation), $this->disk->lastSpace(), $this->neededBytes);
     }
 }

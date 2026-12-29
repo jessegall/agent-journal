@@ -6,6 +6,7 @@ namespace App\Http\Requests;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\CurrentActor;
+use App\Engine\Actors\UserPermissions;
 use App\Engine\Shell\Models\Process;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
@@ -26,7 +27,7 @@ final class ProcessProgressRequest extends FormRequest
     {
         $processes = Process::query()->withoutOutput()->withMachineRuns()->whereKey($this->validated('processes'));
 
-        Process::limitToViewer($processes, $this->viewer());
+        $this->container->make(UserPermissions::class)->limitToViewer($processes, Process::class, $this->viewer());
 
         return $processes->get()->toBase();
     }

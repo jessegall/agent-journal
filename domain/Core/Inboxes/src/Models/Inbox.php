@@ -46,6 +46,8 @@ use Domain\Core\Inboxes\Data\RenameInboxData;
 use Domain\Core\Inboxes\Dto\MessageOrigin;
 use Domain\Core\Inboxes\Enums\ColumnMatch;
 use Domain\Core\Inboxes\Enums\InboxAccess;
+use Domain\Core\Inboxes\Enums\MessageGuarding;
+use Domain\Core\Inboxes\Enums\TagRefusal;
 use Domain\Core\Inboxes\Events\InboxArchived;
 use Domain\Core\Inboxes\Events\InboxCreated;
 use Domain\Core\Inboxes\Events\InboxDeleted;
@@ -57,10 +59,12 @@ use Domain\Core\Inboxes\Events\InboxMemberUpdated;
 use Domain\Core\Inboxes\Events\InboxRenamed;
 use Domain\Core\Inboxes\Events\InboxUnarchived;
 use Domain\Core\Inboxes\Events\TaggedReplyDropped;
+use Domain\Core\Inboxes\Events\TaggedReplyRefused;
 use Domain\Core\Inboxes\Events\TurnReplyWritten;
 use Domain\Core\Inboxes\Exceptions\InboxRefused;
 use Domain\Core\Inboxes\Models\Concerns\Api\InboxRelationApi;
 use Domain\Core\Inboxes\Resources\InboxResource;
+use Domain\Core\Inboxes\Support\AgentMessageGate;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -135,8 +139,8 @@ use Override;
  */
 #[Table('inboxes')]
 #[ReloadSignal(InboxEvent::class)]
-#[FoundAs(Icon::Speech, 'inboxes.search.chat', new Some('inboxes.search.message'))]
 #[Searchable('label', 'messages.body', 'uploads.name')]
+#[FoundAs(Icon::Speech, 'inboxes.search.chat', new Some('inboxes.search.message'))]
 #[Mentionable(['chat', 'inbox', 'conversation'], ['label' => ColumnMatch::CloseText])]
 final class Inbox extends RootModel implements
     ActionableRecord,
@@ -408,8 +412,17 @@ final class Inbox extends RootModel implements
     }
 
     /**
-     * Adds the answer a run's final words gave to the message with the reply command, as a reply to it; a message the
-     * actor already replied to in that run keeps that one reply, and the dropped answer is announced.
+     * Announces that words the actor addressed with a reply command stay in this inbox.
+     */
+    public function refuseTaggedWords(Actor $actor, string $namedInboxId, TagRefusal $reason): void
+    {
+        $this->raise(new TaggedReplyRefused($this->id, $actor->actorId(), $namedInboxId, $reason));
+    }
+
+    /**
+     * Adds the answer a run's words gave to the message with the reply command, as a reply to it. A message the actor
+     * already replied to in that run gets the words as a new message, unless a reply holds the same words already, which
+     * is announced.
      */
     public function addTaggedReply(
         Actor $actor,
@@ -418,10 +431,18 @@ final class Inbox extends RootModel implements
         CreateMessageData $data,
         MessageOrigin $origin = new MessageOrigin(),
     ): Message {
-        foreach ($target->firstRepliesOfRun($actor, $run) as $reply) {
-            $this->raise(new TaggedReplyDropped($this->id, $target->id, $actor->actorId()));
+        $replies = $target->getRepliesOfRun($actor, $run);
 
-            return $reply;
+        foreach ($replies as $reply) {
+            if (trim($reply->body) === trim($data->body)) {
+                $this->raise(new TaggedReplyDropped($this->id, $target->id, $actor->actorId()));
+
+                return $reply;
+            }
+        }
+
+        if ($replies->isNotEmpty()) {
+            return $this->addMessage($actor, $data, $origin);
         }
 
         return $this->addMessage($actor, $data, $origin, Some::create($target));
@@ -467,6 +488,12 @@ final class Inbox extends RootModel implements
         MessageOrigin $origin = new MessageOrigin(),
         Option $repliesTo = new None(),
     ): Message {
+        if ($origin->guarding !== MessageGuarding::JournalWords) {
+            $isAnswered = $origin->guarding === MessageGuarding::Answered;
+
+            app(AgentMessageGate::class)->assertMayWrite($actor->actorId(), $this->id, $data->body, $isAnswered);
+        }
+
         $uploads = [];
 
         foreach ($data->uploads() as $upload) {

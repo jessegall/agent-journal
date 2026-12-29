@@ -30,6 +30,7 @@ to know Laravel, and Vue only when you want to draw something yourself. You do n
 | change something, and react to a change | [Commands and events](commands-and-events.md) |
 | show something | [Pages](pages.md) |
 | let users choose a value | [Settings](settings.md) |
+| ask an owner a few things after the install | [A setup of its own](setup.md) |
 | give agents something to use or to know | [Tools and instructions for agents](agents.md) |
 | explain it to users and agents | [Help pages](help.md) |
 | give agents tools without code in the journal | [Tools of a plugin](plugin-tools.md) |

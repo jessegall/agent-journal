@@ -43,6 +43,9 @@ final readonly class ToolTextLinker
 
         $address = e(route('help.tools.show', $word));
 
-        return "<a href=\"{$address}\">{$word}</a>";
+        return __('core.help.tool_text_linker.link_of', [
+            'address' => $address,
+            'word' => $word,
+        ]);
     }
 }

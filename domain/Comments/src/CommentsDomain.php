@@ -9,10 +9,12 @@ use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Records\Events\RecordDeletedEvent;
+use App\Engine\Records\Events\RecordTypesDeleted;
 use Domain\Chat\ChatDomain;
 use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
 use Domain\Comments\Commands\DeleteComment\DeleteCommentCommand;
 use Domain\Comments\Commands\DeleteCommentsOfRecord\DeleteCommentsOfRecordCommand;
+use Domain\Comments\Commands\DeleteCommentsOfTypes\DeleteCommentsOfTypesCommand;
 use Domain\Comments\Commands\ReadComment\ReadCommentCommand;
 use Domain\Comments\Commands\ReopenComment\ReopenCommentCommand;
 use Domain\Comments\Commands\ResolveComment\ResolveCommentCommand;
@@ -28,6 +30,7 @@ use Domain\Comments\Http\MessageCommentExtension;
 use Domain\Comments\Http\Pages\CommentShowPage;
 use Domain\Comments\Http\Pages\CommentsIndexPage;
 use Domain\Comments\Listeners\DeleteCommentsOfDeletedRecord;
+use Domain\Comments\Listeners\DeleteCommentsOfDeletedTypes;
 use Domain\Comments\Listeners\MarkCommentsRead;
 use Domain\Comments\Listeners\RemoveLinesOfClosedRecord;
 use Domain\Comments\Listeners\ShowAnswerInChat;
@@ -59,6 +62,7 @@ use Override;
         ReadCommentCommand::class,
         DeleteCommentCommand::class,
         DeleteCommentsOfRecordCommand::class,
+        DeleteCommentsOfTypesCommand::class,
     ],
     tools: [IndexCommentsTool::class, CreateCommentTool::class, UpdateCommentTool::class, DeleteCommentTool::class],
     pages: [CommentsIndexPage::class, CommentShowPage::class],
@@ -103,6 +107,7 @@ final readonly class CommentsDomain implements Domain
             CommentCreated::class => [ShowAnswerInChat::class],
             CommentTold::class => [ShowToldComment::class],
             RecordDeletedEvent::class => [RemoveLinesOfClosedRecord::class, DeleteCommentsOfDeletedRecord::class],
+            RecordTypesDeleted::class => [DeleteCommentsOfDeletedTypes::class],
         ];
     }
 

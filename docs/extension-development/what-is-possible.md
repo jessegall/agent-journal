@@ -13,6 +13,8 @@ write, and where the journal does it itself, so you can read a real example.
 | A page about one record | a page beside the list | `domain/Notes/src/Http/Pages/NoteShowPage.php` |
 | A place in the menu at the left | a `NavigationItem` in `navigation()` | `domain/Notes/src/NotesDomain.php` |
 | Rows of your own records in that menu, each with a number | a `NavigationRowSource`: [Rows of your own records](domain-class.md#rows-of-your-own-records) | `tests/Fixtures/Packages/test-extension/src/Http/NoteTitleReader.php` |
+| A number behind a page of yours in that menu | a `NavigationCountSource`: [A number behind a page](domain-class.md#a-number-behind-a-page) | `tests/Fixtures/Packages/test-extension/src/Http/NoteCountReader.php` |
+| A page only some users get | a `PageVisibility`: [Who sees a page](domain-class.md#who-sees-a-page) | `tests/Fixtures/Packages/test-extension/src/Http/NotesVisibility.php` |
 | A page drawn by your own Vue file | a page class and a file in `resources/js/pages` | `domain/Chat/src/Http/Pages/ChatNewPage.php` |
 | A tab beside a chat, a project or a profile | a page with `#[ChildScreen]` | `domain/Documents/src/Http/Pages/ChatDocumentsPage.php` |
 | A floating card in a chat | a class with `#[ChildCard]` | `domain/Integrations/src/Http/Cards/IntegrationsCard.php` |
@@ -20,6 +22,7 @@ write, and where the journal does it itself, so you can read a real example.
 | Something in the line under the title of a record | a `TitleExtension` with a Vue file | `domain/Tags/src/Http/TagLineExtension.php` |
 | A filter in the lists of other domains | a `ListFilterExtension` | `domain/Tags/src/Http/TagFilterExtension.php` |
 | A setting | a `SettingDeclaration` in `settings()` | `domain/Memory/src/MemoryDomain.php` |
+| Steps an owner goes through after the install | a `SetupSource`: [A setup of its own](setup.md) | `tests/Fixtures/Packages/test-extension/src/Setup/NotesSetup.php` |
 | A tool for agents | a class on `CommandTool`, `IndexTool` or `JournalTool` | `domain/Notes/src/Mcp/Tools` |
 | How your part works, for every agent | a Markdown file in `resources/instructions`, or a skill in `resources/skills` | `domain/Tags/resources/instructions/tags.md` |
 | A page in Help | a Markdown file in `resources/help` | `domain/Automation/resources/help/checks.md` |
@@ -62,5 +65,5 @@ A domain opens a small front door for others: the classes in its `Contracts` fol
 - **Disable Agents or Inboxes for good.** They always run: every other domain stands on them.
 - **Change words inside a Vue file of the journal** with a text file. Those words are written into the frontend when the
   journal itself is built. Replace the Vue file instead.
-- **Be installed in a running journal with a button.** An extension comes with the copy of the journal it is installed
-  from.
+- **Replace screens or colours when it is installed from a link.** `replaces/` and `resources/css/journal.css` work only
+  in [a copy of the journal](install-and-update.md#install-a-copy-of-the-journal).

@@ -20,11 +20,6 @@ final class CloneProgressData extends JournalData
     }
 
     #[Computed]
-    public string $failedText {
-        get => __('integrations.pages.setups.github_connecting.failed_text');
-    }
-
-    #[Computed]
     public string $tryAgainLabel {
         get => __('core.frontend.words.try_again');
     }

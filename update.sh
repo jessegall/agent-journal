@@ -16,6 +16,12 @@ main() {
     installed=$(read_installed_commit) || fail "$(print_text update.no_installed_commit)"
     work=$folder/.update/work
     lock=$folder/.update/lock
+    if [ -n "${JOURNAL_EXTENSION_CHANGE:-}" ]; then
+        # Beginning an update puts right what a cut-off one left, which is all the updater asks for with recover.
+        begin_update "$work" "$lock" "$installed"
+        [ "$JOURNAL_EXTENSION_CHANGE" = recover ] || run_extension_change "$folder" "$work" "$lock" "$installed"
+        exit 0
+    fi
     if [ -z "${JOURNAL_UPDATE_FOLDER:-}" ]; then
         begin_update "$work" "$lock" "$installed"
         download_candidate "$work" "$lock" "$installed"
@@ -154,7 +160,7 @@ ensure_idle() {
 wait_for_idle_journal() {
     local seconds=$1 waited=0 running
     while :; do
-        running=$(run_limited "$APP_ANSWER_SECONDS" with_errors run_in_app php artisan journal:running-work) || {
+        running=$(ask_running_work) || {
             [ -n "$running" ] && print_cause "$running" || print_text update.no_answer
             return 2
         }
@@ -216,8 +222,9 @@ find_script_folder() {
 # The shell code the update shares with the installer, from the release this script belongs to.
 load_libraries() {
     local library
-    for library in settings random installation github-key release lock docker-removal image-cleanup dumps \
-        cluster-journal cluster-update rolling-release service-memory jq folder-access; do
+    for library in settings random installation github-key release lock docker-removal image-cleanup dumps build \
+        cluster-journal cluster-update rolling-release service-memory jq folder-access extension-files extension-copy \
+        extension-tables extension-change; do
         # shellcheck disable=SC1090
         . "$1/scripts/lib/$library.sh"
     done
@@ -272,6 +279,11 @@ clear_work() {
 recover_interrupted_update() {
     local target pending= restart=
     [ -z "$3" ] || print_text update.earlier_stopped phase "$3" commit "$2"
+    if [ -d "$1/change" ]; then
+        PATH=$(add_tools "$(provide_jq "$1")")
+        recover_extension_change "$1"
+        return $?
+    fi
     if runs_in_cluster .; then
         recover_cluster_candidate "$1" "$2"
         return $?
@@ -412,21 +424,27 @@ build_images() {
     done < "$1/images"
     print_text update.building
     key=$(read_github_key) || key=
-    JOURNAL_GITHUB_KEY=$key docker compose build || abort_update "$1" "$(print_text update.image_not_built)"
+    JOURNAL_GITHUB_KEY=$key build_compose_images "$1/images" || abort_update "$1" "$(print_text update.image_not_built)"
 }
 
 # A packed database dump of what the old release left, kept in the backups folder.
 back_up_database() {
+    write_backup "$1" "$2" || abort_update "$3" "$(print_text update.backup_failed)"
+    echo "$BACKUP_FILE" > "$3/dump"
+}
+
+# Writes the dump and names it in BACKUP_FILE; fails when the database gives none: write_backup <backups> <commit>
+write_backup() {
     local stamp file
     stamp=$(date +%Y%m%d-%H%M%S)
     file=$1/$stamp-$2.sql
     mkdir -p "$1"
     print_text update.backing_up file "$file"
     docker compose exec -T postgres pg_dump -U "$(read_database_user)" -d "$(read_database_name)" > "$file" ||
-        { rm -f "$file"; abort_update "$3" "$(print_text update.backup_failed)"; }
+        { rm -f "$file"; return 1; }
     pack_dump "$file"
     [ ! -f "$file.gz" ] || file=$file.gz
-    echo "$file" > "$3/dump"
+    BACKUP_FILE=$file
 }
 
 # Puts the database back from the dump this update made, so the old release finds it as it left it. The dump is only named
@@ -469,7 +487,7 @@ read_database_name() {
 
 # Runs the new release's migrations in a one-off container of the new image, never from scratch.
 migrate_database() {
-    docker compose run --rm app php artisan migrate --force ||
+    migrate_in_new_container ||
         abort_update "$1" "$(print_text update.migration_failed folder "$2")"
 }
 
@@ -564,6 +582,7 @@ hand_over_requests() {
 # Gives the old release back (its files, the images it was built from and the database as it left it) and ends the update,
 # naming what failed.
 abort_update() {
+    [ ! -d "$1/change" ] || abort_change "$1" "$2"
     print_text update.failed reason "$2" >&2
     [ ! -f "$1/rolling-app" ] || abandon_rolling_release "$1" || exit 1
     restore_images "$1"

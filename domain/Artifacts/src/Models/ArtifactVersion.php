@@ -43,6 +43,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> numbered(int $number)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> superseded()
+ * @method static \App\Engine\Domains\ModelQuery<static> unheld()
  *
  * @mixin \Eloquent
  */
@@ -100,7 +101,7 @@ final class ArtifactVersion extends ChildModel implements Prunable
 
         $made = ArtifactScreen::query()->forArtifact($this->artifact_id)
             ->madeFrom($sources, $rules)
-            ->limit(ArtifactLimits::SCREEN_LIMIT * 2)
+            ->limit(ArtifactLimits::SYSTEM_SCREEN_LIMIT * 2)
             ->get()
             ->keyBy('source_digest');
 
@@ -145,7 +146,10 @@ final class ArtifactVersion extends ChildModel implements Prunable
     #[Override]
     public function prunable(): ModelQuery
     {
-        return self::queryUnder(Artifact::query())->scopes(['superseded' => []])->orderByDesc('id');
+        return self::queryUnder(Artifact::query())->scopes([
+            'superseded' => [],
+            'unheld' => [],
+        ])->orderByDesc('id');
     }
 
     /**
@@ -164,7 +168,7 @@ final class ArtifactVersion extends ChildModel implements Prunable
      */
     public function screenPlans(): array
     {
-        return ArtifactScreen::query()->forVersion($this->id)->limit(ArtifactLimits::SCREEN_LIMIT)->get()
+        return ArtifactScreen::query()->forVersion($this->id)->limit(ArtifactLimits::SYSTEM_SCREEN_LIMIT)->get()
             ->map(static fn (ArtifactScreen $screen): ScreenPlan => new ScreenPlan(
                 $screen->name,
                 $screen->title,
@@ -201,6 +205,24 @@ final class ArtifactVersion extends ChildModel implements Prunable
     protected function numbered(Builder $query, int $number): void
     {
         $query->where('number', $number);
+    }
+
+    /**
+     * Leaves out the versions of a design system that are chosen or that an artifact is made with.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function unheld(Builder $query): void
+    {
+        $query->whereNotExists(static fn (Query\Builder $chosen): Query\Builder => $chosen
+            ->from('artifact_system_choices')
+            ->whereColumn('artifact_system_choices.artifact_id', 'artifact_versions.artifact_id')
+            ->whereColumn('artifact_system_choices.version', 'artifact_versions.number'))
+            ->whereNotExists(static fn (Query\Builder $made): Query\Builder => $made
+                ->from('artifacts')
+                ->whereColumn('artifacts.system_artifact_id', 'artifact_versions.artifact_id')
+                ->whereColumn('artifacts.system_version', 'artifact_versions.number'));
     }
 
     /**

@@ -23,6 +23,8 @@ final class ReloadServerTest extends EngineTestCase
 
         $this->app->make(DeferredCallbackCollection::class)->invoke();
 
-        Process::assertRan('php artisan octane:reload > /dev/null 2>&1 &');
+        Process::assertRan(
+            '(php artisan octane:reload && php artisan journal:announce-domains) > /dev/null 2>&1 &',
+        );
     }
 }

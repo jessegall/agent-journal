@@ -19,6 +19,7 @@ final class ArtifactUpgradeTest extends EngineTestCase
 
     public function test_an_upgrade_adds_the_tables_and_numbers_the_first_artifact_one(): void
     {
+        Schema::drop('artifact_system_choices');
         Schema::drop('artifact_screens');
         Schema::drop('artifact_files');
         Schema::drop('artifact_versions');
@@ -30,9 +31,16 @@ final class ArtifactUpgradeTest extends EngineTestCase
 
         $agent = $this->agentActor();
 
-        (require base_path('domain/Artifacts/database/migrations/2027_02_16_240700_create_artifacts_table.php'))->up();
-        (require base_path('domain/Artifacts/database/migrations/2027_02_22_100000_add_chat_file_to_artifacts_table.php'))
-            ->up();
+        $migrations = [
+            '2027_02_16_240700_create_artifacts_table',
+            '2027_02_22_100000_add_chat_file_to_artifacts_table',
+            '2027_02_27_100000_create_artifact_system_choices_table',
+            '2027_02_27_100100_add_design_system_to_artifacts_table',
+        ];
+
+        foreach ($migrations as $migration) {
+            (require base_path("domain/Artifacts/database/migrations/{$migration}.php"))->up();
+        }
 
         $this->assertTrue(Schema::hasTable('artifact_files'));
         $this->assertSame(1, $this->artifactOf($agent)->number);

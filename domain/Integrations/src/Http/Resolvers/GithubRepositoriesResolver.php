@@ -11,13 +11,19 @@ use Domain\Integrations\Data\AccountRepositoryData;
 use Domain\Integrations\Data\RepositoryPickerData;
 use Domain\Integrations\Http\Requests\GithubRepositoriesRequest;
 use Domain\Integrations\Support\AccountRepositoryReader;
+use Domain\Integrations\Support\ProviderReadStore;
 use Domain\Integrations\Support\UserAccess;
 use Override;
 
 /**
  * The repositories the setup's account reads whose names hold the words a partial reload sends.
  *
- * @implements PageResolver<array{repositories: list<AccountRepositoryData>, failure: string|null, note: string|null}>
+ * @implements PageResolver<array{
+ *     repositories: list<AccountRepositoryData>,
+ *     isPending: bool,
+ *     failure: string|null,
+ *     note: string|null,
+ * }>
  */
 final readonly class GithubRepositoriesResolver implements PageResolver
 {
@@ -29,12 +35,28 @@ final readonly class GithubRepositoriesResolver implements PageResolver
         private AccountRepositoryReader $repositories,
         private UserAccess $access,
         private CurrentActor $current,
+        private ProviderReadStore $reads,
     ) {}
+
+    /**
+     * The broadcasts after which the list of the setup's account is read.
+     *
+     * @return list<string>
+     */
+    public function events(): array
+    {
+        return $this->reads->eventsOf([$this->setup->connectedAccount()]);
+    }
 
     /**
      * The repositories, or why GitHub did not list them, and a note once the account reads more than are listed.
      *
-     * @return array{repositories: list<AccountRepositoryData>, failure: string|null, note: string|null}
+     * @return array{
+     *     repositories: list<AccountRepositoryData>,
+     *     isPending: bool,
+     *     failure: string|null,
+     *     note: string|null,
+     * }
      */
     #[Override]
     public function resolve(): array
@@ -47,13 +69,15 @@ final readonly class GithubRepositoriesResolver implements PageResolver
             $isCutOff = $this->repositories->isCutOff($permit);
 
             return [
-                'repositories' => $repositories,
+                'repositories' => $repositories->getOrElse([]),
+                'isPending' => $repositories->isEmpty(),
                 'failure' => null,
                 'note' => $isCutOff ? RepositoryPickerData::cutOffNote() : null,
             ];
         } catch (DomainRefusal $refusal) {
             return [
                 'repositories' => [],
+                'isPending' => false,
                 'failure' => $refusal->getMessage(),
                 'note' => null,
             ];

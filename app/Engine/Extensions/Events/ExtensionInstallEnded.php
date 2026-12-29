@@ -1,0 +1,18 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Extensions\Events;
+
+/**
+ * An install that a user approved is done, or failed.
+ */
+final readonly class ExtensionInstallEnded implements ExtensionEvent
+{
+    public function __construct(
+        public string $extensionVersionId,
+        public string $name,
+        public bool $isInstalled,
+        public string $approvedByActorId,
+    ) {}
+}

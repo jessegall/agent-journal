@@ -29,6 +29,7 @@ use Domain\Core\Inboxes\Commands\ReadMessages\ReadMessagesCommand;
 use Domain\Core\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
 use Domain\Core\Inboxes\Commands\RemoveMessageReaction\RemoveMessageReactionCommand;
 use Domain\Core\Inboxes\Commands\RenameInbox\RenameInboxCommand;
+use Domain\Core\Inboxes\Commands\WriteTaggedWords\WriteTaggedWordsCommand;
 use Domain\Core\Inboxes\Commands\WriteTurnReply\WriteTurnReplyCommand;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
@@ -39,6 +40,7 @@ use Domain\Core\Inboxes\Data\MessageHeaderData;
 use Domain\Core\Inboxes\Data\MessageReactionData;
 use Domain\Core\Inboxes\Data\RenameInboxData;
 use Domain\Core\Inboxes\Dto\MessageCopy;
+use Domain\Core\Inboxes\Enums\MessageGuarding;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Models\InboxMember;
@@ -47,11 +49,11 @@ use Domain\Core\Inboxes\Models\Upload;
 use Domain\Core\Inboxes\Resources\InboxMemberResource;
 use Domain\Core\Inboxes\Resources\InboxResource;
 use Domain\Core\Inboxes\Resources\MessageResource;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Override;
-use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The reads and writes of the inboxes for other domains.
@@ -200,6 +202,7 @@ final readonly class InboxesApi implements Contracts\InboxesApi
         Option $key = new None(),
         Option $requestsAnswer = new None(),
         Option $bulkId = new None(),
+        Option $guarding = new None(),
         UploadedFile|array ...$files,
     ): MessageHeader {
         $plain = new MessageCopy($key, requestsAnswer: $requestsAnswer->getOrElse(false), bulkId: $bulkId);
@@ -223,13 +226,33 @@ final readonly class InboxesApi implements Contracts\InboxesApi
                 $data,
                 $sent->revision,
                 $sent->isGrowing,
+                $guarding->getOrElse(MessageGuarding::Noticed),
                 $repliesToMessageId,
                 $sent->writtenAt,
                 $sent->key,
                 bulkId: $sent->bulkId,
+                writtenForActorId: $sent->writtenForActorId,
             ));
 
         return MessageHeaderData::from($this->commands->dispatch($command));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function sendTagged(
+        string $inboxId,
+        string $words,
+        string $runId,
+        Option $writtenAt = new None(),
+        Option $key = new None(),
+        Option $writtenForActorId = new None(),
+    ): void {
+        $data = CreateMessageData::new($words);
+        $command = new WriteTaggedWordsCommand($inboxId, $runId, $data, $writtenAt, $key, $writtenForActorId);
+
+        $this->commands->dispatch($command);
     }
 
     /**

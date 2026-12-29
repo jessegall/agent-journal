@@ -16,6 +16,7 @@ use App\Engine\Bus\Command;
 use App\Engine\Docker\DockerClient;
 use App\Engine\Domains\Attributes\Registers;
 use App\Engine\Domains\NavigationOrder;
+use App\Engine\DomainSwitches\Commands\AnnounceReloadedDomains\AnnounceReloadedDomainsCommand;
 use App\Engine\DomainSwitches\Commands\UpdateDomainSwitch\UpdateDomainSwitchCommand;
 use App\Engine\Drivers\Accounts\Commands\CancelAccountLogin\CancelAccountLoginCommand;
 use App\Engine\Drivers\Accounts\Commands\CreateLocalAccount\CreateLocalAccountCommand;
@@ -28,8 +29,17 @@ use App\Engine\Drivers\Accounts\Commands\ShowAccountLoginChallenge\ShowAccountLo
 use App\Engine\Drivers\Accounts\Commands\StartAccountLogin\StartAccountLoginCommand;
 use App\Engine\Drivers\Accounts\Commands\SubmitAccountLoginCode\SubmitAccountLoginCodeCommand;
 use App\Engine\Drivers\Accounts\Commands\UpdateAccount\UpdateAccountCommand;
+use App\Engine\Extensions\Commands\UninstallExtension\UninstallExtensionCommand;
+use App\Engine\Extensions\Commands\DeleteKeptData\DeleteKeptDataCommand;
+use App\Engine\Extensions\Commands\HandOverExtensionRemoval\HandOverExtensionRemovalCommand;
+use App\Engine\Extensions\Commands\KeepExtensionData\KeepExtensionDataCommand;
+use App\Engine\Extensions\Commands\DeleteExtensionData\DeleteExtensionDataCommand;
 use App\Engine\Extensions\Commands\FetchExtension\FetchExtensionCommand;
+use App\Engine\Extensions\Commands\HandOverExtensionFiles\HandOverExtensionFilesCommand;
+use App\Engine\Extensions\Commands\KeepExtensionTables\KeepExtensionTablesCommand;
+use App\Engine\Extensions\Commands\InstallExtension\InstallExtensionCommand;
 use App\Engine\Extensions\Commands\KeepExtensionVersion\KeepExtensionVersionCommand;
+use App\Engine\Extensions\Commands\StopExtensionInstall\StopExtensionInstallCommand;
 use App\Engine\Extensions\Models\ExtensionVersion;
 use App\Engine\Files\Jobs\TemporaryFolderCleaner;
 use App\Engine\Health\Commands\IgnoreHealthAlert\IgnoreHealthAlertCommand;
@@ -154,6 +164,7 @@ use App\Engine\Updates\Commands\RequestUpdate\RequestUpdateCommand;
 use App\Engine\Updates\Commands\RestartDocker\RestartDockerCommand;
 use App\Http\Menus\CodeBlockMenu;
 use App\Http\Menus\HelpMenuExtension;
+use App\Http\Menus\ExtensionMenu;
 use App\Http\Menus\ListGroupMenu;
 use App\Http\Menus\PageMenu;
 use App\Http\Menus\PanelMenu;
@@ -174,6 +185,9 @@ use App\Http\Pages\PageObject;
 use App\Http\Pages\Settings\AppearanceSettingsPage;
 use App\Http\Pages\Settings\DeveloperSettingsPage;
 use App\Http\Pages\Settings\DomainSettingsPage;
+use App\Http\Pages\Settings\ExtensionSettingsPage;
+use App\Http\Pages\Settings\ExtensionsSettingsPage;
+use App\Http\Pages\Settings\ExtensionVersionSettingsPage;
 use App\Http\Pages\Settings\HealthMeasurePage;
 use App\Http\Pages\Settings\HealthSettingsPage;
 use App\Http\Pages\Settings\ProcessesSettingsPage;
@@ -334,6 +348,15 @@ final class CoreClassRegistry
      */
     private const array COMMANDS = [
         FetchExtensionCommand::class,
+        HandOverExtensionFilesCommand::class,
+        KeepExtensionTablesCommand::class,
+        InstallExtensionCommand::class,
+        UninstallExtensionCommand::class,
+        DeleteKeptDataCommand::class,
+        HandOverExtensionRemovalCommand::class,
+        KeepExtensionDataCommand::class,
+        DeleteExtensionDataCommand::class,
+        StopExtensionInstallCommand::class,
         KeepExtensionVersionCommand::class,
         CreateFirstUserCommand::class,
         ConfirmTwoStepCommand::class,
@@ -425,6 +448,7 @@ final class CoreClassRegistry
         IgnoreHealthAlertCommand::class,
         ResumeHealthAlertCommand::class,
         UpdateDomainSwitchCommand::class,
+        AnnounceReloadedDomainsCommand::class,
         LearnShellClassificationCommand::class,
         ListenHookCommand::class,
         ListenHooksCommand::class,
@@ -493,6 +517,9 @@ final class CoreClassRegistry
         HealthMeasurePage::class,
         ServiceLogPage::class,
         DomainSettingsPage::class,
+        ExtensionsSettingsPage::class,
+        ExtensionVersionSettingsPage::class,
+        ExtensionSettingsPage::class,
         HelpHomePage::class,
         HelpJournalPage::class,
         HelpSubjectPage::class,
@@ -523,6 +550,7 @@ final class CoreClassRegistry
         ListGroupMenu::class,
         RecordShareMenuExtension::class,
         CodeBlockMenu::class,
+        ExtensionMenu::class,
         TextMenu::class,
         HelpMenuExtension::class,
     ];

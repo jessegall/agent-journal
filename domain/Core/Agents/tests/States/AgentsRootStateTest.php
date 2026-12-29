@@ -11,6 +11,7 @@ use App\Drivers\Claude\StreamJsonDriver;
 use App\Drivers\Claude\TerminalDriver;
 use App\Drivers\Codex;
 use App\Engine\Actors\Contracts\ActorNameReader;
+use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
@@ -54,6 +55,8 @@ use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Agents\Tests\Support\StartsBackgroundProcesses;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\GuardsAgentMessages;
+use Domain\Core\Inboxes\Tests\Support\RefusingGuard;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Queue;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -70,6 +73,7 @@ use Tests\Support\ReplacesTestTranslations;
 final class AgentsRootStateTest extends EngineTestCase
 {
     use CountsDatabaseQueries;
+    use GuardsAgentMessages;
     use MovesCommandsToBackground;
     use RecordsNativeChildren;
     use ReplacesTestTranslations;
@@ -688,6 +692,24 @@ final class AgentsRootStateTest extends EngineTestCase
         $this->asActor($agent, fn () => $inboxes->send($inbox->id, $words, new Some($question->id), new Some($origin)));
 
         $notice = __('agents.prompts.reply_dropped', ['message' => $question->id]);
+
+        $this->assertStringContainsString($notice, $this->toolRequestOf($agent->actorId())->context->getOrElse(''));
+    }
+
+    public function test_a_refused_message_nobody_answered_is_noticed_at_the_next_tool(): void
+    {
+        $agent = $this->agentActor();
+        $inbox = $this->openInbox('Talk', [$this->actor(), $agent]);
+        $this->guardMessagesWith(new RefusingGuard([$inbox->id]));
+        $inboxes = $this->domain(InboxesApi::class);
+
+        try {
+            $this->asActor($agent, fn () => $inboxes->send($inbox->id, 'Done.'));
+        } catch (DomainRefusal) {
+            // Nobody reads this refusal, as when the journal writes the agent's words.
+        }
+
+        $notice = __('agents.prompts.message_refused', ['inbox' => $inbox->id, 'reason' => RefusingGuard::REASON]);
 
         $this->assertStringContainsString($notice, $this->toolRequestOf($agent->actorId())->context->getOrElse(''));
     }

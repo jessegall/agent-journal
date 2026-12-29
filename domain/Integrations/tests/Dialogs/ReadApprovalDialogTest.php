@@ -68,7 +68,7 @@ final class ReadApprovalDialogTest extends EngineTestCase
         $this->assertSame(1, $secrets->count());
     }
 
-    public function test_who_does_not_manage_the_account_gets_no_dialog_and_no_approval_with_a_signed_address(): void
+    public function test_a_user_who_does_not_own_the_account_approves_it_with_the_signed_address(): void
     {
         $this->fakeSecrets();
         $this->fakeGithub();
@@ -84,12 +84,11 @@ final class ReadApprovalDialogTest extends EngineTestCase
 
         $this->actor();
 
-        $this->assertDialogNotFound(route('integrations.index'), $dialog);
-        $this->post($approval['tokenForm']['storeHref'], ['token' => self::FAKE_TOKEN])->assertNotFound();
+        $this->post($approval['tokenForm']['storeHref'], ['token' => self::FAKE_TOKEN])->assertSessionHasNoErrors();
 
         $readiness = IntegrationAccount::query()->findOrFail($account->id)->readiness();
 
-        $this->assertSame(IntegrationReadiness::ApprovalNeeded, $readiness);
+        $this->assertSame(IntegrationReadiness::Ready, $readiness);
     }
 
     /**

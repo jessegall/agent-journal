@@ -9,6 +9,7 @@ use App\Engine\Domains\DomainFolder;
 use App\Engine\Domains\DomainRegistry;
 use App\Engine\Settings\Contracts\Settings;
 use App\Engine\Settings\Enums\SettingGroup;
+use App\Http\Support\DomainSwitchReader;
 use App\Http\Layouts\Settings\JournalSectionRegistry;
 use App\Http\Pages\Contracts\PageResolver;
 use App\Http\Support\DomainSettingsAddress;
@@ -25,7 +26,7 @@ final readonly class SettingSearchSectionsResolver implements PageResolver
     public function __construct(
         private Settings $settings,
         private DomainRegistry $domains,
-        private DomainSwitchDataResolver $switches,
+        private DomainSwitchReader $switches,
         private JournalSectionRegistry $journalSections,
     ) {}
 

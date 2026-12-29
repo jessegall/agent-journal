@@ -27,6 +27,15 @@ interface AutomationHomePage
     public function visiblePlaces(Actor $viewer, array $ids): array;
 
     /**
+     * The labels of the places among the ids that open for the viewer by their link, keyed by their reference.
+     *
+     * @param  Actor  $viewer
+     * @param  list<string>  $ids
+     * @return array<string, string>
+     */
+    public function openedPlaces(Actor $viewer, array $ids): array;
+
+    /**
      * The mark of the agent that works in the place; none for a place without one.
      *
      * @param  RecordReference  $place

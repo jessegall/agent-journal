@@ -34,7 +34,10 @@ final readonly class TaskReferenceMenuExtension implements MenuExtension
 
         foreach ($reference as $record) {
             foreach (Task::findById($record->id) as $task) {
-                $action = CopyTextMenuActionData::from(['text' => "task {$task->number}"]);
+                $action = CopyTextMenuActionData::from([
+                    'text' => __('tasks.menus.reference_extension.add_to.text', ['number' => $task->number]),
+                ]);
+
                 $copy = MenuItemData::action('copy-reference', __('tasks.actions.copy_reference'), $action, Icon::Copy);
 
                 return $menu->withGroup(MenuGroupData::items('reference', [$copy]));

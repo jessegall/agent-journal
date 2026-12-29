@@ -500,15 +500,6 @@ return [
     'reasons.unreadable-report' => 'Report could not be read',
     'reasons.unsupported-source' => 'Not a Git repository',
 
-    // ----------[ Release Line ]----------
-
-    'release_line.restore' => 'Restore',
-    'release_line.restore_line' => 'Also restores settings',
-    'release_line.restore_question' => 'Restore :version?',
-    'release_line.revoke' => 'Revoke',
-    'release_line.revoke_line' => '{0} Cannot be undone|{1} Turns off for :count project · Cannot be undone|[2,*] Turns off for :count projects · Cannot be undone',
-    'release_line.revoke_question' => 'Revoke :version?',
-
     // ----------[ Refusals ]----------
 
     'refusals.digest_changed' => 'Changed since review',
@@ -593,6 +584,15 @@ return [
     'refused.unknown_reviewer' => 'This account does not offer this model or effort.',
     'refused.unreachable' => 'The source could not be reached. Try again later.',
     'refused.unsafe_path' => 'The package names :path, which leads outside its folder.',
+
+    // ----------[ Release Line ]----------
+
+    'release_line.restore' => 'Restore',
+    'release_line.restore_line' => 'Also restores settings',
+    'release_line.restore_question' => 'Restore :version?',
+    'release_line.revoke' => 'Revoke',
+    'release_line.revoke_line' => '{0} Cannot be undone|{1} Turns off for :count project · Cannot be undone|[2,*] Turns off for :count projects · Cannot be undone',
+    'release_line.revoke_question' => 'Revoke :version?',
 
     // ----------[ Review ]----------
 

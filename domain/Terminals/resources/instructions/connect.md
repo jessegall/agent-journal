@@ -1,4 +1,4 @@
-## Connected machines
+# Connected machines
 
 `machines_index` shows your user's machines and their room. When the user says “Move to Laptop 2”, call `agents_move` with the machine and their message. Include the agent only when moving one of yours. Use `useSavedSnapshot` only when the user explicitly agrees to move with the saved snapshot. The agent keeps its chat and starts a fresh session on the destination.
 

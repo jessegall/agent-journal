@@ -74,7 +74,7 @@ final class UpdateUnreadNotificationsControllerTest extends EngineTestCase
     }
 
     #[WritesRecords('a change right between two steps of one request')]
-    public function test_nothing_is_marked_when_one_moved_to_another_receiver_after_the_choice(): void
+    public function test_one_that_moved_to_another_receiver_after_the_choice_is_marked_too(): void
     {
         $mailbox = $this->actor()->actorId();
         $moved = $this->notificationFor($mailbox);
@@ -86,9 +86,9 @@ final class UpdateUnreadNotificationsControllerTest extends EngineTestCase
             static fn () => Notification::query()->whereKey($moved->id)->update(['recipient' => $receiver]),
         );
 
-        $this->withExceptionHandling()->post('/notifications/unread')->assertNotFound();
+        $this->post('/notifications/unread')->assertSessionHasNoErrors();
 
-        $this->assertDatabaseMissing('notifications', ['status' => NotificationStatus::Read->value]);
+        $this->assertDatabaseHas('notifications', ['status' => NotificationStatus::Read->value]);
     }
 
     /**

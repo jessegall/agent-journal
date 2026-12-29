@@ -22,6 +22,19 @@ final readonly class OutcomeWriter
     ) {}
 
     /**
+     * Writes a line that belongs to no card as a message of the user; nothing in a chat that is gone or that the user is
+     * not in.
+     */
+    public function say(string $inboxId, string $userId, string $line): void
+    {
+        if (! $this->inboxes->exists(InboxFilters::all()->only($inboxId)->withAnyOf([$userId]))) {
+            return;
+        }
+
+        $this->current->actingAs($userId, fn () => $this->inboxes->send($inboxId, $line));
+    }
+
+    /**
      * Writes the line of the notice as the user; nothing in a chat that is gone or that the user is not in.
      */
     public function write(string $inboxId, string $userId, RecordNotice $notice): void

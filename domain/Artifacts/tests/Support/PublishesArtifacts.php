@@ -51,6 +51,7 @@ trait PublishesArtifacts
      * @param  int  $basedOn
      * @param  list<array<string, mixed>>  $files  each as the values of one published file
      * @param  list<string>  $removed
+     * @param  string  $change
      * @return ArtifactResource
      */
     private function publish(
@@ -59,13 +60,14 @@ trait PublishesArtifacts
         int $basedOn,
         array $files,
         array $removed = [],
+        string $change = 'Changed the screens.',
     ): ArtifactResource {
         if ($this->containers === []) {
             $this->fakeStillContainer();
         }
 
         $files = array_map(static fn (array $file): SentFileData => SentFileData::new(...$file), $files);
-        $data = PublishArtifactData::new($basedOn, $files, 'Changed the screens.', $removed);
+        $data = PublishArtifactData::new($basedOn, $files, $change, $removed);
 
         return $this->asActor($actor, fn (): ArtifactResource => $this->app->make(ArtifactPublisher::class)->publish(
             Artifact::query()->findOrFail($artifactId),

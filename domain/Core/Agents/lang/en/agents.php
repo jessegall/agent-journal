@@ -142,6 +142,10 @@ return [
     'frontend.starts.status.running' => 'now',
     'frontend.starts.status.waiting' => 'waiting',
 
+    // ----------[ Gone ]----------
+
+    'gone' => 'The agent of actor :actor_id was deleted before its turn started.',
+
     // ----------[ Instructions ]----------
 
     'instructions.placeholders.agent_name' => 'The name of the agent',
@@ -162,20 +166,20 @@ return [
     'mcp.tools.clean_up.agent.description' => 'The id of a subagent below you.',
     'mcp.tools.clean_up.description' => 'Cleans up after a subagent below you that is done: its copy of the project with the branch goes, and it leaves the lists. Its chat and its tasks stay. While something keeps it, the answer names each reason. A copy not checked lately goes once its machine checked it: do not call again.',
     'mcp.tools.clean_up.done' => 'Cleaned up after a subagent',
-    'mcp.tools.clean_up.stopped' => 'Cleaned up. It stopped what still ran:',
     'mcp.tools.clean_up.lost_files.description' => 'Loose files that may be lost, by the names a refusal gave. A patch of them is kept for 7 days. Commits that are not merged can never be given up here.',
+    'mcp.tools.clean_up.stopped' => 'Cleaned up. It stopped what still ran:',
     'mcp.tools.create.account.description' => 'The id of the account the agent runs on.',
     'mcp.tools.create.description' => 'Makes an existing actor an agent, with a name and the next agent number.',
     'mcp.tools.create.driver.description' => 'The driver the agent runs on.',
     'mcp.tools.create.effort.description' => 'The effort the agent runs at, one its driver offers.',
     'mcp.tools.create.model.description' => 'The model the agent runs, one its driver offers.',
     'mcp.tools.create.name.description' => 'The agent\'s name.',
+    'mcp.tools.delete.agent.description' => 'The id of the agent.',
+    'mcp.tools.delete.description' => 'Deletes an agent; its actor stays.',
     'mcp.tools.delete_work.agents.description' => 'The ids of the subagents, 1 to 20, all below you.',
     'mcp.tools.delete_work.description' => 'Deletes what subagents of yours made at their work, such as after a trial: their tasks, plans, documents, hand-ins, notes, books, comments and memories. What a user or another agent made stays, also where the subagents changed it. Their chats and their copies stay: agents_clean_up takes those.',
     'mcp.tools.delete_work.done' => 'Deleted what subagents made',
     'mcp.tools.delete_work.question' => 'This deletes for good what these subagents made (:records). Delete it all? Say why in your answer.',
-    'mcp.tools.delete.agent.description' => 'The id of the agent.',
-    'mcp.tools.delete.description' => 'Deletes an agent; its actor stays.',
     'mcp.tools.index.description' => 'Lists the agents a page at a time, newest first, with their id, number, name and model.',
     'mcp.tools.read_overview.description' => 'Gives everything you need to go on: how to work with the journal, your memories, tasks and waiting messages, and what to do next. Read it first when you start or when your context was compacted.',
     'mcp.tools.read_overview.done' => 'Read the overview',
@@ -275,7 +279,6 @@ return [
 
     // ----------[ Reader ]----------
 
-    'reader.body' => 'Send :name a message',
     'reader.delivery' => 'Instructions and skills',
     'reader.delivery_failed' => 'Update failed · Old files still used',
     'reader.family' => 'Subagents',
@@ -296,10 +299,10 @@ return [
     'reader.session_commands' => 'Commands: :names',
     'reader.session_used' => 'Last used :time',
     'reader.sessions' => 'Sessions',
-    'reader.takes_no_tasks' => 'Takes no new tasks',
-    'reader.takes_tasks' => 'Takes new tasks',
     'reader.start_fresh' => 'New session',
     'reader.start_fresh_confirm' => 'Start a new session on :driver? It forgets its current work. Chats and files stay.',
+    'reader.takes_no_tasks' => 'Takes no new tasks',
+    'reader.takes_tasks' => 'Takes new tasks',
     'reader.version' => 'Version :number',
     'reader.waiting' => 'Not delivered yet',
     'reader.waiting_messages' => '{1} 1 message|[2,*] :count messages',
@@ -319,6 +322,7 @@ return [
     'refused.account_unusable' => ':name cannot use :account where it runs. Choose another account.',
     'refused.busy' => ':name is busy. :reason Choose Delete anyway to stop its work.',
     'refused.cannot_dismiss' => 'Only a subagent that is done can be dismissed.',
+    'refused.cannot_stop' => 'Only whoever may stop this agent from its chat can stop it.',
     'refused.clean_up_by_other' => 'Only a user or an agent above :name can clean it up.',
     'refused.cut_off_too_often' => 'I was interrupted three times in a row. Send me a message to continue.',
     'refused.delivery_changed' => 'These messages are no longer waiting, or were resumed already.',
@@ -357,6 +361,10 @@ return [
     'resting_status.starting' => 'Starting',
     'resting_status.waiting' => 'Waiting',
 
+    // ----------[ Search ]----------
+
+    'search.agent' => 'Agent',
+
     // ----------[ Settings ]----------
 
     'settings.asks_about_own_scripts.description' => 'Reminds an agent once to look for an existing command.',
@@ -390,6 +398,10 @@ return [
 
     'shared_record.given' => ':record of :name is yours from now on: :title. You may change it, and it stands in your lists.',
     'shared_record.notice' => ':name shared :record with you: :title. You find it in your lists and with search, and may comment on it.',
+
+    // ----------[ Start Failure ]----------
+
+    'start_failure.disk_full' => 'no space left on device',
 
     // ----------[ Started Agent Menu ]----------
 
@@ -466,8 +478,4 @@ return [
     'work_status.wait.agent' => 'Waiting for :name',
     'work_status.wait.process' => 'Waiting for a process',
     'work_status.wait.user' => 'Needs you',
-
-    // ----------[ Search ]----------
-
-    'search.agent' => 'Agent',
 ];

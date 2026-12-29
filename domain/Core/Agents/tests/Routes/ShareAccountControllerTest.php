@@ -72,15 +72,15 @@ final class ShareAccountControllerTest extends EngineTestCase
         $this->assertTrue($this->mayUse($this->grace));
     }
 
-    public function test_nobody_else_chooses_who_may_use_it(): void
+    public function test_another_user_chooses_who_may_use_it(): void
     {
         $this->share(isAllowed: true, user: new Some($this->grace));
 
-        $this->withExceptionHandling()->actingAs($this->grace)
+        $this->actingAs($this->grace)
             ->post($this->address(), ['isAllowed' => 1])
-            ->assertNotFound();
+            ->assertSessionHasNoErrors();
 
-        $this->assertFalse(Account::query()->findOrFail($this->accountId)->is_for_everyone);
+        $this->assertTrue(Account::query()->findOrFail($this->accountId)->is_for_everyone);
     }
 
     public function test_a_user_starts_no_chat_on_an_account_that_is_not_for_them(): void

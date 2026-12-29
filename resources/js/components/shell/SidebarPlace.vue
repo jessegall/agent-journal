@@ -1,14 +1,13 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import TabCount from "@components/tabs/TabCount.vue";
 import { useCurrentNavigation } from "@/composables/useCurrentNavigation";
 import { useAppContext } from "@/framework/appContext";
 import type { NavigationPlaceData } from "@/generated/types/all";
 import SidebarItem from "./SidebarItem.vue";
-import SidebarRow from "./SidebarRow.vue";
+import SidebarRecordRow from "./SidebarRecordRow.vue";
 
 /**
- * What stands at one place of the sidebar: a page, or the rows a domain makes of its records, each with its number.
+ * What stands at one place of the sidebar: a page, or the rows a domain makes of its records, each with what stands behind it.
  */
 
 // ----------[ Setup ]----------
@@ -22,7 +21,7 @@ const props = defineProps<{
 // ----------[ Composables ]----------
 
 const { navigation, navigationRows } = useAppContext();
-const { currentKey, currentUrl } = useCurrentNavigation();
+const { currentKey } = useCurrentNavigation();
 
 // ----------[ Computed ]----------
 
@@ -32,21 +31,14 @@ const rows = computed(() => navigationRows.value[props.place.key] ?? []);
 
 <template>
     <template v-if="place.holdsRows">
-        <template v-for="row in rows" :key="row.url">
-            <SidebarRow
-                :href="row.url"
-                :icon="row.icon"
-                :label="row.label"
-                :is-mini="isMini"
-                :is-current="row.url === currentUrl"
-                :is-indented="depth > 0"
-                data-navigation-row
-            >
-                <template v-if="!isMini && row.count !== null">
-                    <TabCount :count="row.count" />
-                </template>
-            </SidebarRow>
-        </template>
+        <SidebarRecordRow
+            v-for="row in rows"
+            :key="row.url"
+            :row="row"
+            :place="place.key"
+            :is-mini="isMini"
+            :depth="depth"
+        />
     </template>
     <template v-else-if="item">
         <SidebarItem :item="item" :current-key="currentKey" :is-mini="isMini" :depth="depth" />

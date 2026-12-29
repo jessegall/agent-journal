@@ -5,9 +5,8 @@ declare(strict_types=1);
 namespace Domain\Integrations\Http\Support;
 
 use App\Engine\Actors\ActorNameReader;
+use App\Engine\Options\Option;
 use App\Http\Data\PageActionData;
-use Domain\Core\Inboxes\Contracts\InboxContract;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Integrations\Commands\DeleteRepositoryGrant\DeleteRepositoryGrantCommand;
 use Domain\Integrations\Data\AccountGrantLineData;
 use Domain\Integrations\Data\AccountRequestLineData;
@@ -23,7 +22,6 @@ final readonly class AccountRequestReader
 {
     public function __construct(
         private RepositoryDecisionReader $decisions,
-        private InboxesApi $inboxes,
         private ActorNameReader $names,
     ) {}
 
@@ -35,10 +33,14 @@ final readonly class AccountRequestReader
      */
     public function requestsOf(IntegrationAccount $account): array
     {
-        return RepositoryRequest::query()->forAccount($account->id)->waiting()->oldest('id')->get()
-            ->flatMap($this->linesOf(...))
-            ->values()
-            ->all();
+        $requests = RepositoryRequest::query()->forAccount($account->id)->waiting()->with('account')->oldest('id')->get();
+
+        $inboxIds = $requests->pluck('inbox_id')->map(strval(...))->unique()->values()->all();
+        $chatNames = $this->decisions->chatNamesOf($inboxIds);
+        $actorIds = $requests->pluck('actor_id')->map(strval(...))->unique()->values()->all();
+        $names = $this->names->namesOrGone($actorIds);
+
+        return $requests->flatMap($this->linesOf(?, $chatNames, $names))->values()->all();
     }
 
     /**
@@ -49,33 +51,52 @@ final readonly class AccountRequestReader
      */
     public function grantsOf(IntegrationAccount $account): array
     {
-        return RepositoryGrant::query()->forAccount($account->id)->oldest('id')->get()
-            ->map(fn (RepositoryGrant $grant): AccountGrantLineData => new AccountGrantLineData(
+        $grants = RepositoryGrant::query()->forAccount($account->id)->oldest('id')->get();
+
+        $inboxIds = $grants->flatMap(static fn (RepositoryGrant $grant): array => [...$grant->inbox_id]);
+        $chatNames = $this->decisions->chatNamesOf($inboxIds->unique()->values()->all());
+
+        return $grants->map(self::lineOfGrant(?, $chatNames))->values()->all();
+    }
+
+    /**
+     * What one grant gives, with the button that stops it.
+     *
+     * @param  RepositoryGrant  $grant
+     * @param  array<string, string>  $chatNames
+     * @return AccountGrantLineData
+     */
+    private static function lineOfGrant(RepositoryGrant $grant, array $chatNames): AccountGrantLineData
+    {
+        $chatName = $grant->inbox_id->map(
+            static fn (string $inboxId): string => Option::fromArraysValue($chatNames, $inboxId)->getOrElse(''),
+        );
+
+        return new AccountGrantLineData(
+            $grant->id,
+            $grant->displayName(),
+            $chatName->getOrElse(__('integrations.account_chats.every_chat')),
+            PageActionData::ofCommand(
+                __('integrations.account_chats.stop'),
+                DeleteRepositoryGrantCommand::class,
                 $grant->id,
-                $grant->displayName(),
-                $grant->inbox_id->map($this->chatNameOf(...))
-                    ->getOrElse(__('integrations.account_chats.every_chat')),
-                PageActionData::ofCommand(
-                    __('integrations.account_chats.stop'),
-                    DeleteRepositoryGrantCommand::class,
-                    $grant->id,
-                ),
-            ))
-            ->values()
-            ->all();
+            ),
+        );
     }
 
     /**
      * One line for each repository of the request that waits.
      *
      * @param  RepositoryRequest  $request
+     * @param  array<string, string>  $chatNames
+     * @param  array<string, string>  $names  who asked, by their ids
      * @return list<AccountRequestLineData>
      */
-    private function linesOf(RepositoryRequest $request): array
+    private function linesOf(RepositoryRequest $request, array $chatNames, array $names): array
     {
         $line = __('integrations.account_chats.asked_for', [
-            'name' => $this->names->nameOrGone($request->actor_id),
-            'chat' => $this->chatNameOf($request->inbox_id),
+            'name' => $names[$request->actor_id],
+            'chat' => Option::fromArraysValue($chatNames, $request->inbox_id)->getOrElse(''),
         ]);
 
         return array_map(
@@ -84,17 +105,7 @@ final readonly class AccountRequestReader
                 $line,
                 $repository,
             ),
-            $this->decisions->decisionOf($request)->repositories,
+            $this->decisions->decisionOf($request, $chatNames)->repositories,
         );
-    }
-
-    /**
-     * The name of the chat.
-     */
-    private function chatNameOf(string $inboxId): string
-    {
-        return $this->inboxes->findById($inboxId)
-            ->map(static fn (InboxContract $chat): string => $chat->label)
-            ->getOrElse('');
     }
 }

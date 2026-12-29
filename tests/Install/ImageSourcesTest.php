@@ -15,6 +15,7 @@ final class ImageSourcesTest extends EngineTestCase
     public function test_every_file_the_vite_config_imports_from_the_project_reaches_the_image_build(): void
     {
         preg_match_all("~from\s+['\"]\./([\w.-]+?)(?:\.ts)?['\"]~", File::get(base_path('vite.config.ts')), $imports);
+
         $allowed = array_map(
             static fn (string $line): string => substr($line, 1),
             preg_grep('~^!~', file(base_path('.dockerignore'), FILE_IGNORE_NEW_LINES)) ?: [],
@@ -33,6 +34,7 @@ final class ImageSourcesTest extends EngineTestCase
 
         $this->assertNotEmpty($repairs);
         $this->assertStringContainsString('COPY .docker/app/php-repairs/ /repairs/', $dockerfile);
+
         $this->assertMatchesRegularExpression(
             '~^FROM frankenphp AS php\s+COPY --from=php-library /out/libphp\.so /usr/local/lib/libphp\.so$~m',
             $dockerfile,
@@ -53,6 +55,22 @@ final class ImageSourcesTest extends EngineTestCase
         foreach (['app', 'console'] as $stage) {
             $this->assertStringContainsString('COPY --from=extended-vendor /app/vendor', $this->stages()[$stage], $stage);
         }
+    }
+
+    public function test_the_code_of_an_extension_runs_only_without_a_network_and_never_in_the_app_stage(): void
+    {
+        $dockerfile = File::get(base_path('.docker/app/Dockerfile'));
+        $structures = preg_grep('/artisan data:cache-structures/', explode("\n", $dockerfile));
+
+        $this->assertCount(2, $structures);
+
+        foreach ($structures as $step) {
+            $this->assertStringStartsWith('RUN --network=none JOURNAL_EXTENSIONS_OFF=all ', $step);
+        }
+
+        $this->assertStringContainsString('RUN --network=none sh .docker/app/write-extension-types.sh', $dockerfile);
+        $this->assertStringContainsString('RUN --network=none WAYFINDER_GENERATED=1 npm run build:frontend', $dockerfile);
+        $this->assertStringNotContainsString('extended-vendor', $this->stages()['fonts']);
     }
 
     public function test_a_stage_copies_only_from_a_stage_that_stands_above_it(): void

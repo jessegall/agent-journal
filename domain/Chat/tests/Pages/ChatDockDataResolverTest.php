@@ -185,7 +185,7 @@ final class ChatDockDataResolverTest extends EngineTestCase
         $this->get("/chats/{$chatId}")->assertInertia(fn (AssertableInertia $page) => $page->count('dock.items', 6));
     }
 
-    public function test_someone_who_only_reads_along_sees_the_cards_without_pin_close_or_close_finished(): void
+    public function test_a_user_who_only_reads_along_pins_and_closes_the_cards_too(): void
     {
         $viewer = $this->actor();
         $chatId = $this->inboxWith($viewer, $this->newActor())->id;
@@ -202,11 +202,9 @@ final class ChatDockDataResolverTest extends EngineTestCase
 
         $this->get("/chats/{$chatId}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('dock.items.0.isFinished', true)
-            ->where('dock.items.0.pin', null)
-            ->where('dock.items.0.close', null)
-            ->where('dock.items.1.pin', null)
-            ->where('dock.items.1.close', null)
-            ->where('dock.closeFinished', null));
+            ->whereNot('dock.items.1.pin', null)
+            ->whereNot('dock.items.0.close', null)
+            ->whereNot('dock.closeFinished', null));
     }
 
     /**

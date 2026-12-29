@@ -27,14 +27,17 @@ final class KeepWhatABlockedTaskWaitsForTest extends EngineTestCase
 
         $problems->down();
         $migration->down();
+
         $this->blockAsBefore($taskId, 'Waits for the new key.');
+
         $migration->up();
         $problems->up();
 
         $task = Task::query()->findOrFail($taskId);
+
         $this->assertSame('Waits for the new key.', $task->blocked_reason->getOrElse(''));
         $this->assertTrue($task->outcome->isEmpty());
-        $this->assertSame([__('tasks.holder.needed')], array_column($task->waitLines(), 'text'));
+        $this->assertSame([], $task->waitLines());
     }
 
     /**

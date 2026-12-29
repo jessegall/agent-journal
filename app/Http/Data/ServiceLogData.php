@@ -18,12 +18,12 @@ final class ServiceLogData extends JournalData
     /**
      * @param  string  $container
      * @param  list<LogLineData>  $lines
-     * @param  Option<string>  $cutNote
+     * @param  Option<string>  $note
      */
     public function __construct(
         public readonly string $container,
         #[DataCollectionOf(LogLineData::class)]
         public readonly array $lines,
-        public readonly Option $cutNote,
+        public readonly Option $note,
     ) {}
 }

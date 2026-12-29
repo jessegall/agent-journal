@@ -39,6 +39,25 @@ final class CreateMessageToolTest extends EngineTestCase
         ]);
     }
 
+    public function test_an_inbox_of_others_takes_no_message(): void
+    {
+        $inbox = $this->inboxWith($this->actor());
+
+        $message = [
+            'to' => $inbox->id,
+            'body' => 'Hello',
+        ];
+
+        $this->asActor($this->agentActor(), fn () => JournalServer::tool(CreateMessageTool::class, $message)
+            ->assertHasErrors());
+
+        $this->assertDatabaseMissing('messages', ['inbox_id' => $inbox->id]);
+
+        $this->actor();
+
+        JournalServer::tool(CreateMessageTool::class, $message)->assertHasNoErrors();
+    }
+
     public function test_a_message_answers_another(): void
     {
         $inbox = $this->inboxWith($this->actor());

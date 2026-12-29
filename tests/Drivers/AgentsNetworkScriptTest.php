@@ -29,6 +29,7 @@ final class AgentsNetworkScriptTest extends EngineTestCase
     private const array MACHINE_ADDRESSES = [
         self::MACHINE_SIGN_IN,
         '/terminal/sessions/context-window',
+        '/terminal/sessions/copy',
         '/projects/bundles/work',
         '/projects/bundles/{project}/{bundle}/parts/{part}',
         '/projects/bundles/{project}/{bundle}/finish',

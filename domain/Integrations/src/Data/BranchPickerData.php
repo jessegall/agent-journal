@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Data;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Data\JournalData;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -25,12 +27,21 @@ final class BranchPickerData extends JournalData
         get => __('integrations.pages.setups.github_repository_preview.search_label');
     }
 
+    #[Computed]
+    public string $loadingText {
+        get => __('integrations.pages.setups.github_repository_preview.loading_text');
+    }
+
     /**
      * @param  list<RepositoryBranchData>  $branches
+     * @param  bool  $isPending  whether a worker still reads them
+     * @param  Option<string>  $failure  why they could not be read
      */
     public function __construct(
         #[DataCollectionOf(RepositoryBranchData::class)]
         public readonly array $branches,
+        public readonly bool $isPending = false,
+        public readonly Option $failure = new None(),
     ) {}
 
     /**

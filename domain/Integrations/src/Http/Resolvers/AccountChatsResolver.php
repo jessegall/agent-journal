@@ -10,10 +10,12 @@ use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Records\RecordReference;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\ReaderChoiceData;
 use App\Http\Pages\Contracts\PageResolver;
+use App\Http\Pages\Contracts\PlacedResolver;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Integrations\Commands\SetNewChatAccess\SetNewChatAccessCommand;
@@ -40,7 +42,7 @@ use Override;
  *
  * @implements PageResolver<Option<AccountChatsData>>
  */
-final readonly class AccountChatsResolver implements PageResolver
+final readonly class AccountChatsResolver implements PageResolver, PlacedResolver
 {
     /**
      * How many chats stand on the page by their name.
@@ -57,6 +59,15 @@ final readonly class AccountChatsResolver implements PageResolver
         private ServiceSwitchReader $switches,
         private JournalOwners $owners,
     ) {}
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function place(): RecordReference
+    {
+        return RecordReference::of($this->request->account());
+    }
 
     /**
      * The chats, the newest choice first, and those that only follow what it is in new chats counted together.
@@ -277,8 +288,10 @@ final readonly class AccountChatsResolver implements PageResolver
      */
     private static function newChatsLabelOf(ChatAccountAccess $access): string
     {
-        return $access->is(ChatAccountAccess::Chosen)
-            ? __('integrations.account_chats.project_only')
-            : $access->label();
+        if ($access->is(ChatAccountAccess::Chosen)) {
+            return __('integrations.account_chats.project_only');
+        }
+
+        return $access->label();
     }
 }

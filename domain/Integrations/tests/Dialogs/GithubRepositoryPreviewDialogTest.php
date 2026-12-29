@@ -56,7 +56,10 @@ final class GithubRepositoryPreviewDialogTest extends EngineTestCase
 
         $account = $this->connectedAccount($this->actor());
 
-        $this->withSession(['setup.github' => ['accountId' => $account->id, 'importId' => null]]);
+        $this->withSession(['setup.github' => [
+            'accountId' => $account->id,
+            'importId' => null,
+        ]]);
 
         $this->assertDialog(route('integrations.index'), DialogReferenceData::to(
             GithubRepositoryPreviewDialog::class,
@@ -67,14 +70,17 @@ final class GithubRepositoryPreviewDialogTest extends EngineTestCase
             ['repository' => self::EMPTY_REPOSITORY]);
     }
 
-    public function test_a_repository_that_is_refused_says_why_on_the_page_and_is_asked_for_once(): void
+    public function test_a_repository_that_is_refused_says_why_in_the_step_and_is_asked_for_once(): void
     {
         $this->fakeSecrets();
         $this->fakeGithub();
 
         $account = $this->connectedAccount($this->actor());
 
-        $this->withSession(['setup.github' => ['accountId' => $account->id, 'importId' => null]]);
+        $this->withSession(['setup.github' => [
+            'accountId' => $account->id,
+            'importId' => null,
+        ]]);
         $this->withExceptionHandling();
 
         $page = route('integrations.index');
@@ -83,7 +89,9 @@ final class GithubRepositoryPreviewDialogTest extends EngineTestCase
         $this->followingRedirects()->from($page)->withHeaders([DialogRequest::DIALOG => $key])
             ->get($page.'?repository='.self::GONE_REPOSITORY)
             ->assertOk()
-            ->assertInertia(static fn (AssertableInertia $shown) => $shown->missing('dialog')->has('errors.repository'));
+            ->assertInertia(static fn (AssertableInertia $shown) => $shown
+                ->where('dialog.preview', null)
+                ->whereType('dialog.branchPicker.failure', 'string'));
 
         $asked = Http::recorded(
             static fn (Request $sent): bool => str_contains($sent->url(), self::GONE_REPOSITORY),

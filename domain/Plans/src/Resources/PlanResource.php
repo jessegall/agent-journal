@@ -13,6 +13,7 @@ use App\Http\Pages\Contracts\ActionNotice;
 use App\Http\Pages\Contracts\CreatedAddress;
 use App\Http\Pages\Contracts\CreatedNotice;
 use Domain\Plans\Contracts\PlanContract;
+use Domain\Plans\Dto\PlanPhase;
 use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\PhaseTask;
@@ -32,6 +33,7 @@ final class PlanResource extends JournalResource implements ActionNotice, Create
     /**
      * @param  string  $id
      * @param  string  $actorId
+     * @param  Option<string>  $approvedByActorId
      * @param  int  $number
      * @param  string  $title
      * @param  Option<string>  $brief
@@ -44,6 +46,7 @@ final class PlanResource extends JournalResource implements ActionNotice, Create
     public function __construct(
         public readonly string $id,
         public readonly string $actorId,
+        public readonly Option $approvedByActorId,
         public readonly int $number,
         public readonly string $title,
         public readonly Option $brief,
@@ -101,11 +104,29 @@ final class PlanResource extends JournalResource implements ActionNotice, Create
     #[Override]
     public function taskIds(): array
     {
+        return array_merge(...array_map(static fn (PlanPhase $phase): array => $phase->taskIds, $this->phasesInOrder()));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function phasesInOrder(): array
+    {
         return $this->phases
             ->getOrThrow(RelationNotSelected::named('phases'))
-            ->flatMap(static fn (PhaseResource $phase): Collection => $phase->phaseTasksInOrder)
-            ->pluck('taskId')
+            ->map(self::phaseOf(...))
             ->values()
             ->all();
+    }
+
+    /**
+     * The phase as other domains get it.
+     */
+    private static function phaseOf(PhaseResource $phase): PlanPhase
+    {
+        $taskIds = $phase->phaseTasksInOrder->pluck('taskId')->values()->all();
+
+        return new PlanPhase($phase->id, $phase->title, $phase->goal, $phase->position, $taskIds);
     }
 }

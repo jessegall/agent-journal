@@ -20,13 +20,14 @@ final class MigrateJobScriptTest extends EngineTestCase
     use RunsAgentScripts;
 
     #[TestWith([0, 'yes', ['migrate --force --isolated']], 'no table changes')]
-    #[TestWith([1, 'no', ['down', 'migrate --force --isolated', 'up']], 'a table changes during installation')]
     #[TestWith([1, 'yes', ['down', 'migrate --force --isolated']], 'a table changes during an update')]
+    #[TestWith([1, 'no', ['down', 'migrate --force --isolated', 'up']], 'a table changes during installation')]
     public function test_requests_wait_for_pending_migrations(int $status, string $hold, array $commands): void
     {
         $folder = $this->scriptFolder();
 
         $this->addCommand($folder, 'php', <<<SH
+            [ "\$1" != -r ] || exit 0
             shift
             case "\$1" in migrate:status) exit {$status} ;; esac
             echo "\$*" >> {$folder}/commands
@@ -40,11 +41,39 @@ final class MigrateJobScriptTest extends EngineTestCase
         $this->assertSame($commands, File::lines("{$folder}/commands")->filter()->values()->all());
     }
 
+    public function test_migrations_wait_for_the_database_and_run_again_when_they_lose_it(): void
+    {
+        $folder = $this->scriptFolder();
+
+        $this->addCommand($folder, 'php', <<<SH
+            if [ "\$1" = -r ]; then
+                echo reach >> {$folder}/commands
+                [ -f {$folder}/reached ] || { : > {$folder}/reached; echo refused; exit 1; }
+                exit 0
+            fi
+            shift
+            case "\$1" in migrate:status) exit 0 ;; esac
+            echo "\$1" >> {$folder}/commands
+            [ -f {$folder}/lost ] || { : > {$folder}/lost; echo 'SQLSTATE[08006] Connection refused'; exit 1; }
+            SH);
+
+        $script = base_path('installer/helm/journal/files/migrate.sh');
+        $run = Process::env($this->environmentIn($folder))->run(['sh', $script]);
+
+        $this->assertTrue($run->successful(), $run->errorOutput());
+
+        $this->assertSame(
+            ['reach', 'reach', 'migrate', 'reach', 'migrate'],
+            File::lines("{$folder}/commands")->filter()->values()->all(),
+        );
+    }
+
     public function test_migrations_that_fail_end_the_job_with_that_and_the_journal_goes_on(): void
     {
         $folder = $this->scriptFolder();
 
         $this->addCommand($folder, 'php', <<<SH
+            [ "\$1" != -r ] || exit 0
             shift
             echo "\$1" >> {$folder}/commands
             case "\$1" in migrate*) exit 1 ;; esac

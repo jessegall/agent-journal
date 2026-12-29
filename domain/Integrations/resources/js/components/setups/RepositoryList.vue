@@ -36,7 +36,7 @@ const choices = computed(() =>
 );
 
 const outcome = computed(() => {
-    if (props.listing === undefined) return "waiting";
+    if (props.listing === undefined || props.listing.isPending) return "waiting";
     if (props.isSearching) return "repositories";
     if (props.listing.failure !== null) return "failure";
 

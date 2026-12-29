@@ -59,6 +59,7 @@ readonly parentActorId: string | null,
 readonly copyBranch: string | null,
 readonly isInCopy: boolean,
 readonly hasTerminalWindow: boolean,
+readonly endsWithReport: boolean,
 };
 export type DriverLine = {
 readonly text: string,
@@ -283,6 +284,7 @@ readonly startBranch: string | null,
 readonly previousRun: string,
 readonly loginKey: string | null,
 readonly webFlag: string | null,
+readonly extraFiles: string | null,
 };
 export type TerminalChatResource = {
 readonly id: string,
@@ -308,6 +310,7 @@ readonly canType: boolean,
 readonly copyBranch: string | null,
 readonly isInCopy: boolean,
 readonly hasTerminalWindow: boolean,
+readonly copiesRemade: number,
 };
 export type TerminalRegistration = {
 readonly digest: string,

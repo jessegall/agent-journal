@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Extensions;
 
 use App\Engine\Domains\DomainFolder;
+use App\Engine\Domains\DomainRegistry;
 use App\Engine\Extensions\Dto\ExtensionReading;
 use App\Engine\Extensions\Dto\ExtensionRefusal;
 use App\Engine\Extensions\Dto\InstalledExtension;
@@ -14,7 +15,6 @@ use App\Engine\Extensions\Reading\ExtensionName;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use Illuminate\Container\Attributes\Config;
 use Illuminate\Database\DatabaseManager;
 use Illuminate\Database\Migrations\Migrator;
 use Illuminate\Filesystem\Filesystem;
@@ -37,15 +37,14 @@ final readonly class ExtensionFitReader
      * @param  DatabaseManager  $database
      * @param  Filesystem  $files
      * @param  ExtensionList  $installed
-     * @param  list<class-string>  $domains
+     * @param  DomainRegistry  $domains
      */
     public function __construct(
         private Migrator $migrator,
         private DatabaseManager $database,
         private Filesystem $files,
         private ExtensionList $installed,
-        #[Config('journal.domains')]
-        private array $domains,
+        private DomainRegistry $domains,
     ) {}
 
     /**
@@ -148,6 +147,7 @@ final readonly class ExtensionFitReader
             ...$refusals,
             ...$this->prefixRefusals($name, $known),
             ...$this->migrationRefusals($name, $reading),
+            ...$this->dataRefusals($reading, $known),
             ...$this->requirementRefusals($reading),
             ...$this->domainRefusals($reading),
             ...$this->classRefusals($name, $reading),
@@ -245,6 +245,28 @@ final readonly class ExtensionFitReader
     }
 
     /**
+     * Refuses a version that lacks a migration the kept data went through, and names the version it came from.
+     *
+     * @param  ExtensionReading  $reading
+     * @param  Option<Extension>  $known
+     * @return list<ExtensionRefusal>
+     */
+    private function dataRefusals(ExtensionReading $reading, Option $known = new None()): array
+    {
+        foreach ($known as $extension) {
+            if (! $extension->hasDataNewerThan($reading->facts->migrations)) {
+                return [];
+            }
+
+            $newest = $extension->versions()->whereNotNull('used_at')->orderByDesc('used_at')->value('version');
+
+            return [self::refusal(ExtensionRefusalType::OlderThanData, (string) $newest)];
+        }
+
+        return [];
+    }
+
+    /**
      * @param  ExtensionReading  $reading
      * @return list<ExtensionRefusal>
      */
@@ -281,7 +303,7 @@ final readonly class ExtensionFitReader
     private function domainRefusals(ExtensionReading $reading): array
     {
         $here = [
-            ...$this->domains,
+            ...$this->domains->classes(),
             ...array_map(static fn (InstalledExtension $extension): string => $extension->domain, $this->installed->active()),
         ];
 
@@ -331,7 +353,7 @@ final readonly class ExtensionFitReader
         );
 
         return array_any(
-            $this->domains,
+            $this->domains->classes(),
             static fn (string $domain): bool => DomainFolder::nameOf($domain) === $name->studly()
                 && ! ($isInstalled && $domain === $name->domainClass()),
         );

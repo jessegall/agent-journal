@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace App\Engine\Help;
 
+use App\Engine\Domains\Attributes\HelpIcon;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Domains\DomainFolder;
 use App\Engine\Domains\DomainRegistry;
 use App\Engine\Help\Contracts\HelpSource;
 use App\Engine\Options\Option;
+use App\Engine\Reflection\Reflector;
+use App\Enums\Icon;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Str;
@@ -152,7 +155,10 @@ final class HelpLibrary
     private static function folderOfDomain(Domain $domain): HelpFolder
     {
         $path = DomainFolder::pathOf($domain).'/'.self::FOLDER;
-        $icon = $domain->navigation()->journalIcon();
+        $named = Reflector::of($domain);
+        $isNamed = $named->hasAttribute(HelpIcon::class);
+        $ownIcon = Option::when($isNamed, static fn (): Icon => $named->attribute(HelpIcon::class)->icon);
+        $icon = $domain->navigation()->journalIcon()->orElse($ownIcon);
 
         return new HelpFolder($path, DomainRegistry::keyOf($domain), $domain->title(), $icon);
     }

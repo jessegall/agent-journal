@@ -6,19 +6,15 @@ namespace Domain\Core\Inboxes\Http;
 
 use App\Authorization\CommandRecords;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\UserPermissions;
 use App\Engine\Actors\WorkerAccess;
 use App\Engine\Bus\Command;
 use App\Http\Contracts\PageCommandGuard;
 use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
-use Domain\Core\Inboxes\Commands\ChangeInboxAccess\ChangeInboxAccessCommand;
-use Domain\Core\Inboxes\Commands\DeleteInbox\DeleteInboxCommand;
 use Domain\Core\Inboxes\Commands\OpenInbox\OpenInboxCommand;
 use Domain\Core\Inboxes\Commands\ReadMessage\ReadMessageCommand;
 use Domain\Core\Inboxes\Commands\ReadMessages\ReadMessagesCommand;
-use Domain\Core\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
-use Domain\Core\Inboxes\Commands\RenameInbox\RenameInboxCommand;
 use Domain\Core\Inboxes\Models\Inbox;
-use Domain\Core\Inboxes\Policies\InboxPolicy;
 use Override;
 
 /**
@@ -30,33 +26,26 @@ final readonly class InboxCommandGuard implements PageCommandGuard
     /**
      * The commands that change nothing for the other members.
      */
-    private const array OWN = [
-        OpenInboxCommand::class,
-        ReadMessageCommand::class,
-        ReadMessagesCommand::class,
-    ];
+    private const array OWN = [OpenInboxCommand::class, ReadMessageCommand::class, ReadMessagesCommand::class];
 
-    /**
-     * The commands only the owner of the chat may run: deleting it, and changing its name and its members.
-     */
-    private const array OF_OWNER = [
-        DeleteInboxCommand::class,
-        RenameInboxCommand::class,
-        AddInboxMemberCommand::class,
-        RemoveInboxMemberCommand::class,
-        ChangeInboxAccessCommand::class,
-    ];
-
-    public function __construct(private InboxPolicy $policy, private WorkerAccess $workers) {}
+    public function __construct(
+        private WorkerAccess $workers,
+        private UserPermissions $permissions,
+    ) {}
 
     /**
      * {@inheritDoc}
      *
-     * A command with a policy of its own for the chat, such as one a reader may run, is left to that policy.
+     * A command with a policy of its own for the chat is left to that policy. Adding a member is also checked here, as
+     * a policy decides about the chat alone and not about who is added.
      */
     #[Override]
     public function guards(string $command): bool
     {
+        if ($command === AddInboxMemberCommand::class) {
+            return true;
+        }
+
         return CommandRecords::isNamedBy($command, Inbox::class)
             && ! CommandRecords::haveOwnPolicyFor($command, Inbox::class);
     }
@@ -67,8 +56,16 @@ final readonly class InboxCommandGuard implements PageCommandGuard
     #[Override]
     public function allows(Command $command, Actor $user): bool
     {
+        if ($this->permissions->coversAll($user)) {
+            return true;
+        }
+
         if (! $this->guards($command::class)) {
             return true;
+        }
+
+        if ($command instanceof AddInboxMemberCommand) {
+            return $this->workers->isOpenTo($user, $command->memberId);
         }
 
         $inboxIds = CommandRecords::idsIn($command)[Inbox::class] ?? [];
@@ -83,14 +80,10 @@ final readonly class InboxCommandGuard implements PageCommandGuard
      */
     private function mayRunOn(Inbox $inbox, Command $command, Actor $user): bool
     {
-        $isLeaving = $command instanceof RemoveInboxMemberCommand && $command->memberId === $user->actorId();
+        if (in_array($command::class, self::OWN, true)) {
+            return $inbox->hasMember($user);
+        }
 
-        return match (true) {
-            $command instanceof AddInboxMemberCommand => $this->policy->update($user, $inbox)
-                && $this->workers->isOpenTo($user, $command->memberId),
-            $isLeaving, in_array($command::class, self::OWN, true) => $inbox->hasMember($user),
-            in_array($command::class, self::OF_OWNER, true) => $this->policy->update($user, $inbox),
-            default => $inbox->mayWrite($user->actorId()),
-        };
+        return $inbox->mayWrite($user->actorId());
     }
 }

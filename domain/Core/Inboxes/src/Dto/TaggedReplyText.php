@@ -9,18 +9,20 @@ use App\Engine\Options\Option;
 use Illuminate\Support\Collection;
 
 /**
- * An agent's final words split at each reply command that opens a line: the words before the first one, and each answer
- * with the message it names.
+ * An agent's words split at each reply command that opens a line: the words before the first one, each block with where
+ * it goes, and the words after blocks that a line ended.
  */
 final class TaggedReplyText extends JournalDto
 {
     /**
      * @param  string  $lead
      * @param  list<TaggedReplyBody>  $replies
+     * @param  string  $after
      */
     public function __construct(
         public readonly string $lead,
         public readonly array $replies,
+        public readonly string $after = '',
     ) {}
 
     /**
@@ -32,18 +34,43 @@ final class TaggedReplyText extends JournalDto
     }
 
     /**
-     * The same words with what answers the message joined to the words before the first command, as those answer it too;
-     * unchanged when nothing stands before a command.
+     * Whether no words stand outside the blocks.
+     */
+    public function isTaggedWhole(): bool
+    {
+        return Option::fromValue(trim($this->lead.$this->after))->isEmpty();
+    }
+
+    /**
+     * The words that stay where they were written: those outside the blocks, with those of the blocks given here.
+     *
+     * @param  list<TaggedReplyBody>  $staying
+     * @return string
+     */
+    public function restWith(array $staying): string
+    {
+        $rest = implode([$this->lead, ...array_column($staying, 'body')]);
+
+        if (Option::fromValue($this->after)->isEmpty() || Option::fromValue($rest)->isEmpty()) {
+            return $rest.$this->after;
+        }
+
+        return rtrim($rest)."\n\n".$this->after;
+    }
+
+    /**
+     * The same words with what answers the message joined to those outside the blocks, as they answer it too; unchanged
+     * when nothing stands outside the blocks.
      */
     public function inOneReplyTo(string $messageId): self
     {
-        if (Option::fromValue(trim($this->lead))->isEmpty()) {
+        if ($this->isTaggedWhole()) {
             return $this;
         }
 
         [$replies, $others] = new Collection($this->replies)
-            ->partition(static fn (TaggedReplyBody $reply): bool => $reply->messageId === $messageId);
+            ->partition(static fn (TaggedReplyBody $reply): bool => $reply->answers($messageId));
 
-        return new self(implode([$this->lead, ...$replies->pluck('body')]), $others->values()->all());
+        return new self($this->restWith($replies->values()->all()), $others->values()->all());
     }
 }

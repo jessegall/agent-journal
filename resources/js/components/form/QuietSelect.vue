@@ -35,5 +35,6 @@ const chosenLabel = computed(() => props.options.find((option) => option.value =
                 {{ option.label }}
             </MenuItem>
         </template>
+        <slot name="after" />
     </Menu>
 </template>

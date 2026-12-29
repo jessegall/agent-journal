@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Authorization;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Models\User;
+use App\Engine\Actors\UserPermissions;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Contracts\Auth\Access\Gate;
 use Illuminate\Contracts\Container\Container;
@@ -27,8 +27,11 @@ final class RecordAuthorizer
      */
     private WeakMap $made;
 
-    public function __construct(private readonly Gate $gate, private readonly Container $container)
-    {
+    public function __construct(
+        private readonly Gate $gate,
+        private readonly Container $container,
+        private readonly UserPermissions $permissions,
+    ) {
         $this->made = new WeakMap();
     }
 
@@ -50,30 +53,12 @@ final class RecordAuthorizer
      */
     private function decide(Actor $actor, Policy $policy, string $recordId): bool
     {
-        if ($this->isOpenToUsers($policy) && $this->isSignedIn($actor)) {
+        if ($this->permissions->skipsPolicyOf($actor, $policy->model)) {
             return true;
         }
 
         return $policy->recordWith($recordId)
             ->map(fn (Model $record): bool => $this->gate->forUser($actor)->allows($policy->ability, $record))
             ->getOrElse(true);
-    }
-
-    /**
-     * Whether every user may do everything with the records of the policy, so none has to be read.
-     */
-    private function isOpenToUsers(Policy $policy): bool
-    {
-        return $this->gate->getPolicyFor($policy->model) instanceof OwnedRecordPolicy;
-    }
-
-    /**
-     * Whether the actor is the user who made the request.
-     */
-    private function isSignedIn(Actor $actor): bool
-    {
-        $user = $this->container->make(Request::class)->user();
-
-        return $user instanceof User && $user->actorId() === $actor->actorId();
     }
 }

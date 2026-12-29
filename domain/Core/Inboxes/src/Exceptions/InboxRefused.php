@@ -5,12 +5,21 @@ declare(strict_types=1);
 namespace Domain\Core\Inboxes\Exceptions;
 
 use App\Engine\Bus\Exceptions\DomainRefusal;
+use Domain\Core\Inboxes\Contracts\AgentMessageGuard;
 
 /**
  * Thrown when a change to an inbox is refused.
  */
 final class InboxRefused extends DomainRefusal
 {
+    /**
+     * The refusal of a guard of another domain, in its own words.
+     */
+    public static function heldBack(string $reason): self
+    {
+        return new self(AgentMessageGuard::REFUSAL, $reason);
+    }
+
     /**
      * The refusal for adding an actor who is a member of the inbox already.
      */

@@ -8,6 +8,7 @@ use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\Some;
 use App\Engine\Records\Exceptions\RecordMissing;
 use Domain\Chat\ChatDomain;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Integrations\Commands\AcceptIntegrationProposal\AcceptIntegrationProposalCommand;
@@ -28,6 +29,7 @@ use Tests\Support\EngineTestCase;
 #[TestSubject(AcceptIntegrationProposalCommand::class)]
 final class AcceptIntegrationProposalTest extends EngineTestCase
 {
+    use SeedsAccounts;
     use SeedsProposals;
 
     public function test_it_makes_the_integration_and_writes_so_to_the_agent(): void
@@ -55,14 +57,14 @@ final class AcceptIntegrationProposalTest extends EngineTestCase
         );
     }
 
-    public function test_the_agent_that_proposed_cannot_approve(): void
+    public function test_an_agent_cannot_approve(): void
     {
         $proposal = $this->proposal();
         $service = $this->reviewed($proposal);
 
         $this->assertThrows(
             fn () => $this->asActor(
-                $this->agent,
+                $this->agentActor(),
                 fn () => $this->dispatch(new AcceptIntegrationProposalCommand($proposal->id, $service)),
             ),
             RecordMissing::class,

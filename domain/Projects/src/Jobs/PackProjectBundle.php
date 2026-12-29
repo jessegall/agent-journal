@@ -89,7 +89,7 @@ final readonly class PackProjectBundle implements BusMessage, ShouldQueue
         }
 
         $storage = $runs->findById($bundle->source_run_id)
-            ->flatMap(static fn ($run): Option => ProjectCheckout::query()->forRun($run)->option())
+            ->flatMap(ProjectCheckout::findMountedFor(...))
             ->filter(static fn (ProjectCheckout $checkout): bool => $checkout->project_id === $project->id)
             ->map(static fn (ProjectCheckout $checkout): ProjectStorage => $checkout->storage);
 

@@ -9,8 +9,9 @@ metadata:
     helm.sh/hook-weight: "0"
     helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
 spec:
-  backoffLimit: 0
-  activeDeadlineSeconds: 120
+  # One that found no database, as when a loaded machine had it taken out of its service, is tried again.
+  backoffLimit: 3
+  activeDeadlineSeconds: 300
   # One that failed stays a week, so its log can be read.
   ttlSecondsAfterFinished: 604800
   template:

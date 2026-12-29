@@ -1,15 +1,18 @@
 <script setup lang="ts">
 import { usePage } from "@inertiajs/vue3";
-import { shallowRef, watch } from "vue";
+import { shallowRef, useTemplateRef, watch } from "vue";
+import IconButton from "@components/button/IconButton.vue";
 import EmptyState from "@components/feedback/EmptyState.vue";
 import { translate } from "@shared/translate";
 import type { ReaderTitleExtensionData } from "@generated/types/core";
-import type { ArtifactHeadData, ArtifactLineData, ArtifactSheetData } from "@generated/types/artifacts";
+import type { ArtifactHeadData, ArtifactLineData, ArtifactSheetData, SystemPageData } from "@generated/types/artifacts";
 import ArtifactHeader from "../../components/ArtifactHeader.vue";
 import ArtifactLine from "../../components/ArtifactLine.vue";
 import ScreenFrame from "../../components/ScreenFrame.vue";
 import ScreenPager from "../../components/ScreenPager.vue";
 import ScreenRows from "../../components/ScreenRows.vue";
+import ScreenStage from "../../components/ScreenStage.vue";
+import SystemOverview from "../../components/system/SystemOverview.vue";
 
 /**
  * A version of an artifact: one screen in a frame, or every screen in its rows. A newer version that comes while the
@@ -23,6 +26,7 @@ const props = defineProps<{
     line: ArtifactLineData;
     titleExtensions: ReaderTitleExtensionData[];
     sheet: ArtifactSheetData;
+    system: SystemPageData | null;
 }>();
 
 defineOptions({
@@ -36,6 +40,8 @@ const shown = shallowRef({ line: props.line, sheet: props.sheet });
 // ----------[ Composables ]----------
 
 const page = usePage();
+
+const stage = useTemplateRef<InstanceType<typeof ScreenStage>>("stage");
 
 // ----------[ Watchers ]----------
 
@@ -51,8 +57,19 @@ watch(
 
 <template>
     <div class="flex h-full min-h-0 flex-1 flex-col" data-artifact-page>
-        <ArtifactHeader :head="head" :line="shown.line" open="screens" />
-        <ArtifactLine :head="head" :line="shown.line" :title-extensions="titleExtensions">
+        <ArtifactHeader :head="head" :line="shown.line" open="screens">
+            <IconButton
+                v-if="shown.sheet.screen !== null"
+                icon="wide"
+                size="lg"
+                round
+                :label="translate('artifacts.frontend.full_screen')"
+                data-full-screen
+                @click="stage?.enter()"
+            />
+        </ArtifactHeader>
+        <SystemOverview v-if="system !== null" :system="system" />
+        <ArtifactLine v-else :head="head" :line="shown.line" :title-extensions="titleExtensions">
             <ScreenPager
                 v-if="shown.sheet.screen !== null && shown.sheet.total > 1"
                 :position="shown.sheet.position"
@@ -61,12 +78,27 @@ watch(
                 :next-href="shown.sheet.nextHref"
             />
         </ArtifactLine>
-        <div class="flex min-h-0 flex-1 flex-col overflow-auto p-4" scroll-region>
+        <div v-if="system === null" class="flex min-h-0 flex-1 flex-col overflow-auto p-4" scroll-region>
             <ScreenRows v-if="shown.sheet.rows.length > 0" :rows="shown.sheet.rows" />
-            <template v-else-if="shown.sheet.screen !== null">
-                <ScreenFrame v-if="shown.sheet.screen.frame !== null" :frame="shown.sheet.screen.frame" />
-                <EmptyState v-else :title="shown.sheet.screen.line ?? ''" role="status" />
-            </template>
+            <ScreenStage v-else-if="shown.sheet.screen !== null" ref="stage">
+                <template #default="{ isFull }">
+                    <ScreenFrame
+                        v-if="shown.sheet.screen.frame !== null"
+                        :frame="shown.sheet.screen.frame"
+                        :fills="isFull"
+                    />
+                    <EmptyState v-else :title="shown.sheet.screen.line ?? ''" role="status" />
+                </template>
+                <template #pager>
+                    <ScreenPager
+                        v-if="shown.sheet.total > 1"
+                        :position="shown.sheet.position"
+                        :total="shown.sheet.total"
+                        :previous-href="shown.sheet.previousHref"
+                        :next-href="shown.sheet.nextHref"
+                    />
+                </template>
+            </ScreenStage>
             <EmptyState v-else :title="translate('artifacts.frontend.none')" />
         </div>
     </div>

@@ -20,7 +20,7 @@ final class ChatMemoryPageTest extends EngineTestCase
     use SeedsAccounts;
     use SeedsInbox;
 
-    public function test_a_memory_opens_beside_its_chat_and_not_for_a_second_user_of_that_chat(): void
+    public function test_a_memory_opens_beside_its_chat_for_a_second_user_of_that_chat_too(): void
     {
         $first = $this->actor();
         $agent = $this->agentActor();
@@ -41,9 +41,9 @@ final class ChatMemoryPageTest extends EngineTestCase
             ->where('panel.backHref', route('chats.memories', ['inbox' => $chatId]))
             ->where('record.title', 'Heavy'));
 
-        $this->withExceptionHandling()->actingAs($second);
+        $this->actingAs($second);
         $this->current()->actAs($second);
 
-        $this->assertNotSame(200, $this->get($address)->getStatusCode());
+        $this->get($address)->assertOk();
     }
 }

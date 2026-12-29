@@ -13,6 +13,25 @@ final readonly class ArtifactLimits
 
     public const int SCREEN_LIMIT = 60;
 
+    /**
+     * The most previews and pages a design system shows.
+     */
+    public const int SYSTEM_SCREEN_LIMIT = 600;
+
+    /**
+     * The most choices of one design system that are read.
+     */
+    public const int CHOICE_LIMIT = 500;
+
+    public const int ZIP_BYTE_LIMIT = 20 * 1024 * 1024;
+
+    public const int ZIP_ENTRY_LIMIT = 600;
+
+    /**
+     * The most faults a zip is told of at once.
+     */
+    public const int ZIP_FAULT_LIMIT = 10;
+
     public const int FILE_BYTE_LIMIT = 10 * 1024 * 1024;
 
     public const int VERSION_BYTE_LIMIT = 64 * 1024 * 1024;

@@ -5,19 +5,24 @@ declare(strict_types=1);
 namespace Domain\Core\Inboxes\Dto;
 
 use App\Engine\Data\JournalDto;
+use App\Engine\Options\Option;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 
 /**
- * Words that open with the reply command: the inbox and the id of the message they answer, the answer, and the words
- * as the agent wrote them, command included.
+ * Words that open with the reply command: the inbox they go to, the message they answer there, which is none for words
+ * that answer none, and the words.
  */
 final class TaggedReplyBody extends JournalDto
 {
+    /**
+     * @param  string  $inboxId
+     * @param  Option<string>  $messageId
+     * @param  string  $body
+     */
     public function __construct(
         #[Ulid]
         public readonly string $inboxId,
-        #[Ulid]
-        public readonly string $messageId,
+        public readonly Option $messageId,
         public readonly string $body,
     ) {}
 
@@ -30,11 +35,28 @@ final class TaggedReplyBody extends JournalDto
     }
 
     /**
-     * Whether the other words answer the same message.
+     * The words of a block that a line ended, without the line break before that line.
+     */
+    public function ended(): self
+    {
+        return clone ($this, ['body' => rtrim($this->body, "\n")]);
+    }
+
+    /**
+     * Whether the words answer the message.
+     */
+    public function answers(string $messageId): bool
+    {
+        return $this->messageId->select($messageId)->isDefined();
+    }
+
+    /**
+     * Whether the other words go to the same place.
      */
     public function answersWith(self $other): bool
     {
-        return $this->inboxId === $other->inboxId && $this->messageId === $other->messageId;
+        return $this->inboxId === $other->inboxId
+            && $this->messageId->isSameAs($other->messageId);
     }
 
     /**

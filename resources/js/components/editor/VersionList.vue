@@ -5,7 +5,7 @@ import { dayTime } from "@shared/format";
 import type { EditorVersionData } from "@generated/types/core";
 
 /**
- * Every version of a text: who wrote it and when. One opens in the place of the text.
+ * Every version of a text: who wrote it, when, and what changed where that is given. One opens in the place of the text.
  */
 
 // ----------[ Setup ]----------
@@ -32,8 +32,15 @@ defineOptions({
             >
                 <ActorAvatar :name="version.name" />
                 <span class="min-w-0 flex-1">
-                    <span class="block truncate text-text">{{ version.name }}</span>
-                    <span class="block truncate text-small text-text-3">{{ dayTime(version.time, new Date()) }}</span>
+                    <span class="flex items-baseline gap-2">
+                        <span class="truncate text-text">{{ version.name }}</span>
+                        <span v-if="version.change" class="shrink-0 text-small text-text-3" data-version-time>
+                            {{ dayTime(version.time, new Date()) }}
+                        </span>
+                    </span>
+                    <span class="block truncate text-small text-text-3" :title="version.change ?? undefined">
+                        {{ version.change ?? dayTime(version.time, new Date()) }}
+                    </span>
                 </span>
                 <template v-if="version.detail">
                     <span class="text-small text-text-3">{{ version.detail }}</span>

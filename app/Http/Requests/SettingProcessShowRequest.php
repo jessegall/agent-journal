@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Requests;
 
 use App\Engine\Actors\CurrentActor;
+use App\Engine\Actors\UserPermissions;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Shell\Models\Process;
@@ -41,7 +42,9 @@ final class SettingProcessShowRequest extends SettingProcessesRequest
     {
         $processes = Process::query()->startedByTool()->withoutOutput();
 
-        Process::limitToViewer($processes, $this->container->make(CurrentActor::class)->actor());
+        $actor = $this->container->make(CurrentActor::class)->actor();
+
+        $this->container->make(UserPermissions::class)->limitToViewer($processes, Process::class, $actor);
 
         return $processes->findOrFail((string) $this->route('process'));
     }

@@ -2,7 +2,7 @@
 import DataTable from "@components/display/DataTable.vue";
 import EmptyState from "@components/feedback/EmptyState.vue";
 import type { DataTableColumn } from "@components/display/DataTableCells.vue";
-import type { AgentContainerItemData, ServicesLabelsData } from "@/generated/types/core";
+import type { AgentContainerItemData, AgentServicesData, ServicesLabelsData } from "@/generated/types/core";
 import { computed } from "vue";
 import ServicesAgentCell from "./ServicesAgentCell.vue";
 
@@ -14,7 +14,7 @@ import ServicesAgentCell from "./ServicesAgentCell.vue";
 // ----------[ Setup ]----------
 
 const props = defineProps<{
-    items: AgentContainerItemData[];
+    agents: AgentServicesData;
     labels: ServicesLabelsData;
     chosen: string | null;
 }>();
@@ -48,14 +48,14 @@ function isChosen(item: AgentContainerItemData): boolean {
 </script>
 
 <template>
-    <template v-if="items.length > 0">
-        <DataTable :columns="columns" :items="items" :item-key="keyOf" :item-href="hrefOf" :is-open="isChosen">
+    <template v-if="agents.items.length > 0">
+        <DataTable :columns="columns" :items="agents.items" :item-key="keyOf" :item-href="hrefOf" :is-open="isChosen">
             <template #cell="{ column, item }">
                 <ServicesAgentCell :column="column.key" :item="item" />
             </template>
         </DataTable>
     </template>
     <template v-else>
-        <EmptyState :title="labels.noAgentsTitle" :text="labels.noAgentsText" />
+        <EmptyState :title="agents.noAgentsTitle" :text="agents.noAgentsText" />
     </template>
 </template>

@@ -191,7 +191,7 @@ final readonly class HeadlessStartDriver implements HostStartDriver
 
         $chat = $this->createChat($start, $subject, $opened->run);
 
-        $this->launcher->launch($chat, $opened, $start->provider);
+        $this->launcher->launch($chat, $opened, $start->provider, $start->project);
 
         return $opened->run->id;
     }
@@ -212,6 +212,7 @@ final readonly class HeadlessStartDriver implements HostStartDriver
             copyBranch: $branch,
             isInCopy: $start->isInCopy(),
             hasTerminalWindow: false,
+            endsWithReport: true,
         );
 
         return TerminalChat::create(
@@ -246,7 +247,7 @@ final readonly class HeadlessStartDriver implements HostStartDriver
 
         $chat->startAgain($opened->run);
 
-        $this->launcher->launch($chat, $opened, $provider, new Some($place->lastRunId));
+        $this->launcher->launch($chat, $opened, $provider, $project, new Some($place->lastRunId));
 
         return $opened->run->id;
     }

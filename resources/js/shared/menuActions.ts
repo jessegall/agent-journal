@@ -8,6 +8,7 @@ import type {
     MenuActionData,
     MenuData,
     MenuItemData,
+    OpenAddressMenuActionData,
     OpenSearchMenuActionData,
     PageActionData,
     PageMenuActionData,
@@ -199,6 +200,11 @@ export const coreExecutors = {
         execute: (action: TextEditMenuActionData, context: Execution) =>
             editText(action.edit, context.element, context.selectedText),
     },
+    "open-address": {
+        execute: (action: OpenAddressMenuActionData) => {
+            window.open(action.url, "_blank", "noopener");
+        },
+    },
     "open-search": {
         execute: (action: OpenSearchMenuActionData) => openSearch(),
     },
@@ -223,6 +229,7 @@ export const coreExecutors = {
     page: Executor<PageMenuActionData>;
     "copy-text": Executor<CopyTextMenuActionData>;
     "text-edit": Executor<TextEditMenuActionData>;
+    "open-address": Executor<OpenAddressMenuActionData>;
     "open-search": Executor<OpenSearchMenuActionData>;
     "stored-choice": Executor<StoredChoiceMenuActionData>;
     appearance: Executor<AppearanceMenuActionData>;

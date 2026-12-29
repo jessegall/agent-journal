@@ -12,12 +12,9 @@ const FADE_MS = 600;
 
 type Phase = "none" | "playing" | "finishing" | "lingering" | "fading";
 
-/** The phases in which the drawing stands alone, with nothing of the chat beside it. */
-const ALONE: readonly Phase[] = ["playing", "finishing", "lingering"];
-
 /**
  * The start of an agent as the chat plays it under its messages, once per chat: it plays to its end even when the agent
- * is ready sooner, stays a moment, and fades while the rest of the chat comes in. A start that failed is no show: it stays
+ * is ready sooner, stays a moment, and fades. A start that failed is no show: it stays
  * in the chat with what can be done about it.
  */
 export function useStartShow(
@@ -26,7 +23,6 @@ export function useStartShow(
 ): {
     shown: ComputedRef<AgentStartsData | null>;
     isShowing: ComputedRef<boolean>;
-    isAlone: ComputedRef<boolean>;
     isFading: ComputedRef<boolean>;
 } {
     const phase = ref<Phase>("none");
@@ -36,7 +32,6 @@ export function useStartShow(
 
     const shown = computed(() => (phase.value === "none" ? null : held.value));
     const isShowing = computed(() => phase.value !== "none");
-    const isAlone = computed(() => ALONE.includes(phase.value));
     const isFading = computed(() => phase.value === "fading");
 
     function follow(starts: AgentStartsData | null): void {
@@ -108,7 +103,7 @@ export function useStartShow(
 
     onBeforeUnmount(() => window.clearTimeout(timer));
 
-    return { shown, isShowing, isAlone, isFading };
+    return { shown, isShowing, isFading };
 }
 
 /** Whether the start is no show: it failed, or its turn ended without the agent answering. */

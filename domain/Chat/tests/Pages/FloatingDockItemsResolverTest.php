@@ -26,7 +26,7 @@ final class FloatingDockItemsResolverTest extends EngineTestCase
     use SeedsDockItems;
     use SeedsInbox;
 
-    public function test_any_page_reads_the_open_floating_cards_it_names_of_the_viewers_own_chats(): void
+    public function test_any_page_reads_the_open_floating_cards_it_names(): void
     {
         $inboxId = $this->dockChat();
         $shown = $this->dockBookmark($inboxId);
@@ -46,7 +46,8 @@ final class FloatingDockItemsResolverTest extends EngineTestCase
         $items = $response['props']['floatingDockItems'];
 
         $this->assertSame($shown->id, $items[$shown->id]['key']);
-        $this->assertSame([null, null], [$items[$closed->id], $items[$strangerItemId]]);
+        $this->assertNull($items[$closed->id]);
+        $this->assertSame($strangerItemId, $items[$strangerItemId]['key']);
     }
 
     public function test_a_card_that_floats_is_read_again_for_its_dock_and_its_own_record_alone(): void

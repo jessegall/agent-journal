@@ -24,6 +24,7 @@ defineProps<{
             :label="translate('artifacts.frontend.previous')"
             :href="previousHref ?? undefined"
             :disabled="previousHref === null"
+            preserve-state
         />
         <span class="tabular-nums">{{ translate("artifacts.frontend.of", { position, total }) }}</span>
         <IconButton
@@ -32,6 +33,7 @@ defineProps<{
             :label="translate('artifacts.frontend.next')"
             :href="nextHref ?? undefined"
             :disabled="nextHref === null"
+            preserve-state
         />
     </nav>
 </template>

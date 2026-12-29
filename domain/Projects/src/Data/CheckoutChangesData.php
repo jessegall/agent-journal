@@ -17,10 +17,12 @@ final class CheckoutChangesData extends JournalData
     /**
      * @param  string  $checkoutId
      * @param  list<string>  $files
+     * @param  string  $notice  what stands in place of the files while there are none
      */
     public function __construct(
         #[Ulid]
         public readonly string $checkoutId,
         public readonly array $files,
+        public readonly string $notice,
     ) {}
 }

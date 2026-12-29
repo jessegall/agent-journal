@@ -53,6 +53,8 @@ final class TaskResource extends JournalResource implements ActionNotice, Create
      * @param  TaskPlace  $place
      * @param  Option<string>  $blockedReason
      * @param  OpensWhen  $opensWhen
+     * @param  Option<string>  $endedAt
+     * @param  Option<string>  $waitingSince
      * @param  Option<Collection<int, TaskLogResource>>  $importantLogs
      * @param  Option<TaskLogResource>  $lastLog
      * @param  Option<Collection<int, TaskLogResource>>  $logs
@@ -82,6 +84,8 @@ final class TaskResource extends JournalResource implements ActionNotice, Create
         public readonly TaskPlace $place,
         public readonly Option $blockedReason,
         public readonly OpensWhen $opensWhen,
+        public readonly Option $endedAt,
+        public readonly Option $waitingSince,
         #[RelatedResourceOf(TaskLog::class)]
         public readonly Option $importantLogs,
         #[RelatedResourceOf(TaskLog::class)]

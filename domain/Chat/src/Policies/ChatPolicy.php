@@ -6,13 +6,14 @@ namespace Domain\Chat\Policies;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\CurrentActor;
+use App\Engine\Actors\UserPermissions;
 use App\Engine\Domains\PageMemory;
 use App\Engine\Options\Option;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
-use Illuminate\Support\Collection;
 use Illuminate\Container\Attributes\Scoped;
+use Illuminate\Support\Collection;
 
 /**
  * Asks Inboxes who may see a chat, write in it and change it, for the pages, files and menus of the chat.
@@ -24,6 +25,7 @@ final readonly class ChatPolicy
         private CurrentActor $current,
         private InboxesApi $inboxes,
         private PageMemory $page,
+        private UserPermissions $permissions,
     ) {}
 
     /**
@@ -79,7 +81,9 @@ final readonly class ChatPolicy
             return new Collection();
         }
 
-        return $this->inboxes->findMany(InboxFilters::visibleTo($viewer)->withMembers()->only($chatIds));
+        $filters = $this->permissions->coversAll($viewer) ? InboxFilters::all() : InboxFilters::visibleTo($viewer);
+
+        return $this->inboxes->findMany($filters->withMembers()->only($chatIds));
     }
 
     /**
@@ -91,9 +95,10 @@ final readonly class ChatPolicy
             return false;
         }
 
-        $filters = InboxFilters::changeableBy($this->current->actor())->only($chatId);
+        $actor = $this->current->actor();
+        $filters = $this->permissions->coversAll($actor) ? InboxFilters::all() : InboxFilters::changeableBy($actor);
 
-        return $this->inboxes->exists($filters);
+        return $this->inboxes->exists($filters->only($chatId));
     }
 
     /**
@@ -113,7 +118,7 @@ final readonly class ChatPolicy
             return false;
         }
 
-        $filters = InboxFilters::writableBy($viewer)->only($chatId);
+        $filters = $this->writableTo($viewer)->only($chatId);
         $name = "may-write:{$viewer->actorId()}:{$chatId}";
 
         return $this->page->remember($name, fn (): bool => $this->inboxes->exists($filters));
@@ -133,9 +138,17 @@ final readonly class ChatPolicy
             return [];
         }
 
-        $writable = $this->inboxes->findMany(InboxFilters::writableBy($this->current->actor())->only($chatIds));
+        $writable = $this->inboxes->findMany($this->writableTo($this->current->actor())->only($chatIds));
 
         return array_keys($writable->all());
+    }
+
+    /**
+     * The chats the viewer may write in: every chat for a user.
+     */
+    private function writableTo(Actor $viewer): InboxFilters
+    {
+        return $this->permissions->coversAll($viewer) ? InboxFilters::all() : InboxFilters::writableBy($viewer);
     }
 
     /**

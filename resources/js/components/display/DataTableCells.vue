@@ -3,7 +3,7 @@ import { computed } from "vue";
 
 /**
  * The cells of one item of a table, one for each column; the slot draws what stands in it. A column that fills takes the
- * width the others leave, and its text is cut there with dots; on a phone it stands on a line of its own below the others.
+ * width the others leave, and its text is cut there with dots; in a narrow table it stands on a line of its own below.
  */
 
 // ----------[ Types ]----------
@@ -26,9 +26,9 @@ defineSlots<{
 }>();
 
 const FILLING_CLASS =
-    "w-full max-w-0 truncate max-[760px]:order-last max-[760px]:max-w-full max-[760px]:min-w-0 max-[760px]:basis-full max-[760px]:px-4";
+    "w-full max-w-0 truncate @max-[760px]/table:order-last @max-[760px]/table:max-w-full @max-[760px]/table:min-w-0 @max-[760px]/table:basis-full @max-[760px]/table:px-4";
 
-const PHONE_CELL_CLASS = "max-[760px]:h-auto max-[760px]:py-0.5 max-[760px]:first:flex-1";
+const PHONE_CELL_CLASS = "@max-[760px]/table:h-auto @max-[760px]/table:py-0.5 @max-[760px]/table:first:flex-1";
 
 // ----------[ Computed ]----------
 

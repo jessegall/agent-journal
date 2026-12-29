@@ -124,6 +124,8 @@ use ValueError;
  * @property bool $is_woken
  * @property int $returns
  * @property bool $left_to_anyone
+ * @property ClearableOption<string> $ended_at
+ * @property ClearableOption<string> $waiting_since
  * @property-read Models\Actor|null $holder
  * @property-read Collection<int, TaskLog> $importantLogs
  * @property-read int|null $important_logs_count
@@ -190,16 +192,16 @@ use ValueError;
 #[Table('tasks')]
 #[SequenceNumber('number')]
 #[ReloadSignal(TaskRecordEvent::class)]
-#[ListedByOwner('holder_actor_id', isPassedDown: false)]
 #[FoundAs(Icon::Todos, 'tasks.search.task')]
 #[Searchable('title', 'brief', 'outcome', 'logs.text')]
+#[ListedByOwner('holder_actor_id', isPassedDown: false)]
 #[TakesTags('tasks.index', 'tasks.title', 'tasks.landing.count')]
 #[Mentionable(['task'], [
     'number' => ColumnMatch::Number,
     'title' => ColumnMatch::CloseText,
 ])]
-#[Dialog(NewTaskDialog::class, NewTaskForHolderDialog::class, NewTaskOfProjectDialog::class, GiveTaskDialog::class, MoveTaskDialog::class, ChooseTaskProjectsDialog::class, BlockTaskDialog::class)]
 #[WithoutPolicy('TaskAccess decides on the locked task, as who has a task may change while a command waits.')]
+#[Dialog(NewTaskDialog::class, NewTaskForHolderDialog::class, NewTaskOfProjectDialog::class, GiveTaskDialog::class, MoveTaskDialog::class, ChooseTaskProjectsDialog::class, BlockTaskDialog::class)]
 final class Task extends RootModel implements
     ActionableRecord,
     AddressedRecord,
@@ -292,6 +294,8 @@ final class Task extends RootModel implements
             'brief_actor_id' => ClearableOption::class,
             'holder_revision' => 'integer',
             'started_at' => ClearableOption::class,
+            'ended_at' => ClearableOption::class,
+            'waiting_since' => ClearableOption::class,
             'start' => TaskStart::class,
             'project_id' => ClearableOption::class,
             'place' => TaskPlace::class,
@@ -1238,6 +1242,18 @@ final class Task extends RootModel implements
     {
         if ($this->isDirty('status')) {
             $this->is_woken = false;
+
+            if ($this->status->isEnded()) {
+                $this->ended_at = now();
+            } else {
+                $this->ended_at->clear();
+            }
+
+            if ($this->status->is(TaskStatus::Blocked)) {
+                $this->waiting_since = now()->toIso8601String();
+            } else {
+                $this->waiting_since->clear();
+            }
         }
 
         $this->save();

@@ -71,6 +71,14 @@ final class PlanConnection
         SQL;
 
     /**
+     * Names the tables that have no page.
+     */
+    private const string WITHOUT_PAGE = <<<'SQL'
+        select relname from pg_class
+        where relkind = 'r' and relnamespace = 'public'::regnamespace and pg_relation_size(oid) = 0 and relname in
+        SQL;
+
+    /**
      * Takes away what the database counted of the values in the tables, so the plan never follows the rows of a test.
      */
     private const string FORGET_VALUES = <<<'SQL'
@@ -93,9 +101,9 @@ final class PlanConnection
     private static array $kept = [];
 
     /**
-     * The tables that were given a page, which they keep in the database of the process.
+     * The tables that were given a page, which they keep until the database cleans them up, and those that cannot have one.
      *
-     * @var list<string>
+     * @var array<string, bool>
      */
     private static array $filled = [];
 
@@ -225,27 +233,62 @@ final class PlanConnection
      */
     private function canFillPagesOf(array $tables): bool
     {
-        if (array_diff($tables, self::$filled) === []) {
-            return true;
-        }
-
-        $this->pdo->beginTransaction();
-
         try {
-            $this->pdo->exec(self::FILL_PAGES);
+            $this->fillPagesOf($tables);
         } catch (PDOException $refusal) {
             if ($refusal->getCode() !== self::LOCK_NOT_AVAILABLE) {
                 throw $refusal;
             }
 
             return false;
+        }
+
+        return true;
+    }
+
+    /**
+     * Gives every empty table a page, unless each of these has one already or cannot have one.
+     *
+     * @param  list<string>  $tables
+     */
+    private function fillPagesOf(array $tables): void
+    {
+        $fillable = array_filter($tables, static fn (string $table): bool => self::$filled[$table] ?? true);
+
+        if (array_diff_key(array_flip($fillable), self::$filled) === [] && $this->emptyAmong($fillable) === []) {
+            return;
+        }
+
+        $this->pdo->beginTransaction();
+
+        try {
+            $this->pdo->exec(self::FILL_PAGES);
         } finally {
             $this->pdo->rollBack();
         }
 
-        self::$filled = array_values(array_unique([...self::$filled, ...$tables]));
+        $empty = $this->emptyAmong($tables);
 
-        return true;
+        foreach ($tables as $table) {
+            self::$filled[$table] = ! in_array($table, $empty, true);
+        }
+    }
+
+    /**
+     * Those of the tables without a page: the database takes the page of an empty table back when it cleans up.
+     *
+     * @param  list<string>  $tables
+     * @return list<string>
+     */
+    private function emptyAmong(array $tables): array
+    {
+        if ($tables === []) {
+            return [];
+        }
+
+        $names = implode(', ', array_map($this->pdo->quote(...), $tables));
+
+        return $this->pdo->query(self::WITHOUT_PAGE." ({$names})")->fetchAll(PDO::FETCH_COLUMN);
     }
 
     /**

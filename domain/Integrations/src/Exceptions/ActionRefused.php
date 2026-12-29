@@ -106,6 +106,14 @@ final class ActionRefused extends DomainRefusal
     }
 
     /**
+     * The sign-in is being renewed for another call.
+     */
+    public static function renewing(): self
+    {
+        return new self('action.busy', __('integrations.action_refused.renewing'));
+    }
+
+    /**
      * A service that wants the journal to wait.
      */
     public static function throttled(): self

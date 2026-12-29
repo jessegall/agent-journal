@@ -10,6 +10,8 @@ use App\Engine\Setups\Dto\Setup;
 use App\Engine\Setups\Enums\SetupRunChange;
 use App\Engine\Setups\SetupRegistry;
 use App\Http\Requests\RecordSetupProgressRequest;
+use App\Http\Responses\Contracts\PageActionResponder;
+use App\Http\Support\ExtensionSetupReader;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
 
@@ -22,10 +24,13 @@ final readonly class RecordSetupProgressController
         private CommandBus $commands,
         private SetupRegistry $setups,
         private Redirector $redirect,
+        private ExtensionSetupReader $pages,
+        private PageActionResponder $responder,
     ) {}
 
     /**
-     * Records the change and goes on: to the setup's first stage after a restart, home otherwise.
+     * Records the change and goes on: to the setup's first stage after a restart, else to the page of its extension, or
+     * home for a setup of the journal.
      */
     public function __invoke(RecordSetupProgressRequest $request): RedirectResponse
     {
@@ -34,7 +39,15 @@ final readonly class RecordSetupProgressController
 
         $this->commands->dispatch(new RecordSetupProgressCommand($setup->key, $data));
 
-        return $this->redirect->to($this->nextHrefOf($setup, $data->change));
+        if ($data->change->is(SetupRunChange::Restart)) {
+            return $this->redirect->to($setup->hrefOf(1));
+        }
+
+        foreach ($this->pages->pageAfter($setup->key) as $address) {
+            return $this->responder->redirectWithNotice($address, self::noticeOf($setup, $data->change));
+        }
+
+        return $this->redirect->to(route('home'));
     }
 
     /**
@@ -46,14 +59,14 @@ final readonly class RecordSetupProgressController
     }
 
     /**
-     * Where the actor goes after the change: the first stage after a restart, home otherwise.
+     * What to say once an extension's setup is left for later or done.
      */
-    private function nextHrefOf(Setup $setup, SetupRunChange $change): string
+    private static function noticeOf(Setup $setup, SetupRunChange $change): string
     {
-        if ($change->is(SetupRunChange::Restart)) {
-            return $setup->hrefOf(1);
+        if ($change->is(SetupRunChange::Skip)) {
+            return __('core.pages.setups.extension.later_notice');
         }
 
-        return route('home');
+        return __('core.pages.setups.extension.ready', ['name' => $setup->title]);
     }
 }

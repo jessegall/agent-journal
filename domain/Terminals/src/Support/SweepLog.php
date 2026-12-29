@@ -15,10 +15,10 @@ use App\Engine\Shell\Dto\LeftCommand;
 use App\Engine\Shell\LeftCommandLog;
 use App\Engine\Shell\Segments\Dto\ShellSegmentTime;
 use Domain\Terminals\Dto\ComposeProject;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Contracts\Cache\Repository;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Uid\Ulid;
-use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Writes a line in the system log for each command that was over while something of it still ran: which one, how old it
@@ -46,7 +46,7 @@ final readonly class SweepLog
     {
         foreach ($commandIds as $commandId) {
             $minutes = (int) now()->diffInMinutes(Ulid::fromString($commandId)->getDateTime(), absolute: true);
-            $agent = $this->segments->actorOf($commandId)->map($this->names->nameOf(...))->getOrElse('an agent');
+            $agent = $this->segments->actorOf($commandId)->map($this->names->nameOf(...))->getOrElse(__('terminals.sweep_log.record.get_or_else'));
 
             $text = $this->segments->segment($commandId)
                 ->map(static fn (ShellSegmentTime $segment): string => $segment->text)
@@ -154,6 +154,6 @@ final readonly class SweepLog
     {
         return $this->runs->findById($runId)
             ->map(fn (DriverRunContract $run): string => $this->names->nameOf($run->actorId))
-            ->getOrElse('an agent');
+            ->getOrElse(__('terminals.sweep_log.agent_of.get_or_else'));
     }
 }

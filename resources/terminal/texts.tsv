@@ -97,6 +97,17 @@ existing.not_stopped	Could not stop the journal in :folder. Check Docker, then i
 existing.removing_unfinished	Removing the unfinished install in :folder.
 existing.returning	The install did not finish. Starting the journal in :folder again.
 existing.undeleted	Could not delete the old journal. Run docker compose down --volumes in :folder, then delete that folder.
+extensions.busy	An update runs. Try again when it is done.
+extensions.is_off	:name · off
+extensions.is_on	:name · on
+extensions.no_installation	This folder holds no installed journal.
+extensions.none	No extension is installed.
+extensions.not_started	The journal did not start. See docker compose logs.
+extensions.not_undone	This stops its code. It does not undo what it did. If you don’t trust it any more, change your passwords and keys and look at the users of this journal.
+extensions.switched_off	The journal runs without it. Its data stays.
+extensions.switched_on	The journal runs with it again.
+extensions.unknown	No such extension is installed. Run ./extensions.sh to see their names.
+extensions.usage	Use: ./extensions.sh [list] | off [name] | on [name] | remove <name>
 hook.settings_key	Press :key to open the settings.
 hook.settings_open	The settings are open. Press :key to come back.
 hook.settings_opening	The settings are opening.
@@ -332,13 +343,41 @@ update.docker_silent	Docker does not answer: start Docker, then run this again.
 update.download_empty	The download has no commit, so nothing changed.
 update.download_failed	Download failed, nothing changed. Try again when the network is back.
 update.earlier_stopped	An earlier update stopped at: :phase. The installed commit is :commit.
+update.extension_back	Everything is back as it was.
+update.extension_build	The new version with the extension could not be built.
+update.extension_change	Installing the extension.
+update.extension_check	The journal does not start with this extension.
+update.extension_copy	The copy to try it on could not be made.
+update.extension_delete	Its data could not be deleted. It is kept.
+update.extension_deleted	The extension and its data are gone.
+update.extension_deleting	Deleting its data.
+update.extension_digest	Files received, digest :digest
+update.extension_done	The extension is installed.
+update.extension_failed	Installing failed: :reason
+update.extension_files	What came over is not a plain set of files.
+update.extension_interrupted	The install was cut off.
+update.extension_kept_unnoted	The journal could not note that its data is kept. The data is still there.
+update.extension_list	The list of its tables could not be kept.
+update.extension_load	Its tables could not be put in the database.
+update.extension_no_try	The try could not run.
+update.extension_not_back	Not everything is back. The lines above say what is not.
+update.extension_page	A page fails with this extension.
+update.extension_ran_back	The journal is back as it was. The extension did run for a moment. If you don't trust it, change your keys.
+update.extension_refused	The journal did not hand over the files.
+update.extension_removed	The extension is uninstalled. Its data is kept.
+update.extension_space	Not enough free space on this machine.
+update.extension_stopped	Stopped.
+update.extension_tables	The extension changes more than its own tables, or its migrations fail.
+update.extension_uninstalling	Uninstalling the extension.
+update.extension_unknown	No such extension is installed.
+update.extension_unsupported	This journal cannot do that yet.
 update.failed	Update failed: :reason
 update.github_needed	The repository of the journal is private, so nothing changed. Connect GitHub under Integrations, turn on Use for updates, then update again.
 update.holding	Pausing new work while the journal updates
 update.image_not_built	The new version could not be built.
 update.journal_silent	The journal does not answer at port :port after the update.
 update.migration_failed	The migration failed. The database backup is in :folder.
-update.no_answer	The journal did not answer.
+update.no_answer	The journal's app did not answer for a minute.
 update.no_installed_commit	This folder has no .installed-commit: it was not installed with install.sh.
 update.no_space	Only :free GB free, the update needs :needed GB. Free up space and try again.
 update.not_stopped	The journal could not pause new work, so nothing changed.

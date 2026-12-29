@@ -44,9 +44,13 @@ final class AgentReaderData extends RecordReaderData
         $reader = self::titled($agent->name)
             ->withIcon(Icon::Agents)
             ->withMeta(__('agents.from_agent.with_meta', ['number' => $agent->number]))
-            ->withBody(self::bodyOf($agent))
             ->withField(__('agents.reader.runs_on'), AgentFactWriter::lineOf($agent->asResource()))
             ->withSettings([...self::settingsOf($agent->asResource()), ...self::tasksSwitchOf($agent)]);
+
+        // A native child is only shown, as its parent's driver runs it.
+        if ($agent->isNative()) {
+            $reader = $reader->withBody(__('agents.reader.native_body', ['name' => $agent->name]));
+        }
 
         return self::withFiles($reader, $agent->findPublication())
             ->withSectionWhenSet(__('agents.reader.family'), self::familyLinesOf($agent))
@@ -273,8 +277,7 @@ final class AgentReaderData extends RecordReaderData
             $session->actor_id,
             $values,
         )
-            ->withConfirm(__('agents.reader.start_fresh_confirm', ['driver' => $driver]))
-            ->asDangerous();
+            ->withConfirm(__('agents.reader.start_fresh_confirm', ['driver' => $driver]));
 
         return ReaderLineData::withAction($driver, $note, $action);
     }
@@ -384,17 +387,5 @@ final class AgentReaderData extends RecordReaderData
     private static function wayTo(Agent $agent, string $relation): ReaderLineData
     {
         return ReaderLineData::linkingTo($agent->familyLabel(), __($relation), $agent->address());
-    }
-
-    /**
-     * What the agent's page says about working with it: a native child is only shown, as its parent's driver runs it.
-     */
-    private static function bodyOf(Agent $agent): string
-    {
-        if ($agent->isNative()) {
-            return __('agents.reader.native_body', ['name' => $agent->name]);
-        }
-
-        return __('agents.reader.body', ['name' => $agent->name]);
     }
 }

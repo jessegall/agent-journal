@@ -29,11 +29,6 @@ impl Secrets {
         self.read("to-journal").await
     }
 
-    /// Whether both are there.
-    pub(crate) async fn are_there(&self) -> bool {
-        self.read("to-service").await.is_some() && self.for_php().await.is_some()
-    }
-
     async fn read(&self, name: &str) -> Option<String> {
         let secret = tokio::fs::read_to_string(self.folder.join(name)).await.ok()?;
 

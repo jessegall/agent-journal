@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Http\Help;
 
 use App\Engine\Help\HelpLibrary;
+use App\Enums\Icon;
 use App\Http\Pages\Help\HelpHomePage;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
@@ -28,6 +29,21 @@ final class HelpHomePageTest extends EngineTestCase
             ->where('subjects', static fn (Collection $subjects): bool => $subjects->contains('label', 'Tasks'))
             ->has('areas', 2)
             ->where('areas.1.href', route('help.tools')));
+    }
+
+    public function test_a_subject_of_a_domain_without_a_menu_entry_has_an_icon_of_its_own(): void
+    {
+        $this->actor();
+
+        $library = $this->app->make(HelpLibrary::class);
+
+        foreach ([
+            'memory' => Icon::Bulb,
+            'journal-links' => Icon::Users,
+            'terminals' => Icon::Laptop,
+        ] as $key => $icon) {
+            $this->assertSame($icon, $library->subjectOf($key)->get()->icon, $key);
+        }
     }
 
     public function test_without_a_front_the_help_of_the_journal_is_the_first_page(): void

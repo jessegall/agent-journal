@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { computed } from "vue";
+import CountBadge from "@components/display/CountBadge.vue";
 import Icon from "@components/icon/Icon.vue";
+import TabCount from "@components/tabs/TabCount.vue";
+import { useAppContext } from "@/framework/appContext";
 import type { NavigationItemData } from "@/generated/types/all";
 import SidebarRow from "./SidebarRow.vue";
 
@@ -18,9 +21,15 @@ const props = defineProps<{
     depth: number;
 }>();
 
+// ----------[ Composables ]----------
+
+const { navigationCounts } = useAppContext();
+
 // ----------[ Computed ]----------
 
 const isCurrent = computed(() => props.item.key === props.currentKey);
+const number = computed(() => navigationCounts.value[props.item.key]);
+const hint = computed(() => number.value?.hint ?? undefined);
 const indent = computed(() => (props.depth > 0 && !props.isMini ? "pl-7 max-[760px]:pl-9" : undefined));
 </script>
 
@@ -32,8 +41,22 @@ const indent = computed(() => (props.depth > 0 && !props.isMini ? "pl-7 max-[760
             :label="item.label"
             :is-mini="isMini"
             :is-current="isCurrent"
-            :is-indented="depth > 0"
-        />
+            :depth="Math.min(depth, 1)"
+            :hint="hint"
+        >
+            <template v-if="number">
+                <template v-if="number.waitsOnViewer">
+                    <span class="inline-flex" :class="{ 'absolute -top-0.5 right-0': isMini }" data-waiting-count>
+                        <CountBadge :count="number.count" />
+                        <span class="sr-only">{{ number.hint ?? number.count }}</span>
+                    </span>
+                </template>
+                <template v-else-if="!isMini">
+                    <TabCount :count="number.count" />
+                    <span class="sr-only">{{ number.hint }}</span>
+                </template>
+            </template>
+        </SidebarRow>
     </template>
     <template v-else>
         <span

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Pages;
 
-use App\Engine\Docker\Dto\ContainerStart;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\DialogReferenceData;
 use Domain\Projects\Commands\AddProjectFolderAgent\AddProjectFolderAgentCommand;
@@ -44,6 +43,8 @@ use Domain\Projects\Http\Pages\ProjectShowPage;
 use Domain\Projects\Http\Support\ProjectDeletionReader;
 use Domain\Projects\Jobs\BackUpProjectStorage;
 use Domain\Projects\Jobs\InspectFolder;
+use Domain\Projects\Jobs\InspectStorageContents;
+use Domain\Projects\Jobs\MeasureDockerDisk;
 use Domain\Projects\Jobs\RemoveProjectLeftover;
 use Domain\Projects\Jobs\RestoreBackupIntoVolume;
 use Domain\Projects\Models\Project;
@@ -57,9 +58,9 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
-use Tests\Drivers\SeenDocker;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
@@ -165,6 +166,7 @@ final class ProjectShowPageTest extends EngineTestCase
 
         $project = $this->readyProject();
         $backup = $this->writtenBackup($project, $this->fakeSecrets());
+
         $note = __('projects.reader.backup_line', [
             'test' => __('projects.reader.backup_not_tested'),
             'disk' => BackupDisk::Other->label(),
@@ -236,20 +238,38 @@ final class ProjectShowPageTest extends EngineTestCase
             $copy->id,
         );
 
+        Queue::fake([InspectStorageContents::class]);
+
+        $started = count($docker->startedContainers);
+
         $this->assertDialog("/projects/{$project->id}", $reference, fn (AssertableInertia $dialog) => $dialog
-            ->where('dialog.recordId', $copy->id)
-            ->where('dialog.sections.0.lines.0.text', 'notes.txt')
-            ->where('dialog.deleteAction.href', fn (string $href): bool => str_contains($href, $digest)));
+            ->where('dialog.deletion.deletion', null)
+            ->where('dialog.deletion.notice', __('projects.storage_delete_dialog.checking')));
+
+        $this->assertCount($started, $docker->startedContainers);
+
+        Queue::assertPushed(InspectStorageContents::class);
+
+        $this->inspectFiles($project);
+
+        $started = count($docker->startedContainers);
+
+        $this->assertDialog("/projects/{$project->id}", $reference, fn (AssertableInertia $dialog) => $dialog
+            ->where('dialog.deletion.deletion.recordId', $copy->id)
+            ->where('dialog.deletion.deletion.sections.0.lines.0.text', 'notes.txt')
+            ->where('dialog.deletion.deletion.deleteAction.href', fn (string $href): bool => str_contains($href, $digest)));
 
         $this->assertDialog("/projects/{$project->id}", DialogReferenceData::forRecord(
             DeleteProjectDialog::class,
             $project->id,
         ), fn (AssertableInertia $dialog) => $dialog
-            ->where('dialog.recordId', $project->id)
-            ->where('dialog.title', __('projects.actions.delete_question')));
+            ->where('dialog.deletion.deletion.recordId', $project->id)
+            ->where('dialog.deletion.title', __('projects.actions.delete_question')));
+
+        $this->assertCount($started, $docker->startedContainers);
     }
 
-    public function test_the_docker_dialog_reads_each_folders_docker_and_the_disk_only_when_it_opens(): void
+    public function test_the_docker_dialog_shows_what_is_recorded_without_asking_docker(): void
     {
         $this->actor();
 
@@ -271,6 +291,25 @@ final class ProjectShowPageTest extends EngineTestCase
             $project->id,
         );
 
+        Queue::fake([MeasureDockerDisk::class]);
+
+        $inspections = $docker->inspectionCount;
+        $started = count($docker->startedContainers);
+
+        $this->assertDialog("/projects/{$project->id}", $reference, fn (AssertableInertia $dialog) => $dialog
+            ->where('dialog.disk', __('projects.docker.unknown'))
+            ->where('dialog.folders.0.state', __('projects.docker.running')));
+
+        $this->assertSame($inspections, $docker->inspectionCount);
+        $this->assertCount($started, $docker->startedContainers);
+
+        Queue::assertPushed(MeasureDockerDisk::class);
+
+        $this->app->call(new MeasureDockerDisk()->handle(...));
+
+        $inspections = $docker->inspectionCount;
+        $started = count($docker->startedContainers);
+
         $this->assertDialog("/projects/{$project->id}", $reference, fn (AssertableInertia $dialog) => $dialog
             ->where('dialog.note', __('projects.docker.note'))
             ->where('dialog.disk', str_contains(?, '42'))
@@ -278,12 +317,15 @@ final class ProjectShowPageTest extends EngineTestCase
             ->where('dialog.folders.0.state', __('projects.docker.running'))
             ->missing('dialog.switchAction'));
 
+        $this->assertSame($inspections, $docker->inspectionCount);
+        $this->assertCount($started, $docker->startedContainers);
+
         $this->assertDialog("/projects/{$project->id}", DialogReferenceData::forRecord(
             DeleteProjectDialog::class,
             $project->id,
         ), fn (AssertableInertia $dialog) => $dialog
             ->where(
-                'dialog.sections',
+                'dialog.deletion.deletion.sections',
                 fn (Collection $sections): bool => $sections->contains('title', __('projects.docker.title')),
             ));
     }
@@ -303,6 +345,8 @@ final class ProjectShowPageTest extends EngineTestCase
             'storage' => $copy->id,
             'agreedDigest' => $digest,
         ]);
+
+        $this->inspectFiles($project);
 
         $this->from("/projects/{$project->id}")->post($ofCopy)->assertRedirect("/projects/{$project->id}");
 
@@ -465,7 +509,7 @@ final class ProjectShowPageTest extends EngineTestCase
             ->where('sections.agents.title', __('projects.agents_reader_extension.section'))
             ->where('sections.agents.rows.0.text', $name));
 
-        $deletion = $this->app->make(ProjectDeletionReader::class)->deletionOf($project->fresh());
+        $deletion = $this->app->make(ProjectDeletionReader::class)->deletionOf($project->fresh())->get();
 
         $this->assertStringContainsString($name, $deletion->toJson());
     }
@@ -508,7 +552,7 @@ final class ProjectShowPageTest extends EngineTestCase
 
         $this->assertDialog("/projects/{$project->id}", $reference, fn (AssertableInertia $dialog) => $dialog
             ->where(
-                'dialog.sections',
+                'dialog.deletion.deletion.sections',
                 fn (Collection $sections): bool => $sections->flatten()->containsStrict($noBackup),
             ));
 
@@ -562,7 +606,7 @@ final class ProjectShowPageTest extends EngineTestCase
 
         $docker = $this->agentsDocker();
 
-        $docker->output = "changed src/A.php\nchanged README.md\n";
+        $docker->output = "changed src/A.php\nchanged README.md\nfingerprint of-changes\n";
 
         $folder = FolderMode::ProjectFolder->label();
 
@@ -580,11 +624,15 @@ final class ProjectShowPageTest extends EngineTestCase
             $stored->id,
         );
 
-        $this->assertDialog("/projects/{$project->id}", $reference, fn (AssertableInertia $dialog) => $dialog
-            ->where('dialog.checkoutId', $stored->id)
-            ->where('dialog.files', ['src/A.php', 'README.md']));
+        $this->inspectFiles($project);
 
-        $this->assertSame(1, self::statusReadsOf($docker));
+        $started = count($docker->startedContainers);
+
+        $this->assertDialog("/projects/{$project->id}", $reference, fn (AssertableInertia $dialog) => $dialog
+            ->where('dialog.changes.checkoutId', $stored->id)
+            ->where('dialog.changes.files', ['src/A.php', 'README.md']));
+
+        $this->assertCount($started, $docker->startedContainers);
     }
 
     public function test_the_checkout_script_lists_the_changed_and_new_files_of_a_folder(): void
@@ -608,22 +656,6 @@ final class ProjectShowPageTest extends EngineTestCase
         ])->run(['sh', $script])->throw();
 
         $this->assertSame(['changed', 'new.txt'], explode(' ', trim($result->output())));
-    }
-
-    /**
-     * How many times Git read the changed files of a folder.
-     */
-    private static function statusReadsOf(SeenDocker $docker): int
-    {
-        return count(array_filter($docker->startedContainers, self::isStatusRead(...)));
-    }
-
-    /**
-     * Whether the container ran Git to read the changed files of a folder.
-     */
-    private static function isStatusRead(ContainerStart $start): bool
-    {
-        return $start->environment->valueOf('MODE')->getOrElse(null) === 'status';
     }
 
     /**

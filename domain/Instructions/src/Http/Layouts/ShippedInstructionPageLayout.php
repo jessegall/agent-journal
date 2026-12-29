@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Instructions\Http\Layouts;
 
+use App\Engine\Instructions\PlaceholderWords;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
@@ -35,6 +36,9 @@ abstract class ShippedInstructionPageLayout extends EditorPageLayout
     #[Hidden, FromContainer(ShippedInstructionRequest::class)]
     public ShippedInstructionRequest $request;
 
+    #[Hidden, FromContainer(PlaceholderWords::class)]
+    public PlaceholderWords $words;
+
     /**
      * The changed parts of a shipped instruction beside the original, read when a user asks to see it.
      *
@@ -60,7 +64,7 @@ abstract class ShippedInstructionPageLayout extends EditorPageLayout
     final protected function textOf(): EditorTextData
     {
         $piece = $this->request->piece();
-        $body = $piece->textUnderTitle();
+        $body = $this->words->shown($piece->textUnderTitle());
 
         return EditorTextData::from([
             'key' => $piece->key,

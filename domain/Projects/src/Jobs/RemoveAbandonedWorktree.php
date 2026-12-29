@@ -11,10 +11,12 @@ use App\Engine\Options\Some;
 use Domain\Projects\Commands\DeleteProjectStorage\DeleteProjectStorageCommand;
 use Domain\Projects\Data\DeleteProjectStorageData;
 use Domain\Projects\Data\StorageContentsData;
+use Domain\Projects\Dto\ContentsRecord;
 use Domain\Projects\Dto\WorktreeState;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Resources\ProjectCheckoutResource;
 use Domain\Projects\Resources\ProjectStorageResource;
+use Domain\Projects\Support\RecordedContents;
 use Domain\Projects\Support\StorageContentsReader;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -81,7 +83,7 @@ final class RemoveAbandonedWorktree implements BusMessage, ShouldBeUnique, Shoul
     /**
      * Starts the deletion with exactly the contents that were read, so a file made since then keeps the worktree.
      */
-    public function handle(StorageContentsReader $reader, CommandBus $commands): void
+    public function handle(StorageContentsReader $reader, RecordedContents $recorded, CommandBus $commands): void
     {
         $project = Project::query()->findOrFail($this->projectId);
         $storage = $project->getStorage($this->storageId);
@@ -91,6 +93,8 @@ final class RemoveAbandonedWorktree implements BusMessage, ShouldBeUnique, Shoul
         }
 
         foreach ($this->agreedContentsOf($storage->asResource(), $reader) as $contents) {
+            $recorded->record($storage, ContentsRecord::of($contents));
+
             $data = DeleteProjectStorageData::new($contents->fingerprint);
 
             $commands->dispatch(new DeleteProjectStorageCommand($this->projectId, $this->storageId, $data));

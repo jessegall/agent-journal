@@ -10,7 +10,7 @@ MOST_REQUEST_CHARACTERS=100
 EARLIER_SWITCHES="auto build-cache hot-reload machine-network agent-memory"
 
 # The requests the journal's pages show until the updater is done with them.
-SHOWN_REQUESTS="request uninstall docker-memory docker-restart"
+SHOWN_REQUESTS="request uninstall docker-memory docker-restart extension-request"
 
 # Prints the line of a request; fails unless it is a plain file of one short line in one of the forms. A form is a word
 # the line has to be, or number for digits: read_request <file> <form>...
@@ -30,8 +30,18 @@ read_request() {
 fits_form() {
     case $2 in
         number) is_number "$1" ;;
+        extension-change) is_extension_change "$1" ;;
         *) [ "$1" = "$2" ] ;;
     esac
+}
+
+# install, uninstall-keep or uninstall-delete and an id of 26 small letters and digits.
+is_extension_change() {
+    local LC_ALL=C id
+    case $1 in 'install '* | 'uninstall-keep '* | 'uninstall-delete '*) ;; *) return 1 ;; esac
+    id=${1#* }
+    case $id in *[!0-9a-z]*) return 1 ;; esac
+    [ "${#id}" -eq 26 ]
 }
 
 # Digits alone, without a leading zero, which arithmetic reads as another base.
@@ -64,7 +74,8 @@ read_single_line() {
 # The forms the line of a request may have.
 print_request_forms() {
     case $1 in
-        request | factory-reset | docker-memory-cancel | docker-restart) printf 'yes\n' ;;
+        request | factory-reset | docker-memory-cancel | docker-restart | extension-stop) printf 'yes\n' ;;
+        extension-request) printf 'extension-change\n' ;;
         uninstall) printf 'yes no\n' ;;
         auto | hot-reload | network-switch) printf 'on off\n' ;;
         build-cache) printf 'clear keep\n' ;;

@@ -7,8 +7,10 @@ namespace App\Http\AppContext\Resolvers;
 use App\Engine\Actors\CurrentActor;
 use App\Engine\Search\Dto\SearchQuery;
 use App\Engine\Search\Search;
+use App\Engine\Search\SearchHit;
 use App\Http\AppContext\SearchResultData;
 use App\Http\Pages\Contracts\PageResolver;
+use App\Http\Support\PageVisibilityReader;
 use Illuminate\Http\Request;
 use Override;
 
@@ -23,7 +25,12 @@ final readonly class SearchResultsResolver implements PageResolver
 
     private const int LIMIT = 20;
 
-    public function __construct(private Request $request, private Search $search, private CurrentActor $current) {}
+    public function __construct(
+        private Request $request,
+        private Search $search,
+        private CurrentActor $current,
+        private PageVisibilityReader $visibility,
+    ) {}
 
     /**
      * The hits for the words in the request, none when there are no words.
@@ -36,7 +43,14 @@ final readonly class SearchResultsResolver implements PageResolver
         $words = $this->request->string(self::WORDS)->toString();
         $hits = $this->search->find(new SearchQuery($words, self::LIMIT, viewer: $this->current->acting()));
 
-        $results = SearchResultData::collect($hits);
+        $viewer = $this->current->actor();
+
+        $seen = array_filter(
+            $hits,
+            fn (SearchHit $hit): bool => $this->visibility->seesAddress($viewer, $hit->address),
+        );
+
+        $results = SearchResultData::collect(array_values($seen));
 
         return array_values($results);
     }

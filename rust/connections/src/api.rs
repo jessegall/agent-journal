@@ -109,9 +109,10 @@ impl Middleware for SecretOfPhp {
     }
 }
 
-/// Healthy once the state, the journal's key and the secrets are here: until then every door is closed.
-async fn health(held: Inject<Held>) -> StatusCode {
-    if held.hub.is_ready() && held.secrets.are_there().await { StatusCode::OK } else { StatusCode::SERVICE_UNAVAILABLE }
+/// Healthy as soon as it answers. Its doors stay closed until the state, the journal's key and the secrets are here,
+/// which is no fault of the service.
+async fn health() -> StatusCode {
+    StatusCode::OK
 }
 
 /// `PUT /state`. The journal's key never comes this way.

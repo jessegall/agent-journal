@@ -8,6 +8,7 @@ use App\Engine\Data\JournalDto;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Updates\Enums\ExtensionStep;
 use App\Engine\Updates\Enums\UpdateBarStatus;
 use App\Engine\Updates\Enums\UpdateResult;
 use App\Engine\Updates\Enums\UpdateStep;
@@ -57,6 +58,7 @@ final class UpdateStatus extends JournalDto
      * @param  Option<string>  $target
      * @param  Option<CarbonImmutable>  $heartbeat
      * @param  Option<CarbonImmutable>  $requested
+     * @param  Option<ExtensionRun>  $extension  the run for an extension, which is no update of the journal
      */
     public function __construct(
         public readonly Option $installed,
@@ -69,6 +71,7 @@ final class UpdateStatus extends JournalDto
         public readonly Option $target,
         public readonly Option $heartbeat,
         public readonly Option $requested,
+        public readonly Option $extension = new None(),
     ) {}
 
     /**
@@ -110,6 +113,7 @@ final class UpdateStatus extends JournalDto
         $target = $requested->isDefined() ? None::create() : $targetBefore;
         $finished = Option::fromArraysValue($values, 'finished')->flatMap(self::timeOf(...));
         $heartbeat = Option::fromArraysValue($values, 'beat')->flatMap(self::timeOf(...));
+        $extension = $requested->isDefined() ? None::create() : ExtensionRun::ofValues($values);
 
         return new self(
             $installed,
@@ -122,6 +126,7 @@ final class UpdateStatus extends JournalDto
             $target,
             $heartbeat,
             $requested,
+            $extension,
         );
     }
 
@@ -167,16 +172,32 @@ final class UpdateStatus extends JournalDto
     }
 
     /**
+     * Whether the run keeps agents from starting turns: an update of the journal, or the switch-over of an extension.
+     */
+    public function isHoldingWork(CarbonImmutable $now): bool
+    {
+        if (! $this->isUpdating($now)) {
+            return false;
+        }
+
+        $step = $this->extension->flatMap(static fn (ExtensionRun $run): Option => $run->step);
+
+        return $this->extension->isEmpty() || $step->select(ExtensionStep::Switch)->isDefined();
+    }
+
+    /**
      * Where the version stands at the time: an update working, the last one failed, a newer commit waiting, or else up
      * to date.
      */
     public function state(CarbonImmutable $now): VersionStatus
     {
-        if ($this->isUpdating($now)) {
+        $isForExtension = $this->extension->isDefined();
+
+        if ($this->isUpdating($now) && ! $isForExtension) {
             return VersionStatus::Updating;
         }
 
-        if ($this->result->select(UpdateResult::Failed)->isDefined()) {
+        if (! $isForExtension && $this->result->select(UpdateResult::Failed)->isDefined()) {
             return VersionStatus::Failed;
         }
 
@@ -204,6 +225,10 @@ final class UpdateStatus extends JournalDto
      */
     public function barStatus(CarbonImmutable $now): Option
     {
+        if ($this->extension->isDefined()) {
+            return None::create();
+        }
+
         if ($this->isUpdating($now)) {
             return Option::fromValue(UpdateBarStatus::Working);
         }

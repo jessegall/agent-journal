@@ -39,7 +39,13 @@ final readonly class ProcessEndPrompt
             return new None();
         }
 
-        return new Some($this->endPromptOf($event));
+        $notice = $this->endPromptOf($event);
+
+        foreach ($event->lastLines as $lines) {
+            return new Some($notice."\n\n".__('agents.prompts.process_last_lines', ['lines' => $lines]));
+        }
+
+        return new Some($notice);
     }
 
     /**
@@ -135,7 +141,10 @@ final readonly class ProcessEndPrompt
             StopReason::AgentStopped => __('agents.prompts.process_stopped.agent_stopped', $values),
             StopReason::ContainerGone => __('agents.prompts.process_stopped.container_gone', $values),
             StopReason::Driver => __('agents.prompts.process_stopped.driver', $values),
-            StopReason::AllRequested, StopReason::AgentDeleted, StopReason::CleanedUp => __('agents.prompts.process_stopped', $values),
+            StopReason::AllRequested,
+            StopReason::AgentDeleted,
+            StopReason::CleanedUp,
+            StopReason::EndedWhileAway => __('agents.prompts.process_stopped', $values),
         };
     }
 

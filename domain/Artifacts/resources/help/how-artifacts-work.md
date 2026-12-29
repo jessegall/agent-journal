@@ -9,15 +9,17 @@ An artifact is a design or a report an agent makes, opened in the journal itself
 
 A screen is shown as one still file. The journal reads what the agent wrote and writes a new file from a list of what may stay, so nothing in it runs and nothing is loaded from outside. Fields are shown and a button does nothing.
 
-While a screen is made it says **Getting ready**. One that cannot be made says **Not shown**, with why.
+While a screen is made it says **Preparing…**. One that can’t be made says **Couldn’t show this screen**, with the reason.
 
 ## What the lock holds
 
 The screen stands in a frame that may do nothing, on an address of its own. It cannot run scripts, read your journal or send anything on. In Firefox and Safari the writing of the file is what holds.
 
+**Full screen** shows one screen with nothing of the journal around it. **Exit full screen** or Esc brings you back.
+
 ## Versions
 
-Every publish is a new version that never changes. Open an earlier one from History and choose **Bring back** to make it the newest again. A new version does not take the place of what you look at; you press it.
+Every publish is a new version that never changes. Open an older one from History and choose **Restore this version** to make it the newest again. Nothing is lost: all versions stay in the history. When a newer version comes while you look at an older one, choose **Go to newest version**.
 
 ## Source
 
@@ -26,3 +28,13 @@ Every publish is a new version that never changes. Open an earlier one from Hist
 ## Who sees what
 
 Only who may open an artifact sees what an agent's tools about it were given and answered; others read just what the tool did. What an agent writes to files or says in a chat stays visible to the members of that chat.
+
+## Design systems
+
+A design system is a zip with a `README.md` with its rules, `tokens.json` with colours and sizes, one `bundle.css`, a
+folder for each component with a `README.md` and a `preview.html`, and its fonts. Bring it in with **New design system**.
+Scripts in it never run.
+
+Choose it for the journal under **Settings, Artifacts**, or for a project on its page. Agents then get its colours, sizes
+and the list of its components. Its rules count once you press **Use these rules** on its page. A newer version waits for
+both again.

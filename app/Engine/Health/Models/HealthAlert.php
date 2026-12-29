@@ -50,6 +50,11 @@ use Override;
 final class HealthAlert extends RootModel
 {
     /**
+     * The setting that shows an alert in a bar above every page.
+     */
+    public const string SHOWN_ABOVE_PAGES = 'engine.health_bar';
+
+    /**
      * The seconds a measure is over its limit before its alert shows.
      */
     public const int SHOWN_AFTER_SECONDS = 20;

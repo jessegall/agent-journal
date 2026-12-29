@@ -1,0 +1,499 @@
+#!/bin/sh
+# Builds an extension into the running journal, tries it and switches over, or puts everything back. Sourced by
+# update.sh, which runs it in place of an update when JOURNAL_EXTENSION_CHANGE names a change. What the updater passes on
+# to the journal's pages goes in .update/extension, one file a value.
+
+# How long one step may take before it counts as failed.
+EXTENSION_STEP_SECONDS=${JOURNAL_EXTENSION_STEP_SECONDS:-1800}
+
+# What a try may take of the machine, and what its programs may not do.
+TRY_LIMITS='--memory 1g --memory-swap 1g --cpus 1 --pids-limit 512 --log-driver none'
+TRY_DATABASE_LIMITS='--memory 2g --memory-swap 2g --cpus 1 --pids-limit 512 --log-driver none'
+TRY_RIGHTS='--cap-drop ALL --security-opt no-new-privileges'
+# The gigabytes that stay free while a step runs, less than a build needs before it starts.
+STEP_SPACE_NEEDED=1
+# The most bytes that are kept of what one command of a try prints.
+MOST_TRY_BYTES=1048576
+
+# Runs a command of a try as run_stoppable does and keeps the first bytes of what it prints; fails when it does, or
+# printed more than that: run_try <file> <most bytes> <command>...
+run_try() {
+    local file=$1 most=$2
+    shift 2
+    {
+        status=0
+        run_stoppable "$@" 2>&1 || status=$?
+        echo "$status" > "$file.status"
+    } | head -c "$most" > "$file"
+    [ "$(cat "$file.status" 2> /dev/null)" = 0 ] && [ "$(wc -c < "$file")" -lt "$most" ]
+}
+
+run_extension_change() {
+    local folder=$1 work=$2 lock=$3 installed=$4 action value
+    action=${JOURNAL_EXTENSION_CHANGE%% *}
+    value=${JOURNAL_EXTENSION_CHANGE#* }
+    clear_extension_state
+    mkdir -p "$work/change"
+    printf '%s\n' "$installed" > "$work/target"
+    ! runs_in_cluster "$folder" || refuse_change "$work" unsupported update.extension_unsupported
+    case $action in
+        install | uninstall-keep | uninstall-delete)
+            is_change_id "$value" || refuse_change "$work" refused update.extension_unsupported ;;
+    esac
+    case $action in
+        install) install_extension "$folder" "$work" "$lock" "$installed" "$value" ;;
+        uninstall-keep) uninstall_extension "$folder" "$work" "$lock" "$installed" keep "$value" ;;
+        uninstall-delete) uninstall_extension "$folder" "$work" "$lock" "$installed" delete "$value" ;;
+        remove) remove_extension "$folder" "$work" "$lock" "$installed" "$value" ;;
+        *) refuse_change "$work" unsupported update.extension_unsupported ;;
+    esac
+}
+
+# Uninstalls what an owner approved: the journal without it takes over first, and only then is its data noted as
+# kept, or backed up and deleted.
+uninstall_extension() {
+    local folder=$1 work=$2 lock=$3 installed=$4 data=$5 id=$6
+    printf '%s\n' "$id" > "$work/change/removal"
+    printf '%s\n' "$data" > "$work/change/data"
+    mark_change "$lock" fetch
+    PATH=$(add_tools "$(provide_jq "$work")")
+    fetch_removal "$work" "$id" "$data"
+    ! is_installed_extension "$(cat "$work/package")" || take_out_extension "$work" "$lock" "$installed"
+    ask_journal journal:keep-extension-data "$id" || print_text update.extension_kept_unnoted >&2
+    if [ "$data" = keep ]; then
+        finish_change "$folder" "$work" update.extension_removed
+        return
+    fi
+    delete_extension_data "$folder" "$work" "$lock" "$installed" "$id"
+    finish_change "$folder" "$work" update.extension_deleted
+}
+
+# Takes an extension out from the machine, without asking the journal anything.
+remove_extension() {
+    local folder=$1 work=$2 lock=$3 installed=$4 package=$5
+    is_package_name "$package" || refuse_change "$work" refused update.extension_unknown
+    : > "$work/change/removal"
+    PATH=$(add_tools "$(provide_jq "$work")")
+    is_installed_extension "$package" || refuse_change "$work" refused update.extension_unknown
+    printf '%s' "$package" > "$work/package"
+    take_out_extension "$work" "$lock" "$installed"
+    finish_change "$folder" "$work" update.extension_removed
+}
+
+take_out_extension() {
+    local work=$1 lock=$2 installed=$3
+    print_text update.extension_uninstalling
+    mark_change "$lock" build
+    make_change_space "$work"
+    drop_extension "$work" || fail_change "$work" files update.extension_files
+    build_extension "$work"
+    check_extension "$work"
+    mark_change "$lock" switch
+    switch_over "$work" "$installed"
+}
+
+# Reads from the journal what the yes was to, and refuses a yes to something else.
+fetch_removal() {
+    local work=$1 id=$2 data=$3 tab name value
+    check_stop "$work"
+    run_try "$work/removal" 4000 docker compose exec -T app php artisan journal:extension-removal "$id" < /dev/null || {
+        print_log "$work/removal" >&2 || :
+        refuse_change "$work" refused update.extension_refused
+    }
+    tab=$(printf '\t')
+    while IFS="$tab" read -r name value; do
+        case $name in
+            @package | @key | @data | @backup) printf '%s' "$value" > "$work/${name#@}" ;;
+        esac
+    done < "$work/removal"
+    is_package_name "$(cat "$work/package" 2> /dev/null)" && is_key "$(cat "$work/key" 2> /dev/null)" &&
+        [ "$(cat "$work/data" 2> /dev/null)" = "$data" ] || refuse_change "$work" refused update.extension_refused
+    note_change subject "$(cat "$work/key")"
+}
+
+# The backup is made unless the approval ruled it out. A delete that fails leaves the data, and nothing is put back.
+delete_extension_data() {
+    local folder=$1 work=$2 lock=$3 installed=$4 id=$5
+    print_text update.extension_deleting
+    if [ "$(cat "$work/backup" 2> /dev/null)" != no ]; then
+        mark_change "$lock" backup
+        write_backup "$folder/backups" "$installed" || stop_removal "$work" backup update.backup_failed
+    fi
+    mark_change "$lock" tables
+    ask_journal journal:delete-extension-data "$id" || stop_removal "$work" delete update.extension_delete
+    : > "$work/change/deleted"
+}
+
+stop_removal() {
+    note_change reason "$2"
+    print_text "$3" >&2
+    clear_work "$1"
+    exit 1
+}
+
+ask_journal() {
+    docker compose exec -T app php artisan "$@" < /dev/null
+}
+
+# A removal that was cut off once the new version ran: its data is noted as kept, and one that was to be deleted
+# stays and is reported.
+finish_removal() {
+    local work=$1 id
+    id=$(cat "$work/change/removal")
+    [ -n "$id" ] || return 0
+    [ -f "$work/change/deleted" ] || ask_journal journal:keep-extension-data "$id" ||
+        print_text update.extension_kept_unnoted >&2
+    [ "$(cat "$work/change/data")" != delete ] || [ -f "$work/change/deleted" ] || note_change reason delete
+}
+
+install_extension() {
+    local folder=$1 work=$2 lock=$3 installed=$4 version=$5
+    printf '%s\n' "$version" > "$work/change/version"
+    print_text update.extension_change
+    mark_change "$lock" fetch
+    PATH=$(add_tools "$(provide_jq "$work")")
+    fetch_extension "$work" "$version"
+    mark_change "$lock" build
+    make_change_space "$work"
+    place_extension "$work" "$version" || fail_change "$work" files update.extension_files
+    build_extension "$work"
+    check_extension "$work"
+    mark_change "$lock" backup
+    check_stop "$work"
+    make_backup "$work" "$folder/backups" "$installed"
+    mark_change "$lock" try
+    try_on_copy "$work" "$version" "$BACKUP_FILE"
+    mark_change "$lock" tables
+    make_real_tables "$work" "$version"
+    mark_change "$lock" switch
+    switch_over "$work" "$installed"
+    finish_change "$folder" "$work"
+}
+
+make_backup() {
+    write_backup "$2" "$3" || fail_change "$1" backup update.backup_failed
+}
+
+make_real_tables() {
+    local work=$1 version=$2
+    check_stop "$work"
+    # What goes into the database now was made by the extension, so from here it counts as having run.
+    note_change ran yes
+    load_extension_tables "$work" || {
+        fail_unrun_try "$work" "$work/load.log"
+        fail_after_stop "$work" load update.extension_load
+    }
+}
+
+# Step 11: the new app starts beside the old one and takes over once it is healthy. It holds nothing to make, and runs
+# on the same files of the release, so those checks of an update are passed over.
+switch_over() {
+    local work=$1 installed=$2 old
+    check_stop "$work"
+    keep_plugin_releases . || fail_change "$work" start update.releases_not_kept
+    old=$(docker compose ps -q app) || fail_change "$work" start update.app_unhealthy
+    case $old in '' | *[!0-9a-f]*) fail_change "$work" start update.app_unhealthy ;; esac
+    docker compose exec -T web test -S "$FRONT_DOOR_SOCKET" > /dev/null 2>&1 ||
+        fail_change "$work" start update.app_unhealthy
+    print_extensions_mark > "$work/change/to"
+    printf '%s\n' "$old" > "$work/rolling-app"
+    note_change reason start
+    start_rolling_release "$work" "$installed"
+    rm -f .update/extension/reason
+    [ -f "$work/change/removal" ] ||
+        keep_extension_list "$work" "$(cat "$work/change/version")" || print_text update.extension_list >&2
+}
+
+finish_change() {
+    drop_replaced_tables "$2" || :
+    check_installed_service_memory "$1" "$2" || :
+    clear_old_versions "$(count_update_hours "$2")h"
+    clear_old_dumps "$1/backups"
+    clear_work "$2"
+    print_text "${3:-update.extension_done}"
+}
+
+# Takes the files over and writes them aside; nothing of the installation changes yet.
+fetch_extension() {
+    local work=$1 version=$2
+    check_stop "$work"
+    receive_extension_files "$version" "$work" || {
+        print_cause "$(cat "$work/received" "$work/refusal" 2> /dev/null)" >&2 || :
+        refuse_change "$work" refused update.extension_refused
+    }
+    unpack_extension_files "$work" || refuse_change "$work" files update.extension_files
+    note_change subject "$(cat "$work/key")"
+    ! is_installed_extension "$(cat "$work/package")" || refuse_change "$work" unsupported update.extension_unsupported
+}
+
+make_change_space() {
+    date +%s > "$1/started"
+    ! has_build_space || return 0
+    print_text update.clearing_space
+    clear_old_versions 1h
+    has_build_space || fail_change "$1" space update.extension_space
+}
+
+# Builds the images with the extension in. Each one they replace is kept as :previous, which holds it in Docker, and its
+# id is written down.
+build_extension() {
+    local work=$1 service image id key built=yes
+    check_stop "$work"
+    docker compose config | list_built_images > "$work/images"
+    [ -s "$work/images" ] || fail_change "$work" build update.extension_build
+    : > "$work/image-ids"
+    while read -r service image; do
+        id=$(docker image inspect --format '{{.Id}}' "$image") || fail_change "$work" build update.extension_build
+        docker tag "$image" "$image:previous" || fail_change "$work" build update.extension_build
+        printf '%s %s\n' "$image" "$id" >> "$work/image-ids"
+    done < "$work/images"
+    print_text update.building
+    key=$(read_github_key) || key=
+    JOURNAL_GITHUB_KEY=$key
+    export JOURNAL_GITHUB_KEY
+    {
+        status=0
+        build_compose_images "$work/images" run_stoppable 2>&1 || status=$?
+        echo "$status" > "$work/build.status"
+    } | clean_output
+    [ "$(cat "$work/build.status" 2> /dev/null)" = 0 ] || built=
+    unset JOURNAL_GITHUB_KEY
+    [ -n "$built" ] || fail_after_stop "$work" build update.extension_build
+}
+
+# Try 1: the new image starts with no network, no database, no folder and no setting of this journal.
+check_extension() {
+    local work=$1 image
+    check_stop "$work"
+    image=$(sed -n 's/^app //p' "$work/images")
+    remove_try_containers
+    # The limits are options, each a word of its own.
+    # shellcheck disable=SC2086
+    if ! run_try "$work/check.log" "$MOST_TRY_BYTES" docker run --rm --network none --name "$(print_try_name check)" \
+        $TRY_LIMITS $TRY_RIGHTS -e JOURNAL_WITHOUT_DATABASE=yes -e "APP_KEY=base64:$(random_base64 32)" \
+        "$image" php artisan journal:check-extension; then
+        print_log "$work/check.log"
+        fail_unrun_try "$work" "$work/check.log"
+        note_change detail "$(grep -m 1 . "$work/check.log" || :)"
+        fail_after_stop "$work" check update.extension_check
+    fi
+}
+
+# Ends the change when the command of a try was not run, as its exit says: Docker could not make the container, or the
+# program in it could not start. fail_unrun_try <work> <log>
+fail_unrun_try() {
+    local work=$1 log=$2
+    case $(cat "$log.status" 2> /dev/null) in 125 | 126 | 127) ;; *) return 0 ;; esac
+    check_stop "$work"
+    note_change detail "$(grep -m 1 -e '^docker: ' -e '^Error' "$log" || grep -m 1 . "$log" || :)"
+    fail_change "$work" try update.extension_no_try
+}
+
+# The names of the containers of the tries: print_try_name <what>
+print_try_name() {
+    local project
+    project=$(read_setting COMPOSE_PROJECT_NAME)
+    printf '%s-extension-%s\n' "${project:-journal}" "$1"
+}
+
+remove_try_containers() {
+    local name
+    for name in check app db; do
+        docker rm -f -v "$(print_try_name "$name")" > /dev/null 2>&1 || :
+    done
+}
+
+# Ends a change that changed nothing yet: refuse_change <work> <reason> <text>
+refuse_change() {
+    fail_change "$@"
+}
+
+# A step that failed because Stop was pressed is stopped, not failed: fail_after_stop <work> <reason> <text>
+fail_after_stop() {
+    check_stop "$1"
+    fail_change "$@"
+}
+
+# Notes why, puts everything back and ends: fail_change <work> <reason> <text>. A step that was ended for a full disk
+# failed for that.
+fail_change() {
+    local work=$1 reason=$2 text=$3
+    if [ -f .update/extension/full ]; then
+        reason=space
+        text=update.extension_space
+    fi
+    note_change reason "$reason"
+    abort_update "$work" "$(print_text "$text")"
+}
+
+# Puts back what the change made, and says that everything is back only when it was seen to be.
+abort_change() {
+    local work=$1 back=yes
+    print_text update.extension_failed reason "$2" >&2
+    # A later try to put back gives the same why.
+    printf '%s\n' "$2" > "$work/change/failed"
+    note_time back
+    remove_try_containers
+    [ ! -f "$work/rolling-app" ] || abandon_rolling_release "$work" || back=
+    restore_change_images "$work" || back=
+    undo_extension_tables "$work" || back=
+    restore_extensions "$work" || back=
+    [ -z "$back" ] || journal_answers || back=
+    report_back "$back"
+    [ -z "$back" ] || drop_change_leftovers "$work"
+    exit 1
+}
+
+# Once all is back, nothing of the kept images, the files, the dumps and the passwords of this change is needed.
+drop_change_leftovers() {
+    [ ! -s "$1/image-ids" ] || remove_previous_tags
+    clear_old_dumps backups
+    clear_work "$1"
+}
+
+report_back() {
+    if [ -z "$1" ]; then
+        print_text update.extension_not_back >&2
+    elif [ -f .update/extension/ran ]; then
+        note_change back yes
+        print_text update.extension_ran_back >&2
+    else
+        note_change back yes
+        print_text update.extension_back >&2
+    fi
+}
+
+# Gives each image the change built the one it had before, and sees by its id that it is that one.
+restore_change_images() {
+    local image id now
+    [ -f "$1/image-ids" ] || return 0
+    while read -r image id; do
+        docker tag "$image:previous" "$image" 2> /dev/null || return 1
+        now=$(docker image inspect --format '{{.Id}}' "$image") || return 1
+        [ "$now" = "$id" ] || return 1
+    done < "$1/image-ids"
+}
+
+journal_answers() {
+    local port
+    port=$(read_setting APP_PORT)
+    wait_for_up "http://127.0.0.1:${port:-54700}" "${JOURNAL_UPDATE_WAIT:-600}"
+}
+
+# A cut-off change holds when .installed-extensions names what it went to, else it is put back. One that failed by
+# itself keeps why it did; only one that was cut off says so.
+recover_extension_change() {
+    local work=$1 why
+    if [ -f "$work/change/to" ] && [ "$(cat .installed-extensions 2> /dev/null)" = "$(cat "$work/change/to")" ]; then
+        remove_try_containers
+        [ ! -f "$work/rolling-app" ] || finish_rolling_release "$work"
+        # The new version holds, so nothing noted on the way counts as a failure.
+        rm -f .update/extension/reason .update/extension/detail
+        if [ -f "$work/change/removal" ]; then
+            PATH=$(add_tools "$(provide_jq "$work")")
+            finish_removal "$work"
+        else
+            drop_replaced_tables "$work" || :
+            keep_extension_list "$work" "$(cat "$work/change/version")" || print_text update.extension_list >&2
+        fi
+        return 0
+    fi
+    # What was noted about the extension and whether it ran stays.
+    rm -f .update/extension/back
+    if [ -f "$work/change/failed" ]; then
+        why=$(cat "$work/change/failed")
+    else
+        rm -f .update/extension/reason .update/extension/detail
+        note_change reason interrupted
+        why=$(print_text update.extension_interrupted)
+    fi
+    (abort_change "$work" "$why") || :
+    [ -f .update/extension/back ]
+}
+
+clear_extension_state() {
+    rm -rf .update/extension
+}
+
+# Keeps a value for the updater, as one line of plain text of at most 500 characters: note_change <name> <value>
+note_change() {
+    mkdir -p .update/extension
+    # The cut after 500 bytes can leave half a letter, which iconv drops where the machine has it.
+    printf '%s' "$2" | LC_ALL=C tr '\n\t' '  ' | LC_ALL=C tr -d '\000-\037\177' | head -c 500 |
+        { iconv -c -f UTF-8 -t UTF-8 2> /dev/null || cat; } > ".update/extension/$1" || :
+    printf '\n' >> ".update/extension/$1"
+}
+
+# Drops the characters that steer a terminal from text of an extension, read from standard input.
+clean_output() {
+    LC_ALL=C tr -d '\000-\010\013-\037\177'
+}
+
+print_log() {
+    clean_output < "$1"
+}
+
+# Marks the step the journal shows.
+mark_change() {
+    mark_phase "$1" "extension-$2"
+    note_change step "$2"
+    note_time "$2"
+}
+
+# Adds when a part started to the times of the steps, such as fetch:1767000000,build:1767000042.
+note_time() {
+    local times
+    times=$(cat .update/extension/times 2> /dev/null) || times=
+    note_change times "${times:+$times,}$1:$(date +%s)"
+}
+
+# The Stop button of the journal's page, taken by the updater.
+is_stopped() {
+    [ -f .update/requests/extension-stop ]
+}
+
+check_stop() {
+    ! is_stopped || fail_change "$1" stopped update.extension_stopped
+}
+
+# The whole gigabytes free for Docker while a step runs. Where its folder cannot be read, as on a Mac, the copy's
+# database is asked; nothing before there is one.
+read_step_room() {
+    local free
+    free=$(read_free_gigabytes)
+    [ -n "$free" ] || free=$(docker exec "$(print_try_name db)" df -Pk /var/lib/postgresql 2> /dev/null |
+        print_free_gigabytes)
+    printf '%s\n' "$free"
+}
+
+# Looks at the room on the disk every ten rounds, and notes it when there is too little.
+is_disk_full() {
+    local free
+    [ $(($1 % 10)) -eq 9 ] || return 1
+    free=$(read_step_room)
+    [ -n "$free" ] && [ "$free" -lt "$STEP_SPACE_NEEDED" ] && mkdir -p .update/extension && : > .update/extension/full
+}
+
+# Runs a command that can be stopped from the journal's page; fails when it was, took too long or filled the disk.
+run_stoppable() {
+    local pid waited=0 beat=${JOURNAL_EXTENSION_BEAT:-1}
+    { "$@" <&3 3<&- & } 3<&0
+    pid=$!
+    while kill -0 "$pid" 2> /dev/null; do
+        if is_stopped || [ "$waited" -ge "$EXTENSION_STEP_SECONDS" ] || is_disk_full "$waited"; then
+            stop_process_tree "$pid"
+            wait "$pid" 2> /dev/null || :
+            return 1
+        fi
+        sleep "$beat"
+        waited=$((waited + 1))
+    done
+    wait "$pid"
+}
+
+# The id of a version: 26 small letters and digits.
+is_change_id() {
+    local LC_ALL=C
+    case $1 in *[!0-9a-z]*) return 1 ;; esac
+    [ "${#1}" -eq 26 ]
+}

@@ -15,22 +15,15 @@ import type { PagePanelData } from "@generated/types/core";
 /**
  * The chat page's frame: the header with the chats you have open, what is pinned below it, the conversation in the
  * reading width, and the chat's child pages in the panel beside it.
- * A record a text links to opens beside the chat too, in the tab its sort of record has there. Alone, the conversation has
- * only the header above it: the notice and the pins come in once it is no longer, and keep their place until then.
+ * A record a text links to opens beside the chat too, in the tab its sort of record has there.
  */
 
 // ----------[ Setup ]----------
 
-const props = withDefaults(
-    defineProps<{
-        layout: ChatLayoutData;
-        panel: PagePanelData;
-        isAlone?: boolean;
-    }>(),
-    {
-        isAlone: false,
-    },
-);
+const props = defineProps<{
+    layout: ChatLayoutData;
+    panel: PagePanelData;
+}>();
 
 // ----------[ State ]----------
 
@@ -86,14 +79,8 @@ function openSwitcherFromKeyboard(): void {
                 >
                     <slot name="cards" />
                 </ChatHeader>
-                <div
-                    class="flex flex-col transition-opacity duration-[600ms]"
-                    :class="isAlone ? 'invisible opacity-0' : 'opacity-100'"
-                    data-chat-surroundings
-                >
-                    <ChatNoticeBar :notice="layout.notice" />
-                    <slot name="pins" />
-                </div>
+                <ChatNoticeBar :notice="layout.notice" />
+                <slot name="pins" />
                 <div
                     class="@container relative mx-auto flex min-h-0 w-full max-w-190 flex-1 flex-col transition-opacity"
                     :class="{ 'opacity-40 delay-200': isOpening }"

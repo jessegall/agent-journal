@@ -43,7 +43,7 @@ return [
 
     // ----------[ Frontend ]----------
 
-    'frontend.faded_memories_mark.faded' => 'Lowered',
+    'frontend.faded_memories_mark.faded' => 'Faded',
     'frontend.faded_memories_mark.removed' => 'Removed',
 
     // ----------[ List Item ]----------
@@ -57,7 +57,7 @@ return [
     'mark.deleted_group' => ':count memories deleted',
     'mark.edited' => 'Memory edited',
     'mark.edited_group' => ':count memories edited',
-    'mark.faded' => 'Importance lowered',
+    'mark.faded' => 'Memories faded',
     'mark.faded_and_removed_count' => '{1} 1 memory, :removed removed|[2,*] :lowered memories, :removed removed',
     'mark.faded_count' => '{1} 1 memory|[2,*] :lowered memories',
     'mark.faded_from' => 'Importance :from → :to',

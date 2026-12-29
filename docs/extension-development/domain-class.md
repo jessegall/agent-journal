@@ -181,7 +181,8 @@ final readonly class WarehouseNavigation implements NavigationExtension
   each domain shows the routes of its pages.
 - **A new group stands at the end.** Name it in `startingWith` to put it elsewhere, as the heading above.
 - **What you do not name keeps its place**, so the page of a domain that is added later still shows.
-- **Hiding closes nothing.** The page keeps its address, and links to it still work. To take a page away, name it in
+- **Hiding closes nothing.** The page keeps its address, and links to it still work. To close a page to some users,
+  write [who sees it](#who-sees-a-page); to take it away for everyone, name it in
   [`disables:`](change-the-journal.md#something-gone).
 - **A name that is not there is passed over**, as its domain can be off.
 - **Help, Settings and Users stay where they are.** Nobody can hide or move them, so a user can always switch your
@@ -263,10 +264,104 @@ final readonly class ShelfRows implements NavigationRowSource
   user goes from page to page, and reads them again only after such an event. Without the mark they never change.
 - **A change does not bring the new number along.** The open tabs read the rows again, at most once every two seconds,
   and a hidden tab waits until somebody looks at it.
-- **Leave the number out** when there is nothing to count.
+- **Leave the number out** when there is nothing to count. A 0 shows nothing.
 - **At most 20 rows show.** Read one more, as here, and the menu ends in a row **All** that opens the page of `listRoute()`.
 - **Its place** is after the pages, until a `NavigationExtension` names its key. Rows you hide are not read at all.
 - **The row of the open page is marked**, also on a page below its address.
+
+A row can hold rows of its own, one level deep, and show what goes on:
+
+```php
+new NavigationRow(
+    $shelf->name, Icon::Layers, 'box-labels.shelves.show', ['shelf' => $shelf->id],
+    rows: $boxRows, mark: new Some(NavigationMark::Running), hint: new Some(__('box_labels.navigation.packing')),
+)
+```
+
+- **`rows`** fold open with the arrow beside the name; the name still opens the row's page. A user's choice is kept in
+  their browser, and a row opens by itself when a row under it is the open page. There is no limit of 20 on them: read
+  them all with one query, never one for each row.
+- **`mark`** is `NavigationMark::Running`, a green dot, or `NavigationMark::Queued`, a queue sign.
+- **`hint`** says the mark and the number in words, shown on hover and read by a screen reader. Without one a marked row
+  says “Running” or “Waiting in a queue”.
+
+### A number behind a page
+
+A page of yours in the menu can show a number, such as how many boxes wait to be packed. Write a class with
+`NavigationCountSource`, and name it in `extensions:`:
+
+```php
+#[ReloadSignal(BoxLabelEvent::class)]
+final readonly class WaitingBoxes implements NavigationCountSource
+{
+    #[Override]
+    public function routes(): array
+    {
+        return ['box-labels.index'];
+    }
+
+    #[Override]
+    public function countsFor(Actor $viewer): array
+    {
+        $count = BoxLabel::query()->forActor($viewer)->waiting()->count();
+
+        return ['box-labels.index' => new NavigationCount($count, waitsOnViewer: true)];
+    }
+}
+```
+
+- **Give numbers for your own pages only.** `routes()` names them, and the menu takes no others.
+- **One call gives every number** of the class: count with one query, never one for each page or record.
+- **`waitsOnViewer`** draws the number in colour, for what needs this user. Without it the number is quiet.
+- **`hint`** says the number in words, shown on hover and read by a screen reader. A 0 shows nothing.
+- **`#[ReloadSignal]`** names the events after which the numbers are read again, as for rows.
+- **A page that is out of the menu** is not counted.
+
+### Who sees a page
+
+Should some users not get a page? Write a class with `PageVisibility`, and name it in `extensions:`:
+
+```php
+#[ReloadSignal(MembershipEvent::class)]
+final readonly class WarehouseVisibility implements PageVisibility
+{
+    #[Override]
+    public function pagesFor(Actor $viewer): ViewerPages
+    {
+        return new WarehousePages(Membership::query()->forActor($viewer)->exists());
+    }
+}
+
+final readonly class WarehousePages implements ViewerPages
+{
+    public function __construct(private bool $isStaff) {}
+
+    #[Override]
+    public function sees(RoutedPage $page): bool
+    {
+        return $this->isStaff || $page->routeName !== 'chats.index';
+    }
+
+    #[Override]
+    public function showsInMenu(RoutedPage $page): bool
+    {
+        return $this->isStaff || $page->routeName !== 'documents.index';
+    }
+}
+```
+
+- **Read in `pagesFor`, answer in `sees` and `showsInMenu`.** `pagesFor` runs once for a viewer; the other two are
+  asked once for each link, so they never run a query.
+- **A page is its route and the values of its address**, so one record can be closed too:
+  `$page->routeName === 'box-labels.shelves.show' && $page->parameters['shelf'] === $id`.
+- **A page it does not see is closed**, not only out of the menu: its address gives “not found”, also every address
+  under a page of the menu. It leaves the menu, its rows, its numbers, the search and the links in menus.
+- **Is it only about a calm menu?** Let `sees` give true and `showsInMenu` false: the page is out of the menu with its
+  rows and numbers, and still opens by its address, from a link and from the search.
+- **Owners see everything**, and every user keeps the help and the settings.
+- **`#[ReloadSignal]`** names the events after which the answers are others, so open tabs read the menu again.
+- **It guards pages, not actions.** What a button or a tool may do is still up to the [policy](pages.md) of its record.
+- **Several classes?** A page shows when all of them say so.
 
 ## Values for every page
 

@@ -178,10 +178,15 @@ final class InboxTurnRunnerTest extends EngineTestCase
         $sessions->method('request')->willReturnCallback(
             function () use ($origin, $texts, $sendBetween): Option {
                 $this->travel(100)->milliseconds();
+
                 $texts->keep($origin, RunTextPieceData::new('text-1', 0, 'Port '));
+
                 $sendBetween('Or is it closed?');
+
                 $texts->keep($origin, RunTextPieceData::new('text-1', 1, '80'));
+
                 $sendBetween('Tell me soon.');
+
                 $texts->keep($origin, RunTextPieceData::new('text-1', 2, '80.'));
 
                 return new Some(new TurnReply($origin, ['Port 8080.'], new Some('Port 8080.')));
@@ -336,9 +341,44 @@ final class InboxTurnRunnerTest extends EngineTestCase
         return $this->bodiesIn($inboxId);
     }
 
+    public function test_closing_words_with_a_command_are_not_lost_after_a_reply_during_the_turn(): void
+    {
+        Queue::fake([ReplyToMessage::class]);
+
+        $agent = $this->agentActor();
+        $other = $this->actor();
+        $inboxes = $this->domain(InboxesApi::class);
+        $inboxId = $this->sharedInbox($other, $agent)->id;
+        $origin = $this->runOf($agent, $inboxId);
+        $question = $this->asActor($other, static fn () => $inboxes->send($inboxId, 'Ready?'));
+
+        $this->asActor($agent, static fn () => $inboxes->send($inboxId, 'On it.', new Some($question->id)));
+
+        $words = "![reply:inbox={$inboxId},message={$question->id}] Done.";
+        $sessions = $this->createStub(SessionRunner::class);
+
+        $sessions->method('request')->willReturn(new Some(new TurnReply($origin, [$words], new Some($words))));
+
+        $this->app->instance(SessionRunner::class, $sessions);
+
+        $runner = $this->app->make(InboxTurnRunner::class);
+        $settings = $runner->settingsOf($agent->actorId(), $inboxId);
+
+        $this->asActor($agent, static fn () => $runner->run(
+            $agent->actorId(),
+            $inboxId,
+            $settings,
+            'Ready?',
+            [$question->id => 1],
+        ));
+
+        $this->assertSame(['Ready?', 'On it.', 'Done.'], $this->bodiesIn($inboxId));
+    }
+
     /**
      * What stands in the inbox, from the top down.
      *
+     * @param  string  $inboxId
      * @return list<string>
      */
     private function bodiesIn(string $inboxId): array

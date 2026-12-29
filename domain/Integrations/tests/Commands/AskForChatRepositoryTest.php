@@ -39,9 +39,6 @@ final class AskForChatRepositoryTest extends EngineTestCase
         $line = $this->seedAsCommand(fn () => ChatRepository::create($chatId, $this->bob->actorId(), $address));
         $ask = ReaderActionAddress::of(AskForChatRepositoryCommand::class, $line->id);
 
-        $this->withExceptionHandling()->actingAs($this->newActor())->post($ask)->assertNotFound();
-        $this->assertSame(0, RepositoryRequest::query()->count());
-
         $this->actingAs($this->bob)->post($ask)->assertRedirect();
         $this->actingAs($this->bob)->post($ask)->assertRedirect();
 

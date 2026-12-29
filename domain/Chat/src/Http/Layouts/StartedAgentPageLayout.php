@@ -8,7 +8,6 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
-use App\Engine\Sessions\Events\DriverRunEvent;
 use App\Http\Attributes\DataResolver;
 use App\Http\Screens\Attributes\ChildScreen;
 use App\Http\Screens\Data\ChildScreenTabData;
@@ -20,8 +19,7 @@ use Domain\Chat\Http\Pages\StartedAgentPage;
 use Domain\Chat\Http\Requests\StartedAgentRequest;
 use Domain\Chat\Http\Resolvers\StartedAgentCallResolver;
 use Domain\Chat\Http\Resolvers\StartedAgentDataResolver;
-use Domain\Core\Agents\Contracts\AgentContract;
-use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Chat\Support\StartedAgentHistoryReader;
 use Domain\Core\Agents\Contracts\AgentWaitChangeEvent;
 use Domain\Core\Agents\Events\AgentEvent;
 use Domain\Core\Agents\Events\AgentStartEvent;
@@ -53,8 +51,8 @@ abstract class StartedAgentPageLayout extends ChatPanelPageLayout
      */
     private const string RECORD = 'record';
 
-    #[Hidden, FromContainer(AgentsApi::class)]
-    public AgentsApi $agents;
+    #[Hidden, FromContainer(StartedAgentHistoryReader::class)]
+    public StartedAgentHistoryReader $history;
 
     #[Hidden, FromContainer(StartedAgentDataResolver::class)]
     public StartedAgentDataResolver $children;
@@ -195,7 +193,7 @@ abstract class StartedAgentPageLayout extends ChatPanelPageLayout
      */
     private function workEvents(): array
     {
-        return DataResolver::broadcastNamesAt([DriverRunEvent::class], [$this->worker()]);
+        return $this->history->activityEventsOf($this->worker());
     }
 
     /**
@@ -203,22 +201,7 @@ abstract class StartedAgentPageLayout extends ChatPanelPageLayout
      */
     private function worker(): RecordReference
     {
-        return $this->worker ??= $this->findWorker();
-    }
-
-    /**
-     * That actor: the host of the child agent when the driver started it itself, else the child agent.
-     */
-    private function findWorker(): RecordReference
-    {
-        $agent = $this->childRequest->record();
-
-        $hostActorId = $agent->parentId
-            ->filter(static fn (): bool => $agent->isNative)
-            ->flatMap($this->agents->findById(...))
-            ->map(static fn (AgentContract $host): string => $host->actorId);
-
-        return RecordReference::toActor($hostActorId->getOrElse($agent->actorId));
+        return $this->worker ??= $this->history->workerOf($this->childRequest->record());
     }
 
     /**

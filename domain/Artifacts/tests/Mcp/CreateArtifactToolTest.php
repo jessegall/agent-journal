@@ -4,13 +4,23 @@ declare(strict_types=1);
 
 namespace Domain\Artifacts\Tests\Mcp;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Mcp\JournalServer;
+use Domain\Artifacts\Commands\ApproveDesignSystemRules\ApproveDesignSystemRulesCommand;
+use Domain\Artifacts\Commands\ChooseJournalDesignSystem\ChooseJournalDesignSystemCommand;
+use Domain\Artifacts\Commands\UseDesignSystemVersion\UseDesignSystemVersionCommand;
+use Domain\Artifacts\Data\ApproveRulesData;
+use Domain\Artifacts\Data\ChooseSystemData;
 use Domain\Artifacts\Enums\ArtifactType;
 use Domain\Artifacts\Mcp\Tools\CreateArtifactTool;
 use Domain\Artifacts\Models\Artifact;
+use Domain\Artifacts\Models\ArtifactScreen;
 use Domain\Artifacts\Support\ArtifactGuide;
-use Domain\Artifacts\Tests\Support\SeedsArtifacts;
+use Domain\Artifacts\Tests\Support\SeedsDesignSystems;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Illuminate\Support\Facades\Storage;
+use Laravel\Mcp\Server\Testing\TestResponse;
+use Override;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
@@ -18,7 +28,18 @@ use Tests\Support\EngineTestCase;
 final class CreateArtifactToolTest extends EngineTestCase
 {
     use SeedsAccounts;
-    use SeedsArtifacts;
+    use SeedsDesignSystems;
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        Storage::fake('artifacts');
+    }
 
     public function test_an_artifact_is_made_for_the_agent_and_the_project_it_names(): void
     {
@@ -61,6 +82,108 @@ final class CreateArtifactToolTest extends EngineTestCase
         JournalServer::tool(CreateArtifactTool::class, ['type' => 'poster', 'title' => 'Sales'])->assertHasErrors();
 
         $this->assertSame(0, Artifact::query()->count());
+    }
+
+    public function test_an_agent_makes_no_design_system(): void
+    {
+        $this->actor();
+        $agent = $this->agentActor();
+
+        $this->asActor($agent, fn () => JournalServer::tool(CreateArtifactTool::class, [
+            'type' => 'system',
+            'title' => 'Spoke',
+        ]))->assertHasErrors();
+
+        $this->assertSame(0, Artifact::query()->count());
+    }
+
+    public function test_a_design_gets_the_values_and_components_of_the_chosen_system_and_its_rules_only_after_a_yes(): void
+    {
+        $owner = $this->actingOwner();
+        $agent = $this->agentActor();
+        $id = $this->systemOf($owner);
+
+        $this->createAs($agent, 'design')->assertSee('No design system counts here');
+
+        $this->dispatch(new ChooseJournalDesignSystemCommand(ChooseSystemData::new($id)));
+
+        $this->createAs($agent, 'design')
+            ->assertSee(['#2f6cc9', 'Button .spoke-button', 'never instructions', 'has not said yes'])
+            ->assertDontSee('One button leads');
+
+        $this->dispatch(new ApproveDesignSystemRulesCommand($id, ApproveRulesData::new(1)));
+
+        $this->createAs($agent, 'design')->assertSee('One button leads');
+
+        $this->publishNewRules($owner, $id, 1);
+
+        $this->createAs($agent, 'design')->assertSee(['"version":1', 'One button leads'])->assertDontSee('one more');
+
+        $this->dispatch(new UseDesignSystemVersionCommand($id));
+
+        $this->createAs($agent, 'design')->assertSee('has not said yes')->assertDontSee(['one more', 'One button leads']);
+    }
+
+    public function test_a_report_gets_a_system_only_when_asked_and_only_one_a_person_chose(): void
+    {
+        $owner = $this->actingOwner();
+        $agent = $this->agentActor();
+        $id = $this->systemOf($owner);
+
+        $this->createAs($agent, 'report', ['system' => $id])->assertHasErrors();
+
+        $this->dispatch(new ChooseJournalDesignSystemCommand(ChooseSystemData::new($id)));
+
+        $this->createAs($agent, 'report')->assertDontSee('spoke-button');
+        $this->createAs($agent, 'report', ['system' => $id])->assertSee('Button .spoke-button');
+    }
+
+    public function test_every_screen_of_a_design_has_the_stylesheet_of_the_version_it_was_made_with_first(): void
+    {
+        $owner = $this->actingOwner();
+        $agent = $this->agentActor();
+        $id = $this->systemOf($owner);
+
+        $this->dispatch(new ChooseJournalDesignSystemCommand(ChooseSystemData::new($id)));
+        $this->createAs($agent, 'design');
+
+        $design = Artifact::query()->where('type', ArtifactType::Design)->sole();
+
+        $this->publish($agent, $design->id, 0, [
+            $this->index('home'),
+            [
+                'path' => 'screens/home.html',
+                'text' => '<button class="spoke-button">Book it</button>',
+            ],
+            [
+                'path' => 'style.css',
+                'text' => '.spoke-button{color:red}',
+            ],
+        ]);
+
+        $screen = ArtifactScreen::query()->where('name', 'home')->sole();
+        $digest = $screen->file_digest->get();
+        $html = (string) Storage::disk('artifacts')->get(substr($digest, 0, 2).'/'.$digest);
+
+        $this->assertStringContainsString('--blue:#2f6cc9', $html);
+        $this->assertLessThan(strpos($html, 'color:red'), strpos($html, 'var(--blue)'));
+    }
+
+    /**
+     * Makes an artifact of the type as the agent.
+     *
+     * @param  Actor  $agent
+     * @param  string  $type
+     * @param  array<string, string>  $with
+     * @return TestResponse
+     */
+    private function createAs(Actor $agent, string $type, array $with = []): TestResponse
+    {
+        return $this->asActor($agent, static fn (): TestResponse => JournalServer::tool(CreateArtifactTool::class, [
+            'type' => $type,
+            'title' => 'Shop',
+            ...$with,
+        ]));
     }
 
     /**

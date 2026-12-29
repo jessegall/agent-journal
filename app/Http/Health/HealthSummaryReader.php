@@ -9,6 +9,7 @@ use App\Engine\Health\Enums\HealthStatus;
 use App\Engine\Health\HealthStateReader;
 use App\Engine\Health\Models\HealthAlert;
 use App\Engine\Options\Option;
+use App\Engine\Settings\Contracts\Settings;
 use App\Http\Data\Health\HealthAlertItemData;
 use App\Http\Data\Health\HealthSummaryData;
 use App\Http\Data\Health\SolvedAlertData;
@@ -24,7 +25,7 @@ final readonly class HealthSummaryReader
      */
     private const int SOLVED_SECONDS = 15;
 
-    public function __construct(private HealthStateReader $states) {}
+    public function __construct(private HealthStateReader $states, private Settings $settings) {}
 
     /**
      * The summary as it is now.
@@ -38,6 +39,7 @@ final readonly class HealthSummaryReader
             'near' => self::itemsIn(HealthStatus::Near, $states),
             'solved' => self::solvedLately(),
             'href' => route('settings.health', absolute: false),
+            'hasBar' => $this->settings->isOn(HealthAlert::SHOWN_ABOVE_PAGES),
         ]);
     }
 

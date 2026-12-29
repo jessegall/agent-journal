@@ -73,6 +73,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorIds(list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> live()
+ * @method static \App\Engine\Domains\ModelQuery<static> namedFrom(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> orderedByName()
@@ -94,6 +95,11 @@ final class ToolkitImage extends RootModel implements ActionableRecord, ApiRecor
      * What the name of every build of an image starts with.
      */
     private const string BUILD_NAME_PREFIX = 'journal-toolkit-image:';
+
+    /**
+     * The most names looked at for a free one.
+     */
+    private const int NAMES_LOOKED_AT = 200;
 
     protected $hidden = ['actor_id'];
 
@@ -153,12 +159,34 @@ final class ToolkitImage extends RootModel implements ActionableRecord, ApiRecor
         $image = new self();
 
         $image->setActor($actor);
+
         $image->fillFromData($data);
+
+        // Each image made with the button starts under the same words, so a later one is numbered.
+        if ($image->name === __('toolkits.images_page.new_name')) {
+            $image->name = self::freeNameFrom($image->name);
+        }
+
         $image->save();
 
         $image->raise(new ToolkitImageCreated($image->id));
 
         return $image;
+    }
+
+    /**
+     * The name itself while no image has it, else the name with the first number none has.
+     */
+    private static function freeNameFrom(string $name): string
+    {
+        $taken = self::query()->namedFrom($name)->limit(self::NAMES_LOOKED_AT)->pluck('name');
+        $free = $name;
+
+        for ($number = 2; $taken->contains($free); $number++) {
+            $free = "{$name} {$number}";
+        }
+
+        return $free;
     }
 
     // ----------[ Mutations ]----------
@@ -605,5 +633,17 @@ final class ToolkitImage extends RootModel implements ActionableRecord, ApiRecor
     protected function orderedByName(Builder $query): void
     {
         $query->orderByRaw('lower(name)')->orderBy('id');
+    }
+
+    /**
+     * The images whose name starts with the words.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $words
+     */
+    #[Scope]
+    protected function namedFrom(Builder $query, string $words): void
+    {
+        $query->where('name', 'like', "{$words}%");
     }
 }

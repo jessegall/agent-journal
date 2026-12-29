@@ -10,8 +10,10 @@ use App\Http\Menus\MenuRequest;
 use App\Http\Menus\RecordMenu;
 use Domain\Integrations\Commands\ChooseProjectGithubAccount\ChooseProjectGithubAccountCommand;
 use Domain\Integrations\Http\Menus\ProjectGithubAccountMenuExtension;
+use Domain\Integrations\Jobs\ChooseAccountForProject;
 use Domain\Integrations\Models\ProjectGithubAccount;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
+use Illuminate\Support\Facades\Bus;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
@@ -33,9 +35,9 @@ final class ProjectGithubAccountMenuExtensionTest extends EngineTestCase
 
         $this->post($form['url'], ['account' => $second->id])->assertRedirect();
 
-        $this->assertSame(
-            $second->id,
-            ProjectGithubAccount::query()->forProject($projectId)->sole()->account_id->get(),
+        Bus::assertDispatched(
+            ChooseAccountForProject::class,
+            static fn (ChooseAccountForProject $job): bool => $job->accountId === $second->id,
         );
     }
 

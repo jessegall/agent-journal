@@ -450,6 +450,7 @@ describe("ListPageLayout", () => {
         const form: CreationFormData = {
             dialog: { key: "notes.create", recordId: null, component: null },
             title: "New note",
+            isDangerous: false,
             fields: [
                 {
                     name: "title",
@@ -462,6 +463,7 @@ describe("ListPageLayout", () => {
                     hint: "",
                     parentName: null,
                     component: null,
+                    enabledWhile: null,
                 },
             ],
             submit: "Create note",

@@ -1,0 +1,133 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Core\Inboxes\Support;
+
+use App\Engine\Actors\Contracts\UserReader;
+use App\Engine\Actors\JournalActor;
+use App\Engine\Bus\MessageCollector;
+use App\Engine\Domains\Contracts\Journal;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
+use Closure;
+use Domain\Core\Inboxes\Contracts\AgentMessageGuard;
+use Domain\Core\Inboxes\Events\AgentMessageRefused;
+use Domain\Core\Inboxes\Exceptions\InboxRefused;
+use Illuminate\Container\Attributes\Scoped;
+use Illuminate\Contracts\Events\Dispatcher;
+
+/**
+ * Asks the guards of other domains before an agent writes, makes an inbox or adds someone to one.
+ */
+#[Scoped]
+final readonly class AgentMessageGate
+{
+    public function __construct(
+        private Journal $journal,
+        private UserReader $users,
+        private OutsiderPlaces $places,
+        private MessageCollector $messages,
+        private Dispatcher $events,
+    ) {}
+
+    /**
+     * Refuses the message when a guard does, with the guard's words.
+     *
+     * @param  string  $writerId
+     * @param  string  $inboxId
+     * @param  string  $body
+     * @param  bool  $isAnswered  whether the agent reads the refusal as the answer of its call
+     */
+    public function assertMayWrite(string $writerId, string $inboxId, string $body, bool $isAnswered = false): void
+    {
+        $ask = static fn (AgentMessageGuard $guard): Option => $guard->refusalOf($writerId, $inboxId);
+
+        foreach ($this->refusalFrom($writerId, $ask) as $reason) {
+            $this->refuse(new AgentMessageRefused(
+                $writerId,
+                $reason,
+                $isAnswered,
+                new Some($inboxId),
+                new Some($body),
+            ));
+        }
+    }
+
+    /**
+     * Refuses the new inbox when a guard does.
+     *
+     * @param  string  $writerId
+     * @param  list<string>  $memberIds
+     * @param  bool  $isAnswered
+     */
+    public function assertMayOpen(string $writerId, array $memberIds, bool $isAnswered = false): void
+    {
+        $ask = static fn (AgentMessageGuard $guard): Option => $guard->refusalToOpen($writerId, $memberIds);
+
+        foreach ($this->refusalFrom($writerId, $ask) as $reason) {
+            $this->refuse(new AgentMessageRefused($writerId, $reason, $isAnswered));
+        }
+    }
+
+    /**
+     * Refuses the new member when a guard does.
+     */
+    public function assertMayAdd(string $writerId, string $inboxId, string $memberId): void
+    {
+        $ask = static fn (AgentMessageGuard $guard): Option => $guard->refusalToAdd($writerId, $inboxId, $memberId);
+
+        foreach ($this->refusalFrom($writerId, $ask) as $reason) {
+            $this->refuse(new AgentMessageRefused($writerId, $reason, true, new Some($inboxId)));
+        }
+    }
+
+    /**
+     * What the first guard that refuses says; none for a user, the journal or someone of another journal.
+     *
+     * @param  string  $writerId
+     * @param  Closure(AgentMessageGuard): Option<string>  $ask
+     * @return Option<string>
+     */
+    private function refusalFrom(string $writerId, Closure $ask): Option
+    {
+        $guards = $this->journal->extensions()->implementing(AgentMessageGuard::class)->make();
+
+        if ($guards === [] || ! $this->isAgent($writerId)) {
+            return new None();
+        }
+
+        foreach ($guards as $guard) {
+            foreach ($ask($guard) as $reason) {
+                return new Some($reason);
+            }
+        }
+
+        return new None();
+    }
+
+    /**
+     * Whether the writer is an agent of this journal.
+     */
+    private function isAgent(string $writerId): bool
+    {
+        return ! JournalActor::hasId($writerId)
+            && ! in_array($writerId, $this->users->ids(), true)
+            && ! $this->places->isOutsider($writerId);
+    }
+
+    /**
+     * Raises the refusal, which the running command sends also when it fails, and refuses.
+     */
+    private function refuse(AgentMessageRefused $refused): never
+    {
+        if ($this->messages->isOpen()) {
+            $this->messages->collect($refused);
+        } else {
+            $this->events->dispatch($refused);
+        }
+
+        throw InboxRefused::heldBack($refused->reason);
+    }
+}

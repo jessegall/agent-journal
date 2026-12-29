@@ -7,6 +7,7 @@ namespace Domain\Projects\Jobs;
 use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Data\VolumeInspectionData;
+use App\Engine\Docker\Dto\MountSource;
 use App\Engine\Docker\Exceptions\VolumeRefused;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -129,7 +130,7 @@ final class PrepareProjectCheckout extends StorageJob
 
             $branch = self::branchOf($project, $checkout, $names);
 
-            $git->forAgent($checkout->actor_id)->copy($source, $volume->name, $branch);
+            $git->forAgent($checkout->actor_id)->copy($source, $volume->name, $branch, $project->also_send);
         }
 
         return StorageStepResultData::nothing();
@@ -202,7 +203,16 @@ final class PrepareProjectCheckout extends StorageJob
             $cleanCopies = Installation::of($installationId)->cleanCopiesOf($checkout->source_id);
             $cleanVolume = $docker->ensureVolume($cleanCopies)->name;
 
-            $start = $agentGit->addWorktree($folder, $commit, self::settingsOf($checkout), $cleanVolume);
+            $projectFolder = self::extraFilesFolderOf($project, $checkout, $folders);
+
+            $start = $agentGit->addWorktree(
+                $folder,
+                $commit,
+                self::settingsOf($checkout),
+                $cleanVolume,
+                $project->also_send,
+                $projectFolder,
+            );
 
             foreach ($start->bytes as $bytes) {
                 $measured->record($checkout->actor_id, $bytes);
@@ -234,6 +244,26 @@ final class PrepareProjectCheckout extends StorageJob
             ->getOrThrow(VolumeRefused::gone($storage->location));
 
         return StorageStepResultData::ofPreparedCheckout($prepared, new Some(VolumeInspectionData::from($volume)));
+    }
+
+    /**
+     * Where the folder of the project is, which a worktree takes the extra files from; none for a project without any.
+     *
+     * @param  Project  $project
+     * @param  ProjectCheckout  $checkout
+     * @param  FolderSourceResolver  $folders
+     * @return Option<MountSource>
+     */
+    private static function extraFilesFolderOf(
+        Project $project,
+        ProjectCheckout $checkout,
+        FolderSourceResolver $folders,
+    ): Option {
+        if ($project->also_send === []) {
+            return new None();
+        }
+
+        return new Some($folders->sourceOf($project->getStorage($checkout->source_id)->asResource()));
     }
 
     /**

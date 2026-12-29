@@ -16,20 +16,20 @@ use App\Http\Screens\Attributes\ChildScreen;
 use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\PanelComponent;
 use App\Http\Screens\Data\ChildScreenTabData;
+use Inertia\DeferProp;
 use Override;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
-use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The Services section with the log of one container in the panel beside it.
  */
 #[TypeScript]
+#[PageRequest(SettingServiceLogRequest::class)]
 #[ChildAddress('{container}', 'settings.services.log')]
 #[PanelComponent('pages/settings/partials/ServiceLogPanel')]
 #[ChildScreen('log', 'settings.services.log', 'core.pages.settings.services.log_label', Icon::Terminal, 10)]
-#[PageRequest(SettingServiceLogRequest::class)]
 final class ServiceLogPage extends ServicesPageLayout
 {
     #[Hidden, FromContainer(SettingServiceLogRequest::class)]
@@ -39,7 +39,7 @@ final class ServiceLogPage extends ServicesPageLayout
      * The last lines of the log of the container the address names.
      */
     #[DataResolver(ServiceLogResolver::class)]
-    public ClosureLazy|ServiceLogData $serviceLog;
+    public DeferProp|ServiceLogData $serviceLog;
 
     /**
      * {@inheritDoc}

@@ -40,12 +40,12 @@ final class DownloadArtifactTest extends EngineTestCase
         $this->assertStringContainsString("==== screens/home.html ====\n<h1>Orders</h1>\n", $response->streamedContent());
     }
 
-    public function test_another_user_gets_nothing(): void
+    public function test_another_user_downloads_it_too(): void
     {
         [, $id] = $this->publishedScreen();
 
         $this->actor();
 
-        $this->withExceptionHandling()->get(route('artifacts.download', [$id, 1]))->assertNotFound();
+        $this->get(route('artifacts.download', [$id, 1]))->assertOk();
     }
 }

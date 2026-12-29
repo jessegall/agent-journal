@@ -15,7 +15,6 @@ use Domain\Chat\Data\StartRepositoryData;
 use Domain\Integrations\Enums\ChatAccountAccess;
 use Domain\Integrations\Models\ChatRepository;
 use Domain\Integrations\Models\IntegrationAccount;
-use Domain\Projects\Contracts\ProjectContract;
 use Domain\Projects\Contracts\ProjectsApi;
 use Domain\Projects\ProjectFilters;
 use Illuminate\Support\Collection;
@@ -43,15 +42,19 @@ final readonly class ProjectRepositorySource implements StartRepositorySource
 
         $usedLines = ChatRepository::query()->addedBy($viewer->actorId())->distinct()->get(['host', 'owner', 'name']);
         $found = $this->projects->findMany(ProjectFilters::all()->withRepository()->only(...$projects));
+        $limited = self::limitedAccountsOf($viewer);
+        $userActorIds = array_map(static fn (Actor $user): string => $user->actorId(), $this->users->all());
         $repositories = [];
 
         foreach ($found as $project) {
             foreach ($project->repositoryAddress()->flatMap(RepositoryAddress::read(...)) as $address) {
-                if (self::hasLimitedAccount($viewer, $address)) {
+                if (self::isAnyOnServerOf($limited, $address)) {
+                    $isMadeByUser = in_array($project->actorId, $userActorIds, true);
+
                     $repositories[] = StartRepositoryData::from([
                         'project' => $project->id,
                         'name' => $address->displayName(),
-                        'isOpened' => $this->isMadeByUser($project) || self::isAmong($usedLines, $address),
+                        'isOpened' => $isMadeByUser || self::isAmong($usedLines, $address),
                     ]);
                 }
             }
@@ -61,16 +64,31 @@ final readonly class ProjectRepositorySource implements StartRepositorySource
     }
 
     /**
-     * Whether an account of the user at the server of the repository opens that of its project alone in a new chat.
+     * The accounts of the user that open in a new chat the repository of its project alone.
+     *
+     * @param  Actor  $viewer
+     * @return Collection<int, IntegrationAccount>
      */
-    private static function hasLimitedAccount(Actor $viewer, RepositoryAddress $address): bool
+    private static function limitedAccountsOf(Actor $viewer): Collection
     {
         return IntegrationAccount::query()
             ->forOwners([$viewer->actorId()])
             ->get()
-            ->contains(static fn (IntegrationAccount $account): bool => $account->givesGitAccess()
-                && $account->isOnServerOf($address)
-                && $account->new_chats->is(ChatAccountAccess::Chosen));
+            ->filter(static fn (IntegrationAccount $account): bool => $account->givesGitAccess()
+                && $account->new_chats->is(ChatAccountAccess::Chosen))
+            ->toBase();
+    }
+
+    /**
+     * Whether one of the accounts is at the server of the repository.
+     *
+     * @param  Collection<int, IntegrationAccount>  $accounts
+     * @param  RepositoryAddress  $address
+     * @return bool
+     */
+    private static function isAnyOnServerOf(Collection $accounts, RepositoryAddress $address): bool
+    {
+        return $accounts->contains(static fn (IntegrationAccount $account): bool => $account->isOnServerOf($address));
     }
 
     /**
@@ -85,13 +103,5 @@ final readonly class ProjectRepositorySource implements StartRepositorySource
         return $lines->contains(
             static fn (ChatRepository $line): bool => $line->address()->filter($address->equals(...))->isDefined(),
         );
-    }
-
-    /**
-     * Whether a user made the project, and no agent.
-     */
-    private function isMadeByUser(ProjectContract $project): bool
-    {
-        return array_any($this->users->all(), static fn (Actor $user): bool => $user->actorId() === $project->actorId);
     }
 }

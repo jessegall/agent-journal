@@ -10,6 +10,7 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Presence\Contracts\PresenceReader;
 use App\Engine\Settings\Contracts\Settings;
+use App\Http\Support\ViewerTimeZone;
 use Carbon\CarbonImmutable;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
@@ -47,6 +48,7 @@ final class TaskWaitingReader
         private readonly PresenceReader $presence,
         private readonly WorkingProjectReader $projects,
         private readonly Settings $settings,
+        private readonly ViewerTimeZone $zone,
     ) {}
 
     /**
@@ -87,7 +89,7 @@ final class TaskWaitingReader
     }
 
     /**
-     * The lines of the blocked ones; one that waits for nothing needs a user.
+     * The lines of the blocked ones; one that waits for nothing and has no assignee needs one.
      *
      * @param  Collection<int, Task>  $tasks
      * @return array<string, list<TaskWaitLine>>
@@ -115,8 +117,10 @@ final class TaskWaitingReader
             }
         }
 
+        $heldIds = $tasks->filter(static fn (Task $task): bool => $task->holder_actor_id->isDefined())->pluck('id');
+
         foreach ($lines as $taskId => $found) {
-            if ($found === []) {
+            if ($found === [] && ! $heldIds->contains($taskId)) {
                 $lines[$taskId] = [new TaskWaitLine(__('tasks.holder.needed'))];
             }
         }
@@ -134,8 +138,8 @@ final class TaskWaitingReader
     private function lineOf(TaskWait $wait, array $targets): Option
     {
         if ($wait->type === TaskWaitTypes::TIME) {
-            return $wait->value->map(static function (string $value) use ($wait): TaskWaitLine {
-                $time = CarbonImmutable::parse($value)->format('j M H:i');
+            return $wait->value->map(function (string $value) use ($wait): TaskWaitLine {
+                $time = $this->zone->timeOf(CarbonImmutable::parse($value))->format('j M H:i');
 
                 return new TaskWaitLine(__('tasks.waits.time.line', ['time' => $time]), waitId: new Some($wait->id));
             });

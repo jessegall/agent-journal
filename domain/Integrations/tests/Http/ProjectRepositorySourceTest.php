@@ -26,12 +26,14 @@ use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(ProjectRepositorySource::class)]
 final class ProjectRepositorySourceTest extends EngineTestCase
 {
     use CallsGithubApi;
+    use CountsDatabaseQueries;
     use SeedsLinks;
 
     /**
@@ -39,6 +41,9 @@ final class ProjectRepositorySourceTest extends EngineTestCase
      */
     private const array REFUSED = [404, 403];
 
+    /**
+     * @return void
+     */
     protected function setUp(): void
     {
         parent::setUp();
@@ -53,13 +58,13 @@ final class ProjectRepositorySourceTest extends EngineTestCase
 
     public function test_the_repository_of_a_project_comes_along_and_a_project_without_one_opens_nothing(): void
     {
-        $shop = $this->projectOf($this->ada, 'https://github.com/acme/webshop.git');
+        $project = $this->projectOf($this->ada, 'https://github.com/acme/webshop.git');
         $elsewhere = $this->projectOf($this->ada, 'https://gitlab.com/acme/webshop.git');
         $empty = $this->dispatch(new CreateProjectCommand(CreateProjectData::new(name: 'Notes')))->id;
 
         $this->assertEquals(
-            [new StartRepositoryData($shop, 'acme/webshop', isOpened: true)],
-            $this->repositoriesOf($shop, $elsewhere, $empty),
+            [new StartRepositoryData($project, 'acme/webshop', isOpened: true)],
+            $this->repositoriesOf($project, $elsewhere, $empty),
         );
     }
 
@@ -72,6 +77,17 @@ final class ProjectRepositorySourceTest extends EngineTestCase
         $this->listIn($this->chatOf($this->ada), 'acme/webshop');
 
         $this->assertTrue($this->repositoriesOf($shop)[0]->isOpened);
+    }
+
+    public function test_the_accounts_are_read_once_for_however_many_projects(): void
+    {
+        $shop = $this->projectOf($this->ada, 'https://github.com/acme/webshop.git');
+        $site = $this->projectOf($this->ada, 'https://github.com/acme/site.git');
+        $docs = $this->projectOf($this->ada, 'https://github.com/acme/docs.git');
+
+        $reads = $this->queriesOn('integration_accounts', fn (): array => $this->repositoriesOf($shop, $site, $docs));
+
+        $this->assertCount(1, $reads);
     }
 
     public function test_nothing_comes_along_where_new_chats_open_every_repository(): void
@@ -93,8 +109,8 @@ final class ProjectRepositorySourceTest extends EngineTestCase
         $this->assertSame(self::REFUSED, $this->statusesFor('acme/site'));
     }
 
-    #[TestWith(['acme/webshop'])]
     #[TestWith(['acme/site'])]
+    #[TestWith(['acme/webshop'])]
     public function test_a_new_chat_whose_user_kept_the_repository_closed_reaches_none(string $repository): void
     {
         $this->startChatInWebshop(isRepositoryOpened: false);

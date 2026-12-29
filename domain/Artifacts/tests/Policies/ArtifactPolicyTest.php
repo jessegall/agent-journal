@@ -47,8 +47,8 @@ final class ArtifactPolicyTest extends EngineTestCase
             'another agent' => [$other, false, false, false],
             'the agent it gets shared with' => [$shared, false, false, false],
             'its user' => [$user, true, true, true],
-            'another user' => [$secondUser, false, false, false],
-            'an owner of the journal' => [$owner, false, false, false],
+            'another user' => [$secondUser, true, true, true],
+            'an owner of the journal' => [$owner, true, true, true],
         ];
 
         $this->assertRights($artifact->id, $rows);
@@ -95,7 +95,7 @@ final class ArtifactPolicyTest extends EngineTestCase
         $this->assertSame(0, RecordShare::query()->count());
     }
 
-    public function test_a_second_user_cannot_share_it_from_a_page(): void
+    public function test_a_second_user_shares_it_from_a_page(): void
     {
         $this->actor();
 
@@ -110,23 +110,25 @@ final class ArtifactPolicyTest extends EngineTestCase
             'record' => "artifact:{$artifact->id}",
         ]);
 
-        $this->withExceptionHandling()
-            ->post($address, ['audiences' => ["actor:{$mine->actorId()}"]])
-            ->assertNotFound();
+        $this->post($address, ['audiences' => ["actor:{$mine->actorId()}"]])->assertSessionHasNoErrors();
 
-        $this->assertSame(0, RecordShare::query()->count());
+        $this->assertSame(1, RecordShare::query()->count());
     }
 
-    public function test_a_signed_in_user_does_not_slip_through_the_record_authorizer(): void
+    public function test_the_record_authorizer_allows_every_user_and_no_other_agent(): void
     {
         $this->actor();
 
         $artifact = $this->artifactOf($this->agentActor());
         $secondUser = $this->actor();
+        $other = $this->agentActor();
         $authorizer = $this->app->make(RecordAuthorizer::class);
 
         foreach ([Authorize::Read, Authorize::Update, Authorize::Delete] as $ability) {
-            $this->assertFalse($authorizer->allows($secondUser, new Policy(Artifact::class, $ability), $artifact->id));
+            $policy = new Policy(Artifact::class, $ability);
+
+            $this->assertTrue($authorizer->allows($secondUser, $policy, $artifact->id));
+            $this->assertFalse($authorizer->allows($other, $policy, $artifact->id));
         }
     }
 }

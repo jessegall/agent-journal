@@ -6,7 +6,9 @@ namespace Domain\Terminals\Data;
 
 use App\Engine\Data\Attributes\Buildable;
 use App\Engine\Data\JournalData;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Domain\Terminals\Data\Builders\TerminalAgentStartDataBuilder;
 use SensitiveParameter;
 
@@ -32,6 +34,7 @@ final class TerminalAgentStartData extends JournalData
      * @param  string  $previousRun  the run whose session it goes on with; blank for a new one
      * @param  Option<string>  $loginKey  the key with which its launcher alone gets the login of its account
      * @param  Option<string>  $webFlag  the driver's own flag to go without its web tools; none when it opens web pages
+     * @param  Option<string>  $extraFiles  the files a new copy takes from the folder, one on each line
      */
     public function __construct(
         public readonly string $session,
@@ -47,7 +50,23 @@ final class TerminalAgentStartData extends JournalData
         #[SensitiveParameter]
         public readonly Option $loginKey,
         public readonly Option $webFlag,
+        public readonly Option $extraFiles = new None(),
     ) {}
+
+    /**
+     * The same start with the files the project has a new copy take.
+     *
+     * @param  list<string>  $paths
+     * @return self
+     */
+    public function withExtraFiles(array $paths): self
+    {
+        if ($paths === []) {
+            return $this;
+        }
+
+        return clone ($this, ['extraFiles' => new Some(implode("\n", $paths))]);
+    }
 
     /**
      * The same start with the driver's flag to go without its web tools; with none it opens web pages.

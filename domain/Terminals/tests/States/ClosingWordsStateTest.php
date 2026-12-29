@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Tests\States;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
@@ -361,12 +362,109 @@ final class ClosingWordsStateTest extends EngineTestCase
         ], array_column($this->messagesOf($chat), 'body'));
     }
 
+    public function test_a_block_with_a_reply_command_goes_out_before_a_tool_and_not_again_at_the_stop(): void
+    {
+        $run = $this->startedChat();
+        $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
+        $texts = $this->app->make(RunTextLog::class);
+        $origin = DriverRun::query()->findOrFail($run->id)->origin();
+        $agent = $this->app->make(ActorResolver::class)->actorOf($chat->agent_actor_id);
+        $inboxes = $this->domain(InboxesApi::class);
+
+        $asker = $this->actor();
+        $other = $this->openInbox('Other', $asker, $agent);
+        $question = $this->asActor($asker, fn () => $inboxes->send($other->id, 'Status?'));
+
+        $this->receivedHook($run->id, $chat, 'UserPromptSubmit', ['prompt' => 'Rename the folder.']);
+
+        $texts->add($origin, RunTextPieceData::new(
+            'first',
+            0,
+            "Looking.\n![reply:inbox={$other->id},message={$question->id}]\nOn it.\n![end]\nBack to work.",
+        ));
+
+        $this->receivedHook($run->id, $chat, 'PreToolUse', []);
+
+        $texts->add($origin, RunTextPieceData::new('last', 0, self::CLOSING_WORDS));
+
+        $this->receivedHook($run->id, $chat, 'Stop', ['last_assistant_message' => self::CLOSING_WORDS]);
+
+        $elsewhere = $inboxes->findMessages(MessageFilters::inInbox($other->id)->first(20))->values()->all();
+
+        $this->assertSame(['Status?', 'On it.'], array_column($elsewhere, 'body'));
+
+        $this->assertSame(
+            ['Rename the folder.', "Looking.\n\nBack to work.", self::CLOSING_WORDS],
+            array_column($this->messagesOf($chat), 'body'),
+        );
+    }
+
+    public function test_the_first_line_of_a_turn_another_agent_started_says_who_it_is_for(): void
+    {
+        Queue::fake([ReplyToMessage::class]);
+
+        $run = $this->startedChat();
+        $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
+        $asker = $this->agentActor();
+
+        $this->startedByMessageOf($run->id, $chat, $asker);
+
+        $this->lineBeforeTool($run->id, $chat, 'first', 'I look.');
+        $this->lineBeforeTool($run->id, $chat, 'second', 'Found it.');
+
+        $this->assertSame([$asker->actorId(), ''], $this->writtenForIn($chat));
+    }
+
+    public function test_a_line_after_the_user_wrote_in_the_turn_is_for_the_user_again(): void
+    {
+        Queue::fake([ReplyToMessage::class]);
+
+        $run = $this->startedChat();
+        $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
+        $inboxes = $this->domain(InboxesApi::class);
+
+        $this->startedByMessageOf($run->id, $chat, $this->agentActor());
+        $this->travel(1)->seconds();
+        $this->asActor($chat->owner_id, static fn () => $inboxes->send($chat->inbox_id, 'And now?'));
+        $this->lineBeforeTool($run->id, $chat, 'first', 'I look.');
+
+        $this->assertSame(['', ''], $this->writtenForIn($chat));
+    }
+
+    public function test_a_line_of_a_turn_the_user_started_is_for_nobody_else(): void
+    {
+        $run = $this->startedChat();
+        $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
+
+        $this->receivedHook($run->id, $chat, 'UserPromptSubmit', ['prompt' => 'Rename the folder.']);
+        $this->lineBeforeTool($run->id, $chat, 'first', 'I look.');
+
+        $this->assertSame(['', ''], $this->writtenForIn($chat));
+    }
+
+    public function test_a_line_after_a_work_line_of_a_subagent_is_for_nobody_else(): void
+    {
+        Queue::fake([ReplyToMessage::class]);
+
+        $run = $this->startedChat();
+        $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
+        $filters = AgentFilters::forActors($chat->agent_actor_id);
+        $child = $this->childOf($this->domain(AgentsApi::class)->findFirst($filters)->get());
+        $sharedId = $this->domain(InboxesApi::class)->findFirst(InboxFilters::forActor($child))->get()->id;
+
+        $this->startedByMessageOf($run->id, $chat, $child, $sharedId);
+        $this->lineBeforeTool($run->id, $chat, 'first', 'I look.');
+
+        $this->assertSame([''], $this->writtenForIn($chat));
+    }
+
     public function test_a_text_the_driver_tells_of_with_a_tool_stands_before_it_once_and_the_same_closing_words_still_come(): void
     {
         $run = $this->startedChat();
         $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
         $texts = $this->app->make(RunTextLog::class);
         $origin = DriverRun::query()->findOrFail($run->id)->origin();
+
         $shownTexts = ['journal_texts' => [[
             'id' => 'line-1',
             'text' => self::CLOSING_WORDS,
@@ -492,18 +590,24 @@ final class ClosingWordsStateTest extends EngineTestCase
         $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
 
         $this->travel(10)->seconds();
+
         $this->freezeSecond();
 
         $this->receivedHook($run->id, $chat, 'PreToolUse', [
             'tool_name' => 'mcp__journal__tasks_index',
             'tool_input' => [],
             'tool_use_id' => 'call-1',
-            'journal_texts' => [['id' => 'line-1', 'text' => 'I look at the tasks.', 'secondsAgo' => 2]],
+            'journal_texts' => [[
+                'id' => 'line-1',
+                'text' => 'I look at the tasks.',
+                'secondsAgo' => 2,
+            ]],
         ]);
 
         $writtenAt = now()->subSeconds(2);
 
         $this->travel(5)->seconds();
+
         $this->receivedHook($run->id, $chat, 'Stop', ['last_assistant_message' => 'There are three.']);
 
         $messages = array_slice($this->messagesOf($chat), -2);
@@ -667,6 +771,36 @@ final class ClosingWordsStateTest extends EngineTestCase
         $this->assertSame(['How are you?', 'Fine.'], array_column($this->messagesOf($chat), 'body'));
     }
 
+    public function test_an_answer_to_another_agent_reads_its_reply_commands(): void
+    {
+        Queue::fake([ReplyToMessage::class]);
+
+        $chat = $this->chat();
+        $inboxes = $this->domain(InboxesApi::class);
+        $agent = $this->domain(ActorResolver::class)->actorOf($chat->agent_actor_id);
+        $other = $this->newActor();
+        $shared = $this->openInbox('Tests', [$agent, $other]);
+        $elsewhere = $this->openInbox('Elsewhere', [$agent, $this->newActor()]);
+        $question = $this->asActor($other, static fn () => $inboxes->send($shared->id, 'Do the tests pass?'));
+
+        $this->hook($chat, 'UserPromptSubmit', ['prompt' => '']);
+
+        $this->asActor($agent, static fn () => $inboxes->read([$shared->id], [$question->id => $question->version]));
+
+        $words = "All of them.\n![reply:inbox={$elsewhere->id}]\nFor you too.";
+
+        $this->hook($chat, 'Stop', ['last_assistant_message' => $words]);
+
+        $bodies = static fn (string $inboxId): array => $inboxes
+            ->findMessages(MessageFilters::inInbox($inboxId)->first(20))
+            ->pluck('body')
+            ->values()
+            ->all();
+
+        $this->assertSame(['For you too.'], $bodies($elsewhere->id));
+        $this->assertSame(['Do the tests pass?', "All of them.\n"], $bodies($shared->id));
+    }
+
     public function test_the_answer_goes_to_the_question_the_turn_was_started_for_not_a_newer_one_read_since(): void
     {
         Queue::fake([ReplyToMessage::class]);
@@ -686,6 +820,7 @@ final class ClosingWordsStateTest extends EngineTestCase
         $this->hook($chat, 'UserPromptSubmit', ['prompt' => $prompt]);
 
         $inboxIds = [$asking->id, $other->id];
+
         $versions = [
             $question->id => $question->version,
             $later->id => $later->version,
@@ -703,8 +838,8 @@ final class ClosingWordsStateTest extends EngineTestCase
         $this->assertSame(['Are the docs done?'], $inOther);
     }
 
-    #[TestWith([false])]
     #[TestWith([true])]
+    #[TestWith([false])]
     public function test_closing_words_answer_a_line_of_a_subagent_only_when_it_asks_for_an_answer(bool $asks): void
     {
         Queue::fake([ReplyToMessage::class]);
@@ -795,6 +930,7 @@ final class ClosingWordsStateTest extends EngineTestCase
         $this->assertSame(HookDecision::Deny, $refused->decision);
         $this->assertSame(1, substr_count(implode("\n", $bodies), 'A river begins small.'));
         $this->assertSame(1, substr_count(implode("\n", $bodies), 'It ends in the sea.'));
+
         $this->assertLessThan(
             array_search('A report.', $bodies, true),
             array_find_key($bodies, str_contains(?, 'It ends in the sea.')),
@@ -878,8 +1014,8 @@ final class ClosingWordsStateTest extends EngineTestCase
         $this->assertSame([self::SENT_ANSWER], $this->bodiesOfAgentIn($chat));
     }
 
-    #[TestWith([false])]
     #[TestWith([true])]
+    #[TestWith([false])]
     public function test_nothing_new_after_a_report_keeps_text_only_for_a_user(bool $hasUser): void
     {
         Queue::fake([ReplyToMessage::class]);
@@ -893,6 +1029,7 @@ final class ClosingWordsStateTest extends EngineTestCase
 
             $this->asActor($chat->owner_id, function () use ($chat, $inboxes, $starter): void {
                 $inboxes->addMember($chat->inbox_id, $starter->actorId());
+
                 $inboxes->removeMember($chat->inbox_id, $chat->owner_id);
             });
 
@@ -902,6 +1039,7 @@ final class ClosingWordsStateTest extends EngineTestCase
         $question = $this->asActor($questioner, fn () => $inboxes->send($chat->inbox_id, 'Check the folder.'));
 
         $run = DriverRun::query()->findOrFail($chat->driver_run_id);
+
         $this->receivedHook($run->id, $chat, 'UserPromptSubmit', [
             'prompt' => JournalPrompt::of(
                 "[inbox={$chat->inbox_id}, message={$question->id}, from=Ada]\n\nCheck the folder.",
@@ -915,11 +1053,14 @@ final class ClosingWordsStateTest extends EngineTestCase
         ));
 
         $answered = $this->mock(AnsweredMessageReader::class);
+
         $answered->shouldReceive('answeredBy')->andReturn(new Some($question->id));
+
         $this->app->instance(AnsweredMessageReader::class, $answered);
 
         $origin = $run->origin();
         $texts = $this->app->make(RunTextLog::class);
+
         $texts->add($origin, RunTextPieceData::new('first', 0, 'I checked the folder.'));
         $texts->add($origin, RunTextPieceData::new('middle', 0, 'The names are consistent.'));
         $texts->add($origin, RunTextPieceData::new('last', 0, 'The links work.'));
@@ -937,8 +1078,8 @@ final class ClosingWordsStateTest extends EngineTestCase
      * @param  Reaction  $reaction
      * @param  list<string>  $written  what the turn leaves in the chat
      */
-    #[TestWith([TurnReply::NOTHING_NEW, Reaction::ThumbsUp, []])]
     #[TestWith(['Done', Reaction::ThumbsUp, []])]
+    #[TestWith([TurnReply::NOTHING_NEW, Reaction::ThumbsUp, []])]
     #[TestWith([TurnReply::NOTHING_NEW, Reaction::Eyes, [TurnReply::NOTHING_NEW]])]
     public function test_nothing_new_leaves_no_message_after_a_reaction_that_closes_the_talk(
         string $words,
@@ -983,6 +1124,7 @@ final class ClosingWordsStateTest extends EngineTestCase
         ]]];
 
         $this->receivedHook($run->id, $chat, 'Stop', ['last_assistant_message' => self::CLOSING_WORDS]);
+
         $this->receivedHook($run->id, $chat, 'PreToolUse', [
             'tool_name' => 'Read',
             ...$shownTexts,
@@ -1003,6 +1145,7 @@ final class ClosingWordsStateTest extends EngineTestCase
                 'secondsAgo' => 220,
             ]],
         ]);
+
         $this->stopWith($chat, self::CLOSING_WORDS);
 
         $this->assertSame([self::CLOSING_WORDS], $this->bodiesOfAgentIn($chat));
@@ -1176,6 +1319,49 @@ final class ClosingWordsStateTest extends EngineTestCase
 
             return $this->dispatch(new ReceiveHookCallCommand($runId, $call));
         });
+    }
+
+    /**
+     * Starts a turn in the chat with a message another actor sent the agent, in an inbox of that actor.
+     */
+    private function startedByMessageOf(string $runId, TerminalChat $chat, Actor $asker, string $sharedId = ''): void
+    {
+        $inboxes = $this->domain(InboxesApi::class);
+        $agent = $this->app->make(ActorResolver::class)->actorOf($chat->agent_actor_id);
+        $inboxId = $sharedId === '' ? $this->openInbox('Tests', $agent, $asker)->id : $sharedId;
+        $question = $this->asActor($asker, static fn () => $inboxes->send($inboxId, 'Do the tests pass?'));
+
+        $prompt = "[journal] [inbox={$inboxId}, message={$question->id}, from=Ada]\nDo the tests pass?";
+
+        $this->receivedHook($runId, $chat, 'UserPromptSubmit', ['prompt' => $prompt]);
+
+        $this->asActor($agent, static fn () => $inboxes->read([$inboxId], [$question->id => $question->version]));
+    }
+
+    /**
+     * Has the agent write a line and then ask for a tool.
+     */
+    private function lineBeforeTool(string $runId, TerminalChat $chat, string $textId, string $words): void
+    {
+        $origin = DriverRun::query()->findOrFail($runId)->origin();
+
+        $this->app->make(RunTextLog::class)->add($origin, RunTextPieceData::new($textId, 0, $words));
+
+        $this->receivedHook($runId, $chat, 'PreToolUse', []);
+    }
+
+    /**
+     * Who each message of the chat was written for; empty for one written for nobody else.
+     *
+     * @param  TerminalChat  $chat
+     * @return list<string>
+     */
+    private function writtenForIn(TerminalChat $chat): array
+    {
+        return array_map(
+            static fn (MessageContract $message): string => $message->writtenForActorId->getOrElse(''),
+            $this->messagesOf($chat),
+        );
     }
 
     /**

@@ -189,8 +189,8 @@ final readonly class HookPayload
         $failures = [];
 
         foreach ($this->line->entries('journal_tool_failures') as $entry) {
-            $tool = $entry->text('toolName');
-            $call = $entry->text('callId');
+            $tool = $entry->text(__('core.drivers.hook_payload.tool_failures.text.toolname'));
+            $call = $entry->text(__('core.drivers.hook_payload.tool_failures.text.callid'));
             $output = $entry->words('output');
 
             if ($tool->isEmpty() || $call->isEmpty() || $output->isEmpty()) {

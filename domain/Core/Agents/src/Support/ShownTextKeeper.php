@@ -147,6 +147,14 @@ final readonly class ShownTextKeeper
     }
 
     /**
+     * Whether the reply holds words that a reply command sends somewhere.
+     */
+    public function isAddressed(TurnReply $reply): bool
+    {
+        return $this->texts->hasReplies($reply->text());
+    }
+
+    /**
      * Whether the agent wrote its user something after the message, such as what it wrote on the way; never in an inbox
      * with another agent, which waits for the answer itself.
      *
@@ -185,7 +193,9 @@ final readonly class ShownTextKeeper
 
         $isAmongUsers = $this->texts->isAmongUsers($inboxId, $reply->origin->actorId);
 
-        if (! $isAmongUsers || ! array_all($lines, MessageKeyFilter::allows(...))) {
+        $hasKey = ! array_all($lines, MessageKeyFilter::allows(...));
+
+        if (! $isAmongUsers || $hasKey || array_any($lines, $this->texts->hasReplies(...))) {
             return $reply->text();
         }
 
@@ -194,7 +204,14 @@ final readonly class ShownTextKeeper
             $key = new Some($this->log->sendKeyOf($reply->origin, $line));
 
             $this->commands->dispatch(
-                new WriteShownTextCommand($reply->origin->actorId, $inboxId, $line, $writtenAt, $key),
+                new WriteShownTextCommand(
+                    $reply->origin->actorId,
+                    $reply->origin->runId,
+                    $inboxId,
+                    $line,
+                    $writtenAt,
+                    $key,
+                ),
             );
         }
 

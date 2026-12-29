@@ -7,6 +7,7 @@ import SearchField from "@components/form/SearchField.vue";
 import SetupStepBody from "@components/form/SetupStepBody.vue";
 import RepositoryList from "./RepositoryList.vue";
 import type { GithubRepositoriesSetupPage, RepositoryPickerData } from "@generated/types/integrations";
+import { useAskOnceListening } from "@shared/liveListening";
 import { usePageError } from "@shared/usePageError";
 import { useSearchReload } from "@shared/useSearchReload";
 
@@ -36,6 +37,7 @@ const query = ref("");
 
 const importError = usePageError("repository");
 const { search, isSearching } = useSearchReload("listing");
+useAskOnceListening(() => props.listing?.isPending === true, retry);
 
 // ----------[ Lifecycle ]----------
 

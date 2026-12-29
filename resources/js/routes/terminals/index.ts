@@ -230,6 +230,37 @@ context_window.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => 
 })
 
 /**
+* @see \Domain\Terminals\Http\Controllers\RecordRemadeCopyController::__invoke
+* @route '/terminal/sessions/copy'
+*/
+export const copy = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: copy.url(options),
+    method: 'post',
+})
+
+copy.definition = {
+    methods: ["post"],
+    url: '/terminal/sessions/copy',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \Domain\Terminals\Http\Controllers\RecordRemadeCopyController::__invoke
+* @route '/terminal/sessions/copy'
+*/
+copy.url = (options?: RouteQueryOptions) => {
+    return copy.definition.url + queryParams(options)
+}
+
+/**
+* @see \Domain\Terminals\Http\Controllers\RecordRemadeCopyController::__invoke
+* @route '/terminal/sessions/copy'
+*/
+copy.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: copy.url(options),
+    method: 'post',
+})
+
+/**
 * @see \Domain\Terminals\Http\Controllers\SignTerminalChatController::__invoke
 * @route '/terminal/sessions/sign'
 */
@@ -301,6 +332,7 @@ const terminals = {
     commands: Object.assign(commands, commands),
     login: Object.assign(login, login),
     context_window: Object.assign(context_window, context_window),
+    copy: Object.assign(copy, copy),
     sign: Object.assign(sign, sign),
     run: Object.assign(run, run),
     end: Object.assign(end, end),

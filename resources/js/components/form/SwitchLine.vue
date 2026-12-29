@@ -10,6 +10,7 @@ import SwitchMark from "@components/form/SwitchMark.vue";
 
 defineProps<{
     label: string;
+    disabled?: boolean;
 }>();
 
 const isOn = defineModel<boolean>({ required: true });
@@ -19,7 +20,8 @@ const isOn = defineModel<boolean>({ required: true });
     <BaseButton
         role="switch"
         :aria-checked="isOn"
-        class="flex min-h-8.5 w-full items-center gap-2 rounded-control px-2 py-1 text-left text-field text-text hover:bg-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus pointer-coarse:min-h-11"
+        :disabled="disabled"
+        class="disabled:pointer-events-none disabled:opacity-45 flex min-h-8.5 w-full items-center gap-2 rounded-control px-2 py-1 text-left text-field text-text hover:bg-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus pointer-coarse:min-h-11"
         data-switch-line
         @click="isOn = !isOn"
     >

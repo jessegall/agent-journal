@@ -25,6 +25,8 @@ final class ChatRepositoryPickerData extends JournalData
      * @param  bool  $isCutOff  whether an account reads more than are listed
      * @param  Option<string>  $failure  why an account could not list its own
      * @param  Option<string>  $notReached  the pasted address none of the accounts reaches
+     * @param  bool  $isPending  whether a worker still reads at a service
+     * @param  string  $address  the pasted address this answers; empty for the whole list
      */
     public function __construct(
         #[DataCollectionOf(RepositoryGroupData::class)]
@@ -32,18 +34,29 @@ final class ChatRepositoryPickerData extends JournalData
         public readonly bool $isCutOff,
         public readonly Option $failure,
         public readonly Option $notReached,
+        public readonly bool $isPending = false,
+        public readonly string $address = '',
     ) {}
+
+    /**
+     * The same answer, for the address that was asked about.
+     */
+    public function answering(string $address): self
+    {
+        return clone ($this, ['address' => $address]);
+    }
 
     /**
      * The repositories by group, and whether there are more than these.
      *
      * @param  list<RepositoryGroupData>  $groups
      * @param  bool  $isCutOff
+     * @param  bool  $isPending
      * @return self
      */
-    public static function ofGroups(array $groups, bool $isCutOff = false): self
+    public static function ofGroups(array $groups, bool $isCutOff = false, bool $isPending = false): self
     {
-        return new self($groups, $isCutOff, new None(), new None());
+        return new self($groups, $isCutOff, new None(), new None(), $isPending);
     }
 
     /**

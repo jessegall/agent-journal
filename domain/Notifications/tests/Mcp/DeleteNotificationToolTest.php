@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Notifications\Tests\Mcp;
 
 use App\Mcp\JournalServer;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Notifications\Mcp\Tools\DeleteNotificationTool;
 use Domain\Notifications\Tests\Support\SeedsNotifications;
 use Tests\Support\Attributes\TestSubject;
@@ -13,6 +14,7 @@ use Tests\Support\EngineTestCase;
 #[TestSubject(DeleteNotificationTool::class)]
 final class DeleteNotificationToolTest extends EngineTestCase
 {
+    use SeedsAccounts;
     use SeedsNotifications;
 
     public function test_the_notification_goes(): void
@@ -30,9 +32,13 @@ final class DeleteNotificationToolTest extends EngineTestCase
 
         $hidden = $this->notificationFor($this->newActor()->actorId());
 
-        JournalServer::tool(DeleteNotificationTool::class, ['notification' => $hidden->id])
-            ->assertHasErrors([__('core.policy.unavailable')]);
+        $this->asActor($this->agentActor(), fn () => JournalServer::tool(
+            DeleteNotificationTool::class,
+            ['notification' => $hidden->id],
+        )->assertHasErrors([__('core.policy.unavailable')]));
 
         $this->assertDatabaseHas('notifications', ['id' => $hidden->id]);
+
+        JournalServer::tool(DeleteNotificationTool::class, ['notification' => $hidden->id])->assertHasNoErrors();
     }
 }

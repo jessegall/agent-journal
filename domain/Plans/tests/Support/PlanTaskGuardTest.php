@@ -29,6 +29,7 @@ use Domain\Plans\Models\Plan;
 use Domain\Plans\Support\PlanTaskGuard;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
+use Domain\Tasks\Contracts\TasksApi;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskPriority;
@@ -37,6 +38,8 @@ use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Exceptions\TaskRefused;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Resources\TaskResource;
+use Domain\Tasks\TaskFilters;
+use Domain\Tasks\TaskWaitWords;
 use Illuminate\Support\Facades\Queue;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\Attributes\TestSubject;
@@ -54,6 +57,7 @@ final class PlanTaskGuardTest extends EngineTestCase
         Queue::fake([StartWithNotice::class]);
 
         $this->actor();
+
         $agent = $this->agentActor();
         $held = $this->heldTaskOf($agent, 'First held task');
         $plan = Plan::query()->sole();
@@ -62,7 +66,9 @@ final class PlanTaskGuardTest extends EngineTestCase
 
         for ($number = 1; $number <= 50; $number++) {
             $task = $this->taskOf($agent, "Held task {$number}", TaskPriority::High);
+
             $this->dispatch(new AddPhaseTaskCommand($plan->id, $phase->id, $task->id));
+
             $heldIds[] = $task->id;
         }
 
@@ -81,16 +87,46 @@ final class PlanTaskGuardTest extends EngineTestCase
         $this->assertStringNotContainsString($held->id, $refusal);
 
         $first = $this->taskOf($agent, 'Task to finish');
+
         $this->moveTo($first, TaskStatus::Started);
         $this->moveTo($first, TaskStatus::Completed);
 
         $notice = $this->toolRequestOf($agent)->context->getOrElse('');
+
         $this->assertStringContainsString($free->id, $notice);
 
         $handedOut = $this->hookOf($agent, 'PostToolUse')->context->getOrElse('');
+
         $this->assertStringContainsString($free->id, $handedOut);
         $this->assertSame(TaskStatus::Started, Task::query()->findOrFail($free->id)->status);
         $this->assertSame(TaskStatus::Open, Task::query()->findOrFail($held->id)->status);
+    }
+
+    public function test_why_fifty_tasks_of_an_unapproved_plan_wait_is_read_with_the_queries_of_one(): void
+    {
+        Queue::fake([StartWithNotice::class]);
+
+        $this->actor();
+
+        $agent = $this->agentActor();
+        $ids = [$this->heldTaskOf($agent, 'First held task')->id];
+        $plan = Plan::query()->sole();
+        $phase = $plan->phases()->sole();
+
+        for ($number = 1; $number < 50; $number++) {
+            $task = $this->taskOf($agent, "Held task {$number}", TaskPriority::High);
+
+            $this->dispatch(new AddPhaseTaskCommand($plan->id, $phase->id, $task->id));
+
+            $ids[] = $task->id;
+        }
+
+        $one = $this->tablesAskedBy(fn (): array => $this->waitWordsOf([$ids[0]]));
+        $fifty = $this->tablesAskedBy(fn (): array => $this->waitWordsOf($ids));
+        $line = __('plans.task_wait.line', ['number' => $plan->number]);
+
+        $this->assertSame($one, $fifty);
+        $this->assertSame([[$line]], array_values(array_unique($this->waitWordsOf($ids), SORT_REGULAR)));
     }
 
     public function test_stop_notice_and_start_name_the_free_task_and_never_one_of_an_unapproved_plan(): void
@@ -296,12 +332,27 @@ final class PlanTaskGuardTest extends EngineTestCase
     }
 
     /**
+     * Why each of the tasks waits.
+     *
+     * @param  list<string>  $taskIds
+     * @return array<string, list<string>>
+     */
+    private function waitWordsOf(array $taskIds): array
+    {
+        $words = $this->app->make(TaskWaitWords::class);
+        $filters = TaskFilters::all()->only($taskIds);
+
+        return $this->domain(TasksApi::class)->findMany($filters, $words)->all();
+    }
+
+    /**
      * An open task of the agent with the highest priority, in a plan nobody approved yet.
      */
     private function heldTaskOf(Actor $agent, string $title): TaskResource
     {
         $task = $this->taskOf($agent, $title, TaskPriority::High);
         $plan = $this->dispatch(new CreatePlanCommand(CreatePlanData::new(title: 'Release 6', brief: 'All of it.')));
+
         $phase = $this->dispatch(
             new CreatePhaseCommand($plan->id, CreatePhaseData::new(title: 'Build', goal: 'It runs.')),
         );

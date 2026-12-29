@@ -63,6 +63,17 @@ final class InstructionsIndexPageTest extends EngineTestCase
             ->where('landing.sections.0.lines.0.href', route('instructions.built-in', 'access')));
     }
 
+    public function test_a_built_in_instruction_has_a_name_with_a_capital_and_a_preview_of_words_alone(): void
+    {
+        $this->actor();
+
+        $isWords = static fn (array $piece): bool => ucfirst($piece['text']) === $piece['text']
+            && preg_match('/^[#>*-] |^##|\{\{/', $piece['line'] ?? '') === 0;
+
+        $this->get('/instructions')->assertInertia(static fn (AssertableInertia $page) => $page
+            ->where('landing.sections.0.lines', static fn (Collection $pieces): bool => $pieces->every($isWords)));
+    }
+
     public function test_what_needs_the_user_stands_above_what_holds_and_the_refused_are_folded(): void
     {
         $held = $this->instruction();

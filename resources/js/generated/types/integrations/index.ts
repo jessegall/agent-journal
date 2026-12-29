@@ -104,7 +104,10 @@ export type BodyFormat = 'none' | 'json' | 'form';
 export type BranchPickerData = {
 label: string,
 searchLabel: string,
+loadingText: string,
 readonly branches: RepositoryBranchData[],
+readonly isPending: boolean,
+readonly failure: string | null,
 };
 export type CallFilter = 'all' | 'done' | 'refused' | 'denied' | 'no_answer';
 export type CallIntegrationActionData = {
@@ -178,7 +181,7 @@ export type ChatIntegrationsData = {
 readonly accounts: ChatIntegrationData[],
 readonly hasRepositories: boolean,
 readonly repositories: ChatRepositoryLineData[],
-readonly emptyNote: string,
+readonly emptyNote: string | null,
 readonly canAdd: boolean,
 readonly isOnMachine: boolean,
 readonly manageHref: string,
@@ -206,6 +209,8 @@ readonly groups: RepositoryGroupData[],
 readonly isCutOff: boolean,
 readonly failure: string | null,
 readonly notReached: string | null,
+readonly isPending: boolean,
+readonly address: string,
 };
 export type ChatRepositoryResource = {
 readonly id: string,
@@ -220,6 +225,7 @@ readonly createdAt: string,
 readonly updatedAt: string,
 readonly removedAt: string | null,
 };
+export type CheckRefusal = 'unreadable' | 'branch_gone' | 'token_refused' | 'account_unusable' | 'unreachable';
 export type CloneAttempt = {
 readonly containerName: string,
 readonly repository: string,
@@ -230,7 +236,6 @@ readonly cloneToken: string,
 };
 export type CloneProgressData = {
 continueLabel: string,
-failedText: string,
 tryAgainLabel: string,
 };
 export type ConnectGitDialog = {
@@ -376,6 +381,7 @@ hasTopBar: boolean,
 export type GithubConnectingDialog = {
 progress: CloneProgressData,
 importStatus: string,
+importFailure: string,
 importSteps: StepLineData[],
 nextStep: NextStepData,
 retryStep: NextStepData,
@@ -388,6 +394,7 @@ closeValues: Record<string, string>,
 export type GithubConnectingSetupPage = {
 progress: CloneProgressData,
 importStatus: string,
+importFailure: string,
 importSteps: StepLineData[],
 nextStep: NextStepData,
 retryStep: NextStepData,
@@ -416,6 +423,7 @@ export type GithubRepositoriesDialog = {
 picker: RepositoryPickerData,
 listing?: {
 repositories: AccountRepositoryData[],
+isPending: boolean,
 failure: string | null,
 note: string | null,
 },
@@ -430,6 +438,7 @@ export type GithubRepositoriesSetupPage = {
 picker: RepositoryPickerData,
 listing?: {
 repositories: AccountRepositoryData[],
+isPending: boolean,
 failure: string | null,
 note: string | null,
 },
@@ -440,7 +449,7 @@ breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type GithubRepositoryPreviewDialog = {
-preview: RepositoryPreviewData,
+preview: RepositoryPreviewData | null,
 branchPicker: BranchPickerData,
 confirmHref: string,
 connectingStep: NextStepData,
@@ -451,7 +460,7 @@ shownStep: StepProgressData | null,
 closeValues: Record<string, string>,
 };
 export type GithubRepositoryPreviewSetupPage = {
-preview: RepositoryPreviewData,
+preview: RepositoryPreviewData | null,
 branchPicker: BranchPickerData,
 confirmHref: string,
 connectingStep: NextStepData,
@@ -569,6 +578,10 @@ readonly narrowed: Record<string, string>,
 readonly replaced: Record<string, string>,
 };
 export type ImageType = 'image/png' | 'image/x-icon' | 'image/jpeg' | 'image/gif' | 'image/webp';
+export type ImportCheck = 'checking' | 'passed' | 'refused';
+export type ImportCommitData = {
+readonly commit: string,
+};
 export type IntegrationAccountActionsData = {
 readonly actions: PageActionData[],
 readonly primaryActions: PageActionData[],
@@ -673,6 +686,8 @@ readonly keyEndsOn: string | null,
 readonly keyEndNotedFor: string | null,
 readonly keyScope: KeyScope | null,
 readonly iconSoughtAt: string | null,
+readonly renewingReference: string | null,
+readonly renewingUntil: string | null,
 readonly connectCommand: string | null,
 readonly recipientName: string,
 readonly serviceName: string,
@@ -1191,6 +1206,7 @@ readonly repository: string,
 readonly createdAt: string,
 readonly updatedAt: string,
 readonly host: string,
+readonly refusal: CheckRefusal | null,
 readonly account: IntegrationAccountResource | null,
 };
 export type ProposalReadingDialog = {
@@ -1241,6 +1257,7 @@ export type ProposedService = {
 readonly reading: ServiceReadingData,
 readonly leftOut: LeftOutAction[],
 };
+export type ProviderRead = 'listing' | 'rights' | 'preview' | 'branches';
 export type PushAttempt = {
 readonly containerName: string,
 readonly host: string,
@@ -1331,10 +1348,13 @@ readonly number: number,
 readonly repository: string,
 readonly createdAt: string,
 readonly updatedAt: string,
-readonly branch: string,
+readonly branch: string | null,
 readonly commit: string | null,
 readonly attempt: number,
 readonly tokenDigest: string | null,
+readonly checkStatus: ImportCheck,
+readonly refusal: CheckRefusal | null,
+readonly checkAttempts: number,
 readonly account: IntegrationAccountResource | null,
 };
 export type RepositoryOptionData = {

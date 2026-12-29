@@ -26,6 +26,8 @@ use App\Http\Pages\PageObject;
 use App\Http\Screens\CardObject;
 use App\Http\Screens\ChildCardRegistry;
 use App\Http\Screens\ChildScreenRegistry;
+use App\Http\Screens\Console\ExtensionBootCheck;
+use App\Http\Screens\Console\ExtensionPageOpener;
 use App\Http\Screens\PageRouteRegistrar;
 use App\Http\Support\AgentFilesDeletionReader;
 use App\Http\Support\Contracts;
@@ -139,7 +141,7 @@ final class HttpServiceProvider extends ServiceProvider
     private function registerConsoleCommands(): void
     {
         if ($this->app->runningInConsole()) {
-            $this->commands([TerminalFileWriter::class]);
+            $this->commands([ExtensionBootCheck::class, ExtensionPageOpener::class, TerminalFileWriter::class]);
         }
     }
 

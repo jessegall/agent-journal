@@ -18,7 +18,6 @@ final class ServicesData extends JournalData
 {
     /**
      * @param  list<EngineServiceItemData>  $engine
-     * @param  list<AgentContainerItemData>  $agents
      * @param  Option<string>  $reportedAt
      * @param  Option<string>  $staleNotice
      * @param  ServicesLabelsData  $labels
@@ -26,8 +25,6 @@ final class ServicesData extends JournalData
     public function __construct(
         #[DataCollectionOf(EngineServiceItemData::class)]
         public readonly array $engine,
-        #[DataCollectionOf(AgentContainerItemData::class)]
-        public readonly array $agents,
         public readonly Option $reportedAt,
         public readonly Option $staleNotice,
         public readonly ServicesLabelsData $labels,

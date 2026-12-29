@@ -14,6 +14,7 @@ use App\Engine\Updates\Contracts\UpdateFolder;
 use App\Http\Data\ServiceLogData;
 use App\Http\Pages\Contracts\PageResolver;
 use App\Http\Requests\SettingServiceLogRequest;
+use Illuminate\Http\Client\ConnectionException;
 use Override;
 
 /**
@@ -36,20 +37,31 @@ final readonly class ServiceLogResolver implements PageResolver
     ) {}
 
     /**
-     * The container's last lines, oldest first, with a note when older ones were left out.
+     * The container's last lines, oldest first, with a note when older ones were left out or the log could not be read.
      */
     #[Override]
     public function resolve(): ServiceLogData
     {
         $container = $this->request->container();
-        $lines = $this->logOf($container)->map(self::printedLinesOf(...))->getOrElse([]);
+
+        try {
+            $log = $this->logOf($container);
+        } catch (ConnectionException) {
+            return ServiceLogData::from([
+                'container' => $container,
+                'lines' => [],
+                'note' => __('core.pages.settings.services.log_failed'),
+            ]);
+        }
+
+        $lines = $log->map(self::printedLinesOf(...))->getOrElse([]);
         $cutNote = __('core.pages.settings.services.cut_note', ['count' => self::LINE_LIMIT]);
         $isCut = count($lines) >= self::LINE_LIMIT;
 
         return ServiceLogData::from([
             'container' => $container,
             'lines' => $lines,
-            'cutNote' => Option::when($isCut, $cutNote),
+            'note' => Option::when($isCut, $cutNote),
         ]);
     }
 

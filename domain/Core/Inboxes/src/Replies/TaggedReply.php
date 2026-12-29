@@ -8,21 +8,29 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Domain\Core\Inboxes\Contracts;
+use Domain\Core\Inboxes\Dto\TaggedPiece;
 use Domain\Core\Inboxes\Dto\TaggedReplyBody;
 use Domain\Core\Inboxes\Dto\TaggedReplyText;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Support\Str;
 use Override;
 
 /**
- * Reads the reply command at the start of an agent's final words or of any line in them, ![reply:inbox=I,message=M],
- * and gives the message each answers with the words after it, up to the next command.
+ * Reads the reply command at the start of any line of an agent's words outside code, ![reply:inbox=I,message=M], and
+ * gives where each goes with the words after it, up to ![end], the next command or the end.
  */
+#[Scoped]
 final readonly class TaggedReply implements Contracts\TaggedReply
 {
     /**
      * The opening of the command.
      */
     private const string OPENING = '![reply:';
+
+    /**
+     * The line that ends the words of a command.
+     */
+    private const string END = '![end]';
 
     /**
      * A value of unreserved bytes and percent escapes.
@@ -40,13 +48,37 @@ final readonly class TaggedReply implements Contracts\TaggedReply
     #[Override]
     public function textOf(string $words): TaggedReplyText
     {
-        $pieces = array_map($this->withoutBrokenCommand(...), $this->piecesOf($words));
-        $first = array_find_key($pieces, $this->opensWithCommand(...)) ?? count($pieces);
+        $leadPieces = [];
+        $afterPieces = [];
+        $replies = [];
+        $isBlockOpen = false;
 
-        $lead = implode(array_slice($pieces, 0, $first));
-        $replies = $this->repliesIn(array_slice($pieces, $first));
+        foreach ($this->piecesOf($words) as $piece) {
+            $reply = $this->read($piece->text);
 
-        return new TaggedReplyText($lead, self::joinedByMessage($replies));
+            if ($reply->isDefined()) {
+                $replies[] = $piece->isEnded ? $reply->get()->ended() : $reply->get();
+
+                $isBlockOpen = ! $piece->isEnded;
+
+                continue;
+            }
+
+            $plain = $this->withoutBrokenCommand($piece->text);
+
+            if ($isBlockOpen) {
+                $replies[] = array_pop($replies)->followedBy($plain);
+            } elseif ($replies === []) {
+                $leadPieces[] = $plain;
+            } else {
+                $afterPieces[] = $plain;
+            }
+        }
+
+        $after = implode($afterPieces);
+        $lead = implode($leadPieces);
+
+        return new TaggedReplyText($lead, self::joinedByMessage($replies), $after);
     }
 
     /**
@@ -79,44 +111,11 @@ final readonly class TaggedReply implements Contracts\TaggedReply
      */
     private function withoutBrokenCommand(string $piece): string
     {
-        if ($this->opensWithCommand($piece) || ! Str::isMatch(self::COMMAND_PATTERN, $piece)) {
+        if (! Str::isMatch(self::COMMAND_PATTERN, $piece)) {
             return $piece;
         }
 
         return ltrim(Str::after($piece, ']'), " \t");
-    }
-
-    /**
-     * Whether the piece opens with a command.
-     */
-    private function opensWithCommand(string $piece): bool
-    {
-        return $this->read($piece)->isDefined();
-    }
-
-    /**
-     * Each answer in the pieces, the first of which opens with a command; a piece without one belongs to the answer before it.
-     *
-     * @param  list<string>  $pieces
-     * @return list<TaggedReplyBody>
-     */
-    private function repliesIn(array $pieces): array
-    {
-        $replies = [];
-
-        foreach ($pieces as $piece) {
-            $reply = $this->read($piece);
-
-            if ($reply->isEmpty()) {
-                $replies[] = array_pop($replies)->followedBy($piece);
-
-                continue;
-            }
-
-            $replies[] = $reply->get();
-        }
-
-        return $replies;
     }
 
     /**
@@ -141,10 +140,10 @@ final readonly class TaggedReply implements Contracts\TaggedReply
     }
 
     /**
-     * The two named values of the command, decoded; none for a missing, repeated, extra or badly written one.
+     * The named values of the command, decoded; none without an inbox, and for a repeated, extra or badly written one.
      *
      * @param  string  $text
-     * @return Option<array{inbox: string, message: string}>
+     * @return Option<array{inbox: string, message?: string}>
      */
     private function parametersOf(string $text): Option
     {
@@ -167,14 +166,11 @@ final readonly class TaggedReply implements Contracts\TaggedReply
             $values[$valuesOfPair[0]] = $decoded->get();
         }
 
-        if (! isset($values['inbox'], $values['message'])) {
+        if (! isset($values['inbox'])) {
             return None::create();
         }
 
-        return Some::create([
-            'inbox' => $values['inbox'],
-            'message' => $values['message'],
-        ]);
+        return Some::create($values);
     }
 
     /**
@@ -193,36 +189,65 @@ final readonly class TaggedReply implements Contracts\TaggedReply
     }
 
     /**
-     * The reply when both values are well formed and the answer is not blank. One space or line break before the answer
+     * The reply when the values are well formed and the answer is not blank. One space or line break before the answer
      * belongs to the command.
      *
-     * @param  array{inbox: string, message: string}  $values
+     * @param  array{inbox: string, message?: string}  $values
      * @param  string  $rest
      * @return Option<TaggedReplyBody>
      */
     private function replyOf(array $values, string $rest): Option
     {
-        $namesMessage = Str::isUlid($values['inbox']) && Str::isUlid($values['message']);
+        $messageId = Option::fromArraysValue($values, 'message')->map(strtolower(...));
+        $namesRecords = Str::isUlid($values['inbox']) && $messageId->filterNot(Str::isUlid(...))->isEmpty();
 
-        if (! $namesMessage || Option::fromValue(trim($rest))->isEmpty()) {
+        if (! $namesRecords || Option::fromValue(trim($rest))->isEmpty()) {
             return None::create();
         }
 
         $body = Str::chopStart($rest, [' ', "\n"]);
 
-        return Some::create(new TaggedReplyBody(strtolower($values['inbox']), strtolower($values['message']), $body));
+        return Some::create(new TaggedReplyBody(strtolower($values['inbox']), $messageId, $body));
     }
 
     /**
-     * The words cut before each line that opens with the command; the first piece holds what stands before the first.
+     * The words cut at each line that opens with the command and at each line that ends a block, both outside code blocks.
      *
      * @param  string  $words
-     * @return list<string>
+     * @return list<TaggedPiece>
      */
     private function piecesOf(string $words): array
     {
-        $opening = preg_quote(self::OPENING, '/');
+        $pieces = [];
+        $text = '';
+        $fence = new CodeFence();
 
-        return preg_split('/(?<=\n)(?='.$opening.')/', $words) ?: [$words];
+        $lines = preg_split('/(?<=\n)/', $words) ?: [$words];
+
+        foreach ($lines as $line) {
+            $isInCode = $fence->takes($line);
+
+            if (! $isInCode && Option::fromValue($text)->isDefined() && str_starts_with($line, self::OPENING)) {
+                $pieces[] = new TaggedPiece($text);
+
+                $text = '';
+            }
+
+            if (! $isInCode && rtrim($line) === self::END && $this->read($text)->isDefined()) {
+                $pieces[] = new TaggedPiece($text, isEnded: true);
+
+                $text = '';
+
+                continue;
+            }
+
+            $text .= $line;
+        }
+
+        if (Option::fromValue($text)->isEmpty()) {
+            return $pieces;
+        }
+
+        return [...$pieces, new TaggedPiece($text)];
     }
 }

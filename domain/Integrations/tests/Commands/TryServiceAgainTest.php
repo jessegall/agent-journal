@@ -6,6 +6,7 @@ namespace Domain\Integrations\Tests\Commands;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Records\Exceptions\RecordMissing;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Integrations\Commands\TryServiceAgain\TryServiceAgainCommand;
 use Domain\Integrations\Exceptions\ActionRefused;
 use Domain\Integrations\Models\IntegrationAccount;
@@ -17,9 +18,10 @@ use Tests\Support\EngineTestCase;
 #[TestSubject(TryServiceAgainCommand::class)]
 final class TryServiceAgainTest extends EngineTestCase
 {
+    use SeedsAccounts;
     use SeedsProposals;
 
-    public function test_nobody_else_tries_it(): void
+    public function test_an_agent_does_not_try_it(): void
     {
         $this->startProposing();
 
@@ -27,7 +29,7 @@ final class TryServiceAgainTest extends EngineTestCase
 
         Http::fake();
 
-        $this->assertThrows(fn () => $this->tryAgain($account, $this->newActor()), RecordMissing::class);
+        $this->assertThrows(fn () => $this->tryAgain($account, $this->agentActor()), RecordMissing::class);
 
         Http::assertNothingSent();
     }

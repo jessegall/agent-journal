@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Commands;
 
-use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCommand;
 use Domain\Integrations\Commands\StartCloneAttempt\StartCloneAttemptCommand;
 use Domain\Integrations\Data\StartCloneAttemptData;
 use Domain\Integrations\Resources\RepositoryImportResource;
@@ -47,7 +46,7 @@ final class StartCloneAttemptTest extends EngineTestCase
 
         $account = $this->connectedAccount($this->actor());
 
-        return $this->dispatch(new CreateRepositoryImportCommand($account->id, $this->importData()));
+        return $this->imported($account->id, $this->importData());
     }
 
     /**

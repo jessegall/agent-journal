@@ -61,9 +61,7 @@ final readonly class WorkAccess
         $actor = $this->actors->actorOf($import->actor_id);
 
         if (self::isUser($actor)) {
-            return $import->project_id
-                ->map($this->users->permitForProject($actor, $import->account, ?))
-                ->getOrCall(fn (): KeyPermit => $this->users->permitFor($actor, $import->account));
+            return $this->users->permitFor($actor, $import->account);
         }
 
         $chats = $this->turns->chatsOfCaller(new ContainerCaller($import->actor_id, $import->work_subjects));
@@ -78,7 +76,7 @@ final readonly class WorkAccess
     {
         $user = $this->actors->actorOf($publication->actor_id);
 
-        return $this->users->permitForProject($user, $publication->account, $publication->project_id);
+        return $this->users->permitFor($user, $publication->account);
     }
 
     /**

@@ -40,6 +40,7 @@ use Domain\Core\Agents\Turns\InboxTurnRunner;
 use Domain\Core\Inboxes\Commands\DeleteMessage\DeleteMessageCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
+use Domain\Core\Inboxes\Dto\MessageCopy;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\Jobs\MentionLinker;
 use Domain\Core\Inboxes\MessageFilters;
@@ -200,10 +201,13 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
         $texts = $this->app->make(RunTextLog::class);
 
         $this->freezeSecond();
+
         $texts->add($origin, RunTextPieceData::new('story', 0, 'Once upon'));
+
         $this->travel(300)->milliseconds();
         $this->writeMessages($chatId, 2, 'In between');
         $this->travel(300)->milliseconds();
+
         $texts->add($origin, RunTextPieceData::new('story', 1, ' a time.'));
 
         $live = $this->get(route('chats.show', $chatId));
@@ -256,6 +260,19 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
         $this->assertStandsInOrder($chatId);
     }
 
+    public function test_an_entry_written_for_another_agent_names_that_agent(): void
+    {
+        $chatId = $this->chatWith($this->actor());
+        $asker = $this->agentActor();
+        $copy = new Some(new MessageCopy(writtenForActorId: new Some($asker->actorId())));
+
+        $this->domain(InboxesApi::class)->send($chatId, 'On it.', copy: $copy);
+
+        $entry = $this->entriesOf($chatId)['items'][0];
+
+        $this->assertNotEmpty($entry['writtenFor']['name']);
+    }
+
     public function test_a_chat_opens_at_its_newest_and_takes_all_but_the_replies_the_viewer_missed_as_read(): void
     {
         $writer = $this->newActor();
@@ -287,6 +304,7 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
 
         $replies = $this->asActor($writer, function () use ($chatId, $question): array {
             $first = $this->reply($chatId, $question);
+
             $this->writeHistory($chatId, 2 * ChatEntryPager::PAGE_SIZE, 'New');
 
             return [$first->id, $this->reply($chatId, $question)->id];
@@ -321,6 +339,7 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
 
         $this->asActor($writer, function () use ($chatId, $question): void {
             $this->reply($chatId, $question);
+
             $this->writeHistory($chatId, 2 * ChatEntryPager::PAGE_SIZE, 'New');
         });
 
@@ -337,6 +356,7 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
 
         $inboxes = $this->domain(InboxesApi::class);
         $filters = MessageFilters::inInbox($chatId)->unreadBy($viewer);
+
         $this->assertCount(ChatEntryPager::PAGE_SIZE + 10, $inboxes->findMessages($filters, new MessageHeaders()));
 
         $first = $this->entriesOf($chatId);
@@ -433,6 +453,7 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
     /**
      * The entries an open page of the chat gets when it reads them again.
      *
+     * @param  string  $chatId
      * @return array<string, mixed>
      */
     private function entriesAgainOf(string $chatId): array
@@ -460,6 +481,8 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
     /**
      * The ids of the messages the actor has not read, the first written first.
      *
+     * @param  string  $chatId
+     * @param  Actor  $actor
      * @return list<string>
      */
     private function unreadIdsOf(string $chatId, Actor $actor): array
@@ -576,19 +599,24 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
      */
     private function handleToolUse(DriverRunResource $run, string $line, int $secondsAgo): void
     {
-        $id = (string) Str::ulid();
+        $hookId = (string) Str::ulid();
 
         $payload = [
             'hook_event_name' => 'PreToolUse',
             'tool_name' => 'Read',
             'tool_input' => ['file_path' => '/app/README.md'],
-            'tool_use_id' => $id,
-            'journal_texts' => [['id' => $id, 'text' => $line, 'secondsAgo' => $secondsAgo]],
+            'tool_use_id' => $hookId,
+            'journal_texts' => [[
+                'id' => $hookId,
+                'text' => $line,
+                'secondsAgo' => $secondsAgo,
+            ]],
         ];
 
-        $event = new HookEvent($id, $run->id, $payload, HookResponse::neutral());
+        $event = new HookEvent($hookId, $run->id, $payload, HookResponse::neutral());
 
         $this->seedHookEvent($run->actorId, $event);
+
         $this->app->make(HookEventRunner::class)->run($run->actorId);
     }
 

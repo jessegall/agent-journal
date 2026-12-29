@@ -6,29 +6,27 @@ namespace Domain\Projects\Http\Dialogs;
 
 use App\Authorization\Authorize;
 use App\Authorization\Policy;
-use App\Http\Data\DeletionData;
-use App\Http\Dialogs\Contracts\PageDialog;
-use App\Http\Requests\DialogRequest;
-use Domain\Projects\Http\Support\ProjectDeletionReader;
+use App\Http\Attributes\DataResolver;
+use App\Http\Attributes\DialogComponent;
+use App\Http\Dialogs\DialogObject;
+use Domain\Projects\Data\ProjectDeletionData;
+use Domain\Projects\Events\ProjectEvent;
+use Domain\Projects\Http\Resolvers\ProjectDeletionResolver;
 use Domain\Projects\Models\Project;
-use Override;
+use Inertia\LiveProp;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * What would be lost with a project, and the Delete that agrees to lose exactly that.
  */
+#[TypeScript]
 #[Policy(Project::class, Authorize::Delete)]
-final readonly class DeleteProjectDialog implements PageDialog
+#[DialogComponent('components/deletion/ProjectDeletionDialog')]
+final class DeleteProjectDialog extends DialogObject
 {
-    public function __construct(private DialogRequest $request, private ProjectDeletionReader $deletions) {}
-
     /**
-     * {@inheritDoc}
+     * Read again when the files were.
      */
-    #[Override]
-    public function content(): DeletionData
-    {
-        $project = Project::query()->findOrFail($this->request->recordId());
-
-        return $this->deletions->deletionOf($project);
-    }
+    #[DataResolver(ProjectDeletionResolver::class, reloadSignals: [ProjectEvent::class])]
+    public LiveProp|ProjectDeletionData $deletion;
 }

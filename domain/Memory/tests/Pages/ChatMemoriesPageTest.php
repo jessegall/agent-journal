@@ -47,7 +47,7 @@ final class ChatMemoriesPageTest extends EngineTestCase
             ->where('items.items.1.label', 'Light'));
     }
 
-    public function test_a_second_user_in_the_chat_finds_no_memories_of_an_agent_of_the_first(): void
+    public function test_a_second_user_in_the_chat_finds_the_memories_of_an_agent_of_the_first(): void
     {
         $first = $this->actor();
         $agent = $this->agentActor();
@@ -59,7 +59,7 @@ final class ChatMemoriesPageTest extends EngineTestCase
         $this->current()->actAs($second);
 
         $this->get(route('chats.memories', ['inbox' => $inbox->id]))->assertInertia(
-            fn (AssertableInertia $page) => $page->has('items.items', 0),
+            fn (AssertableInertia $page) => $page->has('items.items', 1),
         );
     }
 

@@ -96,9 +96,12 @@ const LOOKS: Record<"line" | "wrapped" | "box", ComposerLook> = {
         grid: "grid-cols-[minmax(0,1fr)_auto_auto] gap-x-0.5 gap-y-2",
         controls: [
             { part: "field", class: "col-span-3 col-start-1 row-start-1 max-h-[40vh] px-1 pt-0.5" },
-            { part: "toolbar", class: "col-start-1 row-start-2" },
-            { part: "attachments", class: "col-start-2 row-start-2" },
-            { part: "action", class: "col-start-3 row-start-2" },
+            {
+                part: "toolbar",
+                class: "col-start-1 row-start-2 max-[760px]:col-span-3 max-[760px]:flex-col max-[760px]:items-start",
+            },
+            { part: "attachments", class: "col-start-2 row-start-2 max-[760px]:row-start-3" },
+            { part: "action", class: "col-start-3 row-start-2 max-[760px]:row-start-3" },
         ],
     },
 };

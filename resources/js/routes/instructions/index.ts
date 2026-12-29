@@ -73,6 +73,64 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/instructions/built-in/{piece}'
+*/
+export const builtIn = (args: { piece: string | number } | [piece: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: builtIn.url(args, options),
+    method: 'get',
+})
+
+builtIn.definition = {
+    methods: ["get","head"],
+    url: '/instructions/built-in/{piece}',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/instructions/built-in/{piece}'
+*/
+builtIn.url = (args: { piece: string | number } | [piece: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { piece: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            piece: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        piece: args.piece,
+    }
+
+    return builtIn.definition.url
+            .replace('{piece}', parsedArgs.piece.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/instructions/built-in/{piece}'
+*/
+builtIn.get = (args: { piece: string | number } | [piece: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: builtIn.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/instructions/built-in/{piece}'
+*/
+builtIn.head = (args: { piece: string | number } | [piece: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: builtIn.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/instructions/{instruction}'
 */
 export const show = (args: { instruction: string | number } | [instruction: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -360,73 +418,15 @@ revision.head = (args: { instruction: string | number, revision: string | number
     method: 'head',
 })
 
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/instructions/built-in/{piece}'
-*/
-export const builtIn = (args: { piece: string | number } | [piece: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: builtIn.url(args, options),
-    method: 'get',
-})
-
-builtIn.definition = {
-    methods: ["get","head"],
-    url: '/instructions/built-in/{piece}',
-} satisfies RouteDefinition<["get","head"]>
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/instructions/built-in/{piece}'
-*/
-builtIn.url = (args: { piece: string | number } | [piece: string | number ] | string | number, options?: RouteQueryOptions) => {
-    if (typeof args === 'string' || typeof args === 'number') {
-        args = { piece: args }
-    }
-
-    if (Array.isArray(args)) {
-        args = {
-            piece: args[0],
-        }
-    }
-
-    args = applyUrlDefaults(args)
-
-    const parsedArgs = {
-        piece: args.piece,
-    }
-
-    return builtIn.definition.url
-            .replace('{piece}', parsedArgs.piece.toString())
-            .replace(/\/+$/, '') + queryParams(options)
-}
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/instructions/built-in/{piece}'
-*/
-builtIn.get = (args: { piece: string | number } | [piece: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: builtIn.url(args, options),
-    method: 'get',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/instructions/built-in/{piece}'
-*/
-builtIn.head = (args: { piece: string | number } | [piece: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
-    url: builtIn.url(args, options),
-    method: 'head',
-})
-
 const instructions = {
     upload: Object.assign(upload, upload),
     index: Object.assign(index, index),
+    builtIn: Object.assign(builtIn, builtInE09bf9),
     show: Object.assign(show, show),
     history: Object.assign(history, history),
     comments: Object.assign(comments, comments),
     details: Object.assign(details, details),
     revision: Object.assign(revision, revision),
-    builtIn: Object.assign(builtIn, builtInE09bf9),
 }
 
 export default instructions

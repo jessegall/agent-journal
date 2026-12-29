@@ -9,8 +9,8 @@ vi.mock("@inertiajs/vue3", async () => (await import("@shared/testing/inertiaPag
 
 const preview = {
     agents: [
-        { value: "01JA", label: "Ada", parentValue: null, note: null, isUnavailable: false, href: null, icon: null },
-        { value: "01JB", label: "Grace", parentValue: null, note: null, isUnavailable: false, href: null, icon: null },
+        { value: "01JA", label: "Ada", parentValue: null, note: null, isUnavailable: false, dangerSubmit: null, href: null, icon: null },
+        { value: "01JB", label: "Grace", parentValue: null, note: null, isUnavailable: false, dangerSubmit: null, href: null, icon: null },
     ],
     agentId: "01JA",
     access: "Shown with the access of Ada.",

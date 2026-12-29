@@ -24,6 +24,7 @@ final class CreateTerminalChatData extends CommandData
      * @param  string|null  $copyBranch  the branch of the child agent's own copy of the project; none works in its parent's folder
      * @param  bool  $isInCopy  whether the agent works in a copy of the linked folder
      * @param  bool  $hasTerminalWindow  whether the chat has a terminal its user can operate
+     * @param  bool  $endsWithReport  whether nobody comes back to the work once it is reported
      */
     public function __construct(
         #[Max(64), Regex('/^[0-9a-z]+$/')]
@@ -38,6 +39,7 @@ final class CreateTerminalChatData extends CommandData
         public readonly string|null $copyBranch = null,
         public readonly bool $isInCopy = false,
         public readonly bool $hasTerminalWindow = true,
+        public readonly bool $endsWithReport = false,
     ) {}
 
     /**
@@ -51,6 +53,7 @@ final class CreateTerminalChatData extends CommandData
      * @param  string|null  $copyBranch
      * @param  bool  $isInCopy
      * @param  bool  $hasTerminalWindow
+     * @param  bool  $endsWithReport
      * @return static
      */
     public static function new(
@@ -62,6 +65,7 @@ final class CreateTerminalChatData extends CommandData
         string|null $copyBranch = null,
         bool $isInCopy = false,
         bool $hasTerminalWindow = true,
+        bool $endsWithReport = false,
     ): static {
         return self::validateAndCreate(get_defined_vars());
     }

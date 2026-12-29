@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Dto;
 
+use Domain\Core\Inboxes\Enums\MessageGuarding;
 use App\Engine\Bus\Data\ChainData;
 use App\Engine\Data\JournalDto;
 use App\Engine\Options\None;
@@ -22,6 +23,8 @@ final class MessageOrigin extends JournalDto
      * @param  Option<string>  $sendKey  the same each time it is sent, so it is written once
      * @param  Option<CarbonInterface>  $writtenAt  when it was written, for one that arrives later
      * @param  Option<string>  $bulkId  the same for each message of one that goes to several agents
+     * @param  MessageGuarding  $guarding  how a refusal of a guard is handled
+     * @param  Option<string>  $writtenForActorId  the agent whose message started the turn these words open
      */
     public function __construct(
         public readonly array $workSubjects = [],
@@ -30,5 +33,28 @@ final class MessageOrigin extends JournalDto
         public readonly Option $sendKey = new None(),
         public readonly Option $writtenAt = new None(),
         public readonly Option $bulkId = new None(),
+        public readonly MessageGuarding $guarding = MessageGuarding::Noticed,
+        public readonly Option $writtenForActorId = new None(),
     ) {}
+
+    /**
+     * The origin of the message that opens words written for the agent.
+     *
+     * @param  Option<string>  $writtenForActorId
+     * @return self
+     */
+    public function opening(Option $writtenForActorId): self
+    {
+        return clone ($this, ['writtenForActorId' => $writtenForActorId]);
+    }
+
+    /**
+     * The origin of one of several messages written from one text, so its send key is its own.
+     */
+    public function at(int $position): self
+    {
+        $numbered = static fn (string $key): string => hash('sha256', "{$key}:{$position}");
+
+        return clone ($this, ['sendKey' => $this->sendKey->map($numbered)]);
+    }
 }

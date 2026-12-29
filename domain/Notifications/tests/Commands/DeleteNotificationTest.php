@@ -6,6 +6,7 @@ namespace Domain\Notifications\Tests\Commands;
 
 use App\Engine\Records\Exceptions\RecordMissing;
 use App\Http\Actions\ReaderActionAddress;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Notifications\Commands\DeleteNotification\DeleteNotificationCommand;
 use Domain\Notifications\Events\NotificationDeleted;
 use Domain\Notifications\Tests\Support\SeedsNotifications;
@@ -15,6 +16,7 @@ use Tests\Support\EngineTestCase;
 #[TestSubject(DeleteNotificationCommand::class)]
 final class DeleteNotificationTest extends EngineTestCase
 {
+    use SeedsAccounts;
     use SeedsNotifications;
 
     public function test_the_notification_goes(): void
@@ -29,7 +31,7 @@ final class DeleteNotificationTest extends EngineTestCase
         $this->assertRaised(NotificationDeleted::class);
     }
 
-    public function test_a_notification_that_moved_to_another_mailbox_stays(): void
+    public function test_an_agent_deletes_no_notification_of_somebody_else(): void
     {
         $this->actor();
 
@@ -38,7 +40,7 @@ final class DeleteNotificationTest extends EngineTestCase
         $this->recordEvents();
 
         $this->assertThrows(
-            fn () => $this->dispatch(new DeleteNotificationCommand($moved->id)),
+            fn () => $this->asActor($this->agentActor(), fn () => $this->dispatch(new DeleteNotificationCommand($moved->id))),
             RecordMissing::class,
         );
 
@@ -55,15 +57,14 @@ final class DeleteNotificationTest extends EngineTestCase
         $this->assertDatabaseMissing('notifications', ['id' => $viewed->id]);
     }
 
-    public function test_a_notification_of_somebody_else_stays(): void
+    public function test_a_user_deletes_a_notification_of_somebody_else(): void
     {
         $this->actor();
 
         $hidden = $this->notificationFor($this->newActor()->actorId());
 
-        $this->withExceptionHandling();
-        $this->post(ReaderActionAddress::of(DeleteNotificationCommand::class, $hidden->id))->assertNotFound();
+        $this->post(ReaderActionAddress::of(DeleteNotificationCommand::class, $hidden->id))->assertSessionHasNoErrors();
 
-        $this->assertDatabaseHas('notifications', ['id' => $hidden->id]);
+        $this->assertDatabaseMissing('notifications', ['id' => $hidden->id]);
     }
 }

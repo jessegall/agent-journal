@@ -143,10 +143,9 @@ final readonly class CommentAudienceReader
      */
     public function childFor(CommentResource $comment, string $agentId): Option
     {
-        $workers = $this->agents->findMany(AgentFilters::below($agentId))
-            ->whereIn('actorId', $this->agentsFor($comment));
+        $filters = AgentFilters::below($agentId)->amongActors($this->agentsFor($comment));
 
-        return Option::fromValue($workers->first())->map(static fn (AgentContract $agent): string => $agent->name);
+        return $this->agents->findFirst($filters)->map(static fn (AgentContract $agent): string => $agent->name);
     }
 
     /**

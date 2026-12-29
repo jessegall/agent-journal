@@ -31,6 +31,7 @@ use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Contracts\AnsweredMessageReader;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
+use Domain\Core\Inboxes\Contracts\TaggedReply;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Dto\MessageCopy;
 use Domain\Core\Inboxes\MessageFilters;
@@ -78,6 +79,7 @@ final class ClosingWordsState extends ActorState
         private readonly RunDeliveries $deliveries,
         private readonly OutsiderReader $outsiders,
         private readonly UserChats $userChats,
+        private readonly TaggedReply $replies,
     ) {}
 
     // ----------[ Hooks ]----------
@@ -376,6 +378,7 @@ final class ClosingWordsState extends ActorState
                 $question->inboxId,
                 CreateMessageData::new($part),
                 [],
+                isTurnReply: true,
                 repliesToMessageId: new Some($question->id),
             );
         }
@@ -524,8 +527,8 @@ final class ClosingWordsState extends ActorState
         Option $writtenAt = new None(),
     ): Generator {
         $workId = $this->answered->answeredBy($inboxId, $this->actorId);
-        $answeredId = $workId->filter(static fn (): bool => $isTurnReply);
-        $lines = self::linesIn($texts, $workId);
+        $repliesToMessageId = $workId->filter(static fn (): bool => $isTurnReply);
+        $lines = $this->linesIn($texts, $workId);
         $reply = implode("\n\n", array_slice($texts, count($lines)));
 
         foreach ($lines as $line) {
@@ -539,7 +542,7 @@ final class ClosingWordsState extends ActorState
                 CreateMessageData::new($part),
                 [],
                 $isTurnReply,
-                $answeredId,
+                $repliesToMessageId,
                 new Some(MessageCopy::placedAt($writtenAt)),
             );
         }
@@ -548,15 +551,18 @@ final class ClosingWordsState extends ActorState
     }
 
     /**
-     * What the agent wrote on the way to its reply; none in an answer to its parent, which is one message.
+     * What the agent wrote on the way to its reply; none in an answer to its parent, which is one message, and none where
+     * a text holds a reply command, which the reply reads.
      *
      * @param  non-empty-list<string>  $texts
      * @param  Option<string>  $workId  the message of its parent it answers
      * @return list<string>
      */
-    private static function linesIn(array $texts, Option $workId): array
+    private function linesIn(array $texts, Option $workId = new None()): array
     {
-        if ($workId->isDefined()) {
+        $hasCommand = array_any($texts, fn (string $text): bool => $this->replies->textOf($text)->replies !== []);
+
+        if ($workId->isDefined() || $hasCommand) {
             return [];
         }
 

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Integrations\Tests\Dialogs;
 
 use App\Http\Data\DialogReferenceData;
-use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCommand;
 use Domain\Integrations\Http\Dialogs\GithubConnectingDialog;
 use Domain\Integrations\Http\Dialogs\GithubRepositoriesDialog;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
@@ -29,7 +28,7 @@ final class GithubConnectingDialogTest extends EngineTestCase
         $this->agentsDisk();
 
         $account = $this->connectedAccount($this->actor());
-        $import = $this->dispatch(new CreateRepositoryImportCommand($account->id, $this->importData()));
+        $import = $this->imported($account->id, $this->importData());
 
         $this->withSession(['setup.github' => [
             'accountId' => $account->id,
@@ -43,6 +42,7 @@ final class GithubConnectingDialogTest extends EngineTestCase
             ->where('dialog.step.path', 'components/setups/GithubConnectingStep')
             ->where('dialog.layout.line', self::READABLE_REPOSITORY)
             ->where('dialog.importStatus', 'cloning')
+            ->where('dialog.importFailure', __('integrations.pages.setups.github_connecting.failed_text'))
             ->where('dialog.nextStep.dialog.key', DialogReferenceData::to(ProjectAddedDialog::class)->key)
             ->where('dialog.retryStep.dialog.key', DialogReferenceData::to(GithubRepositoriesDialog::class)->key));
     }

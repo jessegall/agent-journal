@@ -27,13 +27,14 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\TaggedReply;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\InboxMemberFilters;
+use Domain\Core\Inboxes\MessageFilters;
 use Generator;
 use Illuminate\Database\DatabaseManager;
 
 /**
  * Writes what an agent showed since its last message, so the text stands in the inbox where it was written, unless its
- * reply follows right after. A line that disturbs another agent, or a text that holds replies, waits for the turn's end;
- * in a chat with someone of another journal none is written.
+ * reply follows right after. A text with a reply command goes out at once. A line that disturbs another agent waits for
+ * the turn's end; in a chat with someone of another journal none is written.
  */
 final readonly class ShownTextWriter
 {
@@ -53,9 +54,10 @@ final readonly class ShownTextWriter
      * of the journal, or one that finds it, the newest text waits, as the reply that may follow says the same.
      *
      * @param  HookCall  $call
+     * @param  Option<array{actorId: string, since: string}>  $asked  who started the turn, when another agent did
      * @return list<AtomicCommandBatch>
      */
-    public function batchesBefore(HookCall $call): array
+    public function batchesBefore(HookCall $call, Option $asked = new None()): array
     {
         foreach ($this->run->origin() as $origin) {
             $this->texts->noteTool(
@@ -66,7 +68,7 @@ final readonly class ShownTextWriter
                 $call->cameAt,
             );
 
-            return [...$this->batchOf($origin)];
+            return [...$this->batchOf($origin, asked: $asked)];
         }
 
         return [];
@@ -151,53 +153,109 @@ final readonly class ShownTextWriter
     }
 
     /**
-     * The write of the run's texts that stay, in the inbox it works in.
+     * The write of the run's texts that go out now, in the inbox it works in. Where another agent reads, only those that
+     * are wholly addressed by their reply commands.
      *
      * @param  RunOrigin  $origin
      * @param  bool  $isOfStoppedTurn
+     * @param  Option<array{actorId: string, since: string}>  $asked
      * @return Option<AtomicCommandBatch>
      */
-    private function batchOf(RunOrigin $origin, bool $isOfStoppedTurn = false): Option
+    private function batchOf(RunOrigin $origin, bool $isOfStoppedTurn = false, Option $asked = new None()): Option
     {
-        if ($this->messagesOf($origin) === []) {
+        if ($this->texts->textsOf($origin) === []) {
             return new None();
         }
 
         return InboxSubject::inboxIdOf($origin->subject)
-            ->filter($this->isAmongUsers(?, $origin->actorId))
             ->filterNot($this->outsiders->isIn(...))
-            ->map($this->batchIn(?, $origin, $isOfStoppedTurn));
+            ->flatMap(fn (string $inboxId): Option => $this->batchIn($inboxId, $origin, $isOfStoppedTurn, $asked));
     }
 
     /**
-     * The write of the run's texts that stay in the inbox, while no one else writes them.
+     * The write of the run's texts that go out now in the inbox, while no one else writes them; none without any.
+     *
+     * @param  string  $inboxId
+     * @param  RunOrigin  $origin
+     * @param  bool  $isOfStoppedTurn
+     * @param  Option<array{actorId: string, since: string}>  $asked
+     * @return Option<AtomicCommandBatch>
      */
-    private function batchIn(string $inboxId, RunOrigin $origin, bool $isOfStoppedTurn): AtomicCommandBatch
+    private function batchIn(string $inboxId, RunOrigin $origin, bool $isOfStoppedTurn, Option $asked = new None()): Option
     {
-        $steps = $this->write($inboxId, $origin, $isOfStoppedTurn);
+        $isAmongUsers = $this->isAmongUsers($inboxId, $origin->actorId);
 
-        return new AtomicCommandBatch($this->writeThenMark($origin, $steps));
+        if ($this->messagesOf($origin, $isAmongUsers, $isOfStoppedTurn) === []) {
+            return new None();
+        }
+
+        $steps = $this->write($inboxId, $origin, $isAmongUsers, $isOfStoppedTurn, $asked);
+
+        return new Some(new AtomicCommandBatch($this->writeThenMark($origin, $steps)));
     }
 
     /**
-     * The texts that stay and stand in no message yet, each of which becomes a message of its own. A text that is too long,
-     * or that holds replies, waits for the end of the turn.
+     * The texts that go out now and stand in no message yet, each of which becomes a message of its own: where only users
+     * read, those that stay, and everywhere those with a reply command, which wait for nothing. A text that is too long
+     * waits for the end of the turn, and so does one with a command in a turn stopped halfway, as it may not be whole.
      *
      * @param  RunOrigin  $origin
+     * @param  bool  $isAmongUsers
+     * @param  bool  $isOfStoppedTurn
      * @return list<string>
      */
-    private function messagesOf(RunOrigin $origin): array
+    private function messagesOf(RunOrigin $origin, bool $isAmongUsers, bool $isOfStoppedTurn): array
     {
-        return array_values(array_filter($this->texts->stayingTextsOf($origin), $this->canBeMessage(...)));
+        $staying = $isAmongUsers ? $this->texts->stayingTextsOf($origin) : [];
+        $going = [];
+
+        foreach ($this->texts->textsOf($origin) as $text) {
+            $goes = $this->hasReplies($text)
+                ? ! $isOfStoppedTurn && ($isAmongUsers || $this->replies->textOf($text)->isTaggedWhole())
+                : in_array($text, $staying, true) && $this->replies->textOf($text)->isOnly($text);
+
+            if ($goes && mb_strlen($text) <= CreateMessageData::BODY_LENGTH_LIMIT) {
+                $going[] = $text;
+            }
+        }
+
+        return $going;
     }
 
     /**
-     * Whether the text can stand in a message by itself: not too long, and without replies.
+     * The agent the words written next in the inbox are for; none once anything was written there in the turn.
+     *
+     * @param  string  $inboxId
+     * @param  Option<array{actorId: string, since: string}>  $asked
+     * @return Option<string>
      */
-    private function canBeMessage(string $text): bool
+    private function askerAwaiting(string $inboxId, Option $asked = new None()): Option
     {
-        return mb_strlen($text) <= CreateMessageData::BODY_LENGTH_LIMIT
-            && $this->replies->textOf($text)->isOnly($text);
+        foreach ($asked as $turn) {
+            $since = CarbonImmutable::parse($turn['since']);
+
+            if (! $this->inboxes->messageExists(MessageFilters::inInbox($inboxId)->since($since))) {
+                return new Some($turn['actorId']);
+            }
+        }
+
+        return new None();
+    }
+
+    /**
+     * Whether words of the text stand in the inbox it is written in.
+     */
+    private function leavesWords(string $text): bool
+    {
+        return ! $this->hasReplies($text) || ! $this->replies->textOf($text)->isTaggedWhole();
+    }
+
+    /**
+     * Whether a reply command in the text sends words somewhere.
+     */
+    public function hasReplies(string $text): bool
+    {
+        return $this->replies->textOf($text)->replies !== [];
     }
 
     /**
@@ -206,20 +264,40 @@ final readonly class ShownTextWriter
      *
      * @param  string  $inboxId
      * @param  RunOrigin  $origin
+     * @param  bool  $isAmongUsers
      * @param  bool  $isOfStoppedTurn
+     * @param  Option<array{actorId: string, since: string}>  $asked
      * @return Generator<int, WriteShownTextCommand, mixed, list<string>> the texts it wrote
      */
-    private function write(string $inboxId, RunOrigin $origin, bool $isOfStoppedTurn): Generator
-    {
-        $texts = $this->messagesOf($origin);
+    private function write(
+        string $inboxId,
+        RunOrigin $origin,
+        bool $isAmongUsers,
+        bool $isOfStoppedTurn,
+        Option $asked = new None(),
+    ): Generator {
+        $texts = $this->messagesOf($origin, $isAmongUsers, $isOfStoppedTurn);
+        $opening = array_find_key($texts, $this->leavesWords(...));
+        $agentId = $opening === null ? new None() : $this->askerAwaiting($inboxId, $asked);
 
         foreach ($texts as $index => $text) {
             $writtenAt = $this->writtenAtOf($origin, $text, $isOfStoppedTurn);
             $key = $this->texts->sendKeyOf($origin, $text);
 
-            yield new WriteShownTextCommand($origin->actorId, $inboxId, $text, $writtenAt, new Some($key));
+            $runId = $origin->runId;
+            $writtenForActorId = $index === $opening ? $agentId : new None();
 
-            if ($index === array_key_last($texts)) {
+            yield new WriteShownTextCommand(
+                $origin->actorId,
+                $runId,
+                $inboxId,
+                $text,
+                $writtenAt,
+                new Some($key),
+                $writtenForActorId,
+            );
+
+            if ($index === array_key_last($texts) && ! $this->hasReplies($text)) {
                 $this->texts->noteStoppedMessage($origin, $text, $key, $writtenAt);
             }
         }
@@ -266,7 +344,16 @@ final readonly class ShownTextWriter
         foreach ($grown as $stopped) {
             $writtenAt = $stopped->writtenAt->map(CarbonImmutable::parse(...));
 
-            yield new WriteShownTextCommand($origin->actorId, $inboxId, $stopped->body(), $writtenAt, $stopped->key);
+            $text = $stopped->body();
+
+            yield new WriteShownTextCommand(
+                $origin->actorId,
+                $origin->runId,
+                $inboxId,
+                $text,
+                $writtenAt,
+                $stopped->key,
+            );
         }
 
         $this->texts->settleStoppedText($origin, $grown->isDefined());

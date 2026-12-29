@@ -53,11 +53,19 @@ final readonly class StartTerminalSessionController
         $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
         $deliveryMethod = $this->settings->deliveryMethodOf($run->id)->get();
 
-        return new JsonResponse([
+        $reply = [
             'session' => strtolower($run->id),
             'driverLabel' => $provider->label(),
             'deliveryMethod' => $deliveryMethod,
             'chatAddress' => route('chats.show', $chat->inbox_id),
-        ]);
+        ];
+
+        $extraFiles = $request->project()->alsoSend;
+
+        if ($chat->hasOwnCopy() && $extraFiles !== []) {
+            $reply['extraFiles'] = implode("\n", $extraFiles);
+        }
+
+        return new JsonResponse($reply);
     }
 }

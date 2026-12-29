@@ -22,6 +22,14 @@ final class ChatIntegrationsRequest extends ChatRequest
      */
     public function address(): Option
     {
-        return RepositoryAddress::typed($this->string('address')->toString());
+        return RepositoryAddress::typed($this->typedAddress());
+    }
+
+    /**
+     * What the picker's search asks about, as it was typed; empty for the whole list.
+     */
+    public function typedAddress(): string
+    {
+        return $this->string('address')->toString();
     }
 }

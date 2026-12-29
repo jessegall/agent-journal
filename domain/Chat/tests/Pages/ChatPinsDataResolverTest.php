@@ -32,7 +32,7 @@ final class ChatPinsDataResolverTest extends EngineTestCase
 
         $show = fn () => $this->actingAs($guest)
             ->get("/chats/{$chatId}")
-            ->assertInertia(fn (AssertableInertia $page) => $page->count('pins', 1)->where('pins.0.close', null));
+            ->assertInertia(fn (AssertableInertia $page) => $page->count('pins', 1)->whereNot('pins.0.close', null));
         $queries = $this->queriesOn('chat_pins', $show);
         $reads = array_filter($queries, str_starts_with(?, 'select * from "chat_pins"'));
 

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Pages;
 
-use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCommand;
 use Domain\Integrations\Commands\StartCloneAttempt\StartCloneAttemptCommand;
 use Domain\Integrations\Data\StartCloneAttemptData;
 use Domain\Integrations\Enums\StepStatus;
@@ -31,7 +30,7 @@ final class GithubConnectingSetupPageTest extends EngineTestCase
         $actor = $this->actor();
         $account = $this->connectedAccount($actor);
         $data = $this->importData();
-        $import = $this->dispatch(new CreateRepositoryImportCommand($account->id, $data));
+        $import = $this->imported($account->id, $data);
 
         $this->withSession(['setup.github' => [
             'accountId' => $account->id,
@@ -57,7 +56,7 @@ final class GithubConnectingSetupPageTest extends EngineTestCase
         $actor = $this->actor();
         $account = $this->connectedAccount($actor);
         $data = $this->importData();
-        $import = $this->dispatch(new CreateRepositoryImportCommand($account->id, $data));
+        $import = $this->imported($account->id, $data);
 
         $session = ['setup.github' => [
             'accountId' => $account->id,
@@ -92,7 +91,7 @@ final class GithubConnectingSetupPageTest extends EngineTestCase
         $actor = $this->actor();
         $account = $this->connectedAccount($actor);
         $dataData = $this->importData();
-        $import = $this->dispatch(new CreateRepositoryImportCommand($account->id, $dataData));
+        $import = $this->imported($account->id, $dataData);
 
         $this->failImport($import);
 

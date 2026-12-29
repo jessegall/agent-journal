@@ -1,5 +1,17 @@
 {
     "answers": {
+        "test_notes_read_agent": {
+            "type": "string",
+            "examples": [
+                "Read notes.txt"
+            ]
+        },
+        "test_notes_add": {
+            "type": "string",
+            "examples": [
+                "Done."
+            ]
+        },
         "test_notes_start_reader": {
             "type": "string",
             "examples": [

@@ -62,15 +62,14 @@ final class AnswerRepositoryRequestTest extends EngineTestCase
         $this->assertStringContainsString('acme/tools', $said->body);
     }
 
-    public function test_nobody_but_the_user_of_the_account_answers(): void
+    public function test_a_second_user_answers_for_the_account_too(): void
     {
         $chatId = $this->chatOf($this->bob, $this->ada);
         $request = $this->askedFor($this->agent, $chatId, 'acme/shop');
 
-        $this->answer($this->bob, $request, RepositoryAnswer::OneChat)
-            ->assertSessionHasErrors(['form' => __('core.policy.read_only')]);
+        $this->answer($this->bob, $request, RepositoryAnswer::OneChat)->assertSessionHasNoErrors();
 
-        $this->assertFalse($this->opens($chatId, 'acme/shop'));
+        $this->assertTrue($this->opens($chatId, 'acme/shop'));
     }
 
     public function test_what_somebody_else_asked_for_opens_in_one_chat_or_in_every_chat_with_it_on_the_list(): void

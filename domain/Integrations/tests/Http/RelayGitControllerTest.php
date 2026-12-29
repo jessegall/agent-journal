@@ -102,11 +102,14 @@ final class RelayGitControllerTest extends EngineTestCase
         $agent = $this->agentOfConnectedOwner();
 
         $this->gitRequest($agent, 'GET', self::DISCOVERY.'?service=git-receive-pack')->assertOk();
-        $this->gitRequest($agent, 'POST', 'git-receive-pack', 'the-commits')->assertOk();
+        $this->gitRequest($agent, 'POST', 'git-receive-pack', 'the-commits', headers: [
+            'HTTP_ACCEPT' => 'application/x-git-receive-pack-result',
+        ])->assertOk();
 
         Http::assertSent(static fn (
             Request $sent,
         ): bool => $sent->url() === 'https://github.com/octo-test/hello.git/git-receive-pack'
+            && $sent->hasHeader('Accept', 'application/x-git-receive-pack-result')
             && $sent->body() === 'the-commits');
     }
 

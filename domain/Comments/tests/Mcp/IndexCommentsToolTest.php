@@ -10,6 +10,8 @@ use App\Mcp\JournalServer;
 use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
 use Domain\Comments\Data\CreateCommentData;
 use Domain\Comments\Mcp\Tools\IndexCommentsTool;
+use Domain\Comments\Models\Comment;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Tests\Support\Attributes\TestSubject;
@@ -19,6 +21,7 @@ use Tests\Support\SeedsBookmarks;
 #[TestSubject(IndexCommentsTool::class)]
 final class IndexCommentsToolTest extends EngineTestCase
 {
+    use SeedsAccounts;
     use SeedsBookmarks;
     use SeedsInbox;
 
@@ -53,7 +56,9 @@ final class IndexCommentsToolTest extends EngineTestCase
 
         $this->actor();
 
-        JournalServer::tool(IndexCommentsTool::class)->assertDontSee('Only for us');
+        $this->assertSame([], Comment::query()->visibleTo($this->agentActor())->textsOf('text'));
+
+        JournalServer::tool(IndexCommentsTool::class)->assertSee('Only for us');
 
         $this->asActor($owner, function (): void {
             JournalServer::tool(IndexCommentsTool::class)->assertSee('Only for us');

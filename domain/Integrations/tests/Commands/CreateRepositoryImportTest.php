@@ -8,12 +8,14 @@ use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCo
 use Domain\Integrations\Data\CreateRepositoryImportData;
 use Domain\Integrations\Events\RepositoryImportCreated;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
-use Domain\Integrations\Exceptions\RepositoryImportRefused;
+use Domain\Integrations\Jobs\CheckRepositoryImport;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Domain\Projects\Contracts\ProjectsApi;
 use Domain\Projects\Jobs\PrepareProjectVolume;
 use Domain\Projects\Models\Project;
 use Illuminate\Support\Facades\Bus;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Validation\ValidationException;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\TestSubject;
@@ -37,7 +39,7 @@ final class CreateRepositoryImportTest extends EngineTestCase
         $actor = $this->actor();
         $account = $this->connectedAccount($actor);
 
-        $import = $this->dispatch(new CreateRepositoryImportCommand($account->id, $this->importData()));
+        $import = $this->imported($account->id, $this->importData());
         $project = $this->domain(ProjectsApi::class)->findOrFailById($import->projectId->get());
 
         $this->assertSame(self::READABLE_COMMIT, $import->commit->get());
@@ -74,8 +76,8 @@ final class CreateRepositoryImportTest extends EngineTestCase
 
         $account = $this->connectedAccount($this->actor());
 
-        $first = $this->dispatch(new CreateRepositoryImportCommand($account->id, $this->importData()));
-        $second = $this->dispatch(new CreateRepositoryImportCommand($account->id, $this->importData()));
+        $first = $this->imported($account->id, $this->importData());
+        $second = $this->imported($account->id, $this->importData());
 
         $this->assertSame($first->id, $second->id);
         $this->assertDatabaseCount('repository_imports', 1);
@@ -93,7 +95,7 @@ final class CreateRepositoryImportTest extends EngineTestCase
         $account = $this->connectedAccount($this->actor());
         $data = CreateRepositoryImportData::new(self::READABLE_REPOSITORY, branch: self::SECOND_BRANCH);
 
-        $import = $this->dispatch(new CreateRepositoryImportCommand($account->id, $data));
+        $import = $this->imported($account->id, $data);
 
         $this->assertDatabaseHas('repository_imports', [
             'id' => $import->id,
@@ -113,8 +115,8 @@ final class CreateRepositoryImportTest extends EngineTestCase
         $account = $this->connectedAccount($this->actor());
         $sameCommitData = $this->importData(self::SAME_COMMIT_BRANCH);
 
-        $first = $this->dispatch(new CreateRepositoryImportCommand($account->id, $this->importData()));
-        $second = $this->dispatch(new CreateRepositoryImportCommand($account->id, $sameCommitData));
+        $first = $this->imported($account->id, $this->importData());
+        $second = $this->imported($account->id, $sameCommitData);
 
         $this->assertSame($first->commit->get(), $second->commit->get());
         $this->assertNotSame($first->projectId->get(), $second->projectId->get());
@@ -130,50 +132,74 @@ final class CreateRepositoryImportTest extends EngineTestCase
         Bus::fake();
         $this->fakeSecrets();
         $this->fakeEmptyRepository();
+
         $this->agentsDisk();
 
         $account = $this->connectedAccount($this->actor());
         $data = CreateRepositoryImportData::new(self::EMPTY_REPOSITORY);
-        $import = $this->dispatch(new CreateRepositoryImportCommand($account->id, $data));
+        $import = $this->imported($account->id, $data);
 
         $this->assertTrue($import->commit->isEmpty());
-        $this->assertSame(self::READABLE_BRANCH, $import->branch);
+        $this->assertSame(self::READABLE_BRANCH, $import->branch->get());
         $this->assertTrue($import->projectId->isDefined());
     }
 
-    public function test_a_branch_that_is_gone_is_refused(): void
+    public function test_the_request_asks_github_nothing_and_saves_the_import_without_a_project(): void
+    {
+        $this->fakeSecrets();
+        $this->fakeGithub();
+
+        $account = $this->connectedAccount($this->actor());
+        $asked = Http::recorded()->count();
+
+        Queue::fake([CheckRepositoryImport::class]);
+
+        $first = $this->dispatch(new CreateRepositoryImportCommand($account->id, $this->importData()));
+        $second = $this->dispatch(new CreateRepositoryImportCommand($account->id, $this->importData()));
+
+        Http::assertSentCount($asked);
+        Queue::assertPushed(CheckRepositoryImport::class, 1);
+        $this->assertSame($first->id, $second->id);
+        $this->assertTrue($first->projectId->isEmpty());
+
+        $this->assertDatabaseHas('repository_imports', [
+            'id' => $first->id,
+            'check_status' => 'checking',
+        ]);
+    }
+
+    public function test_a_branch_that_is_gone_is_kept_as_why_the_import_got_no_project(): void
     {
         Bus::fake();
         $this->fakeSecrets();
         $this->fakeGithub();
 
         $account = $this->connectedAccount($this->actor());
-        $command = new CreateRepositoryImportCommand($account->id, $this->importData('gone'));
 
-        $this->assertThrows(
-            fn () => $this->dispatch($command),
-            static fn (RepositoryImportRefused $refused): bool => $refused->refusal === 'import.branch_gone',
-        );
+        $import = $this->imported($account->id, $this->importData('gone'));
 
-        $this->assertDatabaseCount('repository_imports', 0);
+        $this->assertTrue($import->projectId->isEmpty());
+        $this->assertDatabaseHas('repository_imports', [
+            'id' => $import->id,
+            'refusal' => 'branch_gone',
+        ]);
     }
 
-    public function test_a_repository_the_account_cannot_read_is_refused(): void
+    public function test_a_repository_the_account_cannot_read_gets_no_project(): void
     {
         Bus::fake();
         $this->fakeSecrets();
         $this->fakeGithub();
 
-        $actor = $this->actor();
-        $account = $this->connectedAccount($actor);
+        $account = $this->connectedAccount($this->actor());
+        $data = CreateRepositoryImportData::new('someone/private', self::READABLE_COMMIT);
 
-        $command = new CreateRepositoryImportCommand(
-            $account->id,
-            CreateRepositoryImportData::new('someone/private', self::READABLE_COMMIT),
-        );
+        $import = $this->imported($account->id, $data);
 
-        $this->assertThrows(fn () => $this->dispatch($command), RepositoryImportRefused::class);
-        $this->assertDatabaseCount('repository_imports', 0);
+        $this->assertDatabaseHas('repository_imports', [
+            'id' => $import->id,
+            'refusal' => 'unreadable',
+        ]);
         Bus::assertNotDispatched(PrepareProjectVolume::class);
     }
 

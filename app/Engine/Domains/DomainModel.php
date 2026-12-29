@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Domains;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\UserPermissions;
 use App\Engine\Bus\Concerns\RaisesEvents;
 use App\Engine\Bus\Contracts\EventRaiser;
 use App\Engine\Domains\Attributes\ChildValue;
@@ -80,11 +81,13 @@ abstract class DomainModel extends Model implements EventRaiser
     // ----------[ Asserts ]----------
 
     /**
-     * Refuses an actor other than the one who holds the record, as if the record does not exist.
+     * Refuses an actor other than the one who holds the record and no user, as if the record does not exist.
      */
     protected function assertHeldBy(string $holderId, Actor $actor): void
     {
-        if ($actor->actorId() !== $holderId) {
+        $permissions = Container::getInstance()->make(UserPermissions::class);
+
+        if ($actor->actorId() !== $holderId && ! $permissions->coversAll($actor)) {
             throw RecordMissing::of(static::class);
         }
     }

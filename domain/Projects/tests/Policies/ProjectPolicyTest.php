@@ -19,7 +19,7 @@ final class ProjectPolicyTest extends EngineTestCase
 {
     use SeedsAccounts;
 
-    public function test_projects_can_be_used_by_anyone_and_managed_only_by_the_owners_user_or_a_journal_owner(): void
+    public function test_projects_are_managed_by_every_user_and_by_no_agent_of_another_user(): void
     {
         $person = $this->actor();
         $maker = $this->agentActor();
@@ -33,7 +33,7 @@ final class ProjectPolicyTest extends EngineTestCase
             $this->assertProjectAccess($project, $maker, canManage: true);
             $this->assertProjectAccess($project, $sameUserAgent, canManage: true);
             $this->assertProjectAccess($project, $journalOwner, canManage: true);
-            $this->assertProjectAccess($project, $otherUser, canManage: false);
+            $this->assertProjectAccess($project, $otherUser, canManage: true);
             $this->assertProjectAccess($project, $otherAgent, canManage: false);
         }
     }

@@ -2,7 +2,7 @@ import { usePage } from "@inertiajs/vue3";
 import { computed, type ComputedRef } from "vue";
 import { useAppContext } from "@/framework/appContext";
 import { pathOf } from "@shared/pathOf";
-import type { NavigationPlaceData } from "@/generated/types/all";
+import type { NavigationPlaceData, NavigationRowData } from "@/generated/types/all";
 
 /** What the sidebar marks: the page by its key or the row by its address, never both. */
 export type CurrentNavigation = {
@@ -24,7 +24,7 @@ export function useCurrentNavigation(): CurrentNavigation {
 
     const currentUrl = computed(() => {
         const urls = Object.values(navigationRows.value)
-            .flat()
+            .flatMap(withRowsUnder)
             .map((row) => row.url)
             .filter((url) => url !== pageUrl.value && opens(url, page.url))
             .sort((one, other) => other.length - one.length);
@@ -37,10 +37,15 @@ export function useCurrentNavigation(): CurrentNavigation {
     function isCurrentIn(place: NavigationPlaceData): boolean {
         if (!place.holdsRows) return place.key === currentKey.value;
 
-        return (navigationRows.value[place.key] ?? []).some((row) => row.url === currentUrl.value);
+        return withRowsUnder(navigationRows.value[place.key] ?? []).some((row) => row.url === currentUrl.value);
     }
 
     return { currentKey, currentUrl, isCurrentIn };
+}
+
+/** The rows and the rows under them. */
+function withRowsUnder(rows: NavigationRowData[]): NavigationRowData[] {
+    return rows.flatMap((row) => [row, ...row.rows]);
 }
 
 /** Whether the address opens the page shown, or a page below which that stands; one with a query only opens itself. */

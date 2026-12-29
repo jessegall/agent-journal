@@ -63,7 +63,7 @@ final class AgentStorePageTest extends EngineTestCase
             ->etc());
     }
 
-    public function test_the_store_is_a_tab_only_for_who_may_open_it(): void
+    public function test_the_store_is_a_tab_for_every_user(): void
     {
         $this->actor();
 
@@ -76,8 +76,8 @@ final class AgentStorePageTest extends EngineTestCase
 
         $this->actor();
 
-        $this->get($address)->assertInertia(fn (AssertableInertia $page) => $page->where('panel.tabs', []));
-        $this->withExceptionHandling()->get($store)->assertNotFound();
+        $this->get($address)->assertInertia(fn (AssertableInertia $page) => $page->where('panel.tabs.0.href', $store));
+        $this->get($store)->assertOk();
     }
 
     public function test_the_store_listens_only_to_this_actors_values_and_listed_scripts(): void

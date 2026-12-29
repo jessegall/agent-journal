@@ -40,6 +40,7 @@ let isReadingSections = false;
 // ----------[ Computed ]----------
 
 const isSearching = computed(() => words.value.trim() !== "");
+const phoneBack = computed(() => props.section.back ?? { label: props.title, href: settings().url });
 const phoneShows = computed(() => (isSearching.value || isSectionOpen.value ? "section" : "list"));
 
 // ----------[ Watchers ]----------
@@ -105,8 +106,18 @@ function clearSearch(): void {
                     :class="phoneShows === 'section' ? 'flex' : 'hidden'"
                 >
                     <template v-if="!isSearching">
-                        <BreadcrumbBack class="mx-2.5 mt-1 @2xl/page:hidden" :label="title" :href="settings().url" />
-                        <SectionHeader :section="section" :tabs="panel.tabs" :open-tab="panel.openKey" />
+                        <BreadcrumbBack
+                            class="mx-2.5 mt-1 @2xl/page:hidden"
+                            :label="phoneBack.label"
+                            :href="phoneBack.href"
+                        />
+                        <SectionHeader
+                            v-bind="$attrs"
+                            :section="section"
+                            :tabs="panel.tabs"
+                            :open-tab="panel.openKey"
+                            :component="sectionHeaderComponent"
+                        />
                         <SectionContent
                             v-bind="$attrs"
                             :section="section"

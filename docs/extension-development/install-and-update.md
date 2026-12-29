@@ -1,7 +1,67 @@
 # Install, update and take out
 
-Nobody installs an extension by itself. They install **a copy of the journal** that has it: your fork, with your package
-in its `composer.lock`. [Keep it](first-extension.md#keep-it) shows how your package gets in there.
+There are two ways to get an extension into a journal:
+
+| Way | For |
+|---|---|
+| [**A link in Settings**](#install-from-a-link) | a journal installed with Docker on one machine |
+| [**A copy of the journal**](#install-a-copy-of-the-journal) with your package in its `composer.lock` | every journal, and an extension that needs packages, or replaces screens or colours |
+
+## Install from a link
+
+An owner opens **Settings, Extensions**, pastes the address of your repository and presses **Review**. The journal reads
+the files without running any of them, shows what the extension adds and whether it fits, and asks for the owner's
+password at **Install**. Then it builds itself anew with your extension, tries it on a copy of its data and switches
+over, while the old version goes on working. When anything fails, everything is put back as it was.
+
+A journal in development, or in a cluster, says that it cannot do this yet.
+
+**The link** can be `acme/box-labels`, `https://github.com/acme/box-labels`, `git@github.com:acme/box-labels.git` (read
+over https) or the address of another Git server. Add `/tree/<branch>`, `/releases/tag/<tag>` or `/commit/<commit>` for
+one version. A link with a key or a password in it is refused.
+
+**A private repository** is read with an account the owner connected under **Integrations**.
+
+### What your repository must be
+
+- A file `composer.json` with a name `<maker>/<name>`, and `src/<Name>Domain.php` in the namespace `Domain\<Name>`,
+  with `<Name>` the name in capitals: `acme/box-labels` gives `Domain\BoxLabels\BoxLabelsDomain`.
+- `require` names only `php` and `ext-…`.
+- A file in `lang` or `config` is called after your extension: `lang/en/box_labels.php`.
+- No `replaces/` and no `resources/css/journal.css`.
+- Its tables [begin with its name](records.md#the-table).
+- At most 2,000 files and 10 MB. The journal reads `composer.json`, `src`, `lang`, `config`, `database`, `resources`,
+  `routes`, and `README`, `CHANGELOG` and `LICENSE`. Tests and other folders stay behind.
+
+[When something goes wrong](mistakes.md#an-install-is-refused) lists every reason for a refusal.
+
+### The tag is the version
+
+The journal installs your newest release: the highest tag that is a number, such as `v1.2.0` or `1.2.0`. A tag with
+something after the number, such as `v2.0.0-beta`, is passed over. Without any release it takes the newest commit of
+the default branch, and shows the short commit as the version.
+
+So release by tagging, and do not move a tag you gave out.
+
+**`CHANGELOG.md`** beside `composer.json` is read along with your files. Say there what changed in each version. The
+journal does not show it on a page yet.
+
+## Uninstall
+
+An owner chooses **Uninstall…** in the menu of the extension, and answers one question:
+
+- **Keep its data:** the extension goes and its tables stay. Install it again and all is back.
+- **Delete its data:** its tables, settings and setup are deleted, after a backup unless they switch that off.
+
+Uninstalling is refused while another extension needs yours.
+
+Chats, agents, profiles and tasks that your extension made stay in both. Files it wrote itself, and tables it made while
+it ran, stay too: the journal does not know them.
+
+## Install a copy of the journal
+
+Your copy is a fork or copy of the journal that requires your package. [Keep it](first-extension.md#keep-it) shows how
+your package gets in there.
 
 > Tried so far: a package from a Git repository in a copy of the journal, on one machine. **Not tried with a real one**:
 > a private repository, and a journal in a Kubernetes cluster. Both are built as this page describes.
@@ -34,7 +94,7 @@ JOURNAL_REPOSITORY=https://github.com/acme/agent-journal
 JOURNAL_BRANCH=version-6
 ```
 
-## Update
+## Update a copy
 
 An installed journal looks at the branch it came from. Push to your copy, and its owner gets the update in the journal's
 settings, or by itself when they chose that. By hand it is `./update.sh` in the folder of the journal.
@@ -74,9 +134,11 @@ Choose the cluster in the installer, or set `JOURNAL_PLACE=cluster`. An update b
 
 ## Switch it off, or take it out
 
-Switching off is for a while: an owner does it in the settings, and can switch it on again.
+Switching off is for a while: an owner does it in the settings, and can switch it on again. When no page opens any more,
+`./extensions.sh off` in the folder of the journal starts it without extensions that were installed from a link, and
+`./extensions.sh remove <maker/name>` builds it without one.
 
-Taking out is for good. In your copy of the journal:
+Taking a package out of a copy is for good. In your copy of the journal:
 
 1. Remove its line and its `use` line from `config/journal.php`.
 2. `docker compose exec app composer remove acme/box-labels`

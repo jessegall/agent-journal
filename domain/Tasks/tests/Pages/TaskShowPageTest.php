@@ -10,6 +10,7 @@ use App\Http\Live\LiveGroup;
 use App\Http\Menus\Data\MenuGroupData;
 use App\Http\Screens\PageAboveReader;
 use App\Http\Support\SafeMarkdown;
+use App\Http\Support\ViewerTimeZone;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Tasks\Commands\BlockTask\BlockTaskCommand;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
@@ -25,8 +26,10 @@ use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Events\TaskRecordEvent;
 use Domain\Tasks\Http\Pages\TaskShowPage;
 use Domain\Tasks\Http\TaskStatusAction;
+use Domain\Tasks\Jobs\OpenTaskAtTime;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Tests\Support\SeedsTasks;
+use Illuminate\Support\Facades\Queue;
 use Inertia\Support\Header;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\TestSubject;
@@ -65,6 +68,7 @@ final class TaskShowPageTest extends EngineTestCase
         $task = $this->task();
         $other = $this->task();
         $data = BlockTaskData::new('Needs the socket', ["task:{$other->id}"]);
+
         $this->dispatch(new BlockTaskCommand($task->id, $data));
 
         $this->get("/tasks/{$task->id}")->assertInertia(function (AssertableInertia $page) use ($other): void {
@@ -75,6 +79,42 @@ final class TaskShowPageTest extends EngineTestCase
         });
     }
 
+    public function test_a_blocked_task_with_an_assignee_says_why_once_and_asks_for_no_assignee(): void
+    {
+        $task = $this->task();
+
+        $this->actor();
+
+        $this->dispatch(new UpdateTaskCommand($task->id, UpdateTaskData::new(status: TaskStatus::Started)));
+        $this->dispatch(new BlockTaskCommand($task->id, BlockTaskData::new('Waits for the new key.', [])));
+
+        $this->assertTrue(Task::query()->findOrFail($task->id)->holder_actor_id->isDefined());
+
+        $this->get("/tasks/{$task->id}")->assertInertia(function (AssertableInertia $page): void {
+            $reader = json_encode($page->toArray()['props']['reader'], JSON_THROW_ON_ERROR);
+
+            $this->assertSame(1, substr_count($reader, 'Waits for the new key.'));
+            $this->assertStringNotContainsString(__('tasks.holder.needed'), $reader);
+        });
+    }
+
+    public function test_the_time_a_task_waits_for_is_written_in_the_zone_of_who_looks(): void
+    {
+        Queue::fake([OpenTaskAtTime::class]);
+
+        $task = $this->task();
+
+        $this->dispatch(new BlockTaskCommand($task->id, BlockTaskData::new('Later.', until: '2030-01-01T10:00:00+00:00')));
+
+        $this->withUnencryptedCookie(ViewerTimeZone::COOKIE, 'Asia/Tokyo')
+            ->get("/tasks/{$task->id}")
+            ->assertInertia(function (AssertableInertia $page): void {
+                $reader = json_encode($page->toArray()['props']['reader'], JSON_THROW_ON_ERROR);
+
+                $this->assertStringContainsString(__('tasks.waits.time.line', ['time' => '1 Jan 19:00']), $reader);
+            });
+    }
+
     public function test_the_page_of_a_task_follows_only_that_task(): void
     {
         $task = $this->task();
@@ -83,7 +123,10 @@ final class TaskShowPageTest extends EngineTestCase
 
         $live = $this->get("/tasks/{$task->id}")->viewData('page')['liveProps'];
 
-        foreach (['reader' => 'TaskRecordEvent', 'timeline' => 'TaskEvent'] as $name => $event) {
+        foreach ([
+            'reader' => 'TaskRecordEvent',
+            'timeline' => 'TaskEvent',
+        ] as $name => $event) {
             $events = $live[$name]['listeners'][0]['events'];
 
             $this->assertContains(".{$event}@task:{$task->id}", $events);

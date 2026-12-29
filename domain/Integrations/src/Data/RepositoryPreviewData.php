@@ -64,9 +64,9 @@ final class RepositoryPreviewData extends JournalData
     /**
      * The title of the step that confirms the clone of the repository.
      */
-    public function title(): string
+    public static function titleOf(string $repository): string
     {
-        return __('integrations.pages.setups.github_repository_preview.title', ['repository' => $this->repository]);
+        return __('integrations.pages.setups.github_repository_preview.title', ['repository' => $repository]);
     }
 
     /**

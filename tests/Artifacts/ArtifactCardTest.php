@@ -7,9 +7,6 @@ namespace Tests\Artifacts;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\Some;
 use App\Engine\Records\Commands\CreateLink\CreateLinkCommand;
-use App\Engine\Records\Commands\EndRecordShare\EndRecordShareCommand;
-use App\Engine\Records\Commands\ShareRecord\ShareRecordCommand;
-use App\Engine\Records\Dto\Audience;
 use App\Engine\Records\RecordReference;
 use App\Engine\Search\Dto\SearchQuery;
 use App\Engine\Search\Search;
@@ -48,7 +45,7 @@ final class ArtifactCardTest extends EngineTestCase
 
     private const string TITLE = 'Secret checkout screens';
 
-    public function test_a_second_person_in_the_chat_gets_nothing_of_it_until_shared_and_again_once_taken_back(): void
+    public function test_a_second_person_in_the_chat_gets_it_without_being_shared(): void
     {
         $first = $this->actor();
         $agent = $this->agentActor();
@@ -62,11 +59,11 @@ final class ArtifactCardTest extends EngineTestCase
         $this->dispatch(new TagRecordsCommand(TagRecordsData::new([$record->toText()], ['checkout'])));
 
         $this->assertSame([true, true, 1], $this->seenBy($first, $inbox->id));
-        $this->assertSame([false, false, 0], $this->seenBy($second, $inbox->id));
+        $this->assertSame([true, true, 1], $this->seenBy($second, $inbox->id));
 
         $this->assertArrayHasKey($first->actorId(), $this->linesSent($agent, $inbox->id, $record));
         $this->assertStringContainsString(self::TITLE, $this->linesSent($agent, $inbox->id, $record)[$first->actorId()]);
-        $this->assertArrayNotHasKey($second->actorId(), $this->linesSent($agent, $inbox->id, $record));
+        $this->assertArrayHasKey($second->actorId(), $this->linesSent($agent, $inbox->id, $record));
 
         $this->dispatch(new CreateLinkCommand("inbox:{$inbox->id}", $record->toText()));
 
@@ -74,17 +71,6 @@ final class ArtifactCardTest extends EngineTestCase
 
         $this->assertStringNotContainsString($artifact->id, $line);
         $this->assertSame(0, Notification::query()->count());
-
-        $audience = Audience::ofActor($second->actorId());
-
-        $this->asActor($agent, fn () => $this->dispatch(new ShareRecordCommand($record->toText(), $audience)));
-
-        $this->assertSame([true, true, 1], $this->seenBy($second, $inbox->id));
-
-        $this->asActor($agent, fn () => $this->dispatch(new EndRecordShareCommand($record->toText(), $audience)));
-
-        $this->assertSame([false, false, 0], $this->seenBy($second, $inbox->id));
-        $this->assertArrayNotHasKey($second->actorId(), $this->linesSent($agent, $inbox->id, $record));
     }
 
     public function test_twenty_cards_are_read_with_the_queries_of_one(): void

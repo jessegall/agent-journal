@@ -112,7 +112,7 @@ final class ShowAutomationHistoryControllerTest extends EngineTestCase
         $this->assertSame($newestFirst, $ids);
     }
 
-    public function test_who_may_only_read_sees_the_runs_without_buttons(): void
+    public function test_a_second_user_sees_the_runs_with_the_buttons(): void
     {
         $this->actor();
 
@@ -127,8 +127,7 @@ final class ShowAutomationHistoryControllerTest extends EngineTestCase
         $history = $this->getJson("/automations/{$automation->id}/history")->assertSuccessful();
 
         $this->assertCount(1, $history->json('runs'));
-        $this->assertNull($history->json('runs.0.tryAgain'));
-        $this->assertNull($history->json('runNow'));
+        $this->assertNotNull($history->json('runNow'));
     }
 
     /**

@@ -30,7 +30,7 @@ final readonly class SystemDataResolver implements PageResolver
 
         return SystemData::from([
             'version' => CommitFormatter::shownOf($status->installed),
-            'isUpdating' => $status->isUpdating(CarbonImmutable::now()),
+            'isUpdating' => $status->isHoldingWork(CarbonImmutable::now()),
         ]);
     }
 }

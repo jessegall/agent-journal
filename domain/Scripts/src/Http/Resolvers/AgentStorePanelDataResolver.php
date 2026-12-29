@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Http\Resolvers;
 
+use App\Http\Support\ViewerTimeZone;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Http\Requests\AgentRequest;
@@ -14,7 +15,10 @@ use Override;
  */
 final readonly class AgentStorePanelDataResolver extends ActorStorePanelDataResolver
 {
-    public function __construct(private AgentRequest $request, private AgentsApi $agents) {}
+    public function __construct(private AgentRequest $request, private AgentsApi $agents, ViewerTimeZone $zone)
+    {
+        parent::__construct($zone);
+    }
 
     /**
      * {@inheritDoc}

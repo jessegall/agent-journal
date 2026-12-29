@@ -61,7 +61,7 @@ final class RenewConnectCodeTest extends EngineTestCase
         $this->assertNotSame($command, $account->fresh()->connect_command->get());
     }
 
-    public function test_nobody_else_renews_it(): void
+    public function test_another_user_renews_it(): void
     {
         $account = $this->waitingAccount();
         $stranger = $this->newActor();
@@ -70,10 +70,9 @@ final class RenewConnectCodeTest extends EngineTestCase
         $this->actingAs($stranger);
         $this->current()->actAs($stranger);
 
-        $this->withExceptionHandling();
-        $this->post(ReaderActionAddress::of(RenewConnectCodeCommand::class, $account->id))->assertNotFound();
+        $this->post(ReaderActionAddress::of(RenewConnectCodeCommand::class, $account->id))->assertSessionHasNoErrors();
 
-        $this->assertTrue($account->fresh()->connect_command->isEmpty());
+        $this->assertTrue($account->fresh()->connect_command->isDefined());
     }
 
     /**

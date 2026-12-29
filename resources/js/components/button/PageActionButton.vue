@@ -14,7 +14,7 @@ import type { PageActionData } from "@/generated/types/core";
 /**
  * An action of a page as a button, red when it cannot be undone, with a spinner from the moment it is chosen until what it started is done; a
  * plain link when all it does is go to its address. One that cannot be chosen now says why when it is pointed at. Among the content of a
- * page it is outlined, and a quiet one has no frame.
+ * page it is outlined, and a quiet or ghost one has no frame; a ghost one keeps the red of what cannot be undone.
  */
 
 // ----------[ Setup ]----------
@@ -26,6 +26,7 @@ const props = withDefaults(
         isOutlined?: boolean;
         isQuiet?: boolean;
         isNeutral?: boolean;
+        isGhost?: boolean;
         pending?: boolean;
         size?: FramedButtonProps["size"];
     }>(),
@@ -48,6 +49,7 @@ const isDisabled = computed(() => Boolean(props.action.disabledReason));
 
 function lookOf(): typeof PrimaryButton {
     if (props.isNeutral) return SecondaryButton;
+    if (props.isGhost) return GhostButton;
     if (props.action.isDangerous) return props.isOutlined ? DangerOutlineButton : DangerButton;
     if (props.isQuiet) return GhostButton;
 
@@ -68,6 +70,7 @@ function press(event: Event): void {
     <component
         :is="look"
         :size="size"
+        :class="{ 'text-danger': isGhost && action.isDangerous }"
         :href="href"
         :download="action.isDownload"
         :pending="pending || isAsked(action)"

@@ -13,7 +13,9 @@ run_cluster_update() {
     # What cannot be put back stops nothing here: the new release has those tables too.
     put_back_failed_release "$namespace" "$release" || :
     allow_projects_docker "$release"
+    ! database_answers "$namespace" || stop_if_work_unknown
     make_build_space "$work"
+    ! needs_k3s_rights "$context" || clear_unused_k3s_images "$registry" "$commit"
     mark_phase "$lock" "build $commit"
     print_text update.building
     key=$(read_github_key) || key=
@@ -44,6 +46,17 @@ run_cluster_update() {
     write_installed_commit "$commit" || fail "$(print_text update.cluster_not_started)"
     finish_cluster_release "$work" "$commit"
     print_text update.updated tip "$commit"
+}
+
+# Ends the update before anything is built when the journal cannot say which work runs.
+stop_if_work_unknown() {
+    local answer status=0
+    ! is_without_asking || return 0
+    answer=$(wait_for_idle_journal 0) || status=$?
+    [ "$status" -eq 2 ] || return 0
+    print_text update.pods_unknown answer "$answer" >&2
+    print_text update.without_asking >&2
+    exit 1
 }
 
 # Holds requests from before the dump on when the new release changes tables, so going back to that dump loses nothing:
@@ -384,13 +397,14 @@ print_cluster_state() {
     kubectl --request-timeout=15s -n "$1" logs -l journal-role=migrate --tail=50 >&2 || :
 }
 
-# Ends the update with the reason, and takes the images of the release it brought away again:
+# Ends the update with the reason. The images of the release it brought go again, but for those k3s alone holds, which
+# the next try of that commit uses:
 #   abort_cluster_update <reason> <commit> <registry> <context> [work]
 abort_cluster_update() {
     print_text update.failed reason "$1" >&2
     [ ! -s "${5:-}/cluster-old-revision" ] || exit 1
     print_text update.old_release_back commit "$(read_installed_commit)" >&2
-    [ "$2" = "$(read_installed_commit)" ] || remove_cluster_images "$2" "$3" "$4"
+    [ "$2" = "$(read_installed_commit)" ] || builds_without_docker "$4" || remove_cluster_images "$2" "$3" "$4"
     clear_old_dumps backups
     exit 1
 }

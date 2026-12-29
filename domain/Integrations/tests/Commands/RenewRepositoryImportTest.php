@@ -4,16 +4,19 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Commands;
 
-use Domain\Integrations\Commands\ChooseProjectGithubAccount\ChooseProjectGithubAccountCommand;
+use App\Engine\Docker\Contracts\DockerService;
 use Domain\Integrations\Commands\RenewRepositoryImport\RenewRepositoryImportCommand;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\Models\RepositoryImport;
 use Domain\Integrations\Resources\RepositoryImportResource;
+use Domain\Integrations\Support\RepositoryImportSource;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Domain\Projects\Commands\RetryProjectImport\RetryProjectImportCommand;
 use Domain\Projects\Contracts\ProjectsApi;
 use Domain\Projects\Enums\StorageOperationType;
 use Domain\Projects\Models\Project;
+use Illuminate\Support\Facades\Http;
+use Tests\Drivers\SeenDocker;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
@@ -47,7 +50,6 @@ final class RenewRepositoryImportTest extends EngineTestCase
         $this->assertDatabaseHas('repository_imports', [
             'id' => $again->id,
             'branch' => self::SECOND_BRANCH,
-            'commit' => self::SECOND_COMMIT,
         ]);
     }
 
@@ -56,7 +58,7 @@ final class RenewRepositoryImportTest extends EngineTestCase
         $failed = $this->failedImport();
         $second = $this->namedAccount($this->current()->actor(), 'Build checker', 'a-second-fake-token');
 
-        $this->dispatch(new ChooseProjectGithubAccountCommand($second->id, $failed->projectId->get()));
+        $this->chooseAccount($second->id, $failed->projectId->get());
 
         $again = $this->tryAgain($failed);
 
@@ -75,6 +77,26 @@ final class RenewRepositoryImportTest extends EngineTestCase
         $this->expectException(IntegrationAccountRefused::class);
 
         $this->tryAgain($failed);
+    }
+
+    public function test_a_new_try_asks_github_nothing_and_the_clone_reads_the_newest_commit(): void
+    {
+        $failed = $this->failedImport(self::SECOND_BRANCH);
+        $asked = Http::recorded()->count();
+
+        $again = $this->tryAgain($failed);
+
+        Http::assertSentCount($asked);
+        $this->assertTrue($again->commit->isEmpty());
+
+        $this->app->instance(DockerService::class, new SeenDocker());
+
+        $this->app->make(RepositoryImportSource::class)->bring($again->fillOperationId->get(), 'volume');
+
+        $this->assertDatabaseHas('repository_imports', [
+            'id' => $again->id,
+            'commit' => self::SECOND_COMMIT,
+        ]);
     }
 
     /**

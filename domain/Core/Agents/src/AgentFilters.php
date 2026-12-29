@@ -112,6 +112,17 @@ final readonly class AgentFilters extends ResourceFilters
     }
 
     /**
+     * Those among the actors.
+     *
+     * @param  list<string>  $actorIds
+     * @return self
+     */
+    public function amongActors(array $actorIds): self
+    {
+        return $this->whereBounded(static fn (ModelQuery $query): ModelQuery => $query->forActorIds($actorIds));
+    }
+
+    /**
      * The agents that work for the user.
      */
     public function ownedBy(string $ownerActorId): self

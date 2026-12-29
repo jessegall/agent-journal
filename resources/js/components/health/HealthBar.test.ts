@@ -44,7 +44,7 @@ function alert(over: Partial<HealthAlertItemData> = {}): HealthAlertItemData {
 }
 
 function summary(over: Partial<HealthSummaryData> = {}): HealthSummaryData {
-    return { alerts: [], near: [], solved: null, href: "http://localhost:3000/settings/health", ...over };
+    return { alerts: [], near: [], solved: null, href: "http://localhost:3000/settings/health", hasBar: true, ...over };
 }
 
 const queue = alert({ measure: "queue", title: "Queue grows", value: "340", href: "/settings/health/queue" });
@@ -85,6 +85,12 @@ describe("the red bar above every page", () => {
         await bar.get("[data-health-ignore]").trigger("click");
 
         expect(router.post).toHaveBeenCalledWith("/quiet/1", {}, expect.anything());
+    });
+
+    it("stays away until the user turns it on in Settings", () => {
+        page.props = { health: summary({ alerts: [alert()], hasBar: false }), updateBar: null };
+
+        expect(mount(HealthBar).find("[data-health-bar]").exists()).toBe(false);
     });
 
     it("lists the other alerts and what is near its limit", async () => {

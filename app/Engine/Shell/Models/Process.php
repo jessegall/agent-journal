@@ -128,6 +128,7 @@ use Override;
  * @property ProcessSource $source
  * @property ClearableOption<string> $execution_host
  * @property ClearableOption<string> $looked_at
+ * @property bool $is_end_quoted
  * @property-read DriverRun|null $run
  *
  * @method static \App\Engine\Domains\ModelQuery<static> aheadOf(Process $process)
@@ -203,10 +204,10 @@ use Override;
 #[FoundLast]
 #[Table('processes')]
 #[KeepsNewest(self::KEPT)]
-#[FoundAs(Icon::Terminal, 'core.process.search_type')]
 #[Searchable('name', 'command')]
 #[SequenceNumber('number', isAutomatic: false)]
 #[SequenceNumber('queue_order', isAutomatic: false)]
+#[FoundAs(Icon::Terminal, 'core.process.search_type')]
 final class Process extends RootModel implements
     AddressedRecord,
     NumberedReference,
@@ -258,6 +259,16 @@ final class Process extends RootModel implements
      * The first exit code that says a signal ended a command, as the one of a machine that ran out of memory.
      */
     private const int SIGNAL_CODES_FROM = 128;
+
+    /**
+     * The most lines the notice of an end quotes.
+     */
+    private const int QUOTED_LINES_LIMIT = 15;
+
+    /**
+     * The most characters the notice of an end quotes.
+     */
+    private const int QUOTED_CHARACTERS_LIMIT = 1500;
 
     /**
      * The columns a reader shows of a process, without its output.
@@ -324,6 +335,7 @@ final class Process extends RootModel implements
         'is_external' => false,
         'added_subjects' => '[]',
         'is_memory_incomplete' => false,
+        'is_end_quoted' => false,
     ];
 
     /**
@@ -350,6 +362,7 @@ final class Process extends RootModel implements
         'is_memory_incomplete',
         'memory_megabytes',
         'repeat_key',
+        'is_end_quoted',
     ];
 
     /**
@@ -391,6 +404,7 @@ final class Process extends RootModel implements
             'number' => ClearableOption::class,
             'memory_bytes' => ClearableOption::class,
             'is_memory_incomplete' => 'boolean',
+            'is_end_quoted' => 'boolean',
             'memory_megabytes' => ClearableOption::class,
             'repeat_key' => ClearableOption::class,
         ];
@@ -1478,10 +1492,28 @@ final class Process extends RootModel implements
                 $this->stopper_actor_id,
                 $this->isEndReportedByDriver(),
                 $this->isJournalWork(),
+                lastLines: $this->quotedLines(),
             );
 
             $this->raise($event);
         }
+    }
+
+    /**
+     * The last lines it printed, for one whose end is quoted; none for any other, and for one that printed nothing.
+     *
+     * @return Option<string>
+     */
+    private function quotedLines(): Option
+    {
+        if (! $this->is_end_quoted) {
+            return new None();
+        }
+
+        $lines = array_slice(explode("\n", rtrim($this->output->getOrElse(''))), -self::QUOTED_LINES_LIMIT);
+        $quoted = Str::substr(implode("\n", $lines), -self::QUOTED_CHARACTERS_LIMIT);
+
+        return Option::when(Option::fromValue($quoted)->isDefined(), $quoted);
     }
 
     /**

@@ -133,7 +133,7 @@ final class FileMenuTest extends EngineTestCase
         $this->assertSame([], $downloads);
     }
 
-    public function test_a_file_in_a_hidden_chat_gives_its_menu_and_one_in_a_chat_the_viewer_is_not_in_none(): void
+    public function test_a_file_gives_its_menu_in_a_hidden_chat_and_in_one_the_viewer_is_not_in(): void
     {
         $member = $this->actor();
         $chat = $this->openInbox('Talk', [$member]);
@@ -145,7 +145,7 @@ final class FileMenuTest extends EngineTestCase
             ),
         );
 
-        $this->assertTrue($this->open($upload->id, $this->newActor())->isEmpty());
+        $this->assertFalse($this->open($upload->id, $this->newActor())->isEmpty());
 
         $this->dispatch(new HideInboxCommand($chat->id));
 

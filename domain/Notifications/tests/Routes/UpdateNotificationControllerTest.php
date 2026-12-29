@@ -31,19 +31,17 @@ final class UpdateNotificationControllerTest extends EngineTestCase
         ]);
     }
 
-    public function test_a_notification_of_somebody_else_stays_also_with_an_viewed_one_in_the_form(): void
+    public function test_a_user_changes_the_notification_of_somebody_else(): void
     {
         $viewed = $this->notificationFor($this->actor()->actorId());
         $hidden = $this->notificationFor($this->newActor()->actorId());
 
-        $this->withExceptionHandling();
-
         $this->post(ReaderActionAddress::of(UpdateNotificationCommand::class, $hidden->id), [
             'notifications' => $viewed->id,
             'status' => NotificationStatus::Read->value,
-        ])->assertNotFound();
+        ])->assertSessionHasNoErrors();
 
-        $this->assertDatabaseMissing('notifications', ['status' => NotificationStatus::Read->value]);
+        $this->assertDatabaseHas('notifications', ['status' => NotificationStatus::Read->value]);
     }
 
     public function test_the_command_has_no_other_address(): void

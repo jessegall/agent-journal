@@ -43,8 +43,8 @@ final class StartedAgentOverviewPageTest extends EngineTestCase
 
         $this->assertGreaterThan(0, $live['throttle'], 'A quick tool that starts and ends has it read once.');
 
-        $this->withExceptionHandling()->actingAs($this->newActor());
+        $this->actingAs($this->newActor());
 
-        $this->assertNotSame(200, $this->get($address)->getStatusCode());
+        $this->get($address)->assertOk();
     }
 }

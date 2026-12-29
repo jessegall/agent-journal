@@ -6,35 +6,27 @@ namespace Domain\Projects\Http\Dialogs;
 
 use App\Authorization\Authorize;
 use App\Authorization\Policy;
-use App\Http\Data\DeletionData;
-use App\Http\Dialogs\Contracts\PageDialog;
-use App\Http\Requests\DialogRequest;
-use Domain\Projects\Http\Support\ProjectDeletionReader;
-use Domain\Projects\Models\Project;
+use App\Http\Attributes\DataResolver;
+use App\Http\Attributes\DialogComponent;
+use App\Http\Dialogs\DialogObject;
+use Domain\Projects\Data\ProjectDeletionData;
+use Domain\Projects\Events\ProjectEvent;
+use Domain\Projects\Http\Resolvers\StorageDeletionResolver;
 use Domain\Projects\Models\ProjectStorage;
-use Override;
+use Inertia\LiveProp;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * What would be lost with one copy of a project's files, and the Delete that agrees to lose exactly that.
  */
+#[TypeScript]
 #[Policy(ProjectStorage::class, Authorize::Delete)]
-final readonly class DeleteStorageDialog implements PageDialog
+#[DialogComponent('components/deletion/ProjectDeletionDialog')]
+final class DeleteStorageDialog extends DialogObject
 {
-    public function __construct(
-        private DialogRequest $request,
-        private ProjectDeletionReader $deletions,
-    ) {}
-
     /**
-     * {@inheritDoc}
+     * Read again when the files were.
      */
-    #[Override]
-    public function content(): DeletionData
-    {
-        $storageId = $this->request->recordId();
-        $project = Project::query()->withStorage($storageId)->firstOrFail();
-        $storage = $project->deletableStorage($project->getStorage($storageId));
-
-        return $this->deletions->storageDeletionOf($project, $storage);
-    }
+    #[DataResolver(StorageDeletionResolver::class, reloadSignals: [ProjectEvent::class])]
+    public LiveProp|ProjectDeletionData $deletion;
 }

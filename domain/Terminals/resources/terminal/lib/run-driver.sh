@@ -61,6 +61,7 @@ make_copy_folder() {
     mkdir -p "$parent" || return 1
     add_project_copy "$JOURNAL_PROJECT_ROOT" "$copy" HEAD --detach > /dev/null 2>&1 || return 1
     copy_terminal_guides "$JOURNAL_PROJECT_ROOT" "$copy"
+    add_extra_files "$copy"
     printf '%s\n' "$copy"
 }
 

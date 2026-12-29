@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Commands\CreateDockItem;
 
+use App\Authorization\Authorize;
+use App\Authorization\Policy;
 use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Enums\PageOutcome;
@@ -17,6 +19,7 @@ use Domain\Core\Inboxes\Models\Inbox;
  *
  * @extends ChatCommand<DockItemResource>
  */
+#[Policy(Inbox::class, Authorize::Use)]
 #[PageCommand(outcome: PageOutcome::NewRecord)]
 final readonly class CreateDockItemCommand extends ChatCommand
 {

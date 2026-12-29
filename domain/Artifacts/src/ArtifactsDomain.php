@@ -12,6 +12,9 @@ use App\Engine\Domains\NavigationItem;
 use App\Engine\Domains\NavigationSection;
 use App\Engine\Settings\SettingDeclaration;
 use App\Enums\Icon;
+use Domain\Artifacts\Commands\ApproveDesignSystemRules\ApproveDesignSystemRulesCommand;
+use Domain\Artifacts\Commands\ChooseJournalDesignSystem\ChooseJournalDesignSystemCommand;
+use Domain\Artifacts\Commands\ChooseProjectDesignSystem\ChooseProjectDesignSystemCommand;
 use Domain\Artifacts\Commands\ClaimStillScreens\ClaimStillScreensCommand;
 use Domain\Artifacts\Commands\CreateArtifact\CreateArtifactCommand;
 use Domain\Artifacts\Commands\DeleteArtifact\DeleteArtifactCommand;
@@ -23,6 +26,7 @@ use Domain\Artifacts\Commands\RemoveArtifactFiles\RemoveArtifactFilesCommand;
 use Domain\Artifacts\Commands\RenameArtifact\RenameArtifactCommand;
 use Domain\Artifacts\Commands\ReserveArtifactFile\ReserveArtifactFileCommand;
 use Domain\Artifacts\Commands\RestoreArtifactVersion\RestoreArtifactVersionCommand;
+use Domain\Artifacts\Commands\UseDesignSystemVersion\UseDesignSystemVersionCommand;
 use Domain\Artifacts\Http\ArtifactCard;
 use Domain\Artifacts\Http\ArtifactCommentsLink;
 use Domain\Artifacts\Http\Pages\ArtifactCommentsPage;
@@ -31,6 +35,9 @@ use Domain\Artifacts\Http\Pages\ArtifactsIndexPage;
 use Domain\Artifacts\Http\Pages\ArtifactSourcePage;
 use Domain\Artifacts\Http\Pages\ArtifactVersionPage;
 use Domain\Artifacts\Http\Pages\ArtifactVersionsPage;
+use Domain\Artifacts\Http\Pages\DesignSystemNewPage;
+use Domain\Artifacts\Http\Projects\ProjectDesignSystemPart;
+use Domain\Artifacts\Http\Settings\DesignSystemSettingsBlock;
 use Domain\Artifacts\Jobs\ResumeStillScreens;
 use Domain\Artifacts\Jobs\SweepArtifactFiles;
 use Domain\Artifacts\Mcp\Tools\CreateArtifactTool;
@@ -57,6 +64,7 @@ use Override;
     models: ['artifact' => Artifact::class],
     pages: [
         ArtifactsIndexPage::class,
+        DesignSystemNewPage::class,
         ArtifactShowPage::class,
         ArtifactVersionPage::class,
         ArtifactSourcePage::class,
@@ -76,6 +84,10 @@ use Override;
         ClaimStillScreensCommand::class,
         RecordStillScreensCommand::class,
         GiveBackStillScreensCommand::class,
+        ChooseJournalDesignSystemCommand::class,
+        ChooseProjectDesignSystemCommand::class,
+        UseDesignSystemVersionCommand::class,
+        ApproveDesignSystemRulesCommand::class,
     ],
     states: [ArtifactsRootState::class],
     extensions: [
@@ -83,6 +95,8 @@ use Override;
         SweepArtifactFiles::class,
         ResumeStillScreens::class,
         ProjectNames::class,
+        DesignSystemSettingsBlock::class,
+        ProjectDesignSystemPart::class,
         ArtifactCard::class,
         ArtifactCommentsLink::class,
     ],

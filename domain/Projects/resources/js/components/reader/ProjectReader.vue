@@ -4,6 +4,7 @@ import { computed, watch } from "vue";
 import WayCards from "@components/list/WayCards.vue";
 import RecordReader from "@components/reader/RecordReader.vue";
 import PageTabs from "@components/tabs/PageTabs.vue";
+import ProjectChoice from "../section/ProjectChoice.vue";
 import ProjectFacts from "../section/ProjectFacts.vue";
 import ProjectCopySettings from "../section/ProjectCopySettings.vue";
 import ProjectFiles from "../section/ProjectFiles.vue";
@@ -119,6 +120,9 @@ function showPresence(): void {
                     >
                         <template v-for="section in sideSections" :key="section.title">
                             <ProjectSection :section="section" />
+                        </template>
+                        <template v-for="choice in sections.choices" :key="choice.key">
+                            <ProjectChoice :choice="choice" />
                         </template>
                         <ProjectCopySettings
                             v-if="copySettings"

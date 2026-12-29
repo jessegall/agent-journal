@@ -57,21 +57,12 @@ final class WithdrawJournalInviteTest extends EngineTestCase
         $this->assertEquals(new Some(InviteRefusal::Withdrawn), $invite->refresh()->refusal());
     }
 
-    public function test_only_who_made_an_invite_or_an_owner_cancels_it(): void
+    public function test_every_user_cancels_an_invite(): void
     {
-        $this->withExceptionHandling();
-
         $invite = $this->invite($this->newActor());
-        $user = $this->actor();
-        $withdraw = ReaderActionAddress::of(WithdrawJournalInviteCommand::class, $invite->id);
+        $this->actor();
 
-        $this->post($withdraw)->assertNotFound();
-
-        $this->assertTrue($invite->refresh()->refusal()->isEmpty());
-
-        $this->makeOwner($user);
-
-        $this->post($withdraw)->assertRedirect();
+        $this->post(ReaderActionAddress::of(WithdrawJournalInviteCommand::class, $invite->id))->assertRedirect();
 
         $this->assertEquals(new Some(InviteRefusal::Withdrawn), $invite->refresh()->refusal());
     }

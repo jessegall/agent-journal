@@ -11,6 +11,7 @@ use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ForRecord;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
 use App\Engine\Records\RecordReference;
+use Closure;
 use Domain\Automation\Contracts\AutomationHomePage;
 use Domain\Automation\Data\AutomationStartPlaceData;
 use Domain\Automation\Exceptions\RegistrationConflict;
@@ -33,6 +34,36 @@ final readonly class AutomationHomePages
      */
     public function visiblePlaces(Actor $viewer, array $places): array
     {
+        return $this->labelsOf($places, static fn (AutomationHomePage $page, array $ids): array => $page->visiblePlaces(
+            $viewer,
+            $ids,
+        ));
+    }
+
+    /**
+     * The places that open for the viewer by their link, read together for each kind of place.
+     *
+     * @param  Actor  $viewer
+     * @param  list<string>  $places
+     * @return array<string, string>
+     */
+    public function openedPlaces(Actor $viewer, array $places): array
+    {
+        return $this->labelsOf($places, static fn (AutomationHomePage $page, array $ids): array => $page->openedPlaces(
+            $viewer,
+            $ids,
+        ));
+    }
+
+    /**
+     * The labels the page of each kind of place gives for its ids.
+     *
+     * @param  list<string>  $places
+     * @param  Closure(AutomationHomePage, list<string>): array<string, string>  $labels
+     * @return array<string, string>
+     */
+    private function labelsOf(array $places, Closure $labels): array
+    {
         $byType = [];
 
         foreach (array_unique($places) as $place) {
@@ -45,7 +76,7 @@ final readonly class AutomationHomePages
 
         foreach ($byType as $type => $ids) {
             foreach ($this->forType($type) as $page) {
-                $visible += $page->visiblePlaces($viewer, $ids);
+                $visible += $labels($page, $ids);
             }
         }
 

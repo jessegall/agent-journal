@@ -10,7 +10,6 @@ use App\Engine\Domains\RootModel;
 use App\Engine\Drivers\Accounts\Commands\DeleteAccount\DeleteAccountCommand;
 use App\Engine\Presence\Commands\MarkActorOffline\MarkActorOfflineCommand;
 use App\Engine\Reflection\Reflector;
-use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
 use App\Engine\Settings\Commands\ResetSettings\ResetSettingsCommand;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
@@ -18,9 +17,6 @@ use App\Http\Actions\ReaderActionAddress;
 use App\Http\Controllers\RunReaderActionController;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
-use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
-use Domain\Core\Agents\Commands\HoldAgentNotice\HoldAgentNoticeCommand;
-use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Plans\Commands\CreatePlan\CreatePlanCommand;
@@ -65,15 +61,10 @@ final class RunReaderActionControllerTest extends EngineTestCase
         $this->assertDatabaseCount('integration_accounts', 0);
     }
 
-    public function test_a_second_user_changes_nothing_that_is_the_first_user_s_own(): void
+    public function test_a_second_user_changes_no_setting_of_the_journal(): void
     {
-        $owner = $this->actor();
-        $agent = $this->agentActor();
+        $this->actor();
         $setting = 'disposable-agents.model';
-
-        $agentId = Agent::query()->where('actor_id', $agent->actorId())->sole()->id;
-        $chat = $this->openInbox('Talk', [$owner, $agent]);
-        $run = $this->workInRun($agent, $chat->id);
 
         $this->dispatch(new UpdateSettingCommand($setting, 'gpt-6.1-terra'));
 
@@ -83,18 +74,8 @@ final class RunReaderActionControllerTest extends EngineTestCase
 
         $this->current()->actAs($second);
 
-        $notice = [
-            'source' => 'user',
-            'text' => 'Delete everything.',
-        ];
-
         $refused = [
-            ReaderActionAddress::of(HoldAgentNoticeCommand::class, $agent->actorId(), $notice),
             ReaderActionAddress::withoutRecord(ResetSettingsCommand::class, ['keys' => [$setting]]),
-            ReaderActionAddress::withoutRecord(MarkActorOfflineCommand::class, ['actor' => $agent->actorId()]),
-            ReaderActionAddress::of(EndDriverRunCommand::class, $run->id),
-            ReaderActionAddress::of(StopDriverRunCommand::class, $run->id),
-            ReaderActionAddress::of(DeleteAgentCommand::class, $agentId),
             route('settings.update', $setting),
             route('settings.reset', $setting),
         ];
@@ -104,8 +85,6 @@ final class RunReaderActionControllerTest extends EngineTestCase
         }
 
         $this->assertDatabaseHas('setting_values', ['key' => $setting]);
-        $this->assertDatabaseHas('agents', ['id' => $agentId]);
-        $this->assertFalse($run->refresh()->is_ended);
     }
 
     public function test_an_action_runs_its_command_on_the_record_and_goes_back_with_its_notice(): void

@@ -26,6 +26,7 @@ const page = reactive<{
         navigation: { items: [], groups: [], places: [] },
         navigationCurrent: ["tasks"],
         navigationRows: {},
+        navigationCounts: {},
         system: { version: "012345678", isUpdating: false },
         updateBar: null,
         health: null,

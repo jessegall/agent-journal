@@ -19,7 +19,7 @@ final class TurnBrokenOff extends RuntimeException
      */
     private function __construct(public readonly RunOrigin $origin, Throwable|null $error = null)
     {
-        parent::__construct("The driver of run {$origin->runId} ended in the middle of its turn.", previous: $error);
+        parent::__construct(__('core.engine.sessions.turn_broken_off', ['run_id' => $origin->runId]), previous: $error);
     }
 
     /**

@@ -15,6 +15,7 @@ use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Records\Attributes\ListedByOwner;
 use App\Engine\Records\Attributes\ReloadSignal;
 use App\Engine\Records\Concerns\TransfersToActor;
@@ -79,6 +80,7 @@ use Override;
  * @property PlanStatus $status
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property ClearableOption<string> $approved_by_actor_id
  * @property-read Collection<int, PhaseTask> $phaseTasks
  * @property-read int|null $phase_tasks_count
  * @property-read Collection<int, Phase> $phases
@@ -161,6 +163,7 @@ final class Plan extends RootModel implements
         return [
             'status' => PlanStatus::class,
             'brief' => ClearableOption::class,
+            'approved_by_actor_id' => ClearableOption::class,
         ];
     }
 
@@ -196,6 +199,10 @@ final class Plan extends RootModel implements
 
         $this->fillFromData($data, fn (mixed $value) => $this->status->assertGiven($value, $this->endedRefusalOf(...)));
 
+        if ($this->status->is(PlanStatus::Draft)) {
+            $this->approved_by_actor_id->clear();
+        }
+
         $this->save();
 
         if ($this->isCompletedNow($previousStatus)) {
@@ -205,6 +212,14 @@ final class Plan extends RootModel implements
         }
 
         $this->raise(new PlanUpdated($this->id, $this->status, $previousStatus));
+    }
+
+    /**
+     * Keeps the user who says yes to the plan, saved with the next change of it.
+     */
+    public function keepApprover(Actor $actor): void
+    {
+        $this->approved_by_actor_id = new Some($actor->actorId());
     }
 
     /**

@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace Tests\Engine;
 
+use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Options\Option;
 use App\Engine\Setups\Dto\SetupPosition;
 use App\Engine\Setups\SetupRegistry;
+use Domain\TestExtension\TestExtensionDomain;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Route;
 use Illuminate\Routing\Router;
+use Override;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
@@ -53,6 +56,18 @@ final class SetupRegistryTest extends EngineTestCase
         $this->assertSame(route('setup.ready'), $connected->nextHref());
     }
 
+    public function test_the_setup_of_an_extension_follows_the_journals_own_and_can_be_skipped(): void
+    {
+        $setups = $this->app->make(SetupRegistry::class);
+        $keys = array_column($setups->all(), 'key');
+        $added = $setups->find('test-extension')->get();
+
+        $this->assertSame('test-extension', array_last($keys));
+        $this->assertTrue($added->isOptional);
+        $this->assertSame(route('setups.done', 'test-extension'), $added->hrefAfter($added->stageCount()));
+        $this->assertNotContains($added->key, array_column($setups->own(), 'key'));
+    }
+
     public function test_a_setup_without_its_last_page_is_not_offered(): void
     {
         $this->assertSame([], $this->registryOf(['setup.connect', 'setup.accounts'])->all());
@@ -74,7 +89,7 @@ final class SetupRegistryTest extends EngineTestCase
 
         $router->getRoutes()->refreshNameLookups();
 
-        return new SetupRegistry($router);
+        return new SetupRegistry($router, $this->app->make(Journal::class));
     }
 
     /**
@@ -92,5 +107,14 @@ final class SetupRegistryTest extends EngineTestCase
         $request->setRouteResolver(static fn (): Route => $route);
 
         return $setups->positionOf($request);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function extraDomains(): array
+    {
+        return [TestExtensionDomain::class];
     }
 }

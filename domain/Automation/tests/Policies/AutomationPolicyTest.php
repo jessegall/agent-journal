@@ -29,6 +29,7 @@ use Domain\Automation\Http\AutomationCommandGuard;
 use Domain\Automation\Policies\AutomationPolicy;
 use Domain\Automation\Support\PlaceAccessRegistry;
 use Domain\Automation\Tests\Support\MakesAutomations;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Tests\Support\Attributes\TestSubject;
@@ -41,11 +42,13 @@ use Tests\Support\EngineTestCase;
 final class AutomationPolicyTest extends EngineTestCase
 {
     use MakesAutomations;
+    use SeedsAccounts;
 
-    public function test_who_may_write_in_the_record_may_change_its_automations_and_who_may_read_it_sees_them(): void
+    public function test_every_user_changes_automations_and_the_agent_of_somebody_else_does_not(): void
     {
         $writer = $this->actor();
         $reader = $this->newActor();
+        $other = $this->agentActor();
         $created = $this->automationAt('2027-02-01T10:30');
         $automation = $this->stored($created->id);
         $policy = $this->app->make(AutomationPolicy::class);
@@ -55,8 +58,11 @@ final class AutomationPolicyTest extends EngineTestCase
         $this->assertTrue($policy->delete($writer, $automation));
 
         $this->assertTrue($policy->view($reader, $automation));
-        $this->assertFalse($policy->update($reader, $automation));
-        $this->assertFalse($policy->delete($reader, $automation));
+        $this->assertTrue($policy->update($reader, $automation));
+        $this->assertTrue($policy->delete($reader, $automation));
+
+        $this->assertFalse($policy->update($other, $automation));
+        $this->assertFalse($policy->delete($other, $automation));
     }
 
     public function test_nobody_may_use_a_record_no_domain_decides_about(): void
@@ -69,7 +75,7 @@ final class AutomationPolicyTest extends EngineTestCase
         $this->assertFalse($places->mayWrite($actor, $unknown));
     }
 
-    public function test_a_page_makes_and_changes_automations_only_where_its_user_may_write(): void
+    public function test_a_page_makes_automations_only_where_its_user_may_write_and_every_user_changes_them(): void
     {
         $writer = $this->actor();
         $reader = $this->newActor();
@@ -100,7 +106,9 @@ final class AutomationPolicyTest extends EngineTestCase
 
         foreach ($commands as $command) {
             $this->assertTrue($this->isAllowed($command, $writer), $command::class);
-            $this->assertFalse($this->isAllowed($command, $reader), $command::class);
+            $isMaking = $command instanceof CreateAutomationCommand;
+
+            $this->assertSame(! $isMaking, $this->isAllowed($command, $reader), $command::class);
         }
     }
 

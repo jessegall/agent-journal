@@ -108,11 +108,6 @@ final readonly class AppServerMessage
     private const array ITEM_SUMMARY = ['params', 'item', 'summary'];
 
     /**
-     * The method of the next words of Codex's whole reasoning, for models that give it.
-     */
-    private const string REASONING_TEXT_ADDED = 'item/reasoning/textDelta';
-
-    /**
      * The id of the turn an answer started.
      */
     private const array STARTED_TURN_ID = ['result', 'turn', 'id'];
@@ -259,7 +254,7 @@ final readonly class AppServerMessage
         return $this->line->words(...self::WORDS)
             ->filter(fn (): bool => $this->line->isTextAt(self::WORDS_ADDED, self::METHOD)
                 || $this->line->isTextAt(self::REASONING_WORDS_ADDED, self::METHOD)
-                || $this->line->isTextAt(self::REASONING_TEXT_ADDED, self::METHOD));
+                || $this->line->isTextAt(__('core.drivers.codex.app_server_message.reasoning_text_added'), self::METHOD));
     }
 
     /**

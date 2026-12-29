@@ -41,6 +41,14 @@ class ArtifactRequest extends RecordRequest
     }
 
     /**
+     * Whether the query names one screen.
+     */
+    public function namesScreen(): bool
+    {
+        return $this->query('screen') !== null;
+    }
+
+    /**
      * Whether the query asks for every screen in its rows.
      */
     public function isOverview(): bool

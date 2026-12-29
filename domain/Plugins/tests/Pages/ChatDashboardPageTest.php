@@ -55,18 +55,15 @@ final class ChatDashboardPageTest extends PluginPageTestCase
             ->assertRedirect(route('chats.show', $inbox->id));
     }
 
-    public function test_it_opens_for_nobody_who_may_not_see(): void
+    public function test_it_opens_for_a_user_outside_the_chat_too(): void
     {
-        $this->withExceptionHandling();
-
         $choice = $this->choiceWithDashboard();
         $inbox = $this->chatInProjectOf($choice);
 
         $this->signIn($this->newActor());
 
-        $this->get(route('chats.plugins.show', [$inbox->id, $choice->pluginId]))
-            ->assertRedirect(route('chats.show', $inbox->id));
+        $this->get(route('chats.plugins.show', [$inbox->id, $choice->pluginId]))->assertOk();
 
-        $this->get(route('chats.show', $inbox->id))->assertNotFound();
+        $this->get(route('chats.show', $inbox->id))->assertOk();
     }
 }

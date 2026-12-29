@@ -68,6 +68,7 @@ final class DeleteProjectVolumeTest extends EngineTestCase
         $operation = $this->agreedDelete($project, $worktree, $docker);
 
         $this->recordEvents();
+
         $this->runJob($project, $operation);
 
         $this->assertRaised(
@@ -94,10 +95,12 @@ final class DeleteProjectVolumeTest extends EngineTestCase
 
         $this->assertCount(1, $removals);
         $this->assertSame('unregister', $removed->environment->valueOf('MODE')->get());
+
         $this->assertSame(
             StorageContentsData::fromPrinted(self::CONTENTS)->fingerprint,
             $removed->environment->valueOf('AGREED')->get(),
         );
+
         $this->assertEquals($folder->writable()->mounts, $removed->mounts);
         $this->assertSame(WorktreeLayout::folderOf($worktree->id), $removed->environment->valueOf('SOURCE')->get());
         $this->assertSame([$worktree->location], $docker->removedVolumes);
@@ -374,6 +377,8 @@ final class DeleteProjectVolumeTest extends EngineTestCase
         Bus::fake([DeleteProjectVolume::class]);
 
         $data = DeleteProjectStorageData::new(StorageContentsData::fromPrinted(self::CONTENTS)->fingerprint);
+
+        $this->inspectFiles($project);
 
         return $this->dispatch(new DeleteProjectStorageCommand($project->id, $copy->id, $data));
     }

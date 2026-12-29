@@ -8,6 +8,7 @@ use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Actors\UserActorType;
+use App\Engine\Actors\UserPermissions;
 use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Concerns\MatchesWords;
@@ -36,6 +37,7 @@ use App\Http\Pages\Contracts\ActionableRecord;
 use App\Http\Pages\Contracts\ListedRecord;
 use Domain\Artifacts\Data\ArtifactActionsData;
 use Domain\Artifacts\Data\ArtifactListItemData;
+use Domain\Artifacts\Data\ArtifactTieData;
 use Domain\Artifacts\Data\CreateArtifactData;
 use Domain\Artifacts\Data\KeptVersionsData;
 use Domain\Artifacts\Data\NextVersionData;
@@ -78,6 +80,8 @@ use Override;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property bool $holds_chat_file
+ * @property string|null $system_artifact_id
+ * @property int|null $system_version
  * @property-read \Illuminate\Database\Eloquent\Collection<int, ArtifactVersion> $versions
  * @property-read int|null $versions_count
  *
@@ -97,14 +101,14 @@ use Override;
  *
  * @mixin \Eloquent
  */
+#[TakesComments]
 #[Table('artifacts')]
 #[SequenceNumber('number')]
+#[Searchable('title', 'summary')]
 #[ListedByOwner(isPassedDown: false)]
 #[ReloadSignal(ArtifactEvent::class)]
-#[Searchable('title', 'summary')]
 #[FoundAs(Icon::Layers, 'artifacts.search.artifact')]
 #[TakesTags('artifacts.index', 'artifacts.navigation.label', 'artifacts.landing.count')]
-#[TakesComments]
 final class Artifact extends RootModel implements
     ActionableRecord,
     AddressedRecord,
@@ -155,6 +159,7 @@ final class Artifact extends RootModel implements
         $artifact->setActor($actor);
 
         $artifact->fillFromData($data);
+        self::assertMayBeMadeBy($actor, $data);
 
         $artifact->user_id = $userId;
 
@@ -166,6 +171,17 @@ final class Artifact extends RootModel implements
     }
 
     // ----------[ Mutations ]----------
+
+    /**
+     * Ties the artifact to the version of the design system it is made with, for as long as it is there.
+     */
+    public function tieTo(self $system, ArtifactTieData $data): void
+    {
+        $this->setAttribute('system_artifact_id', $system->id);
+        $this->setAttribute('system_version', $data->version);
+
+        $this->save();
+    }
 
     /**
      * Gives the artifact another title, and another summary when the data has one.
@@ -218,7 +234,7 @@ final class Artifact extends RootModel implements
      */
     public function keepNewestVersions(KeptVersionsData $kept): void
     {
-        $beyond = $this->versions()->orderByDesc('number')
+        $beyond = $this->versions()->scopes(['unheld' => []])->orderByDesc('number')
             ->offset($kept->count)->limit(QueryLimit::MOST_RECORDS)->pluck('id');
 
         if ($beyond->isNotEmpty()) {
@@ -258,6 +274,22 @@ final class Artifact extends RootModel implements
     // ----------[ Asserts ]----------
 
     /**
+     * Refuses a design system made by anyone but a person.
+     *
+     * @param  Actor  $actor
+     * @param  CreateArtifactData  $data
+     * @return void
+     */
+    private static function assertMayBeMadeBy(Actor $actor, CreateArtifactData $data): void
+    {
+        $isPerson = Container::getInstance()->make(UserActorType::class)->includes($actor);
+
+        if ($data->type->is(ArtifactType::System) && ! $isPerson) {
+            throw ArtifactRefused::systemByPersonOnly();
+        }
+    }
+
+    /**
      * {@inheritDoc}
      */
     #[Override]
@@ -265,7 +297,9 @@ final class Artifact extends RootModel implements
     {
         $container = Container::getInstance();
 
-        if (! $container->make(ArtifactPolicy::class)->update($actor, $this)) {
+        $mayUpdate = $container->make(ArtifactPolicy::class)->update($actor, $this);
+
+        if (! $mayUpdate && ! $container->make(UserPermissions::class)->coversAll($actor)) {
             throw ShareRefused::notYours(RecordReference::of($this)->toText());
         }
 
@@ -322,6 +356,35 @@ final class Artifact extends RootModel implements
     public function versionNumbered(int $number): Option
     {
         return $this->versions()->numbered($number)->option();
+    }
+
+    /**
+     * The design system version it is made with as one text; an empty text for one without.
+     */
+    public function systemTie(): string
+    {
+        $system = $this->getAttribute('system_artifact_id');
+
+        if ($system === null) {
+            return '';
+        }
+
+        return "{$system}@{$this->getAttribute('system_version')}";
+    }
+
+    /**
+     * The files of the version of the design system it is made with; none without one.
+     *
+     * @return Collection<string, ArtifactFile>
+     */
+    public function systemFiles(): Collection
+    {
+        $version = (int) $this->getAttribute('system_version');
+
+        return Option::fromValue($this->getAttribute('system_artifact_id'))
+            ->flatMap(self::findById(...))
+            ->map(static fn (self $system): Collection => $system->filesAt($version))
+            ->getOrCall(static fn (): Collection => new Collection());
     }
 
     /**
@@ -383,7 +446,7 @@ final class Artifact extends RootModel implements
     #[Override]
     public function toListItem(): ListPageItemData
     {
-        return ArtifactListItemData::from($this);
+        return ArtifactListItemData::besideRecords($this);
     }
 
     /**

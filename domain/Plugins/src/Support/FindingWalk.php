@@ -20,7 +20,7 @@ final readonly class FindingWalk
     /**
      * The order of the walk, as the database reads it.
      */
-    private const string ORDER = 'over (order by in_file desc, path, line, position)';
+    private const string ORDER_QUERY = 'over (order by in_file desc, path, line, position)';
 
     public function __construct(private Connection $database) {}
 
@@ -83,8 +83,8 @@ final readonly class FindingWalk
             ->fromSub($counted, 'counted')
             ->select(['id', 'path'])
             ->selectRaw('count(*) over () as total')
-            ->selectRaw('row_number() '.self::ORDER.' as step')
-            ->selectRaw('lag(id) '.self::ORDER.' as previous_id')
-            ->selectRaw('lead(id) '.self::ORDER.' as next_id');
+            ->selectRaw('row_number() '.self::ORDER_QUERY.' as step')
+            ->selectRaw('lag(id) '.self::ORDER_QUERY.' as previous_id')
+            ->selectRaw('lead(id) '.self::ORDER_QUERY.' as next_id');
     }
 }

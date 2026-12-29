@@ -23,6 +23,41 @@ enum ArtifactFileType: string
     case Font = 'font';
 
     /**
+     * The rules of a design system.
+     */
+    case Rules = 'rules';
+
+    /**
+     * The colours and sizes of a design system.
+     */
+    case Tokens = 'tokens';
+
+    /**
+     * The stylesheet of a design system.
+     */
+    case Bundle = 'bundle';
+
+    /**
+     * The text of a component of a design system.
+     */
+    case Guide = 'guide';
+
+    /**
+     * The preview of a component of a design system.
+     */
+    case Preview = 'preview';
+
+    /**
+     * A page of a design system beside its components.
+     */
+    case Page = 'page';
+
+    /**
+     * Another file a design system keeps and does not show.
+     */
+    case Extra = 'extra';
+
+    /**
      * A finished still screen, which the journal writes and no publish can name.
      */
     case Finished = 'finished';
@@ -33,14 +68,51 @@ enum ArtifactFileType: string
     public const string PICTURES = 'pictures/';
 
     /**
-     * The type of the file of the name; none for a name an artifact does not take.
+     * The name of a component of a design system.
+     */
+    private const string COMPONENT = '[A-Za-z0-9][A-Za-z0-9_-]{0,99}';
+
+    /**
+     * The type of the file of the name in an artifact of that type; none for a name it does not take.
      *
      * @param  string  $name
+     * @param  ArtifactType  $artifact
      * @return Option<self>
      */
-    public static function ofName(string $name): Option
+    public static function ofName(string $name, ArtifactType $artifact = ArtifactType::Design): Option
     {
-        return Option::fromValue(array_find(self::cases(), static fn (self $type): bool => $type->takes($name)));
+        return Option::fromValue(array_find(
+            self::cases(),
+            static fn (self $type): bool => $type->belongsTo($artifact) && $type->takes($name),
+        ));
+    }
+
+    /**
+     * Whether only a design system holds files of this type.
+     */
+    public function isOfSystemAlone(): bool
+    {
+        return in_array($this, [
+            self::Rules,
+            self::Tokens,
+            self::Bundle,
+            self::Guide,
+            self::Preview,
+            self::Page,
+            self::Extra,
+        ], true);
+    }
+
+    /**
+     * Whether an artifact of the type holds files of this type.
+     */
+    private function belongsTo(ArtifactType $artifact): bool
+    {
+        if ($this === self::Font) {
+            return true;
+        }
+
+        return $this->isOfSystemAlone() === $artifact->is(ArtifactType::System);
     }
 
     /**
@@ -64,6 +136,13 @@ enum ArtifactFileType: string
             self::Data => '/\Adata\/[A-Za-z0-9][A-Za-z0-9._-]{0,99}\z/',
             self::Font => '/\Afonts\/[A-Za-z0-9][A-Za-z0-9_-]{0,99}\.woff2\z/',
             self::Finished => '/(?!)/',
+            self::Rules => '/\AREADME\.md\z/',
+            self::Tokens => '/\Atokens\.json\z/',
+            self::Bundle => '/\A(components\/)?bundle\.css\z/',
+            self::Guide => '/\Acomponents\/'.self::COMPONENT.'\/README\.md\z/',
+            self::Preview => '/\Acomponents\/'.self::COMPONENT.'\/preview\.html\z/',
+            self::Page => '/\A[A-Za-z0-9][A-Za-z0-9_-]{0,89}\.html\z/',
+            self::Extra => '/\A'.self::COMPONENT.'\.(json|md)\z/',
         };
     }
 }

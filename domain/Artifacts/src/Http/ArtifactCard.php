@@ -6,6 +6,7 @@ namespace Domain\Artifacts\Http;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Actors\UserPermissions;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Records\Attributes\ReloadSignal;
 use App\Engine\Records\Events\RecordShareEvent;
@@ -25,7 +26,7 @@ use Override;
 #[CardOf(Artifact::class, ArtifactCardData::class, isOfferedForDock: true)]
 final readonly class ArtifactCard extends RecordCard
 {
-    public function __construct(private CurrentActor $current) {}
+    public function __construct(private CurrentActor $current, private UserPermissions $permissions) {}
 
     /**
      * {@inheritDoc}
@@ -34,7 +35,23 @@ final readonly class ArtifactCard extends RecordCard
     protected function recordsOf(array $recordIds): iterable
     {
         return $this->current->acting()
-            ->map(static fn (Actor $actor): array => Artifact::query()->visibleTo($actor)->findMany($recordIds)->all())
+            ->map(fn (Actor $actor): array => $this->shownTo($actor, $recordIds))
             ->getOrElse([]);
+    }
+
+    /**
+     * The artifacts among the ids the actor may read.
+     *
+     * @param  Actor  $actor
+     * @param  list<string>  $recordIds
+     * @return list<Artifact>
+     */
+    private function shownTo(Actor $actor, array $recordIds): array
+    {
+        $artifacts = Artifact::query();
+
+        $this->permissions->limitToViewer($artifacts, Artifact::class, $actor);
+
+        return $artifacts->findMany($recordIds)->values()->all();
     }
 }

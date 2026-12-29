@@ -13,6 +13,18 @@ vi.mock("@inertiajs/vue3", () => ({
     router: { reload: vi.fn(), visit: vi.fn() },
 }));
 
+const channel = vi.hoisted(() => ({
+    subscription: { subscribed: false },
+    heard: null as null | (() => void),
+    subscribed(then: () => void) {
+        this.heard = then;
+    },
+}));
+
+vi.mock("@shared/echo", () => ({
+    journalEcho: () => ({ connector: { channels: { "private-journal.user.1": channel } } }),
+}));
+
 const { default: GithubRepositoryPreviewStep } = await import("./GithubRepositoryPreviewStep.vue");
 
 const listed: RepositoryBranchData[] = [
@@ -25,7 +37,14 @@ function mountStep(branches = listed) {
         props: {
             layout: { title: "Clone?", line: "", options: [], primary: { label: "Clone" } } as never,
             preview: { repository: "octo-test/hello", branch: "main", commit: "a".repeat(40) },
-            branchPicker: { label: "Branch", searchLabel: "Search branches", branches },
+            branchPicker: {
+                label: "Branch",
+                searchLabel: "Search branches",
+                loadingText: "Loading branches…",
+                branches,
+                isPending: false,
+                failure: null,
+            },
             confirmHref: "/confirm",
             connectingStep: { href: "/connecting", dialog: null },
         },
@@ -80,6 +99,24 @@ describe("GithubRepositoryPreviewStep", () => {
             branch: "main",
             commit: null,
         });
+    });
+
+    it("waits while the repository is read and clones nothing", async () => {
+        const view = mountStep();
+
+        await view.setProps({ preview: null, branchPicker: { ...view.props("branchPicker"), isPending: true } });
+        await view.get("[data-setup-action]").trigger("click");
+
+        expect(view.text()).toContain("Loading branches…");
+        expect(post).not.toHaveBeenCalled();
+    });
+
+    it("says why the branches could not be read", async () => {
+        const view = mountStep();
+
+        await view.setProps({ branchPicker: { ...view.props("branchPicker"), failure: "GitHub did not answer." } });
+
+        expect(view.text()).toContain("GitHub did not answer.");
     });
 
     it("says at the field why a branch was refused", () => {

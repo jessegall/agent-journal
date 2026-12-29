@@ -4,15 +4,24 @@ declare(strict_types=1);
 
 namespace App\Engine\Extensions\Models;
 
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\JournalOwners;
 use App\Engine\Domains\RootModel;
 use App\Engine\Extensions\Data\ExtensionFacts;
+use App\Engine\Extensions\Data\ExtensionRemovalData;
 use App\Engine\Extensions\Dto\CreateExtensionData;
 use App\Engine\Extensions\Dto\CreateExtensionVersionData;
+use App\Engine\Extensions\Dto\HandedOverRemoval;
+use App\Engine\Extensions\Events\ExtensionDataChanged;
+use App\Engine\Extensions\Events\ExtensionRemovalRequested;
 use App\Engine\Extensions\Events\ExtensionVersionAdded;
+use App\Engine\Extensions\Exceptions\ExtensionYesRefused;
 use App\Engine\Extensions\Models\Concerns\Api\ExtensionRelationApi;
 use App\Engine\Extensions\Resources\ExtensionResource;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
+use App\Engine\Records\Events\RecordTypesDeleted;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -34,14 +43,21 @@ use Override;
  * @property Carbon|null $data_kept_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property string|null $removal_approved_by_actor_id
+ * @property Carbon|null $removal_approved_at
+ * @property Carbon|null $removal_used_at
+ * @property bool $removal_deletes_data
+ * @property bool $removal_backs_up
  * @property-read Collection<int, ExtensionVersion> $versions
  * @property-read int|null $versions_count
  *
  * @method static \App\Engine\Domains\ModelQuery<static> forPackage(string $package)
+ * @method static \App\Engine\Domains\ModelQuery<static> forPackages(list<string> $packages)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> otherThan(string $package)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> withTool(string $tool)
  *
  * @mixin \Eloquent
  */
@@ -63,6 +79,8 @@ final class Extension extends RootModel
             'facts' => ExtensionFacts::class,
             'title' => ClearableOption::class,
             'data_kept_at' => 'datetime',
+            'removal_approved_at' => 'datetime',
+            'removal_used_at' => 'datetime',
         ];
     }
 
@@ -85,14 +103,14 @@ final class Extension extends RootModel
     // ----------[ Mutations ]----------
 
     /**
-     * Keeps a version that was looked at; one with the same files is the version it already has.
+     * Keeps a version that was looked at; one with the same files is the version it already has, judged anew.
      */
     public function addVersion(CreateExtensionVersionData $data): ExtensionVersion
     {
         $existing = $this->versions()->where('digest', $data->digest)->first();
 
         if ($existing instanceof ExtensionVersion) {
-            return $existing;
+            return $existing->keepRefusals($data->refusals);
         }
 
         $version = ExtensionVersion::create($this, $data);
@@ -100,6 +118,97 @@ final class Extension extends RootModel
         $this->raise(new ExtensionVersionAdded($this->id, $version->id));
 
         return $version;
+    }
+
+    /**
+     * Keeps what the installed version declares.
+     */
+    public function keepInstalled(ExtensionFacts $facts): self
+    {
+        $this->facts = $facts;
+        $this->data_kept_at = null;
+
+        $this->save();
+
+        return $this;
+    }
+
+    /**
+     * Notes who approved taking the extension away, and what goes with it; each yes is for one removal.
+     */
+    public function approveRemoval(Actor $actor, ExtensionRemovalData $removal): void
+    {
+        $this->removal_approved_by_actor_id = $actor->actorId();
+        $this->removal_approved_at = now();
+        $this->removal_used_at = null;
+        $this->removal_deletes_data = $removal->deletesData;
+        $this->removal_backs_up = $removal->backsUp;
+
+        $this->save();
+
+        $this->raise(new ExtensionRemovalRequested($this->id));
+    }
+
+    /**
+     * Uses the yes to a removal and gives what the updater needs; refused without one of an owner from the last hour.
+     *
+     * @param  CarbonImmutable  $now
+     * @param  JournalOwners  $owners
+     * @return HandedOverRemoval
+     *
+     * @throws ExtensionYesRefused
+     */
+    public function handOverRemoval(CarbonImmutable $now, JournalOwners $owners): HandedOverRemoval
+    {
+        if (! in_array($this->removal_approved_by_actor_id, $owners->ids(), true)) {
+            throw ExtensionYesRefused::noOpenYes();
+        }
+
+        if (! $this->hasOpenRemovalYes($now)) {
+            throw ExtensionYesRefused::noOpenYes();
+        }
+
+        $this->removal_used_at = Carbon::instance($now);
+
+        $this->save();
+
+        return new HandedOverRemoval($this->package, $this->key, $this->removal_deletes_data, $this->removal_backs_up);
+    }
+
+    /**
+     * Notes that the data is kept while the extension is not installed.
+     */
+    public function keepData(CarbonImmutable $now): self
+    {
+        $this->data_kept_at = Carbon::instance($now);
+
+        $this->save();
+
+        $this->raise(new ExtensionDataChanged($this->id));
+
+        return $this;
+    }
+
+    /**
+     * Notes that the data is gone, with the records of the types it had.
+     *
+     * @param  list<string>  $types
+     * @return self
+     */
+    public function dataDeleted(array $types): self
+    {
+        $this->facts = $this->facts?->withTables([]);
+        $this->data_kept_at = null;
+        $this->removal_approved_by_actor_id = null;
+        $this->removal_approved_at = null;
+        $this->removal_used_at = null;
+
+        $this->save();
+
+        $this->raise(new ExtensionDataChanged($this->id));
+        $this->raise(new RecordTypesDeleted($types));
+
+        return $this;
     }
 
     // ----------[ Relations ]----------
@@ -125,12 +234,55 @@ final class Extension extends RootModel
     }
 
     /**
+     * Whether its data stayed behind when it was uninstalled: it is noted as kept, or tables still stand in its name.
+     */
+    public function hasKeptData(): bool
+    {
+        return $this->data_kept_at !== null || $this->installedFacts()
+            ->filter(static fn (ExtensionFacts $facts): bool => $facts->tables !== [])
+            ->isDefined();
+    }
+
+    /**
+     * Whether its kept data was made by a migration that is not among these.
+     *
+     * @param  list<string>  $migrations
+     * @return bool
+     */
+    public function hasDataNewerThan(array $migrations): bool
+    {
+        return $this->hasKeptData() && $this->installedFacts()
+            ->filter(static fn (ExtensionFacts $facts): bool => array_diff($facts->migrations, $migrations) !== [])
+            ->isDefined();
+    }
+
+    /**
+     * Whether a yes to deleting its data was handed over.
+     */
+    public function mayBeDeleted(): bool
+    {
+        return $this->removal_deletes_data && $this->removal_used_at !== null;
+    }
+
+    /**
      * {@inheritDoc}
      */
     #[Override]
     public function asResource(): ExtensionResource
     {
         return ExtensionResource::from($this);
+    }
+
+    // ----------[ Predicates ]----------
+
+    /**
+     * Whether a yes to a removal from the last hour is not used yet.
+     */
+    private function hasOpenRemovalYes(CarbonImmutable $now): bool
+    {
+        $approved = $this->removal_approved_at;
+
+        return $approved !== null && $approved->gt($now->subHour()) && $this->removal_used_at === null;
     }
 
     // ----------[ Scopes ]----------
@@ -143,6 +295,28 @@ final class Extension extends RootModel
     protected function forPackage(Builder $query, string $package): void
     {
         $query->where('package', $package);
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     * @param  list<string>  $packages
+     */
+    #[Scope]
+    protected function forPackages(Builder $query, array $packages): void
+    {
+        $query->whereIn('package', $packages);
+    }
+
+    /**
+     * Those whose installed version declared a tool of the name.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $tool
+     */
+    #[Scope]
+    protected function withTool(Builder $query, string $tool): void
+    {
+        $query->whereJsonContains('facts->tools', $tool);
     }
 
     /**

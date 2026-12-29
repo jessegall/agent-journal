@@ -79,8 +79,8 @@ final class ProjectPageReaderTest extends EngineTestCase
             ->where('sections.removal.rows.1.line', __('projects.page.removal.folder_stays')));
     }
 
-    #[TestWith([ProjectStorageStatus::NotChecked, StateTone::Waiting])]
     #[TestWith([ProjectStorageStatus::Missing, StateTone::Danger])]
+    #[TestWith([ProjectStorageStatus::NotChecked, StateTone::Waiting])]
     public function test_files_that_are_not_ready_have_one_colour_on_the_whole_page(
         ProjectStorageStatus $status,
         StateTone $tone,
@@ -280,13 +280,23 @@ final class ProjectPageReaderTest extends EngineTestCase
         $agent = $this->dockerWriter();
         $project = Project::query()->findOrFail($this->checkoutOf($agent)->project_id);
 
-        $this->startAgent($agent);
+        $docker = $this->startAgent($agent);
+
         $this->useDocker($agent);
+
+        $inspections = $docker->inspectionCount;
 
         $this->showsSections($project, fn (AssertableInertia $page) => $page
             ->where('sections.docker.switch.isOn', true)
             ->where('sections.docker.switch.action.label', __('projects.actions.turn_off_docker'))
             ->where('sections.docker.rows.0.state.label', __('projects.docker.running')));
+
+        $this->assertSame($inspections, $docker->inspectionCount);
+
+        $this->dockerStores()->update(['status' => ProjectDockerStatus::Stopped]);
+
+        $this->showsSections($project, fn (AssertableInertia $page) => $page
+            ->where('sections.docker.rows.0.state.label', __('projects.docker.stopped')));
 
         $this->dockerStores()->update(['status' => ProjectDockerStatus::Refused]);
 

@@ -35,7 +35,7 @@ final class NoteIconTest extends EngineTestCase
 
     public function test_the_icon_of_a_package_that_does_not_run_is_sent_as_that_of_a_record(): void
     {
-        $item = ListPageItemData::of('1', 'Goal', new ExtensionIcon('agentic-org:goal'), '/goals');
+        $item = ListPageItemData::of('1', 'Goal', new ExtensionIcon('ticket-board:goal'), '/goals');
 
         $this->assertSame('records', $item->toArray()['icon']);
     }

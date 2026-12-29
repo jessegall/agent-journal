@@ -100,6 +100,7 @@ return [
     'action_refused.argument' => 'The argument :name is missing, unknown or invalid.',
     'action_refused.busy' => 'Too many calls are waiting for an answer, so this one was not sent. Try again in a moment.',
     'action_refused.not_public' => 'The service address is not on the public internet, so nothing was sent.',
+    'action_refused.renewing' => 'The sign-in is being renewed, so this call was not sent. Try again in a moment.',
     'action_refused.sign_in_missing' => 'The service requires sign-in, and this integration has none. Ask its owner to reload the service and sign in.',
     'action_refused.signed_out' => 'The service no longer accepts the saved sign-in. Ask the owner of the integration to sign in again.',
     'action_refused.throttled' => 'The service is limiting requests. Try again later.',
@@ -220,6 +221,14 @@ return [
     'chat_panel.uses_account' => ':name’s GitHub',
     'chat_panel.yours' => 'Yours',
 
+    // ----------[ Check Refusal ]----------
+
+    'check_refusal.account_unusable' => 'This account can’t be used.',
+    'check_refusal.branch_gone' => ':repository has no branch named :branch.',
+    'check_refusal.token_refused' => 'GitHub no longer accepts the token.',
+    'check_refusal.unreachable' => 'Couldn’t reach GitHub.',
+    'check_refusal.unreadable' => 'The account has no access to :repository.',
+
     // ----------[ Clone ]----------
 
     'clone.commit_gone' => 'That commit no longer exists in the repository. Choose the repository again to get the latest.',
@@ -230,6 +239,10 @@ return [
 
     'domain.description' => 'Connect outside services such as GitHub, so agents can work on your repositories.',
     'domain.title' => 'Integrations',
+
+    // ----------[ Dto ]----------
+
+    'dto.key_end.day_format' => 'D MMM YYYY',
 
     // ----------[ Empty Notice ]----------
 
@@ -379,6 +392,7 @@ return [
     // ----------[ Github Menu ]----------
 
     'github_menu.connect' => 'Connect another account',
+    'github_menu.loading' => 'Loading repositories…',
 
     // ----------[ Github Words ]----------
 
@@ -430,9 +444,16 @@ return [
 
     // ----------[ Import Line ]----------
 
+    'import_line.checking' => 'Checking…',
     'import_line.cloned' => 'Cloned',
     'import_line.coming' => 'Cloning',
     'import_line.failed' => 'Failed',
+    'import_line.try_again' => 'Try again',
+
+    // ----------[ Import Message ]----------
+
+    'import_message.passed' => ':repository is a project now. Its files are being cloned.',
+    'import_message.refused' => ':repository was not cloned: :reason',
 
     // ----------[ Installation Address Refused ]----------
 
@@ -498,8 +519,9 @@ return [
     'mcp.tools.create_proposal.reason.description' => 'One line for the user: what you want to do with it.',
     'mcp.tools.create_proposal.remove_actions.description' => 'The keys of the actions to take away from the integration you change.',
     'mcp.tools.create_repository_import.account.description' => 'The id of the connected integration account.',
+    'mcp.tools.create_repository_import.answer' => 'GitHub is being checked. You are told by itself once the project is made or refused.',
     'mcp.tools.create_repository_import.branch.description' => 'The name of the branch to clone, such as develop. Leave it out for the default branch of the repository.',
-    'mcp.tools.create_repository_import.description' => 'Clones a repository the connected account can read, and makes a project of it once it is cloned.',
+    'mcp.tools.create_repository_import.description' => 'Makes a project of a repository the account can read. Answers at once; the outcome is written to you in the chat.',
     'mcp.tools.create_repository_import.repository.description' => 'The repository, written owner/name.',
     'mcp.tools.delete_account.account.description' => 'The id of the integration account.',
     'mcp.tools.delete_account.description' => 'Deletes an integration account and erases its sealed token.',
@@ -573,6 +595,7 @@ return [
     'pages.setups.github_command.renew_label' => 'New command',
     'pages.setups.github_command.title' => 'GitHub on your machine',
     'pages.setups.github_command.waiting_label' => 'Waiting for command',
+    'pages.setups.github_connecting.check_step' => 'Checking access',
     'pages.setups.github_connecting.clone_step' => 'Cloning :repository',
     'pages.setups.github_connecting.continue_label' => 'Continue',
     'pages.setups.github_connecting.failed_text' => 'Clone failed',
@@ -586,6 +609,7 @@ return [
     'pages.setups.github_repositories.title' => 'Choose a repository',
     'pages.setups.github_repository_preview.branch_label' => 'Branch',
     'pages.setups.github_repository_preview.line' => 'The selected branch is cloned into a new project',
+    'pages.setups.github_repository_preview.loading_text' => 'Loading branches…',
     'pages.setups.github_repository_preview.primary.label' => 'Clone',
     'pages.setups.github_repository_preview.search_label' => 'Search branches',
     'pages.setups.github_repository_preview.title' => 'Clone :repository?',
@@ -607,8 +631,10 @@ return [
     'project_account.gone_text' => 'Choose another connection for :repository',
     'project_account.gone_title' => 'GitHub connection removed',
     'project_account.label' => 'GitHub account',
-    'project_account.notice' => 'GitHub connection saved',
+    'project_account.notice' => 'Checking GitHub connection',
+    'project_account.refused_title' => 'Connection not changed',
     'project_account.title' => 'GitHub connection for :repository',
+    'project_account.try_again' => 'Try again',
 
     // ----------[ Project Page ]----------
 
@@ -682,6 +708,10 @@ return [
 
     'provider.github.line' => 'Repositories, issues and pull requests',
 
+    // ----------[ Provider Read ]----------
+
+    'provider_read.pending' => 'Loading repositories…',
+
     // ----------[ Publication ]----------
 
     'publication.failed' => 'The project could not be published. Try again.',
@@ -739,7 +769,7 @@ return [
 
     // ----------[ Repository Import Resource ]----------
 
-    'repository_import_resource.action_notice' => 'Cloning :repository',
+    'repository_import_resource.action_notice' => 'Checking :repository',
 
     // ----------[ Repository Publication Refused ]----------
 
@@ -799,6 +829,10 @@ return [
     'review.none' => 'None',
     'review.note' => 'Actions require profile permission',
     'review.search' => 'Search actions',
+
+    // ----------[ Search ]----------
+
+    'search.account' => 'Connection',
 
     // ----------[ Sections ]----------
 
@@ -946,8 +980,4 @@ return [
     'unavailable_action.path' => 'Has a path the journal cannot fill in.',
     'unavailable_action.sign_in' => 'Needs a sign-in type the journal does not support.',
     'unavailable_action.too_large' => 'Takes too many values.',
-
-    // ----------[ Search ]----------
-
-    'search.account' => 'Connection',
 ];

@@ -217,10 +217,10 @@ use Override;
  */
 #[TakesComments]
 #[Table('projects')]
-#[FoundAs(Icon::Project, 'projects.search.project')]
 #[Searchable('name')]
 #[SequenceNumber('number')]
 #[ReloadSignal(ProjectRecordEvent::class)]
+#[FoundAs(Icon::Project, 'projects.search.project')]
 #[Mentionable(['project'], [
     'number' => ColumnMatch::Number,
     'name' => ColumnMatch::CloseText,
@@ -266,7 +266,7 @@ final class Project extends RootModel implements
     /**
      * The preparation command and private paths belong to the owner's copy settings.
      */
-    protected $hidden = ['prepare_command', 'also_send'];
+    protected $hidden = ['prepare_command'];
 
     /**
      * @column also_send list<string>
@@ -1537,7 +1537,11 @@ final class Project extends RootModel implements
             ->filter(static fn (ProjectLink $link): bool => $link->allowsAgents() || $link->keeps_files)
             ->isDefined();
 
-        return $isWorkedIn ? ProjectState::Ready : ProjectState::NoServerFiles;
+        if ($isWorkedIn) {
+            return ProjectState::Ready;
+        }
+
+        return ProjectState::NoServerFiles;
     }
 
     /**

@@ -6,6 +6,8 @@ namespace Domain\Plans\Contracts;
 
 use App\Engine\Domains\Contracts\ApiRecord;
 use App\Engine\Domains\Exceptions\RelationNotSelected;
+use App\Engine\Options\Option;
+use Domain\Plans\Dto\PlanPhase;
 use Domain\Plans\Enums\PlanStatus;
 
 /**
@@ -34,6 +36,13 @@ interface PlanContract extends ApiRecord
     public string $actorId { get; }
 
     /**
+     * The actor id of the user who approved it, if a user did.
+     *
+     * @var Option<string>
+     */
+    public Option $approvedByActorId { get; }
+
+    /**
      * The address of its page.
      */
     public function address(): string;
@@ -46,4 +55,13 @@ interface PlanContract extends ApiRecord
      * @throws RelationNotSelected when the tasks were not selected
      */
     public function taskIds(): array;
+
+    /**
+     * Its phases in their order.
+     *
+     * @return list<PlanPhase>
+     *
+     * @throws RelationNotSelected when the tasks were not selected
+     */
+    public function phasesInOrder(): array;
 }

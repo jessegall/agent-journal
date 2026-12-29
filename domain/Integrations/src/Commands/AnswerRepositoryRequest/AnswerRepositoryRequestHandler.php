@@ -69,7 +69,7 @@ final readonly class AnswerRepositoryRequestHandler extends CommandHandler
 
         if ($isForEveryChat) {
             RepositoryGrant::create($request->account, $address);
-        } elseif ($line->actor_id !== $actor->actorId()) {
+        } elseif ($line->actor_id !== $request->account->owner_actor_id) {
             RepositoryGrant::create($request->account, $address, new Some($request->inbox_id));
         }
 

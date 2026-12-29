@@ -8,8 +8,10 @@ use App\Authorization\Authorize;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Bus\Exceptions\DomainRefusal;
+use App\Engine\Options\Option;
 use Domain\Artifacts\Commands\PublishArtifact\PublishArtifactCommand;
 use Domain\Artifacts\Data\PublishArtifactData;
+use Domain\Artifacts\Dto\HeldUpload;
 use Domain\Artifacts\Models\Artifact;
 use Domain\Artifacts\Models\ArtifactFile;
 use Domain\Artifacts\Resources\ArtifactResource;
@@ -71,11 +73,61 @@ final readonly class ArtifactPublisher
 
         $base = $artifact->filesAt($data->basedOn)->all();
         $digests = array_map(static fn (ArtifactFile $file): string => $file->digest, $base);
-        $held = $this->staging->hold($artifact, $actor, $base, $data->files);
+
+        return $this->commandOf(
+            $artifact,
+            $digests,
+            $this->staging->hold($artifact, $actor, $base, $data->files),
+            $data->basedOn,
+            $data->removed,
+            $data->change,
+        );
+    }
+
+    /**
+     * The artifact with its first version, of files that are held already.
+     *
+     * @param  Artifact  $artifact  one without a version
+     * @param  list<HeldUpload>  $held
+     * @param  string  $change
+     * @return ArtifactResource
+     */
+    public function publishFirst(Artifact $artifact, array $held, string $change): ArtifactResource
+    {
+        $this->assertMayPublish($artifact);
+
+        $command = $this->commandOf($artifact, [], $held, 0, [], $change);
 
         try {
+            return $this->commands->dispatch($command);
+        } catch (DomainRefusal $refusal) {
+            $this->withdraw($command);
+
+            throw $refusal;
+        }
+    }
+
+    /**
+     * @param  Artifact  $artifact
+     * @param  array<string, string>  $digests  those of the version the publish is based on
+     * @param  list<HeldUpload>  $held
+     * @param  int  $basedOn
+     * @param  list<string>  $removed
+     * @param  string  $change
+     * @return PublishArtifactCommand
+     */
+    private function commandOf(
+        Artifact $artifact,
+        array $digests,
+        array $held,
+        int $basedOn,
+        array $removed,
+        string $change,
+    ): PublishArtifactCommand {
+        try {
             // The index is read before any room is taken.
-            $screens = $this->planner->plan($artifact->asResource(), $digests, $held, $data->removed);
+            $tie = $artifact->systemTie();
+            $screens = $this->planner->plan($artifact->asResource(), $digests, $held, $removed, Option::fromValue($tie));
             $files = $this->staging->reserve($artifact, $held);
         } finally {
             $this->staging->discard($held);
@@ -83,10 +135,10 @@ final readonly class ArtifactPublisher
 
         return new PublishArtifactCommand(
             $artifact->id,
-            $data->basedOn,
+            $basedOn,
             $files,
-            $data->removed,
-            $data->change,
+            $removed,
+            $change,
             $screens,
         );
     }

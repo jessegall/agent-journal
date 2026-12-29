@@ -9,6 +9,7 @@ use App\Engine\Search\Dto\SearchQuery;
 use App\Engine\Search\Search;
 use App\Http\Support\RecordNumberWriter;
 use Domain\Chat\Http\CommandCard;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
@@ -20,6 +21,7 @@ use Tests\Support\MovesCommandsToBackground;
 final class RecordNumberWriterTest extends EngineTestCase
 {
     use MovesCommandsToBackground;
+    use SeedsAccounts;
     use SeedsInbox;
 
     public function test_a_background_process_is_linked_and_found_by_its_number(): void
@@ -75,6 +77,7 @@ final class RecordNumberWriterTest extends EngineTestCase
         $text = "I started inbox:{$chat->id}.";
 
         $this->actor();
+        $this->current()->actAs($this->agentActor());
 
         $this->assertSame($text, $this->app->make(RecordNumberWriter::class)->textOf($text));
     }

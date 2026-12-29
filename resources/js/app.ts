@@ -15,6 +15,7 @@ import { useRouterMiddleware } from "@/framework/routerMiddleware";
 import { markLiveReloadsAutomatic, ownVisitOptions } from "@shared/automaticRequests";
 import { liveReloads } from "@shared/liveReloadQueue";
 import { followWrittenLinks } from "@shared/writtenLinks";
+import { nameTimeZone } from "@shared/viewerTimeZone";
 import { PrivateStorageMiddleware } from "@shared/privateStorage";
 import { RequestBurstMiddleware } from "@/framework/requestBursts";
 import { watchBrowserErrors } from "@/framework/browserErrors";
@@ -40,6 +41,7 @@ liveReloads.start();
 pressedControlRegistry.watchPresses();
 historyClaimRegistry.watchHistory();
 followWrittenLinks();
+nameTimeZone();
 versionReloader.watchTyping();
 
 const developmentMiddleware = import.meta.env.DEV ? [new RequestBurstMiddleware()] : [];

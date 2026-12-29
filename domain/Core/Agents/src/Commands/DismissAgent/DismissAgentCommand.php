@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Commands\DismissAgent;
 
+use App\Authorization\Authorize;
+use App\Authorization\Policy;
 use App\Engine\Bus\Attributes\Atomic;
 use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Target;
@@ -18,6 +20,7 @@ use Domain\Core\Agents\Resources\AgentResource;
  */
 #[Atomic]
 #[PageCommand]
+#[Policy(Agent::class, Authorize::Dismiss)]
 final readonly class DismissAgentCommand extends AgentCommand
 {
     public function __construct(

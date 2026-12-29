@@ -25,6 +25,7 @@ use Domain\Projects\Data\ProjectRowData;
 use Domain\Projects\Data\ProjectSectionData;
 use Domain\Projects\Data\ProjectSwitchData;
 use Domain\Projects\Dto\WorkingAgent;
+use Domain\Projects\Enums\DockerState;
 use Domain\Projects\Models\FolderDocker;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectBackup;
@@ -65,7 +66,6 @@ final readonly class ProjectPageReader
         private ProjectNoticeReader $notices,
         private ProjectMomentReader $moments,
         private WorkingAgentReader $agents,
-        private DockerStateReader $docker,
         private ProjectImportReader $imports,
         private PageActionAccess $access,
         private CurrentActor $current,
@@ -304,7 +304,7 @@ final readonly class ProjectPageReader
      */
     private function dockerRowOf(FolderDocker $store): ProjectRowData
     {
-        $state = $this->docker->stateOf($store);
+        $state = DockerState::of($store->status);
 
         return ProjectRowData::from([
             'key' => $store->id,

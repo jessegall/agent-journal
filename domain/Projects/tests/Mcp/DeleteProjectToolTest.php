@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects\Tests\Mcp;
 
 use App\Mcp\JournalServer;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Mcp\Tools\DeleteProjectTool;
 use Domain\Projects\Tests\Support\SeedsProjects;
@@ -15,6 +16,7 @@ use Tests\Support\EngineTestCase;
 #[TestSubject(DeleteProjectTool::class)]
 final class DeleteProjectToolTest extends EngineTestCase
 {
+    use SeedsAccounts;
     use SeedsProjects;
     use SeedsStorage;
 
@@ -39,6 +41,9 @@ final class DeleteProjectToolTest extends EngineTestCase
         $docker->output = "new 12 notes.txt\nfingerprint of-the-notes";
 
         JournalServer::tool(DeleteProjectTool::class, ['project' => $project->id])
+            ->assertHasErrors([ProjectRefused::filesNotChecked()->getMessage()]);
+
+        JournalServer::tool(DeleteProjectTool::class, ['project' => $project->id])
             ->assertHasErrors([ProjectRefused::lossNeedsUser()->getMessage()]);
     }
 
@@ -46,10 +51,14 @@ final class DeleteProjectToolTest extends EngineTestCase
     {
         $project = $this->project();
 
-        $this->asActor($this->newActor(), static function () use ($project): void {
+        $this->actor();
+
+        $this->asActor($this->agentActor(), static function () use ($project): void {
             JournalServer::tool(DeleteProjectTool::class, ['project' => $project->id])->assertHasErrors();
         });
 
         $this->assertDatabaseHas('projects', ['id' => $project->id]);
+
+        JournalServer::tool(DeleteProjectTool::class, ['project' => $project->id])->assertHasNoErrors();
     }
 }

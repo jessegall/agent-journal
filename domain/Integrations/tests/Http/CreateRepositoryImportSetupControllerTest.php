@@ -4,9 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Http;
 
+use Domain\Integrations\Enums\CheckRefusal;
 use Domain\Integrations\Http\Controllers\CreateRepositoryImportSetupController;
+use Domain\Integrations\Jobs\CheckRepositoryImport;
+use Domain\Integrations\Models\RepositoryImport;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Illuminate\Support\Facades\Bus;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Queue;
+use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
@@ -49,6 +55,7 @@ final class CreateRepositoryImportSetupControllerTest extends EngineTestCase
         Bus::fake();
         $this->fakeSecrets();
         $this->fakeEmptyRepository();
+
         $this->agentsDisk();
 
         $account = $this->connectedAccount($this->actor());
@@ -71,51 +78,42 @@ final class CreateRepositoryImportSetupControllerTest extends EngineTestCase
         ]);
     }
 
-    public function test_a_branch_that_is_gone_goes_back_with_why(): void
+    public function test_the_request_asks_github_nothing_and_the_connecting_step_shows_the_refusal(): void
     {
-        $this->withExceptionHandling();
-
         $this->fakeSecrets();
         $this->fakeGithub();
 
         $account = $this->connectedAccount($this->actor());
+        $asked = Http::recorded()->count();
+
+        Queue::fake([CheckRepositoryImport::class]);
 
         $this->withSession(['setup.github' => [
             'accountId' => $account->id,
             'importId' => null,
         ]])
-            ->from(route('setup.connect.github.repositories.preview'))
-            ->post(route('setup.connect.github.repositories.store'), [
-                'repository' => self::READABLE_REPOSITORY,
-                'branch' => 'gone',
-                'commit' => self::READABLE_COMMIT,
-                'next' => '/setup/github/connecting',
-            ])
-            ->assertRedirect(route('setup.connect.github.repositories.preview'))
-            ->assertSessionHasErrors('branch');
-    }
-
-    public function test_a_repository_the_account_cannot_read_goes_back_with_why(): void
-    {
-        $this->withExceptionHandling();
-
-        $this->fakeSecrets();
-        $this->fakeGithub();
-
-        $account = $this->connectedAccount($this->actor());
-
-        $this->withSession(['setup.github' => [
-            'accountId' => $account->id,
-            'importId' => null,
-        ]])
-            ->from(route('setup.connect.github.repositories'))
             ->post(route('setup.connect.github.repositories.store'), [
                 'repository' => self::UNREADABLE_REPOSITORY,
                 'branch' => self::READABLE_BRANCH,
                 'commit' => self::READABLE_COMMIT,
                 'next' => '/setup/github/connecting',
             ])
-            ->assertRedirect(route('setup.connect.github.repositories'))
-            ->assertSessionHasErrors('repository');
+            ->assertRedirect(route('setup.connect.github.connecting'));
+
+        Http::assertSentCount($asked);
+
+        $this->get(route('setup.connect.github.connecting'))
+            ->assertInertia(fn (AssertableInertia $page) => $page->where('importStatus', 'checking'));
+
+        $import = RepositoryImport::query()->firstOrFail();
+
+        $this->app->call([new CheckRepositoryImport($import->id), 'handle']);
+
+        $reason = CheckRefusal::Unreadable->words(self::UNREADABLE_REPOSITORY);
+
+        $this->get(route('setup.connect.github.connecting'))
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->where('importStatus', 'failed')
+                ->where('importFailure', $reason));
     }
 }

@@ -47,6 +47,7 @@ final class ChangingRouteAccessTest extends EngineTestCase
     private const array OPEN = [
         "It makes or changes only what is the viewer's own, and names no record of anyone else." => [
             'POST accounts/logins',
+            'POST artifacts/design-systems',
             'POST broadcasting/auth',
             'POST chat-cards/{card}/place',
             'POST drafts',
@@ -131,6 +132,7 @@ final class ChangingRouteAccessTest extends EngineTestCase
         ],
         'It changes nothing: it only answers what was sent, or names the new address.' => [
             'DELETE agent/mcp/v1',
+            'POST artifacts/design-systems/check',
             'POST automation-times',
             'POST journal-links/preview',
             'POST rules',

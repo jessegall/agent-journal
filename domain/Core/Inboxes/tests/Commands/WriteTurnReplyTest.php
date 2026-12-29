@@ -8,26 +8,35 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Models\DriverRun;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
 use Domain\Core\Inboxes\Commands\WriteTurnReply\WriteTurnReplyCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Events\TaggedReplyDropped;
 use Domain\Core\Inboxes\Events\TurnReplyWritten;
+use Domain\Core\Inboxes\Exceptions\InboxRefused;
+use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Models\Message;
 use Domain\Core\Inboxes\Resources\InboxResource;
 use Domain\Core\Inboxes\Resources\MessageResource;
+use Domain\Core\Inboxes\Tests\Support\GuardsAgentMessages;
+use Domain\Core\Inboxes\Tests\Support\RefusingGuard;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(WriteTurnReplyCommand::class)]
 final class WriteTurnReplyTest extends EngineTestCase
 {
+    use CountsDatabaseQueries;
+    use GuardsAgentMessages;
+    use SeedsAccounts;
     use SeedsInbox;
 
     /**
@@ -36,6 +45,11 @@ final class WriteTurnReplyTest extends EngineTestCase
      * @var array<string, DriverRun>
      */
     private array $runs = [];
+
+    /**
+     * The most queries the write of words without a reply command takes.
+     */
+    private const int MOST_QUERIES = 20;
 
     /**
      * An answer given with the reply command.
@@ -74,6 +88,32 @@ final class WriteTurnReplyTest extends EngineTestCase
         $this->assertSame(self::REPLY, $reply->body);
     }
 
+    public function test_a_refused_reply_is_written_nowhere_and_the_turns_own_words_still_are(): void
+    {
+        [$inbox, $agent] = $this->agentWithQuestions(1, $this->agentActor());
+        [$other, , $secondIds] = $this->agentWithQuestions(1, $agent);
+        $this->guardMessagesWith(new RefusingGuard([$other->id]));
+
+        $target = $this->messageOf($other->id, $secondIds[0]);
+        $words = "Done.\n\n".$this->commandFor($other->id, $target->id).self::REPLY;
+
+        $reply = $this->finishWith($inbox, $agent, $words);
+
+        $this->assertSame($inbox->id, $reply->inboxId);
+        $this->assertSame('Done.', trim($reply->body));
+        $this->assertDatabaseMissing('messages', ['inbox_id' => $other->id, 'body' => self::REPLY]);
+    }
+
+    public function test_a_turn_of_which_everything_is_refused_is_refused(): void
+    {
+        [$inbox, $agent] = $this->agentWithQuestions(1, $this->agentActor());
+        $this->guardMessagesWith(new RefusingGuard([$inbox->id]));
+
+        $this->expectException(InboxRefused::class);
+
+        $this->finishWith($inbox, $agent, 'Done.');
+    }
+
     public function test_the_reply_command_answers_a_message_of_another_chat_and_the_turn_s_chat_gets_no_copy(): void
     {
         [$inbox, $agent] = $this->agentWithQuestions(1);
@@ -100,6 +140,7 @@ final class WriteTurnReplyTest extends EngineTestCase
         $request = $this->messageOf($other->id, $requestIds[0]);
 
         $replyTo = new Some($request->id);
+
         $this->asActor($agent, fn () => $this->domain(InboxesApi::class)->send($other->id, 'Later.', $replyTo));
 
         $this->travel(1)->minutes();
@@ -111,12 +152,12 @@ final class WriteTurnReplyTest extends EngineTestCase
         $this->assertSame(self::REPLY, $reply->body);
     }
 
-    public function test_the_reply_command_is_dropped_when_the_agent_already_replied_to_that_message(): void
+    public function test_the_reply_command_is_dropped_when_it_repeats_the_reply_the_agent_gave(): void
     {
         [$inbox, $agent, $questionIds] = $this->agentWithQuestions(1);
 
         $target = $this->messageOf($inbox->id, $questionIds[0]);
-        $data = CreateMessageData::new('Done');
+        $data = CreateMessageData::new(self::REPLY);
 
         $this->runOf($inbox, $agent);
 
@@ -137,6 +178,58 @@ final class WriteTurnReplyTest extends EngineTestCase
             TaggedReplyDropped::class,
             fn (TaggedReplyDropped $event) => $event->writerId === $agent->actorId(),
         );
+    }
+
+    public function test_a_command_for_a_message_the_agent_replied_to_adds_a_second_message(): void
+    {
+        [$inbox, $agent, $questionIds] = $this->agentWithQuestions(1);
+
+        $words = $this->commandFor($inbox->id, $questionIds[0]);
+
+        $this->finishWith($inbox, $agent, "{$words}First.");
+        $this->finishWith($inbox, $agent, "{$words}Second.");
+
+        $this->assertSame(['Q1', 'First.', 'Second.'], $this->bodiesIn($inbox->id));
+    }
+
+    public function test_a_command_for_an_inbox_the_agent_is_no_member_of_stays_words_of_the_turn(): void
+    {
+        $this->actor();
+
+        [$inbox, $agent] = $this->agentWithQuestions(1, $this->agentActor());
+        [$closed, , $closedIds] = $this->agentWithQuestions(1);
+
+        $words = $this->commandFor($closed->id, $closedIds[0]).'Not mine.';
+
+        $this->finishWith($inbox, $agent, $words);
+
+        $this->assertSame(['Q1'], $this->bodiesIn($closed->id));
+        $this->assertContains('Not mine.', $this->bodiesIn($inbox->id));
+    }
+
+    public function test_a_command_with_a_message_of_another_inbox_stays_words_of_the_turn(): void
+    {
+        [$inbox, $agent] = $this->agentWithQuestions(1);
+        [$other] = $this->agentWithQuestions(1, $agent);
+        [, , $elsewhereIds] = $this->agentWithQuestions(1, $agent);
+
+        $words = $this->commandFor($other->id, $elsewhereIds[0]).'Lost.';
+
+        $this->finishWith($inbox, $agent, $words);
+
+        $this->assertSame(['Q1'], $this->bodiesIn($other->id));
+        $this->assertSame(['Q1', 'Lost.'], $this->bodiesIn($inbox->id));
+    }
+
+    public function test_an_answer_without_a_command_takes_no_more_queries_than_before_tags(): void
+    {
+        [$inbox, $agent, $questionIds] = $this->agentWithQuestions(1);
+
+        $this->runOf($inbox, $agent);
+
+        $queries = $this->questionsOf(fn () => $this->finishWith($inbox, $agent, 'Done', $questionIds[0]));
+
+        $this->assertLessThanOrEqual(self::MOST_QUERIES, count($queries));
     }
 
     public function test_a_turn_that_is_not_known_and_was_given_no_message_still_writes_its_answer(): void
@@ -223,6 +316,47 @@ final class WriteTurnReplyTest extends EngineTestCase
 
         $this->assertSame($questionIds[1], $reply->repliesToMessageId->get());
         $this->assertSame($words, $reply->body);
+    }
+
+    public function test_a_command_without_a_message_writes_a_new_message_where_the_agent_may_write(): void
+    {
+        $this->actor();
+
+        [$inbox, $agent] = $this->agentWithQuestions(1, $this->agentActor());
+        [$other] = $this->agentWithQuestions(1, $agent);
+        [$closed] = $this->agentWithQuestions(1);
+
+        $words = "![reply:inbox={$other->id}] For there.\n![end]\n![reply:inbox={$closed->id}] Not mine.";
+
+        $this->finishWith($inbox, $agent, $words);
+
+        $this->assertDatabaseHas('messages', [
+            'inbox_id' => $other->id,
+            'body' => 'For there.',
+            'replies_to_message_id' => null,
+        ]);
+
+        $this->assertDatabaseHas('messages', [
+            'inbox_id' => $inbox->id,
+            'body' => 'Not mine.',
+        ]);
+        $this->assertDatabaseMissing('messages', [
+            'inbox_id' => $closed->id,
+            'body' => 'Not mine.',
+        ]);
+    }
+
+    /**
+     * @param  string  $inboxId
+     * @return list<string>
+     */
+    private function bodiesIn(string $inboxId): array
+    {
+        return $this->domain(InboxesApi::class)
+            ->findMessages(MessageFilters::inInbox($inboxId)->first(20))
+            ->pluck('body')
+            ->values()
+            ->all();
     }
 
     /**

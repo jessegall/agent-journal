@@ -18,4 +18,12 @@ final class NotesRefused extends DomainRefusal
     {
         return new self('test_note.without_account', __('test_extension.refused.without_account'));
     }
+
+    /**
+     * The plan to read the notes with is gone, or has no phase.
+     */
+    public static function withoutPlan(): self
+    {
+        return new self('notes.without_plan', __('test_extension.refused.without_plan'));
+    }
 }

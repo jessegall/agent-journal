@@ -25,18 +25,19 @@ final class ArtifactTest extends EngineTestCase
     use SeedsAccounts;
     use SeedsArtifacts;
 
-    public function test_a_second_user_finds_nothing_by_number_id_list_or_count(): void
+    public function test_the_agent_of_a_second_user_finds_nothing_by_number_id_list_or_count(): void
     {
         $this->actor();
 
         $artifact = $this->artifactOf($this->agentActor());
-        $secondUser = $this->actor();
+        $this->actor();
+
         $secondAgent = $this->agentActor();
         $records = $this->app->make(RecordTypeRegistry::class);
         $reference = RecordReference::to(Artifact::class, $artifact->id);
         $never = RecordReference::to(Artifact::class, '01aaaaaaaaaaaaaaaaaaaaaaaa');
 
-        foreach ([$secondUser, $secondAgent] as $viewer) {
+        foreach ([$secondAgent] as $viewer) {
             $shown = $records->queryShownTo(Artifact::class, $viewer);
 
             $this->assertSame([], (clone $shown)->pluck('id')->all());

@@ -43,6 +43,7 @@ use Domain\Core\Agents\Commands\CleanUpFreeAgents\CleanUpFreeAgentsCommand;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
 use Domain\Core\Agents\Commands\DismissAgent\DismissAgentCommand;
+use Domain\Core\Agents\Commands\StopAgent\StopAgentCommand;
 use Domain\Core\Agents\Commands\ForceAgentCleanUp\ForceAgentCleanUpCommand;
 use Domain\Core\Agents\Commands\HoldAgentNotice\HoldAgentNoticeCommand;
 use Domain\Core\Agents\Commands\InterruptQuietAgent\InterruptQuietAgentCommand;
@@ -187,6 +188,7 @@ use Override;
     commands: [
         AssignAgentCommand::class,
         DismissAgentCommand::class,
+        StopAgentCommand::class,
         CleanUpAgentCommand::class,
         ForceAgentCleanUpCommand::class,
         RetireAgentCommand::class,

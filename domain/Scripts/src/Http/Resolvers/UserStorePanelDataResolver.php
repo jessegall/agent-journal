@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Scripts\Http\Resolvers;
 
 use App\Engine\Actors\Contracts\CurrentActor;
+use App\Http\Support\ViewerTimeZone;
 use Override;
 
 /**
@@ -12,7 +13,10 @@ use Override;
  */
 final readonly class UserStorePanelDataResolver extends ActorStorePanelDataResolver
 {
-    public function __construct(private CurrentActor $current) {}
+    public function __construct(private CurrentActor $current, ViewerTimeZone $zone)
+    {
+        parent::__construct($zone);
+    }
 
     /**
      * {@inheritDoc}

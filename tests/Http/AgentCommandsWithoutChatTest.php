@@ -19,7 +19,7 @@ final class AgentCommandsWithoutChatTest extends EngineTestCase
 {
     use SeedsAccounts;
 
-    public function test_an_agent_is_changed_by_who_it_works_for_and_by_nobody_else(): void
+    public function test_an_agent_is_changed_by_every_user(): void
     {
         $owner = $this->actor();
         $agent = Agent::query()->where('actor_id', $this->agentActor()->actorId())->sole();
@@ -33,6 +33,6 @@ final class AgentCommandsWithoutChatTest extends EngineTestCase
         $change = ReaderActionAddress::of(UpdateAgentCommand::class, $agent->id, ['compactWindow' => 200_000]);
 
         $this->post($change)->assertRedirect();
-        $this->withExceptionHandling()->actingAs($this->newActor())->post($change)->assertNotFound();
+        $this->actingAs($this->newActor())->post($change)->assertRedirect();
     }
 }

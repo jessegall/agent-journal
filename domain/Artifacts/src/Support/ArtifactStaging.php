@@ -19,6 +19,7 @@ use Domain\Artifacts\Dto\HeldFile;
 use Domain\Artifacts\Dto\HeldUpload;
 use Domain\Artifacts\Dto\StagedFile;
 use Domain\Artifacts\Enums\ArtifactFileType;
+use Domain\Artifacts\Enums\ArtifactType;
 use Domain\Artifacts\Exceptions\ArtifactRefused;
 use Domain\Artifacts\Models\Artifact;
 use Domain\Artifacts\Models\ArtifactFile;
@@ -37,6 +38,11 @@ final readonly class ArtifactStaging
     private const string FONT_START = 'wOF2';
 
     private const string PICTURE_TYPE = 'image/';
+
+    /**
+     * How an archive begins, by the pattern of its first bytes.
+     */
+    private const string ARCHIVE_START = '/\A(PK\x03\x04|PK\x05\x06|\x1F\x8B|7z\xBC\xAF|Rar!|\xFD7zXZ|BZh)/s';
 
     public function __construct(
         private ArtifactDisk $disk,
@@ -58,7 +64,7 @@ final readonly class ArtifactStaging
      */
     public function hold(Artifact $artifact, Actor $actor, array $base, array $files): array
     {
-        self::assertAllowed($files);
+        self::assertAllowed($artifact->type, $files);
         self::assertChatFilesTaken($artifact, $files);
 
         $held = [];
@@ -66,7 +72,7 @@ final readonly class ArtifactStaging
 
         try {
             foreach ($files as $file) {
-                $upload = $this->heldUpload($actor, $file, $base);
+                $upload = $this->heldUpload($artifact->type, $actor, $file, $base);
 
                 $held[] = $upload;
 
@@ -155,14 +161,15 @@ final readonly class ArtifactStaging
     /**
      * The file written beside the kept ones.
      *
+     * @param  ArtifactType  $artifact
      * @param  Actor  $actor
      * @param  SentFileData  $file
      * @param  array<string, ArtifactFile>  $base
      * @return HeldUpload
      */
-    private function heldUpload(Actor $actor, SentFileData $file, array $base): HeldUpload
+    private function heldUpload(ArtifactType $artifact, Actor $actor, SentFileData $file, array $base): HeldUpload
     {
-        $type = ArtifactFileType::ofName($file->path)->getOrThrow(ArtifactRefused::name($file->path));
+        $type = ArtifactFileType::ofName($file->path, $artifact)->getOrThrow(ArtifactRefused::name($file->path));
 
         return new HeldUpload($file->path, $type, $this->write($actor, $file, $base), $file->upload);
     }
@@ -252,10 +259,14 @@ final readonly class ArtifactStaging
     }
 
     /**
-     * Refuses a picture, and a font that is no WOFF2 font.
+     * Refuses a picture, a font that is no WOFF2 font, and an archive in a design system.
      */
-    private static function assertContent(string $path, ArtifactFileType $type, HeldFile $held): void
+    public static function assertContent(string $path, ArtifactFileType $type, HeldFile $held): void
     {
+        if ($type->isOfSystemAlone() && preg_match(self::ARCHIVE_START, $held->start) === 1) {
+            throw ArtifactRefused::archive($path);
+        }
+
         if (preg_match(self::PICTURE_START, $held->start) === 1) {
             throw ArtifactRefused::picture($path);
         }
@@ -268,9 +279,10 @@ final readonly class ArtifactStaging
     /**
      * Refuses names an artifact does not take, a name twice, other than one content for a file, and too much text.
      *
+     * @param  ArtifactType  $artifact
      * @param  list<SentFileData>  $files
      */
-    private static function assertAllowed(array $files): void
+    private static function assertAllowed(ArtifactType $artifact, array $files): void
     {
         $named = [];
         $bytes = 0;
@@ -280,7 +292,7 @@ final readonly class ArtifactStaging
         }
 
         foreach ($files as $file) {
-            self::assertName($file->path);
+            self::assertName($artifact, $file->path);
 
             if (array_key_exists($file->path, $named)) {
                 throw ArtifactRefused::twice($file->path);
@@ -307,13 +319,13 @@ final readonly class ArtifactStaging
     /**
      * Refuses the name of a picture, and any other name an artifact does not take.
      */
-    private static function assertName(string $path): void
+    private static function assertName(ArtifactType $artifact, string $path): void
     {
         if (str_starts_with($path, ArtifactFileType::PICTURES)) {
             throw ArtifactRefused::picture($path);
         }
 
-        if (ArtifactFileType::ofName($path)->isEmpty()) {
+        if (ArtifactFileType::ofName($path, $artifact)->isEmpty()) {
             throw ArtifactRefused::name($path);
         }
     }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Extensions\Reading;
 
+use App\Engine\Domains\NavigationSection;
 use App\Engine\Extensions\Data\ExtensionFacts;
 use App\Engine\Extensions\Data\ExtensionMenuRowData;
 use App\Engine\Extensions\Dto\ExtensionReading;
@@ -32,6 +33,10 @@ final class ReadingPass
     private const string REGISTERS_ATTRIBUTE = 'App\\Engine\\Domains\\Attributes\\Registers';
 
     private const string NAVIGATION_EXTENSION = 'App\\Engine\\Domains\\Contracts\\NavigationExtension';
+
+    private const string PAGE_VISIBILITY = 'App\\Engine\\Domains\\Contracts\\PageVisibility';
+
+    private const string CARD_ATTRIBUTE = 'App\\Http\\Screens\\Attributes\\ChildCard';
 
     private const array EVERY_PAGE = [
         'FrameSection.vue',
@@ -157,6 +162,7 @@ final class ReadingPass
         $extensions = (array) Arr::get($registered, 'extensions');
         $arrangesMenu = array_any($extensions, $this->arrangesMenu(...));
         $migrations = $this->filesUnder('database/migrations/', '.php');
+        $pages = array_values(array_filter(self::textsOf($registered, 'pages'), $this->isWholePage(...)));
 
         return new ExtensionFacts(
             package: $package,
@@ -168,7 +174,7 @@ final class ReadingPass
             requiredDomains: $dependencies[0],
             optionalDomains: $dependencies[1],
             disables: self::textsOf($registered, 'disables'),
-            pages: self::textsOf($registered, 'pages'),
+            pages: $pages,
             tools: $this->namedBy((array) Arr::get($registered, 'tools'), self::NAME_ATTRIBUTE, 0, 'tools'),
             recordTypes: array_map(strval(...), array_keys((array) Arr::get($registered, 'models'))),
             states: $this->namedBy((array) Arr::get($registered, 'states'), self::STATE_ATTRIBUTE, 1, 'states'),
@@ -184,7 +190,60 @@ final class ReadingPass
                 static fn (string $path): bool => in_array(basename($path), self::EVERY_PAGE, true),
             )),
             unread: array_values(array_unique($this->unread)),
+            pageTitles: $this->pageTitlesOf($pages),
         );
+    }
+
+    /**
+     * Whether the registered class is a page of its own, as a card of a page is not.
+     */
+    private function isWholePage(string $class): bool
+    {
+        return $this->declarationOf($class)
+            ->filter(static fn (Class_ $declared): bool => self::attributesOf($declared, self::CARD_ATTRIBUTE) !== [])
+            ->isEmpty();
+    }
+
+    /**
+     * The title of each page that no other page shares.
+     *
+     * @param  list<string>  $pages
+     * @return array<string, string>
+     */
+    private function pageTitlesOf(array $pages): array
+    {
+        $titles = [];
+
+        foreach ($pages as $page) {
+            foreach ($this->pageTitleOf($page) as $title) {
+                $titles[$page] = $title;
+            }
+        }
+
+        $times = array_count_values($titles);
+
+        return array_filter($titles, static fn (string $title): bool => $times[$title] === 1);
+    }
+
+    /**
+     * The written title of the page, from its class or the nearest one it extends among the files.
+     *
+     * @param  string  $page
+     * @return Option<string>
+     */
+    private function pageTitleOf(string $page): Option
+    {
+        foreach ($this->declarationOf($page) as $declared) {
+            if ($declared->getMethod('title') !== null) {
+                return $this->titleOf($declared);
+            }
+
+            if ($declared->extends !== null) {
+                return $this->pageTitleOf($declared->extends->toString());
+            }
+        }
+
+        return new None();
     }
 
     /**
@@ -324,12 +383,70 @@ final class ReadingPass
 
         [$route, $label] = $expression->getArgs();
         $path = SyntaxFile::literal($route->value);
+        $section = self::sectionOf($expression);
+        $position = self::positionOf($expression);
 
         return $this->textOf($label->value)->flatMap(
             static fn (string $text): Option => $path->map(
-                static fn (mixed $name): ExtensionMenuRowData => new ExtensionMenuRowData((string) $name, $text),
+                static fn (mixed $name): ExtensionMenuRowData => new ExtensionMenuRowData(
+                    (string) $name,
+                    $text,
+                    $section,
+                    $position,
+                ),
             ),
         );
+    }
+
+    /**
+     * The part of the menu a row stands in; the main one when none is written.
+     */
+    private static function sectionOf(Expr\New_ $row): NavigationSection
+    {
+        $written = self::argumentOf($row, 'section', 4)->map(static fn (Expr $value): string => match (true) {
+            $value instanceof Expr\ClassConstFetch && $value->name instanceof Identifier => $value->name->toString(),
+            default => '',
+        })->getOrElse('');
+
+        return array_find(
+            NavigationSection::cases(),
+            static fn (NavigationSection $section): bool => $section->name === $written,
+        ) ?? NavigationSection::Main;
+    }
+
+    /**
+     * The place of a row within its part of the menu; the first when none is written.
+     */
+    private static function positionOf(Expr\New_ $row): int
+    {
+        $position = self::argumentOf($row, 'position', 5)
+            ->flatMap(static fn (Expr $value): Option => SyntaxFile::literal($value))
+            ->getOrElse(0);
+
+        if (is_int($position)) {
+            return $position;
+        }
+
+        return 0;
+    }
+
+    /**
+     * The argument of the name, or else the one at the place; none when neither is written.
+     *
+     * @param  Expr\New_  $new
+     * @param  string  $name
+     * @param  int  $place
+     * @return Option<Expr>
+     */
+    private static function argumentOf(Expr\New_ $new, string $name, int $place): Option
+    {
+        $arguments = $new->getArgs();
+        $named = array_find($arguments, static fn (Arg $argument): bool => $argument->name?->toString() === $name);
+        $placed = $arguments[$place] ?? null;
+        $unnamed = $placed?->name === null ? $placed : null;
+        $found = $named ?? $unnamed;
+
+        return Option::fromValue($found?->value);
     }
 
     /**
@@ -500,7 +617,11 @@ final class ReadingPass
         return $this->declarationOf((string) $class)
             ->filter(static fn (Class_ $declared): bool => array_any(
                 $declared->implements,
-                static fn (Name $name): bool => $name->toString() === self::NAVIGATION_EXTENSION,
+                static fn (Name $name): bool => in_array(
+                    $name->toString(),
+                    [self::NAVIGATION_EXTENSION, self::PAGE_VISIBILITY],
+                    true,
+                ),
             ))
             ->isDefined();
     }

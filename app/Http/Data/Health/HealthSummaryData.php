@@ -21,6 +21,7 @@ final class HealthSummaryData extends JournalData
      * @param  list<HealthAlertItemData>  $near
      * @param  Option<SolvedAlertData>  $solved
      * @param  string  $href  the page with every measure
+     * @param  bool  $hasBar  whether an alert also stands in a bar above every page
      */
     public function __construct(
         #[DataCollectionOf(HealthAlertItemData::class)]
@@ -29,5 +30,6 @@ final class HealthSummaryData extends JournalData
         public readonly array $near,
         public readonly Option $solved,
         public readonly string $href,
+        public readonly bool $hasBar,
     ) {}
 }

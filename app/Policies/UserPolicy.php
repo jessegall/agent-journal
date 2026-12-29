@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Policies;
 
+use App\Engine\Actors\Attributes\DecidesForUsers;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\JournalOwners;
 use App\Models\User;
@@ -11,6 +12,7 @@ use App\Models\User;
 /**
  * The users of the journal are managed by its owners alone.
  */
+#[DecidesForUsers]
 final readonly class UserPolicy
 {
     public function __construct(private JournalOwners $owners) {}

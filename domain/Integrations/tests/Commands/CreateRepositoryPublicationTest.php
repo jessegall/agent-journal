@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Domain\Integrations\Tests\Commands;
 
 use App\Engine\Options\Some;
-use App\Engine\Records\Exceptions\RecordMissing;
 use Domain\Integrations\Commands\CreateRepositoryPublication\CreateRepositoryPublicationCommand;
 use Domain\Integrations\Data\CreateRepositoryPublicationData;
 use Domain\Integrations\Enums\RepositoryPublicationStatus;
 use Domain\Integrations\Enums\RepositoryVisibility;
 use Domain\Integrations\Exceptions\RepositoryPublicationRefused;
 use Domain\Integrations\Jobs\PublishRepository;
+use Domain\Integrations\Models\RepositoryPublication;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Domain\Projects\Contracts\ProjectsApi;
 use Illuminate\Support\Facades\Queue;
@@ -105,7 +105,7 @@ final class CreateRepositoryPublicationTest extends EngineTestCase
         $this->dispatch(new CreateRepositoryPublicationCommand($account->id, $project->id, $data));
     }
 
-    public function test_the_account_of_another_user_is_refused(): void
+    public function test_the_account_of_another_user_publishes_too(): void
     {
         $this->fakeSecrets();
         $this->fakeGithubRepositories();
@@ -116,9 +116,9 @@ final class CreateRepositoryPublicationTest extends EngineTestCase
 
         $project = $this->publishableProject();
 
-        $this->expectException(RecordMissing::class);
-
         $this->dispatch(new CreateRepositoryPublicationCommand($account->id, $project->id, $this->data()));
+
+        $this->assertSame($account->id, RepositoryPublication::query()->sole()->account_id);
     }
 
     /**

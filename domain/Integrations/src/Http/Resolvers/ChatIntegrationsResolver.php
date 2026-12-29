@@ -7,7 +7,9 @@ namespace Domain\Integrations\Http\Resolvers;
 use App\Engine\Actors\CurrentActor;
 use App\Engine\Domains\ActorIds;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use App\Engine\Records\RecordReference;
 use App\Http\Pages\Contracts\PageResolver;
+use App\Http\Pages\Contracts\PlacedResolver;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Core\Agents\AgentFilters;
@@ -15,6 +17,7 @@ use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxMemberFilters;
+use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Integrations\Data\ChatIntegrationsData;
 use Domain\Integrations\Enums\ChatAccountAccess;
 use Domain\Integrations\Enums\IntegrationAccountStatus;
@@ -30,7 +33,7 @@ use Override;
  * @implements PageResolver<ChatIntegrationsData>
  */
 #[RequiresOptionalDomain(ChatDomain::class)]
-final readonly class ChatIntegrationsResolver implements PageResolver
+final readonly class ChatIntegrationsResolver implements PageResolver, PlacedResolver
 {
     public function __construct(
         private ChatRequest $request,
@@ -40,6 +43,15 @@ final readonly class ChatIntegrationsResolver implements PageResolver
         private ChatAccountLineReader $accounts,
         private ChatRepositoryLineReader $lines,
     ) {}
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function place(): RecordReference
+    {
+        return RecordReference::to(Inbox::class, $this->request->recordId());
+    }
 
     /**
      * The accounts of the viewer, those of others that are on, and the repositories they reach.

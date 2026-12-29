@@ -9,7 +9,7 @@ use App\Engine\Options\Option;
 use App\Http\Enums\StateTone;
 
 /**
- * How the Docker of one folder of a project stands now.
+ * How the Docker of one folder of a project stands, as the journal recorded it last.
  */
 enum DockerState
 {
@@ -17,7 +17,18 @@ enum DockerState
     case Running;
     case Stopped;
     case Refused;
-    case Unknown;
+
+    /**
+     * The state the recorded status of a folder's store stands for; a store that never ran is stopped.
+     */
+    public static function of(ProjectDockerStatus $status): self
+    {
+        return match ($status) {
+            ProjectDockerStatus::Running => self::Running,
+            ProjectDockerStatus::Refused => self::Refused,
+            ProjectDockerStatus::Off, ProjectDockerStatus::Stopped => self::Stopped,
+        };
+    }
 
     /**
      * What the state is called.
@@ -28,7 +39,6 @@ enum DockerState
             self::Running => __('projects.docker.running'),
             self::Stopped => __('projects.docker.stopped'),
             self::Refused => __('projects.docker.refused'),
-            self::Unknown => __('projects.docker.unknown'),
         };
     }
 
@@ -62,7 +72,7 @@ enum DockerState
         return match ($this) {
             self::Running => StateTone::Good,
             self::Stopped => StateTone::Quiet,
-            self::Refused, self::Unknown => StateTone::Warn,
+            self::Refused => StateTone::Warn,
         };
     }
 }

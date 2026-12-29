@@ -78,6 +78,7 @@ final readonly class LocalAgentLauncher
      * @param  TerminalChat  $chat
      * @param  OpenedLocalRun  $start
      * @param  AccountProvider  $provider
+     * @param  ProjectContract  $project
      * @param  Option<string>  $previousRunId  the run whose session it goes on with
      * @return void
      */
@@ -85,9 +86,11 @@ final readonly class LocalAgentLauncher
         TerminalChat $chat,
         OpenedLocalRun $start,
         AccountProvider $provider,
+        ProjectContract $project,
         Option $previousRunId = new None(),
     ): void {
-        $values = $this->startData($chat->asResource(), $start, $provider, $previousRunId);
+        $values = $this->startData($chat->asResource(), $start, $provider, $previousRunId)
+            ->withExtraFiles($project->alsoSend);
 
         foreach ($chat->parent_actor_id as $parentActorId) {
             $this->queue->add($parentActorId, $start->run->id, $values);

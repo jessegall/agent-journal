@@ -54,12 +54,12 @@ final class ArtifactSourcePageTest extends EngineTestCase
                 ->has('source.leftOut', 1));
     }
 
-    public function test_another_user_finds_no_page(): void
+    public function test_another_user_reads_it_too(): void
     {
         [, $id] = $this->publishedScreen();
 
         $this->actor();
 
-        $this->withExceptionHandling()->get(route('artifacts.source', [$id, 1]))->assertNotFound();
+        $this->get(route('artifacts.source', [$id, 1]))->assertOk();
     }
 }

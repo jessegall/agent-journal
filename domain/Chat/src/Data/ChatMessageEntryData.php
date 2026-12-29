@@ -58,6 +58,7 @@ final class ChatMessageEntryData extends ChatEntryData
      * @param  bool  $isEdited  whether the writer changed its text
      * @param  bool  $requestsAnswer
      * @param  bool  $isMissed  whether it answers one of the viewer, who has not seen it yet
+     * @param  Option<ChatAuthorData>  $writtenFor  the agent whose message started the turn these words open
      */
     public function __construct(
         string $id,
@@ -81,6 +82,7 @@ final class ChatMessageEntryData extends ChatEntryData
         public readonly bool $isEdited,
         public readonly bool $requestsAnswer,
         public readonly bool $isMissed,
+        public readonly Option $writtenFor,
     ) {
         parent::__construct($id, $position, $actorId, $author, $text, $at, $isByViewer);
     }

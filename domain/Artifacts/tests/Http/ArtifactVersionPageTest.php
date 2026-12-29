@@ -20,6 +20,9 @@ final class ArtifactVersionPageTest extends EngineTestCase
     use SeedsAccounts;
     use ShowsScreens;
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function setUp(): void
     {
@@ -40,7 +43,8 @@ final class ArtifactVersionPageTest extends EngineTestCase
             ->component('artifacts/Show')
             ->where('line.version', 1)
             ->where('head.newest', 2)
-            ->where('line.bringBack.label', 'Bring back'));
+            ->where('line.bringBack.label', __('artifacts.actions.bring_back'))
+            ->where('line.bringBack.confirm', __('artifacts.actions.restore_question', ['version' => 1])));
 
         $this->post($response->viewData('page')['props']['line']['bringBack']['href'])->assertRedirect();
 
@@ -51,7 +55,11 @@ final class ArtifactVersionPageTest extends EngineTestCase
     {
         [, $id] = $this->twoVersions();
 
-        $this->get(route('artifacts.version', [$id, 2, 'view' => 'screens']))->assertInertia(
+        $this->get(route('artifacts.version', [
+            $id,
+            2,
+            'view' => 'screens',
+        ]))->assertInertia(
             static fn (AssertableInertia $page) => $page
                 ->where('sheet.screen', null)
                 ->has('sheet.rows', 1)
@@ -60,7 +68,7 @@ final class ArtifactVersionPageTest extends EngineTestCase
         );
     }
 
-    public function test_a_version_that_is_not_there_and_another_user_find_no_page(): void
+    public function test_a_version_that_is_not_there_is_no_page_and_another_user_reads_one(): void
     {
         [, $id] = $this->twoVersions();
 
@@ -68,7 +76,7 @@ final class ArtifactVersionPageTest extends EngineTestCase
 
         $this->actor();
 
-        $this->withExceptionHandling()->get(route('artifacts.version', [$id, 1]))->assertNotFound();
+        $this->get(route('artifacts.version', [$id, 1]))->assertOk();
     }
 
     /**

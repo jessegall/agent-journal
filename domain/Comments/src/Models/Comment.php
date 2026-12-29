@@ -99,6 +99,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> oldestNumberFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> onRecord(string $record)
+ * @method static \App\Engine\Domains\ModelQuery<static> onRecordsOfType(string $type)
  * @method static \App\Engine\Domains\ModelQuery<static> onTypes(non-empty-list<string> $types)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> replying()
@@ -514,6 +515,7 @@ final class Comment extends RootModel implements
             $moved = new CommentRepliesMoved($reply->id, $reply->number, $reply->record, $reply->parent_comment_id);
 
             $reply->raise($moved);
+
             $reply->moveRepliesToRecord();
         }
     }
@@ -648,6 +650,18 @@ final class Comment extends RootModel implements
     protected function onRecord(Builder $query, string $record): void
     {
         $query->where('record', $record);
+    }
+
+    /**
+     * Keeps the comments on the records of one type.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $type
+     */
+    #[Scope]
+    protected function onRecordsOfType(Builder $query, string $type): void
+    {
+        $query->whereLike('record', addcslashes($type, '\\%_').':%');
     }
 
     /**

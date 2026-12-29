@@ -6,6 +6,7 @@ namespace Domain\Projects\Http\Controllers;
 
 use App\Http\Middleware\ActAsDriverRun;
 use Domain\Projects\Http\Requests\StartProjectDockerRequest;
+use Domain\Projects\Jobs\MeasureDockerDisk;
 use Domain\Projects\Jobs\StartProjectDocker;
 use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Http\JsonResponse;
@@ -25,6 +26,7 @@ final readonly class StartProjectDockerController
         $actorId = ActAsDriverRun::runOf($request)->actorId;
 
         $this->jobs->dispatch(new StartProjectDocker($actorId, $request->container()));
+        $this->jobs->dispatch(new MeasureDockerDisk());
 
         return new JsonResponse(['message' => self::notStartedPrompt()], JsonResponse::HTTP_ACCEPTED);
     }

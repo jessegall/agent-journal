@@ -538,6 +538,7 @@ readonly records: ChatMessageRecordData[],
 readonly isEdited: boolean,
 readonly requestsAnswer: boolean,
 readonly isMissed: boolean,
+readonly writtenFor: ChatAuthorData | null,
 readonly id: string,
 readonly position: string,
 readonly actorId: string,
@@ -1004,8 +1005,8 @@ hasTopBar: boolean,
 export type ChatTerminalPrompt = '$' | '#' | '>';
 export type ChatUsersData = {
 title: string,
-line: string,
 closeLabel: string,
+readonly line: string,
 readonly users: ReaderSettingData[],
 readonly accesses: AgentAccessLineData[],
 };

@@ -117,6 +117,7 @@ final class HeadlessScriptTest extends EngineTestCase
         $turns = $this->turnsOfChild(['SHOW_TRUST' => 'yes']);
 
         $this->assertStringNotContainsString('--dangerously-bypass-hook-trust', implode("\n", $turns));
+
         $this->assertSame(
             ['[hooks.state."/chat/hooks.json:stop:0:0"]', 'trusted_hash = "sha256:aa"'],
             array_slice($turns, -3, 2),
@@ -126,7 +127,10 @@ final class HeadlessScriptTest extends EngineTestCase
     #[TimeLimit(30, 'the script looks once a second, as it does for real')]
     public function test_a_codex_that_gives_no_hashes_is_started_with_the_flag_that_trusts_every_hook(): void
     {
-        $turns = $this->turnsOfChild(['OLD_CODEX' => 'yes', 'SHOW_TRUST' => 'yes']);
+        $turns = $this->turnsOfChild([
+            'OLD_CODEX' => 'yes',
+            'SHOW_TRUST' => 'yes',
+        ]);
 
         $this->assertStringContainsString('--dangerously-bypass-hook-trust', $turns[0]);
         $this->assertStringNotContainsString('trusted_hash', implode("\n", $turns));
@@ -178,13 +182,18 @@ final class HeadlessScriptTest extends EngineTestCase
     public function test_a_resting_child_takes_a_message_and_ends_with_its_parent(): void
     {
         $folder = sys_get_temp_dir().'/resting-'.Str::random(8);
+
         File::ensureDirectoryExists($folder);
+
         File::put("{$folder}/revision", '1');
+
         $journal = MockServer::start(base_path('tests/Fixtures/Terminals/process-journal.php'), [
             'REPORT_FILE' => "{$folder}/report.jsonl",
             'SIGNAL_REVISION_FILE' => "{$folder}/revision",
         ]);
+
         File::put("{$folder}/origin", $journal->address()."\n");
+
         $this->waiterIn($folder, 'codex');
 
         $lines = $this->restingChild($folder, 'lives');
@@ -197,6 +206,8 @@ final class HeadlessScriptTest extends EngineTestCase
     /**
      * What the script of a child at rest writes.
      *
+     * @param  string  $folder
+     * @param  string  $mode
      * @return list<string>
      */
     private function restingChild(string $folder, string $mode): array
@@ -309,6 +320,31 @@ final class HeadlessScriptTest extends EngineTestCase
         );
     }
 
+    public function test_a_new_copy_takes_the_extra_files_and_one_made_anew_is_told_to_the_journal(): void
+    {
+        $folder = sys_get_temp_dir().'/extra-files-copy-'.Str::random(8);
+        $script = base_path('tests/Fixtures/Terminals/extra-files-copy.sh');
+
+        $result = Process::run(['sh', $script, $folder, base_path()]);
+
+        $this->assertSame(
+            [
+                'subagent:',
+                '.env',
+                'last.key',
+                'kept changed',
+                'nothing told',
+                'made anew KEY=one',
+                'http://journal/terminal/sessions/copy',
+                'chat:',
+                '.env',
+                'last.key',
+            ],
+            explode("\n", trim($result->output())),
+            $result->errorOutput(),
+        );
+    }
+
     public function test_the_commands_left_beside_a_chat_end_with_it_and_one_that_did_not_start_never_does(): void
     {
         $folder = sys_get_temp_dir().'/subagent-left-'.Str::random(8);
@@ -364,9 +400,9 @@ final class HeadlessScriptTest extends EngineTestCase
         );
     }
 
-    #[TimeLimit(30, 'the script looks once a second, as it does for real')]
-    #[TestWith(['1', 'failure=launcher.signed_out_there'])]
     #[TestWith(['0', 'failure=Not signed in.'])]
+    #[TestWith(['1', 'failure=launcher.signed_out_there'])]
+    #[TimeLimit(30, 'the script looks once a second, as it does for real')]
     public function test_a_failed_turn_on_a_connected_machine_says_whether_nobody_is_signed_in_there(
         string $signedOut,
         string $failure,

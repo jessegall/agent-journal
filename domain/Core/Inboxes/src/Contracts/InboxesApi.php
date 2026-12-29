@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Contracts;
 
+use Carbon\CarbonInterface;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\ById;
 use App\Engine\Domains\Contracts\ResourceApi;
@@ -12,6 +13,7 @@ use App\Engine\Domains\Paginated;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Dto\RunOrigin;
+use Domain\Core\Inboxes\Enums\MessageGuarding;
 use Domain\Core\Inboxes;
 use Domain\Core\Inboxes\Dto\MessageCopy;
 use Domain\Core\Inboxes\Enums\Reaction;
@@ -128,6 +130,7 @@ interface InboxesApi extends ResourceApi
      * @param  Option<string>  $key  without a copy: the same each time the message is sent, so it is written once
      * @param  Option<bool>  $requestsAnswer  without a copy: whether the writer needs an answer to it
      * @param  Option<string>  $bulkId  without a copy: the same for each message of one that goes to several agents
+     * @param  Option<MessageGuarding>  $guarding  how a refusal of a guard is handled; none for one noticed later
      * @param  UploadedFile|list<UploadedFile>  ...$files
      * @return MessageHeader
      */
@@ -140,8 +143,30 @@ interface InboxesApi extends ResourceApi
         Option $key = new None(),
         Option $requestsAnswer = new None(),
         Option $bulkId = new None(),
+        Option $guarding = new None(),
         UploadedFile|array ...$files,
     ): MessageHeader;
+
+    /**
+     * Writes words with reply commands that the actor wrote while its turn goes on: each block in the inbox it names, and
+     * the rest in the given inbox.
+     *
+     * @param  string  $inboxId
+     * @param  string  $words
+     * @param  string  $runId
+     * @param  Option<CarbonInterface>  $writtenAt  when the actor began them, where they then stand; none for now
+     * @param  Option<string>  $key  the same each time they are sent, so they are written once
+     * @param  Option<string>  $writtenForActorId  the agent whose message started the turn the rest opens
+     * @return void
+     */
+    public function sendTagged(
+        string $inboxId,
+        string $words,
+        string $runId,
+        Option $writtenAt = new None(),
+        Option $key = new None(),
+        Option $writtenForActorId = new None(),
+    ): void;
 
     /**
      * Adds the actor to the inbox as a member with full access.

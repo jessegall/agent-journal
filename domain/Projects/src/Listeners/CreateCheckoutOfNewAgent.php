@@ -12,6 +12,7 @@ use App\Engine\Options\Some;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Events\ChatStartedInProject;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Enums\MessageGuarding;
 use Domain\Projects\Commands\AddProjectFolderAgent\AddProjectFolderAgentCommand;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
 use Domain\Projects\Commands\GiveProjectToChat\GiveProjectToChatCommand;
@@ -56,7 +57,7 @@ final readonly class CreateCheckoutOfNewAgent
         try {
             $this->giveFolder($event);
         } catch (DomainRefusal $refusal) {
-            $this->inboxes->send($event->inboxId, $refusal->getMessage());
+            $this->inboxes->send($event->inboxId, $refusal->getMessage(), guarding: new Some(MessageGuarding::JournalWords));
 
             return false;
         }

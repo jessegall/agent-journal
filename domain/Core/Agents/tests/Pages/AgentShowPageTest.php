@@ -91,7 +91,8 @@ final class AgentShowPageTest extends EngineTestCase
                 Collection $choices,
             ): bool => $choices->firstWhere('isCurrent', true)['label'] === Claude\Effort::Low->label()
                 && $choices->doesntContain('label', Claude\Model::Haiku->label()))
-            ->where('reader.body', __('agents.reader.body', ['name' => 'Ada']))
+            ->missing('reader.body')
+            ->missing('reader.bodyHtml')
             ->where('reader.menu.groups', fn (
                 Collection $groups,
             ): bool => $groups->firstWhere('key', 'related')['items'][0]['label'] === __('agents.actions.open')
@@ -200,6 +201,7 @@ final class AgentShowPageTest extends EngineTestCase
                 __('agents.reader.image_version_changed'),
             ))
             ->where('reader.sections.0.lines.0.action.label', __('agents.reader.start_fresh'))
+            ->where('reader.sections.0.lines.0.action.isDangerous', false)
             ->where(
                 'reader.sections.0.lines.0.action.confirm',
                 __('agents.reader.start_fresh_confirm', ['driver' => new ClaudeAccountProvider()->label()]),

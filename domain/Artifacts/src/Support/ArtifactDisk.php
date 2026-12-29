@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Artifacts\Support;
 
 use App\Engine\Files\JournalFilesystem;
+use App\Engine\Options\Option;
 use Carbon\CarbonImmutable;
 use Closure;
 use Domain\Artifacts\Dto\HeldFile;
@@ -54,6 +55,11 @@ final readonly class ArtifactDisk
 
         while (! feof($source)) {
             $chunk = (string) fread($source, self::CHUNK);
+
+            // A source that is broken gives nothing and never says it ended.
+            if (Option::fromValue($chunk)->isEmpty()) {
+                break;
+            }
 
             if ($size + strlen($chunk) > $limit) {
                 $this->files->delete($path);

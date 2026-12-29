@@ -15,6 +15,8 @@ add_worktree() {
     fi
     entry=$(git -C "$SOURCE" rev-parse --absolute-git-dir) && fill_worktree "$entry" || exit 5
     copy_checkout_guides "$(dirname "$COMMON")" "$SOURCE"
+    # After the files of the commit, so no clean copy ever holds them.
+    [ -z "${EXTRA_FILES:-}" ] || copy_extra_files "$EXTRA_FOLDER" "$SOURCE" "$EXTRA_FILES"
     verify_worktree
 }
 

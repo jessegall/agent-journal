@@ -11,6 +11,7 @@ use Domain\Comments\Data\CreateCommentData;
 use Domain\Comments\Events\CommentCreated;
 use Domain\Comments\Exceptions\CommentRefused;
 use Domain\Comments\Models\Comment;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
@@ -22,6 +23,7 @@ use Tests\Support\SeedsBookmarks;
 #[TestSubject(CreateCommentCommand::class)]
 final class CreateCommentTest extends EngineTestCase
 {
+    use SeedsAccounts;
     use SeedsBookmarks;
     use SeedsInbox;
 
@@ -68,9 +70,17 @@ final class CreateCommentTest extends EngineTestCase
         $this->actor();
 
         $comment = new CreateCommentCommand(CreateCommentData::new(self::TEXT, $chat->toText()));
+        $stranger = $this->agentActor();
 
-        $this->assertThrows(fn () => $this->dispatch($comment), CommentRefused::class);
+        $this->assertThrows(
+            fn () => $this->asActor($stranger, fn () => $this->dispatch($comment)),
+            CommentRefused::class,
+        );
         $this->assertDatabaseMissing('comments', ['record' => $chat->toText()]);
+
+        $this->dispatch($comment);
+
+        $this->assertDatabaseHas('comments', ['record' => $chat->toText()]);
     }
 
     public function test_a_comment_on_a_comment_is_refused(): void

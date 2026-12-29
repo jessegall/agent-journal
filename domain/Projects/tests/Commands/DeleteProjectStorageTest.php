@@ -41,6 +41,8 @@ final class DeleteProjectStorageTest extends EngineTestCase
 
         Bus::fake([DeleteProjectVolume::class]);
 
+        $this->inspectFiles($project);
+
         $operation = $this->dispatch(new DeleteProjectStorageCommand($project->id, $copy->id, $this->agreedTo($seen)));
         $stored = Project::query()->findOrFail($project->id)->getOperation($operation->id);
 
@@ -62,6 +64,8 @@ final class DeleteProjectStorageTest extends EngineTestCase
         $docker->output = "new 12 notes.txt\nnew 40 later.txt\nfingerprint of-more";
 
         $this->expectExceptionObject(ProjectRefused::filesChangedSinceLooked());
+
+        $this->inspectFiles($project);
 
         try {
             $this->dispatch(new DeleteProjectStorageCommand($project->id, $copy->id, $this->agreedTo($seen)));

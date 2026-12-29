@@ -6,6 +6,7 @@ import CreateFirstUserController from './CreateFirstUserController'
 import EnableTwoStepController from './EnableTwoStepController'
 import ConfirmTwoStepController from './ConfirmTwoStepController'
 import RecordSetupProgressController from './RecordSetupProgressController'
+import CompleteSetupController from './CompleteSetupController'
 
 const Setup = {
     OpenSetupController: Object.assign(OpenSetupController, OpenSetupController),
@@ -16,6 +17,7 @@ const Setup = {
     EnableTwoStepController: Object.assign(EnableTwoStepController, EnableTwoStepController),
     ConfirmTwoStepController: Object.assign(ConfirmTwoStepController, ConfirmTwoStepController),
     RecordSetupProgressController: Object.assign(RecordSetupProgressController, RecordSetupProgressController),
+    CompleteSetupController: Object.assign(CompleteSetupController, CompleteSetupController),
 }
 
 export default Setup

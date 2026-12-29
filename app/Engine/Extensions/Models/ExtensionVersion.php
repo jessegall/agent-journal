@@ -4,18 +4,27 @@ declare(strict_types=1);
 
 namespace App\Engine\Extensions\Models;
 
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\JournalOwners;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\RootModel;
 use App\Engine\Extensions\Data\ExtensionFacts;
 use App\Engine\Extensions\Dto\CreateExtensionVersionData;
 use App\Engine\Extensions\Dto\ExtensionRefusal;
+use App\Engine\Extensions\Dto\HandedOverExtension;
 use App\Engine\Extensions\Enums\ExtensionRefusalType;
+use App\Engine\Extensions\Events\ExtensionInstallRequested;
+use App\Engine\Extensions\Exceptions\ExtensionInstallRefused;
+use App\Engine\Extensions\Exceptions\ExtensionYesRefused;
+use App\Engine\Extensions\ExtensionFiles;
 use App\Engine\Extensions\Models\Concerns\Api\ExtensionVersionRelationApi;
+use App\Engine\Extensions\Reading\ExtensionName;
 use App\Engine\Extensions\Resources\ExtensionVersionResource;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
 use App\Engine\Pruning\Attributes\KeepsNewest;
 use App\Engine\Pruning\Contracts\Prunable;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -110,6 +119,90 @@ final class ExtensionVersion extends RootModel implements Prunable
         return $version;
     }
 
+    // ----------[ Mutations ]----------
+
+    /**
+     * Uses the yes of the version and gives its files; refused without an owner's yes that still holds, or when it does
+     * not fit.
+     *
+     * @param  CarbonImmutable  $now
+     * @param  JournalOwners  $owners
+     * @return HandedOverExtension
+     *
+     * @throws ExtensionYesRefused
+     */
+    public function handOver(CarbonImmutable $now, JournalOwners $owners): HandedOverExtension
+    {
+        if (! in_array($this->approved_by_actor_id, $owners->ids(), true)) {
+            throw ExtensionYesRefused::noOpenYes();
+        }
+
+        $this->assertYesHolds($now);
+
+        $package = $this->extension->package;
+        $name = ExtensionName::of($package)->getOrThrow(ExtensionYesRefused::doesNotFit());
+
+        $this->used_at = Carbon::instance($now);
+
+        $this->save();
+
+        return new HandedOverExtension(
+            $package,
+            $this->extension->key,
+            $name->domainClass(),
+            $this->commit,
+            $this->digest,
+            ExtensionFiles::unpack($this->files),
+        );
+    }
+
+    /**
+     * Keeps why the version does not fit the journal of now, in place of what the look before gave.
+     *
+     * @param  list<array{type: string, about: string|null}>  $refusals
+     * @return self
+     */
+    public function keepRefusals(array $refusals): self
+    {
+        $this->refusals = $refusals;
+
+        $this->save();
+
+        return $this;
+    }
+
+    /**
+     * Keeps the tables and sequences the version made, also as what the extension declares while installed.
+     *
+     * @param  list<string>  $tables
+     * @return self
+     */
+    public function keepTables(array $tables): self
+    {
+        $this->facts = $this->facts->withTables($tables);
+
+        $this->save();
+
+        $this->extension->keepInstalled($this->facts);
+
+        return $this;
+    }
+
+    /**
+     * Notes who approved this version and when; each yes is for one install.
+     */
+    public function approve(Actor $actor): void
+    {
+        $this->assertInstallable();
+
+        $this->approved_by_actor_id = $actor->actorId();
+        $this->approved_at = now();
+
+        $this->save();
+
+        $this->raise(new ExtensionInstallRequested($this->extension_id, $this->id));
+    }
+
     // ----------[ Relations ]----------
 
     /**
@@ -154,6 +247,57 @@ final class ExtensionVersion extends RootModel implements Prunable
     public function asResource(): ExtensionVersionResource
     {
         return ExtensionVersionResource::from($this);
+    }
+
+    // ----------[ Predicates ]----------
+
+    /**
+     * Whether a yes from the last hour is not used yet.
+     */
+    private function hasOpenYes(CarbonImmutable $now): bool
+    {
+        $approved = $this->approved_at;
+
+        return $this->approved_by_actor_id !== null
+            && $approved !== null
+            && $approved->gt($now->subHour())
+            && ($this->used_at === null || $this->used_at->lt($approved));
+    }
+
+    // ----------[ Asserts ]----------
+
+    /**
+     * Only a version that fits the journal, and is not older than the data already made, is installed.
+     *
+     * @throws ExtensionInstallRefused
+     */
+    private function assertInstallable(): void
+    {
+        if ($this->refusals !== []) {
+            throw ExtensionInstallRefused::doesNotFit();
+        }
+
+        if ($this->extension->hasDataNewerThan($this->facts->migrations)) {
+            throw ExtensionInstallRefused::olderThanData();
+        }
+    }
+
+    /**
+     * A yes holds for an hour and for one hand-over, and only for a version that fits.
+     *
+     * @param  CarbonImmutable  $now
+     *
+     * @throws ExtensionYesRefused
+     */
+    private function assertYesHolds(CarbonImmutable $now): void
+    {
+        if ($this->refusals !== []) {
+            throw ExtensionYesRefused::doesNotFit();
+        }
+
+        if (! $this->hasOpenYes($now)) {
+            throw ExtensionYesRefused::noOpenYes();
+        }
     }
 
     // ----------[ Scopes ]----------

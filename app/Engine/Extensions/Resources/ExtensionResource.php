@@ -23,6 +23,7 @@ final class ExtensionResource extends JournalResource
     /**
      * @param  string  $id
      * @param  string  $addedByActorId
+     * @param  Option<string>  $removalApprovedByActorId
      * @param  string  $package
      * @param  string  $key
      * @param  Option<string>  $title
@@ -31,11 +32,16 @@ final class ExtensionResource extends JournalResource
      * @param  Option<Carbon>  $dataKeptAt
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
+     * @param  Option<Carbon>  $removalApprovedAt
+     * @param  Option<Carbon>  $removalUsedAt
+     * @param  bool  $removalDeletesData
+     * @param  bool  $removalBacksUp
      * @param  Collection<int, ExtensionVersionResource>  $versions
      */
     public function __construct(
         public readonly string $id,
         public readonly string $addedByActorId,
+        public readonly Option $removalApprovedByActorId,
         public readonly string $package,
         public readonly string $key,
         public readonly Option $title,
@@ -44,6 +50,10 @@ final class ExtensionResource extends JournalResource
         public readonly Option $dataKeptAt,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
+        public readonly Option $removalApprovedAt,
+        public readonly Option $removalUsedAt,
+        public readonly bool $removalDeletesData,
+        public readonly bool $removalBacksUp,
         #[RelatedResourceOf(ExtensionVersion::class)]
         #[DataCollectionOf(ExtensionVersionResource::class)]
         public readonly Collection $versions,

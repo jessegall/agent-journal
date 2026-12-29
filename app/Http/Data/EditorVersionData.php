@@ -6,6 +6,7 @@ namespace App\Http\Data;
 
 use App\Engine\Data\JournalData;
 use App\Engine\Domains\Contracts\TextRevision;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Carbon\CarbonInterface;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -23,6 +24,7 @@ final class EditorVersionData extends JournalData
      * @param  string  $href
      * @param  bool  $isShown
      * @param  Option<string>  $detail  Now for the newest version, First for the oldest
+     * @param  Option<string>  $change  what its writer says changed in it
      */
     public function __construct(
         public readonly string $key,
@@ -31,6 +33,7 @@ final class EditorVersionData extends JournalData
         public readonly string $href,
         public readonly bool $isShown,
         public readonly Option $detail,
+        public readonly Option $change = new None(),
     ) {}
 
     /**

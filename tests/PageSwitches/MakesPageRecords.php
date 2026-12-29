@@ -94,6 +94,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Override;
 use Tests\Drivers\SeenDocker;
+use Tests\Engine\Extensions\SeedsExtensions;
 use Tests\Fixtures\HelpFronts\PlayedHelpFront;
 use Tests\Support\RecordsHealth;
 use Tests\Support\SeedsSystemLog;
@@ -107,6 +108,7 @@ trait MakesPageRecords
     use RecordsHealth;
     use RecordsNativeChildren;
     use SeedsDockItems;
+    use SeedsExtensions;
     use SeedsInbox;
     use SeedsNotifications;
     use SeedsProfiles;
@@ -239,6 +241,8 @@ trait MakesPageRecords
             'scripts/{script}/chat/{inbox}' => $this->scriptChat($records['scripts/{script}']),
             'secrets/{secret}' => $this->secret(),
             'settings/domains/{domain}' => $this->made === 1 ? 'scripts' : 'memory',
+            'settings/extensions/versions/{version}' => $this->keptVersion("switch-{$this->made}")->id,
+            'settings/extensions/{extension}' => $this->keptVersion("shown-{$this->made}")->extensionId,
             'settings/health/{measure}' => $this->healthMeasure(),
             'settings/processes/{process}' => $this->backgroundProcess(),
             'settings/request-log/{entry}' => $this->servedRequest(),
@@ -404,6 +408,7 @@ trait MakesPageRecords
                 'text' => "<h1>Screen {$this->made}</h1>",
             ],
         ]);
+
         $this->publish($this->viewer(), $id, 1, [
             [
                 'path' => 'screens/home.html',
@@ -430,13 +435,13 @@ trait MakesPageRecords
     private function document(): string
     {
         $data = CreateDocumentData::new(title: "Guide {$this->made}", abstract: 'What it says.', body: 'First.');
-        $id = $this->dispatch(new CreateDocumentCommand($data))->id;
+        $documentId = $this->dispatch(new CreateDocumentCommand($data))->id;
 
         $this->travel(1)->hours();
 
-        $this->dispatch(new UpdateDocumentCommand($id, UpdateDocumentData::new(body: 'Second.')));
+        $this->dispatch(new UpdateDocumentCommand($documentId, UpdateDocumentData::new(body: 'Second.')));
 
-        return $id;
+        return $documentId;
     }
 
     /**
@@ -445,13 +450,13 @@ trait MakesPageRecords
     private function skill(): string
     {
         $data = CreateSkillData::new(name: "Releases {$this->made}", description: 'Before a release.', body: 'First.');
-        $id = $this->dispatch(new CreateSkillCommand($data))->id;
+        $skillId = $this->dispatch(new CreateSkillCommand($data))->id;
 
         $this->travel(1)->hours();
 
-        $this->dispatch(new UpdateSkillCommand($id, UpdateSkillData::new(body: 'Second.')));
+        $this->dispatch(new UpdateSkillCommand($skillId, UpdateSkillData::new(body: 'Second.')));
 
-        return $id;
+        return $skillId;
     }
 
     /**
@@ -460,13 +465,13 @@ trait MakesPageRecords
     private function instruction(): string
     {
         $data = CreateUserInstructionData::new("Tone {$this->made}", 'First.');
-        $id = $this->dispatch(new CreateUserInstructionCommand($data))->id;
+        $instructionId = $this->dispatch(new CreateUserInstructionCommand($data))->id;
 
         $this->travel(1)->hours();
 
-        $this->dispatch(new UpdateUserInstructionCommand($id, UpdateUserInstructionData::new(body: 'Second.')));
+        $this->dispatch(new UpdateUserInstructionCommand($instructionId, UpdateUserInstructionData::new(body: 'Second.')));
 
-        return $id;
+        return $instructionId;
     }
 
     /**

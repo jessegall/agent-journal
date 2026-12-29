@@ -124,7 +124,7 @@ final readonly class TerminalDriver implements Contracts\LaunchableDriver, Contr
     #[Override]
     public static function modelLine(string $model): string
     {
-        return '/model '.$model;
+        return __('core.drivers.codex.terminal.model_line', ['model' => $model]);
     }
 
     #[Override]

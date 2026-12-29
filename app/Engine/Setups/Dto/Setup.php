@@ -15,11 +15,17 @@ use App\Engine\Options\Some;
 final readonly class Setup
 {
     /**
+     * The route that completes a setup of an extension.
+     */
+    private const string EXTENSION_END_ROUTE = 'setups.done';
+
+    /**
      * @param  string  $key
      * @param  string  $title
      * @param  list<SetupStage>  $stages
      * @param  string  $endRoute
      * @param  bool  $isOptional
+     * @param  array<string, string>  $endParameters  what the address of the last page holds
      */
     public function __construct(
         public string $key,
@@ -27,7 +33,47 @@ final readonly class Setup
         public array $stages,
         public string $endRoute,
         public bool $isOptional,
+        public array $endParameters = [],
     ) {}
+
+    /**
+     * The setup of an extension, which can be skipped and ends on the page of the extension.
+     *
+     * @param  string  $key  the name of the package after its slash
+     * @param  string  $title
+     * @param  list<SetupStage>  $stages
+     * @return self
+     */
+    public static function ofExtension(string $key, string $title, array $stages): self
+    {
+        return new self(
+            $key,
+            $title,
+            $stages,
+            self::EXTENSION_END_ROUTE,
+            true,
+            ['setup' => $key],
+        );
+    }
+
+    /**
+     * The same setup with these stages.
+     *
+     * @param  list<SetupStage>  $stages
+     * @return self
+     */
+    public function withStages(array $stages): self
+    {
+        return clone ($this, ['stages' => $stages]);
+    }
+
+    /**
+     * The same setup, as one that can be skipped.
+     */
+    public function asOptional(): self
+    {
+        return clone ($this, ['isOptional' => true]);
+    }
 
     /**
      * How many stages the setup has.
@@ -55,7 +101,7 @@ final readonly class Setup
         $isLast = $stage >= $this->stageCount();
 
         if ($isLast) {
-            return route($this->endRoute);
+            return route($this->endRoute, $this->endParameters);
         }
 
         return $this->hrefOf($stage + 1);

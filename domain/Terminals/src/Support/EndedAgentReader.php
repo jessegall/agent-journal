@@ -12,20 +12,20 @@ use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Terminals\Models\TerminalChat;
 
 /**
- * Says which runs belonged to a child agent that is over, so nothing uses the containers it started any more, and which
- * copies of a project no child agent comes back to. An agent a user talks with is never among them.
+ * Says which runs of work that ends with a report are over, so nothing uses what they started in containers any more,
+ * and which of their copies of a project no agent comes back to. A chat of a user is never among them.
  */
 final readonly class EndedAgentReader
 {
     /**
-     * The minutes the program of a child agent has to be gone, as it may be started again.
+     * The minutes the program of an agent has to be gone, as it may be started again.
      */
     private const int SETTLE_MINUTES = 5;
 
     public function __construct(private AgentsApi $agents, private DriverRunStore $runs) {}
 
     /**
-     * Those of the runs whose child agent has no program any more, in this run or in a later one.
+     * Those of the runs whose agent has no program any more, in this run or in a later one, and no child agent at work.
      *
      * @param  list<string>  $runIds
      * @return list<string>
@@ -42,15 +42,28 @@ final readonly class EndedAgentReader
 
         $goneActorIds = TerminalChat::query()
             ->forAgents(array_values(array_unique($actorIds)))
-            ->childrenGoneSince(now()->subMinutes(self::SETTLE_MINUTES))
+            ->reportingGoneSince(now()->subMinutes(self::SETTLE_MINUTES))
             ->pluck('agent_actor_id')
+            ->values()
             ->all();
 
-        return array_keys(array_intersect($actorIds, $goneActorIds));
+        if ($goneActorIds === []) {
+            return [];
+        }
+
+        // A child agent that still works may use what its parent started.
+        $busyActorIds = TerminalChat::query()
+            ->forChildrenOfAny($goneActorIds)
+            ->connected()
+            ->toBase()
+            ->pluck('parent_actor_id')
+            ->all();
+
+        return array_keys(array_intersect($actorIds, array_diff($goneActorIds, $busyActorIds)));
     }
 
     /**
-     * Those of the branches whose child agent is dismissed or deleted and has no program any more. The copy of one that
+     * Those of the branches whose agent is dismissed or deleted and has no program any more. The copy of one that
      * may get work again is never among them, however long it waits.
      *
      * @param  list<string>  $branches
@@ -64,7 +77,7 @@ final readonly class EndedAgentReader
 
         $actorIds = TerminalChat::query()
             ->onBranches($branches)
-            ->childrenGoneSince(now()->subMinutes(self::SETTLE_MINUTES))
+            ->reportingGoneSince(now()->subMinutes(self::SETTLE_MINUTES))
             ->pluck('agent_actor_id', 'copy_branch')
             ->all();
 

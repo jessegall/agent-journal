@@ -35,8 +35,8 @@ use Domain\Automation\Support\DraftAccess;
 use Domain\Automation\Support\DraftDefinition;
 use Domain\Automation\Support\DraftGapFinder;
 use Domain\Automation\Support\ServiceRegistry;
-use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Illuminate\Container\Attributes\Scoped;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * Reads a draft as its page shows it to the viewer.
@@ -73,7 +73,7 @@ final readonly class AutomationDraftReader
      */
     public function findData(AutomationDraft $draft): Option
     {
-        $labels = $this->homes->visiblePlaces($this->current->actor(), [$draft->place]);
+        $labels = $this->homes->openedPlaces($this->current->actor(), [$draft->place]);
 
         return Option::fromArraysValue($labels, $draft->place)->map($this->dataIn($draft, ?));
     }

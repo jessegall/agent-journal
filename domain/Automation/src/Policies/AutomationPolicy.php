@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Automation\Policies;
 
+use App\Engine\Actors\Attributes\DecidesForUsers;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\UserPermissions;
 use App\Engine\Records\RecordReference;
 use Domain\Automation\Models\Automation;
 use Domain\Automation\Support\HomeAccess;
@@ -17,6 +19,7 @@ use Illuminate\Container\Attributes\Scoped;
  * An automation is seen by who may read the record it stands in, and changed by who may write there. The agent that set
  * it from another chat of its user may do both. The hidden one of a draft is reached only through that draft.
  */
+#[DecidesForUsers]
 #[Scoped]
 final readonly class AutomationPolicy
 {
@@ -24,6 +27,7 @@ final readonly class AutomationPolicy
         private PlaceAccessRegistry $places,
         private CurrentInbox $inbox,
         private HomeAccess $access,
+        private UserPermissions $permissions,
     ) {}
 
     /**
@@ -46,7 +50,8 @@ final readonly class AutomationPolicy
             return false;
         }
 
-        return $this->places->mayRead($actor, $automation->homeReference()) || $this->update($actor, $automation);
+        return $this->update($actor, $automation)
+            || $this->places->mayRead($actor, $automation->homeReference());
     }
 
     /**
@@ -54,7 +59,11 @@ final readonly class AutomationPolicy
      */
     public function update(Actor $actor, Automation $automation): bool
     {
-        return ! $automation->isTrial() && $this->access->mayWrite($actor, $automation);
+        if ($automation->isTrial()) {
+            return false;
+        }
+
+        return $this->permissions->coversAll($actor) || $this->access->mayWrite($actor, $automation);
     }
 
     /**

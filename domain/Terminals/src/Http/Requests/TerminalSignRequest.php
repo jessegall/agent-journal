@@ -36,11 +36,6 @@ final class TerminalSignRequest extends TerminalRequest
     public const string RESTART_HEADER = 'Journal-Needs-Restart';
 
     /**
-     * The header that says the terminal can put the question to its user.
-     */
-    public const string QUESTION_HEADER = 'Journal-Shows-Updates';
-
-    /**
      * The header that says a question of the driver to its user is no longer open in the terminal, however it ended.
      */
     public const string ENDED_ASKING_HEADER = 'Journal-Question-Ended';
@@ -69,7 +64,7 @@ final class TerminalSignRequest extends TerminalRequest
         return TerminalUpdateData::from([
             'needsUpdate' => $this->header(self::DIGEST_HEADER) !== $digest,
             'needsRestart' => $this->hasHeader(self::RESTART_HEADER),
-            'canAsk' => $this->hasHeader(self::QUESTION_HEADER),
+            'canAsk' => $this->hasHeader(__('terminals.requests.sign.question_header')),
             'answer' => UpdateAnswer::tryFrom((string) $this->header(self::ANSWER_HEADER)),
             'failure' => UpdateFailure::tryFrom((string) $this->header(self::FAILURE_HEADER)),
         ]);

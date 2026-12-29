@@ -12,20 +12,26 @@ use App\Engine\Sessions\Dto\RunOrigin;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
+use Domain\Core\Inboxes\Contracts\TaggedReply;
 
 #[Handles(CreateTerminalMessageCommand::class)]
 final readonly class CreateTerminalMessageHandler extends CommandHandler
 {
-    public function __construct(private CurrentActor $current, private CurrentRun $run, private InboxesApi $inboxes) {}
+    public function __construct(
+        private CurrentActor $current,
+        private CurrentRun $run,
+        private InboxesApi $inboxes,
+        private TaggedReply $replies,
+    ) {}
 
     /**
-     * Writes the message as the writer, as the reply of its turn when it closed a turn the journal let stop in this chat,
-     * then has each reader read it.
+     * Writes the message as the writer, as the reply of its turn when it closed a turn the journal let stop in this chat
+     * or holds a reply command, then has each reader read it.
      */
     public function handle(CreateTerminalMessageCommand $command): MessageHeader
     {
         $turn = $this->run->origin()
-            ->filter($this->isTurnInChat($command, ?))
+            ->filter($this->isTurnOfWriter($command, ?))
             ->filter(static fn (): bool => $command->isTurnReply);
 
         $message = $this->current->actingAs(
@@ -50,10 +56,16 @@ final readonly class CreateTerminalMessageHandler extends CommandHandler
     }
 
     /**
-     * Whether the run is the writer's, working in the command's chat.
+     * Whether the run is the writer's and works in the command's chat, or the words hold a reply command, which the
+     * reply of a turn reads wherever it goes.
      */
-    private function isTurnInChat(CreateTerminalMessageCommand $command, RunOrigin $origin): bool
+    private function isTurnOfWriter(CreateTerminalMessageCommand $command, RunOrigin $origin): bool
     {
-        return $origin->actorId === $command->writerId && $origin->subject === InboxSubject::of($command->inboxId);
+        if ($origin->actorId !== $command->writerId) {
+            return false;
+        }
+
+        return $origin->subject === InboxSubject::of($command->inboxId)
+            || $this->replies->textOf($command->data->body)->replies !== [];
     }
 }

@@ -26,6 +26,7 @@ use Domain\Core\Agents\Support\WalkedAgentReader;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\Contracts\TaggedReply;
+use Domain\Core\Inboxes\Dto\TaggedReplyBody;
 use Generator;
 use Override;
 
@@ -171,7 +172,7 @@ final class ReplyToMessageState extends OwedReplyState
     {
         $replies = $this->replies->textOf((string) $call->closingWords())->replies;
 
-        return in_array($this->messageId, array_column($replies, 'messageId'), true);
+        return array_any($replies, fn (TaggedReplyBody $reply): bool => $reply->answers($this->messageId));
     }
 
     /**

@@ -76,6 +76,17 @@ final class RepositoryAddress extends JournalDto implements InstanceComparator
     ) {}
 
     /**
+     * The owner of the repository at the address with its host, such as github.com/wren; the text itself when it is no
+     * address of a repository.
+     */
+    public static function ownerNameOf(string $address): string
+    {
+        return self::read($address)
+            ->map(static fn (self $found): string => "{$found->host}/{$found->owner}")
+            ->getOrElse($address);
+    }
+
+    /**
      * The address in the text; none for a text that is no address of one repository.
      *
      * @param  string  $text

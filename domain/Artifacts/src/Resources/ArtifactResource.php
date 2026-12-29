@@ -27,6 +27,7 @@ final class ArtifactResource extends JournalResource
      * @param  string  $id
      * @param  string  $actorId
      * @param  string  $userId
+     * @param  Option<string>  $systemArtifactId
      * @param  int  $number
      * @param  ArtifactType  $type
      * @param  string  $title
@@ -36,12 +37,14 @@ final class ArtifactResource extends JournalResource
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
      * @param  bool  $holdsChatFile
+     * @param  Option<int>  $systemVersion
      * @param  Collection<int, ArtifactVersionResource>  $versions
      */
     public function __construct(
         public readonly string $id,
         public readonly string $actorId,
         public readonly string $userId,
+        public readonly Option $systemArtifactId,
         public readonly int $number,
         public readonly ArtifactType $type,
         public readonly string $title,
@@ -51,6 +54,7 @@ final class ArtifactResource extends JournalResource
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
         public readonly bool $holdsChatFile,
+        public readonly Option $systemVersion,
         #[RelatedResourceOf(ArtifactVersion::class)]
         #[DataCollectionOf(ArtifactVersionResource::class)]
         public readonly Collection $versions,

@@ -13,6 +13,7 @@ use App\Engine\Domains\NavigationItem;
 use App\Http\AppContext\Contracts\SharedPropsProvider;
 use Domain\Chat\ChatDomain;
 use Domain\Core\Agents\AgentsDomain;
+use Domain\Core\Inboxes\Events\AgentMessageRefused;
 use Domain\Delegation\DelegationDomain;
 use Domain\JournalLinks\JournalLinksDomain;
 use Domain\Plans\Events\PlanCompleted;
@@ -23,23 +24,37 @@ use Domain\Scripts\ScriptsDomain;
 use Domain\Tasks\TasksDomain;
 use Domain\TestExtension\Commands\AddNotesProfile\AddNotesProfileCommand;
 use Domain\TestExtension\Commands\CreateTestNote\CreateTestNoteCommand;
+use Domain\TestExtension\Commands\ExtendNotesReading\ExtendNotesReadingCommand;
 use Domain\TestExtension\Commands\LimitNotesProfile\LimitNotesProfileCommand;
+use Domain\TestExtension\Commands\NoteWaitingTasks\NoteWaitingTasksCommand;
+use Domain\TestExtension\Commands\PlanNotesReading\PlanNotesReadingCommand;
 use Domain\TestExtension\Commands\RemoveNotesProfile\RemoveNotesProfileCommand;
 use Domain\TestExtension\Commands\StartNotesChat\StartNotesChatCommand;
 use Domain\TestExtension\Commands\StartNotesReader\StartNotesReaderCommand;
+use Domain\TestExtension\Commands\StopNotesAgent\StopNotesAgentCommand;
 use Domain\TestExtension\Http\Menus\NotesLimitProfileMenuExtension;
 use Domain\TestExtension\Http\Menus\NotesProfileMenuExtension;
 use Domain\TestExtension\Http\Menus\NotesProjectMenuExtension;
 use Domain\TestExtension\Http\Menus\NotesRemoveProfileMenuExtension;
+use Domain\TestExtension\Http\NoteCountReader;
 use Domain\TestExtension\Http\NotesHelpFront;
 use Domain\TestExtension\Http\NotesNavigation;
+use Domain\TestExtension\Http\NotesVisibility;
 use Domain\TestExtension\Http\NoteTitleReader;
+use Domain\TestExtension\Http\Pages\NotesAgentPage;
 use Domain\TestExtension\Http\Pages\NotesIndexPage;
 use Domain\TestExtension\Http\Pages\NotesRoleNewPage;
 use Domain\TestExtension\Http\Pages\NotesRoleShowPage;
+use Domain\TestExtension\Http\Pages\Setup\NotesReadingSetupPage;
+use Domain\TestExtension\Http\Pages\Setup\NotesWritingSetupPage;
 use Domain\TestExtension\Listeners\CreateNoteOfPlan;
+use Domain\TestExtension\Listeners\KeepRefusedMessage;
+use Domain\TestExtension\Mcp\Tools\AddNoteTool;
+use Domain\TestExtension\Mcp\Tools\ReadAgentTool;
 use Domain\TestExtension\Mcp\Tools\StartNotesReaderTool;
+use Domain\TestExtension\Messages\NotesMessageGuard;
 use Domain\TestExtension\Models\Note;
+use Domain\TestExtension\Setup\NotesSetup;
 use Domain\TestExtension\States\NotesRootState;
 use Domain\TestExtension\Support\NotesSwitchOffNotice;
 use Domain\TestExtension\Support\WaitingNoteSource;
@@ -59,21 +74,36 @@ use Override;
         RemoveNotesProfileCommand::class,
         CreateTestNoteCommand::class,
         StartNotesChatCommand::class,
+        PlanNotesReadingCommand::class,
+        ExtendNotesReadingCommand::class,
+        NoteWaitingTasksCommand::class,
+        StopNotesAgentCommand::class,
     ],
-    tools: [StartNotesReaderTool::class],
+    tools: [StartNotesReaderTool::class, AddNoteTool::class, ReadAgentTool::class],
     states: [NotesRootState::class],
-    pages: [NotesIndexPage::class, NotesRoleNewPage::class, NotesRoleShowPage::class],
+    pages: [
+        NotesIndexPage::class,
+        NotesAgentPage::class,
+        NotesRoleNewPage::class,
+        NotesRoleShowPage::class,
+        NotesWritingSetupPage::class,
+        NotesReadingSetupPage::class,
+    ],
     extensions: [
         Harbor::class,
         NotesHelpFront::class,
         NoteBeforeDone::class,
+        NotesMessageGuard::class,
         NotesNavigation::class,
+        NotesSetup::class,
         NotesProfileMenuExtension::class,
         NotesLimitProfileMenuExtension::class,
         NotesRemoveProfileMenuExtension::class,
         NotesProjectMenuExtension::class,
         NotesSwitchOffNotice::class,
         NoteTitleReader::class,
+        NoteCountReader::class,
+        NotesVisibility::class,
         WaitingNoteSource::class,
     ],
     disables: [ScriptsDomain::class],
@@ -124,7 +154,10 @@ final readonly class TestExtensionDomain implements Domain, SharedPropsProvider
     #[Override]
     public function listeners(): array
     {
-        return [PlanCompleted::class => [CreateNoteOfPlan::class]];
+        return [
+            AgentMessageRefused::class => [KeepRefusedMessage::class],
+            PlanCompleted::class => [CreateNoteOfPlan::class],
+        ];
     }
 
     /**

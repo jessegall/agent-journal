@@ -43,6 +43,20 @@ interface TaskContract extends ApiRecord
     public Option $startedAt { get; }
 
     /**
+     * When it was completed or cancelled, if it was.
+     *
+     * @var Option<string>
+     */
+    public Option $endedAt { get; }
+
+    /**
+     * Since when it is blocked, if it is; an open task that is held back has none.
+     *
+     * @var Option<string>
+     */
+    public Option $waitingSince { get; }
+
+    /**
      * Its status as users read it.
      */
     public function statusLabel(): string;

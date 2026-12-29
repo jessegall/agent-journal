@@ -54,9 +54,9 @@ final readonly class CreateMessageHandler extends CommandHandler
                 $text = UpdateMessageData::new($data->body);
 
                 if ($command->isGrowing) {
-                    $message->growWith($text, $command->sendRevision);
+                    $message->growWith($text, $command->sendRevision, $command->guarding);
                 } else {
-                    $message->reviseFromBrowser($text, $command->sendRevision);
+                    $message->reviseFromBrowser($text, $command->sendRevision, $command->guarding);
                 }
 
                 return $message;
@@ -72,6 +72,8 @@ final readonly class CreateMessageHandler extends CommandHandler
             sendKey: $command->sendKey,
             writtenAt: $command->writtenAt,
             bulkId: $command->bulkId,
+            guarding: $command->guarding,
+            writtenForActorId: $command->writtenForActorId,
         );
 
         $message = $inbox->addMessage($actor, $data, $origin, $repliesToMessage);

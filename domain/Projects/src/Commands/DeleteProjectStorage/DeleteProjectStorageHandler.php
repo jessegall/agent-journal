@@ -11,13 +11,13 @@ use Domain\Projects\Jobs\DeleteProjectVolume;
 use Domain\Projects\Jobs\RemoveProjectDocker;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectStorage;
-use Domain\Projects\Support\StorageContentsReader;
+use Domain\Projects\Support\RecordedContents;
 use Generator;
 
 #[Handles(DeleteProjectStorageCommand::class)]
 final readonly class DeleteProjectStorageHandler extends CommandHandler
 {
-    public function __construct(private StorageContentsReader $storageContents) {}
+    public function __construct(private RecordedContents $recorded) {}
 
     /**
      * The work that deletes the storage, done by its job after the commit, with the removal of the storage's Docker.
@@ -29,7 +29,7 @@ final readonly class DeleteProjectStorageHandler extends CommandHandler
         DeleteProjectStorageData $data,
     ): Generator {
         $deletable = $project->deletableStorage($storage);
-        $contents = $this->storageContents->contentsOf($deletable->asResource());
+        $contents = $this->recorded->contentsOf($deletable);
         $operation = $project->startDeletionOf($deletable, $contents, $data);
 
         yield new DeleteProjectVolume($command->projectId, $operation->id);

@@ -21,6 +21,13 @@ interface MessageContract extends MessageHeader
     public bool $requestsAnswer { get; }
 
     /**
+     * The agent whose message started the turn these words open; none for any other message.
+     *
+     * @var Option<string>
+     */
+    public Option $writtenForActorId { get; }
+
+    /**
      * The message this one replies to; none when it replies to none.
      *
      * @var Option<string>

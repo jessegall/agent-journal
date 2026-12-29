@@ -36,6 +36,7 @@ use Domain\Terminals\Events\TerminalChatCreated;
 use Domain\Terminals\Events\TerminalChatDeleted;
 use Domain\Terminals\Events\TerminalChatDisconnected;
 use Domain\Terminals\Events\TerminalChatReconnected;
+use Domain\Terminals\Events\TerminalCopyRemade;
 use Domain\Terminals\Events\TerminalQuestionEnded;
 use Domain\Terminals\Events\TerminalQuestionOpened;
 use Domain\Terminals\Events\TerminalSettingsTyped;
@@ -87,17 +88,19 @@ use Override;
  * @property bool $has_terminal_window
  * @property ClearableOption<string> $registration_digest
  * @property ClearableOption<string> $registered_run_id
+ * @property int $copies_remade
+ * @property bool $ends_with_report
  * @property-read Models\Actor $agentActor
  * @property-read DriverRun $driverRun
  * @property-read Inbox $inbox
  * @property-read Project $project
  *
  * @method static \App\Engine\Domains\ModelQuery<static> askingUser()
- * @method static \App\Engine\Domains\ModelQuery<static> childrenGoneSince(\Carbon\CarbonInterface $time)
  * @method static \App\Engine\Domains\ModelQuery<static> connected()
  * @method static \App\Engine\Domains\ModelQuery<static> forAgent(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forAgentInFolder(string $agentActorId, string $folder)
  * @method static \App\Engine\Domains\ModelQuery<static> forAgents(list<string> $actorIds)
+ * @method static \App\Engine\Domains\ModelQuery<static> forChildrenOfAny(list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> forOwner(string $ownerId)
  * @method static \App\Engine\Domains\ModelQuery<static> forOwnerOf(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forProject(string $projectId)
@@ -116,6 +119,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> offlineAfter(\Carbon\CarbonInterface $time)
  * @method static \App\Engine\Domains\ModelQuery<static> onBranches(list<string> $branches)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> reportingGoneSince(\Carbon\CarbonInterface $time)
  * @method static \App\Engine\Domains\ModelQuery<static> signedAfter(\Carbon\CarbonInterface $time)
  * @method static \App\Engine\Domains\ModelQuery<static> waitingToContinue()
  * @method static \App\Engine\Domains\ModelQuery<static> withStartCode(string $startCode)
@@ -156,12 +160,14 @@ final class TerminalChat extends RootModel
         'skips_permissions' => false,
         'can_type' => true,
         'is_in_copy' => false,
+        'copies_remade' => 0,
         'has_terminal_window' => true,
+        'ends_with_report' => false,
     ];
 
     /**
-     * What its user typed for the model, since when it is offline, what its driver asks and what its terminal registered
-     * with are internal to the domain.
+     * What its user typed for the model, since when it is offline, what its driver asks, what its terminal
+     * registered with and whether its work ends with a report are internal to the domain.
      *
      * @var list<string>
      */
@@ -173,6 +179,7 @@ final class TerminalChat extends RootModel
         'open_question',
         'registration_digest',
         'registered_run_id',
+        'ends_with_report',
     ];
 
     /**
@@ -208,6 +215,7 @@ final class TerminalChat extends RootModel
             'is_in_copy' => 'boolean',
             'parent_actor_id' => ClearableOption::class,
             'has_terminal_window' => 'boolean',
+            'ends_with_report' => 'boolean',
             'copy_branch' => ClearableOption::class,
             'typed_model' => ClearableOption::class,
             'typed_effort' => ClearableOption::class,
@@ -715,6 +723,35 @@ final class TerminalChat extends RootModel
     }
 
     /**
+     * Counts a copy of the project its machine made anew for it.
+     */
+    public function recordRemadeCopy(): void
+    {
+        $this->copies_remade += 1;
+
+        $this->save();
+
+        $this->raise(new TerminalCopyRemade($this->id, $this->agent_actor_id, $this->inbox_id));
+    }
+
+    /**
+     * What names the copy it has now, another one once that is made anew.
+     */
+    public function copyId(): string
+    {
+        return "{$this->id}:{$this->copies_remade}";
+    }
+
+    /**
+     * Whether it works in a copy of the project that is its own: a branch of its own, or one the user chose at the start,
+     * not the copy of the agent that started it.
+     */
+    public function hasOwnCopy(): bool
+    {
+        return $this->copy_branch->isDefined() || ($this->is_in_copy && $this->parent_actor_id->isEmpty());
+    }
+
+    /**
      * Whether the chat still is as the place has it, and its agent can start there again.
      */
     public function mayResumeAt(AtPreviousHost $place): bool
@@ -1096,6 +1133,18 @@ final class TerminalChat extends RootModel
     }
 
     /**
+     * Keeps the chats of the child agents of any of the agents.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $actorIds
+     */
+    #[Scope]
+    protected function forChildrenOfAny(Builder $query, array $actorIds): void
+    {
+        $query->whereIn('parent_actor_id', $actorIds);
+    }
+
+    /**
      * Keeps the chats that went offline after the time.
      *
      * @param  Builder<self>  $query
@@ -1108,7 +1157,7 @@ final class TerminalChat extends RootModel
     }
 
     /**
-     * Keeps the chats of child agents whose copy of the project is on one of the branches.
+     * Keeps the chats whose copy of the project is on one of the branches.
      *
      * @param  Builder<self>  $query
      * @param  list<string>  $branches
@@ -1120,15 +1169,15 @@ final class TerminalChat extends RootModel
     }
 
     /**
-     * Keeps the chats of child agents whose program is gone since the time or longer.
+     * Keeps the chats whose work ends with a report and whose program is gone since the time or longer.
      *
      * @param  Builder<self>  $query
      * @param  CarbonInterface  $time
      */
     #[Scope]
-    protected function childrenGoneSince(Builder $query, CarbonInterface $time): void
+    protected function reportingGoneSince(Builder $query, CarbonInterface $time): void
     {
-        $query->whereNotNull('parent_actor_id')->where('is_connected', false)->where('offline_since', '<=', $time);
+        $query->where('ends_with_report', true)->where('is_connected', false)->where('offline_since', '<=', $time);
     }
 
     /**

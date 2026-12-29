@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Notifications;
 
+use App\Engine\Extensions\Events\ExtensionInstallEnded;
 use App\Engine\Domains\Attributes\Registers;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
@@ -13,6 +14,7 @@ use App\Engine\Domains\NavigationSection;
 use App\Enums\Icon;
 use App\Http\AppContext\Contracts\SharedPropsProvider;
 use Domain\Automation\AutomationDomain;
+use Domain\Notifications\Listeners\NotifyOfEndedInstall;
 use Domain\Notifications\Automation\NoticeExamples;
 use Domain\Notifications\Automation\NotifyRecipient;
 use Domain\Notifications\Commands\CreateNotification\CreateNotificationCommand;
@@ -73,7 +75,7 @@ final readonly class NotificationsDomain implements Domain, SharedPropsProvider
     #[Override]
     public function listeners(): array
     {
-        return [];
+        return [ExtensionInstallEnded::class => [NotifyOfEndedInstall::class]];
     }
 
     /**

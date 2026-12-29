@@ -10,6 +10,7 @@ use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
 use Domain\Comments\Data\CreateCommentData;
 use Domain\Comments\Mcp\Tools\UpdateCommentTool;
 use Domain\Comments\Tests\Support\CommentsOnBookmark;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Tests\Support\Attributes\TestSubject;
@@ -19,6 +20,7 @@ use Tests\Support\EngineTestCase;
 final class UpdateCommentToolTest extends EngineTestCase
 {
     use CommentsOnBookmark;
+    use SeedsAccounts;
     use SeedsInbox;
 
     private const string NEW_TEXT = 'This needs two tests.';
@@ -52,8 +54,11 @@ final class UpdateCommentToolTest extends EngineTestCase
             'text' => 'Changed',
         ];
 
-        JournalServer::tool(UpdateCommentTool::class, $change)->assertHasErrors();
+        $this->asActor($this->agentActor(), fn () => JournalServer::tool(UpdateCommentTool::class, $change)
+            ->assertHasErrors());
 
         $this->assertDatabaseHas('comments', ['id' => $comment->id, 'text' => 'Only for us']);
+
+        JournalServer::tool(UpdateCommentTool::class, $change)->assertHasNoErrors();
     }
 }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Inboxes\Tests\Mcp;
 
 use App\Mcp\JournalServer;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Agents\Tests\Support\SeedsOutsiders;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Mcp\Tools\IndexMessagesTool;
@@ -18,6 +19,7 @@ use Tests\Support\EngineTestCase;
 final class IndexMessagesToolTest extends EngineTestCase
 {
     use CountsDatabaseQueries;
+    use SeedsAccounts;
     use SeedsInbox;
     use SeedsOutsiders;
 
@@ -118,9 +120,11 @@ final class IndexMessagesToolTest extends EngineTestCase
 
         $this->asActor($writer, fn () => $this->domain(InboxesApi::class)->send($inbox->id, 'Open'));
 
-        JournalServer::tool(IndexMessagesTool::class, ['inbox' => $inbox->id])
+        $this->asActor($this->agentActor(), fn () => JournalServer::tool(IndexMessagesTool::class, ['inbox' => $inbox->id])
             ->assertHasErrors()
-            ->assertDontSee('Open');
+            ->assertDontSee('Open'));
+
+        JournalServer::tool(IndexMessagesTool::class, ['inbox' => $inbox->id])->assertSee('Open');
     }
 
     public function test_a_message_from_another_journal_says_so_in_the_list(): void

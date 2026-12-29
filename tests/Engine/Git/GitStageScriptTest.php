@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
 use Override;
 use PHPUnit\Framework\Attributes\TestWith;
+use Symfony\Component\Finder\SplFileInfo;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
@@ -144,9 +145,8 @@ final class GitStageScriptTest extends EngineTestCase
         $this->addFile('docs/guide.md', 'Not a part');
         $this->addFile('README.md', 'About');
         $this->addFile('LICENSE', 'Free');
-        $this->commit('package');
 
-        $lines = $this->tree();
+        $this->commit('package');
 
         $this->assertSame([
             "commit\t{$this->headCommit()}",
@@ -155,12 +155,30 @@ final class GitStageScriptTest extends EngineTestCase
             "file\tcomposer.json\t".base64_encode('{}'),
             "file\tsrc/Domain/Label.php\t".base64_encode('<?php'),
             "result\tstaged",
-        ], $lines);
+        ], $this->tree());
+    }
+
+    public function test_a_tree_leaves_nothing_of_an_extension_behind_but_its_tests(): void
+    {
+        $example = base_path('tests/Fixtures/Packages/test-extension');
+
+        File::copyDirectory($example, "{$this->root}/repository");
+
+        $this->commit('extension');
+
+        $lines = $this->tree(files: '2000', bytes: '1000000');
+        $printed = array_filter($lines, static fn (string $line): bool => str_starts_with($line, "file\t"));
+        $taken = array_map(static fn (string $line): string => explode("\t", $line)[1], $printed);
+        $held = array_map(static fn (SplFileInfo $file): string => $file->getRelativePathname(), File::allFiles($example));
+        $wanted = array_filter($held, static fn (string $path): bool => ! str_starts_with($path, 'tests/'));
+
+        $this->assertSame([], array_values(array_diff($wanted, $taken)));
     }
 
     public function test_a_link_in_a_folder_of_the_package_is_refused_by_name(): void
     {
         File::ensureDirectoryExists("{$this->root}/repository/src");
+
         File::link('/etc/hostname', "{$this->root}/repository/src/Label.php");
 
         $this->commit('link');
@@ -184,12 +202,13 @@ final class GitStageScriptTest extends EngineTestCase
         $this->assertStringStartsWith("result\trefused\tunsafe-path\t", $this->tree()[0]);
     }
 
-    #[TestWith(['1', '4096'])]
     #[TestWith(['10', '8'])]
+    #[TestWith(['1', '4096'])]
     public function test_a_tree_with_too_many_files_or_bytes_is_refused(string $files, string $bytes): void
     {
         $this->addFile('src/One.php', 'twelve bytes');
         $this->addFile('src/Two.php', 'twelve bytes');
+
         $this->commit('two files');
 
         $this->assertStringStartsWith("result\trefused\ttoo-large\t", $this->tree($files, $bytes)[0]);
@@ -203,14 +222,21 @@ final class GitStageScriptTest extends EngineTestCase
 
         File::delete("{$this->root}/calls");
 
-        $this->tree(settings: ['GIT_CONFIG_COUNT' => '1', 'GIT_CONFIG_KEY_0' => 'a.b', 'GIT_CONFIG_VALUE_0' => 'c']);
+        $this->tree(settings: [
+            'GIT_CONFIG_COUNT' => '1',
+            'GIT_CONFIG_KEY_0' => 'a.b',
+            'GIT_CONFIG_VALUE_0' => 'c',
+        ]);
 
         $this->assertStringContainsString('protocol.http.allow=always', File::get("{$this->root}/calls"));
     }
 
     public function test_an_address_that_is_not_https_is_refused_before_any_fetch(): void
     {
-        $result = Process::env(['REPOSITORY' => "file://{$this->root}/repository", 'COMMIT' => $this->headCommit()])
+        $result = Process::env([
+            'REPOSITORY' => "file://{$this->root}/repository",
+            'COMMIT' => $this->headCommit(),
+        ])
             ->run(['sh', base_path(self::SCRIPT)]);
 
         $this->assertSame("result\trefused\tnot-https\n", $result->output());
@@ -270,6 +296,7 @@ final class GitStageScriptTest extends EngineTestCase
     private function addFile(string $path, string $contents): void
     {
         File::ensureDirectoryExists(dirname("{$this->root}/repository/{$path}"));
+
         File::put("{$this->root}/repository/{$path}", $contents);
     }
 

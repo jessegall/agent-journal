@@ -243,6 +243,8 @@ services:
         build:
             context: .
             dockerfile: .docker/hooks/Dockerfile
+            args:
+                BUILD_JOBS: ${JOURNAL_BUILD_JOBS:-}
         read_only: true
         cap_drop: [ALL]
         security_opt: ["no-new-privileges:true"]

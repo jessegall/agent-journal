@@ -17,4 +17,6 @@ enum Authorize: string
     case Update = 'update';
     case Delete = 'delete';
     case Use = 'use';
+    case Leave = 'leave';
+    case Dismiss = 'dismiss';
 }

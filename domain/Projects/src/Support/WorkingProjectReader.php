@@ -33,6 +33,7 @@ final readonly class WorkingProjectReader implements Contracts\WorkingProjectRea
         private OpenRunReader $runs,
         private CurrentWalk $walk,
         private DriverRunStore $store,
+        private FolderAgentReader $folderAgents,
     ) {}
 
     /**
@@ -277,7 +278,7 @@ final readonly class WorkingProjectReader implements Contracts\WorkingProjectRea
     private function projectOfRunOf(string $actorId): Option
     {
         return $this->runs->openRunOf($actorId)
-            ->flatMap(static fn (DriverRunContract $run): Option => ProjectCheckout::query()->forRun($run)->option())
+            ->flatMap(ProjectCheckout::findMountedFor(...))
             ->map(static fn (ProjectCheckout $checkout): string => $checkout->project_id);
     }
 
@@ -289,6 +290,10 @@ final readonly class WorkingProjectReader implements Contracts\WorkingProjectRea
      */
     private function linkedProjectOf(string $actorId): Option
     {
+        if ($this->folderAgents->findOfActor($actorId)->isEmpty()) {
+            return new None();
+        }
+
         return Project::query()->withFolderAgent($actorId)->newestNumberFirst()->option()
             ->map(static fn (Project $project): string => $project->id);
     }

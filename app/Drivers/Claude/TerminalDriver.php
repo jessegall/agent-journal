@@ -125,13 +125,13 @@ final readonly class TerminalDriver implements Contracts\LaunchableDriver, Contr
     #[Override]
     public static function modelLine(string $model): string
     {
-        return '/model '.$model;
+        return __('core.drivers.claude.terminal.model_line', ['model' => $model]);
     }
 
     #[Override]
     public static function effortLine(string $effort): string
     {
-        return '/effort '.$effort;
+        return __('core.drivers.claude.terminal.effort_line', ['effort' => $effort]);
     }
 
     #[Override]
@@ -139,6 +139,6 @@ final readonly class TerminalDriver implements Contracts\LaunchableDriver, Contr
     {
         $size = $window === 0 ? 'auto' : $window;
 
-        return new Some('/autocompact '.$size);
+        return new Some(__('core.drivers.claude.terminal.compact_window_line', ['size' => $size]));
     }
 }

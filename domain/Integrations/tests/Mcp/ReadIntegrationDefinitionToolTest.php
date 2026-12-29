@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Integrations\Tests\Mcp;
 
 use App\Mcp\JournalServer;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Integrations\Mcp\Tools\ReadIntegrationDefinitionTool;
 use Domain\Integrations\Tests\Support\SeedsChanges;
 use Laravel\Mcp\Server\Testing\TestResponse;
@@ -14,6 +15,7 @@ use Tests\Support\EngineTestCase;
 #[TestSubject(ReadIntegrationDefinitionTool::class)]
 final class ReadIntegrationDefinitionToolTest extends EngineTestCase
 {
+    use SeedsAccounts;
     use SeedsChanges;
 
     public function test_an_agent_reads_how_the_integration_of_its_user_is_set_up_and_never_the_key(): void
@@ -60,7 +62,12 @@ final class ReadIntegrationDefinitionToolTest extends EngineTestCase
 
         $other = $this->weatherAccount($this->newActor());
 
-        $this->read(['integration' => $other->id])->assertHasErrors([__('core.policy.unavailable')]);
+        $this->asActor($this->agentActor(), fn () => JournalServer::tool(
+            ReadIntegrationDefinitionTool::class,
+            ['integration' => $other->id],
+        )->assertHasErrors([__('core.policy.unavailable')]));
+
+        $this->read(['integration' => $other->id])->assertHasNoErrors();
     }
 
     /**

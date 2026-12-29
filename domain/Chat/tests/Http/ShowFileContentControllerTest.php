@@ -19,14 +19,14 @@ final class ShowFileContentControllerTest extends EngineTestCase
 {
     use SeedsInbox;
 
-    public function test_a_member_of_the_chat_reads_its_file_and_nobody_else_finds_it(): void
+    public function test_a_member_of_the_chat_and_every_other_user_read_its_file(): void
     {
         $address = $this->addressOfFile($this->actor());
 
         $this->get($address)->assertOk()->assertStreamedContent('Read me');
 
-        $this->withExceptionHandling()->actingAs($this->newActor());
-        $this->get($address)->assertNotFound();
+        $this->actingAs($this->newActor());
+        $this->get($address)->assertOk();
     }
 
     /**

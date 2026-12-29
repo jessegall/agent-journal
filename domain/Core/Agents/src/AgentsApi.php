@@ -20,6 +20,7 @@ use Domain\Core\Agents\Commands\RecordAgentStart\RecordAgentStartCommand;
 use Domain\Core\Agents\Commands\ReportStoppedWork\ReportStoppedWorkCommand;
 use Domain\Core\Agents\Commands\RetireAgent\RetireAgentCommand;
 use Domain\Core\Agents\Commands\StartAgent\StartAgentCommand;
+use Domain\Core\Agents\Commands\StopAgent\StopAgentCommand;
 use Domain\Core\Agents\Commands\StartWithNotice\StartWithNoticeCommand;
 use Domain\Core\Agents\Commands\SwitchAgentAccount\SwitchAgentAccountCommand;
 use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
@@ -172,6 +173,15 @@ final readonly class AgentsApi implements Contracts\AgentsApi
         $notice = TextNotice::of($actorId, $inboxId, $text);
 
         $this->commands->dispatch(HoldAgentNoticeCommand::ofNotice($notice));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function stop(string $agentId): void
+    {
+        $this->commands->dispatch(new StopAgentCommand($agentId));
     }
 
     /**

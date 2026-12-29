@@ -19,7 +19,8 @@ const props = withDefaults(
         isMini?: boolean;
         isCurrent?: boolean;
         isHeld?: boolean;
-        isIndented?: boolean;
+        depth?: number;
+        hint?: string;
     }>(),
     {
         icon: null,
@@ -27,10 +28,15 @@ const props = withDefaults(
         isMini: false,
         isCurrent: false,
         isHeld: false,
+        depth: 0,
+        hint: undefined,
     },
 );
 
 const PREFETCHED_FOR = "5s";
+
+/** The room before a row for each level it stands below another. */
+const INDENTS = ["", "pl-7 max-[760px]:pl-9", "pl-12 max-[760px]:pl-15"];
 
 // ----------[ Computed ]----------
 
@@ -48,11 +54,11 @@ const prefetching = computed(() => (props.href === undefined ? {} : { prefetch: 
     <BaseButton
         v-bind="prefetching"
         :href="href"
-        :title="isMini ? label : undefined"
-        :aria-label="isMini ? label : undefined"
+        :title="hint ?? (isMini ? label : undefined)"
+        :aria-label="isMini ? (hint ?? label) : undefined"
         :aria-current="isCurrent ? 'page' : undefined"
         class="relative flex h-7 flex-none items-center gap-[9px] rounded-button text-left text-body whitespace-nowrap transition-colors duration-(--duration-hover) focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus max-[760px]:h-11 max-[760px]:gap-3 max-[760px]:px-3 max-[760px]:text-empty"
-        :class="[look, isMini ? 'justify-center' : 'px-2', { 'pl-7 max-[760px]:pl-9': isIndented && !isMini }]"
+        :class="[look, isMini ? 'justify-center' : 'px-2', isMini ? undefined : INDENTS[depth]]"
     >
         <template v-if="icon">
             <Icon :name="icon" :size="16" />

@@ -6,15 +6,25 @@ namespace Domain\Core\Agents\Policies;
 
 use App\Engine\Actors\ActorUserReader;
 use App\Engine\Actors\Contracts\Actor;
+use Domain\Core\Agents\Contracts\AgentReadAccess;
+use Domain\Core\Agents\Contracts\AgentUserChat;
 use Domain\Core\Agents\Models\Agent;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Enums\InboxAccess;
+use Domain\Core\Inboxes\InboxFilters;
+use Override;
 
 /**
  * Who may read and change an agent: its owner, an agent working for that owner, or an owner of the journal. An agent
- * without an owner is for itself and the owners of the journal.
+ * without an owner is for itself and the owners of the journal. Who takes part in its chat may also dismiss it.
  */
-final readonly class AgentPolicy
+final readonly class AgentPolicy implements AgentReadAccess
 {
-    public function __construct(private ActorUserReader $users) {}
+    public function __construct(
+        private ActorUserReader $users,
+        private InboxesApi $inboxes,
+        private AgentUserChat $userChat,
+    ) {}
 
     /**
      * Whether the actor may read what the agent keeps for itself, such as the values of its scripts.
@@ -22,6 +32,19 @@ final readonly class AgentPolicy
     public function view(Actor $actor, Agent $agent): bool
     {
         return $this->update($actor, $agent);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function mayRead(Actor $viewer, string $agentId): bool
+    {
+        foreach (Agent::findById($agentId) as $agent) {
+            return $this->view($viewer, $agent);
+        }
+
+        return false;
     }
 
     /**
@@ -38,5 +61,41 @@ final readonly class AgentPolicy
     public function delete(Actor $actor, Agent $agent): bool
     {
         return $this->update($actor, $agent);
+    }
+
+    /**
+     * Whether the actor may dismiss the agent, stop it and change what is its own: the agent works for the actor, or
+     * for someone and has a chat the actor takes part in.
+     */
+    public function dismiss(Actor $actor, Agent $agent): bool
+    {
+        if ($this->update($actor, $agent)) {
+            return true;
+        }
+
+        return $agent->owner_actor_id->isDefined()
+            && $this->userChat->of($agent)->map($this->takesPart($actor, ?))->getOrElse(false);
+    }
+
+    /**
+     * Whether the actor takes part in the chat, or may change every agent of a conversation of agents alone.
+     */
+    public function takesPart(Actor $actor, string $inboxId): bool
+    {
+        $filters = InboxFilters::all()->withMembers()->only($inboxId);
+        $chat = $this->inboxes->findMany($filters)->get($inboxId);
+
+        if ($chat === null) {
+            return false;
+        }
+
+        if ($chat->memberAccessOf($actor->actorId())->select(InboxAccess::Full)->isDefined()) {
+            return true;
+        }
+
+        $memberIds = $chat->memberActorIds();
+        $agents = Agent::query()->forActorIds($memberIds)->get();
+
+        return $agents->count() === count($memberIds) && $agents->every($this->update($actor, ?));
     }
 }

@@ -31,6 +31,7 @@ use Domain\Projects\Enums\StorageOperationStatus;
 use Domain\Projects\Jobs\BackUpProjectStorage;
 use Domain\Projects\Jobs\InspectFolder;
 use Domain\Projects\Jobs\InspectStorage;
+use Domain\Projects\Jobs\InspectStorageContents;
 use Domain\Projects\Jobs\PrepareProjectCheckout;
 use Domain\Projects\Jobs\PrepareProjectVolume;
 use Domain\Projects\Jobs\RestoreBackupIntoVolume;
@@ -57,9 +58,9 @@ trait SeedsStorage
      */
     private function importStatusOf(StorageOperationResource $fill): ImportStatus
     {
-        $selected = ProjectFilters::all()->only($fill->projectId)->withImports();
+        $filters = ProjectFilters::all()->only($fill->projectId)->withImports();
 
-        return $this->domain(ProjectsApi::class)->findFirst($selected)->get()->importStatusOf($fill->id);
+        return $this->domain(ProjectsApi::class)->findFirst($filters)->get()->importStatusOf($fill->id);
     }
 
     /**
@@ -118,6 +119,16 @@ trait SeedsStorage
         $this->app->make(Dispatcher::class)->dispatchSync(new InspectStorage($project->id));
 
         return $project->fresh();
+    }
+
+    /**
+     * Records what Docker now reports each storage of the project holds, as the queued inspection does.
+     */
+    private function inspectFiles(Project $project): void
+    {
+        foreach (Project::query()->findOrFail($project->id)->allStorages() as $storage) {
+            $this->app->call(new InspectStorageContents($project->id, $storage->id)->handle(...));
+        }
     }
 
     /**

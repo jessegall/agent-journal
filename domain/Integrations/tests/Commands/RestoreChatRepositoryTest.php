@@ -24,7 +24,7 @@ final class RestoreChatRepositoryTest extends EngineTestCase
         $this->seedAda();
     }
 
-    public function test_only_who_took_it_off_or_put_it_there_puts_a_repository_back(): void
+    public function test_every_user_puts_a_repository_back(): void
     {
         $chatId = $this->chatOf($this->bob, $this->ada);
         $line = $this->listIn($chatId, 'acme/shop');
@@ -32,10 +32,7 @@ final class RestoreChatRepositoryTest extends EngineTestCase
 
         $this->asActor($this->ada, fn () => $this->dispatch(new RemoveChatRepositoryCommand($line->id)));
 
-        $this->withExceptionHandling()->actingAs($this->bob)->post($address)->assertNotFound();
-        $this->assertFalse(ChatRepository::query()->listedIn($chatId)->exists());
-
-        $this->actingAs($this->ada)->post($address)->assertRedirect();
+        $this->actingAs($this->bob)->post($address)->assertRedirect();
         $this->assertTrue(ChatRepository::query()->listedIn($chatId)->exists());
     }
 }

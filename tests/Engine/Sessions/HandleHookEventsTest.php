@@ -71,13 +71,13 @@ final class HandleHookEventsTest extends EngineTestCase
      * The queries of the dearest hook of each kind a driver sends. They only go down.
      */
     private const array MOST_QUERIES_OF = [
-        'SessionStart' => 142,
-        'UserPromptSubmit' => 42,
-        'PreToolUse' => 43,
-        'PostToolUse' => 49,
+        'SessionStart' => 59,
+        'UserPromptSubmit' => 34,
+        'PreToolUse' => 36,
+        'PostToolUse' => 46,
         'Stop' => 35,
-        'SubagentStart' => 187,
-        'SubagentStop' => 98,
+        'SubagentStart' => 77,
+        'SubagentStop' => 57,
         'SessionEnd' => 35,
     ];
 
@@ -153,6 +153,7 @@ final class HandleHookEventsTest extends EngineTestCase
 
         $this->dispatch(new EndDriverRunCommand($run->id));
         $this->travel(10)->minutes();
+
         $log->reopenDue();
 
         $this->assertSame(1, $this->dispatch(new HandleHookEventsCommand($run->actor_id)));
@@ -166,9 +167,9 @@ final class HandleHookEventsTest extends EngineTestCase
 
         $this->receive($run, new PlayedAgent($run->id, 7)->opening()[0]);
 
-        $hook = array_find(self::hooksOf($run), static fn (array $hook): bool => $hook['tool_name'] === 'Bash');
-        $line = $this->app->make(ShellLineReader::class)->read($hook['tool_input']['command']);
-        $event = new HookEvent((string) Str::ulid(), $run->id, $hook, HookResponse::neutral(), line: new Some($line));
+        $payload = array_find(self::hooksOf($run), static fn (array $payload): bool => $payload['tool_name'] === 'Bash');
+        $line = $this->app->make(ShellLineReader::class)->read($payload['tool_input']['command']);
+        $event = new HookEvent((string) Str::ulid(), $run->id, $payload, HookResponse::neutral(), line: new Some($line));
 
         $this->seedHookEvent($run->actor_id, $event);
 
@@ -234,11 +235,13 @@ final class HandleHookEventsTest extends EngineTestCase
         }
 
         $this->endOpening($run);
+
         $worker = $this->app->make(HookEventWorker::class);
 
         // What a program makes once, for the first hook of each kind, is made before the count.
         foreach (range(1, self::WORK_HOOKS) as $hook) {
             $this->add($run, $agent->nextHook(), HookResponse::neutral());
+
             $worker->handleNext();
         }
 
@@ -256,7 +259,9 @@ final class HandleHookEventsTest extends EngineTestCase
             $this->add($run, $agent->nextHook(), HookResponse::neutral());
 
             $isCounting = true;
+
             $worker->handleNext();
+
             $isCounting = false;
         }
 
@@ -268,7 +273,9 @@ final class HandleHookEventsTest extends EngineTestCase
         }
 
         $isCounting = true;
+
         $worker->handleNext();
+
         $ofBatch = intdiv(count($objects), self::WORK_HOOKS);
 
         $this->assertLessThanOrEqual(self::MOST_OBJECTS_ALONE, $alone);
@@ -279,6 +286,7 @@ final class HandleHookEventsTest extends EngineTestCase
     public function test_each_kind_of_hook_of_a_driver_is_handled_with_few_queries(string $driver, string $recording): void
     {
         [$other] = $this->openRuns();
+
         $command = new CreateDriverRunCommand(
             $other->actor_id,
             Str::afterLast($other->subject, ':'),
@@ -286,6 +294,7 @@ final class HandleHookEventsTest extends EngineTestCase
             $driver,
             workingFolder: new Some('/projects/current'),
         );
+
         $run = DriverRun::query()->findOrFail($this->dispatch($command)->id);
         $payloads = File::json(base_path("tests/Recordings/Hooks/{$recording}.json"))['payloads'];
         $sent = [];
@@ -301,6 +310,7 @@ final class HandleHookEventsTest extends EngineTestCase
             $this->handle($run, $payload);
 
             $event = $payload['hook_event_name'];
+
             $sent[$event] = max($sent[$event] ?? 0, $queries - $before);
 
             // An agent reads its overview before it uses a tool that changes something, so the state for that is over.
@@ -338,21 +348,23 @@ final class HandleHookEventsTest extends EngineTestCase
     {
         [$run, $other] = $this->openRuns();
 
-        $hook = array_find(self::hooksOf($run), static fn (array $hook): bool => $hook['tool_name'] === 'Bash');
+        $payload = array_find(self::hooksOf($run), static fn (array $payload): bool => $payload['tool_name'] === 'Bash');
         $part = (string) Str::ulid();
 
         $segments = [WrappedSegmentData::from([
             'id' => $part,
-            'text' => $hook['tool_input']['command'],
+            'text' => $payload['tool_input']['command'],
         ])];
 
-        $event = new HookEvent((string) Str::ulid(), $run->id, $hook, HookResponse::neutral(), segments: $segments);
+        $event = new HookEvent((string) Str::ulid(), $run->id, $payload, HookResponse::neutral(), segments: $segments);
 
         $this->seedHookEvent($run->actor_id, $event);
+
         $this->addReport($run, $part);
 
         // One about a line of another agent says nothing.
         $this->addReport($other, $part);
+
         $this->recordEvents();
 
         $this->assertSame(1, $this->dispatch(new HandleHookEventsCommand($other->actor_id)));

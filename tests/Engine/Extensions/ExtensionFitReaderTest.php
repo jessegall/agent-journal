@@ -12,6 +12,7 @@ use App\Engine\Extensions\Dto\ExtensionRefusal;
 use App\Engine\Extensions\Enums\ExtensionRefusalType;
 use App\Engine\Extensions\ExtensionFiles;
 use App\Engine\Extensions\ExtensionFitReader;
+use App\Engine\Extensions\Models\Extension;
 use App\Engine\Extensions\Reading\ExtensionReader;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\Attributes\TestSubject;
@@ -20,7 +21,25 @@ use Tests\Support\EngineTestCase;
 #[TestSubject(ExtensionFitReader::class)]
 final class ExtensionFitReaderTest extends EngineTestCase
 {
+    use SeedsExtensions;
+
     private const string ADDRESS = 'https://github.com/acme/box-labels';
+
+    public function test_a_version_that_lacks_a_migration_of_the_kept_data_does_not_fit(): void
+    {
+        $facts = ExtensionFacts::from([
+            'tables' => ['box_labels'],
+            'migrations' => ['2031_01_01_000000_add_the_colour'],
+        ]);
+
+        $this->keptVersion('box-labels', $facts);
+
+        Extension::query()->sole()->keepInstalled($facts);
+
+        $refusals = $this->refusalsOf(SmallPackage::files());
+
+        $this->assertContains(ExtensionRefusalType::OlderThanData, array_column($refusals, 'type'));
+    }
 
     public function test_a_small_extension_fits(): void
     {
@@ -36,19 +55,29 @@ final class ExtensionFitReaderTest extends EngineTestCase
             files: $files,
             composer: $composer,
         );
+
         $migration = "<?php\n";
 
         return [
             'a step that begins with a dash' => [$with(['src/-x.php' => '']), ExtensionRefusalType::BadPath],
             'two names that differ in capitals' => [
-                $with(['src/a.php' => '', 'src/A.php' => '']),
+                $with([
+                    'src/a.php' => '',
+                    'src/A.php' => '',
+                ]),
                 ExtensionRefusalType::SameNameButCapitals,
             ],
             'a name without a maker' => [SmallPackage::files('labels'), ExtensionRefusalType::BadPackageName],
-            'a package of composer.lock' => [SmallPackage::files('laravel/framework'), ExtensionRefusalType::PackageTaken],
+            'a package of composer.lock' => [
+                SmallPackage::files('laravel/framework'),
+                ExtensionRefusalType::PackageTaken,
+            ],
             'no domain class' => [$with(['src/BoxLabelsDomain.php' => "<?php\n"]), ExtensionRefusalType::NoDomain],
             'a name the journal has' => [SmallPackage::files('acme/chat'), ExtensionRefusalType::DomainNameTaken],
-            'a prefix of a table of the journal' => [SmallPackage::files('acme/agent'), ExtensionRefusalType::PrefixTaken],
+            'a prefix of a table of the journal' => [
+                SmallPackage::files('acme/agent'),
+                ExtensionRefusalType::PrefixTaken,
+            ],
             'a migration the journal has' => [
                 $with(['database/migrations/2026_12_10_700000_create_users_table.php' => $migration]),
                 ExtensionRefusalType::MigrationTaken,
@@ -69,6 +98,7 @@ final class ExtensionFitReaderTest extends EngineTestCase
 
     /**
      * @param  array<string, string>  $files
+     * @param  ExtensionRefusalType  $type
      */
     #[DataProvider('misfits')]
     public function test_each_reason_refuses(array $files, ExtensionRefusalType $type): void
@@ -78,7 +108,10 @@ final class ExtensionFitReaderTest extends EngineTestCase
 
     public function test_every_reason_is_named_at_once(): void
     {
-        $types = $this->typesOf(SmallPackage::files(files: ['replaces/a.vue' => '', 'resources/css/journal.css' => '']));
+        $types = $this->typesOf(SmallPackage::files(files: [
+            'replaces/a.vue' => '',
+            'resources/css/journal.css' => '',
+        ]));
 
         $this->assertSame([ExtensionRefusalType::ReplacesScreens, ExtensionRefusalType::ChangesColors], $types);
     }
@@ -100,12 +133,24 @@ final class ExtensionFitReaderTest extends EngineTestCase
             ." return new \\App\\Engine\\Domains\\DependencyDeclaration(required: [\\Domain\\Printing\\PrintingDomain::class]); } }\n";
 
         $refusals = $this->refusalsOf(SmallPackage::files(files: ['src/BoxLabelsDomain.php' => $code]));
+
         $missing = array_values(array_filter(
             $refusals,
             static fn (ExtensionRefusal $refusal): bool => $refusal->type === ExtensionRefusalType::DomainMissing,
         ));
 
         $this->assertSame('Printing', $missing[0]->about->get());
+    }
+
+    public function test_a_domain_that_always_runs_is_never_missing(): void
+    {
+        $code = "<?php\n\nnamespace Domain\\BoxLabels;\n\nfinal class BoxLabelsDomain { public function dependencies() {"
+            .' return new \\App\\Engine\\Domains\\DependencyDeclaration(required: ['
+            ."\\Domain\\Core\\Agents\\AgentsDomain::class, \\Domain\\Core\\Inboxes\\InboxesDomain::class]); } }\n";
+
+        $types = $this->typesOf(SmallPackage::files(files: ['src/BoxLabelsDomain.php' => $code]));
+
+        $this->assertNotContains(ExtensionRefusalType::DomainMissing, $types);
     }
 
     public function test_the_same_package_from_another_address_is_refused(): void
@@ -155,6 +200,9 @@ final class ExtensionFitReaderTest extends EngineTestCase
         return $this->fit()->refusalsOf($files, new ExtensionReader()->read($files), self::ADDRESS);
     }
 
+    /**
+     * @return ExtensionFitReader
+     */
     private function fit(): ExtensionFitReader
     {
         return $this->app->make(ExtensionFitReader::class);

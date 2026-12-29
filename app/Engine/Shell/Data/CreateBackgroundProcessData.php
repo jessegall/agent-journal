@@ -29,6 +29,7 @@ final class CreateBackgroundProcessData extends CommandData
      * @param  bool  $isShort  whether it is done within a minute, so it need not wait for the long ones
      * @param  bool  $isExternal  whether its work runs on another machine, so it waits for nothing on this one
      * @param  Option<int>  $memoryMegabytes  the memory its agent expects it to take
+     * @param  bool  $isEndQuoted  whether the notice of its end quotes its last lines
      */
     public function __construct(
         #[Max(120)]
@@ -40,6 +41,7 @@ final class CreateBackgroundProcessData extends CommandData
         public readonly bool $isExternal = false,
         #[Between(1, self::MEGABYTES_LIMIT)]
         public readonly Option $memoryMegabytes = new None(),
+        public readonly bool $isEndQuoted = false,
     ) {}
 
     /**
@@ -51,6 +53,7 @@ final class CreateBackgroundProcessData extends CommandData
      * @param  bool  $isShort
      * @param  bool  $isExternal
      * @param  int|Option<int>|null  $memoryMegabytes
+     * @param  bool  $isEndQuoted
      * @return static
      */
     public static function new(
@@ -60,7 +63,17 @@ final class CreateBackgroundProcessData extends CommandData
         bool $isShort = false,
         bool $isExternal = false,
         int|Option|null $memoryMegabytes = null,
+        bool $isEndQuoted = false,
     ): static {
         return self::validateAndCreate(get_defined_vars());
+    }
+
+    /**
+     * A command a user wrote for the journal to run, taken as written with its pipes and redirects, whose end is told with
+     * its last lines.
+     */
+    public static function ofUser(string $name, string $command): static
+    {
+        return new static($name, $command, ProcessType::Build, isEndQuoted: true);
     }
 }

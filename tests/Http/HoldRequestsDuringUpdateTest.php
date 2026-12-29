@@ -208,6 +208,18 @@ final class HoldRequestsDuringUpdateTest extends EngineTestCase
         $this->assertSame(1, $this->served);
     }
 
+    #[TestWith(['Redis server went away'])]
+    #[TestWith(['read error on connection to redis:6379'])]
+    #[TestWith(['Error while reading line from the server'])]
+    #[TestWith(['Connection refused'])]
+    #[TestWith(['Connection closed'])]
+    #[TestWith(['Connection reset by peer'])]
+    #[TestWith(['Broken pipe'])]
+    public function test_each_way_redis_says_it_is_gone_is_known(string $message): void
+    {
+        $this->assertTrue(RedisProbe::isLost(new RedisException($message)));
+    }
+
     public function test_a_failure_that_is_no_lost_redis_stays_visible(): void
     {
         $this->failingRoute('WRONGTYPE Operation against a key holding the wrong kind of value');

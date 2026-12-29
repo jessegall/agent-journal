@@ -7,6 +7,7 @@ namespace Domain\Automation\Http;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Actors\UserPermissions;
 use App\Engine\Data\PageComponentData;
 use App\Engine\Domains\ActorIds;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
@@ -56,20 +57,26 @@ final readonly class ChatAutomationPage implements AutomationHomePage
         private AgentsApi $agents,
         private DriverRegistry $drivers,
         private RecordNumberWriter $numbers,
+        private UserPermissions $permissions,
     ) {}
 
     #[Override]
     public function visiblePlaces(Actor $viewer, array $ids): array
     {
-        $places = [];
+        return $this->labelsIn(InboxFilters::visibleTo($viewer)->only($ids));
+    }
 
-        foreach ($this->inboxes->findMany(InboxFilters::visibleTo($viewer)->only($ids)) as $inbox) {
-            $reference = RecordReference::to(Inbox::class, $inbox->id);
-
-            $places[$reference->toText()] = $inbox->label;
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function openedPlaces(Actor $viewer, array $ids): array
+    {
+        if ($this->permissions->coversAll($viewer)) {
+            return $this->labelsIn(InboxFilters::all()->only($ids));
         }
 
-        return $places;
+        return $this->visiblePlaces($viewer, $ids);
     }
 
     /**
@@ -161,5 +168,24 @@ final readonly class ChatAutomationPage implements AutomationHomePage
 
         return $this->agents->findFirst(AgentFilters::forActors($members))
             ->map(fn (AgentContract $agent): DriverMarkData => $this->drivers->markOf($agent->driver));
+    }
+
+    /**
+     * The label of each chat the filters keep, keyed by its reference.
+     *
+     * @param  InboxFilters  $filters
+     * @return array<string, string>
+     */
+    private function labelsIn(InboxFilters $filters): array
+    {
+        $places = [];
+
+        foreach ($this->inboxes->findMany($filters) as $inbox) {
+            $reference = RecordReference::to(Inbox::class, $inbox->id);
+
+            $places[$reference->toText()] = $inbox->label;
+        }
+
+        return $places;
     }
 }

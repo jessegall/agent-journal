@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace App\Engine\Drivers\Accounts\Policies;
 
+use App\Engine\Actors\Attributes\DecidesForUsers;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Accounts\Models\AccountLogin;
 
 /**
  * A running sign-in is for the actor who started it alone.
  */
+#[DecidesForUsers]
 final class AccountLoginPolicy
 {
     /**

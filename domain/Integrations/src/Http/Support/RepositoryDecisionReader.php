@@ -31,9 +31,26 @@ final readonly class RepositoryDecisionReader
     ) {}
 
     /**
-     * The repositories that wait, with their answers, and those that got one; none for anyone but the user of the account.
+     * The names of the chats that are still there, by their ids, read at once.
+     *
+     * @param  list<string>  $inboxIds
+     * @return array<string, string>
      */
-    public function decisionOf(RepositoryRequest $request): RepositoryDecisionData
+    public function chatNamesOf(array $inboxIds): array
+    {
+        return $this->inboxes->findManyById($inboxIds)
+            ->mapWithKeys(static fn (InboxContract $chat): array => [$chat->id => $chat->label])
+            ->all();
+    }
+
+    /**
+     * The repositories that wait, with their answers, and those that got one; none for anyone but the user of the account.
+     *
+     * @param  RepositoryRequest  $request
+     * @param  array<string, string>  $chatNames
+     * @return RepositoryDecisionData
+     */
+    public function decisionOf(RepositoryRequest $request, array $chatNames): RepositoryDecisionData
     {
         if (! $this->policy->update($this->current->actor(), $request)) {
             return RepositoryDecisionData::from([
@@ -45,7 +62,8 @@ final readonly class RepositoryDecisionReader
 
         $waiting = $request->waitingRepositories();
         $isSingle = count($waiting) === 1;
-        $lines = array_map($this->lineOf($request, ?), $waiting);
+        $chatName = Option::fromArraysValue($chatNames, $request->inbox_id)->getOrElse('');
+        $lines = array_map($this->lineOf($request, ?, $chatName), $waiting);
 
         return RepositoryDecisionData::from([
             'repositories' => $lines,
@@ -61,17 +79,22 @@ final readonly class RepositoryDecisionReader
     /**
      * One repository with what the account may do there.
      */
-    private function lineOf(RepositoryRequest $request, RequestedRepositoryData $repository): RequestedRepositoryLineData
-    {
+    private function lineOf(
+        RepositoryRequest $request,
+        RequestedRepositoryData $repository,
+        string $chatName,
+    ): RequestedRepositoryLineData {
         $rights = $repository->canWrite ? 'read_and_write' : 'read_only';
 
-        $line = __($request->is_for_others
+        $lineKey = $request->is_for_others
             ? 'integrations.repository_request.for_chat'
-            : 'integrations.repository_request.as', [
-                'account' => $request->account->shortName(),
-                'chat' => $this->chatNameOf($request),
-                'rights' => __("integrations.repository_request.{$rights}"),
-            ]);
+            : 'integrations.repository_request.as';
+
+        $line = __($lineKey, [
+            'account' => $request->account->shortName(),
+            'chat' => $chatName,
+            'rights' => __("integrations.repository_request.{$rights}"),
+        ]);
 
         $name = $repository->address()->displayName();
 
@@ -83,16 +106,6 @@ final readonly class RepositoryDecisionReader
     }
 
     /**
-     * The name of the chat it is asked for.
-     */
-    private function chatNameOf(RepositoryRequest $request): string
-    {
-        return $this->inboxes->findById($request->inbox_id)
-            ->map(static fn (InboxContract $chat): string => $chat->label)
-            ->getOrElse('');
-    }
-
-    /**
      * What allowing does, in a line.
      */
     private static function consequenceOf(RepositoryRequest $request, bool $isSingle): string
@@ -101,9 +114,11 @@ final readonly class RepositoryDecisionReader
             return __('integrations.repository_request.works_as', ['account' => $request->account->shortName()]);
         }
 
-        return $isSingle
-            ? __('integrations.repository_request.opens_one')
-            : __('integrations.repository_request.opens_these');
+        if ($isSingle) {
+            return __('integrations.repository_request.opens_one');
+        }
+
+        return __('integrations.repository_request.opens_these');
     }
 
     /**

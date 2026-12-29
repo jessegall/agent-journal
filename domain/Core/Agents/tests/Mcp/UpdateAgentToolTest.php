@@ -11,12 +11,15 @@ use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Mcp\Tools\UpdateAgentTool;
 use Domain\Core\Agents\Resources\AgentResource;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(UpdateAgentTool::class)]
 final class UpdateAgentToolTest extends EngineTestCase
 {
+    use SeedsAccounts;
+
     public function test_the_name_changes(): void
     {
         $actor = $this->actor();
@@ -56,15 +59,22 @@ final class UpdateAgentToolTest extends EngineTestCase
             'takes_new_tasks' => false,
         ]);
 
-        $this->asActor($this->newActor(), fn () => JournalServer::tool(UpdateAgentTool::class, [
+        $change = [
             'agent' => $agent->id,
             'takesNewTasks' => true,
-        ])->assertHasErrors());
+        ];
+
+        $this->actor();
+
+        $this->asActor($this->agentActor(), fn () => JournalServer::tool(UpdateAgentTool::class, $change)
+            ->assertHasErrors());
 
         $this->assertDatabaseHas('agents', [
             'id' => $agent->id,
             'takes_new_tasks' => false,
         ]);
+
+        JournalServer::tool(UpdateAgentTool::class, $change)->assertHasNoErrors();
     }
 
     public function test_someone_other_than_the_owner_cannot_change_the_agent(): void
@@ -76,12 +86,16 @@ final class UpdateAgentToolTest extends EngineTestCase
         $this->dispatch(new ShareAccountCommand($accountId, true));
 
         $agent = $this->asActor($this->newActor(), fn (): AgentResource => $this->dispatch($making));
-
-        JournalServer::tool(UpdateAgentTool::class, [
+        $change = [
             'agent' => $agent->id,
             'name' => 'Grace',
-        ])->assertHasErrors();
+        ];
+
+        $this->asActor($this->agentActor(), fn () => JournalServer::tool(UpdateAgentTool::class, $change)
+            ->assertHasErrors());
 
         $this->assertDatabaseMissing('agents', ['name' => 'Grace']);
+
+        JournalServer::tool(UpdateAgentTool::class, $change)->assertHasNoErrors();
     }
 }

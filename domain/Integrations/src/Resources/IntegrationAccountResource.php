@@ -56,6 +56,8 @@ final class IntegrationAccountResource extends JournalResource
      * @param  Option<string>  $keyEndNotedFor
      * @param  Option<KeyScope>  $keyScope
      * @param  Option<string>  $iconSoughtAt
+     * @param  Option<string>  $renewingReference
+     * @param  Option<string>  $renewingUntil
      * @param  Option<string>  $connectCommand
      * @param  string  $recipientName
      * @param  string  $serviceName
@@ -91,6 +93,8 @@ final class IntegrationAccountResource extends JournalResource
         public readonly Option $keyEndNotedFor,
         public readonly Option $keyScope,
         public readonly Option $iconSoughtAt,
+        public readonly Option $renewingReference,
+        public readonly Option $renewingUntil,
         public readonly Option $connectCommand,
         public readonly string $recipientName,
         public readonly string $serviceName,

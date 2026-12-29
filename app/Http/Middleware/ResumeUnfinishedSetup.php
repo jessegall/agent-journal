@@ -19,8 +19,8 @@ use Inertia\Support\Header;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Sends a signed-in user whose setup stopped halfway back to the page they reached, so the journal shows its setup
- * pages until each setup is finished or skipped.
+ * Sends a signed-in user whose setup stopped halfway back to the page they reached, so the journal shows its own setup
+ * pages until each of its setups is finished or skipped.
  */
 final readonly class ResumeUnfinishedSetup
 {
@@ -59,7 +59,7 @@ final readonly class ResumeUnfinishedSetup
     {
         $runs = SetupRun::query()->forActor($actor->actorId())->get()->keyBy('setup')->all();
 
-        foreach ($this->setups->inOrder() as $setup) {
+        foreach ($this->setups->own() as $setup) {
             foreach (Option::fromArraysValue($runs, $setup->key) as $found) {
                 if ($this->hasStoppedHalfway($found, $setup)) {
                     return new Some($setup->hrefOf($found->stage));
