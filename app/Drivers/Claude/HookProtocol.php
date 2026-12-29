@@ -6,6 +6,7 @@ namespace App\Drivers\Claude;
 
 use App\Drivers\HookPayload;
 use App\Drivers\JsonHookProtocol;
+use App\Engine\Drivers\Dto\BesideTask;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
@@ -308,9 +309,23 @@ final readonly class HookProtocol extends JsonHookProtocol
      * Claude names the shells, monitors and native agents that still run with every stop.
      */
     #[Override]
-    public static function runsBesideTurn(array $payload): bool
+    public static function tasksBesideTurn(array $payload): array
     {
-        return (array) data_get($payload, self::RUNNING_TASKS, []) !== [];
+        $tasks = (array) data_get($payload, self::RUNNING_TASKS, []);
+
+        return array_values(array_map(self::besideTaskOf(...), $tasks));
+    }
+
+    /**
+     * One task as Claude names it with a stop.
+     */
+    private static function besideTaskOf(mixed $task): BesideTask
+    {
+        return new BesideTask(
+            (string) data_get($task, 'description', data_get($task, 'type')),
+            Option::fromValue(data_get($task, 'command')),
+            data_get($task, 'type') === 'monitor',
+        );
     }
 
     /**

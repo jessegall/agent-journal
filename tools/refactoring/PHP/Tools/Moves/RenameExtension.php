@@ -128,6 +128,7 @@ final class RenameExtension extends RefactorTool implements ArgumentReceiver, Na
     protected function steps(): array
     {
         return [
+            $this->leaveFormerRoot(...),
             $this->readFacts(...),
             $this->moveClasses(...),
             $this->renameCode(...),
@@ -136,6 +137,21 @@ final class RenameExtension extends RefactorTool implements ArgumentReceiver, Na
             $this->writeTableMigration(...),
             $this->report(...),
         ];
+    }
+
+    /**
+     * Takes a package whose namespaces start with Extension\<Name>\ to <Name>\, before anything reads it.
+     */
+    private function leaveFormerRoot(CodebaseTree $tree): void
+    {
+        if (! $tree->isPackage()) {
+            throw ExtensionRenameRefused::onProject();
+        }
+
+        $root = $this->old->bundleNamespace();
+        $forms = ExtensionNameForms::between($this->old, $this->old);
+
+        $this->moveNamespaces($tree, ["Extension\\{$root}" => $root], $forms);
     }
 
     private function readFacts(CodebaseTree $tree): void
@@ -162,6 +178,19 @@ final class RenameExtension extends RefactorTool implements ArgumentReceiver, Na
     {
         $forms = ExtensionNameForms::between($this->old, $this->new);
         $namespaces = array_combine($this->old->namespaces(), $this->new->namespaces());
+
+        $this->moveNamespaces($tree, $namespaces, $forms);
+    }
+
+    /**
+     * Moves the classes of each namespace to its new one, with what composer.json declares for them.
+     *
+     * @param  CodebaseTree  $tree
+     * @param  array<string, string>  $namespaces  the new namespace by the old one
+     * @param  ExtensionNameForms  $forms  how a name that holds the old name is written under the new one
+     */
+    private function moveNamespaces(CodebaseTree $tree, array $namespaces, ExtensionNameForms $forms): void
+    {
         $declared = [];
         $moves = [];
 
@@ -366,7 +395,10 @@ final class RenameExtension extends RefactorTool implements ArgumentReceiver, Na
             }
         }
 
-        new MoveFrontend($frontend, $tree->root())->moveFiles($tree);
+        $oldModule = '@generated/types/'.strtolower($this->old->studly());
+        $newModule = '@generated/types/'.strtolower($this->new->studly());
+
+        new MoveFrontend($frontend, $tree->root(), [$oldModule => $newModule])->moveFiles($tree);
 
         foreach ($others as $renamed => $file) {
             $tree->textFile("{$tree->root()}/{$renamed}")->rewriteText($file->committedCode());
@@ -603,6 +635,11 @@ final class RenameExtension extends RefactorTool implements ArgumentReceiver, Na
                         'tests/Fixtures/RefactorTools/RenameExtension',
                     ),
                     ToolFixtureCase::onPackage(
+                        'an extension under the former Extension\\ root comes to stand under its own name',
+                        RenameExtension::fromArguments(['acme/library', 'acme/library']),
+                        'tests/Fixtures/RefactorTools/BundleRoot',
+                    ),
+                    ToolFixtureCase::onPackage(
                         'an extension of several domains changes its namespaces, classes and each domain\'s files',
                         RenameExtension::fromArguments(['acme/library', 'acme/archive']),
                         'tests/Fixtures/RefactorTools/BundleRename',
@@ -666,6 +703,14 @@ final class RenameExtension extends RefactorTool implements ArgumentReceiver, Na
                     ExtensionName::of('acme/box-labels')->getOrThrow(new RuntimeException()),
                 );
 
+            }
+
+            public function test_the_editor_folder_is_not_part_of_the_extension_tree(): void
+            {
+                $folder = base_path('tests/Fixtures/RefactorTools/RenameExtension/before');
+
+                $this->assertFileExists($folder.'/.idea/box-org.iml');
+                $this->assertNotContains($folder.'/.idea/box-org.iml', DomainFileReader::extensionFiles($folder));
             }
         };
     }

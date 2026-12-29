@@ -6,7 +6,15 @@ namespace Domain\Chat\Tests\Routes;
 
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Files\FileSizeLimit;
+use App\Http\Controllers\OpenChildCardController;
+use App\Http\Enums\CardPlace;
+use Domain\Chat\Commands\PlaceChatCard\PlaceChatCardCommand;
 use Domain\Chat\Http\Controllers\WriteChatMessageController;
+use Domain\Core\Agents\Commands\AssignAgent\AssignAgentCommand;
+use Domain\Core\Agents\Data\AssignmentReceiptData;
+use Domain\Core\Agents\InboxSubject;
+use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Commands\UpdateMessage\UpdateMessageCommand;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -16,16 +24,21 @@ use Domain\Core\Inboxes\MessageHeaders;
 use Domain\Core\Inboxes\Tests\Support\ResolvesMessages;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
+use Tests\Support\SwitchesPages;
 
 #[TestSubject(WriteChatMessageController::class)]
 final class WriteChatMessageControllerTest extends EngineTestCase
 {
+    use RecordsNativeChildren;
     use ResolvesMessages;
+    use SeedsAccounts;
     use SeedsInbox;
+    use SwitchesPages;
 
     public function test_the_message_lands_in_the_chat_as_the_actor(): void
     {
@@ -203,6 +216,65 @@ final class WriteChatMessageControllerTest extends EngineTestCase
             ])
             ->assertUnprocessable()
             ->assertJsonValidationErrors('repliesToMessageId');
+    }
+
+    public function test_a_message_sent_beside_a_panel_leaves_the_panel_as_it_is(): void
+    {
+        [$chatId, $childId] = $this->chatWithAgentAndCardTab();
+        $card = [OpenChildCardController::CARD_HEADER => 'subagents'];
+
+        $panels = [
+            [route('chats.subagents.chat', [$chatId, $childId], false), []],
+            [route('chats.processes', $chatId, false), []],
+            [route('chats.show', $chatId, false), $card],
+        ];
+
+        foreach ($panels as [$address, $headers]) {
+            $shown = $this->withHeaders($headers)->openWhole($address);
+            $this->flushHeaders();
+
+            $message = ['body' => 'Hello'];
+            $sent = $this->press($shown, 'post', "/chats/{$chatId}/messages", $message, $headers)->assertOk()->json();
+
+            $this->assertSame($shown['url'], $sent['url'], $address);
+            $this->assertArrayNotHasKey('panel', $sent['props'], $address);
+        }
+    }
+
+    public function test_a_request_that_names_a_card_gets_the_card_in_the_panel(): void
+    {
+        [$chatId, $childId] = $this->chatWithAgentAndCardTab();
+        $address = route('chats.subagents.chat', [$chatId, $childId], false);
+        $shown = $this->openWhole($address);
+        $card = [OpenChildCardController::CARD_HEADER => 'subagents'];
+
+        $sent = $this->press($shown, 'post', "/chats/{$chatId}/messages", ['body' => 'Hello'], $card)->assertOk();
+
+        $this->assertNotSame($shown['props']['panel']['component'], $sent->json('props.panel.component'));
+    }
+
+    /**
+     * A chat of an agent with a child agent, whose viewer keeps the card of child agents as a tab of the panel.
+     *
+     * @return array{string, string}
+     */
+    private function chatWithAgentAndCardTab(): array
+    {
+        $user = $this->actor();
+        $accountId = $this->codexAccount('Agents');
+        $parent = $this->agentOn($accountId);
+        $child = $this->agentOn($accountId);
+        $chatId = $this->inboxWith($user, $parent)->id;
+        $inboxId = $this->inboxWith($parent, $child)->id;
+        $receipt = AssignmentReceiptData::new(InboxSubject::of($chatId), hash('sha256', 'a'), hash('sha256', 'b'));
+        $assign = new AssignAgentCommand($parent->id, $child->id, $inboxId, 'Read the routes.', $receipt);
+
+        Queue::fake();
+
+        $this->asActor($parent, fn () => $this->dispatch($assign));
+        $this->dispatch(new PlaceChatCardCommand('subagents', CardPlace::Tabs));
+
+        return [$chatId, $child->id];
     }
 
     private function chat(): InboxContract

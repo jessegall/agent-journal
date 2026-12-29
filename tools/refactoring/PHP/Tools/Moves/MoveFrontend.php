@@ -44,8 +44,13 @@ final class MoveFrontend extends RefactorTool implements ArgumentReceiver
     /**
      * @param  array<string, string>  $moves  old path to new path, from the project's root
      * @param  string  $root
+     * @param  array<string, string>  $modules
      */
-    public function __construct(private readonly array $moves, private readonly string $root) {}
+    public function __construct(
+        private readonly array $moves,
+        private readonly string $root,
+        private readonly array $modules = [],
+    ) {}
 
     /**
      * {@inheritDoc}
@@ -234,6 +239,10 @@ final class MoveFrontend extends RefactorTool implements ArgumentReceiver
      */
     private function specifierAfter(string $specifier, string $file, string $destination, array $moves, array $aliases): string
     {
+        if (isset($this->modules[$specifier])) {
+            return $this->modules[$specifier];
+        }
+
         $named = $this->targetOf($specifier, $file, $aliases);
 
         if ($named === null) {

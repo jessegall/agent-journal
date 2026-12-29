@@ -113,6 +113,9 @@ final class DomainFileReader
     private const array CLOSED_FOLDERS = [
         '.journal/worktrees',
         '.git',
+        '.idea',
+        '.vscode',
+        '.fleet',
         'vendor',
         'node_modules',
         'storage/app/private',

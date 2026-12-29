@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Extension\TestLibrary\Loans\Http\Pages;
+namespace TestLibrary\Loans\Http\Pages;
 
 use App\Engine\Domains\Contracts\ListSource;
 use App\Engine\Domains\ListQuery;
@@ -11,10 +11,10 @@ use App\Http\Data\PageNoticeData;
 use App\Http\Layouts\ListPageLayout;
 use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
-use Extension\TestLibrary\Loans\Http\Requests\LoansIndexRequest;
-use Extension\TestLibrary\Loans\Models\Loan;
 use Override;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+use TestLibrary\Loans\Http\Requests\LoansIndexRequest;
+use TestLibrary\Loans\Models\Loan;
 
 /**
  * Every loan, the newest first.

@@ -172,6 +172,11 @@ return [
     |
     */
 
+    'connection_service' => [
+        'address' => env('JOURNAL_CONNECTIONS_ADDRESS', 'http://connections:54714'),
+        'secrets' => env('JOURNAL_CONNECTIONS_SECRETS', '/run/connections'),
+    ],
+
     'hooks' => [
         'address' => env('JOURNAL_HOOKS_ADDRESS', 'http://hooks:54711'),
         'workers' => (int) env('JOURNAL_HOOK_WORKERS', 0),

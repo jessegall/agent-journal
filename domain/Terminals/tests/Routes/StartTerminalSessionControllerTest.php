@@ -11,6 +11,9 @@ use App\Engine\Sessions\Models\DriverRun;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Domain\Projects\Commands\ChangeProjectCopy\ChangeProjectCopyCommand;
+use Domain\Projects\Data\ChangeProjectCopyData;
+use Domain\Projects\Models\Project;
 use Domain\Terminals\Http\Controllers\StartTerminalSessionController;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Tests\Concerns\LinksFolders;
@@ -49,6 +52,32 @@ final class StartTerminalSessionControllerTest extends EngineTestCase
         ])->assertOk();
 
         $this->assertSame($isInCopy, TerminalChat::query()->sole()->is_in_copy);
+    }
+
+    #[TestWith(['here', false])]
+    #[TestWith(['copy', true])]
+    public function test_extra_files_are_given_only_for_a_chosen_copy(string $folder, bool $hasFiles): void
+    {
+        $key = $this->linkedFolderKey($this->actor());
+        $project = Project::query()->sole();
+        $data = ChangeProjectCopyData::validateAndCreate(['alsoSend' => ['.env']]);
+        $this->dispatch(new ChangeProjectCopyCommand($project->id, $data));
+
+        $response = $this->withToken($key)->postJson('/terminal/sessions', [
+            'command' => 'codex',
+            'name' => 'Grace',
+            'model' => 'gpt-6-luna',
+            'effort' => 'high',
+            'token_digest' => DriverRun::hashOf(self::TOKEN),
+            'start' => 'a1b2c3',
+            'folder' => $folder,
+        ])->assertOk();
+
+        if ($hasFiles) {
+            $response->assertJsonPath('extraFiles', '.env');
+        } else {
+            $response->assertJsonMissingPath('extraFiles');
+        }
     }
 
     public function test_a_new_chat_gets_an_agent_and_a_run_its_token_opens(): void

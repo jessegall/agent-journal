@@ -124,6 +124,19 @@ final readonly class ProcessQueue
     }
 
     /**
+     * Starts a new process that takes no place in the line, and reads nothing of the line: nobody waits behind it, and
+     * what other agents do in the line cannot undo its start.
+     *
+     * @return Generator<int, StartProcess>
+     */
+    public function startNew(Process $process): Generator
+    {
+        $process->startWithoutPlace();
+
+        yield new StartProcess($process->id);
+    }
+
+    /**
      * How many slots there are, without those for short processes.
      */
     public function slotCount(): int

@@ -10,6 +10,8 @@ use Domain\Integrations\Tests\Support\SeedsChanges;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Domain\Integrations\Tests\Support\SeedsProposals;
 use Override;
+use Tests\PageActions\PressesPageActions;
+use Tests\PageActions\UnpressedActionRegistry;
 use Tests\Support\Attributes\WalkerTest;
 
 /**
@@ -18,6 +20,7 @@ use Tests\Support\Attributes\WalkerTest;
 #[WalkerTest]
 final class IntegrationPageSwitchTest extends PageSwitchTestCase
 {
+    use PressesPageActions;
     use OpensSecondRecords;
     use SeedsChanges;
     use SeedsIntegrations;
@@ -61,6 +64,16 @@ final class IntegrationPageSwitchTest extends PageSwitchTestCase
 
         // Only an owner sees the services that come with the journal.
         $this->makeOwner($this->owner);
+    }
+
+    /**
+     * The made-up change names a connected account that is not there, so deleting it finds none.
+     *
+     * @return list<string>
+     */
+    protected function unpressed(): array
+    {
+        return [...UnpressedActionRegistry::ofNoPage(), 'DeleteIntegrationAccountCommand'];
     }
 
     /**

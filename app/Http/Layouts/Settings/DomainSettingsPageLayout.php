@@ -8,6 +8,7 @@ use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Data\JournalData;
 use App\Engine\Data\PageComponentData;
 use App\Engine\Domains\DomainRegistry;
+use App\Engine\DomainSwitches\Events\DomainSwitchEvent;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Settings\Data\SettingData;
@@ -29,7 +30,6 @@ use Override;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
-use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\LiteralTypeScriptType;
 
 /**
@@ -47,8 +47,8 @@ abstract class DomainSettingsPageLayout extends SettingsPageLayout
     /**
      * The domain's switch, with the domains that go off or come on with it.
      */
-    #[DataResolver(DomainSwitchDataResolver::class)]
-    public ClosureLazy|DomainSwitchData $domainSwitch;
+    #[DataResolver(DomainSwitchDataResolver::class, reloadSignals: [DomainSwitchEvent::class])]
+    public LiveProp|DomainSwitchData $domainSwitch;
 
     /**
      * What the domain shows above its settings, read again as it changes; null for a domain with only its settings.

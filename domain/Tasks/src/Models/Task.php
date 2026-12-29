@@ -152,6 +152,7 @@ use ValueError;
  * @method static \App\Engine\Domains\ModelQuery<static> heldBy(string ...$actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> heldByAnyOf(list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> holderIds()
+ * @method static \App\Engine\Domains\ModelQuery<static> holdersAfter(\App\Engine\Options\Option<string> $after)
  * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> lastChangedFirst(int $count)
  * @method static \App\Engine\Domains\ModelQuery<static> lowestNumberFirst()
@@ -1678,6 +1679,22 @@ final class Task extends RootModel implements
     protected function holderIds(Builder $query): void
     {
         $query->whereNotNull('holder_actor_id')->select('holder_actor_id')->distinct();
+    }
+
+    /**
+     * Orders by holder and keeps those after this one, or all while there is none.
+     *
+     * @param  Builder<self>  $query
+     * @param  Option<string>  $after
+     */
+    #[Scope]
+    protected function holdersAfter(Builder $query, Option $after = new None()): void
+    {
+        foreach ($after as $holderId) {
+            $query->where('holder_actor_id', '>', $holderId);
+        }
+
+        $query->orderBy('holder_actor_id');
     }
 
     /**

@@ -15,12 +15,15 @@ return [
     'chat_notice.older_files' => 'Terminal is out of date · Close it and run in the project folder:',
     'chat_notice.question' => 'Needs you · :question',
     'chat_notice.restart_failed' => 'Terminal restart failed · :reason · Run in the project folder:',
-    'chat_notice.restarting' => 'Terminal updated · Restarts when the agent is idle',
+    'chat_notice.a_subagent' => 'a subagent',
+    'chat_notice.restarts_after' => 'Terminal updates after :work is done',
+    'chat_notice.restarts_after_turn' => 'Terminal updates after this turn',
+    'chat_notice.restarts_when_untyped' => 'Terminal updates once nothing is typed in it',
+    'chat_notice.still_downloading' => 'Terminal update is still downloading',
     'chat_notice.update' => 'Update',
     'chat_notice.update_failed' => 'Terminal update failed · :reason · Retrying',
     'chat_notice.updates_command' => 'journal updates',
     'chat_notice.updates_off' => 'Terminal update available · Updates are off in Settings',
-    'chat_notice.updating' => 'Updating the terminal',
     'chat_notice.waiting' => 'Terminal needs approval · :machine',
 
     // ----------[ Containers ]----------

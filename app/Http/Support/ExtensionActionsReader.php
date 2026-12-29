@@ -7,11 +7,11 @@ namespace App\Http\Support;
 use App\Engine\Extensions\Commands\DeleteKeptData\DeleteKeptDataCommand;
 use App\Engine\Extensions\Commands\InstallExtension\InstallExtensionCommand;
 use App\Engine\Extensions\Commands\UninstallExtension\UninstallExtensionCommand;
-use App\Engine\Extensions\Dto\InstalledExtension;
 use App\Engine\Extensions\ExtensionInstallSupport;
-use App\Engine\Extensions\ExtensionList;
 use App\Engine\Extensions\Models\Extension;
 use App\Engine\Extensions\Models\ExtensionVersion;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Http\Data\CreationFieldData;
 use App\Http\Data\CreationFormData;
@@ -29,7 +29,6 @@ final readonly class ExtensionActionsReader
 {
     public function __construct(
         private ExtensionInstallSupport $support,
-        private ExtensionList $list,
     ) {}
 
     /**
@@ -37,18 +36,15 @@ final readonly class ExtensionActionsReader
      *
      * @param  Extension  $extension
      * @param  array<string, int>  $counts  the rows of each of its tables, by the name without the prefix
+     * @param  bool  $isInstalled
+     * @param  Option<ExtensionVersion>  $again  the version installed last
      * @return ExtensionActionsData
      */
-    public function of(Extension $extension, array $counts): ExtensionActionsData
+    public function of(Extension $extension, array $counts, bool $isInstalled, Option $again = new None()): ExtensionActionsData
     {
         if ($this->support->unsupportedReason()->isDefined()) {
             return new ExtensionActionsData();
         }
-
-        $isInstalled = array_any(
-            $this->list->installed(),
-            static fn (InstalledExtension $entry): bool => $entry->package === $extension->package,
-        );
 
         if ($isInstalled) {
             return self::actionsOf([$this->uninstallOf($extension, $counts)]);
@@ -58,7 +54,7 @@ final readonly class ExtensionActionsReader
             return new ExtensionActionsData();
         }
 
-        return self::actionsOf([$this->deleteOf($extension, $counts), ...$this->installAgainOf($extension)]);
+        return self::actionsOf([...$this->installAgainOf($extension, $again), $this->deleteOf($extension, $counts)]);
     }
 
     /**
@@ -178,21 +174,30 @@ final readonly class ExtensionActionsReader
     }
 
     /**
-     * The newest version that was installed, to install again; none when it is gone.
+     * The version that was installed last with success; none when it is gone.
      *
      * @param  Extension  $extension
+     * @return Option<ExtensionVersion>
+     */
+    public function lastInstalledOf(Extension $extension): Option
+    {
+        return ExtensionVersion::query()
+            ->select(['id', 'refusals'])
+            ->whereKey($extension->installed_version_id)->option();
+    }
+
+    /**
+     * The button that installs that version again; none when there is none or it does not fit.
+     *
+     * @param  Extension  $extension
+     * @param  Option<ExtensionVersion>  $again
      * @return list<array{string, CreationFormData, bool}>
      */
-    private function installAgainOf(Extension $extension): array
+    private function installAgainOf(Extension $extension, Option $again = new None()): array
     {
-        $version = ExtensionVersion::query()
-            ->select(['id', 'extension_id', 'refusals'])
-            ->where('extension_id', $extension->id)
-            ->whereNotNull('used_at')
-            ->orderByDesc('used_at')
-            ->first();
+        $version = $again->filter(static fn (ExtensionVersion $found): bool => $found->refusals === []);
 
-        if ($version === null || $version->refusals !== []) {
+        if ($version->isEmpty()) {
             return [];
         }
 
@@ -203,7 +208,7 @@ final readonly class ExtensionActionsReader
             __('core.pages.settings.extensions.install_title', ['name' => $title]),
             [$this->passwordField()],
             __('core.pages.settings.extensions.install'),
-            route('settings.extensions.install', ['version' => $version->id]),
+            route('settings.extensions.install', ['version' => $version->get()->id]),
         );
 
         return [[__('core.pages.settings.extensions.install_again'), $form, false]];

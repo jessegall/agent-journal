@@ -31,6 +31,7 @@ final class ChooseAccountForProject implements Job, ShouldQueue
         public readonly string $accountId,
         public readonly string $projectId,
         public readonly string $actorId,
+        public readonly string $choiceId,
     ) {}
 
     /**
@@ -44,6 +45,10 @@ final class ChooseAccountForProject implements Job, ShouldQueue
     ): void {
         foreach (IntegrationAccount::findById($this->accountId) as $account) {
             foreach (ProjectGithubAccount::query()->forProject($this->projectId)->option() as $chosen) {
+                if (! $chosen->isChoosing($this->choiceId)) {
+                    return;
+                }
+
                 try {
                     $permit = $access->permitToChoose($actors->actorOf($this->actorId), $account);
                     $preview = $previews->previewOf($permit, $chosen->repository);
@@ -52,6 +57,7 @@ final class ChooseAccountForProject implements Job, ShouldQueue
                         $account->id,
                         $this->projectId,
                         $preview->repository,
+                        $this->choiceId,
                     ));
                 } catch (DomainRefusal $refusal) {
                     $this->refuse(CheckRefusal::of($refusal), $commands);
@@ -73,6 +79,6 @@ final class ChooseAccountForProject implements Job, ShouldQueue
      */
     private function refuse(CheckRefusal $reason, CommandBus $commands): void
     {
-        $commands->dispatch(new RefuseProjectGithubAccountCommand($this->accountId, $this->projectId, $reason));
+        $commands->dispatch(new RefuseProjectGithubAccountCommand($this->accountId, $this->projectId, $reason, $this->choiceId));
     }
 }

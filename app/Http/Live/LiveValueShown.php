@@ -13,6 +13,7 @@ use Override;
 /**
  * A new live value on its way to the pages that show it, which take it from the broadcast and ask the server nothing.
  */
+#[NamedByTheServer]
 abstract readonly class LiveValueShown implements ShouldBroadcast, ShouldRescue
 {
     use BroadcastsAfterAnswer;

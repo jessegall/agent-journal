@@ -12,7 +12,10 @@ use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Resources\InboxResource;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Auth\AuthenticationException;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(ShowAutomationChoicesController::class)]
@@ -34,6 +37,32 @@ final class ShowAutomationChoicesControllerTest extends EngineTestCase
 
         $this->assertTrue($actions[SendMessage::KEY]['sendsToChat']);
         $this->assertSame(CheckTriggerData::COMMAND_LIMIT, $choices->json('limits.command'));
+    }
+
+    #[WritesRecords('more chats than one query may read, which takes longer than a test has')]
+    public function test_a_user_with_more_chats_than_one_query_reads_gets_all_of_them(): void
+    {
+        $user = $this->actor();
+        $chat = $this->inboxWith($user);
+        $row = (array) DB::table('inboxes')->where('id', $chat->id)->first();
+        $member = (array) DB::table('inbox_members')->where('inbox_id', $chat->id)->first();
+
+        foreach (range(1, 520) as $number) {
+            $id = Str::lower((string) Str::ulid());
+            $ownNumber = array_intersect_key(['number' => 1000 + $number], $row);
+
+            DB::table('inboxes')->insert([...$row, ...$ownNumber, 'id' => $id, 'label' => "Chat {$number}"]);
+            DB::table('inbox_members')->insert([
+                ...$member,
+                ...array_intersect_key(['id' => Str::lower((string) Str::ulid())], $member),
+                'inbox_id' => $id,
+            ]);
+        }
+
+        $choices = $this->postJson('/automation-choices', ['place' => self::placeOf($chat)])->assertSuccessful();
+
+        $this->assertStringContainsString('"Chat 1"', (string) $choices->getContent());
+        $this->assertStringContainsString('"Chat 520"', (string) $choices->getContent());
     }
 
     public function test_someone_outside_the_chat_gets_no_form(): void

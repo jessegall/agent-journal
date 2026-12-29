@@ -4,9 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Engine;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Reflection\Reflector;
 use Illuminate\Support\Str;
+use PHPUnit\TextUI\Configuration\Registry;
 use RuntimeException;
+use Tests\Architecture\Support\ExtensionNameWords;
 use Tests\Architecture\Support\ShippedMigrationList;
 use Tests\Architecture\Validators\Architecture\BaselineScan;
 use Tests\Architecture\Validators\Architecture\BindingDefinitionScan;
@@ -171,6 +176,10 @@ use Tests\Architecture\Validators\Domains\DomainListValidator;
 use Tests\Architecture\Validators\Domains\DomainRequirementValidator;
 use Tests\Architecture\Validators\Domains\EngineQueryValidator;
 use Tests\Architecture\Validators\Domains\EventGroupValidator;
+use Tests\Architecture\Validators\Domains\ExtensionNamedInJournalValidator;
+use Tests\Architecture\Validators\Domains\ExtensionNameValidator;
+use Tests\Architecture\Validators\Domains\ExtensionShapeValidator;
+use Tests\Architecture\Validators\Domains\ExtensionShorteningValidator;
 use Tests\Architecture\Validators\Domains\FixedFactMethodValidator;
 use Tests\Architecture\Validators\Domains\ForeignCommandValidator;
 use Tests\Architecture\Validators\Domains\ForeignCreationValidator;
@@ -212,6 +221,7 @@ use Tests\Architecture\Validators\Facts\NamespacesDeclared;
 use Tests\Architecture\Validators\Facts\TraitsUsed;
 use Tests\Architecture\Validators\Frontend\AddressQueryReadValidator;
 use Tests\Architecture\Validators\Frontend\BareReloadValidator;
+use Tests\Architecture\Validators\Frontend\BrowserEventValidator;
 use Tests\Architecture\Validators\Frontend\ButtonElementValidator;
 use Tests\Architecture\Validators\Frontend\ComponentSectionValidator;
 use Tests\Architecture\Validators\Frontend\ConditionChainValidator;
@@ -392,6 +402,7 @@ use Tests\Architecture\Validators\Wording\ParameterCommentScan;
 use Tests\Architecture\Validators\Wording\PhpNamesValidator;
 use Tests\Architecture\Validators\Wording\PromptTextValidator;
 use Tests\Architecture\Validators\Wording\RawTextValidator;
+use Tests\Architecture\Validators\Wording\ReaderShapeValidator;
 use Tests\Architecture\Validators\Wording\RelationScopeNameScan;
 use Tests\Architecture\Validators\Wording\RemovedAuthorizationNameValidator;
 use Tests\Architecture\Validators\Wording\RepositoryNameScan;
@@ -452,6 +463,7 @@ final class CodeValidatorRegistry
         BaselineScan::class => 'It holds the journal’s architecture tests to a promise, and a package has none.',
         CodeReadScan::class => 'It holds the journal’s architecture tests to a promise, and a package has none.',
         CoreTextValidator::class => 'It judges the folder app, which no package has.',
+        ExtensionNamedInJournalValidator::class => 'It judges the code of the journal, which no package holds.',
         EnvironmentVariableValidator::class => 'It compares what the journal’s setup writes with what the journal reads.',
         InboxOwnershipScan::class => 'It judges the journal’s inboxes alone.',
         PageComponentScan::class => 'PageComponentFileScan judges the same of a package.',
@@ -460,16 +472,15 @@ final class CodeValidatorRegistry
     ];
 
     /**
-     * The tests ArchitectureTest runs for each rule, as a run's filter names them.
-     */
-    private const array RULE_TESTS = ['test_the_project_keeps_the_rule', 'test_the_rule_proves_itself'];
-
-    /**
      * The rules ArchitectureTest judges.
      *
      * @var list<class-string<CodeValidator<mixed>>>
      */
     private const array VALIDATORS = [
+        ExtensionShapeValidator::class,
+        ExtensionNameValidator::class,
+        ExtensionShorteningValidator::class,
+        ExtensionNamedInJournalValidator::class,
         FileFunctionValidator::class,
         PureValidatorValidator::class,
         AddressQueryReadValidator::class,
@@ -606,12 +617,14 @@ final class CodeValidatorRegistry
         CoreNamesDomainValidator::class,
         DomainTestSuiteValidator::class,
         ClassTermValidator::class,
+        ReaderShapeValidator::class,
         OptionalInputReadScan::class,
         PageRequestReadValidator::class,
         ScopedRequestValidator::class,
         EndpointRequestValidator::class,
         OptionalInterfaceScan::class,
         PageChangeListenerValidator::class,
+        BrowserEventValidator::class,
         BroadPageChangeValidator::class,
         PageClassRoleScan::class,
         PageComponentLoadScan::class,
@@ -1133,6 +1146,7 @@ final class CodeValidatorRegistry
         );
 
         $findings = [];
+        $nameWords = ExtensionNameWords::of($folder);
 
         self::collectJournalFacts($rules, $onBatch);
 
@@ -1147,7 +1161,10 @@ final class CodeValidatorRegistry
             }
 
             $context = self::journalFactsFor($rule);
-            $reported = ExtensionVerdicts::of($rule, $packageFacts + $context, $folder, $namespace, $ownedWords);
+            $facts = $packageFacts + $context;
+            $reported = $rule instanceof SharedCodeValidator
+                ? $rule->findingsNear($packageFacts, $context)
+                : ExtensionVerdicts::of($rule, $facts, $folder, $namespace, $ownedWords, $nameWords);
 
             if ($context !== []) {
                 $identify = self::namesExtension(?, $folder, $namespace);
@@ -1527,14 +1544,19 @@ final class CodeValidatorRegistry
      */
     private static function warmAll(array $changed): void
     {
-        /**
-         * @var list<class-string<CodeValidator<mixed>>> $classes
-         */
-        $classes = array_values(array_filter([...self::VALIDATORS, ...self::FACT_SCANS], self::isRequestedFor(...)));
-
         if ($changed !== []) {
             self::warmChanged($changed);
 
+            return;
+        }
+
+        $selection = new RuleSelection(self::filterOfRun());
+        /**
+         * @var list<class-string<CodeValidator<mixed>>> $classes
+         */
+        $classes = array_values(array_filter([...self::VALIDATORS, ...self::FACT_SCANS], $selection->includes(...)));
+
+        if ($classes === []) {
             return;
         }
 
@@ -1640,27 +1662,25 @@ final class CodeValidatorRegistry
     }
 
     /**
-     * Whether a run asks for the rule: every rule, unless the run names a test filter, then the rules one of whose
-     * tests the filter matches. Another rule's facts that a rule reads are collected when it reads them.
+     * The filter applied to this run.
+     *
+     * @return Option<string>
      */
-    private static function isRequestedFor(string $rule): bool
+    private static function filterOfRun(): Option
     {
-        $filter = (string) getenv(self::WALK_FILTER);
+        $filter = getenv(self::WALK_FILTER);
 
-        if ($filter === '') {
-            return true;
+        if ($filter !== false) {
+            return Option::fromValue($filter);
         }
 
-        $pattern = '/'.str_replace('/', '\\/', $filter).'/i';
-        $short = class_basename($rule);
+        $configuration = Registry::get();
 
-        foreach (self::RULE_TESTS as $test) {
-            if (@preg_match($pattern, "{$test} {$short}") === 1) {
-                return true;
-            }
+        if ($configuration->hasFilter()) {
+            return new Some($configuration->filter());
         }
 
-        return false;
+        return new None();
     }
 
     /**

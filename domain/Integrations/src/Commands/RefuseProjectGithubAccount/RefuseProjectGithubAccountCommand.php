@@ -24,5 +24,6 @@ final readonly class RefuseProjectGithubAccountCommand extends IntegrationAccoun
         public string $accountId,
         public string $projectId,
         public CheckRefusal $reason,
+        public string $choiceId,
     ) {}
 }

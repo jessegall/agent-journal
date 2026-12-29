@@ -1298,6 +1298,36 @@ final class JournalHookScriptTest extends EngineTestCase
         $this->assertSame("{$this->checkout}/copy/notes.md\none\nthree\n", $printed);
     }
 
+    public function test_the_new_files_of_a_merge_claude_only_names_are_reported_once_the_line_ended(): void
+    {
+        File::ensureDirectoryExists($this->checkout);
+        posix_mkfifo("{$this->checkout}/steps", 0600);
+        File::put("{$this->checkout}/journal-file-report.sh", <<<SH
+            cd "\$1" && { cat names; ls; } > "{$this->checkout}/steps"
+            SH);
+
+        $lined = "{$this->checkout}/copy/lined.md";
+        $created = ["{$this->checkout}/copy/new.md", $lined, "{$this->checkout}/copy/a new one.md"];
+        $payload = json_encode([
+            'session_id' => 'session-1',
+            'cwd' => $this->checkout,
+            'tool_name' => 'Bash',
+            'tool_use_id' => 'toolu_1',
+            'tool_response' => ['bashEditDiff' => [
+                'changedFiles' => [...$created, "{$this->checkout}/copy/changed.md"],
+                'createdFiles' => $created,
+                'files' => [['filePath' => $lined, 'hunks' => [['lines' => ['+new']]]]],
+            ]],
+        ], JSON_THROW_ON_ERROR);
+
+        $run = 'printf %s "$MERGED" > "$FOLDER/payload"; sh "$HOOK" claude PostToolUse < "$FOLDER/payload"; '
+            .'cat "$FOLDER/steps"';
+
+        $printed = $this->runOnFiles($run, ['exitCode' => 0], environment: ['MERGED' => $payload])->throw()->output();
+
+        $this->assertSame("{$this->checkout}/copy/new.md\n{$this->checkout}/copy/a new one.md\nnames\n", $printed);
+    }
+
     public function test_claude_keeps_no_snapshot_for_its_starting_repository(): void
     {
         File::ensureDirectoryExists($this->checkout);
@@ -1333,9 +1363,15 @@ final class JournalHookScriptTest extends EngineTestCase
      * @param  string  $line
      * @param  array<string, mixed>  $reply
      * @param  string|null  $fileLines
+     * @param  array<string, string>  $environment  what the line's surroundings hold besides
      * @return ProcessResult
      */
-    private function runOnFiles(string $line, array $reply, string|null $fileLines = null): ProcessResult
+    private function runOnFiles(
+        string $line,
+        array $reply,
+        string|null $fileLines = null,
+        array $environment = [],
+    ): ProcessResult
     {
         File::copyDirectory(resource_path('terminal/lib'), "{$this->checkout}/lib");
         File::put("{$this->checkout}/router.php", self::ROUTER);
@@ -1346,11 +1382,11 @@ final class JournalHookScriptTest extends EngineTestCase
             'tool_use_id' => 'toolu_1',
         ], JSON_THROW_ON_ERROR));
 
-        $environment = array_filter([
+        $serverEnvironment = array_filter([
             'REPLY' => json_encode($reply, JSON_THROW_ON_ERROR),
             'FILE_LINES' => $fileLines,
         ]);
-        $journal = MockServer::start("{$this->checkout}/router.php", $environment);
+        $journal = MockServer::start("{$this->checkout}/router.php", $serverEnvironment);
 
         File::put("{$this->checkout}/origin", $journal->address()."\n");
 
@@ -1362,6 +1398,7 @@ final class JournalHookScriptTest extends EngineTestCase
             'JOURNAL_TOKEN' => 'token',
             'JOURNAL_BUNDLE' => $this->checkout,
             'JOURNAL_SERVER_FOLDER' => $this->checkout,
+            ...$environment,
         ])->run(['sh', '-c', $line]);
 
         $journal->stop();

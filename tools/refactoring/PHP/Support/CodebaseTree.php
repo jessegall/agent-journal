@@ -50,6 +50,11 @@ final class CodebaseTree
     ];
 
     /**
+     * The folders of the project that hold frontend files.
+     */
+    private const array FRONTEND_FOLDERS = ['resources/js', 'domain'];
+
+    /**
      * The folders of fixtures, which keep the faults their tests prove a rule finds: a tool never changes them, unless
      * a run names them itself.
      */
@@ -202,6 +207,26 @@ final class CodebaseTree
         $paths = DomainFileReader::namedLikeAny(DomainFileReader::extensionFiles($this->root()), $patterns);
 
         return array_map($this->textFile(...), $paths);
+    }
+
+    /**
+     * The Vue and TypeScript files: the project's two folders of them, or all of an extension.
+     *
+     * @return list<TreeFile>
+     */
+    public function frontendFiles(): array
+    {
+        if ($this->isPackage()) {
+            return $this->packageTextFiles(['*.vue', '*.ts']);
+        }
+
+        $files = [];
+
+        foreach (self::FRONTEND_FOLDERS as $folder) {
+            array_push($files, ...$this->textFilesUnder($this->root().'/'.$folder, ['*.vue', '*.ts']));
+        }
+
+        return $files;
     }
 
     /**

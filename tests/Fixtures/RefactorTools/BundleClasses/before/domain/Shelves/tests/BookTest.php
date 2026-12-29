@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Extension\Library\Shelves\Tests;
+namespace Library\Shelves\Tests;
 
-use Extension\Library\Shelves\Books\Book;
+use Library\Shelves\Books\Book;
 
 final class BookTest
 {

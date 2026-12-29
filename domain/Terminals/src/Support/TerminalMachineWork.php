@@ -8,6 +8,7 @@ use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\DriverRunFilters;
 use Domain\Machines\Contracts\MachineWorkSource;
 use Domain\Terminals\Models\MachineAgent;
+use Domain\Terminals\Events\MachineRunEvent;
 use Override;
 
 /**
@@ -46,5 +47,14 @@ final readonly class TerminalMachineWork implements MachineWorkSource
     {
         return MachineAgent::query()->onMachine($machineId)->lazyById()
             ->map(static fn (MachineAgent $agent): string => $agent->run_id);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function roomSignals(): array
+    {
+        return [MachineRunEvent::class];
     }
 }

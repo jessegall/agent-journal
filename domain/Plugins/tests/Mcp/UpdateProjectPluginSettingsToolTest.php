@@ -58,6 +58,7 @@ final class UpdateProjectPluginSettingsToolTest extends EngineTestCase
             'plugin' => $choice->pluginId,
             'projectPlugin' => $choice->id,
             'eligiblePaths' => ['src/**'],
+            'leftOutPaths' => [],
             'checkRuns' => 'after_edits',
             'seenRevision' => $choice->grantRevision,
         ];

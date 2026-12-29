@@ -95,6 +95,7 @@ use Domain\Terminals\Runners\MachineStartDriver;
 use Domain\Terminals\Runners\TerminalAgentRunner;
 use Domain\Terminals\Runners\TerminalStartDriver;
 use Domain\Terminals\States\ClosingWordsState;
+use Domain\Terminals\States\LostMonitorsState;
 use Domain\Terminals\States\TerminalChatState;
 use Domain\Terminals\Support\ChatFolderSizeGauge;
 use Domain\Terminals\Support\MachineCopySource;
@@ -144,7 +145,7 @@ use Override;
         OpenTerminalQuestionCommand::class,
         EndTerminalQuestionCommand::class,
     ],
-    states: [TerminalChatState::class, ClosingWordsState::class],
+    states: [TerminalChatState::class, ClosingWordsState::class, LostMonitorsState::class],
     tools: [MoveMachineAgentTool::class],
     pages: [ConnectionMenu::class, ProjectFilesMenu::class, ProfileMenu::class],
     extensions: [

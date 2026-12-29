@@ -10,18 +10,22 @@ use App\Engine\Docker\Dto\ContainerResult;
 use App\Engine\Docker\Dto\ShortLivedContainer;
 use App\Engine\Extensions\Commands\FetchExtension\FetchExtensionCommand;
 use App\Engine\Extensions\Data\FetchExtensionData;
+use App\Engine\Extensions\Dto\ExtensionFetchNote;
 use App\Engine\Extensions\Dto\ExtensionRefusal;
 use App\Engine\Extensions\Enums\ExtensionFetchState;
 use App\Engine\Extensions\Enums\ExtensionRefusalType;
 use App\Engine\Extensions\ExtensionFetchNotes;
 use App\Engine\Extensions\ExtensionFiles;
 use App\Engine\Extensions\Jobs\FetchExtension;
+use App\Engine\Extensions\Jobs\NoteExtensionLookup;
 use App\Engine\Extensions\Models\Extension;
 use App\Engine\Extensions\Models\ExtensionVersion;
+use App\Engine\Git\Dto\RepositoryLink;
 use App\Engine\Git\Exceptions\RepositoryLinkRefused;
 use App\Engine\Options\Some;
 use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Queue;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\TestSubject;
@@ -56,6 +60,43 @@ final class FetchExtensionCommandTest extends EngineTestCase
         $note = $this->app->make(ExtensionFetchNotes::class)->of($actor->id);
 
         $this->assertSame(ExtensionFetchState::Missing, $note->get()->state);
+    }
+
+    public function test_the_request_notes_nothing_itself_so_one_rolled_back_leaves_the_last_look(): void
+    {
+        Bus::fake([NoteExtensionLookup::class, FetchExtension::class]);
+        $this->app->forgetScopedInstances();
+        $actor = $this->actor();
+        $before = RepositoryLink::read('acme/box-labels')->get();
+        $this->app->make(ExtensionFetchNotes::class)->looking($actor->actorId(), $before);
+
+        $this->dispatch(new FetchExtensionCommand(new FetchExtensionData('acme/other')));
+
+        Bus::assertDispatched(NoteExtensionLookup::class);
+        $this->assertSame('acme/box-labels', $this->lastLook()->repository);
+    }
+
+    public function test_a_look_nobody_ends_stops_showing_as_looking(): void
+    {
+        Queue::fake([FetchExtension::class]);
+        $this->fetch('acme/box-labels');
+
+        $this->travel(16)->minutes();
+
+        $this->assertSame(ExtensionFetchState::Missing, $this->lastLook()->state);
+    }
+
+    public function test_a_look_that_ends_late_leaves_the_newer_one_shown(): void
+    {
+        Queue::fake([FetchExtension::class]);
+        $this->fetch('acme/box-labels');
+        $first = Queue::pushed(FetchExtension::class)->first();
+        $this->dispatch(new FetchExtensionCommand(new FetchExtensionData('acme/other')));
+
+        $first->failed();
+
+        $this->assertSame('acme/other', $this->lastLook()->repository);
+        $this->assertSame(ExtensionFetchState::Looking, $this->lastLook()->state);
     }
 
     public function test_the_newest_release_is_kept_with_what_the_look_gave(): void
@@ -135,6 +176,13 @@ final class FetchExtensionCommandTest extends EngineTestCase
         );
 
         $this->app->instance(ShortLivedContainerRunner::class, $containers);
+    }
+
+    private function lastLook(): ExtensionFetchNote
+    {
+        $actor = $this->app->make(CurrentActor::class)->actor();
+
+        return $this->app->make(ExtensionFetchNotes::class)->of($actor->id)->get();
     }
 
     /**

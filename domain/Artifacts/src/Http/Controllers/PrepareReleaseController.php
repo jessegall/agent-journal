@@ -7,6 +7,7 @@ namespace Domain\Artifacts\Http\Controllers;
 use App\Authorization\Authorize;
 use App\Authorization\Policy;
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Options\Option;
 use App\Http\Responses\PageActionResponder;
 use Domain\Artifacts\Commands\PrepareArtifactRelease\PrepareArtifactReleaseCommand;
 use Domain\Artifacts\Http\Requests\PrepareReleaseRequest;
@@ -28,6 +29,7 @@ final readonly class PrepareReleaseController
         $release = $this->commands->dispatch(new PrepareArtifactReleaseCommand(
             $request->recordId(),
             $request->integer('version'),
+            Option::fromValue($request->validated('replaces')),
         ));
 
         return $this->responder->backWithValue(self::ANSWER, $release->id);

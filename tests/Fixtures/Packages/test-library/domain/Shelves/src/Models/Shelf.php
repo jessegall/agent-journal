@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Extension\TestLibrary\Shelves\Models;
+namespace TestLibrary\Shelves\Models;
 
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
@@ -10,16 +10,16 @@ use App\Engine\Domains\RootModel;
 use App\Engine\Records\Attributes\ReloadSignal;
 use App\Http\Data\ListPageItemData;
 use App\Http\Pages\Contracts\ListedRecord;
-use Extension\TestLibrary\Shelves\Data\CreateShelfData;
-use Extension\TestLibrary\Shelves\Data\ShelfListItemData;
-use Extension\TestLibrary\Shelves\Events\ShelfCreated;
-use Extension\TestLibrary\Shelves\Events\ShelfEvent;
-use Extension\TestLibrary\Shelves\Resources\ShelfResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Override;
+use TestLibrary\Shelves\Data\CreateShelfData;
+use TestLibrary\Shelves\Data\ShelfListItemData;
+use TestLibrary\Shelves\Events\ShelfCreated;
+use TestLibrary\Shelves\Events\ShelfEvent;
+use TestLibrary\Shelves\Resources\ShelfResource;
 
 /**
  * A shelf.

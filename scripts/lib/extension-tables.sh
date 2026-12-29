@@ -153,11 +153,13 @@ drop_replaced_tables() {
     printf 'DROP SCHEMA IF EXISTS %s CASCADE;\n' "$KEPT_SCHEMA" | run_on_journal
 }
 
-# The list is kept with the version, so it can be deleted with the data later without the code of the extension.
+# The list is kept with the version, so it can be deleted with the data later without the code of the extension. It
+# stays on record until the journal noted it.
 keep_extension_list() {
     local work=$1 version=$2
     # The names are plain words, so they split into arguments.
     # shellcheck disable=SC2046
-    docker compose exec -T app php artisan journal:keep-extension-tables "$version" \
-        $(cat "$work/change/tables" "$work/change/sequences") < /dev/null
+    keep_record "tables-$version" journal:keep-extension-tables "$version" \
+        $(cat "$work/change/tables" "$work/change/sequences")
+    note_records
 }

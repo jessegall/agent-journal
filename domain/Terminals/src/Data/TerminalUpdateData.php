@@ -8,6 +8,7 @@ use App\Casts\OptionCast;
 use App\Engine\Data\JournalData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Domain\Terminals\Enums\UpdateAnswer;
 use Domain\Terminals\Enums\UpdateFailure;
 use Spatie\LaravelData\Attributes\WithCastAndTransformer;
@@ -24,6 +25,7 @@ final class TerminalUpdateData extends JournalData
      * @param  Option<UpdateAnswer>  $answer  none from a terminal of before the question
      * @param  Option<UpdateFailure>  $failure  why the newer files did not come
      * @param  bool  $isAsked  whether somebody requested the question in the chat and the terminal did not show it yet
+     * @param  Option<string>  $lateLine  what it waits for once it has been behind for long; none before that
      */
     public function __construct(
         public readonly bool $needsUpdate,
@@ -34,7 +36,16 @@ final class TerminalUpdateData extends JournalData
         #[WithCastAndTransformer(OptionCast::class, UpdateFailure::class)]
         public readonly Option $failure = new None(),
         public readonly bool $isAsked = false,
+        public readonly Option $lateLine = new None(),
     ) {}
+
+    /**
+     * The same, late, with what it waits for.
+     */
+    public function late(string $line): self
+    {
+        return clone ($this, ['lateLine' => new Some($line)]);
+    }
 
     /**
      * Whether the terminal has something to take over from the journal.

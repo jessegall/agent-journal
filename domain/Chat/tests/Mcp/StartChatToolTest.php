@@ -6,14 +6,18 @@ namespace Domain\Chat\Tests\Mcp;
 
 use App\Drivers\Codex\CodexAccountProvider;
 use App\Engine\Drivers\Dto\AgentChoice;
+use App\Engine\Drivers\Accounts\Commands\ShareAccount\ShareAccountCommand;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Options\Some;
 use App\Mcp\JournalServer;
 use Domain\Chat\Marks\StartedChatMark;
+use Domain\Chat\Commands\StartChat\StartChatCommand;
+use Domain\Chat\Data\StartChatData;
 use Domain\Chat\Mcp\Tools\StartChatTool;
 use Domain\Chat\Models\ChatMark;
 use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Data\StartedConversationData;
 use Domain\Core\Agents\Dto\OnServer;
 use App\Engine\Drivers\Exceptions\AgentChoiceRefused;
@@ -25,6 +29,7 @@ use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(StartChatTool::class)]
@@ -32,6 +37,7 @@ final class StartChatToolTest extends EngineTestCase
 {
     use SeedsAccounts;
     use SeedsInbox;
+    use CountsDatabaseQueries;
 
     private const array CHAT = ['title' => 'Fix the login', 'message' => 'The login page answers 500. Find out why.'];
 
@@ -67,6 +73,69 @@ final class StartChatToolTest extends EngineTestCase
 
         $this->assertSame($message->inboxId, $mark->openedRecord()->get()->id);
         $this->assertSame('gpt-6-luna', $started->model->value);
+    }
+
+    public function test_member_selection_reads_users_once_for_one_or_many_members(): void
+    {
+        $user = $this->actor();
+        $agent = $this->agentIn($this->conversation());
+        $others = array_map(fn (): Actor => $this->newActor(), range(1, 8));
+        $one = $this->openInbox('One', [$user, $agent]);
+        $many = $this->openInbox('Many', [$user, ...$others, $agent]);
+
+        $count = function (string $inboxId) use ($agent): int {
+            $this->workInRun($agent, $inboxId);
+            $this->forgetSharedServices();
+            $data = new StartChatData(self::CHAT['title'], self::CHAT['message']);
+            $command = new StartChatCommand($inboxId, $data);
+
+            return count($this->queriesOn('users', fn () => $this->asActor(
+                $agent,
+                fn () => $this->dispatch($command),
+            )));
+        };
+
+        $this->assertSame($count($one->id), $count($many->id));
+    }
+
+    public function test_the_first_eligible_user_is_chosen_before_an_earlier_ineligible_user(): void
+    {
+        $owner = $this->actor();
+        $agent = $this->agentIn($this->conversation());
+        $account = $this->domain(AgentsApi::class)->findFirst(AgentFilters::forActors($agent->actorId()))->get()->accountId;
+        $this->dispatch(new ShareAccountCommand($account, false));
+        $other = $this->newActor();
+        $inbox = $this->openInbox('Many', [$other, $owner, $agent]);
+        $this->workInRun($agent, $inbox->id);
+        $data = new StartChatData(self::CHAT['title'], self::CHAT['message']);
+        $command = new StartChatCommand($inbox->id, $data);
+
+        $started = $this->asActor($agent, fn () => $this->dispatch($command));
+        $filters = InboxFilters::all()->withMembers()->only($started->inbox->id);
+        $members = $this->domain(InboxesApi::class)->findMany($filters)->sole()->memberActorIds();
+
+        $this->assertContains($owner->actorId(), $members);
+        $this->assertNotContains($other->actorId(), $members);
+    }
+
+    public function test_the_first_user_is_the_fallback_when_none_may_use_the_starting_account(): void
+    {
+        $this->actor();
+        $agent = $this->agentIn($this->conversation());
+        $account = $this->domain(AgentsApi::class)->findFirst(AgentFilters::forActors($agent->actorId()))->get()->accountId;
+        $this->dispatch(new ShareAccountCommand($account, false));
+        $other = $this->newActor();
+        $this->asActor($other, fn (): string => $this->codexAccount('Other'));
+        $inbox = $this->openInbox('Other', [$other, $agent]);
+        $this->workInRun($agent, $inbox->id);
+        $data = new StartChatData(self::CHAT['title'], self::CHAT['message']);
+        $command = new StartChatCommand($inbox->id, $data);
+
+        $started = $this->asActor($agent, fn () => $this->dispatch($command));
+        $filters = InboxFilters::all()->withMembers()->only($started->inbox->id);
+        $members = $this->domain(InboxesApi::class)->findMany($filters)->sole()->memberActorIds();
+
+        $this->assertContains($other->actorId(), $members);
     }
 
     public function test_the_same_call_under_one_key_gives_back_the_first_chat_and_writes_nothing_more(): void

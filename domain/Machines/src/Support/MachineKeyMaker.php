@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Machines\Support;
 
+use App\Engine\Options\Option;
+use App\Engine\Secrets\StagedSeal;
+use App\Engine\Secrets\StagedSeals;
 use Closure;
 use Domain\Machines\Dto\MadeMachineKeys;
 use Domain\Machines\Exceptions\MachineRefused;
@@ -18,6 +21,18 @@ final readonly class MachineKeyMaker
      * What stands before the 32 bytes of an Ed25519 public key as the handshake shows it (SPKI).
      */
     private const string SPKI_HEADER = "\x30\x2a\x30\x05\x06\x03\x2b\x65\x70\x03\x21\x00";
+
+    public function __construct(private StagedSeals $seals) {}
+
+    /**
+     * New keys, made and sealed outside the transaction; none when the journal has its keys.
+     *
+     * @return StagedSeal<MadeMachineKeys>
+     */
+    public function staged(): StagedSeal
+    {
+        return $this->seals->of($this->keysIfMissing(...));
+    }
 
     /**
      * The digest of a public key as the handshake shows it, from its 32 bytes.
@@ -52,6 +67,19 @@ final readonly class MachineKeyMaker
             orderKeyReference: $seal($orderSecret, $owner),
             orderKey: base64_encode(sodium_crypto_sign_publickey($order)),
         );
+    }
+
+    /**
+     * New keys while the journal has none.
+     *
+     * @param  Closure(string, string): string  $seal
+     * @return Option<MadeMachineKeys>
+     */
+    private function keysIfMissing(Closure $seal): Option
+    {
+        $isMissing = MachineKeys::query()->doesntExist();
+
+        return Option::when($isMissing, fn (): MadeMachineKeys => $this->make($seal));
     }
 
     /**

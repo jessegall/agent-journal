@@ -33,7 +33,9 @@ Only who may open an artifact sees what an agent's tools about it were given and
 
 A design system is a zip with a `README.md` with its rules, `tokens.json` with colours and sizes, one `bundle.css`, a
 folder for each component with a `README.md` and a `preview.html`, and its fonts. Bring it in with **New design system**.
-Scripts in it never run.
+Scripts in it never run. The `README.md` is UTF-8 text of 48 KB and 600 lines at most, without hidden characters, and
+`bundle.css` holds 1 MB at most, `tokens.json` 256 KB with 40 groups and 8 themes. Agents get only the values that look
+like CSS.
 
 Choose it for the journal under **Settings, Artifacts**, or for a project on its page. Agents then get its colours, sizes
 and the list of its components. Its rules count once you press **Use these rules** on its page. A newer version waits for

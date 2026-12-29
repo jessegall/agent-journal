@@ -18,6 +18,7 @@ use App\Engine\Git\RepositoryAddress;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Records\RecordReference;
 use App\Http\Data\CreationFieldData;
 use App\Http\Data\CreationFormData;
 use App\Http\Data\DialogReferenceData;
@@ -26,6 +27,7 @@ use App\Http\Data\ExtensionLookData;
 use App\Http\Data\ExtensionTextData;
 use App\Http\Data\PageActionData;
 use App\Http\Pages\Contracts\PageResolver;
+use App\Http\Pages\Contracts\PlacedResolver;
 use App\Http\Requests\SettingExtensionVersionRequest;
 use App\Http\Support\ExtensionAddsReader;
 use App\Http\Support\ExtensionMenuReader;
@@ -40,7 +42,7 @@ use Override;
  *
  * @implements PageResolver<ExtensionLookData>
  */
-final readonly class ExtensionLookDataResolver implements PageResolver
+final readonly class ExtensionLookDataResolver implements PageResolver, PlacedResolver
 {
     public function __construct(
         private SettingExtensionVersionRequest $request,
@@ -53,6 +55,15 @@ final readonly class ExtensionLookDataResolver implements PageResolver
         private ExtensionAddsReader $adds,
         private ExtensionSetupReader $setups,
     ) {}
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function place(): RecordReference
+    {
+        return new RecordReference('extension', $this->request->version()->extension_id);
+    }
 
     /**
      * {@inheritDoc}

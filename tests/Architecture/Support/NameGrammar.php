@@ -190,6 +190,7 @@ final class NameGrammar
      * @param  NameVocabulary  $vocabulary
      * @param  string  $forbiddenWordsFile
      * @param  array<string, list<string>>  $ownedWordFolders
+     * @param  array<string, list<string>>  $freedWordFolders  word => the folders where it is free, in prose too
      * @return list<string>
      */
     public static function nameFaults(
@@ -197,6 +198,7 @@ final class NameGrammar
         NameVocabulary $vocabulary,
         string $forbiddenWordsFile,
         array $ownedWordFolders = [],
+        array $freedWordFolders = [],
     ): array {
         $forbiddenInProse = self::wordsForbiddenInProse($forbiddenWordsFile);
         $forbiddenInNames = self::wordsWithReasons($forbiddenWordsFile, 'name:');
@@ -205,7 +207,7 @@ final class NameGrammar
         $allowedNames = array_intersect_key($ownedWordFolders, $forbiddenInNames);
         $allowedWords = array_diff_key($allowedNames, $forbiddenInProse);
 
-        foreach ($allowedWords as $word => $folders) {
+        foreach (array_merge_recursive($allowedWords, $freedWordFolders) as $word => $folders) {
             $allowedFolders[$word] = [...($allowedFolders[$word] ?? []), ...$folders];
         }
 

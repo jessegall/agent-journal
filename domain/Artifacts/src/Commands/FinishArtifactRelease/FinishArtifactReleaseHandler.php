@@ -1,0 +1,52 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Artifacts\Commands\FinishArtifactRelease;
+
+use App\Engine\Bus\Attributes\Handles;
+use App\Engine\Bus\CommandHandler;
+use Domain\Artifacts\Data\ReleaseManifestData;
+use Domain\Artifacts\Dto\ReleaseScreen;
+use Domain\Artifacts\Jobs\RemoveReleaseFolder;
+use Domain\Artifacts\Models\Artifact;
+use Domain\Artifacts\Models\ArtifactRelease;
+use Domain\Artifacts\Models\ArtifactReleaseScreen;
+use Domain\Artifacts\Support\ReleaseManifest;
+use Generator;
+
+#[Handles(FinishArtifactReleaseCommand::class)]
+final readonly class FinishArtifactReleaseHandler extends CommandHandler
+{
+    public function __construct(private ReleaseManifest $manifest) {}
+
+    /**
+     * Keeps the files and the manifest; a copy that was given up meanwhile has its folder removed.
+     *
+     * @param  FinishArtifactReleaseCommand  $command
+     * @return Generator<int, RemoveReleaseFolder>
+     */
+    public function handle(FinishArtifactReleaseCommand $command): Generator
+    {
+        $waiting = ArtifactRelease::findById($command->releaseId)
+            ->filter(static fn (ArtifactRelease $release): bool => $release->isPreparing());
+
+        if ($waiting->isEmpty()) {
+            yield new RemoveReleaseFolder($command->releaseId);
+
+            return;
+        }
+
+        $release = $waiting->get();
+
+        foreach ($command->screens as $screen) {
+            ArtifactReleaseScreen::create($release->id, $screen);
+        }
+
+        $bytes = array_sum(array_map(static fn (ReleaseScreen $screen): int => $screen->length, $command->screens));
+        $manifest = new ReleaseManifestData($this->manifest->of($release, $command->screens));
+        $artifact = Artifact::query()->findOrFail($release->artifact_id);
+
+        $release->finish($artifact, $manifest, $bytes);
+    }
+}

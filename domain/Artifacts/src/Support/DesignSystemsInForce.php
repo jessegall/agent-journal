@@ -34,10 +34,20 @@ final readonly class DesignSystemsInForce
      */
     public function named(string $systemId): Option
     {
-        $choices = ArtifactSystemChoice::query()->forSystem($systemId)->orderByDesc('version')
-            ->limit(ArtifactLimits::CHOICE_LIMIT)->get();
+        $choices = ArtifactSystemChoice::query()->forSystem($systemId)->orderByDesc('version')->orderBy('id')
+            ->inParts();
+
+        // What holds depends on who chose and which version, so each pair is asked once.
+        $asked = [];
 
         foreach ($choices as $choice) {
+            $pair = "{$choice->chosen_by}@{$choice->version}";
+
+            if (isset($asked[$pair])) {
+                continue;
+            }
+
+            $asked[$pair] = true;
             $found = $this->held($choice, SystemSource::Named);
 
             if ($found->isDefined()) {
@@ -91,8 +101,8 @@ final readonly class DesignSystemsInForce
     }
 
     /**
-     * The version of the design system the actor may read because it counts for the actor: in the project, in the
-     * journal, or for a design the actor made with it; none when it does not.
+     * The version of the design system the actor may read, once a person said yes to it, because it counts for the
+     * actor: in the project, in the journal, or for a design the actor made with it; none when it does not.
      *
      * @param  Actor  $actor
      * @param  string  $systemId
@@ -102,7 +112,7 @@ final readonly class DesignSystemsInForce
     public function openedTo(Actor $actor, string $systemId, Option $projectKey = new None()): Option
     {
         $counting = $this->forProject($projectKey)
-            ->filter(static fn (SystemInForce $found): bool => $found->system->id === $systemId);
+            ->filter(static fn (SystemInForce $found): bool => $found->system->id === $systemId && $found->isApproved);
 
         foreach ($counting as $found) {
             return new Some($found->version);
@@ -111,11 +121,19 @@ final readonly class DesignSystemsInForce
         $made = Artifact::query()->forActor($actor)->where('system_artifact_id', $systemId)
             ->orderByDesc('system_version')->value('system_version');
 
-        if ($made === null || $this->named($systemId)->isEmpty()) {
+        if ($made === null || $this->named($systemId)->isEmpty() || ! $this->hasYes($systemId, (int) $made)) {
             return new None();
         }
 
         return new Some((int) $made);
+    }
+
+    /**
+     * Whether a person said yes to the version somewhere.
+     */
+    private function hasYes(string $systemId, int $version): bool
+    {
+        return ArtifactSystemChoice::query()->forSystem($systemId)->approvedAt($version)->exists();
     }
 
     /**

@@ -2,18 +2,19 @@
 
 declare(strict_types=1);
 
-namespace Extension\TestLibrary\Loans\Tests;
+namespace TestLibrary\Loans\Tests;
 
 use App\Engine\Domains\NavigationRow;
-use Extension\TestLibrary\Loans\Http\LoanRows;
-use Extension\TestLibrary\Loans\LedgerOnShelfOpening;
-use Extension\TestLibrary\Loans\LoansDomain;
-use Extension\TestLibrary\Loans\Models\Loan;
-use Extension\TestLibrary\Shelves\Commands\CreateShelf\CreateShelfCommand;
-use Extension\TestLibrary\Shelves\Data\CreateShelfData;
-use Extension\TestLibrary\Shelves\Http\ShelfRows;
-use Extension\TestLibrary\Shelves\ShelvesDomain;
 use Override;
+use TestLibrary\Loans\Http\LoanRows;
+use TestLibrary\Loans\LedgerOnShelfOpening;
+use TestLibrary\Loans\LoansDomain;
+use TestLibrary\Loans\Models\Loan;
+use TestLibrary\Shelves\Commands\CreateShelf\CreateShelfCommand;
+use TestLibrary\Shelves\Data\CreateShelfData;
+use TestLibrary\Shelves\Http\ShelfRowReader;
+use TestLibrary\Shelves\Http\ShelfRows;
+use TestLibrary\Shelves\ShelvesDomain;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\MigratesFixtures;
@@ -43,7 +44,7 @@ final class CreateShelfTest extends EngineTestCase
 
         $this->assertSame([$shelf->id], Loan::query()->pluck('shelf_id')->all());
 
-        $rows = new ShelfRows()->rowsFor($actor);
+        $rows = new ShelfRows(new ShelfRowReader())->rowsFor($actor);
         $shown = new LoanRows()->additionsFor($actor, $rows)->appliedTo($rows);
 
         $this->assertSame(1, $shown[0]->count->get());

@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Extension\Archive;
+namespace Archive;
 
-use Extension\Archive\Loans\LoansDomain;
-use Extension\Archive\Shelves\ShelvesDomain;
+use Archive\Loans\LoansDomain;
+use Archive\Shelves\ShelvesDomain;
 
 final class ArchiveExtension
 {

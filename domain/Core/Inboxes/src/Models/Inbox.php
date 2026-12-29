@@ -444,13 +444,11 @@ final class Inbox extends RootModel implements
      */
     public function addTaggedReply(
         Actor $actor,
-        DriverRun $run,
         Message $target,
         CreateMessageData $data,
+        Collection $replies,
         MessageOrigin $origin = new MessageOrigin(),
     ): Message {
-        $replies = $target->getRepliesOfRun($actor, $run);
-
         foreach ($replies as $reply) {
             if (trim($reply->body) === trim($data->body)) {
                 $this->raise(new TaggedReplyDropped($this->id, $target->id, $actor->actorId()));

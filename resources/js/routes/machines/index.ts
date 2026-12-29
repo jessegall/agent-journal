@@ -1,4 +1,5 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../wayfinder'
+import service from './service'
 /**
 * @see \Domain\Machines\Http\Controllers\OfferMachineController::__invoke
 * @route '/settings/machines/line'
@@ -59,6 +60,121 @@ connect.url = (options?: RouteQueryOptions) => {
 connect.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: connect.url(options),
     method: 'post',
+})
+
+/**
+* @see \Domain\Machines\Http\Controllers\ShowMachineScriptController::__invoke
+* @route '/install/m/{number}'
+*/
+export const script = (args: { number: string | number } | [number: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: script.url(args, options),
+    method: 'get',
+})
+
+script.definition = {
+    methods: ["get","head"],
+    url: '/install/m/{number}',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \Domain\Machines\Http\Controllers\ShowMachineScriptController::__invoke
+* @route '/install/m/{number}'
+*/
+script.url = (args: { number: string | number } | [number: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { number: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            number: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        number: args.number,
+    }
+
+    return script.definition.url
+            .replace('{number}', parsedArgs.number.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \Domain\Machines\Http\Controllers\ShowMachineScriptController::__invoke
+* @route '/install/m/{number}'
+*/
+script.get = (args: { number: string | number } | [number: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: script.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \Domain\Machines\Http\Controllers\ShowMachineScriptController::__invoke
+* @route '/install/m/{number}'
+*/
+script.head = (args: { number: string | number } | [number: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: script.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \Domain\Machines\Http\Controllers\ShowMachineProgramController::__invoke
+* @route '/install/m/{number}/{system}'
+*/
+export const program = (args: { number: string | number, system: string | number } | [number: string | number, system: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: program.url(args, options),
+    method: 'get',
+})
+
+program.definition = {
+    methods: ["get","head"],
+    url: '/install/m/{number}/{system}',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \Domain\Machines\Http\Controllers\ShowMachineProgramController::__invoke
+* @route '/install/m/{number}/{system}'
+*/
+program.url = (args: { number: string | number, system: string | number } | [number: string | number, system: string | number ], options?: RouteQueryOptions) => {
+    if (Array.isArray(args)) {
+        args = {
+            number: args[0],
+            system: args[1],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        number: args.number,
+        system: args.system,
+    }
+
+    return program.definition.url
+            .replace('{number}', parsedArgs.number.toString())
+            .replace('{system}', parsedArgs.system.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \Domain\Machines\Http\Controllers\ShowMachineProgramController::__invoke
+* @route '/install/m/{number}/{system}'
+*/
+program.get = (args: { number: string | number, system: string | number } | [number: string | number, system: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: program.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \Domain\Machines\Http\Controllers\ShowMachineProgramController::__invoke
+* @route '/install/m/{number}/{system}'
+*/
+program.head = (args: { number: string | number, system: string | number } | [number: string | number, system: string | number ], options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: program.url(args, options),
+    method: 'head',
 })
 
 /**
@@ -126,6 +242,9 @@ snapshots.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 const machines = {
     offer: Object.assign(offer, offer),
     connect: Object.assign(connect, connect),
+    script: Object.assign(script, script),
+    program: Object.assign(program, program),
+    service: Object.assign(service, service),
     next: Object.assign(next, next),
     snapshots: Object.assign(snapshots, snapshots),
 }

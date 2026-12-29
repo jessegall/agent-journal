@@ -37,14 +37,14 @@ final readonly class ProfilePartTexts implements ShippedPartTexts
     /**
      * The same texts for the skills the profile holds or could hold.
      */
-    public function forProfile(string $profileId): self
+    public function forProfile(string $profileId, array $originalIds = []): self
     {
         $names = [];
 
         foreach ($this->journal->extensions()->implementing(ProfileSkillReader::class)->make() as $reader) {
-            $skills = $reader->read($profileId);
+            $skills = $reader->read($profileId, $originalIds);
 
-            foreach ([...$skills->chosen, ...$skills->available] as $skill) {
+            foreach ([...$skills->chosen, ...$skills->available, ...$skills->everyAgent] as $skill) {
                 $names[$skill->value] = $skill->label;
             }
         }
@@ -94,7 +94,9 @@ final readonly class ProfilePartTexts implements ShippedPartTexts
      */
     private function skillLines(string $value): string
     {
-        $names = array_map(fn (string $id): string => $this->skillNames[$id] ?? $id, json_decode($value, true));
+        $unavailable = __('core.app_context.shell_menu.unavailable');
+        $ids = json_decode($value, true);
+        $names = array_map(fn (string $id): string => $this->skillNames[$id] ?? $unavailable, $ids);
 
         return implode("\n", $names);
     }
@@ -126,7 +128,8 @@ final readonly class ProfilePartTexts implements ShippedPartTexts
             $chosen = $access->chosenOf($key);
             $options = array_column($grant->options($chosen), 'label', 'value');
 
-            $lists[$grant->label()] = array_map(static fn (string $id): string => $options[$id] ?? $id, $chosen);
+            $unavailable = __('core.app_context.shell_menu.unavailable');
+            $lists[$grant->label()] = array_map(static fn (string $id): string => $options[$id] ?? $unavailable, $chosen);
         }
 
         $lines = array_keys(array_filter($flags));
@@ -149,7 +152,7 @@ final readonly class ProfilePartTexts implements ShippedPartTexts
     }
 
     /**
-     * The name of the image; the bare agent image for none, and the id of one that is gone.
+     * The name of the image, or a label when it is unavailable.
      */
     private function imageName(string $imageId): string
     {
@@ -157,6 +160,7 @@ final readonly class ProfilePartTexts implements ShippedPartTexts
             return __('profiles.image.base');
         }
 
-        return $this->toolkits->findById($imageId)->map(static fn ($image): string => $image->name)->getOrElse($imageId);
+        return $this->toolkits->findById($imageId)->map(static fn ($image): string => $image->name)
+            ->getOrElse(__('core.app_context.shell_menu.unavailable'));
     }
 }

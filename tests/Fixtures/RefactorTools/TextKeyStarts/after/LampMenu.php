@@ -23,4 +23,12 @@ final class LampMenu
     {
         return [__('lamps.page.title'), __(self::PREFIX.'.on'), __('rooms.lamps.off')];
     }
+
+    /**
+     * The text of the item, by the state it switches to.
+     */
+    public function item(string $state): string
+    {
+        return __("rooms.lamps.{$state}").__('rooms.lamps.'.$state);
+    }
 }

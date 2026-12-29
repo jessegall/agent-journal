@@ -61,13 +61,18 @@ interface UpdateFolder
      * Requests that the updater install the version of an extension the next time it looks; refused while an update
      * runs.
      */
-    public function requestExtensionInstall(string $versionId, CarbonImmutable $now): void;
+    public function requestExtensionInstall(string $versionId, string $changeId, CarbonImmutable $now): void;
 
     /**
      * Requests that the updater take the extension away, or its kept data, the next time it looks; refused while an
      * update runs.
      */
-    public function requestExtensionRemoval(string $extensionId, bool $deletesData, CarbonImmutable $now): void;
+    public function requestExtensionRemoval(
+        string $extensionId,
+        bool $deletesData,
+        string $changeId,
+        CarbonImmutable $now,
+    ): void;
 
     /**
      * The extension a removal was requested for that the updater has not started on yet; none when none waits.
@@ -77,9 +82,9 @@ interface UpdateFolder
     public function requestedExtensionRemoval(): Option;
 
     /**
-     * Asks the updater to stop the run for an extension.
+     * Asks the updater to stop one change of an extension.
      */
-    public function requestExtensionStop(): void;
+    public function requestExtensionStop(string $changeId): void;
 
     /**
      * Requests that the updater put the journal back to a bare new installation the next time it looks; refused while an

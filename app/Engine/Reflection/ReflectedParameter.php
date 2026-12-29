@@ -9,6 +9,7 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Reflection\Concerns\InspectsDeclaredAttributes;
 use App\Engine\Reflection\Concerns\InspectsDeclaredType;
+use Illuminate\Support\Str;
 use ReflectionParameter;
 
 /**
@@ -18,6 +19,11 @@ final class ReflectedParameter
 {
     use InspectsDeclaredAttributes;
     use InspectsDeclaredType;
+
+    /**
+     * The types whose values are plain.
+     */
+    private const array PLAIN_TYPES = ['string', 'int', 'float', 'bool'];
 
     private readonly DeclarationAttributeCollection $declaredAttributes;
 
@@ -98,6 +104,20 @@ final class ReflectedParameter
     public function defaultValue(): mixed
     {
         return $this->parameter->getDefaultValue();
+    }
+
+    /**
+     * The plain type an Option holds as the documentation names it: string, int, float or bool; none for any other.
+     *
+     * @return Option<string>
+     */
+    public function optionType(): Option
+    {
+        return Reflector::documentationOf($this->parameter->getDeclaringFunction()->getDocComment())
+            ->flatMap(fn (string $comment): Option => Option::fromValue(array_find(
+                self::PLAIN_TYPES,
+                fn (string $type): bool => Str::isMatch("/@param  Option<{$type}>  \\\${$this->name()}\b/", $comment),
+            )));
     }
 
     /**

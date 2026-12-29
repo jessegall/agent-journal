@@ -19,7 +19,11 @@ interface ArtifactProjectSource
     public function names(): array;
 
     /**
-     * Whether the actor may change the settings of the project with the key.
+     * Those of the projects with the keys whose settings the actor may change.
+     *
+     * @param  Actor  $actor
+     * @param  list<string>  $keys  no more than one query may give
+     * @return list<string>
      */
-    public function isManagedBy(Actor $actor, string $key): bool;
+    public function managedAmong(Actor $actor, array $keys): array;
 }

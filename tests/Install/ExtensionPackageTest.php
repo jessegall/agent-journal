@@ -53,7 +53,7 @@ final class ExtensionPackageTest extends EngineTestCase
 
         $this->beforeApplicationDestroyed(static fn () => File::deleteDirectory($folder));
 
-        $manifest = ['name' => 'example/library', 'autoload' => ['psr-4' => ['Extension\\Library\\' => 'src/']]];
+        $manifest = ['name' => 'example/library', 'autoload' => ['psr-4' => ['Library\\' => 'src/']]];
         File::put($folder.'/composer.json', json_encode($manifest, JSON_THROW_ON_ERROR));
 
         $extension = ExtensionPackage::named(base_path(), 'example/library', $folder);
@@ -61,11 +61,11 @@ final class ExtensionPackageTest extends EngineTestCase
 
         $this->assertSame(['Loans', 'Shelves'], $extension->domains());
         $this->assertSame([
-            'Extension\\Library\\' => "{$root}/src",
-            'Extension\\Library\\Loans\\' => "{$root}/domain/Loans/src",
-            'Extension\\Library\\Shelves\\' => "{$root}/domain/Shelves/src",
+            'Library\\' => "{$root}/src",
+            'Library\\Loans\\' => "{$root}/domain/Loans/src",
+            'Library\\Shelves\\' => "{$root}/domain/Shelves/src",
         ], $extension->sourceFolders());
-        $this->assertSame("{$root}/domain/Loans/tests", $extension->testFolders()['Extension\\Library\\Loans\\Tests\\']);
+        $this->assertSame("{$root}/domain/Loans/tests", $extension->testFolders()['Library\\Loans\\Tests\\']);
         $this->assertSame(
             ['generated/types/libraryloans', 'generated/types/libraryshelves'],
             $extension->typeModules(),

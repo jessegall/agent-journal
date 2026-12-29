@@ -35,10 +35,14 @@ run_extension_change() {
     clear_extension_state
     mkdir -p "$work/change"
     printf '%s\n' "$installed" > "$work/target"
+    # From here a cut-off change is found and recovered, so the updater need not run its request again.
+    rm -f .update/requests/extension-request
     ! runs_in_cluster "$folder" || refuse_change "$work" unsupported update.extension_unsupported
     case $action in
         install | uninstall-keep | uninstall-delete)
-            is_change_id "$value" || refuse_change "$work" refused update.extension_unsupported ;;
+            is_change_id "$value" || refuse_change "$work" refused update.extension_unsupported
+            # A change builds on what the journal knows, so it first notes what it has yet to.
+            note_records || refuse_change "$work" unnoted update.extension_unnoted ;;
     esac
     case $action in
         install) install_extension "$folder" "$work" "$lock" "$installed" "$value" ;;
@@ -59,7 +63,8 @@ uninstall_extension() {
     PATH=$(add_tools "$(provide_jq "$work")")
     fetch_removal "$work" "$id" "$data"
     ! is_installed_extension "$(cat "$work/package")" || take_out_extension "$work" "$lock" "$installed"
-    ask_journal journal:keep-extension-data "$id" || print_text update.extension_kept_unnoted >&2
+    keep_record "kept-$id" journal:keep-extension-data "$id"
+    note_records || print_text update.extension_kept_unnoted >&2
     if [ "$data" = keep ]; then
         finish_change "$folder" "$work" update.extension_removed
         return
@@ -138,11 +143,19 @@ ask_journal() {
 # A removal that was cut off once the new version ran: its data is noted as kept, and one that was to be deleted
 # stays and is reported.
 finish_removal() {
-    local work=$1 id
+    local work=$1 id answer
     id=$(cat "$work/change/removal")
     [ -n "$id" ] || return 0
-    [ -f "$work/change/deleted" ] || ask_journal journal:keep-extension-data "$id" ||
-        print_text update.extension_kept_unnoted >&2
+    if [ ! -f "$work/change/deleted" ]; then
+        # The journal answers deleted for data whose deletion was committed before the script could note it.
+        if answer=$(ask_journal journal:keep-extension-data "$id"); then
+            [ "$answer" != deleted ] || : > "$work/change/deleted"
+            rm -f "$UNNOTED_FOLDER/kept-$id"
+        else
+            keep_record "kept-$id" journal:keep-extension-data "$id"
+            print_text update.extension_kept_unnoted >&2
+        fi
+    fi
     [ "$(cat "$work/change/data")" != delete ] || [ -f "$work/change/deleted" ] || note_change reason delete
 }
 

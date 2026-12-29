@@ -28,9 +28,9 @@ use Tools\Refactoring\PHP\Support\RefactorStep;
 use Tools\Refactoring\PHP\Support\TreeFile;
 
 /**
- * Moves or renames classes on the shared tree: every name that points at a moved class, its imports, the strings and
- * comments that write it, the declaration's name and namespace, and its file's place by the project's PSR-4 map, or by
- * the composer.json of an extension. Built with its moves, it is a step any tool lists: new MoveClassesStep($moves, $root).
+ * Moves or renames classes on the shared tree: every name that points at a moved class, its imports, the strings,
+ * comments and screen type imports that write it, the declaration, and its file's place by the PSR-4 map or, in an
+ * extension, by its composer.json. Built with its moves, it is a step any tool lists: new MoveClassesStep($moves, $root).
  */
 final readonly class MoveClassesStep implements RefactorStep
 {
@@ -63,6 +63,8 @@ final readonly class MoveClassesStep implements RefactorStep
         foreach ($moves as $old => $new) {
             $this->moveDeclaration($tree, $old, $new);
         }
+
+        new MoveTypeImportsStep($moves)($tree);
     }
 
     /**

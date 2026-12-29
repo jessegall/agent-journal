@@ -7,6 +7,7 @@ namespace App\Http\Pages\Settings;
 use App\Engine\Data\PageComponentData;
 use App\Engine\DomainSwitches\Events\DomainSwitchEvent;
 use App\Engine\Extensions\Events\ExtensionEvent;
+use App\Engine\Extensions\Events\ExtensionLookupEvent;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Updates\Events\UpdateEvent;
@@ -34,6 +35,7 @@ final class ExtensionsSettingsPage extends ExtensionsPageLayout
      */
     #[DataResolver(ExtensionListDataResolver::class, reloadSignals: [
         ExtensionEvent::class,
+        ExtensionLookupEvent::class,
         UpdateEvent::class,
         DomainSwitchEvent::class,
     ])]

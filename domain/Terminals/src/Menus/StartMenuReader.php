@@ -180,7 +180,7 @@ final readonly class StartMenuReader
         string $address,
         string $screen,
     ): array {
-        $account = $shown->account->map($options->accountLabel(...));
+        $account = $shown->account->flatMap($options->findAccountLabel(...));
 
         return [
             TerminalMenuItemData::choosing(

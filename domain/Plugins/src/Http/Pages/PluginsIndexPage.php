@@ -262,4 +262,13 @@ final class PluginsIndexPage extends ListPageLayout
     {
         return $this->owners->includes($this->current->actor());
     }
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function filterReloadSignals(): array
+    {
+        return [PluginEvent::class];
+    }
+
 }

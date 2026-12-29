@@ -8,8 +8,6 @@ use Domain\Machines\Contracts\MachinesApi;
 use Domain\Machines\Contracts\MachineContract;
 use Domain\Machines\MachineFilters;
 use App\Engine\Actors\Contracts\CurrentActor;
-use App\Engine\Drivers\Accounts\Providers\AccountProvider;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ReloadSignal;
 use Domain\Chat\Contracts\ChatMachineSource;
@@ -19,7 +17,7 @@ use Domain\Machines\Events\MachineEvent;
 use Override;
 
 /**
- * Offers a viewer's connected machines for a new conversation, and the account its agent works on there.
+ * Offers a viewer's connected machines for a new conversation.
  */
 #[ReloadSignal(MachineEvent::class)]
 final readonly class TerminalChatMachines implements ChatMachineSource
@@ -31,7 +29,6 @@ final readonly class TerminalChatMachines implements ChatMachineSource
 
     public function __construct(
         private CurrentActor $current,
-        private LocalAgentAccountChooser $accounts,
         private MachinesApi $machines,
     ) {}
 
@@ -46,15 +43,6 @@ final readonly class TerminalChatMachines implements ChatMachineSource
         $machines = $this->machines->findMany($filters);
 
         return $machines->map(self::offerOf(...))->values()->all();
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function accountFor(string $ownerId, AccountProvider $provider, Option $chosen = new None()): string
-    {
-        return $this->accounts->idOnMachine($ownerId, $provider, $chosen);
     }
 
     /**

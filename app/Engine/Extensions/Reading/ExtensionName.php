@@ -71,7 +71,7 @@ final class ExtensionName extends JournalDto
      */
     public function bundleNamespace(): string
     {
-        return "Extension\\{$this->studly()}\\";
+        return "{$this->studly()}\\";
     }
 
     /**

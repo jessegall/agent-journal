@@ -31,6 +31,7 @@ final class MachineResource extends JournalResource implements MachineContract
      * @param  list<string>  $drivers
      * @param  bool  $isOnline
      * @param  MachineStatus  $status
+     * @param  Option<string>  $updateRefused
      * @param  Option<MachineRoomData>  $loadedRoom
      */
     public function __construct(
@@ -42,6 +43,7 @@ final class MachineResource extends JournalResource implements MachineContract
         public readonly array $drivers,
         public readonly bool $isOnline,
         public readonly MachineStatus $status,
+        public readonly Option $updateRefused,
         public readonly Option $loadedRoom,
     ) {}
 

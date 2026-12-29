@@ -422,6 +422,36 @@ $this->agents->startWith(new PrinterFreeNotice($label->actor_id, $label->id, $la
   `Queue::fake([Domain\Core\Agents\Jobs\StartWithNotice::class])`.
 - Do you write to a user? That is a message: `InboxesApi::send()`.
 
+## Ask for one reply
+
+`App\Engine\Drivers\Contracts\DisposableAgent::ask($prompt, QuestionsReply::class)` asks an agent that lives for this one
+reply. The reply is a class that extends `Reply`; its public properties are what the agent must give. It gives back no
+reply when one value is wrong.
+
+```php
+final class QuestionsReply extends Reply
+{
+    /**
+     * @param  list<string>  $points
+     * @param  list<AskedQuestion>  $questions
+     */
+    public function __construct(
+        #[MayBeEmpty]
+        public readonly string $about,
+        public readonly array $points,
+        #[Max(3)]
+        public readonly array $questions,
+    ) {}
+}
+```
+
+- A property is a `string`, `int`, `bool` or a list: `list<string>`, or a list of a class of yours that extends
+  `JournalDto` and is written the same way. Name what a list holds in the constructor's comment.
+- A text has words, unless it carries `#[MayBeEmpty]`. A list may be empty.
+- `#[Min]` and `#[Max]` limit the length of a text, the size of a number and how many a list holds.
+- At most three lists stand inside each other.
+- Ask from a queued job: the call starts a container and waits for it.
+
 ## Steer an agent
 A state is a small object that watches one agent. It hears what the agent does, and what happens in the journal, and it
 can answer: allow, refuse with a reason, or add a line to what the agent reads. The journal keeps one for each agent.

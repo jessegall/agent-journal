@@ -5,13 +5,15 @@ declare(strict_types=1);
 namespace App\Engine\Domains;
 
 use App\Engine\Domains\Contracts\Domain;
+use App\Engine\Domains\Contracts\Extension;
 use App\Engine\Options\Option;
 use App\Engine\Reflection\Reflector;
 use Illuminate\Support\Str;
 
 /**
- * The folder that names a domain, read from its class name alone: <Name> for Domain\<Name>\..., Core/<Name> for a core
- * domain's Domain\Core\<Name>\... and <Extension>/<Name> for Extension\<Extension>\<Name>\....
+ * The folder that names a domain, read from its class name: <Name> for Domain\<Name>\..., Core/<Name> for a core
+ * domain's Domain\Core\<Name>\... and <Extension>/<Name> for <Extension>\<Name>\... of an extension of several domains,
+ * which the class <Extension>\<Extension>Extension lists.
  */
 final class DomainFolder
 {
@@ -21,14 +23,9 @@ final class DomainFolder
     private const string DOMAIN_NAMESPACE = 'Domain\\';
 
     /**
-     * The namespace every domain of an extension of several domains stands in.
-     */
-    private const string EXTENSION_NAMESPACE = 'Extension\\';
-
-    /**
      * The fewest separators in the class of a domain of such an extension, so the extension's own class is none.
      */
-    private const int EXTENSION_DOMAIN_SEPARATORS = 3;
+    private const int EXTENSION_DOMAIN_SEPARATORS = 2;
 
     /**
      * The namespace segment that puts a domain under domain/Core.
@@ -43,7 +40,7 @@ final class DomainFolder
         $segments = explode('\\', $class);
 
         if (self::isOfExtension($class)) {
-            return $segments[1].'/'.$segments[2];
+            return $segments[0].'/'.$segments[1];
         }
 
         if ($segments[1] === self::CORE) {
@@ -82,7 +79,7 @@ final class DomainFolder
     public static function nameOf(string $class): string
     {
         if (self::isOfExtension($class)) {
-            [, $extension, $domain] = explode('\\', $class);
+            [$extension, $domain] = explode('\\', $class);
 
             return $extension.$domain;
         }
@@ -125,7 +122,7 @@ final class DomainFolder
     public static function extensionNameOf(string $class): string
     {
         if (self::isOfExtension($class)) {
-            return explode('\\', $class)[1];
+            return explode('\\', $class)[0];
         }
 
         return self::nameOf($class);
@@ -135,13 +132,44 @@ final class DomainFolder
      * The class that lists the domains of the extension the class belongs to.
      *
      * @param  string  $class  of a domain of an extension of several
-     * @return string
      */
     public static function extensionClassOf(string $class): string
     {
-        $extension = explode('\\', $class)[1];
+        $extension = explode('\\', $class)[0];
 
-        return self::EXTENSION_NAMESPACE."{$extension}\\{$extension}Extension";
+        return "{$extension}\\{$extension}Extension";
+    }
+
+    /**
+     * Whether a domain class as it is listed, loaded or not, is of an extension of several: every other stands in Domain\.
+     */
+    public static function isListedOfExtension(string $class): bool
+    {
+        return ! str_starts_with($class, self::DOMAIN_NAMESPACE);
+    }
+
+    /**
+     * The name of a domain class as it is listed, loaded or not.
+     */
+    public static function listedNameOf(string $class): string
+    {
+        if (! self::isListedOfExtension($class)) {
+            return self::nameOf($class);
+        }
+
+        [$extension, $domain] = explode('\\', $class);
+
+        return $extension.$domain;
+    }
+
+    /**
+     * Whether the first part of the class's name is that of an extension of several domains.
+     */
+    public static function isInExtension(string $class): bool
+    {
+        $extension = self::extensionClassOf($class);
+
+        return is_subclass_of($extension, Extension::class);
     }
 
     /**
@@ -149,7 +177,6 @@ final class DomainFolder
      */
     public static function isOfExtension(string $class): bool
     {
-        return str_starts_with($class, self::EXTENSION_NAMESPACE)
-            && substr_count($class, '\\') >= self::EXTENSION_DOMAIN_SEPARATORS;
+        return substr_count($class, '\\') >= self::EXTENSION_DOMAIN_SEPARATORS && self::isInExtension($class);
     }
 }

@@ -261,10 +261,10 @@ LOAD
 # One the journal does not know is left alone, as is every program without the id of a command.
 #   sweep_commands <folder of the chats> <origin>
 sweep_commands() {
-    local ids id chat answer ended='' swept=''
+    local ids id chat answer running='' ended='' swept=''
     ids=$(list_ids)
-    [ -n "$ids" ] || return 0
-    answer=$(request_journal "$2" "running=$(printf '%s' "$ids" | tr '\n' ',')")
+    [ -z "$ids" ] || running=$(printf '%s' "$ids" | tr '\n' ',')
+    answer=$(request_journal "$2" "running=$running")
     sweep_wanted_copies "$2" "$answer"
     for id in $(print_answer ended "$answer"); do
         # Only a command the journal was asked about can end.

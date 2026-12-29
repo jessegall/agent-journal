@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Tests\Support;
 
+use Domain\Terminals\Files\TerminalBundle;
 use Illuminate\Support\Facades\File;
 
 /**
@@ -12,6 +13,18 @@ use Illuminate\Support\Facades\File;
 trait BundlesWaiter
 {
     use BundlesTerminalPrograms;
+
+    /**
+     * The libraries a driver file reads.
+     */
+    private const array START_LIBRARIES = [
+        'lib/claude-login.sh',
+        'lib/claude-settings.sh',
+        'lib/newest-script.sh',
+        'lib/project-instructions.sh',
+        'lib/project-skills.sh',
+        'lib/project-tools-commands.sh',
+    ];
 
     /**
      * The path of the waiter in a bundle folder inside the folder, with the process runner and the driver's wake file beside it.
@@ -73,6 +86,24 @@ trait BundlesWaiter
             );
         }
 
+        $this->addDriverFiles($bundle);
+
         return "{$bundle}/wait-for-work.sh";
+    }
+
+    /**
+     * Adds the files a driver is prepared and started with, as the journal bundles them.
+     */
+    private function addDriverFiles(string $bundle): void
+    {
+        foreach (app(TerminalBundle::class)->contents() as $path => $contents) {
+            $isStartFile = preg_match('#^(lib/(drivers|sign-ins)/|commands/|[^/]+\.(json|toml|jq|md)$)#', $path) === 1
+                || in_array($path, self::START_LIBRARIES, true);
+
+            if ($isStartFile && ! File::exists("{$bundle}/{$path}")) {
+                File::ensureDirectoryExists(dirname("{$bundle}/{$path}"));
+                File::put("{$bundle}/{$path}", $contents);
+            }
+        }
     }
 }

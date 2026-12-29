@@ -7,6 +7,7 @@ namespace App\Engine\Extensions\Commands\HandOverExtensionRemoval;
 use App\Engine\Actors\JournalOwners;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
+use App\Engine\Extensions\Models\PendingExtensionChange;
 use App\Engine\Extensions\Dto\HandedOverRemoval;
 use App\Engine\Extensions\Models\Extension;
 
@@ -20,6 +21,10 @@ final readonly class HandOverExtensionRemovalHandler extends CommandHandler
      */
     public function handle(HandOverExtensionRemovalCommand $command, Extension $extension): HandedOverRemoval
     {
-        return $extension->handOverRemoval($command->now, $this->owners);
+        $handed = $extension->handOverRemoval($command->now, $this->owners);
+
+        PendingExtensionChange::query()->forTarget($extension->id)->first()?->handedOver($command->now);
+
+        return $handed;
     }
 }

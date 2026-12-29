@@ -51,6 +51,11 @@ use Override;
 #[Table('artifact_links')]
 final class ArtifactLink extends RootModel
 {
+    /**
+     * The most links the journal has open at once.
+     */
+    public const int LINK_LIMIT = 100;
+
     protected $primaryKey = 'artifact_id';
 
     /**
@@ -91,7 +96,8 @@ final class ArtifactLink extends RootModel
         ArtifactRelease $release,
         string $rules,
     ): void {
-        self::assertSecretUnused($issue->secretDigest);
+        self::assertRoomFor($artifact->id);
+        self::assertSecretUnused($issue);
         self::assertLeased($release, $rules);
         self::assertWritten(self::write($artifact, $issuer, $issue));
     }
@@ -159,11 +165,23 @@ final class ArtifactLink extends RootModel
     // ----------[ Asserts ]----------
 
     /**
+     * Refuses another link than the journal keeps, for an artifact that has none open.
+     */
+    public static function assertRoomFor(string $artifactId): void
+    {
+        $isNew = ! self::query()->whereKey($artifactId)->open()->exists();
+
+        if ($isNew && self::query()->open()->count() >= self::LINK_LIMIT) {
+            throw LinkRefused::tooMany();
+        }
+    }
+
+    /**
      * Refuses a secret some link already has.
      */
-    private static function assertSecretUnused(string $secretDigest): void
+    private static function assertSecretUnused(LinkIssue $issue): void
     {
-        if (self::query()->where('secret_digest', $secretDigest)->exists()) {
+        if (self::query()->where('secret_digest', $issue->secretDigest)->exists()) {
             throw LinkRefused::reviewAgain();
         }
     }

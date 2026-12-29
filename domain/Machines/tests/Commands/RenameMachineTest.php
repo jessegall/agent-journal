@@ -28,15 +28,16 @@ final class RenameMachineTest extends EngineTestCase
         DB::table('machines')->where('id', $machine->id)->update(['name' => 'here']);
 
         $address = ReaderActionAddress::of(RenameMachineCommand::class, $machine->id);
-        $row = $this->get('/settings/machines')->inertiaProps('machines')[0];
+        $page = route('settings.machines.show', ['machine' => $machine->id]);
+        $name = $this->get($page)->inertiaProps('name');
 
-        $this->assertSame('here', $row['name']);
-        $this->assertNotNull($row['rename']);
+        $this->assertSame('here', $name['name']);
+        $this->assertNotNull($name['rename']);
 
         $this->post($address, ['name' => 'Atlas'])->assertRedirect();
 
         $this->assertSame('Atlas', Machine::findById($machine->id)->get()->name->get());
-        $this->assertNull($this->get('/settings/machines')->inertiaProps('machines')[0]['rename']);
+        $this->assertNull($this->get($page)->inertiaProps('name')['rename']);
     }
 
     public function test_no_machine_is_called_here_or_any(): void

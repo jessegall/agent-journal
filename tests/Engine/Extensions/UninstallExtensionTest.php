@@ -12,6 +12,7 @@ use App\Engine\Extensions\Commands\UninstallExtension\UninstallExtensionCommand;
 use App\Engine\Extensions\Data\ExtensionFacts;
 use App\Engine\Extensions\Exceptions\ExtensionRemovalRefused;
 use App\Engine\Extensions\Models\Extension;
+use App\Engine\Extensions\Models\PendingExtensionChange;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
@@ -46,7 +47,7 @@ final class UninstallExtensionTest extends EngineTestCase
         $this->assertSame($owner->actorId(), $extension->refresh()->removal_approved_by_actor_id);
 
         $this->assertSame(
-            "uninstall-keep {$extension->id}",
+            "uninstall-keep {$extension->id} ".PendingExtensionChange::query()->sole()->id,
             trim(File::get(config('journal.updates.folder').'/requests/extension-request')),
         );
     }

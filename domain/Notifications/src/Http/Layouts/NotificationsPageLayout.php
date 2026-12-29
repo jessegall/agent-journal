@@ -14,6 +14,7 @@ use App\Http\Data\PageActionData;
 use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageNoticeData;
 use App\Http\Layouts\ListPageLayout;
+use Domain\Notifications\Events\NotificationEvent;
 use Domain\Notifications\Http\Filters\NotificationListFilter;
 use Domain\Notifications\Models\Notification;
 use Override;
@@ -87,4 +88,13 @@ abstract class NotificationsPageLayout extends ListPageLayout
     {
         return route('notifications.index');
     }
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function filterReloadSignals(): array
+    {
+        return [NotificationEvent::class];
+    }
+
 }

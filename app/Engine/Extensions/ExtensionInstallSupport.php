@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace App\Engine\Extensions;
 
 use App\Engine\Extensions\Exceptions\ExtensionInstallRefused;
+use App\Engine\Extensions\Models\PendingExtensionChange;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Settings\AppEnvironment;
 use App\Engine\Updates\Contracts\UpdateFolder;
+use App\Engine\Updates\Enums\ExtensionChange;
 use App\Engine\Updates\Exceptions\UpdateRefused;
 use Carbon\CarbonImmutable;
 use Illuminate\Container\Attributes\Config;
@@ -48,6 +50,16 @@ final readonly class ExtensionInstallSupport
         foreach ($this->unsupportedReason() as $reason) {
             throw ExtensionInstallRefused::unsupported($reason);
         }
+    }
+
+    /**
+     * Takes the one place for an approved change; refused while another one waits for the updater.
+     */
+    public function claimUpdater(ExtensionChange $type, string $targetId): PendingExtensionChange
+    {
+        $now = CarbonImmutable::now();
+
+        return PendingExtensionChange::claim($type, $targetId, $this->folder->status(), $now);
     }
 
     /**

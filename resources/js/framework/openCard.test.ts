@@ -17,9 +17,12 @@ const { CARD_HEADER, OpenCardMiddleware } = await import("./openCard");
 
 useRouterMiddleware([new OpenCardMiddleware()]);
 
+const LIST = { owner: "Test", path: "components/panel/AgentsPanel" };
+const AGENT = { owner: "Test", path: "components/panel/AgentPanel" };
+
 const CARDS = [
-    { key: "agents", place: "tabs", href: "http://localhost:3000/pages/1/agents" },
-    { key: "guests", place: "window", href: "http://localhost:3000/pages/1/guests" },
+    { key: "agents", place: "tabs", href: "http://localhost:3000/pages/1/agents", component: LIST },
+    { key: "guests", place: "window", href: "http://localhost:3000/pages/1/guests", component: LIST },
 ];
 
 function headerOf(path: string, given: Partial<PendingVisit> = {}): unknown {
@@ -40,7 +43,7 @@ function headerOf(path: string, given: Partial<PendingVisit> = {}): unknown {
 }
 
 beforeEach(() => {
-    page.props = { cards: CARDS, panel: { openKey: "agents" } };
+    page.props = { cards: CARDS, panel: { openKey: "agents", component: LIST } };
 });
 
 it("names the open tab on each read of the page and on what the viewer does there", () => {
@@ -59,4 +62,11 @@ it("names a tab that is being opened, and nothing for another page or a card tha
 it("leaves the tab behind when the viewer opens another page or closes the panel", () => {
     expect(headerOf("/pages/1/tasks")).toBeUndefined();
     expect(headerOf("/pages/1")).toBeUndefined();
+});
+
+it("names no card while the panel shows a page of its own under the card's tab", () => {
+    page.props = { cards: CARDS, panel: { openKey: "agents", component: AGENT } };
+
+    expect(headerOf("/chats/1/messages", { method: "post" })).toBeUndefined();
+    expect(headerOf("/pages/1/agents/7", { only: ["panel"] })).toBeUndefined();
 });

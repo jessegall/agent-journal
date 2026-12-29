@@ -77,8 +77,28 @@ final readonly class NavigationRowsResolver implements PageResolver, SignalledRe
      */
     private function rowsOf(NavigationRowSource $source): array
     {
-        $rows = $source->rowsFor($this->current->actor());
-        $first = array_slice($rows, 0, NavigationRow::LIMIT);
+        $viewer = $this->current->actor();
+        $rows = [];
+        $offset = 0;
+
+        do {
+            $batch = $source->rowsFor($viewer, $offset);
+            $offset += count($batch);
+
+            foreach ($batch as $row) {
+                $url = $this->urls->route($row->routeName, $row->parameters, absolute: false);
+
+                if ($this->visibility->showsInMenu($viewer, $url)) {
+                    $rows[] = $row;
+                }
+
+                if (count($rows) > NavigationRow::LIMIT) {
+                    break;
+                }
+            }
+        } while (count($batch) === NavigationRow::LIMIT + 1 && count($rows) <= NavigationRow::LIMIT);
+
+        $first = $source->withChildren($viewer, array_slice($rows, 0, NavigationRow::LIMIT));
         $added = $this->additionsTo($source->key(), $first)->appliedTo($first);
         $shown = $this->inMenu(array_map($this->dataOf(...), $added));
 

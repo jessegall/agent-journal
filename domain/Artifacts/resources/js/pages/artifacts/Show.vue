@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import { usePage } from "@inertiajs/vue3";
+import { router, usePage } from "@inertiajs/vue3";
 import { shallowRef, useTemplateRef, watch } from "vue";
 import IconButton from "@components/button/IconButton.vue";
+import PageActionButton from "@components/button/PageActionButton.vue";
 import EmptyState from "@components/feedback/EmptyState.vue";
+import { useReadingKeys } from "@/composables/useReadingKeys";
 import { translate } from "@shared/translate";
 import type { ReaderTitleExtensionData } from "@generated/types/core";
 import type { ArtifactHeadData, ArtifactLineData, ArtifactSheetData, SystemPageData } from "@generated/types/artifacts";
@@ -43,6 +45,8 @@ const page = usePage();
 
 const stage = useTemplateRef<InstanceType<typeof ScreenStage>>("stage");
 
+useReadingKeys({ previous: previousScreen, next: nextScreen }, () => null);
+
 // ----------[ Watchers ]----------
 
 watch(
@@ -53,6 +57,22 @@ watch(
         shown.value = { line, sheet };
     },
 );
+
+// ----------[ Methods ]----------
+
+function previousScreen(): void {
+    visitScreen(shown.value.sheet.previousHref);
+}
+
+function nextScreen(): void {
+    visitScreen(shown.value.sheet.nextHref);
+}
+
+function visitScreen(href: string | null): void {
+    if (href !== null && shown.value.sheet.screen !== null && props.system === null) {
+        router.visit(href, { preserveState: true });
+    }
+}
 </script>
 
 <template>
@@ -80,14 +100,18 @@ watch(
         </ArtifactLine>
         <div v-if="system === null" class="flex min-h-0 flex-1 flex-col overflow-auto p-4" scroll-region>
             <ScreenRows v-if="shown.sheet.rows.length > 0" :rows="shown.sheet.rows" />
-            <ScreenStage v-else-if="shown.sheet.screen !== null" ref="stage">
+            <ScreenStage v-else-if="shown.sheet.screen !== null" ref="stage" :is-paged="shown.sheet.total > 1">
                 <template #default="{ isFull }">
                     <ScreenFrame
                         v-if="shown.sheet.screen.frame !== null"
                         :frame="shown.sheet.screen.frame"
                         :fills="isFull"
                     />
-                    <EmptyState v-else :title="shown.sheet.screen.line ?? ''" role="status" />
+                    <EmptyState v-else :title="shown.sheet.screen.line ?? ''" role="status">
+                        <template v-if="shown.sheet.screen.tryAgain !== null" #actions>
+                            <PageActionButton :action="shown.sheet.screen.tryAgain" class="mt-3" />
+                        </template>
+                    </EmptyState>
                 </template>
                 <template #pager>
                     <ScreenPager

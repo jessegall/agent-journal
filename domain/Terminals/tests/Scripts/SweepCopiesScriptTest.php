@@ -218,15 +218,9 @@ final class SweepCopiesScriptTest extends EngineTestCase
         $this->look([]);
         File::delete("{$this->folder}/requests");
 
-        // A command that runs, so the round of every minute asks the journal which commands are over.
-        $command = Process::env([...$this->environment, 'JOURNAL_SEGMENT' => (string) Str::ulid()])
-            ->start('exec sleep 600');
-
         $named = ['copiesToRead' => ['journal/bob-2'], 'copyRemovals' => [$this->removalOf('journal/eve-3', $head)]];
 
         $this->look([], hourPassed: false, minuteReply: $named);
-
-        $command->signal(SIGKILL);
 
         $sent = $this->requestsAboutCopies();
 

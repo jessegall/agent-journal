@@ -9,5 +9,10 @@ namespace App\Engine\DomainSwitches\Events;
  */
 final readonly class DomainSwitchUpdated implements DomainSwitchEvent
 {
-    public function __construct(public string $domainSwitchId, public bool $isOn) {}
+    /**
+     * @param  string  $domainSwitchId
+     * @param  bool  $isOn
+     * @param  class-string  $domain  the domain the switch is of
+     */
+    public function __construct(public string $domainSwitchId, public bool $isOn, public string $domain) {}
 }

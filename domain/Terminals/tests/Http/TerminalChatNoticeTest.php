@@ -28,6 +28,7 @@ use Domain\Terminals\Events\TerminalWaitEvent;
 use Domain\Terminals\Http\Extensions\TerminalChatNotice;
 use Domain\Terminals\Http\Requests\TerminalSignRequest;
 use Domain\Terminals\Models\TerminalChat;
+use Domain\Terminals\Support\TerminalUpdateLog;
 use Domain\Terminals\Support\TerminalUpdateOffer;
 use Domain\Terminals\Tests\Concerns\AsksInTerminals;
 use Domain\Terminals\Tests\Concerns\DispatchesLocalAgents;
@@ -35,6 +36,7 @@ use Domain\Terminals\Tests\Concerns\SignsTerminals;
 use Domain\Terminals\Tests\Concerns\WaitsForOwner;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(TerminalChatNotice::class)]
@@ -195,23 +197,42 @@ final class TerminalChatNoticeTest extends EngineTestCase
             ->where('agentBar.workingLabel', __('chat.agent_bar.working_label')));
     }
 
-    public function test_a_chat_whose_user_chose_always_says_that_its_terminal_updates_by_itself(): void
+    public function test_a_terminal_that_updates_by_itself_is_named_only_once_it_is_late_with_what_it_waits_for(): void
     {
         $chat = $this->terminalChat();
 
         $this->signWith(self::TOKEN, self::olderFiles('always'));
-        $this->assertSame(__('terminals.chat_notice.updating'), $this->noticeOf($chat)->get()->text);
+        $this->assertTrue($this->noticeOf($chat)->isEmpty());
+
+        $this->travel(TerminalUpdateLog::LATE_MINUTES + 1)->minutes();
+        $this->signWith(self::TOKEN, self::olderFiles('always'));
+        $this->assertSame(__('terminals.chat_notice.still_downloading'), $this->noticeOf($chat)->get()->text);
 
         $this->signWith(self::TOKEN, self::waitsForRestart());
 
         $notice = $this->noticeOf($chat)->get();
 
-        $this->assertSame(__('terminals.chat_notice.restarting'), $notice->text);
+        $this->assertSame(__('terminals.chat_notice.restarts_when_untyped'), $notice->text);
         $this->assertTrue($notice->command->isEmpty());
         $this->assertTrue($notice->action->isEmpty());
 
         $this->signWith(self::TOKEN);
         $this->assertTrue($this->noticeOf($chat)->isEmpty());
+    }
+
+    #[WritesRecords('a turn in a terminal, which only its program reports')]
+    public function test_a_late_terminal_of_an_agent_in_a_turn_says_it_waits_for_the_turn(): void
+    {
+        $chat = $this->terminalChat();
+        DriverRun::query()->whereKey($chat->driver_run_id)->update(['is_in_turn' => true]);
+
+        $this->signWith(self::TOKEN, self::waitsForRestart());
+        $this->assertTrue($this->noticeOf($chat)->isEmpty());
+
+        $this->travel(TerminalUpdateLog::LATE_MINUTES + 1)->minutes();
+        $this->signWith(self::TOKEN, self::waitsForRestart());
+
+        $this->assertSame(__('terminals.chat_notice.restarts_after_turn'), $this->noticeOf($chat)->get()->text);
     }
 
     public function test_a_run_without_a_terminal_window_has_no_terminal_update_notice(): void

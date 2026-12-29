@@ -14,6 +14,7 @@ use GuzzleHttp\Psr7\Utils;
 use Illuminate\Contracts\Filesystem\Factory;
 use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Support\Str;
+use SplFileInfo;
 
 /**
  * The files of artifacts on their private disk, each under its digest.
@@ -23,6 +24,8 @@ final readonly class ArtifactDisk
     private const string DISK = 'artifacts';
 
     private const string HELD = 'held';
+
+    private const string HELD_OF_ZIP = 'held-of-zip';
 
     private const string LEAVING = 'leaving';
 
@@ -41,11 +44,12 @@ final readonly class ArtifactDisk
      * @param  resource  $source
      * @param  int  $limit
      * @param  string  $name  the name of the file in the artifact, for the refusal
+     * @param  string  $folder
      * @return HeldFile
      */
-    public function hold($source, int $limit, string $name): HeldFile
+    public function hold($source, int $limit, string $name, string $folder = self::HELD): HeldFile
     {
-        $path = $this->pathOf(self::HELD.'/'.Str::ulid());
+        $path = $this->pathOf($folder.'/'.Str::ulid());
         $hash = hash_init('sha256');
         $size = 0;
 
@@ -75,6 +79,33 @@ final readonly class ArtifactDisk
         }
 
         return new HeldFile($path, hash_final($hash), $size, $this->files->startOf($path, self::START));
+    }
+
+    /**
+     * Holds one file out of a zip, apart from the others, so its bytes count in the room while they wait.
+     *
+     * @param  resource  $source
+     * @param  int  $limit
+     * @param  string  $name
+     * @return HeldFile
+     */
+    public function holdOfZip($source, int $limit, string $name): HeldFile
+    {
+        return $this->hold($source, $limit, $name, self::HELD_OF_ZIP);
+    }
+
+    /**
+     * How many bytes the files held out of zips take.
+     */
+    public function bytesHeldOfZips(): int
+    {
+        $folder = $this->pathOf(self::HELD_OF_ZIP);
+
+        if (! $this->files->isDirectory($folder)) {
+            return 0;
+        }
+
+        return array_sum(array_map(static fn (SplFileInfo $file): int => $file->getSize(), $this->files->files($folder)));
     }
 
     /**
@@ -169,15 +200,17 @@ final readonly class ArtifactDisk
      */
     public function removeHeldSince(CarbonImmutable $moment): void
     {
-        $folder = $this->pathOf(self::HELD);
+        foreach ([self::HELD, self::HELD_OF_ZIP] as $held) {
+            $folder = $this->pathOf($held);
 
-        if (! $this->files->isDirectory($folder)) {
-            return;
-        }
+            if (! $this->files->isDirectory($folder)) {
+                continue;
+            }
 
-        foreach ($this->files->files($folder) as $file) {
-            if ($file->getMTime() < $moment->getTimestamp()) {
-                $this->files->delete($file->getPathname());
+            foreach ($this->files->files($folder) as $file) {
+                if ($file->getMTime() < $moment->getTimestamp()) {
+                    $this->files->delete($file->getPathname());
+                }
             }
         }
     }

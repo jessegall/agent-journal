@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Extension\TestLibrary\Loans;
+namespace TestLibrary\Loans;
 
 use App\Engine\Data\ExtensionIcon;
 use App\Engine\Domains\Attributes\Registers;
@@ -11,13 +11,13 @@ use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Settings\SettingDeclaration;
-use Extension\TestLibrary\Loans\Commands\CreateLoan\CreateLoanCommand;
-use Extension\TestLibrary\Loans\Http\LoanRows;
-use Extension\TestLibrary\Loans\Http\Pages\LoansIndexPage;
-use Extension\TestLibrary\Loans\Mcp\Tools\AddLoanTool;
-use Extension\TestLibrary\Loans\Models\Loan;
-use Extension\TestLibrary\Shelves\ShelvesDomain;
 use Override;
+use TestLibrary\Loans\Commands\CreateLoan\CreateLoanCommand;
+use TestLibrary\Loans\Http\LoanRows;
+use TestLibrary\Loans\Http\Pages\LoansIndexPage;
+use TestLibrary\Loans\Mcp\Tools\AddLoanTool;
+use TestLibrary\Loans\Models\Loan;
+use TestLibrary\Shelves\ShelvesDomain;
 
 /**
  * Loans of the test library.

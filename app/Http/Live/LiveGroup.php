@@ -6,6 +6,7 @@ namespace App\Http\Live;
 
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\ChoosesItsGroups;
+use App\Engine\Bus\EventGroup;
 use App\Engine\Records\Attributes\PlacedIn;
 use App\Engine\Records\Attributes\RecordScoped;
 use App\Engine\Records\RecordReference;
@@ -148,7 +149,10 @@ final readonly class LiveGroup
      */
     private static function assertGroup(string $group): void
     {
-        if (! interface_exists($group) || ! is_subclass_of($group, BusMessage::class)) {
+        $isInterface = interface_exists($group);
+        $extendsBusMessage = is_subclass_of($group, BusMessage::class);
+
+        if (! EventGroup::isSent($isInterface, $extendsBusMessage)) {
             throw UnsentGroup::listenedTo(self::nameOf($group));
         }
     }

@@ -15,6 +15,7 @@ use Override;
  * The broadcast that records of one event group changed, such as NoteEvent, sent to the channels of its users. A
  * broadcast that cannot be sent is reported and stops no work.
  */
+#[NamedByTheServer]
 final readonly class RecordsChanged implements ShouldBroadcast, ShouldRescue
 {
     use BroadcastsAfterAnswer;

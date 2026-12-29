@@ -93,21 +93,23 @@ final class ArtifactFile extends RootModel
      * are not kept yet do not fit the room of all artifacts.
      *
      * @param  Actor  $actor
-     * @param  string  $artifactId
      * @param  string  $digest
      * @param  int  $size
      * @param  ArtifactFileType  $type
      * @param  Settings  $settings
+     * @param  int  $held  the bytes held out of zips, which take room too
+     * @param  Option<string>  $artifactId  none for a file of an artifact that is not made yet
      * @param  Option<string>  $uploadId
      * @return self
      */
     public static function reserve(
         Actor $actor,
-        string $artifactId,
         string $digest,
         int $size,
         ArtifactFileType $type,
         Settings $settings,
+        int $held = 0,
+        Option $artifactId = new None(),
         Option $uploadId = new None(),
     ): self {
         $isKept = self::query()->forDigests([$digest])->exists();
@@ -115,7 +117,9 @@ final class ArtifactFile extends RootModel
 
         $file->setActor($actor);
 
-        $file->setAttribute('artifact_id', $artifactId);
+        foreach ($artifactId as $owner) {
+            $file->setAttribute('artifact_id', $owner);
+        }
 
         $file->digest = $digest;
         $file->size = $size;
@@ -128,10 +132,12 @@ final class ArtifactFile extends RootModel
         $file->save();
 
         if (! $isKept) {
-            self::assertRoom($actor, $settings);
+            self::assertRoom($actor, $settings, $held);
         }
 
-        $file->raise(new ArtifactFileReserved($file->id, $artifactId));
+        foreach ($artifactId as $owner) {
+            $file->raise(new ArtifactFileReserved($file->id, $owner));
+        }
 
         return $file;
     }
@@ -195,6 +201,33 @@ final class ArtifactFile extends RootModel
         self::query()->insert($rows);
     }
 
+    /**
+     * Gives the version the room that was taken for each of the files; refused when one of them has none any more.
+     *
+     * @param  ArtifactVersion  $version
+     * @param  Actor  $actor
+     * @param  list<StagedFile>  $files
+     * @return list<self>
+     */
+    public static function attachStaged(ArtifactVersion $version, Actor $actor, array $files): array
+    {
+        $ids = array_column($files, 'fileId');
+        $held = self::query()->whereKey($ids)->where('actor_id', $actor->actorId())->get()->keyBy('id');
+        $attached = [];
+
+        foreach ($files as $staged) {
+            $file = $held->get($staged->fileId) ?? throw ArtifactRefused::expired($staged->path);
+
+            if (! $file->attachTo($version, $staged->path)) {
+                throw ArtifactRefused::expired($staged->path);
+            }
+
+            $attached[] = $file;
+        }
+
+        return $attached;
+    }
+
     // ----------[ Mutations ]----------
 
     /**
@@ -204,6 +237,7 @@ final class ArtifactFile extends RootModel
     {
         $attached = self::query()->whereKey($this->id)->whereNull('version_id')
             ->update([
+                'artifact_id' => $version->artifact_id,
                 'version_id' => $version->id,
                 'name' => $name,
             ]);
@@ -212,10 +246,12 @@ final class ArtifactFile extends RootModel
             return false;
         }
 
+        $this->setAttribute('artifact_id', $version->artifact_id);
+
         $this->version_id = $version->id;
         $this->name = $name;
 
-        $this->syncOriginalAttributes(['version_id', 'name']);
+        $this->syncOriginalAttributes(['artifact_id', 'version_id', 'name']);
 
         return true;
     }
@@ -280,6 +316,14 @@ final class ArtifactFile extends RootModel
         return ArtifactFileResource::from($this);
     }
 
+    /**
+     * Whether so many more bytes still fit the room of all artifacts.
+     */
+    public static function hasRoomFor(int $bytes, Settings $settings): bool
+    {
+        return self::bytesKept() + $bytes <= $settings->numberOf(self::ROOM_SETTING) * self::MEGABYTE;
+    }
+
     // ----------[ Asserts ]----------
 
     /**
@@ -309,7 +353,7 @@ final class ArtifactFile extends RootModel
      * Refuses once the kept files take more than the room of all artifacts, or those of the actor more than one actor's
      * share of it.
      */
-    private static function assertRoom(Actor $actor, Settings $settings): void
+    private static function assertRoom(Actor $actor, Settings $settings, int $held): void
     {
         $megabytes = $settings->numberOf(self::ROOM_SETTING);
 
@@ -317,7 +361,7 @@ final class ArtifactFile extends RootModel
             throw ArtifactRefused::actorRoomFull($megabytes);
         }
 
-        if (self::bytesKept() > $megabytes * self::MEGABYTE) {
+        if (self::bytesKept() + $held > $megabytes * self::MEGABYTE) {
             throw ArtifactRefused::roomFull($megabytes);
         }
     }

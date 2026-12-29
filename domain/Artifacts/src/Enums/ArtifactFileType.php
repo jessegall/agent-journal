@@ -6,6 +6,8 @@ namespace Domain\Artifacts\Enums;
 
 use App\Engine\Domains\Concerns\ComparesSelf;
 use App\Engine\Options\Option;
+use Domain\Artifacts\Support\ArtifactLimits;
+use Domain\Artifacts\System\SystemTokens;
 use Illuminate\Support\Str;
 
 /**
@@ -85,6 +87,18 @@ enum ArtifactFileType: string
             self::cases(),
             static fn (self $type): bool => $type->belongsTo($artifact) && $type->takes($name),
         ));
+    }
+
+    /**
+     * The most bytes a file of this type holds.
+     */
+    public function byteLimit(): int
+    {
+        return match ($this) {
+            self::Bundle => ArtifactLimits::BUNDLE_BYTE_LIMIT,
+            self::Tokens => SystemTokens::BYTE_LIMIT,
+            default => ArtifactLimits::FILE_BYTE_LIMIT,
+        };
     }
 
     /**

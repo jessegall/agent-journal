@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Http;
 
+use App\Engine\Extensions\Commands\InstallExtension\InstallExtensionCommand;
 use App\Engine\Extensions\Resources\ExtensionVersionResource;
 use App\Http\Support\ExtensionRunReader;
 use Illuminate\Support\Facades\File;
@@ -27,6 +28,9 @@ final class ExtensionRunReaderTest extends EngineTestCase
 
         $version = $this->keptVersion('box-labels');
 
+        $this->reportFolder();
+        $this->dispatch(new InstallExtensionCommand($version->id));
+        File::delete(config('journal.updates.folder').'/requests/extension-request');
         $this->writeRun($version, 'running', 'backup');
 
         $this->open($version, fn (AssertableInertia $page) => $page

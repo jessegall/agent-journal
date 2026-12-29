@@ -23,6 +23,9 @@
                                 "countsBecause": {
                                     "type": "string"
                                 },
+                                "rules": {
+                                    "type": "string"
+                                },
                                 "from": {
                                     "type": "string"
                                 },
@@ -68,19 +71,17 @@
                                         }
                                     },
                                     "required": [
-                                        "fonts",
-                                        "color",
                                         "textSize"
                                     ]
+                                },
+                                "valuesNotGiven": {
+                                    "type": "integer"
                                 },
                                 "components": {
                                     "type": "array",
                                     "items": {
                                         "type": "string"
                                     }
-                                },
-                                "rules": {
-                                    "type": "string"
                                 },
                                 "rulesNote": {
                                     "type": "string"
@@ -91,9 +92,6 @@
                                 "title",
                                 "version",
                                 "countsBecause",
-                                "from",
-                                "values",
-                                "components",
                                 "rules"
                             ]
                         },

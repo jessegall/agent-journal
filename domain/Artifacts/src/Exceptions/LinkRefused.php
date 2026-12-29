@@ -36,6 +36,38 @@ final class LinkRefused extends DomainRefusal
     }
 
     /**
+     * The refusal while another review of the artifact is open.
+     */
+    public static function reviewOpen(): self
+    {
+        return new self('artifact_link.review_open', __('artifacts.link.refused.review_open'));
+    }
+
+    /**
+     * The refusal while the frozen copies of the journal leave no room for another.
+     */
+    public static function noRoom(): self
+    {
+        return new self('artifact_link.no_room', __('artifacts.link.refused.no_room'));
+    }
+
+    /**
+     * The refusal while the journal has as many links as it keeps.
+     */
+    public static function tooMany(): self
+    {
+        return new self('artifact_link.too_many', __('artifacts.link.refused.too_many'));
+    }
+
+    /**
+     * The refusal for a title or caption that cannot be sent out as it is.
+     */
+    public static function label(): self
+    {
+        return new self('artifact_link.label', __('artifacts.link.refused.label'));
+    }
+
+    /**
      * The refusal for a link somebody changed meanwhile.
      */
     public static function changed(): self

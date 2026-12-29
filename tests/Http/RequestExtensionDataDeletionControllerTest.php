@@ -8,6 +8,7 @@ use App\Engine\Extensions\Commands\DeleteKeptData\DeleteKeptDataCommand;
 use App\Engine\Extensions\Commands\KeepExtensionData\KeepExtensionDataCommand;
 use App\Engine\Extensions\Data\ExtensionFacts;
 use App\Engine\Extensions\Models\Extension;
+use App\Engine\Extensions\Models\PendingExtensionChange;
 use App\Http\Controllers\Settings\RequestExtensionDataDeletionController;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\File;
@@ -34,7 +35,7 @@ final class RequestExtensionDataDeletionControllerTest extends EngineTestCase
         $this->deleteData($extension, 'secret-words')->assertRedirect()->assertSessionHasNoErrors();
 
         $this->assertSame(
-            "uninstall-delete {$extension->id}",
+            "uninstall-delete {$extension->id} ".PendingExtensionChange::query()->sole()->id,
             trim(File::get(config('journal.updates.folder').'/requests/extension-request')),
         );
     }

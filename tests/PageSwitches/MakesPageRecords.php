@@ -55,6 +55,7 @@ use Domain\Instructions\Commands\CreateUserInstruction\CreateUserInstructionComm
 use Domain\Instructions\Commands\UpdateUserInstruction\UpdateUserInstructionCommand;
 use Domain\Instructions\Data\CreateUserInstructionData;
 use Domain\Instructions\Data\UpdateUserInstructionData;
+use Domain\Machines\Tests\Concerns\ConnectsMachines;
 use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
 use Domain\Memory\Data\CreateMemoryData;
 use Domain\Notes\Commands\CreateNote\CreateNoteCommand;
@@ -104,6 +105,7 @@ use Tests\Support\SeedsSystemLog;
  */
 trait MakesPageRecords
 {
+    use ConnectsMachines;
     use PublishesArtifacts;
     use RecordsHealth;
     use RecordsNativeChildren;
@@ -244,6 +246,7 @@ trait MakesPageRecords
             'settings/extensions/versions/{version}' => $this->keptVersion("switch-{$this->made}")->id,
             'settings/extensions/{extension}' => $this->keptVersion("shown-{$this->made}")->extensionId,
             'settings/health/{measure}' => $this->healthMeasure(),
+            'settings/machines/{machine}' => $this->connectedMachine("Machine {$this->made}")->id,
             'settings/processes/{process}' => $this->backgroundProcess(),
             'settings/request-log/{entry}' => $this->servedRequest(),
             'settings/services/{container}' => "journal-fake-app-{$this->made}",
@@ -270,7 +273,9 @@ trait MakesPageRecords
     {
         $agent = $this->agentOn($this->codexAccount("Worker {$this->made}"));
 
-        return $this->backgroundProcessOf($agent, 'chat', "tests {$this->made}", 'make');
+        $chat = $this->openInbox("Tests {$this->made}", $this->viewer());
+
+        return $this->backgroundProcessOf($agent, $chat->id, "tests {$this->made}", 'make');
     }
 
     /**
@@ -291,7 +296,8 @@ trait MakesPageRecords
      */
     private function automationDraft(): string
     {
-        $chat = $this->openInbox("Draft {$this->made}", $this->viewer());
+        $agent = $this->agentOn($this->codexAccount("Drafter {$this->made}"));
+        $chat = $this->openInbox("Draft {$this->made}", [$this->viewer(), $agent]);
         $chatReference = RecordReference::to(Inbox::class, $chat->id);
         $data = CreateAutomationDraftData::new($chatReference->toText(), ['title' => 'Release watch']);
 
@@ -501,7 +507,10 @@ trait MakesPageRecords
     {
         $measure = HealthMeasure::cases()[$this->made % 2];
 
+        // Measured ahead of time, so it is still read after the minutes that pass between the events of a test.
+        $this->travel(1)->hours();
         $this->measure($measure, 50);
+        $this->travel(-1)->hours();
 
         return $measure->value;
     }

@@ -22,7 +22,7 @@ use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
 use Domain\TestExtension\Commands\CreateTestNote\CreateTestNoteCommand;
 use Domain\TestExtension\Http\Requests\NotesIndexRequest;
-use Domain\TestExtension\Http\Resolvers\WaitingCountResolver;
+use Domain\TestExtension\Http\Resolvers\WaitingCountReader;
 use Domain\TestExtension\Models\Note;
 use Inertia\LiveProp;
 use Override;
@@ -41,7 +41,7 @@ final class NotesIndexPage extends ListPageLayout
     /**
      * How many records of every domain wait for the viewer.
      */
-    #[DataResolver(WaitingCountResolver::class)]
+    #[DataResolver(WaitingCountReader::class)]
     public LiveProp|int $waitingCount;
 
     /**

@@ -37,7 +37,8 @@ final readonly class ShareRecordWithOnlyHandler extends CommandHandler
      */
     private static function changesFor(ShareRecordWithOnlyCommand $command): Generator
     {
-        $shares = RecordShare::query()->ofRecord(RecordReference::fromText($command->record))->get();
+        $record = RecordReference::fromText($command->record);
+        $shares = RecordShare::query()->ofRecord($record)->inPartsById();
         $shared = $shares->map(static fn (RecordShare $share): string => $share->audience()->toText())->all();
 
         foreach (array_diff($shared, $command->audiences) as $left) {

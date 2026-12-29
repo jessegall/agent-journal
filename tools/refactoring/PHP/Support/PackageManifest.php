@@ -160,7 +160,7 @@ final readonly class PackageManifest
             }
 
             // The tests of a domain of an extension of several stand beside its src/.
-            if (str_starts_with($prefix, 'Extension\\') && substr_count($prefix, '\\') === 3) {
+            if (str_starts_with(self::folderOf($folder), 'domain/')) {
                 $folders["{$prefix}Tests\\"] ??= preg_replace('~src/$~', self::TESTS, self::folderOf($folder));
             }
         }

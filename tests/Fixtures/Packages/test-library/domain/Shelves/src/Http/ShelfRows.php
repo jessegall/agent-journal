@@ -2,16 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Extension\TestLibrary\Shelves\Http;
+namespace TestLibrary\Shelves\Http;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Data\ExtensionIcon;
 use App\Engine\Domains\Contracts\NavigationRowSource;
-use App\Engine\Domains\NavigationRow;
 use App\Engine\Records\Attributes\ReloadSignal;
-use Extension\TestLibrary\Shelves\Events\ShelfEvent;
-use Extension\TestLibrary\Shelves\Models\Shelf;
 use Override;
+use TestLibrary\Shelves\Events\ShelfEvent;
 
 /**
  * A row in the side navigation for each shelf of the viewer.
@@ -20,6 +17,8 @@ use Override;
 final readonly class ShelfRows implements NavigationRowSource
 {
     public const string KEY = 'test-library-shelves.shelves';
+
+    public function __construct(private ShelfRowReader $rows) {}
 
     /**
      * {@inheritDoc}
@@ -34,16 +33,18 @@ final readonly class ShelfRows implements NavigationRowSource
      * {@inheritDoc}
      */
     #[Override]
-    public function rowsFor(Actor $viewer): array
+    public function rowsFor(Actor $viewer, int $offset = 0): array
     {
-        $shelves = Shelf::query()->forActor($viewer)->newestFirst()->limit(NavigationRow::LIMIT + 1)->get();
+        return $this->rows->read($viewer, $offset);
+    }
 
-        return $shelves->map(static fn (Shelf $shelf): NavigationRow => new NavigationRow(
-            $shelf->title,
-            new ExtensionIcon('test-library:shelf'),
-            'test-library.shelves',
-            ['shelf' => $shelf->id],
-        ))->values()->all();
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function withChildren(Actor $viewer, array $rows): array
+    {
+        return $rows;
     }
 
     /**

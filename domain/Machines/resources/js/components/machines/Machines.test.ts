@@ -1,65 +1,54 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
 import { nextTick } from "vue";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { rememberAsked } from "@shared/askedActions";
 import type { PageActionData } from "@generated/types/core";
-import Machines from "./Machines.vue";
-
-vi.mock("@inertiajs/vue3", async (importOriginal) => ({
-    ...(await importOriginal<typeof import("@inertiajs/vue3")>()),
-    usePoll: vi.fn(),
-}));
+import type { MachineLinesData } from "@generated/types/machines";
+import MachineLines from "./MachineLines.vue";
 
 const CONNECT = { label: "Connect machine", method: "post", href: "/settings/machines/line" } as PageActionData;
+const EMPTY = { hostsAgents: null, runsProcesses: null, request: null } as MachineLinesData;
 const LINE = { command: "curl -fsSL https://journal.example/install/abc | sh", notice: null };
 
-const STUBS = { PageActionButton: true, MachineLimit: true, Menu: true, PageActionMenuItem: true };
-
-function mountMachines(line: typeof LINE | null) {
-    return mount(Machines, {
-        props: { machines: [], line, connectMachine: CONNECT },
-        global: { stubs: STUBS },
+function mountLines(lines: MachineLinesData) {
+    return mount(MachineLines, {
+        props: { lines, actions: [CONNECT] },
+        global: { stubs: { PageActionButton: true } },
     });
 }
 
-describe("Connect machine", () => {
+describe("what waits for a machine", () => {
     it("shows the terminal block with a spinner at the press, before any answer", async () => {
-        const part = mountMachines(null);
+        const part = mountLines(EMPTY);
         expect(part.find("[data-machine-line]").exists()).toBe(false);
 
         const press = rememberAsked(CONNECT);
         await nextTick();
 
-        expect(part.find("[data-machine-line] [data-terminal-command]").exists()).toBe(true);
         expect(part.find("[data-command-pending]").exists()).toBe(true);
         expect(part.find("[data-command-text]").exists()).toBe(false);
-        expect(part.find("[data-command-copy]").exists()).toBe(false);
 
         press.onFinish?.(undefined as never);
     });
 
-    it("puts the line in place of the spinner once the answer brings it", async () => {
-        const part = mountMachines(null);
-        const press = rememberAsked(CONNECT);
-        await nextTick();
+    it("shows the line to paste once the answer brings it", async () => {
+        const part = mountLines({ ...EMPTY, runsProcesses: LINE });
 
-        await part.setProps({ line: LINE });
-        press.onFinish?.(undefined as never);
-        await nextTick();
-
-        expect(part.find("[data-command-pending]").exists()).toBe(false);
         expect(part.get("[data-command-text]").text()).toBe(LINE.command);
     });
 
-    it("takes the block away when the press fails and no line came", async () => {
-        const part = mountMachines(null);
-        const press = rememberAsked(CONNECT);
-        await nextTick();
+    it("shows the four words of the machine that asks", () => {
+        const request = {
+            name: "Tower",
+            words: ["apple", "bridge", "cloud", "dream"],
+            from: "192.168.1.5",
+            allowed: "3 at once",
+            approve: CONNECT,
+        };
+        const part = mountLines({ ...EMPTY, request });
 
-        press.onFinish?.(undefined as never);
-        await nextTick();
-
-        expect(part.find("[data-machine-line]").exists()).toBe(false);
+        expect(part.findAll("[data-code]").map((word) => word.text())).toEqual(request.words);
+        expect(part.text()).toContain("Tower");
     });
 });

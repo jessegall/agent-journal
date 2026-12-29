@@ -132,7 +132,7 @@ final class ChatProcessesPageTest extends EngineTestCase
                     'id', lpad(n::text, 26, '0'),
                     'status', 'finished',
                     'tool_call_id', 'copy-' || n,
-                    'number', 100 + n,
+                    'number', 1000000 + n,
                     'updated_at', now() - n * interval '1 second'
                 )) as copy
             where processes.id = ?

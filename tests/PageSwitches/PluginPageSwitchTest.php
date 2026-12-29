@@ -6,6 +6,7 @@ namespace Tests\PageSwitches;
 
 use Domain\Plugins\Tests\Support\SeedsPluginPages;
 use Override;
+use Tests\PageActions\PressesPageActions;
 use Tests\Support\Attributes\WalkerTest;
 
 /**
@@ -14,6 +15,7 @@ use Tests\Support\Attributes\WalkerTest;
 #[WalkerTest]
 final class PluginPageSwitchTest extends PageSwitchTestCase
 {
+    use PressesPageActions;
     use OpensSecondRecords;
     use SeedsPluginPages;
 

@@ -10,12 +10,13 @@ use App\Engine\Domains\DomainFolder;
 use App\Engine\Domains\DomainRegistry;
 use App\Engine\Extensions\Commands\FetchExtension\FetchExtensionCommand;
 use App\Engine\Extensions\Dto\ExtensionFetchNote;
+use App\Engine\Extensions\Dto\ExtensionsNow;
+use App\Engine\Extensions\Dto\ExtensionStanding;
 use App\Engine\Extensions\Dto\InstalledExtension;
 use App\Engine\Extensions\Enums\ExtensionFetchState;
 use App\Engine\Extensions\Enums\ExtensionStatus;
 use App\Engine\Extensions\ExtensionDataReader;
 use App\Engine\Extensions\ExtensionFetchNotes;
-use App\Engine\Extensions\ExtensionList;
 use App\Engine\Extensions\ExtensionStatusReader;
 use App\Engine\Extensions\Models\Extension;
 use App\Engine\Extensions\Models\ExtensionVersion;
@@ -24,21 +25,22 @@ use App\Engine\Git\RepositoryAddress;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Records\RecordReference;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\ExtensionAccountData;
 use App\Http\Data\ExtensionActionsData;
 use App\Http\Data\ExtensionFetchData;
 use App\Http\Data\ExtensionListData;
 use App\Http\Data\ExtensionRowData;
-use App\Http\Data\ExtensionRunData;
 use App\Http\Menus\Data\MenuReferenceData;
 use App\Http\Menus\ExtensionMenu;
 use App\Http\Pages\Contracts\PageResolver;
+use App\Http\Pages\Contracts\PlacedResolver;
 use App\Http\Support\DomainSettingsAddress;
 use App\Http\Support\ExtensionActionsReader;
-use App\Http\Support\ExtensionRunReader;
 use App\Http\Support\ExtensionSwitchReader;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Str;
 use Override;
 
 /**
@@ -46,7 +48,7 @@ use Override;
  *
  * @implements PageResolver<ExtensionListData>
  */
-final readonly class ExtensionListDataResolver implements PageResolver
+final readonly class ExtensionListDataResolver implements PageResolver, PlacedResolver
 {
     /**
      * The most extensions the list holds.
@@ -58,15 +60,22 @@ final readonly class ExtensionListDataResolver implements PageResolver
     public function __construct(
         private CurrentActor $current,
         private ExtensionStatusReader $statuses,
-        private ExtensionList $list,
         private ExtensionFetchNotes $notes,
         private RemoteSettingsReader $remotes,
         private DomainRegistry $domains,
         private ExtensionSwitchReader $switches,
         private ExtensionDataReader $data,
         private ExtensionActionsReader $actions,
-        private ExtensionRunReader $runs,
     ) {}
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function place(): RecordReference
+    {
+        return new RecordReference('actor', $this->current->actor()->actorId());
+    }
 
     /**
      * {@inheritDoc}
@@ -74,25 +83,40 @@ final readonly class ExtensionListDataResolver implements PageResolver
     #[Override]
     public function resolve(): ExtensionListData
     {
-        $extensions = Extension::query()->orderBy('package')->limit(self::ROWS_LIMIT)->get();
-        $statuses = $this->statuses->statusesOf($extensions);
-        $versions = $this->versionsOf($extensions);
+        $now = $this->statuses->now();
+        $extensions = $this->listedExtensions($now);
+        $standings = $this->statuses->standingsOf($extensions, $now);
+        $versions = $this->versionsOf($extensions, $standings, $now);
+        $failedRemoval = $this->statuses->failedRemovalId($now);
         $installed = [];
         $kept = [];
         $counts = $this->data->countsOf($extensions);
 
         foreach ($extensions as $extension) {
-            $status = $statuses[$extension->id];
-            $row = $this->rowOf($extension, $status, $versions[$extension->id] ?? [], $counts[$extension->id] ?? []);
+            $standing = $standings[$extension->id];
+            $status = $standing->status;
+
+            if ($status->is(ExtensionStatus::NotInstalled)) {
+                continue;
+            }
+
+            $row = $this->rowOf(
+                $extension,
+                $standing,
+                $versions[$extension->id] ?? [],
+                $counts[$extension->id] ?? [],
+                $now,
+                $failedRemoval->select($extension->id)->isDefined(),
+            );
 
             if ($status->is(ExtensionStatus::KeptData)) {
                 $kept[] = $row;
-            } elseif (! $status->is(ExtensionStatus::NotInstalled)) {
+            } else {
                 $installed[] = $row;
             }
         }
 
-        $installed = [...$installed, ...$this->copiedRows()];
+        $installed = [...$installed, ...$this->copiedRows($now)];
 
         return ExtensionListData::from([
             'fetchUrl' => ReaderActionAddress::withoutRecord(FetchExtensionCommand::class, ReaderActionAddress::QUIET),
@@ -116,22 +140,47 @@ final readonly class ExtensionListDataResolver implements PageResolver
     }
 
     /**
-     * The version each extension runs and its newest one, by the id of the extension, the newest last, without their
-     * files.
+     * The extensions the list is about, without those only looked at.
+     *
+     * @param  ExtensionsNow  $now
+     * @return Collection<int, Extension>
+     */
+    private function listedExtensions(ExtensionsNow $now): Collection
+    {
+        return Extension::query()
+            ->listed(array_keys($now->installed), $this->statuses->changingExtensionIds($now))
+            ->orderBy('package')
+            ->limit(self::ROWS_LIMIT)
+            ->get();
+    }
+
+    /**
+     * The versions the rows name, by the id of their extension and without their files: the one installed and the one an
+     * install runs or failed for.
      *
      * @param  Collection<int, Extension>  $extensions
+     * @param  array<string, ExtensionStanding>  $standings
+     * @param  ExtensionsNow  $now
      * @return array<string, list<ExtensionVersion>>
      */
-    private function versionsOf(Collection $extensions): array
+    private function versionsOf(Collection $extensions, array $standings, ExtensionsNow $now): array
     {
-        $extensionIds = $extensions->pluck('id')->map(strval(...))->values()->all();
-        $runningIds = array_column($this->list->installed(), 'version');
+        $ids = [
+            ...array_values(array_map(
+                static fn (InstalledExtension $entry): string => Str::lower($entry->version),
+                $now->installed,
+            )),
+            ...$extensions->pluck('installed_version_id')->filter(),
+            ...array_merge([], ...array_values(array_map(
+                static fn (ExtensionStanding $standing): array => [...$standing->versionId],
+                $standings,
+            ))),
+        ];
 
         $versions = ExtensionVersion::query()
-            ->select(['id', 'extension_id', 'version', 'facts', 'created_at'])
-            ->newestOrAmong($extensionIds, $runningIds)
-            ->oldest('created_at')
-            ->oldest('id')
+            ->select(['id', 'extension_id', 'version', 'facts', 'refusals'])
+            ->whereKey(array_values(array_unique($ids)))
+            ->limit(self::ROWS_LIMIT * 4)
             ->get();
 
         $byExtension = [];
@@ -144,24 +193,27 @@ final readonly class ExtensionListDataResolver implements PageResolver
     }
 
     /**
-     * The row of one extension, with the version it runs, or else the newest looked at.
+     * The row of one extension, with the version it runs, or else one named above.
      *
      * @param  Extension  $extension
-     * @param  ExtensionStatus  $status
+     * @param  ExtensionStanding  $standing
      * @param  list<ExtensionVersion>  $versions
      * @param  array<string, int>  $counts  the rows of each of its tables
+     * @param  ExtensionsNow  $now
+     * @param  bool  $hasFailed  whether its removal failed last
      * @return ExtensionRowData
      */
     private function rowOf(
         Extension $extension,
-        ExtensionStatus $status,
+        ExtensionStanding $standing,
         array $versions,
         array $counts,
+        ExtensionsNow $now,
+        bool $hasFailed,
     ): ExtensionRowData {
-        $running = array_find(
-            $this->list->installed(),
-            static fn (InstalledExtension $entry): bool => $entry->package === $extension->package,
-        );
+        $status = $standing->status;
+        $entry = $now->entryOf($extension->package);
+        $running = $entry->getOrElse(null);
 
         $version = array_find(
             $versions,
@@ -195,9 +247,7 @@ final readonly class ExtensionListDataResolver implements PageResolver
         $href = match ($status) {
             ExtensionStatus::Installing, ExtensionStatus::CouldntInstall => route(
                 'settings.extensions.versions',
-                ['version' => Option::fromValue(array_last($versions))->map(
-                    static fn (ExtensionVersion $found): string => $found->id,
-                )->getOrElse($extension->id)],
+                ['version' => $standing->versionId->getOrElse($extension->id)],
                 false,
             ),
             default => route('settings.extensions.show', ['extension' => $extension->id], false),
@@ -207,16 +257,21 @@ final readonly class ExtensionListDataResolver implements PageResolver
 
         $isRemoving = $status->is(ExtensionStatus::Uninstalling);
 
-        $hasFailed = $this->runs->removalOf($extension)->filter(
-            static fn (ExtensionRunData $run): bool => $run->isFailed,
-        )->isDefined();
-
         $line = $hasFailed ? __('core.pages.settings.extensions.status.couldnt_uninstall') : $line;
-        $switch = $isRemoving ? new None() : $this->switches->of($extension);
+        $switch = $isRemoving ? new None() : $this->switches->of($extension, $entry);
 
         $name = $extension->title->getOrElse($extension->package);
         $isKept = $status->is(ExtensionStatus::KeptData);
-        $actions = $isKept ? $this->actions->of($extension, $counts) : new ExtensionActionsData();
+
+        $again = Option::fromValue(array_find(
+            $versions,
+            static fn (ExtensionVersion $found): bool => $found->id === $extension->installed_version_id,
+        ));
+
+        $actions = $isKept
+            ? $this->actions->of($extension, $counts, false, $again)
+            : new ExtensionActionsData();
+
         $hasMenu = ! $isKept && ! $isRemoving;
         $menu = Option::when($hasMenu, MenuReferenceData::to(ExtensionMenu::class, $extension->id));
 
@@ -234,14 +289,15 @@ final readonly class ExtensionListDataResolver implements PageResolver
     /**
      * The extensions that came with a copy of the journal, which only their switch turns.
      *
+     * @param  ExtensionsNow  $now
      * @return list<ExtensionRowData>
      */
-    private function copiedRows(): array
+    private function copiedRows(ExtensionsNow $now): array
     {
-        $installed = array_merge([], ...array_map(
+        $installed = array_merge([], ...array_values(array_map(
             static fn (InstalledExtension $entry): array => $entry->domains,
-            $this->list->installed(),
-        ));
+            $now->installed,
+        )));
 
         $copied = array_filter(
             $this->domains->switchableByTitle(),

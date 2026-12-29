@@ -21,6 +21,16 @@ final class UpdateProfileControllerTest extends EngineTestCase
 {
     use SeedsProfiles;
 
+    public function test_one_skill_change_keeps_the_other_choices(): void
+    {
+        $profile = $this->seeded();
+        $this->change($profile, ['skillIds' => ['first']])->assertSessionHasNoErrors();
+        $this->change($profile, ['addSkill' => 'second'])->assertSessionHasNoErrors();
+        $this->assertSame(['first', 'second'], $this->reread($profile)->skill_ids);
+        $this->change($profile, ['removeSkill' => 'second'])->assertSessionHasNoErrors();
+        $this->assertSame(['first'], $this->reread($profile)->skill_ids);
+    }
+
     public function test_a_new_name_alone_changes_only_the_name(): void
     {
         $profile = $this->seeded();

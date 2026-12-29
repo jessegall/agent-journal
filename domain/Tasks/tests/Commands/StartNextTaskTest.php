@@ -18,6 +18,7 @@ use Domain\Tasks\Support\TaskReceivers;
 use Illuminate\Foundation\Testing\RefreshDatabaseState;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Str;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
@@ -51,6 +52,32 @@ final class StartNextTaskTest extends EngineTestCase
         $next = $this->dispatch(new StartNextTaskCommand($this->agentActor()->actorId()));
 
         $this->assertTrue($next->isEmpty());
+    }
+
+    #[WritesRecords('more open tasks than commands make in one test')]
+    public function test_an_agent_selects_from_more_than_500_unassigned_tasks(): void
+    {
+        Queue::fake([StartWithNotice::class, HandOutTasks::class]);
+        $this->actor();
+        $agent = $this->agentActor();
+        $data = CreateTaskData::new(title: 'Task', holder: TaskReceivers::ANYONE, project: 'none', complexity: 1);
+        $templateId = $this->dispatch(new CreateTaskCommand($data))->id;
+        $template = (array) DB::table('tasks')->where('id', $templateId)->first();
+        $rows = [];
+
+        foreach (range(1, 500) as $offset) {
+            $id = (string) Str::ulid();
+            $rows[] = array_replace($template, [
+                'id' => $id,
+                'number' => $template['number'] + $offset,
+                'priority' => $offset === 500 ? 40 : 20,
+            ]);
+        }
+
+        DB::table('tasks')->insert($rows);
+        $this->dispatch(new StartNextTaskCommand($agent->actorId()));
+
+        $this->assertSame(TaskStatus::Started, Task::query()->findOrFail($id)->status);
     }
 
     public function test_of_two_agents_that_take_one_task_at_the_same_instant_one_gets_it(): void

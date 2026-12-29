@@ -25,7 +25,7 @@ final class InstalledExtension extends JournalDto
     /**
      * The class of a domain: that of an extension of one, or of one with several.
      */
-    private const string DOMAIN_PATTERN = '~^(Domain\\\\[A-Za-z0-9_]+|Extension\\\\[A-Za-z0-9_]+\\\\[A-Za-z0-9_]+)\\\\[A-Za-z0-9_]+Domain$~D';
+    private const string DOMAIN_PATTERN = '~^(Domain\\\\[A-Za-z0-9_]+|(?!Domain\\\\)[A-Za-z0-9_]+\\\\[A-Za-z0-9_]+)\\\\[A-Za-z0-9_]+Domain$~D';
 
     /**
      * @param  string  $package
@@ -97,7 +97,7 @@ final class InstalledExtension extends JournalDto
 
         foreach ($this->domains as $domain) {
             $namespace = Str::beforeLast($domain, '\\').'\\';
-            $source = DomainFolder::isOfExtension($domain) ? 'domain/'.basename(DomainFolder::of($domain)).'/src' : 'src';
+            $source = DomainFolder::isListedOfExtension($domain) ? 'domain/'.explode('\\', $domain)[1].'/src' : 'src';
 
             $folders[$namespace] = base_path("vendor/{$this->package}/{$source}");
         }
@@ -112,7 +112,7 @@ final class InstalledExtension extends JournalDto
      */
     public function extensionClass(): Option
     {
-        return Option::fromValue(array_find($this->domains, DomainFolder::isOfExtension(...)))
+        return Option::fromValue(array_find($this->domains, DomainFolder::isListedOfExtension(...)))
             ->map(DomainFolder::extensionClassOf(...));
     }
 
@@ -123,13 +123,13 @@ final class InstalledExtension extends JournalDto
      */
     public function extensionFolders(): array
     {
-        $domain = array_find($this->domains, DomainFolder::isOfExtension(...));
+        $domain = array_find($this->domains, DomainFolder::isListedOfExtension(...));
 
         if ($domain === null) {
             return [];
         }
 
-        $namespace = Str::beforeLast(Str::beforeLast($domain, '\\'), '\\').'\\';
+        $namespace = Str::before($domain, '\\').'\\';
 
         return [$namespace => base_path("vendor/{$this->package}/src")];
     }

@@ -11,11 +11,9 @@ use Domain\Artifacts\Tests\Support\SharesByLink;
 use Illuminate\Support\Facades\Storage;
 use Override;
 use Tests\Support\Attributes\TestSubject;
-use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(EndLinkController::class)]
-#[WritesRecords('a copy whose screens are made, which no command does yet')]
 final class EndLinkControllerTest extends EngineTestCase
 {
     use SharesByLink;

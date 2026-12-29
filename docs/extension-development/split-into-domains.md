@@ -27,22 +27,29 @@ acme/library/
 | What | Its name |
 |---|---|
 | Package | `acme/library` |
-| Extension class | `Extension\Library\LibraryExtension`, in `src/` |
-| Domain class | `Extension\Library\Loans\LoansDomain`, in `domain/Loans/src/` |
+| Extension class | `Library\LibraryExtension`, in `src/` |
+| Domain class | `Library\Loans\LoansDomain`, in `domain/Loans/src/` |
 | A domain of a test or a `dependencies()` | the class above |
 | Tables, record types, tools, routes, text files | begin with the **extension**: `library_loans`, `library_loan` |
 | Icons | `library:shelf`, from `resources/js/exports/icons/Shelf.vue` |
 
 The vendor name is free. Write every name out in full.
 
+The namespace starts with the name of your extension. A name the journal or a library already has as the first part of a
+namespace is refused. A package that still starts with `Extension\` is brought over in one run, with the same name twice:
+
+```sh
+php tools/refactor rename-extension acme/library acme/library --apply
+```
+
 **`composer.json`**
 
 ```json
 "autoload": {
     "psr-4": {
-        "Extension\\Library\\": "src/",
-        "Extension\\Library\\Shelves\\": "domain/Shelves/src/",
-        "Extension\\Library\\Loans\\": "domain/Loans/src/"
+        "Library\\": "src/",
+        "Library\\Shelves\\": "domain/Shelves/src/",
+        "Library\\Loans\\": "domain/Loans/src/"
     }
 }
 ```
@@ -95,6 +102,24 @@ foreach ($this->journal->extensions()->implementing(ShelfOpening::class)->make()
 
 See [`CreateShelfHandler`](../../tests/Fixtures/Packages/test-library/domain/Shelves/src/Commands/CreateShelf/CreateShelfHandler.php).
 
+## The rules
+
+`composer extension:check` judges an extension by these:
+
+1. An extension class only names its domains in `title()` and `domains()`, a written-out list. Nothing else stands in
+   `src/`, and each folder under `domain/` is one of them.
+2. A domain reaches another, also of the same extension, only through what it offers, and names it under
+   `dependencies()`. No two need each other.
+3. What two domains share lives in the lowest one.
+4. Tables, record types and icons begin with the name of the extension and keep it, so a table keeps its name when it
+   moves to another domain.
+5. One switch, one install, one uninstall: never one for a domain.
+6. Write names in full: `Organization`, never `Org`.
+7. What it needs of the journal goes by a front door. A missing door is asked for, never worked around.
+8. The journal never knows of an extension by name.
+9. The namespace of an extension of several domains is its own name. A name the journal or a library has as the first
+   part of a namespace is refused.
+
 ## Database and removal
 
 - Migrations of all your domains run together, **in the order of their dates**, not domain by domain. Date a migration
@@ -108,8 +133,8 @@ Move with the tools, never by hand. Preview, read the changes, then run again wi
 
 ```sh
 php tools/refactor move-classes --package=acme/library \
-    'Domain\Library\Models\Loan' 'Extension\Library\Loans\Models\Loan' \
-    --folder='Extension\Library\Loans\=domain/Loans/src/'
+    'Domain\Library\Models\Loan' 'Library\Loans\Models\Loan' \
+    --folder='Library\Loans\=domain/Loans/src/'
 php tools/refactor rename-extension acme/old-name acme/library
 ```
 

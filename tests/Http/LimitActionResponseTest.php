@@ -59,13 +59,13 @@ final class LimitActionResponseTest extends EngineTestCase
         $this->assertArrayNotHasKey('system', $sent['props']);
     }
 
-    public function test_what_says_nothing_of_its_changes_always_comes(): void
+    public function test_what_says_nothing_of_its_changes_stays_as_it_is(): void
     {
         $props = $this->pressed('/test-actions/nothing')->json('props');
 
-        $this->assertSame('lazy of 1', $props['lazy']);
         $this->assertSame('always of 1', $props['always']);
-        $this->assertArrayHasKey('plain', $props);
+        $this->assertArrayNotHasKey('lazy', $props);
+        $this->assertArrayNotHasKey('plain', $props);
     }
 
     public function test_what_the_browser_reads_by_itself_stays_as_it_is(): void

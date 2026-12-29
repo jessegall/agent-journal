@@ -55,7 +55,7 @@ trait CallsWithEachInput
             }
 
             if ($input->mustBeRefused && $reason === '') {
-                $found[] = 'took what it has to refuse';
+                $found[] = FaultSummary::TAKEN;
             }
 
             array_push($faults, ...array_map(static fn (string $fault): string => "[{$input->name}] {$fault}", $found));
@@ -85,7 +85,13 @@ trait CallsWithEachInput
             FaultSummary::note($name, [$fault]);
         }
 
-        $this->assertFalse($hasRun && $isUncallable, 'This can be called: take it out of UncallableRegistry.');
+        if ($hasRun && $isUncallable) {
+            $fault = 'this can be called: take it out of UncallableRegistry';
+            $faults[] = $fault;
+
+            FaultSummary::note($name, [$fault]);
+        }
+
         $this->assertSame([], $faults);
     }
 

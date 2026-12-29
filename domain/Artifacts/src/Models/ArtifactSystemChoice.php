@@ -6,7 +6,7 @@ namespace Domain\Artifacts\Models;
 
 use App\Authorization\WithoutPolicy;
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Domains\ModelQuery;
+use App\Engine\Domains\QueryLimit;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
@@ -35,11 +35,13 @@ use Override;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> approvedAt(int $version)
+ * @method static \App\Engine\Domains\ModelQuery<static> forProjects()
  * @method static \App\Engine\Domains\ModelQuery<static> forSystem(string $artifactId)
  * @method static \App\Engine\Domains\ModelQuery<static> inScope(string $scope)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
- * @method static ModelQuery<static>|ArtifactSystemChoice ofProject()
+ * @method static \App\Engine\Domains\ModelQuery<static>|ArtifactSystemChoice ofProject()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  *
  * @mixin \Eloquent
@@ -104,30 +106,35 @@ final class ArtifactSystemChoice extends RootModel
     // ----------[ Mutations ]----------
 
     /**
-     * Takes over the values and components of the newest version; its rules wait for their own yes.
+     * Takes over the values and components of the newest version for each choice, with one write for a part of them;
+     * their rules wait for their own yes.
+     *
+     * @param  list<self>  $choices  of the system
+     * @param  Artifact  $system
+     * @return void
      */
-    public function useVersion(Artifact $system): void
+    public static function useVersion(array $choices, Artifact $system): void
     {
-        $this->version = $system->version;
-
-        $this->save();
-
-        $this->announce($system);
+        self::changeEach($choices, $system, ['version' => $system->version]);
     }
 
     /**
-     * Notes the yes of the person to the rules of the version in use.
+     * Notes the yes of the person to the rules of the version each choice uses, which is one for all.
+     *
+     * @param  list<self>  $choices  of the system, all on one version
+     * @param  Artifact  $system
+     * @param  Actor  $person
+     * @return void
      */
-    public function approveRules(Artifact $system, Actor $person): void
+    public static function approveRules(array $choices, Artifact $system, Actor $person): void
     {
-        $this->setAttribute('rules_version', $this->version);
-        $this->setAttribute('rules_by', $person->actorId());
-
-        $this->rules_at = Carbon::now();
-
-        $this->save();
-
-        $this->announce($system);
+        foreach (array_slice($choices, 0, 1) as $first) {
+            self::changeEach($choices, $system, [
+                'rules_version' => $first->version,
+                'rules_by' => $person->actorId(),
+                'rules_at' => Carbon::now(),
+            ]);
+        }
     }
 
     /**
@@ -186,6 +193,25 @@ final class ArtifactSystemChoice extends RootModel
     // ----------[ Internals ]----------
 
     /**
+     * Writes the values on each of the choices and raises the change once.
+     *
+     * @param  list<self>  $choices
+     * @param  Artifact  $system
+     * @param  array<string, mixed>  $values
+     * @return void
+     */
+    private static function changeEach(array $choices, Artifact $system, array $values): void
+    {
+        foreach (array_chunk(array_column($choices, 'id'), QueryLimit::MOST_RECORDS) as $ids) {
+            self::query()->whereKey($ids)->update($values);
+        }
+
+        foreach (array_slice($choices, 0, 1) as $first) {
+            $first->announce($system);
+        }
+    }
+
+    /**
      * Raises that the choices of the system changed.
      */
     private function announce(Artifact $system): void
@@ -205,6 +231,29 @@ final class ArtifactSystemChoice extends RootModel
     protected function inScope(Builder $query, string $scope): void
     {
         $query->where('scope', $scope);
+    }
+
+    /**
+     * Limits the choices to those whose yes is for the version.
+     *
+     * @param  Builder<self>  $query
+     * @param  int  $version
+     */
+    #[Scope]
+    protected function approvedAt(Builder $query, int $version): void
+    {
+        $query->where('rules_version', $version);
+    }
+
+    /**
+     * Limits the choices to those of projects.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function forProjects(Builder $query): void
+    {
+        $query->where('scope', '!=', self::JOURNAL);
     }
 
     /**

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Wording;
 
+use App\Engine\Domains\DomainFolder;
 use App\Engine\Domains\ResourceFilters;
 use App\Engine\Options\Option;
 use App\Engine\Reflection\DeclaredType;
@@ -94,7 +95,7 @@ final readonly class LocalArgumentNameValidator extends CodeValidator
      */
     private static function isProjectClass(string $class): bool
     {
-        return str_starts_with($class, 'App\\') || str_starts_with($class, 'Domain\\') || str_starts_with($class, 'Extension\\') || str_starts_with($class, 'Tests\\');
+        return str_starts_with($class, 'App\\') || str_starts_with($class, 'Domain\\') || DomainFolder::isInExtension($class) || str_starts_with($class, 'Tests\\');
     }
 
     /**

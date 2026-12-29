@@ -6,6 +6,7 @@ namespace Domain\Artifacts\Tests\Jobs;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Docker\Dto\Mount;
+use Domain\Artifacts\Enums\ScreenFault;
 use Domain\Artifacts\Enums\ScreenState;
 use Domain\Artifacts\Jobs\MakeStillScreens;
 use Domain\Artifacts\Jobs\ResumeStillScreens;
@@ -143,6 +144,33 @@ final class MakeStillScreensTest extends EngineTestCase
 
         $this->assertSame([ScreenState::Waiting], $this->states());
         $queued->assertPushedTimes(MakeStillScreens::class, 2);
+    }
+
+    public function test_a_screen_lost_three_times_is_given_up_and_is_tried_no_more(): void
+    {
+        Queue::fake();
+
+        [$agent, $id] = $this->agentWithArtifact();
+
+        $this->publishScreens($agent, $id, 0, ['home']);
+
+        $claims = 0;
+
+        for ($round = 0; $round < 5; $round++) {
+            ArtifactScreen::claim($agent->actorId(), "01aaaaaaaaaaaaaaaaaaaaaaa{$round}", 10);
+
+            $claims += ArtifactScreen::query()->claimedBy("01aaaaaaaaaaaaaaaaaaaaaaa{$round}")->count();
+
+            $this->travel(4)->minutes();
+
+            $this->app->call([new ResumeStillScreens(), 'handle']);
+        }
+
+        $screen = ArtifactScreen::query()->sole();
+
+        $this->assertSame(ArtifactScreen::TRY_LIMIT, $claims);
+        $this->assertSame(ScreenState::NotShown, $screen->state);
+        $this->assertSame(ScreenFault::KeptFailing->value, $screen->reason->get());
     }
 
     public function test_a_screen_the_writer_refuses_is_remembered_and_starts_no_second_container(): void

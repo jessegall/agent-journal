@@ -10,11 +10,10 @@ use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Domains\Attributes\RunEvery;
 use Domain\Automation\AutomationDomain;
 use Domain\Tasks\Commands\EndTaskCheck\EndTaskCheckCommand;
-use Domain\Tasks\Models\Task;
 use Domain\Tasks\Support\Waits\ApprovedTaskChecks;
+use Domain\Tasks\Support\Waits\DueWaitClaimer;
 use Domain\Tasks\Support\Waits\TaskWaitTypes;
 use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Support\Collection;
 
 /**
  * Ends the approved checks that are a week old, or whose agent was dismissed or may not run them any more.
@@ -28,19 +27,14 @@ final class EndTaskChecks implements BusMessage, ShouldQueue
     /**
      * Looks at up to a batch of the checks, those looked at longest ago first.
      */
-    public function handle(ApprovedTaskChecks $checks, CommandBus $commands): void
+    public function handle(ApprovedTaskChecks $checks, CommandBus $commands, DueWaitClaimer $claimer): void
     {
-        $waits = Task::query()->awaiting(TaskWaitTypes::APPROVED_CHECK)->with('waits')->get()
-            ->flatMap(static fn (Task $task): Collection => $task->unmetWaits()
-                ->where('type', TaskWaitTypes::APPROVED_CHECK))
-            ->sortBy('updated_at')
-            ->take(self::BATCH_SIZE);
+        $waits = $claimer->claim(TaskWaitTypes::APPROVED_CHECK, self::BATCH_SIZE);
+        $reasons = $checks->endingsOf($waits);
 
         foreach ($waits as $wait) {
-            $wait->touch();
-
-            foreach ($checks->endingOf($wait) as $reason) {
-                $commands->dispatch(new EndTaskCheckCommand($wait->task_id, $wait->id, $reason));
+            if (isset($reasons[$wait->id])) {
+                $commands->dispatch(new EndTaskCheckCommand($wait->task_id, $wait->id, $reasons[$wait->id]));
             }
         }
     }

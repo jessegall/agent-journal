@@ -18,13 +18,18 @@ use Domain\Artifacts\Models\Artifact;
 use Domain\Artifacts\Models\ArtifactLink;
 use Domain\Artifacts\Models\ArtifactRelease;
 use Domain\Artifacts\Support\LinkSharer;
-use Domain\Artifacts\Support\StillRules;
+use Domain\Artifacts\Support\ReleaseIntegrity;
+use Domain\Artifacts\Support\ReleaseRules;
 use Generator;
 
 #[Handles(IssueArtifactLinkCommand::class)]
 final readonly class IssueArtifactLinkHandler extends CommandHandler
 {
-    public function __construct(private LinkSharer $sharer, private StillRules $rules) {}
+    public function __construct(
+        private LinkSharer $sharer,
+        private ReleaseRules $rules,
+        private ReleaseIntegrity $integrity,
+    ) {}
 
     /**
      * Issues the link once, and gives the same receipt when the same person asks the same again after a lost answer.
@@ -48,7 +53,11 @@ final readonly class IssueArtifactLinkHandler extends CommandHandler
         $rules = $this->rules->number();
         $release = self::approvable($artifact, $person, $issue, $rules);
 
+        $this->integrity->assertIntact($release);
+
         ArtifactLink::issue($artifact, $person, $issue, $release, $rules);
+
+        $release->approve();
 
         $replaced = $current->flatMap(static fn (ArtifactLink $link): Option => $link->release_id);
 

@@ -2,13 +2,13 @@
 import { Form } from "@inertiajs/vue3";
 import PrimaryButton from "@components/button/PrimaryButton.vue";
 import FieldNote from "@components/form/FieldNote.vue";
-import type { MachineRowData } from "@generated/types/machines";
+import type { MachineNameData } from "@generated/types/machines";
 import { translate } from "@shared/translate";
 
 // ----------[ Setup ]----------
 
 defineProps<{
-    machine: MachineRowData;
+    machine: MachineNameData;
 }>();
 </script>
 

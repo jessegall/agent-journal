@@ -71,7 +71,7 @@ final class UpdaterScriptTest extends EngineTestCase
             ."echo box-labels > .update/extension/subject\necho build > .update/extension/step\n"
             ."echo check > .update/extension/reason\necho yes > .update/extension/back\nexit 1\n");
 
-        file_put_contents("{$folder}/storage/installation/requests/extension-request", "install {$id}\n");
+        file_put_contents("{$folder}/storage/installation/requests/extension-request", "install {$id} {$id}\n");
 
         $this->round();
 
@@ -98,6 +98,26 @@ final class UpdaterScriptTest extends EngineTestCase
         $this->round();
 
         $this->assertStringContainsString('subject=box-labels', (string) file_get_contents("{$folder}/storage/installation/reports/status"));
+    }
+
+    #[TestWith(['01mb0k8fad4barghyk0b5rgas3', true])]
+    #[TestWith(['01mb0k8fad4barghyk0b5rgaaa', false])]
+    public function test_a_stop_asked_with_the_request_holds_only_for_that_change(string $stopped, bool $isSeen): void
+    {
+        $folder = $this->installation();
+        $id = '01mb0k8fad4barghyk0b5rgas3';
+        $requests = "{$folder}/storage/installation/requests";
+
+        file_put_contents("{$folder}/update.sh", "ls .update/requests > ran\n");
+        file_put_contents("{$requests}/extension-request", "install {$id} {$id}\n");
+        file_put_contents("{$requests}/extension-stop", "{$stopped}\n");
+
+        $this->round();
+
+        $seen = explode("\n", (string) file_get_contents("{$folder}/ran"));
+
+        $this->assertSame($isSeen, in_array('extension-stop', $seen, true));
+        $this->assertContains('extension-request', $seen);
     }
 
     #[TestWith(['install ../../etc/passwd'])]
@@ -162,6 +182,29 @@ final class UpdaterScriptTest extends EngineTestCase
 
         $this->assertStringContainsString("the build said no\n", $log);
         $this->assertStringContainsString("put back\n", $log);
+    }
+
+    public function test_what_the_journal_has_yet_to_note_is_noted_in_a_round(): void
+    {
+        $this->docker = RecordedDocker::fromFile(dirname(__DIR__).'/Recordings/Docker/build-cache-cleared.json');
+
+        $folder = $this->installation();
+        $call = ['compose', 'exec', '-T', 'app', 'php', 'artisan', 'journal:keep-extension-tables', 'first', 'box'];
+
+        $this->world()->respond(['info']);
+        $this->world()->respond($call);
+
+        File::ensureDirectoryExists("{$folder}/.update/unnoted");
+
+        File::put("{$folder}/.update/unnoted/tables-first", implode("\n", array_slice($call, 6))."\n");
+        File::put("{$folder}/.update/unnoted/tables-second", "journal:keep-extension-tables\nsecond\n");
+
+        $this->world()->respond([...array_slice($call, 0, 7), 'second'], exit: 1);
+
+        $this->round();
+
+        $this->assertFileDoesNotExist("{$folder}/.update/unnoted/tables-first");
+        $this->assertFileExists("{$folder}/.update/unnoted/tables-second");
     }
 
     public function test_a_request_made_while_an_update_runs_starts_no_second_update(): void

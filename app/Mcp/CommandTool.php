@@ -10,6 +10,7 @@ use App\Authorization\Policy;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Command;
 use App\Engine\Bus\CommandBuilder;
+use App\Engine\Bus\CommandBus as EngineCommandBus;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Engine\Data\JournalData;
@@ -28,6 +29,7 @@ use JsonException;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\Support\ValidationMessages;
+use PDOException;
 use Throwable;
 
 /**
@@ -72,6 +74,8 @@ abstract class CommandTool extends JournalTool
             $refusals->report($this, $reason);
 
             return Response::error($reason);
+        } catch (PDOException $failure) {
+            return $this->metByAnotherResponse($failure, $refusals);
         }
 
         $receipt = ToolReceipt::ofCall($this, $request);
@@ -81,6 +85,25 @@ abstract class CommandTool extends JournalTool
             $output instanceof JournalData => $receipt->fieldsWithin($output),
             default => $output,
         });
+    }
+
+    /**
+     * The one line for a change the database still refused after its last try, as others changed the same at once; it is
+     * reported, and any other failure goes on.
+     */
+    private function metByAnotherResponse(PDOException $failure, ToolRefusalReporter $refusals): Response
+    {
+        if (! in_array((string) $failure->getCode(), EngineCommandBus::MET_CODES, true)) {
+            throw $failure;
+        }
+
+        report($failure);
+
+        $reason = __('core.mcp.met_by_another');
+
+        $refusals->report($this, $reason);
+
+        return Response::error($reason);
     }
 
     /**

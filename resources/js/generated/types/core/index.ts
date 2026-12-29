@@ -230,6 +230,11 @@ readonly failure: string | null,
 readonly isInternal: boolean,
 readonly snapshot: PublicationSnapshot | null,
 };
+export type BesideTask = {
+readonly description: string,
+readonly command: string | null,
+readonly isMonitor: boolean,
+};
 export type BindOptionData = {
 readonly NonRecursive: boolean,
 };
@@ -1127,7 +1132,7 @@ readonly unread: string[],
 readonly pageTitles: Record<string, string>,
 readonly domains: string[],
 };
-export type ExtensionFailure = 'refused' | 'files' | 'build' | 'check' | 'try' | 'backup' | 'copy' | 'tables' | 'page' | 'load' | 'start' | 'stopped' | 'interrupted' | 'space' | 'unsupported' | 'delete';
+export type ExtensionFailure = 'refused' | 'files' | 'build' | 'check' | 'try' | 'backup' | 'copy' | 'tables' | 'page' | 'load' | 'start' | 'stopped' | 'interrupted' | 'space' | 'unsupported' | 'delete' | 'unnoted';
 export type ExtensionFetchData = {
 readonly state: ExtensionFetchState,
 readonly title: string,
@@ -1219,7 +1224,7 @@ export type ExtensionRefusal = {
 readonly type: ExtensionRefusalType,
 readonly about: string | null,
 };
-export type ExtensionRefusalType = 'bad_path' | 'same_name_but_capitals' | 'bad_package_name' | 'package_taken' | 'other_address' | 'no_domain' | 'domain_name_taken' | 'unlisted_domain' | 'circular_domains' | 'prefix_taken' | 'migration_taken' | 'requirement_refused' | 'php_extension_missing' | 'domain_missing' | 'classes_missing' | 'replaces_screens' | 'changes_colors' | 'foreign_file' | 'older_than_data';
+export type ExtensionRefusalType = 'bad_path' | 'same_name_but_capitals' | 'bad_package_name' | 'package_taken' | 'other_address' | 'no_domain' | 'domain_name_taken' | 'namespace_taken' | 'unlisted_domain' | 'circular_domains' | 'prefix_taken' | 'migration_taken' | 'requirement_refused' | 'php_extension_missing' | 'domain_missing' | 'classes_missing' | 'replaces_screens' | 'changes_colors' | 'foreign_file' | 'older_than_data' | 'unsent_group';
 export type ExtensionRemovalData = {
 readonly deletesData: boolean,
 readonly backsUp: boolean,
@@ -1228,6 +1233,7 @@ export type ExtensionResource = {
 readonly id: string,
 readonly addedByActorId: string,
 readonly removalApprovedByActorId: string | null,
+readonly installedVersionId: string | null,
 readonly package: string,
 readonly key: string,
 readonly title: string | null,
@@ -1319,6 +1325,10 @@ layout: SetupStepLayoutData,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
+export type ExtensionStanding = {
+readonly status: ExtensionStatus,
+readonly versionId: string | null,
+};
 export type ExtensionStatus = 'installing' | 'uninstalling' | 'couldnt_install' | 'on' | 'off' | 'switched_off_from_outside' | 'left_out' | 'kept_data' | 'not_installed';
 export type ExtensionStep = 'fetch' | 'build' | 'backup' | 'try' | 'tables' | 'switch';
 export type ExtensionStepData = {
@@ -1371,6 +1381,12 @@ emptyText: string,
 panel: PagePanelData,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
+};
+export type ExtensionsNow = {
+readonly installed: Record<string, InstalledExtension>,
+readonly status: UpdateStatus,
+readonly requestedVersionId: string | null,
+readonly requestedRemovalId: string | null,
 };
 export type ExtensionsPageLayout = {
 title: string,
@@ -2802,6 +2818,17 @@ hasTopBar: boolean,
 export type PendingCode = {
 readonly digest: string | null,
 readonly expiresAt: string,
+};
+export type PendingExtensionChangeResource = {
+readonly id: string,
+readonly targetId: string,
+readonly isCurrent: boolean,
+readonly type: ExtensionChange,
+readonly requestedAt: string,
+readonly handedOverAt: undefined | null,
+readonly stoppedAt: undefined | null,
+readonly createdAt: string,
+readonly updatedAt: string,
 };
 export type PendingRequest = {
 readonly text: string,

@@ -6,6 +6,7 @@ namespace Tests\Http;
 
 use App\Engine\Extensions\Commands\UninstallExtension\UninstallExtensionCommand;
 use App\Engine\Extensions\Models\Extension;
+use App\Engine\Extensions\Models\PendingExtensionChange;
 use App\Http\Controllers\Settings\RequestExtensionUninstallController;
 use Illuminate\Support\Facades\File;
 use Illuminate\Testing\TestResponse;
@@ -31,7 +32,7 @@ final class RequestExtensionUninstallControllerTest extends EngineTestCase
         $this->uninstall($extension, 'secret-words')->assertRedirect()->assertSessionHasNoErrors();
 
         $this->assertSame(
-            "uninstall-delete {$extension->id}",
+            "uninstall-delete {$extension->id} ".PendingExtensionChange::query()->sole()->id,
             trim(File::get(config('journal.updates.folder').'/requests/extension-request')),
         );
     }

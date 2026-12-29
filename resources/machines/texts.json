@@ -32,5 +32,20 @@
     "invalid": "Not possible",
     "failed": "Couldn’t write :file",
     "unsafe_file": "Another user can read or owns :file",
-    "usage": "journal-machine status | allow | remove | run"
+    "usage": "journal-machine status | allow | remove | run",
+    "status_refused": "Couldn’t update · :reason",
+    "refused_not_signed": "Not signed by the journal",
+    "refused_clock": "Clock is wrong",
+    "refused_not_newer": "Not a newer version",
+    "refused_below_lowest": "Below the lowest version",
+    "refused_keys": "The keys of the seal don’t hold",
+    "refused_old_keys": "The keys of the seal are older",
+    "refused_missing_root": "A root of the keys is missing",
+    "refused_seal": "The seal doesn’t hold",
+    "refused_source": "Sealed somewhere else",
+    "refused_list": "Wrong list of the release",
+    "refused_system": "Made for another system",
+    "refused_changed": "Not the file of the list",
+    "refused_no_start": "The new version doesn’t start",
+    "refused_disk": "Couldn’t write it"
 }

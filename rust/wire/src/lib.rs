@@ -1,5 +1,6 @@
 //! What a journal and a machine say to each other. Every size has a limit, and an unknown field is a no.
 
+mod carried;
 mod enroll;
 mod events;
 mod hello;
@@ -10,6 +11,7 @@ mod shapes;
 mod signed;
 mod words;
 
+pub use carried::read_files;
 pub use enroll::{Enroll, MOST_ENROLL_BYTES};
 pub use events::{Event, MOST_EVENT_BYTES};
 pub use hello::{Hello, MOST_HELLO_BYTES, System};

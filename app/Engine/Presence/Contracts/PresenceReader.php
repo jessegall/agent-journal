@@ -45,4 +45,12 @@ interface PresenceReader
      * @return Option<CarbonImmutable>
      */
     public function lastSignAt(string $actorId): Option;
+
+    /**
+     * When each of the actors last gave a sign, by its id; one that never did is left out.
+     *
+     * @param  list<string>  $actorIds
+     * @return array<string, CarbonImmutable>
+     */
+    public function lastSignsAt(array $actorIds): array;
 }

@@ -1202,11 +1202,15 @@ export type ProjectGithubAccountResource = {
 readonly id: string,
 readonly projectId: string,
 readonly accountId: string | null,
+readonly choiceId: string | null,
+readonly choiceAccountId: string | null,
+readonly choiceActorId: string | null,
 readonly repository: string,
 readonly createdAt: string,
 readonly updatedAt: string,
 readonly host: string,
 readonly refusal: CheckRefusal | null,
+readonly choiceStartedAt: string | null,
 readonly account: IntegrationAccountResource | null,
 };
 export type ProposalReadingDialog = {

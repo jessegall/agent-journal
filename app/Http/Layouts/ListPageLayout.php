@@ -158,11 +158,17 @@ abstract class ListPageLayout extends PageObject implements Screen
     }
 
     /**
-     * The list's filters and its address without one.
+     * The list's filters and its address without one, read again on a list whose records change what the filters say.
      */
     #[Computed]
-    public ClosureLazy|ListFiltersData $filters {
-        get => Lazy::closure($this->buildFilters(...));
+    public LiveProp|ClosureLazy|ListFiltersData $filters {
+        get {
+            if ($this->filterReloadSignals() === []) {
+                return Lazy::closure($this->buildFilters(...));
+            }
+
+            return DataResolver::liveReadWithLateSignals($this->buildFilters(...), $this->filterReloadSignals(...));
+        }
     }
 
     /**
@@ -268,6 +274,16 @@ abstract class ListPageLayout extends PageObject implements Screen
     protected function resultReloadEvents(): array
     {
         return array_map(DataResolver::broadcastNameOf(...), $this->resultReloadSignals());
+    }
+
+    /**
+     * The event groups that change what the filters say; none for a list whose filters stay as they are.
+     *
+     * @return list<class-string>
+     */
+    protected function filterReloadSignals(): array
+    {
+        return [];
     }
 
     /**

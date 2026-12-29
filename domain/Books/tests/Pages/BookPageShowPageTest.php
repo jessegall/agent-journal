@@ -6,16 +6,23 @@ namespace Domain\Books\Tests\Pages;
 
 use Domain\Books\Commands\DeleteBookChapter\DeleteBookChapterCommand;
 use Domain\Books\Commands\DeleteBookPage\DeleteBookPageCommand;
+use Domain\Books\Commands\PutBackBookPage\PutBackBookPageCommand;
 use Domain\Books\Commands\UpdateBookPage\UpdateBookPageCommand;
 use Domain\Books\Data\UpdateBookPageData;
 use Domain\Books\Enums\BookPageStatus;
 use Domain\Books\Http\Pages\BookPageShowPage;
+use Domain\Books\Http\Support\DeletedEntryReader;
+use Domain\Books\Models\Book;
 use Domain\Books\Models\BookPage;
 use Domain\Books\Tests\Support\SeedsBooks;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use Inertia\Testing\AssertableInertia;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
@@ -181,11 +188,85 @@ final class BookPageShowPageTest extends EngineTestCase
 
         $this->get($page->address())->assertInertia(static fn (AssertableInertia $opened) => $opened
             ->reloadOnly('editedContents', static fn (AssertableInertia $read) => $read
-                ->has('editedContents.deleted', 2)
-                ->where('editedContents.deleted.0.id', $goneChapterId)
-                ->where('editedContents.deleted.0.name', $other->name())
-                ->where('editedContents.deleted.1.id', $gonePage->id)
-                ->where('editedContents.deleted.1.detail', 'Bookings')));
+                ->where('editedContents.deletedCount', 2))
+            ->reloadOnly('deletedEntries', static fn (AssertableInertia $read) => $read
+                ->has('deletedEntries.entries', 2)
+                ->where('deletedEntries.entries.0.id', $goneChapterId)
+                ->where('deletedEntries.entries.0.name', $other->name())
+                ->where('deletedEntries.entries.1.id', $gonePage->id)
+                ->where('deletedEntries.entries.1.detail', 'Bookings')));
+    }
+
+    #[WritesRecords('more deleted pages than commands make in one test')]
+    public function test_more_deleted_entries_than_a_query_gives_back_are_read_a_page_at_a_time(): void
+    {
+        $this->actor();
+
+        $book = $this->book();
+        $page = $this->page($book, 'Bookings', 'Slots');
+        $oldest = $this->page($book, 'Bookings', 'Repairs');
+        $chapterId = $this->chapterId($book, 'Workbench');
+        $inside = $this->page($book, 'Workbench', 'Board');
+        $this->dispatch(new DeleteBookPageCommand($oldest->id));
+        $this->seedDeletedPages($oldest->id, 500);
+        $this->travel(10)->minutes();
+        $this->dispatch(new DeleteBookChapterCommand($book->id, $chapterId));
+
+        $this->get($page->address())->assertInertia(static fn (AssertableInertia $opened) => $opened
+            ->reloadOnly('editedContents', static fn (AssertableInertia $read) => $read
+                ->where('editedContents.deletedCount', 502))
+            ->reloadOnly('deletedEntries', static fn (AssertableInertia $read) => $read
+                ->has('deletedEntries.entries', 50)
+                ->where('deletedEntries.entries.0.id', $chapterId)
+                ->where('deletedEntries.pager.lastPage', 11)));
+
+        $this->get("{$page->address()}?deleted=11")->assertInertia(static fn (AssertableInertia $opened) => $opened
+            ->reloadOnly('deletedEntries', static fn (AssertableInertia $read) => $read
+                ->has('deletedEntries.entries', 2)
+                ->where('deletedEntries.entries.1.id', $oldest->id)));
+
+        $this->dispatch(new PutBackBookPageCommand($book->id, $oldest->id));
+
+        $this->assertNotContains($inside->id, $this->idsOfDeletedEntries($book));
+        $this->assertCount(501, array_unique($this->idsOfDeletedEntries($book)));
+    }
+
+    /**
+     * Copies of the deleted page, deleted after it.
+     */
+    #[WritesRecords('More deleted pages than a test has time to make.')]
+    private function seedDeletedPages(string $pageId, int $count): void
+    {
+        $row = (array) DB::table('book_pages')->where('id', $pageId)->first();
+        $deletedAt = Carbon::parse($row['deleted_at']);
+        $rows = [];
+
+        foreach (range(1, $count) as $offset) {
+            $rows[] = array_replace($row, [
+                'id' => strtolower((string) Str::ulid()),
+                'deleted_at' => $deletedAt->addSecond()->toDateTimeString(),
+            ]);
+        }
+
+        DB::table('book_pages')->insert($rows);
+    }
+
+    /**
+     * The ids of every deleted entry of the book, page by page.
+     *
+     * @return list<string>
+     */
+    private function idsOfDeletedEntries(Book $book): array
+    {
+        $reader = $this->app->make(DeletedEntryReader::class);
+        $ids = [];
+
+        foreach (range(1, 11) as $page) {
+            $entries = $reader->pageOf($book, $page, [])->entries;
+            $ids = [...$ids, ...array_column($entries, 'id')];
+        }
+
+        return $ids;
     }
 
     public function test_a_deleted_page_says_who_deleted_it_and_what_stands_close_to_it(): void

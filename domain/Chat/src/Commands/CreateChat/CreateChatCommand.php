@@ -7,6 +7,7 @@ namespace Domain\Chat\Commands\CreateChat;
 use App\Engine\Bus\Attributes\Atomic;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Drivers\Accounts\Models\Account;
+use App\Engine\Drivers\Dto\AgentChoice;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
@@ -37,8 +38,10 @@ final readonly class CreateChatCommand extends ChatCommand
      * @param  Option<string>  $machine
      * @param  Option<string>  $sourceInbox
      * @param  Option<AgentPlace>  $place  where the agent runs; none for the server of the journal
+     * @param  bool  $accountWasChosen
      * @param  Option<string>  $requestKey  the key under which the same request gives the same chat; none for one that
      *                                      always starts a chat
+     * @param  Option<AgentChoice>  $agentChoice
      */
     public function __construct(
         #[Target(Account::class)]
@@ -52,6 +55,8 @@ final readonly class CreateChatCommand extends ChatCommand
         public Option $machine = new None(),
         public Option $sourceInbox = new None(),
         public Option $place = new None(),
+        public bool $accountWasChosen = true,
         public Option $requestKey = new None(),
+        public Option $agentChoice = new None(),
     ) {}
 }

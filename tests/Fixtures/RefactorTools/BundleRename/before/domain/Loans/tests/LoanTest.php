@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Extension\Library\Loans\Tests;
+namespace Library\Loans\Tests;
 
-use Extension\Library\Loans\LoansDomain;
+use Library\Loans\LoansDomain;
 
 final class LoanTest
 {

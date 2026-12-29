@@ -8,10 +8,7 @@ use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\Command;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Bus\Contracts\StagesData;
-use App\Engine\Options\Option;
 use App\Engine\Secrets\StagedSeal;
-use App\Engine\Secrets\StagedSeals;
-use Closure;
 use Domain\Machines\Dto\MadeMachineKeys;
 use Domain\Machines\Models\MachineKeys;
 use Domain\Machines\Support\MachineKeyMaker;
@@ -23,10 +20,7 @@ use Override;
 #[Handles(MakeMachineKeysCommand::class)]
 final readonly class MakeMachineKeysHandler extends CommandHandler implements StagesData
 {
-    public function __construct(
-        private MachineKeyMaker $maker,
-        private StagedSeals $seals,
-    ) {}
+    public function __construct(private MachineKeyMaker $maker) {}
 
     /**
      * The keys made and sealed before the transaction.
@@ -37,20 +31,7 @@ final readonly class MakeMachineKeysHandler extends CommandHandler implements St
     #[Override]
     public function stagedFor(Command $command): StagedSeal
     {
-        return $this->seals->of($this->keysFor(...));
-    }
-
-    /**
-     * New keys, sealed; none when the journal has its keys.
-     *
-     * @param  Closure(string, string): string  $seal
-     * @return Option<MadeMachineKeys>
-     */
-    private function keysFor(Closure $seal): Option
-    {
-        $isMissing = MachineKeys::query()->doesntExist();
-
-        return Option::when($isMissing, fn (): MadeMachineKeys => $this->maker->make($seal));
+        return $this->maker->staged();
     }
 
     /**
@@ -60,12 +41,6 @@ final readonly class MakeMachineKeysHandler extends CommandHandler implements St
      */
     public function handle(StagedSeal $seal): void
     {
-        if (MachineKeys::query()->exists()) {
-            return;
-        }
-
-        foreach ($seal->take() as $made) {
-            MachineKeys::create($made);
-        }
+        MachineKeys::keep($seal);
     }
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Domains;
 
+use App\Engine\Domains\DomainFolder;
 use Illuminate\Support\Str;
 use Override;
 use PhpParser\Node\Stmt\Class_;
@@ -139,7 +140,7 @@ final readonly class RecordVerbValidator extends CodeValidator
      */
     private static function subjectOf(string $class): string
     {
-        if (str_starts_with($class, 'Domain\\') || str_starts_with($class, 'Extension\\')) {
+        if (str_starts_with($class, 'Domain\\') || DomainFolder::isInExtension($class)) {
             return Str::singular(DomainClass::nameIn($class));
         }
 

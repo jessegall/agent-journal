@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Replies;
 
-use App\Authorization\Authorize;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -18,7 +17,6 @@ use Domain\Core\Inboxes\Enums\TagRefusal;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Models\Message;
 use Domain\Core\Inboxes\Support\HeldBackReplies;
-use Illuminate\Contracts\Auth\Access\Gate;
 use Illuminate\Support\Collection;
 
 /**
@@ -26,8 +24,6 @@ use Illuminate\Support\Collection;
  */
 final readonly class TaggedReplyWriter
 {
-    public function __construct(private Gate $gate) {}
-
     /**
      * Where each block goes, by its place, read with one query for the inboxes they name; none for one the actor may not
      * write in or whose message is not there, which the turn's inbox announces.
@@ -47,11 +43,21 @@ final readonly class TaggedReplyWriter
             return [];
         }
 
-        $inboxes = Inbox::query()->whereKey($inboxIds)->get()->keyBy('id');
+        $inboxes = Inbox::query()->whereKey($inboxIds)->withWriter($actor)->get()->keyBy('id');
+        $messageIds = [];
+
+        foreach ($replies as $reply) {
+            foreach ($reply->messageId as $messageId) {
+                $messageIds[] = $messageId;
+            }
+        }
+
+        $roots = Inbox::query()->whereKey($inboxes->keys());
+        $messages = Message::queryUnder($roots)->whereKey(array_unique($messageIds))->get()->keyBy('id');
         $targets = [];
 
         foreach ($replies as $reply) {
-            $targets[] = $this->targetOf($reply, $inboxes, $actor, $turnInbox);
+            $targets[] = $this->targetOf($reply, $inboxes, $messages, $actor, $turnInbox);
         }
 
         return $targets;
@@ -96,16 +102,40 @@ final readonly class TaggedReplyWriter
         Option $given = new None(),
     ): array {
         $written = [];
+        $inboxIds = [];
+        $messageIds = [];
+        $keys = [];
+
+        foreach ($targets as $position => $target) {
+            foreach ($target as $found) {
+                $inboxIds[] = $found->inbox->id;
+                array_push($messageIds, ...$found->message->map(static fn (Message $message): string => $message->id));
+                array_push($keys, ...$origin->at($position)->sendKey);
+            }
+        }
+
+        if ($inboxIds === []) {
+            return [];
+        }
+
+        $roots = Inbox::query()->whereKey(array_unique($inboxIds));
+        $prior = Message::queryUnder($roots)->whereIn('replies_to_message_id', array_unique($messageIds))
+            ->forActor($actor)->writtenFrom($run->created_at)->get()
+            ->groupBy(static fn (Message $message): string => $message->replies_to_message_id->get());
+        $settled = Message::queryUnder($roots)->whereIn('replies_to_message_id', array_unique($messageIds))
+            ->forActor($actor)->toBase()->distinct()->pluck('replies_to_message_id')->all();
+        $settled = collect($settled);
+        $sent = Message::queryUnder($roots)->where('actor_id', $actor->actorId())
+            ->whereIn('send_key', array_unique($keys))->get()->groupBy('send_key');
 
         foreach ($replies as $position => $reply) {
             $data = CreateMessageData::new($reply->body);
             $placed = $origin->at($position);
 
             foreach ($targets[$position] as $target) {
-                $attempt = $held->unlessHeldBack(
-                    $position,
-                    fn (): Option => $this->writtenTo($target, $data, $placed, $inbox, $run, $actor, $given),
-                );
+                $attempt = $held->unlessHeldBack($position, fn (): Option => $this->writtenTo(
+                    $target, $data, $placed, $inbox, $actor, $prior, $sent, $settled, $given,
+                ));
 
                 foreach ($attempt as $message) {
                     $written[$position] = $message;
@@ -124,8 +154,10 @@ final readonly class TaggedReplyWriter
      * @param  CreateMessageData  $data
      * @param  MessageOrigin  $placed
      * @param  Inbox  $inbox
-     * @param  DriverRun  $run
      * @param  Actor  $actor
+     * @param  Collection<string, \Illuminate\Database\Eloquent\Collection<int, Message>>  $prior
+     * @param  Collection<string, \Illuminate\Database\Eloquent\Collection<int, Message>>  $sent
+     * @param  Collection<int, string>  $settled
      * @param  Option<Message>  $given
      * @return Option<Message>
      */
@@ -134,16 +166,18 @@ final readonly class TaggedReplyWriter
         CreateMessageData $data,
         MessageOrigin $placed,
         Inbox $inbox,
-        DriverRun $run,
         Actor $actor,
+        Collection $prior,
+        Collection $sent,
+        Collection $settled,
         Option $given = new None(),
     ): Option {
-        $sent = $placed->sendKey->flatMap(
-            static fn (string $key): Option => $target->inbox->messages()->sentAs($actor->actorId(), $key)->option(),
-        );
+        $previous = $placed->sendKey->flatMap(static fn (string $key): Option => Option::fromValue(
+            $sent->get($key)?->first(static fn (Message $message): bool => $message->inbox_id === $target->inbox->id),
+        ));
 
-        if ($sent->isDefined()) {
-            return $sent;
+        if ($previous->isDefined()) {
+            return $previous;
         }
 
         if ($target->message->isEmpty()) {
@@ -151,12 +185,21 @@ final readonly class TaggedReplyWriter
         }
 
         $answered = $target->message->filterNot(
-            static fn (Message $named): bool => $named->root->is($inbox) && $named->isSettledBefore($actor, $given),
+            static fn (Message $named): bool => $named->root->is($inbox) && $settled->containsStrict($named->id)
+                && $given->filter($named->is(...))->isEmpty(),
         );
 
-        return $answered->map(
-            static fn (Message $named): Message => $named->root->addTaggedReply($actor, $run, $named, $data, $placed),
-        );
+        return $answered->map(static function (Message $named) use ($actor, $data, $placed, $prior, $settled): Message {
+            $replies = $prior->get($named->id, new \Illuminate\Database\Eloquent\Collection());
+            $message = $named->root->addTaggedReply($actor, $named, $data, $replies, $placed);
+
+            if ($message->replies_to_message_id->isSameAs(new Some($named->id))) {
+                $prior->put($named->id, $replies->push($message));
+                $settled->push($named->id);
+            }
+
+            return $message;
+        });
     }
 
     /**
@@ -164,24 +207,34 @@ final readonly class TaggedReplyWriter
      *
      * @param  TaggedReplyBody  $reply
      * @param  Collection<string, Inbox>  $inboxes
+     * @param  Collection<string, Message>  $messages
      * @param  Actor  $actor
      * @param  Inbox  $turnInbox
      * @return Option<TaggedTarget>
      */
-    private function targetOf(TaggedReplyBody $reply, Collection $inboxes, Actor $actor, Inbox $turnInbox): Option
-    {
-        $allowed = Option::fromValue($inboxes->get($reply->inboxId))
-            ->filter(fn (Inbox $inbox): bool => $this->gate->forUser($actor)->allows(Authorize::Use, $inbox));
+    private function targetOf(
+        TaggedReplyBody $reply,
+        Collection $inboxes,
+        Collection $messages,
+        Actor $actor,
+        Inbox $turnInbox,
+    ): Option {
+        $allowed = Option::fromValue($inboxes->get($reply->inboxId));
 
         foreach ($allowed as $inbox) {
             foreach ($reply->messageId as $messageId) {
-                $named = Option::fromValue($inbox->getMessages([$messageId])->first());
+                $named = Option::fromValue($messages->get($messageId))
+                    ->filter(static fn (Message $message): bool => $message->inbox_id === $inbox->id);
 
                 if ($named->isEmpty()) {
                     $turnInbox->refuseTaggedWords($actor, $reply, TagRefusal::NoSuchMessage);
                 }
 
-                return $named->map(static fn (Message $found): TaggedTarget => new TaggedTarget($inbox, new Some($found)));
+                return $named->map(static function (Message $found) use ($inbox): TaggedTarget {
+                    $found->setRelation('root', $inbox);
+
+                    return new TaggedTarget($inbox, new Some($found));
+                });
             }
 
             return new Some(new TaggedTarget($inbox, new None()));

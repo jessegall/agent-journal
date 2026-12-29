@@ -25,7 +25,7 @@ write_each_screen() {
 }
 
 write_screen() {
-    (ulimit -f "$BLOCKS_LIMIT" && timeout "$SECONDS_LIMIT" php /opt/still/write.php "$1") ||
+    (ulimit -f "$BLOCKS_LIMIT" && timeout "$SECONDS_LIMIT" php "/opt/still/${PROGRAM:-write}.php" "$1") ||
         echo "screen $1 was stopped" >&2
 }
 

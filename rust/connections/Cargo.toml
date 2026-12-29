@@ -12,6 +12,9 @@ workspace = true
 [dependencies]
 # Beta: one exact version for all programs, raised on purpose and only with the tests in hooks/tests/framework.rs.
 laravel-rust = { version = "=0.5.0", default-features = false }
+journal-socket = { path = "../socket" }
+http = "1"
+seal = { path = "../seal" }
 service = { path = "../service" }
 wire = { path = "../wire" }
 # The provider is named here, so rustls never has to guess between it and ring.

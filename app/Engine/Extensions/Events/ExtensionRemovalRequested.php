@@ -7,7 +7,7 @@ namespace App\Engine\Extensions\Events;
 /**
  * An owner approved uninstalling an extension or deleting its kept data.
  */
-final readonly class ExtensionRemovalRequested implements ExtensionEvent
+final readonly class ExtensionRemovalRequested implements ExtensionEvent, ExtensionRecordEvent
 {
     public function __construct(public string $extensionId) {}
 }

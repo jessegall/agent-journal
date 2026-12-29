@@ -9,6 +9,7 @@ use App\Engine\Docker\Dto\DiskSpace;
 use App\Engine\Health\Enums\HealthMeasure;
 use App\Engine\Health\Models\HealthAlert;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Records\Commands\CreateLink\CreateLinkCommand;
 use App\Engine\Records\Commands\DeleteLink\DeleteLinkCommand;
 use App\Engine\Records\Commands\HandOverRecord\HandOverRecordCommand;
@@ -22,20 +23,38 @@ use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
 use Domain\Comments\Commands\UpdateComment\UpdateCommentCommand;
 use Domain\Comments\Data\CreateCommentData;
 use Domain\Comments\Data\UpdateCommentData;
+use Domain\Comments\Models\Comment;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Documents\Commands\DeleteDocument\DeleteDocumentCommand;
+use Domain\Documents\Commands\DraftDocument\DraftDocumentCommand;
 use Domain\Documents\Commands\HandInReport\HandInReportCommand;
+use Domain\Documents\Commands\ReadDocument\ReadDocumentCommand;
+use Domain\Documents\Commands\RestoreDocument\RestoreDocumentCommand;
 use Domain\Documents\Commands\UpdateDocument\UpdateDocumentCommand;
 use Domain\Documents\Data\HandInReportData;
+use Domain\Documents\Data\ReadDocumentData;
 use Domain\Documents\Data\UpdateDocumentData;
+use Domain\Documents\Enums\DocumentScope;
 use Domain\Documents\Enums\DocumentStatus;
+use Domain\Documents\Models\Document;
+use Domain\Memory\Commands\DeleteMemory\DeleteMemoryCommand;
 use Domain\Memory\Commands\UpdateMemory\UpdateMemoryCommand;
 use Domain\Memory\Data\UpdateMemoryData;
+use Domain\Memory\Enums\MemoryStatus;
+use Domain\Notes\Commands\DeleteNote\DeleteNoteCommand;
+use Domain\Notes\Commands\ReadNote\ReadNoteCommand;
 use Domain\Notes\Commands\UpdateNote\UpdateNoteCommand;
 use Domain\Notes\Data\UpdateNoteData;
+use Domain\Plans\Commands\AddPhaseTask\AddPhaseTaskCommand;
 use Domain\Plans\Commands\CreatePhase\CreatePhaseCommand;
+use Domain\Plans\Commands\DeletePhase\DeletePhaseCommand;
+use Domain\Plans\Commands\DeletePlan\DeletePlanCommand;
+use Domain\Plans\Commands\RemovePlanTask\RemovePlanTaskCommand;
 use Domain\Plans\Commands\UpdatePlan\UpdatePlanCommand;
 use Domain\Plans\Data\CreatePhaseData;
 use Domain\Plans\Data\UpdatePlanData;
+use Domain\Plans\Enums\PlanStatus;
+use Domain\Plans\Models\Plan;
 use Domain\Projects\Commands\BreakOffStorageOperation\BreakOffStorageOperationCommand;
 use Domain\Projects\Commands\CreateProjectStorage\CreateProjectStorageCommand;
 use Domain\Projects\Commands\CreateStorageLock\CreateStorageLockCommand;
@@ -46,27 +65,39 @@ use Domain\Projects\Data\UpdateProjectData;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\StorageOperation;
 use Domain\Questions\Commands\AnswerQuestion\AnswerQuestionCommand;
+use Domain\Questions\Commands\DeleteQuestion\DeleteQuestionCommand;
 use Domain\Questions\Commands\UpdateQuestion\UpdateQuestionCommand;
 use Domain\Questions\Data\AnswerQuestionData;
 use Domain\Questions\Data\UpdateQuestionData;
+use Domain\Questions\Enums\QuestionStatus;
 use Domain\Tags\Commands\TagRecords\TagRecordsCommand;
 use Domain\Tags\Commands\UntagRecords\UntagRecordsCommand;
 use Domain\Tags\Data\TagRecordsData;
 use Domain\Tags\Data\UntagRecordsData;
+use Domain\Tasks\Commands\AssignTask\AssignTaskCommand;
+use Domain\Tasks\Commands\BlockTask\BlockTaskCommand;
 use Domain\Tasks\Commands\CreateTaskLog\CreateTaskLogCommand;
+use Domain\Tasks\Commands\MoveTask\MoveTaskCommand;
+use Domain\Tasks\Commands\ReadTask\ReadTaskCommand;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
+use Domain\Tasks\Data\AssignTaskData;
+use Domain\Tasks\Data\BlockTaskData;
 use Domain\Tasks\Data\CreateTaskLogData;
+use Domain\Tasks\Data\MoveTaskData;
 use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Models\Task;
 use Domain\Terminals\Tests\Concerns\OffersMachines;
 use Generator;
+use Illuminate\Support\Str;
 
 /**
  * Makes what happens to the records of the journal happen, such as a task, a document or a comment.
  */
 trait MakesRecordEvents
 {
+    use AsksWhatRecordsCanDo;
+    use MakesTagPageEvents;
     use OffersMachines;
     use SeedsDrafts;
 
@@ -94,11 +125,57 @@ trait MakesRecordEvents
 
         yield 'a log line is written';
 
+        $changes = [
+            'a task gets another brief' => UpdateTaskData::new(brief: 'It drops after a minute.'),
+            'a task gets another priority' => UpdateTaskData::new(priority: 40),
+            'a task gets another complexity' => UpdateTaskData::new(complexity: 4),
+        ];
+
+        foreach ($changes as $happening => $change) {
+            $this->dispatch(new UpdateTaskCommand($taskId, $change));
+
+            yield $happening;
+        }
+
+        $this->dispatch(new BlockTaskCommand($taskId, BlockTaskData::new('It waits for the server.')));
+
+        yield 'a task is blocked';
+
+        $this->dispatch(new ReadTaskCommand($taskId));
+
+        yield 'a task is read';
+
+        $this->dispatch(new UpdateTaskCommand($taskId, UpdateTaskData::new(status: TaskStatus::Testing)));
+
+        yield 'a task is tested';
+
         $done = UpdateTaskData::new(status: TaskStatus::Completed, outcome: 'It works.');
 
         $this->dispatch(new UpdateTaskCommand($taskId, $done));
 
         yield 'a task is done';
+
+        $this->dispatch(new UpdateTaskCommand($taskId, UpdateTaskData::new(status: TaskStatus::Open)));
+
+        yield 'a task is opened again';
+
+        $cancelled = UpdateTaskData::new(status: TaskStatus::Cancelled, outcome: 'Not needed.');
+
+        $this->dispatch(new UpdateTaskCommand($taskId, $cancelled));
+
+        yield 'a task is cancelled';
+
+        $this->made++;
+
+        $this->dispatch(new MoveTaskCommand($taskId, MoveTaskData::new($this->project())));
+
+        yield 'a task moves to another project';
+
+        $agent = $this->agentOn($this->codexAccount("Assignee {$this->made}"));
+
+        $this->dispatch(new AssignTaskCommand($taskId, AssignTaskData::new($agent->id)));
+
+        yield 'a task is assigned';
     }
 
     /**
@@ -131,6 +208,34 @@ trait MakesRecordEvents
         $this->asActor($actorId, fn () => $this->dispatch(new UpdateDocumentCommand($documentId, $settled)));
 
         yield 'a document is settled';
+
+        $abstract = UpdateDocumentData::new(abstract: 'What it says now.');
+
+        $this->asActor($actorId, fn () => $this->dispatch(new UpdateDocumentCommand($documentId, $abstract)));
+
+        yield 'a document gets another summary';
+
+        $first = Document::query()->findOrFail($documentId)->revisions()->orderBy('id')->firstOrFail();
+
+        $this->asActor($actorId, fn () => $this->dispatch(new RestoreDocumentCommand($documentId, $first->id)));
+
+        yield 'an earlier text of a document is restored';
+
+        $this->dispatch(new ReadDocumentCommand($documentId, ReadDocumentData::new(DocumentScope::Whole)));
+
+        yield 'a document is read';
+
+        $this->asActor($actorId, fn () => $this->dispatch(new DraftDocumentCommand()));
+
+        yield 'a document is drafted';
+
+        $other = $this->document();
+
+        yield 'another document is made';
+
+        $this->dispatch(new DeleteDocumentCommand($other));
+
+        yield 'another document is deleted';
     }
 
     /**
@@ -156,6 +261,17 @@ trait MakesRecordEvents
     private function commentEvents(PageEvent $event): Generator
     {
         $record = $event->pageRecord()->getOrCall($this->recordOfType('task', ...));
+
+        if (str_starts_with($record, 'comment:')) {
+            yield from $this->replyEvents(Str::after($record, 'comment:'));
+
+            return;
+        }
+
+        if (! $this->takesComments($record)) {
+            return;
+        }
+
         $data = CreateCommentData::new('This needs a test.', $record);
 
         foreach ($event->idOf('inbox') as $chatId) {
@@ -174,6 +290,25 @@ trait MakesRecordEvents
     }
 
     /**
+     * A reply to the comment of the page, and the comment resolved.
+     *
+     * @return Generator<int, string>
+     */
+    private function replyEvents(string $commentId): Generator
+    {
+        $record = Comment::query()->findOrFail($commentId)->record;
+        $data = CreateCommentData::new('It has one now.', $record);
+
+        $this->dispatch(new CreateCommentCommand($data, new Some($commentId)));
+
+        yield 'a comment gets a reply';
+
+        $this->dispatch(new UpdateCommentCommand($commentId, UpdateCommentData::new(isResolved: true)));
+
+        yield 'a comment is resolved';
+    }
+
+    /**
      * A tag on the record of the page, given and taken away.
      *
      * @return Generator<int, string>
@@ -181,6 +316,16 @@ trait MakesRecordEvents
     private function tagEvents(PageEvent $event): Generator
     {
         $record = $event->pageRecord()->getOrCall($this->recordOfType('task', ...));
+
+        if (str_starts_with($record, 'tag:')) {
+            yield from $this->tagPageEvents(Str::after($record, 'tag:'));
+
+            return;
+        }
+
+        if (! $this->takesTags($record)) {
+            return;
+        }
 
         $this->dispatch(new TagRecordsCommand(TagRecordsData::new([$record], ['login'], true)));
 
@@ -199,6 +344,11 @@ trait MakesRecordEvents
     private function recordShareEvents(PageEvent $event): Generator
     {
         $record = $event->pageRecord()->getOrCall(fn (): string => $this->recordOfType($event->listedType()));
+
+        if (! $this->canBeShared($record)) {
+            return;
+        }
+
         $agent = $this->agentOn($this->codexAccount("Reader {$this->made}"));
 
         $this->openInbox('Readers', [$this->viewer(), $agent]);
@@ -210,7 +360,7 @@ trait MakesRecordEvents
         yield 'a record is shared';
 
         // A task goes to another by its own command.
-        if (! str_starts_with($record, 'task:')) {
+        if ($this->canBeHandedOver($record)) {
             $this->dispatch(new HandOverRecordCommand($record, $agent->actorId));
 
             yield 'a record is handed over';
@@ -269,6 +419,26 @@ trait MakesRecordEvents
         $this->asActor($actorId, fn () => $this->dispatch(new UpdateMemoryCommand($memoryId, $data)));
 
         yield 'a memory gets another text';
+
+        $weighed = UpdateMemoryData::new(weight: 3);
+
+        $this->asActor($actorId, fn () => $this->dispatch(new UpdateMemoryCommand($memoryId, $weighed)));
+
+        yield 'a memory gets another weight';
+
+        $kept = UpdateMemoryData::new(status: MemoryStatus::Permanent);
+
+        $this->asActor($actorId, fn () => $this->dispatch(new UpdateMemoryCommand($memoryId, $kept)));
+
+        yield 'a memory is made permanent';
+
+        $other = $this->asActor($actorId, $this->memory(...));
+
+        yield 'another memory is made';
+
+        $this->asActor($actorId, fn () => $this->dispatch(new DeleteMemoryCommand($other)));
+
+        yield 'another memory is deleted';
     }
 
     /**
@@ -285,6 +455,24 @@ trait MakesRecordEvents
         $this->dispatch(new UpdateNoteCommand($noteId, UpdateNoteData::new(title: 'Another address')));
 
         yield 'a note gets another title';
+
+        $this->dispatch(new UpdateNoteCommand($noteId, UpdateNoteData::new(text: 'The server is 203.0.113.8.')));
+
+        yield 'a note gets another text';
+
+        $project = $this->project();
+
+        $this->dispatch(new UpdateNoteCommand($noteId, UpdateNoteData::new(project: $project)));
+
+        yield 'a note moves to another project';
+
+        $this->dispatch(new ReadNoteCommand($noteId));
+
+        yield 'a note is read';
+
+        $this->dispatch(new DeleteNoteCommand($this->note()));
+
+        yield 'another note is deleted';
     }
 
     /**
@@ -305,6 +493,43 @@ trait MakesRecordEvents
         $this->dispatch(new CreatePhaseCommand($planId, CreatePhaseData::new('Build', 'It stands.')));
 
         yield 'a plan gets a phase';
+
+        $this->dispatch(new UpdatePlanCommand($planId, UpdatePlanData::new(brief: 'Release 7.')));
+
+        yield 'a plan gets another brief';
+
+        $phaseId = Plan::query()->findOrFail($planId)->phases()->get()->sortBy('id')->last()->id;
+        $taskId = $this->task();
+
+        $this->dispatch(new AddPhaseTaskCommand($planId, $phaseId, $taskId));
+
+        yield 'a phase gets a task';
+
+        $this->dispatch(new RemovePlanTaskCommand($planId, $taskId));
+
+        yield 'a task leaves a plan';
+
+        $this->dispatch(new DeletePhaseCommand($planId, $phaseId));
+
+        yield 'a phase is deleted';
+
+        $waiting = UpdatePlanData::new(status: PlanStatus::AwaitingApproval);
+
+        $this->dispatch(new UpdatePlanCommand($planId, $waiting));
+
+        yield 'a plan waits for approval';
+
+        $this->dispatch(new UpdatePlanCommand($planId, UpdatePlanData::new(status: PlanStatus::Approved)));
+
+        yield 'a plan is approved';
+
+        $this->dispatch(new UpdatePlanCommand($planId, UpdatePlanData::new(status: PlanStatus::Cancelled)));
+
+        yield 'a plan is cancelled';
+
+        $this->dispatch(new DeletePlanCommand($this->plan()));
+
+        yield 'another plan is deleted';
     }
 
     /**
@@ -346,6 +571,26 @@ trait MakesRecordEvents
         $this->dispatch(new AnswerQuestionCommand($questionId, AnswerQuestionData::new('Postgres.')));
 
         yield 'a question is answered';
+
+        $other = $this->question();
+
+        yield 'another question is asked';
+
+        $context = UpdateQuestionData::new(context: 'Postgres, SQLite or MySQL.');
+
+        $this->dispatch(new UpdateQuestionCommand($other, $context));
+
+        yield 'a question gets another context';
+
+        $withdrawn = UpdateQuestionData::new(status: QuestionStatus::Withdrawn);
+
+        $this->dispatch(new UpdateQuestionCommand($other, $withdrawn));
+
+        yield 'a question is withdrawn';
+
+        $this->dispatch(new DeleteQuestionCommand($other));
+
+        yield 'another question is deleted';
     }
 
     /**
@@ -364,6 +609,18 @@ trait MakesRecordEvents
         $this->dispatch(new UpdateProjectCommand($projectId, UpdateProjectData::new(name: 'Another project')));
 
         yield 'a project gets another name';
+
+        $changes = [
+            'a project gets another folder' => UpdateProjectData::new(folder: "/Users/someone/moved-{$this->made}"),
+            'a project gets another remote' => UpdateProjectData::new(remote: 'https://github.com/acme/notes.git'),
+            'a project gets another short name' => UpdateProjectData::new(shortName: 'ABC'),
+        ];
+
+        foreach ($changes as $happening => $change) {
+            $this->dispatch(new UpdateProjectCommand($projectId, $change));
+
+            yield $happening;
+        }
     }
 
     /**
@@ -384,7 +641,7 @@ trait MakesRecordEvents
 
         yield 'the files of a project are prepared';
 
-        $operation = Project::query()->findOrFail($projectId)->allOperations()->running()->sole();
+        $operation = Project::query()->findOrFail($projectId)->allOperations()->sole();
         $data = BreakOffStorageOperationData::new('Docker is away');
 
         foreach (range(1, StorageOperation::FAILED_TRY_LIMIT) as $try) {

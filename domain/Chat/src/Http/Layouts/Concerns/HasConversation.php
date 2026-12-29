@@ -192,7 +192,7 @@ trait HasConversation
      * Which chat the conversation is and its texts.
      */
     #[Computed]
-    public ClosureLazy|ChatConversationData $conversation {
+    public LiveProp|ChatConversationData $conversation {
         get => $this->shownConversation->texts();
     }
 }

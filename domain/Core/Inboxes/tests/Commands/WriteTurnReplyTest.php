@@ -232,6 +232,31 @@ final class WriteTurnReplyTest extends EngineTestCase
         $this->assertLessThanOrEqual(self::MOST_QUERIES, count($queries));
     }
 
+    public function test_named_replies_read_targets_and_prior_replies_in_batches(): void
+    {
+        [$inbox, $agent, $ids] = $this->agentWithQuestions(11);
+        $this->runOf($inbox, $agent);
+        $one = $this->commandFor($inbox->id, $ids[0]).'One.';
+        $many = '';
+
+        foreach (array_slice($ids, 1) as $id) {
+            $many .= $this->commandFor($inbox->id, $id)."Answer.\n![end]\n";
+        }
+
+        $first = $this->questionsOf(fn () => $this->finishWith($inbox, $agent, $one));
+        $several = $this->questionsOf(fn () => $this->finishWith($inbox, $agent, $many));
+
+        foreach (['"messages"."id" in (' => 1, '"replies_to_message_id" in (' => 2] as $condition => $count) {
+            $matching = static fn (array $queries): array => array_filter(
+                $queries,
+                static fn (string $sql): bool => str_starts_with($sql, 'select') && str_contains($sql, $condition),
+            );
+
+            $this->assertCount($count, $matching($first));
+            $this->assertCount($count, $matching($several));
+        }
+    }
+
     public function test_a_turn_that_is_not_known_and_was_given_no_message_still_writes_its_answer(): void
     {
         [$inbox, $agent, $questionIds] = $this->agentWithQuestions(1);

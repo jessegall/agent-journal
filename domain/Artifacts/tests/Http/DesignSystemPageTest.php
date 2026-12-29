@@ -47,9 +47,11 @@ final class DesignSystemPageTest extends EngineTestCase
             fn (AssertableInertia $page) => $page->component('artifacts/Show')
                 ->where('system.chosenLine', __('artifacts.system.of_journal'))
                 ->where('system.approve.version', 1)
+                ->where('system.approve.note', trans_choice('artifacts.system.lines', 3, ['count' => 3]))
                 ->where('system.newer', null)
                 ->where('system.colours.0.color', '#2f6cc9')
                 ->where('system.parts.1.name', 'Button')
+                ->where('system.gets.0.isGiven', false)
                 ->where('system.gets.1.value', __('artifacts.system.not_yet')),
         );
 

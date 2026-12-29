@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Chat\Support;
 
 use App\Engine\Domains\Contracts\Journal;
-use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -40,24 +39,6 @@ final readonly class ChatMachineChoices
     public function reloadSignals(): array
     {
         return $this->reloadSignals->signalsOf(...array_map(get_class(...), $this->sources()));
-    }
-
-    /**
-     * The account an agent of the user works on at one of their machines; refused while no part of the journal has
-     * machines.
-     *
-     * @param  string  $ownerId
-     * @param  AccountProvider  $provider
-     * @param  Option<string>  $chosen  the account chosen for it, when there is one
-     * @return string
-     */
-    public function accountFor(string $ownerId, AccountProvider $provider, Option $chosen = new None()): string
-    {
-        foreach ($this->sources() as $source) {
-            return $source->accountFor($ownerId, $provider, $chosen);
-        }
-
-        throw ChatStartRefused::machinesUnavailable();
     }
 
     /**

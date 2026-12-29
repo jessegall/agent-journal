@@ -239,6 +239,8 @@ migration list covers the migrations it publishes.
 If your package keeps every row of a model, put its class name and the reason in `extra.journal.retained-models`
 in the package's `composer.json`. In `extra.journal.owned-words`, give a term your package defines and the reason it
 uses that term. The naming rule applies that declaration only to the package and still checks verbs and prose.
+The words in the names of your domains, models and tables need no declaration: your names and comments may use them,
+also where the journal refuses them. With a domain `Tickets` you write "ticket" freely in your package.
 Give scripts in `bin/` a `main` function and call it with `main "$@"`.
 
 In a separate test container, use `DB_CONNECTION=pgsql` and the test database you prepared for that container.
@@ -279,6 +281,10 @@ docker compose exec app php tools/refactor move-classes 'Domain\BoxLabels\Printi
 ```sh
 docker compose exec app php tools/refactor move-text-keys 'box_labels.print.*:printing.print.*' --package=acme/box-labels
 ```
+
+With `.*`, `move-text-keys` also moves the start of a key the code fills in, such as `"box_labels.print.{$state}"`, and
+lists a filled-in key it cannot judge. The first text of a domain makes its file in that domain's `lang/`.
+`move-classes` also points the imports of `@generated/types/<domain>` in your Vue files at the module of the new domain.
 
 Give the whole extension another name, with its classes, texts, tables, routes, icons, tools and file names:
 

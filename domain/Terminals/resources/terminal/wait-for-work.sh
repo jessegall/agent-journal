@@ -56,7 +56,7 @@ main() {
     trap "release_lock '$folder'" EXIT
     client_digest=$(print_client_digest "$JOURNAL_BUNDLE")
     renew_display
-    ! has_old_start_files "$folder" || needs_restart=yes
+    ! has_old_start_files "$folder" "$driver" || needs_restart=yes
     ! command -v renew_settings > /dev/null || renew_settings "$folder" || :
     rm -f "$folder/question-open" "$folder/question-ended"
     wait_for_work "$origin" "$folder" "$root" "$driver_pid" "$client_digest" "$needs_restart" "$@"
@@ -219,9 +219,14 @@ asks_fast_polls() {
     grep -qi '^Journal-Poll-Processes: yes' "$1"
 }
 
-# Whether this terminal can start again, and has files that only a new start replaces: has_old_start_files <chat folder>
+# Whether this terminal can start again, and a new start would change something its driver runs with:
+# has_old_start_files <chat folder> <driver>
 has_old_start_files() {
-    can_start_again "$1" && needs_new_start "$(cat "$1/started-with")" "$JOURNAL_BUNDLE" "$(print_start_files)"
+    local started
+    can_start_again "$1" || return 1
+    started=$(cat "$1/started-with")
+    needs_new_settings "$started" "$JOURNAL_BUNDLE" "$2" "$1" ||
+        needs_new_start "$started" "$JOURNAL_BUNDLE" "$(print_start_files "$1")"
 }
 
 # Whether the folder of clients names another one than this as the newest: has_newer_files <folder of the clients>
@@ -254,10 +259,10 @@ renew_display() {
     mv "$JOURNAL_DISPLAY_FOLDER/newer-client.next" "$JOURNAL_DISPLAY_FOLDER/newer-client"
 }
 
-# The files this terminal takes over only when it starts again: those of its driver, and the display of an older client.
+# The programs that keep running beside the driver until it starts again: its channel, and the display of an older client.
 print_start_files() {
-    printf '%s %s' "$START_FILES" "${DRIVER_START_FILES:-}"
-    ! is_behind_display || can_renew_display || printf ' %s' "$DISPLAY_FILES"
+    [ "$(cat "$1/delivery-method" 2> /dev/null)" != channel ] || printf '%s ' "${DRIVER_CHANNEL_FILES:-}"
+    ! is_behind_display || can_renew_display || printf '%s' "$DISPLAY_FILES"
 }
 
 # Whether the display can take newer lines while it runs: it then names its client, as one of an older client does not.

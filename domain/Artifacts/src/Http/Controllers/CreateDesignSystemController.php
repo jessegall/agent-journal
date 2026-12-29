@@ -4,11 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Artifacts\Http\Controllers;
 
-use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Options\None;
 use App\Http\Responses\PageActionResponder;
-use Domain\Artifacts\Commands\ChooseJournalDesignSystem\ChooseJournalDesignSystemCommand;
-use Domain\Artifacts\Data\ChooseSystemData;
 use Domain\Artifacts\Http\Data\ZipReportData;
 use Domain\Artifacts\Http\Requests\CreateDesignSystemRequest;
 use Domain\Artifacts\Support\DesignSystemImport;
@@ -27,7 +24,6 @@ final readonly class CreateDesignSystemController
         private DesignSystemImport $import,
         private PageActionResponder $responder,
         private UrlGenerator $urls,
-        private CommandBus $commands,
     ) {}
 
     public function __invoke(CreateDesignSystemRequest $request): RedirectResponse
@@ -42,13 +38,7 @@ final readonly class CreateDesignSystemController
             return $this->responder->backWithValue(CheckDesignSystemController::REPORT, $report);
         }
 
-        $made = $this->import->import($intake, $request->systemTitle());
-
-        if ($request->isDefault()) {
-            $choice = ChooseSystemData::new($made->id);
-
-            $this->commands->dispatch(new ChooseJournalDesignSystemCommand($choice));
-        }
+        $made = $this->import->import($intake, $request->systemTitle(), $request->isDefault());
 
         return $this->responder->redirectWithNotice($this->urls->route('artifacts.show', $made->id), new None());
     }

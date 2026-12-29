@@ -119,6 +119,7 @@ use Domain\Integrations\Jobs\FindServiceIcons;
 use Domain\Integrations\Jobs\FinishLostIntegrationChange;
 use Domain\Integrations\Jobs\NoteEndingKeys;
 use Domain\Integrations\Jobs\ResumeImportChecks;
+use Domain\Integrations\Jobs\ResumeProjectAccountChoices;
 use Domain\Integrations\Jobs\UpdateUseRequester;
 use Domain\Integrations\JournalLinks\SharedChatWorkSource;
 use Domain\Integrations\Listeners\DeleteAccountsOfDeletedUser;
@@ -310,6 +311,7 @@ use Override;
         RepositoryRequestCard::class,
         DeleteOldIntegrationChange::class,
         ResumeImportChecks::class,
+        ResumeProjectAccountChoices::class,
         FinishLostIntegrationChange::class,
         IntegrationProposal::class,
         IntegrationCall::class,

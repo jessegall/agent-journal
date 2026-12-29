@@ -8,9 +8,6 @@ UPDATE_BYTES_LIMIT=8388608
 UPDATE_FILES_LIMIT=1000
 # The minutes before files that could not be fetched are asked for again, and those a fetch may take.
 UPDATE_RETRY_MINUTES=5
-# What only a new start of a terminal takes over, whatever its driver; what a driver itself reads at its start alone stands
-# in its wake file.
-START_FILES='launcher.sh run-provider.sh lib/project-instructions.sh lib/run-driver.sh lib/driver-flags.sh'
 # The display around the driver, for one that cannot go on with newer lines while it runs.
 DISPLAY_FILES='lib/switch-key.sh lib/terminal-display.sh lib/unsent-text.jq'
 
@@ -211,6 +208,53 @@ remove_old_clients() {
         case "${folder##*/}" in "$current" | "$before") continue ;; esac
         case "$programs" in *"$folder/"*) continue ;; esac
         rm -rf -- "$folder"
+    done
+}
+
+# Whether a new start would give the driver other flags or settings than the client it started with gave it:
+# needs_new_settings <client it started with> <newer client> <driver> <chat folder>
+needs_new_settings() {
+    [ -d "$1" ] && [ -d "$2" ] && [ "$1" != "$2" ] &&
+        [ "$(print_start_settings "$1" "$3" "$4")" != "$(print_start_settings "$2" "$3" "$4")" ]
+}
+
+# The digest of the flags a client would start the driver with and of the settings it would write for it, made in a folder
+# of its own, so nothing of the chat changes. The wake file of the driver names the settings in DRIVER_START_SETTINGS.
+# A client that cannot make them gives its own path, which matches no other: print_start_settings <client> <driver> <chat>
+print_start_settings() (
+    set +u
+    scratch=$(mktemp -d "${TMPDIR:-/tmp}/journal-start.XXXXXX") || exit 1
+    trap 'rm -rf -- "$scratch"' EXIT
+    (write_start_settings "$1" "$2" "$3" "$scratch") > "$scratch/rendered" 2> /dev/null ||
+        { printf 'unmade %s\n' "$1"; exit; }
+    # The places that differ between two clients, and the folder made here, are no setting.
+    sed -e "s|${1%/*}/run-newest.sh|RUN_NEWEST|g" -e "s|$1|CLIENT|g" -e "s|$scratch|CHAT|g" "$scratch/rendered" | sha256_of
+)
+
+# Has the files of the driver in the client prepare a chat in the folder, and prints the words it would start the driver
+# with and its settings; no driver starts: write_start_settings <client> <driver> <chat> <folder>
+write_start_settings() {
+    local file
+    [ ! -f "$3/delivery-method" ] || cp "$3/delivery-method" "$4/" || return 1
+    JOURNAL_BUNDLE=$1
+    JOURNAL_SERVER_FOLDER=${3%/chats/*}
+    JOURNAL_TEXTS=
+    . "$1/lib/texts.sh" && . "$1/lib/drivers/$2.sh" || return 1
+    # Nothing starts here: the words are printed, and Codex is asked nothing. The search path is that of whoever asks.
+    run_shown() {
+        local word
+        for word in "$@"; do
+            case "$word" in PATH=*) ;; *) printf '%s\n' "$word" ;; esac
+        done
+    }
+    print_trust_flag() { :; }
+    prepare_driver "$4" "$(head -n 1 "$JOURNAL_ORIGIN_FILE")" > /dev/null || return 1
+    run_provider "$4" model effort || return 1
+    for file in $DRIVER_START_SETTINGS; do
+        [ ! -f "$4/$file" ] || case "$file" in
+            *.json) jq -cS . "$4/$file" ;;
+            *) cat "$4/$file" ;;
+        esac
     done
 }
 

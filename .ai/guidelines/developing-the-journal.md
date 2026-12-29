@@ -42,6 +42,7 @@ Start at 1. Use the table to find every section your change touches. Finish at 1
 |---|---|
 | Start any change or cross a domain boundary | 1. Look first · 2. Ownership |
 | Change an Api, a filter or access to a record | 3. Api · 4. Access |
+| Build or change an extension, or what one can do with the journal | 19. An extension |
 | Add or name a class, listener or agent tool | 5. Classes · 6. Tools |
 | Change a record or table | 7. Writes · 8. Migrations |
 | Start an agent, or add a way in, a place or a program for one | 9. Agents, “How an agent starts” |
@@ -64,6 +65,8 @@ Start at 1. Use the table to find every section your change touches. Finish at 1
 4. Do the work yourself, or hand it to a subagent: you never have to. When you do hand out tasks, give a subagent a bunch that belongs together at once, with `tasks_assign_many`, so it goes on without waiting for you. It makes one commit per task, tests three to five of them together and reports once per batch.
 
 ## 2. Decide who may know a subject
+
+An extension’s domains keep these borders too: section 19.
 
 `app` must work without the domains. Keep domain names and knowledge out of it. Agents and Inboxes in `domain/Core` always run and may require only core domains. `DomainRegistry` loads them and the enabled domains in `config/journal.php`. A lower layer is the one that must still work when the other is gone. Keep each domain’s code, pages, texts and tests in its folder.
 
@@ -127,6 +130,8 @@ Otherwise leave the Api alone. Never call a third domain inside it. Return recor
 
 ## 5. Add and name a class
 
+The names a class of an extension has, and where it stands, are in section 19.
+
 **First look whether Laravel already has it.** Before you write any new class, helper, script or setting, search the documentation of Laravel and of its packages here (Octane, Reverb, Inertia, MCP) with `search-docs`, then their code in `vendor`. When one of them does it, use that, also when it does it a little differently. Write your own only when none does, and say in the commit what you looked for. Four that were built for nothing: a buffer for broadcasts, where a queue connection named `deferred` sends them after the answer; a script that adds and removes workers, where Octane has `--workers`; a retry of our own, where `DB::transaction` takes `attempts`; and live values sent by hand, where `Inertia::broadcastProps` does it.
 
 **Choice of home**
@@ -151,6 +156,10 @@ Otherwise leave the Api alone. Never call a third domain inside it. Return recor
 1. **Does the owner already name the thing?** Keep that word. The code calls what runs an agent a driver.
 2. **Does a sibling have the same role?** Use its noun and verb. A reader reads. A filter names what it selects.
 3. **Is the name new here?** Use an ordinary noun for a class, a verb for an action and the past tense for an event. Use a question for a boolean and `Id` or `Ids` for identifiers. Read the call aloud. Check `NameGrammarValidator` and `tools/refactoring/naming/forbidden-words.txt`.
+
+A class ending in `Reader` gives one typed answer. Use `Reader<Answer>` for `read()` or `PageReader<Answer>` for
+`read()` and `reloadSignals()`, and pass a page reader to `#[DataResolver]`. A subject reader takes its typed subject
+in `read($subject)` and may add `readMany($subjects)` for the same answer in a batch. Name any other class for its job.
 
 ## 6. Give an agent a tool
 
@@ -714,3 +723,36 @@ Forty agents can work at the same moment, and each sends a hook for every tool. 
 | A list read every record there ever was | the limit of 500 records in `QueryLimit`, `ScopeIndexValidator` |
 | Looking whether a container is well started PHP each time | `ServiceHealthTest`, `MOST_LOOKS` |
 | Tables that grow by themselves kept every row | `GrowingTableValidator` |
+
+## 19. An extension
+
+An extension is a Composer package with domains of its own. The guide for its makers is `docs/extension-development`.
+
+**Choice.** The first yes counts.
+
+1. **Is it something every journal needs, or does it change what another domain decides?** It belongs in the journal.
+2. **Has it one subject?** An extension of one domain, as `tests/Fixtures/Packages/test-extension`.
+3. **Has it subjects with records and pages of their own, explained one at a time?** One domain each, as in `tests/Fixtures/Packages/test-library`. A thing belongs to the domain that must still work without the others.
+
+| Name | Several domains | One domain |
+|---|---|---|
+| Class that lists the domains | `<Name>\<Name>Extension` in `src/` | none |
+| A domain | `<Name>\<Domain>\<Domain>Domain` in `domain/<Domain>/src/` | `Domain\<Name>\<Name>Domain` in `src/` |
+| Key, language file | of extension and domain: `test-library-loans`, `test_library_loans.php` | of the domain |
+| Tables, indexes, record types, tools | begin with the extension: `test_library` | begin with the domain |
+| Routes, icons | begin with the extension: `test-library` | begin with the domain |
+
+**Do all of these**
+
+1. An extension class only names its domains in `title()` and `domains()`, a written-out list. Nothing else stands in `src/`, and each folder under `domain/` is one of them.
+2. A domain reaches another, also of the same extension, only through what it offers, and names it under `dependencies()`. No two need each other (sections 2 and 3).
+3. What two domains share lives in the lowest one.
+4. Tables, record types and icons begin with the name of the extension and keep it, so a table keeps its name when it moves to another domain.
+5. One switch, one install, one uninstall: never one for a domain.
+6. Write names in full: `Organization`, never `Org`.
+7. What it needs of the journal goes by a front door. A missing door is asked for, never worked around.
+8. The journal never knows of an extension by name.
+9. The namespace of an extension of several domains is its own name. A name the journal or a library has as the first
+   part of a namespace is refused.
+
+`composer extension:check` judges a package by these rules, and the example packages are checked by `tests/Install/ExtensionCheckTest.php`. Move code between domains with `move-classes` and `rename-extension` (section 14).

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Engine\Extensions\Reading;
 
+use App\Engine\Bus\Contracts\BusMessage;
+use App\Engine\Bus\EventGroup;
 use App\Engine\Domains\NavigationSection;
 use App\Engine\Extensions\Data\ExtensionFacts;
 use App\Engine\Extensions\Data\ExtensionMenuRowData;
@@ -22,6 +24,7 @@ use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Name\FullyQualified;
 use PhpParser\Node\Stmt\Class_;
+use PhpParser\Node\Stmt\Interface_;
 use PhpParser\Node\Stmt\Return_;
 
 /**
@@ -107,6 +110,7 @@ final class ReadingPass
 
         $refusals = $package->map($this->layoutRefusals(?, $domains, $extension))
             ->getOrElse([]);
+        $refusals = [...$refusals, ...$this->signalRefusals()];
 
         return new ExtensionReading(
             $facts,
@@ -114,6 +118,106 @@ final class ReadingPass
             array_map(strval(...), array_keys((array) Arr::get($composer, 'require'))),
             $refusals,
         );
+    }
+
+    /**
+     * The event classes named where a page must listen for an event group.
+     *
+     * @return list<ExtensionRefusal>
+     */
+    private function signalRefusals(): array
+    {
+        $declarations = [];
+
+        foreach ($this->trees as $tree) {
+            foreach ([...$tree->nodes(Class_::class), ...$tree->nodes(Interface_::class)] as $declaration) {
+                if ($declaration->namespacedName !== null) {
+                    $declarations[$declaration->namespacedName->toString()] = $declaration;
+                }
+            }
+        }
+
+        $refusals = [];
+
+        foreach ($this->trees as $tree) {
+            foreach ($tree->nodes(Attribute::class) as $attribute) {
+                $name = $attribute->name->toString();
+                $arguments = [];
+
+                foreach ($attribute->args as $argument) {
+                    if ($name === 'App\\Engine\\Records\\Attributes\\ReloadSignal'
+                        || ($name === 'App\\Http\\Attributes\\DataResolver'
+                            && $argument->name?->toString() === 'reloadSignals')) {
+                        foreach (SyntaxFile::literal($argument->value) as $value) {
+                            $arguments = [...$arguments, ...(is_array($value) ? $value : [$value])];
+                        }
+                    }
+                }
+
+                foreach ($arguments as $group) {
+                    if (! is_string($group)) {
+                        continue;
+                    }
+
+                    $declaration = $declarations[$group] ?? null;
+
+                    if ($declaration === null) {
+                        continue;
+                    }
+
+                    $isInterface = $declaration instanceof Interface_;
+                    $extends = $this->extendsBusMessage($group, $declarations, []);
+
+                    if ($extends->isDefined() && ! EventGroup::isSent($isInterface, $extends->get())) {
+                        $refusals[] = self::refusal(ExtensionRefusalType::UnsentGroup, $group);
+                    }
+                }
+            }
+        }
+
+        return $refusals;
+    }
+
+    /**
+     * Whether a declared interface extends BusMessage, if its parents are known.
+     *
+     * @param  array<string, Class_|Interface_>  $declarations
+     * @param  list<string>  $seen
+     * @return Option<bool>
+     */
+    private function extendsBusMessage(string $name, array $declarations, array $seen): Option
+    {
+        if ($name === BusMessage::class) {
+            return new Some(true);
+        }
+
+        if (in_array($name, $seen, true)) {
+            return new Some(false);
+        }
+
+        $declaration = $declarations[$name] ?? null;
+
+        if ($declaration === null) {
+            return new None();
+        }
+
+        if (! $declaration instanceof Interface_) {
+            return new Some(false);
+        }
+
+        $unknown = false;
+
+        foreach ($declaration->extends as $parent) {
+            $result = $this->extendsBusMessage($parent->toString(), $declarations, [...$seen, $name]);
+
+            if ($result->isEmpty()) {
+                $unknown = true;
+            } elseif ($result->get()) {
+                return new Some(true);
+            }
+        }
+
+        return $unknown ? new None() : new Some(false);
     }
 
     /**
@@ -176,7 +280,7 @@ final class ReadingPass
     }
 
     /**
-     * The folder of domain/ the class belongs in; none for a class that is not Extension\<Name>\<Folder>\<Folder>Domain.
+     * The folder of domain/ the class belongs in; none for a class that is not <Name>\<Folder>\<Folder>Domain.
      *
      * @param  ExtensionName  $name
      * @param  string  $class
@@ -1039,7 +1143,7 @@ final class ReadingPass
     }
 
     /**
-     * Every class of App\, Domain\ or Extension\ the PHP files name.
+     * Every class of App\ or Domain\ the PHP files name.
      *
      * @return list<string>
      */
@@ -1057,8 +1161,7 @@ final class ReadingPass
             foreach ($tree->nodes(FullyQualified::class) as $name) {
                 $text = $name->toString();
 
-                $isNamed = str_starts_with($text, 'App\\') || str_starts_with($text, 'Domain\\')
-                    || str_starts_with($text, 'Extension\\');
+                $isNamed = str_starts_with($text, 'App\\') || str_starts_with($text, 'Domain\\');
 
                 if ($isNamed && ! in_array($name, $functions, true)) {
                     $classes[$text] = true;

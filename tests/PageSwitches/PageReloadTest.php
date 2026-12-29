@@ -4,16 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\PageSwitches;
 
-use App\Engine\Reflection\Reflector;
-use App\Http\AppContext\AppContextData;
-use App\Http\Live\RecordsChanged;
-use Illuminate\Contracts\Events\Dispatcher;
-use Inertia\Inertia;
-use Inertia\ResponseFactory;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\Attributes\WalkerTest;
-use Tools\PageReloads\ListenerRecorder;
 
 /**
  * Every event the live data of a page listens for changes that data: each one is made to happen in the records of the page, and
@@ -24,6 +17,7 @@ final class PageReloadTest extends PageTestCase
 {
     use MakesPageEvents;
     use MakesPageRecords;
+    use ReadsLiveValues;
 
     /**
      * The first part of the addresses that are judged; no other page is yet.
@@ -71,13 +65,6 @@ final class PageReloadTest extends PageTestCase
     private const string DELETION = 'AgentDeletionEvent';
 
     /**
-     * The names of the event groups raised since they were last looked at.
-     *
-     * @var list<string>
-     */
-    private array $raisedNames = [];
-
-    /**
      * {@inheritDoc}
      */
     #[Override]
@@ -112,64 +99,15 @@ final class PageReloadTest extends PageTestCase
         $this->openJournal($address);
 
         $recordIds = [];
-        $page = $this->pageAt($address, $this->addressWith($address, $recordIds));
+        $url = $this->addressWith($address, $recordIds);
+        // What stands around every page is judged on the first one.
+        $page = $this->pageAt($address, $url, $address === self::JUDGED[0]);
 
         $this->assertSame(
             [],
             $this->idleReloadsOf($page, $address, $recordIds, $this->listenersOf($page, $address, $test)),
             'Name the events that change it, or say in MakesPageEvents what else makes this one happen.',
         );
-    }
-
-    /**
-     * Notes the name of each group of events as it is broadcast to the pages.
-     */
-    private function listenForChanges(): void
-    {
-        $this->app->make(Dispatcher::class)->listen(RecordsChanged::class, function (RecordsChanged $change): void {
-            $this->raisedNames[] = $change->group;
-        });
-    }
-
-    /**
-     * The page as a browser needs it to read its data again, with the events each names; the data itself is not read yet.
-     *
-     * @param  string  $address
-     * @param  string  $url
-     * @return array<string, mixed>
-     */
-    private function pageAt(string $address, string $url): array
-    {
-        $shown = [self::pagesByAddress()[$address]];
-
-        // What every page shows is judged on the first one.
-        if ($address === self::JUDGED[0]) {
-            $shown[] = AppContextData::class;
-        }
-
-        $inertia = $this->app->make(ResponseFactory::class);
-        $listeners = [];
-        $version = '';
-
-        foreach ($shown as $class) {
-            $recorder = new ListenerRecorder($class);
-
-            Inertia::swap($recorder);
-            $this->reload(['version' => '', 'component' => ''], 'none', $url);
-
-            $listeners = [...$listeners, ...$recorder->events->getOrElse([])];
-            $version = $version === '' ? $recorder->getVersion() : $version;
-        }
-
-        $this->flushHeaders();
-        Inertia::swap($inertia);
-
-        return [
-            'component' => $recorder->component->get(),
-            'version' => $version,
-            'url' => $url,
-            'listeners' => $listeners,
-        ];
     }
 
     /**
@@ -257,15 +195,7 @@ final class PageReloadTest extends PageTestCase
      */
     private static function isJudgedElsewhere(string $name, string $address): bool
     {
-        $pages = self::pagesByAddress();
-
-        if (! Reflector::of($pages[$address])->hasProperty($name)) {
-            return $address !== self::JUDGED[0];
-        }
-
-        $above = array_filter($pages, static fn (string $other): bool => str_starts_with($address, "{$other}/"), ARRAY_FILTER_USE_KEY);
-
-        return array_any($above, static fn (string $page): bool => Reflector::of($page)->hasProperty($name));
+        return self::isAroundPage($name, $address) ? $address !== self::JUDGED[0] : self::isShownAbove($name, $address);
     }
 
     /**
@@ -303,23 +233,5 @@ final class PageReloadTest extends PageTestCase
         $this->assertNotSame([], $tried, "Nothing in MakesPageEvents makes {$event->name} happen.");
 
         return $names;
-    }
-
-    /**
-     * The data with the names, as a reload of the page gives it, with the events each listens for from then on: a member
-     * who comes into a chat brings events of their own.
-     *
-     * @param  array<string, mixed>  $page
-     * @param  list<string>  $names
-     * @return array<string, array{mixed, mixed}>
-     */
-    private function valuesOf(array $page, array $names): array
-    {
-        $read = $this->reload($page, implode(',', $names), $page['url'])->assertOk()->json();
-
-        return array_map(
-            static fn (string $name): array => [$read['props'][$name], $read['liveProps'][$name] ?? []],
-            array_combine($names, $names),
-        );
     }
 }

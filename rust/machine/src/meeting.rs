@@ -1,20 +1,22 @@
 //! The first meeting as the person at the machine sees it, and the running of the program after it.
 
+use std::future::Future;
 use std::io::{self, BufRead, Write};
 use std::path::PathBuf;
+use std::pin::Pin;
 use std::time::Duration;
 
 use tokio::io::AsyncWriteExt;
 use tokio::net::{UnixListener, UnixStream};
 use tokio::sync::{mpsc, oneshot, watch};
-use wire::{Digest, MeetingId, four_words};
+use wire::{Digest, MeetingId, Request, four_words};
 
 use crate::allowed::shown_amount;
 use crate::control::{self, Word};
-use crate::serving::watch_world;
+use crate::serving::{serve_until, watch_world};
 use crate::{
-    Allowed, Answer, Clock, DockerAt, Enrolling, Folder, Journal, Keeper, MachineKey, System, Texts, Transport, Unsafe,
-    amount_of, now, serve, watch_docker,
+    Allowed, Answer, Call, Clock, DockerAt, Enrolling, Folder, Journal, Keeper, MachineKey, Offer, Prepared, Refused,
+    Seals, Sigstore, System, Texts, Transport, Unsafe, amount_of, now, prepare, watch_docker,
 };
 
 /// How long a line is good for.
@@ -22,9 +24,6 @@ pub const LINE_LASTS: Duration = Duration::from_secs(300);
 
 /// The most characters the name of a machine has.
 const MOST_NAME_CHARACTERS: usize = 60;
-
-/// How long the answer to the yes has to leave before the program ends.
-const HAND_ON: Duration = Duration::from_secs(1);
 
 /// What the script of a line hands to the program.
 pub struct Line {
@@ -261,7 +260,7 @@ pub enum Notice {
 }
 
 /// Why the program stopped running.
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Debug, Eq, PartialEq)]
 pub enum Ended {
     /// A command asked it to.
     Stopped,
@@ -269,10 +268,12 @@ pub enum Ended {
     Expired,
     /// The yes is kept, and the program was to end there.
     Met,
+    /// A newer program is checked and written down, and takes the place of this one.
+    Replaced(PathBuf),
 }
 
 /// What a running program is given beside its keeper.
-pub struct Running {
+pub struct Running<S = Sigstore> {
     /// The socket for the commands of the user; none until the yes of a first meeting.
     pub control: Option<UnixListener>,
     /// Comes once the journal asked who this is.
@@ -281,24 +282,35 @@ pub struct Running {
     pub docker: DockerAt,
     /// Whether it ends once the yes is kept.
     pub ends_once_met: bool,
+    /// What checks the seal of a newer program.
+    pub seals: S,
+    /// Where the program that runs lies, to go back to.
+    pub program: PathBuf,
 }
 
 /// Connects, answers the journal and the commands of the user, until it is stopped or the line ran out.
-pub async fn run<T: Transport>(
+pub async fn run<T: Transport, S: Seals>(
     keeper: &mut Keeper,
     transport: T,
-    running: Running,
+    running: Running<S>,
     mut say: impl FnMut(Notice),
 ) -> Ended {
     let (requests, mut calls) = mpsc::channel(8);
     let (docker_told, mut dockers) = mpsc::channel(2);
     let (world_told, woken) = watch::channel(0_u64);
     let (unreachable_told, mut unreachable) = mpsc::channel(1);
-    let serving = serve(transport, requests, woken, move || {
+    let (stop, stopping) = oneshot::channel();
+    let unreachable_notice = move || {
         unreachable_told.try_send(()).ok();
-    });
+    };
+    let closing = async {
+        stopping.await.ok();
+    };
+    let serving = serve_until(transport, requests, woken, unreachable_notice, closing);
     let line_ends = tokio::time::sleep(LINE_LASTS);
-    let Running { control, mut asked, docker, ends_once_met } = running;
+    let Running { control, mut asked, docker, ends_once_met, seals, program } = running;
+    let folder = keeper.folder().clone();
+    let mut checking: Option<Checking<'_>> = None;
     let mut had_yes = keeper.has_yes();
     let mut was_wrong = false;
     let mut was_away = false;
@@ -312,7 +324,7 @@ pub async fn run<T: Transport>(
 
     let mut is_watching = true;
 
-    loop {
+    let ended = loop {
         let is_wrong = keeper.is_clock_wrong(now());
 
         if is_wrong && !was_wrong {
@@ -324,7 +336,7 @@ pub async fn run<T: Transport>(
         tokio::select! {
             () = &mut serving => return Ended::Stopped,
             () = &mut watching, if is_watching => is_watching = false,
-            () = &mut line_ends, if !had_yes => return Ended::Expired,
+            () = &mut line_ends, if !had_yes => break Ended::Expired,
             Some(()) = unreachable.recv() => {
                 if !was_away {
                     say(Notice::Unreachable);
@@ -334,8 +346,40 @@ pub async fn run<T: Transport>(
             }
             Some(state) = dockers.recv() => keeper.see_docker(state, now()),
             () = journal_asked(&mut asked) => say(Notice::Asked),
+            (checked, reply) = checked(&mut checking) => {
+                checking = None;
+
+                let accepted = checked.and_then(|prepared| {
+                    keeper.accept(&prepared, program.clone()).map(|()| prepared)
+                });
+
+                match accepted {
+                    Ok(prepared) => {
+                        reply.send(Answer::empty(204)).ok();
+                        break Ended::Replaced(prepared.path);
+                    }
+                    Err(refused) => {
+                        reply.send(keeper.refuse(refused)).ok();
+                    }
+                }
+            }
             Some(call) = calls.recv() => {
                 was_away = false;
+
+                if matches!(Request::of(&call.method, &call.target), Ok(Request::Program)) {
+                    let busy = checking.is_some();
+                    let offered = if busy { Err(Answer::empty(409)) } else { keeper.offer_program(&call.body, now()) };
+                    let Call { reply, .. } = call;
+
+                    match offered {
+                        Ok(offer) => checking = Some(check_offer(&seals, folder.clone(), keeper, offer, reply)),
+                        Err(answer) => {
+                            reply.send(answer).ok();
+                        }
+                    }
+
+                    continue;
+                }
 
                 // The program that ran for an earlier line ends before the new journal is written, so it writes nothing
                 // over it.
@@ -354,19 +398,51 @@ pub async fn run<T: Transport>(
                     had_yes = true;
 
                     if ends_once_met {
-                        // The answer is handed on before the connection goes.
-                        tokio::time::sleep(HAND_ON).await;
-
-                        return Ended::Met;
+                        break Ended::Met;
                     }
                 }
             }
             Ok(mut stream) = accept(control.as_ref()) => {
                 if obey(keeper, &mut stream).await == Some(Word::Stop) {
-                    return Ended::Stopped;
+                    break Ended::Stopped;
                 }
             }
         }
+    };
+
+    stop.send(()).ok();
+    serving.await;
+
+    ended
+}
+
+/// A newer program that is being checked, with where its answer goes.
+type Checking<'a> = Pin<Box<dyn Future<Output = (Result<Prepared, Refused>, oneshot::Sender<Answer>)> + 'a>>;
+
+fn check_offer<'a, S: Seals>(
+    seals: &'a S,
+    folder: Folder,
+    keeper: &Keeper,
+    offer: Offer,
+    reply: oneshot::Sender<Answer>,
+) -> Checking<'a> {
+    let against = keeper.against(now());
+
+    Box::pin(async move {
+        let checked = match against {
+            Some(against) => prepare(seals, &folder, &offer, against).await,
+            None => Err(Refused::OtherSystem),
+        };
+
+        (checked, reply)
+    })
+}
+
+/// Ends once the program that is checked is; never while none is.
+async fn checked(checking: &mut Option<Checking<'_>>) -> (Result<Prepared, Refused>, oneshot::Sender<Answer>) {
+    match checking {
+        Some(checking) => checking.await,
+        None => std::future::pending().await,
     }
 }
 

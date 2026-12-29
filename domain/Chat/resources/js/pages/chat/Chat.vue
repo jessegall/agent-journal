@@ -7,7 +7,7 @@ import ChatConnectionLine from "../../components/layout/ChatConnectionLine.vue";
 import ChatPins from "../../components/pin/ChatPins.vue";
 import ChatConversation from "../../exports/ChatConversation.vue";
 import ChatPageLayout from "../../layouts/ChatPageLayout.vue";
-import { cardInPanel } from "../../cardInPanel";
+import { cardInPanel } from "@shared/cardInPanel";
 import { useArrivalPanel } from "../../composables/useArrivalPanel";
 import { useCardBadges } from "../../composables/useCardBadges";
 import { pageComponent } from "@layouts/pageComponents";

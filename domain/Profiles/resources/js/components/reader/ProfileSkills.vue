@@ -40,7 +40,6 @@ const { status, error, save } = useProfileSave("skillIds");
 
 // ----------[ Computed ]----------
 
-const chosenIds = computed(() => props.skills.chosen.map((skill) => skill.value));
 const found = computed(() => {
     const words = find.value.trim().toLowerCase();
 
@@ -50,11 +49,11 @@ const found = computed(() => {
 // ----------[ Methods ]----------
 
 function add(id: string): void {
-    save({ skillIds: [...chosenIds.value, id] });
+    save({ addSkill: id });
 }
 
 function remove(id: string): void {
-    save({ skillIds: chosenIds.value.filter((chosen) => chosen !== id) });
+    save({ removeSkill: id });
 }
 </script>
 

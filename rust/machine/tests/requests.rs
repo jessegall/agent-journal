@@ -35,7 +35,6 @@ fn every_path_that_is_not_one_of_the_connection_is_refused_without_a_word() {
         ("PUT", "/layers/a"),
         ("GET", "/files/a"),
         ("PUT", "/files/a"),
-        ("PUT", "/program"),
         ("POST", "/yes"),
         ("GET", "/"),
         ("GET", "/enroll/"),

@@ -5,7 +5,8 @@ import executors, { chatMessage, dockedCard } from "./menuActions";
 
 describe("the message actions", () => {
     it("run on the message the menu is bound to, with the reaction the action holds", () => {
-        const controls = { reply: vi.fn(), quote: vi.fn(), edit: vi.fn(), copy: vi.fn(), react: vi.fn() };
+        const nameOf = (value: string) => value;
+        const controls = { reply: vi.fn(), quote: vi.fn(), edit: vi.fn(), copy: vi.fn(), react: vi.fn(), nameOf };
         const binding = new MenuBinding({
             key: "chat.message",
             subject: "m1",
@@ -22,6 +23,25 @@ describe("the message actions", () => {
         expect(controls.quote).toHaveBeenCalledOnce();
         expect(controls.copy).toHaveBeenCalledOnce();
         expect(controls.react).toHaveBeenCalledWith("🎉");
+    });
+});
+
+describe("deleting a message", () => {
+    it("reads again only the values of the conversation the message stands in", () => {
+        const nameOf = (value: string) => `openConversations.chat.${value}`;
+        const controls = { reply: vi.fn(), quote: vi.fn(), edit: vi.fn(), copy: vi.fn(), react: vi.fn(), nameOf };
+        const choose = vi.fn();
+        const binding = new MenuBinding({
+            key: "chat.message",
+            subject: "m1",
+            capabilities: [provideMenuCapability(chatMessage, controls)],
+        });
+        const context = { binding, pageActions: { choose }, forms: [] } as never;
+        const page = { href: "/delete", only: ["newestEntries"] };
+
+        executors["chat.delete"].execute({ type: "chat.delete", page } as never, context);
+
+        expect(choose).toHaveBeenCalledWith({ ...page, only: ["openConversations.chat.newestEntries"] }, []);
     });
 });
 

@@ -21,6 +21,7 @@ trait FindsWideReads
      */
     private const array LIST_PARTS = [
         'results',
+        'filters',
         'frame',
         'landing',
         'sections',

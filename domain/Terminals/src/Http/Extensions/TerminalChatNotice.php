@@ -120,7 +120,7 @@ final readonly class TerminalChatNotice implements ChatNoticeSource
     {
         return $this->terminals->stateOf($chat->driver_run_id)
             ->filter(static fn (TerminalUpdateData $state): bool => $state->isBehind())
-            ->map($this->updateNoticeOf($chat, ?));
+            ->flatMap($this->updateNoticeOf($chat, ?));
     }
 
     /**
@@ -198,34 +198,34 @@ final readonly class TerminalChatNotice implements ChatNoticeSource
     }
 
     /**
-     * What a terminal that works with older files does about it, or what its user can do.
+     * What the user can do about a terminal that works with older files, or why one that takes them by itself is late;
+     * none while it is taking them in good time.
+     *
+     * @param  TerminalChat  $chat
+     * @param  TerminalUpdateData  $state
+     * @return Option<ChatNotice>
      */
-    private function updateNoticeOf(TerminalChat $chat, TerminalUpdateData $state): ChatNotice
+    private function updateNoticeOf(TerminalChat $chat, TerminalUpdateData $state): Option
     {
         // A terminal of before the question can only be opened again.
         if ($state->answer->isEmpty()) {
-            return self::noticeWith(__('terminals.chat_notice.older_files'), $chat->inbox_id);
+            return new Some(self::noticeWith(__('terminals.chat_notice.older_files'), $chat->inbox_id));
         }
 
         if (! $this->offers->isOn()) {
-            return new ChatNotice(__('terminals.chat_notice.updates_off'));
+            return new Some(new ChatNotice(__('terminals.chat_notice.updates_off')));
         }
 
         if (! $state->updatesByItself()) {
-            return self::questionOf($chat, $state);
+            return new Some(self::questionOf($chat, $state));
         }
 
-        $progress = $state->needsUpdate
-            ? __('terminals.chat_notice.updating')
-            : __('terminals.chat_notice.restarting');
-
-        $text = $state->failure
+        return $state->failure
             ->map(static fn (UpdateFailure $failure): string => __('terminals.chat_notice.update_failed', [
                 'reason' => $failure->label(),
             ]))
-            ->getOrElse($progress);
-
-        return new ChatNotice($text);
+            ->orElse($state->lateLine)
+            ->map(static fn (string $text): ChatNotice => new ChatNotice($text));
     }
 
     /**

@@ -45,6 +45,13 @@ interface MachineContract extends ApiRecord
     public MachineStatus $status { get; }
 
     /**
+     * Why its program last refused a newer one; none when it did not.
+     *
+     * @var Option<string>
+     */
+    public Option $updateRefused { get; }
+
+    /**
      * Its reserved and available places.
      *
      * @return MachineRoomData

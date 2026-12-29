@@ -4,13 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Artifacts\Support;
 
-use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
-use App\Engine\Docker\Dto\ContainerLimit;
-use App\Engine\Docker\Dto\ContainerStart;
-use App\Engine\Docker\Dto\EnvironmentVariableBag;
-use App\Engine\Docker\Dto\MountSource;
-use App\Engine\Docker\Dto\ShortLivedContainer;
-use App\Engine\Docker\Exceptions\ImageBuildFailed;
 use App\Engine\Options\Some;
 use Domain\Artifacts\Dto\ScreenOutcome;
 use Domain\Artifacts\Enums\ArtifactFileType;
@@ -22,7 +15,6 @@ use Domain\Artifacts\Still\LeftOut;
 use Domain\Artifacts\Still\LeftOutReason;
 use Domain\Artifacts\Still\NotShownReason;
 use Domain\Artifacts\System\SystemTokens;
-use Illuminate\Contracts\Config\Repository;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Str;
 use Psr\Log\LoggerInterface;
@@ -32,15 +24,7 @@ use Psr\Log\LoggerInterface;
  */
 final readonly class StillScreenMaker
 {
-    private const string IMAGE = 'journal-still-screens';
-
-    private const string DOCKERFILE = 'domain/Artifacts/still.Dockerfile';
-
-    private const int MEMORY_LIMIT = 512 * 1024 * 1024;
-
     private const int SCREEN_SECONDS = 10;
-
-    private const int START_SECONDS = 20;
 
     private const int FILE_LIMIT = 5 * 1024 * 1024;
 
@@ -57,9 +41,8 @@ final readonly class StillScreenMaker
     private const string SYSTEM_FOLDER = 'journal-system/';
 
     public function __construct(
-        private ShortLivedContainerRunner $containers,
+        private StillContainer $container,
         private Filesystem $files,
-        private Repository $config,
         private ArtifactDisk $disk,
         private ScreenBytesCheck $check,
         private LoggerInterface $log,
@@ -74,14 +57,14 @@ final readonly class StillScreenMaker
      */
     public function make(string $versionId, array $screens): array
     {
-        $root = $this->config->string('filesystems.disks.artifact-work.root');
+        $root = $this->container->root();
         $run = (string) Str::ulid();
         $folder = $root.'/'.$run;
 
         try {
             $this->prepare($folder, $versionId, $screens);
 
-            if (! $this->ran($root, $run, count($screens))) {
+            if (! $this->container->runs($run, count($screens))) {
                 return $this->notMade($screens);
             }
 
@@ -113,6 +96,7 @@ final readonly class StillScreenMaker
             'styles' => [],
             'parts' => [],
             'fonts' => [],
+            'quiet' => 0,
         ];
 
         $this->files->ensureDirectoryExists($folder.'/in');
@@ -161,11 +145,18 @@ final readonly class StillScreenMaker
     }
 
     /**
-     * Puts the values, the stylesheet and the fonts of the design system the artifact is made with before its own.
+     * Puts the values, the stylesheet and the fonts of the design system the artifact is made with before its own, and
+     * counts its stylesheets.
      *
      * @param  string  $folder
      * @param  Artifact  $artifact
-     * @param  array{screens: list<mixed>, styles: list<string>, parts: array<string, string>, fonts: array<string, string>}  $job
+     * @param  array{
+     *     screens: list<mixed>,
+     *     styles: list<string>,
+     *     parts: array<string, string>,
+     *     fonts: array<string, string>,
+     *     quiet: int,
+     * }  $job
      * @return void
      */
     private function addSystem(string $folder, Artifact $artifact, array &$job): void
@@ -203,6 +194,7 @@ final readonly class StillScreenMaker
         }
 
         $job['styles'] = [...$sheets, ...$job['styles']];
+        $job['quiet'] = count($sheets);
     }
 
     /**
@@ -217,32 +209,6 @@ final readonly class StillScreenMaker
         $this->files->put($folder.'/in/'.self::TOKEN_SHEET, $css);
 
         return self::TOKEN_SHEET;
-    }
-
-    /**
-     * Whether the container ran to its end; false when it could not be built or did not.
-     */
-    private function ran(string $root, string $run, int $count): bool
-    {
-        $work = MountSource::of($root);
-
-        $start = ContainerStart::shortLived(
-            self::IMAGE,
-            new EnvironmentVariableBag()->with('SCREENS', (string) $count),
-            [$work->folder($run.'/in')->readOnlyAt('/in'), $work->folder($run.'/out')->mountAt('/out', false)],
-        )->isolatedWithin(ContainerLimit::ofBytes(1, self::MEMORY_LIMIT));
-
-        $secondsLimit = $count * self::SCREEN_SECONDS + self::START_SECONDS;
-
-        try {
-            $result = $this->containers->run(new ShortLivedContainer($start, $secondsLimit)->builtFrom(self::DOCKERFILE));
-        } catch (ImageBuildFailed $failure) {
-            $this->log->warning($failure->getMessage());
-
-            return false;
-        }
-
-        return $result->hasExitedWith(0);
     }
 
     /**
@@ -271,7 +237,7 @@ final readonly class StillScreenMaker
     {
         $written = "{$folder}/out/{$number}.json";
 
-        if (! $this->isPlainFile($written, self::RESULT_LIMIT)) {
+        if (! $this->container->isPlainFile($written, self::RESULT_LIMIT)) {
             return $this->failed($screen, ScreenFault::Stopped->value, self::SCREEN_SECONDS * 1000);
         }
 
@@ -286,7 +252,7 @@ final readonly class StillScreenMaker
 
         $html = "{$folder}/out/{$number}.html";
 
-        if (! is_array($result) || ! $this->isPlainFile($html, self::FILE_LIMIT)) {
+        if (! is_array($result) || ! $this->container->isPlainFile($html, self::FILE_LIMIT)) {
             return $this->notChecked($screen, $tookMs);
         }
 
@@ -382,13 +348,5 @@ final readonly class StillScreenMaker
             ],
             $kept->notes(),
         );
-    }
-
-    /**
-     * Whether a file, and no link, stands at the path and is no larger than the limit.
-     */
-    private function isPlainFile(string $path, int $limit): bool
-    {
-        return $this->files->exists($path) && $this->files->type($path) === 'file' && $this->files->size($path) <= $limit;
     }
 }

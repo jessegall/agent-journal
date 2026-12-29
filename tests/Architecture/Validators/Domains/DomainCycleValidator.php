@@ -189,6 +189,13 @@ final readonly class DomainCycleValidator extends CodeValidator
             {
                 return [
                     new FixtureCase(
+                        'two domains of one extension that need each other are found',
+                        ['tests/Fixtures/ExtensionCycles'],
+                        [
+                            "tests/Fixtures/ExtensionCycles/PortsDomain.php:10\tDomains depend on each other: Ports -> Ships -> Ports",
+                        ],
+                    ),
+                    new FixtureCase(
                         'two domains that name each other, one of them as optional, are found, and a chain that ends is not',
                         ['tests/Fixtures/DomainCycles'],
                         [

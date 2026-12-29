@@ -10,20 +10,18 @@ CLEAN_COPY_WAIT=60
 add_project_copy() {
     local root=$1 copy=$2 start=$3 clean
     shift 3
-    if clean=$(prepare_clean_copy "$root" "$start"); then
-        git -C "$root" worktree add --no-checkout "$@" "$copy" "$start" || return 1
-        ! clone_into "$clean" "$copy" || return 0
-        # The folder is new and holds nothing of anybody.
-        git -C "$copy" reset --quiet --hard
+    # The files are those of the commit the copy stands on, also when the branch it starts from moves meanwhile.
+    git -C "$root" worktree add --no-checkout "$@" "$copy" "$start" || return 1
+    if clean=$(prepare_clean_copy "$root" "$(git -C "$copy" rev-parse HEAD)") && clone_into "$clean" "$copy"; then
         return
     fi
-    git -C "$root" worktree add "$@" "$copy" "$start"
+    # The folder is new and holds nothing of anybody.
+    git -C "$copy" reset --quiet --hard
 }
 
 # The folder with the files of the commit as Git writes them, made when it is not there; fails where files cannot be cloned.
 prepare_clean_copy() {
-    local commit place clean
-    commit=$(git -C "$1" rev-parse --verify --quiet "$2^{commit}") || return 1
+    local commit=$2 place clean
     place="$CLEAN_COPIES/$(printf '%s' "$1" | cksum | cut -d ' ' -f 1)"
     clean="$place/$commit"
     mkdir -p "$place" && can_clone "$place" || return 1

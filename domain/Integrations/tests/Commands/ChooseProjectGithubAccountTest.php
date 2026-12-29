@@ -6,6 +6,7 @@ namespace Domain\Integrations\Tests\Commands;
 
 use App\Engine\Git\RepositoryAddress;
 use Domain\Integrations\Commands\ChooseProjectGithubAccount\ChooseProjectGithubAccountCommand;
+use Domain\Integrations\Commands\KeepProjectGithubAccount\KeepProjectGithubAccountCommand;
 use Domain\Integrations\Enums\CheckRefusal;
 use Domain\Integrations\Events\ProjectGithubAccountChosen;
 use Domain\Integrations\Jobs\ChooseAccountForProject;
@@ -38,6 +39,44 @@ final class ChooseProjectGithubAccountTest extends EngineTestCase
      */
     private const string SERVER_MIGRATION = 'domain/Integrations/database/migrations/'
         .'2027_02_02_110000_keep_the_server_of_a_repository.php';
+
+    public function test_a_late_success_does_not_replace_the_latest_choice(): void
+    {
+        $projectId = $this->failedImport()->projectId->get();
+        $first = $this->namedAccount($this->current()->actor(), 'First', 'first-token');
+        $second = $this->namedAccount($this->current()->actor(), 'Second', 'second-token');
+        $actorId = $this->current()->actor()->actorId();
+
+        $this->dispatch(new ChooseProjectGithubAccountCommand($first->id, $projectId));
+        $firstId = ProjectGithubAccount::query()->forProject($projectId)->sole()->choice_id->get();
+        $this->dispatch(new ChooseProjectGithubAccountCommand($second->id, $projectId));
+        $secondId = ProjectGithubAccount::query()->forProject($projectId)->sole()->choice_id->get();
+        $this->app->call([new ChooseAccountForProject($second->id, $projectId, $actorId, $secondId), 'handle']);
+        $this->dispatch(new KeepProjectGithubAccountCommand($first->id, $projectId, self::READABLE_REPOSITORY, $firstId));
+
+        $this->assertDatabaseHas('project_github_accounts', ['project_id' => $projectId, 'account_id' => $second->id]);
+    }
+
+    public function test_a_late_refusal_does_not_mark_the_latest_choice(): void
+    {
+        $projectId = $this->failedImport()->projectId->get();
+        $first = $this->namedAccount($this->current()->actor(), 'First', 'first-token');
+        $second = $this->namedAccount($this->current()->actor(), 'Second', 'second-token');
+        $actorId = $this->current()->actor()->actorId();
+
+        $this->dispatch(new ChooseProjectGithubAccountCommand($first->id, $projectId));
+        $firstId = ProjectGithubAccount::query()->forProject($projectId)->sole()->choice_id->get();
+        $this->dispatch(new ChooseProjectGithubAccountCommand($second->id, $projectId));
+        $secondId = ProjectGithubAccount::query()->forProject($projectId)->sole()->choice_id->get();
+        $this->app->call([new ChooseAccountForProject($second->id, $projectId, $actorId, $secondId), 'handle']);
+        (new ChooseAccountForProject($first->id, $projectId, $actorId, $firstId))->failed();
+
+        $this->assertDatabaseHas('project_github_accounts', [
+            'project_id' => $projectId,
+            'account_id' => $second->id,
+            'refusal' => null,
+        ]);
+    }
 
     public function test_a_project_gets_another_account_of_the_user_for_the_same_repository(): void
     {
@@ -125,6 +164,9 @@ final class ChooseProjectGithubAccountTest extends EngineTestCase
         $server = require base_path(self::SERVER_MIGRATION);
 
         $server->up();
+
+        $pending = require base_path('domain/Integrations/database/migrations/2027_03_04_100000_keep_pending_project_account_choices.php');
+        $pending->up();
 
         $this->assertDatabaseHas('project_github_accounts', [
             'project_id' => $projectId,

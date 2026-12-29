@@ -10,6 +10,7 @@ use App\Engine\Domains\ChildModel;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use Carbon\CarbonImmutable;
 use Domain\Tasks\Data\TaskCheckNoteData;
 use Domain\Tasks\Resources\TaskWaitResource;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -100,6 +101,19 @@ final class TaskWait extends ChildModel
     }
 
     // ----------[ Mutations ]----------
+
+    /**
+     * Moves the wait to the back of the line while its time is still the one that was read; false when it is not.
+     */
+    public static function claim(string $id, CarbonImmutable $seenAt): bool
+    {
+        $claimedAt = CarbonImmutable::now()->max($seenAt->addSecond());
+
+        $claimed = self::queryUnder(Task::query())->whereKey($id)->where('updated_at', $seenAt)
+            ->update(['updated_at' => $claimedAt]);
+
+        return $claimed === 1;
+    }
 
     /**
      * Notes that what the task waited for happened.

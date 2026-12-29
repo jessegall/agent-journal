@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Extension\Library\Loans\Tests;
+namespace Library\Loans\Tests;
 
-use Extension\Library\Loans\Books\Book;
+use Library\Loans\Books\Book;
 
 final class BookTest
 {

@@ -16,6 +16,7 @@ use App\Http\Data\PageActionData;
 use App\Http\Menus\RecordMenu;
 use App\Http\Menus\RecordShareMenuExtension;
 use Domain\Artifacts\Commands\RestoreArtifactVersion\RestoreArtifactVersionCommand;
+use Domain\Artifacts\Commands\TryStillScreenAgain\TryStillScreenAgainCommand;
 use Domain\Artifacts\Contracts\ArtifactCommentsPlace;
 use Domain\Artifacts\Data\ArtifactIndexData;
 use Domain\Artifacts\Enums\ArtifactType;
@@ -161,7 +162,8 @@ final readonly class ArtifactReader
         }
 
         $position = min($request->screenNumber(), max(1, $total));
-        $screen = Option::fromValue($screens[$position - 1] ?? null)->map($this->shownScreenOf(...));
+        $screen = Option::fromValue($screens[$position - 1] ?? null)
+            ->map(fn (ArtifactScreen $found): ShownScreenData => $this->shownScreenOf($artifact, $found));
 
         $previousHref = Option::when(
             $position > 1,
@@ -262,14 +264,28 @@ final readonly class ArtifactReader
     }
 
     /**
-     * The open screen: its frame, or the line in its place.
+     * The open screen: its frame, or the line in its place with what can be done about it.
      */
-    private function shownScreenOf(ArtifactScreen $screen): ShownScreenData
+    private function shownScreenOf(Artifact $artifact, ArtifactScreen $screen): ShownScreenData
     {
         $line = $this->lineFor($screen);
         $frame = Option::when($line->isEmpty(), fn (): ScreenFrameData => $this->frameOf($screen));
+        $tryAgain = Option::when($screen->wasGivenUp(), fn (): PageActionData => $this->tryAgainOf($artifact, $screen));
 
-        return new ShownScreenData($screen->title, $frame, $line);
+        return new ShownScreenData($screen->title, $frame, $line, $tryAgain);
+    }
+
+    /**
+     * The action that has a given up screen made again.
+     */
+    private function tryAgainOf(Artifact $artifact, ArtifactScreen $screen): PageActionData
+    {
+        return PageActionData::ofCommand(
+            __('artifacts.actions.try_again'),
+            TryStillScreenAgainCommand::class,
+            $artifact->id,
+            ['screenId' => $screen->id],
+        );
     }
 
     /**
@@ -282,6 +298,10 @@ final readonly class ArtifactReader
     {
         if ($screen->isWaiting()) {
             return new Some(__('artifacts.screen.getting_ready'));
+        }
+
+        if ($screen->wasGivenUp()) {
+            return new Some(__('artifacts.screen.gave_up', ['count' => ArtifactScreen::TRY_LIMIT]));
         }
 
         if (! $screen->state->is(ScreenState::NotShown) || $screen->isStale($this->rules->number())) {

@@ -8,18 +8,31 @@ use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Contracts\ApiRecordProvider;
 use App\Engine\Domains\RootModel;
+use App\Engine\Machine\MachineShares;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ReloadSignal;
 use App\Engine\Secrets\Concerns\HoldsOneTimeCode;
+use App\Http\Support\SizeWords;
+use Domain\Machines\Data\ApproveMachineData;
 use Domain\Machines\Data\ChangeMachineLimitData;
 use Domain\Machines\Data\ConnectMachineData;
+use Domain\Machines\Data\MachineConnectionData;
+use Domain\Machines\Data\MachineGoneData;
 use Domain\Machines\Data\MachineRoomData;
+use Domain\Machines\Data\MachineRoomReportData;
 use Domain\Machines\Data\MachineStateData;
+use Domain\Machines\Data\ProgramRefusedData;
 use Domain\Machines\Data\RenameMachineData;
+use Domain\Machines\Enums\MachineRight;
 use Domain\Machines\Enums\MachineStatus;
-use Domain\Machines\Events\MachineChanged;
+use Domain\Machines\Events\MachineConnectionChanged;
 use Domain\Machines\Events\MachineEvent;
+use Domain\Machines\Events\MachineLineChanged;
+use Domain\Machines\Events\MachineRemoved;
+use Domain\Machines\Events\MachineRenamed;
+use Domain\Machines\Events\MachineRightsChanged;
+use Domain\Machines\Events\MachineRoomChanged;
 use Domain\Machines\Exceptions\MachineRefused;
 use Domain\Machines\Resources\MachineResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -50,15 +63,35 @@ use SensitiveParameter;
  * @property int $free_memory_megabytes
  * @property int $free_disk_megabytes
  * @property ClearableOption<int> $agents_at_once
+ * @property ClearableOption<string> $process_key_digest
+ * @property ClearableOption<string> $process_meeting_id
+ * @property ClearableOption<string> $process_allowed_at
+ * @property ClearableOption<int> $allowed_places
+ * @property ClearableOption<int> $allowed_memory_bytes
+ * @property ClearableOption<int> $allowed_disk_bytes
+ * @property ClearableOption<string> $connected_at
+ * @property ClearableOption<string> $connected_from
+ * @property ClearableOption<string> $connected_door
+ * @property ClearableOption<string> $gone_at
+ * @property ClearableOption<string> $twice_at
+ * @property ClearableOption<string> $program_version
+ * @property ClearableOption<int> $protocol
+ * @property ClearableOption<string> $system
+ * @property ClearableOption<string> $docker
+ * @property ClearableOption<string> $update_refused
+ * @property int $events_from
  *
  * @method static \App\Engine\Domains\ModelQuery<static> connected()
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorIds(list<string> $actorIds)
+ * @method static \App\Engine\Domains\ModelQuery<static> justGoneQuiet()
+ * @method static \App\Engine\Domains\ModelQuery<static> known()
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> quietForAWhile()
+ * @method static \App\Engine\Domains\ModelQuery<static> runningProcesses()
  * @method static \App\Engine\Domains\ModelQuery<static> takingWork()
  * @method static \App\Engine\Domains\ModelQuery<static> waitingOnLine()
  * @method static \App\Engine\Domains\ModelQuery<static> withOpenCode(string $code)
@@ -71,6 +104,11 @@ final class Machine extends RootModel implements ApiRecordProvider
 {
     use BelongsToOneActor;
     use HoldsOneTimeCode;
+
+    /**
+     * The most characters the reason of a refused update has.
+     */
+    private const int REASON_CHARACTERS_LIMIT = 200;
 
     private const int CODE_MINUTES = 5;
 
@@ -96,6 +134,27 @@ final class Machine extends RootModel implements ApiRecordProvider
         'worker_id' => Option::NONE,
         'duplicate_until' => Option::NONE,
         'agents_at_once' => Option::NONE,
+        'drivers' => '[]',
+        'memory_megabytes' => 0,
+        'free_memory_megabytes' => 0,
+        'free_disk_megabytes' => 0,
+        'events_from' => 0,
+        'process_key_digest' => Option::NONE,
+        'process_meeting_id' => Option::NONE,
+        'process_allowed_at' => Option::NONE,
+        'allowed_places' => Option::NONE,
+        'allowed_memory_bytes' => Option::NONE,
+        'allowed_disk_bytes' => Option::NONE,
+        'connected_at' => Option::NONE,
+        'connected_from' => Option::NONE,
+        'connected_door' => Option::NONE,
+        'gone_at' => Option::NONE,
+        'twice_at' => Option::NONE,
+        'program_version' => Option::NONE,
+        'protocol' => Option::NONE,
+        'system' => Option::NONE,
+        'docker' => Option::NONE,
+        'update_refused' => Option::NONE,
     ];
 
     /**
@@ -114,11 +173,44 @@ final class Machine extends RootModel implements ApiRecordProvider
         'free_memory_megabytes',
         'free_disk_megabytes',
         'agents_at_once',
+        'process_key_digest',
+        'process_meeting_id',
+        'process_allowed_at',
+        'allowed_places',
+        'allowed_memory_bytes',
+        'allowed_disk_bytes',
+        'connected_at',
+        'connected_from',
+        'connected_door',
+        'gone_at',
+        'twice_at',
+        'program_version',
+        'protocol',
+        'system',
+        'docker',
+        'update_refused',
+        'events_from',
     ];
 
     /**
      * The machine fields that carry optional values, dates and reported resources.
      *
+     * @column process_key_digest \App\Engine\Options\ClearableOption<string>
+     * @column process_meeting_id \App\Engine\Options\ClearableOption<string>
+     * @column process_allowed_at \App\Engine\Options\ClearableOption<string>
+     * @column allowed_places \App\Engine\Options\ClearableOption<int>
+     * @column allowed_memory_bytes \App\Engine\Options\ClearableOption<int>
+     * @column allowed_disk_bytes \App\Engine\Options\ClearableOption<int>
+     * @column connected_at \App\Engine\Options\ClearableOption<string>
+     * @column connected_from \App\Engine\Options\ClearableOption<string>
+     * @column connected_door \App\Engine\Options\ClearableOption<string>
+     * @column gone_at \App\Engine\Options\ClearableOption<string>
+     * @column twice_at \App\Engine\Options\ClearableOption<string>
+     * @column program_version \App\Engine\Options\ClearableOption<string>
+     * @column protocol \App\Engine\Options\ClearableOption<int>
+     * @column system \App\Engine\Options\ClearableOption<string>
+     * @column docker \App\Engine\Options\ClearableOption<string>
+     * @column update_refused \App\Engine\Options\ClearableOption<string>
      * @column agents_at_once \App\Engine\Options\ClearableOption<int>
      * @column drivers list<string>
      *
@@ -140,6 +232,23 @@ final class Machine extends RootModel implements ApiRecordProvider
             'free_memory_megabytes' => 'integer',
             'free_disk_megabytes' => 'integer',
             'agents_at_once' => ClearableOption::class,
+            'process_key_digest' => ClearableOption::class,
+            'process_meeting_id' => ClearableOption::class,
+            'process_allowed_at' => ClearableOption::class,
+            'allowed_places' => ClearableOption::class,
+            'allowed_memory_bytes' => ClearableOption::class,
+            'allowed_disk_bytes' => ClearableOption::class,
+            'connected_at' => ClearableOption::class,
+            'connected_from' => ClearableOption::class,
+            'connected_door' => ClearableOption::class,
+            'gone_at' => ClearableOption::class,
+            'twice_at' => ClearableOption::class,
+            'program_version' => ClearableOption::class,
+            'protocol' => ClearableOption::class,
+            'system' => ClearableOption::class,
+            'docker' => ClearableOption::class,
+            'update_refused' => ClearableOption::class,
+            'events_from' => 'integer',
         ];
     }
 
@@ -163,12 +272,213 @@ final class Machine extends RootModel implements ApiRecordProvider
 
         $machine->save();
 
-        $machine->raise(new MachineChanged($machine->id, $machine->actor_id));
+        $machine->raise(new MachineLineChanged($machine->id, $machine->actor_id));
+
+        return $machine;
+    }
+
+    /**
+     * The machine of a line that was made for a new one, by the name its request gave. It has no old key, so the way of
+     * Hosts agents never takes it.
+     */
+    public static function createFor(Actor $owner, MachineOffer $offer, ApproveMachineData $data): self
+    {
+        $offer->assertApprovable($data->key);
+
+        $machine = new self();
+
+        $machine->setActor($owner);
+
+        $machine->id = $machine->newUniqueId();
+        $machine->code_expires_at = now()->startOfSecond();
+
+        $name = $offer->name->get();
+
+        $machine->assertNameAvailable($name);
+
+        $machine->name = $name;
+
+        $machine->save();
 
         return $machine;
     }
 
     // ----------[ Mutations ]----------
+
+    /**
+     * Says that the old worker stopped reporting, so its open pages read the state again.
+     */
+    public function noteQuiet(): void
+    {
+        $this->raise(new MachineConnectionChanged($this->id, $this->actor_id));
+    }
+
+    /**
+     * Gives the machine the right Runs processes with the key and the limits of the line's request.
+     */
+    public function allowProcesses(MachineOffer $offer, ApproveMachineData $data): void
+    {
+        $offer->assertApprovable($data->key);
+
+        $key = $offer->key_digest->get();
+
+        $this->assertProcessKeyFree($key);
+
+        $this->process_key_digest = $key;
+        $this->process_meeting_id = $offer->id;
+        $this->process_allowed_at = now()->startOfSecond()->toIso8601String();
+        $this->allowed_places = $offer->places->get();
+        $this->allowed_memory_bytes = $offer->memory_bytes->get();
+        $this->allowed_disk_bytes = $offer->disk_bytes->get();
+        $this->events_from = 0;
+
+        foreach (['connected_at', 'connected_from', 'connected_door', 'gone_at', 'twice_at'] as $column) {
+            $this->getAttribute($column)->clear();
+        }
+
+        $this->save();
+
+        $this->raise(new MachineRightsChanged($this->id, $this->actor_id));
+    }
+
+    /**
+     * Opens a line for Hosts agents on this machine, for five minutes.
+     */
+    public function offerAgain(Actor $owner): void
+    {
+        $this->assertOwnedBy($owner);
+
+        $this->code_expires_at = now()->addMinutes(self::CODE_MINUTES)->startOfSecond();
+
+        $code = $this->codeValue();
+
+        $this->code_digest = self::digestOf($code);
+
+        $this->save();
+
+        $this->raise(new MachineLineChanged($this->id, $this->actor_id));
+    }
+
+    /**
+     * Keeps what the machine sent about itself when it connected.
+     */
+    public function connectedThrough(MachineConnectionData $data): void
+    {
+        $this->connected_at = now()->toIso8601String();
+        $this->connected_from = $data->caller;
+        $this->connected_door = $data->door;
+        $this->program_version = $data->version;
+        $this->protocol = $data->protocol;
+        $this->system = $data->system;
+        $this->docker = $data->docker;
+        $this->allowed_places = $data->places;
+        $this->allowed_memory_bytes = $data->memoryBytes;
+        $this->allowed_disk_bytes = $data->diskBytes;
+
+        $this->gone_at->clear();
+        $this->update_refused->clear();
+
+        foreach ($data->updateRefused as $reason) {
+            $this->update_refused = $reason;
+        }
+
+        $this->save();
+
+        $this->raise(new MachineConnectionChanged($this->id, $this->actor_id));
+    }
+
+    /**
+     * Keeps why the program did not take a newer one.
+     */
+    public function refusedProgram(ProgramRefusedData $refusal): void
+    {
+        $kept = mb_substr($refusal->reason, 0, self::REASON_CHARACTERS_LIMIT);
+
+        if ($this->update_refused->select($kept)->isDefined()) {
+            return;
+        }
+
+        $this->update_refused = $kept;
+
+        $this->save();
+
+        $this->raise(new MachineConnectionChanged($this->id, $this->actor_id));
+    }
+
+    /**
+     * Keeps the room of an event, unless one of its number or a later one was kept.
+     */
+    public function reportRoom(MachineRoomReportData $data): void
+    {
+        if ($data->number < $this->events_from) {
+            return;
+        }
+
+        $isSame = $this->hasRoom($data);
+
+        $this->events_from = $data->number + 1;
+        $this->allowed_places = $data->places;
+        $this->docker = $data->docker;
+
+        $this->save();
+
+        if (! $isSame) {
+            $this->raise(new MachineRoomChanged($this->id, $this->actor_id));
+        }
+    }
+
+    /**
+     * Keeps when a second program knocked with the key of the machine.
+     */
+    public function sawTwice(): void
+    {
+        $this->twice_at = now()->toIso8601String();
+
+        $this->save();
+
+        $this->raise(new MachineConnectionChanged($this->id, $this->actor_id));
+    }
+
+    /**
+     * Keeps since when the machine is without its connection.
+     */
+    public function lost(MachineGoneData $gone): void
+    {
+        $this->gone_at = Carbon::createFromTimestamp($gone->at)->toIso8601String();
+
+        $this->save();
+
+        $this->raise(new MachineConnectionChanged($this->id, $this->actor_id));
+    }
+
+    /**
+     * Ends the key of one right, so nothing that shows it is let in again.
+     */
+    public function stop(Actor $actor, MachineRight $right): void
+    {
+        $this->assertOwnedBy($actor);
+
+        $columns = $right->is(MachineRight::HostsAgents)
+            ? ['key_digest', 'code_digest', 'seen_until', 'worker_id', 'duplicate_until']
+            : [
+                'process_key_digest',
+                'process_meeting_id',
+                'process_allowed_at',
+                'connected_at',
+                'connected_from',
+                'connected_door',
+                'gone_at',
+                'twice_at',
+            ];
+
+        foreach ($columns as $column) {
+            $this->getAttribute($column)->clear();
+        }
+
+        $this->save();
+
+        $this->raise(new MachineRightsChanged($this->id, $this->actor_id));
+    }
 
     /**
      * Uses the line once and starts accepting the key of the machine that chose its name.
@@ -187,7 +497,7 @@ final class Machine extends RootModel implements ApiRecordProvider
 
         $this->save();
 
-        $this->raise(new MachineChanged($this->id, $this->actor_id));
+        $this->raise(new MachineRightsChanged($this->id, $this->actor_id));
     }
 
     /**
@@ -201,7 +511,7 @@ final class Machine extends RootModel implements ApiRecordProvider
 
         $this->save();
 
-        $this->raise(new MachineChanged($this->id, $this->actor_id));
+        $this->raise(new MachineRenamed($this->id, $this->actor_id));
     }
 
     /**
@@ -211,7 +521,7 @@ final class Machine extends RootModel implements ApiRecordProvider
     {
         $this->delete();
 
-        $this->raise(new MachineChanged($this->id, $this->actor_id));
+        $this->raise(new MachineRemoved($this->id, $this->actor_id));
     }
 
     /**
@@ -223,7 +533,7 @@ final class Machine extends RootModel implements ApiRecordProvider
 
         $this->save();
 
-        $this->raise(new MachineChanged($this->id, $this->actor_id));
+        $this->raise(new MachineRoomChanged($this->id, $this->actor_id));
     }
 
     /**
@@ -234,6 +544,7 @@ final class Machine extends RootModel implements ApiRecordProvider
         $this->assertKey($key);
 
         $before = $this->status();
+        $roomBefore = $this->reportedRoom();
         $until = now()->addMinutes(self::ONLINE_MINUTES)->toIso8601String();
 
         if ($this->hasAnotherWorker($reading->workerId)) {
@@ -254,8 +565,20 @@ final class Machine extends RootModel implements ApiRecordProvider
         $this->save();
 
         if ($before->isNot($this->status())) {
-            $this->raise(new MachineChanged($this->id, $this->actor_id));
+            $this->raise(new MachineConnectionChanged($this->id, $this->actor_id));
+        } elseif ($roomBefore !== $this->reportedRoom()) {
+            $this->raise(new MachineRoomChanged($this->id, $this->actor_id));
         }
+    }
+
+    /**
+     * What the screen shows of a report: free memory as written and the agents allowed at once.
+     */
+    private function reportedRoom(): string
+    {
+        $memory = SizeWords::of($this->free_memory_megabytes * MachineShares::MEGABYTE);
+
+        return $memory.' '.$this->memory_megabytes.' '.$this->agents_at_once->getOrElse(0);
     }
 
     /**
@@ -299,6 +622,52 @@ final class Machine extends RootModel implements ApiRecordProvider
         return $this->pendingCode()->isOpen();
     }
 
+    /**
+     * Whether the last report of the connection service shows this machine as connected.
+     */
+    public function isConnectedToService(): bool
+    {
+        return $this->connected_at->isDefined() && $this->gone_at->isEmpty();
+    }
+
+    /**
+     * Whether it is connected, runs processes and its program is older than this version.
+     */
+    public function needsProgram(string $version): bool
+    {
+        return $this->process_key_digest->isDefined()
+            && $this->isConnectedToService()
+            && $this->system->isDefined()
+            && $this->program_version->filter(
+                static fn (string $running): bool => version_compare($running, $version, '<'),
+            )->isDefined();
+    }
+
+    /**
+     * Whether removing it now leaves its program behind, as it runs processes and is not connected.
+     */
+    public function isLeftBehind(): bool
+    {
+        return $this->process_key_digest->isDefined() && ! $this->isConnectedNow();
+    }
+
+    /**
+     * Whether its connection is up, as far as a service heard in the last minutes told.
+     */
+    public function isConnectedNow(): bool
+    {
+        return $this->isConnectedToService()
+            && MachineKeys::kept()->filter(static fn (MachineKeys $keys): bool => $keys->isServiceHeard())->isDefined();
+    }
+
+    /**
+     * Whether a second program knocked with its key during the connection there is now.
+     */
+    public function isKnockedTwice(): bool
+    {
+        return $this->twice_at->isDefined() && $this->twice_at->get() >= $this->connected_at->getOrElse('');
+    }
+
     // ----------[ Getters ]----------
 
     /**
@@ -326,6 +695,15 @@ final class Machine extends RootModel implements ApiRecordProvider
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * Whether the machine already allows the places and the Docker setting of the report.
+     */
+    private function hasRoom(MachineRoomReportData $data): bool
+    {
+        return $this->allowed_places->getOrElse(0) === $data->places
+            && $this->docker->select($data->docker)->isDefined();
+    }
 
     /**
      * The current connection details available to the machine's user.
@@ -362,7 +740,27 @@ final class Machine extends RootModel implements ApiRecordProvider
     }
 
     /**
-     * Serializes name choices for this owner and refuses a name already in use.
+     * Refuses an actor the machine is not of.
+     */
+    public function assertOwnedBy(Actor $actor): void
+    {
+        if ($this->actor_id !== $actor->actorId()) {
+            throw MachineRefused::notYours();
+        }
+    }
+
+    /**
+     * Refuses a key another machine has.
+     */
+    private function assertProcessKeyFree(#[SensitiveParameter] string $digest): void
+    {
+        if (self::query()->where('process_key_digest', $digest)->whereKeyNot($this->id)->exists()) {
+            throw MachineRefused::keyTaken();
+        }
+    }
+
+    /**
+     * Serializes name choices for this owner and refuses a name another of their machines has.
      */
     private function assertNameAvailable(string $name): void
     {
@@ -370,7 +768,9 @@ final class Machine extends RootModel implements ApiRecordProvider
             throw MachineRefused::nameTaken();
         }
 
-        if (self::query()->forActorId($this->actor_id)->where('name', $name)->exists()) {
+        $others = self::query()->forActorId($this->actor_id)->where('name', $name)->whereKeyNot($this->id);
+
+        if ($others->exists()) {
             throw MachineRefused::nameTaken();
         }
     }
@@ -386,6 +786,41 @@ final class Machine extends RootModel implements ApiRecordProvider
     protected function connected(Builder $query): void
     {
         $query->whereNotNull('key_digest');
+    }
+
+    /**
+     * Limits results to machines with either right, which the pages list.
+     *
+     * @param  Builder<static>  $query
+     */
+    #[Scope]
+    protected function known(Builder $query): void
+    {
+        $query->where(static function (Builder $either): void {
+            $either->whereNotNull('key_digest')->orWhereNotNull('process_key_digest');
+        });
+    }
+
+    /**
+     * Limits results to old workers whose lease ended in the last two minutes.
+     *
+     * @param  Builder<static>  $query
+     */
+    #[Scope]
+    protected function justGoneQuiet(Builder $query): void
+    {
+        $query->whereBetween('seen_until', [now()->subMinutes(self::ONLINE_MINUTES), now()]);
+    }
+
+    /**
+     * Limits results to machines with the right Runs processes.
+     *
+     * @param  Builder<static>  $query
+     */
+    #[Scope]
+    protected function runningProcesses(Builder $query): void
+    {
+        $query->whereNotNull('process_key_digest');
     }
 
     /**

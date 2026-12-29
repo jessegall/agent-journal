@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Engine\Extensions;
 
 use App\Engine\Extensions\Enums\ExtensionStatus;
+use App\Engine\Extensions\Dto\ExtensionStanding;
 use App\Engine\Extensions\ExtensionStatusReader;
 use App\Engine\Extensions\Models\Extension;
 use App\Engine\Updates\Contracts\UpdateFolder;
@@ -111,6 +112,9 @@ final class ExtensionStatusReaderTest extends EngineTestCase
     {
         $extensions = Extension::query()->orderBy('id')->get();
 
-        return array_values($this->app->make(ExtensionStatusReader::class)->statusesOf($extensions));
+        $reader = $this->app->make(ExtensionStatusReader::class);
+        $standings = $reader->standingsOf($extensions, $reader->now());
+
+        return array_values(array_map(static fn (ExtensionStanding $found): ExtensionStatus => $found->status, $standings));
     }
 }

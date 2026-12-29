@@ -56,6 +56,21 @@ watch(
     { flush: "post" },
 );
 
+// An edit can get its lines after its file was named, under the same key, so an open row reads it again.
+watch(
+    () => props.files,
+    (files, previous) => {
+        for (const file of files) {
+            const before = previous.find((other) => other.editKey === file.editKey);
+
+            if (before && (before.added !== file.added || before.removed !== file.removed)) {
+                details.delete(file.path);
+                failed.delete(file.editKey);
+            }
+        }
+    },
+);
+
 // ----------[ Lifecycle ]----------
 
 onMounted(() => {

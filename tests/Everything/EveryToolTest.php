@@ -22,7 +22,8 @@ use Tests\Support\TimeLimits\TimeLimit;
 use Throwable;
 
 /**
- * Calls every tool as the program of an agent does, with each input its schema gives, in a journal full of records.
+ * Calls every tool as the program of an agent does, and those only an owner may use as that owner, with each input its
+ * schema gives, in a journal full of records.
  */
 #[WalkerTest]
 #[TimeLimit(60, 'it calls a tool with each of its inputs in a journal full of records')]
@@ -30,16 +31,24 @@ final class EveryToolTest extends FullDatabaseTestCase
 {
     use CallsWithEachInput;
 
+    /**
+     * Where the caller reaches the tools.
+     */
+    private string $address = '/agent/mcp/v1';
+
     #[DataProviderExternal(ToolList::class, 'all')]
     public function test_it_answers_or_refuses_in_words_with_every_input(string $name): void
     {
         $this->withExceptionHandling();
         $this->withoutMiddleware(ThrottleRequests::class);
-        $this->callAs(Caller::Agent);
+        $this->address = ToolList::callerOf($name) === Caller::User ? '/mcp' : '/agent/mcp/v1';
+        $this->callAs(ToolList::callerOf($name));
 
         $tool = $this->app->make($this->app->make(ToolIndex::class)->classNamed($name)->get());
 
         $call = function (CallInput $input) use ($name): TestResponse {
+            $this->keepFiles();
+
             $response = $this->answerOf($name, $input->values);
             $answer = json_decode((string) $response->json('result.content.0.text'), true);
 
@@ -53,7 +62,7 @@ final class EveryToolTest extends FullDatabaseTestCase
         };
 
         $make = static fn (RecordFinder $finder, array $heard): array => [
-            new ToolInputs(new RuleInputs(new RuleValueMaker($finder)))->of($tool, $heard),
+            new ToolInputs(new RuleInputs(new RuleValueMaker($finder)), $finder)->of($tool, $heard),
             $call,
         ];
 
@@ -61,7 +70,7 @@ final class EveryToolTest extends FullDatabaseTestCase
     }
 
     /**
-     * What the tool answers over the address the program of an agent calls.
+     * What the tool answers over the address of its caller.
      *
      * @param  string  $tool
      * @param  array<string, mixed>  $arguments
@@ -80,7 +89,7 @@ final class EveryToolTest extends FullDatabaseTestCase
         ];
 
         try {
-            return $this->postJson('/agent/mcp/v1', $call);
+            return $this->postJson($this->address, $call);
         } catch (Throwable $failure) {
             // In a test the server of the tools passes on what the program of an agent would get as a failure.
             $response = new Response(status: Response::HTTP_INTERNAL_SERVER_ERROR);

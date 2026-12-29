@@ -16,11 +16,15 @@ use Domain\Artifacts\Enums\LinkEndReason;
 use Domain\Artifacts\Enums\ReleaseState;
 use Domain\Artifacts\Exceptions\ArtifactRefused;
 use Domain\Artifacts\Exceptions\LinkRefused;
+use Domain\Artifacts\Jobs\MakeArtifactRelease;
 use Domain\Artifacts\Models\Artifact;
+use Domain\Artifacts\Models\ArtifactRelease;
 use Domain\Artifacts\Tests\Support\SharesByLink;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 use Override;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(PrepareArtifactReleaseCommand::class)]
@@ -54,6 +58,7 @@ final class PrepareArtifactReleaseTest extends EngineTestCase
         $this->assertThrows(fn () => $this->preparedRelease($this->artifactId), LinkRefused::class);
 
         $this->lease();
+        Queue::fake([MakeArtifactRelease::class]);
 
         $release = $this->preparedRelease($this->artifactId);
 
@@ -95,6 +100,42 @@ final class PrepareArtifactReleaseTest extends EngineTestCase
         $artifact->keepNewestVersions(KeptVersionsData::from(['count' => 1]));
 
         $this->assertTrue($artifact->versionNumbered(1)->isEmpty());
+    }
+
+    public function test_an_artifact_has_one_review_open_until_the_person_gives_it_up(): void
+    {
+        $this->lease();
+
+        $first = $this->preparedRelease($this->artifactId);
+
+        $this->assertThrows(
+            fn () => $this->dispatch(new PrepareArtifactReleaseCommand($this->artifactId, 1)),
+            LinkRefused::class,
+        );
+
+        $this->dispatch(new PrepareArtifactReleaseCommand($this->artifactId, 1, new Some($first->id)));
+
+        $this->assertDatabaseMissing('artifact_releases', ['id' => $first->id]);
+        $this->assertDatabaseCount('artifact_releases', 1);
+    }
+
+    #[WritesRecords('a journal full of copies, which takes more screens than a test can make')]
+    public function test_it_reserves_room_and_refuses_without_it(): void
+    {
+        $this->lease();
+
+        $release = $this->preparedRelease($this->artifactId);
+
+        $release->bytes = ArtifactRelease::ROOM_LIMIT - ArtifactRelease::BYTE_LIMIT + 1;
+
+        $release->save();
+
+        [, $other] = $this->publishedScreen();
+
+        $this->assertThrows(
+            fn () => $this->dispatch(new PrepareArtifactReleaseCommand($other, 1)),
+            LinkRefused::class,
+        );
     }
 
     public function test_only_the_signed_in_person_themselves_starts_one(): void

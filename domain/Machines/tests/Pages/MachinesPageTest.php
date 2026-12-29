@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace Domain\Machines\Tests\Pages;
 
 use Domain\Machines\Commands\RecordMachineReport\RecordMachineReportCommand;
-use Domain\Machines\Data\MachineStateData;
+use Domain\Machines\Commands\RemoveMachine\RemoveMachineCommand;
 use Domain\Machines\Data\MachineRoomData;
+use Domain\Machines\Data\MachineStateData;
 use Domain\Machines\Http\Pages\MachinesPage;
 use Domain\Machines\Tests\Concerns\ConnectsMachines;
+use Domain\Machines\Tests\Concerns\EnrollsMachines;
 use Domain\Machines\Tests\Concerns\ReportsMachineNetwork;
 use Illuminate\Support\Facades\File;
 use Inertia\Testing\AssertableInertia;
@@ -19,9 +21,10 @@ use Tests\Support\EngineTestCase;
 final class MachinesPageTest extends EngineTestCase
 {
     use ConnectsMachines;
+    use EnrollsMachines;
     use ReportsMachineNetwork;
 
-    public function test_a_user_sees_only_their_connected_machines_and_no_secrets(): void
+    public function test_a_user_sees_only_their_machines_of_both_rights_and_no_secrets(): void
     {
         $this->actor();
         $this->connectedMachine('Another laptop');
@@ -29,17 +32,19 @@ final class MachinesPageTest extends EngineTestCase
 
         $mine = $this->connectedMachine();
 
+        $this->openSecureJournal();
+        $this->processMachine();
         $this->offerMachine();
 
         $this->get('/settings/machines')->assertInertia(static fn (AssertableInertia $page) => $page
             ->component('settings/Index')
             ->where('sectionComponent.path', 'components/machines/Machines')
-            ->has('machines', 1)
+            ->has('machines', 2)
             ->where('machines.0.id', $mine->id)
             ->where('machines.0.name', 'Laptop 2')
-            ->where('machines.0.room.agentsAtOnce', 1)
-            ->has('machines.0.changeLimit')
             ->has('machines.0.remove')
+            ->has('presences', 2)
+            ->has('rooms', 2)
             ->missing('machines.0.keyDigest')
             ->missing('machines.0.codeDigest')
             ->etc());
@@ -62,7 +67,7 @@ final class MachinesPageTest extends EngineTestCase
             $state,
         ));
 
-        $roomLine = $this->get('/settings/machines')->inertiaProps('machines')[0]['roomLine'];
+        $roomLine = $this->get('/settings/machines')->inertiaProps('rooms')[0]['line'];
 
         $this->assertStringEndsWith(' GB free', $roomLine);
         $this->assertStringNotContainsString('processes waiting', $roomLine);
@@ -72,7 +77,7 @@ final class MachinesPageTest extends EngineTestCase
         $this->assertStringEndsWith('· 1 processes waiting', $waitingLine);
     }
 
-    public function test_the_line_stays_on_the_page_until_a_machine_used_it(): void
+    public function test_the_hosting_line_stays_until_a_machine_used_it(): void
     {
         config(['app.url' => 'https://journal.example']);
 
@@ -84,15 +89,33 @@ final class MachinesPageTest extends EngineTestCase
 
         foreach (range(1, 2) as $visit) {
             $this->get('/settings/machines')->assertInertia(static fn (AssertableInertia $page) => $page
-                ->where('line.command', $line)
+                ->where('lines.hostsAgents.command', $line)
                 ->etc());
         }
 
         $this->dispatch($this->connectMachineCommand($machine, $code));
 
         $this->get('/settings/machines')->assertInertia(static fn (AssertableInertia $page) => $page
-            ->where('line', null)
+            ->where('lines.hostsAgents', null)
             ->etc());
+    }
+
+    public function test_the_line_for_runs_shows_until_a_machine_asks_and_then_its_words(): void
+    {
+        $this->actor();
+        $this->openSecureJournal();
+
+        [$line, $offer] = $this->offerProcessLine();
+
+        $this->assertSame($line, $this->get('/settings/machines')->inertiaProps('lines')['runsProcesses']['command']);
+
+        $this->enroll($offer, 'tower');
+        $lines = $this->get('/settings/machines')->inertiaProps('lines');
+
+        $this->assertNull($lines['runsProcesses']);
+        $this->assertSame('Tower', $lines['request']['name']);
+        $this->assertCount(4, $lines['request']['words']);
+        $this->assertNotNull($lines['request']['approve']['href']);
     }
 
     public function test_nobody_else_sees_the_line_and_it_goes_after_its_minutes(): void
@@ -104,16 +127,16 @@ final class MachinesPageTest extends EngineTestCase
         $this->offerMachine();
 
         $this->actor();
-        $this->assertNull($this->get('/settings/machines')->inertiaProps('line'));
+        $this->assertNull($this->get('/settings/machines')->inertiaProps('lines')['hostsAgents']);
 
         $this->actingAs($owner);
 
         $this->app->forgetScopedInstances();
 
-        $this->assertNotNull($this->get('/settings/machines')->inertiaProps('line'));
+        $this->assertNotNull($this->get('/settings/machines')->inertiaProps('lines')['hostsAgents']);
 
         $this->travel(10)->minutes();
-        $this->assertNull($this->get('/settings/machines')->inertiaProps('line'));
+        $this->assertNull($this->get('/settings/machines')->inertiaProps('lines')['hostsAgents']);
     }
 
     public function test_on_the_home_network_the_line_waits_for_the_address_and_is_short(): void
@@ -122,30 +145,16 @@ final class MachinesPageTest extends EngineTestCase
 
         $code = $this->offerMachine()->oneTimeCode()->get();
 
-        $waiting = $this->get('/settings/machines')->inertiaProps('line');
+        $waiting = $this->get('/settings/machines')->inertiaProps('lines')['hostsAgents'];
 
         $this->reportMachineNetwork();
 
-        $given = $this->get('/settings/machines')->inertiaProps('line');
+        $given = $this->get('/settings/machines')->inertiaProps('lines')['hostsAgents'];
 
         $this->assertNull($waiting['command']);
         $this->assertNotNull($waiting['notice']);
 
-        $this->assertSame(
-            "curl -sk https://192.168.10.2:54719/install/{$code} | sh",
-            $given['command'],
-        );
-    }
-
-    public function test_the_line_names_the_port_the_host_opened_beside_that_of_another_journal(): void
-    {
-        $this->openMachineNetwork();
-        $this->reportMachineNetwork(54720);
-        $this->offerMachine();
-
-        $command = $this->get('/settings/machines')->inertiaProps('line')['command'];
-
-        $this->assertStringContainsString('https://192.168.10.2:54720/install/', $command);
+        $this->assertSame("curl -sk https://192.168.10.2:54719/install/{$code} | sh", $given['command']);
     }
 
     public function test_the_line_uses_the_name_of_the_journal_on_the_home_network_once_its_pages_open_there(): void
@@ -161,9 +170,56 @@ final class MachinesPageTest extends EngineTestCase
 
         File::put($folder.'/address', "https://journal.local\n");
 
-        $command = $this->get('/settings/machines')->inertiaProps('line')['command'];
+        $command = $this->get('/settings/machines')->inertiaProps('lines')['hostsAgents']['command'];
 
         $this->assertSame("curl -sk https://journal.local/install/{$code} | sh", $command);
+    }
+
+    public function test_the_local_name_warns_about_the_certificate_and_an_ordinary_address_does_not(): void
+    {
+        $this->actor();
+
+        $this->assertNull($this->get('/settings/machines')->inertiaProps('browserWarning'));
+        $this->assertNotNull($this->get('https://journal.local/settings/machines')->inertiaProps('browserWarning'));
+    }
+
+    public function test_the_old_paths_name_the_machines_that_host_agents(): void
+    {
+        $this->actor();
+        $this->assertNull($this->get('/settings/machines')->inertiaProps('oldPaths'));
+
+        $this->connectedMachine();
+
+        $this->assertStringContainsString('Laptop 2', $this->get('/settings/machines')->inertiaProps('oldPaths'));
+    }
+
+    public function test_a_machine_removed_while_off_is_named_as_not_cleaned_up(): void
+    {
+        $this->actor();
+        $this->openSecureJournal();
+
+        $machine = $this->processMachine();
+
+        $this->dispatch(new RemoveMachineCommand($machine->id));
+
+        $removed = $this->get('/settings/machines')->inertiaProps('removed');
+
+        $this->assertCount(1, $removed);
+        $this->assertStringContainsString('Tower', $removed[0]);
+    }
+
+    public function test_an_internet_switch_needs_an_https_address(): void
+    {
+        $this->actingOwner();
+
+        $keys = fn (): array => array_column($this->get('/settings/machines')->inertiaProps('section')['settings'], 'key');
+
+        $this->assertNotContains('machines.internet', $keys());
+
+        config(['app.url' => 'https://journal.example']);
+        $this->app->forgetScopedInstances();
+
+        $this->assertContains('machines.internet', $keys());
     }
 
     public function test_a_visitor_cannot_open_machine_settings(): void

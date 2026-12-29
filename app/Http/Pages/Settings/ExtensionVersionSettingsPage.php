@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Pages\Settings;
 
 use App\Engine\Data\PageComponentData;
-use App\Engine\Extensions\Events\ExtensionEvent;
+use App\Engine\Extensions\Events\ExtensionRecordEvent;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Updates\Events\UpdateEvent;
@@ -36,7 +36,7 @@ final class ExtensionVersionSettingsPage extends ExtensionsPageLayout
     /**
      * What the version is, read again as the install or a fetch changes.
      */
-    #[DataResolver(ExtensionLookDataResolver::class, reloadSignals: [ExtensionEvent::class, UpdateEvent::class])]
+    #[DataResolver(ExtensionLookDataResolver::class, reloadSignals: [ExtensionRecordEvent::class, UpdateEvent::class])]
     public LiveProp|ExtensionLookData $look;
 
     /**

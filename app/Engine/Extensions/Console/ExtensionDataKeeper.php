@@ -11,7 +11,7 @@ use Illuminate\Console\Command;
 use Override;
 
 /**
- * Notes, for the host updater, that an extension it uninstalled has its data kept.
+ * Notes, for the host updater, that an extension it uninstalled has its data kept, or says that the data is deleted.
  */
 final class ExtensionDataKeeper extends Command
 {
@@ -30,11 +30,16 @@ final class ExtensionDataKeeper extends Command
     }
 
     /**
-     * Keeps the data and gives success.
+     * Keeps the data and gives success; prints the word deleted for data that is gone.
      */
     public function handle(CommandBus $commands): int
     {
-        $commands->dispatch(new KeepExtensionDataCommand((string) $this->argument('extension'), CarbonImmutable::now()));
+        $command = new KeepExtensionDataCommand((string) $this->argument('extension'), CarbonImmutable::now());
+        $extension = $commands->dispatch($command);
+
+        if ($extension->dataKeptAt->isEmpty()) {
+            $this->line('deleted');
+        }
 
         return self::SUCCESS;
     }

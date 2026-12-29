@@ -17,6 +17,14 @@ final readonly class KeepProjectGithubAccountHandler extends CommandHandler
      */
     public function handle(KeepProjectGithubAccountCommand $command, IntegrationAccount $account): ProjectGithubAccount
     {
-        return ProjectGithubAccount::create($account, $command->projectId, $command->repository);
+        $chosen = ProjectGithubAccount::query()->forProject($command->projectId)->sole();
+        if (! $chosen->isChoosing($command->choiceId)) {
+            return $chosen;
+        }
+
+        $chosen = ProjectGithubAccount::create($account, $command->projectId, $command->repository);
+        $chosen->endChoice();
+
+        return $chosen;
     }
 }

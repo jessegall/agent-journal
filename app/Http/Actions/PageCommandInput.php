@@ -39,7 +39,7 @@ final readonly class PageCommandInput implements CommandInput
     public function valueFor(ReflectedParameter $parameter): mixed
     {
         if ($parameter->typeAssignableTo(Option::class)->isDefined()) {
-            return $this->sentText($parameter->name());
+            return $this->sentText($this->sentNameOf($parameter->name()));
         }
 
         if ($this->isSentBoolean($parameter)) {
@@ -70,6 +70,18 @@ final readonly class PageCommandInput implements CommandInput
     }
 
     /**
+     * The name a form sent the parameter under: its own, such as previousId, or else the short one, such as previous.
+     */
+    private function sentNameOf(string $ownName): string
+    {
+        if ($this->request->has($ownName)) {
+            return $ownName;
+        }
+
+        return CommandBuilder::argumentOf($ownName);
+    }
+
+    /**
      * What the form sent under the name as a text, blank for nothing; a list stays one, which the command refuses.
      *
      * @param  string  $name
@@ -83,11 +95,13 @@ final readonly class PageCommandInput implements CommandInput
     }
 
     /**
-     * Whether the form sent a yes or no for the parameter.
+     * Whether the form sent a yes or no for the parameter; a list is none, and the command refuses it.
      */
     private function isSentBoolean(ReflectedParameter $parameter): bool
     {
-        return $parameter->isBoolean() && $this->request->filled($parameter->name());
+        $isFilled = $this->request->filled($parameter->name());
+
+        return $parameter->isBoolean() && $isFilled && is_scalar($this->request->input($parameter->name()));
     }
 
     /**

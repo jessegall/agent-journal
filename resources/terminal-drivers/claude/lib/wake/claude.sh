@@ -2,8 +2,9 @@
 
 . "$JOURNAL_BUNDLE/lib/claude-settings.sh"
 
-# What Claude reads only at its start.
-DRIVER_START_FILES='claude-channel.json claude-mcp.json journal-channel.sh lib/drivers/claude.sh'
+# The settings Claude reads only at its start, and the files of the channel that runs beside it.
+DRIVER_START_SETTINGS='journal-mcp.json CLAUDE.md channel-mcp.json'
+DRIVER_CHANNEL_FILES='claude-channel.json journal-channel.sh'
 
 # Claude takes changed settings while it runs: renew_settings <chat folder>
 renew_settings() {

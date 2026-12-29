@@ -20,12 +20,22 @@ interface NavigationRowSource
 
     /**
      * The rows the viewer may see, in the order they show. The navigation shows the first of them, at most
-     * NavigationRow::LIMIT, so one more than that is all there is to read.
+     * NavigationRow::LIMIT, in bounded batches starting at the offset.
      *
      * @param  Actor  $viewer
+     * @param  int  $offset
      * @return list<NavigationRow>
      */
-    public function rowsFor(Actor $viewer): array;
+    public function rowsFor(Actor $viewer, int $offset = 0): array;
+
+    /**
+     * The accepted rows with the rows under each of them.
+     *
+     * @param  Actor  $viewer
+     * @param  list<NavigationRow>  $rows
+     * @return list<NavigationRow>
+     */
+    public function withChildren(Actor $viewer, array $rows): array;
 
     /**
      * The name of the route of the page with every one of them, where the last row leads when there are more than show.

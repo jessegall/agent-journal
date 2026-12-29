@@ -624,6 +624,13 @@ final readonly class ForeignUseValidator extends CodeValidator
             {
                 return [
                     new FixtureCase(
+                        'a domain of an extension reaches another of the same extension only through what that one offers',
+                        ['tests/Fixtures/ExtensionUses'],
+                        [
+                            "12\tCargoShips uses CargoPorts's Support\\TideReader",
+                        ],
+                    ),
+                    new FixtureCase(
                         'a helper, a status, a command, a relation to a domain not required and a read below a record, also through a method of the record, a nullable record and a request\'s record, are found, and so is any read of a request but its id; the API, an event, a value, a record\'s own column, a relation to a required domain, the status of a contract it fills in, a command a state yields and one a trigger of a script waits for are not, nor a command, a menu and a tool named as an address and what the address of a request says',
                         ['tests/Fixtures/ForeignUses'],
                         [

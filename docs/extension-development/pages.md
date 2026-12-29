@@ -1,5 +1,10 @@
 # Pages
 
+A class ending in `Reader` gives one typed answer. Implement `Reader<Answer>` for `read()` or
+`PageReader<Answer>` for `read()` and `reloadSignals()`. Give the latter to the page with
+`#[DataResolver(YourPageReader::class)]`. A reader for a supplied subject exposes `read($subject)` and may add
+`readMany($subjects)` for the same answer in a batch. Type the subject and the answer.
+
 A page is one PHP class. It names its address, and its properties are what the browser gets. You write no controller and
 no route file. For a list, and for a page about one record, the journal has the Vue files, so you write only PHP.
 
@@ -1089,8 +1094,8 @@ There are more in `domain/Chat/src/Http/Menus`. The item in the menu at the left
 For answer rows, import `QuestionChoices` from `@domain/questions/exports/QuestionChoices.vue`. Give it a label,
 choices, whether several answers may be chosen, and a `v-model` of chosen labels.
 
-A resolver implementing `SignalledResolver` supplies its own reload signals. The example extension's
-`WaitingCountResolver` and `NotesIndexPage` show the resolver and its live value.
+The example extension's `WaitingCountReader` supplies the count and its reload signals. `NotesIndexPage` declares
+the live value with `#[DataResolver(WaitingCountReader::class)]`.
 
 An open page follows what others change. Your events do that: `reloadSignals:` of a value, and `#[ReloadSignal]` above
 the model for a list and a page about one record. The page then reads only that value again. See

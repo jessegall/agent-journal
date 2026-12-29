@@ -14,7 +14,7 @@ final class ExtensionReading extends JournalDto
 {
     /**
      * @param  ExtensionFacts  $facts
-     * @param  list<string>  $usedClasses  every class of App\, Domain\ or Extension\ the code names
+     * @param  list<string>  $usedClasses  every class of App\ or Domain\ the code names
      * @param  list<string>  $requirements  the names composer.json requires
      * @param  list<ExtensionRefusal>  $refusals  what is wrong with how its domains are laid out
      */

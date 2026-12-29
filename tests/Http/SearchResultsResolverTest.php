@@ -59,16 +59,23 @@ final class SearchResultsResolverTest extends EngineTestCase
     {
         $this->actor();
 
-        $this->dispatch(new CreateMemoryCommand(CreateMemoryData::new('**Close** the `socket` first', 5)));
-        $this->dispatch(new CreateQuestionCommand(CreateQuestionData::new('Which **socket**?', 'Two are open.')));
+        $memory = $this->dispatch(new CreateMemoryCommand(CreateMemoryData::new('**Close** the `socket` first', 5)));
+        $question = $this->dispatch(new CreateQuestionCommand(
+            CreateQuestionData::new('Which **socket**?', 'Two are open.'),
+        ));
+
+        // The numbers go on where another test of the same program stopped.
+        $memoryTitle = "#{$memory->number} Close the socket first";
+        $questionTitle = "#{$question->number} Which socket?";
 
         $this->get('/tasks?search=socket')->assertInertia(fn (AssertableInertia $page) => $page
             ->reloadOnly('searchResults', fn (AssertableInertia $reload) => $reload
-                ->where('searchResults', static function (Collection $results): bool {
+                ->where('searchResults', static function (Collection $results) use ($memoryTitle, $questionTitle): bool {
                     $lines = $results->pluck('line', 'title');
 
-                    return $lines['#1 Close the socket first'] === null
-                        && $lines['#1 Which socket?'] === QuestionStatus::Open->label();
+                    return $lines->has($memoryTitle)
+                        && $lines[$memoryTitle] === null
+                        && $lines[$questionTitle] === QuestionStatus::Open->label();
                 })));
     }
 

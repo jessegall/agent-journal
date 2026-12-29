@@ -24,6 +24,7 @@ use Tests\Architecture\Validators\Pages\HttpRequestScan;
 use Tests\Architecture\Validators\Pages\PageSelectionValidator;
 use Tests\Architecture\Validators\Tests\LiteralSentenceAssertionScan;
 use Tests\Architecture\Validators\Tests\TestClassMethodScan;
+use Tests\Architecture\Validators\Wording\CommentValidator;
 use Tests\Architecture\Validators\Wording\NameGrammarValidator;
 use Tests\Architecture\Validators\Wording\RepositoryNameScan;
 use Tests\Support\Attributes\TestSubject;
@@ -52,6 +53,9 @@ final class ExtensionCheckTest extends EngineTestCase
             '--path='.$path,
             '--rule=FileFunctionValidator',
             '--rule=CommentValidator',
+            '--rule=ExtensionShapeValidator',
+            '--rule=ExtensionNameValidator',
+            '--rule=ExtensionShorteningValidator',
         ]);
 
         $output = $check->output();
@@ -85,6 +89,9 @@ final class ExtensionCheckTest extends EngineTestCase
             '--path='.$path,
             '--rule=FileFunctionValidator',
             '--rule=CommentValidator',
+            '--rule=ExtensionShapeValidator',
+            '--rule=ExtensionNameValidator',
+            '--rule=ExtensionShorteningValidator',
         ]);
 
         $output = $check->output();
@@ -399,6 +406,26 @@ final class ExtensionCheckTest extends EngineTestCase
         ]);
         $this->assertStringNotContainsString('class Desk ', $names);
         $this->assertStringContainsString('holds the forbidden magic', $names);
+    }
+
+    public function test_a_package_uses_the_words_of_its_own_domains_models_and_tables(): void
+    {
+        $files = [
+            'src/ShelfDomain.php' => "<?php\nnamespace Domain\\Shelf;\n\nclass ShelfDomain {}\n",
+            'src/Models/Ticket.php' => "<?php\nnamespace Domain\\Shelf\\Models;\n\nclass Ticket {}\n",
+            'database/migrations/2027_01_01_000000_create_shelf_nonces_table.php' => "<?php\n"
+                ."use Illuminate\\Support\\Facades\\Schema;\n\nSchema::create('shelf_nonces', fn () => null);\n",
+            'src/Desk.php' => "<?php\nnamespace Domain\\Shelf;\n\n/**\n * A ticket and a nonce on a shelf.\n */\n"
+                ."class TicketNonce {}\n\n/**\n * The watchdog.\n */\nclass Watchdog {}\n",
+        ];
+
+        $findings = $this->findingsOfPlanted([NameGrammarValidator::class, CommentValidator::class], $files);
+        $lines = implode("\n", array_merge([], ...array_values($findings)));
+
+        $this->assertStringNotContainsStringIgnoringCase('ticket', $lines);
+        $this->assertStringNotContainsStringIgnoringCase('nonce', $lines);
+        $this->assertStringContainsString('class Watchdog ', $lines);
+        $this->assertStringContainsString('poetry "watchdog"', $lines);
     }
 
     /**

@@ -8,23 +8,48 @@ use App\Engine\Domains\Attributes\Registers;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
+use App\Engine\DomainSwitches\Events\DomainsReloaded;
+use App\Engine\DomainSwitches\Events\DomainSwitchUpdated;
 use App\Engine\Settings\Events\SettingUpdated;
+use App\Engine\Settings\SettingDeclaration;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Inboxes\InboxesDomain;
+use Domain\Machines\Commands\ApproveMachine\ApproveMachineCommand;
 use Domain\Machines\Commands\ChangeMachineLimit\ChangeMachineLimitCommand;
 use Domain\Machines\Commands\ConnectMachine\ConnectMachineCommand;
+use Domain\Machines\Commands\EnrollMachine\EnrollMachineCommand;
+use Domain\Machines\Commands\HearConnectionService\HearConnectionServiceCommand;
 use Domain\Machines\Commands\MakeMachineKeys\MakeMachineKeysCommand;
+use Domain\Machines\Commands\NoteQuietWorker\NoteQuietWorkerCommand;
+use Domain\Machines\Commands\NoteSilentService\NoteSilentServiceCommand;
 use Domain\Machines\Commands\OfferMachine\OfferMachineCommand;
+use Domain\Machines\Commands\OfferProcessLine\OfferProcessLineCommand;
+use Domain\Machines\Commands\RaiseServiceRevision\RaiseServiceRevisionCommand;
+use Domain\Machines\Commands\RecordMachineConnection\RecordMachineConnectionCommand;
+use Domain\Machines\Commands\RecordMachineGone\RecordMachineGoneCommand;
+use Domain\Machines\Commands\RecordMachineProgramRefused\RecordMachineProgramRefusedCommand;
 use Domain\Machines\Commands\RecordMachineReport\RecordMachineReportCommand;
+use Domain\Machines\Commands\RecordMachineRoom\RecordMachineRoomCommand;
+use Domain\Machines\Commands\RecordMachineTwice\RecordMachineTwiceCommand;
 use Domain\Machines\Commands\RemoveMachine\RemoveMachineCommand;
 use Domain\Machines\Commands\RenameMachine\RenameMachineCommand;
+use Domain\Machines\Commands\SendProgram\SendProgramCommand;
+use Domain\Machines\Commands\StopMachineRight\StopMachineRightCommand;
+use Domain\Machines\Http\Pages\MachinePage;
 use Domain\Machines\Http\Pages\MachinesPage;
 use Domain\Machines\Http\Settings\MachinesSection;
 use Domain\Machines\Installers\MachineInstaller;
+use Domain\Machines\Jobs\FetchWantedProgram;
+use Domain\Machines\Jobs\NoticeSilentService;
+use Domain\Machines\Listeners\TellConnectionsOfSwitches;
 use Domain\Machines\Listeners\WriteMachineNetwork;
 use Domain\Machines\Mcp\Tools\IndexMachinesTool;
 use Domain\Machines\Models\Machine;
 use Domain\Machines\Models\MachineKeys;
+use Domain\Machines\Models\MachineLogLine;
+use Domain\Machines\Models\MachineOffer;
+use Domain\Machines\Models\MachineProgram;
+use Domain\Machines\Support\ConnectDoors;
 use Domain\Machines\Support\MachineNetwork;
 use Domain\Machines\Support\MachineProviderSource;
 use Domain\Projects\ProjectsDomain;
@@ -37,19 +62,43 @@ use Override;
     models: [
         'machine' => Machine::class,
         'machine-keys' => MachineKeys::class,
+        'machine-log-line' => MachineLogLine::class,
+        'machine-offer' => MachineOffer::class,
+        'machine-program' => MachineProgram::class,
     ],
     commands: [
         ChangeMachineLimitCommand::class,
         MakeMachineKeysCommand::class,
         OfferMachineCommand::class,
+        OfferProcessLineCommand::class,
+        EnrollMachineCommand::class,
+        ApproveMachineCommand::class,
+        RecordMachineTwiceCommand::class,
+        RecordMachineRoomCommand::class,
+        RecordMachineGoneCommand::class,
+        RecordMachineConnectionCommand::class,
+        RaiseServiceRevisionCommand::class,
+        HearConnectionServiceCommand::class,
         ConnectMachineCommand::class,
         RemoveMachineCommand::class,
         RecordMachineReportCommand::class,
         RenameMachineCommand::class,
+        StopMachineRightCommand::class,
+        SendProgramCommand::class,
+        RecordMachineProgramRefusedCommand::class,
+        NoteSilentServiceCommand::class,
+        NoteQuietWorkerCommand::class,
     ],
     tools: [IndexMachinesTool::class],
-    pages: [MachinesPage::class],
-    extensions: [MachinesSection::class, MachineInstaller::class, MachineProviderSource::class],
+    pages: [MachinesPage::class, MachinePage::class],
+    extensions: [
+        MachinesSection::class,
+        MachineInstaller::class,
+        MachineProviderSource::class,
+        MachineLogLine::class,
+        FetchWantedProgram::class,
+        NoticeSilentService::class,
+    ],
 )]
 final readonly class MachinesDomain implements Domain
 {
@@ -76,7 +125,11 @@ final readonly class MachinesDomain implements Domain
     #[Override]
     public function listeners(): array
     {
-        return [SettingUpdated::class => [WriteMachineNetwork::class]];
+        return [
+            SettingUpdated::class => [WriteMachineNetwork::class, TellConnectionsOfSwitches::class],
+            DomainSwitchUpdated::class => [TellConnectionsOfSwitches::class],
+            DomainsReloaded::class => [TellConnectionsOfSwitches::class],
+        ];
     }
 
     #[Override]
@@ -94,7 +147,15 @@ final readonly class MachinesDomain implements Domain
     #[Override]
     public function settings(): array
     {
-        return [MachineNetwork::declaration()];
+        $label = __('machines.log_kept');
+        $description = __('machines.log_kept_description');
+        $unit = __('machines.log_kept_unit');
+
+        return [
+            MachineNetwork::declaration(),
+            ConnectDoors::declaration(),
+            SettingDeclaration::number(MachineLogLine::KEPT, $label, $description, MachineLogLine::KEPT_DEFAULT, $unit),
+        ];
     }
 
     #[Override]

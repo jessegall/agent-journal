@@ -15,6 +15,7 @@ const queued: AgentChangeData = {
     mark: null,
     label: "Queued",
     action: null,
+    usedUpUntil: null,
 };
 
 function draw(change: Partial<AgentChangeData> = {}) {
@@ -28,6 +29,13 @@ describe("AgentChangeLine", () => {
         expect(line.text()).toContain("Model · Opus 5.6 · High");
         expect(line.text()).toContain("Queued");
         expect(line.find(".spinner").exists()).toBe(false);
+    });
+
+    it("writes when the account before has usage again in the time of who reads it", () => {
+        const usedUpUntil = new Date(2027, 0, 3, 14, 5).toISOString();
+        const line = draw({ text: "Codex · No usage left on Claude Code", usedUpUntil });
+
+        expect(line.text()).toMatch(/No usage left on Claude Code .*14:05/);
     });
 
     it("turns while the agent starts and says so to a screen reader once it is ready", () => {

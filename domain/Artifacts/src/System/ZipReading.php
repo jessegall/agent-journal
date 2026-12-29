@@ -34,6 +34,11 @@ final class ZipReading
      */
     public array $leftOut = [];
 
+    /**
+     * @var array<string, true> the names that were refused for their size, which are not missing
+     */
+    public array $oversized = [];
+
     public function __construct(public readonly int $count) {}
 
     /**

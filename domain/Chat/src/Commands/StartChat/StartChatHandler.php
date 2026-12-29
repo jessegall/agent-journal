@@ -29,7 +29,6 @@ use Domain\Chat\Data\StartedChatData;
 use Domain\Chat\Dto\ChatStartRequest;
 use Domain\Chat\Exceptions\ChatStartRefused;
 use Domain\Chat\Jobs\MarkStartedChat;
-use Domain\Chat\Support\ChatMachineChoices;
 use Domain\Chat\Support\ChatsBeingStarted;
 use Domain\Chat\Support\ChatStartReceipts;
 use Domain\Chat\Support\NewAgentChoices;
@@ -58,7 +57,6 @@ final readonly class StartChatHandler extends CommandHandler
         private AccountProviderRegistry $providers,
         private PresentProviders $present,
         private AccountsApi $accounts,
-        private ChatMachineChoices $machines,
         private ChatStartReceipts $receipts,
         private AccountChooser $chooser,
         private ChatsBeingStarted $starting,
@@ -76,14 +74,15 @@ final readonly class StartChatHandler extends CommandHandler
     public function handle(StartChatCommand $command, Actor $actor, StartChatData $data): Generator
     {
         $agent = $this->agents->findFirst(AgentFilters::forActors($actor->actorId()))->get();
-        $user = $this->userOf($command->inboxId, $agent->accountId)->getOrThrow(ChatStartRefused::withoutUser());
+        $account = $this->accounts->findOrFailById($agent->accountId);
+        $user = $this->userOf($command->inboxId, $account)->getOrThrow(ChatStartRefused::withoutUser());
         $request = Option::given($data->requestKey)->map(ChatStartRequest::ofAgent(?, $command));
 
         foreach ($this->receipts->previousOf($actor, $user, $request) as $previous) {
             return $previous;
         }
 
-        $create = $this->createCommandOf($agent, $user, $data, $command->inboxId);
+        $create = $this->createCommandOf($agent, $account, $user, $data, $command->inboxId);
 
         $chat = $this->current->actingAs(
             $user->actorId(),
@@ -108,10 +107,9 @@ final readonly class StartChatHandler extends CommandHandler
      * agent that starts the chat before the newest the user may use. No container can use an account that is signed in
      * on the user's own machine.
      */
-    private function accountFor(AgentChoice $choice, AccountContract $account, Actor $user): AccountContract
+    private function accountFor(AgentChoice $choice, AccountContract $account, Collection $allowed): AccountContract
     {
-        $held = $this->accounts->findMany(AccountFilters::allowedFor($user->actorId()))
-            ->reject(static fn (AccountContract $one): bool => $one->isLocal);
+        $held = $allowed->reject(static fn (AccountContract $one): bool => $one->isLocal);
 
         $candidates = array_map(
             static fn (AgentChoice $one): array => self::accountsOf($one->driver, $account, $held),
@@ -137,7 +135,7 @@ final readonly class StartChatHandler extends CommandHandler
             ->values()
             ->all();
 
-        if ($account->isLocal || ! $provider->equals($account->provider)) {
+        if ($account->isLocal || ! $provider->equals($account->provider) || ! $held->has($account->id)) {
             return $offered;
         }
 
@@ -149,23 +147,24 @@ final readonly class StartChatHandler extends CommandHandler
      * starts it, where none was chosen.
      *
      * @param  AgentContract  $agent
+     * @param  AccountContract  $account
      * @param  Actor  $user
      * @param  StartChatData  $data
      * @param  string  $inboxId
      * @return CreateChatCommand
      */
-    private function createCommandOf(AgentContract $agent, Actor $user, StartChatData $data, string $inboxId): CreateChatCommand
+    private function createCommandOf(AgentContract $agent, AccountContract $account, Actor $user, StartChatData $data, string $inboxId): CreateChatCommand
     {
-        $account = $this->accounts->findOrFailById($agent->accountId);
         $ofAgent = new AgentChoice($account->provider, $agent->model->key(), $agent->effort->key());
 
         $choices = NewAgentChoices::chosenProfile(Option::given($data->profile));
+        $allowed = $this->accounts->findMany(AccountFilters::allowedFor($user->actorId()));
 
         $choice = $this->choices->runsOn($choices)
             ->getOrElse($ofAgent)
             ->with(
                 $this->providers,
-                $this->present->forActor($user->actorId()),
+                $this->present->forActor($user->actorId(), new Some($allowed)),
                 model: Option::given($data->model),
                 effort: Option::given($data->effort),
             );
@@ -173,9 +172,9 @@ final readonly class StartChatHandler extends CommandHandler
         $machine = Option::given($data->machine);
 
         if ($machine->isDefined()) {
-            $accountId = $this->machines->accountFor($user->actorId(), $choice->driver);
+            $accountId = $account->id;
         } else {
-            $chosen = $this->accountFor($choice, $account, $user);
+            $chosen = $this->accountFor($choice, $account, $allowed);
             $accountId = $chosen->id;
             $choice = $choice->on($chosen->provider)->get();
         }
@@ -190,6 +189,8 @@ final readonly class StartChatHandler extends CommandHandler
             choices: $choices,
             machine: $machine,
             sourceInbox: new Some($inboxId),
+            agentChoice: new Some($choice),
+            accountWasChosen: $machine->isEmpty(),
         );
     }
 
@@ -198,25 +199,16 @@ final readonly class StartChatHandler extends CommandHandler
      * alone, such as that of a child agent.
      *
      * @param  string  $inboxId
-     * @param  string  $accountId
+     * @param  AccountContract  $account
      * @return Option<Actor>
      */
-    private function userOf(string $inboxId, string $accountId): Option
+    private function userOf(string $inboxId, AccountContract $account): Option
     {
         $memberIds = $this->inboxes->findMembers(InboxMemberFilters::inInbox($inboxId), new ActorIds());
-        $members = array_map($this->actors->actorOf(...), $memberIds);
+        $users = new UserActorType()->among($memberIds);
+        $allowed = array_filter($users, static fn (string $id): bool => $account->isForEveryone
+            || $account->ownerActorId === $id || in_array($id, $account->userIds, true));
 
-        $users = array_values(array_filter($members, new UserActorType()->includes(...)));
-        $allowed = array_filter($users, $this->mayUse(?, $accountId));
-
-        return Option::fromArraysValue([...$allowed, ...$users], 0);
-    }
-
-    /**
-     * Whether the user may run agents on the account.
-     */
-    private function mayUse(Actor $user, string $accountId): bool
-    {
-        return $this->accounts->exists(AccountFilters::allowedFor($user->actorId())->only($accountId));
+        return Option::fromArraysValue([...$allowed, ...$users], 0)->map($this->actors->actorOf(...));
     }
 }

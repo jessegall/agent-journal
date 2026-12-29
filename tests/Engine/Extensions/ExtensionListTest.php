@@ -36,8 +36,8 @@ final class ExtensionListTest extends EngineTestCase
         .'"domain":"Domain\\\\BoxLabels\\\\BoxLabelsDomain","version":"v2","commit":"def","leftOut":""}';
 
     private const string BUNDLE = '{"package":"journal/library","domains":['
-        .'"Extension\\\\Library\\\\Shelves\\\\ShelvesDomain",'
-        .'"Extension\\\\Library\\\\Loans\\\\LoansDomain"],"version":"v1","commit":"abc"}';
+        .'"Library\\\\Shelves\\\\ShelvesDomain",'
+        .'"Library\\\\Loans\\\\LoansDomain"],"version":"v1","commit":"abc"}';
 
     private const string LEFT_OUT = '{"package":"acme/old","domain":"Domain\\\\Old\\\\OldDomain",'
         .'"version":"v1","commit":"abc","leftOut":"Needs a newer journal"}';
@@ -162,17 +162,17 @@ final class ExtensionListTest extends EngineTestCase
         $folder = base_path('vendor/journal/library');
 
         $this->assertSame(
-            ['Extension\\Library\\Shelves\\ShelvesDomain', 'Extension\\Library\\Loans\\LoansDomain'],
+            ['Library\\Shelves\\ShelvesDomain', 'Library\\Loans\\LoansDomain'],
             $config->get('journal.domains'),
         );
         $this->assertSame(
             ["{$folder}/domain/Shelves/src", "{$folder}/domain/Loans/src"],
             $config->get('data.structure_caching.directories'),
         );
-        $this->assertSame(["{$folder}/src"], $loader->getPrefixesPsr4()['Extension\\Library\\']);
+        $this->assertSame(["{$folder}/src"], $loader->getPrefixesPsr4()['Library\\']);
         $this->assertSame(
             ["{$folder}/domain/Loans/src"],
-            $loader->getPrefixesPsr4()['Extension\\Library\\Loans\\'],
+            $loader->getPrefixesPsr4()['Library\\Loans\\'],
         );
     }
 

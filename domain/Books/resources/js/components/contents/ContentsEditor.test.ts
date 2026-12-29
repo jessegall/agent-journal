@@ -2,14 +2,15 @@
 import { mount } from "@vue/test-utils";
 import { beforeEach, expect, it, vi } from "vitest";
 import { nextTick } from "vue";
-import type { EditedContentsData } from "@generated/types/books";
+import type { DeletedEntriesData, EditedContentsData } from "@generated/types/books";
 
 const post = vi.fn();
 const visit = vi.fn();
+const reload = vi.fn();
 
 vi.mock("@inertiajs/vue3", async () => ({
     ...(await (await import("@shared/testing/inertiaPage")).standInInertia()),
-    router: { visit, on: () => () => undefined, reload: vi.fn() },
+    router: { visit, on: () => () => undefined, reload },
     useForm: () => ({
         transform: (values: () => object) => ({
             post: (href: string, options: object) => post(href, values(), options),
@@ -23,7 +24,19 @@ const { hosted } = await import("@shared/testing/pageActionHost");
 const CONTENTS: EditedContentsData = {
     chapters: [],
     addChapterHref: "/actions/CreateBookChapterCommand/b1",
-    deleted: [
+    deletedCount: 1,
+};
+
+const DELETED: DeletedEntriesData = {
+    pager: {
+        page: 1,
+        lastPage: 1,
+        first_page_url: null,
+        prev_page_url: null,
+        next_page_url: null,
+        last_page_url: null,
+    },
+    entries: [
         {
             id: "c1",
             title: "Workbench",
@@ -59,7 +72,7 @@ beforeEach(() => {
 
 it("asks before it deletes a chapter, and offers no other way back than the list of what was deleted", async () => {
     const editor = mount(hosted(ContentsEditor), {
-        props: { editedContents: { ...CONTENTS, chapters: [CHAPTER], deleted: [] } },
+        props: { editedContents: { ...CONTENTS, chapters: [CHAPTER], deletedCount: 0 } },
         global: { stubs: { teleport: true } },
     });
 
@@ -74,21 +87,26 @@ it("asks before it deletes a chapter, and offers no other way back than the list
     expect(visit).toHaveBeenCalledExactlyOnceWith(CHAPTER.delete.href, expect.objectContaining({ method: "post" }));
 });
 
-it("lists what was deleted under one line, and puts it back", async () => {
-    const editor = mount(hosted(ContentsEditor), { props: { editedContents: CONTENTS } });
+it("lists what was deleted under one line, read once unfolded, and puts it back", async () => {
+    const props = { editedContents: CONTENTS, deletedEntries: DELETED };
+    const editor = mount(hosted(ContentsEditor), { props });
     const fold = editor.get("[data-deleted-entries] button");
 
     expect(fold.attributes("aria-expanded")).toBe("false");
 
+    reload.mockClear();
     await fold.trigger("click");
+
+    expect(reload).toHaveBeenCalledWith(expect.objectContaining({ only: ["deletedEntries"] }));
+
     await editor.get("[data-deleted-entry] button").trigger("click");
 
     expect(fold.attributes("aria-expanded")).toBe("true");
-    expect(post).toHaveBeenCalledWith(CONTENTS.deleted[0].putBackHref, {}, expect.anything());
+    expect(post).toHaveBeenCalledWith(DELETED.entries[0].putBackHref, {}, expect.anything());
 });
 
 it("has no such line when nothing was deleted", () => {
-    const editor = mount(hosted(ContentsEditor), { props: { editedContents: { ...CONTENTS, deleted: [] } } });
+    const editor = mount(hosted(ContentsEditor), { props: { editedContents: { ...CONTENTS, deletedCount: 0 } } });
 
     expect(editor.find("[data-deleted-entries]").exists()).toBe(false);
 });

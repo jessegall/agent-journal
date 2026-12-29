@@ -6,10 +6,13 @@ mod allowed;
 mod clock;
 mod docker;
 mod folder;
+mod http_calls;
 mod keeper;
 mod key;
+mod outer_tls;
 mod proof;
 mod records;
+mod replace;
 mod serving;
 mod system;
 mod texts;
@@ -24,14 +27,18 @@ pub use allowed::{Allowed, amount_of};
 pub use clock::Clock;
 pub use docker::{DockerAt, watch_docker};
 pub use folder::{Folder, Unsafe};
+pub use http_calls::HttpCalls;
 pub use keeper::{Enrolling, Keeper};
 pub use key::MachineKey;
 pub use proof::prove;
-pub use records::{Highest, Journal, Ledger};
+pub use records::{Highest, Journal, Ledger, Update};
+pub use replace::{
+    Against, Offer, PROGRAM_FILE, Prepared, Refused, Seals, Sigstore, Trial, keep_only, lead_to, prepare,
+};
 pub use serving::{Waits, serve};
 pub use system::{NoStart, Places, Programs, System, start_at_login, stop_at_login, system_built_for};
 pub use texts::Texts;
-pub use transport::{Answer, Call, Calls, Transport, Unreachable, most_body_bytes};
+pub use transport::{Answer, Call, Calls, SocketTransport, Transport, Unreachable, most_body_bytes};
 
 /// The time now, in seconds since 1970.
 pub fn now() -> wire::Timestamp {

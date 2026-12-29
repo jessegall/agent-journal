@@ -58,7 +58,13 @@ CONTEXT_FACTS='if type == "object"
     else {journal_context_tokens: .} end'
 
 # What the scripts need of a hook, as shell assignments: read in one go, as each program started costs a tool time.
+# HOOK_UNLINED holds the new files Claude lists of a shell line without their lines, 64 at most.
 HOOK_FACTS='def text: if type == "string" then . else "" end;
+    def unlined: ([.tool_response | objects | .bashEditDiff | objects] | first // {}) as $edit
+        | [$edit.files[]? | select(.hunks? | length > 0) | .filePath] as $lined
+        | [$edit.createdFiles[]? | strings | select(startswith("/") and (contains("\n") | not))] - $lined
+        | .[:64] | join("\n");
+    @sh "HOOK_UNLINED=\(unlined)",
     @sh "HOOK_MOMENT=\(.hook_event_name | text)",
     @sh "HOOK_AGENT=\(.agent_id | text)",
     @sh "HOOK_SESSION=\(.session_id | text)",
@@ -104,7 +110,7 @@ LAG_FILES=20
 main() {
     local protocol hook_type failure=1 blocking limit=$HOOK_SECONDS folder
     HOOK_MOMENT='' HOOK_AGENT='' HOOK_SESSION='' HOOK_TRANSCRIPT='' HOOK_FOLDER='' HOOK_TOOL='' HOOK_CALL=''
-    HOOK_NAMES_OUTPUT=false HOOK_NAMES_PANIC=false
+    HOOK_NAMES_OUTPUT=false HOOK_NAMES_PANIC=false HOOK_UNLINED=''
     REPLY_CODE='' REPLY_FOLLOWS='' REPLY_PRINTS=false REPLY_WARNS=false
     protocol=$1
     hook_type=$2
@@ -485,7 +491,10 @@ keep_session() {
 follow_files() {
     case "$1" in
         PreToolUse) [ -z "$REPLY_FOLLOWS" ] || keep_files "$2" || : ;;
-        PostToolUse*) report_files ;;
+        PostToolUse*)
+            keep_unlined || :
+            report_files
+            ;;
         UserPromptSubmit | Stop | SubagentStop) forget_files ;;
     esac
 }
@@ -510,6 +519,14 @@ keep_files() {
     done <<EOF
 $REPLY_FOLLOWS
 EOF
+}
+
+# A new file had no text before, so naming it is enough for its lines to be reported.
+keep_unlined() {
+    local kept
+    [ -n "$HOOK_UNLINED" ] || return 0
+    kept=$(name_kept) && (umask 077 && mkdir -p "$kept") || return 1
+    printf '%s\n' "$HOOK_UNLINED" >> "$kept/names"
 }
 
 # Whether a named destination is in a repository distinct from where the line started.

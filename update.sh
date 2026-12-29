@@ -224,7 +224,7 @@ load_libraries() {
     local library
     for library in settings random installation github-key release lock docker-removal image-cleanup dumps build \
         cluster-journal cluster-update rolling-release service-memory jq folder-access extension-files extension-copy \
-        extension-tables extension-change; do
+        extension-tables extension-change journal-records; do
         # shellcheck disable=SC1090
         . "$1/scripts/lib/$library.sh"
     done

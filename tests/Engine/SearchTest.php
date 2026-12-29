@@ -217,7 +217,7 @@ final class SearchTest extends EngineTestCase
             insert into {$table}
             select copy.* from {$table}, generate_series(1, 5000) as n,
                 jsonb_populate_record({$table}, jsonb_build_object(
-                    'id', lpad(n::text, 26, '0'), '{$text}', '{$changes[$text]}', 'number', 100 + n
+                    'id', lpad(n::text, 26, '0'), '{$text}', '{$changes[$text]}', 'number', 1000000 + n
                 )) as copy
             SQL);
         // New entries of an index of words wait in a list until the database cleans up, which a test never does.

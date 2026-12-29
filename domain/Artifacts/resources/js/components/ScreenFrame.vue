@@ -16,6 +16,10 @@ const props = defineProps<{
     isLazy?: boolean;
 }>();
 
+const emit = defineEmits<{
+    load: [];
+}>();
+
 // ----------[ State ]----------
 
 const visit = ref(0);
@@ -103,6 +107,7 @@ function wasReachedByHistory(): boolean {
                 ]"
                 :style="scale === 1 ? undefined : { transform: `scale(${scale})` }"
                 data-screen-frame
+                @load="emit('load')"
             />
         </div>
     </div>

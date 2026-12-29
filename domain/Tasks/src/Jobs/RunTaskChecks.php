@@ -17,10 +17,9 @@ use Domain\Tasks\Commands\NoteTaskCheck\NoteTaskCheckCommand;
 use Domain\Tasks\Contracts\TaskCheck;
 use Domain\Tasks\Dto\TaskCheckOutcome;
 use Domain\Tasks\Exceptions\TaskRefused;
-use Domain\Tasks\Models\Task;
+use Domain\Tasks\Support\Waits\DueWaitClaimer;
 use Domain\Tasks\Support\Waits\TaskWaitTypes;
 use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Support\Collection;
 
 /**
  * Runs the commands blocked tasks wait on, those looked at longest ago first; nothing while no task waits on one.
@@ -39,16 +38,13 @@ final class RunTaskChecks implements BusMessage, ShouldQueue
     /**
      * Meets each wait whose command passes.
      */
-    public function handle(Journal $journal, ActorResolver $actors, CommandBus $commands): void
-    {
-        $waits = Task::query()->awaiting(TaskWaitTypes::CHECK)->with('waits')->get()
-            ->flatMap(static fn (Task $task): Collection => $task->unmetWaits()->where('type', TaskWaitTypes::CHECK))
-            ->sortBy('updated_at')
-            ->take(self::BATCH_SIZE);
-
-        foreach ($waits as $wait) {
-            $wait->touch();
-
+    public function handle(
+        Journal $journal,
+        ActorResolver $actors,
+        CommandBus $commands,
+        DueWaitClaimer $claimer,
+    ): void {
+        foreach ($claimer->claim(TaskWaitTypes::CHECK, self::BATCH_SIZE) as $wait) {
             foreach ($journal->extensions()->implementing(TaskCheck::class)->make() as $check) {
                 $command = $wait->value->getOrThrow(TaskRefused::noCheckFolder());
                 $projectId = $wait->root->project_id;

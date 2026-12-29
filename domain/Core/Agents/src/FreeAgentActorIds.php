@@ -75,8 +75,7 @@ final readonly class FreeAgentActorIds implements ResultFormat
 
         $parentIds = $this->busy->parentsAmong($agents->only($ids)->pluck('id')->values()->all());
 
-        return array_values(array_filter($ids, fn (string $id): bool => ! in_array($agents[$id]->id, $parentIds, true)
-            || $this->busy->atWorkFor($agents[$id]->id)->isEmpty()));
+        return array_values(array_filter($ids, static fn (string $id): bool => ! in_array($agents[$id]->id, $parentIds, true)));
     }
 
     /**

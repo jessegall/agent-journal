@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Notes\Http\Pages;
 
-use App\Http\Attributes\RecordReader;
+use App\Http\Attributes\DataResolver;
 use App\Http\Data\RecordReaderData;
 use App\Http\Layouts\Concerns\HasRecordReader;
 use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
 use Domain\Notes\Http\Layouts\NotesPageLayout;
+use Domain\Notes\Http\NotePageReader;
 use Domain\Notes\Http\Requests\NoteRequest;
 use Domain\Notes\Http\Requests\NoteShowRequest;
 use Inertia\LiveProp;
@@ -33,7 +34,7 @@ final class NoteShowPage extends NotesPageLayout
     #[Hidden, FromContainer(NoteRequest::class)]
     public NoteRequest $request;
 
-    #[RecordReader(NoteRequest::class)]
+    #[DataResolver(NotePageReader::class)]
     public LiveProp|RecordReaderData $reader;
 
     /**

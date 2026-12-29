@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Extension\TestLibrary\Shelves\Data;
+namespace TestLibrary\Shelves\Data;
 
 use App\Engine\Data\Attributes\Trimmed;
 use App\Engine\Data\CommandData;

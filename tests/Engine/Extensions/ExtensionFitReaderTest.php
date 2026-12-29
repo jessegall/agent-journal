@@ -111,6 +111,17 @@ final class ExtensionFitReaderTest extends EngineTestCase
         $this->assertSame([], $this->refusalsOf(LibraryPackage::files(needs: ['Loans' => ['Shelves']])));
     }
 
+    public function test_an_extension_of_several_domains_may_not_take_a_namespace_in_use(): void
+    {
+        $files = [];
+
+        foreach (LibraryPackage::files() as $path => $code) {
+            $files[str_replace('Library', 'Laravel', $path)] = str_replace(['Library', 'library'], ['Laravel', 'laravel'], $code);
+        }
+
+        $this->assertContains(ExtensionRefusalType::NamespaceTaken, $this->typesOf($files));
+    }
+
     /**
      * @return array<string, array{array<string, string>, ExtensionRefusalType, string}>
      */
@@ -120,7 +131,7 @@ final class ExtensionFitReaderTest extends EngineTestCase
             'a listed domain without its class' => [
                 LibraryPackage::files(listed: ['Shelves', 'Loans', 'Readers']),
                 ExtensionRefusalType::NoDomain,
-                'Extension\\Library\\Readers\\ReadersDomain',
+                'Library\\Readers\\ReadersDomain',
             ],
             'a folder that is not listed' => [
                 LibraryPackage::files(listed: ['Shelves']),

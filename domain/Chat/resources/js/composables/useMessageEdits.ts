@@ -27,7 +27,7 @@ type MessageEditsOptions = {
 /** Edits a sent or queued message and restores the draft when the edit ends. */
 export function useMessageEdits({ changeHref, entries, changeMessage, body, focus, queue }: MessageEditsOptions) {
     const { sendingEntry, lastUnsent, changeUnsent, resume } = queue;
-    const { isWindow, nameOf } = useConversationHost();
+    const { nameOf } = useConversationHost();
     const editing = shallowRef<EditedMessage | null>(null);
     const editingKey = computed(() => editing.value?.key);
     const isEditing = computed(() => editing.value !== null);
@@ -120,7 +120,7 @@ export function useMessageEdits({ changeHref, entries, changeMessage, body, focu
 
         changeMessage(entry.id, { text: body, isEdited: true });
         useForm({ message: entry.id, body }).post(changeHref(), {
-            only: isWindow ? [nameOf("newestEntries")] : [],
+            only: [nameOf("newestEntries")],
             async: true,
             preserveScroll: true,
             preserveState: true,

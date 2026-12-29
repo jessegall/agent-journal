@@ -20,6 +20,7 @@ use Domain\Integrations\Enums\ChatAccountAccess;
 use Domain\Integrations\IntegrationRegistry;
 use Domain\Integrations\Jobs\CheckRepositoryImport;
 use Domain\Integrations\Jobs\ChooseAccountForProject;
+use Domain\Integrations\Models\ProjectGithubAccount;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Models\RepositoryImport;
 use Domain\Integrations\Resources\IntegrationAccountResource;
@@ -316,7 +317,13 @@ trait SeedsIntegrations
     {
         $this->dispatch(new ChooseProjectGithubAccountCommand($accountId, $projectId));
 
-        $job = new ChooseAccountForProject($accountId, $projectId, $this->current()->actor()->actorId());
+        $choice = ProjectGithubAccount::query()->forProject($projectId)->sole();
+        $job = new ChooseAccountForProject(
+            $accountId,
+            $projectId,
+            $this->current()->actor()->actorId(),
+            $choice->choice_id->get(),
+        );
 
         $this->app->call([$job, 'handle']);
     }

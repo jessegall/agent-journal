@@ -123,6 +123,8 @@ services:
             - uploads-data:/srv/journal/uploads
             # The files of artifacts, which no agent's container mounts.
             - artifacts-data:/srv/journal/artifacts
+            # The frozen copies links show.
+            - artifact-releases-data:/srv/journal/artifact-releases
             # The credential service's socket: a token is sealed and opened there, and this container holds it only while it
             # uses it.
             - credentials-socket:/run/journal-credentials
@@ -444,6 +446,8 @@ services:
             - uploads-data:/srv/journal/uploads
             # The files of artifacts, which no agent's container mounts.
             - artifacts-data:/srv/journal/artifacts
+            # The frozen copies links show.
+            - artifact-releases-data:/srv/journal/artifact-releases
             # The credential service's socket: a token is sealed and opened there, and this container holds it only while it
             # uses it.
             - credentials-socket:/run/journal-credentials
@@ -481,6 +485,8 @@ services:
             - uploads-data:/srv/journal/uploads
             # The files of artifacts, which no agent's container mounts.
             - artifacts-data:/srv/journal/artifacts
+            # The frozen copies links show.
+            - artifact-releases-data:/srv/journal/artifact-releases
             # The credential service's socket: a token is sealed and opened there, and this container holds it only while it
             # uses it.
             - credentials-socket:/run/journal-credentials
@@ -543,6 +549,8 @@ services:
             - project-docker-data:/srv/journal/project-docker
             - uploads-data:/srv/journal/uploads
             - artifacts-data:/srv/journal/artifacts
+            # The frozen copies links show.
+            - artifact-releases-data:/srv/journal/artifact-releases
             - credentials-socket:/run/journal-credentials
             - machine-data:/srv/journal/machine-data:ro
         cpu_shares: *goes-second
@@ -613,6 +621,8 @@ services:
             - uploads-data:/srv/journal/uploads
             # The files of artifacts, which no agent's container mounts.
             - artifacts-data:/srv/journal/artifacts
+            # The frozen copies links show.
+            - artifact-releases-data:/srv/journal/artifact-releases
             # The credential service's socket: a token is sealed and opened there, and this container holds it only while it
             # uses it.
             - credentials-socket:/run/journal-credentials
@@ -924,6 +934,7 @@ volumes:
     terminal-work-data:
     uploads-data:
     artifacts-data:
+    artifact-releases-data:
     artifact-work-data:
     # What the connection service keeps of the machines, and the two secrets PHP and it know each other by.
     machine-data:

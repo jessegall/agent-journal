@@ -14,11 +14,17 @@ use App\Engine\Options\Some;
 use Illuminate\Contracts\Cache\Repository;
 
 /**
- * Keeps for each user how their last look at a link stands, for an hour.
+ * Keeps for each user how their last look at a link stands, for an hour: which request was asked last, and apart from
+ * it what each request gave, so one that ends late never takes the place of a newer one.
  */
 final readonly class ExtensionFetchNotes
 {
     private const int SECONDS_KEPT = 3600;
+
+    /**
+     * How long a look may go without an answer before it counts as broken off.
+     */
+    private const int SECONDS_LOOKING = 900;
 
     public function __construct(
         private Repository $cache,
@@ -34,11 +40,13 @@ final readonly class ExtensionFetchNotes
      */
     public function looking(string $actorId, RepositoryLink $link, Option $asked = new None()): void
     {
-        $this->keep($actorId, $this->noteOf(ExtensionFetchState::Looking, $link, asked: $asked));
+        $note = $this->noteOf(ExtensionFetchState::Looking, $link, asked: $asked);
+
+        $this->cache->put(self::latestKeyOf($actorId), self::stored($note), self::SECONDS_KEPT);
     }
 
     /**
-     * Notes that nothing was found at the link, with the accounts it was tried with, unless a later look was asked for.
+     * Notes that nothing was found at the link, with the accounts it was tried with.
      *
      * @param  string  $actorId
      * @param  RepositoryLink  $link
@@ -46,17 +54,13 @@ final readonly class ExtensionFetchNotes
      */
     public function missing(string $actorId, RepositoryLink $link, Option $asked = new None()): void
     {
-        if ($this->isOvertaken($actorId, $asked)) {
-            return;
-        }
-
         $accounts = $this->remotes->accountNamesFor($link->address->webAddress(), $actorId);
 
         $this->keep($actorId, $this->noteOf(ExtensionFetchState::Missing, $link, $accounts, asked: $asked));
     }
 
     /**
-     * Notes the version the link led to, unless a later look was asked for.
+     * Notes the version the link led to.
      *
      * @param  string  $actorId
      * @param  RepositoryLink  $link
@@ -65,10 +69,6 @@ final readonly class ExtensionFetchNotes
      */
     public function found(string $actorId, RepositoryLink $link, string $versionId, Option $asked = new None()): void
     {
-        if ($this->isOvertaken($actorId, $asked)) {
-            return;
-        }
-
         $note = $this->noteOf(ExtensionFetchState::Found, $link, versionId: new Some($versionId), asked: $asked);
 
         $this->keep($actorId, $note);
@@ -82,15 +82,28 @@ final readonly class ExtensionFetchNotes
      */
     public function of(string $actorId): Option
     {
-        return Option::fromValue($this->cache->get(self::keyOf($actorId)))
-            ->map(static fn (array $stored): ExtensionFetchNote => new ExtensionFetchNote(
-                ExtensionFetchState::from($stored['state']),
-                $stored['repository'],
-                $stored['host'],
-                $stored['accounts'],
-                Option::fromValue($stored['versionId']),
-                Option::fromValue($stored['asked'] ?? null),
-            ));
+        $latest = $this->cache->get(self::latestKeyOf($actorId));
+
+        if ($latest === null) {
+            return new None();
+        }
+
+        $asked = Option::fromValue($latest['asked']);
+        $stored = $this->cache->get(self::keyOf($actorId, $asked)) ?? $latest;
+
+        $isBrokenOff = $stored['state'] === ExtensionFetchState::Looking->value
+            && $stored['at'] < now()->getTimestamp() - self::SECONDS_LOOKING;
+
+        $state = $isBrokenOff ? ExtensionFetchState::Missing : ExtensionFetchState::from($stored['state']);
+
+        return new Some(new ExtensionFetchNote(
+            $state,
+            $stored['repository'],
+            $stored['host'],
+            $stored['accounts'],
+            Option::fromValue($stored['versionId']),
+            Option::fromValue($stored['asked']),
+        ));
     }
 
     /**
@@ -123,40 +136,52 @@ final readonly class ExtensionFetchNotes
     }
 
     /**
-     * Keeps the note as plain values, which the cache holds.
+     * Keeps what one request gave under its own id, and names it the last one when none is named yet.
      */
     private function keep(string $actorId, ExtensionFetchNote $note): void
     {
-        $this->cache->put(self::keyOf($actorId), [
+        $stored = self::stored($note);
+
+        $this->cache->put(self::keyOf($actorId, $note->asked), $stored, self::SECONDS_KEPT);
+
+        $this->cache->add(self::latestKeyOf($actorId), $stored, self::SECONDS_KEPT);
+    }
+
+    /**
+     * The note as plain values, which the cache holds, with when it was made.
+     *
+     * @param  ExtensionFetchNote  $note
+     * @return array{state: string, repository: string, host: string, accounts: list<string>,
+     *     versionId: ?string, asked: ?string, at: int}
+     */
+    private static function stored(ExtensionFetchNote $note): array
+    {
+        return [
             'state' => $note->state->value,
             'repository' => $note->repository,
             'host' => $note->host,
             'accounts' => $note->accounts,
             'versionId' => $note->versionId->getOrElse(null),
             'asked' => $note->asked->getOrElse(null),
-        ], self::SECONDS_KEPT);
+            'at' => now()->getTimestamp(),
+        ];
     }
 
     /**
-     * Whether the user asked for another look since the one of this id.
-     *
-     * @param  string  $actorId
-     * @param  Option<string>  $asked
-     * @return bool
-     */
-    private function isOvertaken(string $actorId, Option $asked = new None()): bool
-    {
-        $latest = $this->of($actorId)->flatMap(static fn (ExtensionFetchNote $note): Option => $note->asked);
-
-        return $latest->isDefined() && $latest->getOrElse(null) !== $asked->getOrElse(null);
-    }
-
-    /**
-     * @param  string  $actorId
      * @return string
      */
-    private static function keyOf(string $actorId): string
+    private static function latestKeyOf(string $actorId): string
     {
         return "extensions.fetch.{$actorId}";
+    }
+
+    /**
+     * @param  string  $actorId
+     * @param  Option<string>  $asked
+     * @return string
+     */
+    private static function keyOf(string $actorId, Option $asked = new None()): string
+    {
+        return self::latestKeyOf($actorId).'.'.$asked->getOrElse('unnamed');
     }
 }

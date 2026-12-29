@@ -7,6 +7,8 @@ namespace Domain\Machines\Commands\OfferMachine;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Domain\Machines\Models\Machine;
 
 /**
@@ -16,10 +18,20 @@ use Domain\Machines\Models\Machine;
 final readonly class OfferMachineHandler extends CommandHandler
 {
     /**
-     * Makes the pending machine that owns the line.
+     * Opens a line on the machine, or makes the pending machine that owns it.
+     *
+     * @param  Actor  $actor
+     * @param  Option<Machine>  $machine
+     * @return void
      */
-    public function handle(Actor $actor): void
+    public function handle(Actor $actor, Option $machine = new None()): void
     {
+        foreach ($machine as $known) {
+            $known->offerAgain($actor);
+
+            return;
+        }
+
         Machine::create($actor);
     }
 }

@@ -25,6 +25,15 @@ interface AccountContract extends ApiRecord
      */
     public string $label { get; }
 
+    public string $ownerActorId { get; }
+
+    public bool $isForEveryone { get; }
+
+    /**
+     * @var list<string>
+     */
+    public array $userIds { get; }
+
     /**
      * Whether it is the login on its owner's own machine, which the journal does not hold.
      */

@@ -6,6 +6,7 @@ namespace Domain\Artifacts\Http\Data;
 
 use App\Engine\Data\JournalData;
 use App\Engine\Options\Option;
+use App\Http\Data\PageActionData;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -18,10 +19,12 @@ final class ShownScreenData extends JournalData
      * @param  string  $title
      * @param  Option<ScreenFrameData>  $frame
      * @param  Option<string>  $line
+     * @param  Option<PageActionData>  $tryAgain  none unless the screen was given up
      */
     public function __construct(
         public readonly string $title,
         public readonly Option $frame,
         public readonly Option $line,
+        public readonly Option $tryAgain,
     ) {}
 }

@@ -3,6 +3,7 @@ import { useTemplateRef } from "vue";
 import IconButton from "@components/button/IconButton.vue";
 import { translate } from "@shared/translate";
 import { useFullScreen } from "../composables/useFullScreen";
+import { useKeysBackFromFrame } from "../composables/useKeysBackFromFrame";
 
 /**
  * The place of an open screen, which can take the whole screen with a quiet bar at the bottom right. The frame inside
@@ -11,6 +12,11 @@ import { useFullScreen } from "../composables/useFullScreen";
 
 // ----------[ Setup ]----------
 
+const props = defineProps<{
+    /** Whether there are other screens to flip to. */
+    isPaged?: boolean;
+}>();
+
 defineSlots<{
     default(props: { isFull: boolean }): unknown;
     pager(): unknown;
@@ -18,7 +24,12 @@ defineSlots<{
 
 // ----------[ Composables ]----------
 
-const { isFull, enter, leave } = useFullScreen(useTemplateRef<HTMLElement>("stage"));
+const stage = useTemplateRef<HTMLElement>("stage");
+
+const { isFull, enter, leave } = useFullScreen(stage);
+
+// A screen on its own keeps the keyboard, so its keys still scroll it.
+useKeysBackFromFrame(stage, () => props.isPaged === true || isFull.value);
 
 // ----------[ Exports ]----------
 

@@ -73,7 +73,7 @@ const openQueues = new Map<string, (sent: SentMessage, reason: string | null) =>
 
 /** Sends one message at a time and keeps the key and revision across retries and reloads. */
 export function useSendQueue({ chatKey, entries, changeMessage, editingKey, afterStop, onSend }: SendQueueOptions) {
-    const { isWindow, nameOf } = useConversationHost();
+    const { nameOf } = useConversationHost();
     const { reportLost } = useLostMessageReport();
     const form = useForm({
         body: "",
@@ -323,7 +323,7 @@ export function useSendQueue({ chatKey, entries, changeMessage, editingKey, afte
         }
 
         form.transform(() => valuesOf(sent)).submit(writeChatMessage(sent.chat), {
-            only: isWindow ? [nameOf("newestEntries")] : [],
+            only: [nameOf("newestEntries")],
             async: true,
             preserveScroll: true,
             onSuccess: () => {

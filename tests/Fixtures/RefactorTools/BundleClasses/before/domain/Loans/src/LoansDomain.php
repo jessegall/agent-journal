@@ -2,6 +2,6 @@
 
 declare(strict_types=1);
 
-namespace Extension\Library\Loans;
+namespace Library\Loans;
 
 final class LoansDomain {}

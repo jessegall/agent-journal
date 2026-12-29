@@ -4,17 +4,21 @@ declare(strict_types=1);
 
 namespace Tests\Everything\Database;
 
+use App\Drivers\Contracts\LockedFileSource;
+use App\Engine\Domains\RootModel;
 use App\Http\Controllers\RenderPageController;
 use App\Models\User;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Instructions\Shipping\ShippedInstructionWriter;
 use Domain\Skills\Shipping\ShippedSkillWriter;
 use Generator;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Database\Events\MigrationsEnded;
 use Illuminate\Database\Events\MigrationsStarted;
 use Illuminate\Routing\Route;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\DB;
+use Tests\Drivers\SeenFileSource;
 use Tests\PageSwitches\MakesPageEvents;
 use Tests\PageSwitches\MakesPageRecords;
 use Tests\PageSwitches\PageEvent;
@@ -29,6 +33,8 @@ trait MakesWholeJournal
     use MakesPageEvents;
     use MakesPageRecords;
     use MakesRarerRecords;
+    use MakesRecordsInRareStates;
+    use MakesRecordsOfCaller;
 
     /**
      * How many copies of a record are made: more than one query may give back, with room for what is taken away.
@@ -89,7 +95,13 @@ trait MakesWholeJournal
             array_values(User::query()->pluck('id')->all()),
         )->copy(self::COPIES, self::TOGETHER);
 
-        new JournalShapes($connection)->form($hostId, $this->recordIds['tasks/{task}']);
+        $shapes = new JournalShapes($connection);
+
+        $shapes->form($hostId, $this->recordIds['tasks/{task}']);
+        $shapes->giveRecordsTo($host, self::ownedTables(), $this->notedIds());
+        $shapes->decideProposalsOf($host);
+
+        $this->noteScript(json_decode($this->recordIds['input:ApproveScriptCommand'], true)['target']);
 
         event(new MigrationsEnded('up'));
 
@@ -99,10 +111,36 @@ trait MakesWholeJournal
     }
 
     /**
+     * The ids that stand in what was noted: those of the addresses and those in the right inputs.
+     *
+     * @return list<string>
+     */
+    private function notedIds(): array
+    {
+        preg_match_all('/[0-9a-hjkmnp-tv-z]{26}/', implode(' ', $this->recordIds), $ids);
+
+        return array_values(array_unique($ids[0]));
+    }
+
+    /**
+     * The tables of the records that somebody made: every type but those who make them.
+     *
+     * @return list<string>
+     */
+    private static function ownedTables(): array
+    {
+        $types = array_diff_key(Relation::morphMap(), array_flip(['agent', 'user']));
+        $records = array_filter($types, static fn (string $class): bool => is_subclass_of($class, RootModel::class));
+
+        return array_values(array_map(static fn (string $class): string => new $class()->getTable(), $records));
+    }
+
+    /**
      * Makes every record, with what happens to each of them.
      */
     private function makeWholeJournal(): void
     {
+        $this->app->instance(LockedFileSource::class, new SeenFileSource());
         $this->openJournal('');
 
         $this->recordIds[self::VIEWER] = $this->viewer()->actorId();
@@ -123,7 +161,24 @@ trait MakesWholeJournal
             iterator_to_array($steps, false);
         }
 
+        foreach ($this->rareStates() as $make) {
+            $make();
+        }
+
+        $this->asActor($this->chatAgent(), $this->makeRecordsOfCaller(...));
         $this->makeOutsideCallers();
+    }
+
+    /**
+     * Makes what the agent of the central chat has of its own, while it works in that chat.
+     */
+    private function makeRecordsOfCaller(): void
+    {
+        $this->workInRun($this->current()->actor(), $this->recordIds['chats/{inbox}']);
+
+        foreach ($this->recordsOfCaller() as $make) {
+            $make();
+        }
     }
 
     /**

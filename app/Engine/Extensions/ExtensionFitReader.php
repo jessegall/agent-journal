@@ -39,6 +39,7 @@ final readonly class ExtensionFitReader
      * @param  Filesystem  $files
      * @param  ExtensionList  $installed
      * @param  DomainRegistry  $domains
+     * @param  TakenRoots  $roots
      */
     public function __construct(
         private Migrator $migrator,
@@ -46,6 +47,7 @@ final readonly class ExtensionFitReader
         private Filesystem $files,
         private ExtensionList $installed,
         private DomainRegistry $domains,
+        private TakenRoots $roots,
     ) {}
 
     /**
@@ -144,6 +146,7 @@ final readonly class ExtensionFitReader
             ...$refusals,
             ...$reading->refusals,
             ...$this->takenNameRefusals($name, $reading),
+            ...$this->takenRootRefusals($name, $reading),
             ...$this->prefixRefusals($name, $known),
             ...$this->migrationRefusals($name, $reading),
             ...$this->dataRefusals($reading, $known),
@@ -204,7 +207,7 @@ final readonly class ExtensionFitReader
      */
     private static function ownFileNamesOf(ExtensionName $name, ExtensionReading $reading): array
     {
-        $domains = array_filter($reading->facts->domains, DomainFolder::isOfExtension(...));
+        $domains = array_filter($reading->facts->domains, DomainFolder::isListedOfExtension(...));
 
         if ($domains === []) {
             return [ReadDomain::PACKAGE_ROOT => [$name->key, ExtensionTableName::prefixOf($name->key)]];
@@ -213,8 +216,8 @@ final readonly class ExtensionFitReader
         $own = [];
 
         foreach ($domains as $domain) {
-            $called = DomainFolder::nameOf($domain);
-            $folder = basename(DomainFolder::of($domain));
+            $called = DomainFolder::listedNameOf($domain);
+            $folder = explode('\\', $domain)[1];
 
             $own["domain/{$folder}/"] = [Str::kebab($called), Str::snake($called)];
         }
@@ -390,10 +393,28 @@ final readonly class ExtensionFitReader
         $mine = $isInstalled ? $domains : [];
 
         $others = array_diff($this->domains->classes(), $mine);
-        $taken = array_map(DomainFolder::nameOf(...), $others);
-        $refused = array_intersect(array_map(DomainFolder::nameOf(...), $domains), $taken);
+        $taken = array_map(DomainFolder::listedNameOf(...), $others);
+        $refused = array_intersect(array_map(DomainFolder::listedNameOf(...), $domains), $taken);
 
         return array_values(array_map(self::refusal(ExtensionRefusalType::DomainNameTaken, ?), $refused));
+    }
+
+    /**
+     * The namespace of an extension of several domains that the journal, a library or another extension has already.
+     *
+     * @param  ExtensionName  $name
+     * @param  ExtensionReading  $reading
+     * @return list<ExtensionRefusal>
+     */
+    private function takenRootRefusals(ExtensionName $name, ExtensionReading $reading): array
+    {
+        $isOfSeveral = array_any($reading->facts->domains, DomainFolder::isListedOfExtension(...));
+
+        if (! $isOfSeveral || ! $this->roots->isTaken($name->studly(), $name->package, base_path())) {
+            return [];
+        }
+
+        return [self::refusal(ExtensionRefusalType::NamespaceTaken, $name->studly())];
     }
 
     /**

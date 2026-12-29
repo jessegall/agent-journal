@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Extension\TestLibrary\Shelves\Events;
+namespace TestLibrary\Shelves\Events;
 
 use App\Engine\Bus\Contracts\BusMessage;
 

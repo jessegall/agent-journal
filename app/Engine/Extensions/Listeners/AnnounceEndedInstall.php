@@ -68,6 +68,7 @@ final readonly class AnnounceEndedInstall
         }
 
         $this->events->dispatch(new ExtensionInstallEnded(
+            $version->extension_id,
             $version->id,
             $version->extension->title->getOrElse($version->extension->package),
             ! $run->hasFailed(),

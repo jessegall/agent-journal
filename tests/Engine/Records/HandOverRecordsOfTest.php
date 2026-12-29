@@ -34,6 +34,15 @@ final class HandOverRecordsOfTest extends EngineTestCase
         );
     }
 
+    public function test_an_owner_nobody_is_is_refused_in_words(): void
+    {
+        $receiver = $this->agentActor();
+
+        $this->expectException(TransferRefused::class);
+
+        $this->dispatch(new HandOverRecordsOfCommand('document', 'nobody', $receiver->actorId()));
+    }
+
     public function test_a_type_nobody_offers_is_refused_in_words(): void
     {
         [$owner, $receiver] = [$this->agentActor(), $this->agentActor()];

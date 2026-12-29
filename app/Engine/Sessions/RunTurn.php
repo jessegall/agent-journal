@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Sessions;
 
 use App\Engine\Domains\ModelQuery;
+use App\Engine\Drivers\Dto\BesideTask;
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
@@ -234,9 +235,27 @@ final readonly class RunTurn
      */
     public function hasTaskAtWork(): bool
     {
+        return $this->tasksAtWork() !== [];
+    }
+
+    /**
+     * Whether a task that went on at the last stop would be lost with the driver, as no agent can start it again.
+     */
+    public function hasTaskLostWithDriver(): bool
+    {
+        return array_any($this->tasksAtWork(), static fn (BesideTask $task): bool => ! $task->isMonitor);
+    }
+
+    /**
+     * What the run's driver ran beside the turn when the last one stopped.
+     *
+     * @return list<BesideTask>
+     */
+    public function tasksAtWork(): array
+    {
         return $this->run->hookCalls()->turnBounds()->newestNumberFirst()->option()
-            ->filter(fn (DriverRunHookCall $call): bool => $this->run->hooks()->runsBesideTurn($call->payload))
-            ->isDefined();
+            ->map(fn (DriverRunHookCall $call): array => $this->run->hooks()->tasksBesideTurn($call->payload))
+            ->getOrElse([]);
     }
 
     /**

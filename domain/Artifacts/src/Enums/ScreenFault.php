@@ -16,5 +16,6 @@ enum ScreenFault: string
     case TookTooLong = 'took_too_long';
     case NotChecked = 'not_checked';
     case Stopped = 'stopped';
+    case KeptFailing = 'kept_failing';
     case NotMade = 'not_made';
 }

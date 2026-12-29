@@ -25,6 +25,9 @@ use Domain\Core\Agents\Dto\OnMachine;
 use Domain\Core\Agents\Dto\StartedAgent;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
+use Domain\Profiles\Data\CreateProfileData;
+use Domain\Profiles\Data\DriverChoiceData;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Commands\RecordProjectBundle\RecordProjectBundleCommand;
 use Domain\Projects\Contracts\ProjectsApi;
@@ -380,6 +383,31 @@ final class MachineStartDriverTest extends EngineTestCase
         Queue::assertPushed(PackProjectBundle::class);
     }
 
+    public function test_new_chat_keeps_the_chosen_transferable_account_on_the_machine(): void
+    {
+        Queue::fake([PackProjectBundle::class]);
+
+        $this->actor();
+        $accountId = $this->claudeAccount('Work');
+        $project = $this->readyProject()->id;
+        $this->onlineMachine('Laptop 2');
+
+        $this->post('/chats', [
+            'body' => 'Check the fixtures.',
+            'label' => 'Fixture review',
+            'account' => $accountId,
+            'model' => 'haiku',
+            'effort' => 'low',
+            'project' => $project,
+            'machine' => 'Laptop 2',
+        ])->assertRedirect();
+
+        $chat = TerminalChat::query()->whereKey(MachineAgent::query()->sole()->terminal_chat_id)->sole();
+        $agent = $this->domain(AgentsApi::class)->findFirst(AgentFilters::forActors($chat->agent_actor_id))->get();
+
+        $this->assertSame($accountId, $agent->accountId);
+    }
+
     public function test_new_chat_keeps_a_machine_that_is_offline_in_the_list_and_says_so(): void
     {
         $this->actor();
@@ -506,6 +534,35 @@ final class MachineStartDriverTest extends EngineTestCase
         $started = $this->domain(AgentsApi::class)->findFirst(AgentFilters::forActors($chat->agent_actor_id))->get();
 
         $this->assertSame($accountId, $started->accountId);
+    }
+
+    public function test_a_machine_chat_uses_the_profiles_other_driver_when_the_first_has_no_account(): void
+    {
+        Queue::fake([PackProjectBundle::class]);
+
+        $parent = $this->startedChat();
+        $current = TerminalChat::query()->forRun($parent->id)->sole();
+        $project = $this->readyProject()->id;
+        $agent = $this->app->make(ActorResolver::class)->actorOf($parent->actorId);
+        $this->onlineMachine('Laptop 2');
+        $alternative = DriverChoiceData::from(['driver' => 'codex', 'model' => 'gpt-6-luna', 'effort' => 'low']);
+        $data = CreateProfileData::new('Reviewer', new ClaudeAccountProvider(), 'haiku', 'Review.', choices: [$alternative]);
+        $profile = $this->dispatch(new CreateProfileCommand($data));
+
+        $this->asActor($agent, function () use ($agent, $current, $project, $profile): void {
+            $this->workInRun($agent, $current->inbox_id);
+            JournalServer::tool(StartChatTool::class, [
+                'title' => 'Review',
+                'message' => 'Check the fixtures.',
+                'project' => $project,
+                'machine' => 'Laptop 2',
+                'profile' => $profile->id,
+            ])->assertHasNoErrors();
+        });
+
+        $chat = TerminalChat::query()->whereKey(MachineAgent::query()->sole()->terminal_chat_id)->sole();
+        $started = $this->domain(AgentsApi::class)->findFirst(AgentFilters::forActors($chat->agent_actor_id))->get();
+        $this->assertSame(RelayDriver::class, $started->driver);
     }
 
     /**

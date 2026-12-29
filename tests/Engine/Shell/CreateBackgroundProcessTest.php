@@ -40,11 +40,13 @@ use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Illuminate\Support\Facades\Queue;
 use Tests\Drivers\AgentContainerTestCase;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\MovesCommandsToBackground;
 
 #[TestSubject(CreateBackgroundProcessCommand::class)]
 final class CreateBackgroundProcessTest extends AgentContainerTestCase
 {
+    use CountsDatabaseQueries;
     use MovesCommandsToBackground;
     use SeedsAccounts;
 
@@ -176,6 +178,17 @@ final class CreateBackgroundProcessTest extends AgentContainerTestCase
         foreach ([$early, $test, $late] as $process) {
             $this->assertSame(ProcessStatus::Running, $process->status);
         }
+    }
+
+    public function test_a_server_reads_nothing_of_the_line_as_it_starts(): void
+    {
+        $this->workingAgent();
+
+        $queries = $this->queriesOn('processes', fn (): ProcessResource => $this->dispatch(
+            new CreateBackgroundProcessCommand(CreateBackgroundProcessData::new('server', 'npm run dev', ProcessType::Server)),
+        ));
+
+        $this->assertSame([], preg_grep('/distinct "execution_host"|"queue_order" >|"type" in/', $queries));
     }
 
     public function test_a_process_that_becomes_a_server_gives_its_place_to_the_next_one(): void

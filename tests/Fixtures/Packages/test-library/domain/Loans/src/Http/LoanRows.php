@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Extension\TestLibrary\Loans\Http;
+namespace TestLibrary\Loans\Http;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Data\ExtensionIcon;
@@ -10,10 +10,10 @@ use App\Engine\Domains\Contracts\NavigationRowAddition;
 use App\Engine\Domains\NavigationRow;
 use App\Engine\Domains\NavigationRowAdditions;
 use App\Engine\Records\Attributes\ReloadSignal;
-use Extension\TestLibrary\Loans\Events\LoanEvent;
-use Extension\TestLibrary\Loans\Models\Loan;
-use Extension\TestLibrary\Shelves\Http\ShelfRows;
 use Override;
+use TestLibrary\Loans\Events\LoanEvent;
+use TestLibrary\Loans\Models\Loan;
+use TestLibrary\Shelves\Http\ShelfRows;
 
 /**
  * The books lent from each shelf, as rows under its row and a number behind it.

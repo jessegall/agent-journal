@@ -64,23 +64,31 @@ final readonly class IdleAgentReader
     }
 
     /**
-     * Whether the agent of the chat stands between two of its turns, so its terminal may start again: no turn runs, and
-     * no native agent or child agent works. Processes it left in the background do not hold this up, as a terminal
-     * that waits for one does nothing.
+     * Whether the agent of the chat stands between two of its turns, so its terminal may start again: no turn runs, no
+     * native agent works inside its driver, and the driver runs nothing that only it can hold, such as a command in the
+     * background. Child agents, processes and monitors, which the agent starts again, do not hold this up.
      */
     public function isBetweenTurns(TerminalChat $chat): bool
     {
-        return ! $this->isAtWork($chat) && $this->connectedChildrenOf($chat)->every($this->isBetweenTurns(?));
+        return ! $this->isInTurn($chat) && ! $chat->driverRun->turn()->hasTaskLostWithDriver();
     }
 
     /**
-     * Whether a turn of the agent of the chat runs, a native agent works, or the driver started something beside its turns.
+     * Whether a turn of the agent of the chat runs or a native agent works.
      */
-    private function isAtWork(TerminalChat $chat): bool
+    private function isInTurn(TerminalChat $chat): bool
     {
         $run = $chat->driverRun;
 
-        return $run->isActive() && ($run->turn()->isOpen() || $run->hasNativeAtWork() || $run->turn()->hasTaskAtWork());
+        return $run->isActive() && ($run->turn()->isOpen() || $run->hasNativeAtWork());
+    }
+
+    /**
+     * Whether a turn of the agent runs, a native agent works, or the driver started something beside its turns.
+     */
+    private function isAtWork(TerminalChat $chat): bool
+    {
+        return $this->isInTurn($chat) || $chat->driverRun->turn()->hasTaskAtWork();
     }
 
     /**

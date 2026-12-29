@@ -6,6 +6,7 @@ namespace Domain\Terminals\Models;
 
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Machines\Contracts\MachineContract;
 use Domain\Terminals\Data\MachineMoveData;
@@ -43,6 +44,7 @@ use Override;
  * @property ClearableOption<MachinePreparationData> $preparation
  * @property ClearableOption<MachineMoveData> $move
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> afterId(\App\Engine\Options\Option<string> $after)
  * @method static \App\Engine\Domains\ModelQuery<static> forChat(string $terminalChatId)
  * @method static \App\Engine\Domains\ModelQuery<static> forRun(string $runId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
@@ -411,6 +413,22 @@ final class MachineAgent extends RootModel
     protected function usingRoom(Builder $query): void
     {
         $query->whereNull('ended_at')->whereNotIn('state', [MachineAgentState::Refused, MachineAgentState::Stopped]);
+    }
+
+    /**
+     * Orders by id and keeps those after this one, or all while there is none.
+     *
+     * @param  Builder<self>  $query
+     * @param  Option<string>  $after
+     */
+    #[Scope]
+    protected function afterId(Builder $query, Option $after = new None()): void
+    {
+        foreach ($after as $id) {
+            $query->where('id', '>', $id);
+        }
+
+        $query->orderBy('id');
     }
 
     /**

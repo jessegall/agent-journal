@@ -24,8 +24,8 @@ use Laravel\Mcp\Server\Methods\CallTool;
 use Laravel\Mcp\Server\ServerContext;
 use Laravel\Mcp\Server\Tool;
 use Laravel\Mcp\Server\ToolInvoker;
-use Laravel\Mcp\Transport\JsonRpcRequest;
 use Laravel\Mcp\Support\ValidationMessages;
+use Laravel\Mcp\Transport\JsonRpcRequest;
 use Laravel\Mcp\Transport\JsonRpcResponse;
 use Override;
 use Psr\Log\LoggerInterface;
@@ -83,9 +83,17 @@ final class CallJournalTool extends CallTool
         $unknown = $this->arguments->namesIn($tool, $arguments);
 
         if ($unknown !== []) {
-            $reason = self::reasonOf($tool, $unknown, $this->arguments->missingIn($tool, $arguments));
+            $reason = self::reasonOf($tool, $unknown, $this->misfits->missingFrom($tool, $arguments));
 
             return $this->refusalOf($request, $tool, $reason);
+        }
+
+        $missing = $this->misfits->missingFrom($tool, $arguments);
+
+        if ($missing !== []) {
+            $names = implode(', ', $missing);
+
+            return $this->refusalOf($request, $tool, __('core.mcp.missing_arguments', ['names' => $names]));
         }
 
         $misfits = $this->misfits->typesFor($tool, $arguments);

@@ -10,10 +10,12 @@ use App\Engine\Bus\Command;
 use App\Engine\Bus\CommandBuilder;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Reflection\ReflectedMethod;
 use App\Engine\Reflection\ReflectedParameter;
 use App\Engine\Reflection\Reflector;
 use BackedEnum;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Validation\Rule;
 use Spatie\LaravelData\Data;
 
@@ -36,7 +38,10 @@ final readonly class CommandInputs
     {
         $rules = [];
         $given = [];
+        $known = [];
         $target = $this->targetOf($command);
+        $classes = $this->classesOf($command);
+        $together = $this->together($command);
 
         foreach (self::parametersOf($command) as $parameter) {
             foreach ($parameter->typeAssignableTo(Data::class) as $data) {
@@ -46,7 +51,15 @@ final readonly class CommandInputs
             }
 
             $argument = CommandBuilder::argumentOf($parameter->name());
-            $record = $this->recordFor($parameter, $target);
+            $record = Option::fromValue($together[$argument] ?? null)
+                ->orElse($this->recordFor($parameter, $target));
+
+            if ($record->isDefined() && $parameter->typeAssignableTo(Option::class)->isDefined()) {
+                $rules[$argument] = ['sometimes', 'string'];
+                $known[$argument] = $record->get();
+
+                continue;
+            }
 
             if ($record->isDefined()) {
                 $given[$argument] = $parameter->isArray() ? [$record->get()] : $record->get();
@@ -57,7 +70,27 @@ final readonly class CommandInputs
             $rules[$parameter->name()] = self::rulesOf($parameter);
         }
 
-        return $this->inputs->of([...$rules, ...array_diff_key($heard, $given)], $given);
+        $rules = [...$rules, ...array_diff_key($heard, $given)];
+        $ofData = array_filter(
+            array_combine(array_keys($rules), array_map(CommandBuilder::argumentOf(...), array_keys($rules))),
+            static fn (string $argument, string $field): bool => $argument !== $field && isset($together[$argument]),
+            ARRAY_FILTER_USE_BOTH,
+        );
+        $known = [
+            ...$known,
+            ...array_map(static fn (string $argument): string => $together[$argument], $ofData),
+            ...$this->records->seenValues(array_keys($rules), $together, $classes),
+        ];
+        $noted = $this->records->notedFor(class_basename($command));
+
+        if (isset($noted['target'])) {
+            // The record of the address stands in the form under its own name too.
+            $noted[self::targetNameOf($command)] = $noted['target'];
+        }
+
+        unset($noted['target']);
+
+        return $this->inputs->of($rules, [...$given, ...$noted], $known);
     }
 
     /**
@@ -68,13 +101,116 @@ final readonly class CommandInputs
      */
     public function targetOf(string $command): Option
     {
+        $noted = $this->records->notedFor(class_basename($command))['target'] ?? null;
+
+        if ($noted !== null) {
+            return new Some($noted);
+        }
+
         foreach (self::parametersOf($command) as $parameter) {
-            if ($parameter->hasAttribute(Target::class)) {
-                return $this->recordFor($parameter, new None());
+            if ($parameter->hasAttribute(Target::class) && ! $this->isLeftOut($parameter)) {
+                $argument = CommandBuilder::argumentOf($parameter->name());
+
+                return Option::fromValue($this->together($command)[$argument] ?? null)
+                    ->orElse($this->recordFor($parameter, new None()));
             }
         }
 
         return new None();
+    }
+
+    /**
+     * The short name of the record the address of the command names.
+     *
+     * @param  class-string<Command>  $command
+     * @return string
+     */
+    private static function targetNameOf(string $command): string
+    {
+        $target = array_find(
+            self::parametersOf($command),
+            static fn (ReflectedParameter $parameter): bool => $parameter->hasAttribute(Target::class),
+        );
+
+        return $target === null ? 'target' : CommandBuilder::argumentOf($target->name());
+    }
+
+    /**
+     * Whether the record is one the command can do without, which it does at the first turn.
+     */
+    private function isLeftOut(ReflectedParameter $parameter): bool
+    {
+        return $parameter->typeAssignableTo(Option::class)->isDefined() && $this->records->isAtFirstTurn();
+    }
+
+    /**
+     * The target of the command with the other records it names that belong to it, by their short names; none for a
+     * command without a target of its own.
+     *
+     * @param  class-string<Command>  $command
+     * @return array<string, string>
+     */
+    private function together(string $command): array
+    {
+        $classes = $this->classesOf($command);
+        $names = array_keys($classes);
+
+        foreach (self::parametersOf($command) as $parameter) {
+            $argument = CommandBuilder::argumentOf($parameter->name());
+
+            if ($argument !== $parameter->name() && ! Target::isActorAt($parameter)) {
+                $names[] = $argument;
+            }
+
+            foreach ($parameter->typeAssignableTo(Data::class) as $data) {
+                array_push($names, ...self::recordNamesOf($data));
+            }
+        }
+
+        return $classes === [] ? [] : $this->records->together(array_values(array_unique($names)), $classes);
+    }
+
+    /**
+     * The short names of the records the Data asks for, each by its id.
+     *
+     * @param  class-string<Data>  $data
+     * @return list<string>
+     */
+    private static function recordNamesOf(string $data): array
+    {
+        $names = array_map(
+            static fn (ReflectedParameter $parameter): string => $parameter->name(),
+            self::parametersOf($data),
+        );
+        $ids = array_filter($names, static fn (string $name): bool => CommandBuilder::argumentOf($name) !== $name);
+
+        return array_values(array_map(CommandBuilder::argumentOf(...), $ids));
+    }
+
+    /**
+     * The classes of the records the command says it takes, the target first, by their short names.
+     *
+     * @param  class-string<Command>  $command
+     * @return array<string, class-string<Model>>
+     */
+    private function classesOf(string $command): array
+    {
+        $targets = [];
+        $children = [];
+
+        foreach (self::parametersOf($command) as $parameter) {
+            $argument = CommandBuilder::argumentOf($parameter->name());
+
+            foreach (Child::classOf($parameter) as $class) {
+                $children[$argument] = $class;
+            }
+
+            foreach (Target::isActorAt($parameter) ? [] : Target::recordClassOf($parameter) as $class) {
+                $targets[$argument] = $class;
+            }
+        }
+
+        return $targets === [] ? [] : [...$targets, ...$children];
     }
 
     /**
@@ -149,7 +285,7 @@ final readonly class CommandInputs
     }
 
     /**
-     * @param  class-string<Command>  $command
+     * @param  class-string<Command|Data>  $command
      * @return list<ReflectedParameter>
      */
     private static function parametersOf(string $command): array

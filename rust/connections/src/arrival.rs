@@ -24,7 +24,12 @@ impl Door {
             _ => return None,
         };
         let is_used = !state.machines.is_empty() || state.has_open_line(now);
-        let is_front = |front: &str| host.strip_suffix(":443").unwrap_or(host).eq_ignore_ascii_case(front);
+        let is_front = |front: &str| {
+            let host = host.strip_suffix(":443").unwrap_or(host);
+            let front = front.strip_suffix(":443").unwrap_or(front);
+
+            host.eq_ignore_ascii_case(front)
+        };
 
         (is_used && door.is_on(state) && (door == Self::Network || state.doors.front.as_deref().is_some_and(is_front)))
             .then_some(door)

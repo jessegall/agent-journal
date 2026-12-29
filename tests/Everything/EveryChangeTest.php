@@ -76,7 +76,7 @@ final class EveryChangeTest extends FullDatabaseTestCase
             $this->app,
             $this->app->make(EndpointRequestReader::class),
             new RuleInputs(new RuleValueMaker($finder)),
-        )->of($route, $request, $heard);
+        )->of($route, $request, $heard, $finder->notedFor("{$endpoint->method} {$endpoint->address}"));
 
         if (CallerReader::isSigned($route) && ! str_contains($address, 'signature=')) {
             $address = URL::signedRoute($route->getName(), $route->parameters(), absolute: false);
@@ -100,7 +100,7 @@ final class EveryChangeTest extends FullDatabaseTestCase
                 $values,
                 [],
                 $files,
-                ['HTTP_REFERER' => url('/tasks')],
+                ['HTTP_REFERER' => url('/tasks'), 'HTTP_SEC_FETCH_SITE' => 'same-origin'],
             );
         };
 

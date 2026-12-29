@@ -44,6 +44,8 @@ final class ProfileChangeRequest extends ProfileRequest
             'choices.*.effort' => ['required', 'string', 'max:32'],
             'skillIds' => ['sometimes', 'array'],
             'skillIds.*' => ['string', 'max:26'],
+            'addSkill' => ['sometimes', 'required', 'string', 'max:26'],
+            'removeSkill' => ['sometimes', 'required', 'string', 'max:26'],
             'driver' => ['sometimes', 'required', 'string', Rule::in($providers->keys())],
             'model' => ['sometimes', 'required', 'string', 'max:64'],
             'effort' => ['sometimes', 'required', 'string', 'max:32'],

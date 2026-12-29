@@ -186,6 +186,22 @@ final class JournalFileReportScriptTest extends EngineTestCase
         $this->assertSame(['src/new.txt'], Arr::pluck($this->sent(), 'files.0.path'));
     }
 
+    public function test_many_files_go_in_reports_of_thirty_two_each_with_its_own_id(): void
+    {
+        $texts = [];
+
+        foreach (range(1, 40) as $number) {
+            File::put("{$this->project}/new-{$number}.txt", "new\n");
+            $texts["{$this->project}/new-{$number}.txt"] = null;
+        }
+
+        $this->report($texts);
+
+        $this->assertSame(['call-1', 'call-1.32'], Arr::pluck($this->sent(), 'id'));
+        $this->assertSame(['call-1', 'call-1'], Arr::pluck($this->sent(), 'call'));
+        $this->assertSame([32, 8], array_map(static fn (array $report): int => count($report['files']), $this->sent()));
+    }
+
     /**
      * Runs the script after a line that named these files, as the hook script does.
      *

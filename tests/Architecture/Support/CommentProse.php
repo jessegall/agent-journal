@@ -104,6 +104,23 @@ final class CommentProse
     }
 
     /**
+     * The faults without those about one of the words.
+     *
+     * @param  list<string>  $faults
+     * @param  list<string>  $words
+     * @return list<string>
+     */
+    public static function faultsBesides(array $faults, array $words): array
+    {
+        $marks = array_map(static fn (string $word): string => "poetry \"{$word}\":", $words);
+
+        return array_values(array_filter($faults, static fn (string $fault): bool => ! array_any(
+            $marks,
+            static fn (string $mark): bool => str_contains(strtolower($fault), $mark),
+        )));
+    }
+
+    /**
      * The lines of a block comment without their markers and the one space after them, so an indented example stays
      * indented; a line with no marker loses its leading spaces.
      *

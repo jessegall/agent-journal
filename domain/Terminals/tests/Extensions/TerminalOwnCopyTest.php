@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Tests\Extensions;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Some;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
@@ -35,7 +37,8 @@ final class TerminalOwnCopyTest extends EngineTestCase
         array $tools,
         bool $hasOwnCopy,
     ): void {
-        $parent = $this->startedParent();
+        $run = $this->startedClaudeChat(isInCopy: true);
+        $parent = TerminalChat::query()->forAgent($run->actorId)->sole();
         $receipt = $this->dispatchedBy($parent, $tools);
         $child = Agent::query()->findOrFail($receipt->agentId);
 
@@ -43,7 +46,21 @@ final class TerminalOwnCopyTest extends EngineTestCase
         $copy = $this->app->make(TerminalOwnCopy::class)->ownCopyOf($child->actor_id);
 
         $this->assertSame($hasOwnCopy ? "{$chat->id}:0" : '', $copy->getOrElse(''));
-        $this->assertTrue($this->app->make(TerminalOwnCopy::class)->ownCopyOf($parent->agent_actor_id)->isEmpty());
+        $this->assertTrue($this->app->make(TerminalOwnCopy::class)->ownCopyOf($parent->agent_actor_id)->isDefined());
+
+        $chat->parent_actor_id = new None();
+        $this->assertSame($hasOwnCopy, $chat->hasOwnCopy());
+    }
+
+    public function test_a_chosen_terminal_copy_does_not_depend_on_the_parent(): void
+    {
+        $chat = $this->startedParent();
+        $chat->is_in_copy = true;
+
+        $this->assertTrue($chat->hasOwnCopy());
+
+        $chat->parent_actor_id = new Some($chat->agent_actor_id);
+        $this->assertTrue($chat->hasOwnCopy());
     }
 
     public function test_a_copy_its_machine_set_up_before_the_start_is_left_alone(): void

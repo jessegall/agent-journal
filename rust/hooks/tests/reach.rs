@@ -74,6 +74,35 @@ fn every_line_reaches_what_php_finds() {
     assert!(differences.is_empty(), "{} differ:\n{}", differences.len(), differences.join("\n"));
 }
 
+#[test]
+fn a_container_command_reaches_only_what_it_names_of_the_machine() {
+    let other = "/Users/ada/other";
+    let cases = [
+        (format!("docker run --rm --volume {FOLDER}/Caddyfile:/etc/caddy/Caddyfile:ro caddy"), vec![]),
+        (format!("docker run -v {other}:/etc/caddy/Caddyfile:ro caddy"), vec![other]),
+        (format!("docker run --volume={other}:/var/lib/data caddy"), vec![other]),
+        (format!("docker run --mount type=bind,source={FOLDER},target=/etc/app caddy"), vec![]),
+        (format!("docker run --mount type=bind,src={other},target=/etc/app caddy"), vec![other]),
+        (format!("docker run --workdir /var/www --mount=type=bind,source={FOLDER},target=/opt/app caddy"), vec![]),
+        ("docker compose run -v ./data:/var/lib/data -w /usr/src web".to_owned(), vec![]),
+        (format!("docker compose run -v {other}:/var/lib/data web"), vec![other]),
+        ("docker exec --workdir /etc/caddy web ls".to_owned(), vec![]),
+        (format!("docker cp web:/etc/caddy/Caddyfile {FOLDER}/Caddyfile"), vec![]),
+        (
+            "docker compose cp web:/var/log/app.log /Users/ada/other/app.log".to_owned(),
+            vec!["/Users/ada/other/app.log"],
+        ),
+        (format!("sudo docker run -v {FOLDER}:/opt/app caddy"), vec![]),
+        ("docker run -v /:/var/host caddy".to_owned(), vec!["/"]),
+    ];
+
+    for (line, paths) in cases {
+        let read = ShellLine::read(&line, Dialect::Bash);
+
+        assert_eq!(reach(false).outside_of_line(&read, FOLDER, false).named, paths, "{line}");
+    }
+}
+
 /// The paths for which the tool is refused, used where the agent works.
 fn refused(reads_outside: bool, sort: &str, input: Value) -> Vec<String> {
     let tool: ToolUse =

@@ -1,21 +1,27 @@
 <script setup lang="ts">
+import { watch } from "vue";
 import BaseButton from "@components/button/BaseButton.vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
 import Icon from "@components/icon/Icon.vue";
 import FoldRegion from "@components/layout/FoldRegion.vue";
+import SkeletonLines from "@components/feedback/SkeletonLines.vue";
+import ListPager from "@components/list/ListPager.vue";
 import { useFold } from "@/composables/useFold";
 import { timeOrDate } from "@shared/format";
+import { reloadProps } from "@shared/partialReloads";
 import { translate } from "@shared/translate";
-import type { DeletedEntryData } from "@generated/types/books";
+import type { DeletedEntriesData, DeletedEntryData } from "@generated/types/books";
 
 /**
- * The chapters and pages that were deleted from a book, folded under one line, each with the way to put it back.
+ * The chapters and pages that were deleted from a book, folded under one line, each with the way to put it back; a page
+ * of them is read when unfolded, and again once their number changes.
  */
 
 // ----------[ Setup ]----------
 
-defineProps<{
-    entries: DeletedEntryData[];
+const props = defineProps<{
+    count: number;
+    deleted?: DeletedEntriesData;
 }>();
 
 const emit = defineEmits<{
@@ -25,6 +31,12 @@ const emit = defineEmits<{
 // ----------[ Composables ]----------
 
 const { isOpen, contentId, toggle } = useFold();
+
+// ----------[ Watchers ]----------
+
+watch([isOpen, () => props.count], ([open]) => {
+    if (open) reloadProps({ only: ["deletedEntries"] });
+});
 
 // ----------[ Methods ]----------
 
@@ -47,11 +59,14 @@ function lineOf({ detail, name, time }: DeletedEntryData): string {
                 class="transition-transform duration-(--duration-hover) motion-reduce:transition-none"
                 :class="{ 'rotate-90': isOpen }"
             />
-            {{ translate("books.frontend.contents.all_deleted", { count: entries.length }) }}
+            {{ translate("books.frontend.contents.all_deleted", { count }) }}
         </BaseButton>
         <FoldRegion :id="contentId" :is-open="isOpen">
-            <ul class="m-0 list-none p-0">
-                <template v-for="entry in entries" :key="entry.id">
+            <template v-if="!deleted">
+                <SkeletonLines :label="translate('core.frontend.reading.loading')" :count="3" />
+            </template>
+            <ul v-else class="m-0 list-none p-0">
+                <template v-for="entry in deleted.entries" :key="entry.id">
                     <li class="flex items-center gap-2 py-1.5 pl-7.5" data-deleted-entry>
                         <span class="min-w-0 flex-1">
                             <span class="block truncate text-body text-text-2">{{ entry.title }}</span>
@@ -63,6 +78,9 @@ function lineOf({ detail, name, time }: DeletedEntryData): string {
                     </li>
                 </template>
             </ul>
+            <template v-if="deleted">
+                <ListPager v-bind="deleted.pager" :only="['deletedEntries']" preserve-state />
+            </template>
         </FoldRegion>
     </div>
 </template>

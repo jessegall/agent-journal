@@ -10,6 +10,7 @@ use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Domains\ActorIds;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Domains\Contracts\Journal;
+use App\Engine\Domains\EveryById;
 use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use App\Enums\Icon;
@@ -44,8 +45,8 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\InboxMemberFilters;
 use Domain\Core\Inboxes\Models\Inbox;
-use Illuminate\Support\Collection;
 use Illuminate\Container\Attributes\Scoped;
+use Illuminate\Support\Collection;
 
 /**
  * Reads automations of a chat as its card and their own page show them, with what the form lets someone choose from.
@@ -310,7 +311,7 @@ final readonly class ChatAutomationReader
     }
 
     /**
-     * The viewer's eligible chats besides the home.
+     * The viewer's eligible chats besides the home, however many there are.
      *
      * @param  InboxFilters  $filters
      * @param  string  $home
@@ -318,7 +319,9 @@ final readonly class ChatAutomationReader
      */
     private function placeChoices(InboxFilters $filters, string $home): array
     {
-        return $this->inboxes->findMany($filters->except($home))->map(self::placeOf(...))->values()->all();
+        $chats = $this->inboxes->findMany($filters->except($home), new EveryById());
+
+        return $chats->map(self::placeOf(...))->values()->all();
     }
 
     /**

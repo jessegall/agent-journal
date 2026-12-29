@@ -7,6 +7,8 @@ namespace Domain\Artifacts\Commands\PrepareArtifactRelease;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Domain\Artifacts\Commands\ArtifactCommand;
 use Domain\Artifacts\Models\Artifact;
 use Domain\Artifacts\Resources\ArtifactReleaseResource;
@@ -20,9 +22,15 @@ final readonly class PrepareArtifactReleaseCommand extends ArtifactCommand imple
 {
     use HasAuthenticatedActor;
 
+    /**
+     * @param  string  $artifactId
+     * @param  int  $version
+     * @param  Option<string>  $replaces  the open review the person gave up for this one
+     */
     public function __construct(
         #[Target(Artifact::class)]
         public string $artifactId,
         public int $version,
+        public Option $replaces = new None(),
     ) {}
 }

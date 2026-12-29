@@ -42,6 +42,7 @@ use App\Engine\Extensions\Commands\InstallExtension\InstallExtensionCommand;
 use App\Engine\Extensions\Commands\KeepExtensionVersion\KeepExtensionVersionCommand;
 use App\Engine\Extensions\Commands\StopExtensionInstall\StopExtensionInstallCommand;
 use App\Engine\Extensions\Models\ExtensionVersion;
+use App\Engine\Extensions\Jobs\ResumeExtensionChange;
 use App\Engine\Files\Jobs\TemporaryFolderCleaner;
 use App\Engine\Health\Commands\IgnoreHealthAlert\IgnoreHealthAlertCommand;
 use App\Engine\Health\Commands\RecordHealth\RecordHealthCommand;
@@ -297,6 +298,7 @@ use Laravel\Mcp\Server\Tool;
         HookWorkerKeeper::class,
         ...self::HEALTH_GAUGES,
         TemporaryFolderCleaner::class,
+        ResumeExtensionChange::class,
         RenewStaleCards::class,
         AgentImageBuilder::class,
         DisposableAgent::class,

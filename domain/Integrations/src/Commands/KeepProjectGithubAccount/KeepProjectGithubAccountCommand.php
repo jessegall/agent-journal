@@ -23,5 +23,6 @@ final readonly class KeepProjectGithubAccountCommand extends IntegrationAccountC
         public string $accountId,
         public string $projectId,
         public string $repository,
+        public string $choiceId,
     ) {}
 }

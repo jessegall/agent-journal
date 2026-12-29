@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Extension\TestLibrary\Shelves\Commands\CreateShelf;
+namespace TestLibrary\Shelves\Commands\CreateShelf;
 
 use App\Engine\Bus\Attributes\Atomic;
 use App\Engine\Bus\Attributes\PageCommand;
@@ -10,8 +10,8 @@ use App\Engine\Bus\Command;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
 use App\Engine\Bus\Enums\PageAccess;
-use Extension\TestLibrary\Shelves\Data\CreateShelfData;
-use Extension\TestLibrary\Shelves\Resources\ShelfResource;
+use TestLibrary\Shelves\Data\CreateShelfData;
+use TestLibrary\Shelves\Resources\ShelfResource;
 
 /**
  * Creates a shelf.

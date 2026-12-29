@@ -8,6 +8,7 @@ use App\Engine\Extensions\Commands\KeepExtensionVersion\KeepExtensionVersionComm
 use App\Engine\Extensions\Data\ExtensionFacts;
 use App\Engine\Extensions\Dto\CreateExtensionData;
 use App\Engine\Extensions\Dto\CreateExtensionVersionData;
+use App\Engine\Extensions\ExtensionFiles;
 use App\Engine\Extensions\ExtensionList;
 use App\Engine\Extensions\Resources\ExtensionVersionResource;
 use App\Engine\Options\Some;
@@ -46,7 +47,7 @@ trait SeedsExtensions
             commit: str_repeat('a', 40),
             version: '1.0.0',
             digest: "{$key}-{$digest}",
-            files: 'packed',
+            files: ExtensionFiles::pack([]),
             facts: $facts ?? ExtensionFacts::from(),
             refusals: $refusals,
         );

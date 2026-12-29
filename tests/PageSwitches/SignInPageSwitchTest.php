@@ -8,6 +8,7 @@ use App\Http\Support\JoinLink;
 use App\Models\User;
 use Illuminate\Support\Str;
 use Override;
+use Tests\PageActions\PressesPageActions;
 use Tests\Support\Attributes\WalkerTest;
 use Tests\Support\Attributes\WritesRecords;
 
@@ -17,6 +18,7 @@ use Tests\Support\Attributes\WritesRecords;
 #[WalkerTest]
 final class SignInPageSwitchTest extends PageSwitchTestCase
 {
+    use PressesPageActions;
     use OpensSecondRecords;
 
     #[Override]

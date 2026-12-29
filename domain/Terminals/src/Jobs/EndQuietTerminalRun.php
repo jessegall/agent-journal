@@ -4,18 +4,21 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Jobs;
 
-use App\Engine\Domains\Ids;
-use Domain\Machines\Contracts\MachinesApi;
-use Domain\Machines\MachineFilters;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Attributes\RunEvery;
+use App\Engine\Domains\Ids;
+use App\Engine\Options\Option;
+use Domain\Machines\Contracts\MachinesApi;
+use Domain\Machines\MachineFilters;
 use Domain\Terminals\Commands\EndQuietTerminalRun\EndQuietTerminalRunCommand;
 use Domain\Terminals\Commands\ReportMachineWait\ReportMachineWaitCommand;
 use Domain\Terminals\Models\MachineAgent;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Support\TerminalExpiryClock;
+use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use stdClass;
 
 /**
  * Ends the run of each connected terminal chat whose driver gave no sign for so long that its terminal is gone, as a
@@ -26,15 +29,24 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 final class EndQuietTerminalRun implements BusMessage, ShouldQueue
 {
     /**
-     * The most chats ended in one round; the rest follows the next minute.
+     * The cache key of the last waiting run looked at, while runs are left after it.
+     */
+    public const string CURSOR_KEY = 'terminals.quiet-machines.after';
+
+    /**
+     * The most chats ended, and waiting runs looked at, in one round; the rest follows the next minute.
      */
     private const int ROUND_LIMIT = 100;
 
     /**
      * Ends the run of each connected terminal that is gone, in one round; the chat goes offline when its run ends.
      */
-    public function handle(CommandBus $commands, TerminalExpiryClock $clock, MachinesApi $machines): void
-    {
+    public function handle(
+        CommandBus $commands,
+        TerminalExpiryClock $clock,
+        MachinesApi $machines,
+        Repository $cache,
+    ): void {
         $clock->tick();
 
         if (! $clock->mayExpire(false)) {
@@ -54,13 +66,56 @@ final class EndQuietTerminalRun implements BusMessage, ShouldQueue
             $commands->dispatch(new EndQuietTerminalRunCommand($chatId));
         }
 
-        $quiet = $machines->findMany(MachineFilters::quiet(), new Ids());
+        $this->reportWaiting($commands, $machines, $cache);
+    }
 
-        $waiting = MachineAgent::query()->usingRoom()->whereNull('wait_reported_at')->whereIn('machine_id', $quiet)
-            ->oldest('id')->limit(self::ROUND_LIMIT)->pluck('id');
+    /**
+     * Reports the runs among the next page of unreported ones whose machine is quiet.
+     */
+    private function reportWaiting(CommandBus $commands, MachinesApi $machines, Repository $cache): void
+    {
+        $runs = $this->nextUnreportedRuns($cache);
+        $machineIds = array_values(array_unique(array_column($runs, 'machine_id')));
 
-        foreach ($waiting as $runId) {
-            $commands->dispatch(new ReportMachineWaitCommand($runId));
+        if ($machineIds === []) {
+            return;
         }
+
+        $filters = MachineFilters::quiet()->only($machineIds);
+        $quietIds = $machines->findMany($filters, new Ids());
+
+        foreach ($runs as $run) {
+            if (in_array($run->machine_id, $quietIds, true)) {
+                $commands->dispatch(new ReportMachineWaitCommand($run->id));
+            }
+        }
+    }
+
+    /**
+     * The next page of unreported runs, and keeps where the round after it goes on.
+     *
+     * @param  Repository  $cache
+     * @return list<stdClass>
+     */
+    private function nextUnreportedRuns(Repository $cache): array
+    {
+        $after = Option::fromValue($cache->get(self::CURSOR_KEY));
+
+        $runs = MachineAgent::query()->usingRoom()->whereNull('wait_reported_at')
+            ->afterId($after)
+            ->toBase()
+            ->limit(self::ROUND_LIMIT)
+            ->get(['id', 'machine_id'])
+            ->all();
+
+        $runs = array_values($runs);
+
+        if (count($runs) < self::ROUND_LIMIT) {
+            $cache->forget(self::CURSOR_KEY);
+        } else {
+            $cache->forever(self::CURSOR_KEY, array_last($runs)->id);
+        }
+
+        return $runs;
     }
 }

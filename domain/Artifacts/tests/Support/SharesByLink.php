@@ -14,14 +14,12 @@ use Domain\Artifacts\Dto\LinkAddress;
 use Domain\Artifacts\Dto\LinkIssue;
 use Domain\Artifacts\Enums\LinkDoor;
 use Domain\Artifacts\Enums\LinkLifetime;
-use Domain\Artifacts\Enums\ReleaseState;
 use Domain\Artifacts\Models\ArtifactLink;
 use Domain\Artifacts\Models\ArtifactLinkLease;
 use Domain\Artifacts\Models\ArtifactRelease;
-use Domain\Artifacts\Support\StillRules;
+use Domain\Artifacts\Support\ReleaseRules;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Illuminate\Support\Str;
-use Tests\Support\Attributes\WritesRecords;
 
 /**
  * Shares published artifacts by link: a leased address, reviewed copies and the person who shares.
@@ -50,7 +48,7 @@ trait SharesByLink
     {
         $this->dispatch(new RenewArtifactLinkLeaseCommand(
             new LinkAddress($origin, $door),
-            $this->app->make(StillRules::class)->number(),
+            $this->app->make(ReleaseRules::class)->number(),
             $seconds,
             ArtifactLinkLease::currentRevision(),
         ));
@@ -61,25 +59,19 @@ trait SharesByLink
      */
     private function preparedRelease(string $artifactId): ArtifactRelease
     {
-        $release = $this->dispatch(new PrepareArtifactReleaseCommand($artifactId, 1));
+        $replaces = ArtifactRelease::query()->forArtifact($artifactId)->pending()->option()
+            ->map(static fn (ArtifactRelease $pending): string => $pending->id);
+        $release = $this->dispatch(new PrepareArtifactReleaseCommand($artifactId, 1, $replaces));
 
         return ArtifactRelease::query()->findOrFail($release->id);
     }
 
     /**
-     * A copy whose screens are made, so it can be approved. No command makes one ready yet.
+     * A copy whose files are made, so it can be approved.
      */
-    #[WritesRecords('a copy whose screens are made, which no command does yet')]
     private function readyRelease(string $artifactId): ArtifactRelease
     {
-        $release = $this->preparedRelease($artifactId);
-
-        $release->state = ReleaseState::Ready;
-        $release->manifest_hash = str_repeat('a', 64);
-
-        $release->save();
-
-        return $release;
+        return ArtifactRelease::query()->findOrFail($this->preparedRelease($artifactId)->id);
     }
 
     /**
@@ -94,7 +86,7 @@ trait SharesByLink
     ): LinkIssue {
         return new LinkIssue(
             $release->id,
-            str_repeat('a', 64),
+            $release->manifest_hash->getOrElse(str_repeat('a', 64)),
             hash('sha256', $secret),
             $lifetime,
             $generation,

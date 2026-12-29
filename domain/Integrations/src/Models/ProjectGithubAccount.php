@@ -19,6 +19,7 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
 use Override;
 
 /**
@@ -32,6 +33,10 @@ use Override;
  * @property Carbon|null $updated_at
  * @property string $host
  * @property ClearableOption<CheckRefusal> $refusal
+ * @property ClearableOption<string> $choice_id
+ * @property ClearableOption<string> $choice_account_id
+ * @property ClearableOption<string> $choice_actor_id
+ * @property ClearableOption<string> $choice_started_at
  * @property-read IntegrationAccount|null $account
  * @property-read Project $project
  *
@@ -58,6 +63,10 @@ final class ProjectGithubAccount extends RootModel
         return [
             'account_id' => ClearableOption::class,
             'refusal' => ClearableOption::asCast(CheckRefusal::class),
+            'choice_id' => ClearableOption::class,
+            'choice_account_id' => ClearableOption::class,
+            'choice_actor_id' => ClearableOption::class,
+            'choice_started_at' => ClearableOption::class,
         ];
     }
 
@@ -90,6 +99,42 @@ final class ProjectGithubAccount extends RootModel
     // ----------[ Mutations ]----------
 
     /**
+     * Keeps a new account choice until its check ends.
+     */
+    public function choose(IntegrationAccount $account, string $actorId): string
+    {
+        $id = (string) Str::ulid();
+        $this->choice_id = new Some($id);
+        $this->choice_account_id = new Some($account->id);
+        $this->choice_actor_id = new Some($actorId);
+        $this->choice_started_at = new Some(now()->toDateTimeString());
+        $this->refusal->clear();
+        $this->save();
+
+        return $id;
+    }
+
+    /**
+     * Whether this check is still the current choice.
+     */
+    public function isChoosing(string $id): bool
+    {
+        return $this->choice_id->isSameAs(new Some($id));
+    }
+
+    /**
+     * Clears a finished choice.
+     */
+    public function endChoice(): void
+    {
+        $this->choice_id->clear();
+        $this->choice_account_id->clear();
+        $this->choice_actor_id->clear();
+        $this->choice_started_at->clear();
+        $this->save();
+    }
+
+    /**
      * Keeps why the project did not get the account.
      */
     public function refuse(IntegrationAccount $account, CheckRefusal $reason): void
@@ -99,16 +144,6 @@ final class ProjectGithubAccount extends RootModel
         $this->save();
 
         $this->raise(new ProjectGithubAccountRefused($account->id, $account->number, $account->actor_id));
-    }
-
-    /**
-     * Takes away why an earlier choice was refused.
-     */
-    public function clearRefusal(): void
-    {
-        $this->refusal->clear();
-
-        $this->save();
     }
 
     // ----------[ Relations ]----------

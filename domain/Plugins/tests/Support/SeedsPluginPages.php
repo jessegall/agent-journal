@@ -101,7 +101,7 @@ trait SeedsPluginPages
     /**
      * A project of the owner that is linked to a folder on their machine.
      */
-    protected function linkedProject(): Project
+    protected function projectInFolder(): Project
     {
         [$project, $code] = $this->waitingProject($this->owner);
 

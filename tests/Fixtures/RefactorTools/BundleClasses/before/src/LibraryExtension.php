@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Extension\Library;
+namespace Library;
 
-use Extension\Library\Loans\LoansDomain;
-use Extension\Library\Shelves\ShelvesDomain;
+use Library\Loans\LoansDomain;
+use Library\Shelves\ShelvesDomain;
 
 final class LibraryExtension
 {

@@ -8,8 +8,8 @@ use App\Engine\Options\Option;
 use Laravel\Mcp\Server\Tool;
 
 /**
- * Finds what a call sends as another type than the tool's schema names, also inside an object or a list. A number or a yes
- * or no may be written as text, and a value with several shapes is left to the tool.
+ * Finds what a call leaves out or sends as another type than the tool's schema names, also inside an object or a list.
+ * A number or a yes or no may be written as text, and a value with several shapes is left to the tool.
  */
 final readonly class MisfitArgumentReader
 {
@@ -22,9 +22,77 @@ final readonly class MisfitArgumentReader
      */
     public function typesFor(Tool $tool, array $arguments): array
     {
-        $schema = Option::fromValue($tool->toArray()['inputSchema'] ?? null)->getOrElse([]);
+        return self::misfitsIn(self::schemaOf($tool), $arguments, []);
+    }
 
-        return self::misfitsIn($schema, $arguments, '');
+    /**
+     * The arguments the tool requires that are left out, each by its path, such as access.grants, with the values
+     * it may have when they are few.
+     *
+     * @param  Tool  $tool
+     * @param  array<string, mixed>  $arguments
+     * @return list<string>
+     */
+    public function missingFrom(Tool $tool, array $arguments): array
+    {
+        return self::missingIn(self::schemaOf($tool), $arguments, []);
+    }
+
+    /**
+     * What the tool takes; nothing named for one without arguments.
+     *
+     * @param  Tool  $tool
+     * @return array<string, mixed>
+     */
+    private static function schemaOf(Tool $tool): array
+    {
+        return Option::fromValue($tool->toArray()['inputSchema'] ?? null)->getOrElse([]);
+    }
+
+    /**
+     * What one value has to hold and does not, by its paths, also inside its fields. An item of a list is left to the
+     * tool, which answers each by itself, so one that misses something stops none of the others.
+     *
+     * @param  array<string, mixed>  $schema
+     * @param  mixed  $value
+     * @param  list<int|string>  $path
+     * @return list<string>
+     */
+    private static function missingIn(array $schema, mixed $value, array $path): array
+    {
+        if (! is_array($value) || isset($schema['items'])) {
+            return [];
+        }
+
+        $missing = [];
+
+        foreach (array_diff($schema['required'] ?? [], array_keys($value)) as $name) {
+            $enum = self::schemaOfPart($schema, $name)['enum'] ?? [];
+            $choices = implode(', ', $enum);
+            $place = implode('.', [...$path, $name]);
+
+            $missing[] = $enum === [] ? $place : "{$place} ({$choices})";
+        }
+
+        foreach ($value as $name => $part) {
+            $missing = [...$missing, ...self::missingIn(self::schemaOfPart($schema, $name), $part, [...$path, $name])];
+        }
+
+        return $missing;
+    }
+
+    /**
+     * What a field or an item of a value has to be; nothing for one the schema does not name.
+     *
+     * @param  array<string, mixed>  $schema
+     * @param  string|int  $name
+     * @return array<string, mixed>
+     */
+    private static function schemaOfPart(array $schema, string|int $name): array
+    {
+        $properties = (array) ($schema['properties'] ?? []);
+
+        return (array) ($schema['items'] ?? $properties[$name] ?? []);
     }
 
     /**
@@ -32,10 +100,10 @@ final readonly class MisfitArgumentReader
      *
      * @param  array<string, mixed>  $schema
      * @param  mixed  $value
-     * @param  string  $path
+     * @param  list<int|string>  $path
      * @return array<string, string>
      */
-    private static function misfitsIn(array $schema, mixed $value, string $path): array
+    private static function misfitsIn(array $schema, mixed $value, array $path): array
     {
         $type = $schema['type'] ?? '';
 
@@ -44,21 +112,17 @@ final readonly class MisfitArgumentReader
         }
 
         if (! self::isOfType($type, $value)) {
-            return [$path => $type];
+            return [implode('.', $path) => $type];
         }
 
         if (! is_array($value)) {
             return [];
         }
 
-        $properties = (array) ($schema['properties'] ?? []);
         $misfits = [];
 
         foreach ($value as $name => $part) {
-            $partSchema = $schema['items'] ?? $properties[$name] ?? [];
-            $partPath = ltrim("{$path}.{$name}", '.');
-
-            $misfits = [...$misfits, ...self::misfitsIn((array) $partSchema, $part, $partPath)];
+            $misfits = [...$misfits, ...self::misfitsIn(self::schemaOfPart($schema, $name), $part, [...$path, $name])];
         }
 
         return $misfits;

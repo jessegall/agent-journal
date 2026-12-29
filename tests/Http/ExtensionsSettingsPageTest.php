@@ -6,30 +6,39 @@ namespace Tests\Http;
 
 use App\Engine\Bus\CommandBus;
 use App\Engine\DomainSwitches\Jobs\ReloadServer;
+use App\Engine\Extensions\Commands\KeepExtensionData\KeepExtensionDataCommand;
 use App\Engine\Extensions\Commands\UninstallExtension\UninstallExtensionCommand;
 use App\Engine\Extensions\ExtensionFetchNotes;
+use Illuminate\Filesystem\Filesystem;
+use App\Engine\Updates\SharedFileReader;
+use App\Engine\Extensions\ExtensionList;
 use App\Engine\Extensions\Models\Extension;
 use App\Engine\Git\Dto\RepositoryLink;
 use App\Engine\Options\Some;
 use App\Engine\Settings\Enums\SettingGroup;
 use App\Http\Pages\Settings\ExtensionsSettingsPage;
+use Carbon\CarbonImmutable;
 use Domain\Memory\MemoryDomain;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
+use Tests\Engine\Extensions\HandsOverExtensions;
 use Tests\Engine\Extensions\SeedsExtensions;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 use Tests\Support\SwitchesPages;
+use Tests\Support\WritesUpdaterReports;
 
 #[TestSubject(ExtensionsSettingsPage::class)]
 final class ExtensionsSettingsPageTest extends EngineTestCase
 {
     use CountsDatabaseQueries;
     use SeedsExtensions;
+    use HandsOverExtensions;
     use SwitchesPages;
-    use SwitchesPages;
+    use WritesUpdaterReports;
 
     /**
      * The most queries the page runs, however many extensions there are.
@@ -54,6 +63,132 @@ final class ExtensionsSettingsPageTest extends EngineTestCase
             ->where('extensions.installed.0.name', 'Box Labels')
             ->has('extensions.kept', 0)
             ->where('extensions.fetch', null)
+            ->etc());
+    }
+
+    public function test_one_kept_extension_and_ten_are_read_with_the_same_queries_and_file_reads(): void
+    {
+        $this->actingOwner();
+        $this->reportFolder();
+        $this->writeReport('status', "running=no\n");
+
+        $files = new class extends Filesystem
+        {
+            public int $listReads = 0;
+
+            public int $statusReads = 0;
+
+            public function exists($path): bool
+            {
+                return str_ends_with($path, ExtensionList::FILE) || parent::exists($path);
+            }
+
+            public function json($path, $flags = 0, $lock = false): array
+            {
+                $this->listReads++;
+
+                return ['extensions' => []];
+            }
+
+            public function get($path, $lock = false): string
+            {
+                $this->statusReads += (int) str_ends_with($path, '/reports/status');
+
+                return parent::get($path, $lock);
+            }
+        };
+
+        foreach ([ExtensionList::class, SharedFileReader::class] as $reader) {
+            $this->app->when($reader)->needs(Filesystem::class)->give(static fn (): Filesystem => $files);
+        }
+
+        $read = function () use ($files): array {
+            $this->app->forgetScopedInstances();
+            $this->actingOwner();
+            $files->listReads = 0;
+            $files->statusReads = 0;
+            $queries = $this->questionsOf(fn () => $this->get(route('settings.extensions'))->assertOk());
+
+            return [count($queries), $files->listReads, $files->statusReads];
+        };
+
+        $this->keepOneMore('ext-0');
+        $one = $read();
+
+        foreach (range(1, 9) as $number) {
+            $this->keepOneMore("ext-{$number}");
+        }
+
+        $ten = $read();
+
+        $this->assertSame($one, $ten);
+    }
+
+    private function keepOneMore(string $key): void
+    {
+        $this->installVersion($this->keptVersion($key)->id);
+        $extension = Extension::query()->forPackage("acme/{$key}")->firstOrFail();
+        $this->dispatch(new KeepExtensionDataCommand($extension->id, CarbonImmutable::now()));
+    }
+
+    public function test_previews_never_take_the_place_of_an_installed_or_a_kept_extension(): void
+    {
+        $this->actingOwner();
+        $this->reportFolder();
+
+        foreach (range(100, 299) as $preview) {
+            $this->keptVersion("aaa-{$preview}");
+        }
+
+        $kept = $this->keptVersion('kept-one');
+        $this->installVersion($kept->id);
+        $this->dispatch(new KeepExtensionDataCommand(
+            Extension::query()->forPackage('acme/kept-one')->firstOrFail()->id,
+            CarbonImmutable::now(),
+        ));
+
+        $installed = $this->keptVersion('zulu');
+        $this->installsList(['zulu' => $installed]);
+
+        $this->get(route('settings.extensions'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('extensions.installed', 1)
+            ->where('extensions.installed.0.name', 'Zulu')
+            ->has('extensions.kept', 1)
+            ->where('extensions.kept.0.name', 'Kept One')
+            ->etc());
+    }
+
+    public function test_a_later_preview_never_takes_over_the_link_of_the_install_that_runs(): void
+    {
+        $this->actingOwner();
+        $this->reportFolder();
+        $running = $this->keptVersion('box-labels');
+        $this->keptVersion('box-labels', digest: 'second');
+        $id = Str::lower($running->id);
+
+        $this->writeReport('status', "change=install\nid={$id}\nrunning=yes\nresult=running\nbeat=".time()."\n");
+
+        $this->get(route('settings.extensions'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('extensions.installed.0.href', route('settings.extensions.versions', ['version' => $running->id], false))
+            ->etc());
+    }
+
+    public function test_install_again_offers_the_version_installed_last_not_one_that_failed(): void
+    {
+        $this->actingOwner();
+        $this->reportFolder();
+        $good = $this->keptVersion('box-labels');
+        $this->installVersion($good->id);
+        $failed = $this->keptVersion('box-labels', digest: 'second');
+        $this->travel(1)->minutes();
+        $this->handOverVersion($failed->id);
+        $extension = Extension::query()->sole();
+        $this->dispatch(new KeepExtensionDataCommand($extension->id, CarbonImmutable::now()));
+
+        $this->get(route('settings.extensions'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('extensions.kept.0.actions.forms', 2)
+            ->where('extensions.kept.0.actions.forms.0.url', static fn (string $url): bool => str_contains($url, $good->id))
+            ->where('extensions.kept.0.actions.forms.1.url', static fn (string $url): bool => str_contains($url, $extension->id))
             ->etc());
     }
 

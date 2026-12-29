@@ -13,6 +13,8 @@ use Domain\Terminals\Support\TerminalExpiryClock;
 use Domain\Terminals\Tests\Concerns\OffersMachines;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
@@ -84,6 +86,63 @@ final class EndQuietTerminalRunTest extends EngineTestCase
         $this->dispatch(new EndQuietTerminalRunCommand($chat->id));
 
         $this->assertFalse(DriverRun::query()->findOrFail($work->run_id)->is_ended);
+    }
+
+    #[WritesRecords('more quiet machines and unreported runs than commands make in one test')]
+    public function test_rounds_reach_a_waiting_run_behind_idle_quiet_machines_and_runs_on_active_ones(): void
+    {
+        $parent = $this->startedChat();
+        $machine = $this->onlineMachine();
+        $start = $this->startOnMachine($machine, $parent);
+        $this->asActor($parent->actorId, fn () => $this->dispatch($start));
+        $work = MachineAgent::query()->sole();
+        $this->passMinutesWithJournal(10);
+        $this->seedIdleMachinesAndActiveRuns($work->machine_id, $work->id, 150);
+        $round = fn () => $this->app->call([new EndQuietTerminalRun(), 'handle']);
+
+        $round();
+
+        $this->assertTrue($work->refresh()->wait_reported_at->isEmpty());
+
+        $round();
+        $round();
+
+        $this->assertTrue($work->refresh()->wait_reported_at->isDefined());
+        $this->assertSame(1, MachineAgent::query()->whereNotNull('wait_reported_at')->count());
+    }
+
+    /**
+     * Copies of the quiet machine with nothing to do, and runs on a machine that is online, all before the real run.
+     */
+    #[WritesRecords('More machines and runs than a test has time to make.')]
+    private function seedIdleMachinesAndActiveRuns(string $machineId, string $runId, int $runCount): void
+    {
+        $machine = (array) DB::table('machines')->where('id', $machineId)->first();
+        $run = (array) DB::table('machine_agents')->where('id', $runId)->first();
+        $machines = [];
+        $runs = [];
+
+        foreach (range(1, 501) as $offset) {
+            $machines[] = array_replace($machine, [
+                'id' => sprintf('%026d', $offset),
+                'name' => sprintf('a%04d', $offset),
+                'key_digest' => hash('sha256', "key {$offset}"),
+            ]);
+        }
+
+        $activeId = sprintf('%026d', 501);
+        $machines[500]['seen_until'] = now()->addDay();
+
+        foreach (range(1, $runCount) as $offset) {
+            $runs[] = array_replace($run, [
+                'id' => sprintf('%026d', $offset),
+                'run_id' => strtolower((string) Str::ulid()),
+                'machine_id' => $activeId,
+            ]);
+        }
+
+        DB::table('machines')->insert($machines);
+        DB::table('machine_agents')->insert($runs);
     }
 
     public function test_the_journal_gives_terminal_runs_their_time_again_after_it_was_away(): void

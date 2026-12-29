@@ -9,11 +9,13 @@ use App\Engine\Files\JournalFilesystem;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Settings\Contracts\Settings;
 use Domain\Artifacts\Dto\HeldFile;
 use Domain\Artifacts\Dto\HeldUpload;
 use Domain\Artifacts\Enums\ArtifactFileType;
 use Domain\Artifacts\Enums\ArtifactType;
 use Domain\Artifacts\Exceptions\ArtifactRefused;
+use Domain\Artifacts\Models\ArtifactFile;
 use Domain\Artifacts\Support\ArtifactDisk;
 use Domain\Artifacts\Support\ArtifactLimits;
 use Domain\Artifacts\Support\ArtifactStaging;
@@ -41,6 +43,8 @@ final readonly class SystemZip
         private ArtifactDisk $disk,
         private JournalFilesystem $files,
         private SystemContent $content,
+        private RulesText $rules,
+        private Settings $settings,
     ) {}
 
     /**
@@ -86,6 +90,14 @@ final readonly class SystemZip
 
         if ($listing->faults() !== []) {
             return new SystemIntake($listing->faults());
+        }
+
+        $unpacked = array_sum(array_map(static fn (ZipEntry $entry): int => $entry->size, $listing->entries()));
+
+        $needed = min($unpacked, ArtifactLimits::VERSION_BYTE_LIMIT) + $this->disk->bytesHeldOfZips();
+
+        if (! ArtifactFile::hasRoomFor($needed, $this->settings)) {
+            return new SystemIntake([SystemLine::of('no_room', __('artifacts.zip.no_room_detail'))]);
         }
 
         $reading = new ZipReading(count($listing->entries()));
@@ -134,7 +146,11 @@ final readonly class SystemZip
             return;
         }
 
-        foreach ($this->held($zip, $entry, $reading) as $held) {
+        if ($this->isTooLargeForItsType($type->get(), $entry, $reading)) {
+            return;
+        }
+
+        foreach ($this->held($zip, $entry, $type->get(), $reading) as $held) {
             $reading->files[$entry->name] = new HeldUpload($entry->name, $type->get(), $held);
 
             try {
@@ -146,17 +162,49 @@ final readonly class SystemZip
     }
 
     /**
+     * Notes a stylesheet or values that are larger than their type allows, before anything is held.
+     */
+    private function isTooLargeForItsType(ArtifactFileType $type, ZipEntry $entry, ZipReading $reading): bool
+    {
+        if ($entry->size <= $type->byteLimit() || $type->byteLimit() === ArtifactLimits::FILE_BYTE_LIMIT) {
+            return false;
+        }
+
+        $this->refuseTypeSize($type, $entry->name, $reading);
+
+        return true;
+    }
+
+    /**
+     * Notes a stylesheet or values that hold more than their type allows.
+     */
+    private function refuseTypeSize(ArtifactFileType $type, string $name, ZipReading $reading): void
+    {
+        $reading->oversized[$name] = true;
+
+        $key = $type->is(ArtifactFileType::Bundle) ? 'bundle_too_large' : 'tokens_too_large';
+
+        $detail = __("artifacts.zip.{$key}_detail", [
+            'name' => $name,
+            'size' => Number::fileSize($type->byteLimit()),
+        ]);
+
+        $reading->refuse(SystemLine::of($key, $detail));
+    }
+
+    /**
      * The file written beside the kept ones; none for one that is too large or cannot be read.
      *
      * @param  ZipArchive  $zip
      * @param  ZipEntry  $entry
+     * @param  ArtifactFileType  $type
      * @param  ZipReading  $reading
      * @return Option<HeldFile>
      */
-    private function held(ZipArchive $zip, ZipEntry $entry, ZipReading $reading): Option
+    private function held(ZipArchive $zip, ZipEntry $entry, ArtifactFileType $type, ZipReading $reading): Option
     {
         $room = ArtifactLimits::VERSION_BYTE_LIMIT - $reading->bytes;
-        $limit = min(ArtifactLimits::FILE_BYTE_LIMIT, $room);
+        $limit = min($type->byteLimit(), $room);
         $source = $zip->getStreamIndex($entry->index);
 
         if ($source === false) {
@@ -166,9 +214,13 @@ final readonly class SystemZip
         }
 
         try {
-            $held = $this->disk->hold($source, $limit, $entry->name);
+            $held = $this->disk->holdOfZip($source, $limit, $entry->name);
         } catch (ArtifactRefused) {
-            $this->refuseSize($entry, $limit, $reading);
+            if ($limit === $type->byteLimit() && $limit < ArtifactLimits::FILE_BYTE_LIMIT) {
+                $this->refuseTypeSize($type, $entry->name, $reading);
+            } else {
+                $this->refuseSize($entry, $limit, $reading);
+            }
 
             return new None();
         } finally {
@@ -235,6 +287,14 @@ final readonly class SystemZip
     }
 
     /**
+     * Whether a stylesheet was refused for its size, so none is missing.
+     */
+    private function isBundleRefused(ZipReading $reading): bool
+    {
+        return isset($reading->oversized['bundle.css']) || isset($reading->oversized['components/bundle.css']);
+    }
+
+    /**
      * Adds what is missing and what is good once every file is read.
      */
     private function judge(ZipReading $reading): SystemIntake
@@ -252,32 +312,60 @@ final readonly class SystemZip
         if ($rules === null) {
             $reading->refuse(SystemLine::of('no_rules', __('artifacts.zip.at_the_top')));
         } else {
-            $count = $this->content->ruleCount($this->disk->readHeld($rules->held));
+            $text = $this->disk->readHeld($rules->held);
+
+            foreach ($this->rules->faultIn($text) as $fault) {
+                $detail = __("artifacts.zip.rules_{$fault->value}_detail", [
+                    'size' => Number::fileSize(RulesText::BYTE_LIMIT),
+                    'lines' => RulesText::LINE_LIMIT,
+                ]);
+
+                $reading->refuse(SystemLine::of("rules_{$fault->value}", $detail));
+            }
+
+            $count = $this->content->ruleCount($text);
 
             $good[] = SystemLine::of('rules', trans_choice('artifacts.zip.rules_detail', $count, ['count' => $count]));
         }
 
-        if ($sheets === []) {
+        if ($sheets === [] && ! $this->isBundleRefused($reading)) {
             $reading->refuse(SystemLine::of('no_bundle', __('artifacts.zip.beside_rules')));
         } elseif (count($sheets) > 1) {
             $reading->refuse(SystemLine::of('two_bundles', __('artifacts.zip.both_bundles')));
-        } else {
+        } elseif ($sheets !== []) {
             $size = Number::fileSize($sheets[0]->held->size);
 
             $good[] = SystemLine::of('bundle', __('artifacts.zip.bundle_detail', ['size' => $size]));
 
-            foreach ($this->content->outsideHosts($this->disk->readHeld($sheets[0]->held)) as $host) {
+            $pieces = $this->content->piecesOf($this->disk->readHeld($sheets[0]->held));
+
+            if ($pieces->isEmpty()) {
+                $reading->refuse(SystemLine::of('bundle_too_complex', $sheets[0]->path));
+            }
+
+            foreach ($pieces->map($this->content->outsideHosts(...))->getOrElse([]) as $host) {
                 $reading->leftOut[] = SystemLine::of('outside_font', $host, new Some(__('artifacts.zip.not_loaded')));
             }
         }
 
-        if ($tokens === null) {
+        if ($tokens === null && ! isset($reading->oversized['tokens.json'])) {
             $reading->refuse(SystemLine::of('no_tokens', __('artifacts.zip.beside_rules')));
-        } else {
+        } elseif ($tokens !== null) {
             $json = $this->disk->readHeld($tokens->held);
+
+            foreach (SystemTokens::faultIn($json) as $fault) {
+                $detail = __("artifacts.zip.tokens_{$fault->value}_detail", [
+                    'size' => Number::fileSize(SystemTokens::BYTE_LIMIT),
+                    'groups' => SystemTokens::GROUPS_LIMIT,
+                    'themes' => SystemTokens::THEME_LIMIT,
+                ]);
+
+                $reading->refuse(SystemLine::of("tokens_{$fault->value}", $detail));
+            }
+
             $read = SystemTokens::read($json);
 
-            if ($read->isEmpty()) {
+            if ($read->isEmpty() && SystemTokens::faultIn($json)->isEmpty()) {
                 $reading->refuse(SystemLine::of('bad_tokens', 'tokens.json'));
             }
 

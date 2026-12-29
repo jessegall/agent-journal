@@ -20,6 +20,7 @@ readonly state: AgentChangeState,
 readonly mark: DriverMarkData | null,
 readonly label: string | null,
 readonly action: PageActionData | null,
+readonly usedUpUntil: undefined | null,
 };
 export type AgentChangeEntryData = {
 type: 'agent-change',
@@ -1095,6 +1096,10 @@ readonly destination: string,
 export type CreateDockItemData = {
 readonly record: string,
 readonly state: DockItemWaitingData,
+};
+export type DeleteMessageMenuActionData = {
+readonly page: PageActionData,
+type: string,
 };
 export type DockItemActionPair = {
 readonly pin: PageActionData | null,

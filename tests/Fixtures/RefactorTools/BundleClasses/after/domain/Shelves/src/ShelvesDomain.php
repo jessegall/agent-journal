@@ -2,6 +2,6 @@
 
 declare(strict_types=1);
 
-namespace Extension\Library\Shelves;
+namespace Library\Shelves;
 
 final class ShelvesDomain {}

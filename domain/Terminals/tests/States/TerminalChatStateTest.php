@@ -19,15 +19,9 @@ use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\Events\TurnReplyWritten;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\MessageHeaders;
-use Domain\Terminals\Commands\DisconnectTerminalChat\DisconnectTerminalChatCommand;
-use Domain\Terminals\Commands\ReconnectTerminalChat\ReconnectTerminalChatCommand;
-use Domain\Terminals\Commands\RequestTerminalChatContinuation\RequestTerminalChatContinuationCommand;
-use Domain\Terminals\Data\ContinuationProofData;
 use Domain\Terminals\Jobs\NameLostSchedules;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\States\TerminalChatState;
-use Domain\Terminals\Support\RestartCodeStore;
-use Domain\Terminals\Support\TerminalSecret;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
@@ -144,8 +138,8 @@ final class TerminalChatStateTest extends EngineTestCase
 
         Queue::fake([NameLostSchedules::class]);
 
-        $this->startAgain($chat, 'a-second-token');
-        $this->startAgain($chat, 'a-third-token');
+        $this->startTerminalAgain($chat, 'a-second-token');
+        $this->startTerminalAgain($chat, 'a-third-token');
 
         Queue::assertPushed(NameLostSchedules::class, 1);
         Queue::assertPushed(
@@ -210,28 +204,6 @@ final class TerminalChatStateTest extends EngineTestCase
         $this->receivedHook($run->id, $chat, 'UserPromptSubmit', ['prompt' => self::TYPED]);
 
         Event::assertNotDispatched(TurnReplyWritten::class);
-    }
-
-    /**
-     * Closes the terminal of the chat and opens it again, its driver calling with the token.
-     */
-    private function startAgain(TerminalChat $chat, string $token): void
-    {
-        $this->dispatch(new DisconnectTerminalChatCommand($chat->id));
-
-        $code = $this->app->make(RestartCodeStore::class)->give($chat->id);
-        $issued = RequestTerminalChatContinuationCommand::issue($chat->id, 'laptop', new Some($code));
-
-        $this->dispatch($issued->command);
-
-        $secret = TerminalSecret::digestOf($issued->secret->getValue());
-
-        $this->dispatch(new ReconnectTerminalChatCommand(
-            $chat->id,
-            $chat->project_id,
-            DriverRun::hashOf($token),
-            ContinuationProofData::new($secret, $chat->fresh()->version),
-        ));
     }
 
     /**

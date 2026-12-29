@@ -1,5 +1,6 @@
 //! What PHP asks the service, at a port of its own, and how Docker asks for its health.
 
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use laravel::container::Inject;
@@ -12,8 +13,9 @@ use serde::Serialize;
 use tokio::net::TcpListener;
 use wire::MachineId;
 
+use crate::programs::{Attempt, Check, upload};
 use crate::session::MOST_ORDER_REPLY_BYTES;
-use crate::{Connections, HttpJournal, Hub, Secrets, State, answer_as_closed};
+use crate::{Connections, HttpJournal, Hub, Secrets, State, listen};
 
 /// The largest state that is read, in megabytes: 50 machines and their lines are far below it.
 const BODY_MEGABYTES: usize = 1;
@@ -31,12 +33,16 @@ const CONNECT_PORT: u16 = 54713;
 #[derive(Serialize)]
 struct Said {
     status: u16,
+    /// Why a newer program was not taken; empty when nothing says.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    reason: String,
 }
 
 /// What the addresses work with.
 pub struct Held {
     hub: Arc<Hub>,
     secrets: Secrets,
+    programs: PathBuf,
 }
 
 /// The program as it was started, with the settings of the journal it runs in.
@@ -58,20 +64,25 @@ pub fn program(address: String, secrets: Secrets, command: Option<&str>) -> Appl
     }
 
     builder.booted(|_| async move {
-        laravel::task::spawn(service.run());
+        laravel::task::spawn(service.clone().run());
 
         if let Ok(listener) = TcpListener::bind(("0.0.0.0", CONNECT_PORT)).await {
-            laravel::task::spawn(answer_as_closed(listener));
+            laravel::task::spawn(listen(listener, service));
         }
     })
 }
 
 /// The addresses of the service over this hub.
 pub fn configure(hub: Arc<Hub>, secrets: Secrets) -> ApplicationBuilder {
+    configure_with_programs(hub, secrets, PathBuf::from("/data/programs"))
+}
+
+/// The service with an explicit directory for verified program releases.
+pub fn configure_with_programs(hub: Arc<Hub>, secrets: Secrets, programs: PathBuf) -> ApplicationBuilder {
     Application::configure()
         .with_services(move |app| {
             app.singleton(move |_| {
-                let held = Held { hub: hub.clone(), secrets: secrets.clone() };
+                let held = Held { hub: hub.clone(), secrets: secrets.clone(), programs: programs.clone() };
 
                 async move { Ok(held) }
             });
@@ -83,7 +94,7 @@ pub fn configure(hub: Arc<Hub>, secrets: Secrets) -> ApplicationBuilder {
             commands.add::<service::Up>();
         })
         .with_middleware(|middleware, _| {
-            middleware.trust_hosts(["*"]).append(LimitBody::megabytes(BODY_MEGABYTES)).append(SecretOfPhp);
+            middleware.trust_hosts(["*"]).append(SecretOfPhp).append(LimitBody::megabytes(64));
         })
 }
 
@@ -91,6 +102,10 @@ fn routes(route: &mut Router) {
     route.get("/up", health);
     route.put("/state", take_state);
     route.put("/machines/{machine}/yes", pass_yes);
+    route.put("/machines/{machine}/program", pass_program);
+    route.put("/programs/{version}/{file}", take_program_file);
+    route.post("/programs/{version}/check", check_program);
+    route.delete("/programs/{version}/stage", discard_program);
 }
 
 /// Lets only PHP in, everywhere but at the health. The secret is checked before the body is read.
@@ -117,7 +132,9 @@ async fn health() -> StatusCode {
 
 /// `PUT /state`. The journal's key never comes this way.
 async fn take_state(held: Inject<Held>, request: Request) -> laravel::Result<StatusCode> {
-    let state: State = serde_json::from_slice(request.content().or_abort(422)?).ok().or_abort(422)?;
+    let body = request.content().or_abort(422)?;
+    (body.len() <= BODY_MEGABYTES * 1024 * 1024).then_some(()).or_abort(413)?;
+    let state: State = serde_json::from_slice(body).ok().or_abort(422)?;
 
     state.journal_key.is_none().then_some(()).or_abort(422)?;
 
@@ -127,17 +144,67 @@ async fn take_state(held: Inject<Held>, request: Request) -> laravel::Result<Sta
 /// `PUT /machines/<machine>/yes`: the signed request goes on as it is, and the status of the machine comes back in the
 /// answer.
 async fn pass_yes(held: Inject<Held>, request: Request) -> laravel::Result<Response> {
+    pass_on(held, request, wire::Request::Yes).await
+}
+
+/// `PUT /machines/<machine>/program`: the same for a newer program, whose refusal says why.
+async fn pass_program(held: Inject<Held>, request: Request) -> laravel::Result<Response> {
+    pass_on(held, request, wire::Request::Program).await
+}
+
+async fn pass_on(held: Inject<Held>, request: Request, asked: wire::Request) -> laravel::Result<Response> {
     let machine = request.path().trim_start_matches('/').split('/').nth(1).map(str::to_owned).or_abort(404)?;
     let machine = MachineId::try_from(machine).ok().or_abort(404)?;
     let body = request.content().filter(|body| !body.is_empty()).or_abort(422)?.to_vec();
 
-    (body.len() <= wire::Request::Yes.most_body_bytes()).then_some(()).or_abort(413)?;
+    (body.len() <= asked.most_body_bytes()).then_some(()).or_abort(413)?;
 
-    let reply = held.hub.order(&machine, wire::Request::Yes, body).await.or_abort(503)?;
+    let reply = held.hub.order(&machine, asked, body).await.or_abort(503)?;
 
     (reply.body.len() <= MOST_ORDER_REPLY_BYTES).then_some(()).or_abort(502)?;
 
-    let said = serde_json::to_string(&Said { status: reply.status }).ok().or_abort(502)?;
+    let reason = String::from_utf8(reply.body).unwrap_or_default();
+    let said = serde_json::to_string(&Said { status: reply.status, reason }).ok().or_abort(502)?;
 
     Ok(([("content-type", "application/json")], said).into_response())
+}
+
+fn program_address(path: &str) -> Option<(&str, &str)> {
+    path.trim_start_matches('/').strip_prefix("programs/")?.split_once('/')
+}
+
+fn attempt(path: &Path, request: &Request) -> laravel::Result<Attempt> {
+    let (version, _) = program_address(request.path()).or_abort(404)?;
+    let transfer = request.header("journal-program-transfer").or_abort(422)?;
+    Attempt::new(path, version, transfer).or_abort(422)
+}
+
+async fn take_program_file(held: Inject<Held>, request: Request) -> laravel::Result<StatusCode> {
+    let (_, name) = program_address(request.path()).or_abort(404)?;
+    let (name, limit) = upload(name).or_abort(404)?;
+    let attempt = attempt(&held.programs, &request)?;
+    let body = request.content().filter(|body| !body.is_empty()).or_abort(422)?;
+    (body.len() <= limit).then_some(()).or_abort(413)?;
+    attempt.put(&name, body).await.ok().or_abort(409)?;
+
+    Ok(StatusCode::NO_CONTENT)
+}
+
+async fn check_program(held: Inject<Held>, request: Request) -> laravel::Result<Response> {
+    let attempt = attempt(&held.programs, &request)?;
+    let body = request.content().filter(|body| body.len() <= 1024).or_abort(422)?;
+    let check: Check = serde_json::from_slice(body).ok().or_abort(422)?;
+    if let Err(reason) = attempt.finish(&check.digest).await {
+        let body = serde_json::json!({ "reason": reason.to_string() }).to_string();
+        return Ok((StatusCode::UNPROCESSABLE_ENTITY, [("content-type", "application/json")], body).into_response());
+    }
+
+    Ok(StatusCode::OK.into_response())
+}
+
+async fn discard_program(held: Inject<Held>, request: Request) -> laravel::Result<StatusCode> {
+    let attempt = attempt(&held.programs, &request)?;
+    attempt.discard().await;
+
+    Ok(StatusCode::NO_CONTENT)
 }

@@ -18,16 +18,20 @@ trait SeedsDesignSystems
     use PublishesArtifacts;
 
     /**
-     * The id of a design system the person brought in.
+     * The id of a design system the person brought in, with the files given in place of the made-up ones.
+     *
+     * @param  Actor  $person
+     * @param  array<string, string>  $files
+     * @return string
      */
-    private function systemOf(Actor $person): string
+    private function systemOf(Actor $person, array $files = []): string
     {
         if ($this->containers === []) {
             $this->fakeStillContainer();
         }
 
-        return $this->asActor($person, function (): string {
-            $intake = $this->app->make(SystemZip::class)->read($this->zipOf($this->systemFiles()));
+        return $this->asActor($person, function () use ($files): string {
+            $intake = $this->app->make(SystemZip::class)->read($this->zipOf([...$this->systemFiles(), ...$files]));
 
             return $this->app->make(DesignSystemImport::class)->import($intake, 'Spoke')->id;
         });

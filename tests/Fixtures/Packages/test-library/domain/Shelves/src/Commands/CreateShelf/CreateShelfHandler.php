@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Extension\TestLibrary\Shelves\Commands\CreateShelf;
+namespace TestLibrary\Shelves\Commands\CreateShelf;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Domains\Contracts\Journal;
-use Extension\TestLibrary\Shelves\Contracts\ShelfOpening;
-use Extension\TestLibrary\Shelves\Data\CreateShelfData;
-use Extension\TestLibrary\Shelves\Models\Shelf;
+use TestLibrary\Shelves\Contracts\ShelfOpening;
+use TestLibrary\Shelves\Data\CreateShelfData;
+use TestLibrary\Shelves\Models\Shelf;
 
 #[Handles(CreateShelfCommand::class)]
 final readonly class CreateShelfHandler extends CommandHandler

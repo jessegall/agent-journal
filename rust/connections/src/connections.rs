@@ -134,7 +134,24 @@ impl<J: Journal> Connections<J> {
         F: Future<Output = Option<L>> + Send,
     {
         let until = Instant::now() + proof::PATIENCE;
-        let Some(proven) = proof::prove(self.hub.clone(), carrier).await else { return };
+        self.meet_before(carrier, arrival, pass, until, speak).await;
+    }
+
+    /// Completes the proof and opens the requests before the original arrival deadline.
+    pub(crate) async fn meet_before<S, L, F>(
+        self: Arc<Self>,
+        carrier: S,
+        arrival: Arrival,
+        pass: Pass,
+        until: Instant,
+        speak: impl FnOnce(Proven<S>) -> F,
+    ) where
+        S: AsyncRead + AsyncWrite + Unpin + Send,
+        L: Link,
+        F: Future<Output = Option<L>> + Send,
+    {
+        let proof = proof::prove(self.hub.clone(), carrier);
+        let Ok(Some(proven)) = tokio::time::timeout_at(until, proof).await else { return };
         let key = proven.key.clone();
         // It joins at once, so a new state reaches it while the requests are being opened.
         let mut joined = self.hub.join(key.clone(), arrival.door);

@@ -13,11 +13,9 @@ use Domain\Artifacts\Tests\Support\SharesByLink;
 use Illuminate\Support\Facades\Storage;
 use Override;
 use Tests\Support\Attributes\TestSubject;
-use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(PauseArtifactLinksCommand::class)]
-#[WritesRecords('a copy whose screens are made, which no command does yet')]
 final class PauseArtifactLinksTest extends EngineTestCase
 {
     use SharesByLink;

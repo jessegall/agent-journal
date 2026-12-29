@@ -8,6 +8,7 @@ use App\Engine\Extensions\ExtensionFiles;
 use Illuminate\Filesystem\Filesystem;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\RecordedDocker;
@@ -775,6 +776,34 @@ final class ExtensionChangeScriptTest extends EngineTestCase
         $this->assertCount(2, array_keys($this->docker()->calls(), $keep, true));
     }
 
+    public function test_tables_the_journal_did_not_note_are_noted_before_the_next_change(): void
+    {
+        $this->installation();
+        $this->journalHandsOver($this->files());
+        $this->theCopyMakesItsTable(loaded: '1');
+
+        $keep = 'compose exec -T app php artisan journal:keep-extension-tables '.self::VERSION.' box_labels';
+
+        $this->failOnce($keep);
+        $this->journalHandsOverTheRemoval('keep');
+        $this->record(self::KEEP_CALL);
+
+        $this->assertTrue($this->change()->hasSucceeded());
+        $this->assertFileExists($this->folder().'/.update/unnoted/tables-'.self::VERSION);
+
+        $this->uninstall('keep');
+
+        $calls = $this->docker()->calls();
+
+        $this->assertCount(2, array_keys($calls, $keep, true));
+        $this->assertFileDoesNotExist($this->folder().'/.update/unnoted/tables-'.self::VERSION);
+
+        $this->assertGreaterThan(
+            array_keys($calls, $keep, true)[1],
+            $this->positionOf($calls, 'journal:extension-removal'),
+        );
+    }
+
     public function test_a_cut_at_the_stop_of_the_old_app_ends_as_an_install_and_not_a_failure(): void
     {
         $this->installation();
@@ -845,6 +874,27 @@ final class ExtensionChangeScriptTest extends EngineTestCase
         $this->assertFalse($run->hasSucceeded());
         $this->assertSame('delete', $this->noted('reason'));
         $this->assertExtensionIsOut();
+    }
+
+    #[TestWith(['deleted', ''])]
+    #[TestWith(['', 'delete'])]
+    public function test_a_delete_cut_off_is_reported_by_what_the_journal_committed(string $answer, string $reason): void
+    {
+        $this->installedExtension();
+        $this->journalHandsOverTheRemoval('delete');
+
+        $this->record(self::CHECK_CALL);
+        $this->record(self::KEEP_CALL);
+        $this->docker()->cutAt(self::DELETE_CALL);
+
+        $this->assertFalse($this->uninstall('delete')->hasSucceeded());
+
+        $this->docker()->respondOnceFrom($this->recordingOf(self::KEEP_CALL, $answer, 0), self::KEEP_CALL);
+
+        $run = $this->docker()->run($this->folder().'/update.sh', ['JOURNAL_EXTENSION_CHANGE' => 'recover']);
+
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
+        $this->assertSame($reason === 'delete', is_file($this->folder().'/.update/extension/reason'));
     }
 
     public function test_an_uninstall_that_does_not_build_leaves_the_extension_installed(): void

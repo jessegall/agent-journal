@@ -71,7 +71,9 @@ final readonly class CommandBuilder
             // The Option of a command holds one plain value, never a list.
             throw_if(is_array($value), CommandValueUnfit::named($command, $parameter->name()));
 
-            return Option::fromValue($value);
+            return Option::fromValue($value)->map(
+                static fn (mixed $sent): mixed => self::plainValueOf($command, $parameter, $sent),
+            );
         }
 
         $isLeftOut = $value === null && $parameter->hasDefaultValue();
@@ -87,6 +89,22 @@ final readonly class CommandBuilder
         }
 
         return $sent;
+    }
+
+    /**
+     * The value an Option holds: a whole number where one belongs, which a form sends as text.
+     */
+    private static function plainValueOf(string $command, ReflectedParameter $parameter, mixed $sent): mixed
+    {
+        if ($parameter->optionType()->getOrElse('') !== 'int') {
+            return $sent;
+        }
+
+        $number = filter_var($sent, FILTER_VALIDATE_INT);
+
+        throw_if($number === false, CommandValueUnfit::named($command, $parameter->name()));
+
+        return $number;
     }
 
     /**

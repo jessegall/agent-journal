@@ -103,16 +103,15 @@ are_domain_classes() {
     done
 }
 
-# Domain\<Name>\<Name>Domain, or Extension\<Extension>\<Name>\<Name>Domain.
+# Domain\<Name>\<Name>Domain, or <Extension>\<Name>\<Name>Domain.
 is_domain_class() {
     local LC_ALL=C rest name
     case $1 in
         'Domain\'*'\'*Domain) rest=${1#'Domain\'} ;;
-        'Extension\'*'\'*'\'*Domain)
-            rest=${1#'Extension\'}
-            name=${rest%%'\'*}
+        *'\'*'\'*Domain)
+            name=${1%%'\'*}
             case $name in '' | *[!A-Za-z0-9]*) return 1 ;; esac
-            rest=${rest#*'\'} ;;
+            rest=${1#*'\'} ;;
         *) return 1 ;;
     esac
     name=${rest%%'\'*}
@@ -169,11 +168,10 @@ has_domain_file() {
     local files=$1 class=$2 name extension
     name=${class##*'\'}
     case $class in
-        'Extension\'*)
-            extension=${class#'Extension\'}
-            extension=${extension%%'\'*}
+        'Domain\'*) [ -f "$files/src/$name.php" ] ;;
+        *)
+            extension=${class%%'\'*}
             [ -f "$files/src/${extension}Extension.php" ] && [ -f "$files/domain/${name%Domain}/src/$name.php" ] ;;
-        *) [ -f "$files/src/$name.php" ] ;;
     esac
 }
 

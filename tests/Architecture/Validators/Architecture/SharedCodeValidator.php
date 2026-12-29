@@ -115,14 +115,47 @@ final readonly class SharedCodeValidator extends CodeValidator
     #[Override]
     public function validate(array $facts): array
     {
-        $all = array_merge([], ...array_values($facts));
-        $methods = array_values(array_filter($all, static fn (array $shape): bool => str_contains($shape['name'], '::')));
-        $classes = array_values(array_filter($all, static fn (array $shape): bool => ! str_contains($shape['name'], '::')));
+        [$classes, $methods] = self::classesAndMethodsOf($facts);
 
         return array_map(self::namesOf(...), [
             ...AlikeCodeFinder::groupsOf($classes),
             ...AlikeCodeFinder::groupsOf($methods),
         ]);
+    }
+
+    /**
+     * What is found among the files of an extension and between them and the journal's, without comparing the journal's
+     * own with each other.
+     *
+     * @param  array<string, list<Shape>>  $own  the shapes of the extension's files, by path
+     * @param  array<string, list<Shape>>  $journal  the shapes of the journal's files, by path
+     * @return list<string>
+     */
+    public function findingsNear(array $own, array $journal): array
+    {
+        [$ownClasses, $ownMethods] = self::classesAndMethodsOf($own);
+        [$classes, $methods] = self::classesAndMethodsOf($own + $journal);
+
+        return array_map(self::namesOf(...), [
+            ...AlikeCodeFinder::groupsHolding($classes, array_keys($ownClasses)),
+            ...AlikeCodeFinder::groupsHolding($methods, array_keys($ownMethods)),
+        ]);
+    }
+
+    /**
+     * The shapes of all files, those of whole classes apart from those of methods, in the order of the files.
+     *
+     * @param  array<string, list<Shape>>  $facts
+     * @return array{list<Shape>, list<Shape>}
+     */
+    private static function classesAndMethodsOf(array $facts): array
+    {
+        $all = array_merge([], ...array_values($facts));
+
+        return [
+            array_values(array_filter($all, static fn (array $shape): bool => ! str_contains($shape['name'], '::'))),
+            array_values(array_filter($all, static fn (array $shape): bool => str_contains($shape['name'], '::'))),
+        ];
     }
 
     /**

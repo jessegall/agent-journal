@@ -48,6 +48,7 @@ final readonly class SweepTerminalCommandsController
     public function __invoke(TerminalCommandsRequest $request): JsonResponse
     {
         $runningIds = $request->runningIds();
+        $isMinuteRound = $request->exists('running');
 
         $this->log->record($request->sweptIds());
         $this->log->recordUnowned($this->commands->unownedAmong($runningIds));
@@ -76,7 +77,7 @@ final readonly class SweepTerminalCommandsController
 
         $copies = $this->copies->chatsOf($actorId, $request->copyBranches());
         // Only the round of every minute names running commands, and it gets the copies somebody waits for.
-        $wanted = $runningIds === [] ? new Collection() : $this->copies->wantedChatsOf($actorId);
+        $wanted = $isMinuteRound ? $this->copies->wantedChatsOf($actorId) : new Collection();
         $endedRunIds = $this->ended->endedAmong($request->runIds());
 
         [$reporting, $lasting] = $this->idleAgents
@@ -93,9 +94,9 @@ final readonly class SweepTerminalCommandsController
             'idle' => $reporting->keys(),
             'idleTests' => $lasting->keys(),
             'copyRemovals' => $this->copies->removalsAmong($copies->union($wanted)),
-            'copiesToRead' => $runningIds === []
-                ? $this->copies->pendingBranches($copies)
-                : $this->copies->wishedBranches($wanted),
+            'copiesToRead' => $isMinuteRound
+                ? $this->copies->wishedBranches($wanted)
+                : $this->copies->pendingBranches($copies),
             'doneChats' => $this->chats->doneAmong($request->chatRunIds(), $request->copyBranches()),
         ]);
     }

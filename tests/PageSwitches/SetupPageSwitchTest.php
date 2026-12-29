@@ -12,6 +12,7 @@ use Domain\Integrations\Resources\IntegrationAccountResource;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use LogicException;
 use Override;
+use Tests\PageActions\PressesPageActions;
 use Tests\Drivers\SeenDocker;
 use Tests\Support\Attributes\WalkerTest;
 
@@ -21,6 +22,7 @@ use Tests\Support\Attributes\WalkerTest;
 #[WalkerTest]
 final class SetupPageSwitchTest extends PageSwitchTestCase
 {
+    use PressesPageActions;
     use SeedsIntegrations;
 
     #[Override]

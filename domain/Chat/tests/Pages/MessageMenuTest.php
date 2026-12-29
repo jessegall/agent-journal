@@ -59,6 +59,8 @@ final class MessageMenuTest extends EngineTestCase
         $this->assertSame('delete', $group['key']);
         $this->assertSame(Icon::Delete, Icon::from($last['icon']));
         $this->assertTrue($last['action']['page']['isDangerous']);
+        $this->assertSame('chat.delete', $last['action']['type']);
+        $this->assertSame(['newestEntries'], $last['action']['page']['only']);
     }
 
     public function test_a_message_is_pinned_at_the_top_with_its_first_sentence(): void

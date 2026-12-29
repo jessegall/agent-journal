@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Extension\TestLibrary\Loans\Models;
+namespace TestLibrary\Loans\Models;
 
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
@@ -10,16 +10,16 @@ use App\Engine\Domains\RootModel;
 use App\Engine\Records\Attributes\ReloadSignal;
 use App\Http\Data\ListPageItemData;
 use App\Http\Pages\Contracts\ListedRecord;
-use Extension\TestLibrary\Loans\Data\CreateLoanData;
-use Extension\TestLibrary\Loans\Data\LoanListItemData;
-use Extension\TestLibrary\Loans\Events\LoanCreated;
-use Extension\TestLibrary\Loans\Events\LoanEvent;
-use Extension\TestLibrary\Loans\Resources\LoanResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Override;
+use TestLibrary\Loans\Data\CreateLoanData;
+use TestLibrary\Loans\Data\LoanListItemData;
+use TestLibrary\Loans\Events\LoanCreated;
+use TestLibrary\Loans\Events\LoanEvent;
+use TestLibrary\Loans\Resources\LoanResource;
 
 /**
  * A loan.

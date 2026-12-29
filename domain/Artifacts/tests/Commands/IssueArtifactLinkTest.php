@@ -4,6 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Artifacts\Tests\Commands;
 
+use Domain\Artifacts\Models\Artifact;
+use Domain\Artifacts\Jobs\MakeArtifactRelease;
+use Domain\Artifacts\Data\ReleaseLabelsData;
+use Domain\Artifacts\Commands\RelabelArtifactRelease\RelabelArtifactReleaseCommand;
+use App\Engine\Actors\Contracts\ActorResolver;
+use App\Engine\Actors\Contracts\Actor;
 use App\Models\User;
 use Domain\Artifacts\Commands\IssueArtifactLink\IssueArtifactLinkCommand;
 use Domain\Artifacts\Data\ArtifactLinkReceiptData;
@@ -19,11 +25,9 @@ use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 use Override;
 use Tests\Support\Attributes\TestSubject;
-use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(IssueArtifactLinkCommand::class)]
-#[WritesRecords('a copy whose screens are made, which no command does yet')]
 final class IssueArtifactLinkTest extends EngineTestCase
 {
     use SharesByLink;
@@ -73,7 +77,6 @@ final class IssueArtifactLinkTest extends EngineTestCase
     {
         $this->sharedLink($this->artifactId);
 
-        $mine = $this->readyRelease($this->artifactId);
         $second = $this->newActor();
 
         $this->signIn($second);
@@ -83,6 +86,8 @@ final class IssueArtifactLinkTest extends EngineTestCase
         $this->issue($this->approval($theirs, 'their secret', 1));
 
         $this->signIn($this->person);
+
+        $mine = $this->readyRelease($this->artifactId);
 
         $this->assertThrows(fn () => $this->issue($this->approval($mine, 'my secret', 1)), LinkRefused::class);
 
@@ -114,11 +119,8 @@ final class IssueArtifactLinkTest extends EngineTestCase
     {
         $this->lease();
 
-        $prepared = $this->preparedRelease($this->artifactId);
         $ready = $this->readyRelease($this->artifactId);
         $second = $this->newActor();
-
-        $this->assertThrows(fn () => $this->issue($this->approval($prepared)), LinkRefused::class);
 
         $this->signIn($second);
         $this->assertThrows(fn () => $this->issue($this->approval($ready)), LinkRefused::class);
@@ -129,7 +131,51 @@ final class IssueArtifactLinkTest extends EngineTestCase
 
         $this->lease('https://other.example', LinkDoor::Direct);
         $this->assertThrows(fn () => $this->issue($this->approval($ready)), LinkRefused::class);
+
+        $this->lease();
+        Queue::fake([MakeArtifactRelease::class]);
+
+        $prepared = $this->preparedRelease($this->artifactId);
+
+        $this->assertThrows(fn () => $this->issue($this->approval($prepared)), LinkRefused::class);
         $this->assertDatabaseCount('artifact_links', 0);
+    }
+
+    public function test_a_changed_file_or_label_blocks_the_approval_and_a_later_publish_does_not(): void
+    {
+        $this->lease();
+
+        $release = $this->readyRelease($this->artifactId);
+        $seen = $this->approval($release);
+
+        $this->dispatch(new RelabelArtifactReleaseCommand(
+            $this->artifactId,
+            $release->id,
+            ReleaseLabelsData::from([
+                'title' => 'Another title',
+                'captions' => ['Screen 1'],
+            ]),
+        ));
+
+        $this->assertThrows(fn () => $this->issue($seen), LinkRefused::class);
+
+        $changed = $this->approval($release->refresh());
+        $file = "{$release->id}/1";
+        $kept = Storage::disk('artifact-releases')->get($file);
+
+        Storage::disk('artifact-releases')->put($file, "{$kept} ");
+
+        $this->assertThrows(fn () => $this->issue($changed), LinkRefused::class);
+
+        Storage::disk('artifact-releases')->put($file, (string) $kept);
+        $this->publish($this->agentOf($this->artifactId), $this->artifactId, 1, [
+            [
+                'path' => 'screens/home.html',
+                'text' => '<h1>Later</h1>',
+            ],
+        ]);
+
+        $this->assertSame(1, $this->issue($changed)->generation);
     }
 
     public function test_an_agent_never_issues_one(): void
@@ -141,6 +187,15 @@ final class IssueArtifactLinkTest extends EngineTestCase
 
         $this->asActor($agent, fn () => $this->assertThrows(fn () => $this->issue($issue), LinkRefused::class));
         $this->assertDatabaseCount('artifact_links', 0);
+    }
+
+    /**
+     * The agent the artifact belongs to.
+     */
+    private function agentOf(string $artifactId): Actor
+    {
+        return $this->app->make(ActorResolver::class)
+            ->actorOf(Artifact::query()->findOrFail($artifactId)->actor_id);
     }
 
     /**

@@ -48,7 +48,7 @@ final readonly class EngineQueryValidator extends CodeValidator
         'domain/Core/Agents/src/Turns/StartCauseReader.php' => 2,
         'domain/Projects/src/Support/UnusedVolumeFinder.php' => 1,
         'domain/Skills/src/Data/SkillReaderData.php' => 1,
-        'domain/Skills/src/Http/Resolvers/SkillDetailsResolver.php' => 1,
+        'domain/Skills/src/Http/Resolvers/SkillDetailsReader.php' => 1,
         'domain/Terminals/src/Support/LostProcesses.php' => 3,
     ];
 

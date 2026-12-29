@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Extension\TestLibrary\Loans;
+namespace TestLibrary\Loans;
 
 use App\Engine\Actors\Contracts\Actor;
-use Extension\TestLibrary\Loans\Data\CreateLoanData;
-use Extension\TestLibrary\Loans\Models\Loan;
-use Extension\TestLibrary\Shelves\Contracts\ShelfOpening;
 use Override;
+use TestLibrary\Loans\Data\CreateLoanData;
+use TestLibrary\Loans\Models\Loan;
+use TestLibrary\Shelves\Contracts\ShelfOpening;
 
 /**
  * Starts the ledger of a new shelf as its first loan.

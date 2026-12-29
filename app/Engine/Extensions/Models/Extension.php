@@ -20,6 +20,7 @@ use App\Engine\Extensions\ExtensionRemovalCheck;
 use App\Engine\Extensions\Models\Concerns\Api\ExtensionRelationApi;
 use App\Engine\Extensions\Resources\ExtensionResource;
 use App\Engine\Options\ClearableOption;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Records\Events\RecordTypesDeleted;
 use Carbon\CarbonImmutable;
@@ -49,11 +50,13 @@ use Override;
  * @property Carbon|null $removal_used_at
  * @property bool $removal_deletes_data
  * @property bool $removal_backs_up
+ * @property string|null $installed_version_id
  * @property-read Collection<int, ExtensionVersion> $versions
  * @property-read int|null $versions_count
  *
  * @method static \App\Engine\Domains\ModelQuery<static> forPackage(string $package)
  * @method static \App\Engine\Domains\ModelQuery<static> forPackages(list<string> $packages)
+ * @method static \App\Engine\Domains\ModelQuery<static> listed(list<string> $packages, list<string> $ids)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> otherThan(string $package)
@@ -122,12 +125,21 @@ final class Extension extends RootModel
     }
 
     /**
-     * Keeps what the installed version declares.
+     * Keeps what the installed version declares, and which version that is.
+     *
+     * @param  ExtensionFacts  $facts
+     * @param  Option<ExtensionVersion>  $version
+     * @return self
      */
-    public function keepInstalled(ExtensionFacts $facts): self
+    public function keepInstalled(ExtensionFacts $facts, Option $version = new None()): self
     {
+        foreach ($version as $installed) {
+            $this->installed_version_id = $installed->id;
+        }
+
         $this->facts = $facts;
         $this->data_kept_at = null;
+        $this->removal_deletes_data = false;
 
         $this->save();
 
@@ -189,7 +201,7 @@ final class Extension extends RootModel
     }
 
     /**
-     * Notes that the data is kept; refused while the extension is installed.
+     * Notes that the data is kept, unless it was deleted already; refused while the extension is installed.
      *
      * @param  CarbonImmutable  $now
      * @param  ExtensionRemovalCheck  $check
@@ -198,6 +210,10 @@ final class Extension extends RootModel
     public function keepData(CarbonImmutable $now, ExtensionRemovalCheck $check): self
     {
         $check->assertNotInstalled($this);
+
+        if ($this->hasDeletedData()) {
+            return $this;
+        }
 
         $this->data_kept_at = Carbon::instance($now);
 
@@ -295,6 +311,14 @@ final class Extension extends RootModel
     // ----------[ Predicates ]----------
 
     /**
+     * Whether the yes to deleting its data was carried out, which alone takes a yes off an extension.
+     */
+    private function hasDeletedData(): bool
+    {
+        return $this->removal_deletes_data && $this->removal_approved_at === null;
+    }
+
+    /**
      * Whether a yes to a removal from the last hour is not used yet.
      */
     private function hasOpenRemovalYes(CarbonImmutable $now): bool
@@ -342,6 +366,23 @@ final class Extension extends RootModel
     protected function forPackages(Builder $query, array $packages): void
     {
         $query->whereIn('package', $packages);
+    }
+
+    /**
+     * Those a list shows: the installed packages, those whose data is kept and those with these ids.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $packages
+     * @param  list<string>  $ids
+     */
+    #[Scope]
+    protected function listed(Builder $query, array $packages, array $ids): void
+    {
+        $query->where(static fn (Builder $any): Builder => $any
+            ->whereIn('package', $packages)
+            ->orWhereNotNull('data_kept_at')
+            ->orWhereJsonLength('facts->tables', '>', 0)
+            ->orWhereIn('id', $ids));
     }
 
     /**

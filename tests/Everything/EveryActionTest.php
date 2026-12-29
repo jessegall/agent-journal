@@ -43,11 +43,11 @@ final class EveryActionTest extends FullDatabaseTestCase
 
             return [
                 $commands->of($command, $heard),
-                fn (CallInput $input): TestResponse => $this->post(
-                    $address,
-                    $input->values,
-                    ['Referer' => url('/tasks')],
-                ),
+                function (CallInput $input) use ($address): TestResponse {
+                    $this->keepFiles();
+
+                    return $this->post($address, $input->values, ['Referer' => url('/tasks')]);
+                },
             ];
         };
 

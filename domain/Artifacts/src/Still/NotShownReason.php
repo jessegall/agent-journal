@@ -16,5 +16,6 @@ enum NotShownReason: string
     case PageTooLarge = 'page_too_large';
     case TooMuchDrawn = 'too_much_drawn';
     case DrawsItself = 'draws_itself';
+    case TooManyPieces = 'too_many_pieces';
     case ReadsDifferently = 'reads_differently';
 }

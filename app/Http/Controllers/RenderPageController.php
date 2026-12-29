@@ -95,9 +95,12 @@ final readonly class RenderPageController
      */
     private function renderChanged(Request $request, string $component, array $props, PageChange $change): Response
     {
-        $names = $this->changedValues->changedNamesOf($component, $props, $change);
+        $names = $this->changedValues->reachedNamesOf($component, $props, $change);
 
-        $request->headers->set(Header::PARTIAL_ONLY, implode(',', $names));
+        // Inertia takes a request that names nothing for one of the whole page.
+        $only = $names === [] ? LimitActionResponse::CHANGES : implode(',', $names);
+
+        $request->headers->set(Header::PARTIAL_ONLY, $only);
 
         return $this->inertia->render($component, $props);
     }

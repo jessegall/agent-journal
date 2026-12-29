@@ -36,11 +36,11 @@ use Domain\TestExtension\Http\Menus\NotesLimitProfileMenuExtension;
 use Domain\TestExtension\Http\Menus\NotesProfileMenuExtension;
 use Domain\TestExtension\Http\Menus\NotesProjectMenuExtension;
 use Domain\TestExtension\Http\Menus\NotesRemoveProfileMenuExtension;
-use Domain\TestExtension\Http\NoteCountReader;
+use Domain\TestExtension\Http\NoteCounts;
 use Domain\TestExtension\Http\NotesHelpFront;
 use Domain\TestExtension\Http\NotesNavigation;
 use Domain\TestExtension\Http\NotesVisibility;
-use Domain\TestExtension\Http\NoteTitleReader;
+use Domain\TestExtension\Http\NoteTitleRows;
 use Domain\TestExtension\Http\Pages\NotesAgentPage;
 use Domain\TestExtension\Http\Pages\NotesIndexPage;
 use Domain\TestExtension\Http\Pages\NotesRoleNewPage;
@@ -101,8 +101,8 @@ use Override;
         NotesRemoveProfileMenuExtension::class,
         NotesProjectMenuExtension::class,
         NotesSwitchOffNotice::class,
-        NoteTitleReader::class,
-        NoteCountReader::class,
+        NoteTitleRows::class,
+        NoteCounts::class,
         NotesVisibility::class,
         WaitingNoteSource::class,
     ],

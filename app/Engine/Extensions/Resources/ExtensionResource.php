@@ -24,6 +24,7 @@ final class ExtensionResource extends JournalResource
      * @param  string  $id
      * @param  string  $addedByActorId
      * @param  Option<string>  $removalApprovedByActorId
+     * @param  Option<string>  $installedVersionId
      * @param  string  $package
      * @param  string  $key
      * @param  Option<string>  $title
@@ -42,6 +43,7 @@ final class ExtensionResource extends JournalResource
         public readonly string $id,
         public readonly string $addedByActorId,
         public readonly Option $removalApprovedByActorId,
+        public readonly Option $installedVersionId,
         public readonly string $package,
         public readonly string $key,
         public readonly Option $title,

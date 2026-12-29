@@ -25,22 +25,30 @@ final class ProjectGithubAccountResource extends JournalResource
      * @param  string  $id
      * @param  string  $projectId
      * @param  Option<string>  $accountId
+     * @param  Option<string>  $choiceId
+     * @param  Option<string>  $choiceAccountId
+     * @param  Option<string>  $choiceActorId
      * @param  string  $repository
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
      * @param  string  $host
      * @param  Option<CheckRefusal>  $refusal
+     * @param  Option<string>  $choiceStartedAt
      * @param  Option<IntegrationAccountResource>  $account
      */
     public function __construct(
         public readonly string $id,
         public readonly string $projectId,
         public readonly Option $accountId,
+        public readonly Option $choiceId,
+        public readonly Option $choiceAccountId,
+        public readonly Option $choiceActorId,
         public readonly string $repository,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
         public readonly string $host,
         public readonly Option $refusal,
+        public readonly Option $choiceStartedAt,
         #[RelatedResourceOf(IntegrationAccount::class)]
         public readonly Option $account,
     ) {}

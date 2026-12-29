@@ -108,6 +108,22 @@ describe("ChatFileEditList", () => {
         view.unmount();
     });
 
+    it("says why a file has no counts and reads an open row again once its lines came", async () => {
+        const named = { ...file, added: 0, removed: 0 };
+        const view = mount(menuHosted(ChatFileEditList), {
+            props: { files: [named], openByDefault: true, showsWholeFile: false },
+        });
+        await flushPromises();
+        expect(view.find("[data-chat-file-edit-added]").exists()).toBe(false);
+        expect(view.find("[data-chat-file-edit-unknown]").exists()).toBe(true);
+
+        await view.setProps({ files: [file] });
+        await flushPromises();
+        expect(reload).toHaveBeenCalledTimes(2);
+        expect(view.get("[data-chat-file-edit-added]").text()).toBe("+4");
+        view.unmount();
+    });
+
     it("restores a manually opened row after remount and requests its lines again", async () => {
         const props = { files: [file], openByDefault: false, showsWholeFile: false };
         const view = mount(menuHosted(ChatFileEditList), { props });

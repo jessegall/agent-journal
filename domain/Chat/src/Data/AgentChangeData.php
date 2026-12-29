@@ -9,6 +9,7 @@ use App\Engine\Drivers\Data\DriverMarkData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Http\Data\PageActionData;
+use Carbon\CarbonImmutable;
 use Domain\Chat\Enums\AgentChangeState;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -24,6 +25,8 @@ final class AgentChangeData extends JournalData
      * @param  Option<DriverMarkData>  $mark  the mark of the program the agent moves to; none when it stays on its own
      * @param  Option<string>  $label  the state in a word; none for one its sign says alone
      * @param  Option<PageActionData>  $action  what helps after a failure
+     * @param  Option<CarbonImmutable>  $usedUpUntil  when the account before has usage again, which the page writes in
+     *                                                the time of who reads it
      */
     public function __construct(
         public readonly string $text,
@@ -31,6 +34,7 @@ final class AgentChangeData extends JournalData
         public readonly Option $mark = new None(),
         public readonly Option $label = new None(),
         public readonly Option $action = new None(),
+        public readonly Option $usedUpUntil = new None(),
     ) {}
 
     /**

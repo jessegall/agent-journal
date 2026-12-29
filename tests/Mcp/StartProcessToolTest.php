@@ -65,10 +65,12 @@ final class StartProcessToolTest extends AgentContainerTestCase
     {
         $actorId = $this->workingAgent();
 
+        $choices = implode(', ', array_column(ProcessType::cases(), 'value'));
+
         JournalServer::tool(StartProcessTool::class, ['name' => 'a', 'command' => self::COMMAND, 'type' => 'test'])
             ->assertHasNoErrors();
         JournalServer::tool(StartProcessTool::class, ['name' => 'b', 'command' => self::COMMAND])
-            ->assertHasErrors([__('core.mcp.tools.start_process.type.missing')]);
+            ->assertHasErrors([__('core.mcp.missing_arguments', ['names' => "type ({$choices})"])]);
 
         $types = Process::query()->runningInBackground()->forActor($actorId)->pluck('type', 'name');
 

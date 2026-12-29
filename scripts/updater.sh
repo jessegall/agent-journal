@@ -9,6 +9,7 @@ set -eu
 . "$(dirname "$0")/lib/settings.sh"
 . "$(dirname "$0")/lib/lock.sh"
 . "$(dirname "$0")/lib/cluster-journal.sh"
+. "$(dirname "$0")/lib/journal-records.sh"
 . "$(dirname "$0")/lib/cluster-updates.sh"
 . "$(dirname "$0")/lib/github-key.sh"
 . "$(dirname "$0")/lib/docker-memory.sh"
@@ -79,6 +80,7 @@ run_round() {
         update_machine_network "$folder" "$reports" || :
         update_network_address "$folder" "$reports" || :
     fi
+    note_what_is_left "$folder"
     ! is_removal_held_back "$folder" || return 0
     if is_change_cut_off "$folder"; then
         run_extension_recovery "$folder" "$reports" "$installed" "$newest"
@@ -100,6 +102,18 @@ run_round() {
         ! has_just_failed "$reports" "$newest"; then
         run_update "$folder" "$reports" "$installed" "$newest"
     fi
+}
+
+# Has the journal note what a change of an extension left to note, once a minute while something is.
+note_what_is_left() {
+    local folder=$1 tried now
+    (cd "$folder" && has_records) && ! lock_is_held "$folder/.update/lock" || return 0
+    tried=$(print_number "$(cat "$folder/.update/noted-at" 2> /dev/null)")
+    now=$(date +%s)
+    [ $((now - tried)) -ge 60 ] || return 0
+    printf '%s\n' "$now" > "$folder/.update/noted-at"
+    (cd "$folder" && run_limited "$APP_ANSWER_SECONDS" note_records) > /dev/null 2>&1 || return 0
+    notify_update "$folder"
 }
 
 # Whether an uninstall or a factory reset is asked while an update, such as ./update.sh by hand, holds the lock; the
@@ -226,21 +240,25 @@ run_update() {
 # Runs update.sh for the change of an extension that was asked, and writes its step and then how it ended. The status
 # has no target, as the journal stays on its commit.
 run_extension_change() {
-    local folder=$1 reports=$2 installed=$3 newest=$4 line change id result=updated started pid step= reported lines
+    local folder=$1 reports=$2 installed=$3 newest=$4 line change id token result=updated started pid step= reported lines
     line=$(read_taken "$folder" extension-request) || return 0
     change=${line%% *}
     id=${line#* }
+    token=${id#* }
+    id=${id%% *}
     started=$(date +%s)
-    rm -rf "$folder/.update/extension" "$folder/.update/requests/extension-stop" "$folder/.update/recovery-tried"
+    rm -rf "$folder/.update/extension" "$folder/.update/recovery-tried"
+    keep_matching_stop "$folder" "$reports" "$token"
     lines=$(print_extension_lines "$folder" "$change" "$id")
     report_status "$folder" "$reports" "$installed" "$newest" yes running "" "$started" "" "" "$lines"
-    drop_taken "$folder" "$reports" extension-request
     notify_update "$folder"
-    (cd "$folder" && JOURNAL_EXTENSION_CHANGE="$line" exec sh ./update.sh) > "$reports/last.log" 2>&1 &
+    # The request stays until update.sh has made the folder a recovery finds, so a cut before that runs it again.
+    (cd "$folder" && JOURNAL_EXTENSION_CHANGE="$change $id" exec sh ./update.sh) > "$reports/last.log" 2>&1 &
     pid=$!
     while kill -0 "$pid" 2> /dev/null; do
         follow_network_switches "$folder" "$reports"
         take_requests "$folder" "$reports" extension-stop
+        keep_matching_stop "$folder" "$reports" "$token"
         reported=$step
         step=$(read_change_step "$folder")
         lines=$(print_extension_lines "$folder" "$change" "$id")
@@ -256,6 +274,11 @@ run_extension_change() {
     lines=$(print_extension_lines "$folder" "$change" "$id")
     report_status "$folder" "$reports" "$installed" "$newest" no "$result" "$step" "$started" "" "$(date +%s)" "$lines"
     notify_update "$folder"
+}
+
+# Drops a stop that is for another change: keep_matching_stop <folder> <reports> <change id>
+keep_matching_stop() {
+    [ "$(read_taken "$1" extension-stop)" = "$3" ] || drop_taken "$1" "$2" extension-stop
 }
 
 read_change_step() {

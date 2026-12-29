@@ -19,6 +19,7 @@ enum ExtensionRefusalType: string
     case OtherAddress = 'other_address';
     case NoDomain = 'no_domain';
     case DomainNameTaken = 'domain_name_taken';
+    case NamespaceTaken = 'namespace_taken';
     case UnlistedDomain = 'unlisted_domain';
     case CircularDomains = 'circular_domains';
     case PrefixTaken = 'prefix_taken';
@@ -31,6 +32,7 @@ enum ExtensionRefusalType: string
     case ChangesColors = 'changes_colors';
     case ForeignFile = 'foreign_file';
     case OlderThanData = 'older_than_data';
+    case UnsentGroup = 'unsent_group';
 
     /**
      * The reason in words, with the name it is about when it has one.

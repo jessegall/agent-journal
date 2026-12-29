@@ -264,8 +264,8 @@ final class ClassMover extends RefactorTool implements ArgumentReceiver
                     ToolFixtureCase::onPackage(
                         'a class and its test move from one domain of an extension of several into another',
                         ClassMover::fromArguments([
-                            'Extension\\Library\\Shelves\\Books\\Book Extension\\Library\\Loans\\Books\\Book',
-                            'Extension\\Library\\Shelves\\Tests\\BookTest Extension\\Library\\Loans\\Tests\\BookTest',
+                            'Library\\Shelves\\Books\\Book Library\\Loans\\Books\\Book',
+                            'Library\\Shelves\\Tests\\BookTest Library\\Loans\\Tests\\BookTest',
                         ]),
                         'tests/Fixtures/RefactorTools/BundleClasses',
                     ),

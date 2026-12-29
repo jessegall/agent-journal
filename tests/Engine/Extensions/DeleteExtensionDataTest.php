@@ -72,7 +72,8 @@ final class DeleteExtensionDataTest extends EngineTestCase
         $this->deleteKept($extension);
 
         $after = $this->rowsOfTables();
-        $gone = ['box_things', 'migrations', 'setting_values'];
+        // The yes to the deletion takes the one place for a change.
+        $gone = ['box_things', 'migrations', 'pending_extension_changes', 'setting_values'];
 
         $this->assertSame(
             array_intersect_key(array_diff_key($before, array_flip($gone)), $after),
@@ -101,7 +102,7 @@ final class DeleteExtensionDataTest extends EngineTestCase
     #[WritesRecords('switches and failed jobs of domains whose code is gone')]
     public function test_it_forgets_the_switches_and_failed_jobs_of_every_domain_it_declared(): void
     {
-        $domains = ['Extension\\Box\\Shelves\\ShelvesDomain', 'Extension\\Box\\Loans\\LoansDomain'];
+        $domains = ['Box\\Shelves\\ShelvesDomain', 'Box\\Loans\\LoansDomain'];
 
         $extension = $this->extensionWithData('box', ExtensionFacts::from(['domains' => $domains]), []);
 
@@ -109,7 +110,7 @@ final class DeleteExtensionDataTest extends EngineTestCase
             DomainSwitch::create(new CreateDomainSwitchData($domain));
         }
 
-        foreach (['Extension\\Box\\Loans\\Jobs\\Lend', 'Domain\\Boxes\\Jobs\\Lend'] as $job) {
+        foreach (['Box\\Loans\\Jobs\\Lend', 'Domain\\Boxes\\Jobs\\Lend'] as $job) {
             DB::table('failed_jobs')->insert([
                 'uuid' => (string) Str::uuid(),
                 'connection' => 'redis',
@@ -140,6 +141,35 @@ final class DeleteExtensionDataTest extends EngineTestCase
 
         $this->assertDatabaseMissing('setup_runs', ['setup' => 'box']);
         $this->assertDatabaseHas('setup_runs', ['setup' => 'welcome']);
+    }
+
+    public function test_data_that_was_deleted_is_not_noted_as_kept_again(): void
+    {
+        $extension = $this->extensionWithData('box', ExtensionFacts::from(['tables' => ['box_things']]), [
+            'box_things' => 1,
+        ]);
+
+        $this->deleteData($extension);
+        $this->dispatch(new KeepExtensionDataCommand($extension->id, CarbonImmutable::now()));
+
+        $this->assertFalse($extension->refresh()->hasKeptData());
+    }
+
+    public function test_data_that_a_yes_has_not_deleted_yet_is_noted_as_kept(): void
+    {
+        $extension = $this->extensionWithData('box', ExtensionFacts::from(['tables' => ['box_things']]), [
+            'box_things' => 1,
+        ]);
+
+        $this->reportFolder();
+        $this->actingOwner();
+        $this->dispatch(new KeepExtensionDataCommand($extension->id, CarbonImmutable::now()));
+        $this->dispatch(new DeleteKeptDataCommand($extension->id, false));
+        $this->dispatch(new HandOverExtensionRemovalCommand($extension->id, CarbonImmutable::now()));
+        $this->dispatch(new KeepExtensionDataCommand($extension->id, CarbonImmutable::now()));
+
+        $this->assertTrue($extension->refresh()->hasKeptData());
+        $this->assertTrue(Schema::hasTable('box_things'));
     }
 
     public function test_without_a_yes_nothing_is_deleted(): void

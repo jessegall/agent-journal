@@ -1,12 +1,17 @@
 //! The one machine as the journal may ask it: what is answered, and what is refused. The program takes no order
 //! without the yes of its owner.
 
+use std::path::PathBuf;
+
 use serde_json::json;
 use tokio::sync::{oneshot, watch};
 use wire::{Docker, Enroll, Event, Hello, OrderKey, Release, Request, Timestamp, Yes};
 
 use crate::key::FILE as KEY_FILE;
-use crate::{Allowed, Answer, Call, Clock, Folder, Highest, Journal, Ledger, MachineKey, Unsafe, system_built_for};
+use crate::{
+    Against, Allowed, Answer, Call, Clock, Folder, Highest, Journal, Ledger, MachineKey, Offer, Prepared, Refused,
+    SocketTransport, Texts, Trial, Unsafe, Update, system_built_for,
+};
 
 /// What an unknown machine says of itself, held only until the yes.
 pub struct Enrolling {
@@ -29,6 +34,8 @@ pub struct Keeper {
     clock: Clock,
     highest: Highest,
     ledger: Ledger,
+    update: Update,
+    release: Release,
     docker: Docker,
     started: Timestamp,
     events: watch::Sender<Vec<u8>>,
@@ -52,6 +59,9 @@ impl Keeper {
         let highest = if is_kept { served.read_json(Highest::FILE)?.unwrap_or_default() } else { Highest::default() };
         let ledger = if is_kept { served.read_json(Ledger::FILE)?.unwrap_or_default() } else { Ledger::default() };
 
+        let update = if is_kept { served.read_json(Update::FILE)?.unwrap_or_default() } else { Update::default() };
+        let release = Release::built().map_err(|_| broken())?;
+
         // A kept yes has to be the one of this key, or the journal would not know this machine.
         if let Some(yes) = journal.yes.as_deref() {
             order_key.open_yes(yes.as_bytes(), &journal.meeting, &key.digest(), None).map_err(|_| broken())?;
@@ -68,10 +78,22 @@ impl Keeper {
             clock,
             highest,
             ledger,
+            update,
+            release,
             docker: Docker::Missing,
             started,
             events,
         })
+    }
+
+    /// Takes this for the program that runs, in place of what was built into it.
+    pub fn runs_as(&mut self, release: Release) {
+        self.release = release;
+    }
+
+    /// The program that runs.
+    pub fn release(&self) -> Release {
+        self.release
     }
 
     /// Lets the journal ask who this is, until its yes.
@@ -82,6 +104,11 @@ impl Keeper {
     /// Whether the yes of the owner is here.
     pub fn has_yes(&self) -> bool {
         self.journal.yes.is_some()
+    }
+
+    /// Prepares a connection using the journal and key of this keeper.
+    pub fn transport(&self) -> SocketTransport {
+        SocketTransport::new(&self.journal, self.key.clone())
     }
 
     /// Whether the clock keeps the machine from taking orders.
@@ -130,15 +157,15 @@ impl Keeper {
             Request::Yes => self.take_yes(body, now),
             Request::Hello { .. } => self.tell_hello(now),
             Request::Events { from } => self.open_events(from, now),
-            // A newer program is taken from a later version on.
+            // Checking a program takes its time, so whoever runs the program takes this one itself.
             Request::Program => Answer::empty(404),
         }
     }
 
     fn tell_enroll(&mut self) -> Answer {
         let limits = self.allowed.limits();
+        let release = self.release;
         let Some(enrolling) = self.enrolling.as_mut() else { return Answer::empty(404) };
-        let Ok(release) = Release::built() else { return Answer::empty(500) };
         let enroll = Enroll {
             protocol: release.protocol,
             code: enrolling.code.clone(),
@@ -198,10 +225,91 @@ impl Keeper {
         self.order_key.open_yes(body, &self.journal.meeting, &self.key.digest(), machine)
     }
 
+    /// The offer of a newer program whose signature, machine, meeting, clock and version hold; else the answer to give.
+    pub fn offer_program(&mut self, body: &[u8], now: Timestamp) -> Result<Offer, Answer> {
+        if !self.has_yes() {
+            return Err(Answer::empty(404));
+        }
+
+        match self.read_offer(body, now) {
+            Ok(offer) => Ok(offer),
+            Err(refused) => Err(self.refuse(refused)),
+        }
+    }
+
+    fn read_offer(&self, body: &[u8], now: Timestamp) -> Result<Offer, Refused> {
+        let yes = self.journal.yes.as_deref().and_then(|yes| self.open_yes(yes.as_bytes(), None).ok());
+        let machine = yes.ok_or(Refused::NotSigned)?.machine;
+        let opened = self.order_key.open_program(body, &machine, &self.journal.meeting);
+        let (choice, carried) = opened.map_err(|_| Refused::NotSigned)?;
+        let ran = self.highest.program.map_or(self.release.version, |ran| ran.max(self.release.version));
+        let lowest = self.highest.lowest.map_or(self.release.lowest, |lowest| lowest.max(self.release.lowest));
+
+        if self.is_clock_wrong(now) || self.clock.is_wrong(now, choice.signed_at) {
+            Err(Refused::Clock)
+        } else if choice.version <= ran {
+            Err(Refused::NotNewer)
+        } else if choice.version < lowest {
+            Err(Refused::BelowLowest)
+        } else {
+            Ok(Offer { carried: carried.to_vec(), choice })
+        }
+    }
+
+    /// What the offer is checked with beside itself; none on a system the program is not made for.
+    pub fn against(&self, now: Timestamp) -> Option<Against> {
+        system_built_for().map(|system| Against { system, now, keys: self.highest.keys })
+    }
+
+    /// Keeps why a newer program was not taken, and gives the answer that says so.
+    pub fn refuse(&mut self, refused: Refused) -> Answer {
+        self.update = Update { refused: Some(refused) };
+        self.folder.served().write_json(Update::FILE, &self.update).ok();
+
+        Answer::Whole { status: 422, body: Texts::default().of(refused.text(), &[]).into_bytes() }
+    }
+
+    /// Writes down what a checked program raises, and from which program it is tried, before anything is started.
+    pub fn accept(&mut self, prepared: &Prepared, from: PathBuf) -> Result<(), Refused> {
+        let trial = Trial::of(prepared.version, self.release.version, from).ok_or(Refused::Disk)?;
+        let highest = Highest {
+            signed_at: self.highest.signed_at.max(prepared.signed_at),
+            keys: prepared.keys,
+            lowest: self.highest.lowest.map_or(Some(prepared.lowest), |lowest| Some(lowest.max(prepared.lowest))),
+            ..self.highest
+        };
+
+        self.folder.served().write_json(Highest::FILE, &highest).map_err(|_| Refused::Disk)?;
+        self.highest = highest;
+        self.folder.write_json(Trial::FILE, &trial).map_err(|_| Refused::Disk)?;
+        self.update = Update::default();
+        self.folder.served().write_json(Update::FILE, &self.update).map_err(|_| Refused::Disk)
+    }
+
+    /// Notes that this program runs, from which time on no lower version is taken.
+    pub fn has_started(&mut self) -> Result<(), Unsafe> {
+        let version = self.release.version;
+        let program = self.highest.program.map_or(version, |ran| ran.max(version));
+
+        if self.highest.program != Some(program) {
+            let highest = Highest { program: Some(program), ..self.highest };
+
+            self.folder.served().write_json(Highest::FILE, &highest)?;
+            self.highest = highest;
+        }
+
+        Ok(())
+    }
+
+    /// The lowest version that may still be started.
+    pub fn lowest_allowed(&self) -> wire::Version {
+        self.highest.lowest.map_or(self.release.lowest, |lowest| lowest.max(self.release.lowest))
+    }
+
     /// Writes all that makes this journal the one served, in one step: the files of the journal before stay until all
     /// of the new ones are written.
     fn keep_yes(&mut self, yes: String, signed_at: Timestamp) -> Result<(), Unsafe> {
-        let highest = Highest { signed_at: self.highest.signed_at.max(signed_at) };
+        let highest = Highest { signed_at: self.highest.signed_at.max(signed_at), ..self.highest };
         let journal = Journal { yes: Some(yes), ..self.journal.clone() };
         let files = [
             (KEY_FILE, self.key.secret()),
@@ -230,7 +338,7 @@ impl Keeper {
     }
 
     fn tell_hello(&self, now: Timestamp) -> Answer {
-        let Ok(release) = Release::built() else { return Answer::empty(500) };
+        let release = self.release;
         let Some(system) = system_built_for() else { return Answer::empty(500) };
         let limits = self.allowed.limits();
 
@@ -246,7 +354,7 @@ impl Keeper {
             places: limits.places,
             memory_bytes: limits.memory_bytes,
             disk_bytes: limits.disk_bytes,
-            update_refused: None,
+            update_refused: self.update.refused.map(|refused| Texts::default().of(refused.text(), &[])),
             first: None,
         })
     }
@@ -294,8 +402,9 @@ impl Keeper {
     /// What `journal-machine status` is told.
     pub fn status(&self, now: Timestamp) -> serde_json::Value {
         json!({
-            "version": Release::built().ok().map(|release| String::from(release.version)),
+            "version": String::from(self.release.version),
             "since": self.started,
+            "refused": self.update.refused.map(Refused::text),
             "is_clock_wrong": self.is_clock_wrong(now),
         })
     }

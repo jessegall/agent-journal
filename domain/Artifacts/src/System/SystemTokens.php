@@ -7,6 +7,7 @@ namespace Domain\Artifacts\System;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use Domain\Artifacts\Enums\TokensFault;
 use Illuminate\Support\Str;
 
 /**
@@ -14,6 +15,21 @@ use Illuminate\Support\Str;
  */
 final readonly class SystemTokens
 {
+    /**
+     * The most bytes the file holds.
+     */
+    public const int BYTE_LIMIT = 256 * 1024;
+
+    /**
+     * The most groups the file holds.
+     */
+    public const int GROUPS_LIMIT = 40;
+
+    /**
+     * The most themes the file holds, as every value is written again for each.
+     */
+    public const int THEME_LIMIT = 8;
+
     /**
      * The group whose values are colours.
      */
@@ -43,14 +59,50 @@ final readonly class SystemTokens
     private function __construct(private array $themes, private array $groups, private array $families) {}
 
     /**
-     * The values of the file; none when it is no JSON object.
+     * Why the file is not taken; none when it is, or when it is no JSON object.
+     *
+     * @param  string  $json
+     * @return Option<TokensFault>
+     */
+    public static function faultIn(string $json): Option
+    {
+        if (strlen($json) > self::BYTE_LIMIT) {
+            return new Some(TokensFault::TooLarge);
+        }
+
+        $tokens = json_decode($json, true, 32);
+
+        if (! is_array($tokens)) {
+            return new None();
+        }
+
+        $groups = array_filter(
+            $tokens,
+            static fn (mixed $group): bool => is_array($group) && is_array($group['tokens'] ?? null),
+        );
+
+        if (count($groups) > self::GROUPS_LIMIT) {
+            return new Some(TokensFault::TooManyGroups);
+        }
+
+        $themes = $tokens[self::COLOURS]['themes'] ?? [];
+
+        if (is_array($themes) && count($themes) > self::THEME_LIMIT) {
+            return new Some(TokensFault::TooManyThemes);
+        }
+
+        return new None();
+    }
+
+    /**
+     * The values of the file; none when it is no JSON object or larger than it may be.
      *
      * @param  string  $json
      * @return Option<self>
      */
     public static function read(string $json): Option
     {
-        $tokens = json_decode($json, true, 32);
+        $tokens = strlen($json) <= self::BYTE_LIMIT ? json_decode($json, true, 32) : [];
 
         if (! is_array($tokens) || array_is_list($tokens)) {
             return new None();
@@ -59,6 +111,10 @@ final readonly class SystemTokens
         $groups = [];
 
         foreach ($tokens as $group => $content) {
+            if (preg_match(self::NAME, (string) $group) !== 1 || count($groups) >= self::GROUPS_LIMIT) {
+                continue;
+            }
+
             $entries = is_array($content) && is_array($content['tokens'] ?? null) ? $content['tokens'] : [];
             $read = self::tokensOf($entries);
 
@@ -246,11 +302,9 @@ final readonly class SystemTokens
 
         $themes = is_array($listed) ? $listed : [];
 
-        foreach ($themes as $theme) {
-            $id = is_array($theme) && is_string($theme['id'] ?? null) ? $theme['id'] : '';
-
-            if (preg_match(self::NAME, $id) === 1) {
-                $ids[] = $id;
+        foreach (array_slice($themes, 0, self::THEME_LIMIT) as $theme) {
+            if (is_array($theme) && is_string($theme['id'] ?? null) && preg_match(self::NAME, $theme['id']) === 1) {
+                $ids[] = $theme['id'];
             }
         }
 

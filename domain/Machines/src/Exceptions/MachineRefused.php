@@ -36,6 +36,46 @@ final class MachineRefused extends DomainRefusal
     }
 
     /**
+     * The line has the request of another key than the one the yes was for.
+     */
+    public static function requestChanged(): self
+    {
+        return new self('request_changed', __('machines.request_changed'), 'machine');
+    }
+
+    /**
+     * Another machine has this key.
+     */
+    public static function keyTaken(): self
+    {
+        return new self('key_taken', __('machines.key_taken'), 'machine');
+    }
+
+    /**
+     * The journal has no program whose seal holds, so it offers no line.
+     */
+    public static function programMissing(): self
+    {
+        return new self('program_missing', __('machines.program_missing'), 'machine');
+    }
+
+    /**
+     * Neither the https address nor the own network leads to the journal.
+     */
+    public static function noDoor(): self
+    {
+        return new self('no_door', __('machines.no_door'), 'machine');
+    }
+
+    /**
+     * The machine is not one of the actor's.
+     */
+    public static function notYours(): self
+    {
+        return new self('machine_not_yours', __('machines.not_yours'), 'machine');
+    }
+
+    /**
      * The same refusal for an unknown, expired or used line.
      */
     public static function lineExpired(): self

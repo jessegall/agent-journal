@@ -16,11 +16,9 @@ use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 use Override;
 use Tests\Support\Attributes\TestSubject;
-use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(EndArtifactLinkCommand::class)]
-#[WritesRecords('a copy whose screens are made, which no command does yet')]
 final class EndArtifactLinkTest extends EngineTestCase
 {
     use SharesByLink;

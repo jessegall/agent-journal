@@ -7,6 +7,7 @@ namespace App\Engine\Extensions\Commands\HandOverExtensionFiles;
 use App\Engine\Actors\JournalOwners;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
+use App\Engine\Extensions\Models\PendingExtensionChange;
 use App\Engine\Extensions\Dto\HandedOverExtension;
 use App\Engine\Extensions\Models\ExtensionVersion;
 
@@ -20,6 +21,10 @@ final readonly class HandOverExtensionFilesHandler extends CommandHandler
      */
     public function handle(HandOverExtensionFilesCommand $command, ExtensionVersion $version): HandedOverExtension
     {
-        return $version->handOver($command->now, $this->owners);
+        $handed = $version->handOver($command->now, $this->owners);
+
+        PendingExtensionChange::query()->forTarget($version->id)->first()?->handedOver($command->now);
+
+        return $handed;
     }
 }

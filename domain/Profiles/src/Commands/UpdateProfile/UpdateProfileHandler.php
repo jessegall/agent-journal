@@ -22,6 +22,16 @@ final readonly class UpdateProfileHandler extends CommandHandler
         Profile $profile,
         UpdateProfileData $data,
     ): Profile {
+        foreach ($command->addSkill as $skillId) {
+            $ids = array_values(array_unique([...$profile->skill_ids, $skillId]));
+            $data = UpdateProfileData::new(skillIds: $ids);
+        }
+
+        foreach ($command->removeSkill as $skillId) {
+            $ids = array_values(array_filter($profile->skill_ids, static fn (string $id): bool => $id !== $skillId));
+            $data = UpdateProfileData::new(skillIds: $ids);
+        }
+
         $profile->updateWith($actor, $data);
         $profile->endOpenedRequests();
         $profile->requestAddresses($actor, $data, $command->reason);

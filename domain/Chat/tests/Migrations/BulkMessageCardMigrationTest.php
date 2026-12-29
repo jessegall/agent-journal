@@ -45,10 +45,8 @@ final class BulkMessageCardMigrationTest extends EngineTestCase
             $table->dropColumn('bulk_id');
         });
 
-        $path = 'domain/Chat/database/migrations/2027_02_15_102373_let_a_bulk_message_stand_in_a_chat_as_one_card.php';
-        $migration = require base_path($path);
-
-        $migration->up();
+        $this->migrate('2027_02_15_102373_let_a_bulk_message_stand_in_a_chat_as_one_card');
+        $this->migrate('2027_03_05_100000_read_the_lines_of_a_bulk_message_in_order');
 
         $this->assertSame($before, $this->entriesInChat());
 
@@ -58,5 +56,15 @@ final class BulkMessageCardMigrationTest extends EngineTestCase
             ['talk', 'talk', 'bulk-message'],
             array_column($this->entriesInChat(), 'type'),
         );
+    }
+
+    /**
+     * Runs the migration of Chat with this name.
+     */
+    private function migrate(string $name): void
+    {
+        $migration = require base_path("domain/Chat/database/migrations/{$name}.php");
+
+        $migration->up();
     }
 }

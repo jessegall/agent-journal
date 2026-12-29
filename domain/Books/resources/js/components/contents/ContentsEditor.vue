@@ -7,7 +7,12 @@ import Icon from "@components/icon/Icon.vue";
 import { reloadProps } from "@shared/partialReloads";
 import { translate } from "@shared/translate";
 import { useHostedActions } from "@shared/usePageActions";
-import type { DeletedEntryData, EditedContentsData, EditedEntryData } from "@generated/types/books";
+import type {
+    DeletedEntriesData,
+    DeletedEntryData,
+    EditedContentsData,
+    EditedEntryData,
+} from "@generated/types/books";
 import { linesOf, placeBeside, placeUnder, type ContentsLine, type ContentsPlace } from "../../contentsMoves";
 import { useContentsDrag } from "../../composables/useContentsDrag";
 import ContentsName from "./ContentsName.vue";
@@ -23,6 +28,7 @@ import DeletedEntries from "./DeletedEntries.vue";
 
 const props = defineProps<{
     editedContents?: EditedContentsData;
+    deletedEntries?: DeletedEntriesData;
 }>();
 
 defineOptions({
@@ -177,8 +183,12 @@ function isAddedAfter({ part, chapter, isChapter }: ContentsLine): boolean {
                     {{ translate("books.frontend.contents.add_chapter") }}
                 </BaseButton>
             </template>
-            <template v-if="editedContents.deleted.length > 0">
-                <DeletedEntries :entries="editedContents.deleted" @put-back="putBack" />
+            <template v-if="editedContents.deletedCount > 0">
+                <DeletedEntries
+                    :count="editedContents.deletedCount"
+                    :deleted="deletedEntries"
+                    @put-back="putBack"
+                />
             </template>
         </template>
     </div>

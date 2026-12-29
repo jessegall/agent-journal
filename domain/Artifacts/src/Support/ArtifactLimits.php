@@ -18,11 +18,6 @@ final readonly class ArtifactLimits
      */
     public const int SYSTEM_SCREEN_LIMIT = 600;
 
-    /**
-     * The most choices of one design system that are read.
-     */
-    public const int CHOICE_LIMIT = 500;
-
     public const int ZIP_BYTE_LIMIT = 20 * 1024 * 1024;
 
     public const int ZIP_ENTRY_LIMIT = 600;
@@ -35,6 +30,11 @@ final readonly class ArtifactLimits
     public const int FILE_BYTE_LIMIT = 10 * 1024 * 1024;
 
     public const int VERSION_BYTE_LIMIT = 64 * 1024 * 1024;
+
+    /**
+     * The most bytes the stylesheet of a design system holds.
+     */
+    public const int BUNDLE_BYTE_LIMIT = 1024 * 1024;
 
     public const int CALL_BYTE_LIMIT = 5 * 1024 * 1024;
 

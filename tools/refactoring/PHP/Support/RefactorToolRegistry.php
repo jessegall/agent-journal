@@ -88,6 +88,7 @@ use Tools\Refactoring\PHP\Tools\Domains\FactAttributeWriter;
 use Tools\Refactoring\PHP\Tools\Domains\HandlerChildBinder;
 use Tools\Refactoring\PHP\Tools\Domains\HandlerCommandFirst;
 use Tools\Refactoring\PHP\Tools\Domains\HookAttributeWriter;
+use Tools\Refactoring\PHP\Tools\Domains\PageReaderWriter;
 use Tools\Refactoring\PHP\Tools\Domains\PageRouteMover;
 use Tools\Refactoring\PHP\Tools\Domains\ReloadSignalWriter;
 use Tools\Refactoring\PHP\Tools\Domains\RequiredCoreDomainWriter;
@@ -284,6 +285,7 @@ final class RefactorToolRegistry
         'tool-data' => ToolDataWriter::class,
         'fact-attributes' => FactAttributeWriter::class,
         'reload-signals' => ReloadSignalWriter::class,
+        'page-readers' => PageReaderWriter::class,
         'endpoint-requests' => EndpointRequestWriter::class,
         'scoped-requests' => ScopedRequestWriter::class,
         'clock-job-calls' => ClockJobCallWriter::class,

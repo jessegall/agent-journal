@@ -38,6 +38,26 @@ final class SweepArtifactFilesTest extends EngineTestCase
         Storage::fake('artifacts');
     }
 
+    public function test_what_a_check_of_a_zip_left_behind_takes_room_and_goes_within_the_hour(): void
+    {
+        $disk = $this->app->make(ArtifactDisk::class);
+        $source = tmpfile();
+
+        fwrite($source, 'left behind');
+        rewind($source);
+
+        $disk->holdOfZip($source, 100, 'README.md');
+
+        fclose($source);
+
+        $this->assertSame(11, $disk->bytesHeldOfZips());
+
+        $this->travel(56)->minutes();
+        $this->sweep();
+
+        $this->assertSame(0, $disk->bytesHeldOfZips());
+    }
+
     public function test_a_publish_that_broke_off_leaves_nothing_after_an_hour(): void
     {
         $this->actor();

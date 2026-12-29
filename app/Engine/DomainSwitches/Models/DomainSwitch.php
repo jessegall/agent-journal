@@ -84,7 +84,12 @@ final class DomainSwitch extends RootModel
 
         $this->save();
 
-        $this->raise(new DomainSwitchUpdated($this->id, $this->is_on));
+        /**
+         * @var class-string $class
+         */
+        $class = $this->domain;
+
+        $this->raise(new DomainSwitchUpdated($this->id, $this->is_on, $class));
 
         if ($this->is_on) {
             self::query()->forDomains($domain->required)->switchedOff()->update(['is_on' => true]);

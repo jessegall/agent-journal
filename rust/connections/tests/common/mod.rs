@@ -17,7 +17,7 @@ use rustls::pki_types::{CertificateDer, PrivatePkcs8KeyDer, ServerName, SubjectP
 use rustls::sign::CertifiedKey;
 use rustls::{ClientConfig, DigitallySignedStruct, SignatureScheme};
 use serde_json::{Value, json};
-use tokio::io::{AsyncReadExt as _, DuplexStream};
+use tokio::io::{AsyncRead, AsyncReadExt as _, AsyncWrite, DuplexStream};
 use tokio::sync::{mpsc, oneshot};
 use tokio::task::JoinHandle;
 use tokio_rustls::TlsConnector;
@@ -156,7 +156,7 @@ impl Link for Served {
                 self.machine.0.number.store(connection.try_into().unwrap(), Ordering::SeqCst);
                 self.machine.0.asked.send("hello".to_owned()).unwrap();
                 json!({ "protocol": 1, "version": "1.0.0", "running_since": 1, "system": "linux-arm",
-                    "docker": "on", "clock": 1, "highest_order": 0, "meeting": "", "places": 1,
+                    "docker": "on", "clock": 1, "highest_order": 0, "meeting": MEETING, "places": 1,
                     "memory_bytes": 1, "disk_bytes": 1, "update_refused": "",
                     "first": self.machine.0.first.load(Ordering::SeqCst) })
             }
@@ -280,6 +280,18 @@ async fn hold(mut proven: Proven<DuplexStream>, dropped: oneshot::Receiver<()>) 
 
 /// The side of the program: the proof with its key, against the journal's key alone.
 pub async fn program_side(carrier: DuplexStream, key: Key, journal: Digest) {
+    if let Ok(mut stream) = proof_over(carrier, key, journal).await {
+        let mut rest = Vec::new();
+
+        stream.read_to_end(&mut rest).await.ok();
+    }
+}
+
+pub async fn proof_over<S: AsyncRead + AsyncWrite + Unpin>(
+    carrier: S,
+    key: Key,
+    journal: Digest,
+) -> std::io::Result<tokio_rustls::client::TlsStream<S>> {
     let provider = Arc::new(provider_of::default_provider());
     let config = ClientConfig::builder_with_provider(provider.clone())
         .with_protocol_versions(&[&rustls::version::TLS13])
@@ -289,11 +301,7 @@ pub async fn program_side(carrier: DuplexStream, key: Key, journal: Digest) {
         .with_client_cert_resolver(Arc::new(AlwaysResolvesClientRawPublicKeys::new(key.certified)));
     let name = ServerName::try_from("journal").unwrap();
 
-    if let Ok(mut stream) = TlsConnector::from(Arc::new(config)).connect(name, carrier).await {
-        let mut rest = Vec::new();
-
-        stream.read_to_end(&mut rest).await.ok();
-    }
+    TlsConnector::from(Arc::new(config)).connect(name, carrier).await
 }
 
 #[derive(Debug)]

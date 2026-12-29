@@ -18,24 +18,24 @@ final class LibraryPackage
     public static function files(array $files = [], array $listed = ['Shelves', 'Loans'], array $needs = []): array
     {
         $classes = implode(', ', array_map(
-            static fn (string $name): string => "\\Extension\\Library\\{$name}\\{$name}Domain::class",
+            static fn (string $name): string => "\\Library\\{$name}\\{$name}Domain::class",
             $listed,
         ));
 
         $own = [
             'composer.json' => (string) json_encode(['name' => 'acme/library', 'require' => ['php' => '^8.6']]),
-            'src/LibraryExtension.php' => "<?php\n\nnamespace Extension\\Library;\n\nfinal class LibraryExtension\n{\n"
+            'src/LibraryExtension.php' => "<?php\n\nnamespace Library;\n\nfinal class LibraryExtension\n{\n"
                 ."    public function title(): string\n    {\n        return __('library_shelves.extension');\n    }\n\n"
                 ."    public function domains(): array\n    {\n        return [{$classes}];\n    }\n}\n",
         ];
 
         foreach (['Shelves', 'Loans'] as $name) {
             $required = implode(', ', array_map(
-                static fn (string $needed): string => "\\Extension\\Library\\{$needed}\\{$needed}Domain::class",
+                static fn (string $needed): string => "\\Library\\{$needed}\\{$needed}Domain::class",
                 $needs[$name] ?? [],
             ));
 
-            $own["domain/{$name}/src/{$name}Domain.php"] = "<?php\n\nnamespace Extension\\Library\\{$name};\n\n"
+            $own["domain/{$name}/src/{$name}Domain.php"] = "<?php\n\nnamespace Library\\{$name};\n\n"
                 ."use App\\Engine\\Domains\\DependencyDeclaration;\n\nfinal class {$name}Domain\n{\n"
                 ."    public function dependencies(): DependencyDeclaration\n    {\n"
                 ."        return new DependencyDeclaration(required: [{$required}]);\n    }\n}\n";

@@ -4,13 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Attributes;
 
-use App\Engine\Domains\RootModel;
-use App\Engine\Records\Contracts\ReloadSignalReader;
-use App\Engine\Records\RecordReference;
-use App\Http\Data\RecordReaderData;
-use App\Http\Pages\Contracts\ReadableRecord;
 use App\Http\Requests\RecordRequest;
-use App\Http\Support\ReaderDecorator;
+use App\Http\Support\RecordPageReader;
 use Attribute;
 use Illuminate\Container\Container;
 use Override;
@@ -46,64 +41,11 @@ final readonly class RecordReader implements InjectsPropertyValue
         array $properties,
         CreationContext $creationContext,
     ): mixed {
-        $request = Container::getInstance()->make($this->request);
+        $container = Container::getInstance();
+        $request = $container->make($this->request);
+        $reader = $container->makeWith(RecordPageReader::class, ['request' => $request]);
 
-        return DataResolver::liveReadWithLateEvents(
-            static fn (): RecordReaderData => self::readerOf(self::recordOf($request)),
-            static fn (): array => self::eventsOf(self::recordOf($request)),
-        );
-    }
-
-    /**
-     * The record the request names, which shows itself in the record reader.
-     */
-    private static function recordOf(RecordRequest $request): ReadableRecord&RootModel
-    {
-        /**
-         * @var ReadableRecord&RootModel $record
-         */
-        $record = $request->record();
-
-        return $record;
-    }
-
-    /**
-     * The broadcasts that change the reader: a group placed in records of this type only as it happens in this record,
-     * so a change of another task never loads the page of this one again, and those of the other records it shows.
-     *
-     * @param  RootModel  $record
-     * @return list<string>
-     */
-    private static function eventsOf(RootModel $record): array
-    {
-        $reference = RecordReference::of($record);
-
-        $names = array_map(DataResolver::broadcastNameAt(?, $reference), self::reloadSignalsOf($record));
-        $others = Container::getInstance()->make(ReaderDecorator::class)->reloadEvents($record);
-
-        return array_values(array_unique([...$names, ...$others]));
-    }
-
-    /**
-     * The event groups that change the record or what a domain adds to it.
-     *
-     * @param  RootModel  $record
-     * @return list<class-string>
-     */
-    private static function reloadSignalsOf(RootModel $record): array
-    {
-        $signals = Container::getInstance()->make(ReloadSignalReader::class)->signalsOf($record::class);
-        $added = Container::getInstance()->make(ReaderDecorator::class)->reloadSignals($record);
-
-        return array_values(array_unique([...$signals, ...$added]));
-    }
-
-    /**
-     * The record's reader with what the domains add to it.
-     */
-    private static function readerOf(ReadableRecord&RootModel $record): RecordReaderData
-    {
-        return Container::getInstance()->make(ReaderDecorator::class)->applyTo($record->toRecordReader(), $record);
+        return DataResolver::liveReadOfReader($reader);
     }
 
     /**

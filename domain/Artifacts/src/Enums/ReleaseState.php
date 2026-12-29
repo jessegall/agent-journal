@@ -7,7 +7,7 @@ namespace Domain\Artifacts\Enums;
 use App\Engine\Domains\Concerns\ComparesSelf;
 
 /**
- * How far a frozen copy is: still being made, or ready to be approved and shared.
+ * How far a frozen copy is: still being made, ready to be approved and shared, or never made.
  */
 enum ReleaseState: string
 {
@@ -15,4 +15,5 @@ enum ReleaseState: string
 
     case Preparing = 'preparing';
     case Ready = 'ready';
+    case Failed = 'failed';
 }

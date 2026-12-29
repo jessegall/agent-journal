@@ -1,0 +1,143 @@
+name: Machine program
+
+on:
+    push:
+        branches: [version-6]
+        paths:
+            - 'rust/**'
+            - 'resources/machines/**'
+            - 'tests/bin/check-program-version.sh'
+            - '.github/workflows/program.yml'
+
+permissions:
+    contents: read
+
+concurrency:
+    group: machine-program
+    cancel-in-progress: false
+
+jobs:
+    build:
+        strategy:
+            matrix:
+                include:
+                    - {runner: macos-15, target: aarch64-apple-darwin, system: mac-arm}
+                    - {runner: macos-15-intel, target: x86_64-apple-darwin, system: mac-intel}
+                    - {runner: ubuntu-24.04-arm, target: aarch64-unknown-linux-musl, system: linux-arm}
+                    - {runner: ubuntu-24.04, target: x86_64-unknown-linux-musl, system: linux-intel}
+        runs-on: ${{ matrix.runner }}
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+                  fetch-depth: 0
+
+            - name: Check release inputs
+              id: version
+              env:
+                  GH_TOKEN: ${{ github.token }}
+              run: |
+                  # Before moving to version-7, publish a version that accepts both whole branch references.
+                  # A public repository uses the public Sigstore transparency log.
+                  test "$(gh api "repos/$GITHUB_REPOSITORY" --jq .visibility)" = public
+                  grep -Fx "pub const REPOSITORY: &str = \"$GITHUB_REPOSITORY_ID\";" rust/seal/src/source.rs
+                  rustup toolchain install 1.99.1 --profile minimal
+                  export RUSTUP_TOOLCHAIN=1.99.1
+                  sh tests/bin/check-program-version.sh
+                  version=$(jq -er .version resources/machines/program.json)
+                  if ! git show-ref --verify --quiet "refs/tags/program-$version"; then
+                      printf 'build=true\n' >> "$GITHUB_OUTPUT"
+                  fi
+
+            - name: Build journal-machine
+              if: steps.version.outputs.build == 'true'
+              env:
+                  TARGET: ${{ matrix.target }}
+                  SYSTEM: ${{ matrix.system }}
+              run: |
+                  case "$TARGET" in
+                      *-linux-musl)
+                          sudo apt-get update
+                          sudo apt-get install -y musl-tools
+                          export CC=musl-gcc RUSTFLAGS='-C linker=musl-gcc'
+                          ;;
+                  esac
+                  rustup target add "$TARGET" --toolchain 1.99.1
+                  cargo +1.99.1 build --locked --release --manifest-path rust/Cargo.toml \
+                      --package machine --bin journal-machine --target "$TARGET"
+                  cp "rust/target/$TARGET/release/journal-machine" "journal-machine-$SYSTEM"
+
+            - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+              if: steps.version.outputs.build == 'true'
+              with:
+                  name: machine-${{ matrix.system }}
+                  path: journal-machine-${{ matrix.system }}
+                  if-no-files-found: error
+
+    seal:
+        needs: build
+        runs-on: ubuntu-24.04
+        permissions:
+            contents: write
+            id-token: write
+            attestations: write
+        env:
+            GH_TOKEN: ${{ github.token }}
+            GH_REPO: ${{ github.repository }}
+        steps:
+            - name: Read the version from the pushed commit
+              id: version
+              run: |
+                  gh api "repos/$GH_REPO/contents/resources/machines/program.json?ref=$GITHUB_SHA" \
+                      --header 'Accept: application/vnd.github.raw+json' > program.json
+                  version=$(jq -er .version program.json)
+                  tag="program-$version"
+                  # A failed API call fails the job. Existing releases are never replaced.
+                  tags=$(gh api --paginate --slurp "repos/$GH_REPO/tags?per_page=100")
+                  if jq -e --arg tag "$tag" 'any(.[][]; .name == $tag)' <<EOF
+                  $tags
+                  EOF
+                  then
+                      exit 0
+                  fi
+                  printf 'tag=%s\n' "$tag" >> "$GITHUB_OUTPUT"
+
+            - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+              if: steps.version.outputs.tag != ''
+              with:
+                  pattern: machine-*
+                  merge-multiple: true
+                  path: release
+
+            - name: Write the release manifest
+              if: steps.version.outputs.tag != ''
+              run: |
+                  cd release
+                  for system in mac-arm mac-intel linux-arm linux-intel; do
+                      file="journal-machine-$system"
+                      size=$(wc -c < "$file")
+                      checksum=$(sha256sum "$file")
+                      jq -n --arg system "$system" --arg digest "${checksum%% *}" --argjson length "$size" \
+                          '{key: $system, value: {length: $length, digest: $digest}}'
+                  done > files.json
+                  jq --slurpfile files files.json '. + {product: "journal-machine", files: ($files | from_entries)}' \
+                      ../program.json > manifest.json
+                  rm files.json
+
+            - uses: actions/attest@59d89421af93a897026c735860bf21b6eb4f7b26 # v4.1.0
+              if: steps.version.outputs.tag != ''
+              id: attestation
+              with:
+                  subject-path: release/manifest.json
+                  create-storage-record: false
+
+            - name: Publish the sealed program
+              if: steps.version.outputs.tag != ''
+              env:
+                  BUNDLE: ${{ steps.attestation.outputs.bundle-path }}
+                  TAG: ${{ steps.version.outputs.tag }}
+              run: |
+                  cp "$BUNDLE" release/seal.json
+                  gh release create "$TAG" release/manifest.json release/seal.json release/journal-machine-* \
+                      --target "$GITHUB_SHA" --latest=false \
+                      --title "Journal machine ${TAG#program-}" --notes "Sealed machine program."

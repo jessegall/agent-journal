@@ -1,4 +1,4 @@
-import { PageActionData, CreationFormData, Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, PageLinkData, DriverMarkData, BreadcrumbData, RecordReaderData, ReadingLinkData, ReadingContentsData, ReadingArticleData, ReadingHitGroupData, EditorTextData, EditorVersionData, MenuData, ReaderFieldData, ReaderSettingData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, BadgeData, ReaderTitleExtensionData, OutlineEntryData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, CreationOptionData, ReceiverGroupData } from '../core';
+import { PageActionData, CreationFormData, Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, PageLinkData, DriverMarkData, BreadcrumbData, RecordReaderData, ReadingLinkData, ReadingContentsData, ReadingArticleData, ReadingHitGroupData, EditorTextData, EditorVersionData, MenuData, ReaderFieldData, ReaderSettingData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, BadgeData, ReaderTitleExtensionData, OutlineEntryData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, ListPagePagerData, CreationOptionData, ReceiverGroupData } from '../core';
 import { RecordCardStatus, RecordCardValueData } from '../chat';
 export type BookActionsData = {
 readonly actions: PageActionData[],
@@ -122,6 +122,7 @@ export type BookPageCommentsPage = {
 pageState: BookPageStateData,
 record: RecordReaderData,
 editedContents?: EditedContentsData,
+deletedEntries?: DeletedEntriesData,
 title: string,
 isFullScreen: boolean,
 name: string,
@@ -147,6 +148,7 @@ text: EditorTextData,
 pageState: BookPageStateData,
 record: RecordReaderData,
 editedContents?: EditedContentsData,
+deletedEntries?: DeletedEntriesData,
 title: string,
 isFullScreen: boolean,
 name: string,
@@ -166,6 +168,7 @@ versions: EditorVersionData[],
 pageState: BookPageStateData,
 record: RecordReaderData,
 editedContents?: EditedContentsData,
+deletedEntries?: DeletedEntriesData,
 title: string,
 isFullScreen: boolean,
 name: string,
@@ -184,6 +187,7 @@ export type BookPageLayout = {
 pageState: BookPageStateData,
 record: RecordReaderData,
 editedContents?: EditedContentsData,
+deletedEntries?: DeletedEntriesData,
 title: string,
 isFullScreen: boolean,
 name: string,
@@ -208,6 +212,7 @@ export type BookPagePanelLayout = {
 pageState: BookPageStateData,
 record: RecordReaderData,
 editedContents?: EditedContentsData,
+deletedEntries?: DeletedEntriesData,
 title: string,
 isFullScreen: boolean,
 name: string,
@@ -303,6 +308,7 @@ text: EditorTextData,
 pageState: BookPageStateData,
 record: RecordReaderData,
 editedContents?: EditedContentsData,
+deletedEntries?: DeletedEntriesData,
 title: string,
 isFullScreen: boolean,
 name: string,
@@ -333,6 +339,7 @@ export type BookPageShowPage = {
 pageState: BookPageStateData,
 record: RecordReaderData,
 editedContents?: EditedContentsData,
+deletedEntries?: DeletedEntriesData,
 title: string,
 isFullScreen: boolean,
 name: string,
@@ -465,6 +472,10 @@ readonly title: string,
 readonly body: string | null,
 readonly status: BookPageStatus | null,
 };
+export type DeletedEntriesData = {
+readonly entries: DeletedEntryData[],
+readonly pager: ListPagePagerData,
+};
 export type DeletedEntryData = {
 readonly id: string,
 readonly title: string,
@@ -475,7 +486,7 @@ readonly putBackHref: string,
 };
 export type EditedContentsData = {
 readonly chapters: EditedEntryData[],
-readonly deleted: DeletedEntryData[],
+readonly deletedCount: number,
 readonly addChapterHref: string,
 };
 export type EditedEntryData = {

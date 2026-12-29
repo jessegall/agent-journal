@@ -15,6 +15,7 @@ import ChatBubble from "../display/ChatBubble.vue";
 import type { ChatConversationData, ChatMessageEntryData } from "@generated/types/chat";
 import { provideMenuCapability, type MenuPageActions } from "@shared/menuActions";
 import { translate } from "@shared/translate";
+import { useConversationHost } from "../../conversationHost";
 import { useMenuHost, useMenuTarget } from "@shared/useContextMenu";
 import { chatMessage } from "../../menuActions";
 
@@ -55,6 +56,7 @@ const NO_PAGE_ACTIONS: MenuPageActions = { choose: () => undefined };
 // ----------[ Composables ]----------
 
 const { copy } = useCopy();
+const { nameOf } = useConversationHost();
 const menuHost = useMenuHost();
 const newIds = inject(newReplies, undefined);
 
@@ -68,6 +70,7 @@ const messageTarget = useMenuTarget(() => ({
             edit: () => emit("edit"),
             copy: () => void copy(props.message.text),
             react,
+            nameOf,
         }),
     ],
 }));

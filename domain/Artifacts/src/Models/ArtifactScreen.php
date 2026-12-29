@@ -9,6 +9,7 @@ use App\Engine\Options\ClearableOption;
 use Carbon\CarbonImmutable;
 use Domain\Artifacts\Dto\ScreenOutcome;
 use Domain\Artifacts\Dto\ScreenPlan;
+use Domain\Artifacts\Enums\ScreenFault;
 use Domain\Artifacts\Enums\ScreenState;
 use Domain\Artifacts\Resources\ArtifactScreenResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -40,6 +41,7 @@ use Override;
  * @property Carbon|null $claimed_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property int $times_given_back
  *
  * @method static \App\Engine\Domains\ModelQuery<static> claimedBy(string $claimId)
  * @method static \App\Engine\Domains\ModelQuery<static> forArtifact(string $artifactId)
@@ -57,6 +59,11 @@ use Override;
 #[Table('artifact_screens')]
 final class ArtifactScreen extends RootModel
 {
+    /**
+     * How often a screen is given back before it is given up.
+     */
+    public const int TRY_LIMIT = 3;
+
     /**
      * {@inheritDoc}
      *
@@ -158,18 +165,35 @@ final class ArtifactScreen extends RootModel
     }
 
     /**
-     * Lets the screens wait again that a lost worker was writing.
+     * Lets the screens wait again that a lost worker was writing, and gives up those lost too often. Gives the versions
+     * of those given up that were never made before.
      *
      * @param  list<string>  $ids
+     * @return list<string>
      */
-    public static function giveBack(array $ids): void
+    public static function giveBack(array $ids): array
     {
+        $lost = self::query()->whereKey($ids)->where('state', ScreenState::Writing)
+            ->where('times_given_back', '>=', self::TRY_LIMIT - 1);
+
+        $versions = (clone $lost)->whereNull('left_out')->pluck('version_id')->unique()->values()->all();
+
+        $lost->update([
+            'state' => ScreenState::NotShown,
+            'reason' => ScreenFault::KeptFailing->value,
+            'times_given_back' => self::TRY_LIMIT,
+            'claim_id' => null,
+            'claimed_at' => null,
+        ]);
+
         self::query()->whereKey($ids)->where('state', ScreenState::Writing)
-            ->update([
+            ->increment('times_given_back', 1, [
                 'state' => ScreenState::Waiting,
                 'claim_id' => null,
                 'claimed_at' => null,
             ]);
+
+        return $versions;
     }
 
     /**
@@ -223,6 +247,7 @@ final class ArtifactScreen extends RootModel
             'file_size' => null,
             'reason' => null,
             'took_ms' => null,
+            'times_given_back' => 0,
         ]);
 
         return $changed === 1;
@@ -236,6 +261,15 @@ final class ArtifactScreen extends RootModel
     public function isWaiting(): bool
     {
         return in_array($this->state, [ScreenState::Waiting, ScreenState::Writing], true);
+    }
+
+    /**
+     * Whether the screen was lost too often to be tried by itself again.
+     */
+    public function wasGivenUp(): bool
+    {
+        return $this->state->is(ScreenState::NotShown)
+            && $this->reason->getOrElse('') === ScreenFault::KeptFailing->value;
     }
 
     /**

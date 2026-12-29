@@ -36,6 +36,7 @@ final class ArtifactScreenResource extends JournalResource
      * @param  Option<Carbon>  $claimedAt
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
+     * @param  int  $timesGivenBack
      */
     public function __construct(
         public readonly string $id,
@@ -57,5 +58,6 @@ final class ArtifactScreenResource extends JournalResource
         public readonly Option $claimedAt,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
+        public readonly int $timesGivenBack,
     ) {}
 }

@@ -10,16 +10,14 @@ use Domain\Artifacts\Dto\LinkAddress;
 use Domain\Artifacts\Enums\LinkDoor;
 use Domain\Artifacts\Enums\LinkEndReason;
 use Domain\Artifacts\Models\ArtifactLinkLease;
-use Domain\Artifacts\Support\StillRules;
+use Domain\Artifacts\Support\ReleaseRules;
 use Domain\Artifacts\Tests\Support\SharesByLink;
 use Illuminate\Support\Facades\Storage;
 use Override;
 use Tests\Support\Attributes\TestSubject;
-use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(RenewArtifactLinkLeaseCommand::class)]
-#[WritesRecords('a copy whose screens are made, which no command does yet')]
 final class RenewArtifactLinkLeaseTest extends EngineTestCase
 {
     use SharesByLink;
@@ -54,7 +52,7 @@ final class RenewArtifactLinkLeaseTest extends EngineTestCase
         ArtifactLinkLease::pause();
 
         $address = new LinkAddress(self::ORIGIN, LinkDoor::Direct);
-        $rules = $this->app->make(StillRules::class)->number();
+        $rules = $this->app->make(ReleaseRules::class)->number();
 
         $this->dispatch(new RenewArtifactLinkLeaseCommand($address, $rules, 60, $revision));
 

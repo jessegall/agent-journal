@@ -22,7 +22,17 @@ final readonly class RecordFinder
     /**
      * How many turns there are: more than any record has states.
      */
-    public const int TURNS = 8;
+    public const int TURNS = 10;
+
+    /**
+     * How many of the turns go by the state of a record; the last ones take records of the agent that calls.
+     */
+    private const int TURNS_BY_STATE = 7;
+
+    /**
+     * The turn at which no records that belong together are taken.
+     */
+    private const int TURN_APART = 1;
 
     /**
      * The type of record a value stands for that has another name than its type.
@@ -32,12 +42,22 @@ final readonly class RecordFinder
     /**
      * The names under which a value stands for an actor.
      */
-    private const array ACTORS = ['actor', 'holder', 'member', 'owner', 'reader', 'receiver'];
+    private const array ACTORS = ['actor', 'holder', 'member', 'owner', 'reader', 'receiver', 'with'];
 
     /**
      * The names that stand for words in a form, though an address names a record so too.
      */
-    private const array WORDS = ['text'];
+    private const array WORDS = ['text', 'value'];
+
+    /**
+     * What stands before the name of a command, a tool or an endpoint where a valid input for it is noted.
+     */
+    public const string NOTED = 'input:';
+
+    /**
+     * The endings of a field that says which state of a record was seen, each also the name of a column.
+     */
+    private const array SEEN = ['version', 'revision', 'digest'];
 
     /**
      * @param  Connection  $connection
@@ -51,6 +71,184 @@ final readonly class RecordFinder
         private array $recordIds,
         private int $turn = 0,
     ) {}
+
+    /**
+     * Whether this is the finder of the first turn.
+     */
+    public function isAtFirstTurn(): bool
+    {
+        return $this->turn === 0;
+    }
+
+    /**
+     * The valid values noted for the command, the tool or the endpoint when its records were made; none for most.
+     *
+     * @param  string  $name
+     * @return array<string, mixed>
+     */
+    public function notedFor(string $name): array
+    {
+        $noted = $this->turn === 0 ? $this->recordIds[self::NOTED.$name] ?? '{}' : '{}';
+
+        return json_decode($noted, true, flags: JSON_THROW_ON_ERROR);
+    }
+
+    /**
+     * Records that belong together, by the name each stands under: the first that is one, with those that are parts of
+     * it or were joined with it. The first is another one when nothing belongs to it. A name that has nothing to do
+     * with the first is left out. At one turn there are none, so each record is taken by itself too.
+     *
+     * @param  non-empty-list<string>  $names
+     * @param  array<string, class-string<Model>>  $classes  the class of a record, by its name; else it is its type
+     * @return array<string, string>
+     */
+    public function together(array $names, array $classes = []): array
+    {
+        $isRecord = fn (string $name): bool => $this->tablesFor($name, '', $classes) !== [];
+        $first = array_find($names, $isRecord) ?? $names[0];
+        $table = $this->tablesFor($first, '', $classes)[0] ?? null;
+        $id = isset($classes[$first]) ? $this->idOfClass($classes[$first]) : $this->idFor($first);
+
+        if ($this->turn === self::TURN_APART || $table === null || $id->isEmpty()) {
+            return [];
+        }
+
+        $found = [$first => $id->get()];
+
+        foreach (array_diff($names, [$first], self::ACTORS, self::WORDS) as $name) {
+            foreach ($this->tablesFor($name, $table, $classes) as $other) {
+                foreach ($this->joined($table, $found[$first], $other, count($found) === 1) as [$firstId, $otherId]) {
+                    $found = [...$found, $first => $firstId, $name => $otherId];
+
+                    continue 3;
+                }
+            }
+        }
+
+        return $found;
+    }
+
+    /**
+     * What the records hold in the columns that say in which state they are, for the fields that ask for what was
+     * seen, such as seenRevision; the last record that has the column counts.
+     *
+     * @param  list<string>  $fields
+     * @param  array<string, string>  $ids  the records, by their names
+     * @param  array<string, class-string<Model>>  $classes
+     * @return array<string, int|string>
+     */
+    public function seenValues(array $fields, array $ids, array $classes): array
+    {
+        $seen = [];
+
+        foreach (array_intersect_key($classes, $ids) as $name => $class) {
+            $row = (array) $this->connection->table(new $class()->getTable())->where('id', $ids[$name])->first();
+
+            foreach ($fields as $field) {
+                $column = Str::afterLast(Str::snake($field), '_');
+
+                if (in_array($column, self::SEEN, true) && isset($row[$column])) {
+                    $seen[$field] = $row[$column];
+                }
+            }
+        }
+
+        return $seen;
+    }
+
+    /**
+     * The tables the records with the name can stand in: that of its class or its type, and that of the parts of the
+     * first one with the name, such as automation_runs for run.
+     *
+     * @param  string  $name
+     * @param  string  $firstTable
+     * @param  array<string, class-string<Model>>  $classes
+     * @return list<string>
+     */
+    private function tablesFor(string $name, string $firstTable, array $classes): array
+    {
+        if (isset($classes[$name])) {
+            return [new $classes[$name]()->getTable()];
+        }
+
+        $type = $this->types->findClassOf(Str::snake(self::TYPES[$name] ?? $name));
+        $tables = [...$type->map(static fn (string $class): string => new $class()->getTable())];
+        $parts = Str::singular($firstTable).'_'.Str::plural(Str::snake($name));
+
+        if ($firstTable !== '' && $this->connection->getSchemaBuilder()->hasColumn($parts, 'id')) {
+            $tables[] = $parts;
+        }
+
+        return $tables;
+    }
+
+    /**
+     * The first record and one of the other table that belong together: a part of the first, or one a third table joins
+     * with it; at each turn another one. None when the tables have nothing to do with each other.
+     *
+     * @param  string  $table
+     * @param  string  $id
+     * @param  string  $other
+     * @param  bool  $mayMove  whether another first record will do when nothing belongs to this one
+     * @return Option<array{string, string}>
+     */
+    private function joined(string $table, string $id, string $other, bool $mayMove): Option
+    {
+        foreach ($this->joinsOf($table, $other) as [$source, $firstColumn, $otherColumn]) {
+            $rows = $this->connection->table($source)
+                ->whereNotNull($firstColumn)
+                ->whereNotNull($otherColumn)
+                ->orderByDesc($otherColumn);
+            $row = $rows->clone()->where($firstColumn, $id)->offset($this->turn)->first()
+                ?? $rows->clone()->where($firstColumn, $id)->first()
+                ?? ($mayMove ? $rows->clone()->offset($this->turn)->first() : null);
+
+            if ($row !== null) {
+                return new Some([(string) $row->{$firstColumn}, (string) $row->{$otherColumn}]);
+            }
+        }
+
+        return new None();
+    }
+
+    /**
+     * Where the two tables are joined, each a table with the column of the first record and that of the other.
+     *
+     * @param  string  $table
+     * @param  string  $other
+     * @return list<array{string, string, string}>
+     */
+    private function joinsOf(string $table, string $other): array
+    {
+        $schema = $this->connection->getSchemaBuilder();
+        $firstColumn = Str::singular($table).'_id';
+        $joins = [];
+
+        foreach ($schema->getForeignKeys($other) as $key) {
+            if ($key['foreign_table'] === $table) {
+                $joins[] = [$other, $key['columns'][0], 'id'];
+            }
+        }
+
+        if ($joins === [] && $schema->hasColumns($other, ['id', $firstColumn])) {
+            $joins[] = [$other, $firstColumn, 'id'];
+        }
+
+        $otherColumn = Str::singular($other).'_id';
+        $between = $this->connection->table('information_schema.columns')
+            ->where('table_schema', 'public')
+            ->whereIn('column_name', [$firstColumn, $otherColumn])
+            ->groupBy('table_name')
+            ->havingRaw('count(*) = 2')
+            ->orderBy('table_name')
+            ->pluck('table_name');
+
+        foreach ($firstColumn === $otherColumn ? [] : $between as $source) {
+            $joins[] = [(string) $source, $firstColumn, $otherColumn];
+        }
+
+        return $joins;
+    }
 
     /**
      * The value for the open part an address ends with, such as tasks/{task}. The whole address goes first, as it can
@@ -305,7 +503,9 @@ final readonly class RecordFinder
      */
     private function oneOf(string $table): Option
     {
-        return Option::fromValue($this->connection->table($table)->orderByDesc('created_at')->value('id'))
+        $order = $this->connection->getSchemaBuilder()->hasColumn($table, 'created_at') ? 'created_at' : 'id';
+
+        return Option::fromValue($this->connection->table($table)->orderByDesc($order)->value('id'))
             ->flatMap(fn (string $newest): Option => $this->inTurn($table, $newest));
     }
 
@@ -322,16 +522,44 @@ final readonly class RecordFinder
             return new Some($firstId);
         }
 
+        if ($this->turn > self::TURNS_BY_STATE) {
+            return $this->ofAgent($table)->orElse(new Some($firstId));
+        }
+
         $others = $this->connection->table($table)->where('id', '!=', $firstId);
 
         if ($this->connection->getSchemaBuilder()->hasColumn($table, 'status')) {
             $others->selectRaw('min(id) as id')->groupBy('status')->orderBy('status');
         } else {
-            $others->select('id')->orderByDesc('created_at')->limit(self::TURNS);
+            $others->select('id')->orderByDesc('created_at')->limit(self::TURNS_BY_STATE);
         }
 
         $ids = $others->pluck('id')->all();
 
         return new Some((string) ($ids[$this->turn - 1] ?? $firstId));
+    }
+
+    /**
+     * A record of the agent that calls, at each of the last turns another one, as an agent changes mostly its own; none
+     * in a table without owners.
+     *
+     * @param  string  $table
+     * @return Option<string>
+     */
+    private function ofAgent(string $table): Option
+    {
+        $hasOwner = $this->connection->getSchemaBuilder()->hasColumn($table, 'actor_id');
+
+        foreach ($this->agentActorId()->filter(static fn (): bool => $hasOwner) as $actorId) {
+            $id = $this->connection->table($table)
+                ->where('actor_id', $actorId)
+                ->orderByDesc('created_at')
+                ->offset($this->turn - self::TURNS_BY_STATE - 1)
+                ->value('id');
+
+            return Option::fromValue($id);
+        }
+
+        return new None();
     }
 }

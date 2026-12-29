@@ -2,27 +2,27 @@
 import { Form } from "@inertiajs/vue3";
 import PrimaryButton from "@components/button/PrimaryButton.vue";
 import FieldNote from "@components/form/FieldNote.vue";
-import type { MachineRowData } from "@generated/types/machines";
+import type { MachineRoomLineData } from "@generated/types/machines";
 import { translate } from "@shared/translate";
 
 // ----------[ Setup ]----------
 
 defineProps<{
-    machine: MachineRowData;
+    room: MachineRoomLineData;
 }>();
 </script>
 
 <template>
     <Form
-        v-if="machine.changeLimit?.href"
-        :action="machine.changeLimit.href"
+        v-if="room.changeLimit?.href"
+        :action="room.changeLimit.href"
         method="post"
         :options="{ preserveScroll: true, preserveState: true }"
         #default="{ errors, processing, isDirty }"
     >
         <div class="flex items-center gap-2">
             <label class="flex items-center gap-2 text-text-3">
-                {{ machine.changeLimit.label }}
+                {{ room.changeLimit.label }}
                 <input
                     class="input h-7.5 w-16"
                     name="agentsAtOnce"
@@ -30,7 +30,7 @@ defineProps<{
                     min="1"
                     max="100"
                     required
-                    :value="machine.room.agentsAtOnce"
+                    :value="room.agentsAtOnce"
                 />
             </label>
             <PrimaryButton v-if="isDirty" type="submit" :disabled="processing">
@@ -40,6 +40,6 @@ defineProps<{
         <FieldNote v-if="errors.agentsAtOnce" tone="error">{{ errors.agentsAtOnce }}</FieldNote>
     </Form>
     <span v-else class="text-text-3">
-        {{ translate("machines.frontend.limit", { limit: machine.room.agentsAtOnce }) }}
+        {{ translate("machines.frontend.limit", { limit: room.agentsAtOnce }) }}
     </span>
 </template>

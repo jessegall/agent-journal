@@ -322,6 +322,7 @@ readonly canAsk: boolean,
 readonly answer: UpdateAnswer | null,
 readonly failure: UpdateFailure | null,
 readonly isAsked: boolean,
+readonly lateLine: string | null,
 };
 export type TransferChoice = {
 readonly change: TransferChangeData,

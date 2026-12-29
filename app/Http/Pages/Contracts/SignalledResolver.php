@@ -11,9 +11,9 @@ namespace App\Http\Pages\Contracts;
 interface SignalledResolver
 {
     /**
-     * The event groups after which the value is read again; none for a value that never changes.
+     * The event groups, or exact broadcasts, after which the value is read again; none for a value that never changes.
      *
-     * @return list<class-string>
+     * @return list<class-string|array{broadcastName: string}>
      */
     public function reloadSignals(): array;
 }

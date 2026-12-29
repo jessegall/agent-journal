@@ -48,7 +48,11 @@ final readonly class CreateBackgroundProcessHandler extends CommandHandler
 
         $process = Process::createInBackground($actor, $run, $readiness, $command->data);
 
-        yield from $this->queue->fill();
+        if ($process->startsAtOnce()) {
+            yield from $this->queue->startNew($process);
+        } else {
+            yield from $this->queue->fill();
+        }
 
         return $process->refresh();
     }

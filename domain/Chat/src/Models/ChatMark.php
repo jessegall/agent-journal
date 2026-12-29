@@ -1067,7 +1067,8 @@ final class ChatMark extends RootModel implements Prunable
     }
 
     /**
-     * Limits the query to the marks on the cards of these messages to several agents, the first written first.
+     * Limits the query to the marks on the cards of these messages to several agents, card by card and the first
+     * written first.
      *
      * @param  Builder<self>  $query
      * @param  list<string>  $bulkIds
@@ -1075,7 +1076,10 @@ final class ChatMark extends RootModel implements Prunable
     #[Scope]
     protected function onCardsOf(Builder $query, array $bulkIds): void
     {
-        $query->whereNot('type', ChatMarkType::BulkMessage)->whereIn('bulk_id', $bulkIds)->oldest('id');
+        $query->whereNot('type', ChatMarkType::BulkMessage)
+            ->whereIn('bulk_id', $bulkIds)
+            ->oldest('bulk_id')
+            ->oldest('id');
     }
 
     /**

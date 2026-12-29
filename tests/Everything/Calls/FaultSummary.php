@@ -20,9 +20,20 @@ final class FaultSummary
     public const string NEVER_RAN = 'no valid input runs it: ';
 
     /**
+     * The fault of a call that took a value it has to refuse.
+     */
+    public const string TAKEN = 'took what it has to refuse';
+
+    /**
      * How many of the names stand behind a fault.
      */
     private const int MOST_NAMES = 4;
+
+    /**
+     * How many are named of a fault that differs for each call, such as a value that was taken
+     * or a call without an input that runs.
+     */
+    private const int MOST_NAMES_OF_TAKEN = 60;
 
     /**
      * The names of what each fault happened to.
@@ -142,7 +153,9 @@ final class FaultSummary
         $lines[] = '== '.count($faults).' different faults';
 
         foreach ($faults as $fault => $names) {
-            $shown = implode(' | ', array_slice(array_unique($names), 0, self::MOST_NAMES));
+            $isForEachCall = $fault === self::TAKEN || str_starts_with($fault, self::NEVER_RAN);
+            $limit = $isForEachCall ? self::MOST_NAMES_OF_TAKEN : self::MOST_NAMES;
+            $shown = implode(' | ', array_slice(array_unique($names), 0, $limit));
             $lines[] = count($names)." x {$fault}";
             $lines[] = "      in {$shown}";
         }

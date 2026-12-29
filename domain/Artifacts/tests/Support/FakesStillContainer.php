@@ -8,6 +8,7 @@ use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
 use App\Engine\Docker\Dto\ContainerResult;
 use App\Engine\Docker\Dto\ShortLivedContainer;
 use App\Engine\Options\Some;
+use Domain\Artifacts\Release\ReleaseRun;
 use Domain\Artifacts\Still\ScreenRun;
 use Domain\Artifacts\Still\ScreenShell;
 use Illuminate\Support\Facades\File;
@@ -49,13 +50,16 @@ trait FakesStillContainer
 
             foreach (range(1, (int) $container->start->environment->valueOf('SCREENS')->get()) as $number) {
                 $shell = new ScreenShell(File::get(__DIR__.'/../../resources/still/shell.html'));
-                $page = new ScreenRun($shell)->run(
+                $isRelease = $container->start->environment->valueOf('PROGRAM')->getOrElse('') === 'release';
+                $writer = $isRelease ? new ReleaseRun($shell) : new ScreenRun($shell);
+                $page = $writer->run(
                     static fn (string $file): string => (string) file_get_contents($folder.'/in/'.$file),
                     $number,
                 );
+                $names = ["{$folder}/out/{$number}.html", "{$folder}/out/{$number}.words"];
 
-                foreach ($page->files as $file) {
-                    file_put_contents("{$folder}/out/{$number}.html", $file);
+                foreach ($page->files as $at => $file) {
+                    file_put_contents($names[$at], $file);
                 }
 
                 file_put_contents("{$folder}/out/{$number}.json", $page->report);

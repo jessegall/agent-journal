@@ -13,10 +13,13 @@ use Carbon\CarbonImmutable;
  */
 final readonly class RequestExtensionInstall implements Job
 {
-    public function __construct(public string $versionId) {}
+    public function __construct(
+        public string $versionId,
+        public string $changeId,
+    ) {}
 
     public function handle(UpdateFolder $folder): void
     {
-        $folder->requestExtensionInstall($this->versionId, CarbonImmutable::now());
+        $folder->requestExtensionInstall($this->versionId, $this->changeId, CarbonImmutable::now());
     }
 }

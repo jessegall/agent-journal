@@ -305,6 +305,14 @@ final class JournalCommandMachine implements TouredMachine
     }
 
     /**
+     * Whether the machine has the screen, from its own files or from the journal; a plain terminal shows it at once.
+     */
+    public function hasReceived(string $screen): bool
+    {
+        return isset($this->screens[$screen]);
+    }
+
+    /**
      * Keeps the screen the journal answered with, so it is known when the terminal shows it.
      *
      * @param  array<string, mixed>  $screen

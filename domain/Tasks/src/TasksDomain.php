@@ -62,6 +62,7 @@ use Domain\Tasks\Commands\MoveTasksOfProject\MoveTasksOfProjectCommand;
 use Domain\Tasks\Commands\NoteTaskCheck\NoteTaskCheckCommand;
 use Domain\Tasks\Commands\NoteTaskWake\NoteTaskWakeCommand;
 use Domain\Tasks\Commands\ReadTask\ReadTaskCommand;
+use Domain\Tasks\Commands\ClaimTaskWaits\ClaimTaskWaitsCommand;
 use Domain\Tasks\Commands\ReleaseOfflineTasks\ReleaseOfflineTasksCommand;
 use Domain\Tasks\Commands\ReleaseTasks\ReleaseTasksCommand;
 use Domain\Tasks\Commands\RemoveTaskWait\RemoveTaskWaitCommand;
@@ -170,6 +171,7 @@ use Override;
         RemoveTaskWaitCommand::class,
         MeetTaskWaitsCommand::class,
         ReleaseOfflineTasksCommand::class,
+        ClaimTaskWaitsCommand::class,
         SettleStartedTasksCommand::class,
         HandOutTasksCommand::class,
         NoteTaskWakeCommand::class,

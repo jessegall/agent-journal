@@ -9,11 +9,16 @@ use App\Engine\Git\RepositoryAddress;
 use App\Engine\Options\Some;
 use Domain\Automation\Commands\CreateAutomation\CreateAutomationCommand;
 use Domain\Automation\Commands\DeleteAutomation\DeleteAutomationCommand;
+use Domain\Automation\Commands\RunAutomationNow\RunAutomationNowCommand;
 use Domain\Automation\Commands\SwitchAutomation\SwitchAutomationCommand;
+use Domain\Automation\Commands\UpdateAutomation\UpdateAutomationCommand;
 use Domain\Automation\Data\ChosenActionData;
 use Domain\Automation\Data\CreateAutomationData;
+use Domain\Automation\Data\RunNowData;
 use Domain\Automation\Data\SaidTriggerData;
 use Domain\Automation\Data\SwitchAutomationData;
+use Domain\Automation\Data\UpdateAutomationData;
+use Domain\Automation\Models\Automation;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Commands\CreateChatPin\CreateChatPinCommand;
 use Domain\Chat\Commands\CreateDockItem\CreateDockItemCommand;
@@ -394,6 +399,28 @@ trait MakesChatEvents
 
         yield 'an automation is switched off';
 
+        $version = Automation::query()->findOrFail($automation->id)->version;
+        $changed = UpdateAutomationData::new(
+            'Another watch',
+            SaidTriggerData::word('Done'),
+            new ChosenActionData('chat.send_message', ['text' => 'Another summary']),
+            $version,
+        );
+
+        $this->dispatch(new UpdateAutomationCommand($automation->id, $changed));
+
+        yield 'an automation is changed';
+
+        $version = Automation::query()->findOrFail($automation->id)->version;
+
+        $this->dispatch(new SwitchAutomationCommand($automation->id, SwitchAutomationData::new(true, $version)));
+
+        yield 'an automation is switched on';
+
+        $this->dispatch(new RunAutomationNowCommand($automation->id, RunNowData::new("now-{$this->made}")));
+
+        yield 'an automation is run';
+
         $this->dispatch(new DeleteAutomationCommand($automation->id));
 
         yield 'an automation is deleted';
@@ -466,5 +493,18 @@ trait MakesChatEvents
         $data = CreateIntegrationAccountData::new(IntegrationManifestData::GITHUB);
 
         return $this->dispatch(new CreateIntegrationAccountCommand($data))->id;
+    }
+
+    /**
+     * The chat gets another name.
+     *
+     * @param  PageEvent  $event
+     * @return Generator<int, string>
+     */
+    private function renameEvents(PageEvent $event): Generator
+    {
+        $this->inboxes()->rename($this->chatOf($event), 'A new name');
+
+        yield 'a chat gets a new name';
     }
 }

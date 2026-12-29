@@ -2,6 +2,6 @@
 
 declare(strict_types=1);
 
-namespace Extension\Archive\Loans;
+namespace Archive\Loans;
 
 final class LoansDomain {}

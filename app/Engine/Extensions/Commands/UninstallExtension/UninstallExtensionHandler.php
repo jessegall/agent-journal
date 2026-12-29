@@ -8,15 +8,20 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Extensions\Data\ExtensionRemovalData;
+use App\Engine\Extensions\ExtensionInstallSupport;
 use App\Engine\Extensions\ExtensionRemovalCheck;
 use App\Engine\Extensions\Jobs\RequestExtensionRemoval;
 use App\Engine\Extensions\Models\Extension;
+use App\Engine\Updates\Enums\ExtensionChange;
 use Generator;
 
 #[Handles(UninstallExtensionCommand::class)]
 final readonly class UninstallExtensionHandler extends CommandHandler
 {
-    public function __construct(private ExtensionRemovalCheck $check) {}
+    public function __construct(
+        private ExtensionRemovalCheck $check,
+        private ExtensionInstallSupport $support,
+    ) {}
 
     /**
      * Keeps the yes on the extension and asks the updater for it after the commit.
@@ -35,7 +40,10 @@ final readonly class UninstallExtensionHandler extends CommandHandler
 
         $extension->approveUninstall($actor, $removal, $this->check);
 
-        yield new RequestExtensionRemoval($extension->id, $command->deletesData);
+        $type = $command->deletesData ? ExtensionChange::UninstallDelete : ExtensionChange::UninstallKeep;
+        $change = $this->support->claimUpdater($type, $extension->id);
+
+        yield new RequestExtensionRemoval($extension->id, $command->deletesData, $change->id);
 
         return null;
     }

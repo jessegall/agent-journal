@@ -14,5 +14,5 @@ interface ProfileSkillReader
     /**
      * The skills of the profile and those there are to add.
      */
-    public function read(string $profileId): ProfileSkillsData;
+    public function read(string $profileId, array $originalIds = []): ProfileSkillsData;
 }

@@ -6,6 +6,7 @@ namespace Domain\Books\Http\Requests;
 
 use App\Http\Requests\Concerns\HoldsSearchedWords;
 use App\Http\Requests\WrittenTextRequest;
+use Domain\Books\Http\Support\DeletedEntryReader;
 use Domain\Books\Models\Book;
 use Domain\Books\Models\BookPage;
 use Illuminate\Container\Attributes\Scoped;
@@ -45,6 +46,14 @@ class BookRequest extends WrittenTextRequest
     public function bookId(): string
     {
         return (string) $this->route('book');
+    }
+
+    /**
+     * The page of the list of deleted entries the address names; the first when it names none.
+     */
+    public function deletedPage(): int
+    {
+        return $this->integer(DeletedEntryReader::PAGE_NAME, 1);
     }
 
     /**

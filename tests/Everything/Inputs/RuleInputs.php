@@ -26,14 +26,21 @@ final readonly class RuleInputs
     public function __construct(private RuleValueMaker $maker) {}
 
     /**
-     * The inputs, with the values given beside those of the rules in each of them.
+     * The inputs, with the values given in each of them, in the place of those of the rules.
      *
      * @param  array<string, mixed>  $rules
      * @param  array<string, mixed>  $given
+     * @param  array<string, mixed>  $known  the likeliest value of a field, for the inputs that hold it
      * @return list<CallInput>
      */
-    public function of(array $rules, array $given = []): array
+    public function of(array $rules, array $given = [], array $known = []): array
     {
+        // What is given for a group stands for the whole of it, so no rule for a part of the group adds to it.
+        $rules = array_filter(
+            $rules,
+            static fn (string $field): bool => ! isset($given[Str::before($field, '.')]) || ! str_contains($field, '.'),
+            ARRAY_FILTER_USE_KEY,
+        );
         $byField = array_map(self::listOf(...), $rules);
         $values = array_map($this->maker->valuesFor(...), array_keys($byField), $byField);
         $values = array_filter(
@@ -42,14 +49,15 @@ final readonly class RuleInputs
         );
 
         $first = array_map(static fn (array $fitting): mixed => $fitting[0], $values);
+        $first = [...$first, ...array_intersect_key($known, $byField)];
         $required = array_filter(
             $first,
-            static fn (string $field): bool => self::isRequired($byField[$field]),
+            static fn (string $field): bool => self::isNeeded($field, $byField),
             ARRAY_FILTER_USE_KEY,
         );
 
-        $smallest = [...$given, ...self::nested($required)];
-        $filled = [...$given, ...self::nested($first)];
+        $smallest = [...self::nested($required), ...$given];
+        $filled = [...self::nested($first), ...$given];
         $inputs = [new CallInput('smallest', $smallest)];
 
         if ($filled !== $smallest) {
@@ -58,10 +66,12 @@ final readonly class RuleInputs
 
         foreach ($values as $field => $fitting) {
             if (self::isChoice($byField[$field])) {
+                $others = Arr::except($given, Str::before($field, '.'));
+
                 foreach (array_slice($fitting, 1, self::MOST_CASES) as $case) {
                     $inputs[] = new CallInput(
                         "{$field} = ".json_encode($case),
-                        [...$given, ...self::nested([...$first, $field => $case])],
+                        [...self::nested([...$first, $field => $case]), ...$others],
                     );
                 }
             }
@@ -85,7 +95,14 @@ final readonly class RuleInputs
 
         foreach (array_keys($required) as $field) {
             $place = str_replace('*', '0', $field);
-            $wrong[] = new CallInput("without {$field}", Arr::except($smallest, $place), false, true);
+
+            // What misses in one item of a list may be answered for that item alone.
+            $isInList = $place !== $field;
+
+            // What has to be there and may be empty can also count as empty when it is left out.
+            $mayBeEmpty = in_array('present', $rules[$field], true) && ! in_array('required', $rules[$field], true);
+            $mustBeRefused = ! $isInList && ! $mayBeEmpty;
+            $wrong[] = new CallInput("without {$field}", Arr::except($smallest, $place), false, $mustBeRefused);
         }
 
         foreach (array_filter($smallest, $this->isId(...), ARRAY_FILTER_USE_BOTH) as $field => $id) {
@@ -177,12 +194,27 @@ final readonly class RuleInputs
     }
 
     /**
+     * Whether the field has to be there: a part of a group only when the group itself has to be.
+     *
+     * @param  string  $field
+     * @param  array<string, list<mixed>>  $rules
+     * @return bool
+     */
+    private static function isNeeded(string $field, array $rules): bool
+    {
+        $group = Str::contains($field, '.') ? Str::beforeLast($field, '.') : '';
+
+        return self::isRequired($rules[$field])
+            && ($group === '' || ! isset($rules[$group]) || self::isNeeded($group, $rules));
+    }
+
+    /**
      * @param  list<mixed>  $rules
      * @return bool
      */
     private static function isRequired(array $rules): bool
     {
-        return array_any(
+        return ! in_array('sometimes', $rules, true) && array_any(
             $rules,
             static fn (mixed $rule): bool => $rule === 'required' || $rule === 'present' || $rule instanceof RequiredIf,
         );

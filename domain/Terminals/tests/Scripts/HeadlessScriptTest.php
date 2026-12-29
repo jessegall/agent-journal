@@ -103,6 +103,15 @@ final class HeadlessScriptTest extends EngineTestCase
     }
 
     #[TimeLimit(30, 'the script looks once a second, as it does for real')]
+    public function test_a_turn_leaves_out_only_the_project_server_that_runs_inside_a_running_service(): void
+    {
+        $turns = $this->turnsOfChild(['PROJECT_SERVERS' => 'yes']);
+
+        $this->assertStringContainsString('--skip -c mcp_servers.laravel-boost.enabled=false -', $turns[0]);
+        $this->assertStringNotContainsString('mcp_servers.search', implode("\n", $turns));
+    }
+
+    #[TimeLimit(30, 'the script looks once a second, as it does for real')]
     public function test_a_child_that_may_not_skip_its_questions_only_reads(): void
     {
         $turns = $this->turnsOfChild(['SKIP_FLAG' => '']);

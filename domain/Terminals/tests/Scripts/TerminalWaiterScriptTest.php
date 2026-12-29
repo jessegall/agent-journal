@@ -43,6 +43,7 @@ final class TerminalWaiterScriptTest extends EngineTestCase
         $signal = '/hooks/journal/terminal-work/'.str_repeat('a', 64);
         $driver = 'sh "$0" codex "$1" "$2" & '
             .'until test "$(grep -c terminal-work "$3")" -ge 2; do sleep 0.1; done; '
+            .'grep -c journal..processes "$3" > "$2/asked-before"; '
             .'printf 2 > "$4"; until test -s "$5/wake-line"; do sleep 0.1; done';
 
         $result = Process::env([
@@ -60,7 +61,8 @@ final class TerminalWaiterScriptTest extends EngineTestCase
         $signals = $this->requestsTo($report, $signal);
         $this->assertSame([''], $signals->pluck('authorization')->unique()->all());
         $this->assertSame('after=1', $signals->value('query'));
-        $this->assertCount(2, $this->requestsTo($report, '/hooks/journal/processes'));
+        $this->assertSame("1\n", File::get("{$folder}/asked-before"));
+        $this->assertGreaterThanOrEqual(2, $this->requestsTo($report, '/hooks/journal/processes')->count());
         $this->assertGreaterThanOrEqual(2, $signals->count());
     }
 
@@ -205,18 +207,44 @@ final class TerminalWaiterScriptTest extends EngineTestCase
         $this->assertFileDoesNotExist("{$folder}/display/newer-client");
     }
 
-    public function test_the_files_only_codex_reads_at_its_start_ask_for_a_new_start_of_codex_alone(): void
-    {
-        $codex = $this->folderWithDisplay();
-        $claude = $this->folderWithDisplay();
-        $waiterOfCodex = $this->waiterIn($codex, 'codex');
-        $waiterOfClaude = $this->waiterIn($claude, 'claude');
+    #[TestWith(['claude'])]
+    #[TestWith(['codex'])]
+    public function test_changed_programs_that_give_the_driver_the_same_flags_and_settings_ask_for_no_new_start(
+        string $driver,
+    ): void {
+        $folder = $this->folderWithDisplay();
+        $waiter = $this->waiterIn($folder, $driver);
+        $older = $this->clientBefore($folder);
+        $files = ['launcher.sh', 'run-provider.sh', 'lib/run-driver.sh', 'lib/driver-flags.sh'];
+        $files[] = "lib/drivers/{$driver}.sh";
 
-        $this->olderClientIn($codex, 'run-with-waiter.sh');
-        $this->olderClientIn($claude, 'run-with-waiter.sh');
+        foreach ($files as $file) {
+            File::ensureDirectoryExists(dirname("{$older}/{$file}"));
+            File::append("{$older}/{$file}", "\nanother_step() { :; }\n");
+        }
 
-        $this->assertTrue($this->needsRestartBeside($codex, 'codex', $waiterOfCodex));
-        $this->assertFalse($this->needsRestartBeside($claude, 'claude', $waiterOfClaude));
+        $this->assertFalse($this->needsRestartBeside($folder, $driver, $waiter));
+    }
+
+    #[TestWith(['claude', 'lib/drivers/claude.sh', '--strict-mcp-config', '--no-chrome'])]
+    #[TestWith(['claude', 'claude-mcp.json', '"journal"', '"notes"'])]
+    #[TestWith(['codex', 'lib/drivers/codex.sh', '--no-daemon', '--no-alt-screen'])]
+    #[TestWith(['codex', 'codex-hooks.json', 'journal-hook ', 'journal-hook --early '])]
+    public function test_another_flag_or_setting_of_the_driver_asks_for_a_new_start(
+        string $driver,
+        string $file,
+        string $now,
+        string $before,
+    ): void {
+        $folder = $this->folderWithDisplay();
+        $waiter = $this->waiterIn($folder, $driver);
+        $older = $this->clientBefore($folder);
+        $contents = File::get("{$older}/{$file}");
+
+        $this->assertStringContainsString($now, $contents);
+        File::put("{$older}/{$file}", str_replace($now, $before, $contents));
+
+        $this->assertTrue($this->needsRestartBeside($folder, $driver, $waiter));
     }
 
     public function test_claude_gets_the_hooks_of_this_client_beside_what_the_user_chose(): void
@@ -704,10 +732,21 @@ final class TerminalWaiterScriptTest extends EngineTestCase
      */
     private function olderClientIn(string $folder, string $changedFile): string
     {
+        $older = $this->clientBefore($folder);
+
+        File::put("{$older}/{$changedFile}", "{}\n");
+
+        return $older;
+    }
+
+    /**
+     * A copy of the waiter's client that the terminal of the chat started with.
+     */
+    private function clientBefore(string $folder): string
+    {
         $older = "{$folder}/older";
 
         File::copyDirectory("{$folder}/bundle", $older);
-        File::put("{$older}/{$changedFile}", "{}\n");
         File::put("{$folder}/chat/started-with", "{$older}\n");
 
         return $older;
@@ -734,6 +773,10 @@ final class TerminalWaiterScriptTest extends EngineTestCase
             'JOURNAL_ORIGIN_FILE' => "{$folder}/origin",
             'JOURNAL_TOKEN' => self::RUN_TOKEN,
             'JOURNAL_DISPLAY_FOLDER' => "{$folder}/display",
+            'JOURNAL_PROJECT_ROOT' => $folder,
+            'HOME' => $folder,
+            // The driver's search path starts with the programs of the client it was started with.
+            'PATH' => "{$folder}/older/bin:".getenv('PATH'),
         ])->timeout(30)->run($command);
 
         $journal->stop();

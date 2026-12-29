@@ -8,6 +8,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Parsing\MatchRemover;
+use Domain\Artifacts\Enums\RulesFault;
 
 /**
  * The rules of a design system as plain lines, with what changed since an earlier text of them.
@@ -15,24 +16,57 @@ use App\Engine\Parsing\MatchRemover;
 final readonly class RulesText
 {
     /**
-     * The most lines of a text that are shown and compared.
+     * The most lines, empty ones not counted, that rules hold.
      */
-    private const int LINE_LIMIT = 600;
+    public const int LINE_LIMIT = 600;
+
+    /**
+     * The most bytes that rules hold.
+     */
+    public const int BYTE_LIMIT = 48 * 1024;
+
+    /**
+     * A character nobody sees or one that turns the direction of the words. A variation selector stays after a symbol.
+     */
+    private const string UNSEEN = '/[\x{00}-\x{08}\x{0B}\x{0C}\x{0E}-\x{1F}\x{7F}-\x{9F}\p{Cf}\p{Co}\p{Zl}\p{Zp}\x{034F}\x{115F}\x{1160}'
+        .'\x{17B4}\x{17B5}\x{180B}-\x{180F}\x{2800}\x{3164}\x{FFA0}\x{FE00}-\x{FE0D}\x{E0100}-\x{E01EF}]'
+        .'|(?<![\p{So}0-9#*])[\x{FE0E}\x{FE0F}]/u';
+
+    private const string BYTE_ORDER_MARK = "\u{FEFF}";
 
     private const string HEADING = '/\A#{1,6}\s+/';
 
     private const string ITEM = '/\A\s*(?:[-*+]|\d+\.)\s+/';
 
     /**
-     * Each line with what it is; a line that the earlier text lacks is added, one only it has is removed.
+     * Why the text is not taken as rules; none when it is.
      *
      * @param  string  $rules
+     * @return Option<RulesFault>
+     */
+    public function faultIn(string $rules): Option
+    {
+        $fault = match (true) {
+            strlen($rules) > self::BYTE_LIMIT => RulesFault::TooLarge,
+            ! mb_check_encoding($rules, 'UTF-8') => RulesFault::NotUtf8,
+            preg_match(self::UNSEEN, $this->withoutMark($rules)) === 1 => RulesFault::Hidden,
+            count($this->filled($rules)) > self::LINE_LIMIT => RulesFault::TooManyLines,
+            default => null,
+        };
+
+        return Option::fromValue($fault);
+    }
+
+    /**
+     * Each line with what it is; a line that the earlier text lacks is added, one only it has is removed.
+     *
+     * @param  Option<string>  $rules
      * @param  Option<string>  $earlier
      * @return list<array{text: string, type: string, change: Option<string>}>
      */
-    public function lines(string $rules, Option $earlier = new None()): array
+    public function lines(Option $rules = new None(), Option $earlier = new None()): array
     {
-        $now = $this->split($rules);
+        $now = $rules->map($this->split(...))->getOrElse([]);
 
         foreach ($earlier as $before) {
             return $this->compared($this->split($before), $now);
@@ -47,12 +81,33 @@ final readonly class RulesText
      */
     private function split(string $text): array
     {
-        $lines = array_values(array_filter(
+        return array_slice($this->filled($this->withoutMark($text)), 0, self::LINE_LIMIT);
+    }
+
+    /**
+     * The lines that hold something.
+     *
+     * @param  string  $text
+     * @return list<string>
+     */
+    private function filled(string $text): array
+    {
+        return array_values(array_filter(
             array_map(rtrim(...), explode("\n", $text)),
             static fn (string $line): bool => Option::fromValue($line)->isDefined(),
         ));
+    }
 
-        return array_slice($lines, 0, self::LINE_LIMIT);
+    /**
+     * The text without the mark some editors write before it.
+     */
+    private function withoutMark(string $text): string
+    {
+        if (str_starts_with($text, self::BYTE_ORDER_MARK)) {
+            return substr($text, strlen(self::BYTE_ORDER_MARK));
+        }
+
+        return $text;
     }
 
     /**

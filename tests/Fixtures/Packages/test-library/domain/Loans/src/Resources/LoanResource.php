@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Extension\TestLibrary\Loans\Resources;
+namespace TestLibrary\Loans\Resources;
 
 use App\Engine\Attributes\Generated;
 use App\Engine\Data\JournalResource;

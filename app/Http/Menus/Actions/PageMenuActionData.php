@@ -11,7 +11,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * A menu item that runs one of the page's actions: a visit, a post or a dialog.
  */
 #[TypeScript]
-final class PageMenuActionData extends MenuActionData
+class PageMenuActionData extends MenuActionData
 {
     public const string TYPENAME = 'page';
 

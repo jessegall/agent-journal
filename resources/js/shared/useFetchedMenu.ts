@@ -37,6 +37,7 @@ export function useFetchedMenu(mark: () => string) {
 
         menu.value = reply?.opening === opening ? reply.menu : null;
         status.value = menu.value ? "ready" : "failed";
+        // The server names these: MenuData::$readAgainOn.
         follow(menu.value?.readAgainOn ?? []);
     }
 

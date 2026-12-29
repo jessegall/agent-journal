@@ -10,11 +10,9 @@ use Domain\Artifacts\Tests\Support\SharesByLink;
 use Illuminate\Support\Facades\Storage;
 use Override;
 use Tests\Support\Attributes\TestSubject;
-use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(IssueLinkController::class)]
-#[WritesRecords('a copy whose screens are made, which no command does yet')]
 final class IssueLinkControllerTest extends EngineTestCase
 {
     use SharesByLink;
@@ -49,7 +47,7 @@ final class IssueLinkControllerTest extends EngineTestCase
 
         $response = $this->post(route('artifacts.links.issue', $this->artifactId), [
             'releaseId' => $release->id,
-            'manifestHash' => str_repeat('a', 64),
+            'manifestHash' => $release->manifest_hash->get(),
             'secretDigest' => $digest,
             'lifetime' => 30,
             'generation' => 0,

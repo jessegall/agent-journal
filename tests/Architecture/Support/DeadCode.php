@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
+use App\Engine\Domains\DomainFolder;
 use App\Engine\Reflection\Reflector;
 use App\Engine\States\StateReceiver;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
@@ -487,7 +488,7 @@ final class DeadCode
         return array_any($parents, static function (Reflector $parent) use ($method): bool {
             $namespace = $parent->namespaceName();
 
-            return ! Str::startsWith($namespace, ['App', 'Domain', 'Extension\\'])
+            return ! Str::startsWith($namespace, ['App', 'Domain']) && ! DomainFolder::isInExtension($namespace)
                 && $parent->hasMethod($method);
         });
     }

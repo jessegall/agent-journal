@@ -17,6 +17,7 @@ use App\Http\Data\PageNoticeData;
 use App\Http\Filters\ListFilterGroup;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Notes\Commands\CreateNote\CreateNoteCommand;
+use Domain\Notes\Events\NoteEvent;
 use Domain\Notes\Http\NoteFieldBuilder;
 use Domain\Notes\Models\Note;
 use Domain\Projects\Contracts\ProjectFinder;
@@ -188,4 +189,13 @@ abstract class NotesPageLayout extends ListPageLayout
     {
         return trans_choice('notes.landing.count', $count);
     }
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function filterReloadSignals(): array
+    {
+        return [NoteEvent::class];
+    }
+
 }

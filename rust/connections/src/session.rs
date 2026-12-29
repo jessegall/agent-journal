@@ -147,6 +147,7 @@ impl<J: Journal, L: Link> Talk<'_, J, L> {
         *first_of = Some(machine.clone());
 
         let speaks_it = Release::built().is_ok_and(|release| release.protocol == hello.protocol);
+        let has_yes = hello.meeting.is_some();
 
         self.service.post(Report::Connected {
             machine: machine.clone(),
@@ -154,6 +155,10 @@ impl<J: Journal, L: Link> Talk<'_, J, L> {
             caller: self.arrival.caller.to_string(),
             hello,
         });
+
+        if !has_yes && !self.wait_for_confirmation(orders).await {
+            return;
+        }
 
         tokio::select! {
             () = self.follow(&machine, speaks_it) => {}
@@ -287,10 +292,68 @@ impl<J: Journal, L: Link> Talk<'_, J, L> {
     /// Passes on what PHP signed, and gives back what the machine answers.
     async fn obey(&self, orders: &mut mpsc::Receiver<Order>) {
         while let Some(order) = orders.recv().await {
-            let asked = self.link.ask(order.request, order.body, MOST_ORDER_REPLY_BYTES);
-            let Ok(Ok(reply)) = tokio::time::timeout(GONE_AFTER, asked).await else { return };
-
-            order.reply.send(reply).ok();
+            if self.pass(order).await.is_none() {
+                return;
+            }
         }
+    }
+
+    /// Waits until a newly approved machine has stored its signed yes and can supply events.
+    async fn wait_for_confirmation(&self, orders: &mut mpsc::Receiver<Order>) -> bool {
+        while let Some(order) = orders.recv().await {
+            let is_yes = order.request == Request::Yes;
+
+            match self.pass(order).await {
+                Some(204) if is_yes => return true,
+                Some(_) => {}
+                None => return false,
+            }
+        }
+
+        false
+    }
+
+    /// Delivers a signed request and returns the status given by the machine.
+    async fn pass(&self, order: Order) -> Option<u16> {
+        let asked = self.link.ask(order.request, order.body, MOST_ORDER_REPLY_BYTES);
+        let reply = tokio::time::timeout(GONE_AFTER, asked).await.ok()?.ok()?;
+        let status = reply.status;
+
+        order.reply.send(reply).ok();
+
+        Some(status)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    #![allow(clippy::unwrap_used)]
+
+    use journal_socket::h2::server;
+    use tokio::net::{TcpListener, TcpStream};
+    use tokio::time::{pause, timeout};
+
+    use super::*;
+    use crate::http_link::HttpLink;
+
+    #[tokio::test]
+    async fn http2_silence_ends_the_connection_after_sixty_seconds() {
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let address = listener.local_addr().unwrap();
+        let peer = tokio::spawn(async move {
+            let (socket, _) = listener.accept().await.unwrap();
+            server::handshake(socket).await.unwrap()
+        });
+        let socket = TcpStream::connect(address).await.unwrap();
+        let link = HttpLink::open(socket).await.unwrap();
+        let _silent_peer = peer.await.unwrap();
+        let (_probe, mut probes) = mpsc::channel(1);
+
+        pause();
+        let watching = keep_alive(&link, &mut probes);
+        tokio::pin!(watching);
+
+        assert!(timeout(GONE_AFTER - Duration::from_secs(1), &mut watching).await.is_err());
+        assert!(timeout(Duration::from_secs(1), watching).await.is_ok());
     }
 }

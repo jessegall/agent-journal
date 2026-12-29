@@ -27,6 +27,9 @@ const FOLDER_COMMANDS: [&str; 15] =
 /// The commands that run the command after them.
 const CARRIERS: [&str; 9] = ["sudo", "env", "command", "time", "timeout", "nice", "nohup", "xargs", "git"];
 
+/// The programs that run containers, whose arguments name paths of the machine and paths in a container.
+const CONTAINER_PROGRAMS: [&str; 3] = ["docker", "docker-compose", "podman"];
+
 /// The fields in which a tool that reads or changes files names them.
 const FILE_FIELDS: [&str; 3] = ["file_path", "notebook_path", "path"];
 
@@ -333,7 +336,9 @@ fn path_words_of(command: &Command) -> Vec<&str> {
     let carried = place_of_carried(command, &words);
     let program = carried.and_then(|place| words.get(place).copied().flatten()).or(command.program.as_deref());
 
-    let named = if is_among(&SEARCHES, program) {
+    let named = if is_among(&CONTAINER_PROGRAMS, program) {
+        of_the_machine(words)
+    } else if is_among(&SEARCHES, program) {
         without_searched_text(words, carried)
     } else if is_among(&FOLDER_COMMANDS, program) {
         words
@@ -350,7 +355,73 @@ fn place_of_carried(command: &Command, words: &[Option<&str>]) -> Option<usize> 
         return None;
     }
 
-    words.iter().position(|word| is_among(&SEARCHES, *word) || is_among(&FOLDER_COMMANDS, *word))
+    words.iter().position(|word| {
+        is_among(&SEARCHES, *word) || is_among(&FOLDER_COMMANDS, *word) || is_among(&CONTAINER_PROGRAMS, *word)
+    })
+}
+
+/// What an option of a container program says about the word after it.
+#[derive(Clone, Copy)]
+enum ContainerValue {
+    Volume,
+    Mount,
+    Folder,
+}
+
+/// The words of a container program that name paths of the machine: of a volume or a mount only its source, and nothing
+/// of a folder or a file inside a container. A source that is the root folder stays.
+fn of_the_machine(words: Vec<Option<&str>>) -> Vec<Option<&str>> {
+    let copies = words.iter().flatten().any(|word| *word == "cp");
+    let mut kept = Vec::new();
+    let mut value = None;
+
+    for word in words {
+        let Some(text) = word else {
+            value = None;
+
+            continue;
+        };
+
+        match value.take() {
+            Some(ContainerValue::Volume) => kept.push(Some(source_of_volume(text))),
+            Some(ContainerValue::Mount) => kept.extend(sources_of_mount(text).map(Some)),
+            Some(ContainerValue::Folder) => {}
+            None => match text {
+                "-v" | "--volume" => value = Some(ContainerValue::Volume),
+                "--mount" => value = Some(ContainerValue::Mount),
+                "-w" | "--workdir" => value = Some(ContainerValue::Folder),
+                _ => {
+                    if let Some(volume) = text.strip_prefix("--volume=") {
+                        kept.push(Some(source_of_volume(volume)));
+                    } else if let Some(mount) = text.strip_prefix("--mount=") {
+                        kept.extend(sources_of_mount(mount).map(Some));
+                    } else if !(text.starts_with("--workdir=") || copies && is_in_container(text))
+                        && is_more_than_root(text)
+                    {
+                        kept.push(Some(text));
+                    }
+                }
+            },
+        }
+    }
+
+    kept
+}
+
+/// The part of a volume before its first colon, the folder of the machine.
+fn source_of_volume(volume: &str) -> &str {
+    volume.split_once(':').map_or(volume, |(source, _)| if source.is_empty() { volume } else { source })
+}
+
+/// The sources a mount names.
+fn sources_of_mount(mount: &str) -> impl Iterator<Item = &str> {
+    mount.split(',').filter_map(|part| part.strip_prefix("source=").or_else(|| part.strip_prefix("src=")))
+}
+
+/// Whether a word of a copy names a file in a container, such as web:/app.
+fn is_in_container(word: &str) -> bool {
+    word.split_once(':')
+        .is_some_and(|(name, _)| !name.is_empty() && !name.contains('/') && !name.starts_with(['.', '~', '-']))
 }
 
 /// The words without the text the search looks for: the first after it that is no option and no number of one. A text

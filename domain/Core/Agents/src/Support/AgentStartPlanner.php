@@ -134,9 +134,7 @@ final readonly class AgentStartPlanner
     ): PreparedAgentStart {
         $plan = $driver->prepare($request);
 
-        if ($request->data instanceof NewAgentData) {
-            self::assertChosen($request->data, $plan);
-        }
+        self::assertChosen($request, $plan);
 
         foreach ($agent as $existing) {
             self::assertKept($existing, $plan);
@@ -150,10 +148,17 @@ final readonly class AgentStartPlanner
     /**
      * Refuses a plan on another provider or account than was chosen.
      */
-    private static function assertChosen(NewAgentData $data, PreparedAgentStart $plan): void
+    private static function assertChosen(AgentStartRequest $request, PreparedAgentStart $plan): void
     {
+        $data = $request->data;
+
+        if (! $data instanceof NewAgentData) {
+            return;
+        }
+
         $provider = $plan->driver::provider();
-        $isOnAccount = $data->accountId->getOrElse($plan->accountId) === $plan->accountId;
+        $isLocalSignIn = $request->place instanceof OnMachine && ! new $provider()->signIn()->worksOnOtherMachines();
+        $isOnAccount = $isLocalSignIn || $data->accountId->getOrElse($plan->accountId) === $plan->accountId;
 
         if (! $isOnAccount || new $provider()->key() !== $data->provider) {
             throw AgentRefused::startChanged();

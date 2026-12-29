@@ -12,37 +12,36 @@ use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * The contents of a book while somebody changes them: its chapters and pages, what was deleted from it, and where a new
- * chapter is added.
+ * The contents of a book while somebody changes them: its chapters and pages, how much was deleted from it, and where a
+ * new chapter is added.
  */
 #[TypeScript]
 final class EditedContentsData extends JournalData
 {
     /**
      * @param  list<EditedEntryData>  $chapters
-     * @param  list<DeletedEntryData>  $deleted
+     * @param  int  $deletedCount
      * @param  string  $addChapterHref
      */
     public function __construct(
         #[DataCollectionOf(EditedEntryData::class)]
         public readonly array $chapters,
-        #[DataCollectionOf(DeletedEntryData::class)]
-        public readonly array $deleted,
+        public readonly int $deletedCount,
         public readonly string $addChapterHref,
     ) {}
 
     /**
-     * The contents as they are now, with what can be put back in them.
+     * The contents as they are now, with how much can be put back in them.
      *
      * @param  Book  $book
-     * @param  list<DeletedEntryData>  $deleted
+     * @param  int  $deletedCount
      * @return self
      */
-    public static function ofBook(Book $book, array $deleted): self
+    public static function ofBook(Book $book, int $deletedCount): self
     {
         return self::from([
             'chapters' => $book->contents(),
-            'deleted' => $deleted,
+            'deletedCount' => $deletedCount,
             'addChapterHref' => ReaderActionAddress::of(
                 CreateBookChapterCommand::class,
                 $book->id,

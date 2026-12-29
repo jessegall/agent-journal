@@ -30,7 +30,7 @@ final class PluginProjectPageTest extends PluginPageTestCase
 
     public function test_a_project_linked_to_a_folder_is_switched_on_without_a_checkout(): void
     {
-        $project = $this->linkedProject();
+        $project = $this->projectInFolder();
         $release = $this->approvedImport($this->owner, '1.0.0', ['project.read'], self::CHECKS);
         $address = route('plugins.projects.show', [$release->pluginId, $project->id]);
         $switch = $this->get($address)->inertiaProps('choice.switchHref');

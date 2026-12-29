@@ -36,7 +36,7 @@ final class DeletedEntryReaderTest extends EngineTestCase
         $entries = [];
 
         $queries = $this->queriesOn('actors', function () use ($reader, $book, &$entries): void {
-            $entries = $reader->entriesOf(Book::query()->findOrFail($book->id));
+            $entries = $reader->pageOf(Book::query()->findOrFail($book->id), 1, [])->entries;
         });
 
         $this->assertCount(1, $queries);

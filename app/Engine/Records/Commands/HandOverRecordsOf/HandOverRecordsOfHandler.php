@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Records\Commands\HandOverRecordsOf;
 
+use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Bus\AtomicCommandBatch;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
@@ -17,10 +18,15 @@ use Generator;
 #[Handles(HandOverRecordsOfCommand::class)]
 final readonly class HandOverRecordsOfHandler extends CommandHandler
 {
-    public function __construct(private RecordOwnerFilter $owners, private RecordTypeRegistry $types) {}
+    public function __construct(
+        private ActorResolver $actors,
+        private RecordOwnerFilter $owners,
+        private RecordTypeRegistry $types,
+    ) {}
 
     /**
-     * Hands them over one by one, as each keeps who had it, and all of them or none; refused for a type nobody offers.
+     * Hands them over one by one, as each keeps who had it, and all of them or none; refused for a type nobody offers
+     * and for an owner nobody is.
      *
      * @param  HandOverRecordsOfCommand  $command
      * @return Generator<int, AtomicCommandBatch>
@@ -28,6 +34,7 @@ final readonly class HandOverRecordsOfHandler extends CommandHandler
     public function handle(HandOverRecordsOfCommand $command): Generator
     {
         $this->types->findClassOf($command->type)->getOrThrow(TransferRefused::unknownType($command->type));
+        $this->actors->findActor($command->owner)->getOrThrow(TransferRefused::unknownReceiver($command->owner));
 
         yield $this->atomic($this->transfersOf($command));
     }

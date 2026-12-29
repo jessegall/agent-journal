@@ -19,7 +19,7 @@ final readonly class ToolInputs
      */
     private const int MOST_LEVELS = 4;
 
-    public function __construct(private RuleInputs $inputs) {}
+    public function __construct(private RuleInputs $inputs, private RecordFinder $records) {}
 
     /**
      * The inputs of the tool, those of each shape a field of it can take included.
@@ -39,7 +39,14 @@ final readonly class ToolInputs
             ARRAY_FILTER_USE_KEY,
         );
 
-        $inputs = $this->inputs->of([...self::rulesOf($schema), ...$taken]);
+        $names = array_keys(array_filter(
+            $schema->fields(),
+            static fn (ToolSchema $field): bool => $field->types() === ['string'] && $field->values() === [],
+        ));
+        $known = $names === [] ? [] : $this->records->together($names);
+        $rules = [...self::rulesOf($schema), ...$taken];
+        $inputs = $this->inputs->of($rules, $this->records->notedFor($tool->name()), $known);
+        $inputs = array_map(static fn (CallInput $input): CallInput => self::judged($input, $schema), $inputs);
 
         foreach ($schema->fields() as $name => $field) {
             foreach (array_slice($field->shapes(), 1) as $shape) {
@@ -54,6 +61,37 @@ final readonly class ToolInputs
         }
 
         return $inputs;
+    }
+
+    /**
+     * The input, which the tool may take too when it leaves out a field its schema does not ask for: what the tool
+     * makes of it may need more than the tool itself.
+     */
+    private static function judged(CallInput $input, ToolSchema $schema): CallInput
+    {
+        $path = explode('.', Str::after($input->name, 'without '));
+
+        if ($input->isValid || ! str_starts_with($input->name, 'without ') || self::requiresAt($schema, $path)) {
+            return $input;
+        }
+
+        return new CallInput($input->name, $input->values, isValid: false);
+    }
+
+    /**
+     * Whether the schema asks for the field at the path.
+     *
+     * @param  ToolSchema  $schema
+     * @param  non-empty-list<string>  $path
+     * @return bool
+     */
+    private static function requiresAt(ToolSchema $schema, array $path): bool
+    {
+        [$name, $inner] = [$path[0], array_slice($path, 1)];
+        $field = $schema->fields()[$name] ?? null;
+
+        return $schema->requires($name)
+            && ($inner === [] || ($field !== null && self::requiresAt($field->withFields(), $inner)));
     }
 
     /**

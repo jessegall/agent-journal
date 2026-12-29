@@ -13,6 +13,7 @@ use App\Engine\Extensions\Dto\CreateExtensionVersionData;
 use App\Engine\Extensions\Dto\ExtensionRefusal;
 use App\Engine\Extensions\Dto\HandedOverExtension;
 use App\Engine\Extensions\Enums\ExtensionRefusalType;
+use App\Engine\Extensions\Events\ExtensionDataChanged;
 use App\Engine\Extensions\Events\ExtensionInstallRequested;
 use App\Engine\Extensions\Exceptions\ExtensionInstallRefused;
 use App\Engine\Extensions\Exceptions\ExtensionYesRefused;
@@ -22,6 +23,7 @@ use App\Engine\Extensions\Reading\ExtensionName;
 use App\Engine\Extensions\Resources\ExtensionVersionResource;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Pruning\Attributes\KeepsNewest;
 use App\Engine\Pruning\Contracts\Prunable;
 use Carbon\CarbonImmutable;
@@ -55,7 +57,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> expiredLooks()
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
- * @method static \App\Engine\Domains\ModelQuery<static> newestOrAmong(list<string> $extensionIds, list<string> $versionIds)
+ * @method static \App\Engine\Domains\ModelQuery<static> notNeeded()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  *
  * @mixin \Eloquent
@@ -187,7 +189,9 @@ final class ExtensionVersion extends RootModel implements Prunable
 
         $this->save();
 
-        $this->extension->keepInstalled($this->facts);
+        $this->extension->keepInstalled($this->facts, new Some($this));
+
+        $this->raise(new ExtensionDataChanged($this->extension_id));
 
         return $this;
     }
@@ -307,8 +311,8 @@ final class ExtensionVersion extends RootModel implements Prunable
     // ----------[ Scopes ]----------
 
     /**
-     * The versions that may go: a look nobody used that is older than a day, and a used one older than the two that are
-     * kept.
+     * The versions that may go: of those nothing needs, a look nobody used that is older than a day, and a used one older
+     * than the two that are kept.
      *
      * @param  Builder<self>  $query
      */
@@ -317,9 +321,10 @@ final class ExtensionVersion extends RootModel implements Prunable
     {
         $older = self::query()
             ->selectRaw('id, row_number() over (partition by extension_id order by used_at desc) as place')
+            ->notNeeded()
             ->whereNotNull('used_at');
 
-        $query->where(static fn (Builder $expired): Builder => $expired
+        $query->notNeeded()->where(static fn (Builder $expired): Builder => $expired
             ->where(static fn (Builder $look): Builder => $look
                 ->whereNull('used_at')
                 ->where('created_at', '<', now()->subDay()))
@@ -330,20 +335,18 @@ final class ExtensionVersion extends RootModel implements Prunable
     }
 
     /**
-     * Keeps the newest version of each of the extensions, and those of their versions with one of the ids.
+     * Those that are not installed and have no yes of the last day, which its hand-over and build take place within.
      *
      * @param  Builder<self>  $query
-     * @param  list<string>  $extensionIds
-     * @param  list<string>  $versionIds
      */
     #[Scope]
-    protected function newestOrAmong(Builder $query, array $extensionIds, array $versionIds): void
+    protected function notNeeded(Builder $query): void
     {
-        $newest = self::query()->selectRaw('max(id)')->whereIn('extension_id', $extensionIds)->groupBy('extension_id');
+        $installed = Extension::query()->whereNotNull('installed_version_id')->select('installed_version_id');
 
-        $query->whereIn('extension_id', $extensionIds)
-            ->where(static fn (Builder $kept): Builder => $kept
-                ->whereIn('id', $newest)
-                ->orWhereIn('id', $versionIds));
+        $query->whereNotIn('id', $installed)
+            ->where(static fn (Builder $yes): Builder => $yes
+                ->whereNull('approved_at')
+                ->orWhere('approved_at', '<', now()->subDay()));
     }
 }

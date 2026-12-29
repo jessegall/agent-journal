@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\JournalOwners;
 use App\Engine\Actors\UserActorType;
 use App\Engine\Domains\Contracts\Journal;
+use App\Engine\Domains\QueryLimit;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Artifacts\Contracts\ArtifactProjectSource;
@@ -54,6 +55,19 @@ final readonly class DesignSystemService
     }
 
     /**
+     * Every choice of the system, read in parts.
+     *
+     * @param  string  $artifactId
+     * @return list<ArtifactSystemChoice>
+     */
+    public function allOf(string $artifactId): array
+    {
+        $choices = ArtifactSystemChoice::query()->forSystem($artifactId)->inPartsById();
+
+        return iterator_to_array($choices, false);
+    }
+
+    /**
      * The choices of the system that the person may change.
      *
      * @param  Actor  $person
@@ -62,10 +76,43 @@ final readonly class DesignSystemService
      */
     public function changeableBy(Actor $person, string $artifactId): array
     {
-        return array_values(array_filter(
-            ArtifactSystemChoice::query()->forSystem($artifactId)->limit(ArtifactLimits::CHOICE_LIMIT)->get()->all(),
-            $this->mayChange($person, ?),
-        ));
+        return $this->changeableAmong($person, $this->allOf($artifactId));
+    }
+
+    /**
+     * Those of the choices that the person may change, with the projects asked for in parts.
+     *
+     * @param  Actor  $person
+     * @param  list<ArtifactSystemChoice>  $choices
+     * @return list<ArtifactSystemChoice>
+     */
+    public function changeableAmong(Actor $person, array $choices): array
+    {
+        $changeable = [];
+
+        foreach (array_chunk($choices, QueryLimit::MOST_RECORDS) as $part) {
+            $keys = [];
+
+            foreach ($part as $choice) {
+                foreach ($choice->projectKey() as $key) {
+                    $keys[] = $key;
+                }
+            }
+
+            $managed = array_flip($this->managedProjects($person, $keys));
+
+            foreach ($part as $choice) {
+                $isManaged = $choice->projectKey()
+                    ->map(static fn (string $key): bool => isset($managed[$key]))
+                    ->getOrCall(fn (): bool => $this->maySetJournal($person));
+
+                if ($isManaged) {
+                    $changeable[] = $choice;
+                }
+            }
+        }
+
+        return $changeable;
     }
 
     /**
@@ -127,17 +174,7 @@ final readonly class DesignSystemService
      */
     public function maySetProject(Actor $person, string $projectKey): bool
     {
-        if (! $this->users->includes($person)) {
-            return false;
-        }
-
-        foreach ($this->journal->extensions()->implementing(ArtifactProjectSource::class)->make() as $source) {
-            if ($source->isManagedBy($person, $projectKey)) {
-                return true;
-            }
-        }
-
-        return false;
+        return $this->managedProjects($person, [$projectKey]) !== [];
     }
 
     /**
@@ -162,20 +199,22 @@ final readonly class DesignSystemService
     }
 
     /**
-     * Whether the person may change the choice.
+     * Those of the projects the person may choose for.
      *
      * @param  Actor  $person
-     * @param  ArtifactSystemChoice  $choice
-     * @return bool
+     * @param  list<string>  $keys
+     * @return list<string>
      */
-    private function mayChange(Actor $person, ArtifactSystemChoice $choice): bool
+    private function managedProjects(Actor $person, array $keys): array
     {
-        if ($choice->scope === ArtifactSystemChoice::JOURNAL) {
-            return $this->maySetJournal($person);
+        if ($keys === [] || ! $this->users->includes($person)) {
+            return [];
         }
 
-        return $choice->projectKey()
-            ->map($this->maySetProject($person, ?))
-            ->getOrElse(false);
+        foreach ($this->journal->extensions()->implementing(ArtifactProjectSource::class)->make() as $source) {
+            return $source->managedAmong($person, $keys);
+        }
+
+        return [];
     }
 }

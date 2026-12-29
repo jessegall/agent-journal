@@ -11,6 +11,11 @@ final class CssTokenizer
 {
     private const int DEPTH_LIMIT = 32;
 
+    /**
+     * The most pieces one text is read in, so it never takes more than a part of the memory PHP has.
+     */
+    public const int PIECE_LIMIT = 500_000;
+
     private const string NAME = '/\G[A-Za-z0-9_\-\x80-\xFF]+/';
 
     private const string NUMBER = '/\G[+-]?(?:\d+\.\d+|\.\d+|\d+)(?:[eE][+-]?\d+)?/';
@@ -24,7 +29,7 @@ final class CssTokenizer
     private string $css;
 
     /**
-     * The pieces of the CSS; refused when blocks stand too deep inside each other.
+     * The pieces of the CSS; refused when it has too many or blocks stand too deep inside each other.
      *
      * @param  string  $css
      * @return list<CssPiece>
@@ -38,8 +43,13 @@ final class CssTokenizer
         $root = new CssPiece(CssType::Outside);
         $open = [$root];
         $closers = [];
+        $count = 0;
 
         while ($this->at < $this->length) {
+            if (++$count > self::PIECE_LIMIT) {
+                throw new ScreenNotShown(NotShownReason::TooManyPieces);
+            }
+
             $piece = $this->next();
             $holder = $open[count($open) - 1];
 

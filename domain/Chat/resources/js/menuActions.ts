@@ -3,8 +3,10 @@ import type {
     ChatLayoutData,
     ChatTabData,
     CopyMessageMenuActionData,
+    DeleteMessageMenuActionData,
     EditMessageMenuActionData,
     OpenChatMenuActionData,
+    OpenConversationData,
     OpenPinMenuActionData,
     SetExpandedMenuActionData,
     ShowInWindowMenuActionData,
@@ -23,6 +25,8 @@ export type ChatMessageControls = {
     edit: () => void;
     copy: () => void;
     react: (reaction: string) => void;
+    /** The name by which the page reads a value of the conversation the message stands in. */
+    nameOf: (value: keyof OpenConversationData) => string;
 };
 
 /** The capability a mounted message lends to its menu. */
@@ -46,6 +50,14 @@ function setExpanded(action: SetExpandedMenuActionData, context: Execution): voi
     const controls = context.binding.require(expandable);
 
     if (controls.isExpanded !== action.isExpanded) controls.toggle();
+}
+
+/** Deletes the message once confirmed, reading again only what its conversation holds. */
+function deleteMessage({ page }: DeleteMessageMenuActionData, context: Execution): void {
+    const { nameOf } = controlsOf(context);
+    const only = page.only.map((value) => nameOf(value as keyof OpenConversationData));
+
+    context.pageActions.choose({ ...page, only }, context.forms);
 }
 
 /** Opens the chat over the page, or the list to choose one from. */
@@ -100,6 +112,7 @@ export default {
     "chat.edit": {
         execute: (action: EditMessageMenuActionData, context: Execution) => controlsOf(context).edit(),
     },
+    "chat.delete": { execute: deleteMessage },
     "chat.copy": {
         execute: (action: CopyMessageMenuActionData, context: Execution) => controlsOf(context).copy(),
     },

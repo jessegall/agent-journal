@@ -103,7 +103,15 @@ trait MakesOutsideCallers
         $this->recordIds['records/{type}'] = 'document';
         $this->recordIds['records/{type}/{id}'] = $this->recordIds['documents/{document}'];
         $this->recordIds['settings/domains/{domain}'] = 'scripts';
-        $this->recordIds['chats/{inbox}/uploads/{upload}'] = $this->fileIn($this->recordIds['chats/{inbox}']);
+        $this->recordIds['chats/{inbox}/uploads/{upload}'] = $this->fileIn($inboxId);
+        $this->noteInput('uploads_read', [
+            'inbox' => $inboxId,
+            'upload' => $this->recordIds['chats/{inbox}/uploads/{upload}'],
+        ]);
+        $this->noteInput('ShareUploadCommand', [
+            'target' => $inboxId,
+            'upload' => $this->recordIds['chats/{inbox}/uploads/{upload}'],
+        ]);
         $this->recordIds['{fallbackPlaceholder}'] = self::NOWHERE;
     }
 

@@ -26,7 +26,7 @@ final readonly class OfferMachineController
      */
     public function __invoke(OfferMachineRequest $request): RedirectResponse
     {
-        $this->commands->dispatch(new OfferMachineCommand());
+        $this->commands->dispatch(new OfferMachineCommand($request->machineId()));
 
         return $this->responses->back();
     }

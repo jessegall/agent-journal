@@ -11,7 +11,7 @@ export function useMessageReactions(
     changeMessage: (id: string, changes: Partial<ChatMessageEntryData>) => void,
     focus: () => void,
 ) {
-    const { isWindow, nameOf } = useConversationHost();
+    const { nameOf } = useConversationHost();
 
     function react(entry: ChatMessageEntryData, reaction: string): void {
         if (!conversation().mayWrite) return;
@@ -24,7 +24,7 @@ export function useMessageReactions(
             preserveScroll: true,
             preserveState: true,
             preserveUrl: true,
-            only: isWindow ? [nameOf("newestEntries")] : [],
+            only: [nameOf("newestEntries")],
             async: true,
             onError: restore,
             onHttpException: restore,

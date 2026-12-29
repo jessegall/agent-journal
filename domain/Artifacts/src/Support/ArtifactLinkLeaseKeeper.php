@@ -48,7 +48,7 @@ final class ArtifactLinkLeaseKeeper implements BackgroundWork
         private readonly RedisProbe $redis,
         private readonly UpdateHold $hold,
         private readonly Application $app,
-        private readonly StillRules $rules,
+        private readonly ReleaseRules $rules,
     ) {
         $this->nextAt = CarbonImmutable::now();
     }

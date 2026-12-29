@@ -5,37 +5,87 @@ declare(strict_types=1);
 namespace Domain\Integrations\Commands\AcceptIntegrationProposal;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Bus\Attributes\Handles;
+use App\Engine\Bus\Command;
 use App\Engine\Bus\CommandHandler;
-use App\Engine\Bus\Contracts\CommandBus;
-use Domain\Integrations\Commands\CreateDescribedService\CreateDescribedServiceCommand;
-use Domain\Integrations\Commands\UpdateDescribedService\UpdateDescribedServiceCommand;
-use Domain\Integrations\Data\DescribedServiceData;
+use App\Engine\Bus\Contracts\StagesData;
+use App\Engine\Options\Some;
+use App\Engine\Secrets\StagedSeal;
+use App\Engine\Secrets\StagedSeals;
+use Domain\Integrations\Jobs\EraseAccountToken;
 use Domain\Integrations\Jobs\WriteProposalOutcome;
 use Domain\Integrations\Models\DescribedService;
+use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Models\IntegrationProposal;
+use Domain\Integrations\Support\SignInSeal;
 use Generator;
+use Override;
+use RuntimeException;
 
+/**
+ * Approves a proposal with its sign-in staged before the transaction.
+ *
+ * @implements StagesData<AcceptIntegrationProposalCommand>
+ */
 #[Handles(AcceptIntegrationProposalCommand::class)]
-final readonly class AcceptIntegrationProposalHandler extends CommandHandler
+final readonly class AcceptIntegrationProposalHandler extends CommandHandler implements StagesData
 {
-    public function __construct(private CommandBus $commands) {}
+    public function __construct(private ActorResolver $actors, private StagedSeals $seals, private SignInSeal $signIns) {}
+
+    /**
+     * The reviewed service and its sealed sign-in.
+     *
+     * @param  AcceptIntegrationProposalCommand  $command
+     * @return StagedSeal<array{owner: string, proposer: string, service: \Domain\Integrations\Dto\SealedIntegration}>
+     */
+    #[Override]
+    public function stagedFor(Command $command): StagedSeal
+    {
+        $proposal = IntegrationProposal::query()->findOrFail($command->proposalId);
+        $actor = $this->actors->actorOf($command->authenticatedActorId);
+        $proposal->assertDecidableBy($actor);
+        $owner = $this->ownerOf($proposal, $command);
+        $data = $command->data->proposedBy($proposal->actor_id);
+
+        return $this->seals->of(fn ($seal) => new Some([
+            'owner' => $owner,
+            'proposer' => $proposal->actor_id,
+            'service' => $this->signIns->sealIntegration($data, $owner, $seal),
+        ]));
+    }
 
     /**
      * Makes the integration of the user who approves it, or changes the one there is, and writes so to the agent;
      * refused before anything is sealed when the proposal is not the user's to decide, or ended.
      *
+     * @param  AcceptIntegrationProposalCommand  $command
      * @param  IntegrationProposal  $proposal
-     * @param  DescribedServiceData  $data
      * @param  Actor  $actor
-     * @return Generator<mixed, WriteProposalOutcome, mixed, IntegrationProposal>
+     * @param  StagedSeal<array{owner: string, proposer: string, service: \Domain\Integrations\Dto\SealedIntegration}>  $seal
+     * @return Generator<mixed, EraseAccountToken|WriteProposalOutcome, mixed, IntegrationProposal>
      */
-    public function handle(IntegrationProposal $proposal, DescribedServiceData $data, Actor $actor): Generator
-    {
+    public function handle(
+        AcceptIntegrationProposalCommand $command,
+        IntegrationProposal $proposal,
+        Actor $actor,
+        StagedSeal $seal,
+    ): Generator {
         $proposal->assertDecidableBy($actor);
 
-        $saved = $this->commands->dispatch(self::commandFor($proposal, $data->proposedBy($proposal->actor_id)));
-        $service = DescribedService::query()->findOrFail($saved->id);
+        $staged = $seal->take()->get();
+        if ($staged['owner'] !== $this->ownerOf($proposal, $command) || $staged['proposer'] !== $proposal->actor_id) {
+            throw new RuntimeException('The proposal changed while it was approved.');
+        }
+
+        if ($proposal->isChange()) {
+            $service = $proposal->getService();
+            foreach ($service->describeAgain($actor, $staged['service']) as $unused) {
+                yield new EraseAccountToken($unused);
+            }
+        } else {
+            $service = DescribedService::create($actor, $staged['service']);
+        }
 
         $proposal->approve($actor, $service);
 
@@ -45,16 +95,14 @@ final readonly class AcceptIntegrationProposalHandler extends CommandHandler
     }
 
     /**
-     * What saves the service: a change of its integration, or a new one.
+     * The owner of the sign-in for the proposal's service.
      */
-    private static function commandFor(
-        IntegrationProposal $proposal,
-        DescribedServiceData $data,
-    ): CreateDescribedServiceCommand|UpdateDescribedServiceCommand {
+    private function ownerOf(IntegrationProposal $proposal, AcceptIntegrationProposalCommand $command): string
+    {
         if ($proposal->isChange()) {
-            return new UpdateDescribedServiceCommand($proposal->service_id->get(), $data);
+            return $proposal->getService()->account->secretOwner();
         }
 
-        return new CreateDescribedServiceCommand($data);
+        return IntegrationAccount::describedSecretOwner($command->authenticatedActorId, $command->data->accountId);
     }
 }

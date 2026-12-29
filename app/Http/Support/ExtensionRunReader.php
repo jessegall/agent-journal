@@ -8,6 +8,7 @@ use App\Engine\Extensions\Commands\StopExtensionInstall\StopExtensionInstallComm
 use App\Engine\Extensions\ExtensionList;
 use App\Engine\Extensions\Models\Extension;
 use App\Engine\Extensions\Models\ExtensionVersion;
+use App\Engine\Extensions\Models\PendingExtensionChange;
 use App\Engine\Git\RepositoryAddress;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -172,7 +173,7 @@ final readonly class ExtensionRunReader
             ->map(static fn (ExtensionStep $found): bool => $found->canStop(ExtensionChange::Install))
             ->getOrElse(true);
 
-        $stop = Option::when($canStop, static fn () => self::stopAction());
+        $stop = $canStop ? self::stopActionOf($version->id) : new None();
 
         return new ExtensionRunData(
             __('core.pages.settings.extensions.run.title', ['name' => self::nameOf($version)]),
@@ -235,6 +236,7 @@ final readonly class ExtensionRunReader
             ->getOrElse(__('core.pages.settings.extensions.removal.waiting'));
 
         $canStop = $step->map(static fn (ExtensionStep $found): bool => $found->canStop($change))->getOrElse(true);
+        $stop = $canStop ? self::stopActionOf($extension->id) : new None();
         $title = $takesOut ? 'title' : 'data_title';
         $count = count($parts);
         $footText = Option::when($takesOut, static fn (): string => __('core.pages.settings.extensions.run.foot'));
@@ -246,7 +248,7 @@ final readonly class ExtensionRunReader
             $at->map(static fn (int $place): float => ($place + 0.4) / $count)->getOrElse(0.0),
             $steps,
             $footText,
-            Option::when($canStop, static fn () => self::stopAction()),
+            $stop,
             new None(),
             new None(),
             __('core.pages.settings.extensions.run.close'),
@@ -362,14 +364,23 @@ final readonly class ExtensionRunReader
     }
 
     /**
-     * @return PageActionData
+     * What stops the approved change of the version or extension; none when it was stopped or none was approved.
+     *
+     * @param  string  $targetId
+     * @return Option<PageActionData>
      */
-    private static function stopAction(): PageActionData
+    private static function stopActionOf(string $targetId): Option
     {
-        return PageActionData::post(
+        $change = PendingExtensionChange::query()->forTarget($targetId)->first();
+
+        if ($change === null || $change->stopped_at !== null) {
+            return new None();
+        }
+
+        return new Some(PageActionData::post(
             __('core.pages.settings.extensions.run.stop'),
-            ReaderActionAddress::withoutRecord(StopExtensionInstallCommand::class),
-        );
+            ReaderActionAddress::withoutRecord(StopExtensionInstallCommand::class, ['changeId' => $change->id]),
+        ));
     }
 
     /**

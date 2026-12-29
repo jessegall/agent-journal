@@ -41,6 +41,7 @@ use Domain\Tasks\Exceptions\TaskRefused;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskWait;
 use Domain\Tasks\Resources\TaskResource;
+use Illuminate\Database\Eloquent\Collection;
 use Override;
 
 /**
@@ -175,30 +176,33 @@ final readonly class ApprovedTaskChecks implements ApprovedTaskCheck
     }
 
     /**
-     * Why the check of the wait is to stop; none while it goes on.
+     * Why each check among the waits is to stop, by the id of its wait; one that goes on is left out.
      *
-     * @param  TaskWait  $wait
-     * @return Option<string>
+     * @param  Collection<int, TaskWait>  $waits
+     * @return array<string, string>
      */
-    public function endingOf(TaskWait $wait): Option
+    public function endingsOf(Collection $waits): array
     {
-        $automation = $this->automations->findById($wait->subject_id);
+        $subjectIds = array_values(array_map(strval(...), $waits->pluck('subject_id')->all()));
+        $actorIds = array_values(array_map(strval(...), $waits->pluck('actor_id')->all()));
+        $automations = $this->automations->findManyById($subjectIds);
+        $agents = $this->agents->findMany(AgentFilters::forActors($actorIds)->undismissed());
+        $presentIds = array_column($agents->all(), 'actorId');
+        $reasons = [];
 
-        if ($automation->filter(self::isPastItsWeek(...))->isDefined()) {
-            return new Some(__('tasks.waits.approval.ended_after_week'));
-        }
+        foreach ($waits as $wait) {
+            $automation = Option::fromValue($automations->get($wait->subject_id));
 
-        if ($this->agents->findFirst(AgentFilters::forActors($wait->actor_id)->undismissed())->isEmpty()) {
-            return new Some(__('tasks.waits.approval.ended_agent_gone'));
-        }
-
-        foreach ($wait->value as $command) {
-            if ($this->refusalOf($wait->actor_id, $command)->isDefined()) {
-                return new Some(__('tasks.waits.approval.ended_not_allowed'));
+            if ($automation->filter(self::isPastItsWeek(...))->isDefined()) {
+                $reasons[$wait->id] = __('tasks.waits.approval.ended_after_week');
+            } elseif (! in_array($wait->actor_id, $presentIds, true)) {
+                $reasons[$wait->id] = __('tasks.waits.approval.ended_agent_gone');
+            } elseif ($this->isRefused($wait)) {
+                $reasons[$wait->id] = __('tasks.waits.approval.ended_not_allowed');
             }
         }
 
-        return new None();
+        return $reasons;
     }
 
     /**
@@ -217,7 +221,7 @@ final readonly class ApprovedTaskChecks implements ApprovedTaskCheck
                     && $wait->value->select($check->command)->isDefined()
                     && $check->everyMinutes === self::MINUTES
                     && $task->project_id->select($check->targetReference()->id)->isDefined()
-                    && $this->endingOf($wait)->isEmpty();
+                    && $this->endingsOf(new Collection([$wait])) === [];
             }
         }
 
@@ -375,6 +379,18 @@ final readonly class ApprovedTaskChecks implements ApprovedTaskCheck
         }
 
         return new None();
+    }
+
+    /**
+     * Whether the profile of who asked for the wait refuses its command now.
+     */
+    private function isRefused(TaskWait $wait): bool
+    {
+        foreach ($wait->value as $command) {
+            return $this->refusalOf($wait->actor_id, $command)->isDefined();
+        }
+
+        return false;
     }
 
     /**

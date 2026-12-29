@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Plugins\Tests\Commands;
 
 use App\Engine\Options\Some;
+use App\Engine\Records\Exceptions\RecordMissing;
 use Domain\Plugins\Commands\ApprovePluginRelease\ApprovePluginReleaseCommand;
 use Domain\Plugins\Commands\SwitchPluginOff\SwitchPluginOffCommand;
 use Domain\Plugins\Commands\SwitchPluginOn\SwitchPluginOnCommand;
@@ -51,6 +52,15 @@ final class SwitchPluginOffTest extends EngineTestCase
 
         $this->assertSame(ProjectPluginState::Off, $off->state);
         $this->assertSame(2, $off->grant_revision);
+    }
+
+    public function test_a_project_that_never_had_it_is_refused(): void
+    {
+        [$pluginId] = $this->approvedRelease();
+
+        $this->expectException(RecordMissing::class);
+
+        $this->dispatch(new SwitchPluginOffCommand($pluginId, self::PROJECT, 0));
     }
 
     /**

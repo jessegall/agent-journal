@@ -8,12 +8,14 @@ use App\Drivers\Codex\CodexAccountProvider;
 use App\Drivers\Codex\Effort;
 use App\Drivers\Codex\Model;
 use App\Engine\Domains\Paginated;
+use App\Engine\Drivers\Accounts\Contracts\AccountsApi;
 use Domain\Chat\Http\Controllers\CreateChatController;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
+use Domain\Machines\Tests\Concerns\ConnectsMachines;
 use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
 use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\Models\Profile;
@@ -32,6 +34,7 @@ use Tests\Support\HoldsDeferredWork;
 final class CreateChatControllerOfDomainsTest extends EngineTestCase
 {
     use CountsDatabaseQueries;
+    use ConnectsMachines;
     use HoldsDeferredWork;
     use SeedsAccounts;
     use SeedsStorage;
@@ -42,6 +45,28 @@ final class CreateChatControllerOfDomainsTest extends EngineTestCase
      * The queries of a new chat in a project, which only goes down.
      */
     private const int QUERIES = 93;
+
+    public function test_a_chat_on_a_machine_uses_its_local_codex_sign_in(): void
+    {
+        $this->actor();
+        $accountId = $this->codexAccount('Work');
+        $project = $this->readyProject();
+        $machine = $this->onlineMachine('Laptop 2');
+
+        $this->post('/chats', [
+            'body' => 'Review the project.',
+            'label' => 'Review',
+            'account' => $accountId,
+            'model' => 'gpt-6-luna',
+            'effort' => 'high',
+            'project' => $project->id,
+            'machine' => $machine->name->get(),
+        ])->assertRedirect();
+
+        $agent = $this->domain(AgentsApi::class)->findMany(AgentFilters::all(), new Paginated(1))->firstOrFail();
+        $account = $this->domain(AccountsApi::class)->findOrFailById($agent->accountId);
+        $this->assertTrue($account->isLocal);
+    }
 
     public function test_a_new_chat_in_a_project_starts_no_program_or_container_before_it_answers(): void
     {

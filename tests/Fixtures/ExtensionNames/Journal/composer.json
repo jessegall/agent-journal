@@ -1,0 +1,8 @@
+{
+    "name": "journal/journal",
+    "autoload": {
+        "psr-4": {
+            "Domain\\Ports\\": "domain/Ports/src/"
+        }
+    }
+}

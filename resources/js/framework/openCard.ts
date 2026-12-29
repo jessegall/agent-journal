@@ -1,6 +1,7 @@
 import { usePage } from "@inertiajs/vue3";
 import type { PendingVisit } from "@inertiajs/core";
 import type { ChildCardData, PagePanelData } from "@generated/types/core";
+import { cardInPanel } from "@shared/cardInPanel";
 import { opensPage } from "@shared/childPage";
 import { pathOf } from "@shared/pathOf";
 import type { RouterHandlers, RouterMiddleware } from "./routerMiddleware";
@@ -25,12 +26,12 @@ export class OpenCardMiddleware implements RouterMiddleware {
 }
 
 /**
- * The key of the card the page shown has open as a tab.
+ * The key of the card the page shown has open as a tab; none while a page of its own shows under that tab.
  */
 export function openTabCard(): string | undefined {
-    const openKey = panelOfPage()?.openKey;
+    const panel = panelOfPage();
 
-    return tabCards().find(({ key }) => key === openKey)?.key;
+    return panel && cardInPanel(tabCards(), panel)?.key;
 }
 
 /** The key of the card that opens as a tab at the address. */

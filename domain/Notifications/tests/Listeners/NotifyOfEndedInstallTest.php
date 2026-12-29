@@ -20,7 +20,7 @@ final class NotifyOfEndedInstallTest extends EngineTestCase
     {
         $user = $this->actor();
 
-        event(new ExtensionInstallEnded('version', 'Ticket Board', $isInstalled, $user->actorId()));
+        event(new ExtensionInstallEnded('extension', 'version', 'Ticket Board', $isInstalled, $user->actorId()));
 
         $expected = __("notifications.extension.{$title}", ['name' => 'Ticket Board']);
 

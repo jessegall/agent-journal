@@ -55,7 +55,19 @@ final class FetchExtension implements Job, ShouldQueue
                 $notes->missing($this->actorId, $link, $this->asked);
             }
 
-            $events->dispatch(new ExtensionFetchChanged());
+            $events->dispatch(new ExtensionFetchChanged($this->actorId));
+        }
+    }
+
+    /**
+     * Ends a look whose worker was lost, which a retry reports, and has the page show it.
+     */
+    public function failed(): void
+    {
+        foreach (RepositoryLink::read($this->link) as $link) {
+            app(ExtensionFetchNotes::class)->missing($this->actorId, $link, $this->asked);
+
+            app(Dispatcher::class)->dispatch(new ExtensionFetchChanged($this->actorId));
         }
     }
 }

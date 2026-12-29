@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Profiles\Http\Controllers;
 
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Options\Option;
 use App\Http\Responses\Contracts\PageActionResponder;
 use Domain\Profiles\Commands\UpdateProfile\UpdateProfileCommand;
 use Domain\Profiles\Http\Requests\ProfileChangeRequest;
@@ -22,7 +23,9 @@ final readonly class UpdateProfileController
      */
     public function __invoke(ProfileChangeRequest $request): RedirectResponse
     {
-        $command = new UpdateProfileCommand($request->recordId(), $request->changes());
+        $add = Option::fromValue($request->input('addSkill'));
+        $remove = Option::fromValue($request->input('removeSkill'));
+        $command = new UpdateProfileCommand($request->recordId(), $request->changes(), addSkill: $add, removeSkill: $remove);
 
         $this->commands->dispatch($command);
 

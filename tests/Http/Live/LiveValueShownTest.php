@@ -42,7 +42,7 @@ final class LiveValueShownTest extends EngineTestCase
                 'IntegrationAccountEvent',
                 'RepositoryRequestEvent',
             ],
-            'agentBar' => ['InboxEvent', 'MessageListEvent', 'AgentStartEvent'],
+            'agentBar' => ['InboxEvent', 'MessageListEvent', 'AgentStartEvent', 'AgentDeletionEvent'],
             'agentStarts' => ['AgentStartEvent'],
             'newestEntries' => [
                 'InboxEvent',
@@ -56,6 +56,8 @@ final class LiveValueShownTest extends EngineTestCase
             'dock' => ['DockItemEvent'],
             'agentMenu' => ['InboxEvent'],
             'agentUsage' => ['InboxEvent'],
+            // Another name of the chat and its archiving are rare.
+            'conversation' => ['InboxArchiveEvent', 'InboxRenameEvent'],
         ],
     ];
 

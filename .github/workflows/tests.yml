@@ -16,6 +16,17 @@ permissions:
     contents: read
 
 jobs:
+    program-version:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+                  fetch-depth: 0
+            - run: |
+                  rustup toolchain install 1.99.1 --profile minimal
+                  RUSTUP_TOOLCHAIN=1.99.1 sh tests/bin/check-program-version.sh
+
     ci:
         runs-on: ubuntu-latest
 

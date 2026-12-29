@@ -593,7 +593,7 @@ final class ShownTextWriterTest extends EngineTestCase
         $this->assertSame(["Looking.\nOn it.\n\nBack to work."], $this->bodiesIn($this->inboxOf($origin)));
     }
 
-    public function test_where_another_agent_reads_only_a_text_that_is_tagged_whole_goes_out_at_once(): void
+    public function test_where_another_agent_reads_a_tagged_part_goes_out_at_once(): void
     {
         $agent = $this->agentActor();
         $origin = $this->runIn($agent, $this->agentActor());
@@ -601,11 +601,16 @@ final class ShownTextWriterTest extends EngineTestCase
 
         $this->show($origin, 1, $this->taggedLine($otherId, $questionId));
         $this->show($origin, 2, "![reply:inbox={$otherId}] Halfway.");
+        $this->show($origin, 3, "Before.\n![reply:inbox={$otherId}] Mixed.\n![end]\nAfter.");
 
         $this->toolRequestOf($agent);
 
-        $this->assertSame(['Status?', 'Halfway.'], $this->bodiesIn($otherId));
-        $this->assertSame([], $this->bodiesIn($this->inboxOf($origin)));
+        $this->assertSame(['Status?', 'On it.', 'Halfway.', 'Mixed.'], $this->bodiesIn($otherId));
+        $this->assertSame(["Looking.\n\nBack to work.", "Before.\n\nAfter."], $this->bodiesIn($this->inboxOf($origin)));
+
+        $this->toolRequestOf($agent);
+
+        $this->assertSame(['Status?', 'On it.', 'Halfway.', 'Mixed.'], $this->bodiesIn($otherId));
     }
 
     public function test_an_earlier_line_with_a_command_is_read_with_the_closing_words(): void

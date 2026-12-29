@@ -13,10 +13,19 @@ use LogicException;
 final class ReplyPropertyUnsupported extends LogicException
 {
     /**
-     * Refuses the property, as a reply holds texts, whole numbers and switches.
+     * Refuses the property, as no agent can be asked for its type.
      */
     public static function of(ReflectedProperty $property): self
     {
-        return new self("A reply holds texts, whole numbers and switches, not {$property->name()}.");
+        return new self('A reply holds texts, whole numbers, switches and lists of texts or of a JournalDto, not '
+            ."{$property->name()}.");
+    }
+
+    /**
+     * Refuses a list that stands inside more lists than a reply may hold.
+     */
+    public static function tooDeep(ReflectedProperty $property, int $limit): self
+    {
+        return new self("A reply holds at most {$limit} lists inside each other, so not {$property->name()}.");
     }
 }

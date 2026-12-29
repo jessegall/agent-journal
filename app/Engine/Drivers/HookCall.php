@@ -8,6 +8,7 @@ use App\Engine\Drivers\Accounts\Data\RecordUsageLimitsData;
 use App\Engine\Drivers\Accounts\Data\UsageLimitData;
 use App\Engine\Drivers\Attributes\ToolUse;
 use App\Engine\Drivers\Data\CopyLagData;
+use App\Engine\Drivers\Dto\BesideTask;
 use App\Engine\Drivers\Dto\ToolFailure;
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
@@ -156,6 +157,7 @@ final readonly class HookCall
      * @param  list<ToolFailure>  $toolFailures  results reported without a finish hook
      * @param  Option<string>  $question  what the driver itself asks its user with the tool, in the terminal
      * @param  HookRoom  $room  what the texts of its answer may take together
+     * @param  list<BesideTask>  $besideTasks  what the driver runs beside the turn that stops
      */
     public function __construct(
         public string $event,
@@ -183,6 +185,7 @@ final readonly class HookCall
         public array $toolFailures = [],
         public Option $question = new None(),
         public HookRoom $room = new HookRoom(),
+        public array $besideTasks = [],
     ) {}
 
     /**

@@ -19,6 +19,9 @@ final class PrepareReleaseRequest extends ArtifactRequest
     #[Override]
     public function rules(): array
     {
-        return ['version' => ['required', 'integer', 'min:1']];
+        return [
+            'version' => ['required', 'integer', 'min:1'],
+            'replaces' => ['sometimes', 'string'],
+        ];
     }
 }

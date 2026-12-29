@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Extension\TestLibrary\Loans\Data;
+namespace TestLibrary\Loans\Data;
 
 use App\Engine\Data\ExtensionIcon;
 use App\Http\Data\ListPageItemData;
-use Extension\TestLibrary\Loans\Models\Loan;
+use TestLibrary\Loans\Models\Loan;
 
 /**
  * A loan as an item of its list.

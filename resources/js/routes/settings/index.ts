@@ -6,6 +6,7 @@ import services11ad26 from './services'
 import healthC4695b from './health'
 import domains from './domains'
 import extensions47f2c8 from './extensions'
+import machines39e471 from './machines'
 /**
 * @see \App\Http\Controllers\Settings\RequestUninstallController::__invoke
 * @route '/settings/uninstall'
@@ -676,7 +677,7 @@ const settings = {
     domains: Object.assign(domains, domains),
     extensions: Object.assign(extensions, extensions47f2c8),
     store: Object.assign(store, store),
-    machines: Object.assign(machines, machines),
+    machines: Object.assign(machines, machines39e471),
     tunnels: Object.assign(tunnels, tunnels),
 }
 

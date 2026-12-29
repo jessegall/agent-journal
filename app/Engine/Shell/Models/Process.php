@@ -557,6 +557,24 @@ final class Process extends RootModel implements
     }
 
     /**
+     * Whether it takes no place in the line: a type that starts at once, or work that runs on another machine.
+     */
+    public function startsAtOnce(): bool
+    {
+        return in_array($this->type, ProcessType::STARTING_AT_ONCE, true) || $this->is_external;
+    }
+
+    /**
+     * Lets a new process run that nobody in the line waits behind.
+     */
+    public function startWithoutPlace(): void
+    {
+        $this->status = ProcessStatus::Running;
+
+        $this->save();
+    }
+
+    /**
      * Records when the background runner first reported the command starting.
      */
     public function recordStart(): void

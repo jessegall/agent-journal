@@ -10,7 +10,7 @@ use App\Engine\Domains\DomainFolder;
 use App\Engine\Domains\DomainRegistry;
 use App\Engine\DomainSwitches\Events\DomainSwitchEvent;
 use App\Engine\Extensions\Data\ExtensionFacts;
-use App\Engine\Extensions\Events\ExtensionEvent;
+use App\Engine\Extensions\Events\ExtensionRecordEvent;
 use App\Engine\Extensions\Models\Extension;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -47,7 +47,7 @@ final class ExtensionSettingsPage extends ExtensionsPageLayout
      * The version that runs and what it adds, read again as an install or a switch changes.
      */
     #[DataResolver(ExtensionDetailDataResolver::class, reloadSignals: [
-        ExtensionEvent::class,
+        ExtensionRecordEvent::class,
         UpdateEvent::class,
         DomainSwitchEvent::class,
     ])]

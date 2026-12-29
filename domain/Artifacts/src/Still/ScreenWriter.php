@@ -42,15 +42,19 @@ final readonly class ScreenWriter
 
         $this->parts->fill($body, $source->parts, $leftOut);
 
-        $styles = new StyleReader($leftOut, $source->fonts);
+        $first = new FirstValues();
+        $styles = new StyleReader($leftOut, $source->fonts, first: $first);
+        $quiet = new StyleReader(new LeftOut(), $source->fonts, first: $first);
         [$still, $sheets] = new ScreenFilter($styles, $leftOut)->filter($body);
 
         $this->drawn->check($still, $leftOut);
 
         $css = [];
 
-        foreach ([...$source->styles, ...$sheets] as $sheet) {
-            $css[] = $styles->stylesheet($this->text->checked($sheet));
+        foreach ([...$source->styles, ...$sheets] as $at => $sheet) {
+            $reader = $at < $source->quietStyles ? $quiet : $styles;
+
+            $css[] = $reader->stylesheet($this->text->checked($sheet));
         }
 
         $html = $this->file($source, implode([...$styles->firstValues(), ...$css]), $still);

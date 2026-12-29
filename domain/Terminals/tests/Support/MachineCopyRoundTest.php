@@ -298,6 +298,7 @@ final class MachineCopyRoundTest extends EngineTestCase
         $this->cleanUpBy($parent, $child)->assertHasNoErrors()->assertSee(__('terminals.copies.wished'));
 
         $this->assertSame([$branch], $this->minuteRound()['copiesToRead']);
+        $this->assertSame([$branch], $this->send(['running' => ''])['copiesToRead']);
         $this->assertFalse($this->agentOf($child)->is_dismissed);
 
         $this->sendState($branch);

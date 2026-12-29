@@ -77,6 +77,7 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
             filePaths: $this->filePathsOf($hook),
             toolFailures: $hook->toolFailures(),
             question: $this->questionOf($hook),
+            besideTasks: static::tasksBesideTurn($payload),
         );
     }
 
@@ -490,9 +491,9 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
      * {@inheritDoc}
      */
     #[Override]
-    public static function runsBesideTurn(array $payload): bool
+    public static function tasksBesideTurn(array $payload): array
     {
-        return false;
+        return [];
     }
 
     /**

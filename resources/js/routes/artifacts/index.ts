@@ -1,6 +1,6 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../wayfinder'
-import screens from './screens'
 import releases from './releases'
+import screens from './screens'
 import links from './links'
 import design_systems from './design_systems'
 /**
@@ -446,9 +446,9 @@ share.head = (args: { artifact: string | number, version: string | number } | [a
 })
 
 const artifacts = {
+    releases: Object.assign(releases, releases),
     screens: Object.assign(screens, screens),
     download: Object.assign(download, download),
-    releases: Object.assign(releases, releases),
     links: Object.assign(links, links),
     design_systems: Object.assign(design_systems, design_systems),
     index: Object.assign(index, index),

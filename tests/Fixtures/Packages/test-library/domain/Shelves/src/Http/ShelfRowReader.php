@@ -1,0 +1,39 @@
+<?php
+
+declare(strict_types=1);
+
+namespace TestLibrary\Shelves\Http;
+
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Data\ExtensionIcon;
+use App\Engine\Domains\NavigationRow;
+use TestLibrary\Shelves\Models\Shelf;
+
+/**
+ * Reads the side navigation rows for a viewer's shelves.
+ */
+final readonly class ShelfRowReader
+{
+    /**
+     * Gives one row per visible shelf, newest first.
+     *
+     * @param  Actor  $viewer
+     * @param  int  $offset  how many of them to pass over
+     * @return list<NavigationRow>
+     */
+    public function read(Actor $viewer, int $offset): array
+    {
+        $shelves = Shelf::query()->forActor($viewer)
+            ->newestFirst()
+            ->offset($offset)
+            ->limit(NavigationRow::LIMIT + 1)
+            ->get();
+
+        return $shelves->map(static fn (Shelf $shelf): NavigationRow => new NavigationRow(
+            $shelf->title,
+            new ExtensionIcon('test-library:shelf'),
+            'test-library.shelves',
+            ['shelf' => $shelf->id],
+        ))->values()->all();
+    }
+}

@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Support\AffectedTests;
 
+use App\Engine\Domains\DomainFolder;
+use App\Engine\Extensions\TakenRoots;
 use Composer\Autoload\ClassLoader;
 use Composer\InstalledVersions;
+use Illuminate\Filesystem\Filesystem;
 use RuntimeException;
 use Symfony\Component\Process\Process;
 use Tests\Support\ScanCache\DomainFileReader;
@@ -19,7 +22,7 @@ final readonly class ExtensionPackage
     /**
      * The namespace of an extension: that of its one domain, or that under which its domains stand.
      */
-    private const string NAMESPACE_PATTERN = '/^(?:Domain|Extension)\\\\[A-Z][A-Za-z0-9]*\\\\$/D';
+    private const string NAMESPACE_PATTERN = '/^(?:(?:Domain|Extension)\\\\)?[A-Z][A-Za-z0-9]*\\\\$/D';
 
     /**
      * @param  string  $namespace  the one all its classes stand under: that of its domain, or of an extension of several
@@ -69,7 +72,14 @@ final readonly class ExtensionPackage
                 $retained = self::namedReasons($options['retained-models'] ?? [], 'retained-models');
                 $words = self::namedReasons($options['owned-words'] ?? [], 'owned-words');
 
-                return new self($name, $absolute, $namespace, $retained, $words);
+                $found = new self($name, $absolute, $namespace, $retained, $words);
+                $taken = new TakenRoots(new Filesystem());
+
+                if ($found->holdsSeveral() && $taken->isTaken(rtrim($namespace, '\\'), $name, $root)) {
+                    throw new RuntimeException('The namespace '.rtrim($namespace, '\\').' is already in use. Give the extension another name.');
+                }
+
+                return $found;
             }
         }
 
@@ -217,7 +227,7 @@ final readonly class ExtensionPackage
      */
     private function holdsSeveral(): bool
     {
-        return str_starts_with($this->namespace, 'Extension\\');
+        return DomainFolder::isListedOfExtension($this->namespace);
     }
 
     /**
@@ -240,7 +250,7 @@ final readonly class ExtensionPackage
      */
     public function typeModules(): array
     {
-        $first = $this->holdsSeveral() ? explode('\\', $this->namespace)[1] : '';
+        $first = $this->holdsSeveral() ? explode('\\', $this->namespace)[0] : '';
 
         return array_map(
             static fn (string $domain): string => 'generated/types/'.strtolower($first.$domain),

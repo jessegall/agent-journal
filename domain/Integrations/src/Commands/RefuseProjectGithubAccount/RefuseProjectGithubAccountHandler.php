@@ -21,7 +21,10 @@ final readonly class RefuseProjectGithubAccountHandler extends CommandHandler
     ): ProjectGithubAccount {
         $chosen = ProjectGithubAccount::query()->forProject($command->projectId)->sole();
 
-        $chosen->refuse($account, $command->reason);
+        if ($chosen->isChoosing($command->choiceId)) {
+            $chosen->refuse($account, $command->reason);
+            $chosen->endChoice();
+        }
 
         return $chosen;
     }

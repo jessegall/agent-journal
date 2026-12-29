@@ -30,9 +30,9 @@ final readonly class ChooseProjectGithubAccountHandler extends CommandHandler
 
         $this->access->permitToChoose($actor, $account);
 
-        $chosen->clearRefusal();
+        $choiceId = $chosen->choose($account, $actor->actorId());
 
-        yield new ChooseAccountForProject($account->id, $command->projectId, $actor->actorId());
+        yield new ChooseAccountForProject($account->id, $command->projectId, $actor->actorId(), $choiceId);
 
         return $chosen;
     }

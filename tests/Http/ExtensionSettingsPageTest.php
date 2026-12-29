@@ -8,7 +8,10 @@ use App\Engine\Bus\CommandBus;
 use App\Engine\DomainSwitches\Jobs\ReloadServer;
 use App\Engine\Extensions\Commands\UninstallExtension\UninstallExtensionCommand;
 use App\Engine\Extensions\Data\ExtensionFacts;
+use App\Engine\Extensions\Events\ExtensionDataChanged;
+use App\Engine\Extensions\Events\ExtensionFetchChanged;
 use App\Engine\Extensions\Models\Extension;
+use App\Http\Live\LiveGroup;
 use App\Http\Pages\Settings\ExtensionSettingsPage;
 use Domain\Memory\MemoryDomain;
 use Domain\TestExtension\TestExtensionDomain;
@@ -94,6 +97,30 @@ final class ExtensionSettingsPageTest extends EngineTestCase
                 ->where('detail.isInstalled', true)
                 ->where('sectionHeaderComponent.path', 'pages/settings/partials/ExtensionHeader')
                 ->etc());
+    }
+
+    public function test_an_installed_one_whose_facts_are_not_saved_yet_says_so(): void
+    {
+        $this->openExtension($this->installedBoxLabels(), fn (AssertableInertia $page) => $page
+            ->where('detail.notice', __('core.pages.settings.extensions.status.unsaved'))
+            ->etc());
+    }
+
+    public function test_it_reads_again_for_its_own_extension_and_never_for_a_lookup_or_another_one(): void
+    {
+        $extension = $this->installedBoxLabels();
+
+        $response = $this->get(route('settings.extensions.show', ['extension' => $extension->id]));
+        $listened = json_encode($response->viewData('page')['liveProps']['detail'], JSON_THROW_ON_ERROR);
+
+        $hears = static fn (object $event): bool => array_any(
+            LiveGroup::broadcastNamesOf($event),
+            static fn (string $name): bool => str_contains($listened, '".'.$name.'"'),
+        );
+
+        $this->assertTrue($hears(new ExtensionDataChanged($extension->id)));
+        $this->assertFalse($hears(new ExtensionDataChanged('01hzzzzzzzzzzzzzzzzzzzzzzz')));
+        $this->assertFalse($hears(new ExtensionFetchChanged('01hzzzzzzzzzzzzzzzzzzzzzzz')));
     }
 
     public function test_one_with_a_setup_offers_to_go_through_it_again(): void

@@ -49,6 +49,7 @@ use Domain\Artifacts\Events\ArtifactEvent;
 use Domain\Artifacts\Events\ArtifactPublished;
 use Domain\Artifacts\Events\ArtifactRenamed;
 use Domain\Artifacts\Events\ArtifactScreensMade;
+use Domain\Artifacts\Events\ArtifactScreenTriedAgain;
 use Domain\Artifacts\Exceptions\ArtifactRefused;
 use Domain\Artifacts\Models\Concerns\Api\ArtifactRelationApi;
 use Domain\Artifacts\Policies\ArtifactPolicy;
@@ -257,6 +258,14 @@ final class Artifact extends RootModel implements
     public function announceScreens(ArtifactVersion $version): void
     {
         $this->raise(new ArtifactScreensMade($this->id, $this->number, $this->actor_id, $version->actor_id, $version->id));
+    }
+
+    /**
+     * Raises that a screen that was given up waits to be made again.
+     */
+    public function announceScreenTriedAgain(): void
+    {
+        $this->raise(new ArtifactScreenTriedAgain($this->id, $this->number, $this->actor_id));
     }
 
     /**

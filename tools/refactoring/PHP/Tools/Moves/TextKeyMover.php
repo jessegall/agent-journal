@@ -4,13 +4,20 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\Moves;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
+use Illuminate\Support\Str;
 use InvalidArgumentException;
 use Override;
+use PhpParser\Node;
+use PhpParser\Node\InterpolatedStringPart;
+use PhpParser\Node\Scalar\InterpolatedString;
 use PhpParser\Node\Scalar\String_;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
 use Tests\Architecture\Support\LanguageFile;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tools\Refactoring\PHP\Support\ArgumentReceiver;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\RefactorTool;
@@ -19,19 +26,16 @@ use Tools\Refactoring\PHP\Support\TreeFile;
 /**
  * Moves texts to another key, also in the language file of another domain, with every place that looks them up, in PHP and
  * in Vue and TypeScript. Each move is one argument, or one line of a list; one that ends in .* moves every text under that
- * start of a key, and the start itself where the code names it:
+ * start of a key, and the start itself where the code names it or fills the rest in; a filled-in key that may fall
+ * under it stands in the list of what is left:
  *
  *   php tools/refactor move-text-keys toolkits.image.save:profiles.image.save [--list=<file>] [--apply]
  *
- * In an extension the texts of a new owner get a language file of their own, in every locale that has the text.
+ * In an extension the texts of a new owner get a language file of their own, in every locale that has the text, in the
+ * lang/ folder of the domain the owner names.
  */
 final class TextKeyMover extends RefactorTool implements ArgumentReceiver
 {
-    /**
-     * The folders that hold frontend files.
-     */
-    private const array FRONTEND_FOLDERS = ['resources/js', 'domain'];
-
     /**
      * The end of a move that takes every text under the start of a key.
      */
@@ -48,6 +52,13 @@ final class TextKeyMover extends RefactorTool implements ArgumentReceiver
      * @var array<string, string>
      */
     private array $starts = [];
+
+    /**
+     * What the run saw and did not change, one line for each place.
+     *
+     * @var list<string>
+     */
+    public private(set) array $left = [];
 
     // ----------[ Steps ]----------
 
@@ -79,7 +90,14 @@ final class TextKeyMover extends RefactorTool implements ArgumentReceiver
     #[Override]
     protected function steps(): array
     {
-        return [$this->findKeys(...), $this->moveTexts(...), $this->moveKeys(...), $this->moveFrontendKeys(...)];
+        return [
+            $this->findKeys(...),
+            $this->moveTexts(...),
+            $this->moveKeys(...),
+            $this->moveFilledKeys(...),
+            $this->moveFrontendKeys(...),
+            $this->report(...),
+        ];
     }
 
     /**
@@ -177,7 +195,7 @@ final class TextKeyMover extends RefactorTool implements ArgumentReceiver
             }
 
             if ($tree->isPackage()) {
-                $languages[$newOwner] ??= $tree->textFile("{$tree->root()}/lang/{$locale}/{$newOwner}.php");
+                $languages[$newOwner] ??= self::newFileOf($tree, $newOwner, $languages[$oldOwner]);
             }
 
             if (array_key_exists($newKey, self::textsOf($languages, $newOwner)) && ! array_key_exists($new, $this->moves)) {
@@ -203,6 +221,44 @@ final class TextKeyMover extends RefactorTool implements ArgumentReceiver
                 $file->rewriteText($texts->written());
             }
         }
+    }
+
+    /**
+     * The new language file of an extension's owner: in the domain the owner names, else beside the file its texts
+     * come from.
+     */
+    private static function newFileOf(CodebaseTree $tree, string $owner, TreeFile $source): TreeFile
+    {
+        $folder = dirname($source->path);
+        $locale = basename($folder);
+        $domains = self::domainFoldersNamedBy($tree, $owner);
+
+        foreach ($domains as $domain) {
+            $folder = "{$tree->root()}/domain/{$domain}/lang/{$locale}";
+        }
+
+        return $tree->textFile("{$folder}/{$owner}.php");
+    }
+
+    /**
+     * The domain of an extension of several whose texts the owner holds, the longest name first; none for an owner that
+     * names no domain.
+     *
+     * @return list<string>
+     */
+    private static function domainFoldersNamedBy(CodebaseTree $tree, string $owner): array
+    {
+        $start = "{$tree->root()}/domain/";
+        $files = array_filter(DomainFileReader::extensionFiles($tree->root()), str_starts_with(?, $start));
+        $names = array_map(static fn (string $file): string => Str::before(Str::after($file, $start), '/'), $files);
+        $named = array_filter(
+            array_unique($names),
+            static fn (string $name): bool => str_ends_with("_{$owner}", '_'.Str::snake($name)),
+        );
+
+        usort($named, static fn (string $first, string $second): int => strlen($second) <=> strlen($first));
+
+        return array_slice($named, 0, 1);
     }
 
     /**
@@ -290,6 +346,84 @@ final class TextKeyMover extends RefactorTool implements ArgumentReceiver
     }
 
     /**
+     * Gives each key the code fills in, such as "shelves.state.{$state}" or 'shelves.state.'.$state, its new start.
+     */
+    private function moveFilledKeys(CodebaseTree $tree): void
+    {
+        $owners = array_map(static fn (string $start): string => explode('.', $start)[0], array_keys($this->starts));
+
+        foreach ($tree->files(array_values(array_unique($owners))) as $file) {
+            foreach ($file->nodesOf(InterpolatedString::class) as $string) {
+                $this->moveInterpolated($file, $string);
+            }
+
+            foreach ($file->nodesOf(String_::class) as $string) {
+                if (str_ends_with($string->value, '.')) {
+                    $this->moveJoined($file, $string);
+                }
+            }
+        }
+    }
+
+    /**
+     * Puts a new string in the place of one that starts a moved key, as the printer cannot keep a part.
+     */
+    private function moveInterpolated(TreeFile $file, InterpolatedString $string): void
+    {
+        $parts = $string->parts;
+        $first = $parts[0];
+
+        if (! $first instanceof InterpolatedStringPart) {
+            return;
+        }
+
+        foreach ($this->movedStartOf($file, $string, $first->value) as $moved) {
+            $parts[0] = new InterpolatedStringPart($moved);
+
+            $file->replace($string, new InterpolatedString($parts, ['kind' => $string->getAttribute('kind')]));
+        }
+    }
+
+    /**
+     * Gives the start of a key that is joined to the rest its new one.
+     */
+    private function moveJoined(TreeFile $file, String_ $string): void
+    {
+        foreach ($this->movedStartOf($file, $string, $string->value) as $moved) {
+            $file->replace($string, new String_($moved));
+        }
+    }
+
+    /**
+     * The new form of the written start of a filled-in key; none when no moved text has a key that starts so. One that
+     * stops before the moved start is noted as left.
+     *
+     * @return Option<string>
+     */
+    private function movedStartOf(TreeFile $file, Node $node, string $written): Option
+    {
+        foreach ($this->starts as $old => $new) {
+            if (str_starts_with($written, "{$old}.") && $this->startsMovedKey($written)) {
+                return new Some($new.substr($written, strlen($old)));
+            }
+
+            if ($written !== "{$old}." && str_starts_with("{$old}.", $written) && str_ends_with($written, '.')) {
+                $this->left[] = "{$file->path}:{$node->getStartLine()} {$written}… may fill in a key under {$old}";
+            }
+        }
+
+        return new None();
+    }
+
+    /**
+     * Whether a key that moves starts with the written text.
+     */
+    private function startsMovedKey(string $written): bool
+    {
+        return array_any(array_keys($this->moves), static fn (string $key): bool => str_starts_with($key, $written));
+    }
+
+    /**
      * Gives every string of the frontend that is an old key the new one.
      */
     private function moveFrontendKeys(CodebaseTree $tree): void
@@ -301,7 +435,9 @@ final class TextKeyMover extends RefactorTool implements ArgumentReceiver
             $quoted["'{$old}'"] = "'{$new}'";
         }
 
-        foreach (self::frontendFiles($tree) as $file) {
+        $quoted += $this->filledFrontendStarts();
+
+        foreach ($tree->frontendFiles() as $file) {
             $code = strtr($file->committedCode(), $quoted);
 
             if ($code !== $file->committedCode()) {
@@ -311,23 +447,50 @@ final class TextKeyMover extends RefactorTool implements ArgumentReceiver
     }
 
     /**
-     * The frontend files that may look a text up: the project's two folders of them, or all of an extension.
+     * Each way the frontend writes the start of a moved key it fills in, by the way it was written.
      *
-     * @return list<TreeFile>
+     * @return array<string, string>
      */
-    private static function frontendFiles(CodebaseTree $tree): array
+    private function filledFrontendStarts(): array
     {
-        if ($tree->isPackage()) {
-            return $tree->packageTextFiles(['*.vue', '*.ts']);
+        $written = [];
+
+        foreach ($this->starts as $old => $new) {
+            foreach (array_filter(array_keys($this->moves), str_starts_with(?, "{$old}.")) as $key) {
+                $rest = substr($key, strlen($old) + 1);
+                $segments = array_slice(explode('.', $rest), 0, -1);
+                $start = '';
+
+                foreach (['', ...$segments] as $segment) {
+                    $start .= $segment === '' ? '' : "{$segment}.";
+                    $written["`{$old}.{$start}"] = "`{$new}.{$start}";
+                    $written["\"{$old}.{$start}\""] = "\"{$new}.{$start}\"";
+                    $written["'{$old}.{$start}'"] = "'{$new}.{$start}'";
+                }
+            }
         }
 
-        $files = [];
+        return $written;
+    }
 
-        foreach (self::FRONTEND_FOLDERS as $folder) {
-            array_push($files, ...$tree->textFilesUnder($tree->root().'/'.$folder, ['*.vue', '*.ts']));
+    /**
+     * Prints the filled-in keys the run could not judge.
+     */
+    private function report(CodebaseTree $tree): void
+    {
+        if ($this->left === []) {
+            return;
         }
 
-        return $files;
+        $this->left = array_values(array_unique(array_map(
+            static fn (string $line): string => Str::remove("{$tree->root()}/", $line),
+            $this->left,
+        )));
+
+        $count = count($this->left);
+        $lines = array_map(static fn (string $line): string => "  {$line}\n", $this->left);
+
+        fwrite(STDERR, "Left as it is ({$count} places):\n".implode($lines));
     }
 
     // ----------[ Tests ]----------
@@ -352,6 +515,11 @@ final class TextKeyMover extends RefactorTool implements ArgumentReceiver
                         'the texts of an extension move to an owner it does not have yet, its prompts with them',
                         TextKeyMover::fromArguments(['shelves.*:library.*']),
                         'tests/Fixtures/RefactorTools/PackageTexts',
+                    ),
+                    ToolFixtureCase::onPackage(
+                        'the first text of a domain makes its file in that domain',
+                        TextKeyMover::fromArguments(['library_shelves.loan.*:library_loans.loan.*']),
+                        'tests/Fixtures/RefactorTools/BundleTexts',
                     ),
                     new ToolFixtureCase(
                         'a text moves to the language file of another owner with its lookup, and a longer key stays',

@@ -171,7 +171,7 @@ final readonly class ArtifactStaging
     {
         $type = ArtifactFileType::ofName($file->path, $artifact)->getOrThrow(ArtifactRefused::name($file->path));
 
-        return new HeldUpload($file->path, $type, $this->write($actor, $file, $base), $file->upload);
+        return new HeldUpload($file->path, $type, $this->write($actor, $file, $type, $base), $file->upload);
     }
 
     /**
@@ -194,15 +194,16 @@ final readonly class ArtifactStaging
      *
      * @param  Actor  $actor
      * @param  SentFileData  $file
+     * @param  ArtifactFileType  $type
      * @param  array<string, ArtifactFile>  $base
      * @return HeldFile
      */
-    private function write(Actor $actor, SentFileData $file, array $base): HeldFile
+    private function write(Actor $actor, SentFileData $file, ArtifactFileType $type, array $base): HeldFile
     {
         $source = $this->sourceOf($actor, $file, $base);
 
         try {
-            return $this->disk->hold($source, ArtifactLimits::FILE_BYTE_LIMIT, $file->path);
+            return $this->disk->hold($source, $type->byteLimit(), $file->path);
         } finally {
             fclose($source);
         }

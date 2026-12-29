@@ -56,13 +56,16 @@ use Domain\Chat\Support\PendingChangeReader;
 use Domain\Chat\Support\RecordCardRegistry;
 use Domain\Core\Agents\Contracts\AgentWaitChangeEvent;
 use Domain\Core\Agents\Events\AgentChangeEvent;
+use Domain\Core\Agents\Events\AgentDeletionEvent;
 use Domain\Core\Agents\Events\AgentEvent;
 use Domain\Core\Agents\Events\AgentStartEvent;
 use Domain\Core\Inboxes\Commands\UpdateMessage\UpdateMessageCommand;
 use Domain\Core\Inboxes\Contracts\MessageLineEvent;
 use Domain\Core\Inboxes\Contracts\MessageListEvent;
 use Domain\Core\Inboxes\Enums\Reaction;
+use Domain\Core\Inboxes\Events\InboxArchiveEvent;
 use Domain\Core\Inboxes\Events\InboxEvent;
+use Domain\Core\Inboxes\Events\InboxRenameEvent;
 use Illuminate\Contracts\Container\Container;
 use Inertia\LiveProp;
 use Inertia\ScrollProp;
@@ -242,11 +245,17 @@ final class Conversation
     }
 
     /**
-     * Which chat the conversation is, and its texts.
+     * Which chat the conversation is, and its texts, read again as it is renamed or goes in the archive or out of it.
      */
-    public function texts(): ClosureLazy
+    public function texts(): LiveProp
     {
-        return Lazy::closure($this->textsOf(...));
+        return DataResolver::liveReadWithLateEvents(
+            $this->textsOf(...),
+            fn (): array => DataResolver::broadcastNamesAt(
+                [InboxArchiveEvent::class, InboxRenameEvent::class],
+                [$this->chat->place()],
+            ),
+        );
     }
 
     /**
@@ -407,6 +416,8 @@ final class Conversation
             '.'.ChatAgentBarShown::nameAt($this->chat->runSubject()),
             ...DataResolver::broadcastNamesAt($ofChat, [$this->chat->place()]),
             ...$this->agentEvents(...$ofAgent),
+            // Once the agent is deleted the chat names none, so its own events are not listened for any more.
+            DataResolver::broadcastNameOf(AgentDeletionEvent::class),
             ...$this->notices->reloadEventsOf([$this->chat->recordId()]),
             ...$this->changes->reloadEventsOf($this->chat->recordId()),
         ];

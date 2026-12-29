@@ -12,6 +12,7 @@ use Domain\Terminals\Commands\RenewTerminalChatConnection\RenewTerminalChatConne
 use Domain\Terminals\Files\TerminalBundle;
 use Domain\Terminals\Http\Requests\TerminalSignRequest;
 use Domain\Terminals\Models\TerminalChat;
+use Domain\Terminals\Support\LateUpdateText;
 use Domain\Terminals\Support\TerminalUpdateLog;
 use Domain\Terminals\Support\TerminalUpdateOffer;
 use Illuminate\Http\Response;
@@ -26,6 +27,7 @@ final readonly class SignTerminalChatController
         private TerminalBundle $bundle,
         private TerminalUpdateOffer $offers,
         private TerminalUpdateLog $terminals,
+        private LateUpdateText $lateText,
     ) {}
 
     /**
@@ -51,6 +53,10 @@ final readonly class SignTerminalChatController
             // Every file of the bundle is read for it, so it is worked out once.
             $digest = $this->bundle->digest();
             $state = $request->updateState($digest);
+
+            if ($state->isBehind() && $this->terminals->isLate($chat->driver_run_id)) {
+                $state = $state->late($this->lateText->of($chat, $state));
+            }
 
             // The offer reads what was asked since the last sign, which this one then replaces.
             $headers = $this->offers->headersFor($chat, $state, $digest);

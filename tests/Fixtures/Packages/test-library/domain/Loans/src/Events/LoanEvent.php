@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Extension\TestLibrary\Loans\Events;
+namespace TestLibrary\Loans\Events;
 
 use App\Engine\Bus\Contracts\BusMessage;
 

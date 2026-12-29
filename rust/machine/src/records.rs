@@ -2,8 +2,11 @@
 
 use std::path::PathBuf;
 
+use seal::Versions;
 use serde::{Deserialize, Serialize};
-use wire::{Digest, MeetingId, Timestamp};
+use wire::{Digest, MeetingId, Timestamp, Version};
+
+use crate::Refused;
 
 /// The one journal this machine serves, written once that journal's yes is here.
 #[derive(Clone, Debug, Deserialize, Serialize)]
@@ -50,15 +53,35 @@ impl Ledger {
     pub const FILE: &'static str = "ledger.json";
 }
 
-/// The highest numbers seen, which never go back.
+/// The highest numbers seen, which never go back. Every next program takes them over, so a field it does not know is
+/// left aside.
 #[derive(Clone, Copy, Debug, Default, Deserialize, Serialize)]
-#[serde(deny_unknown_fields)]
+#[serde(default)]
 pub struct Highest {
     /// The newest time the journal signed something at.
     pub signed_at: Timestamp,
+    /// The versions of the keys of the seal.
+    pub keys: Versions,
+    /// The version of the newest program that ran.
+    pub program: Option<Version>,
+    /// The lowest version a list still allowed.
+    pub lowest: Option<Version>,
 }
 
 impl Highest {
     /// The file it is kept in.
     pub const FILE: &'static str = "highest.json";
+}
+
+/// What became of the last newer program.
+#[derive(Clone, Copy, Debug, Default, Deserialize, Serialize)]
+#[serde(default)]
+pub struct Update {
+    /// Why it was refused; none when it was not.
+    pub refused: Option<Refused>,
+}
+
+impl Update {
+    /// The file it is kept in.
+    pub const FILE: &'static str = "update.json";
 }

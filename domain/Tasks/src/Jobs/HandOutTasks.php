@@ -124,9 +124,14 @@ final readonly class HandOutTasks implements Job, ShouldQueue
             return $actorIds;
         }
 
-        return Task::query()->heldByAnyOf($actorIds)->withStatuses(TaskStatus::Open)->holderIds()->toBase()
+        $holderIds = Task::query()
+            ->heldByAnyOf($actorIds)
+            ->withStatuses(TaskStatus::Open)
+            ->holderIds()
+            ->toBase()
             ->pluck('holder_actor_id')
-            ->values()
             ->all();
+
+        return array_values(array_map(strval(...), $holderIds));
     }
 }

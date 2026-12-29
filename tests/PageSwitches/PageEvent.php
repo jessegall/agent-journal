@@ -118,6 +118,10 @@ final readonly class PageEvent
     {
         $type = trim((string) strrchr($address, '{'), '{}');
 
-        return $type === 'record' ? Str::singular(basename(dirname($address))) : $type;
+        return match (true) {
+            $type === 'page' && str_starts_with($address, 'books/') => 'book_page',
+            $type === 'record' => Str::singular(basename(dirname($address))),
+            default => $type,
+        };
     }
 }

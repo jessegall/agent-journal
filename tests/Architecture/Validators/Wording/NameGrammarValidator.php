@@ -101,13 +101,14 @@ final readonly class NameGrammarValidator extends CodeValidator
     }
 
     /**
-     * Judges names with the terms a package declares for its own folder.
+     * Judges names with the words a package may use within its own folder.
      *
      * @param  array<string, list<Fact>>  $facts
      * @param  array<string, list<string>>  $ownedWordFolders
+     * @param  array<string, list<string>>  $freedWordFolders
      * @return list<string>
      */
-    public function faultsWithOwnedWords(array $facts, array $ownedWordFolders): array
+    public function faultsWithOwnedWords(array $facts, array $ownedWordFolders, array $freedWordFolders = []): array
     {
         $phpFacts = [];
         $names = [];
@@ -123,7 +124,8 @@ final readonly class NameGrammarValidator extends CodeValidator
         array_push($names, ...DeclaredNameReader::withTraitOverrides($phpFacts));
 
         $vocabulary = NameVocabulary::of($names);
-        $faults = NameGrammar::nameFaults($names, $vocabulary, base_path(self::FORBIDDEN_WORDS), $ownedWordFolders);
+        $forbiddenWords = base_path(self::FORBIDDEN_WORDS);
+        $faults = NameGrammar::nameFaults($names, $vocabulary, $forbiddenWords, $ownedWordFolders, $freedWordFolders);
 
         sort($faults);
 

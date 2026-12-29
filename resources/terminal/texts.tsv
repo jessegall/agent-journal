@@ -357,7 +357,7 @@ update.extension_failed	Installing failed: :reason
 update.extension_files	What came over is not a plain set of files.
 update.extension_interrupted	The install was cut off.
 update.extension_kept_unnoted	The journal could not note that its data is kept. The data is still there.
-update.extension_list	The list of its tables could not be kept.
+update.extension_list	The list of its tables could not be kept yet. It is tried again.
 update.extension_load	Its tables could not be put in the database.
 update.extension_no_try	The try could not run.
 update.extension_not_back	Not everything is back. The lines above say what is not.
@@ -370,6 +370,7 @@ update.extension_stopped	Stopped.
 update.extension_tables	The extension changes more than its own tables, or its migrations fail.
 update.extension_uninstalling	Uninstalling the extension.
 update.extension_unknown	No such extension is installed.
+update.extension_unnoted	The journal has not saved the last change of an extension yet.
 update.extension_unsupported	This journal cannot do that yet.
 update.failed	Update failed: :reason
 update.github_needed	The repository of the journal is private, so nothing changed. Connect GitHub under Integrations, turn on Use for updates, then update again.

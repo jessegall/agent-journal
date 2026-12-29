@@ -16,9 +16,19 @@ use Override;
 final class FakeSecretStorage implements SecretStorage
 {
     /**
-     * @var array<string, array{secret: string, owner: string}>
+     * How many secrets were ever sealed, so no reference comes back once its secret was erased.
      */
-    private array $kept = [];
+    private int $sealed;
+
+    /**
+     * @param  array<string, array{secret: string, owner: string}>  $kept  what it holds from the start, by reference
+     */
+    public function __construct(private array $kept = [])
+    {
+        $numbers = array_map(static fn (string $reference): int => (int) substr($reference, 3), array_keys($kept));
+
+        $this->sealed = max([0, ...$numbers]);
+    }
 
     /**
      * {@inheritDoc}
@@ -26,7 +36,9 @@ final class FakeSecretStorage implements SecretStorage
     #[Override]
     public function seal(string $secret, string $owner): string
     {
-        $reference = 'k2-'.str_pad((string) (count($this->kept) + 1), 26, '0', STR_PAD_LEFT);
+        $this->sealed++;
+
+        $reference = 'k2-'.str_pad((string) $this->sealed, 26, '0', STR_PAD_LEFT);
 
         $this->kept[$reference] = [
             'secret' => $secret,
@@ -66,6 +78,16 @@ final class FakeSecretStorage implements SecretStorage
     public function holds(string $reference): bool
     {
         return array_key_exists($reference, $this->kept);
+    }
+
+    /**
+     * Everything it holds, by reference.
+     *
+     * @return array<string, array{secret: string, owner: string}>
+     */
+    public function kept(): array
+    {
+        return $this->kept;
     }
 
     /**

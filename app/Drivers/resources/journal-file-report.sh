@@ -9,12 +9,15 @@ set -eu
 # A file with more bytes than this is reported by its name alone. The hook script keeps one byte more of it.
 FILE_BYTES_MOST=1048576
 
+# The most files one report holds, as many as rust/file-edits takes.
+FILES_MOST=32
+
 # How often a report is sent while the journal is away, such as for an update, and the seconds in between.
 TRIES_MOST=24
 REST_SECONDS=5
 
 main() {
-    local origin top
+    local origin top report
     KEPT=$1
     umask 077
     trap 'rm -rf -- "${KEPT:?}"' EXIT
@@ -23,9 +26,19 @@ main() {
     origin=$(read_origin) && top=$(print_top "$3") || return 0
     describe_changes "$top" > "$KEPT/files"
     [ -s "$KEPT/files" ] || return 0
-    jq -n -c --arg folder "$top" --arg call "$2" --slurpfile files "$KEPT/files" \
-        '{id: $call[:64], folder: $folder, call: $call, files: $files}' > "$KEPT/report"
-    send_report "$origin" "$KEPT/report"
+    print_reports "$top" "$2" < "$KEPT/files" > "$KEPT/reports"
+    while IFS= read -r report; do
+        printf '%s\n' "$report" > "$KEPT/report"
+        send_report "$origin" "$KEPT/report"
+    done < "$KEPT/reports"
+}
+
+# The reports of the changes, one a line, each with an id of its own: print_reports <top> <id of the tool call>
+print_reports() {
+    jq -s -c --arg folder "$1" --arg call "$2" --argjson most "$FILES_MOST" '. as $files
+        | range(0; length; $most) as $at
+        | {id: (if $at == 0 then $call[:64] else "\($call[:56]).\($at)" end),
+            folder: $folder, call: $call, files: $files[$at:$at + $most]}'
 }
 
 # The folder the paths are shown from: the project on the user's machine, and in a container the copy the agent works in,

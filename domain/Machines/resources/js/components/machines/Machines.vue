@@ -1,60 +1,82 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { usePoll } from "@inertiajs/vue3";
+import { Link } from "@inertiajs/vue3";
 import PageActionButton from "@components/button/PageActionButton.vue";
-import TerminalCommand from "@components/display/TerminalCommand.vue";
 import Menu from "@components/menu/Menu.vue";
 import PageActionMenuItem from "@components/menu/PageActionMenuItem.vue";
 import type { MachinesPage } from "@generated/types/machines";
-import { isAsked } from "@shared/askedActions";
 import { translate } from "@shared/translate";
-import MachineLimit from "./MachineLimit.vue";
-import MachineName from "./MachineName.vue";
+import MachineLines from "./MachineLines.vue";
+import MachineStatus from "./MachineStatus.vue";
 
 // ----------[ Setup ]----------
 
-const props = defineProps<Pick<MachinesPage, "machines" | "line" | "connectMachine">>();
-
-const PRESENCE_INTERVAL = 10_000;
+const props = defineProps<
+    Pick<
+        MachinesPage,
+        | "machines"
+        | "presences"
+        | "rooms"
+        | "serviceNotice"
+        | "lines"
+        | "oldPaths"
+        | "removed"
+        | "browserWarning"
+        | "connectMachine"
+        | "connectHosting"
+    >
+>();
 
 // ----------[ Computed ]----------
 
-const isWaiting = computed(() => isAsked(props.connectMachine));
-
-// ----------[ Lifecycle ]----------
-
-usePoll(PRESENCE_INTERVAL, { only: ["machines", "line"] }, { background: "pause" });
+const rows = computed(() =>
+    props.machines.map((machine) => ({
+        machine,
+        presence: props.presences.find((presence) => presence.id === machine.id),
+        room: props.rooms.find((room) => room.id === machine.id),
+    })),
+);
 </script>
 
 <template>
     <div class="px-settings pt-5.5 pb-8" data-machines>
-        <PageActionButton :action="connectMachine" is-primary />
-        <div v-if="isWaiting || line" class="mt-3 mb-2 flex flex-col gap-2" data-machine-line>
-            <template v-if="isWaiting">
-                <p class="text-text-3">{{ translate("machines.frontend.paste") }}</p>
-                <TerminalCommand pending />
-            </template>
-            <template v-else-if="line">
-                <template v-if="line.command">
-                    <p class="text-text-3">{{ translate("machines.frontend.paste") }}</p>
-                    <TerminalCommand :command="line.command" />
-                </template>
-                <p v-else class="text-text-3">{{ line.notice }}</p>
-            </template>
+        <Link v-if="serviceNotice" :href="serviceNotice.href" class="mb-3 block text-tone-warn">
+            {{ serviceNotice.text }}
+        </Link>
+        <div class="flex flex-wrap gap-2">
+            <PageActionButton :action="connectMachine" is-primary />
+            <PageActionButton :action="connectHosting" />
         </div>
+        <p v-if="browserWarning" class="mt-2 text-text-3">{{ browserWarning }}</p>
+        <MachineLines :lines="lines" :actions="[connectMachine, connectHosting]" />
+        <p v-for="notice in removed" :key="notice" class="text-tone-warn">{{ notice }}</p>
+        <p v-if="oldPaths" class="text-text-3">{{ oldPaths }}</p>
         <p v-if="machines.length === 0" class="text-text-3">{{ translate("machines.frontend.empty") }}</p>
         <ul v-else class="m-0 list-none p-0">
-            <li v-for="machine in machines" :key="machine.id" class="grid gap-2 border-b border-line py-3">
+            <li v-for="row in rows" :key="row.machine.id" class="grid gap-1 border-b border-line py-3">
                 <div class="flex items-center gap-3">
-                    <span class="min-w-0 flex-1 truncate font-medium">{{ machine.name }}</span>
-                    <span class="text-text-3">{{ machine.status }}</span>
+                    <Link
+                        v-if="row.machine.href"
+                        :href="row.machine.href"
+                        class="min-w-0 flex-1 truncate font-medium"
+                    >
+                        {{ row.machine.name }}
+                    </Link>
+                    <span v-else class="min-w-0 flex-1 truncate font-medium">{{ row.machine.name }}</span>
                     <Menu :label="translate('machines.frontend.actions')">
-                        <PageActionMenuItem :action="machine.remove" />
+                        <PageActionMenuItem :action="row.machine.remove" />
                     </Menu>
                 </div>
-                <p class="text-text-3">{{ machine.roomLine }}</p>
-                <MachineLimit :machine="machine" />
-                <MachineName :machine="machine" />
+                <div v-if="row.presence?.runsProcesses" class="flex flex-wrap items-center gap-2">
+                    <span class="text-small text-text-3">{{ translate("machines.frontend.runs_processes") }}</span>
+                    <MachineStatus :status="row.presence.runsProcesses" />
+                </div>
+                <div v-if="row.presence?.hostsAgents" class="flex flex-wrap items-center gap-2">
+                    <span class="text-small text-text-3">{{ translate("machines.frontend.hosts_agents") }}</span>
+                    <MachineStatus :status="row.presence.hostsAgents" />
+                </div>
+                <p v-if="row.presence?.updateNotice" class="text-tone-warn">{{ row.presence.updateNotice }}</p>
+                <p v-if="row.room?.line" class="text-text-3">{{ row.room.line }}</p>
             </li>
         </ul>
     </div>

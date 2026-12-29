@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Integrations\Tests\Commands;
 
 use Domain\Integrations\Commands\RefuseProjectGithubAccount\RefuseProjectGithubAccountCommand;
+use Domain\Integrations\Commands\ChooseProjectGithubAccount\ChooseProjectGithubAccountCommand;
+use Domain\Integrations\Models\ProjectGithubAccount;
 use Domain\Integrations\Enums\CheckRefusal;
 use Domain\Integrations\Events\ProjectGithubAccountRefused;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
@@ -25,7 +27,9 @@ final class RefuseProjectGithubAccountTest extends EngineTestCase
 
         $reason = CheckRefusal::Unreachable;
 
-        $this->dispatch(new RefuseProjectGithubAccountCommand($second->id, $projectId, $reason));
+        $this->dispatch(new ChooseProjectGithubAccountCommand($second->id, $projectId));
+        $choice = ProjectGithubAccount::query()->forProject($projectId)->sole()->choice_id->get();
+        $this->dispatch(new RefuseProjectGithubAccountCommand($second->id, $projectId, $reason, $choice));
 
         $this->assertDatabaseHas('project_github_accounts', [
             'project_id' => $projectId,

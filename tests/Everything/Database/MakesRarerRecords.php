@@ -81,10 +81,9 @@ trait MakesRarerRecords
 {
     use SeedsAssignments;
     use SeedsJournalLinks;
-    use SeedsPluginPages, SeedsTransfers {
-        SeedsPluginPages::linkedProject insteadof SeedsTransfers;
-    }
+    use SeedsPluginPages;
     use SeedsServices;
+    use SeedsTransfers;
 
     /**
      * What makes each of them, by a name of its own.

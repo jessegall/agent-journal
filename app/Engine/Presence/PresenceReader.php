@@ -51,6 +51,21 @@ final readonly class PresenceReader implements Contracts\PresenceReader
     }
 
     /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function lastSignsAt(array $actorIds): array
+    {
+        $signs = [];
+
+        foreach (ActorPresence::query()->forActorIds($actorIds)->get() as $presence) {
+            $signs[$presence->actor_id] = $presence->last_sign_at;
+        }
+
+        return $signs;
+    }
+
+    /**
      * Those of the actors that are online, by their ids.
      *
      * @param  list<string>  $actorIds

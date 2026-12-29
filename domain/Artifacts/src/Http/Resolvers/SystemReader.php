@@ -53,12 +53,12 @@ final readonly class SystemReader
     public function pageOf(Artifact $system, Actor $person): SystemPageData
     {
         $files = $system->filesAt($system->version);
-        $choices = ArtifactSystemChoice::query()->forSystem($system->id)->limit(ArtifactLimits::CHOICE_LIMIT)->get();
-        $mine = $this->choosing->changeableBy($person, $system->id);
-        $shown = $mine === [] ? $choices->all() : $mine;
+        $choices = $this->choosing->allOf($system->id);
+        $mine = $this->choosing->changeableAmong($person, $choices);
+        $shown = $mine === [] ? $choices : $mine;
 
         return new SystemPageData(
-            $this->chosenLine($choices),
+            $this->chosenLine($system),
             __('artifacts.system.version_line', [
                 'version' => $system->version,
                 'when' => $system->updated_at?->diffForHumans() ?? '',
@@ -74,17 +74,18 @@ final readonly class SystemReader
     }
 
     /**
-     * @param  Collection<int, ArtifactSystemChoice>  $choices
-     * @return string
+     * Where it is chosen: for the journal, and by how many projects.
      */
-    private function chosenLine(Collection $choices): string
+    private function chosenLine(Artifact $system): string
     {
-        $isJournal = $choices->contains(static fn (ArtifactSystemChoice $choice): bool => $choice->projectKey()->isEmpty());
-        $projects = $choices->filter(static fn (ArtifactSystemChoice $choice): bool => $choice->projectKey()->isDefined());
+        $isJournal = ArtifactSystemChoice::query()->forSystem($system->id)->inScope(ArtifactSystemChoice::JOURNAL)
+            ->exists();
+
+        $projects = ArtifactSystemChoice::query()->forSystem($system->id)->forProjects()->count();
         $words = $isJournal ? [__('artifacts.system.of_journal')] : [];
 
-        if ($projects->isNotEmpty()) {
-            $words[] = trans_choice('artifacts.system.used_by', $projects->count(), ['count' => $projects->count()]);
+        if ($projects > 0) {
+            $words[] = trans_choice('artifacts.system.used_by', $projects, ['count' => $projects]);
         }
 
         if ($words === []) {
@@ -146,7 +147,7 @@ final readonly class SystemReader
 
             $earlier = Option::when(
                 $before->has(SystemContent::RULES_FILE),
-                fn (): string => $this->textOf($before, SystemContent::RULES_FILE),
+                fn (): string => implode([...$this->textOf($before, SystemContent::RULES_FILE)]),
             );
         }
 
@@ -169,16 +170,28 @@ final readonly class SystemReader
         $waiting = array_filter($mine, static fn (ArtifactSystemChoice $choice): bool => $choice->version === $system->version
             && ! $choice->hasApprovedRules());
 
-        return Option::when($waiting !== [], function () use ($system, $files, $mine): SystemActionData {
+        $isTaken = $this->rawTextOf($files, SystemContent::RULES_FILE)->flatMap($this->rulesText->faultIn(...))->isEmpty();
+
+        return Option::when($waiting !== [] && $isTaken, function () use ($system, $files, $mine): SystemActionData {
+            $lines = $this->rulesOf($system, $files, $mine);
+
             $changed = count(array_filter(
-                $this->rulesOf($system, $files, $mine),
+                $lines,
                 static fn (RuleLineData $line): bool => $line->change->select('added')->isDefined(),
             ));
 
-            $note = Option::when(
-                $changed > 0,
-                static fn (): string => trans_choice('artifacts.system.changed', $changed, ['count' => $changed]),
-            );
+            $count = count(array_filter(
+                $lines,
+                static fn (RuleLineData $line): bool => $line->change->select('removed')->isEmpty(),
+            ));
+
+            $words = [trans_choice('artifacts.system.lines', $count, ['count' => $count])];
+
+            if ($changed > 0) {
+                $words[] = trans_choice('artifacts.system.changed', $changed, ['count' => $changed]);
+            }
+
+            $note = new Some(implode(' · ', $words));
 
             return new SystemActionData(
                 __('artifacts.system.use_rules'),
@@ -203,20 +216,20 @@ final readonly class SystemReader
 
         $version = min(array_map(static fn (ArtifactSystemChoice $choice): int => $choice->version, $choices));
         $hasRules = array_all($choices, static fn (ArtifactSystemChoice $choice): bool => $choice->hasApprovedRules());
-        $rules = __('artifacts.system.not_yet');
+        $given = __('artifacts.system.not_yet');
 
         if ($hasRules) {
-            $rules = __('artifacts.page.version', ['version' => $version]);
+            $given = __('artifacts.page.version', ['version' => $version]);
         }
 
         return [
             new SystemGetData(
                 __('artifacts.system.gets_values'),
                 __('artifacts.system.gets_values_detail'),
-                __('artifacts.page.version', ['version' => $version]),
-                true,
+                $given,
+                $hasRules,
             ),
-            new SystemGetData(__('artifacts.system.gets_rules'), __('artifacts.system.gets_rules_detail'), $rules, $hasRules),
+            new SystemGetData(__('artifacts.system.gets_rules'), __('artifacts.system.gets_rules_detail'), $given, $hasRules),
         ];
     }
 
@@ -228,7 +241,7 @@ final readonly class SystemReader
     {
         $swatches = [];
 
-        foreach (SystemTokens::read($this->textOf($files, 'tokens.json')) as $tokens) {
+        foreach ($this->textOf($files, 'tokens.json')->flatMap(SystemTokens::read(...)) as $tokens) {
             $theme = $tokens->themes()[0] ?? '';
 
             $swatches = array_map(
@@ -248,7 +261,7 @@ final readonly class SystemReader
     {
         $fonts = [];
 
-        foreach (SystemTokens::read($this->textOf($files, 'tokens.json')) as $tokens) {
+        foreach ($this->textOf($files, 'tokens.json')->flatMap(SystemTokens::read(...)) as $tokens) {
             $fonts = array_values(array_filter($tokens->values()['fonts'] ?? [], is_string(...)));
         }
 
@@ -322,26 +335,26 @@ final readonly class SystemReader
     }
 
     /**
-     * The text of the file of the version; empty when it has none of the name or it is no text.
+     * The text of the file of the version; none when it has none of the name or it is no text.
      *
      * @param  Collection<string, ArtifactFile>  $files
      * @param  string  $name
-     * @return string
+     * @return Option<string>
      */
-    private function textOf(Collection $files, string $name): string
+    private function textOf(Collection $files, string $name): Option
     {
-        $file = $files->get($name);
+        return $this->rawTextOf($files, $name)->filter(static fn (string $text): bool => mb_check_encoding($text, 'UTF-8'));
+    }
 
-        if ($file === null) {
-            return '';
-        }
-
-        $text = $this->disk->read($file->digest);
-
-        if (mb_check_encoding($text, 'UTF-8')) {
-            return $text;
-        }
-
-        return '';
+    /**
+     * What the file of the version holds; none when it has none of the name.
+     *
+     * @param  Collection<string, ArtifactFile>  $files
+     * @param  string  $name
+     * @return Option<string>
+     */
+    private function rawTextOf(Collection $files, string $name): Option
+    {
+        return Option::fromValue($files->get($name))->map(fn (ArtifactFile $file): string => $this->disk->read($file->digest));
     }
 }

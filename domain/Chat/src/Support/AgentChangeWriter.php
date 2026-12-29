@@ -44,6 +44,7 @@ final readonly class AgentChangeWriter
                 self::textOf($previous, $choice, $account, $usedUp),
                 $state,
                 Option::when(self::isOnOtherProgram($previous, $choice), $account->provider->mark(...)),
+                usedUpUntil: $usedUp->filter(static fn (): bool => self::isOnOtherProgram($previous, $choice)),
             ),
         );
     }
@@ -105,11 +106,8 @@ final readonly class AgentChangeWriter
         $effort = $provider->models()->effortOf($choice->effort)->label();
 
         if (self::isOnOtherProgram($previous, $choice)) {
-            foreach ($usedUp as $until) {
-                $left = __('chat.agent_change.no_usage_left', [
-                    'provider' => self::labelOf($previous->provider),
-                    'until' => $until->setTimezone(config('app.timezone'))->format('j M H:i'),
-                ]);
+            if ($usedUp->isDefined()) {
+                $left = __('chat.agent_change.no_usage_left', ['provider' => self::labelOf($previous->provider)]);
 
                 return implode(self::SEPARATOR, [$provider->mark()->label, $left]);
             }

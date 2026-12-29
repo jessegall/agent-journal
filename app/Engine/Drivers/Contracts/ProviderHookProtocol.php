@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Drivers\Contracts;
 
+use App\Engine\Drivers\Dto\BesideTask;
 use App\Engine\Drivers\Dto\HookToolUse;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
@@ -147,10 +148,10 @@ interface ProviderHookProtocol
     public static function scheduledPromptsOf(string $toolName, array $payload): array;
 
     /**
-     * Whether something the driver started itself, such as a monitor, still runs beside the turn that stopped.
+     * What the driver started itself, such as a monitor, and still runs beside the turn that stopped.
      *
      * @param  array<string, mixed>  $payload  what the driver told as the turn stopped
-     * @return bool
+     * @return list<BesideTask>
      */
-    public static function runsBesideTurn(array $payload): bool;
+    public static function tasksBesideTurn(array $payload): array;
 }

@@ -232,12 +232,13 @@ final readonly class ShelfRows implements NavigationRowSource
     }
 
     #[Override]
-    public function rowsFor(Actor $viewer): array
+    public function rowsFor(Actor $viewer, int $offset = 0): array
     {
         return Shelf::query()
             ->forActor($viewer)
             ->withCount('boxes')
             ->orderBy('name')
+            ->offset($offset)
             ->limit(NavigationRow::LIMIT + 1)
             ->get()
             ->map(static fn (Shelf $shelf): NavigationRow => new NavigationRow(
@@ -249,6 +250,12 @@ final readonly class ShelfRows implements NavigationRowSource
             ))
             ->values()
             ->all();
+    }
+
+    #[Override]
+    public function withChildren(Actor $viewer, array $rows): array
+    {
+        return $rows;
     }
 
     #[Override]
@@ -279,8 +286,8 @@ new NavigationRow(
 ```
 
 - **`rows`** fold open with the arrow beside the name; the name still opens the row's page. A user's choice is kept in
-  their browser, and a row opens by itself when a row under it is the open page. There is no limit of 20 on them: read
-  them all with one query, never one for each row.
+  their browser, and a row opens by itself when a row under it is the open page. There is no limit of 20 on them. Give
+  them in `withChildren()`, which gets only the rows that show: read them all with one query, never one for each row.
 - **`mark`** is `NavigationMark::Running`, a green dot, or `NavigationMark::Queued`, a queue sign.
 - **`hint`** says the mark and the number in words, shown on hover and read by a screen reader. Without one a marked row
   says “Running” or “Waiting in a queue”.

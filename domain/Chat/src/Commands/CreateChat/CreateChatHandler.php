@@ -9,6 +9,7 @@ use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Drivers\Accounts\Models\Account;
+use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\Commands\CreateLink\CreateLinkCommand;
 use App\Engine\Records\RecordReference;
@@ -76,31 +77,20 @@ final readonly class CreateChatHandler extends CommandHandler
     private function startChat(CreateChatCommand $command, Account $account): StartedChatData
     {
         $data = $command->data;
-        $setup = new ChatAgentSetup($this->choices, $command->choices, $account->provider, $data, $command->setup);
+        $default = new AgentChoice($account->provider, $data->model, $data->effort);
+        $choice = $command->agentChoice->getOrElse($default);
+        $setup = new ChatAgentSetup($this->choices, $command->choices, $choice->driver, $data, $command->setup);
+        $accountId = Option::when($command->accountWasChosen, static fn (): string => $account->id);
 
         $started = $this->agents->start(
             $this->placeFor($command),
-            new AgentChoice($account->provider, $data->model, $data->effort),
+            $choice,
             $data->label,
-            new Some($this->accountIdFor($command, $account)),
+            $accountId,
             setup: new Some($setup),
         );
 
         return StartedChatData::ofConversation($started->conversation());
-    }
-
-    /**
-     * The id of the account the agent works on: the one chosen, or on a connected machine the one that signs in there.
-     */
-    private function accountIdFor(CreateChatCommand $command, Account $account): string
-    {
-        if ($command->machine->isEmpty()) {
-            return $account->id;
-        }
-
-        $ownerId = $this->current->actor()->actorId();
-
-        return $this->machines->accountFor($ownerId, $account->provider, new Some($account->id));
     }
 
     /**

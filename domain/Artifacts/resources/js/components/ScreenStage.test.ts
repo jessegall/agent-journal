@@ -9,9 +9,10 @@ const { default: ScreenStage } = await import("./ScreenStage.vue");
 
 let shown: VueWrapper | undefined;
 
-function mounted() {
+function mounted(isPaged = false) {
     shown = mount(ScreenStage, {
         attachTo: document.body,
+        props: { isPaged },
         slots: {
             default: ({ isFull }: { isFull: boolean }) => h("iframe", { sandbox: "", "data-full": String(isFull) }),
         },
@@ -56,6 +57,17 @@ function withFullScreenApi() {
     Object.defineProperty(document, "fullScreen", { configurable: true, get: () => element !== null });
 
     return { request, exit, escape: () => change(null) };
+}
+
+async function clickInFrame(frame: HTMLIFrameElement): Promise<void> {
+    window.dispatchEvent(new Event("pointerdown"));
+    frame.focus();
+    window.dispatchEvent(new Event("blur"));
+    await vi.runOnlyPendingTimersAsync();
+}
+
+function press(key: string): void {
+    window.dispatchEvent(new KeyboardEvent("keydown", { key }));
 }
 
 describe("ScreenStage", () => {
@@ -130,5 +142,71 @@ describe("ScreenStage", () => {
         await enter(wrapper);
 
         expect(stage(wrapper).classList.contains("fixed")).toBe(true);
+    });
+
+    describe("after a click in the frame", () => {
+        afterEach(() => {
+            vi.useRealTimers();
+        });
+
+        function framed(isPaged: boolean) {
+            vi.useFakeTimers();
+            const wrapper = mounted(isPaged);
+
+            return { wrapper, frame: wrapper.get("iframe").element };
+        }
+
+        it("takes the keyboard back where there are screens to flip to", async () => {
+            const { frame } = framed(true);
+
+            await clickInFrame(frame);
+
+            expect(document.activeElement).toBe(document.body);
+        });
+
+        it("takes the keyboard back in full screen, so Escape leaves it", async () => {
+            const { wrapper, frame } = framed(false);
+            await enter(wrapper);
+
+            await clickInFrame(frame);
+            pressEscape();
+            await nextTick();
+
+            expect(document.activeElement).toBe(document.body);
+            expect(wrapper.find("[data-full-screen-bar]").exists()).toBe(false);
+        });
+
+        it("leaves the keyboard to a screen on its own, which its keys scroll", async () => {
+            const { frame } = framed(false);
+
+            await clickInFrame(frame);
+
+            expect(document.activeElement).toBe(frame);
+        });
+
+        it("gives the frame the keyboard for a moment while Cmd or Ctrl is down, to copy what is selected", async () => {
+            const { frame } = framed(true);
+            await clickInFrame(frame);
+
+            press("Meta");
+            window.dispatchEvent(new Event("blur"));
+            await vi.advanceTimersByTimeAsync(500);
+
+            expect(document.activeElement).toBe(frame);
+
+            await vi.advanceTimersByTimeAsync(500);
+
+            expect(document.activeElement).toBe(document.body);
+        });
+
+        it("keeps Cmd and Ctrl on the page after a click elsewhere on it", async () => {
+            const { frame } = framed(true);
+            await clickInFrame(frame);
+
+            window.dispatchEvent(new Event("pointerdown"));
+            press("Control");
+
+            expect(document.activeElement).toBe(document.body);
+        });
     });
 });

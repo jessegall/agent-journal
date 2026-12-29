@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Everything\Database;
 
+use Domain\Plugins\Enums\PluginProposalStatus;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Query\Expression;
 use Illuminate\Support\Str;
@@ -37,6 +38,11 @@ final readonly class JournalShapes
     private const int OPEN_RUNS = 40;
 
     /**
+     * How many records of each type the agent that calls the tools gets.
+     */
+    private const int RECORDS_OF_CALLER = 3;
+
+    /**
      * The tables of which some records get a long text, with the column for it.
      */
     private const array LONG_TEXTS = [
@@ -62,6 +68,47 @@ final readonly class JournalShapes
         $this->partFiles();
 
         $this->connection->statement('analyze');
+    }
+
+    /**
+     * Has nothing the actor proposed wait any more, as only a few plugins of one agent may wait at once.
+     */
+    public function decideProposalsOf(string $actorId): void
+    {
+        $this->connection->table('plugin_proposals')
+            ->where('actor_id', $actorId)
+            ->update(['status' => PluginProposalStatus::Refused->value]);
+    }
+
+    /**
+     * Gives the actor some records of each table, as if it had made them: an agent changes only what is its own. A
+     * table in which an actor has one record at most is left alone.
+     *
+     * @param  string  $actorId
+     * @param  list<string>  $tables
+     * @param  list<string>  $kept  the ids of the records that stay with who made them
+     */
+    public function giveRecordsTo(string $actorId, array $tables, array $kept): void
+    {
+        $schema = $this->connection->getSchemaBuilder();
+
+        foreach ($tables as $table) {
+            $uniques = array_filter($schema->getIndexes($table), static fn (array $index): bool => $index['unique']);
+            $isOnePerActor = in_array('actor_id', array_merge(...array_column($uniques, 'columns')), true);
+
+            if ($isOnePerActor || ! $schema->hasColumns($table, ['id', 'actor_id', 'created_at'])) {
+                continue;
+            }
+
+            $ids = $this->connection->table($table)
+                ->where('actor_id', '<>', $actorId)
+                ->whereNotIn('id', $kept)
+                ->orderByDesc('id')
+                ->limit(self::RECORDS_OF_CALLER)
+                ->pluck('id');
+
+            $this->connection->table($table)->whereIn('id', $ids)->update(['actor_id' => $actorId]);
+        }
     }
 
     /**

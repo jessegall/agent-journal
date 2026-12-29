@@ -4,18 +4,27 @@ declare(strict_types=1);
 
 namespace Tests\PageSwitches;
 
+use App\Drivers\Claude\ClaudeAccountProvider;
 use App\Drivers\Claude\TerminalDriver;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorResolver;
+use App\Engine\Drivers\Accounts\Commands\CancelAccountLogin\CancelAccountLoginCommand;
 use App\Engine\Drivers\Accounts\Commands\RecordAccountUsage\RecordAccountUsageCommand;
 use App\Engine\Drivers\Accounts\Commands\RecordUsageLimits\RecordUsageLimitsCommand;
+use App\Engine\Drivers\Accounts\Commands\ShareAccount\ShareAccountCommand;
+use App\Engine\Drivers\Accounts\Commands\ShowAccountLoginChallenge\ShowAccountLoginChallengeCommand;
+use App\Engine\Drivers\Accounts\Commands\StartAccountLogin\StartAccountLoginCommand;
+use App\Engine\Drivers\Accounts\Commands\SubmitAccountLoginCode\SubmitAccountLoginCodeCommand;
 use App\Engine\Drivers\Accounts\Commands\UpdateAccount\UpdateAccountCommand;
+use App\Engine\Drivers\Accounts\Data\LoginChallengeData;
 use App\Engine\Drivers\Accounts\Data\RecordAccountUsageData;
 use App\Engine\Drivers\Accounts\Data\RecordUsageLimitsData;
+use App\Engine\Drivers\Accounts\Data\StartAccountLoginData;
 use App\Engine\Drivers\Accounts\Data\UpdateAccountData;
 use App\Engine\Drivers\Accounts\Data\UsageLimitData;
 use App\Engine\Drivers\Data\FileChangeData;
 use App\Engine\Drivers\Data\FileChangeEntryData;
+use App\Engine\Drivers\Enums\DeliveryMethod;
 use App\Engine\Drivers\Enums\DriverTextType;
 use App\Engine\Drivers\Enums\FileChangeType;
 use App\Engine\Drivers\Enums\StartStep;
@@ -31,6 +40,7 @@ use App\Engine\Sessions\Dto\TurnTextPiece;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Commands\StopProcess\StopProcessCommand;
+use App\Engine\Shell\Models\Process;
 use Domain\Chat\Support\AgentTextFeed;
 use Domain\Core\Agents\Commands\AwaitProcess\AwaitProcessCommand;
 use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
@@ -52,8 +62,10 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Tasks\Commands\AssignTask\AssignTaskCommand;
 use Domain\Tasks\Data\AssignTaskData;
 use Domain\Terminals\Commands\AllowTerminalChatContinuation\AllowTerminalChatContinuationCommand;
+use Domain\Terminals\Commands\DeleteTerminalChat\DeleteTerminalChatCommand;
 use Domain\Terminals\Commands\DisconnectTerminalChat\DisconnectTerminalChatCommand;
 use Domain\Terminals\Commands\RecordTypedSettings\RecordTypedSettingsCommand;
+use Domain\Terminals\Commands\RenewTerminalChatConnection\RenewTerminalChatConnectionCommand;
 use Domain\Terminals\Commands\RequestTerminalChatContinuation\RequestTerminalChatContinuationCommand;
 use Domain\Terminals\Data\AllowTerminalChatContinuationData;
 use Domain\Terminals\Data\RequestTerminalChatContinuationData;
@@ -132,6 +144,24 @@ trait MakesAgentEvents
             $this->dispatch(new UpdateAgentCommand($agent->id, UpdateAgentData::new(effort: 'high')));
 
             yield 'an agent thinks harder';
+
+            $changes = [
+                'an agent gets another model' => UpdateAgentData::new(model: self::otherModelOf($agent)),
+                'an agent gets another window' => UpdateAgentData::new(compactWindow: 150_000),
+                'an agent is kept' => UpdateAgentData::new(isKept: true),
+                'an agent takes no new tasks' => UpdateAgentData::new(takesNewTasks: false),
+            ];
+
+            // Codex compacts at no other size than its own.
+            if (str_contains($agent->driver, 'Codex')) {
+                unset($changes['an agent gets another window']);
+            }
+
+            foreach ($changes as $happening => $change) {
+                $this->dispatch(new UpdateAgentCommand($agent->id, $change));
+
+                yield $happening;
+            }
 
             $this->dispatch(new RecordAgentBranchCommand($agent->id, 'fix/login'));
 
@@ -289,6 +319,14 @@ trait MakesAgentEvents
     }
 
     /**
+     * Whether an agent was started in the chat; one that is about a script has none.
+     */
+    private function hasStartedAgent(string $chatId): bool
+    {
+        return Agent::query()->inSubject(InboxSubject::of($chatId))->exists();
+    }
+
+    /**
      * The runs of the agent for the chat that have not ended.
      *
      * @return Collection<int, DriverRun>
@@ -395,6 +433,11 @@ trait MakesAgentEvents
     private function goneAgentEvents(PageEvent $event): Generator
     {
         $chatId = $this->chatOf($event);
+
+        if (! $this->hasStartedAgent($chatId)) {
+            return;
+        }
+
         $child = $this->newestChildIn($chatId);
 
         foreach ($this->openRunsIn($chatId, $this->agentIn($chatId)) as $run) {
@@ -447,6 +490,11 @@ trait MakesAgentEvents
     private function startedAgentEvents(PageEvent $event): Generator
     {
         $chatId = $this->chatOf($event);
+
+        if (! $this->hasStartedAgent($chatId)) {
+            return;
+        }
+
         $child = $this->newestChildIn($chatId);
 
         $this->dispatch(new RecordAgentBranchCommand($child->id, 'fix/login'));
@@ -500,13 +548,33 @@ trait MakesAgentEvents
 
         yield 'an agent starts a command';
 
-        $this->dispatch(new StopProcessCommand($processId));
+        if ($this->isRunning($processId)) {
+            $this->dispatch(new StopProcessCommand($processId));
 
-        yield 'a command is stopped';
+            yield 'a command is stopped';
+        }
 
-        $this->finishProcess($processId, 1);
+        if ($this->isRunning($processId)) {
+            $this->finishProcess($processId, 1);
 
-        yield 'a command ends';
+            yield 'a command ends';
+        }
+    }
+
+    /**
+     * Another model the driver of the agent has.
+     */
+    private static function otherModelOf(Agent $agent): string
+    {
+        return str_contains($agent->driver, 'Codex') ? 'gpt-6-luna' : 'opus';
+    }
+
+    /**
+     * Whether the command still runs; one that has ended is not stopped or ended again.
+     */
+    private function isRunning(string $processId): bool
+    {
+        return Process::query()->findOrFail($processId)->isRunning();
     }
 
     /**
@@ -517,6 +585,64 @@ trait MakesAgentEvents
         $limit = new UsageLimitData(300, 40, now()->toImmutable()->addHour(), now()->toImmutable());
 
         $this->dispatch(new RecordUsageLimitsCommand($accountId, RecordUsageLimitsData::new([$limit])));
+    }
+
+    /**
+     * A sign-in of an account that shows its address, gets a code and is stopped.
+     *
+     * @return Generator<int, string>
+     */
+    private function accountLoginEvents(): Generator
+    {
+        config(['journal.accounts.root' => storage_path('framework/testing/accounts-'.uniqid())]);
+
+        $data = StartAccountLoginData::new(new ClaudeAccountProvider());
+        $login = $this->dispatch(new StartAccountLoginCommand($data));
+
+        yield 'a sign-in starts';
+
+        $challenge = LoginChallengeData::new('https://claude.ai/oauth/authorize?z-FAKE');
+
+        $this->dispatch(new ShowAccountLoginChallengeCommand($login->id, $challenge));
+
+        yield 'a sign-in shows its address';
+
+        $this->dispatch(new SubmitAccountLoginCodeCommand($login->id, 'fake-code'));
+
+        yield 'a code is entered';
+
+        $this->dispatch(new CancelAccountLoginCommand($login->id));
+
+        yield 'a sign-in is stopped';
+    }
+
+    /**
+     * The chat of a terminal, which is renewed, closed and deleted.
+     *
+     * @return Generator<int, string>
+     */
+    private function terminalChatEvents(): Generator
+    {
+        [$chatId] = $this->terminalChat();
+
+        yield 'a terminal starts a chat';
+
+        $chat = TerminalChat::query()->inInbox($chatId)->sole();
+
+        $this->dispatch(new RenewTerminalChatConnectionCommand($chat->id));
+
+        yield 'a terminal keeps its connection';
+
+        $this->dispatch(new DisconnectTerminalChatCommand($chat->id));
+
+        yield 'a terminal is closed';
+
+        // A chat of a terminal is only taken over by the journal with an account of its own.
+        $this->heldAccount(new ClaudeAccountProvider(), "Claude {$this->made}");
+
+        $this->dispatch(new DeleteTerminalChatCommand($chat->id));
+
+        yield 'a chat of a terminal is deleted';
     }
 
     /**
@@ -533,6 +659,20 @@ trait MakesAgentEvents
         $this->dispatch(new UpdateAccountCommand($accountId, UpdateAccountData::new(label: 'Work')));
 
         yield 'an account gets another name';
+
+        $delivery = UpdateAccountData::new(deliveryMethod: DeliveryMethod::Queue);
+
+        $this->dispatch(new UpdateAccountCommand($accountId, $delivery));
+
+        yield 'an account gets another way to deliver';
+
+        $this->dispatch(new ShareAccountCommand($accountId, true));
+
+        yield 'an account is shared';
+
+        $this->dispatch(new ShareAccountCommand($accountId, false));
+
+        yield 'an account is no longer shared';
 
         $this->dispatch(new RecordAccountUsageCommand($accountId, RecordAccountUsageData::new(5000)));
 

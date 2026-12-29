@@ -164,6 +164,7 @@ priorityClassName: {{ . | quote }}
     - {name: work-data, subPath: output, mountPath: /app/storage/app/process-output}
     - {name: work-data, subPath: exports, mountPath: /app/project-exports}
     - {name: work-data, subPath: artifacts, mountPath: /srv/journal/artifacts}
+    - {name: work-data, subPath: artifact-releases, mountPath: /srv/journal/artifact-releases}
     {{- include "journal.sharedFolders" . | nindent 4 }}
 {{- end }}
 
@@ -205,7 +206,7 @@ priorityClassName: {{ . | quote }}
     - {name: work-data, subPath: output, mountPath: /app/storage/app/process-output}
     - {name: work-data, subPath: exports, mountPath: /app/project-exports}
     - {name: work-data, subPath: driver-stdio, mountPath: /srv/journal/driver-stdio, readOnly: true}
-    {{- range $path := list "accounts" "session-skills" "uploads" "artifacts" }}
+    {{- range $path := list "accounts" "session-skills" "uploads" "artifacts" "artifact-releases" }}
     - {name: work-data, subPath: {{ $path }}, mountPath: /srv/journal/{{ $path }}}
     {{- end }}
 {{- end }}

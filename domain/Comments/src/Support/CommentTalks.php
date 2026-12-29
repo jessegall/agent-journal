@@ -54,7 +54,7 @@ final readonly class CommentTalks
      */
     public static function awaitsAnswer(Comment $comment): bool
     {
-        $talk = Comment::query()->inTalkOf($comment)->oldestNumberFirst()->get()->all();
+        $talk = Comment::query()->inTalkOf($comment)->oldestNumberFirst()->inParts()->collect()->all();
 
         if ($talk[0]->is_resolved) {
             return false;
@@ -79,15 +79,15 @@ final readonly class CommentTalks
             ->inTalkOf($comment)
             ->withFurthestReceipt()
             ->oldestNumberFirst()
-            ->get()
-            ->values()
+            ->inParts()
+            ->collect()
             ->all();
 
         if ($talk === []) {
             return [$comment];
         }
 
-        return $talk;
+        return array_values($talk);
     }
 
     /**

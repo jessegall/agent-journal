@@ -420,9 +420,9 @@ You get the record that waits longest first. Each has:
 - **A user gets only what they may answer.** An agent gets nothing.
 - **Only some of them:** `->ofTypes(Plan::class, Question::class)`.
 - **Without a limit** you get the first 50.
-- **On a page that keeps up**, give the value a resolver with `SignalledResolver`, and let it give back
+- **On a page that keeps up**, give the value a `PageReader` and let its `reloadSignals()` return
   `$this->waiting->reloadSignals()`. The page then reads the value again after the events of every domain.
-  [`WaitingCountResolver`](../../tests/Fixtures/Packages/test-extension/src/Http/Resolvers/WaitingCountResolver.php) of
+  [`WaitingCountReader`](../../tests/Fixtures/Packages/test-extension/src/Http/Resolvers/WaitingCountReader.php) of
   the small extension does it.
 
 **Your own records can wait too.** They then stand in that list, and a chat where one is docked shows that it needs its

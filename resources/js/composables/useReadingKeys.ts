@@ -14,10 +14,10 @@ function isCovered(): boolean {
 
 /** What the keys of a reading page do; each says whether it did something. */
 export type ReadingKeys = {
-    search: () => void;
+    search?: () => void;
     previous: () => void;
     next: () => void;
-    back: () => void;
+    back?: () => void;
 };
 
 /**
@@ -26,25 +26,35 @@ export type ReadingKeys = {
 export function useReadingKeys(keys: ReadingKeys, searchLabel: () => string | null): void {
     const group = translate("core.frontend.shared.shortcuts.this_page");
 
-    usePageSearch(keys.search, () => searchLabel() !== null);
+    usePageSearch(
+        () => keys.search?.(),
+        () => searchLabel() !== null,
+    );
     useShortcuts(
         group,
         [{ keys: ["Ctrl", "K"], does: searchLabel() ?? translate("core.frontend.reading.search") }],
         () => searchLabel() !== null,
     );
-    useShortcuts(group, [
+    const readingShortcuts = [
         { keys: ["←"], does: translate("core.frontend.reading.previous_page") },
         { keys: ["→"], does: translate("core.frontend.reading.next_page") },
-        { keys: ["Tab"], does: translate("core.frontend.reading.past_the_contents") },
-        { keys: ["Esc"], does: translate("core.frontend.reading.one_step_back") },
-    ]);
+    ];
+
+    if (keys.back !== undefined) {
+        readingShortcuts.push(
+            { keys: ["Tab"], does: translate("core.frontend.reading.past_the_contents") },
+            { keys: ["Esc"], does: translate("core.frontend.reading.one_step_back") },
+        );
+    }
+
+    useShortcuts(group, readingShortcuts);
 
     function press(event: KeyboardEvent): void {
         const isTaken = event.defaultPrevented || isCovered();
 
         if (isTaken || hasCommandKey(event) || event.altKey || event.shiftKey) return;
 
-        if (event.key === "Escape") {
+        if (event.key === "Escape" && keys.back !== undefined) {
             event.preventDefault();
             keys.back();
 

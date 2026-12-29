@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Extension\TestLibrary\Shelves;
+namespace TestLibrary\Shelves;
 
 use App\Engine\Data\ExtensionIcon;
 use App\Engine\Domains\Attributes\Registers;
@@ -10,11 +10,11 @@ use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
-use Extension\TestLibrary\Shelves\Commands\CreateShelf\CreateShelfCommand;
-use Extension\TestLibrary\Shelves\Http\Pages\ShelvesIndexPage;
-use Extension\TestLibrary\Shelves\Http\ShelfRows;
-use Extension\TestLibrary\Shelves\Models\Shelf;
 use Override;
+use TestLibrary\Shelves\Commands\CreateShelf\CreateShelfCommand;
+use TestLibrary\Shelves\Http\Pages\ShelvesIndexPage;
+use TestLibrary\Shelves\Http\ShelfRows;
+use TestLibrary\Shelves\Models\Shelf;
 
 /**
  * Shelves of the test library.

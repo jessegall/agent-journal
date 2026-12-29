@@ -53,6 +53,12 @@ async fn a_door_opens_only_when_php_opened_it_and_the_header_names_it_once() {
     assert!(trial.service.admit(&["network"], "journal.example", &[]).is_none());
     assert!(trial.service.admit(&["tunnel"], "journal.example", &[]).is_none());
     assert!(trial.service.admit(&[], "journal.example", &[]).is_none());
+
+    let mut told = state(2, &trial.journal, &[(MACHINE, &Key::new())], false);
+    told["doors"]["front"] = "journal.example:443".into();
+    assert!(trial.hub.take(read(told)));
+    assert!(trial.service.admit(&["front"], "journal.example:443", &[]).is_some());
+
     assert_eq!(trial.requests(), 0);
 }
 

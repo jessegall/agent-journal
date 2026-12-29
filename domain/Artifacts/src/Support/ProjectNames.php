@@ -35,11 +35,19 @@ final readonly class ProjectNames implements ArtifactProjectSource
     }
 
     #[Override]
-    public function isManagedBy(Actor $actor, string $key): bool
+    public function managedAmong(Actor $actor, array $keys): array
     {
-        return $this->api->findById($key)
-            ->filter(fn (ProjectContract $project): bool => $this->permissions->coversAll($actor)
-                || $this->users->manages($actor, $project->actorId))
-            ->isDefined();
+        $projects = $this->api->findManyById($keys);
+
+        if (! $this->permissions->coversAll($actor)) {
+            $owners = $projects->map(static fn (ProjectContract $project): string => $project->actorId)->unique();
+            $managed = $owners->filter(fn (string $owner): bool => $this->users->manages($actor, $owner))->all();
+
+            $projects = $projects->filter(
+                static fn (ProjectContract $project): bool => in_array($project->actorId, $managed, true),
+            );
+        }
+
+        return array_values(array_map(strval(...), $projects->keys()->all()));
     }
 }

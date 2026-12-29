@@ -55,8 +55,8 @@ final readonly class FullDatabase
     }
 
     /**
-     * Whether the database holds what these files fill it with. A server that stopped hard keeps the note and the tables,
-     * and loses the records.
+     * Whether the database holds what these files fill it with. A server that stopped hard keeps the note and the
+     * tables, and loses the records.
      */
     public function isFilled(): bool
     {

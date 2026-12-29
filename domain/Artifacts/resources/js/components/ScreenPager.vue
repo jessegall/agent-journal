@@ -20,6 +20,7 @@ defineProps<{
     <nav class="flex items-center gap-1" :aria-label="translate('artifacts.frontend.screens')" data-screen-pager>
         <IconButton
             icon="chevron-back"
+            shortcut="←"
             size="sm"
             :label="translate('artifacts.frontend.previous')"
             :href="previousHref ?? undefined"
@@ -29,6 +30,7 @@ defineProps<{
         <span class="tabular-nums">{{ translate("artifacts.frontend.of", { position, total }) }}</span>
         <IconButton
             icon="chevron"
+            shortcut="→"
             size="sm"
             :label="translate('artifacts.frontend.next')"
             :href="nextHref ?? undefined"

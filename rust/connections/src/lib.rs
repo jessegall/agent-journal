@@ -5,12 +5,14 @@
 
 mod api;
 mod arrival;
-mod closed;
 mod connections;
+mod door;
 mod gate;
+mod http_link;
 mod hub;
 mod journal;
 mod link;
+mod programs;
 mod proof;
 mod report;
 mod secrets;
@@ -19,10 +21,10 @@ mod state;
 
 use std::time::{SystemTime, UNIX_EPOCH};
 
-pub use api::{configure, program, serve};
+pub use api::{configure, configure_with_programs, program, serve};
 pub use arrival::{Arrival, Caller, Door};
-pub use closed::answer_as_closed;
 pub use connections::Connections;
+pub use door::listen;
 pub use gate::{Gate, Pass};
 pub use hub::Hub;
 pub use journal::{Answered, Away, HttpJournal, Journal};

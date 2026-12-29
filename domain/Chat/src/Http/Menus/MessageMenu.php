@@ -19,6 +19,7 @@ use App\Http\Menus\MenuRequest;
 use Domain\Chat\Data\ChatActionsData;
 use Domain\Chat\Data\ChatReplyData;
 use Domain\Chat\Http\Menus\Actions\CopyMessageMenuActionData;
+use Domain\Chat\Http\Menus\Actions\DeleteMessageMenuActionData;
 use Domain\Chat\Http\Menus\Actions\EditMessageMenuActionData;
 use Domain\Chat\Http\Menus\Actions\QuoteMessageMenuActionData;
 use Domain\Chat\Http\Menus\Actions\ReactToMessageMenuActionData;
@@ -173,14 +174,24 @@ final readonly class MessageMenu implements LazyMenu
             ...ReaderActionAddress::QUIET,
         ]);
 
-        $delete = PageActionData::post(__('core.frontend.words.delete'), $address)
+        $delete = PageActionData::post(__('core.frontend.words.delete'), $address, ['newestEntries'])
             ->withConfirm(__('chat.message_menu.delete_question'))
             ->withConfirmLine(__('chat.message_menu.delete_line'))
             ->withIcon(Icon::Delete)
             ->asDangerous()
             ->removing($message->id);
 
-        return [MenuGroupData::items('own', [$edit]), MenuGroupData::ofActions('delete', [$delete])];
+        return [MenuGroupData::items('own', [$edit]), MenuGroupData::items('delete', [self::delete($delete)])];
+    }
+
+    /**
+     * The item that deletes the message.
+     */
+    private static function delete(PageActionData $page): MenuItemData
+    {
+        $action = DeleteMessageMenuActionData::from(['page' => $page]);
+
+        return MenuItemData::action('delete', $page->label, $action, Icon::Delete)->asDangerous();
     }
 
     /**

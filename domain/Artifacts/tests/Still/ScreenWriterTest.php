@@ -22,6 +22,21 @@ final class ScreenWriterTest extends EngineTestCase
 
     private const string LINK = '<link rel=prerender href=//x>';
 
+    public function test_what_a_stylesheet_of_a_design_system_loses_is_not_noted(): void
+    {
+        $source = new ScreenSource(
+            '<p>a</p>',
+            1280,
+            800,
+            ['p{width:madeup(1px)}', 'p{width:other(1px)}'],
+            quietStyles: 1,
+        );
+
+        $screen = new ScreenWriter($this->shell())->write($source);
+
+        $this->assertSame([['style_function', 'other']], $this->leftOut($screen));
+    }
+
     /**
      * @return array<string, array{string, string, string}>
      */

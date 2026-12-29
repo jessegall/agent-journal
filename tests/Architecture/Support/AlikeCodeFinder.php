@@ -91,6 +91,100 @@ final readonly class AlikeCodeFinder
     }
 
     /**
+     * The groups of alike shapes that hold one of the wanted shapes. It keeps the runs of those, and of the ones found to
+     * be alike with them, in memory, never the runs of all shapes.
+     *
+     * @param  list<Shape>  $shapes
+     * @param  list<int>  $wanted  the places of the wanted shapes
+     * @return list<list<Shape>>
+     */
+    public static function groupsHolding(array $shapes, array $wanted): array
+    {
+        $reached = array_fill_keys($wanted, true);
+        $groups = [];
+
+        for ($frontier = $wanted; $frontier !== [];) {
+            $found = [];
+
+            foreach (self::alikePairsOf($shapes, $frontier) as [$one, $other]) {
+                $groups = self::joined($groups, $one, $other);
+
+                if (! isset($reached[$other])) {
+                    $reached[$other] = true;
+                    $found[] = $other;
+                }
+            }
+
+            $frontier = $found;
+        }
+
+        return array_map(
+            static fn (array $group): array => array_map(static fn (int $index): array => $shapes[$index], $group),
+            $groups,
+        );
+    }
+
+    /**
+     * Each pair of a shape of the frontier and a shape alike with it, going over all shapes twice: once to count which of
+     * its runs stand in too much code, once to compare.
+     *
+     * @param  list<Shape>  $shapes
+     * @param  list<int>  $frontier
+     * @return list<array{int, int}>
+     */
+    private static function alikePairsOf(array $shapes, array $frontier): array
+    {
+        $index = [];
+
+        foreach ($frontier as $place) {
+            foreach (self::runsOf($shapes[$place]) as $run => $count) {
+                $index[$run][$place] = $count;
+            }
+        }
+
+        $holderCounts = [];
+        $runCounts = [];
+
+        foreach ($shapes as $place => $shape) {
+            $runs = self::runsOf($shape);
+            $runCounts[$place] = array_sum($runs);
+
+            foreach (array_intersect_key($runs, $index) as $run => $count) {
+                $holderCounts[$run] = ($holderCounts[$run] ?? 0) + 1;
+            }
+        }
+
+        $pairs = [];
+
+        foreach ($shapes as $place => $shape) {
+            $shared = [];
+
+            foreach (self::runsOf($shape) as $run => $count) {
+                if (! isset($index[$run]) || $holderCounts[$run] > self::COMMON_RUN_LIMIT) {
+                    continue;
+                }
+
+                foreach ($index[$run] as $other => $otherCount) {
+                    $shared[$other] = ($shared[$other] ?? 0) + min($count, $otherCount);
+                }
+            }
+
+            unset($shared[$place]);
+
+            foreach ($shared as $other => $sharedCount) {
+                $least = max($shape['least'], $shapes[$other]['least']);
+                $most = max($runCounts[$place], $runCounts[$other]);
+
+                if (min($runCounts[$place], $runCounts[$other]) / $most >= $least && $sharedCount / $most >= $least) {
+                    $pairs[] = [$other, $place];
+                }
+            }
+        }
+
+        return $pairs;
+    }
+
+    /**
      * The name of what the node calls; empty for a node that is no call by name.
      */
     private static function calledNameOf(Node $node): string

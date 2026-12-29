@@ -143,6 +143,7 @@ export type ArtifactReleaseResource = {
 readonly id: string,
 readonly artifactId: string,
 readonly reviewerActorId: string,
+readonly pendingArtifactId: string | null,
 readonly version: number,
 readonly origin: string,
 readonly door: LinkDoor,
@@ -153,6 +154,22 @@ readonly state: ReleaseState,
 readonly reviewDeadline: string,
 readonly manifestHash: string | null,
 readonly bytes: number,
+readonly createdAt: string,
+readonly updatedAt: string,
+readonly fault: ReleaseFault | null,
+readonly holdsSystem: boolean,
+readonly privateRules: string | null,
+readonly isPending: string | null,
+};
+export type ArtifactReleaseScreenResource = {
+readonly id: string,
+readonly releaseId: string,
+readonly position: number,
+readonly caption: string,
+readonly width: number,
+readonly height: number,
+readonly length: number,
+readonly digest: string,
 readonly createdAt: string,
 readonly updatedAt: string,
 };
@@ -177,6 +194,9 @@ export type ArtifactReviewData = {
 readonly address: string | null,
 readonly linkEndsAt: string | null,
 readonly generation: number,
+readonly version: number,
+readonly prepareHref: string,
+readonly copy: ReleaseReviewData | null,
 };
 export type ArtifactScreenData = {
 readonly name: string,
@@ -204,6 +224,7 @@ readonly tookMs: number | null,
 readonly claimedAt: undefined | null,
 readonly createdAt: string,
 readonly updatedAt: string,
+readonly timesGivenBack: number,
 };
 export type ArtifactScreensPageLayout = {
 sheet: ArtifactSheetData,
@@ -224,6 +245,7 @@ readonly newest: number,
 };
 export type ArtifactSharePage = {
 review: ArtifactReviewData,
+words?: ReleaseWordsData[],
 heading: string,
 head: ArtifactHeadData,
 titleExtensions: ReaderTitleExtensionData[],
@@ -371,14 +393,49 @@ export type NextVersionData = {
 readonly basedOn: number,
 readonly change: string,
 };
-export type NotShownReason = 'not_utf8' | 'control_character' | 'too_deep' | 'file_too_large' | 'page_too_large' | 'too_much_drawn' | 'draws_itself' | 'reads_differently';
+export type NotShownReason = 'not_utf8' | 'control_character' | 'too_deep' | 'file_too_large' | 'page_too_large' | 'too_much_drawn' | 'draws_itself' | 'too_many_pieces' | 'reads_differently';
 export type PublishArtifactData = {
 readonly basedOn: number,
 readonly files: SentFileData[],
 readonly removed: string[],
 readonly change: string,
 };
-export type ReleaseState = 'preparing' | 'ready';
+export type ReleaseFault = 'screen_not_shown' | 'not_certain' | 'too_large' | 'not_made' | 'no_room';
+export type ReleaseFileData = {
+readonly position: number,
+readonly caption: string,
+readonly frame: ScreenFrameData,
+readonly fileHref: string,
+};
+export type ReleaseLabelsData = {
+readonly title: string,
+readonly captions: string[],
+};
+export type ReleaseManifestData = {
+readonly manifestHash: string,
+};
+export type ReleaseReviewData = {
+readonly id: string,
+readonly version: number,
+readonly isMine: boolean,
+readonly state: ReleaseState,
+readonly fault: string | null,
+readonly title: string,
+readonly manifest: string | null,
+readonly holdsSystem: boolean,
+readonly labelsHref: string,
+readonly files: ReleaseFileData[],
+};
+export type ReleaseState = 'preparing' | 'ready' | 'failed';
+export type ReleaseWordData = {
+readonly where: string,
+readonly words: string,
+};
+export type ReleaseWordsData = {
+readonly position: number,
+readonly caption: string,
+readonly words: ReleaseWordData[],
+};
 export type RenameArtifactData = {
 readonly title: string,
 readonly summary: string | null,
@@ -388,13 +445,14 @@ readonly text: string,
 readonly type: string,
 readonly change: string | null,
 };
+export type RulesFault = 'not_utf8' | 'too_large' | 'too_many_lines' | 'hidden';
 export type ScreenEntryData = {
 readonly title: string,
 readonly size: string,
 readonly href: string,
 readonly line: string | null,
 };
-export type ScreenFault = 'took_too_long' | 'not_checked' | 'stopped' | 'not_made';
+export type ScreenFault = 'took_too_long' | 'not_checked' | 'stopped' | 'kept_failing' | 'not_made';
 export type ScreenFrameData = {
 readonly address: string,
 readonly title: string,
@@ -423,6 +481,7 @@ export type ShownScreenData = {
 readonly title: string,
 readonly frame: ScreenFrameData | null,
 readonly line: string | null,
+readonly tryAgain: PageActionData | null,
 };
 export type SourceFileData = {
 readonly path: string,
@@ -478,6 +537,7 @@ export type TextEditData = {
 readonly old: string,
 readonly new: string,
 };
+export type TokensFault = 'too_large' | 'too_many_groups' | 'too_many_themes';
 export type UseSystemVersionData = {
 readonly version: number,
 };

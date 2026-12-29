@@ -7,12 +7,18 @@ namespace Domain\Artifacts\Models;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
+use Domain\Artifacts\Data\ReleaseLabelsData;
+use Domain\Artifacts\Data\ReleaseManifestData;
 use Domain\Artifacts\Dto\LinkAddress;
 use Domain\Artifacts\Dto\LinkIssue;
 use Domain\Artifacts\Enums\ArtifactType;
 use Domain\Artifacts\Enums\LinkDoor;
+use Domain\Artifacts\Enums\ReleaseFault;
 use Domain\Artifacts\Enums\ReleaseState;
+use Domain\Artifacts\Events\ArtifactReviewChanged;
+use Domain\Artifacts\Exceptions\LinkRefused;
 use Domain\Artifacts\Resources\ArtifactReleaseResource;
+use Domain\Artifacts\Support\ReleaseLabel;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -38,11 +44,16 @@ use Override;
  * @property int $bytes
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property ClearableOption<string> $pending_artifact_id
+ * @property ClearableOption<ReleaseFault> $fault
+ * @property bool $holds_system
+ * @property string|null $private_rules
  *
  * @method static \App\Engine\Domains\ModelQuery<static> abandoned()
  * @method static \App\Engine\Domains\ModelQuery<static> forArtifact(string $artifactId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> pending()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> reviewOpen()
  * @method static \App\Engine\Domains\ModelQuery<static> unshown()
@@ -56,6 +67,16 @@ final class ArtifactRelease extends RootModel
      * How long, in minutes, a review can be approved.
      */
     public const int REVIEW_MINUTES = 30;
+
+    /**
+     * The most bytes the frozen copies of the whole journal take.
+     */
+    public const int ROOM_LIMIT = 1024 * 1024 * 1024;
+
+    /**
+     * The most bytes one copy takes, which it reserves while it is made.
+     */
+    public const int BYTE_LIMIT = 64 * 1024 * 1024;
 
     /**
      * {@inheritDoc}
@@ -79,6 +100,9 @@ final class ArtifactRelease extends RootModel
             'state' => ReleaseState::class,
             'review_deadline' => 'datetime',
             'manifest_hash' => ClearableOption::class,
+            'pending_artifact_id' => ClearableOption::class,
+            'fault' => ClearableOption::asCast(ReleaseFault::class),
+            'holds_system' => 'boolean',
         ];
     }
 
@@ -91,7 +115,8 @@ final class ArtifactRelease extends RootModel
      * @param  Actor  $reviewer
      * @param  int  $version
      * @param  LinkAddress  $address
-     * @param  string  $rules  the writer as it is now
+     * @param  string  $rules  the writers as they are now
+     * @param  string  $privateRules  the private writer as it is now
      * @return self
      */
     public static function create(
@@ -100,25 +125,142 @@ final class ArtifactRelease extends RootModel
         int $version,
         LinkAddress $address,
         string $rules,
+        string $privateRules,
     ): self {
+        ArtifactLink::assertRoomFor($artifact->id);
+        self::assertNoneOpen($artifact);
+        self::assertRoom();
+
         $release = new self();
 
         $release->artifact_id = $artifact->id;
         $release->version = $version;
         $release->origin = $address->origin;
         $release->door = $address->door;
-        $release->title = $artifact->title;
+        $release->title = ReleaseLabel::orElse($artifact->title, __('artifacts.release.title'));
         $release->type = $artifact->type;
         $release->writer_rules = $rules;
         $release->reviewer_actor_id = $reviewer->actorId();
         $release->review_deadline = now()->addMinutes(self::REVIEW_MINUTES);
+        $release->private_rules = $privateRules;
+        $release->holds_system = $artifact->systemTie()->isDefined();
+        $release->pending_artifact_id = $artifact->id;
+        $release->bytes = self::BYTE_LIMIT;
 
         $release->save();
+
+        $release->announce($artifact);
 
         return $release;
     }
 
+    // ----------[ Mutations ]----------
+
+    /**
+     * Keeps what was made of the copy, so it can be approved.
+     */
+    public function finish(Artifact $artifact, ReleaseManifestData $manifest, int $bytes): void
+    {
+        $this->state = ReleaseState::Ready;
+        $this->bytes = $bytes;
+        $this->manifest_hash = $manifest->manifestHash;
+
+        $this->save();
+
+        $this->announce($artifact);
+    }
+
+    /**
+     * Notes why no copy was made; the artifact is free for another review.
+     */
+    public function fail(Artifact $artifact, ReleaseFault $fault): void
+    {
+        $this->state = ReleaseState::Failed;
+        $this->fault = $fault;
+        $this->bytes = 0;
+
+        $this->pending_artifact_id->clear();
+
+        $this->save();
+
+        $this->announce($artifact);
+    }
+
+    /**
+     * Sends the copy out under another title, which changes what is approved.
+     */
+    public function retitle(ReleaseLabelsData $labels): void
+    {
+        if (! ReleaseLabel::isPlain($labels->title)) {
+            throw LinkRefused::label();
+        }
+
+        $this->title = $labels->title;
+
+        $this->save();
+    }
+
+    /**
+     * Keeps the manifest of what the copy holds now.
+     */
+    public function seal(Artifact $artifact, ReleaseManifestData $manifest): void
+    {
+        $this->manifest_hash = $manifest->manifestHash;
+
+        $this->save();
+
+        $this->announce($artifact);
+    }
+
+    /**
+     * Notes that a link shows the copy, so it is no review any more.
+     */
+    public function approve(): void
+    {
+        $this->pending_artifact_id->clear();
+
+        $this->save();
+    }
+
+    /**
+     * Says that the review of the artifact changed.
+     */
+    private function announce(Artifact $artifact): void
+    {
+        $this->raise(new ArtifactReviewChanged($artifact->id, $artifact->number, $artifact->actor_id));
+    }
+
+    // ----------[ Asserts ]----------
+
+    /**
+     * Refuses a second review of the artifact while one is open.
+     */
+    private static function assertNoneOpen(Artifact $artifact): void
+    {
+        if (self::query()->forArtifact($artifact->id)->pending()->exists()) {
+            throw LinkRefused::reviewOpen();
+        }
+    }
+
+    /**
+     * Refuses a copy the journal has no room left for.
+     */
+    private static function assertRoom(): void
+    {
+        if ((int) self::query()->sum('bytes') + self::BYTE_LIMIT > self::ROOM_LIMIT) {
+            throw LinkRefused::noRoom();
+        }
+    }
+
     // ----------[ Predicates ]----------
+
+    /**
+     * Whether the review still waits for its files.
+     */
+    public function isPreparing(): bool
+    {
+        return $this->state->is(ReleaseState::Preparing);
+    }
 
     /**
      * Whether the person can approve this very copy for a link, made by the writer as it is now.
@@ -133,11 +275,16 @@ final class ArtifactRelease extends RootModel
         return $this->reviewer_actor_id === $person->actorId()
             && $this->state->is(ReleaseState::Ready)
             && $this->writer_rules === $rules
-            && $this->manifest_hash->filter(static fn (string $hash): bool => hash_equals(
-                $hash,
-                $issue->manifestHash,
-            ))->isDefined()
+            && $this->isManifest($issue->manifestHash)
             && ! ArtifactLink::query()->where('release_id', $this->id)->exists();
+    }
+
+    /**
+     * Whether the hash is the one of what the copy holds.
+     */
+    public function isManifest(string $hash): bool
+    {
+        return $this->manifest_hash->filter(static fn (string $own): bool => hash_equals($own, $hash))->isDefined();
     }
 
     // ----------[ Getters ]----------
@@ -174,6 +321,17 @@ final class ArtifactRelease extends RootModel
     protected function reviewOpen(Builder $query): void
     {
         $query->whereRaw('review_deadline > now()');
+    }
+
+    /**
+     * Limits the copies to the reviews that are open.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function pending(Builder $query): void
+    {
+        $query->whereNotNull('pending_artifact_id');
     }
 
     /**

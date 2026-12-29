@@ -24,4 +24,11 @@ interface MachineWorkSource
      * @return iterable<int, string>
      */
     public function runIds(string $machineId): iterable;
+
+    /**
+     * The event groups after which the places taken may differ.
+     *
+     * @return list<class-string>
+     */
+    public function roomSignals(): array;
 }

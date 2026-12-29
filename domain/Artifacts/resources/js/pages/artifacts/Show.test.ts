@@ -4,8 +4,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { nextTick, reactive } from "vue";
 
 const page = reactive({ url: "/artifacts/1/screens/1", props: {} });
+const visit = vi.fn();
 
-vi.mock("@inertiajs/vue3", () => ({ Link: { template: "<a><slot /></a>" }, usePage: () => page }));
+vi.mock("@inertiajs/vue3", () => ({ Link: { template: "<a><slot /></a>" }, usePage: () => page, router: { visit } }));
 
 const { default: Show } = await import("./Show.vue");
 
@@ -13,7 +14,7 @@ function sheet(position: number) {
     const frame = { address: `/artifact-screens/${position}`, title: "Checkout", width: 1280, height: 800 };
 
     return {
-        screen: { title: "Checkout", frame, line: null },
+        screen: { title: "Checkout", frame, line: null, tryAgain: null },
         rows: [],
         position,
         total: 3,
@@ -31,6 +32,7 @@ function mounted(shownSheet: object) {
                 ArtifactHeader: { template: "<header><slot /></header>" },
                 ArtifactLine: { template: "<div data-line><slot /></div>" },
                 ScreenRows: true,
+                PageActionButton: { props: ["action"], template: "<button data-try-again>{{ action.label }}</button>" },
             },
         },
     });
@@ -38,7 +40,46 @@ function mounted(shownSheet: object) {
 
 describe("The page of an artifact", () => {
     afterEach(() => {
+        visit.mockClear();
         document.body.innerHTML = "";
+    });
+
+    it("opens the next screen with the right arrow", () => {
+        const shown = mounted(sheet(1));
+        window.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight" }));
+
+        expect(visit).toHaveBeenCalledWith("/artifacts/1/screens/2", { preserveState: true });
+        shown.unmount();
+    });
+
+    it("leaves arrow keys at the edge and with modifiers", () => {
+        const shown = mounted(sheet(1));
+        window.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowLeft" }));
+        window.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", shiftKey: true }));
+        window.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", ctrlKey: true }));
+
+        expect(visit).not.toHaveBeenCalled();
+        shown.unmount();
+    });
+
+    it("leaves arrow keys in an input", () => {
+        const shown = mounted(sheet(2));
+        const input = document.createElement("input");
+        document.body.append(input);
+        input.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
+
+        expect(visit).not.toHaveBeenCalled();
+        shown.unmount();
+    });
+
+    it("uses the arrow keys while the screen fills the window", async () => {
+        const shown = mounted(sheet(2));
+        await shown.get("[data-full-screen]").trigger("click");
+        window.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowLeft" }));
+
+        expect(visit).toHaveBeenCalledWith("/artifacts/1/screens/1", { preserveState: true });
+        expect(shown.find("[data-full-screen-bar]").exists()).toBe(true);
+        shown.unmount();
     });
 
     it("offers full screen only where one screen is open", () => {
@@ -48,6 +89,14 @@ describe("The page of an artifact", () => {
                 .find("[data-full-screen]")
                 .exists(),
         ).toBe(false);
+    });
+
+    it("offers to try again under the line of a screen that was given up", () => {
+        const screen = { title: "Checkout", frame: null, line: "Gave up", tryAgain: { label: "Try again" } };
+        const shown = mounted({ ...sheet(1), screen });
+
+        expect(shown.get("[data-try-again]").text()).toBe("Try again");
+        expect(mounted(sheet(1)).find("[data-try-again]").exists()).toBe(false);
     });
 
     it("stays in full screen on another screen, and goes there without the page being made anew", async () => {

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Rebuild;
 
+use App\Engine\Domains\DomainFolder;
 use Override;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\Class_;
@@ -137,7 +138,7 @@ final readonly class DeprecatedUseValidator extends CodeValidator
             return true;
         }
 
-        $isProjectClass = str_starts_with($class, 'App\\') || str_starts_with($class, 'Domain\\') || str_starts_with($class, 'Extension\\') || str_starts_with($class, 'Tests\\');
+        $isProjectClass = str_starts_with($class, 'App\\') || str_starts_with($class, 'Domain\\') || DomainFolder::isInExtension($class) || str_starts_with($class, 'Tests\\');
 
         if (! $isProjectClass) {
             return false;

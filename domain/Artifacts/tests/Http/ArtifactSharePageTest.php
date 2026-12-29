@@ -11,11 +11,9 @@ use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia;
 use Override;
 use Tests\Support\Attributes\TestSubject;
-use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(ArtifactSharePage::class)]
-#[WritesRecords('a copy whose screens are made, which no command does yet')]
 final class ArtifactSharePageTest extends EngineTestCase
 {
     use SharesByLink;
@@ -59,6 +57,34 @@ final class ArtifactSharePageTest extends EngineTestCase
 
         $response->assertHeader('Cache-Control', 'no-store, private');
         $this->assertStringNotContainsString(hash('sha256', 'first secret'), $response->getContent());
+    }
+
+    public function test_it_shows_the_reviewer_their_copy_and_reads_its_words_only_when_asked(): void
+    {
+        $this->lease();
+
+        $release = $this->readyRelease($this->artifactId);
+        $route = route('artifacts.share', [$this->artifactId, 1]);
+
+        $this->get($route)->assertInertia(
+            static fn (AssertableInertia $page) => $page
+                ->where('review.copy.id', $release->id)
+                ->where('review.copy.isMine', true)
+                ->where('review.copy.holdsSystem', false)
+                ->where('review.copy.files.0.caption', 'Home')
+                ->where('review.copy.files.0.frame.address', "/artifact-screens/releases/{$release->id}/1")
+                ->missing('words')
+                ->reloadOnly('words', static fn (AssertableInertia $words) => $words
+                    ->where('words.0.words', static fn ($found): bool => $found->contains('words', 'Orders'))),
+        );
+
+        $this->signIn($this->newActor());
+
+        $this->get($route)->assertInertia(
+            static fn (AssertableInertia $page) => $page
+                ->where('review.copy.isMine', false)
+                ->has('review.copy.files', 0),
+        );
     }
 
     public function test_it_finds_nothing_for_a_version_that_is_not_there(): void

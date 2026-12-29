@@ -60,7 +60,7 @@ final class CommandBus implements Contracts\CommandBus
     /**
      * What PostgreSQL gives when it refuses one of two transactions that met: a serialization failure and a deadlock.
      */
-    private const array MET_CODES = ['40001', '40P01'];
+    public const array MET_CODES = ['40001', '40P01'];
 
     /**
      * The command that runs now; none between commands.

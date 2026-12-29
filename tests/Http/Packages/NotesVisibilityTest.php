@@ -14,6 +14,7 @@ use Domain\TestExtension\TestExtensionDomain;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
 use Override;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
@@ -76,6 +77,20 @@ final class NotesVisibilityTest extends EngineTestCase
 
         $this->get(route('test-notes.index', ['title' => NotesVisibility::FOCUS]))->assertNotFound();
         $this->get(route('test-notes.index', ['title' => 'Buy milk']))->assertOk();
+    }
+
+    #[TestWith([20, false])]
+    #[TestWith([21, true])]
+    public function test_only_visible_rows_count_toward_the_menu_limit(int $count, bool $overflows): void
+    {
+        $titles = array_map(static fn (int $number): string => sprintf('Note %02d', $number), range(1, $count));
+        $this->writeNotes(NotesVisibility::FOCUS, ...$titles);
+
+        $rows = $this->get('/settings')->inertiaProps('navigationRows')['test-notes.titles'];
+        $labels = array_column($rows, 'label');
+
+        $this->assertSame(array_slice($titles, 0, 20), array_slice($labels, 0, 20));
+        $this->assertCount($overflows ? 21 : 20, $rows);
     }
 
     public function test_a_page_out_of_the_menu_still_opens_by_its_address(): void

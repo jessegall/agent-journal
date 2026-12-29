@@ -757,6 +757,13 @@ final readonly class DomainRequirementValidator extends CodeValidator
             {
                 return [
                     new FixtureCase(
+                        'a domain of an extension names the other one it uses, also of the same extension',
+                        ['tests/Fixtures/ExtensionRequirements'],
+                        [
+                            "tests/Fixtures/ExtensionRequirements/ShipMooring.php:11\tCargoShips uses CargoPorts without requiring it",
+                        ],
+                    ),
+                    new FixtureCase(
                         'a use of a domain that is not required is found, also when it is required through another domain',
                         ['tests/Fixtures/DomainRequirements'],
                         [

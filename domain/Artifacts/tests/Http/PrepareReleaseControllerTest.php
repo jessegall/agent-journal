@@ -10,11 +10,9 @@ use Domain\Artifacts\Tests\Support\SharesByLink;
 use Illuminate\Support\Facades\Storage;
 use Override;
 use Tests\Support\Attributes\TestSubject;
-use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(PrepareReleaseController::class)]
-#[WritesRecords('a copy whose screens are made, which no command does yet')]
 final class PrepareReleaseControllerTest extends EngineTestCase
 {
     use SharesByLink;
@@ -48,6 +46,21 @@ final class PrepareReleaseControllerTest extends EngineTestCase
             ->assertRedirect()
             ->assertHeader('Cache-Control', 'no-store, private');
 
+        $this->assertDatabaseCount('artifact_releases', 1);
+    }
+
+    public function test_it_gives_up_the_review_the_person_saw_for_a_new_one(): void
+    {
+        $this->lease();
+
+        $first = $this->preparedRelease($this->artifactId);
+
+        $this->post(route('artifacts.releases.create', $this->artifactId), [
+            'version' => 1,
+            'replaces' => $first->id,
+        ], $this->ownPage())->assertRedirect();
+
+        $this->assertDatabaseMissing('artifact_releases', ['id' => $first->id]);
         $this->assertDatabaseCount('artifact_releases', 1);
     }
 

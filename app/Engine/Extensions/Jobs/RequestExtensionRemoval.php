@@ -16,10 +16,13 @@ final readonly class RequestExtensionRemoval implements Job
     public function __construct(
         public string $extensionId,
         public bool $deletesData,
+        public string $changeId,
     ) {}
 
     public function handle(UpdateFolder $folder): void
     {
-        $folder->requestExtensionRemoval($this->extensionId, $this->deletesData, CarbonImmutable::now());
+        $now = CarbonImmutable::now();
+
+        $folder->requestExtensionRemoval($this->extensionId, $this->deletesData, $this->changeId, $now);
     }
 }

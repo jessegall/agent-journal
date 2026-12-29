@@ -17,6 +17,8 @@ final readonly class ScreenSource
      * @param  array<string, string>  $parts  the parts by the name a screen asks them by
      * @param  array<string, string>  $fonts  the bytes of each font by its name, such as fonts/x.woff2
      * @param  bool  $flows  whether the page takes the width of whoever reads it, as a report does
+     * @param  int  $quietStyles  how many of the first stylesheets are those of a design system, of which nothing that
+     *                            is left out is noted
      */
     public function __construct(
         public string $html,
@@ -26,5 +28,6 @@ final readonly class ScreenSource
         public array $parts = [],
         public array $fonts = [],
         public bool $flows = false,
+        public int $quietStyles = 0,
     ) {}
 }

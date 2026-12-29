@@ -1,0 +1,124 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Machines\Tests\Pages;
+
+use App\Engine\Options\Some;
+use Domain\Machines\Commands\HearConnectionService\HearConnectionServiceCommand;
+use Domain\Machines\Commands\RecordMachineConnection\RecordMachineConnectionCommand;
+use Domain\Machines\Commands\RecordMachineGone\RecordMachineGoneCommand;
+use Domain\Machines\Data\MachineConnectionData;
+use Domain\Machines\Http\Pages\MachinePage;
+use Domain\Machines\Tests\Concerns\ConnectsMachines;
+use Domain\Machines\Tests\Concerns\EnrollsMachines;
+use Inertia\Testing\AssertableInertia;
+use Tests\Support\Attributes\TestSubject;
+use Tests\Support\EngineTestCase;
+
+#[TestSubject(MachinePage::class)]
+final class MachinePageTest extends EngineTestCase
+{
+    use ConnectsMachines;
+    use EnrollsMachines;
+
+    public function test_the_page_shows_both_rights_each_with_its_own_button(): void
+    {
+        $this->actor();
+
+        $machine = $this->connectedMachine();
+
+        $this->get("/settings/machines/{$machine->id}")->assertInertia(static fn (AssertableInertia $page) => $page
+            ->where('sectionComponent.path', 'components/machines/Machine')
+            ->where('name.name', 'Laptop 2')
+            ->where('rights.hostsAgents.isOn', true)
+            ->has('rights.hostsAgents.stop')
+            ->where('rights.runsProcesses.isOn', false)
+            ->has('rights.runsProcesses.connect')
+            ->where('presence.runsProcesses', null)
+            ->etc());
+    }
+
+    public function test_the_page_stays_after_its_last_right_is_stopped_and_offers_both_again(): void
+    {
+        $this->actor();
+
+        $machine = $this->connectedMachine();
+        $address = "/settings/machines/{$machine->id}";
+        $stop = $this->get($address)->inertiaProps('rights.hostsAgents.stop');
+
+        $this->from($address)->post($stop['href'])->assertRedirect($address);
+
+        $this->get($address)->assertInertia(static fn (AssertableInertia $page) => $page
+            ->where('rights.hostsAgents.isOn', false)
+            ->has('rights.hostsAgents.connect')
+            ->has('rights.runsProcesses.connect')
+            ->etc());
+    }
+
+    public function test_a_connected_machine_is_online_at_once_and_gone_after_a_report(): void
+    {
+        $this->actor();
+        $this->openSecureJournal();
+
+        $machine = $this->processMachine();
+
+        $this->connect($machine->id);
+        $presence = $this->get("/settings/machines/{$machine->id}")->inertiaProps('presence')['runsProcesses'];
+
+        $this->assertSame(__('machines.online'), $presence['label']);
+        $this->assertSame('192.168.1.5', $presence['from']);
+        $this->assertNotNull($presence['since']);
+
+        $this->dispatch(new RecordMachineGoneCommand(now()->getTimestamp(), new Some($machine->id)));
+
+        $presence = $this->get("/settings/machines/{$machine->id}")->inertiaProps('presence')['runsProcesses'];
+
+        $this->assertSame(__('machines.offline'), $presence['label']);
+    }
+
+    public function test_a_silent_service_turns_online_into_last_seen(): void
+    {
+        $this->actor();
+        $this->openSecureJournal();
+
+        $machine = $this->processMachine();
+
+        $this->connect($machine->id);
+        $this->travel(4)->minutes();
+
+        $presence = $this->get("/settings/machines/{$machine->id}")->inertiaProps('presence')['runsProcesses'];
+
+        $this->assertSame(__('machines.last_seen'), $presence['label']);
+    }
+
+    public function test_the_machine_of_another_user_is_not_found(): void
+    {
+        $this->actor();
+
+        $machine = $this->connectedMachine();
+
+        $this->actor();
+        $this->withExceptionHandling();
+
+        $this->get("/settings/machines/{$machine->id}")->assertNotFound();
+    }
+
+    private function connect(string $machineId): void
+    {
+        $this->dispatch(new HearConnectionServiceCommand());
+        $this->dispatch(new RecordMachineConnectionCommand(new Some($machineId), MachineConnectionData::validateAndCreate([
+            'door' => 'network',
+            'caller' => '192.168.1.5',
+            'version' => '1.0.0',
+            'protocol' => 1,
+            'system' => 'mac-arm',
+            'docker' => 'on',
+            'places' => 3,
+            'memoryBytes' => 4 * 1024 ** 3,
+            'diskBytes' => 20 * 1024 ** 3,
+            'updateRefused' => null,
+            'hasYes' => true,
+        ])));
+    }
+}

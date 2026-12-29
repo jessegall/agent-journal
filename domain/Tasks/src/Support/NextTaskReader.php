@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Support;
 
-use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Actors\Contracts\ActorResolver;
-use App\Engine\Actors\WorkerAccess;
+use App\Engine\Actors\AllowedSenderFilter;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\QueryLimit;
@@ -42,8 +40,7 @@ final readonly class NextTaskReader
         private TaskPriorityReader $priorities,
         private Journal $journal,
         private AgentsApi $agents,
-        private ActorResolver $actors,
-        private WorkerAccess $workers,
+        private AllowedSenderFilter $senders,
         private Settings $settings,
         private CheaperAgentReader $cheaper,
     ) {}
@@ -89,7 +86,15 @@ final readonly class NextTaskReader
         }
 
         $groups = $this->groupsOf($actorId, self::idsOf($counted));
-        $free = $this->holds->freeIds(self::inOrder($counted, $groups));
+        $free = [];
+
+        foreach (array_chunk(self::inOrder($counted, $groups), QueryLimit::MOST_RECORDS) as $part) {
+            $free = $this->holds->freeIds($part);
+
+            if ($free !== []) {
+                break;
+            }
+        }
 
         return Option::fromValue(array_first($free))
             ->flatMap(Task::findById(...))
@@ -109,9 +114,9 @@ final readonly class NextTaskReader
         }
 
         $projectId = $this->projects->projectOf($actorId);
-        [$priorities, $reach] = $this->freePoolOf($actorId, $projectId);
+        [$priorities, $reach, $tasks] = $this->freePoolOf($actorId, $projectId);
 
-        return array_values(array_unique($this->leftToCheaper($priorities, $reach)));
+        return array_values(array_unique($this->leftToCheaper($priorities, $reach, $tasks)));
     }
 
     /**
@@ -252,9 +257,9 @@ final readonly class NextTaskReader
      */
     private function freePrioritiesOf(string $actorId, Option $projectId = new None()): Collection
     {
-        [$priorities, $reach] = $this->freePoolOf($actorId, $projectId);
+        [$priorities, $reach, $tasks] = $this->freePoolOf($actorId, $projectId);
 
-        return $priorities->except(array_keys($this->leftToCheaper($priorities, $reach)));
+        return $priorities->except(array_keys($this->leftToCheaper($priorities, $reach, $tasks)));
     }
 
     /**
@@ -264,7 +269,7 @@ final readonly class NextTaskReader
      *
      * @param  string  $actorId
      * @param  Option<string>  $projectId  the project the agent works in
-     * @return array{Collection<array-key, mixed>, int}
+     * @return array{Collection<array-key, mixed>, int, Collection<string, Task>}
      */
     private function freePoolOf(string $actorId, Option $projectId = new None()): array
     {
@@ -273,15 +278,20 @@ final readonly class NextTaskReader
 
         // The model's reach is read only while there is something to weigh it against, as this runs at every turn's end.
         if ($agent->isEmpty() || Task::query()->free()->doesntExist()) {
-            return [new Collection(), 0];
+            return [new Collection(), 0, new Collection()];
         }
 
         $reach = $agent->get()->model->reach($this->settings);
-        $tasks = Task::query()->free()->workableOnlyIn($projectId)->noHarderThan($reach);
-        $priorities = self::prioritiesOf($tasks);
-        $openIds = self::idsOf($this->openToAmong($actorId, $priorities));
 
-        return [$priorities->only($openIds), $reach];
+        $tasks = Task::query()->free()->workableOnlyIn($projectId)->noHarderThan($reach)
+            ->starting(TaskStart::ByItself)->lowestNumberFirst()
+            ->select(['id', 'actor_id', 'giver_actor_id', 'project_id', 'complexity', 'priority'])
+            ->inParts()->collect()->keyBy('id');
+
+        $priorities = $tasks->map(static fn (Task $task): int => $task->priority);
+        $openIds = self::idsOf($this->openToAmong($actorId, $priorities, $tasks));
+
+        return [$priorities->only($openIds), $reach, $tasks->only($openIds)];
     }
 
     /**
@@ -290,9 +300,10 @@ final readonly class NextTaskReader
      *
      * @param  Collection<array-key, mixed>  $priorities  by the id of each task
      * @param  int  $reach
+     * @param  Collection<string, Task>  $tasks
      * @return array<string, string>
      */
-    private function leftToCheaper(Collection $priorities, int $reach): array
+    private function leftToCheaper(Collection $priorities, int $reach, Collection $tasks): array
     {
         if ($priorities->isEmpty()) {
             return [];
@@ -304,13 +315,18 @@ final readonly class NextTaskReader
             return [];
         }
 
-        $tasks = Task::query()->whereKey(self::idsOf($priorities))->lowestNumberFirst()->get()
-            ->sortByDesc(static fn (Task $task): int => (int) $priorities[$task->id]);
+        $tasks = $tasks->sortByDesc(static fn (Task $task): int => (int) $priorities[$task->id]);
 
         $left = [];
 
+        $senderIds = $tasks->map(static fn (Task $task): string => $task->giver_actor_id->getOrElse($task->actor_id))
+            ->unique()->values()->all();
+
         foreach ($agents as $agent) {
-            $task = $tasks->first(fn (Task $open): bool => ! isset($left[$open->id]) && $this->isFitFor($open, $agent));
+            $openSenders = $this->senders->allowedOf($senderIds, $agent->actorId);
+
+            $task = $tasks->first(fn (Task $open): bool => ! isset($left[$open->id])
+                && $this->isFitFor($open, $agent, $openSenders));
 
             if ($task !== null) {
                 $left[$task->id] = $agent->actorId;
@@ -322,15 +338,20 @@ final readonly class NextTaskReader
 
     /**
      * Whether the agent reaches the task, works where it belongs and may be put to work by who gave it.
+     *
+     * @param  Task  $task
+     * @param  IdleAgent  $agent
+     * @param  list<string>  $openSenders
+     * @return bool
      */
-    private function isFitFor(Task $task, IdleAgent $agent): bool
+    private function isFitFor(Task $task, IdleAgent $agent, array $openSenders): bool
     {
         $isThere = $task->project_id->isEmpty() || $task->project_id->isSameAs($agent->projectId);
         $senderId = $task->giver_actor_id->getOrElse($task->actor_id);
 
         return $isThere
             && $task->complexity->getOrElse(TaskComplexity::Normal->value) <= $agent->reach
-            && $this->isOpenTo($senderId, $agent->actorId);
+            && in_array($senderId, $openSenders, true);
     }
 
     /**
@@ -338,35 +359,23 @@ final readonly class NextTaskReader
      *
      * @param  string  $actorId
      * @param  Collection<array-key, mixed>  $priorities  by the id of each task
+     * @param  Collection<string, Task>  $tasks
      * @return Collection<array-key, mixed>
      */
-    private function openToAmong(string $actorId, Collection $priorities): Collection
+    private function openToAmong(string $actorId, Collection $priorities, Collection $tasks): Collection
     {
         if ($priorities->isEmpty()) {
             return $priorities;
         }
 
-        $senders = Task::query()->whereKey(self::idsOf($priorities))->toBase()
-            ->get(['id', 'actor_id', 'giver_actor_id'])
-            ->mapWithKeys(static fn (object $task): array => [$task->id => $task->giver_actor_id ?? $task->actor_id]);
+        $senders = $tasks->mapWithKeys(static fn (Task $task): array => [
+            $task->id => $task->giver_actor_id->getOrElse($task->actor_id),
+        ]);
 
-        $open = [];
+        $senderIds = $senders->unique()->values()->all();
+        $open = $this->senders->allowedOf($senderIds, $actorId);
 
-        return $priorities->filter(function (mixed $priority, string $taskId) use ($actorId, $senders, &$open): bool {
-            $senderId = (string) $senders[$taskId];
-
-            return $open[$senderId] ??= $this->isOpenTo($senderId, $actorId);
-        });
-    }
-
-    /**
-     * Whether the one with the id may put the agent to work; anyone may whose record is gone.
-     */
-    private function isOpenTo(string $senderId, string $actorId): bool
-    {
-        return $this->actors->findActor($senderId)
-            ->map(fn (Actor $sender): bool => $this->workers->isOpenTo($sender, $actorId))
-            ->getOrElse(true);
+        return $priorities->filter(static fn (mixed $priority, string $taskId): bool => in_array($senders[$taskId], $open, true));
     }
 
     /**
@@ -433,7 +442,7 @@ final readonly class NextTaskReader
     }
 
     /**
-     * The first 500 of the tasks in the order they are taken: the critical ones, those of the groups, then the rest.
+     * The tasks in the order they are taken: the critical ones, those of the groups, then the rest.
      *
      * @param  Collection<array-key, int>  $counted  each task's priority by its id, the highest first
      * @param  list<TaskGroup>  $groups
@@ -450,7 +459,7 @@ final readonly class NextTaskReader
 
         array_push($inOrder, ...$counted->keys()->all());
 
-        return array_slice(array_values(array_unique($inOrder)), 0, QueryLimit::MOST_RECORDS);
+        return array_values(array_unique($inOrder));
     }
 
     /**

@@ -28,6 +28,7 @@ enum ExtensionFailure: string
     case Space = 'space';
     case Unsupported = 'unsupported';
     case Delete = 'delete';
+    case Unnoted = 'unnoted';
 
     /**
      * The failure as the screen says it.

@@ -70,9 +70,12 @@ final class HookProtocolTest extends EngineTestCase
     {
         $monitor = ['id' => 'm1', 'type' => 'monitor', 'status' => 'running', 'command' => 'tail -f build.log'];
 
-        $this->assertTrue(HookProtocol::runsBesideTurn(['background_tasks' => [$monitor]]));
-        $this->assertFalse(HookProtocol::runsBesideTurn(['background_tasks' => []]));
-        $this->assertFalse(HookProtocol::runsBesideTurn([]));
+        [$task] = HookProtocol::tasksBesideTurn(['background_tasks' => [$monitor]]);
+
+        $this->assertTrue($task->isMonitor);
+        $this->assertSame('tail -f build.log', $task->command->get());
+        $this->assertSame([], HookProtocol::tasksBesideTurn(['background_tasks' => []]));
+        $this->assertSame([], HookProtocol::tasksBesideTurn([]));
     }
 
     public function test_an_end_from_the_transcript_of_an_agent_at_work_is_reported_with_its_next_tool(): void

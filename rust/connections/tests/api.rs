@@ -7,10 +7,10 @@ mod common;
 use std::sync::Arc;
 
 use common::{Key, MACHINE, Trial, program_side, state};
-use connections::{Events, Hub, Link, Lost, Reply, Secrets, configure};
+use connections::{Events, Hub, Link, Lost, Reply, Secrets, configure, configure_with_programs};
 use laravel::Application;
 use laravel::testing::prelude::*;
-use wire::Request;
+use wire::{Release, Request};
 
 /// The secrets as the app writes them.
 const TO_SERVICE: &str = "1111111111111111111111111111111111111111111111111111111111111111";
@@ -75,6 +75,43 @@ async fn a_yes_for_a_machine_without_a_connection_says_so(app: Application) {
 
     app.put(&path).header("authorization", &bearer).await.assert_status(422);
     app.put(&path).header("authorization", &bearer).json(serde_json::json!("signed")).await.assert_status(503);
+}
+
+#[tokio::test]
+async fn an_unverified_release_never_replaces_files_already_kept() {
+    let folder = std::env::temp_dir().join(format!("connections-program-{}", std::process::id()));
+    let store = folder.join("programs");
+    let kept = store.join("0.9.0");
+    std::fs::create_dir_all(&kept).unwrap();
+    std::fs::write(kept.join("manifest.json"), b"previous").unwrap();
+    std::fs::write(folder.join("to-service"), TO_SERVICE).unwrap();
+    let app = configure_with_programs(Arc::new(Hub::default()), Secrets::in_folder(&folder), store.clone())
+        .for_testing(env!("CARGO_MANIFEST_DIR"))
+        .create();
+    let bearer = format!("Bearer {TO_SERVICE}");
+    let transfer = "b".repeat(64);
+    let version = String::from(Release::built().unwrap().version);
+    let manifest = format!("/programs/{version}/manifest.json");
+
+    app.put(&manifest).header("journal-program-transfer", &transfer).json("manifest").await.assert_status(401);
+    app.put(&manifest)
+        .header("authorization", &bearer)
+        .header("journal-program-transfer", &transfer)
+        .json("manifest")
+        .await
+        .assert_status(204);
+    assert!(!store.join(&version).exists());
+    app.post(format!("/programs/{version}/check"))
+        .header("authorization", &bearer)
+        .header("journal-program-transfer", &transfer)
+        .json(serde_json::json!({ "digest": "a".repeat(64) }))
+        .await
+        .assert_status(422);
+    assert!(!store.join(&version).exists());
+    assert!(!store.join(format!(".{version}-{transfer}")).exists());
+    assert_eq!(std::fs::read(kept.join("manifest.json")).unwrap(), b"previous");
+
+    std::fs::remove_dir_all(folder).unwrap();
 }
 
 /// A machine that answers a signed request with this status and so many bytes.
@@ -158,4 +195,16 @@ async fn an_answer_of_a_machine_over_four_kilobytes_is_refused() {
         .json(serde_json::json!("signed"))
         .await
         .assert_status(502);
+}
+
+#[tokio::test]
+async fn a_program_the_machine_does_not_take_comes_back_with_the_reason() {
+    let app = answering(422, 3, "connections-program-said").await;
+
+    app.put(format!("/machines/{MACHINE}/program"))
+        .header("authorization", format!("Bearer {TO_SERVICE}"))
+        .json(serde_json::json!("signed"))
+        .await
+        .assert_status(200)
+        .assert_exact_json(serde_json::json!({ "status": 422, "reason": "xxx" }));
 }

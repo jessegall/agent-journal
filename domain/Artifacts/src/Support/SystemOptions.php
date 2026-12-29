@@ -22,11 +22,11 @@ final readonly class SystemOptions
      */
     public function for(Actor $person, string $none): array
     {
-        $systems = Artifact::query()->visibleTo($person)->forType(ArtifactType::System)->where('version', '>', 0)
-            ->orderBy('title')->limit(ArtifactLimits::CHOICE_LIMIT)->get();
+        $titles = Artifact::query()->visibleTo($person)->forType(ArtifactType::System)->where('version', '>', 0)
+            ->orderBy('title')->valuesByKey('title');
 
-        $options = $systems->map(
-            static fn (Artifact $system): SystemOptionData => new SystemOptionData($system->id, $system->title),
+        $options = $titles->map(
+            static fn (string $title, string $id): SystemOptionData => new SystemOptionData($id, $title),
         );
 
         return [new SystemOptionData('', $none), ...$options->values()->all()];

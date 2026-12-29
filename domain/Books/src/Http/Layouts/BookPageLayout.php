@@ -14,6 +14,7 @@ use App\Http\Attributes\DiffersPerPage;
 use App\Http\Attributes\RecordReader;
 use App\Http\Data\RecordReaderData;
 use Domain\Books\Data\BookPageStateData;
+use Domain\Books\Data\DeletedEntriesData;
 use Domain\Books\Data\EditedContentsData;
 use Domain\Books\Enums\BookPagePanel;
 use Domain\Books\Events\BookPageEvent;
@@ -41,7 +42,7 @@ abstract class BookPageLayout extends BookReadingPageLayout
     public BookHitReader $hits;
 
     #[Hidden, FromContainer(DeletedEntryReader::class)]
-    public DeletedEntryReader $deletedEntries;
+    public DeletedEntryReader $deletedReader;
 
     /**
      * How far the page is and what is open with it, read again after each change of it.
@@ -70,6 +71,14 @@ abstract class BookPageLayout extends BookReadingPageLayout
     }
 
     /**
+     * The page of what was deleted from the book that the address names, read once somebody unfolds it.
+     */
+    #[Computed]
+    public OptionalProp|DeletedEntriesData $deletedEntries {
+        get => new OptionalProp(fn (): DeletedEntriesData => $this->readDeletedEntries());
+    }
+
+    /**
      * {@inheritDoc}
      */
     #[Override]
@@ -79,13 +88,23 @@ abstract class BookPageLayout extends BookReadingPageLayout
     }
 
     /**
-     * The contents of the book with what was deleted from it.
+     * The contents of the book with how much was deleted from it.
      */
     private function readEditedContents(): EditedContentsData
     {
         $book = $this->book();
 
-        return EditedContentsData::ofBook($book, $this->deletedEntries->entriesOf($book));
+        return EditedContentsData::ofBook($book, $this->deletedReader->countOf($book));
+    }
+
+    /**
+     * The page of deleted entries the address names.
+     */
+    private function readDeletedEntries(): DeletedEntriesData
+    {
+        $page = $this->request->deletedPage();
+
+        return $this->deletedReader->pageOf($this->book(), $page, $this->request->query());
     }
 
     /**

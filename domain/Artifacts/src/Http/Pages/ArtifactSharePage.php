@@ -10,18 +10,22 @@ use App\Http\Attributes\DiffersPerPage;
 use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
 use Domain\Artifacts\Http\Data\ArtifactLineData;
+use Domain\Artifacts\Events\ArtifactEvent;
 use Domain\Artifacts\Http\Data\ArtifactReviewData;
+use Domain\Artifacts\Http\Data\ReleaseWordsData;
 use Domain\Artifacts\Http\Layouts\ArtifactPageLayout;
 use Domain\Artifacts\Http\Middleware\AnswerOwnPageOnly;
 use Domain\Artifacts\Http\Middleware\KeepScreenPageApart;
 use Domain\Artifacts\Http\Requests\ArtifactShareRequest;
 use Domain\Artifacts\Http\Resolvers\ReviewReader;
 use Domain\Artifacts\Models\Artifact;
+use Inertia\LiveProp;
+use Inertia\OptionalProp;
 use Override;
 use Spatie\LaravelData\Attributes\Computed;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
-use Spatie\LaravelData\Lazy;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -44,8 +48,25 @@ final class ArtifactSharePage extends ArtifactPageLayout
      * Where sharing stands.
      */
     #[Computed, DiffersPerPage]
-    public ClosureLazy|ArtifactReviewData $review {
-        get => Lazy::closure(fn (): ArtifactReviewData => $this->reviews->reviewOf($this->request->record()));
+    public LiveProp|ClosureLazy|ArtifactReviewData $review {
+        get => $this->followed(
+            fn (): ArtifactReviewData => $this->reviews->reviewOf(
+                $this->request->record(),
+                $this->request->versionNumber(),
+            ),
+            [ArtifactEvent::class],
+        );
+    }
+
+    /**
+     * Every word the files of the copy send out, read when the person asks what goes out.
+     *
+     * @var OptionalProp|list<ReleaseWordsData>
+     */
+    #[Computed, DiffersPerPage]
+    #[DataCollectionOf(ReleaseWordsData::class)]
+    public OptionalProp|array $words {
+        get => new OptionalProp(fn (): array => $this->reviews->wordsOf($this->request->record()));
     }
 
     #[Override]

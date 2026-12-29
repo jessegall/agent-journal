@@ -47,9 +47,19 @@ final readonly class UserActorType implements ActorType
      */
     public function firstAmong(array $actorIds): Option
     {
-        $users = User::query()->whereKey($actorIds)->pluck('id')->all();
-        $first = array_find($actorIds, in_array(?, $users, true));
+        return Option::fromArraysValue($this->among($actorIds), 0);
+    }
 
-        return Option::fromValue($first);
+    /**
+     * The user ids among the actors, in their original order.
+     *
+     * @param  list<string>  $actorIds
+     * @return list<string>
+     */
+    public function among(array $actorIds): array
+    {
+        $users = User::query()->whereKey($actorIds)->pluck('id')->all();
+
+        return array_values(array_filter($actorIds, static fn (string $id): bool => in_array($id, $users, true)));
     }
 }

@@ -11,8 +11,8 @@ use common::{MEETING, NOW, Recorded, Signer, journal, keeper, place, whole};
 use journal_machine::control::{self, Word};
 use journal_machine::meeting::{Ended, Line, Notice, Running, Window, meet, run};
 use journal_machine::{
-    Allowed, Answer, Call, Calls, DockerAt, Folder, Journal, MachineKey, NoStart, Places, Transport, Unreachable,
-    Unsafe, amount_of, start_at_login, stop_at_login,
+    Allowed, Answer, Call, Calls, DockerAt, Folder, Journal, MachineKey, NoStart, Places, Sigstore, Transport,
+    Unreachable, Unsafe, amount_of, start_at_login, stop_at_login,
 };
 use tokio::sync::{mpsc, oneshot};
 use wire::{Digest, Enroll};
@@ -69,7 +69,14 @@ async fn ask(journal: &mpsc::Sender<Call>, method: &str, target: &str, body: Vec
 }
 
 fn running(ends_once_met: bool) -> Running {
-    Running { control: None, asked: None, docker: DockerAt(None), ends_once_met }
+    Running {
+        control: None,
+        asked: None,
+        docker: DockerAt(None),
+        ends_once_met,
+        seals: Sigstore,
+        program: "/nowhere".into(),
+    }
 }
 
 #[test]

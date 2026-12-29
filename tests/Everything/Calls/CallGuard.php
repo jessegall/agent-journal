@@ -14,6 +14,7 @@ use Illuminate\Queue\Events\JobExceptionOccurred;
 use Illuminate\Queue\Events\JobProcessed;
 use Illuminate\Queue\Events\JobProcessing;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use LogicException;
 use Throwable;
 
@@ -117,7 +118,11 @@ final class CallGuard
         $place = $own === null ? "{$failure->getFile()}:{$failure->getLine()}" : self::pathIn($own).":{$own['line']}";
         $message = self::shapeOf($failure->getMessage());
 
-        return class_basename($failure).": {$message} at {$place}";
+        $sent = $failure instanceof ValidationException
+            ? ' of '.Str::limit((string) json_encode($failure->validator->getData()), 200)
+            : '';
+
+        return class_basename($failure).": {$message}{$sent} at {$place}";
     }
 
     /**

@@ -6,7 +6,9 @@ namespace Domain\Artifacts\Tests\Mcp;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Mcp\JournalServer;
+use Domain\Artifacts\Commands\ApproveDesignSystemRules\ApproveDesignSystemRulesCommand;
 use Domain\Artifacts\Commands\ChooseJournalDesignSystem\ChooseJournalDesignSystemCommand;
+use Domain\Artifacts\Data\ApproveRulesData;
 use Domain\Artifacts\Data\ChooseSystemData;
 use Domain\Artifacts\Mcp\Tools\ReadArtifactTool;
 use Domain\Artifacts\Tests\Support\SeedsDesignSystems;
@@ -85,6 +87,9 @@ final class ReadArtifactToolTest extends EngineTestCase
         $this->read($agent, $id, [])->assertHasErrors([__('core.policy.unavailable')]);
 
         $this->dispatch(new ChooseJournalDesignSystemCommand(ChooseSystemData::new($id)));
+        $this->read($agent, $id, [])->assertHasErrors([__('core.policy.unavailable')]);
+
+        $this->dispatch(new ApproveDesignSystemRulesCommand($id, ApproveRulesData::new(1)));
         $this->publishNewRules($owner, $id, 1);
 
         $this->read($agent, $id, ['files' => ['components/Button/README.md', 'README.md']])

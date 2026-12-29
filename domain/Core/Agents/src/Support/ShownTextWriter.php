@@ -153,8 +153,7 @@ final readonly class ShownTextWriter
     }
 
     /**
-     * The write of the run's texts that go out now, in the inbox it works in. Where another agent reads, only those that
-     * are wholly addressed by their reply commands.
+     * The write of the run's texts that go out now, in the inbox it works in.
      *
      * @param  RunOrigin  $origin
      * @param  bool  $isOfStoppedTurn
@@ -211,7 +210,7 @@ final readonly class ShownTextWriter
 
         foreach ($this->texts->textsOf($origin) as $text) {
             $goes = $this->hasReplies($text)
-                ? ! $isOfStoppedTurn && ($isAmongUsers || $this->replies->textOf($text)->isTaggedWhole())
+                ? ! $isOfStoppedTurn
                 : in_array($text, $staying, true) && $this->replies->textOf($text)->isOnly($text);
 
             if ($goes && mb_strlen($text) <= CreateMessageData::BODY_LENGTH_LIMIT) {

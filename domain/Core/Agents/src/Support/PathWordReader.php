@@ -53,6 +53,26 @@ final readonly class PathWordReader
     private const array CARRIERS = ['sudo', 'env', 'command', 'time', 'timeout', 'nice', 'nohup', 'xargs', 'git'];
 
     /**
+     * The programs that run containers, whose arguments name paths of the machine and paths in a container.
+     */
+    private const array CONTAINER_PROGRAMS = ['docker', 'docker-compose', 'podman'];
+
+    /**
+     * The options of a container program whose next word is a volume.
+     */
+    private const array VOLUME_OPTIONS = ['-v', '--volume'];
+
+    /**
+     * The option of a container program whose next word is a mount.
+     */
+    private const string MOUNT_OPTION = '--mount';
+
+    /**
+     * The options of a container program whose next word is a folder in the container.
+     */
+    private const array FOLDER_OPTIONS = ['-w', '--workdir'];
+
+    /**
      * The folder that holds every other folder.
      */
     private const string ROOT = '/';
@@ -101,7 +121,7 @@ final readonly class PathWordReader
             return new None();
         }
 
-        $known = [...self::SEARCHES, ...self::FOLDER_COMMANDS];
+        $known = [...self::SEARCHES, ...self::FOLDER_COMMANDS, ...self::CONTAINER_PROGRAMS];
 
         return Option::fromValue(array_find_key($words, self::isAmong($known, ?)));
     }
@@ -131,6 +151,10 @@ final readonly class PathWordReader
         Option $command = new None(),
         Option $carried = new None(),
     ): array {
+        if (self::isAmong(self::CONTAINER_PROGRAMS, $command)) {
+            return self::ofTheMachine(self::literalsOf($words), $words);
+        }
+
         if (self::isAmong(self::SEARCHES, $command)) {
             return self::literalsOf(self::withoutSearchedText($words, $carried));
         }
@@ -142,6 +166,104 @@ final readonly class PathWordReader
         }
 
         return array_values(array_filter($literals, self::isMoreThanRoot(...)));
+    }
+
+    /**
+     * The words of a container program that name paths of the machine: of a volume or a mount only its source, and
+     * nothing of a folder or a file inside a container. A source that is the root folder stays.
+     *
+     * @param  list<string>  $written  the words that are written out
+     * @param  list<Option<string>>  $words
+     * @return list<string>
+     */
+    private static function ofTheMachine(array $written, array $words): array
+    {
+        $copies = in_array('cp', $written, true);
+        $kept = [];
+        $option = '';
+
+        foreach ($words as $word) {
+            if ($word->isEmpty()) {
+                $option = '';
+
+                continue;
+            }
+
+            [$named, $option] = self::namedBy($word->get(), $option, $copies);
+
+            array_push($kept, ...$named);
+        }
+
+        return $kept;
+    }
+
+    /**
+     * The paths of the machine one word of a container program names, and the option that takes the word after it.
+     *
+     * @param  string  $word
+     * @param  string  $option  the option before this word that takes it; blank for none
+     * @param  bool  $copies  whether the command copies files
+     * @return array{list<string>, string}
+     */
+    private static function namedBy(string $word, string $option, bool $copies): array
+    {
+        if (in_array($option, self::VOLUME_OPTIONS, true)) {
+            return [[self::sourceOfVolume($word)], ''];
+        }
+
+        if ($option === self::MOUNT_OPTION) {
+            return [self::sourcesOfMount($word), ''];
+        }
+
+        if (in_array($option, self::FOLDER_OPTIONS, true)) {
+            return [[], ''];
+        }
+
+        if (in_array($word, [...self::VOLUME_OPTIONS, self::MOUNT_OPTION, ...self::FOLDER_OPTIONS], true)) {
+            return [[], $word];
+        }
+
+        if (str_starts_with($word, '--volume=')) {
+            return [[self::sourceOfVolume(substr($word, strlen('--volume=')))], ''];
+        }
+
+        if (str_starts_with($word, '--mount=')) {
+            return [self::sourcesOfMount(substr($word, strlen('--mount='))), ''];
+        }
+
+        $isLeftOut = str_starts_with($word, '--workdir=') || ($copies && self::isInContainer($word));
+
+        return [$isLeftOut || ! self::isMoreThanRoot($word) ? [] : [$word], ''];
+    }
+
+    /**
+     * The part of a volume before its first colon, the folder of the machine.
+     */
+    private static function sourceOfVolume(string $volume): string
+    {
+        $source = explode(':', $volume, 2)[0];
+
+        return $source === '' ? $volume : $source;
+    }
+
+    /**
+     * The sources a mount names.
+     *
+     * @return list<string>
+     */
+    private static function sourcesOfMount(string $mount): array
+    {
+        preg_match_all('/(?:^|,)(?:source|src)=([^,]*)/', $mount, $found);
+
+        return $found[1];
+    }
+
+    /**
+     * Whether a word of a copy names a file in a container, such as web:/app.
+     */
+    private static function isInContainer(string $word): bool
+    {
+        return preg_match('/^[^\/.~:-][^\/:]*:/', $word) === 1;
     }
 
     /**

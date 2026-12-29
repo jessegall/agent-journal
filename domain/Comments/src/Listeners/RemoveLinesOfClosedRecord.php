@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Comments\Listeners;
 
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use App\Engine\Domains\QueryLimit;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
 use App\Engine\Records\Events\RecordDeletedEvent;
 use App\Engine\Records\RecordReference;
@@ -31,9 +32,22 @@ final readonly class RemoveLinesOfClosedRecord
             return;
         }
 
-        $commentIds = Comment::query()->onRecord($record->toText())->textsOf('id');
-        $references = array_map(RecordReference::to(Comment::class, ?), $commentIds);
+        $this->chats->removeDeletedRecordMarks([$record]);
 
-        $this->chats->removeDeletedRecordMarks([$record, ...$references]);
+        $comments = Comment::query()->onRecord($record->toText())->select('id')->inPartsById();
+
+        foreach ($comments->chunk(QueryLimit::MOST_RECORDS) as $part) {
+            $references = iterator_to_array($part->map(self::referenceOf(...)), false);
+
+            $this->chats->removeDeletedRecordMarks($references);
+        }
+    }
+
+    /**
+     * The reference of the comment.
+     */
+    private static function referenceOf(Comment $comment): RecordReference
+    {
+        return RecordReference::to(Comment::class, $comment->id);
     }
 }

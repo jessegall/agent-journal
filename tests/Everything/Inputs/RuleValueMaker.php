@@ -113,7 +113,8 @@ final readonly class RuleValueMaker
             }
         }
 
-        $name = Str::afterLast($field, '.');
+        // An item of a list stands for what the list is named after.
+        $name = Str::afterLast(Str::chopEnd($field, '.*'), '.');
         $words = array_filter($rules, is_string(...));
 
         return match (true) {

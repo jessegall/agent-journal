@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Extension\TestLibrary\Loans\Events;
+namespace TestLibrary\Loans\Events;
 
 /**
  * A loan was created.

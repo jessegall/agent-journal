@@ -5,6 +5,11 @@ declare(strict_types=1);
 namespace Domain\Artifacts\Exceptions;
 
 use App\Engine\Bus\Exceptions\DomainRefusal;
+use Domain\Artifacts\Enums\RulesFault;
+use Domain\Artifacts\Enums\TokensFault;
+use Domain\Artifacts\System\RulesText;
+use Domain\Artifacts\System\SystemTokens;
+use Illuminate\Support\Number;
 
 /**
  * Thrown when a change of an artifact is refused.
@@ -71,6 +76,37 @@ final class ArtifactRefused extends DomainRefusal
     public static function picture(string $path): self
     {
         return new self('artifact.picture', __('artifacts.refused.picture', ['path' => $path]));
+    }
+
+    /**
+     * The refusal for rules of a design system that are not taken.
+     */
+    public static function systemRules(RulesFault $fault): self
+    {
+        return new self("artifact.rules_{$fault->value}", __("artifacts.refused.rules_{$fault->value}", [
+            'size' => Number::fileSize(RulesText::BYTE_LIMIT),
+            'lines' => RulesText::LINE_LIMIT,
+        ]));
+    }
+
+    /**
+     * The refusal for values of a design system that are not taken.
+     */
+    public static function systemTokens(TokensFault $fault): self
+    {
+        return new self("artifact.tokens_{$fault->value}", __("artifacts.refused.tokens_{$fault->value}", [
+            'size' => Number::fileSize(SystemTokens::BYTE_LIMIT),
+            'groups' => SystemTokens::GROUPS_LIMIT,
+            'themes' => SystemTokens::THEME_LIMIT,
+        ]));
+    }
+
+    /**
+     * The refusal for a stylesheet of a design system that has too many parts to be read.
+     */
+    public static function systemBundle(string $path): self
+    {
+        return new self('artifact.bundle_too_complex', __('artifacts.refused.bundle_too_complex', ['path' => $path]));
     }
 
     /**

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Terminals\States;
 
 use App\Engine\Bus\AtomicCommandBatch;
+use App\Engine\Drivers\Dto\BesideTask;
 use App\Engine\Drivers\HookCall;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\ForActor;
@@ -20,6 +21,7 @@ use Domain\Terminals\Events\TerminalChatReconnected;
 use Domain\Terminals\Jobs\NameLostSchedules;
 use Domain\Terminals\Models\TerminalChat;
 use Generator;
+use Illuminate\Support\Str;
 use Override;
 
 /**
@@ -35,11 +37,23 @@ final class TerminalChatState extends ActorState
     private const int SCHEDULED_PROMPTS_LIMIT = 50;
 
     /**
+     * The most characters of a monitor's description or command that are named.
+     */
+    private const int MONITOR_LENGTH_LIMIT = 200;
+
+    /**
      * The prompts the agent had its driver send itself on a schedule, which come in like typed ones.
      *
      * @var list<string>
      */
     public array $scheduledPrompts = [];
+
+    /**
+     * A line for each monitor that went on when the last turn stopped, which a new start of the terminal ends.
+     *
+     * @var list<string>
+     */
+    public array $monitors = [];
 
     public function __construct(
         private readonly StateBuilder $states,
@@ -59,29 +73,23 @@ final class TerminalChatState extends ActorState
         yield $this->states->build(ClosingWordsState::class, [], $this->actorId);
     }
 
-    // ----------[ Events ]----------
+    // ----------[ Hooks ]----------
 
     /**
-     * Has the agent check what it scheduled once its terminal started again, as a driver keeps that in its session.
+     * Keeps the monitors that go on as the turn stops.
      *
-     * @param  TerminalChatReconnected  $event
-     * @return Generator<int, NameLostSchedules>
+     * @param  HookCall  $call
+     * @return list<never>
      */
-    #[ForActor('agentActorId')]
-    public function onTerminalChatReconnected(TerminalChatReconnected $event): Generator
+    #[Hook(HookType::StopRequested)]
+    public function onStopRequested(HookCall $call): array
     {
-        $prompts = $this->scheduledPrompts;
+        $monitors = array_filter($call->besideTasks, static fn (BesideTask $task): bool => $task->isMonitor);
 
-        if ($prompts === []) {
-            return;
-        }
+        $this->monitors = array_values(array_map(self::lineOf(...), $monitors));
 
-        $this->scheduledPrompts = [];
-
-        yield new NameLostSchedules($event->terminalChatId, $prompts);
+        return [];
     }
-
-    // ----------[ Hooks ]----------
 
     /**
      * Writes what the user typed in the driver in the chat as the user's message, which the agent already has.
@@ -123,7 +131,54 @@ final class TerminalChatState extends ActorState
         return [];
     }
 
+    // ----------[ Events ]----------
+
+    /**
+     * Has the agent learn which monitors ended and check what it scheduled once its terminal started again, as a driver
+     * keeps both in its program.
+     *
+     * @param  TerminalChatReconnected  $event
+     * @return Generator<int, NameLostSchedules|ActorState>
+     */
+    #[ForActor('agentActorId')]
+    public function onTerminalChatReconnected(TerminalChatReconnected $event): Generator
+    {
+        if ($this->monitors !== []) {
+            yield $this->states->build(LostMonitorsState::class, ['monitors' => $this->monitors], $this->actorId);
+
+            $this->monitors = [];
+        }
+
+        $prompts = $this->scheduledPrompts;
+
+        if ($prompts === []) {
+            return;
+        }
+
+        $this->scheduledPrompts = [];
+
+        yield new NameLostSchedules($event->terminalChatId, $prompts);
+    }
+
     // ----------[ Internals ]----------
+
+    /**
+     * The line that names a monitor, with its command when it runs one.
+     */
+    private static function lineOf(BesideTask $task): string
+    {
+        $described = '- '.self::clipped($task->description);
+
+        return implode(': ', [$described, ...$task->command->map(self::clipped(...))]);
+    }
+
+    /**
+     * The text on one line, cut where it is long.
+     */
+    private static function clipped(string $text): string
+    {
+        return Str::limit(Str::squish($text), self::MONITOR_LENGTH_LIMIT);
+    }
 
     /**
      * Whether the agent scheduled the prompt itself, so the user did not type it.

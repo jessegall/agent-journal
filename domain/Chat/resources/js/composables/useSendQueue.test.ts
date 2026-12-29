@@ -98,7 +98,7 @@ it("sends a message beside what is still on its way, so it never cuts off a stop
     queue.body.value = "Hello";
     queue.send(null, (send) => send());
 
-    expect(submissions.at(-1)).toMatchObject({ options: { async: true } });
+    expect(submissions.at(-1)).toMatchObject({ options: { async: true, only: ["newestEntries"] } });
 });
 
 it("shows a message at once, and sends it as it reads then once the stop before it has arrived", () => {

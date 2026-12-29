@@ -1,6 +1,7 @@
 //! Coming back: after a closed connection soon, after a failed try ever later, and at once after waking or a change of
 //! network.
 
+use std::future::Future;
 use std::net::{IpAddr, UdpSocket};
 use std::time::{Duration, Instant, SystemTime};
 
@@ -91,12 +92,24 @@ fn way_out() -> Option<IpAddr> {
 /// Connects and hands each request on, for as long as somebody takes them. `woken` changes when the machine woke or
 /// changed its network, and `unreachable` is told of each try that failed.
 pub async fn serve<T: Transport>(
+    transport: T,
+    requests: mpsc::Sender<Call>,
+    woken: watch::Receiver<u64>,
+    unreachable: impl FnMut() + Send,
+) {
+    serve_until(transport, requests, woken, unreachable, std::future::pending()).await;
+}
+
+/// Connects until the keeper asks the current connection to close.
+pub(crate) async fn serve_until<T: Transport>(
     mut transport: T,
     requests: mpsc::Sender<Call>,
     mut woken: watch::Receiver<u64>,
     mut unreachable: impl FnMut() + Send,
+    stop: impl Future<Output = ()> + Send,
 ) {
     let mut waits = Waits::default();
+    tokio::pin!(stop);
 
     while !requests.is_closed() {
         woken.borrow_and_update();
@@ -104,6 +117,7 @@ pub async fn serve<T: Transport>(
         let opened = tokio::select! {
             opened = transport.open() => opened,
             Ok(()) = woken.changed() => continue,
+            () = &mut stop => return,
         };
         let pause = match opened {
             Ok(mut calls) => {
@@ -115,11 +129,20 @@ pub async fn serve<T: Transport>(
                     }
                 };
 
-                tokio::select! {
-                    () = closed => waits.after_close(chance()),
+                let stopping = tokio::select! {
+                    () = closed => false,
                     // What was open before is most likely gone, so it is opened anew at once.
                     Ok(()) = woken.changed() => continue,
+                    () = &mut stop => true,
+                };
+
+                if stopping {
+                    calls.close().await;
+
+                    return;
                 }
+
+                waits.after_close(chance())
             }
             Err(_) => {
                 unreachable();
@@ -130,6 +153,7 @@ pub async fn serve<T: Transport>(
         tokio::select! {
             () = tokio::time::sleep(pause) => {}
             Ok(()) = woken.changed() => {}
+            () = &mut stop => return,
         }
     }
 }

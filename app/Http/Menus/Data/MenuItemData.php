@@ -154,6 +154,14 @@ final class MenuItemData extends JournalData
     }
 
     /**
+     * The item marked as one that deletes, stops or loses something.
+     */
+    public function asDangerous(): self
+    {
+        return clone ($this, ['dangerous' => true]);
+    }
+
+    /**
      * The item that cannot be chosen now, with why.
      */
     public function withDisabledReason(string $reason): self

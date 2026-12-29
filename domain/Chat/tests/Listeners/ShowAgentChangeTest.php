@@ -4,10 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Listeners;
 
+use App\Drivers\Claude\ClaudeAccountProvider;
+use App\Engine\Drivers\Accounts\Commands\RecordUsageLimits\RecordUsageLimitsCommand;
+use App\Engine\Drivers\Accounts\Data\RecordUsageLimitsData;
+use App\Engine\Drivers\Accounts\Data\UsageLimitData;
 use App\Engine\Drivers\Enums\StartStep;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use Carbon\CarbonImmutable;
 use Domain\Chat\Listeners\ShowAgentChange;
 use Domain\Core\Agents\Commands\RecordUsedChoice\RecordUsedChoiceCommand;
 use Domain\Core\Agents\Contracts\AgentsApi;
@@ -112,6 +117,25 @@ final class ShowAgentChangeTest extends EngineTestCase
         $this->choose('gpt-6.2-sol', 'low');
 
         $this->assertSame('Account · Studio · Sol 6.2', $this->shownChange()['text']);
+    }
+
+    public function test_a_used_up_account_is_left_with_the_moment_it_has_usage_again_and_no_written_time(): void
+    {
+        $this->runTurn();
+
+        $resetsAt = CarbonImmutable::now()->addDays(2)->startOfSecond();
+        $limit = UsageLimitData::ofReport(300, 100, $resetsAt->getTimestamp());
+
+        $this->dispatch(new RecordUsageLimitsCommand($this->accountId, RecordUsageLimitsData::new([$limit])));
+
+        $claude = $this->heldAccount(new ClaudeAccountProvider(), 'Studio');
+
+        $this->domain(AgentsApi::class)->switchAccount($this->agent->id, $claude, 'haiku', 'low');
+
+        $change = $this->shownChange();
+
+        $this->assertTrue($resetsAt->equalTo(CarbonImmutable::parse($change['usedUpUntil'])));
+        $this->assertStringNotContainsString($resetsAt->format('H:i'), $change['text']);
     }
 
     public function test_the_change_says_that_the_agent_starts_on_it_and_why_it_could_not(): void

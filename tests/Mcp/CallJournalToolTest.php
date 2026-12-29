@@ -16,6 +16,7 @@ use Domain\Integrations\Mcp\Tools\CallIntegrationActionTool;
 use Domain\Questions\Mcp\Tools\CreateQuestionTool;
 use Domain\Skills\Mcp\Tools\ReadSkillTool;
 use Domain\Tasks\Mcp\Tools\CreateTaskTool;
+use Domain\Tasks\Models\Task;
 use Domain\Tasks\Mcp\Tools\IndexTasksTool;
 use Illuminate\Support\Facades\DB;
 use Mockery;
@@ -95,6 +96,16 @@ final class CallJournalToolTest extends EngineTestCase
 
         $this->assertDatabaseEmpty('tasks');
         $this->assertDatabaseEmpty('questions');
+    }
+
+    public function test_a_required_argument_that_is_left_out_is_named(): void
+    {
+        $this->actor();
+
+        JournalServer::tool(CreateTaskTool::class, ['title' => 'Fix the socket'])
+            ->assertHasErrors([__('core.mcp.missing_arguments', ['names' => 'brief'])]);
+
+        $this->assertDatabaseEmpty('tasks');
     }
 
     public function test_a_number_written_as_text_and_one_sent_empty_are_taken(): void
@@ -195,6 +206,21 @@ final class CallJournalToolTest extends EngineTestCase
             static fn (string $message, array $data): bool => str_contains($message, 'tasks_index')
                 && $data['seconds'] >= CallJournalTool::SLOW_SECONDS,
         );
+    }
+
+    public function test_a_change_the_database_keeps_refusing_is_answered_with_one_line_and_no_query(): void
+    {
+        $this->actor();
+
+        Task::creating(static function (): void {
+            DB::statement('do $$ begin raise exception using errcode = \'40001\'; end $$');
+        });
+
+        JournalServer::tool(CreateTaskTool::class, ['title' => 'Fix the socket', 'brief' => ''])
+            ->assertHasErrors([__('core.mcp.met_by_another')])
+            ->assertDontSee('SQLSTATE');
+
+        $this->assertDatabaseEmpty('tasks');
     }
 
     /**

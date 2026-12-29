@@ -8,6 +8,7 @@ use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use Illuminate\Contracts\Config\Repository;
 use Illuminate\Support\Str;
 use Tests\Architecture\Support\BindingDefinition;
+use Tests\Architecture\Support\CommentProse;
 use Tests\Architecture\Support\ProjectNameReader;
 use Tests\Architecture\Support\PublicOwner;
 use Tests\Architecture\Support\Violation;
@@ -28,6 +29,8 @@ use Tests\Architecture\Validators\CodeStyle\TrailingNullScan;
 use Tests\Architecture\Validators\CodeStyle\UntypedConstantScan;
 use Tests\Architecture\Validators\Data\DataClassScan;
 use Tests\Architecture\Validators\Data\JsonDecodeScan;
+use Tests\Architecture\Validators\Wording\CommentValidator;
+use Tests\Architecture\Validators\Wording\ScriptCommentValidator;
 use Tests\Architecture\Validators\Data\ManualDataMappingValidator;
 use Tests\Architecture\Validators\Facts\CallScan;
 use Tests\Architecture\Validators\Frontend\FrontendImportValidator;
@@ -150,16 +153,27 @@ final class ExtensionVerdicts
      * @param  CodeValidator<mixed>  $rule
      * @param  array<string, list<mixed>>  $facts
      * @param  array<string, non-empty-string>  $ownedWords
+     * @param  list<string>  $nameWords  the words in the names of the package's domains, models and tables
      * @return list<mixed>
      */
-    public static function of(CodeValidator $rule, array $facts, string $folder, string $namespace, array $ownedWords): array
-    {
+    public static function of(
+        CodeValidator $rule,
+        array $facts,
+        string $folder,
+        string $namespace,
+        array $ownedWords,
+        array $nameWords,
+    ): array {
         return match ($rule::class) {
             BindingRulesValidator::class => self::bindingFaults($rule->validate($facts), $namespace),
             FrontendImportValidator::class => self::frontendFaults($facts, $folder, $namespace),
             GeneratedCodeValidator::class => self::generatedCodeFaults($rule, $facts),
             ModelSectionValidator::class => ModelSectionValidator::faultsOf($facts),
-            NameGrammarValidator::class => self::nameFaults($rule, $facts, $folder, $ownedWords),
+            NameGrammarValidator::class => self::nameFaults($rule, $facts, $folder, $ownedWords, $nameWords),
+            CommentValidator::class, ScriptCommentValidator::class => CommentProse::faultsBesides(
+                self::reported($rule, $facts),
+                $nameWords,
+            ),
             OutsideQueryValidator::class => OutsideQueryValidator::faultsOf($facts),
             SingleKeySpreadValidator::class => SingleKeySpreadValidator::faultsOf($facts),
             AccessorReadValidator::class => AccessorReadValidator::faultsOf($facts),
@@ -283,19 +297,27 @@ final class ExtensionVerdicts
     }
 
     /**
-     * Names that break the journal's rules with any declared terms allowed only in their extension.
+     * Names that break the journal's rules, with the package's own words allowed only in its folder.
      *
      * @param  NameGrammarValidator  $rule
      * @param  array<string, list<mixed>>  $facts
      * @param  array<string, non-empty-string>  $ownedWords
+     * @param  list<string>  $nameWords
      * @return list<string>
      */
-    private static function nameFaults(NameGrammarValidator $rule, array $facts, string $folder, array $ownedWords): array
-    {
+    private static function nameFaults(
+        NameGrammarValidator $rule,
+        array $facts,
+        string $folder,
+        array $ownedWords,
+        array $nameWords,
+    ): array {
         $relative = ProjectNameReader::projectPath($folder, base_path()).'/';
         $words = array_map(strtolower(...), array_keys($ownedWords));
 
-        return $rule->faultsWithOwnedWords($facts, array_fill_keys($words, [$relative]));
+        $declared = array_fill_keys($words, [$relative]);
+
+        return $rule->faultsWithOwnedWords($facts, $declared, array_fill_keys($nameWords, [$relative]));
     }
 
     /**

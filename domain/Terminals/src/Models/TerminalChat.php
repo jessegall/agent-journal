@@ -748,7 +748,7 @@ final class TerminalChat extends RootModel
      */
     public function hasOwnCopy(): bool
     {
-        return $this->copy_branch->isDefined() || ($this->is_in_copy && $this->parent_actor_id->isEmpty());
+        return $this->copy_branch->isDefined() || ($this->is_in_copy && $this->has_terminal_window);
     }
 
     /**

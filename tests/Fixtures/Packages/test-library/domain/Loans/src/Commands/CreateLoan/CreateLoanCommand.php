@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Extension\TestLibrary\Loans\Commands\CreateLoan;
+namespace TestLibrary\Loans\Commands\CreateLoan;
 
 use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Command;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
 use App\Engine\Bus\Enums\PageAccess;
-use Extension\TestLibrary\Loans\Data\CreateLoanData;
-use Extension\TestLibrary\Loans\Resources\LoanResource;
+use TestLibrary\Loans\Data\CreateLoanData;
+use TestLibrary\Loans\Resources\LoanResource;
 
 /**
  * Creates a loan.

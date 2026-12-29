@@ -122,11 +122,14 @@ final readonly class StartOptions
     }
 
     /**
-     * The name of the account with the key.
+     * The name of the account with the key; none for one that is not offered to this driver any more.
+     *
+     * @param  string  $key
+     * @return Option<string>
      */
-    public function accountLabel(string $key): string
+    public function findAccountLabel(string $key): Option
     {
-        return array_column($this->accounts(), 'label', 'key')[$key];
+        return Option::fromValue(array_column($this->accounts(), 'label', 'key')[$key] ?? null);
     }
 
     /**

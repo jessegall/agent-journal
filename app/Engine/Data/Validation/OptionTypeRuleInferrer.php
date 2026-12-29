@@ -8,7 +8,6 @@ use App\Casts\OptionCast;
 use App\Engine\Options\Option;
 use App\Engine\Reflection\Contracts\ReflectorFactory;
 use App\Engine\Reflection\ReflectedMethod;
-use Illuminate\Support\Str;
 use Override;
 use Spatie\LaravelData\Attributes\Validation\BooleanType;
 use Spatie\LaravelData\Attributes\Validation\Enum;
@@ -93,20 +92,15 @@ final class OptionTypeRuleInferrer implements RuleInferrer
      */
     private function readTypesOf(string $class): array
     {
-        $comment = $this->reflectors->make($class)
+        $parameters = $this->reflectors->make($class)
             ->constructor()
-            ->flatMap(static fn (ReflectedMethod $constructor): Option => $constructor->documentationComment())
-            ->getOrElse('');
-
+            ->map(static fn (ReflectedMethod $constructor): array => $constructor->parameters())
+            ->getOrElse([]);
         $types = [];
 
-        foreach (Str::of($comment)->explode("\n") as $line) {
-            foreach (['string', 'int', 'float', 'bool'] as $type) {
-                if (Str::contains($line, "@param  Option<{$type}>  \$")) {
-                    $name = Str::of($line)->after('$')->before(' ')->trim()->toString();
-
-                    $types[$name] = $type;
-                }
+        foreach ($parameters as $parameter) {
+            foreach ($parameter->optionType() as $type) {
+                $types[$parameter->name()] = $type;
             }
         }
 

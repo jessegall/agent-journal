@@ -9,6 +9,7 @@ use App\Engine\Data\JournalResource;
 use App\Engine\Options\Option;
 use Domain\Artifacts\Enums\ArtifactType;
 use Domain\Artifacts\Enums\LinkDoor;
+use Domain\Artifacts\Enums\ReleaseFault;
 use Domain\Artifacts\Enums\ReleaseState;
 use Illuminate\Support\Carbon;
 
@@ -19,6 +20,7 @@ final class ArtifactReleaseResource extends JournalResource
      * @param  string  $id
      * @param  string  $artifactId
      * @param  string  $reviewerActorId
+     * @param  Option<string>  $pendingArtifactId
      * @param  int  $version
      * @param  string  $origin
      * @param  LinkDoor  $door
@@ -31,6 +33,10 @@ final class ArtifactReleaseResource extends JournalResource
      * @param  int  $bytes
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
+     * @param  Option<ReleaseFault>  $fault
+     * @param  bool  $holdsSystem
+     * @param  Option<string>  $privateRules
+     * @param  Option<string>  $isPending
      */
-    public function __construct(public readonly string $id, public readonly string $artifactId, public readonly string $reviewerActorId, public readonly int $version, public readonly string $origin, public readonly LinkDoor $door, public readonly string $title, public readonly ArtifactType $type, public readonly string $writerRules, public readonly ReleaseState $state, public readonly Carbon $reviewDeadline, public readonly Option $manifestHash, public readonly int $bytes, public readonly Carbon $createdAt, public readonly Carbon $updatedAt) {}
+    public function __construct(public readonly string $id, public readonly string $artifactId, public readonly string $reviewerActorId, public readonly Option $pendingArtifactId, public readonly int $version, public readonly string $origin, public readonly LinkDoor $door, public readonly string $title, public readonly ArtifactType $type, public readonly string $writerRules, public readonly ReleaseState $state, public readonly Carbon $reviewDeadline, public readonly Option $manifestHash, public readonly int $bytes, public readonly Carbon $createdAt, public readonly Carbon $updatedAt, public readonly Option $fault, public readonly bool $holdsSystem, public readonly Option $privateRules, public readonly Option $isPending) {}
 }

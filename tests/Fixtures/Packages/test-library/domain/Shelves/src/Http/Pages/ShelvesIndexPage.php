@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Extension\TestLibrary\Shelves\Http\Pages;
+namespace TestLibrary\Shelves\Http\Pages;
 
 use App\Engine\Domains\Contracts\ListSource;
 use App\Engine\Domains\ListQuery;
@@ -11,10 +11,10 @@ use App\Http\Data\PageNoticeData;
 use App\Http\Layouts\ListPageLayout;
 use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
-use Extension\TestLibrary\Shelves\Http\Requests\ShelvesIndexRequest;
-use Extension\TestLibrary\Shelves\Models\Shelf;
 use Override;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+use TestLibrary\Shelves\Http\Requests\ShelvesIndexRequest;
+use TestLibrary\Shelves\Models\Shelf;
 
 /**
  * Every shelf, the newest first.

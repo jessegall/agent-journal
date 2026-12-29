@@ -10,11 +10,11 @@ use App\Mcp\JournalServer;
 use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
 use Domain\Comments\Data\CreateCommentData;
 use Domain\Comments\Mcp\Tools\IndexCommentsTool;
-use Domain\Comments\Models\Comment;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 use Tests\Support\SeedsBookmarks;
 
@@ -24,6 +24,7 @@ final class IndexCommentsToolTest extends EngineTestCase
     use SeedsAccounts;
     use SeedsBookmarks;
     use SeedsInbox;
+    use CountsDatabaseQueries;
 
     public function test_the_comments_come_a_page_at_a_time_and_the_replies_filter_narrows_them(): void
     {
@@ -56,7 +57,15 @@ final class IndexCommentsToolTest extends EngineTestCase
 
         $this->actor();
 
-        $this->assertSame([], Comment::query()->visibleTo($this->agentActor())->textsOf('text'));
+        $agent = $this->agentActor();
+        $this->asActor($agent, function (): void {
+            $queries = $this->queriesOn('agents', function (): void {
+                JournalServer::tool(IndexCommentsTool::class)->assertDontSee('Only for us');
+            });
+
+            $this->assertCount(2, $queries);
+            $this->assertSame($queries, array_values(array_unique($queries)));
+        });
 
         JournalServer::tool(IndexCommentsTool::class)->assertSee('Only for us');
 

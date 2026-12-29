@@ -354,6 +354,27 @@ final class UnpressedActionRegistry
     ];
 
     /**
+     * The reasons that hold for every walk, whatever records its pages have.
+     *
+     * @var list<string>
+     */
+    private const array ALWAYS = [
+        'It ends the session, or begins one, which reads the page of somebody else whole.',
+        'It answers what is asked with JSON or a file, and shows no page.',
+        'A program sends it, such as a hook, the client in a terminal or a container, and no page.',
+    ];
+
+    /**
+     * The names no walk presses, also one that opens the pages of a service, a plugin or a setup.
+     *
+     * @return list<string>
+     */
+    public static function ofNoPage(): array
+    {
+        return array_merge(...array_values(array_intersect_key(self::NAMES, array_flip(self::ALWAYS))));
+    }
+
+    /**
      * Every name, whatever the reason.
      *
      * @return list<string>

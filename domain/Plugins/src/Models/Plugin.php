@@ -12,6 +12,7 @@ use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Records\Exceptions\RecordMissing;
 use Carbon\CarbonImmutable;
 use Domain\Plugins\Data\PluginUpdateCheck;
 use Domain\Plugins\Data\RestoreProjectPluginData;
@@ -172,11 +173,15 @@ final class Plugin extends RootModel
 
     /**
      * Switches the plugin off for the project and cancels its checks; the grant revision the owner saw must still be the
-     * project's.
+     * project's. Refused for a project that never had it.
      */
     public function switchOffFor(string $projectId, int $seenRevision): void
     {
-        foreach ($this->projectPlugins()->forProject($projectId)->get() as $choice) {
+        $choices = $this->projectPlugins()->forProject($projectId)->get();
+
+        throw_if($choices->isEmpty(), RecordMissing::of(ProjectPlugin::class));
+
+        foreach ($choices as $choice) {
             $choice->switchOff($seenRevision);
 
             $this->cancelChecksBefore($choice);

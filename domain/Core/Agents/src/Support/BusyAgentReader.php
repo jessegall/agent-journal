@@ -27,6 +27,8 @@ final readonly class BusyAgentReader
      */
     private const int RECENT_DAYS = 1;
 
+    private const int BATCH_SIZE = 100;
+
     public function __construct(private WorkProgressReader $progress, private OpenWorkReader $openWork) {}
 
     /**
@@ -60,9 +62,37 @@ final readonly class BusyAgentReader
      */
     public function parentsAmong(array $agentIds): array
     {
-        $parentIds = Agent::query()->whereIn('parent_id', $agentIds)->withWork()->undismissed()->toBase();
+        if ($agentIds === []) {
+            return [];
+        }
 
-        return $parentIds->pluck('parent_id')->values()->all();
+        $parents = [];
+        $children = Agent::query()->whereIn('parent_id', $agentIds)->withWork()->undismissed();
+
+        $offset = 0;
+
+        do {
+            $batch = $children->clone()->orderBy('parent_id')->orderBy('id')
+                ->offset($offset)->limit(self::BATCH_SIZE)->get(['id', 'actor_id', 'parent_id']);
+            $offset += $batch->count();
+
+            if ($batch->isEmpty()) {
+                break;
+            }
+
+            $actorIds = $batch->pluck('actor_id')->values()->all();
+            $open = $this->openWork->actorIdsWithOpenWork($actorIds);
+            $selected = Agent::query()->whereKey($batch->modelKeys());
+            $working = array_keys($this->progress->atWorkAmong($selected, new Some($actorIds)));
+
+            foreach ($batch as $child) {
+                if (in_array($child->actor_id, $open, true) || in_array($child->id, $working, true)) {
+                    $parents[$child->parent_id->get()] = true;
+                }
+            }
+        } while ($batch->count() === self::BATCH_SIZE);
+
+        return array_keys($parents);
     }
 
     /**

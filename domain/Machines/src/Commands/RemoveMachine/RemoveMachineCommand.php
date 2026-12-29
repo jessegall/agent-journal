@@ -9,6 +9,7 @@ use App\Authorization\Policy;
 use App\Engine\Bus\Attributes\Atomic;
 use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Target;
+use App\Engine\Bus\Enums\PageOutcome;
 use Domain\Machines\Commands\MachineCommand;
 use Domain\Machines\Models\Machine;
 
@@ -18,7 +19,7 @@ use Domain\Machines\Models\Machine;
  * @extends MachineCommand<null>
  */
 #[Atomic]
-#[PageCommand]
+#[PageCommand(outcome: PageOutcome::List)]
 #[Policy(Machine::class, Authorize::Delete)]
 final readonly class RemoveMachineCommand extends MachineCommand
 {

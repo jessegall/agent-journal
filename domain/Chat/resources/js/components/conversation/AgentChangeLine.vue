@@ -1,6 +1,8 @@
 <script setup lang="ts">
+import { computed } from "vue";
 import DriverIcon from "@components/icon/DriverIcon.vue";
 import TextLink from "@components/text/TextLink.vue";
+import { shortMoment } from "@shared/format";
 import { translate } from "@shared/translate";
 import { useHostedActions } from "@shared/usePageActions";
 import type { AgentChangeData } from "@generated/types/chat";
@@ -14,13 +16,25 @@ import AgentChangeIcon from "./AgentChangeIcon.vue";
 
 // ----------[ Setup ]----------
 
-defineProps<{
+const props = defineProps<{
     change: AgentChangeData;
 }>();
 
 // ----------[ Composables ]----------
 
 const { choose } = useHostedActions();
+
+// ----------[ Computed ]----------
+
+const words = computed(() => {
+    const { text, usedUpUntil } = props.change;
+
+    if (!usedUpUntil) return text;
+
+    const time = shortMoment(usedUpUntil, new Date());
+
+    return `${text} ${translate("chat.frontend.agent_change.until", { time })}`;
+});
 </script>
 
 <template>
@@ -40,7 +54,7 @@ const { choose } = useHostedActions();
                         <DriverIcon :mark="change.mark" :size="12" />
                     </span>
                 </template>
-                {{ change.text }}
+                {{ words }}
             </span>
             <span class="flex items-center whitespace-nowrap @max-[480px]:inline">
                 <span

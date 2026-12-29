@@ -7,10 +7,10 @@ namespace Tests\Casts;
 use App\Casts\ExtensionIconTransformer;
 use App\Engine\Data\ExtensionIcon;
 use App\Http\Data\ListPageItemData;
-use Extension\TestLibrary\Loans\LoansDomain;
-use Extension\TestLibrary\Shelves\ShelvesDomain;
 use Override;
 use PHPUnit\Framework\Attributes\TestWith;
+use TestLibrary\Loans\LoansDomain;
+use TestLibrary\Shelves\ShelvesDomain;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 

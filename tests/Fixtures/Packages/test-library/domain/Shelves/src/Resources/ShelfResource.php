@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Extension\TestLibrary\Shelves\Resources;
+namespace TestLibrary\Shelves\Resources;
 
 use App\Engine\Attributes\Generated;
 use App\Engine\Data\JournalResource;

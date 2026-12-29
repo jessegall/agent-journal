@@ -39,6 +39,14 @@ while [ -e "$JOURNAL_DISPLAY_FOLDER/interrupt" ]; do sleep 0.1; done
 : > "$2/disconnected"
 MOCK
 
+# With PROJECT_SERVERS set, the project's own settings of Codex name one server inside a running service and one beside it.
+[ -z "${PROJECT_SERVERS:-}" ] || {
+    mkdir -p "$JOURNAL_PROJECT_ROOT/.codex"
+    printf '%s\n' '[mcp_servers."laravel-boost"]' 'command = "docker"' \
+        'args = ["compose", "exec", "-T", "app", "php", "artisan", "boost:mcp"]' \
+        '[mcp_servers.search]' 'command = "npx"' 'args = ["search-server"]' > "$JOURNAL_PROJECT_ROOT/.codex/config.toml"
+}
+
 printf '{"hooks":{"Stop":[{"hooks":[{"type":"command","command":"true"}]}]}}\n' > "$config/hooks.json"
 
 # The mock Codex gives the hash of the journal's hook and of one of the project, or with OLD_CODEX set of none. With

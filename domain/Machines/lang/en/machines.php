@@ -11,9 +11,21 @@ return [
 
     'all' => 'All',
 
+    // ----------[ Allowed ]----------
+
+    'allowed' => ':places at once · :memory each · :disk disk',
+
     // ----------[ Already Connected ]----------
 
     'already_connected' => 'This replaces the current connection',
+
+    // ----------[ Browser Warned ]----------
+
+    'browser_warned' => 'Did your browser warn about this page? Copy the line on the machine of the journal.',
+
+    // ----------[ Cannot Update ]----------
+
+    'cannot_update' => 'Cannot be updated · Connect it again',
 
     // ----------[ Command Path ]----------
 
@@ -22,6 +34,18 @@ return [
     // ----------[ Confirm Remove ]----------
 
     'confirm_remove' => 'Remove this machine?',
+
+    // ----------[ Confirm Remove Off ]----------
+
+    'confirm_remove_off' => 'Remove this machine? It is off: run journal-machine remove there.',
+
+    // ----------[ Confirm Stop ]----------
+
+    'confirm_stop' => 'Stop this right?',
+
+    // ----------[ Connect ]----------
+
+    'connect' => 'Connect',
 
     // ----------[ Domain ]----------
 
@@ -47,18 +71,56 @@ return [
     // ----------[ Frontend ]----------
 
     'frontend.actions' => 'Machine actions',
+    'frontend.allowed' => 'Allowed',
+    'frontend.compare' => 'Compare these words with the machine',
     'frontend.empty' => 'No machines',
+    'frontend.from' => 'From :address',
+    'frontend.runs_processes' => 'Runs processes',
+    'frontend.hosts_agents' => 'Hosts agents',
+    'frontend.on' => 'On',
+    'frontend.off' => 'Off',
+    'frontend.since' => 'Since :time',
+    'frontend.status_advice' => 'Compare journal-machine status there before you get a new line',
+    'frontend.who' => 'You, your agents and owners of this journal can read and stop what runs here',
     'frontend.here_name' => '“here” means beside the agent. Rename this machine.',
     'frontend.limit' => 'Agents · :limit',
     'frontend.paste' => 'Paste in a terminal on the machine',
+
+    // ----------[ Hosts Agents ]----------
+
+    'hosts_agents' => 'Hosts agents',
+
+    // ----------[ Internet ]----------
+
+    'internet' => 'Internet',
+
+    // ----------[ Internet Description ]----------
+
+    'internet_description' => 'Machines can connect through the https address',
+
+    // ----------[ Internet Off ]----------
+
+    'internet_off' => 'Off',
+
+    // ----------[ Internet On ]----------
+
+    'internet_on' => 'On',
 
     // ----------[ Key Refused ]----------
 
     'key_refused' => 'Machine connection refused',
 
+    // ----------[ Key Taken ]----------
+
+    'key_taken' => 'Key in use · Get a new line',
+
     // ----------[ Keys Not Made ]----------
 
     'keys_not_made' => 'Couldn’t make the keys · Try again',
+
+    // ----------[ Last Seen ]----------
+
+    'last_seen' => 'Last seen',
 
     // ----------[ Line ]----------
 
@@ -67,6 +129,18 @@ return [
     // ----------[ Line Expired ]----------
 
     'line_expired' => 'Command expired · Get a new one',
+
+    // ----------[ Log Kept ]----------
+
+    'log_kept' => 'Machine log',
+
+    // ----------[ Log Kept Description ]----------
+
+    'log_kept_description' => 'Lines kept for all machines together',
+
+    // ----------[ Log Kept Unit ]----------
+
+    'log_kept_unit' => 'lines',
 
     // ----------[ Mcp ]----------
 
@@ -82,15 +156,15 @@ return [
 
     // ----------[ Network ]----------
 
-    'network' => 'Allow connections from',
+    'network' => 'My network',
 
     // ----------[ Network Description ]----------
 
-    'network_description' => 'Which network machines can connect from',
+    'network_description' => 'Machines can connect over your own network',
 
     // ----------[ Network Local ]----------
 
-    'network_local' => 'My network',
+    'network_local' => 'On',
 
     // ----------[ Network Off ]----------
 
@@ -100,9 +174,21 @@ return [
 
     'network_starting' => 'Network starting',
 
+    // ----------[ Not Cleaned ]----------
+
+    'not_cleaned' => ':name · Not cleaned up · Run journal-machine remove there',
+
+    // ----------[ No Door ]----------
+
+    'no_door' => 'Turn on My network',
+
     // ----------[ Not Connected ]----------
 
     'not_connected' => 'Is the command older than 5 minutes? Get a new one in the journal',
+
+    // ----------[ Not Yours ]----------
+
+    'not_yours' => 'Not your machine',
 
     // ----------[ Offer ]----------
 
@@ -112,13 +198,25 @@ return [
 
     'offline' => 'Offline',
 
+    // ----------[ Old Paths ]----------
+
+    'old_paths' => 'Still on the old paths: :machines',
+
     // ----------[ Online ]----------
 
     'online' => 'Online',
 
+    // ----------[ Program Missing ]----------
+
+    'program_missing' => 'Program is being fetched',
+
     // ----------[ Remove ]----------
 
     'remove' => 'Remove',
+
+    // ----------[ Request Changed ]----------
+
+    'request_changed' => 'Another machine asked · Get a new line',
 
     // ----------[ Required Tools ]----------
 
@@ -140,6 +238,26 @@ return [
 
     'room_line_waiting' => ':agents of :limit agents · :memory free · :waiting processes waiting',
 
+    // ----------[ Script Changed ]----------
+
+    'script_changed' => 'The download does not match · Get a new line',
+
+    // ----------[ Script No Code ]----------
+
+    'script_no_code' => 'Copy the whole line again',
+
+    // ----------[ Script Unreachable ]----------
+
+    'script_unreachable' => 'Couldn’t reach the journal',
+
+    // ----------[ Script Unsupported ]----------
+
+    'script_unsupported' => 'This system is not supported',
+
+    // ----------[ Service Down ]----------
+
+    'service_down' => 'The connection service is down',
+
     // ----------[ Set Limit ]----------
 
     'set_limit' => 'Agent limit',
@@ -148,9 +266,25 @@ return [
 
     'shared_chat' => 'Only a chat with just you and your agents can start on this machine.',
 
+    // ----------[ Stop ]----------
+
+    'stop' => 'Stop',
+
+    // ----------[ This Is Mine ]----------
+
+    'this_is_mine' => 'This is my machine',
+
     // ----------[ Title ]----------
 
     'title' => 'Machines',
+
+    // ----------[ Walls Administrator ]----------
+
+    'walls_administrator' => 'Docker mostly runs as administrator · In WSL a virtual machine stands around it',
+
+    // ----------[ Walls Virtual ]----------
+
+    'walls_virtual' => 'A virtual machine stands around what runs here',
 
     // ----------[ Trust ]----------
 

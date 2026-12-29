@@ -1,0 +1,147 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Machines\Support;
+
+use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
+use App\Http\Data\PageActionData;
+use App\Http\Support\SizeWords;
+use Domain\Machines\Commands\ApproveMachine\ApproveMachineCommand;
+use Domain\Machines\Data\ConnectLineData;
+use Domain\Machines\Data\MachineLinesData;
+use Domain\Machines\Data\MachineRequestData;
+use Domain\Machines\Models\Machine;
+use Domain\Machines\Models\MachineKeys;
+use Domain\Machines\Models\MachineOffer;
+use Symfony\Component\HttpKernel\Exception\ServiceUnavailableHttpException;
+
+/**
+ * What waits for a machine: the lines the viewer asked for and the request one of them got.
+ */
+final readonly class MachineLines
+{
+    public function __construct(
+        private CurrentActor $current,
+        private MachineAddress $address,
+        private ProcessLine $processLine,
+        private FourWords $words,
+    ) {}
+
+    /**
+     * The lines and the request of a new machine.
+     */
+    public function ofNew(): MachineLinesData
+    {
+        $hosting = Machine::query()
+            ->forActor($this->current->actor())
+            ->waitingOnLine()
+            ->whereNull('key_digest')
+            ->whereNull('process_key_digest')
+            ->latest('id')
+            ->option();
+        $offer = MachineOffer::query()
+            ->forActor($this->current->actor())
+            ->open()
+            ->whereNull('machine_id')
+            ->latest('id')
+            ->option();
+
+        return $this->linesOf($hosting, $offer);
+    }
+
+    /**
+     * The lines and the request of the machine.
+     */
+    public function of(Machine $machine): MachineLinesData
+    {
+        $hosting = Machine::query()->whereKey($machine->id)->waitingOnLine()->option();
+        $offer = MachineOffer::query()
+            ->forActor($this->current->actor())
+            ->open()
+            ->where('machine_id', $machine->id)
+            ->latest('id')
+            ->option();
+
+        return $this->linesOf($hosting, $offer);
+    }
+
+    /**
+     * The line of today, the line for runs until a machine answered it, and then that machine's request.
+     *
+     * @param  Option<Machine>  $hosting
+     * @param  Option<MachineOffer>  $offer
+     * @return MachineLinesData
+     */
+    private function linesOf(Option $hosting, Option $offer): MachineLinesData
+    {
+        $waiting = $offer->filter(static fn (MachineOffer $found): bool => $found->key_digest->isEmpty());
+
+        return MachineLinesData::from([
+            'hostsAgents' => $hosting->flatMap(static fn (Machine $machine): Option => $machine->oneTimeCode())
+                ->map($this->hostingLineOf(...)),
+            'runsProcesses' => $waiting->map($this->runsLineOf(...)),
+            'request' => $offer->flatMap($this->requestOf(...)),
+        ]);
+    }
+
+    /**
+     * The command with the code, or what the address still waits on.
+     */
+    private function hostingLineOf(string $code): ConnectLineData
+    {
+        try {
+            $command = $this->address->site()->command($code);
+        } catch (ServiceUnavailableHttpException $exception) {
+            return ConnectLineData::from(['notice' => $exception->getMessage()]);
+        }
+
+        return ConnectLineData::from(['command' => $command]);
+    }
+
+    /**
+     * The command that runs the script of the line.
+     */
+    private function runsLineOf(MachineOffer $offer): ConnectLineData
+    {
+        return ConnectLineData::from(['command' => $this->processLine->commandOf($offer)]);
+    }
+
+    /**
+     * The machine that answered the line, with the words to compare; none before one did.
+     *
+     * @return Option<MachineRequestData>
+     */
+    private function requestOf(MachineOffer $offer): Option
+    {
+        $keys = MachineKeys::kept();
+
+        if ($offer->key_digest->isEmpty() || $keys->isEmpty()) {
+            return new None();
+        }
+
+        $key = $offer->key_digest->get();
+        $words = $this->words->of($keys->get()->journal_key_digest, $key, $offer->id);
+        $approve = PageActionData::ofCommand(
+            __('machines.this_is_mine'),
+            ApproveMachineCommand::class,
+            $offer->id,
+            ['data' => ['key' => $key]],
+        );
+
+        return new Some(MachineRequestData::from([
+            'name' => $offer->name->getOrElse(''),
+            'words' => $words,
+            'from' => $offer->caller->getOrElse(''),
+            'allowed' => __('machines.allowed', [
+                'places' => $offer->places->getOrElse(0),
+                'memory' => SizeWords::of($offer->memory_bytes->getOrElse(0)),
+                'disk' => SizeWords::of($offer->disk_bytes->getOrElse(0)),
+            ]),
+            'approve' => $approve,
+        ]));
+    }
+}

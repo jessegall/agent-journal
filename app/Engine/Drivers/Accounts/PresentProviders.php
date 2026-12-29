@@ -11,6 +11,9 @@ use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Accounts\Contracts\AccountsApi;
 use App\Engine\Drivers\Accounts\Contracts\ProviderSource;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use Illuminate\Support\Collection;
 
 /**
  * The drivers that are there to choose: those with an account a user may use or a program on the user's own machine.
@@ -34,12 +37,14 @@ final readonly class PresentProviders
      * The drivers of the user the actor works for, in the order the providers are listed; none for one without any.
      *
      * @param  string  $actorId
+     * @param  Option<Collection<string, AccountContract>>  $accounts
      * @return list<AccountProvider>
      */
-    public function forActor(string $actorId): array
+    public function forActor(string $actorId, Option $accounts = new None()): array
     {
         $userId = $this->users->userIdOf($actorId);
-        $held = $this->keysOf(AccountFilters::allowedFor($userId));
+        $allowed = $accounts->getOrCall(fn (): Collection => $this->accounts->findMany(AccountFilters::allowedFor($userId)));
+        $held = $allowed->map(static fn (AccountContract $account): string => $account->provider->key())->values()->all();
 
         // The other sources can only add a provider the accounts do not cover.
         if (array_diff($this->providers->keys(), $held) !== []) {

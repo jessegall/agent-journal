@@ -172,11 +172,15 @@ final readonly class UpdateFolder implements Contracts\UpdateFolder
      * {@inheritDoc}
      */
     #[Override]
-    public function requestExtensionRemoval(string $extensionId, bool $deletesData, CarbonImmutable $now): void
-    {
+    public function requestExtensionRemoval(
+        string $extensionId,
+        bool $deletesData,
+        string $changeId,
+        CarbonImmutable $now,
+    ): void {
         $change = $deletesData ? ExtensionChange::UninstallDelete : ExtensionChange::UninstallKeep;
 
-        $this->writeRequest(self::EXTENSION_REQUEST, $change->value.' '.Str::lower($extensionId), $now);
+        $this->writeExtensionRequest($change, $extensionId, $changeId, $now);
     }
 
     /**
@@ -204,24 +208,22 @@ final readonly class UpdateFolder implements Contracts\UpdateFolder
      * {@inheritDoc}
      */
     #[Override]
-    public function requestExtensionInstall(string $versionId, CarbonImmutable $now): void
+    public function requestExtensionInstall(string $versionId, string $changeId, CarbonImmutable $now): void
     {
-        $line = ExtensionChange::Install->value.' '.Str::lower($versionId);
-
-        $this->writeRequest(self::EXTENSION_REQUEST, $line, $now);
+        $this->writeExtensionRequest(ExtensionChange::Install, $versionId, $changeId, $now);
     }
 
     /**
      * {@inheritDoc}
      */
     #[Override]
-    public function requestExtensionStop(): void
+    public function requestExtensionStop(string $changeId): void
     {
         $path = $this->requestPath('extension-stop');
 
         $this->files->ensureDirectoryExists(dirname($path));
 
-        $this->files->put($path, 'yes'.PHP_EOL);
+        $this->files->put($path, Str::lower($changeId).PHP_EOL);
     }
 
     /**
@@ -311,6 +313,20 @@ final readonly class UpdateFolder implements Contracts\UpdateFolder
             static fn (ExtensionRun $found): bool => $id->select($found->id)->isDefined()
                 && $found->started->filter(static fn ($at): bool => $at->getTimestamp() >= $taken)->isDefined(),
         )->isDefined();
+    }
+
+    /**
+     * Writes the request of one change of an extension: what it does, to what, and which approval it is.
+     */
+    private function writeExtensionRequest(
+        ExtensionChange $change,
+        string $targetId,
+        string $changeId,
+        CarbonImmutable $now,
+    ): void {
+        $line = implode(' ', [$change->value, Str::lower($targetId), Str::lower($changeId)]);
+
+        $this->writeRequest(self::EXTENSION_REQUEST, $line, $now);
     }
 
     /**

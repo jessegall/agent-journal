@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
+use App\Engine\Domains\Contracts\Extension;
 use App\Engine\Domains\DomainFolder;
 use App\Engine\Options\Option;
 
@@ -16,12 +17,6 @@ final readonly class DomainClass
      * A domain of the journal or of a package of one domain, also below the namespace of a fixture.
      */
     private const string JOURNAL_PATTERN = '/^((?:.*?\\\\)?)(Domain\\\\(?:Core\\\\)?\w+)(?:\\\\(.*))?$/';
-
-    /**
-     * A domain of a package of several, only at the start of a name or of a fixture, as other packages have an Extension
-     * namespace of their own.
-     */
-    private const string EXTENSION_PATTERN = '/^((?:Tests\\\\(?:\w+\\\\)*?)?)(Extension\\\\\w+\\\\\w+)(?:\\\\(.*))?$/';
 
     /**
      * @param  string  $name  the name of the domain, such as Notes, or both names for one of a package of several
@@ -41,22 +36,43 @@ final readonly class DomainClass
      */
     public static function of(string $class): Option
     {
-        foreach ([self::EXTENSION_PATTERN, self::JOURNAL_PATTERN] as $pattern) {
-            if (preg_match($pattern, $class, $found) !== 1) {
+        $ofExtension = self::ofExtension($class);
+
+        if ($ofExtension->isDefined() || preg_match(self::JOURNAL_PATTERN, $class, $found) !== 1) {
+            return $ofExtension;
+        }
+
+        $name = DomainFolder::nameOf("{$found[2]}\\Domain");
+
+        return Option::fromValue(new self($name, $found[1].$found[2], $found[3] ?? ''));
+    }
+
+    /**
+     * The class or namespace as one of a domain of an extension of several, also below the namespace of a fixture.
+     *
+     * @return Option<self>
+     */
+    private static function ofExtension(string $class): Option
+    {
+        $segments = explode('\\', $class);
+        $last = $segments[0] === 'Tests' ? count($segments) - 2 : 0;
+
+        for ($at = 0; $at <= $last && $at + 1 < count($segments); $at++) {
+            $extension = implode('\\', array_slice($segments, 0, $at + 1));
+
+            if (! is_subclass_of("{$extension}\\{$segments[$at]}Extension", Extension::class)) {
                 continue;
             }
 
-            $rest = $found[3] ?? '';
-            $isExtensionClass = $pattern === self::EXTENSION_PATTERN && $rest === ''
-                && str_ends_with($found[2], 'Extension');
+            $module = "{$extension}\\{$segments[$at + 1]}";
 
-            if ($isExtensionClass) {
-                continue;
+            if (str_ends_with($segments[$at + 1], 'Extension') && count($segments) === $at + 2) {
+                break;
             }
 
-            $name = DomainFolder::nameOf("{$found[2]}\\Domain");
+            $rest = implode('\\', array_slice($segments, $at + 2));
 
-            return Option::fromValue(new self($name, $found[1].$found[2], $rest));
+            return Option::fromValue(new self($segments[$at].$segments[$at + 1], $module, $rest));
         }
 
         return Option::fromValue(null);

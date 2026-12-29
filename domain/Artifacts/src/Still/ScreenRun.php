@@ -42,6 +42,7 @@ final readonly class ScreenRun
                 array_map($contentOf, $job['parts']),
                 array_map($contentOf, $job['fonts']),
                 $screen['flows'],
+                $job['quiet'] ?? 0,
             ));
 
             $files[] = $finished->html;

@@ -5,10 +5,10 @@ that sentence goes.
 
 **Look at what is there.** Never draw a screen again that the owner already approved.
 
-**Take components from the design system.** The answer names it under `designSystem`, with its values and the classes
-of each component. Its stylesheet is in every screen by itself: use its classes and its `var(--…)` values, and read the
-`preview.html` of each component you use with `artifacts_read`. Draw one yourself only when it has none, and say so when
-you hand over.
+**Take components from the design system.** The answer names it under `designSystem`. Its stylesheet is in every
+screen by itself. Once a person said yes to it, you also get its values and the classes of each component: use them, and
+read the `preview.html` of each component you use with `artifacts_read`. Draw one yourself only when it has none, and
+say so when you hand over.
 
 **First the whole, then the parts.** Publish a first version soon, rough.
 

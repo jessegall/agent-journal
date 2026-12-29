@@ -21,19 +21,25 @@ use Domain\Artifacts\Commands\CreateArtifact\CreateArtifactCommand;
 use Domain\Artifacts\Commands\DeleteArtifact\DeleteArtifactCommand;
 use Domain\Artifacts\Commands\EndArtifactLink\EndArtifactLinkCommand;
 use Domain\Artifacts\Commands\EndArtifactLinks\EndArtifactLinksCommand;
+use Domain\Artifacts\Commands\FailArtifactRelease\FailArtifactReleaseCommand;
+use Domain\Artifacts\Commands\FinishArtifactRelease\FinishArtifactReleaseCommand;
 use Domain\Artifacts\Commands\GiveBackStillScreens\GiveBackStillScreensCommand;
+use Domain\Artifacts\Commands\ImportDesignSystem\ImportDesignSystemCommand;
 use Domain\Artifacts\Commands\IssueArtifactLink\IssueArtifactLinkCommand;
 use Domain\Artifacts\Commands\PauseArtifactLinks\PauseArtifactLinksCommand;
 use Domain\Artifacts\Commands\PrepareArtifactRelease\PrepareArtifactReleaseCommand;
 use Domain\Artifacts\Commands\PublishArtifact\PublishArtifactCommand;
 use Domain\Artifacts\Commands\RecordStillScreens\RecordStillScreensCommand;
+use Domain\Artifacts\Commands\RelabelArtifactRelease\RelabelArtifactReleaseCommand;
 use Domain\Artifacts\Commands\RemakeStillScreen\RemakeStillScreenCommand;
 use Domain\Artifacts\Commands\RemoveArtifactFiles\RemoveArtifactFilesCommand;
 use Domain\Artifacts\Commands\RenameArtifact\RenameArtifactCommand;
 use Domain\Artifacts\Commands\RenewArtifactLinkLease\RenewArtifactLinkLeaseCommand;
 use Domain\Artifacts\Commands\ReserveArtifactFile\ReserveArtifactFileCommand;
+use Domain\Artifacts\Commands\ReserveImportedFiles\ReserveImportedFilesCommand;
 use Domain\Artifacts\Commands\RestoreArtifactVersion\RestoreArtifactVersionCommand;
 use Domain\Artifacts\Commands\SweepArtifactLinks\SweepArtifactLinksCommand;
+use Domain\Artifacts\Commands\TryStillScreenAgain\TryStillScreenAgainCommand;
 use Domain\Artifacts\Commands\UseDesignSystemVersion\UseDesignSystemVersionCommand;
 use Domain\Artifacts\Http\ArtifactCard;
 use Domain\Artifacts\Http\ArtifactCommentsLink;
@@ -91,9 +97,12 @@ use Override;
         RenameArtifactCommand::class,
         DeleteArtifactCommand::class,
         ReserveArtifactFileCommand::class,
+        ReserveImportedFilesCommand::class,
+        ImportDesignSystemCommand::class,
         PublishArtifactCommand::class,
         RestoreArtifactVersionCommand::class,
         RemakeStillScreenCommand::class,
+        TryStillScreenAgainCommand::class,
         RemoveArtifactFilesCommand::class,
         ClaimStillScreensCommand::class,
         RecordStillScreensCommand::class,
@@ -109,6 +118,9 @@ use Override;
         PauseArtifactLinksCommand::class,
         RenewArtifactLinkLeaseCommand::class,
         SweepArtifactLinksCommand::class,
+        FinishArtifactReleaseCommand::class,
+        FailArtifactReleaseCommand::class,
+        RelabelArtifactReleaseCommand::class,
     ],
     states: [ArtifactsRootState::class],
     extensions: [

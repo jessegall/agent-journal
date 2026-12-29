@@ -7,4 +7,4 @@ namespace Domain\Core\Inboxes\Events;
 /**
  * An inbox got another name.
  */
-final readonly class InboxRenamed extends InboxUpdated {}
+final readonly class InboxRenamed extends InboxUpdated implements InboxRenameEvent {}

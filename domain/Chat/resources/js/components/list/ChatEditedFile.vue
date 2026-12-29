@@ -75,12 +75,19 @@ function toggle(): void {
         <template #row>
             <PathText class="min-w-0 flex-1" :path="path" data-chat-file-edit-path />
             <span class="flex-none text-small text-text-3" data-chat-file-edit-time>{{ time }}</span>
-            <span class="flex-none text-small text-tone-good tabular-nums" data-chat-file-edit-added>
-                +{{ file.added }}
-            </span>
-            <span class="flex-none text-small text-danger tabular-nums" data-chat-file-edit-removed>
-                −{{ file.removed }}
-            </span>
+            <template v-if="file.added + file.removed > 0">
+                <span class="flex-none text-small text-tone-good tabular-nums" data-chat-file-edit-added>
+                    +{{ file.added }}
+                </span>
+                <span class="flex-none text-small text-danger tabular-nums" data-chat-file-edit-removed>
+                    −{{ file.removed }}
+                </span>
+            </template>
+            <template v-else>
+                <span class="flex-none text-small text-text-3" data-chat-file-edit-unknown>
+                    {{ translate("chat.frontend.list.file_edit.no_lines") }}
+                </span>
+            </template>
         </template>
         <template #after-row>
             <template v-if="file.contextMenu">

@@ -7,6 +7,7 @@ namespace Tests\Engine\Extensions;
 use App\Engine\Domains\NavigationSection;
 use App\Engine\Extensions\Data\ExtensionMenuRowData;
 use App\Engine\Extensions\Reading\ExtensionReader;
+use App\Engine\Extensions\Reading\SyntaxFile;
 use Illuminate\Support\Facades\File;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\TestSubject;
@@ -15,6 +16,203 @@ use Tests\Support\EngineTestCase;
 #[TestSubject(ExtensionReader::class)]
 final class ExtensionReaderTest extends EngineTestCase
 {
+    public function test_the_first_extension_guide_passes_the_reader(): void
+    {
+        $guide = File::get(base_path('docs/extension-development/first-extension.md'));
+        preg_match_all('/\*\*`([^`]+)`\*\*\s*```(?:php|json)\n(.*?)\n```/s', $guide, $blocks, PREG_SET_ORDER);
+        $files = [];
+
+        foreach ($blocks as $block) {
+            if (str_starts_with($block[2], '<?php') || str_starts_with($block[2], '{')) {
+                if (str_starts_with($block[2], '<?php')) {
+                    $this->assertTrue(SyntaxFile::parse($block[2])->isDefined(), $block[1]);
+                } else {
+                    json_decode($block[2], true, flags: JSON_THROW_ON_ERROR);
+                }
+                $files[$block[1]] = $block[2];
+            }
+        }
+
+        $this->assertArrayHasKey('composer.json', $files);
+        $this->assertArrayHasKey('src/Models/BoxLabel.php', $files);
+        preg_match('/\*\*`src\/BoxLabelsDomain\.php`\*\*\s*```php\n(use App\\\\Engine\\\\Domains\\\\NavigationItem;.*?)\n```/s', $guide, $changed);
+        $this->assertNotEmpty($changed);
+        preg_match('/\A(.*?)\n\n(#\[Registers\(.*?\)\])/s', $changed[1], $parts);
+        $this->assertCount(3, $parts);
+        $domain = $files['src/BoxLabelsDomain.php'];
+        $domain = str_replace('use Override;', $parts[1]."\nuse Override;", $domain);
+        $files['src/BoxLabelsDomain.php'] = str_replace('#[Registers]', $parts[2], $domain);
+
+        $reading = new ExtensionReader()->read($files);
+        $this->assertSame([], $reading->refusals);
+        $this->assertContains('Domain\\BoxLabels\\Http\\Pages\\BoxLabelsIndexPage', $reading->facts->pages);
+
+        $broken = $files;
+        $broken['src/Models/BoxLabel.php'] = str_replace(
+            '#[ReloadSignal(BoxLabelEvent::class)]',
+            '#[ReloadSignal(BoxLabelCreated::class)]',
+            $broken['src/Models/BoxLabel.php'],
+        );
+        $this->assertNotSame($files['src/Models/BoxLabel.php'], $broken['src/Models/BoxLabel.php']);
+        $this->assertNotEmpty(new ExtensionReader()->read($broken)->refusals);
+
+        $chapters = [];
+
+        foreach (['records', 'commands-and-events', 'pages', 'domain-class'] as $name) {
+            $chapter = File::get(base_path("docs/extension-development/{$name}.md"));
+            preg_match_all('/\*\*`([^`]+)`\*\*\s*```(?:php|json)\n(.*?)\n```/s', $chapter, $examples, PREG_SET_ORDER);
+            $chapterFiles = [];
+
+            foreach ($examples as $example) {
+                if (str_starts_with($example[2], '<?php') || str_starts_with($example[2], '{')) {
+                    if (str_starts_with($example[2], '<?php')) {
+                        $this->assertTrue(SyntaxFile::parse($example[2])->isDefined(), "{$name}: {$example[1]}");
+                    } else {
+                        json_decode($example[2], true, flags: JSON_THROW_ON_ERROR);
+                    }
+                    $chapterFiles[$example[1]] = $example[2];
+                }
+            }
+
+            $reading = new ExtensionReader()->read(array_replace($files, $chapterFiles));
+            $this->assertSame([], $reading->refusals, $name);
+            $chapters[$name] = $chapterFiles;
+        }
+
+        foreach ($chapters as $firstName => $first) {
+            foreach ($chapters as $secondName => $second) {
+                if ($firstName === $secondName) {
+                    continue;
+                }
+
+                $reading = new ExtensionReader()->read(array_replace($files, $first, $second));
+                $this->assertSame([], $reading->refusals, "{$firstName} and {$secondName}");
+            }
+        }
+    }
+
+    public function test_a_page_cannot_listen_for_an_event_class(): void
+    {
+        $files = SmallPackage::files(files: [
+            'src/LabelCreated.php' => <<<'PHP'
+                <?php
+                namespace Domain\BoxLabels;
+                final class LabelCreated implements \App\Engine\Bus\Contracts\BusMessage {}
+                PHP,
+            'src/LabelsPage.php' => <<<'PHP'
+                <?php
+                namespace Domain\BoxLabels;
+                #[\App\Engine\Records\Attributes\ReloadSignal(LabelCreated::class)]
+                final class LabelsPage {}
+                PHP,
+        ]);
+
+        $reading = new ExtensionReader()->read($files);
+
+        $this->assertNotEmpty($reading->refusals);
+        $this->assertStringContainsString('LabelCreated', $reading->refusals[0]->words());
+    }
+
+    public function test_a_page_can_listen_for_an_event_group(): void
+    {
+        $files = SmallPackage::files(files: [
+            'src/LabelEvent.php' => <<<'PHP'
+                <?php
+                namespace Domain\BoxLabels;
+                interface LabelEvent extends \App\Engine\Bus\Contracts\BusMessage {}
+                PHP,
+            'src/LabelsPage.php' => <<<'PHP'
+                <?php
+                namespace Domain\BoxLabels;
+                #[\App\Engine\Records\Attributes\ReloadSignal(LabelEvent::class)]
+                final class LabelsPage {}
+                PHP,
+        ]);
+
+        $this->assertSame([], new ExtensionReader()->read($files)->refusals);
+    }
+
+    public function test_a_resolver_cannot_listen_for_an_event_class(): void
+    {
+        $files = SmallPackage::files(files: [
+            'src/LabelCreated.php' => <<<'PHP'
+                <?php
+                namespace Domain\BoxLabels;
+                final class LabelCreated implements \App\Engine\Bus\Contracts\BusMessage {}
+                PHP,
+            'src/LabelsPage.php' => <<<'PHP'
+                <?php
+                namespace Domain\BoxLabels;
+                #[\App\Http\Attributes\DataResolver(LabelsReader::class, reloadSignals: [LabelCreated::class])]
+                final class LabelsPage {}
+                PHP,
+        ]);
+
+        $reading = new ExtensionReader()->read($files);
+
+        $this->assertNotEmpty($reading->refusals);
+        $this->assertStringContainsString('LabelCreated', $reading->refusals[0]->words());
+    }
+
+    public function test_a_group_can_extend_another_group(): void
+    {
+        $files = SmallPackage::files(files: [
+            'src/LabelEvent.php' => <<<'PHP'
+                <?php
+                namespace Domain\BoxLabels;
+                interface BaseEvent extends \App\Engine\Bus\Contracts\BusMessage {}
+                interface LabelEvent extends BaseEvent {}
+                PHP,
+            'src/LabelsPage.php' => <<<'PHP'
+                <?php
+                namespace Domain\BoxLabels;
+                #[\App\Engine\Records\Attributes\ReloadSignal(LabelEvent::class)]
+                final class LabelsPage {}
+                PHP,
+        ]);
+
+        $this->assertSame([], new ExtensionReader()->read($files)->refusals);
+    }
+
+    public function test_a_group_with_an_unknown_parent_is_not_refused(): void
+    {
+        $files = SmallPackage::files(files: [
+            'src/LabelEvent.php' => <<<'PHP'
+                <?php
+                namespace Domain\BoxLabels;
+                interface LabelEvent extends \External\Event {}
+                PHP,
+            'src/LabelsPage.php' => <<<'PHP'
+                <?php
+                namespace Domain\BoxLabels;
+                #[\App\Engine\Records\Attributes\ReloadSignal(LabelEvent::class)]
+                final class LabelsPage {}
+                PHP,
+        ]);
+
+        $this->assertSame([], new ExtensionReader()->read($files)->refusals);
+    }
+
+    public function test_circular_interfaces_do_not_form_a_sent_group(): void
+    {
+        $files = SmallPackage::files(files: [
+            'src/LabelEvent.php' => <<<'PHP'
+                <?php
+                namespace Domain\BoxLabels;
+                interface LabelEvent extends OtherEvent {}
+                interface OtherEvent extends LabelEvent {}
+                PHP,
+            'src/LabelsPage.php' => <<<'PHP'
+                <?php
+                namespace Domain\BoxLabels;
+                #[\App\Engine\Records\Attributes\ReloadSignal(LabelEvent::class)]
+                final class LabelsPage {}
+                PHP,
+        ]);
+
+        $this->assertNotEmpty(new ExtensionReader()->read($files)->refusals);
+    }
+
     public function test_the_example_extension_says_what_it_is_without_running(): void
     {
         $folder = base_path('tests/Fixtures/Packages/test-extension');
@@ -69,7 +267,7 @@ final class ExtensionReaderTest extends EngineTestCase
         $this->assertSame([], $reading->refusals);
         $this->assertSame('Library', $reading->facts->title->get());
         $this->assertSame(
-            ['Extension\\Library\\Shelves\\ShelvesDomain', 'Extension\\Library\\Loans\\LoansDomain'],
+            ['Library\\Shelves\\ShelvesDomain', 'Library\\Loans\\LoansDomain'],
             $reading->facts->domains,
         );
         $this->assertSame([], $reading->facts->requiredDomains);

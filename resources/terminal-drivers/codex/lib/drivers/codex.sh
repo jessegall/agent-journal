@@ -167,13 +167,39 @@ run_provider() {
         sh "$JOURNAL_BUNDLE/run-with-waiter.sh" codex "$config" "$@"
 }
 
+# The servers of the project's own Codex settings that run a program inside one of its running services, which every
+# turn without a window would start anew: print_service_servers <settings>
+print_service_servers() {
+    local line name= command= exec=
+    [ -f "$1" ] || return 0
+    while IFS= read -r line || [ -n "$line" ]; do
+        case $line in
+            '['*)
+                name= command= exec=
+                case $line in '[mcp_servers.'*']')
+                    name=${line#'[mcp_servers.'}
+                    name=${name%']'}
+                    name=${name#'"'}
+                    name=${name%'"'}
+                esac
+                ;;
+            'command = "docker'*) command=yes ;;
+            'args = '*'"exec"'*) exec=yes ;;
+        esac
+        [ -z "$name" ] || [ -z "$command" ] || [ -z "$exec" ] || { printf '%s\n' "$name" && name=; }
+    done < "$1"
+}
+
 # One turn without a window, of the prompt on the standard input, which prints what happens as JSON lines. A driver that
 # may not skip its permission questions has nobody to ask, so it only reads:
 # run_turn <chat folder> <model> <effort> <session or nothing> [the driver's flags...]
 run_turn() {
-    local config=$1 model=$2 effort=$3 session=$4 sandbox=workspace-write trust
+    local config=$1 model=$2 effort=$3 session=$4 sandbox=workspace-write trust server
     shift 4
     [ "$#" -gt 0 ] || sandbox=read-only
+    for server in $(print_service_servers "$JOURNAL_PROJECT_ROOT/.codex/config.toml"); do
+        set -- "$@" -c "mcp_servers.$server.enabled=false"
+    done
     write_settings "$config" "$effort" "$sandbox" "${JOURNAL_CONTEXT_WINDOW:-}" || return 1
     trust=$(print_trust_flag "$config")
     set -- --json --skip-git-repo-check ${trust:+"$trust"} --model "$model" "$@" -

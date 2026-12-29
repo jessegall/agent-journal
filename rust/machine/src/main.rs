@@ -1,41 +1,24 @@
 //! The program a machine runs for one journal: `status`, `allow`, `remove`, `run`, and `meet` for the script of a line.
 
 use std::io;
+use std::os::unix::process::CommandExt as _;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 use journal_machine::control::{self, Word};
 use journal_machine::meeting::{self, Ended, Line, Notice, Running, Window};
 use journal_machine::{
-    Allowed, Call, Calls, Clock, DockerAt, Folder, Journal, Keeper, MachineKey, NoStart, Places, Programs, System,
-    Transport, Unreachable, Unsafe, now, start_at_login, stop_at_login,
+    Allowed, Clock, DockerAt, Folder, Highest, Journal, Keeper, MachineKey, NoStart, Places, Programs, Refused,
+    Sigstore, System, Trial, Unsafe, Update, keep_only, lead_to, now, start_at_login, stop_at_login, system_built_for,
 };
-use wire::Docker;
+use seal::{MANIFEST, Manifest, PROGRAMS, Program, SEAL, Trust, Versions};
+use tokio::io::AsyncReadExt;
+use wire::{Digest, Docker, Release, Version};
 
 /// Where the script of a line puts the code, so no list of programs shows it.
 const CODE: &str = "JOURNAL_MACHINE_CODE";
 
 type Terminal = Window<io::StdinLock<'static>, io::Stdout>;
-
-/// The way to the journal, whose WebSocket and HTTP/2 are not built in yet: it reaches nothing.
-struct NotBuilt;
-
-/// No connection, so no requests.
-struct NoCalls;
-
-impl Calls for NoCalls {
-    async fn next(&mut self) -> Option<Call> {
-        None
-    }
-}
-
-impl Transport for NotBuilt {
-    type Calls = NoCalls;
-
-    async fn open(&mut self) -> Result<NoCalls, Unreachable> {
-        Err(Unreachable)
-    }
-}
 
 fn main() -> ExitCode {
     let mut window = Window::new(io::stdin().lock(), io::stdout());
@@ -59,6 +42,12 @@ fn fail(window: &mut Terminal, key: &str, path: &Path) -> ExitCode {
 }
 
 async fn command(window: &mut Terminal, arguments: &[String]) -> Result<bool, Unsafe> {
+    if let Some((word, rest)) = arguments.split_first()
+        && word == "check"
+    {
+        return Ok(check(rest).await);
+    }
+
     let Some(places) = places() else { return Ok(false) };
     let folder = Folder::open(Folder::place(Some(places.settings.clone()), &places.home))?;
 
@@ -66,7 +55,7 @@ async fn command(window: &mut Terminal, arguments: &[String]) -> Result<bool, Un
 
     match arguments.split_first() {
         Some((word, rest)) if word == "meet" => meet(window, &places, folder, rest).await,
-        Some((word, [])) if word == "run" => run(window, folder).await,
+        Some((word, [])) if word == "run" => run(window, &places, folder).await,
         Some((word, [])) if word == "status" => status(window, &folder).await,
         Some((word, [])) if word == "allow" => allow(window, &folder).await,
         Some((word, [])) if word == "remove" => remove(window, &places, folder).await,
@@ -76,6 +65,50 @@ async fn command(window: &mut Terminal, arguments: &[String]) -> Result<bool, Un
             Ok(false)
         }
     }
+}
+
+/// Checks this build or verifies a staged release without running it or opening machine settings.
+async fn check(arguments: &[String]) -> bool {
+    match arguments {
+        [] => match (Release::built(), system_built_for()) {
+            (Ok(release), Some(_)) => {
+                println!("{}", String::from(release.version));
+
+                true
+            }
+            _ => false,
+        },
+        [folder, version, digest] => check_release(Path::new(folder), version, digest).await.is_some(),
+        _ => false,
+    }
+}
+
+async fn check_release(folder: &Path, version: &str, digest: &str) -> Option<()> {
+    let system = system_built_for()?;
+    let (_, file) = PROGRAMS.iter().find(|(candidate, _)| *candidate == system)?;
+    let version = Version::try_from(version.to_owned()).ok()?;
+    let digest = Digest::try_from(digest.to_owned()).ok()?;
+    let time = now();
+    if Clock::built().is_wrong(time, 0) {
+        return None;
+    }
+
+    let trust = Trust::read(&folder.join("tuf"), time, Versions::default()).await.ok()?;
+    let bytes = read_bounded(&folder.join(MANIFEST), Manifest::MAX_BYTES).await?;
+    let bundle = read_bounded(&folder.join(SEAL), Manifest::MAX_BYTES).await?;
+    let bundle = std::str::from_utf8(&bundle).ok()?;
+    let manifest = Manifest::open(&trust, &bytes, bundle, version, &digest).ok()?;
+    let bytes = read_bounded(&folder.join(file), Program::MAX_BYTES).await?;
+
+    manifest.file(system).check(&bytes).ok()
+}
+
+async fn read_bounded(path: &Path, limit: usize) -> Option<Vec<u8>> {
+    let file = tokio::fs::File::open(path).await.ok()?;
+    let mut bytes = Vec::new();
+    file.take(limit as u64 + 1).read_to_end(&mut bytes).await.ok()?;
+
+    (bytes.len() <= limit).then_some(bytes)
 }
 
 fn places() -> Option<Places> {
@@ -111,8 +144,16 @@ async fn meet(window: &mut Terminal, places: &Places, folder: Folder, arguments:
         Docker::On => {}
     }
 
-    let running = Running { control: None, asked: Some(met.asked), docker: met.docker, ends_once_met: true };
-    let ended = meeting::run(&mut keeper, NotBuilt, running, |notice| tell(window, notice, &words)).await;
+    let running = Running {
+        control: None,
+        asked: Some(met.asked),
+        docker: met.docker,
+        ends_once_met: true,
+        seals: Sigstore,
+        program: std::env::current_exe().map_err(|_| Unsafe::Broken(folder.path().to_owned()))?,
+    };
+    let transport = keeper.transport();
+    let ended = meeting::run(&mut keeper, transport, running, |notice| tell(window, notice, &words)).await;
 
     if ended != Ended::Met {
         window.say("line_expired", &[]);
@@ -122,6 +163,12 @@ async fn meet(window: &mut Terminal, places: &Places, folder: Folder, arguments:
 
     if met.starts_at_login {
         let program = std::env::current_exe().map_err(|_| Unsafe::Broken(folder.file("program")))?;
+        // Started through the link, so the start at login follows a newer program.
+        let link = link_of(places);
+        let is_linked = std::fs::canonicalize(&link)
+            .and_then(|target| std::fs::canonicalize(&program).map(|program| target == program))
+            .unwrap_or_default();
+        let program = if is_linked { link } else { program };
 
         match start_at_login(&Programs, places, &program) {
             Ok(()) => {
@@ -137,7 +184,7 @@ async fn meet(window: &mut Terminal, places: &Places, folder: Folder, arguments:
     window.say("connected", &[]);
     window.say("keep_open", &[]);
 
-    run(window, folder).await
+    run(window, places, folder).await
 }
 
 fn tell(window: &mut Terminal, notice: Notice, words: &str) {
@@ -153,28 +200,111 @@ fn tell(window: &mut Terminal, notice: Notice, words: &str) {
     }
 }
 
-async fn run(window: &mut Terminal, folder: Folder) -> Result<bool, Unsafe> {
+/// Where the program of the user is found, which leads to the one that runs.
+fn link_of(places: &Places) -> PathBuf {
+    places.home.join(".local/bin/journal-machine")
+}
+
+/// Runs until stopped, and becomes the newer program when the journal sent one that holds. A new one that does not
+/// start gives way to the one before.
+async fn run(window: &mut Terminal, places: &Places, folder: Folder) -> Result<bool, Unsafe> {
+    let version = Release::built().map_err(|_| Unsafe::Broken(folder.path().to_owned()))?.version;
+    let trial: Option<Trial> = folder.read_json(Trial::FILE)?;
+    let tried = trial.as_ref().filter(|trial| trial.to == version);
+
+    // Started again while another was tried: that one did not come as far as running.
+    if tried.is_none() && trial.is_some() {
+        give_up(&folder)?;
+    }
+
+    loop {
+        let next = match serve_journal(window, places, &folder, tried).await {
+            Ok(Served::Ended(has_run)) => return Ok(has_run),
+            Ok(Served::Replaced(next)) => next,
+            Err(broken) => match tried.and_then(|trial| back_from(&folder, trial)) {
+                Some(before) => {
+                    give_up(&folder)?;
+                    become_program(before);
+
+                    return Err(broken);
+                }
+                None => return Err(broken),
+            },
+        };
+
+        become_program(&next);
+        // Only a program that could not be started comes back here.
+        give_up(&folder)?;
+    }
+}
+
+/// The program to go back to from the one that is tried.
+fn back_from<'a>(folder: &Folder, trial: &'a Trial) -> Option<&'a Path> {
+    let highest: Highest = folder.served().read_json(Highest::FILE).ok().flatten().unwrap_or_default();
+    let built = Release::built().ok()?.lowest;
+
+    trial.back(highest.lowest.map_or(built, |lowest| lowest.max(built)))
+}
+
+/// Keeps that the newer program did not start, and forgets the trial.
+fn give_up(folder: &Folder) -> Result<(), Unsafe> {
+    folder.served().write_json(Update::FILE, &Update { refused: Some(Refused::NoStart) })?;
+    folder.remove(Trial::FILE)
+}
+
+/// Turns this process into the program, with the same number. It comes back only when that could not be started.
+fn become_program(program: &Path) {
+    let _unstarted = std::process::Command::new(program).arg("run").exec();
+}
+
+/// How serving the journal ended.
+enum Served {
+    Ended(bool),
+    Replaced(PathBuf),
+}
+
+async fn serve_journal(
+    window: &mut Terminal,
+    places: &Places,
+    folder: &Folder,
+    tried: Option<&Trial>,
+) -> Result<Served, Unsafe> {
+    let folder = folder.clone();
     let journal: Option<Journal> = folder.served().read_json(Journal::FILE)?;
     let key = MachineKey::read(&folder.served())?;
     let (Some(journal), Some(key)) = (journal.filter(|journal| journal.yes.is_some()), key) else {
         window.say("not_connected", &[]);
 
-        return Ok(false);
+        return Ok(Served::Ended(false));
     };
     let Ok(listening) = control::listen(&folder).await else { return Err(Unsafe::Broken(folder.path().to_owned())) };
     let Some(listener) = listening else {
         window.say("already_running", &[]);
 
-        return Ok(true);
+        return Ok(Served::Ended(true));
     };
     let docker = DockerAt(journal.docker.clone());
     let allowed: Allowed = folder.served().read_json(Allowed::FILE)?.unwrap_or_default();
-    let mut keeper = Keeper::new(folder, journal, key, allowed, Clock::built(), now())?;
-    let running = Running { control: Some(listener), asked: None, docker, ends_once_met: false };
+    let program = std::env::current_exe().map_err(|_| Unsafe::Broken(folder.path().to_owned()))?;
+    let mut keeper = Keeper::new(folder.clone(), journal, key, allowed, Clock::built(), now())?;
 
-    meeting::run(&mut keeper, NotBuilt, running, |notice| tell(window, notice, "")).await;
+    keeper.has_started()?;
 
-    Ok(true)
+    if let Some(trial) = tried {
+        lead_to(&link_of(places), &folder, &program);
+        folder.remove(Trial::FILE)?;
+        keep_only(&folder, [trial.to, trial.from]);
+    }
+
+    let running =
+        Running { control: Some(listener), asked: None, docker, ends_once_met: false, seals: Sigstore, program };
+
+    let transport = keeper.transport();
+
+    match meeting::run(&mut keeper, transport, running, |notice| tell(window, notice, "")).await {
+        Ended::Replaced(next) => Ok(Served::Replaced(next)),
+        _ => Ok(Served::Ended(true)),
+    }
 }
 
 async fn status(window: &mut Terminal, folder: &Folder) -> Result<bool, Unsafe> {
@@ -184,6 +314,8 @@ async fn status(window: &mut Terminal, folder: &Folder) -> Result<bool, Unsafe> 
 
     let Some(running) = running else {
         window.say("status_stopped", &[("version", &built)]);
+        let update: Update = folder.served().read_json(Update::FILE)?.unwrap_or_default();
+        say_refused(window, update.refused.map(Refused::text));
 
         return Ok(true);
     };
@@ -192,12 +324,21 @@ async fn status(window: &mut Terminal, folder: &Folder) -> Result<bool, Unsafe> 
     let since = age(window, now().saturating_sub(since));
 
     window.say("status_running", &[("version", version), ("since", &since)]);
+    say_refused(window, running.get("refused").and_then(serde_json::Value::as_str));
 
     if running.get("is_clock_wrong").and_then(serde_json::Value::as_bool) == Some(true) {
         window.say("clock_wrong", &[]);
     }
 
     Ok(true)
+}
+
+fn say_refused(window: &mut Terminal, key: Option<&str>) {
+    if let Some(key) = key {
+        let reason = window.texts.of(key, &[]);
+
+        window.say("status_refused", &[("reason", &reason)]);
+    }
 }
 
 /// How long ago, in the largest unit that fits.

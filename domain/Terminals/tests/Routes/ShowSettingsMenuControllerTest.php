@@ -4,18 +4,23 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Tests\Routes;
 
+use App\Drivers\Claude\ClaudeAccountProvider;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Options\None;
 use App\Engine\Sessions\Commands\ReceiveHookCall\ReceiveHookCallCommand;
+use Domain\Core\Agents\Models\Agent;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Terminals\Http\Controllers\ShowSettingsMenuController;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(ShowSettingsMenuController::class)]
 final class ShowSettingsMenuControllerTest extends EngineTestCase
 {
+    use SeedsAccounts;
     use StartsTerminalChats;
 
     private const string SETTINGS = '/terminal/menus/v1/settings';
@@ -35,6 +40,22 @@ final class ShowSettingsMenuControllerTest extends EngineTestCase
         $this->assertSame(['account', 'model', 'effort', 'wake'], $actual);
 
         $this->assertSame('gpt-6-luna', $settings->json('values.model'));
+    }
+
+    #[WritesRecords('an agent on an account of another provider, from before accounts were kept apart')]
+    public function test_an_account_that_is_not_offered_any_more_gets_no_row(): void
+    {
+        $this->actor();
+
+        $run = $this->startedChat('first-token', 'first');
+
+        $accountId = $this->heldAccount(new ClaudeAccountProvider(), 'Other');
+
+        Agent::query()->forActorIds([$run->actorId])->toBase()->update(['account_id' => $accountId]);
+
+        $settings = $this->withToken('first-token')->getJson(self::SETTINGS)->assertOk();
+
+        $this->assertSame(['model', 'effort', 'wake'], array_column($settings->json('sections.1.items'), 'key'));
     }
 
     public function test_the_working_notice_shows_while_a_turn_runs_and_not_once_it_stopped(): void

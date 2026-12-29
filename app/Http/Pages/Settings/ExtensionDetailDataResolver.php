@@ -14,6 +14,7 @@ use App\Engine\Git\RepositoryAddress;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Records\RecordReference;
 use App\Http\Data\DomainSwitchData;
 use App\Http\Data\ExtensionActionsData;
 use App\Http\Data\ExtensionDetailData;
@@ -21,6 +22,7 @@ use App\Http\Data\ExtensionRunData;
 use App\Http\Data\ExtensionSetupRowData;
 use App\Http\Data\PageActionData;
 use App\Http\Pages\Contracts\PageResolver;
+use App\Http\Pages\Contracts\PlacedResolver;
 use App\Http\Requests\SettingExtensionRequest;
 use App\Http\Support\ExtensionActionsReader;
 use App\Http\Support\ExtensionAddsReader;
@@ -35,7 +37,7 @@ use Override;
  *
  * @implements PageResolver<ExtensionDetailData>
  */
-final readonly class ExtensionDetailDataResolver implements PageResolver
+final readonly class ExtensionDetailDataResolver implements PageResolver, PlacedResolver
 {
     public function __construct(
         private SettingExtensionRequest $request,
@@ -47,6 +49,15 @@ final readonly class ExtensionDetailDataResolver implements PageResolver
         private ExtensionSetupReader $setups,
         private ExtensionRunReader $runs,
     ) {}
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function place(): RecordReference
+    {
+        return new RecordReference('extension', $this->request->extension()->id);
+    }
 
     /**
      * {@inheritDoc}
@@ -65,10 +76,17 @@ final readonly class ExtensionDetailDataResolver implements PageResolver
             ->getOrElse($extension->package);
 
         $counts = $this->data->countsOf([$extension])[$extension->id] ?? [];
-        $actions = $this->actions->of($extension, $counts);
+
+        $actions = $this->actions->of(
+            $extension,
+            $counts,
+            $this->entryOf($extension)->isDefined(),
+            $this->actions->lastInstalledOf($extension),
+        );
+
         $run = $this->runs->removalOf($extension, self::retryOf($actions));
         $isUnderWay = $run->filter(static fn (ExtensionRunData $found): bool => ! $found->isFailed)->isDefined();
-        $switch = $run->isDefined() ? new None() : $this->switches->of($extension);
+        $switch = $run->isDefined() ? new None() : $this->switches->of($extension, $this->entryOf($extension));
         $shownActions = $isUnderWay ? new ExtensionActionsData() : $actions;
 
         return new ExtensionDetailData(
@@ -211,6 +229,11 @@ final readonly class ExtensionDetailDataResolver implements PageResolver
 
         if ($isOutside) {
             return new Some(__('core.pages.settings.extensions.status.outside'));
+        }
+
+        // What an installed version declares is noted once the updater reaches the journal with it.
+        if ($this->entryOf($extension)->isDefined() && $extension->installedFacts()->isEmpty()) {
+            return new Some(__('core.pages.settings.extensions.status.unsaved'));
         }
 
         return new None();

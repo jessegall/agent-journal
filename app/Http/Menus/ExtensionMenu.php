@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Http\Menus;
 
 use App\Engine\Actors\JournalOwners;
+use App\Engine\Extensions\Dto\InstalledExtension;
 use App\Engine\Extensions\ExtensionDataReader;
+use App\Engine\Extensions\ExtensionList;
 use App\Engine\Extensions\Models\Extension;
 use App\Engine\Git\RepositoryAddress;
 use App\Engine\Options\None;
@@ -36,6 +38,7 @@ final readonly class ExtensionMenu implements LazyMenu
         private ExtensionActionsReader $actions,
         private ExtensionSwitchReader $switches,
         private ExtensionDataReader $data,
+        private ExtensionList $list,
     ) {}
 
     /**
@@ -57,23 +60,38 @@ final readonly class ExtensionMenu implements LazyMenu
     private function menuOf(Extension $extension): MenuData
     {
         $counts = $this->data->countsOf([$extension])[$extension->id] ?? [];
-        $actions = $this->actions->of($extension, $counts);
+        $entry = $this->entryOf($extension);
+        $again = $this->actions->lastInstalledOf($extension);
+        $actions = $this->actions->of($extension, $counts, $entry->isDefined(), $again);
 
         return MenuData::forSubject(self::KEY, $extension->id, [
-            MenuGroupData::items(self::KEY, $this->itemsOf($extension)),
+            MenuGroupData::items(self::KEY, $this->itemsOf($extension, $entry)),
             MenuGroupData::items(MenuGroupData::DELETE, self::uninstallItemsOf($actions)),
         ], $actions->forms);
     }
 
     /**
      * @param  Extension  $extension
+     * @return Option<InstalledExtension>
+     */
+    private function entryOf(Extension $extension): Option
+    {
+        return Option::fromValue(array_find(
+            $this->list->installed(),
+            static fn (InstalledExtension $installed): bool => $installed->package === $extension->package,
+        ));
+    }
+
+    /**
+     * @param  Extension  $extension
+     * @param  Option<InstalledExtension>  $entry
      * @return list<MenuItemData>
      */
-    private function itemsOf(Extension $extension): array
+    private function itemsOf(Extension $extension, Option $entry = new None()): array
     {
         $href = route('settings.extensions.show', ['extension' => $extension->id], false);
         $open = PageActionData::visit(__('core.pages.settings.extensions.open'), $href);
-        $turn = $this->switches->of($extension)->map(self::turnOf(...));
+        $turn = $this->switches->of($extension, $entry)->map(self::turnOf(...));
 
         $repository = RepositoryAddress::read($extension->address)->map(
             static fn (RepositoryAddress $address): MenuItemData => MenuItemData::action(

@@ -7,8 +7,8 @@ namespace Domain\Artifacts\Support;
 use Domain\Artifacts\Dto\SystemInForce;
 
 /**
- * The design system an agent draws with: its values and components, marked as from outside, and its rules only once a
- * person approved them.
+ * The design system an agent draws with: nothing its files say until a person said yes to it, and after that its values,
+ * component names and rules, marked as from outside.
  */
 final readonly class SystemAnswer
 {
@@ -25,21 +25,32 @@ final readonly class SystemAnswer
             'title' => $found->system->title,
             'version' => $found->version,
             'countsBecause' => $this->becausePrompt($found),
+        ];
+
+        if (! $found->isApproved) {
+            return [
+                ...$answer,
+                'rules' => $this->notApprovedPrompt(),
+            ];
+        }
+
+        $answer = [
+            ...$answer,
             'from' => $this->fromOutsidePrompt(),
             ...$this->digest->of($found->system, $found->version),
         ];
 
-        if (! $found->withRules) {
+        foreach ($this->digest->rulesOf($found->system, $found->version) as $rules) {
             return [
                 ...$answer,
-                'rules' => $this->noRulesPrompt(),
+                'rulesNote' => $this->rulesNotePrompt(),
+                'rules' => $rules,
             ];
         }
 
         return [
             ...$answer,
-            'rulesNote' => $this->rulesNotePrompt(),
-            'rules' => $this->digest->rulesOf($found->system, $found->version),
+            'rules' => $this->rulesNotTakenPrompt(),
         ];
     }
 
@@ -66,9 +77,17 @@ final readonly class SystemAnswer
     /**
      * @return string
      */
-    private function noRulesPrompt(): string
+    private function notApprovedPrompt(): string
     {
-        return __('artifacts.prompts.system.no_rules');
+        return __('artifacts.prompts.system.not_approved');
+    }
+
+    /**
+     * @return string
+     */
+    private function rulesNotTakenPrompt(): string
+    {
+        return __('artifacts.prompts.system.rules_not_taken');
     }
 
     /**

@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace Tests\Http;
 
 use App\Engine\Extensions\Commands\InstallExtension\InstallExtensionCommand;
+use App\Engine\Extensions\Commands\StopExtensionInstall\StopExtensionInstallCommand;
+use App\Engine\Extensions\Jobs\ResumeExtensionChange;
 use App\Engine\Extensions\Models\ExtensionVersion;
+use App\Engine\Extensions\Models\PendingExtensionChange;
 use App\Engine\Extensions\Resources\ExtensionVersionResource;
 use App\Http\Controllers\Settings\RequestExtensionInstallController;
 use Illuminate\Support\Facades\File;
@@ -36,9 +39,61 @@ final class RequestExtensionInstallControllerTest extends EngineTestCase
         $this->assertSame($owner->actorId(), $kept->approved_by_actor_id);
 
         $this->assertSame(
-            'install '.Str::lower($version->id),
+            'install '.Str::lower($version->id).' '.PendingExtensionChange::query()->sole()->id,
             trim(File::get(config('journal.updates.folder').'/requests/extension-request')),
         );
+    }
+
+    public function test_a_second_change_is_refused_while_the_first_waits_for_the_updater(): void
+    {
+        $this->reportFolder();
+        $this->actingOwner();
+
+        $first = $this->keptVersion('box-labels');
+        $second = $this->keptVersion('tags');
+
+        $this->install($first, 'secret-words')->assertSessionHasNoErrors();
+
+        $this->withExceptionHandling();
+
+        $this->install($second, 'secret-words')->assertSessionHasErrors('form');
+
+        $this->assertNull(ExtensionVersion::query()->findOrFail($second->id)->approved_at);
+        $this->assertStringContainsString(Str::lower($first->id), File::get($this->requestFile()));
+    }
+
+    public function test_a_request_the_updater_has_none_of_is_written_again(): void
+    {
+        $this->reportFolder();
+        $this->actingOwner();
+        $version = $this->keptVersion('box-labels');
+
+        $this->install($version, 'secret-words')->assertSessionHasNoErrors();
+        $written = File::get($this->requestFile());
+        File::delete($this->requestFile());
+
+        app()->call([new ResumeExtensionChange(), 'handle']);
+
+        $this->assertSame($written, File::get($this->requestFile()));
+    }
+
+    public function test_a_stopped_change_makes_room_for_the_next_and_is_not_written_again(): void
+    {
+        $this->reportFolder();
+        $this->actingOwner();
+
+        $first = $this->keptVersion('box-labels');
+        $second = $this->keptVersion('tags');
+
+        $this->install($first, 'secret-words')->assertSessionHasNoErrors();
+        $this->dispatch(new StopExtensionInstallCommand(PendingExtensionChange::query()->sole()->id));
+        File::delete($this->requestFile());
+
+        app()->call([new ResumeExtensionChange(), 'handle']);
+
+        $this->assertFileDoesNotExist($this->requestFile());
+        $this->install($second, 'secret-words')->assertSessionHasNoErrors();
+        $this->assertStringContainsString(Str::lower($second->id), File::get($this->requestFile()));
     }
 
     public function test_a_journal_in_a_cluster_keeps_no_yes_and_writes_nothing(): void
@@ -119,6 +174,11 @@ final class RequestExtensionInstallControllerTest extends EngineTestCase
         ]))->assertNotFound();
 
         $this->assertNull(ExtensionVersion::query()->findOrFail($version->id)->approved_at);
+    }
+
+    private function requestFile(): string
+    {
+        return config('journal.updates.folder').'/requests/extension-request';
     }
 
     /**

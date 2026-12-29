@@ -11,15 +11,20 @@ use Domain\Artifacts\Enums\ScreenState;
 use Domain\Artifacts\Exceptions\ArtifactRefused;
 use Domain\Artifacts\Http\Controllers\CreateDesignSystemController;
 use Domain\Artifacts\Models\Artifact;
+use Domain\Artifacts\Models\ArtifactFile;
 use Domain\Artifacts\Models\ArtifactScreen;
 use Domain\Artifacts\Models\ArtifactSystemChoice;
 use Domain\Artifacts\Tests\Support\MakesSystemZips;
 use Domain\Artifacts\Tests\Support\PublishesArtifacts;
 use Domain\Artifacts\Tests\Support\SeedsDesignSystems;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Override;
+use PHPUnit\Framework\Attributes\TestWith;
+use RuntimeException;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
@@ -88,6 +93,57 @@ final class CreateDesignSystemTest extends EngineTestCase
         $choice = $this->choiceOf(ArtifactSystemChoice::JOURNAL);
 
         $this->assertSame([$id, $owner->actorId()], [$choice?->artifact_id, $choice?->chosen_by]);
+    }
+
+    /**
+     * @param  string  $query
+     * @return void
+     */
+    #[TestWith(['insert into "artifact_versions"'])]
+    #[TestWith(['update "artifact_system_choices"'])]
+    public function test_an_import_that_fails_on_the_way_leaves_nothing_and_a_retry_makes_one(string $query): void
+    {
+        $owner = $this->actingOwner();
+        $before = $this->systemOf($owner);
+
+        $this->dispatch(new ChooseJournalDesignSystemCommand(ChooseSystemData::new($before)));
+
+        $files = ArtifactFile::query()->count();
+        $isFailing = true;
+
+        DB::listen(static function (QueryExecuted $run) use ($query, &$isFailing): void {
+            if ($isFailing && str_starts_with($run->sql, $query)) {
+                $isFailing = false;
+
+                throw new RuntimeException('The worker failed.');
+            }
+        });
+
+        $import = fn () => $this->post(route('artifacts.design_systems.create'), [
+            'file' => $this->upload([...$this->systemFiles(), 'README.md' => '- Another system.']),
+            'title' => 'Second',
+            'asDefault' => true,
+        ]);
+
+        try {
+            $import();
+
+            $this->fail('The import went through.');
+        } catch (RuntimeException $failure) {
+            $this->assertSame('The worker failed.', $failure->getMessage());
+        }
+
+        $this->assertSame(1, Artifact::query()->count());
+        $this->assertSame($files, ArtifactFile::query()->count());
+        $this->assertSame($before, $this->choiceOf(ArtifactSystemChoice::JOURNAL)?->artifact_id);
+
+        $import()->assertRedirect();
+
+        $made = Artifact::query()->where('title', 'Second')->sole();
+
+        $this->assertSame(1, $made->version);
+        $this->assertSame($made->id, $this->choiceOf(ArtifactSystemChoice::JOURNAL)?->artifact_id);
+        $this->assertSame(0, ArtifactFile::query()->whereNull('version_id')->count());
     }
 
     public function test_a_zip_with_something_wrong_makes_nothing_and_says_what(): void

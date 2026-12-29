@@ -91,7 +91,7 @@ final readonly class MachineAddress
     /**
      * The current local address and fingerprint reported by the host.
      */
-    private function networkSite(): MachineSite
+    public function networkSite(): MachineSite
     {
         $path = "{$this->updates}/".UpdateFolder::REPORTS.'/machine-network-report';
 

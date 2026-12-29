@@ -24,7 +24,8 @@ final class CleanCopyScriptTest extends EngineTestCase
         printf 'one\n' > 'a folder/words.txt' && printf '#!/bin/sh\n' > run.sh && chmod +x run.sh && ln -s run.sh link
         git add . && git commit -q -m one
         . "$2/domain/Terminals/resources/terminal/lib/clean-copy.sh"
-        case "$3" in
+        way=$3
+        case "$way" in
             clones) clone_folder() { cp -R "$1" "$2"; } ;;
             breaks) clone_folder() { case "$1" in */.clone-*) cp -R "$1" "$2" ;; *) mkdir "$2"; return 1 ;; esac; } ;;
             never) clone_folder() { return 1; } ;;
@@ -42,6 +43,9 @@ final class CleanCopyScriptTest extends EngineTestCase
         cd "$HOME/project" && printf 'two\n' > 'a folder/words.txt' && git commit -qam two
         add_project_copy "$HOME/project" "$HOME/copies/dee" HEAD --detach > /dev/null 2>&1
         printf 'dee: %s\n' "$(cat "$HOME/copies/dee/a folder/words.txt")"
+        can_clone() { printf 'three\n' > 'a folder/words.txt' && git commit -qam three; [ "$way" != never ]; }
+        add_project_copy "$HOME/project" "$HOME/copies/eve" HEAD --detach > /dev/null 2>&1
+        printf 'eve: %s changed\n' "$(git -C "$HOME/copies/eve" status --short | wc -l | tr -d ' ')"
         printf 'clean copies: %s\n' "$(find "$CLEAN_COPIES" -name '*.ready' 2> /dev/null | wc -l | tr -d ' ')"
         find "$CLEAN_COPIES" "$HOME/copies" -name '*.lock' -o -name '*.clone' -o -name '.clone-*' 2> /dev/null
         SH;
@@ -58,6 +62,7 @@ final class CleanCopyScriptTest extends EngineTestCase
             'bob: work/bob, 0 changed, one, whole',
             'cas: work/cas, 0 changed, one, whole',
             'dee: two',
+            'eve: 0 changed',
             "clean copies: {$clean}",
         ], $result);
     }

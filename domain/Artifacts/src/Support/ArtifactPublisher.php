@@ -84,29 +84,6 @@ final readonly class ArtifactPublisher
     }
 
     /**
-     * The artifact with its first version, of files that are held already.
-     *
-     * @param  Artifact  $artifact  one without a version
-     * @param  list<HeldUpload>  $held
-     * @param  string  $change
-     * @return ArtifactResource
-     */
-    public function publishFirst(Artifact $artifact, array $held, string $change): ArtifactResource
-    {
-        $this->assertMayPublish($artifact);
-
-        $command = $this->commandOf($artifact, [], $held, 0, [], $change);
-
-        try {
-            return $this->commands->dispatch($command);
-        } catch (DomainRefusal $refusal) {
-            $this->withdraw($command);
-
-            throw $refusal;
-        }
-    }
-
-    /**
      * @param  Artifact  $artifact
      * @param  array<string, string>  $digests  those of the version the publish is based on
      * @param  list<HeldUpload>  $held

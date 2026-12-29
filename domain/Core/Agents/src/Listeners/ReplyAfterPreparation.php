@@ -49,7 +49,7 @@ final readonly class ReplyAfterPreparation
             $starts->forActorId($actorId);
         }
 
-        foreach ($starts->get() as $start) {
+        foreach ($starts->inPartsById() as $start) {
             if (in_array($step, $start->stepsThatAre(StartStepStatus::Running), true)) {
                 $this->replyFor($start);
             }

@@ -9,9 +9,12 @@ use App\Engine\Bus\Command;
 use App\Engine\Bus\Enums\PageAccess;
 
 /**
- * Stops the install that runs, while its step still allows it.
+ * Stops the approved change of an extension, while its step still allows it.
  *
  * @extends Command<null>
  */
 #[PageCommand(PageAccess::Owners)]
-final readonly class StopExtensionInstallCommand extends Command {}
+final readonly class StopExtensionInstallCommand extends Command
+{
+    public function __construct(public string $changeId) {}
+}

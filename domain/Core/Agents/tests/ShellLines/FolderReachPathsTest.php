@@ -111,6 +111,20 @@ final class FolderReachPathsTest extends EngineTestCase
         'ls ..',
         'ls app/../..',
         'ls app/../../..',
+        'docker run --rm --volume /Users/ada/copies/builder/project/Caddyfile:/etc/caddy/Caddyfile:ro caddy',
+        'docker run -v /Users/ada/other:/etc/caddy/Caddyfile:ro caddy',
+        'docker run --volume=/Users/ada/other:/var/lib/data caddy',
+        'docker run --mount type=bind,source=/Users/ada/copies/builder/project,target=/etc/app caddy',
+        'docker run --mount type=bind,src=/Users/ada/other,target=/etc/app caddy',
+        'docker run --workdir /var/www --mount=type=bind,source=/Users/ada/copies/builder/project,target=/opt/app '
+            .'caddy',
+        'docker compose run -v ./data:/var/lib/data -w /usr/src web',
+        'docker compose run -v /Users/ada/other:/var/lib/data web',
+        'docker exec --workdir /etc/caddy web ls',
+        'docker cp web:/etc/caddy/Caddyfile /Users/ada/copies/builder/project/Caddyfile',
+        'docker compose cp web:/var/log/app.log /Users/ada/other/app.log',
+        'sudo docker run -v /Users/ada/copies/builder/project:/opt/app caddy',
+        'docker run -v /:/var/host caddy',
     ];
 
     public function test_the_kept_paths_are_those_of_the_written_lines(): void

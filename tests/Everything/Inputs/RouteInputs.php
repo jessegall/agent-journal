@@ -27,11 +27,12 @@ final readonly class RouteInputs
      * @param  Route  $route
      * @param  Request  $request
      * @param  array<string, mixed>  $heard  the rules by which it refused so far
+     * @param  array<string, mixed>  $noted  the values noted for it when its records were made
      * @return list<CallInput>
      */
-    public function of(Route $route, Request $request, array $heard = []): array
+    public function of(Route $route, Request $request, array $heard = [], array $noted = []): array
     {
-        return $this->inputs->of([...$heard, ...$this->rulesOf($route, $request)->getOrElse([])]);
+        return $this->inputs->of([...$heard, ...$this->rulesOf($route, $request)->getOrElse([])], $noted);
     }
 
     /**

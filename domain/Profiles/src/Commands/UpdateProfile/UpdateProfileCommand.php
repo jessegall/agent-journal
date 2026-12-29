@@ -38,5 +38,7 @@ final readonly class UpdateProfileCommand extends ProfileCommand implements Auth
         public string $profileId,
         public UpdateProfileData $data,
         public Option $reason = new None(),
+        public Option $addSkill = new None(),
+        public Option $removeSkill = new None(),
     ) {}
 }

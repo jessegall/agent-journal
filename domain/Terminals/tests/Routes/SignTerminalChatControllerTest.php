@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Terminals\Tests\Routes;
 
 use App\Drivers\Claude\HookProtocol;
+use App\Drivers\Codex\CodexAccountProvider;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\CurrentRun;
@@ -145,16 +146,41 @@ final class SignTerminalChatControllerTest extends EngineTestCase
         $this->signWith(self::TOKEN, self::waitsForRestart())->assertHeader(TerminalUpdateOffer::RESTART_HEADER);
     }
 
-    public function test_a_monitor_of_the_driver_itself_holds_up_the_restart_until_it_ended(): void
+    #[WritesRecords('turns of terminals that the programs of the agents report, one of them with a process')]
+    public function test_children_at_work_and_a_process_do_not_hold_up_the_restart(): void
+    {
+        $parent = $this->startedParent();
+
+        $this->domain(CurrentRun::class)->enter($parent->driverRun->asResource());
+        $this->asActor($parent->agent_actor_id, fn () => $this->dispatch(
+            new CreateBackgroundProcessCommand(CreateBackgroundProcessData::new('server', 'php artisan serve')),
+        ));
+
+        foreach (['first', 'second', 'third'] as $work) {
+            $this->dispatchedBy($parent, ['read'], new CodexAccountProvider(), 'gpt-6-luna', $work);
+        }
+
+        $children = TerminalChat::query()->ofChildrenOf($parent->agent_actor_id)->connected()->pluck('driver_run_id');
+        $this->assertCount(3, $children);
+
+        DriverRun::query()->whereKey($children->all())->update(['is_in_turn' => true]);
+        DriverRun::query()->whereKey($parent->driver_run_id)->update(['is_in_turn' => false]);
+
+        $this->signWith('a-terminal-token', self::waitsForRestart())
+            ->assertHeader(TerminalUpdateOffer::RESTART_HEADER);
+    }
+
+    public function test_a_command_in_the_background_holds_up_the_restart_until_it_ended_and_a_monitor_does_not(): void
     {
         $run = $this->startedClaudeChat();
         $monitor = ['id' => 'm1', 'type' => 'monitor', 'status' => 'running'];
+        $shell = ['id' => 's1', 'type' => 'shell', 'status' => 'running'];
 
-        $this->stopTurn($run, [$monitor]);
+        $this->stopTurn($run, [$monitor, $shell]);
         $this->signWith('a-terminal-token', self::waitsForRestart())
             ->assertHeaderMissing(TerminalUpdateOffer::RESTART_HEADER);
 
-        $this->stopTurn($run, []);
+        $this->stopTurn($run, [$monitor]);
         $this->signWith('a-terminal-token', self::waitsForRestart())->assertHeader(TerminalUpdateOffer::RESTART_HEADER);
     }
 

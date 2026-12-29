@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Artifacts\System;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Parsing\MatchRemover;
 use Domain\Artifacts\Still\CssPiece;
 use Domain\Artifacts\Still\CssTokenizer;
@@ -25,9 +28,7 @@ final readonly class SystemContent
 
     private const string FENCED = '/^```.*?^```/ms';
 
-    private const string STYLED = '/\.([A-Za-z_][A-Za-z0-9_-]{0,63})(?![^{}]*[;}])/';
-
-    private const string COMMENT = '/\/\*.*?\*\//s';
+    private const string CLASS_NAME = '/\A[A-Za-z_][A-Za-z0-9_-]{0,63}\z/';
 
     private const string CLASS_ATTRIBUTE = '/\sclass="([^"]{0,500})"/';
 
@@ -65,6 +66,21 @@ final readonly class SystemContent
     }
 
     /**
+     * The pieces of the stylesheet; none when it has too many or stands too deep to be read.
+     *
+     * @param  string  $css
+     * @return Option<list<CssPiece>>
+     */
+    public function piecesOf(string $css): Option
+    {
+        try {
+            return new Some(new CssTokenizer()->pieces($css));
+        } catch (ScreenNotShown) {
+            return new None();
+        }
+    }
+
+    /**
      * The names of the classes the stylesheet styles, each once.
      *
      * @param  string  $css
@@ -72,9 +88,13 @@ final readonly class SystemContent
      */
     public function classesOf(string $css): array
     {
-        preg_match_all(self::STYLED, MatchRemover::remove(self::COMMENT, $css), $found);
+        $names = [];
 
-        return array_values(array_unique($found[1]));
+        foreach ($this->piecesOf($css) as $pieces) {
+            $this->collectClasses($pieces, $names);
+        }
+
+        return array_map(strval(...), array_keys($names));
     }
 
     /**
@@ -93,19 +113,13 @@ final readonly class SystemContent
     }
 
     /**
-     * The hosts the stylesheet would load from, each once.
+     * The hosts the pieces would load from, each once.
      *
-     * @param  string  $css
+     * @param  list<CssPiece>  $pieces
      * @return list<string>
      */
-    public function outsideHosts(string $css): array
+    public function outsideHosts(array $pieces): array
     {
-        try {
-            $pieces = new CssTokenizer()->pieces($css);
-        } catch (ScreenNotShown) {
-            return [];
-        }
-
         $hosts = [];
 
         foreach ($this->addressesIn($pieces) as $address) {
@@ -117,6 +131,55 @@ final readonly class SystemContent
         }
 
         return array_map(strval(...), array_keys($hosts));
+    }
+
+    /**
+     * Adds the classes of each selector, which stands before a block.
+     *
+     * @param  list<CssPiece>  $pieces
+     * @param  array<string, true>  $names
+     * @return void
+     */
+    private function collectClasses(array $pieces, array &$names): void
+    {
+        $selector = [];
+
+        foreach ($pieces as $piece) {
+            if ($piece->type === CssType::Semicolon) {
+                $selector = [];
+            } elseif ($piece->type === CssType::Curly) {
+                $this->collectNamed($selector, $names);
+                $this->collectClasses($piece->inside, $names);
+
+                $selector = [];
+            } else {
+                $selector[] = $piece;
+            }
+        }
+    }
+
+    /**
+     * Adds each name that follows a dot, also inside `:not()` and the like.
+     *
+     * @param  list<CssPiece>  $selector
+     * @param  array<string, true>  $names
+     * @return void
+     */
+    private function collectNamed(array $selector, array &$names): void
+    {
+        $isAfterDot = false;
+
+        foreach ($selector as $piece) {
+            if ($isAfterDot && $piece->type === CssType::Ident && preg_match(self::CLASS_NAME, $piece->value) === 1) {
+                $names[$piece->value] = true;
+            }
+
+            $isAfterDot = $piece->isDelim('.');
+
+            if ($piece->inside !== []) {
+                $this->collectNamed($piece->inside, $names);
+            }
+        }
     }
 
     /**

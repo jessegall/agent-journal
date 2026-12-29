@@ -48,10 +48,15 @@ final readonly class ProfileSkills implements AgentSkillSource, ProfileSkillRead
      * {@inheritDoc}
      */
     #[Override]
-    public function read(string $profileId): ProfileSkillsData
+    public function read(string $profileId, array $originalIds = []): ProfileSkillsData
     {
-        $chosen = $this->of($profileId);
+        $profile = Profile::query()->findOrFail($profileId);
+        $chosen = $profile->skill_ids;
+        $automatic = array_diff($this->idsOf($profile), $chosen);
         $skills = $this->skills->findMany(SkillFilters::all()->limit(self::LIMIT))->values();
+        $original = $this->skills->findManyById($originalIds)->values();
+        $skills = $skills->concat($original)->unique('id')->values();
+        $selected = $this->skills->findManyById($chosen);
 
         $choiceOf = static fn (SkillContract $skill): array => [
             'value' => $skill->id,
@@ -60,11 +65,22 @@ final readonly class ProfileSkills implements AgentSkillSource, ProfileSkillRead
         ];
 
         $isChosen = static fn (SkillContract $skill): bool => in_array($skill->id, $chosen, true);
+        $isAutomatic = static fn (SkillContract $skill): bool => in_array($skill->id, $automatic, true)
+            && ! in_array($skill->id, $originalIds, true);
         $isForEveryone = static fn (SkillContract $skill): bool => $skill->isRequired;
 
+        $selectedChoices = array_map(
+            static fn (string $id): array => $selected->has($id)
+                ? $choiceOf($selected->get($id))
+                : ['value' => $id, 'label' => __('core.app_context.shell_menu.unavailable'), 'line' => ''],
+            $chosen,
+        );
+
+        $available = $skills->reject($isChosen)->reject($isAutomatic)->reject($isForEveryone);
+
         return ProfileSkillsData::from([
-            'chosen' => $skills->filter($isChosen)->reject($isForEveryone)->map($choiceOf)->values()->all(),
-            'available' => $skills->reject($isChosen)->reject($isForEveryone)->map($choiceOf)->values()->all(),
+            'chosen' => $selectedChoices,
+            'available' => $available->map($choiceOf)->values()->all(),
             'everyAgent' => $skills->filter($isForEveryone)->map($choiceOf)->values()->all(),
         ]);
     }
@@ -80,6 +96,16 @@ final readonly class ProfileSkills implements AgentSkillSource, ProfileSkillRead
     {
         $profile = Profile::query()->findOrFail($profileId);
 
+        return $this->idsOf($profile);
+    }
+
+    /**
+     * The explicit and automatic skill ids of a profile.
+     *
+     * @return list<string>
+     */
+    private function idsOf(Profile $profile): array
+    {
         if (! $profile->isShipped() || ! $profile->access->canStartAgents) {
             return $profile->skill_ids;
         }

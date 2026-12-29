@@ -8,9 +8,9 @@
     },
     "autoload": {
         "psr-4": {
-            "Extension\\TestLibrary\\": "src/",
-            "Extension\\TestLibrary\\Shelves\\": "domain/Shelves/src/",
-            "Extension\\TestLibrary\\Loans\\": "domain/Loans/src/"
+            "TestLibrary\\": "src/",
+            "TestLibrary\\Shelves\\": "domain/Shelves/src/",
+            "TestLibrary\\Loans\\": "domain/Loans/src/"
         }
     }
 }
