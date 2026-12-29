@@ -3,7 +3,6 @@ import { useForm } from "@inertiajs/vue3";
 import { onMounted, useTemplateRef } from "vue";
 import PrimaryButton from "@components/button/PrimaryButton.vue";
 import Textarea from "@components/form/Textarea.vue";
-import { translate } from "@shared/translate";
 
 /**
  * The field a comment or an answer is written in, with the button that sends it. Cmd or Ctrl with Enter sends it too.
@@ -31,8 +30,6 @@ const emit = defineEmits<{
 }>();
 
 const text = defineModel<string>({ default: "" });
-
-const UNSAVED_NAME = translate("core.frontend.shell.app_update_bar.unsaved_comment");
 
 // ----------[ State ]----------
 
@@ -77,7 +74,7 @@ defineExpose({
 </script>
 
 <template>
-    <form class="grid gap-2" data-comment-field :data-unsaved-name="UNSAVED_NAME" @submit.prevent="send">
+    <form class="grid gap-2" data-comment-field @submit.prevent="send">
         <Textarea
             ref="field"
             v-model="text"

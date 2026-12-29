@@ -29,6 +29,7 @@ import {
 import { useConversationHost } from "../conversationHost";
 import { DELIVERY_SHOWN, type DeliveryShown } from "../deliveryShown";
 import { MESSAGE_SHOWN, type MessageShown } from "../messageShown";
+import { readEntriesAround } from "./readEntriesAround";
 import { useReadLines } from "./useReadLines";
 import type { ChatEntryChangesData, ChatEntryListData, ChatMessageEntryData } from "@generated/types/chat";
 
@@ -48,8 +49,8 @@ const STEP_SHOWN = ".ChatStepShown";
 
 const RECEIVER_SHOWN = ".BulkReceiverShown";
 
-/** A step an agent took, with its line; none when it was too big to send. */
-type StepShown = { inboxId: string; entry?: SavedEntry };
+/** A line that came by itself, such as a step an agent took; one too big to send is named by its id alone. */
+type StepShown = { inboxId: string; entry?: SavedEntry; entryId?: string };
 
 /**
  * The entries of one chat: the pages the reader scrolled to, joined with what changed since among the newest ones. The
@@ -146,17 +147,31 @@ export function useChatEntries(props: ChatEntryProps): {
         entries.value = joined;
     }
 
-    function takeStep({ inboxId, entry }: StepShown): void {
-        if (inboxId !== chatKey || !isAtEnd.value) return;
+    // A card the page holds changes wherever it stands; any other line counts only at the end of the chat.
+    function takeStep({ inboxId, entry, entryId }: StepShown): void {
+        if (inboxId !== chatKey) return;
+
+        const id = entry?.id ?? entryId;
+        const held = entries.value.find((shown) => shown.id === id);
 
         if (entry === undefined) {
-            liveReloads.gather([newestName]);
+            if (held?.type === "card") readEntriesAround(nameOf("entries"), held.position);
+            else if (isAtEnd.value) liveReloads.gather([newestName]);
 
             return;
         }
 
+        if (held === undefined && (!isAtEnd.value || isBeforeShown(entry))) return;
+
         newSteps = joinStep(newSteps, entry);
         showWithArrivals(joinStep(entries.value, entry));
+    }
+
+    // Joining an entry above those read would leave a gap, so the page takes it when it scrolls there.
+    function isBeforeShown({ position }: SavedEntry): boolean {
+        const first = entries.value[0];
+
+        return first !== undefined && position < first.position;
     }
 
     // A reply the viewer missed counts as read once it stood on the screen; any other line once it is here.

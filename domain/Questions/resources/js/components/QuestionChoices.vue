@@ -3,7 +3,8 @@ import { useId } from "vue";
 import type { QuestionChoiceData } from "@generated/types/questions";
 
 /**
- * The answers a question offers, one below the other, each with what it means: one can be chosen, or several.
+ * The answers a question offers, one below the other, each with what it means: one can be chosen, or several. A locked
+ * list only shows which were chosen.
  */
 
 // ----------[ Setup ]----------
@@ -12,6 +13,7 @@ defineProps<{
     label: string;
     choices: readonly QuestionChoiceData[];
     takesSeveral: boolean;
+    isLocked?: boolean;
 }>();
 
 const chosen = defineModel<string[]>({ required: true });
@@ -37,14 +39,15 @@ function choose(label: string, isChosen: boolean, takesSeveral: boolean): void {
     >
         <template v-for="choice in choices" :key="choice.label">
             <label
-                class="flex cursor-pointer items-start gap-2.5 border-b border-line px-3 py-2 @max-[480px]:py-2.5 last:border-b-0 hover:bg-hover has-focus-visible:outline-2 has-focus-visible:-outline-offset-2 has-focus-visible:outline-focus"
-                :class="{ 'bg-hover': chosen.includes(choice.label) }"
+                class="flex items-start gap-2.5 border-b border-line px-3 py-2 @max-[480px]:py-2.5 last:border-b-0 has-focus-visible:outline-2 has-focus-visible:-outline-offset-2 has-focus-visible:outline-focus"
+                :class="{ 'bg-hover': chosen.includes(choice.label), 'cursor-pointer hover:bg-hover': !isLocked }"
                 :data-question-choice="choice.label"
             >
                 <input
                     :type="takesSeveral ? 'checkbox' : 'radio'"
                     :name="NAME"
                     :checked="chosen.includes(choice.label)"
+                    :disabled="isLocked"
                     class="mt-0.75 size-3.75 flex-none accent-brand outline-none"
                     @change="choose(choice.label, ($event.target as HTMLInputElement).checked, takesSeveral)"
                 />

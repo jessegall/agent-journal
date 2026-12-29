@@ -93,13 +93,13 @@ describe("version reloader", () => {
         vi.advanceTimersByTime(3000);
 
         expect(reload).not.toHaveBeenCalled();
-        expect(versionReloader.unsaved.value).toBe("Unsaved text");
+        expect(versionReloader.unsaved.value).toBe(true);
 
         field.value = "";
         vi.advanceTimersByTime(3000);
 
         expect(reload).toHaveBeenCalledOnce();
-        expect(versionReloader.unsaved.value).toBeNull();
+        expect(versionReloader.unsaved.value).toBe(false);
     });
 
     it("leaves whoever types a message in peace, and loads the page anew while its words are kept", () => {
@@ -110,7 +110,7 @@ describe("version reloader", () => {
         vi.advanceTimersByTime(4000);
 
         expect(reload).not.toHaveBeenCalled();
-        expect(versionReloader.unsaved.value).toBeNull();
+        expect(versionReloader.unsaved.value).toBe(false);
 
         vi.advanceTimersByTime(2000);
 
@@ -119,35 +119,19 @@ describe("version reloader", () => {
 
     it("waits for what a reload would lose, such as a file that was not sent", () => {
         const box = document.createElement("form");
-        box.setAttribute("data-unsaved", "Unsaved file");
+        box.setAttribute("data-unsaved", "");
         document.body.append(box);
 
         answerFromNewVersion();
         vi.advanceTimersByTime(20_000);
 
         expect(reload).not.toHaveBeenCalled();
-        expect(versionReloader.unsaved.value).toBe("Unsaved file");
+        expect(versionReloader.unsaved.value).toBe(true);
 
         box.remove();
         vi.advanceTimersByTime(1000);
 
         expect(reload).toHaveBeenCalledOnce();
-    });
-
-    it("says what is unsaved in the words of what is around the field", () => {
-        const comment = document.createElement("form");
-        const field = typeInField("I like it");
-
-        comment.dataset.unsavedName = "Unsaved comment";
-        document.body.append(comment);
-        comment.append(field);
-
-        answerFromNewVersion();
-
-        expect(versionReloader.unsaved.value).toBe("Unsaved comment");
-
-        field.value = "";
-        vi.advanceTimersByTime(20_000);
     });
 
     it("never waits for the words of a search or a filter", () => {
@@ -161,7 +145,7 @@ describe("version reloader", () => {
         vi.advanceTimersByTime(6000);
 
         expect(reload).toHaveBeenCalledOnce();
-        expect(versionReloader.unsaved.value).toBeNull();
+        expect(versionReloader.unsaved.value).toBe(false);
     });
 
     it("waits without a word while files are being sent", () => {
@@ -174,7 +158,7 @@ describe("version reloader", () => {
         vi.advanceTimersByTime(20_000);
 
         expect(reload).not.toHaveBeenCalled();
-        expect(versionReloader.unsaved.value).toBeNull();
+        expect(versionReloader.unsaved.value).toBe(false);
 
         sending.remove();
         vi.advanceTimersByTime(1000);

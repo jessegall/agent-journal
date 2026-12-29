@@ -27,7 +27,7 @@ final readonly class ShowBulkReceiver implements Job
      */
     public function handle(BulkMessageReader $bulkMessages, BulkReceiverSender $sender): void
     {
-        $marks = ChatMark::query()->withIds([$this->markId])->get();
+        $marks = ChatMark::query()->whereKey([$this->markId])->get();
         $receivers = $bulkMessages->receiversOn($marks);
 
         foreach ($marks as $mark) {

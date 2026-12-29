@@ -68,7 +68,7 @@ final class ChatEntryPager
         $filters = MessageFilters::inInbox($inbox->id)->only($page->messageIds())->changedSince($time);
         $messageIds = $this->inboxes->findMessages($filters, new Ids());
         $pageMarkIds = array_map(strval(...), $page->marks()->pluck('id')->values()->all());
-        $markIds = ChatMark::query()->withIds($pageMarkIds)->changedSince($time)->textsOf('id');
+        $markIds = ChatMark::query()->whereKey($pageMarkIds)->changedSince($time)->textsOf('id');
 
         return $page->keeping([...$messageIds, ...$markIds]);
     }

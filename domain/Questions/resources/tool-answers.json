@@ -15,6 +15,18 @@
                         "01J…"
                     ]
                 },
+                "inboxId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "shownInboxId": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
                 "number": {
                     "type": "integer"
                 },

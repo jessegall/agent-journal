@@ -57,6 +57,7 @@ final class ShowChatStepTest extends EngineTestCase
         $line = json_decode((string) json_encode($sent->broadcastWith()), true);
 
         $conversation = array_merge(...array_column($page['liveProps']['newestEntries']['listeners'], 'events'));
+
         $sentGroups = Event::dispatched(RecordsChanged::class)->map(
             static fn (array $change): string => '.'.$change[0]->group,
         );
@@ -105,7 +106,7 @@ final class ShowChatStepTest extends EngineTestCase
 
         $sent = Event::dispatched(ChatStepShown::class)->last()[0];
 
-        $this->assertSame(['inboxId' => $chatId], $sent->broadcastWith());
+        $this->assertSame(['inboxId' => $chatId, 'entryId' => $sent->entry->id], $sent->broadcastWith());
     }
 
     public function test_every_user_who_views_gets_the_hits_of_every_chat(): void
@@ -143,10 +144,12 @@ final class ShowChatStepTest extends EngineTestCase
         $filters = InboxFilters::all()->only($chatId)->withMembers();
         $inbox = $this->domain(InboxesApi::class)->findMany($filters)->sole();
         $reader = $this->app->make(ChatEntryReader::class);
+
         $singleViewerQueries = $this->queriesOn(
             'agents',
             fn () => $reader->stepsFor($inbox, $mark->id, [$viewer->actorId()]),
         );
+
         $manyViewerQueries = $this->queriesOn(
             'agents',
             fn () => $reader->stepsFor($inbox, $mark->id, [$viewer->actorId(), $other->actorId()]),

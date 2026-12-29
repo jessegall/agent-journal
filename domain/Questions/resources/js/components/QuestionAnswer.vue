@@ -5,15 +5,16 @@ import FieldNote from "@components/form/FieldNote.vue";
 import Textarea from "@components/form/Textarea.vue";
 import PrimaryButton from "@components/button/PrimaryButton.vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
+import ActorAvatar from "@components/icon/ActorAvatar.vue";
 import type { QuestionAnswerData } from "@generated/types/questions";
 import { translate } from "@shared/translate";
-import { answerOf, isPressed } from "../questionAnswer";
+import { answerOf, chosenIn, isPressed, typedAnswers } from "../questionAnswer";
 import QuestionChoices from "./QuestionChoices.vue";
 
 /**
- * A question to answer: why it is asked, then the answers it offers and a field for one in own words, or the answer once
- * given. Writing takes the choice away and choosing empties the field, so one of the two is sent. A few short choices are
- * buttons, and one press answers.
+ * A question to answer: why it is asked, the answers it offers and a field for one in own words, of which one is sent.
+ * A few short choices are buttons, and one press answers. Once it is closed the answers are locked, with the chosen one
+ * marked, the answer and who gave it, and the words that were typed but not sent.
  */
 
 // ----------[ Setup ]----------
@@ -37,11 +38,11 @@ const ANSWER_PLACEHOLDER = translate(
 
 const SEVERAL_NOTE = translate("questions.frontend.exports.card_body.several");
 const ANSWER_LABEL = translate("questions.frontend.exports.card_body.answer");
+const NOT_SENT_LABEL = translate("questions.frontend.exports.card_body.not_sent");
 
 // ----------[ State ]----------
 
 const chosen = ref<string[]>([]);
-const words = ref("");
 
 const form = useForm({
     answer: "",
@@ -49,6 +50,13 @@ const form = useForm({
 
 // ----------[ Computed ]----------
 
+const words = computed({
+    get: () => typedAnswers.get(props.question.answerUrl) ?? "",
+    set: (written: string) => typedAnswers.set(props.question.answerUrl, written),
+});
+
+const locked = computed(() => chosenIn(props.question));
+const unsent = computed(() => (words.value.trim() === props.question.answer ? "" : words.value.trim()));
 const given = computed(() => answerOf(chosen.value, words.value));
 
 // ----------[ Watchers ]----------
@@ -80,6 +88,9 @@ function send(chosenAnswer: string): void {
             chosen.value = [];
             words.value = "";
             emit("changed");
+        },
+        onError: (errors) => {
+            if ("closed" in errors) emit("changed");
         },
     });
 }
@@ -141,11 +152,33 @@ function send(chosenAnswer: string): void {
             </form>
         </template>
     </template>
-    <template v-else-if="question.answer">
-        <p
-            class="border-l-2 border-line pl-2 text-body whitespace-pre-wrap text-text"
-            data-question-answer
-            v-text="question.answer"
-        />
+    <template v-else>
+        <template v-if="HAS_CHOICES">
+            <QuestionChoices
+                :model-value="locked"
+                :label="ANSWER_LABEL"
+                :choices="question.choices"
+                :takes-several="question.takesSeveral"
+                is-locked
+                class="mb-2"
+            />
+        </template>
+        <template v-if="question.answer">
+            <p
+                class="border-l-2 border-line pl-2 text-body whitespace-pre-wrap text-text"
+                data-question-answer
+                v-text="question.answer"
+            />
+        </template>
+        <template v-if="question.answererName && question.answeredBy">
+            <p class="mt-1.5 flex items-center gap-1.5 text-small text-text-3" data-question-answered-by>
+                <ActorAvatar :name="question.answererName" />
+                {{ question.answeredBy }}
+            </p>
+        </template>
+        <template v-if="unsent">
+            <p class="mt-2 text-small text-text-3">{{ NOT_SENT_LABEL }}</p>
+            <p class="text-body whitespace-pre-wrap text-text-2 select-text" data-question-unsent v-text="unsent" />
+        </template>
     </template>
 </template>

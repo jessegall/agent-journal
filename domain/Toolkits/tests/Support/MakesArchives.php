@@ -28,7 +28,7 @@ trait MakesArchives
      * @param  array<string, string>  $files
      * @return string
      */
-    protected function zipOf(array $files): string
+    protected function zipArchiveOf(array $files): string
     {
         $path = $this->archivePath('zip');
         $archive = new ZipArchive();

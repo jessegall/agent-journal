@@ -42,10 +42,13 @@ final class QuestionShowPageTest extends EngineTestCase
 
         $this->post($address, ['answer' => 'Postgres.']);
 
+        $answeredBy = __('questions.reader.answered_by', ['name' => $this->current()->actor()->name()]);
+
         $this->assertSame('Postgres.', Question::query()->findOrFail($question->id)->asResource()->answer->get());
 
         $this->get("/questions/{$question->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('question.answer', 'Postgres.')
+            ->where('question.answeredBy', $answeredBy)
             ->missing('reader.state'));
     }
 

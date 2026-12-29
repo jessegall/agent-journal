@@ -3,7 +3,8 @@ import { computed } from "vue";
 import type { ChatFileEditData } from "@generated/types/chat";
 
 /**
- * The lines of one edit, with recorded context in the whole file view.
+ * The lines of one edit, with recorded context in the whole file view. Each line is as wide as the longest one, so its
+ * colour goes on while the reader scrolls sideways.
  */
 
 // ----------[ Setup ]----------
@@ -40,9 +41,11 @@ function itemSign(type: string): string {
 
 <template>
     <li class="min-w-0 border-b border-line bg-bg" data-chat-file-edit>
-        <pre class="overflow-x-auto py-1 font-mono text-[11.5px] leading-[1.6]"><template
+        <pre
+            class="overflow-x-auto py-1 font-mono text-[11.5px] leading-[1.6]"
+        ><span class="block w-max min-w-full"><template
             v-for="(row, index) in shownEntries"
             :key="index"
-        ><span class="block px-3 whitespace-pre" :class="itemClass(row.type)" data-chat-diff-row v-text="`${itemSign(row.type)} ${row.text}`" /></template></pre>
+        ><span class="block px-3 whitespace-pre" :class="itemClass(row.type)" data-chat-diff-row v-text="`${itemSign(row.type)} ${row.text}`" /></template></span></pre>
     </li>
 </template>

@@ -52,7 +52,7 @@ final readonly class ChatStepShown implements ShouldBroadcast, ShouldRescue
     }
 
     /**
-     * The chat and the line of the step, left out when it is too big to send.
+     * The chat and the line of the step; a line too big to send is named by its id alone.
      *
      * @return array<string, mixed>
      */
@@ -68,6 +68,9 @@ final readonly class ChatStepShown implements ShouldBroadcast, ShouldRescue
             ];
         }
 
-        return ['inboxId' => $this->inboxId];
+        return [
+            'inboxId' => $this->inboxId,
+            'entryId' => $this->entry->id,
+        ];
     }
 }

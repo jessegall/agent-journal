@@ -154,7 +154,6 @@ function send(): void {
         <form
             class="mx-1 mt-2 flex flex-col gap-1.5 rounded-field bg-hover px-2.5 py-1.75 focus-within:outline-2 focus-within:outline-focus"
             data-comment-form
-            :data-unsaved-name="translate('core.frontend.shell.app_update_bar.unsaved_comment')"
             @submit.prevent="send"
         >
             <template v-if="quote">

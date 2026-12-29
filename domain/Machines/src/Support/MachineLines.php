@@ -17,6 +17,7 @@ use Domain\Machines\Data\MachineRequestData;
 use Domain\Machines\Models\Machine;
 use Domain\Machines\Models\MachineKeys;
 use Domain\Machines\Models\MachineOffer;
+use Domain\Machines\Resources\MachineResource;
 use Symfony\Component\HttpKernel\Exception\ServiceUnavailableHttpException;
 
 /**
@@ -43,6 +44,7 @@ final readonly class MachineLines
             ->whereNull('process_key_digest')
             ->latest('id')
             ->option();
+
         $offer = MachineOffer::query()
             ->forActor($this->current->actor())
             ->open()
@@ -56,9 +58,10 @@ final readonly class MachineLines
     /**
      * The lines and the request of the machine.
      */
-    public function of(Machine $machine): MachineLinesData
+    public function of(MachineResource $machine): MachineLinesData
     {
         $hosting = Machine::query()->whereKey($machine->id)->waitingOnLine()->option();
+
         $offer = MachineOffer::query()
             ->forActor($this->current->actor())
             ->open()
@@ -76,7 +79,7 @@ final readonly class MachineLines
      * @param  Option<MachineOffer>  $offer
      * @return MachineLinesData
      */
-    private function linesOf(Option $hosting, Option $offer): MachineLinesData
+    private function linesOf(Option $hosting = new None(), Option $offer = new None()): MachineLinesData
     {
         $waiting = $offer->filter(static fn (MachineOffer $found): bool => $found->key_digest->isEmpty());
 
@@ -113,6 +116,7 @@ final readonly class MachineLines
     /**
      * The machine that answered the line, with the words to compare; none before one did.
      *
+     * @param  MachineOffer  $offer
      * @return Option<MachineRequestData>
      */
     private function requestOf(MachineOffer $offer): Option
@@ -125,17 +129,18 @@ final readonly class MachineLines
 
         $key = $offer->key_digest->get();
         $words = $this->words->of($keys->get()->journal_key_digest, $key, $offer->id);
+
         $approve = PageActionData::ofCommand(
-            __('machines.this_is_mine'),
+            __('machines.own_machine'),
             ApproveMachineCommand::class,
             $offer->id,
             ['data' => ['key' => $key]],
         );
 
         return new Some(MachineRequestData::from([
-            'name' => $offer->name->getOrElse(''),
+            'name' => $offer->name,
             'words' => $words,
-            'from' => $offer->caller->getOrElse(''),
+            'from' => $offer->caller,
             'allowed' => __('machines.allowed', [
                 'places' => $offer->places->getOrElse(0),
                 'memory' => SizeWords::of($offer->memory_bytes->getOrElse(0)),

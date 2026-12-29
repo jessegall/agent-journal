@@ -19,6 +19,7 @@ use App\Engine\Domains\Ids;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Records\Attributes\ReloadSignal;
 use App\Engine\Search\Attributes\FoundAs;
 use App\Engine\Search\Attributes\Searchable;
@@ -78,6 +79,8 @@ use Override;
  * @property DataCollection<int, QuestionChoiceData> $choices
  * @property bool $takes_several
  * @property ClearableOption<string> $shown_inbox_id
+ * @property ClearableOption<string> $parent_actor_id
+ * @property ClearableOption<string> $answered_by_actor_id
  * @property-read Inbox|null $inbox
  *
  * @method static \App\Engine\Domains\ModelQuery<static> answerableBy(\App\Engine\Actors\Contracts\Actor $actor, list<string> $actorIds)
@@ -104,8 +107,8 @@ use Override;
 #[Table('questions')]
 #[SequenceNumber('number')]
 #[ReloadSignal(QuestionEvent::class)]
-#[FoundAs(Icon::Help, 'questions.search.question')]
 #[Searchable('title', 'context', 'answer')]
+#[FoundAs(Icon::Help, 'questions.search.question')]
 #[Mentionable(['question'], [
     'number' => ColumnMatch::Number,
     'title' => ColumnMatch::CloseText,
@@ -137,11 +140,11 @@ final class Question extends RootModel implements
     ];
 
     /**
-     * The answers to choose from are given with the form of the question.
+     * The answers to choose from are given with the form of the question; the parent is told, and neither it nor who answered is sent out.
      *
      * @var list<string>
      */
-    protected $hidden = ['choices'];
+    protected $hidden = ['choices', 'parent_actor_id', 'answered_by_actor_id'];
 
     /**
      * {@inheritDoc}
@@ -154,6 +157,8 @@ final class Question extends RootModel implements
             'answer' => ClearableOption::class,
             'inbox_id' => ClearableOption::class,
             'shown_inbox_id' => ClearableOption::class,
+            'parent_actor_id' => ClearableOption::class,
+            'answered_by_actor_id' => ClearableOption::class,
             'choices' => DataCollection::asCast(QuestionChoiceData::class),
             'takes_several' => 'boolean',
         ];
@@ -173,11 +178,18 @@ final class Question extends RootModel implements
         $question->fillFromData($data);
 
         $question->shown_inbox_id = $origin->shownInboxId;
+        $question->parent_actor_id = $origin->parentActorId;
         $question->inbox_id = $origin->inboxId();
 
         $question->save();
 
-        $question->raise(new QuestionCreated($question->id, $question->number, $actor->actorId(), $origin->runSubject));
+        $question->raise(new QuestionCreated(
+            $question->id,
+            $question->number,
+            $actor->actorId(),
+            $origin->runSubject,
+            $origin->parentActorId,
+        ));
 
         return $question;
     }
@@ -187,15 +199,30 @@ final class Question extends RootModel implements
     /**
      * Changes the question by the given values and raises its update event.
      */
-    public function updateWith(UpdateQuestionData $data): bool
+    public function updateWith(Actor $changer, UpdateQuestionData $data): bool
     {
-        $wasAnswered = $this->status->is(QuestionStatus::Answered);
+        $before = $this->status;
 
         $this->fillFromData($data, $this->assertCanSet(...));
-        $this->save();
-        $this->raise(new QuestionUpdated($this->id, $this->number, $this->actor_id, $this->status));
 
-        return ! $wasAnswered && $this->status->is(QuestionStatus::Answered);
+        if ($this->isAnsweredSince($before)) {
+            $this->answered_by_actor_id = new Some($changer->actorId());
+        }
+
+        $this->save();
+
+        $this->raise(new QuestionUpdated(
+            $this->id,
+            $this->number,
+            $this->actor_id,
+            $this->status,
+            $changer->actorId(),
+            $before->is(QuestionStatus::Open),
+            $this->wasChanged(['title', 'context']),
+            $this->parent_actor_id,
+        ));
+
+        return $this->isAnsweredSince($before);
     }
 
     /**
@@ -211,6 +238,7 @@ final class Question extends RootModel implements
         $this->fillFromData($data);
 
         $this->status = QuestionStatus::Answered;
+        $this->answered_by_actor_id = new Some($origin->actorId);
 
         $this->save();
 
@@ -224,7 +252,18 @@ final class Question extends RootModel implements
     {
         $inboxId = $this->answeredInboxId();
 
-        $this->raise(new QuestionAnswered($this->id, $this->number, $this->actor_id, $inboxId, $origin));
+        $parentActorId = $this->parent_actor_id->filterNot(
+            static fn (string $actorId): bool => $actorId === $origin->actorId,
+        );
+
+        $this->raise(new QuestionAnswered(
+            $this->id,
+            $this->number,
+            $this->actor_id,
+            $origin,
+            $inboxId,
+            $parentActorId,
+        ));
     }
 
     /**
@@ -233,9 +272,17 @@ final class Question extends RootModel implements
     #[Override]
     public function delete(): bool
     {
+        $wasOpen = $this->status->is(QuestionStatus::Open);
         $deleted = (bool) parent::delete();
 
-        $this->raise(new QuestionDeleted($this->id, $this->number, $this->actor_id));
+        $this->raise(new QuestionDeleted(
+            $this->id,
+            $this->number,
+            $this->actor_id,
+            $this->title,
+            $wasOpen,
+            $this->parent_actor_id,
+        ));
 
         return $deleted;
     }
@@ -250,6 +297,24 @@ final class Question extends RootModel implements
     public function inbox(): BelongsTo
     {
         return $this->belongsTo(Inbox::class);
+    }
+
+    // ----------[ Predicates ]----------
+
+    /**
+     * Whether the actor is the agent above the one that asked.
+     */
+    public function isOfChildOf(Actor $actor): bool
+    {
+        return $this->parent_actor_id->isSameAs(new Some($actor->actorId()));
+    }
+
+    /**
+     * Whether the question got its answer after it stood at the status given.
+     */
+    private function isAnsweredSince(QuestionStatus $before): bool
+    {
+        return $before->is(QuestionStatus::Open) && $this->status->is(QuestionStatus::Answered);
     }
 
     // ----------[ Getters ]----------
@@ -340,7 +405,7 @@ final class Question extends RootModel implements
     private function assertOpen(): void
     {
         if ($this->status->isEnded()) {
-            throw QuestionRefused::ended($this->number, QuestionStatus::Answered->value);
+            throw QuestionRefused::closed($this->number);
         }
     }
 

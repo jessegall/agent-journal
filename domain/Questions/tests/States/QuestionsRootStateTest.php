@@ -1,0 +1,167 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Questions\Tests\States;
+
+use Domain\Core\Agents\Jobs\StartWithNotice;
+use Domain\Questions\Commands\AnswerQuestion\AnswerQuestionCommand;
+use Domain\Questions\Commands\DeleteQuestion\DeleteQuestionCommand;
+use Domain\Questions\Commands\UpdateQuestion\UpdateQuestionCommand;
+use Domain\Questions\Data\AnswerQuestionData;
+use Domain\Questions\Data\UpdateQuestionData;
+use Domain\Questions\Enums\QuestionStatus;
+use Domain\Questions\Resources\QuestionResource;
+use Domain\Questions\States\QuestionsRootState;
+use Domain\Questions\Tests\Support\SeedsChildQuestions;
+use Illuminate\Support\Facades\Queue;
+use Override;
+use Tests\Support\Attributes\TestSubject;
+use Tests\Support\EngineTestCase;
+
+#[TestSubject(QuestionsRootState::class)]
+final class QuestionsRootStateTest extends EngineTestCase
+{
+    use SeedsChildQuestions;
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        Queue::fake([StartWithNotice::class]);
+
+        $this->seedFamily();
+    }
+
+    public function test_the_parent_of_who_asks_is_started_and_told_the_whole_question(): void
+    {
+        $question = $this->askedBy($this->child);
+
+        Queue::assertPushed(StartWithNotice::class, fn (StartWithNotice $job): bool => $job->actorId === $this->parent->actorId);
+
+        $told = $this->toldTo($this->parent);
+
+        $parts = [
+            $this->child->name,
+            "question {$question->number}: Which database?",
+            "We need a store.\nIt has to last.",
+            "- Postgres: One more service.\n- SQLite",
+            'questions_answer',
+            $question->id,
+        ];
+
+        foreach ($parts as $part) {
+            $this->assertStringContainsString($part, $told);
+        }
+
+        $this->assertStringNotContainsString($question->id, $this->toldTo($this->parent));
+    }
+
+    public function test_only_the_direct_parent_is_told(): void
+    {
+        $grandchild = $this->childOf($this->child);
+
+        $question = $this->askedBy($grandchild);
+
+        $this->assertStringContainsString($question->id, $this->toldTo($this->child));
+        $this->assertStringNotContainsString($question->id, $this->toldTo($this->parent));
+    }
+
+    public function test_a_question_of_an_agent_without_a_parent_tells_nobody(): void
+    {
+        $question = $this->askedBy($this->parent);
+
+        Queue::assertNotPushed(StartWithNotice::class);
+
+        $this->assertStringNotContainsString($question->id, $this->toldTo($this->child));
+        $this->assertStringNotContainsString($question->id, $this->toldTo($this->parent));
+    }
+
+    public function test_an_answer_of_the_user_takes_the_notice_back_and_says_so_in_one_line(): void
+    {
+        $question = $this->askedBy($this->child);
+
+        $this->answer($question, "Postgres,\nfor now.");
+
+        $told = $this->toldTo($this->parent);
+        $line = "Question {$question->number}, Which database?, was answered by {$this->user->name()}: Postgres, for now.";
+
+        $this->assertStringContainsString($line, $told);
+        $this->assertStringNotContainsString('questions_answer', $told);
+        $this->assertStringNotContainsString($line, $this->toldTo($this->parent));
+    }
+
+    public function test_an_answer_does_not_start_the_parent(): void
+    {
+        $question = $this->askedBy($this->child);
+
+        Queue::fake([StartWithNotice::class]);
+
+        $this->answer($question, 'Postgres.');
+
+        Queue::assertNotPushed(StartWithNotice::class, fn (StartWithNotice $job): bool => $job->actorId === $this->parent->actorId);
+    }
+
+    public function test_the_parent_that_answers_hears_nothing_back(): void
+    {
+        $question = $this->askedBy($this->child);
+
+        $this->assertStringContainsString($question->id, $this->toldTo($this->parent));
+
+        $this->asActor($this->parent, fn () => $this->answer($question, 'Postgres.'));
+
+        $told = $this->toldTo($this->parent);
+
+        $this->assertStringNotContainsString($question->id, $told);
+        $this->assertStringNotContainsString('Which database?', $told);
+    }
+
+    public function test_a_withdrawn_question_leaves_no_notice_behind(): void
+    {
+        $question = $this->askedBy($this->child);
+
+        $data = UpdateQuestionData::new(status: QuestionStatus::Withdrawn);
+
+        $this->asActor($this->child, fn () => $this->dispatch(new UpdateQuestionCommand($question->id, $data)));
+
+        $told = $this->toldTo($this->parent);
+
+        $this->assertStringContainsString('was withdrawn', $told);
+        $this->assertStringNotContainsString($question->id, $told);
+    }
+
+    public function test_a_deleted_question_leaves_no_notice_behind(): void
+    {
+        $question = $this->askedBy($this->child);
+
+        $this->asActor($this->child, fn () => $this->dispatch(new DeleteQuestionCommand($question->id)));
+
+        $told = $this->toldTo($this->parent);
+
+        $this->assertStringContainsString('was deleted', $told);
+        $this->assertStringNotContainsString($question->id, $told);
+    }
+
+    public function test_a_changed_question_replaces_the_notice_not_shown_yet(): void
+    {
+        $question = $this->askedBy($this->child);
+
+        $data = UpdateQuestionData::new(title: 'Which store?');
+
+        $this->asActor($this->child, fn () => $this->dispatch(new UpdateQuestionCommand($question->id, $data)));
+
+        $told = $this->toldTo($this->parent);
+
+        $this->assertStringContainsString('Which store?', $told);
+        $this->assertStringNotContainsString('Which database?', $told);
+    }
+
+    private function answer(QuestionResource $question, string $answer): void
+    {
+        $this->dispatch(new AnswerQuestionCommand($question->id, AnswerQuestionData::new($answer)));
+    }
+}

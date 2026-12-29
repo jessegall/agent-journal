@@ -66,17 +66,19 @@ final class RecordCardValueData extends JournalData
     }
 
     /**
+     * The same value in other words.
+     */
+    public function withText(string $text): self
+    {
+        return clone ($this, ['text' => new Some($text)]);
+    }
+
+    /**
      * How long the record runs, which the page counts from its start.
      */
     public static function running(string $startedAt, string $phrase): self
     {
-        return new self(
-            new None(),
-            new None(),
-            new Some($phrase),
-            StateTone::Busy,
-            runningSince: new Some($startedAt),
-        );
+        return new self(new None(), new None(), new Some($phrase), StateTone::Busy, runningSince: new Some($startedAt));
     }
 
     /**

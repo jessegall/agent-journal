@@ -16,6 +16,7 @@ use Domain\Chat\Commands\CreateDockItem\CreateDockItemCommand;
 use Domain\Chat\Commands\DockRecord\DockRecordCommand;
 use Domain\Chat\Commands\RemoveDeletedRecordMarks\RemoveDeletedRecordMarksCommand;
 use Domain\Chat\Commands\RemoveRecordMarks\RemoveRecordMarksCommand;
+use Domain\Chat\Commands\ShowRecordCards\ShowRecordCardsCommand;
 use Domain\Chat\Commands\UndockRecord\UndockRecordCommand;
 use Domain\Chat\Data\CreateChatData;
 use Domain\Chat\Data\CreateChatMarkData;
@@ -28,8 +29,8 @@ use Domain\Chat\Dto\MarkSource;
 use Domain\Chat\Enums\MarkStep;
 use Domain\Chat\Support\NewAgentChoices;
 use Domain\Chat\Support\ToolMarkReader;
-use Override;
 use Illuminate\Container\Attributes\Scoped;
+use Override;
 
 /**
  * The writes and reads of the chats for other domains.
@@ -97,6 +98,15 @@ final readonly class ChatApi implements Contracts\ChatApi
     public function undockRecord(RecordReference $record): void
     {
         $this->commands->dispatch(new UndockRecordCommand($record->toText(), UndockItemsData::now()));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function showRecordCards(RecordReference $record): void
+    {
+        $this->commands->dispatch(new ShowRecordCardsCommand($record->toText()));
     }
 
     /**

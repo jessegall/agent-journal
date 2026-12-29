@@ -4,14 +4,16 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const sent: string[] = [];
 
-const post = vi.fn((_url: string, options: { onSuccess: () => void }) => options.onSuccess());
+type Sending = { onSuccess: () => void; onError: (errors: Record<string, string>) => void };
+
+const post = vi.fn((_url: string, options: Sending) => options.onSuccess());
 
 vi.mock("@inertiajs/vue3", () => ({
     useForm: (data: { answer: string }) => ({
         ...data,
         errors: {},
         processing: false,
-        post(url: string, options: { onSuccess: () => void }) {
+        post(url: string, options: Sending) {
             sent.push(this.answer);
             post(url, options);
         },
@@ -24,6 +26,8 @@ const { default: QuestionAnswer } = await import("./QuestionAnswer.vue");
 const question = {
     context: "Postgres or SQLite.",
     answer: null,
+    answeredBy: null,
+    answererName: null,
     answerUrl: "/actions/AnswerQuestionCommand/q1",
     isOpen: true,
     choices: [],
@@ -113,11 +117,46 @@ describe("QuestionAnswer", () => {
         expect(sent).toEqual(["- Postgres\n- SQLite"]);
     });
 
-    it("shows the answer of a question already answered", () => {
-        const answered = { ...question, answer: "Postgres", isOpen: false };
+    it("shows the answer of a question already answered, and who gave it", () => {
+        const answered = {
+            ...question,
+            answer: "Postgres",
+            answeredBy: "Answered by Ada",
+            answererName: "Ada Lovelace",
+            isOpen: false,
+        };
         const body = mount(QuestionAnswer, { props: { question: answered } });
 
         expect(body.find("[data-question-answer-form]").exists()).toBe(false);
         expect(body.get("[data-question-answer]").text()).toBe("Postgres");
+        expect(body.get("[data-question-answered-by]").text()).toContain("Answered by Ada");
+        expect(body.get("[data-question-answered-by]").text()).toContain("AL");
+    });
+
+    it("locks the choices with the chosen one marked once somebody answered", () => {
+        const answered = { ...question, choices: CHOICES, answer: "SQLite", isOpen: false };
+        const inputs = mount(QuestionAnswer, { props: { question: answered } }).findAll<HTMLInputElement>("input");
+
+        expect(inputs.map(({ element }) => [element.checked, element.disabled])).toEqual([
+            [false, true],
+            [true, true],
+        ]);
+    });
+
+    it("keeps what was typed readable when somebody else answered first", async () => {
+        const open = { ...question, answerUrl: "/actions/AnswerQuestionCommand/late" };
+
+        post.mockImplementationOnce((_url, options) => options.onError({ closed: "Question 1 is closed." }));
+
+        const body = mount(QuestionAnswer, { props: { question: open } });
+
+        await body.get("textarea").setValue("My own words.");
+        await body.get("[data-question-answer-form]").trigger("submit");
+
+        expect(body.emitted("changed")).toHaveLength(1);
+
+        await body.setProps({ question: { ...open, answer: "Postgres", isOpen: false } });
+
+        expect(body.get("[data-question-unsent]").text()).toBe("My own words.");
     });
 });

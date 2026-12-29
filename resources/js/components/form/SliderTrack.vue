@@ -4,7 +4,7 @@ import { computed } from "vue";
 /**
  * The track of a slider: a dot for each stop, filled up to the chosen one, on a scale that may be wider than what can be
  * chosen. It is a range input under the drawing, so a drag, the arrows, Home and End all choose. A mark shows a stop to
- * go back to, and past the warning point the fill turns yellow.
+ * go back to, and past the warning point the fill turns yellow. The choice follows the drag, and its end is a release.
  */
 
 // ----------[ Setup ]----------
@@ -26,6 +26,10 @@ const props = withDefaults(
         disabled: false,
     },
 );
+
+const emit = defineEmits<{
+    release: [];
+}>();
 
 const chosen = defineModel<number>({ required: true });
 
@@ -108,6 +112,7 @@ function choose(event: Event): void {
             class="peer absolute inset-y-0 m-0 cursor-pointer opacity-0"
             :style="inputPlace"
             @input="choose"
+            @change="emit('release')"
             @keydown.stop
         />
         <span

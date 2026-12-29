@@ -67,17 +67,19 @@ describe("the update bar above every page", () => {
 
     it("offers to reload the page in place of the update while something unsaved keeps it from being loaded anew", async () => {
         props.updateBar = bar("working");
-        versionReloader.unsaved.value = "Unsaved comment";
+        versionReloader.unsaved.value = true;
 
         const reload = vi.spyOn(versionReloader, "reload").mockImplementation(() => undefined);
         const shown = mount(AppUpdateBar);
+
+        expect(shown.get("[data-reload-notice]").text()).toBe("Journal updatedReload");
 
         await shown.get("[data-reload-notice] button").trigger("click");
 
         expect(shown.find("[data-app-update-bar]").exists()).toBe(false);
         expect(reload).toHaveBeenCalledOnce();
 
-        versionReloader.unsaved.value = null;
+        versionReloader.unsaved.value = false;
     });
 
     it("stays closed until the update says something else", async () => {

@@ -28,6 +28,7 @@ return [
     // ----------[ Card ]----------
 
     'card.from_question.label' => 'Question :number',
+    'card.needs_answer' => 'Needs answer',
 
     // ----------[ Chat Menu Extension ]----------
 
@@ -50,11 +51,13 @@ return [
 
     // ----------[ Reader ]----------
 
+    'reader.answered_by' => 'Answered by :name',
     'reader.asked' => 'Asked',
 
     // ----------[ Frontend ]----------
 
     'frontend.exports.card_body.answer' => 'Answer',
+    'frontend.exports.card_body.not_sent' => 'Not sent',
     'frontend.exports.card_body.own_words' => 'Your answer',
     'frontend.exports.card_body.several' => 'Select multiple',
     'frontend.exports.card_body.write_your_answer' => 'Write your answer',

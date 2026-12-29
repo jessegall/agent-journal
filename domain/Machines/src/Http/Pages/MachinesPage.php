@@ -12,13 +12,13 @@ use App\Engine\Data\PageComponentData;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Settings\Data\SettingData;
+use App\Http\Actions\ReaderActionAddress;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\PageActionData;
 use App\Http\Layouts\Settings\SettingsPageLayout;
 use App\Http\Pages\Settings\SettingGroupData;
 use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
-use App\Http\Actions\ReaderActionAddress;
 use Domain\Machines\Commands\OfferProcessLine\OfferProcessLineCommand;
 use Domain\Machines\Data\MachineLinesData;
 use Domain\Machines\Data\MachineNoticeData;
@@ -28,21 +28,19 @@ use Domain\Machines\Data\MachineRowData;
 use Domain\Machines\Events\MachineLineEvent;
 use Domain\Machines\Events\MachineListEvent;
 use Domain\Machines\Events\MachinePresenceEvent;
-use Domain\Machines\Events\MachineRightsEvent;
 use Domain\Machines\Events\MachineServiceEvent;
 use Domain\Machines\Http\Requests\MachinesRequest;
 use Domain\Machines\Http\Resolvers\MachinePresencesResolver;
 use Domain\Machines\Http\Resolvers\MachineRoomsResolver;
 use Domain\Machines\Http\Resolvers\MachinesResolver;
 use Domain\Machines\Http\Resolvers\NewMachineLinesResolver;
-use Domain\Machines\Http\Resolvers\OldPathsResolver;
 use Domain\Machines\Http\Resolvers\RemovedMachinesResolver;
 use Domain\Machines\Http\Resolvers\ServiceNoticeResolver;
-use Domain\Machines\Support\ConnectDoors;
 use Domain\Machines\Http\Settings\MachinesSection;
-use Domain\Machines\Models\Machine;
-use Domain\Machines\Support\MachineNetwork;
 use Domain\Machines\MachinesDomain;
+use Domain\Machines\Models\Machine;
+use Domain\Machines\Support\ConnectDoors;
+use Domain\Machines\Support\MachineNetwork;
 use Inertia\LiveProp;
 use Override;
 use Spatie\LaravelData\Attributes\Computed;
@@ -74,8 +72,6 @@ final class MachinesPage extends SettingsPageLayout
     #[Hidden, FromContainer(ConnectDoors::class)]
     public ConnectDoors $doors;
 
-
-
     /**
      * @var LiveProp|list<MachineRowData>
      */
@@ -100,8 +96,8 @@ final class MachinesPage extends SettingsPageLayout
      *
      * @var LiveProp|list<MachineRoomLineData>
      */
-    #[DataCollectionOf(MachineRoomLineData::class)]
     #[DataResolver(MachineRoomsResolver::class)]
+    #[DataCollectionOf(MachineRoomLineData::class)]
     public LiveProp|array $rooms;
 
     /**
@@ -117,14 +113,6 @@ final class MachinesPage extends SettingsPageLayout
      */
     #[DataResolver(NewMachineLinesResolver::class, reloadSignals: [MachineLineEvent::class])]
     public LiveProp|MachineLinesData $lines;
-
-    /**
-     * Which machines still use the old paths.
-     *
-     * @var LiveProp|Option<string>
-     */
-    #[DataResolver(OldPathsResolver::class, reloadSignals: [MachineListEvent::class, MachineRightsEvent::class])]
-    public LiveProp|Option $oldPaths;
 
     /**
      * The machines removed while off.

@@ -31,7 +31,9 @@ final readonly class QuestionPolicy
      */
     public function update(Actor $actor, Question $question): bool
     {
-        return $this->users->manages($actor, $question->actor_id) || $this->isInChatOf($actor, $question);
+        return $question->isOfChildOf($actor)
+            || $this->users->manages($actor, $question->actor_id)
+            || $this->isInChatOf($actor, $question);
     }
 
     /**

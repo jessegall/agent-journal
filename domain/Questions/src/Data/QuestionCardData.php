@@ -79,6 +79,6 @@ final class QuestionCardData extends RecordCardData
             return RecordCardValueData::text($question->status->label());
         }
 
-        return RecordCardValueData::waitsForViewer();
+        return RecordCardValueData::waitsForViewer()->withText(__('questions.card.needs_answer'));
     }
 }

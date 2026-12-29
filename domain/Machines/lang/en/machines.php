@@ -186,10 +186,6 @@ return [
 
     'not_connected' => 'Is the command older than 5 minutes? Get a new one in the journal',
 
-    // ----------[ Not Yours ]----------
-
-    'not_yours' => 'Not your machine',
-
     // ----------[ Offer ]----------
 
     'offer' => 'Connect machine',
@@ -198,13 +194,17 @@ return [
 
     'offline' => 'Offline',
 
-    // ----------[ Old Paths ]----------
-
-    'old_paths' => 'Still on the old paths: :machines',
-
     // ----------[ Online ]----------
 
     'online' => 'Online',
+
+    // ----------[ Other Machine ]----------
+
+    'other_machine' => 'Not your machine',
+
+    // ----------[ Own Machine ]----------
+
+    'own_machine' => 'This is my machine',
 
     // ----------[ Program Missing ]----------
 
@@ -269,10 +269,6 @@ return [
     // ----------[ Stop ]----------
 
     'stop' => 'Stop',
-
-    // ----------[ This Is Mine ]----------
-
-    'this_is_mine' => 'This is my machine',
 
     // ----------[ Title ]----------
 

@@ -34,16 +34,16 @@ use Illuminate\Support\Facades\Event;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[RequiresOptionalDomain(AutomationDomain::class)]
 #[RequiresOptionalDomain(ChatDomain::class)]
 #[TestSubject(AnswerQuestionCommand::class)]
+#[RequiresOptionalDomain(AutomationDomain::class)]
 final class AnswerOfChildQuestionTest extends EngineTestCase
 {
     use AutomatesChats;
     use RecordsNativeChildren;
     use SeedsInbox;
 
-    public function test_a_question_of_a_child_is_answered_in_the_chat_of_the_user_and_reaches_only_it(): void
+    public function test_a_question_of_a_child_is_answered_in_the_chat_of_the_user_and_its_parent_hears_one_line(): void
     {
         $host = $this->host();
         $hostActor = $this->app->make(ActorResolver::class)->actorOf($host->actorId);
@@ -89,7 +89,7 @@ final class AnswerOfChildQuestionTest extends EngineTestCase
             new HookCall('PreToolUse', [], ToolType::Read, toolName: new Some('Read')),
         ))->context->getOrElse('');
 
-        $this->assertStringNotContainsString('Postgres.', $told($host->actorId));
+        $this->assertStringContainsString("was answered by {$this->current()->actor()->name()}: Postgres.", $told($host->actorId));
         $this->assertStringContainsString('Postgres.', $told($child->actorId));
         $this->assertSame(0, DockItem::query()->openIn($chat->id)->count());
 

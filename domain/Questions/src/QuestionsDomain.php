@@ -35,6 +35,8 @@ use Domain\Questions\Mcp\Tools\IndexQuestionsTool;
 use Domain\Questions\Mcp\Tools\UpdateQuestionTool;
 use Domain\Questions\Models\Question;
 use Domain\Questions\Scripting\QuestionCreatedTrigger;
+use Domain\Questions\States\QuestionNewsState;
+use Domain\Questions\States\QuestionsRootState;
 use Domain\Questions\Support\QuestionAnsweredSource;
 use Domain\Questions\Support\QuestionTaskWaitSource;
 use Domain\Questions\Support\QuestionWaitSource;
@@ -62,6 +64,7 @@ use Override;
         DeleteQuestionTool::class,
     ],
     pages: [QuestionsIndexPage::class, QuestionShowPage::class, QuestionsChatPage::class, ChatQuestionPage::class],
+    states: [QuestionsRootState::class, QuestionNewsState::class],
     extensions: [
         WaitingQuestionSource::class,
         AnsweredTrigger::class,

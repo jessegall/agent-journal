@@ -10,6 +10,7 @@ use App\Engine\Bus\CauseReader;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Bus\Data\EventOrigin;
 use Domain\Questions\Data\AnswerQuestionData;
+use Domain\Questions\Jobs\ShowQuestionCard;
 use Domain\Questions\Jobs\UndockQuestion;
 use Domain\Questions\Jobs\WriteQuestionAnswer;
 use Domain\Questions\Models\Question;
@@ -36,6 +37,7 @@ final readonly class AnswerQuestionHandler extends CommandHandler
 
         yield new WriteQuestionAnswer($command->questionId, $question->number, $data->answer, $question->inbox_id);
         yield new UndockQuestion($command->questionId);
+        yield new ShowQuestionCard($command->questionId);
 
         return $question;
     }

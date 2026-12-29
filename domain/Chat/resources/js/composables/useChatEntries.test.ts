@@ -361,4 +361,22 @@ describe("useChatEntries", () => {
 
         expect(chat.ids()).toEqual(["e1"]);
     });
+
+    it("changes a card it holds wherever it stands, and adds none above the entries read", () => {
+        const chat = used(list([entry(3), entry(4)], { isAtEnd: false, previousPosition: "p2" }), null);
+
+        channel.take({ inboxId: "c1", entry: entry(3, "Answered") });
+        channel.take({ inboxId: "c1", entry: entry(1) });
+
+        expect(chat.shownEntries.value.map(({ text }) => text)).toEqual(["Answered", "Entry 4"]);
+    });
+
+    it("reads around a card it holds that was too big for its broadcast", () => {
+        used(list([{ ...entry(1), type: "card" } as SavedEntry]));
+
+        channel.take({ inboxId: "c1", entryId: "e1" });
+
+        expect(reload).toHaveBeenCalledWith(expect.objectContaining({ data: { entries: "around:p1" } }));
+        expect(channel.gather).not.toHaveBeenCalled();
+    });
 });

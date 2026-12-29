@@ -175,7 +175,7 @@ const global = {
 };
 
 // The chat only puts its parts together, so they are drawn for real.
-config.global.stubs = { ChatTurnList: false, ChatTurnEntries: false, ChatWriting: false, ChatMarksAbove: false };
+config.global.stubs = { ChatTurnList: false, ChatTurnEntries: false, ChatWriting: false, ChatMarksAbove: false, SwitchCase: false };
 
 it("empties the composer as the message leaves", async () => {
     const page = shallowMount(ChatConversation, {

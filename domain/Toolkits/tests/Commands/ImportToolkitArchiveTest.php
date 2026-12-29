@@ -31,7 +31,7 @@ final class ImportToolkitArchiveTest extends EngineTestCase
 
     public function test_the_programs_become_tools_on_one_install_step(): void
     {
-        $archive = $this->checkedArchive($this->servedArchive($this->zipOf([
+        $archive = $this->checkedArchive($this->servedArchive($this->zipArchiveOf([
             'duckdb' => $this->program('linux/arm64'),
         ])));
 
@@ -49,7 +49,7 @@ final class ImportToolkitArchiveTest extends EngineTestCase
     public function test_two_programs_of_one_archive_become_two_tools_on_the_same_step(): void
     {
         $data = $this->servedArchive(
-            $this->zipOf([
+            $this->zipArchiveOf([
                 'duck' => $this->program('linux/arm64'),
                 'quack' => $this->program('linux/arm64'),
             ]),
@@ -84,7 +84,7 @@ final class ImportToolkitArchiveTest extends EngineTestCase
 
     public function test_an_archive_is_saved_once(): void
     {
-        $archive = $this->checkedArchive($this->servedArchive($this->zipOf([
+        $archive = $this->checkedArchive($this->servedArchive($this->zipArchiveOf([
             'duckdb' => $this->program('linux/arm64'),
         ])));
 

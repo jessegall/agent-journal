@@ -97,7 +97,7 @@ trait SeedsToolkitEntries
     protected function seedTool(string $name, array $commands): ToolkitEntry
     {
         $files = array_fill_keys($commands, $this->program('linux/arm64'));
-        $bytes = (string) file_get_contents($this->zipOf($files));
+        $bytes = (string) file_get_contents($this->zipArchiveOf($files));
         $url = 'https://releases.example/'.Str::slug($name).'.zip';
 
         $this->app->instance(DnsHostResolver::class, new NamedHostResolver(['releases.example' => ['93.184.215.14']]));

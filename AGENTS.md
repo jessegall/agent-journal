@@ -506,7 +506,7 @@ Use the ordinary word in code, also when a domain is called the same. Section 2 
 
 1. **Is it a skill or instruction?** Keep skills and instructions as Markdown. How a domain works goes to every agent in one of two ways. A few lines are a section in the skill “The journal”: put them in the owner’s `resources/instructions`. A large subject, such as tasks or messages, is a skill of its own in `resources/skills/<name>/SKILL.md`, with `required: true` when each agent has to read it at every start. Never put either in the overview. Keep each domain’s text about its own tools. Use `InstructionFilter` to limit who reads them. Give a skill one job and at most 80 lines. Start with when to act and what to do. Name the exact tool. Use numbered questions where a choice is hard. Leave out schemas and internals. Update all affected instructions and skills in the commit that changes a tool. See `resources/skills/processes/SKILL.md`.
 2. **Is it a prompt, notice or refusal for an agent?** Put it in the owner’s `lang/en/prompts.php`. Say what happened and what to do next.
-3. **Will a user see it?** Use `lang/en/core.php` or the domain’s language file. Sort flat keys by where the words appear. Pass values as parameters and give counts their plural forms. Use `__()` in PHP and `translate()` in Vue. Terminal output also comes from language files. Use short dashboard words on screens. Write “Pin”, “Needs you” or “Running · 5 min”. Use verbs for actions and nouns for labels. Never put an id on a screen, and a sentence only where a choice needs explaining: one, and short. Chat’s “Not yours” is `list.others_mark` in `domain/Chat/lang/en/chat.php`.
+3. **Will a user see it?** Use `lang/en/core.php` or the domain’s language file. Sort flat keys by where the words appear. Pass values as parameters and give counts their plural forms. Use `__()` in PHP and `translate()` in Vue. Terminal output also comes from language files. Use short dashboard words on screens. Write “Pin”, “Needs you” (“Needs answer” for a question) or “Running · 5 min”. Use verbs for actions and nouns for labels. Never put an id on a screen, and a sentence only where a choice needs explaining: one, and short. Chat’s “Not yours” is `list.others_mark` in `domain/Chat/lang/en/chat.php`.
 4. **Is it only a developer error or log entry?** Keep it beside the code that reports it.
 
 **One name for each thing on a screen.** Use the first word everywhere, also in the help, and none of those after it.
@@ -520,7 +520,7 @@ Use the ordinary word in code, also when a domain is called the same. Section 2 
 | Separate copy | worktree, checkout, workspace |
 | Subagent, Main agent | child, parent, family, delegation |
 | Assignee, Unassigned, Assign to… | who has it, holder, anyone, give to |
-| Needs you | waiting for you, waiting for a user |
+| Needs you; Needs answer for a question | waiting for you, waiting for a user |
 | Done, Mark done | completed, finished, ended |
 | Hand-in, Hand-ins; Report only for an artifact | report, for what an agent hands in to another agent |
 | Version; Release only for a plugin | revision |

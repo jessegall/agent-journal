@@ -49,6 +49,8 @@ readonly delete: PageActionData | null,
 export type QuestionAnswerData = {
 readonly context: string,
 readonly answer: string | null,
+readonly answeredBy: string | null,
+readonly answererName: string | null,
 readonly answerUrl: string,
 readonly isOpen: boolean,
 readonly choices: QuestionChoiceData[],
@@ -104,6 +106,7 @@ readonly tag: string | null,
 export type QuestionOrigin = {
 readonly runSubject: string | null,
 readonly shownInboxId: string | null,
+readonly parentActorId: string | null,
 };
 export type QuestionPanelItemData = {
 readonly group: ListItemGroupData | null,

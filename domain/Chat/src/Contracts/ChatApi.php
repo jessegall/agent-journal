@@ -80,6 +80,11 @@ interface ChatApi extends DomainApi
     public function undockRecord(RecordReference $record): void;
 
     /**
+     * Shows the changed card of the record on the open pages of every chat that has it.
+     */
+    public function showRecordCards(RecordReference $record): void;
+
+    /**
      * Creates a chat with a new agent on the account, and gives back its inbox and its agent.
      *
      * @param  string  $accountId
@@ -93,7 +98,7 @@ interface ChatApi extends DomainApi
      * @param  Option<AgentPlace>  $place  where the agent runs; none for the server of the journal
      * @param  Option<string>  $project  the project the agent works in; none for a chat without one
      * @param  Option<string>  $profile  the id of the profile the agent works by; the model and effort given stay. A
-     *                                    profile nobody can choose is refused, as is one while profiles are switched off
+     *                                   profile nobody can choose is refused, as is one while profiles are switched off
      * @return StartedChatData
      */
     public function createChat(

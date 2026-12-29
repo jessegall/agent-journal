@@ -93,6 +93,7 @@ use Override;
  * @property-read DriverRunHookCall|null $toolCall
  *
  * @method static \App\Engine\Domains\ModelQuery<static> bulkCards(list<string> $bulkIds)
+ * @method static \App\Engine\Domains\ModelQuery<static> cards()
  * @method static \App\Engine\Domains\ModelQuery<static> changedSince(\Carbon\CarbonInterface $time)
  * @method static \App\Engine\Domains\ModelQuery<static> firstUpTo(int $limit)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
@@ -117,7 +118,6 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> standingInChat()
  * @method static \App\Engine\Domains\ModelQuery<static> steps()
  * @method static \App\Engine\Domains\ModelQuery<static> summaries()
- * @method static \App\Engine\Domains\ModelQuery<static> withIds(list<string> $ids)
  * @method static \App\Engine\Domains\ModelQuery<static> withOccurrence(string $occurrence)
  * @method static \App\Engine\Domains\ModelQuery<static> workMessages(list<string> $messageIds)
  * @method static \App\Engine\Domains\ModelQuery<static> writtenAfter(\App\Engine\Domains\ChronologicalPosition $after)
@@ -920,6 +920,17 @@ final class ChatMark extends RootModel implements Prunable
     }
 
     /**
+     * Limits the marks to those that show a record as its card.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function cards(Builder $query): void
+    {
+        $query->where('type', ChatMarkType::Record);
+    }
+
+    /**
      * The marks that give the record its place in a chat.
      *
      * @param  Builder<self>  $query
@@ -928,7 +939,7 @@ final class ChatMark extends RootModel implements Prunable
     #[Scope]
     protected function forRecord(Builder $query, RecordReference $record): void
     {
-        $query->where('type', ChatMarkType::Record)->where('subject', $record->toText());
+        $query->cards()->where('subject', $record->toText());
     }
 
     /**
@@ -940,7 +951,7 @@ final class ChatMark extends RootModel implements Prunable
     #[Scope]
     protected function forRecords(Builder $query, array $records): void
     {
-        $query->where('type', ChatMarkType::Record)->whereIn('subject', $records);
+        $query->cards()->whereIn('subject', $records);
     }
 
     /**
@@ -953,18 +964,6 @@ final class ChatMark extends RootModel implements Prunable
     protected function forToolCall(Builder $query, string $toolCallId): void
     {
         $query->where('tool_call_id', $toolCallId);
-    }
-
-    /**
-     * The marks of these ids.
-     *
-     * @param  Builder<self>  $query
-     * @param  list<string>  $ids
-     */
-    #[Scope]
-    protected function withIds(Builder $query, array $ids): void
-    {
-        $query->whereKey($ids);
     }
 
     /**

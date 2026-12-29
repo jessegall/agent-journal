@@ -123,6 +123,11 @@ interface AgentsApi extends ResourceApi
     public function startWith(AgentNotice $notice): void;
 
     /**
+     * Holds this line about the record for the agent, as startWith does.
+     */
+    public function startWithRecord(string $actorId, RecordReference $record, string $line): void;
+
+    /**
      * Stops the turn the agent works on, as its Stop button does; refused for who may not stop it.
      */
     public function stop(string $agentId): void;

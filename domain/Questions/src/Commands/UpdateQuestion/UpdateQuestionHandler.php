@@ -10,6 +10,7 @@ use App\Engine\Bus\CauseReader;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Bus\Data\EventOrigin;
 use Domain\Questions\Data\UpdateQuestionData;
+use Domain\Questions\Jobs\ShowQuestionCard;
 use Domain\Questions\Jobs\UndockQuestion;
 use Domain\Questions\Models\Question;
 use Generator;
@@ -28,7 +29,7 @@ final readonly class UpdateQuestionHandler extends CommandHandler
         UpdateQuestionData $data,
         Actor $actor,
     ): Generator {
-        if ($question->updateWith($data)) {
+        if ($question->updateWith($actor, $data)) {
             $chain = $this->causes->causeOf($actor);
             $origin = EventOrigin::capture($actor, $chain);
 
@@ -38,6 +39,8 @@ final readonly class UpdateQuestionHandler extends CommandHandler
         if ($question->status->isEnded()) {
             yield new UndockQuestion($command->questionId);
         }
+
+        yield new ShowQuestionCard($command->questionId);
 
         return $question;
     }

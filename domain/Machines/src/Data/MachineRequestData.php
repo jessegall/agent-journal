@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Machines\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Options\Option;
 use App\Http\Data\PageActionData;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -15,16 +16,16 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class MachineRequestData extends JournalData
 {
     /**
-     * @param  string  $name
+     * @param  Option<string>  $name
      * @param  list<string>  $words
-     * @param  string  $from
+     * @param  Option<string>  $from  the address that answered
      * @param  string  $allowed
      * @param  PageActionData  $approve
      */
     public function __construct(
-        public readonly string $name,
+        public readonly Option $name,
         public readonly array $words,
-        public readonly string $from,
+        public readonly Option $from,
         public readonly string $allowed,
         public readonly PageActionData $approve,
     ) {}

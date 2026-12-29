@@ -1,5 +1,4 @@
 import { ref } from "vue";
-import { translate } from "@shared/translate";
 import type { RouterHandlers, RouterMiddleware } from "./routerMiddleware";
 
 /**
@@ -23,14 +22,9 @@ const KEPT_DRAFT = "[data-draft-kept]";
 const SEARCH_FIELD = "[data-search-field], [data-menu-search], [type='search']";
 
 /**
- * What a reload would lose besides typed text, such as a file the browser does not keep. Its value says what it is.
+ * What a reload would lose besides typed text, such as a file the browser does not keep.
  */
 const UNSAVED = "[data-unsaved]";
-
-/**
- * What says around a field what someone writes in it, such as a comment.
- */
-const NAMED_FIELD = "[data-unsaved-name]";
 
 /**
  * Something that is being sent and would start again after a reload, such as the files of a message.
@@ -42,13 +36,13 @@ type TextField = HTMLInputElement | HTMLTextAreaElement;
 /**
  * Loads the open page anew once the server runs another version. Inertia does so for a pressed link alone and drops the
  * answer of a background reload, so an open page would show its last values forever. A page with something a reload
- * loses, such as text typed in a form, waits until that is sent or cleared, and says what it is.
+ * loses, such as text typed in a form, waits until that is sent or cleared.
  */
 export class VersionReloader implements RouterMiddleware {
     /**
-     * What the page waits for with loading the new version, as a reload would lose it; null while it waits for nothing.
+     * Whether the page waits with loading the new version, as a reload would lose something.
      */
-    readonly unsaved = ref<string | null>(null);
+    readonly unsaved = ref(false);
 
     private isPlanned = false;
 
@@ -83,7 +77,7 @@ export class VersionReloader implements RouterMiddleware {
      * Whether the page holds something that leaving it would lose, such as a comment someone is writing.
      */
     holdsUnsaved(): boolean {
-        return this.whatIsUnsaved() !== null;
+        return [...this.typedFields].some(isUnsaved) || document.querySelector(UNSAVED) !== null;
     }
 
     private noteTyped({ target }: Event): void {
@@ -119,9 +113,9 @@ export class VersionReloader implements RouterMiddleware {
     }
 
     private reloadOnceNothingIsLost(): void {
-        this.unsaved.value = this.whatIsUnsaved();
+        this.unsaved.value = this.holdsUnsaved();
 
-        if (this.unsaved.value !== null || this.isBusy()) {
+        if (this.unsaved.value || this.isBusy()) {
             window.setTimeout(() => this.reloadOnceNothingIsLost(), RETRY_MILLISECONDS);
         } else {
             this.isPlanned = false;
@@ -136,14 +130,6 @@ export class VersionReloader implements RouterMiddleware {
         const isTyping = Date.now() - this.lastTypedAt < TYPING_MILLISECONDS;
 
         return isTyping || document.querySelector(ON_ITS_WAY) !== null;
-    }
-
-    private whatIsUnsaved(): string | null {
-        const field = [...this.typedFields].find(isUnsaved);
-
-        if (field !== undefined) return nameOf(field);
-
-        return document.querySelector<HTMLElement>(UNSAVED)?.dataset.unsaved ?? null;
     }
 }
 
@@ -165,15 +151,6 @@ function isUnsaved(field: HTMLElement): boolean {
     const isKept = field.closest(`${KEPT_DRAFT}, ${SEARCH_FIELD}`) !== null;
 
     return field.isConnected && !isKept && textOf(field).trim() !== "";
-}
-
-/**
- * What stands in the field, in the words of what is around it.
- */
-function nameOf(field: HTMLElement): string {
-    const name = field.closest<HTMLElement>(NAMED_FIELD)?.dataset.unsavedName;
-
-    return name ?? translate("core.frontend.shell.app_update_bar.unsaved_text");
 }
 
 /**

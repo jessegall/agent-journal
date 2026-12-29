@@ -57,6 +57,7 @@ use Domain\Chat\Commands\RemoveDeletedRecordMarks\RemoveDeletedRecordMarksComman
 use Domain\Chat\Commands\RemoveFavoriteChat\RemoveFavoriteChatCommand;
 use Domain\Chat\Commands\RemoveRecordMarks\RemoveRecordMarksCommand;
 use Domain\Chat\Commands\ReplyToChatMark\ReplyToChatMarkCommand;
+use Domain\Chat\Commands\ShowRecordCards\ShowRecordCardsCommand;
 use Domain\Chat\Commands\StartChat\StartChatCommand;
 use Domain\Chat\Commands\UndockChatItems\UndockChatItemsCommand;
 use Domain\Chat\Commands\UndockItem\UndockItemCommand;
@@ -210,6 +211,7 @@ use Override;
         CreateChatMarkCommand::class,
         MarkAgentChangeCommand::class,
         RemoveRecordMarksCommand::class,
+        ShowRecordCardsCommand::class,
         RemoveDeletedRecordMarksCommand::class,
         DeleteChatMarkCommand::class,
         UpdateChatMarkCommand::class,

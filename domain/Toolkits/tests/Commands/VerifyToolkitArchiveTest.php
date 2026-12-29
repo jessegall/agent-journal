@@ -33,7 +33,7 @@ final class VerifyToolkitArchiveTest extends EngineTestCase
     {
         $program = $this->program('linux/arm64');
 
-        $zip = $this->zipOf([
+        $zip = $this->zipArchiveOf([
             'duckdb' => $program,
             'LICENSE' => 'Free.',
         ]);
@@ -48,7 +48,7 @@ final class VerifyToolkitArchiveTest extends EngineTestCase
 
     public function test_a_program_that_is_not_in_the_archive_is_named_with_what_is(): void
     {
-        $archive = $this->checkedArchive($this->servedArchive($this->zipOf(['bin/duckdb' => 'four'])));
+        $archive = $this->checkedArchive($this->servedArchive($this->zipArchiveOf(['bin/duckdb' => 'four'])));
 
         $this->assertTrue($archive->status->is(ArchiveStatus::Refused));
 
@@ -60,7 +60,7 @@ final class VerifyToolkitArchiveTest extends EngineTestCase
 
     public function test_a_program_for_another_processor_is_refused(): void
     {
-        $archive = $this->checkedArchive($this->servedArchive($this->zipOf([
+        $archive = $this->checkedArchive($this->servedArchive($this->zipArchiveOf([
             'duckdb' => $this->program('linux/amd64'),
         ])));
 
@@ -74,7 +74,7 @@ final class VerifyToolkitArchiveTest extends EngineTestCase
     {
         $this->seedSearch();
 
-        $data = $this->servedArchive($this->zipOf(['duckdb' => 'four']), [
+        $data = $this->servedArchive($this->zipArchiveOf(['duckdb' => 'four']), [
             'programs' => [
                 [
                     'member' => 'duckdb',
@@ -91,7 +91,7 @@ final class VerifyToolkitArchiveTest extends EngineTestCase
 
     public function test_an_archive_belongs_to_who_had_it_checked(): void
     {
-        $zip = $this->zipOf(['duckdb' => $this->program('linux/arm64')]);
+        $zip = $this->zipArchiveOf(['duckdb' => $this->program('linux/arm64')]);
         $first = $this->checkedArchive($this->servedArchive($zip));
         $other = $this->actor();
         $second = $this->checkedArchive($this->servedArchive($zip));

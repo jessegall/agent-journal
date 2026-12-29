@@ -40,6 +40,8 @@ final readonly class MachineLinesResolver implements PageResolver, PlacedResolve
     #[Override]
     public function resolve(): MachineLinesData
     {
-        return $this->lines->of($this->request->machine());
+        $machine = $this->request->machine()->asResource();
+
+        return $this->lines->of($machine);
     }
 }

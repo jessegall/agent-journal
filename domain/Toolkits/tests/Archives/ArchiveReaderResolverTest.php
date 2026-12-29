@@ -115,7 +115,7 @@ final class ArchiveReaderResolverTest extends EngineTestCase
     private function archiveOf(string $format, array $files): string
     {
         if ($format === 'zip') {
-            return $this->zipOf($files);
+            return $this->zipArchiveOf($files);
         }
 
         return $this->tarOf($files);

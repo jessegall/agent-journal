@@ -13,7 +13,7 @@ import type { UpdateBarData } from "@/generated/types/core";
 /**
  * Shows the journal's live update status above every page, including its result after the server reconnects.
  * An update that is over leaves its place to an alert on the journal's health. The headline names the version, so another
- * one than at the load says that the page is older. A page that waits with loading anew says what is unsaved.
+ * one than at the load says that the page is older. A page that waits with loading anew offers to do so.
  */
 
 // ----------[ State ]----------
@@ -43,10 +43,10 @@ function stateOf(update: UpdateBarData | null): string {
 </script>
 
 <template>
-    <SlidingBar :is-shown="unsaved !== null || isUpdateShown">
-        <template v-if="unsaved !== null">
+    <SlidingBar :is-shown="unsaved || isUpdateShown">
+        <template v-if="unsaved">
             <NoticeBar
-                :text="translate('core.frontend.shell.app_update_bar.reload_notice', { unsaved })"
+                :text="translate('core.frontend.shell.app_update_bar.reload_notice')"
                 data-reload-notice
             >
                 <SecondaryButton size="small" @click="versionReloader.reload()">

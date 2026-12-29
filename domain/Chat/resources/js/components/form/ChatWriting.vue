@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { useTemplateRef } from "vue";
+import { computed, useTemplateRef } from "vue";
+import SwitchCase from "@components/tabs/SwitchCase.vue";
 import type { ChatShowPage } from "@generated/types/chat";
-import { translate } from "@shared/translate";
 import type { useAgentActivity } from "../../composables/useAgentActivity";
 import type { ChatWritingState } from "../../composables/useChatWriting";
 import ChatArchived from "../conversation/ChatArchived.vue";
@@ -31,8 +31,6 @@ const emit = defineEmits<{
     send: [];
 }>();
 
-const UNSAVED_FILE = translate("core.frontend.shell.app_update_bar.unsaved_file");
-
 // ----------[ State ]----------
 
 const composer = useTemplateRef<InstanceType<typeof ChatComposer>>("composer");
@@ -55,6 +53,20 @@ const {
     stopTurn,
 } = props.writing;
 
+// ----------[ Computed ]----------
+
+const part = computed(() => {
+    if (props.connection?.ending) {
+        return "ending";
+    }
+
+    if (props.conversation.unarchive) {
+        return "archived";
+    }
+
+    return props.conversation.mayWrite ? "writing" : "reading";
+});
+
 // ----------[ Exports ]----------
 
 defineExpose({
@@ -63,35 +75,37 @@ defineExpose({
 </script>
 
 <template>
-    <span v-if="hasUnkeptFiles" :data-unsaved="UNSAVED_FILE" hidden />
+    <span v-if="hasUnkeptFiles" data-unsaved hidden />
     <span v-if="isUploading" data-on-its-way hidden />
-    <template v-if="connection?.ending">
-        <ChatEnding :ending="connection.ending" />
-    </template>
-    <template v-else-if="conversation.unarchive">
-        <ChatArchived :unarchive="conversation.unarchive" />
-    </template>
-    <template v-else-if="conversation.mayWrite">
-        <WordsOffers :offers="wordsOffers ?? []" :words="typedWords" :message="null" />
-        <ChatComposer
-            ref="composer"
-            v-model="body"
-            v-model:files="files"
-            :placeholder="conversation.composerPlaceholder"
-            :send-label="conversation.sendLabel"
-            :is-sending="false"
-            :reply-to="replyingTo"
-            :stop="shownStop"
-            :is-editing="isEditing"
-            data-draft-kept
-            @send="emit('send')"
-            @cancel-reply="replyingTo = null"
-            @cancel-edit="endEdit"
-            @edit-last="editLast"
-            @stop="stopTurn"
-        />
-    </template>
-    <template v-if="!connection?.ending">
+    <SwitchCase :value="part">
+        <template #ending>
+            <ChatEnding v-if="connection?.ending" :ending="connection.ending" />
+        </template>
+        <template #archived>
+            <ChatArchived v-if="conversation.unarchive" :unarchive="conversation.unarchive" />
+        </template>
+        <template #writing>
+            <WordsOffers :offers="wordsOffers ?? []" :words="typedWords" :message="null" />
+            <ChatComposer
+                ref="composer"
+                v-model="body"
+                v-model:files="files"
+                :placeholder="conversation.composerPlaceholder"
+                :send-label="conversation.sendLabel"
+                :is-sending="false"
+                :reply-to="replyingTo"
+                :stop="shownStop"
+                :is-editing="isEditing"
+                data-draft-kept
+                @send="emit('send')"
+                @cancel-reply="replyingTo = null"
+                @cancel-edit="endEdit"
+                @edit-last="editLast"
+                @stop="stopTurn"
+            />
+        </template>
+    </SwitchCase>
+    <template v-if="part !== 'ending'">
         <ChatAgentLine
             :bar="shownBar"
             :turn="shownTurn"

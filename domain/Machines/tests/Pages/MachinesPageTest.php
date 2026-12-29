@@ -103,6 +103,7 @@ final class MachinesPageTest extends EngineTestCase
     public function test_the_line_for_runs_shows_until_a_machine_asks_and_then_its_words(): void
     {
         $this->actor();
+
         $this->openSecureJournal();
 
         [$line, $offer] = $this->offerProcessLine();
@@ -110,6 +111,7 @@ final class MachinesPageTest extends EngineTestCase
         $this->assertSame($line, $this->get('/settings/machines')->inertiaProps('lines')['runsProcesses']['command']);
 
         $this->enroll($offer, 'tower');
+
         $lines = $this->get('/settings/machines')->inertiaProps('lines');
 
         $this->assertNull($lines['runsProcesses']);
@@ -166,6 +168,7 @@ final class MachinesPageTest extends EngineTestCase
         $code = $this->offerMachine()->oneTimeCode()->get();
 
         $folder = config('journal.updates.folder').'/reports/network';
+
         File::ensureDirectoryExists($folder);
 
         File::put($folder.'/address', "https://journal.local\n");
@@ -183,19 +186,10 @@ final class MachinesPageTest extends EngineTestCase
         $this->assertNotNull($this->get('https://journal.local/settings/machines')->inertiaProps('browserWarning'));
     }
 
-    public function test_the_old_paths_name_the_machines_that_host_agents(): void
-    {
-        $this->actor();
-        $this->assertNull($this->get('/settings/machines')->inertiaProps('oldPaths'));
-
-        $this->connectedMachine();
-
-        $this->assertStringContainsString('Laptop 2', $this->get('/settings/machines')->inertiaProps('oldPaths'));
-    }
-
     public function test_a_machine_removed_while_off_is_named_as_not_cleaned_up(): void
     {
         $this->actor();
+
         $this->openSecureJournal();
 
         $machine = $this->processMachine();
@@ -217,6 +211,7 @@ final class MachinesPageTest extends EngineTestCase
         $this->assertNotContains('machines.internet', $keys());
 
         config(['app.url' => 'https://journal.example']);
+
         $this->app->forgetScopedInstances();
 
         $this->assertContains('machines.internet', $keys());

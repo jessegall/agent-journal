@@ -48,9 +48,9 @@ final class ToolkitsIndexPageTest extends EngineTestCase
         $this->dispatch(new ImportToolkitCatalogueCommand());
     }
 
-    #[TestWith(['toolkits.images.index'])]
     #[TestWith(['toolkits.index'])]
     #[TestWith(['toolkits.tools'])]
+    #[TestWith(['toolkits.images.index'])]
     public function test_the_menu_marks_the_catalogue_on_each_of_its_tabs(string $tab): void
     {
         $this->get(route($tab))->assertInertia(fn (AssertableInertia $page) => $page
@@ -234,7 +234,7 @@ final class ToolkitsIndexPageTest extends EngineTestCase
 
     public function test_the_archive_dialog_starts_blank_and_shows_the_viewers_verification_until_it_is_saved(): void
     {
-        $data = $this->servedArchive($this->zipOf(['duckdb' => $this->program('linux/arm64')]));
+        $data = $this->servedArchive($this->zipArchiveOf(['duckdb' => $this->program('linux/arm64')]));
 
         $this->get(route('toolkits.index'))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('frame.actions.secondary.1.label', __('toolkits.actions.archive'))

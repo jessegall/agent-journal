@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Tests\Commands;
 
+use App\Http\Actions\ReaderActionAddress;
 use Domain\Automation\Tests\Support\AutomatesChats;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
@@ -49,6 +50,19 @@ final class AnswerQuestionTest extends EngineTestCase
             fn () => $this->dispatch($this->answer($question, 'SQLite.')),
             fn (QuestionRefused $refused) => $refused->refusal === 'question.ended',
         );
+    }
+
+    public function test_a_late_answer_from_a_page_is_refused_without_a_notice(): void
+    {
+        $question = $this->question();
+
+        $this->dispatch($this->answer($question, 'Postgres.'));
+
+        $this->withExceptionHandling();
+
+        $this->post(ReaderActionAddress::of(AnswerQuestionCommand::class, $question->id), ['answer' => 'SQLite.'])
+            ->assertSessionHasErrors(QuestionRefused::CLOSED_FIELD)
+            ->assertSessionDoesntHaveErrors('form');
     }
 
     public function test_an_answer_without_a_word_is_refused(): void

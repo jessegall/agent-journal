@@ -5,6 +5,7 @@ import { useDialog } from "@shared/useDialog";
 import type { ChatCardEntryData, ChatMarkEntryData, ChatShowPage, DockItemData } from "@generated/types/chat";
 import type { ChatEntry } from "../chatEntries";
 import { useConversationHost } from "../conversationHost";
+import { readEntriesAround } from "./readEntriesAround";
 import { useCardPlaces } from "./useCardPlaces";
 
 type ChatMarkOptions = {
@@ -36,12 +37,7 @@ export function useChatMarks({ props, entries, isAtEnd, messageLog, entriesBox }
     });
 
     function readAgain(entry: ChatCardEntryData): void {
-        router.reload({
-            only: [nameOf("entries")],
-            data: { entries: `around:${entry.position}` },
-            preserveUrl: true,
-            preserveErrors: true,
-        });
+        readEntriesAround(nameOf("entries"), entry.position);
     }
 
     /** Closes the docked card of a record whose end the reader has seen in the chat. */

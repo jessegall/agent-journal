@@ -72,7 +72,7 @@ final class MachineRefused extends DomainRefusal
      */
     public static function notYours(): self
     {
-        return new self('machine_not_yours', __('machines.not_yours'), 'machine');
+        return new self('machine_not_yours', __('machines.other_machine'), 'machine');
     }
 
     /**

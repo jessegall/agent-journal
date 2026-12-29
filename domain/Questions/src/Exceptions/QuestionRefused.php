@@ -5,12 +5,33 @@ declare(strict_types=1);
 namespace Domain\Questions\Exceptions;
 
 use App\Engine\Bus\Exceptions\DomainRefusal;
+use Domain\Questions\Enums\QuestionStatus;
 
 /**
  * Thrown when a change to a question is refused.
  */
 final class QuestionRefused extends DomainRefusal
 {
+    /**
+     * The field a late answer is refused under, which no form shows, as the question then shows how it ended.
+     */
+    public const string CLOSED_FIELD = 'closed';
+
+    /**
+     * The refusal for answering a question that has ended.
+     */
+    public static function closed(int $number): self
+    {
+        $status = QuestionStatus::Answered->value;
+
+        $message = __('questions.refused.ended', [
+            'number' => $number,
+            'status' => $status,
+        ]);
+
+        return new self('question.ended', $message, self::CLOSED_FIELD);
+    }
+
     /**
      * The refusal for moving a question that has ended.
      */

@@ -19,7 +19,6 @@ const props = defineProps<
         | "rooms"
         | "serviceNotice"
         | "lines"
-        | "oldPaths"
         | "removed"
         | "browserWarning"
         | "connectMachine"
@@ -50,7 +49,6 @@ const rows = computed(() =>
         <p v-if="browserWarning" class="mt-2 text-text-3">{{ browserWarning }}</p>
         <MachineLines :lines="lines" :actions="[connectMachine, connectHosting]" />
         <p v-for="notice in removed" :key="notice" class="text-tone-warn">{{ notice }}</p>
-        <p v-if="oldPaths" class="text-text-3">{{ oldPaths }}</p>
         <p v-if="machines.length === 0" class="text-text-3">{{ translate("machines.frontend.empty") }}</p>
         <ul v-else class="m-0 list-none p-0">
             <li v-for="row in rows" :key="row.machine.id" class="grid gap-1 border-b border-line py-3">
