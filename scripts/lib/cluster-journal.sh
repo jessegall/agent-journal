@@ -69,7 +69,8 @@ ask_running_work() {
     printf '%s' "$answer"
 }
 
-# Runs the migrations in a new container of the new image, and again when they did not reach the database.
+# Runs the migrations in a new container of the new image, and again when they did not reach the database or met a change
+# of the running journal.
 migrate_in_new_container() {
     local tries=1 status output
     while :; do
@@ -77,7 +78,7 @@ migrate_in_new_container() {
         output=$(docker compose run --rm app php artisan migrate --force 2>&1) || status=$?
         printf '%s\n' "$output"
         [ "$status" -ne 0 ] || return 0
-        case $output in *'SQLSTATE[08'*) ;; *) return "$status" ;; esac
+        case $output in *'SQLSTATE[08'* | *'SQLSTATE[40'*) ;; *) return "$status" ;; esac
         [ "$tries" -lt 3 ] || return "$status"
         tries=$((tries + 1))
         sleep 5

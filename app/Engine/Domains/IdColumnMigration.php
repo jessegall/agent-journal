@@ -19,6 +19,18 @@ abstract class IdColumnMigration extends Migration
     private const string ID_TYPE = 'char(26)';
 
     /**
+     * How often a table is tried at most, when a running journal holds it.
+     */
+    private const int ATTEMPTS = 10;
+
+    /**
+     * Each table is changed in a transaction of its own, so none is held while the next one is waited for.
+     *
+     * @var bool
+     */
+    public $withinTransaction = false;
+
+    /**
      * The columns that hold an id, by their table.
      *
      * @return array<string, list<string>>
@@ -26,7 +38,8 @@ abstract class IdColumnMigration extends Migration
     abstract protected function columns(): array;
 
     /**
-     * Changes the columns of each table in one statement, so the table is written anew once.
+     * Changes the columns of each table in one statement, so the table is written anew once. Running it again after a
+     * failure changes only what was left.
      */
     public function up(): void
     {
@@ -41,7 +54,9 @@ abstract class IdColumnMigration extends Migration
             $wrappedTable = $grammar->wrapTable($table);
             $joinedChanges = implode(', ', $changes);
 
-            DB::statement("alter table {$wrappedTable} {$joinedChanges}");
+            $change = "alter table {$wrappedTable} {$joinedChanges}";
+
+            DB::transaction(static fn (): bool => DB::statement($change), self::ATTEMPTS);
         }
     }
 }

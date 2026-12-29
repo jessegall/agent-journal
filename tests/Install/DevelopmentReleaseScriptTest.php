@@ -12,7 +12,9 @@ use Tests\Support\EngineTestCase;
 use Tests\Support\RecordedDocker;
 use Tests\Support\ShellRun;
 
-/** Covers traffic, migration and turn handover in a development release. */
+/**
+ * Covers traffic, migration and turn handover in a development release.
+ */
 #[TestSubject('scripts/lib/development-release.sh')]
 final class DevelopmentReleaseScriptTest extends EngineTestCase
 {
@@ -114,6 +116,18 @@ final class DevelopmentReleaseScriptTest extends EngineTestCase
         $this->assertNotContains($up, $calls);
     }
 
+    public function test_migrations_that_met_a_change_of_the_running_journal_run_again(): void
+    {
+        $migrate = 'exec '.self::CANDIDATE.' php artisan migrate --force';
+        $recorded = 'compose run --rm --no-deps -T app php artisan migrate --force';
+        $this->docker->respondOnceAs($this->recording('met-migration'), $recorded, $migrate);
+
+        $run = $this->runRelease();
+
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput.$run->output);
+        $this->assertCount(2, array_keys($this->docker->calls(), $migrate, true));
+    }
+
     public function test_a_candidate_that_fails_readiness_leaves_the_old_app_and_checkout_serving(): void
     {
         $target = "{$this->releases}/".self::NEW_COMMIT;
@@ -135,7 +149,9 @@ final class DevelopmentReleaseScriptTest extends EngineTestCase
         $this->assertNotContains('exec '.self::CANDIDATE.' php artisan migrate --force', $calls);
     }
 
-    /** Runs the host handover using the test project's recorded Docker replies. */
+    /**
+     * Runs the host handover using the test project's recorded Docker replies.
+     */
     private function runRelease(): ShellRun
     {
         $fixture = base_path('tests/Fixtures/Development/release-round.sh');
@@ -146,7 +162,9 @@ final class DevelopmentReleaseScriptTest extends EngineTestCase
         ]);
     }
 
-    /** Gives the recording that supplies one case of the Docker responses. */
+    /**
+     * Gives the recording that supplies one case of the Docker responses.
+     */
     private function recording(string $name): string
     {
         return base_path("tests/Recordings/Docker/{$name}.json");

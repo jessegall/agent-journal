@@ -41,8 +41,11 @@ final class MigrateJobScriptTest extends EngineTestCase
         $this->assertSame($commands, File::lines("{$folder}/commands")->filter()->values()->all());
     }
 
-    public function test_migrations_wait_for_the_database_and_run_again_when_they_lose_it(): void
-    {
+    #[TestWith(['SQLSTATE[08006] Connection refused'])]
+    #[TestWith(['SQLSTATE[40P01] deadlock detected'])]
+    public function test_migrations_wait_for_the_database_and_run_again_when_they_lose_it_or_meet_a_change(
+        string $error,
+    ): void {
         $folder = $this->scriptFolder();
 
         $this->addCommand($folder, 'php', <<<SH
@@ -54,7 +57,7 @@ final class MigrateJobScriptTest extends EngineTestCase
             shift
             case "\$1" in migrate:status) exit 0 ;; esac
             echo "\$1" >> {$folder}/commands
-            [ -f {$folder}/lost ] || { : > {$folder}/lost; echo 'SQLSTATE[08006] Connection refused'; exit 1; }
+            [ -f {$folder}/lost ] || { : > {$folder}/lost; echo '{$error}'; exit 1; }
             SH);
 
         $script = base_path('installer/helm/journal/files/migrate.sh');

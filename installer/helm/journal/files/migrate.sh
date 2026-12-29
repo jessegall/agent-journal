@@ -44,7 +44,7 @@ reach_database() {
     }'
 }
 
-# Runs the migrations, and again when they lost the database on the way.
+# Runs the migrations, and again when they lost the database on the way or met a change of the running journal.
 migrate() {
     local tries=1 result output
     while :; do
@@ -52,7 +52,7 @@ migrate() {
         output=$(php artisan migrate --force --isolated 2>&1) || result=$?
         printf '%s\n' "$output"
         [ "$result" -ne 0 ] || return 0
-        case $output in *'SQLSTATE[08'*) ;; *) return "$result" ;; esac
+        case $output in *'SQLSTATE[08'* | *'SQLSTATE[40'*) ;; *) return "$result" ;; esac
         [ "$tries" -lt "$MIGRATION_TRIES" ] && wait_for_database || return "$result"
         tries=$((tries + 1))
     done

@@ -5,10 +5,14 @@ declare(strict_types=1);
 namespace Tests\Engine\Domains;
 
 use App\Engine\Domains\IdColumnMigration;
+use Illuminate\Database\Events\QueryExecuted;
+use Illuminate\Database\Events\TransactionCommitted;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
+use Override;
 use ReflectionMethod;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
@@ -86,6 +90,31 @@ final class IdColumnMigrationTest extends EngineTestCase
         $this->assertEquals($rows, $this->rowsOf($tables));
         $this->assertSame($rules, $this->rulesOf($tables));
         $this->assertSame($indexes, $this->indexesOf($tables));
+    }
+
+    public function test_each_table_is_changed_in_a_transaction_of_its_own(): void
+    {
+        $migration = new class extends IdColumnMigration
+        {
+            #[Override]
+            protected function columns(): array
+            {
+                return ['inboxes' => ['id'], 'messages' => ['id']];
+            }
+        };
+        $changes = [];
+
+        Event::listen(static function (QueryExecuted $query) use (&$changes): void {
+            $changes[] = str_starts_with($query->sql, 'alter table') ? 'change' : 'other';
+        });
+        Event::listen(static function (TransactionCommitted $committed) use (&$changes): void {
+            $changes[] = 'commit';
+        });
+
+        $migration->up();
+
+        $this->assertFalse($migration->withinTransaction);
+        $this->assertSame(['change', 'commit', 'change', 'commit'], $changes);
     }
 
     /**

@@ -1,0 +1,8 @@
+[
+    {
+        "arguments": ["compose", "run", "--rm", "--no-deps", "-T", "app", "php", "artisan", "migrate", "--force"],
+        "output": "  2027_01_01_000000_add_record_column ............................... 1s FAIL\n\n  SQLSTATE[40P01]: Deadlock detected: 7 ERROR:  deadlock detected\n",
+        "error": "",
+        "exit": 1
+    }
+]

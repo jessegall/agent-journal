@@ -68,8 +68,9 @@ final class ClusterJournalScriptTest extends EngineTestCase
 
     #[TestWith(['SQLSTATE[08006] connection refused', 1, true, 2])]
     #[TestWith(['SQLSTATE[08006] connection refused', 5, false, 3])]
+    #[TestWith(['SQLSTATE[40P01] deadlock detected', 1, true, 2])]
     #[TestWith(['SQLSTATE[42P07] the table is there', 1, false, 1])]
-    public function test_migrations_run_again_only_when_they_lost_the_database(
+    public function test_migrations_run_again_only_when_they_lost_the_database_or_met_another_change(
         string $error,
         int $failures,
         bool $succeeds,
