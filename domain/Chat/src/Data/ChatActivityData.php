@@ -23,7 +23,7 @@ final class ChatActivityData extends JournalData
      * @param  string  $label
      * @param  Option<string>  $line
      * @param  Icon  $icon
-     * @param  string  $input
+     * @param  Option<string>  $input
      * @param  Option<string>  $output
      * @param  Option<string>  $refusal  why the journal refused the call; none when it let it through
      */
@@ -33,7 +33,7 @@ final class ChatActivityData extends JournalData
         public readonly string $label,
         public readonly Option $line,
         public readonly Icon $icon,
-        public readonly string $input,
+        public readonly Option $input,
         public readonly Option $output,
         public readonly Option $refusal,
     ) {}
@@ -51,7 +51,7 @@ final class ChatActivityData extends JournalData
             $label,
             $request->detail,
             $request->toolType->icon(),
-            $call->input,
+            Option::when($call->hasInput(), static fn (): string => $call->input),
             $call->output,
             $request->refusal,
         );

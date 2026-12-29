@@ -274,8 +274,7 @@ final class DevelopmentUpdaterScriptTest extends EngineTestCase
 
         $log = $this->logOfUpdate();
 
-        $this->assertStringContainsString('docker compose up -d', $log);
-        $this->assertStringNotContainsString('docker compose build', $log);
+        $this->assertStringContainsString('docker compose build app hooks && docker compose up -d', $log);
         $request = File::get("{$this->folder}/checkout/storage/installation/reports/development-services");
         $this->assertSame("$before $after\n", $request);
     }

@@ -69,6 +69,28 @@ final class TestAlarm
     }
 
     /**
+     * Gives the checks on what a test did the time its preparation gets, as they are no part of the test. One that ran
+     * out of its own time stays so, and without a running limit there is none to set.
+     *
+     * @param  string  $test
+     * @return void
+     */
+    public static function armForChecks(string $test): void
+    {
+        if (! self::isAvailable() || self::hasRung()) {
+            return;
+        }
+
+        $secondsLeft = pcntl_alarm(0);
+
+        if ($secondsLeft === 0) {
+            return;
+        }
+
+        self::arm(self::PREPARATION_SECONDS, fn () => throw TestTimedOut::checking($test, self::PREPARATION_SECONDS));
+    }
+
+    /**
      * @return void
      */
     public static function disarm(): void

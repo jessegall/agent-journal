@@ -5,29 +5,48 @@ declare(strict_types=1);
 namespace Domain\Comments\Support;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
 use App\Engine\Records\RecordReference;
-use Domain\Comments\Models\Comment;
 
 /**
- * Reads which commented records an actor may not see, such as a chat it is not in.
+ * Reads whether an actor may see a record, such as a chat it is not in.
  */
 final readonly class HiddenRecordReader
 {
-    public function __construct(private RecordTypeRegistry $recordTypes) {}
+    public function __construct(private RecordTypeRegistry $recordTypes, private CurrentActor $current) {}
 
     /**
-     * The records with a comment on them that the actor may not see, each as its text.
-     *
-     * @param  Actor  $actor
-     * @return list<string>
+     * Whether only viewers of the record may see it and the actor is none.
      */
-    public function hiddenFrom(Actor $actor): array
+    public function isClosed(Actor $actor, RecordReference $record): bool
     {
-        $references = array_map(RecordReference::fromText(...), Comment::query()->distinct()->textsOf('record'));
-        $hidden = $this->recordTypes->hiddenFrom($actor, $references);
+        return $this->recordTypes->closedTo($actor, [$record]) !== [];
+    }
 
-        return array_map(static fn (RecordReference $record): string => $record->toText(), $hidden);
+    /**
+     * The references without those closed to whoever acts now; without one who acts, without any only viewers may see.
+     *
+     * @param  list<RecordReference>  $references
+     * @return list<RecordReference>
+     */
+    public function openAmong(array $references): array
+    {
+        $types = $this->recordTypes->viewerOnlyTypes();
+
+        $closed = $this->current->acting()
+            ->map(fn (Actor $actor): array => $this->recordTypes->closedTo($actor, $references))
+            ->getOrCall(static fn (): array => array_values(array_filter(
+                $references,
+                static fn (RecordReference $record): bool => in_array($record->type, $types, true),
+            )));
+
+        $closedTexts = array_map(static fn (RecordReference $record): string => $record->toText(), $closed);
+
+        return array_values(array_filter(
+            $references,
+            static fn (RecordReference $record): bool => ! in_array($record->toText(), $closedTexts, true),
+        ));
     }
 
     /**

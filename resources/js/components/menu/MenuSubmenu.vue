@@ -1,11 +1,10 @@
 <script setup lang="ts">
 import { onBeforeUnmount, ref, useTemplateRef } from "vue";
-import Icon from "@components/icon/Icon.vue";
+import Icon, { type ShownIconName } from "@components/icon/Icon.vue";
 import Menu from "@components/menu/Menu.vue";
 import MenuItem from "@components/menu/MenuItem.vue";
 import MenuItemIcon from "@components/menu/MenuItemIcon.vue";
 import MenuSeparator from "@components/menu/MenuSeparator.vue";
-import type { Icon as IconName } from "@/generated/types/core";
 import { PHONE_WIDTH } from "@shared/useMediaMatch";
 
 /**
@@ -19,7 +18,7 @@ withDefaults(
     defineProps<{
         label: string;
         note?: string | null;
-        icon?: IconName | null;
+        icon?: ShownIconName | null;
         isAligned?: boolean;
         danger?: boolean;
         width?: number;

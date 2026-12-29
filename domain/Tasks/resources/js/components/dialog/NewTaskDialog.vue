@@ -1,18 +1,28 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import CreationDialog from "@components/dialog/CreationDialog.vue";
-import type { CreationFormData } from "@generated/types/core";
+import FormDialog from "@components/dialog/FormDialog.vue";
+import type { CreationFormData, DialogDraftData } from "@generated/types/core";
 
 /**
- * The form of a new task over any page, its brief filled with the words it was opened with.
+ * The form of a new task over any page, its brief filled with the words it was opened with, when there are any.
  */
 
 // ----------[ Setup ]----------
 
-const props = defineProps<{
-    content?: CreationFormData;
-    brief: string;
-}>();
+const props = withDefaults(
+    defineProps<{
+        content?: CreationFormData;
+        brief?: string;
+        isDrafted?: boolean;
+        draft?: DialogDraftData | null;
+    }>(),
+    {
+        content: undefined,
+        brief: undefined,
+        isDrafted: false,
+        draft: null,
+    },
+);
 
 const emit = defineEmits<{
     close: [];
@@ -23,18 +33,16 @@ const BRIEF = "brief";
 // ----------[ Computed ]----------
 
 const form = computed(() => {
-    if (!props.content) return null;
+    const { content, brief } = props;
 
-    const fields = props.content.fields.map((field) =>
-        field.name === BRIEF ? { ...field, value: props.brief } : field,
-    );
+    if (!content || brief === undefined) return content;
 
-    return { ...props.content, fields };
+    const fields = content.fields.map((field) => (field.name === BRIEF ? { ...field, value: brief } : field));
+
+    return { ...content, fields };
 });
 </script>
 
 <template>
-    <template v-if="form">
-        <CreationDialog open :form="form" @close="emit('close')" />
-    </template>
+    <FormDialog :content="form" :is-drafted="isDrafted" :draft="draft" @close="emit('close')" />
 </template>

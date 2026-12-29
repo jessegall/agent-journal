@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Jobs;
 
-use App\Engine\Bus\Contracts\CommandBus;
 use Domain\Integrations\Commands\AllowIntegrationChange\AllowIntegrationChangeCommand;
 use Domain\Integrations\Enums\IntegrationChangeStatus;
 use Domain\Integrations\Events\IntegrationChangeFinished;
@@ -51,6 +50,6 @@ final class FinishLostIntegrationChangeTest extends EngineTestCase
 
     private function endLost(): void
     {
-        new FinishLostIntegrationChange()->handle($this->app->make(CommandBus::class));
+        $this->app->call([new FinishLostIntegrationChange(), 'handle']);
     }
 }

@@ -261,7 +261,7 @@ final readonly class ProcessQueue
             return false;
         }
 
-        if (! $this->runsOnJournalMachine($process)) {
+        if (! $process->runsOnJournalMachine($this->isOnServer)) {
             return false;
         }
 
@@ -271,18 +271,6 @@ final readonly class ProcessQueue
         $this->waits->hold($place, $shortage);
 
         return true;
-    }
-
-    /**
-     * Whether the process uses the processor that Health measures.
-     */
-    private function runsOnJournalMachine(Process $process): bool
-    {
-        if ($process->execution_host->isDefined()) {
-            return false;
-        }
-
-        return ! $this->isOnServer || $process->isJournalWork() || $process->worksInAgentContainer();
     }
 
     /**

@@ -5,12 +5,16 @@ declare(strict_types=1);
 namespace App\Engine\Records;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\Contracts\UserReader;
 use App\Engine\Actors\StartedAgentReader;
+use App\Engine\Domains\FoundByAny;
+use App\Engine\Domains\RootModel;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ListedByOwner;
 use App\Engine\Records\Attributes\ListedWithin;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
+use App\Engine\Records\Contracts\ViewerOnlyRecord;
 use App\Engine\Records\Dto\Audience;
 use App\Engine\Records\Dto\OwnerChoice;
 use App\Engine\Records\Dto\OwnerFacts;
@@ -18,9 +22,10 @@ use App\Engine\Records\Enums\OwnerGroup;
 use App\Engine\Records\Exceptions\ShareRefused;
 use App\Engine\Records\Models\RecordShare;
 use App\Engine\Reflection\Contracts\ReflectorFactory;
+use App\Engine\Reflection\Reflector;
 use App\Models\User;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Container\Attributes\Scoped;
+use Illuminate\Database\Eloquent\Builder;
 
 /**
  * Limits a query to the records of those an actor looks for, for every list of the agents and for their search alike.
@@ -33,6 +38,7 @@ final readonly class RecordOwnerFilter
         private RecordTypeRegistry $types,
         private AudienceReader $audiences,
         private ReflectorFactory $reflectors,
+        private UserReader $users,
     ) {}
 
     /**
@@ -91,7 +97,7 @@ final readonly class RecordOwnerFilter
         $actorIds = $owners->actorIds($listed->isPassedDown);
 
         match ($owner->group) {
-            OwnerGroup::Mine => self::keepFoundBy($query, $column, $owners, $listed->isPassedDown),
+            OwnerGroup::Mine => $this->keepFoundBy($query, $column, $owners, $listed->isPassedDown),
             OwnerGroup::StartedAgents => $query->whereIn($column, $owners->startedIds),
             OwnerGroup::Other => self::leaveOut($query, $column, $actorIds),
             OwnerGroup::Project, OwnerGroup::All => $query,
@@ -108,35 +114,59 @@ final readonly class RecordOwnerFilter
      * @param  bool  $isPassedDown
      * @return void
      */
-    private static function keepFoundBy(Builder $query, string $column, OwnerFacts $owners, bool $isPassedDown): void
+    private function keepFoundBy(Builder $query, string $column, OwnerFacts $owners, bool $isPassedDown): void
     {
         $actorIds = $owners->actorIds($isPassedDown);
         $audiences = $owners->audiences($isPassedDown);
         $shared = RecordShare::query()->recordIdsWithAny($query->getModel()->getMorphClass(), $audiences);
-        $users = User::query()->select('id');
+        $ofActors = self::keysOf($query)->whereIn($column, $actorIds);
+        $finds = [$ofActors, $shared->toBase()];
 
-        $query->where(static fn (Builder $found): Builder => $found
-            ->whereIn($column, $actorIds)
-            ->orWhereIn($query->qualifyColumn('id'), $shared)
-            ->when($isPassedDown, static fn (Builder $all): Builder => $all->orWhereIn($column, $users)));
+        if ($isPassedDown) {
+            // Their ids as values: a column of text compares with them by its index.
+            $finds[] = self::keysOf($query)->whereIn($column, $this->users->ids());
+        }
+
+        // Each find has an index of its own, which one condition with three choices has not.
+        $query->where(static fn (Builder $found) => FoundByAny::keep($found, $finds));
     }
 
     /**
-     * The ownership facts shared by queries that look for the same owners.
+     * A find of the keys of the records the query is about.
+     *
+     * @param  Builder<*>  $query
+     * @return \Illuminate\Database\Query\Builder
+     */
+    private static function keysOf(Builder $query): \Illuminate\Database\Query\Builder
+    {
+        return $query->getModel()->newQuery()->select($query->getModel()->getQualifiedKeyName())->toBase();
+    }
+
+    /**
+     * The ownership facts shared by queries that look for the same owners, read once in a request.
      */
     public function factsFor(OwnerChoice $owner, string $actorId, bool $isPassedDown = true): OwnerFacts
     {
-        $actorAudience = Audience::ofActor($actorId);
-
         if ($owner->actorId->isDefined() || $owner->group->isOneOf(OwnerGroup::Project, OwnerGroup::All)) {
-            return new OwnerFacts($actorId, [], [], [$actorAudience], []);
+            return new OwnerFacts($actorId, [], [], [Audience::ofActor($actorId)], []);
         }
 
+        $group = $owner->group;
+
+        return once(fn (): OwnerFacts => $this->readFacts($group, $actorId, $isPassedDown));
+    }
+
+    /**
+     * Reads who stands above and below the actor, and what it belongs to, as far as the group asks for it.
+     */
+    private function readFacts(OwnerGroup $group, string $actorId, bool $isPassedDown): OwnerFacts
+    {
+        $actorAudience = Audience::ofActor($actorId);
         $startedIds = $this->startedAgents->idsBelow($actorId);
-        $includesAbove = $isPassedDown && $owner->group->isNot(OwnerGroup::StartedAgents);
+        $includesAbove = $isPassedDown && $group->isNot(OwnerGroup::StartedAgents);
         $aboveIds = $includesAbove ? $this->startedAgents->idsAbove($actorId) : [];
 
-        if ($owner->group->isNot(OwnerGroup::Mine)) {
+        if ($group->isNot(OwnerGroup::Mine)) {
             return new OwnerFacts($actorId, $startedIds, $aboveIds, [$actorAudience], []);
         }
 
@@ -160,6 +190,12 @@ final readonly class RecordOwnerFilter
 
         $query = $class::query()->whereKey($record->id);
 
+        if (Reflector::isStrictSubtype($class, ViewerOnlyRecord::class)) {
+            self::assertSharable($record, $actor, $query->option());
+
+            return;
+        }
+
         $listed = $this->reflectors->make($query->getModel()::class)->findAttribute(ListedByOwner::class)
             ->getOrThrow(ShareRefused::foundByAll($record->toText()));
 
@@ -173,6 +209,24 @@ final readonly class RecordOwnerFilter
         if (! $isOwned) {
             throw ShareRefused::notYours($record->toText());
         }
+    }
+
+    /**
+     * Asks a record only its viewers may see itself whether the actor may share it; one that is gone is nobody's.
+     *
+     * @param  RecordReference  $record
+     * @param  Actor  $actor
+     * @param  Option<RootModel>  $found
+     * @return void
+     */
+    private static function assertSharable(RecordReference $record, Actor $actor, Option $found = new None()): void
+    {
+        $shared = $found->getOrThrow(ShareRefused::notYours($record->toText()));
+
+        /**
+         * @var ViewerOnlyRecord&RootModel $shared
+         */
+        $shared->assertSharableBy($actor);
     }
 
     /**

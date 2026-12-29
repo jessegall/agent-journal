@@ -15,4 +15,12 @@ enum ArtifactType: string
 
     case Design = 'design';
     case Report = 'report';
+
+    /**
+     * The word for the type in the list.
+     */
+    public function label(): string
+    {
+        return __("artifacts.type.{$this->value}");
+    }
 }

@@ -14,6 +14,7 @@ use Inertia\Testing\AssertableInertia;
 use Override;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
+use Tests\Support\MigratesFixtures;
 
 /**
  * A tunnel an extension brings is signed in to and opened as one of the journal's own, without a change to a page.
@@ -21,6 +22,8 @@ use Tests\Support\EngineTestCase;
 #[TestSubject(Harbor::class)]
 final class HarborTest extends EngineTestCase
 {
+    use MigratesFixtures;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -59,10 +62,7 @@ final class HarborTest extends EngineTestCase
     {
         $this->withExceptionHandling();
 
-        $this->artisan('migrate', [
-            '--path' => new TestExtensionDomain()->migrations(),
-            '--realpath' => true,
-        ]);
+        $this->migrateFixtures(new TestExtensionDomain()->migrations());
 
         $this->get('/settings/tunnels')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('tunnels.services.2.name', 'Harbor')

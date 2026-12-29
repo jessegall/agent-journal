@@ -44,6 +44,11 @@ final readonly class HttpRequestScan extends CodeValidator
 
     private const string FACADE = 'Illuminate\\Support\\Facades\\Http';
 
+    /**
+     * The end of the name of a class whose public methods each send one request.
+     */
+    private const string CLIENT_SUFFIX = 'Client';
+
     // ----------[ Rule ]----------
 
     /**
@@ -271,6 +276,28 @@ final readonly class HttpRequestScan extends CodeValidator
         return null;
     }
 
+    /**
+     * A request shares its method with another, or sits in a method other code can call outside a client class.
+     *
+     * @param  array{class: string, isPrivate: bool, requestCount: int}  $request
+     */
+    public static function isMisplaced(array $request): bool
+    {
+        $isClient = str_ends_with($request['class'], self::CLIENT_SUFFIX);
+
+        return $request['requestCount'] > 1 || (! $request['isPrivate'] && ! $isClient);
+    }
+
+    /**
+     * Whether what the client returned is held under another name than response.
+     *
+     * @param  array{variable: string|null}  $request
+     */
+    public static function isMisnamed(array $request): bool
+    {
+        return $request['variable'] !== null && $request['variable'] !== 'response';
+    }
+
     // ----------[ Tests ]----------
 
     /**
@@ -341,14 +368,12 @@ final readonly class HttpRequestScan extends CodeValidator
             private const string HOW_TO_NAME = 'Name each of these variables $response, '
                 ."since it holds what the HTTP client returned:\n";
 
-            private const string CLIENT_SUFFIX = 'Client';
-
             public function test_every_http_request_sits_in_a_method_alone(): void
             {
                 $misplaced = [];
 
                 foreach (self::requestsByFile() as $path => $requests) {
-                    foreach (array_filter($requests, self::isMisplaced(...)) as $request) {
+                    foreach (array_filter($requests, HttpRequestScan::isMisplaced(...)) as $request) {
                         $misplaced[] = "{$path}:{$request['line']} {$request['class']}::{$request['method']}";
                     }
                 }
@@ -361,7 +386,7 @@ final readonly class HttpRequestScan extends CodeValidator
                 $misnamed = [];
 
                 foreach (self::requestsByFile() as $path => $requests) {
-                    foreach (array_filter($requests, self::isMisnamed(...)) as $request) {
+                    foreach (array_filter($requests, HttpRequestScan::isMisnamed(...)) as $request) {
                         $misnamed[] = "{$path}:{$request['line']} \${$request['variable']}";
                     }
                 }
@@ -374,8 +399,8 @@ final readonly class HttpRequestScan extends CodeValidator
                 $fixture = base_path('tests/Fixtures/Architecture/HttpRequests/SendsRequest.php');
                 $requests = CodeValidatorRegistry::findings(HttpRequestScan::class, [$fixture]);
 
-                $misplaced = array_column(array_filter($requests, self::isMisplaced(...)), 'method');
-                $misnamed = array_column(array_filter($requests, self::isMisnamed(...)), 'variable');
+                $misplaced = array_column(array_filter($requests, HttpRequestScan::isMisplaced(...)), 'method');
+                $misnamed = array_column(array_filter($requests, HttpRequestScan::isMisnamed(...)), 'variable');
 
                 $this->assertSame(['inlineRequest', 'heldAsReply', 'pingTwice', 'pingTwice'], $misplaced);
                 $this->assertSame(['reply'], $misnamed);
@@ -406,28 +431,6 @@ final readonly class HttpRequestScan extends CodeValidator
                 }
 
                 return $requestsByFile;
-            }
-
-            /**
-             * A request shares its method with another, or sits in a method other code can call outside a client class.
-             *
-             * @param  array{class: string, isPrivate: bool, requestCount: int}  $request
-             * @return bool
-             */
-            private static function isMisplaced(array $request): bool
-            {
-                $isClient = str_ends_with($request['class'], self::CLIENT_SUFFIX);
-
-                return $request['requestCount'] > 1 || (! $request['isPrivate'] && ! $isClient);
-            }
-
-            /**
-             * @param  array{variable: string|null}  $request
-             * @return bool
-             */
-            private static function isMisnamed(array $request): bool
-            {
-                return $request['variable'] !== null && $request['variable'] !== 'response';
             }
         };
     }

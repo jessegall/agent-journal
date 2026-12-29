@@ -42,6 +42,7 @@ use Domain\Tasks\Data\BlockTaskData;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Data\CreateTaskLogData;
 use Domain\Tasks\Data\TaskActionsData;
+use Domain\Tasks\Data\TaskCheckNoteData;
 use Domain\Tasks\Data\TaskListItemData;
 use Domain\Tasks\Data\TaskReaderData;
 use Domain\Tasks\Data\UpdateTaskData;
@@ -70,6 +71,8 @@ use Domain\Tasks\Http\Dialogs\ChooseTaskProjectsDialog;
 use Domain\Tasks\Http\Dialogs\GiveTaskDialog;
 use Domain\Tasks\Http\Dialogs\MoveTaskDialog;
 use Domain\Tasks\Http\Dialogs\NewTaskDialog;
+use Domain\Tasks\Http\Dialogs\NewTaskForHolderDialog;
+use Domain\Tasks\Http\Dialogs\NewTaskOfProjectDialog;
 use Domain\Tasks\Models\Concerns\Api\TaskRelationApi;
 use Domain\Tasks\Resources\TaskResource;
 use Domain\Tasks\Support\TaskAccess;
@@ -195,7 +198,7 @@ use ValueError;
     'number' => ColumnMatch::Number,
     'title' => ColumnMatch::CloseText,
 ])]
-#[Dialog(NewTaskDialog::class, GiveTaskDialog::class, MoveTaskDialog::class, ChooseTaskProjectsDialog::class, BlockTaskDialog::class)]
+#[Dialog(NewTaskDialog::class, NewTaskForHolderDialog::class, NewTaskOfProjectDialog::class, GiveTaskDialog::class, MoveTaskDialog::class, ChooseTaskProjectsDialog::class, BlockTaskDialog::class)]
 #[WithoutPolicy('TaskAccess decides on the locked task, as who has a task may change while a command waits.')]
 final class Task extends RootModel implements
     ActionableRecord,
@@ -439,16 +442,16 @@ final class Task extends RootModel implements
      * Keeps on the check wait why its command could not run; the same as before changes nothing.
      *
      * @param  TaskWait  $wait
-     * @param  Option<string>  $problem
+     * @param  TaskCheckNoteData  $note
      * @return void
      */
-    public function noteCheckProblem(TaskWait $wait, Option $problem = new None()): void
+    public function noteCheckProblem(TaskWait $wait, TaskCheckNoteData $note): void
     {
-        if ($wait->problem->isSameAs($problem)) {
+        if ($wait->problem->isSameAs($note->problem) && $wait->needs_user === $note->needsUser) {
             return;
         }
 
-        $wait->noteProblem($problem);
+        $wait->noteProblem($note);
 
         $this->noteWaitsChanged();
     }
@@ -877,7 +880,7 @@ final class Task extends RootModel implements
      */
     public function workerIds(): array
     {
-        $writerIds = $this->logs()->distinct()->pluck('actor_id')->map(strval(...))->all();
+        $writerIds = $this->logs()->groupBy('task_id', 'actor_id')->pluck('actor_id')->map(strval(...))->all();
 
         return array_values(array_unique([...$this->holder_actor_id, ...$writerIds]));
     }

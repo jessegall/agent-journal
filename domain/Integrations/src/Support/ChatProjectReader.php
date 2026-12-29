@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Support;
 
+use App\Engine\Domains\QueryPlans\Attributes\ReadsWholeTable;
 use App\Engine\Options\Option;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxMemberActors;
@@ -17,6 +18,7 @@ use Domain\Projects\ProjectFilters;
 /**
  * Finds the project of a chat: the one a user gave it, or else the one an agent there works in.
  */
+#[ReadsWholeTable('one project for each chat of a list, newest first', ['chat_projects'])]
 final readonly class ChatProjectReader
 {
     public function __construct(

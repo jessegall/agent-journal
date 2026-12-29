@@ -14,6 +14,7 @@ use Domain\Chat\Commands\CreateChat\CreateChatCommand;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Commands\CreateDockItem\CreateDockItemCommand;
 use Domain\Chat\Commands\DockRecord\DockRecordCommand;
+use Domain\Chat\Commands\RemoveDeletedRecordMarks\RemoveDeletedRecordMarksCommand;
 use Domain\Chat\Commands\RemoveRecordMarks\RemoveRecordMarksCommand;
 use Domain\Chat\Commands\UndockRecord\UndockRecordCommand;
 use Domain\Chat\Data\CreateChatData;
@@ -136,5 +137,16 @@ final readonly class ChatApi implements Contracts\ChatApi
         $references = array_map(static fn (RecordReference $record): string => $record->toText(), $records);
 
         $this->commands->dispatch(new RemoveRecordMarksCommand($inboxId, $references));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function removeDeletedRecordMarks(array $records): void
+    {
+        $references = array_map(static fn (RecordReference $record): string => $record->toText(), $records);
+
+        $this->commands->dispatch(new RemoveDeletedRecordMarksCommand($references));
     }
 }

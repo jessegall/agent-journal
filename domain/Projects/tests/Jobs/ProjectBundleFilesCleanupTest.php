@@ -49,7 +49,7 @@ final class ProjectBundleFilesCleanupTest extends EngineTestCase
 
         $queries = $this->queriesOn(
             'project_bundles',
-            fn () => $this->app->call(new ProjectBundleFilesCleanup()->handle(...)),
+            fn () => $this->app->call([new ProjectBundleFilesCleanup(), 'handle']),
         );
 
         $this->assertCount(1, $queries);
@@ -64,7 +64,7 @@ final class ProjectBundleFilesCleanupTest extends EngineTestCase
         $folder = $files->openFolder($bundle->projectId, $bundle->id);
         File::put("{$folder}/part-0", 'still uploading');
 
-        $this->app->call(new ProjectBundleFilesCleanup()->handle(...));
+        $this->app->call([new ProjectBundleFilesCleanup(), 'handle']);
 
         $this->assertFileExists("{$folder}/part-0");
     }
@@ -82,7 +82,7 @@ final class ProjectBundleFilesCleanupTest extends EngineTestCase
             isRefused: true,
         ));
 
-        $this->app->call(new ProjectBundleFilesCleanup()->handle(...));
+        $this->app->call([new ProjectBundleFilesCleanup(), 'handle']);
 
         $this->assertDirectoryDoesNotExist($folder);
     }
@@ -96,7 +96,7 @@ final class ProjectBundleFilesCleanupTest extends EngineTestCase
         File::put("{$projectFolder}/store.git/objects", 'store');
 
         $this->dispatch(new DeleteProjectCommand($bundle->projectId, DeleteProjectData::new()));
-        $this->app->call(new ProjectBundleFilesCleanup()->handle(...));
+        $this->app->call([new ProjectBundleFilesCleanup(), 'handle']);
 
         $this->assertDirectoryDoesNotExist($projectFolder);
     }
@@ -122,7 +122,7 @@ final class ProjectBundleFilesCleanupTest extends EngineTestCase
         $this->recordReady($secondExtras, $files, ".env\t".base64_encode('two')."\n", true);
         $secondExtrasFolder = $files->openFolder($second->projectId, $secondExtras->id);
 
-        $this->app->call(new ProjectBundleFilesCleanup()->handle(...));
+        $this->app->call([new ProjectBundleFilesCleanup(), 'handle']);
 
         $this->assertDirectoryDoesNotExist($firstExtrasFolder);
         $this->assertDirectoryExists($secondExtrasFolder);
@@ -144,7 +144,7 @@ final class ProjectBundleFilesCleanupTest extends EngineTestCase
         $third = $this->snapshotOf($original);
         $this->recordReady($third, $files, 'snapshot three');
 
-        $this->app->call(new ProjectBundleFilesCleanup()->handle(...));
+        $this->app->call([new ProjectBundleFilesCleanup(), 'handle']);
 
         $this->assertDirectoryExists($secondExtrasFolder);
     }

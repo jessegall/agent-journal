@@ -6,16 +6,38 @@ namespace Domain\Artifacts\Models;
 
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\Contracts\ActorNameReader;
+use App\Engine\Actors\UserActorType;
 use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\Concerns\MatchesNumber;
+use App\Engine\Domains\Concerns\MatchesWords;
+use App\Engine\Domains\Contracts\AddressedRecord;
 use App\Engine\Domains\ModelQuery;
+use App\Engine\Domains\QueryLimit;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Records\Attributes\ListedByOwner;
 use App\Engine\Records\Attributes\ReloadSignal;
-use App\Engine\Search\Contracts\PrivateRecord;
+use App\Engine\Records\Contracts\ViewerOnlyRecord;
+use App\Engine\Records\Exceptions\ShareRefused;
+use App\Engine\Records\Models\RecordShare;
+use App\Engine\Records\RecordReference;
+use App\Engine\Search\Attributes\FoundAs;
+use App\Engine\Search\Attributes\Searchable;
+use App\Engine\Search\Contracts\SearchableRecord;
+use App\Engine\Search\SearchHit;
+use App\Enums\Icon;
+use App\Http\Data\ListPageItemData;
+use App\Http\Data\RecordActionsData;
+use App\Http\Pages\Contracts\ActionableRecord;
+use App\Http\Pages\Contracts\ListedRecord;
+use Domain\Artifacts\Data\ArtifactActionsData;
+use Domain\Artifacts\Data\ArtifactListItemData;
 use Domain\Artifacts\Data\CreateArtifactData;
+use Domain\Artifacts\Data\KeptVersionsData;
 use Domain\Artifacts\Data\NextVersionData;
 use Domain\Artifacts\Data\RenameArtifactData;
 use Domain\Artifacts\Enums\ArtifactType;
@@ -25,9 +47,13 @@ use Domain\Artifacts\Events\ArtifactEvent;
 use Domain\Artifacts\Events\ArtifactPublished;
 use Domain\Artifacts\Events\ArtifactRenamed;
 use Domain\Artifacts\Events\ArtifactScreensMade;
+use Domain\Artifacts\Exceptions\ArtifactRefused;
 use Domain\Artifacts\Models\Concerns\Api\ArtifactRelationApi;
+use Domain\Artifacts\Policies\ArtifactPolicy;
 use Domain\Artifacts\Resources\ArtifactResource;
 use Domain\Artifacts\Support\ArtifactViewerFilter;
+use Domain\Comments\Attributes\TakesComments;
+use Domain\Tags\Attributes\TakesTags;
 use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -51,12 +77,17 @@ use Override;
  * @property int $version
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property bool $holds_chat_file
  * @property-read \Illuminate\Database\Eloquent\Collection<int, ArtifactVersion> $versions
  * @property-read int|null $versions_count
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorIds(list<string> $actorIds)
+ * @method static \App\Engine\Domains\ModelQuery<static> forType(\Domain\Artifacts\Enums\ArtifactType $type)
+ * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
+ * @method static \App\Engine\Domains\ModelQuery<static> namedFirst(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
@@ -70,18 +101,33 @@ use Override;
 #[SequenceNumber('number')]
 #[ListedByOwner(isPassedDown: false)]
 #[ReloadSignal(ArtifactEvent::class)]
-final class Artifact extends RootModel implements PrivateRecord
+#[Searchable('title', 'summary')]
+#[FoundAs(Icon::Layers, 'artifacts.search.artifact')]
+#[TakesTags('artifacts.index', 'artifacts.navigation.label', 'artifacts.landing.count')]
+#[TakesComments]
+final class Artifact extends RootModel implements
+    ActionableRecord,
+    AddressedRecord,
+    ListedRecord,
+    SearchableRecord,
+    ViewerOnlyRecord
 {
     use ArtifactRelationApi;
     use BelongsToOneActor;
     use MatchesNumber;
+    use MatchesWords;
+
+    protected const string WORDS_COLUMN = 'title';
 
     /**
      * The values a new row starts with.
      *
      * @var array<string, mixed>
      */
-    protected $attributes = ['version' => 0];
+    protected $attributes = [
+        'version' => 0,
+        'holds_chat_file' => false,
+    ];
 
     /**
      * {@inheritDoc}
@@ -91,6 +137,7 @@ final class Artifact extends RootModel implements PrivateRecord
     {
         return [
             'type' => ArtifactType::class,
+            'holds_chat_file' => 'boolean',
             'summary' => ClearableOption::class,
             'project_key' => ClearableOption::class,
         ];
@@ -151,6 +198,35 @@ final class Artifact extends RootModel implements PrivateRecord
     }
 
     /**
+     * Notes that a file of a chat went into the artifact, which stays so; refused for one that is shared.
+     */
+    public function noteChatFile(ArtifactFile $file): void
+    {
+        $this->assertTakesChatFile($file->name->get());
+
+        if ($this->holds_chat_file) {
+            return;
+        }
+
+        $this->holds_chat_file = true;
+
+        $this->save();
+    }
+
+    /**
+     * Deletes the versions beyond the newest ones.
+     */
+    public function keepNewestVersions(KeptVersionsData $kept): void
+    {
+        $beyond = $this->versions()->orderByDesc('number')
+            ->offset($kept->count)->limit(QueryLimit::MOST_RECORDS)->pluck('id');
+
+        if ($beyond->isNotEmpty()) {
+            $this->versions()->whereKey($beyond->all())->delete();
+        }
+    }
+
+    /**
      * Raises that the artifact has a new version.
      */
     public function announceVersion(): void
@@ -177,6 +253,50 @@ final class Artifact extends RootModel implements PrivateRecord
         $this->raise(new ArtifactDeleted($this->id, $this->number, $this->actor_id));
 
         return $deleted;
+    }
+
+    // ----------[ Asserts ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function assertSharableBy(Actor $actor): void
+    {
+        $container = Container::getInstance();
+
+        if (! $container->make(ArtifactPolicy::class)->update($actor, $this)) {
+            throw ShareRefused::notYours(RecordReference::of($this)->toText());
+        }
+
+        if ($this->holds_chat_file && ! $container->make(UserActorType::class)->includes($actor)) {
+            throw ArtifactRefused::sharedByPersonOnly($container->make(ActorNameReader::class)->nameOrGone($this->user_id));
+        }
+    }
+
+    /**
+     * Refuses a file of a chat for an artifact that is shared, as whoever shared it never saw that file.
+     */
+    public function assertTakesChatFile(string $path): void
+    {
+        if (RecordShare::query()->ofRecord(RecordReference::of($this))->exists()) {
+            $name = Container::getInstance()->make(ActorNameReader::class)->nameOrGone($this->user_id);
+
+            throw ArtifactRefused::sharedTakesNoChatFile($path, $name);
+        }
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function shareNote(): Option
+    {
+        if ($this->holds_chat_file) {
+            return new Some(__('artifacts.share.holds_chat_file'));
+        }
+
+        return new None();
     }
 
     // ----------[ Relations ]----------
@@ -230,6 +350,51 @@ final class Artifact extends RootModel implements PrivateRecord
         return ArtifactResource::from($this);
     }
 
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function address(): string
+    {
+        return route('artifacts.show', $this->id);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function openLabel(): string
+    {
+        return __('artifacts.actions.open');
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function searchHit(): SearchHit
+    {
+        return SearchHit::of($this, 'artifacts.show', $this->title);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function toListItem(): ListPageItemData
+    {
+        return ArtifactListItemData::from($this);
+    }
+
+    /**
+     * The actions in the menu of its row and its pages.
+     */
+    #[Override]
+    public function recordActions(): RecordActionsData
+    {
+        return ArtifactActionsData::from($this);
+    }
+
     // ----------[ Scopes ]----------
 
     /**
@@ -239,6 +404,18 @@ final class Artifact extends RootModel implements PrivateRecord
     public static function limitToViewer(ModelQuery $query, Actor $viewer): void
     {
         $query->scopes(['visibleTo' => [$viewer]]);
+    }
+
+    /**
+     * Limits the artifacts to those of the type.
+     *
+     * @param  Builder<self>  $query
+     * @param  ArtifactType  $type
+     */
+    #[Scope]
+    protected function forType(Builder $query, ArtifactType $type): void
+    {
+        $query->where('type', $type);
     }
 
     /**

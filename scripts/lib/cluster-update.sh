@@ -19,6 +19,7 @@ run_cluster_update() {
     key=$(read_github_key) || key=
     build_cluster_images "$release" "$registry" "$commit" "$context" "$key" || fail "$(print_text update.image_not_built)"
     deliver_cluster_images "$registry" "$commit" "$context" || fail "$(print_text install.cluster_images_unloaded)"
+    write_connection_keys "$namespace" "$work" || fail "$(print_text install.cluster_refused namespace "$namespace")"
     values=$(prepare_cluster_values "$release" "$namespace" "$registry" "$commit" "$address")
     keep_cluster_service_images "$release" "$namespace" "$values" "$work/service-images"
     # Without its database the journal runs no work and cannot say so.
@@ -72,10 +73,17 @@ put_back_database() {
     dump=$(ls -1t backups/*-"$(read_installed_commit)".sql backups/*-"$(read_installed_commit)".sql.gz 2> /dev/null | head -n 1)
     if [ -n "$dump" ] && restore_cluster_dump "$1" "$dump"; then
         print_text update.database_back
+        start_cluster_connections_anew "$1"
     else
         print_text update.database_not_back file "${dump:-backups}" >&2
         return 1
     fi
+}
+
+# The connection service holds what PHP told it last and takes nothing older, so it starts anew beside a database that
+# was put back: start_cluster_connections_anew <namespace>
+start_cluster_connections_anew() {
+    kubectl -n "$1" rollout restart deployment/connections > /dev/null 2>&1 || :
 }
 
 # Whether a migration of the later release ran already: has_later_tables <namespace> <later release>

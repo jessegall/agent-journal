@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Data;
 
+use App\Engine\Data\ExtensionIcon;
 use App\Engine\Data\PageComponentData;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\Option;
@@ -32,7 +33,7 @@ final class CommentMomentData extends RecordMomentData
      * @param  string  $about
      * @param  string  $label
      * @param  string  $title  the record the comment is on
-     * @param  Icon  $icon
+     * @param  Icon|ExtensionIcon  $icon
      * @param  string  $href
      * @param  CommentExcerptData  $comment
      * @param  bool  $isUserComment  whether this is the user's own comment
@@ -44,7 +45,7 @@ final class CommentMomentData extends RecordMomentData
         string $about,
         string $label,
         public readonly string $title,
-        public readonly Icon $icon,
+        public readonly Icon|ExtensionIcon $icon,
         public readonly string $href,
         public readonly CommentExcerptData $comment,
         public readonly bool $isUserComment,

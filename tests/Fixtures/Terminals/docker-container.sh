@@ -46,9 +46,13 @@ case "$way" in
         ;;
     run)
         labels=
-        while [ "$1" = --label ] || [ "$1" = --cpu-shares ]; do
-            [ "$1" = --cpu-shares ] || labels="$labels$2
-"
+        while :; do
+            case "$1" in
+                --label) labels="$labels$2
+" ;;
+                --cpu-shares | --oom-score-adj) ;;
+                *) break ;;
+            esac
             shift 2
         done
         id=$(printf '%s' "$*" | sha256sum | cut -d ' ' -f 1)

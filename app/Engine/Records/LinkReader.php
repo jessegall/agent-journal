@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Records;
 
 use App\Engine\Domains\QueryLimit;
+use App\Engine\Domains\QueryPlans\Attributes\ReadsWholeTable;
 use App\Engine\Records\Models\Link;
 use Override;
 use Illuminate\Container\Attributes\Scoped;
@@ -13,6 +14,7 @@ use Illuminate\Container\Attributes\Scoped;
  * The links between records: what a page or a tool reads.
  */
 #[Scoped]
+#[ReadsWholeTable('the links between records given by their ids alone, whatever their sort', ['record_links'])]
 final readonly class LinkReader implements Contracts\LinkReader
 {
     /**

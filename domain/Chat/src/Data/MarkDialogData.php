@@ -147,7 +147,7 @@ final class MarkDialogData extends JournalData
         return clone ($this, [
             'facts' => [...$this->facts, ...ChatMarkDetailData::listOf($reason)],
             'webPages' => $webPages,
-            'input' => new Some($call->input),
+            'input' => Option::when($call->hasInput(), static fn (): string => $call->input),
             'output' => $call->output,
         ]);
     }

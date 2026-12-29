@@ -152,7 +152,7 @@ final class HelpLibrary
     private static function folderOfDomain(Domain $domain): HelpFolder
     {
         $path = DomainFolder::pathOf($domain).'/'.self::FOLDER;
-        $icon = $domain->navigation()->icon();
+        $icon = $domain->navigation()->journalIcon();
 
         return new HelpFolder($path, DomainRegistry::keyOf($domain), $domain->title(), $icon);
     }

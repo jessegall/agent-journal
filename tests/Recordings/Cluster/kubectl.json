@@ -56,6 +56,22 @@
       "create",
       "secret",
       "generic",
+      "journal-connections",
+      "@ANY@"
+    ],
+    "output": "secret/journal-connections created\n",
+    "error": "",
+    "exit": 0
+  },
+  {
+    "arguments": [
+      "kubectl",
+      "--request-timeout=15s",
+      "-n",
+      "agent-journal",
+      "create",
+      "secret",
+      "generic",
       "journal-credentials",
       "@ANY@"
     ],

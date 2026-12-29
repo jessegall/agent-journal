@@ -304,7 +304,7 @@ final readonly class DomainRequirementValidator extends CodeValidator
 
         foreach ($byType['holds'] ?? [] as $hold) {
             $model = self::modelHeldBy($hold['named'][0] ?? '', $owners);
-            $owner = $owners[$model] ?? $hold['domain'];
+            $owner = self::declaresModel($byType, $hold['domain'], $model) ? $hold['domain'] : $owners[$model] ?? $hold['domain'];
 
             if (! in_array($model, $free, true) && ! self::isAllowed($hold, $owner, $required, $optional)) {
                 $faults[] = "{$hold['location']}\t{$hold['domain']} holds an id of {$owner}'s {$model}";
@@ -312,6 +312,19 @@ final readonly class DomainRequirementValidator extends CodeValidator
         }
 
         return $faults;
+    }
+
+    /**
+     * Whether the domain has a model of that name itself, which is then the one it means.
+     *
+     * @param  array<string, list<Fact>>  $byType
+     */
+    private static function declaresModel(array $byType, string $domain, string $model): bool
+    {
+        return array_any(
+            $byType['model'] ?? [],
+            static fn (array $fact): bool => $fact['domain'] === $domain && ($fact['named'][0] ?? '') === $model,
+        );
     }
 
     /**

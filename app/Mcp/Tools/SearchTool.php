@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Mcp\Tools;
 
+use App\Engine\Actors\ActorUserReader;
 use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Domains\QueryMemory;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -60,6 +62,8 @@ final class SearchTool extends JournalTool
         private readonly CurrentActor $current,
         private readonly ActorNameReader $names,
         private readonly OwnerChoiceReader $owners,
+        private readonly ActorUserReader $users,
+        private readonly QueryMemory $queries,
     ) {}
 
     /**
@@ -67,6 +71,15 @@ final class SearchTool extends JournalTool
      * nothing among the agent's own says how many there are of others.
      */
     public function handle(Request $request, RecordTypeRegistry $records): Response
+    {
+        // A search changes nothing and asks who sees what once for each sort of record, so each question is sent once.
+        return $this->queries->during(fn (): Response => $this->answerTo($request, $records));
+    }
+
+    /**
+     * The hits of the search the request asks for, or why it is refused.
+     */
+    private function answerTo(Request $request, RecordTypeRegistry $records): Response
     {
         $record = Option::fromValue($request->string('record')->toString())->map($records->referenceOf(...));
 
@@ -161,7 +174,7 @@ final class SearchTool extends JournalTool
             min($requested, self::LIMIT_MAXIMUM),
             $type,
             $attribute,
-            viewer: $this->current->acting(),
+            viewer: $this->current->acting()->map($this->users->withUser(...)),
             owner: new Some($this->owners->read($request->string('owner')->toString(), OwnerGroup::WITHOUT_PROJECT)),
         );
 

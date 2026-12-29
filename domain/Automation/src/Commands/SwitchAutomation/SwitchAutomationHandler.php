@@ -9,6 +9,7 @@ use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use Domain\Automation\Exceptions\AutomationRefused;
 use Domain\Automation\Models\Automation;
+use Domain\Automation\Support\EditorAccess;
 use Domain\Automation\Support\ReachAccess;
 use Domain\Automation\Support\WorkAccess;
 
@@ -19,6 +20,7 @@ final readonly class SwitchAutomationHandler extends CommandHandler
         private ReachAccess $reachAccess,
         private WorkAccess $workAccess,
         private CurrentActor $current,
+        private EditorAccess $editors,
     ) {}
 
     /**
@@ -36,7 +38,7 @@ final readonly class SwitchAutomationHandler extends CommandHandler
             }
         }
 
-        $automation->switchWith($command->data);
+        $automation->switchWith($this->current->actor(), $command->data, $this->editors);
 
         return $automation;
     }

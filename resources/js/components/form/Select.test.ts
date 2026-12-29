@@ -190,4 +190,26 @@ describe("Select", () => {
 
         expect(chosen?.find(".font-medium").exists()).toBe(true);
     });
+
+    it("asks the server once typing stops, and keeps showing the chosen one that the answer leaves out", async () => {
+        vi.useFakeTimers();
+        const view = mount(Select<string>, {
+            attachTo: document.body,
+            props: { options: colors, modelValue: "green", searchesServer: true },
+        });
+
+        await view.get("button").trigger("click");
+        await view.get('[role="combobox"]').setValue("re");
+
+        expect(shownLabels(view)).toEqual(["Red", "Green", "Blue"]);
+
+        vi.runAllTimers();
+        await view.setProps({ options: colors.slice(0, 1) });
+
+        expect(view.emitted("search")).toEqual([["re"]]);
+        expect(shownLabels(view)).toEqual(["Red"]);
+        expect(view.get("[data-select-field]").text()).toContain("Green");
+
+        vi.useRealTimers();
+    });
 });

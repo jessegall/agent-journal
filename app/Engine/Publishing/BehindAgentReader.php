@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Publishing;
 
 use App\Engine\Domains\Contracts\Journal;
+use App\Engine\Domains\QueryPlans\Attributes\ReadsWholeTable;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Publishing\Contracts\SpentAgentSource;
@@ -17,6 +18,7 @@ use Illuminate\Database\Eloquent\Model;
  * Reads which agents would get other files from a publish, from what is kept with their publications; it gathers no
  * files itself.
  */
+#[ReadsWholeTable('the agents that can still work are told from all of them', ['agents'])]
 final readonly class BehindAgentReader
 {
     public function __construct(private InternalAgentReader $internalAgents, private Journal $journal) {}

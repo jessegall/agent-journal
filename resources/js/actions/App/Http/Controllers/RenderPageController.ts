@@ -7246,6 +7246,46 @@ RenderPageController9e83aafed22dea73c25699c1a70cf4ee.head = (args: { inbox: stri
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/artifacts'
+*/
+const RenderPageController0b09f6bf5aa2f9bfbeefce204f07203c = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController0b09f6bf5aa2f9bfbeefce204f07203c.url(options),
+    method: 'get',
+})
+
+RenderPageController0b09f6bf5aa2f9bfbeefce204f07203c.definition = {
+    methods: ["get","head"],
+    url: '/artifacts',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/artifacts'
+*/
+RenderPageController0b09f6bf5aa2f9bfbeefce204f07203c.url = (options?: RouteQueryOptions) => {
+    return RenderPageController0b09f6bf5aa2f9bfbeefce204f07203c.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/artifacts'
+*/
+RenderPageController0b09f6bf5aa2f9bfbeefce204f07203c.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController0b09f6bf5aa2f9bfbeefce204f07203c.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/artifacts'
+*/
+RenderPageController0b09f6bf5aa2f9bfbeefce204f07203c.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: RenderPageController0b09f6bf5aa2f9bfbeefce204f07203c.url(options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/artifacts/{artifact}'
 */
 const RenderPageController1001f2b4a27d55a925dee4f52723ba3a = (args: { artifact: string | number } | [artifact: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -7299,6 +7339,236 @@ RenderPageController1001f2b4a27d55a925dee4f52723ba3a.get = (args: { artifact: st
 */
 RenderPageController1001f2b4a27d55a925dee4f52723ba3a.head = (args: { artifact: string | number } | [artifact: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     url: RenderPageController1001f2b4a27d55a925dee4f52723ba3a.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/artifacts/{artifact}/versions/{version}'
+*/
+const RenderPageControlleref5c7f0a60bee840eeefc6e2b212498d = (args: { artifact: string | number, version: string | number } | [artifact: string | number, version: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageControlleref5c7f0a60bee840eeefc6e2b212498d.url(args, options),
+    method: 'get',
+})
+
+RenderPageControlleref5c7f0a60bee840eeefc6e2b212498d.definition = {
+    methods: ["get","head"],
+    url: '/artifacts/{artifact}/versions/{version}',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/artifacts/{artifact}/versions/{version}'
+*/
+RenderPageControlleref5c7f0a60bee840eeefc6e2b212498d.url = (args: { artifact: string | number, version: string | number } | [artifact: string | number, version: string | number ], options?: RouteQueryOptions) => {
+    if (Array.isArray(args)) {
+        args = {
+            artifact: args[0],
+            version: args[1],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        artifact: args.artifact,
+        version: args.version,
+    }
+
+    return RenderPageControlleref5c7f0a60bee840eeefc6e2b212498d.definition.url
+            .replace('{artifact}', parsedArgs.artifact.toString())
+            .replace('{version}', parsedArgs.version.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/artifacts/{artifact}/versions/{version}'
+*/
+RenderPageControlleref5c7f0a60bee840eeefc6e2b212498d.get = (args: { artifact: string | number, version: string | number } | [artifact: string | number, version: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageControlleref5c7f0a60bee840eeefc6e2b212498d.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/artifacts/{artifact}/versions/{version}'
+*/
+RenderPageControlleref5c7f0a60bee840eeefc6e2b212498d.head = (args: { artifact: string | number, version: string | number } | [artifact: string | number, version: string | number ], options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: RenderPageControlleref5c7f0a60bee840eeefc6e2b212498d.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/artifacts/{artifact}/versions/{version}/source'
+*/
+const RenderPageController417f90adca60c3b137531cee96b8e1c4 = (args: { artifact: string | number, version: string | number } | [artifact: string | number, version: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController417f90adca60c3b137531cee96b8e1c4.url(args, options),
+    method: 'get',
+})
+
+RenderPageController417f90adca60c3b137531cee96b8e1c4.definition = {
+    methods: ["get","head"],
+    url: '/artifacts/{artifact}/versions/{version}/source',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/artifacts/{artifact}/versions/{version}/source'
+*/
+RenderPageController417f90adca60c3b137531cee96b8e1c4.url = (args: { artifact: string | number, version: string | number } | [artifact: string | number, version: string | number ], options?: RouteQueryOptions) => {
+    if (Array.isArray(args)) {
+        args = {
+            artifact: args[0],
+            version: args[1],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        artifact: args.artifact,
+        version: args.version,
+    }
+
+    return RenderPageController417f90adca60c3b137531cee96b8e1c4.definition.url
+            .replace('{artifact}', parsedArgs.artifact.toString())
+            .replace('{version}', parsedArgs.version.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/artifacts/{artifact}/versions/{version}/source'
+*/
+RenderPageController417f90adca60c3b137531cee96b8e1c4.get = (args: { artifact: string | number, version: string | number } | [artifact: string | number, version: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController417f90adca60c3b137531cee96b8e1c4.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/artifacts/{artifact}/versions/{version}/source'
+*/
+RenderPageController417f90adca60c3b137531cee96b8e1c4.head = (args: { artifact: string | number, version: string | number } | [artifact: string | number, version: string | number ], options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: RenderPageController417f90adca60c3b137531cee96b8e1c4.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/artifacts/{artifact}/versions'
+*/
+const RenderPageController3e0cfd08e930168fe6a35baafa6df54b = (args: { artifact: string | number } | [artifact: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController3e0cfd08e930168fe6a35baafa6df54b.url(args, options),
+    method: 'get',
+})
+
+RenderPageController3e0cfd08e930168fe6a35baafa6df54b.definition = {
+    methods: ["get","head"],
+    url: '/artifacts/{artifact}/versions',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/artifacts/{artifact}/versions'
+*/
+RenderPageController3e0cfd08e930168fe6a35baafa6df54b.url = (args: { artifact: string | number } | [artifact: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { artifact: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            artifact: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        artifact: args.artifact,
+    }
+
+    return RenderPageController3e0cfd08e930168fe6a35baafa6df54b.definition.url
+            .replace('{artifact}', parsedArgs.artifact.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/artifacts/{artifact}/versions'
+*/
+RenderPageController3e0cfd08e930168fe6a35baafa6df54b.get = (args: { artifact: string | number } | [artifact: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController3e0cfd08e930168fe6a35baafa6df54b.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/artifacts/{artifact}/versions'
+*/
+RenderPageController3e0cfd08e930168fe6a35baafa6df54b.head = (args: { artifact: string | number } | [artifact: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: RenderPageController3e0cfd08e930168fe6a35baafa6df54b.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/artifacts/{artifact}/comments'
+*/
+const RenderPageController1aae9b49215927063143e2e41160ebd8 = (args: { artifact: string | number } | [artifact: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController1aae9b49215927063143e2e41160ebd8.url(args, options),
+    method: 'get',
+})
+
+RenderPageController1aae9b49215927063143e2e41160ebd8.definition = {
+    methods: ["get","head"],
+    url: '/artifacts/{artifact}/comments',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/artifacts/{artifact}/comments'
+*/
+RenderPageController1aae9b49215927063143e2e41160ebd8.url = (args: { artifact: string | number } | [artifact: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { artifact: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            artifact: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        artifact: args.artifact,
+    }
+
+    return RenderPageController1aae9b49215927063143e2e41160ebd8.definition.url
+            .replace('{artifact}', parsedArgs.artifact.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/artifacts/{artifact}/comments'
+*/
+RenderPageController1aae9b49215927063143e2e41160ebd8.get = (args: { artifact: string | number } | [artifact: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController1aae9b49215927063143e2e41160ebd8.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/artifacts/{artifact}/comments'
+*/
+RenderPageController1aae9b49215927063143e2e41160ebd8.head = (args: { artifact: string | number } | [artifact: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: RenderPageController1aae9b49215927063143e2e41160ebd8.url(args, options),
     method: 'head',
 })
 
@@ -9684,7 +9954,12 @@ const RenderPageController = {
     '/chats/{inbox}/documents': RenderPageControllere7d4586a015daedbf527e9699ead1179,
     '/chats/{inbox}/reports': RenderPageControllerc0d9a6f282332f76771ef0eed3565c02,
     '/chats/{inbox}/documents/{record}': RenderPageController9e83aafed22dea73c25699c1a70cf4ee,
+    '/artifacts': RenderPageController0b09f6bf5aa2f9bfbeefce204f07203c,
     '/artifacts/{artifact}': RenderPageController1001f2b4a27d55a925dee4f52723ba3a,
+    '/artifacts/{artifact}/versions/{version}': RenderPageControlleref5c7f0a60bee840eeefc6e2b212498d,
+    '/artifacts/{artifact}/versions/{version}/source': RenderPageController417f90adca60c3b137531cee96b8e1c4,
+    '/artifacts/{artifact}/versions': RenderPageController3e0cfd08e930168fe6a35baafa6df54b,
+    '/artifacts/{artifact}/comments': RenderPageController1aae9b49215927063143e2e41160ebd8,
     '/books': RenderPageController96e5b65c6848771ddbbaeb506ce6ca70,
     '/books/new/{type}': RenderPageControllereb3f4d5433230a197707a95524e03228,
     '/books/{book}': RenderPageControllerc31b7e7cdbd17ee07930d1c41ba9113d,

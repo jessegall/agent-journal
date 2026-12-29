@@ -17,6 +17,9 @@ NEW_LINE='
 '
 # The part of a full processor a container of an agent gets; an ordinary one has 1024.
 CONTAINER_SHARES=256
+# How soon the system ends what runs in a container of an agent once Docker has no memory left: before every service of
+# the journal, of which the first to go has 500.
+CONTAINER_ENDS_AT=800
 
 # The words of the docker program before its command, and those that open a shell in the container, one on a line.
 CLIENT=docker
@@ -64,6 +67,7 @@ main() {
                 [ -z "$memory" ] || set -- "$@" --memory "$memory" --memory-swap "$memory"
                 # What an agent starts goes behind the journal and leaves cores to the programs of the user.
                 case " $* " in *' --cpu-shares'* | *' -c '[0-9]*) ;; *) set -- "$@" --cpu-shares "$CONTAINER_SHARES" ;; esac
+                case " $* " in *' --oom-score-adj'*) ;; *) set -- "$@" --oom-score-adj "$CONTAINER_ENDS_AT" ;; esac
                 [ ! -d "${JOURNAL_COMMANDS_FOLDER:-}" ] ||
                     set -- "$@" --label "$CHAT_LABEL=${JOURNAL_COMMANDS_FOLDER%/commands}" --label "$FOLDER_LABEL=$PWD"
                 place=other

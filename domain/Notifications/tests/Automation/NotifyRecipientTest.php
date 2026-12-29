@@ -43,6 +43,7 @@ final class NotifyRecipientTest extends EngineTestCase
             runId: 'run-1',
             title: 'Release watch',
             makerId: $maker->actorId(),
+            automationId: 'automation-1',
             home: new RecordReference('inbox', 'chat-1'),
             action: ActionData::chosenFor($recipient->actorId(), $choice),
         );

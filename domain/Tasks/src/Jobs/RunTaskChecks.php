@@ -62,7 +62,7 @@ final class RunTaskChecks implements BusMessage, ShouldQueue
                     ),
                 );
 
-                $commands->dispatch(new NoteTaskCheckCommand($wait->root->id, $wait->id, $outcome->problem));
+                $commands->dispatch(new NoteTaskCheckCommand($wait->root->id, $wait->id, problem: $outcome->problem));
 
                 if ($outcome->isPassing) {
                     $line = __('tasks.waits.check_passed');

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Menus\Data;
 
+use App\Engine\Data\ExtensionIcon;
 use App\Engine\Data\JournalData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -26,7 +27,7 @@ final class MenuItemData extends JournalData
     /**
      * @param  string  $key
      * @param  string  $label
-     * @param  Option<Icon>  $icon
+     * @param  Option<Icon|ExtensionIcon>  $icon
      * @param  Option<MenuActionData>  $action
      * @param  list<MenuItemData>  $items
      * @param  Option<string>  $disabledReason
@@ -53,14 +54,14 @@ final class MenuItemData extends JournalData
      * @param  string  $key
      * @param  string  $label
      * @param  MenuActionData  $action
-     * @param  Option<Icon>|Icon  $icon
+     * @param  Option<Icon|ExtensionIcon>|Icon|ExtensionIcon  $icon
      * @return self
      */
     public static function action(
         string $key,
         string $label,
         MenuActionData $action,
-        Option|Icon $icon = new None(),
+        Option|Icon|ExtensionIcon $icon = new None(),
     ): self {
         return new self($key, $label, Option::ensure($icon), new Some($action));
     }
@@ -71,11 +72,15 @@ final class MenuItemData extends JournalData
      * @param  string  $key
      * @param  string  $label
      * @param  list<MenuItemData>  $items
-     * @param  Option<Icon>|Icon  $icon
+     * @param  Option<Icon|ExtensionIcon>|Icon|ExtensionIcon  $icon
      * @return self
      */
-    public static function options(string $key, string $label, array $items, Option|Icon $icon = new None()): self
-    {
+    public static function options(
+        string $key,
+        string $label,
+        array $items,
+        Option|Icon|ExtensionIcon $icon = new None(),
+    ): self {
         return new self($key, $label, Option::ensure($icon), new None(), $items);
     }
 

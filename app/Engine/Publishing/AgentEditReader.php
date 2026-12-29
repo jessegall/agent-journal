@@ -7,6 +7,7 @@ namespace App\Engine\Publishing;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Actors\UserActorType;
+use App\Engine\Domains\QueryPlans\Attributes\ReadsWholeTable;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -19,6 +20,7 @@ use Override;
  * Reads which texts of the agents' files an agent wrote or removed last, which wait for a user's review before they
  * publish by themselves.
  */
+#[ReadsWholeTable('it asks for every removed text but those it is given', ['removed_texts'])]
 final readonly class AgentEditReader implements Contracts\AgentEditReader
 {
     public function __construct(private ActorResolver $actors, private UserActorType $users) {}

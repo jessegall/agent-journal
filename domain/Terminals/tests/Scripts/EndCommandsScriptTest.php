@@ -432,6 +432,71 @@ final class EndCommandsScriptTest extends EngineTestCase
         $this->assertSame(1, substr_count($this->requests(), "projects=journal/ada-x1:second-journal\n"));
     }
 
+    public function test_after_a_start_of_the_journal_one_look_names_the_chats_and_all_that_still_runs(): void
+    {
+        $launcher = $this->openChat();
+        $chatId = (string) Str::ulid();
+        $processId = (string) Str::ulid();
+        $segmentId = (string) Str::ulid();
+
+        File::ensureDirectoryExists("{$this->folder}/chats/{$chatId}");
+        File::put("{$this->folder}/run-process.sh", "{$this->commandLine}0\n");
+        Process::start(['sh', "{$this->folder}/run-process.sh", 'x', "{$this->folder}/chats/{$chatId}", $processId, 'y']);
+        $this->startSegment($segmentId, $this->commandLine);
+        $this->awaitCommands($this->commandLine, 1);
+        File::put("{$this->folder}/chats/.journal-started", "1700000000\n");
+
+        $this->answerWith();
+        $this->look('http://journal.test');
+
+        $reports = $this->restartReports();
+        $this->assertCount(1, $reports);
+        $this->assertStringStartsWith('restarted=1700000000&', $reports[0]);
+        $this->assertStringContainsString($chatId, Str::between($reports[0], 'folders=', '&'));
+        $this->assertStringContainsString($processId, Str::after($reports[0], 'alive='));
+        $this->assertStringContainsString($segmentId, Str::after($reports[0], 'alive='));
+
+        $this->answerWith();
+        $this->look('http://journal.test');
+        $this->assertCount(1, $this->restartReports());
+
+        File::put("{$this->folder}/chats/.journal-started", "1700000500\n");
+        $this->answerWith();
+        $this->look('http://journal.test');
+        $this->assertCount(2, $this->restartReports());
+
+        $launcher->signal(SIGKILL);
+    }
+
+    public function test_a_report_the_journal_did_not_take_goes_again_at_the_next_look(): void
+    {
+        File::ensureDirectoryExists("{$this->folder}/chats");
+        File::put("{$this->folder}/chats/.journal-started", "1700000000\n");
+        File::put("{$this->folder}/machine/curl", "#!/bin/sh\ncat > /dev/null\nexit 7\n");
+        File::chmod("{$this->folder}/machine/curl", 0755);
+
+        $this->look('http://journal.test');
+        $this->assertFileDoesNotExist("{$this->folder}/chats/.restart-reported");
+
+        $this->answerWith();
+        $this->look('http://journal.test');
+        $this->assertCount(1, $this->restartReports());
+        $this->assertSame("1700000000\n", File::get("{$this->folder}/chats/.restart-reported"));
+    }
+
+    /**
+     * The reports of what still runs that went to the journal after a start of it.
+     *
+     * @return list<string>
+     */
+    private function restartReports(): array
+    {
+        return File::lines("{$this->folder}/requests")
+            ->filter(static fn (string $line): bool => str_starts_with($line, 'restarted='))
+            ->values()
+            ->all();
+    }
+
     /**
      * Starts a container that goes on by itself, as the agent of the run does.
      */
@@ -510,7 +575,7 @@ final class EndCommandsScriptTest extends EngineTestCase
             cat > /dev/null
             for word; do
                 case "\$word" in
-                    run*=* | swept*=* | projects=*) printf '%s\\n' "\$word" >> {$this->folder}/requests ;;
+                    run*=* | swept*=* | projects=* | restarted=*) printf '%s\\n' "\$word" >> {$this->folder}/requests ;;
                 esac
             done
             printf '%s' '{$answer}'

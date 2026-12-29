@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Requests;
 
 use App\Engine\Options\Option;
+use App\Http\Requests\Concerns\ParsesOptionalInput;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -14,6 +15,8 @@ use Illuminate\Foundation\Http\FormRequest;
 #[Scoped]
 final class DialogRequest extends FormRequest
 {
+    use ParsesOptionalInput;
+
     /**
      * The header that names the dialog.
      */
@@ -63,6 +66,26 @@ final class DialogRequest extends FormRequest
     public function searchWords(): string
     {
         return $this->string('words')->trim()->toString();
+    }
+
+    /**
+     * The words searched for in the open dialog; none while none are typed.
+     *
+     * @return Option<string>
+     */
+    public function findSearchWords(): Option
+    {
+        return Option::fromValue($this->searchWords());
+    }
+
+    /**
+     * What was chosen in a searched field of the open dialog; none while nothing is sent.
+     *
+     * @return Option<string>
+     */
+    public function findChosen(): Option
+    {
+        return $this->optionalString('chosen');
     }
 
     /**

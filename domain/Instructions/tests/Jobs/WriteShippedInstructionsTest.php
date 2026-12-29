@@ -6,7 +6,6 @@ namespace Domain\Instructions\Tests\Jobs;
 
 use Domain\Instructions\Jobs\WriteShippedInstructions;
 use Domain\Instructions\Models\ShippedInstruction;
-use Domain\Instructions\Shipping\ShippedInstructionWriter;
 use Domain\Instructions\Tests\Support\ShipsInstructions;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
@@ -21,11 +20,11 @@ final class WriteShippedInstructionsTest extends EngineTestCase
         $this->actingOwner();
 
         $job = new WriteShippedInstructions();
-        $job->handle($this->app->make(ShippedInstructionWriter::class));
+        $this->app->call([$job, 'handle']);
 
         $written = ShippedInstruction::query()->count();
 
-        $job->handle($this->app->make(ShippedInstructionWriter::class));
+        $this->app->call([$job, 'handle']);
 
         $this->assertGreaterThan(0, $written);
         $this->assertSame($written, ShippedInstruction::query()->count());

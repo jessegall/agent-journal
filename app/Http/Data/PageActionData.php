@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Data;
 
 use App\Engine\Bus\Command;
+use App\Engine\Data\ExtensionIcon;
 use App\Engine\Data\JournalData;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\None;
@@ -41,7 +42,7 @@ final class PageActionData extends JournalData
 
     /**
      * @param  string  $label
-     * @param  Option<Icon>  $icon
+     * @param  Option<Icon|ExtensionIcon>  $icon
      * @param  Option<string>  $href
      * @param  Option<DialogReferenceData>  $dialog
      * @param  list<PageActionData>  $options
@@ -265,7 +266,7 @@ final class PageActionData extends JournalData
     /**
      * The action shown with an icon.
      */
-    public function withIcon(Icon $icon): self
+    public function withIcon(Icon|ExtensionIcon $icon): self
     {
         return clone ($this, ['icon' => new Some($icon)]);
     }

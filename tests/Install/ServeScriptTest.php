@@ -23,16 +23,57 @@ final class ServeScriptTest extends EngineTestCase
     {
         $folder = $this->scriptFolder();
 
-        File::put("{$folder}/bin/php", "#!/bin/sh\nprintf '%s\\n' \"\$@\"\n");
-        File::chmod("{$folder}/bin/php", 0755);
-
-        $environment = $this->environmentIn($folder);
-        $lines = explode("\n", trim(Process::env($environment)->run(['sh', base_path('.docker/app/serve.sh')])->output()));
+        $lines = $this->start($folder, "{$folder}/no-such-folder");
 
         $this->assertSame(['artisan', 'octane:frankenphp'], array_slice($lines, 0, 2));
         $this->assertContains('--workers=4', $lines);
         $this->assertContains('--max-requests=5000', $lines);
         $this->assertStringNotContainsString('max_threads', File::get(base_path('.docker/app/Caddyfile')));
+    }
+
+    public function test_each_start_writes_both_secrets_of_the_connection_service_anew(): void
+    {
+        $folder = $this->scriptFolder();
+        $keys = "{$folder}/keys";
+
+        File::makeDirectory($keys);
+
+        $this->start($folder, $keys);
+        $first = [File::get("{$keys}/to-service"), File::get("{$keys}/to-journal")];
+        $this->start($folder, $keys);
+        $second = [File::get("{$keys}/to-service"), File::get("{$keys}/to-journal")];
+
+        foreach ([...$first, ...$second] as $secret) {
+            $this->assertMatchesRegularExpression('/^[0-9a-f]{64}$/', $secret);
+        }
+
+        $this->assertCount(4, array_unique([...$first, ...$second]));
+        $this->assertSame([], File::glob("{$keys}/.*.new"));
+    }
+
+    public function test_the_journal_starts_where_no_secret_can_be_written(): void
+    {
+        $folder = $this->scriptFolder();
+
+        $this->assertContains('artisan', $this->start($folder, "{$folder}/no-such-folder"));
+    }
+
+    /**
+     * Starts the script and gives how it started the server, a line for each word.
+     *
+     * @return list<string>
+     */
+    private function start(string $folder, string $keys): array
+    {
+        File::put("{$folder}/bin/php", "#!/bin/sh\nprintf '%s\\n' \"\$@\"\n");
+        File::chmod("{$folder}/bin/php", 0755);
+
+        $environment = [...$this->environmentIn($folder), 'JOURNAL_CONNECTIONS_FOLDER' => $keys];
+        $run = Process::env($environment)->run(['sh', base_path('.docker/app/serve.sh')]);
+
+        $this->assertTrue($run->successful(), $run->errorOutput());
+
+        return explode("\n", trim($run->output()));
     }
 
     public function test_what_agents_call_and_what_carries_large_files_has_workers_of_its_own(): void
@@ -60,7 +101,7 @@ final class ServeScriptTest extends EngineTestCase
     private function addressesOfAgents(): array
     {
         $door = File::get(base_path('.docker/web/Caddyfile'));
-        $listed = explode(' ', Str::match('/^:54701 \\{\\s+@other not path (.+)$/m', $door));
+        $listed = explode(' ', Str::match('/^:54701 \\{\\s+import no_worker\\s+@other not path (.+)$/m', $door));
 
         return array_values(array_diff($listed, ['/up', '/file-edits']));
     }

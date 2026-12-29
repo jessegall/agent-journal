@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Engine\RequestLog\Queries;
 
+use App\Engine\Domains\QueryLimit;
+use App\Engine\Domains\QueryPlans\RunningPlanCheck;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -64,6 +66,7 @@ final class QueryRecorder
     public function __construct(
         private readonly Dispatcher $events,
         private readonly LogManager $logs,
+        private readonly RunningPlanCheck $plans,
     ) {
         $this->seenUntil = new None();
     }
@@ -102,7 +105,13 @@ final class QueryRecorder
         $now = CarbonImmutable::now();
 
         if ($this->seenUntil->filter($now->isBefore(...))->isEmpty()) {
-            $this->isSwitchedOn = Container::getInstance()->make(Settings::class)->isOn(self::SWITCH);
+            $settings = Container::getInstance()->make(Settings::class);
+
+            $this->isSwitchedOn = $settings->isOn(self::SWITCH);
+
+            // Read here, where the settings are loaded anyway, so the look at query plans costs no query of its own.
+            $this->plans->heed($settings->isOn(QueryLimit::SWITCH));
+
             $this->seenUntil = new Some($now->addSeconds(self::SEEN_SECONDS));
         }
 

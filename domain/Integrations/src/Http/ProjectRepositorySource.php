@@ -7,6 +7,7 @@ namespace Domain\Integrations\Http;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\UserReader;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use App\Engine\Domains\QueryPlans\Attributes\ReadsWholeTable;
 use App\Engine\Git\RepositoryAddress;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Contracts\StartRepositorySource;
@@ -25,6 +26,7 @@ use Override;
  * there. The repository of a project an agent made stays closed until its user opened it in a chat before.
  */
 #[RequiresOptionalDomain(ChatDomain::class)]
+#[ReadsWholeTable('the repositories of one actor, on a settings page of a project', ['chat_repositories'])]
 final readonly class ProjectRepositorySource implements StartRepositorySource
 {
     public function __construct(private ProjectsApi $projects, private UserReader $users) {}

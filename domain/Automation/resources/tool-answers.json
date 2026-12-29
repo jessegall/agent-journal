@@ -357,7 +357,13 @@
                 "historyVersion": {
                     "type": "integer"
                 },
+                "isOffByUser": {
+                    "type": "boolean"
+                },
                 "permitsWork": {
+                    "type": "boolean"
+                },
+                "awaitsDecision": {
                     "type": "boolean"
                 },
                 "nextAt": {
@@ -377,7 +383,9 @@
                 "version",
                 "editedVersion",
                 "historyVersion",
-                "permitsWork"
+                "isOffByUser",
+                "permitsWork",
+                "awaitsDecision"
             ]
         },
         "automations_delete": {
@@ -834,8 +842,17 @@
                 "historyVersion": {
                     "type": "integer"
                 },
+                "isOffByUser": {
+                    "type": "boolean"
+                },
                 "permitsWork": {
                     "type": "boolean"
+                },
+                "awaitsDecision": {
+                    "type": "boolean"
+                },
+                "approvedAt": {
+                    "type": "string"
                 },
                 "nextAt": {
                     "type": "string"
@@ -857,7 +874,9 @@
                 "limit",
                 "editedVersion",
                 "historyVersion",
-                "permitsWork"
+                "isOffByUser",
+                "permitsWork",
+                "awaitsDecision"
             ]
         },
         "automations_update": {
@@ -980,7 +999,13 @@
                 "historyVersion": {
                     "type": "integer"
                 },
+                "isOffByUser": {
+                    "type": "boolean"
+                },
                 "permitsWork": {
+                    "type": "boolean"
+                },
+                "awaitsDecision": {
                     "type": "boolean"
                 }
             },
@@ -995,7 +1020,9 @@
                 "version",
                 "editedVersion",
                 "historyVersion",
-                "permitsWork"
+                "isOffByUser",
+                "permitsWork",
+                "awaitsDecision"
             ]
         }
     }

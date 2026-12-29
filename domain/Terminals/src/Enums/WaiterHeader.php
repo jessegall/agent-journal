@@ -69,6 +69,11 @@ enum WaiterHeader: string
     case ContainerMemory = 'Journal-Container-Memory';
 
     /**
+     * When the journal started, in seconds, so the machine reports once after each start what still runs on it.
+     */
+    case StartedAt = 'Journal-Started-At';
+
+    /**
      * What the request holds under the header; none without it, such as from an older bundle.
      *
      * @param  Request  $request

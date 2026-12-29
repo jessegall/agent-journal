@@ -14,7 +14,6 @@ use Domain\Artifacts\Models\ArtifactFile;
 use Domain\Artifacts\Models\ArtifactScreen;
 use Domain\Artifacts\Models\ArtifactVersion;
 use Domain\Artifacts\Support\ArtifactDisk;
-use Domain\Artifacts\Support\ArtifactStaging;
 use Domain\Artifacts\Tests\Support\PublishesArtifacts;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Illuminate\Support\Facades\Storage;
@@ -47,7 +46,7 @@ final class SweepArtifactFilesTest extends EngineTestCase
         $artifact = Artifact::query()->findOrFail($this->artifactOf($agent)->id);
         $file = SentFileData::new(path: 'style.css', text: 'h1 {}');
 
-        $this->asActor($agent, fn () => $this->app->make(ArtifactStaging::class)->stage($artifact, $agent, 0, [$file]));
+        $this->stage($agent, $artifact, [$file]);
         $this->sweep();
 
         $this->assertSame(1, $this->filesOnDisk());

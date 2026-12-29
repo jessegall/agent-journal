@@ -53,6 +53,10 @@ priorityClassName: {{ . | quote }}
   (dict "name" "web-file-edits" "from" "web" "to" "file-edits" "port" 54712)
   (dict "name" "file-edits-app" "from" "file-edits" "to" "app" "port" 54706)
   (dict "name" "file-edits-journal" "from" "file-edits" "to" "journal" "port" 54706)
+  (dict "name" "web-connections" "from" "web" "to" "connections" "port" 54713)
+  (dict "name" "journal-connections" "from" "journal" "to" "connections" "port" 54714)
+  (dict "name" "connections-app" "from" "connections" "to" "app" "port" 54706)
+  (dict "name" "connections-journal" "from" "connections" "to" "journal" "port" 54706)
   (dict "name" "app-reverb" "from" "app" "to" "reverb" "port" 54705)
   (dict "name" "app-postgres" "from" "app" "to" "postgres" "port" 5432)
   (dict "name" "app-redis" "from" "app" "to" "redis" "port" 6379)
@@ -96,7 +100,10 @@ priorityClassName: {{ . | quote }}
 {{- $workers = append $workers (dict "name" "background" "args" (list "php" "artisan" "journal:run-background")) -}}
 {{- range $name := .Files.Get "workers.json" | fromJsonArray -}}
 {{- $queue := first (splitList "-" $name) -}}
-{{- $workers = append $workers (dict "name" $name "args" (list "php" "artisan" "queue:work" $queue "--tries=1" "--timeout=1830" "--sleep=1")) -}}
+{{- $order := list -}}
+{{- if eq $queue "long" }}{{ $order = list "--queue=long,screens" }}{{ end -}}
+{{- $args := concat (list "php" "artisan" "queue:work" $queue) $order (list "--tries=1" "--timeout=1830" "--sleep=1") -}}
+{{- $workers = append $workers (dict "name" $name "args" $args) -}}
 {{- end -}}
 {{- $workers | toJson -}}
 {{- end -}}
@@ -145,6 +152,12 @@ priorityClassName: {{ . | quote }}
     {{- if eq .name "signal-listener" }}
     - {name: signals-key, mountPath: /run/journal-signals, readOnly: true}
     {{- end }}
+    {{- if eq .name "queue" }}
+    - {name: connections-keys, mountPath: /run/connections, readOnly: true}
+    {{- end }}
+    {{- if has .name (list "queue" "background") }}
+    - {name: work-data, subPath: machine-data, mountPath: /srv/journal/machine-data, readOnly: true}
+    {{- end }}
     - {name: work-data, subPath: output, mountPath: /app/storage/app/process-output}
     - {name: work-data, subPath: exports, mountPath: /app/project-exports}
     - {name: work-data, subPath: artifacts, mountPath: /srv/journal/artifacts}
@@ -178,6 +191,8 @@ priorityClassName: {{ . | quote }}
     - {name: start, mountPath: /opt/journal, readOnly: true}
     - {name: release, mountPath: /app/.installed-commit, subPath: commit, readOnly: true}
     - {name: journal-network, mountPath: /run/journal-network, readOnly: true}
+    - {name: connections-keys, mountPath: /run/connections, readOnly: true}
+    - {name: work-data, subPath: machine-data, mountPath: /srv/journal/machine-data, readOnly: true}
     - {name: installation-data, subPath: sockets/agent-docker, mountPath: /run/agent-docker}
     - {name: installation-data, subPath: sockets/credentials, mountPath: /run/journal-credentials}
     - {name: installation-data, mountPath: /app/storage/installation, readOnly: true}

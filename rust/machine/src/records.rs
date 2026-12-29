@@ -1,0 +1,64 @@
+//! The files beside the key: the journal it serves, the numbers of its events and what never goes back.
+
+use std::path::PathBuf;
+
+use serde::{Deserialize, Serialize};
+use wire::{Digest, MeetingId, Timestamp};
+
+/// The one journal this machine serves, written once that journal's yes is here.
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct Journal {
+    /// Where the machine connects to.
+    pub address: String,
+    /// The pin of the port on the own network; none at an https address.
+    pub pin: Option<String>,
+    /// The digest of the journal's key.
+    pub journal_key: Digest,
+    /// The public half of the order key, in base64.
+    pub order_key: String,
+    /// The line this machine first came with.
+    pub meeting: MeetingId,
+    /// The signed yes as it came; none before it.
+    pub yes: Option<String>,
+    /// The socket Docker listens on; none when there is no Docker.
+    pub docker: Option<PathBuf>,
+}
+
+impl Journal {
+    /// The file it is kept in.
+    pub const FILE: &'static str = "journal.json";
+
+    /// The name of the address, without its scheme and path.
+    pub fn host(&self) -> &str {
+        let rest = self.address.split_once("://").map_or(self.address.as_str(), |(_, rest)| rest);
+
+        rest.split('/').next().unwrap_or(rest)
+    }
+}
+
+/// What this machine knows of its orders. Before there are runs: the number of its last event.
+#[derive(Clone, Copy, Debug, Default, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct Ledger {
+    /// The number of the last event.
+    pub events: u64,
+}
+
+impl Ledger {
+    /// The file it is kept in.
+    pub const FILE: &'static str = "ledger.json";
+}
+
+/// The highest numbers seen, which never go back.
+#[derive(Clone, Copy, Debug, Default, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct Highest {
+    /// The newest time the journal signed something at.
+    pub signed_at: Timestamp,
+}
+
+impl Highest {
+    /// The file it is kept in.
+    pub const FILE: &'static str = "highest.json";
+}

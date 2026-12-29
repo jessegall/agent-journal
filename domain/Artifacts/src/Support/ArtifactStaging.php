@@ -6,14 +6,17 @@ namespace Domain\Artifacts\Support;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Engine\Files\JournalFilesystem;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use Domain\Artifacts\Commands\RemoveArtifactFiles\RemoveArtifactFilesCommand;
 use Domain\Artifacts\Commands\ReserveArtifactFile\ReserveArtifactFileCommand;
 use Domain\Artifacts\Data\SentFileData;
 use Domain\Artifacts\Data\TextEditData;
 use Domain\Artifacts\Dto\HeldFile;
+use Domain\Artifacts\Dto\HeldUpload;
 use Domain\Artifacts\Dto\StagedFile;
 use Domain\Artifacts\Enums\ArtifactFileType;
 use Domain\Artifacts\Exceptions\ArtifactRefused;
@@ -40,44 +43,154 @@ final readonly class ArtifactStaging
         private ArtifactUploadAccess $uploads,
         private JournalFilesystem $files,
         private CommandBus $commands,
+        private UnnamedFileRemover $remover,
     ) {}
 
     /**
-     * Keeps each file; refused as a whole before anything is read when a name or its content is not allowed.
+     * Writes each file beside the kept ones, without room taken; refused as a whole before anything is read when a name
+     * or its content is not allowed.
      *
      * @param  Artifact  $artifact
      * @param  Actor  $actor
-     * @param  int  $basedOn  the version whose files the edits change
+     * @param  array<string, ArtifactFile>  $base  the files the edits change
      * @param  list<SentFileData>  $files
-     * @return list<StagedFile>
+     * @return list<HeldUpload>
      */
-    public function stage(Artifact $artifact, Actor $actor, int $basedOn, array $files): array
+    public function hold(Artifact $artifact, Actor $actor, array $base, array $files): array
     {
         self::assertAllowed($files);
+        self::assertChatFilesTaken($artifact, $files);
 
-        $base = $artifact->filesAt($basedOn)->all();
-        $staged = [];
+        $held = [];
         $bytes = 0;
 
-        foreach ($files as $file) {
-            $held = $this->hold($actor, $file, $base);
-            $bytes += $held->size;
+        try {
+            foreach ($files as $file) {
+                $upload = $this->heldUpload($actor, $file, $base);
 
-            $staged[] = $this->reserve($artifact, $file, $held, $bytes);
+                $held[] = $upload;
+
+                $bytes += $upload->held->size;
+
+                self::assertContent($upload->path, $upload->type, $upload->held);
+
+                if ($bytes > ArtifactLimits::VERSION_BYTE_LIMIT) {
+                    throw ArtifactRefused::versionTooLarge(ArtifactLimits::VERSION_BYTE_LIMIT);
+                }
+            }
+        } catch (DomainRefusal $refusal) {
+            $this->discard($held);
+
+            throw $refusal;
+        }
+
+        return $held;
+    }
+
+    /**
+     * Takes room for each held file and keeps it; a refusal gives back the room taken before it.
+     *
+     * @param  Artifact  $artifact
+     * @param  list<HeldUpload>  $held
+     * @return list<StagedFile>
+     */
+    public function reserve(Artifact $artifact, array $held): array
+    {
+        $staged = [];
+
+        try {
+            foreach ($held as $file) {
+                $room = $this->commands->dispatch(new ReserveArtifactFileCommand(
+                    $artifact->id,
+                    $file->held->digest,
+                    $file->held->size,
+                    $file->type,
+                    $file->uploadId,
+                ));
+
+                $this->disk->keep($file->held);
+
+                $staged[] = new StagedFile($file->path, $file->held->digest, $room->id);
+            }
+        } catch (DomainRefusal $refusal) {
+            $this->withdraw($staged);
+
+            throw $refusal;
         }
 
         return $staged;
     }
 
     /**
-     * Writes the content of the file beside the kept ones.
+     * Drops what was written of the files that were not kept.
+     *
+     * @param  list<HeldUpload>  $held
+     */
+    public function discard(array $held): void
+    {
+        foreach ($held as $file) {
+            $this->disk->discard($file->held);
+        }
+    }
+
+    /**
+     * Gives back the room of files that reached no version, and removes the bytes nothing else goes by.
+     *
+     * @param  list<StagedFile>  $files
+     */
+    public function withdraw(array $files): void
+    {
+        if ($files === []) {
+            return;
+        }
+
+        $fileIds = array_map(static fn (StagedFile $file): string => $file->fileId, $files);
+        $digests = array_map(static fn (StagedFile $file): string => $file->digest, $files);
+
+        $this->commands->dispatch(new RemoveArtifactFilesCommand($fileIds));
+
+        $this->remover->remove(array_values(array_unique($digests)));
+    }
+
+    /**
+     * The file written beside the kept ones.
+     *
+     * @param  Actor  $actor
+     * @param  SentFileData  $file
+     * @param  array<string, ArtifactFile>  $base
+     * @return HeldUpload
+     */
+    private function heldUpload(Actor $actor, SentFileData $file, array $base): HeldUpload
+    {
+        $type = ArtifactFileType::ofName($file->path)->getOrThrow(ArtifactRefused::name($file->path));
+
+        return new HeldUpload($file->path, $type, $this->write($actor, $file, $base), $file->upload);
+    }
+
+    /**
+     * Refuses the first file of a chat when the artifact takes none.
+     *
+     * @param  Artifact  $artifact
+     * @param  list<SentFileData>  $files
+     */
+    private static function assertChatFilesTaken(Artifact $artifact, array $files): void
+    {
+        $ofChat = array_find($files, static fn (SentFileData $file): bool => self::isGiven($file->upload));
+
+        if ($ofChat !== null) {
+            $artifact->assertTakesChatFile($ofChat->path);
+        }
+    }
+
+    /**
+     * Writes the content of the file.
      *
      * @param  Actor  $actor
      * @param  SentFileData  $file
      * @param  array<string, ArtifactFile>  $base
      * @return HeldFile
      */
-    private function hold(Actor $actor, SentFileData $file, array $base): HeldFile
+    private function write(Actor $actor, SentFileData $file, array $base): HeldFile
     {
         $source = $this->sourceOf($actor, $file, $base);
 
@@ -139,41 +252,6 @@ final readonly class ArtifactStaging
     }
 
     /**
-     * Takes room for a held file and keeps it; a file that is refused is dropped.
-     */
-    private function reserve(Artifact $artifact, SentFileData $file, HeldFile $held, int $bytes): StagedFile
-    {
-        $type = ArtifactFileType::ofName($file->path)->getOrThrow(ArtifactRefused::name($file->path));
-        $isKept = false;
-
-        try {
-            self::assertContent($file->path, $type, $held);
-
-            if ($bytes > ArtifactLimits::VERSION_BYTE_LIMIT) {
-                throw ArtifactRefused::versionTooLarge(ArtifactLimits::VERSION_BYTE_LIMIT);
-            }
-
-            $this->commands->dispatch(new ReserveArtifactFileCommand(
-                $artifact->id,
-                $held->digest,
-                $held->size,
-                $type,
-                $file->upload,
-            ));
-
-            $this->disk->keep($held);
-
-            $isKept = true;
-        } finally {
-            if (! $isKept) {
-                $this->disk->discard($held);
-            }
-        }
-
-        return new StagedFile($file->path, $held->digest);
-    }
-
-    /**
      * Refuses a picture, and a font that is no WOFF2 font.
      */
     private static function assertContent(string $path, ArtifactFileType $type, HeldFile $held): void
@@ -210,6 +288,10 @@ final readonly class ArtifactStaging
 
             if (count(array_filter([$file->text, $file->edits, $file->upload], self::isGiven(...))) !== 1) {
                 throw ArtifactRefused::oneContent($file->path);
+            }
+
+            if (count($file->edits->getOrElse([])) > ArtifactLimits::EDIT_LIMIT) {
+                throw ArtifactRefused::tooManyEdits($file->path, ArtifactLimits::EDIT_LIMIT);
             }
 
             $named[$file->path] = true;

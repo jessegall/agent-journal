@@ -29,6 +29,27 @@ final class ArtifactRefused extends DomainRefusal
     }
 
     /**
+     * The refusal for an agent that shares an artifact a file of a chat is in.
+     */
+    public static function sharedByPersonOnly(string $name): self
+    {
+        return new self('artifact.shared_by_person_only', __('artifacts.refused.shared_by_person_only', [
+            'name' => $name,
+        ]));
+    }
+
+    /**
+     * The refusal for a file of a chat in an artifact that is shared already.
+     */
+    public static function sharedTakesNoChatFile(string $path, string $name): self
+    {
+        return new self('artifact.shared_takes_no_chat_file', __('artifacts.refused.shared_takes_no_chat_file', [
+            'path' => $path,
+            'name' => $name,
+        ]));
+    }
+
+    /**
      * The refusal for a version the artifact does not have, or no longer keeps.
      */
     public static function versionMissing(int $version): self
@@ -124,6 +145,49 @@ final class ArtifactRefused extends DomainRefusal
     }
 
     /**
+     * The refusal for more text in one answer than it takes.
+     */
+    public static function readTooLarge(int $limit): self
+    {
+        return new self('artifact.read_too_large', __('artifacts.refused.read_too_large', ['limit' => $limit]));
+    }
+
+    /**
+     * The refusal for more changes of words to one file than a call takes.
+     */
+    public static function tooManyEdits(string $path, int $limit): self
+    {
+        return new self('artifact.too_many_edits', __('artifacts.refused.too_many_edits', [
+            'path' => $path,
+            'limit' => $limit,
+        ]));
+    }
+
+    /**
+     * The refusal for an index larger than it may be.
+     */
+    public static function indexTooLarge(int $limit): self
+    {
+        return new self('artifact.index_too_large', __('artifacts.refused.index_too_large', ['limit' => $limit]));
+    }
+
+    /**
+     * The refusal for an index with more rows than it takes.
+     */
+    public static function tooManyRows(int $limit): self
+    {
+        return new self('artifact.too_many_rows', __('artifacts.refused.too_many_rows', ['limit' => $limit]));
+    }
+
+    /**
+     * The refusal for a note of a row longer than it holds.
+     */
+    public static function noteTooLong(int $limit): self
+    {
+        return new self('artifact.note_too_long', __('artifacts.refused.note_too_long', ['limit' => $limit]));
+    }
+
+    /**
      * The refusal for a version with more files than it takes.
      */
     public static function tooManyFiles(int $limit): self
@@ -153,6 +217,16 @@ final class ArtifactRefused extends DomainRefusal
     public static function roomFull(int $megabytes): self
     {
         return new self('artifact.room_full', __('artifacts.refused.room_full', ['megabytes' => $megabytes]));
+    }
+
+    /**
+     * The refusal for a file that no longer fits the share one agent has of the room.
+     */
+    public static function actorRoomFull(int $megabytes): self
+    {
+        return new self('artifact.actor_room_full', __('artifacts.refused.actor_room_full', [
+            'megabytes' => $megabytes,
+        ]));
     }
 
     /**

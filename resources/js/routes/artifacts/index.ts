@@ -1,6 +1,103 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../wayfinder'
 import screens from './screens'
 /**
+* @see \Domain\Artifacts\Http\Controllers\DownloadArtifactController::__invoke
+* @route '/artifacts/{artifact}/versions/{version}/download'
+*/
+export const download = (args: { artifact: string | number, version: string | number } | [artifact: string | number, version: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: download.url(args, options),
+    method: 'get',
+})
+
+download.definition = {
+    methods: ["get","head"],
+    url: '/artifacts/{artifact}/versions/{version}/download',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \Domain\Artifacts\Http\Controllers\DownloadArtifactController::__invoke
+* @route '/artifacts/{artifact}/versions/{version}/download'
+*/
+download.url = (args: { artifact: string | number, version: string | number } | [artifact: string | number, version: string | number ], options?: RouteQueryOptions) => {
+    if (Array.isArray(args)) {
+        args = {
+            artifact: args[0],
+            version: args[1],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        artifact: args.artifact,
+        version: args.version,
+    }
+
+    return download.definition.url
+            .replace('{artifact}', parsedArgs.artifact.toString())
+            .replace('{version}', parsedArgs.version.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \Domain\Artifacts\Http\Controllers\DownloadArtifactController::__invoke
+* @route '/artifacts/{artifact}/versions/{version}/download'
+*/
+download.get = (args: { artifact: string | number, version: string | number } | [artifact: string | number, version: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: download.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \Domain\Artifacts\Http\Controllers\DownloadArtifactController::__invoke
+* @route '/artifacts/{artifact}/versions/{version}/download'
+*/
+download.head = (args: { artifact: string | number, version: string | number } | [artifact: string | number, version: string | number ], options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: download.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/artifacts'
+*/
+export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: index.url(options),
+    method: 'get',
+})
+
+index.definition = {
+    methods: ["get","head"],
+    url: '/artifacts',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/artifacts'
+*/
+index.url = (options?: RouteQueryOptions) => {
+    return index.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/artifacts'
+*/
+index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: index.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/artifacts'
+*/
+index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: index.url(options),
+    method: 'head',
+})
+
+/**
 * @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/artifacts/{artifact}'
 */
@@ -58,9 +155,245 @@ show.head = (args: { artifact: string | number } | [artifact: string | number ] 
     method: 'head',
 })
 
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/artifacts/{artifact}/versions/{version}'
+*/
+export const version = (args: { artifact: string | number, version: string | number } | [artifact: string | number, version: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: version.url(args, options),
+    method: 'get',
+})
+
+version.definition = {
+    methods: ["get","head"],
+    url: '/artifacts/{artifact}/versions/{version}',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/artifacts/{artifact}/versions/{version}'
+*/
+version.url = (args: { artifact: string | number, version: string | number } | [artifact: string | number, version: string | number ], options?: RouteQueryOptions) => {
+    if (Array.isArray(args)) {
+        args = {
+            artifact: args[0],
+            version: args[1],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        artifact: args.artifact,
+        version: args.version,
+    }
+
+    return version.definition.url
+            .replace('{artifact}', parsedArgs.artifact.toString())
+            .replace('{version}', parsedArgs.version.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/artifacts/{artifact}/versions/{version}'
+*/
+version.get = (args: { artifact: string | number, version: string | number } | [artifact: string | number, version: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: version.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/artifacts/{artifact}/versions/{version}'
+*/
+version.head = (args: { artifact: string | number, version: string | number } | [artifact: string | number, version: string | number ], options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: version.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/artifacts/{artifact}/versions/{version}/source'
+*/
+export const source = (args: { artifact: string | number, version: string | number } | [artifact: string | number, version: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: source.url(args, options),
+    method: 'get',
+})
+
+source.definition = {
+    methods: ["get","head"],
+    url: '/artifacts/{artifact}/versions/{version}/source',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/artifacts/{artifact}/versions/{version}/source'
+*/
+source.url = (args: { artifact: string | number, version: string | number } | [artifact: string | number, version: string | number ], options?: RouteQueryOptions) => {
+    if (Array.isArray(args)) {
+        args = {
+            artifact: args[0],
+            version: args[1],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        artifact: args.artifact,
+        version: args.version,
+    }
+
+    return source.definition.url
+            .replace('{artifact}', parsedArgs.artifact.toString())
+            .replace('{version}', parsedArgs.version.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/artifacts/{artifact}/versions/{version}/source'
+*/
+source.get = (args: { artifact: string | number, version: string | number } | [artifact: string | number, version: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: source.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/artifacts/{artifact}/versions/{version}/source'
+*/
+source.head = (args: { artifact: string | number, version: string | number } | [artifact: string | number, version: string | number ], options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: source.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/artifacts/{artifact}/versions'
+*/
+export const versions = (args: { artifact: string | number } | [artifact: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: versions.url(args, options),
+    method: 'get',
+})
+
+versions.definition = {
+    methods: ["get","head"],
+    url: '/artifacts/{artifact}/versions',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/artifacts/{artifact}/versions'
+*/
+versions.url = (args: { artifact: string | number } | [artifact: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { artifact: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            artifact: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        artifact: args.artifact,
+    }
+
+    return versions.definition.url
+            .replace('{artifact}', parsedArgs.artifact.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/artifacts/{artifact}/versions'
+*/
+versions.get = (args: { artifact: string | number } | [artifact: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: versions.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/artifacts/{artifact}/versions'
+*/
+versions.head = (args: { artifact: string | number } | [artifact: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: versions.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/artifacts/{artifact}/comments'
+*/
+export const comments = (args: { artifact: string | number } | [artifact: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: comments.url(args, options),
+    method: 'get',
+})
+
+comments.definition = {
+    methods: ["get","head"],
+    url: '/artifacts/{artifact}/comments',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/artifacts/{artifact}/comments'
+*/
+comments.url = (args: { artifact: string | number } | [artifact: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { artifact: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            artifact: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        artifact: args.artifact,
+    }
+
+    return comments.definition.url
+            .replace('{artifact}', parsedArgs.artifact.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/artifacts/{artifact}/comments'
+*/
+comments.get = (args: { artifact: string | number } | [artifact: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: comments.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/artifacts/{artifact}/comments'
+*/
+comments.head = (args: { artifact: string | number } | [artifact: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: comments.url(args, options),
+    method: 'head',
+})
+
 const artifacts = {
     screens: Object.assign(screens, screens),
+    download: Object.assign(download, download),
+    index: Object.assign(index, index),
     show: Object.assign(show, show),
+    version: Object.assign(version, version),
+    source: Object.assign(source, source),
+    versions: Object.assign(versions, versions),
+    comments: Object.assign(comments, comments),
 }
 
 export default artifacts

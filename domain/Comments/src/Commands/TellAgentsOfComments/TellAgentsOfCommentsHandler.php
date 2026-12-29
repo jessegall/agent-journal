@@ -43,7 +43,11 @@ final readonly class TellAgentsOfCommentsHandler extends CommandHandler
             $newest = array_last($talk);
             $writerIds = array_map(static fn (Comment $comment): string => $comment->actor_id, array_reverse($talk));
             $audienceIds = $this->audience->agentsFor($newest->asResource());
-            $agentIds = $this->audience->agentsAmong([...$writerIds, ...$audienceIds]);
+
+            $agentIds = $this->audience->readersAmong(
+                $record,
+                $this->audience->agentsAmong([...$writerIds, ...$audienceIds]),
+            );
 
             foreach ($this->toldOf($newest, $agentIds) as $agentId) {
                 $agent = $this->actors->actorOf($agentId);

@@ -20,8 +20,8 @@ final readonly class CleanUpAgentHandler extends CommandHandler
     public function __construct(private StartedAgentCleaner $cleaner) {}
 
     /**
-     * Cleans up after the child agent unless something keeps it, and takes it out of the lists. A copy nobody looked at
-     * lately is asked for instead, and goes once it was.
+     * Cleans up after the child agent unless something keeps it, and takes it out of the lists. A copy that only what
+     * was found in it keeps is looked at anew instead, and goes once nothing is in the way.
      *
      * @param  Agent  $agent
      * @param  CleanUpAgentData  $data

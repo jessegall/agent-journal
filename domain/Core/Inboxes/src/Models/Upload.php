@@ -9,6 +9,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\ChildModel;
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\Contracts\ApiRecordProvider;
+use App\Engine\Domains\QueryPlans\Attributes\ReadsWholeTable;
 use App\Engine\Options\ClearableOption;
 use Domain\Core\Inboxes\Data\CreateUploadData;
 use Domain\Core\Inboxes\Events\UploadAttached;
@@ -64,6 +65,7 @@ use Override;
  * @mixin \Eloquent
  */
 #[Table('uploads')]
+#[ReadsWholeTable('only when a file is deleted, to see that no other upload keeps it', ['uploads'])]
 final class Upload extends ChildModel implements ApiRecordProvider
 {
     use BelongsToInbox;

@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\TestExtension;
 
+use App\Engine\Data\ExtensionIcon;
 use App\Engine\Domains\Attributes\Registers;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
-use App\Enums\Icon;
 use App\Http\AppContext\Contracts\SharedPropsProvider;
 use Domain\Chat\ChatDomain;
 use Domain\Core\Agents\AgentsDomain;
@@ -161,7 +161,12 @@ final readonly class TestExtensionDomain implements Domain, SharedPropsProvider
     public function navigation(): Navigation
     {
         return Navigation::of(
-            new NavigationItem('test-notes.index', __('test_extension.navigation.label'), Icon::Lines, position: 5),
+            new NavigationItem(
+                'test-notes.index',
+                __('test_extension.navigation.label'),
+                new ExtensionIcon('test-extension:note'),
+                position: 5,
+            ),
         );
     }
 

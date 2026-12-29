@@ -7,6 +7,7 @@ namespace Domain\Tags\Models;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Concerns\MatchesWords;
+use App\Engine\Domains\FoundByAny;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\RootModel;
 use App\Engine\Records\Attributes\ReloadSignal;
@@ -122,6 +123,7 @@ final class Tag extends RootModel implements ActionableRecord, PrivateRecord, Re
         $tag = new self();
 
         $tag->setActor($actor);
+
         $tag->fillFromData($data);
 
         $tag->key = TagKey::of($data->name);
@@ -428,6 +430,16 @@ final class Tag extends RootModel implements ActionableRecord, PrivateRecord, Re
     #[Scope]
     protected function usedIn(Builder $query, TaggableType $taggable, Builder $recordIds, string $chosenId): void
     {
+        $ofType = TaggedRecord::queryUnder(self::query())->forType($taggable->type);
+
+        // The records and the tags are fetched by the ids the tagged rows give, so no other one is looked at.
+        FoundByAny::keep($recordIds, [$ofType->clone()->select('record_id')->toBase()]);
+
+        FoundByAny::keep($query, [
+            $ofType->clone()->select('tag_id')->toBase(),
+            self::query()->whereKey($chosenId)->select('id')->toBase(),
+        ]);
+
         $uses = TaggedRecord::queryUnder(self::query())
             ->forType($taggable->type)
             ->whereIn('record_id', $recordIds)

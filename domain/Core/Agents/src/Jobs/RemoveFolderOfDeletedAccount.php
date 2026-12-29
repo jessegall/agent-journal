@@ -6,6 +6,7 @@ namespace Domain\Core\Agents\Jobs;
 
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Domains\Attributes\RunEvery;
+use App\Engine\Domains\QueryPlans\Attributes\ReadsWholeTable;
 use App\Engine\Drivers\Accounts\Contracts\LoginFileWriter;
 use App\Engine\Drivers\Accounts\Models\Account;
 use Domain\Core\Agents\Models\Agent;
@@ -16,6 +17,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
  * sessions along from there.
  */
 #[RunEvery(30)]
+#[ReadsWholeTable('a clean-up that compares every account folder with every agent', ['agents'])]
 final class RemoveFolderOfDeletedAccount implements BusMessage, ShouldQueue
 {
     /**

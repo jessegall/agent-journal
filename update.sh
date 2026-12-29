@@ -301,7 +301,7 @@ recover_interrupted_update() {
         # Without a phase an earlier run put the files back and only the database was left.
         case ${3:-start of an earlier run} in
             'start '*) restart_old_release "$1" ;;
-            *) docker compose up -d >/dev/null 2>&1 ;;
+            *) docker compose up -d --remove-orphans >/dev/null 2>&1 ;;
         esac || print_text update.services_not_restarted >&2
         [ -z "$3$pending" ] || release_new_work || :
     fi
@@ -436,11 +436,18 @@ restore_database() {
     dump=$(cat "$1/dump" 2>/dev/null) || return 0
     if restore_dump "$dump" "$(read_database_user)" "$(read_database_name)"; then
         print_text update.database_back >&2
+        start_connections_anew
     else
         print_text update.database_not_back file "$dump" >&2
         return 1
     fi
     rm -f "$1/dump"
+}
+
+# The connection service holds what PHP told it last and takes nothing older, so it starts anew beside a database that
+# was put back. A release without that service has none to start.
+start_connections_anew() {
+    docker compose restart connections >/dev/null 2>&1 || :
 }
 
 # Removes what an earlier update that failed made of the database, once an update holds.
@@ -581,7 +588,7 @@ resume_old_release() {
 
 # Starts the services of the release that was put back, making anew those that run on files of the one given up.
 restart_old_release() {
-    docker compose up -d >/dev/null 2>&1 && recreate_changed_services "$1/failed" >/dev/null 2>&1
+    docker compose up -d --remove-orphans >/dev/null 2>&1 && recreate_changed_services "$1/failed" >/dev/null 2>&1
 }
 
 # Tags each image the update built back to the one it replaced.

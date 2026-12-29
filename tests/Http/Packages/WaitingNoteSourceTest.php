@@ -13,6 +13,7 @@ use Inertia\Testing\AssertableInertia;
 use Override;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
+use Tests\Support\MigratesFixtures;
 use Tests\Support\ReadsWaitingRecords;
 
 /**
@@ -21,16 +22,14 @@ use Tests\Support\ReadsWaitingRecords;
 #[TestSubject(WaitingNoteSource::class)]
 final class WaitingNoteSourceTest extends EngineTestCase
 {
+    use MigratesFixtures;
     use ReadsWaitingRecords;
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->artisan('migrate', [
-            '--path' => new TestExtensionDomain()->migrations(),
-            '--realpath' => true,
-        ]);
+        $this->migrateFixtures(new TestExtensionDomain()->migrations());
     }
 
     public function test_a_note_that_asks_something_waits_for_its_user_and_counts_on_the_page(): void

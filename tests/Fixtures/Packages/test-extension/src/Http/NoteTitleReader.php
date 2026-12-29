@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Domain\TestExtension\Http;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Data\ExtensionIcon;
 use App\Engine\Domains\Contracts\NavigationRowSource;
 use App\Engine\Domains\NavigationRow;
 use App\Engine\Options\Some;
 use App\Engine\Records\Attributes\ReloadSignal;
-use App\Enums\Icon;
 use Domain\TestExtension\Events\NoteEvent;
 use Domain\TestExtension\Models\Note;
 use Override;
@@ -43,7 +43,7 @@ final readonly class NoteTitleReader implements NavigationRowSource
             ->get()
             ->map(static fn (Note $note): NavigationRow => new NavigationRow(
                 $note->title,
-                Icon::Note,
+                new ExtensionIcon('test-extension:note'),
                 'test-notes.index',
                 ['title' => $note->title],
                 new Some((int) $note->note_count),

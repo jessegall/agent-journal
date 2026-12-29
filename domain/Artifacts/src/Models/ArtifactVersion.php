@@ -54,9 +54,14 @@ final class ArtifactVersion extends ChildModel implements Prunable
     use BelongsToOneActor;
 
     /**
-     * The setting that holds how many versions beside the newest of each artifact are kept.
+     * The setting that holds how many versions beside the newest of each artifact are kept, over all artifacts.
      */
     public const string KEPT = 'artifacts.versions';
+
+    /**
+     * The setting that holds how many of its newest versions each artifact keeps.
+     */
+    public const string KEPT_EACH = 'artifacts.versions_per_artifact';
 
     // ----------[ Constructors ]----------
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http;
 
+use App\Engine\Data\ExtensionIcon;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DomainFolder;
 use App\Engine\Domains\DomainRegistry;
@@ -20,7 +21,9 @@ use Spatie\LaravelTypeScriptTransformer\TypeScriptTransformerApplicationServiceP
 use Spatie\TypeScriptTransformer\References\ClassStringReference;
 use Spatie\TypeScriptTransformer\Transformers\EnumTransformer;
 use Spatie\TypeScriptTransformer\TypeScriptNodes\TypeScriptGeneric;
+use Spatie\TypeScriptTransformer\TypeScriptNodes\TypeScriptNode;
 use Spatie\TypeScriptTransformer\TypeScriptNodes\TypeScriptNull;
+use Spatie\TypeScriptTransformer\TypeScriptNodes\TypeScriptRaw;
 use Spatie\TypeScriptTransformer\TypeScriptNodes\TypeScriptReference;
 use Spatie\TypeScriptTransformer\TypeScriptNodes\TypeScriptUnion;
 use Spatie\TypeScriptTransformer\TypeScriptTransformerConfigFactory;
@@ -60,6 +63,7 @@ final class TypeScriptServiceProvider extends TypeScriptTransformerApplicationSe
             ->replaceType(AccountProvider::class, 'string')
             ->replaceType(DriverModel::class, 'string')
             ->replaceType(DriverEffort::class, 'string')
+            ->replaceType(ExtensionIcon::class, self::iconName())
             ->transformer(EnumTransformer::class)
             ->transformDirectories(...$sources)
             ->outputDirectory(resource_path('js'))
@@ -101,8 +105,43 @@ final class TypeScriptServiceProvider extends TypeScriptTransformerApplicationSe
             return VisitorOperation::keep();
         }
 
-        $valueOrNull = new TypeScriptUnion([...$node->genericTypes, new TypeScriptNull()]);
+        $values = array_map(self::sentTypeOf(...), $node->genericTypes);
 
-        return VisitorOperation::replace($valueOrNull);
+        return VisitorOperation::replace(new TypeScriptUnion([...$values, new TypeScriptNull()]));
+    }
+
+    /**
+     * A value's type with an extension's icon in a union written as its name, as the replaced node is not visited again.
+     */
+    private static function sentTypeOf(TypeScriptNode $type): TypeScriptNode
+    {
+        if (! $type instanceof TypeScriptUnion) {
+            return $type;
+        }
+
+        return new TypeScriptUnion(array_map(self::iconNameTypeOf(...), $type->types));
+    }
+
+    /**
+     * The name of an extension's icon for a reference to it; any other type as it is.
+     */
+    private static function iconNameTypeOf(TypeScriptNode $type): TypeScriptNode
+    {
+        $reference = $type instanceof TypeScriptReference ? $type->reference : null;
+        $isIcon = $reference instanceof ClassStringReference && $reference->classString === ExtensionIcon::class;
+
+        if ($isIcon) {
+            return self::iconName();
+        }
+
+        return $type;
+    }
+
+    /**
+     * How TypeScript writes the name of an extension's icon.
+     */
+    private static function iconName(): TypeScriptRaw
+    {
+        return new TypeScriptRaw('`${string}:${string}`');
     }
 }

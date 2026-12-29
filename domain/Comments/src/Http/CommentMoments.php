@@ -22,6 +22,7 @@ use Domain\Comments\Data\CommentExcerptData;
 use Domain\Comments\Data\CommentMomentData;
 use Domain\Comments\Events\CommentEvent;
 use Domain\Comments\Models\Comment;
+use Domain\Comments\Support\HiddenRecordReader;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Illuminate\Database\Eloquent\Collection;
@@ -41,6 +42,7 @@ final readonly class CommentMoments implements RecordMoments
         private AgentsApi $agents,
         private UserReader $users,
         private RecordNumberWriter $numbers,
+        private HiddenRecordReader $hidden,
     ) {}
 
     /**
@@ -139,7 +141,7 @@ final readonly class CommentMoments implements RecordMoments
         $references = $comments->pluck('record')->unique()->map(RecordReference::fromText(...))->values()->all();
         $items = [];
 
-        foreach ($this->types->findRecords($references) as $record) {
+        foreach ($this->types->findRecords($this->hidden->openAmong($references)) as $record) {
             if ($record instanceof ListedRecord) {
                 $items[RecordReference::of($record)->toText()] = $record->toListItem();
             }

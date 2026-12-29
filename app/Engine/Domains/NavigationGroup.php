@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Domains;
 
+use App\Engine\Data\ExtensionIcon;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -20,7 +21,7 @@ final readonly class NavigationGroup implements NavigationEntry
      * @param  string  $key
      * @param  string  $label
      * @param  list<NavigationItem|NavigationRows>  $members
-     * @param  Option<Icon>  $icon
+     * @param  Option<Icon|ExtensionIcon>  $icon
      */
     public function __construct(
         public string $key,

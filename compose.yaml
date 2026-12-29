@@ -48,6 +48,13 @@ x-with-hooks: &with-hooks
         gw_priority: 1
     hooks:
 
+# The job workers that also ask the connections of the machines, over a network that leads nowhere else.
+x-with-connections: &with-connections
+    default:
+        gw_priority: 1
+    hooks:
+    connections:
+
 services:
     app:
         cpu_shares: *goes-first
@@ -118,6 +125,10 @@ services:
             # The credential service's socket: a token is sealed and opened there, and this container holds it only while it
             # uses it.
             - credentials-socket:/run/journal-credentials
+            # The files of the connection service, and the two secrets PHP and it know each other by, which the app writes
+            # anew at each of its starts (.docker/app/serve.sh).
+            - machine-data:/srv/journal/machine-data:ro
+            - connections-keys:/run/connections
         depends_on:
             postgres:
                 condition: service_healthy
@@ -152,6 +163,7 @@ services:
         environment:
             JOURNAL_SITE: ${JOURNAL_DOMAIN:-:54709}
             JOURNAL_APP_RELAY_BIND: journal-app-relay
+            JOURNAL_CONNECTIONS_RELAY_BIND: journal-connections-relay
         # The agent daemon's network, at the fixed address agents' containers reach the journal at: the front door holds
         # it, since one-off and rolled app containers would ask for the same address while the app holds it. The default
         # network carries the gateway, so the published port reaches the web server on every Docker.
@@ -159,6 +171,8 @@ services:
             <<: *with-hooks
             hooks:
                 aliases: [journal-app-relay]
+            connections:
+                aliases: [journal-connections-relay]
             agent-egress:
                 ipv4_address: ${JOURNAL_DOCKER_JOURNAL_ADDRESS:-172.30.209.10}
         depends_on:
@@ -184,6 +198,10 @@ services:
             - ./.docker/web:/etc/caddy:ro
             - ./storage/connect-certificate:/connect:ro
             - ./storage/installation/reports/network:/network:ro
+        networks:
+            default:
+                gw_priority: 1
+            connections:
         depends_on:
             - web
 
@@ -283,6 +301,42 @@ services:
             start_period: 10s
             start_interval: 5s
 
+    # Holds the connections of the machines (rust/connections). The front doors pass /connect on to it at
+    # connections:54713, and PHP asks it at connections:54714. It gets no key of the journal and no database, writes one
+    # volume and has no way out of its network. An image of the release before has no such program: the service then
+    # waits until the image is built again, so no compose command fails on it.
+    connections:
+        cpu_shares: *goes-first
+        oom_score_adj: *stays
+        mem_limit: 512m
+        memswap_limit: 512m
+        labels:
+            journal.role: Connection service
+        restart: unless-stopped
+        image: ${COMPOSE_PROJECT_NAME}-hooks
+        pull_policy: never
+        command: ["sh", "-c", "command -v connections > /dev/null && exec connections; exec sleep 2147483647"]
+        init: true
+        read_only: true
+        cap_drop: [ALL]
+        security_opt: ["no-new-privileges:true"]
+        networks: [connections]
+        environment:
+            APP_ENV: production
+            JOURNAL_APP_ADDRESS: http://journal-connections-relay:54717
+            SERVER_HOST: 0.0.0.0
+            SERVER_PORT: "54714"
+        volumes:
+            - machine-data:/data
+            - connections-keys:/run/connections:ro
+        healthcheck:
+            test: ["CMD", "connections", "up"]
+            interval: 30s
+            timeout: 5s
+            retries: 3
+            start_period: 10s
+            start_interval: 5s
+
     # The websocket server; the app and the queue worker publish to it at reverb:54705 (REVERB_HOST, REVERB_PORT).
     reverb:
         cpu_shares: *goes-first
@@ -335,6 +389,7 @@ services:
             - terminal-work-data:/app/storage/app/process-output/terminal-work
             # An agent that goes offline has its processes stopped, with their output read from here.
             - driver-stdio-data:/srv/journal/driver-stdio:ro
+            - machine-data:/srv/journal/machine-data:ro
         healthcheck:
             test: ["CMD", "grep", "-q", "schedule:work", "/proc/1/cmdline"]
             interval: 30s
@@ -363,7 +418,7 @@ services:
               required: false
         environment: *worker-environment
         image: ${COMPOSE_PROJECT_NAME}-app
-        networks: *with-hooks
+        networks: *with-connections
         pull_policy: never
         command: ["php", "artisan", "queue:work", "--sleep=1", "--tries=3", "--backoff=5"]
         volumes:
@@ -387,6 +442,8 @@ services:
             # The credential service's socket: a token is sealed and opened there, and this container holds it only while it
             # uses it.
             - credentials-socket:/run/journal-credentials
+            - machine-data:/srv/journal/machine-data:ro
+            - connections-keys:/run/connections:ro
         tmpfs: ["/tmp/journal-worker"]
         healthcheck: *worker-health
         depends_on:
@@ -399,6 +456,30 @@ services:
     # turn waits for a free worker and no idle worker holds memory. Running turns finish before it stops.
     turns:
         <<: *queue
+        networks: *with-hooks
+        # The volumes of the queue without the secrets of the connection service, which only the queue asks.
+        volumes: &worker-volumes
+            - ./storage/installation:/app/storage/installation:ro
+            # The folders of the machine the owner approved (domain/Projects/config/projects.php).
+            - ./project-exports:/app/project-exports
+            - ${JOURNAL_BACKUPS_FOLDER:-./backups/projects}:/srv/journal/backups/projects
+            - process-output-data:/app/storage/app/process-output
+            - terminal-work-data:/app/storage/app/process-output/terminal-work
+            - agent-docker-socket:/run/agent-docker
+            - accounts-data:/srv/journal/accounts
+            - session-skills-data:/srv/journal/session-skills
+            # The kept drivers' stdio folders, where the real Docker suite starts its generations
+            # (journal.accounts.driver_stdio_root).
+            - driver-stdio-data:/srv/journal/driver-stdio
+            # Each project folder's own Docker keeps its socket and data here (projects.docker_root).
+            - project-docker-data:/srv/journal/project-docker
+            - uploads-data:/srv/journal/uploads
+            # The files of artifacts, which no agent's container mounts.
+            - artifacts-data:/srv/journal/artifacts
+            # The credential service's socket: a token is sealed and opened there, and this container holds it only while it
+            # uses it.
+            - credentials-socket:/run/journal-credentials
+            - machine-data:/srv/journal/machine-data:ro
         cpu_shares: *goes-first
         oom_score_adj: *stays
         mem_reservation: *memory-large
@@ -419,6 +500,7 @@ services:
     # Waits for the signals agents' commands send and records each, with one connection that sleeps in between.
     signal-listener:
         <<: *queue
+        networks: *with-hooks
         cpu_shares: *goes-first
         oom_score_adj: *stays
         mem_limit: 1g
@@ -441,6 +523,8 @@ services:
     # so it reaches what the queue does.
     background:
         <<: *queue
+        networks: *with-hooks
+        volumes: *worker-volumes
         cpu_shares: *goes-second
         oom_score_adj: *stays
         mem_reservation: *memory-medium
@@ -458,6 +542,7 @@ services:
     images:
         <<: *queue
         networks: [default]
+        volumes: *worker-volumes
         cpu_shares: 1024
         oom_score_adj: *goes-soon
         mem_reservation: 0
@@ -472,7 +557,7 @@ services:
         # A worker in a build writes no heartbeat, so being there is what counts.
         healthcheck:
             test: ["CMD", "grep", "-q", "queue:work", "/proc/1/cmdline"]
-            interval: 30s
+            interval: 60s
             timeout: 5s
             retries: 3
             start_period: 60s
@@ -481,6 +566,7 @@ services:
     # Copies and backs up projects and sends changes to other services, so the short jobs never wait behind them.
     long:
         <<: *queue
+        networks: *with-hooks
         cpu_shares: 1024
         oom_score_adj: *goes-soon
         mem_reservation: 0
@@ -488,7 +574,7 @@ services:
         memswap_limit: ${JOURNAL_LONG_MEMORY:-1g}
         labels:
             journal.role: Long jobs
-        command: ["php", "artisan", "queue:work", "long", "--tries=1", "--timeout=1830", "--sleep=1"]
+        command: ["php", "artisan", "queue:work", "long", "--queue=long,screens", "--tries=1", "--timeout=1830", "--sleep=1"]
         volumes:
             - ./storage/installation:/app/storage/installation:ro
             # The folders of the machine the owner approved (domain/Projects/config/projects.php).
@@ -524,6 +610,8 @@ services:
     # Makes the copies of projects for agents, three at a time, so agents that start together do not wait in one line.
     copies:
         <<: *queue
+        networks: *with-hooks
+        volumes: *worker-volumes
         cpu_shares: 1024
         oom_score_adj: *goes-soon
         mem_reservation: 0
@@ -546,6 +634,8 @@ services:
     # Runs the checks and dashboards of plugins, two at a time, so those of many agents hold up no backup and no copy.
     checks:
         <<: *queue
+        networks: *with-hooks
+        volumes: *worker-volumes
         cpu_shares: 1024
         oom_score_adj: *goes-soon
         mem_reservation: 0
@@ -569,6 +659,7 @@ services:
     signins:
         <<: *queue
         networks: [default]
+        volumes: *worker-volumes
         cpu_shares: *goes-first
         oom_score_adj: *goes-soon
         mem_reservation: 0
@@ -814,6 +905,9 @@ volumes:
     uploads-data:
     artifacts-data:
     artifact-work-data:
+    # What the connection service keeps of the machines, and the two secrets PHP and it know each other by.
+    machine-data:
+    connections-keys:
     credentials-data:
     credentials-socket:
     # The agent daemon's socket folder, in memory and owned by the daemon's rootless user (1000): a plain named volume
@@ -832,4 +926,8 @@ networks:
                 - subnet: ${JOURNAL_DOCKER_SUBNET:-172.30.209.0/24}
     # What the programs in Rust are on, without a way to the internet.
     hooks:
+        internal: true
+    # What the connection service is on, with the front doors and the job workers that ask it, without a way to the
+    # internet.
+    connections:
         internal: true

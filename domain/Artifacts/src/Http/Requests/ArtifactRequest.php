@@ -25,6 +25,30 @@ class ArtifactRequest extends RecordRequest
     }
 
     /**
+     * The number of the version the page shows: the newest.
+     */
+    public function versionNumber(): int
+    {
+        return $this->record()->version;
+    }
+
+    /**
+     * The number of the screen the query names, from 1; the first when it names none.
+     */
+    public function screenNumber(): int
+    {
+        return max(1, $this->integer('screen', 1));
+    }
+
+    /**
+     * Whether the query asks for every screen in its rows.
+     */
+    public function isOverview(): bool
+    {
+        return $this->query('view') === 'screens';
+    }
+
+    /**
      * The route value that holds the artifact's id.
      */
     #[Override]

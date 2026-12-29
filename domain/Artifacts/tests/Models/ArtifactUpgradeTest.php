@@ -31,6 +31,8 @@ final class ArtifactUpgradeTest extends EngineTestCase
         $agent = $this->agentActor();
 
         (require base_path('domain/Artifacts/database/migrations/2027_02_16_240700_create_artifacts_table.php'))->up();
+        (require base_path('domain/Artifacts/database/migrations/2027_02_22_100000_add_chat_file_to_artifacts_table.php'))
+            ->up();
 
         $this->assertTrue(Schema::hasTable('artifact_files'));
         $this->assertSame(1, $this->artifactOf($agent)->number);

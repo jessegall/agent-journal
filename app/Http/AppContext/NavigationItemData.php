@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\AppContext;
 
+use App\Engine\Data\ExtensionIcon;
 use App\Engine\Data\JournalData;
 use App\Enums\Icon;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -23,7 +24,7 @@ final class NavigationItemData extends JournalData
      * @param  bool  $isAtBottom
      * @param  bool  $isCounted
      * @param  bool  $isInSidebar
-     * @param  Icon  $icon
+     * @param  Icon|ExtensionIcon  $icon
      * @param  string  $url  the address its pages stand under
      * @param  string  $entryUrl  where a press on it leads, such as the chat opened last
      * @param  string  $group
@@ -37,7 +38,7 @@ final class NavigationItemData extends JournalData
         public readonly bool $isAtBottom,
         public readonly bool $isCounted,
         public readonly bool $isInSidebar,
-        public readonly Icon $icon,
+        public readonly Icon|ExtensionIcon $icon,
         public readonly string $url,
         public readonly string $entryUrl,
         public readonly string $group,

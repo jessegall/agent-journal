@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Support;
 
+use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Domains\ActorIds;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Domains\RootModel;
@@ -38,6 +39,8 @@ final readonly class CommentAudienceReader
         private InboxesApi $inboxes,
         private LinkReader $links,
         private Journal $journal,
+        private ActorResolver $actors,
+        private HiddenRecordReader $hidden,
     ) {}
 
     /**
@@ -66,7 +69,26 @@ final readonly class CommentAudienceReader
     {
         $workerIds = $this->records->findRecord($record)->map($this->workerIdsOf(...))->getOrElse([]);
 
-        return $this->agentsAmong([...$workerIds, ...$this->chatMemberIdsOf($record)]);
+        return $this->readersAmong($record, $this->agentsAmong([...$workerIds, ...$this->chatMemberIdsOf($record)]));
+    }
+
+    /**
+     * Those of the actors that may be told of the record: all, but for a record only its viewers may see.
+     *
+     * @param  RecordReference  $record
+     * @param  list<string>  $actorIds
+     * @return list<string>
+     */
+    public function readersAmong(RecordReference $record, array $actorIds): array
+    {
+        if (! in_array($record->type, $this->records->viewerOnlyTypes(), true)) {
+            return $actorIds;
+        }
+
+        return array_values(array_filter(
+            $actorIds,
+            fn (string $actorId): bool => ! $this->hidden->isClosed($this->actors->actorOf($actorId), $record),
+        ));
     }
 
     /**

@@ -66,6 +66,36 @@ final class TerminalCommandsRequest extends HookRequest
     }
 
     /**
+     * The start of the journal the machine reports after, in seconds; none in every other request.
+     *
+     * @return Option<int>
+     */
+    public function reportedStart(): Option
+    {
+        return Option::fromValue($this->integer('restarted'))->filter(static fn (int $at): bool => $at > 0);
+    }
+
+    /**
+     * The runs with a folder of their chat on the machine that reports after a start of the journal.
+     *
+     * @return list<string>
+     */
+    public function folderRunIds(): array
+    {
+        return $this->idsUnder('folders');
+    }
+
+    /**
+     * The commands and processes of which something runs on the machine that reports after a start of the journal.
+     *
+     * @return list<string>
+     */
+    public function aliveIds(): array
+    {
+        return $this->idsUnder('alive');
+    }
+
+    /**
      * The runs of agents with a container on the machine.
      *
      * @return list<string>

@@ -28,6 +28,27 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class JsonDecodeScan extends CodeValidator
 {
+    /**
+     * The only methods allowed #[DecodesAnyJson], each because its JSON has no shape the journal names, such as a
+     * stored value of any type, a manifest before its shape is checked, a tool's own JSON line, a driver's own state file or settings, or a page's layout as
+     * the page wrote it, a route's JSON answer kept in the request log, a script's literal of any JSON type, or the spec a service
+     * publishes about itself.
+     */
+    private const array ANY_JSON_METHODS = [
+        'App\\Drivers\\JsonLine::fromText',
+        'Tests\Support\RecordedConnection::write',
+        'Tests\Support\RecordedConnection::assertMatchesRecording',
+        'Tests\Support\RecordedHookLog::release',
+        'Tests\Support\RecordedDriver::entryOf',
+        'Tests\Support\RecordedTerminal::decodedBytesOf',
+        'Domain\\Integrations\\OpenApi\\SpecificationDocument::jsonOf',
+        'Domain\\Scripts\\Language\\Grammar\\Nodes\\LiteralNode::of',
+    ];
+
+    /**
+     * The methods of a value class that take decoded JSON.
+     */
+    private const array RECIPIENTS = ['from', 'collect', 'validateAndCreate'];
 
     // ----------[ Rule ]----------
 
@@ -114,6 +135,46 @@ final readonly class JsonDecodeScan extends CodeValidator
         return null;
     }
 
+    /**
+     * The decodes that hand their JSON to no value class and are not marked as reading any JSON.
+     *
+     * @param  array<string, list<array{line: int, class: string|null, method: string|null, marked: string|null}>>  $facts
+     * @return list<string>
+     */
+    public static function looseIn(array $facts): array
+    {
+        $loose = [];
+
+        foreach ($facts as $path => $decodes) {
+            $relative = CodeValidatorRegistry::relativePathOf($path);
+
+            // The Files area decodes a file as it reads it, behind the Files contract.
+            if ($relative === 'app/Deprecated/Support/Files/FileService.php') {
+                continue;
+            }
+
+            foreach ($decodes as $decode) {
+                $isAllowedAnyJson = in_array($decode['marked'], self::ANY_JSON_METHODS, true);
+
+                if (! $isAllowedAnyJson && ! self::goesIntoData($decode['class'], $decode['method'])) {
+                    $loose[] = "{$relative}:{$decode['line']}";
+                }
+            }
+        }
+
+        return $loose;
+    }
+
+    /**
+     * Whether the decoded JSON is handed straight to a value class.
+     */
+    private static function goesIntoData(string|null $class = null, string|null $method = null): bool
+    {
+        return $class !== null
+            && in_array($method, self::RECIPIENTS, true)
+            && Reflector::factory()->isSubclassOf($class, BaseData::class);
+    }
+
     // ----------[ Tests ]----------
 
     /**
@@ -129,62 +190,17 @@ final readonly class JsonDecodeScan extends CodeValidator
             private const string HOW_TO_FIX = 'These json_decode calls read JSON as a loose array; '
                 ."hand the result straight to a Spatie value class's from(); ColumnJsonTest lists them:\n";
 
-            private const array RECIPIENTS = ['from', 'collect', 'validateAndCreate'];
-
-            /**
-             * The only methods allowed #[DecodesAnyJson], each because its JSON has no shape the journal names, such as a
-             * stored value of any type, a manifest before its shape is checked, a tool's own JSON line, a driver's own state file or settings, or a page's layout as
-             * the page wrote it, a route's JSON answer kept in the request log, a script's literal of any JSON type, or the spec a service
-             * publishes about itself.
-             */
-            private const array ANY_JSON_METHODS = [
-                'App\\Drivers\\JsonLine::fromText',
-                'Tests\Support\RecordedConnection::write',
-                'Tests\Support\RecordedConnection::assertMatchesRecording',
-                'Tests\Support\RecordedHookLog::release',
-                'Tests\Support\RecordedDriver::entryOf',
-                'Tests\Support\RecordedTerminal::decodedBytesOf',
-                'Domain\\Integrations\\OpenApi\\SpecificationDocument::jsonOf',
-                'Domain\\Scripts\\Language\\Grammar\\Nodes\\LiteralNode::of',
-            ];
-
             public function test_every_decoded_json_goes_straight_into_a_data_class(): void
             {
                 $folders = [app_path(), ...DomainFileReader::domainCode()];
 
-                $loose = [];
-
-                foreach (CodeValidatorRegistry::findingsInFolders(
-                    JsonDecodeScan::class,
-                    $folders,
-                ) as $path => $decodes) {
-                    $relative = substr($path, strlen(base_path()) + 1);
-
-                    // The Files area decodes a file as it reads it, behind the Files contract.
-                    if ($relative === 'app/Deprecated/Support/Files/FileService.php') {
-                        continue;
-                    }
-
-                    foreach ($decodes as $decode) {
-                        $isAllowedAnyJson = in_array($decode['marked'], self::ANY_JSON_METHODS, true);
-
-                        if (! $isAllowedAnyJson && ! self::goesIntoData($decode['class'], $decode['method'])) {
-                            $loose[] = "{$relative}:{$decode['line']}";
-                        }
-                    }
-                }
+                $found = CodeValidatorRegistry::findingsInFolders(JsonDecodeScan::class, $folders);
+                $loose = JsonDecodeScan::looseIn($found);
 
                 $this->assertNoResults(
                     $loose,
                     self::HOW_TO_FIX.implode("\n", $loose),
                 );
-            }
-
-            private static function goesIntoData(string|null $class = null, string|null $method = null): bool
-            {
-                return $class !== null
-                    && in_array($method, self::RECIPIENTS, true)
-                    && Reflector::factory()->isSubclassOf($class, BaseData::class);
             }
         };
     }

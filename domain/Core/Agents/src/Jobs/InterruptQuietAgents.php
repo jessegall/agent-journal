@@ -8,6 +8,7 @@ use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Attributes\RunEvery;
 use App\Engine\Domains\QueryLimit;
+use App\Engine\Domains\QueryPlans\Attributes\ReadsWholeTable;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\DriverRunFilters;
@@ -20,6 +21,10 @@ use Illuminate\Contracts\Queue\ShouldQueue;
  * gets a new run at its next call, and its stop still counts.
  */
 #[RunEvery(5)]
+#[ReadsWholeTable(
+    'a job every five minutes over the runs, so that no hook pays for an index',
+    ['driver_run_hook_calls'],
+)]
 final class InterruptQuietAgents implements BusMessage, ShouldQueue
 {
     /**

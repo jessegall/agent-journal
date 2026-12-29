@@ -184,6 +184,9 @@ final class ClusterUpdateScriptTest extends EngineTestCase
 
         $this->assertStringContainsString('stage=beside', $calls);
         $beside = strpos($calls, 'stage=beside');
+        $secrets = strpos($calls, 'get secret journal-connections');
+        $this->assertIsInt($secrets);
+        $this->assertGreaterThan($secrets, $beside);
         $ready = strpos($calls, 'php artisan about --only=environment --json');
         $switch = strpos($calls, 'stage=update --set holdRuntime=true');
         $route = strpos($calls, 'endpointslices -l kubernetes.io/service-name=app');
@@ -406,6 +409,7 @@ final class ClusterUpdateScriptTest extends EngineTestCase
         $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
         $this->assertStringContainsString('what it held before', $this->restored());
         $this->assertStringNotContainsString('helm rollback', $calls);
+        $this->assertGreaterThan(strpos($calls, '-q -1'), strpos($calls, 'rollout restart deployment/connections'));
         $this->assertLessThan(strpos($calls, 'pg_dump'), strpos($calls, '-q -1'));
     }
 

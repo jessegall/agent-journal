@@ -4,8 +4,13 @@ declare(strict_types=1);
 
 namespace App\Http\Support;
 
+use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Engine\Domains\RootModel;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
+use App\Engine\Records\Contracts\ViewerOnlyRecord;
 use App\Engine\Records\RecordReference;
 use App\Http\Pages\Contracts\ListedRecord;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -15,7 +20,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  */
 final readonly class ShownRecordReader
 {
-    public function __construct(private RecordTypeRegistry $records) {}
+    public function __construct(private RecordTypeRegistry $records, private CurrentActor $current) {}
 
     /**
      * The reference to the record of the text.
@@ -37,6 +42,41 @@ final readonly class ShownRecordReader
         }
 
         return $record->toListItem()->label;
+    }
+
+    /**
+     * Finds nothing for a record only its viewers may see whose sharing the one who acts may not decide.
+     */
+    public function assertSharable(string $text): void
+    {
+        $record = $this->recordOf($text);
+
+        if (! $record instanceof ViewerOnlyRecord) {
+            return;
+        }
+
+        try {
+            $record->assertSharableBy($this->current->actor());
+        } catch (DomainRefusal) {
+            throw new NotFoundHttpException();
+        }
+    }
+
+    /**
+     * What a user has to know before sharing the record of the text; none for a record that says nothing.
+     *
+     * @param  string  $text
+     * @return Option<string>
+     */
+    public function shareNoteOf(string $text): Option
+    {
+        $record = $this->recordOf($text);
+
+        if ($record instanceof ViewerOnlyRecord) {
+            return $record->shareNote();
+        }
+
+        return new None();
     }
 
     /**

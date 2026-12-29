@@ -72,6 +72,15 @@ final readonly class StopProcessHandler extends CommandHandler
 
         $machine = $this->machines->at($process->location());
 
+        // Nothing of it runs on its machine, so there is nothing to ask of it.
+        if ($command->reason->is(StopReason::EndedWhileAway)) {
+            $process->stop(StopProcessData::from(['output' => $machine->output()]));
+
+            yield from $this->queue->fill();
+
+            return $process;
+        }
+
         $segments = $this->segments->segmentsOfCall($process->tool_call_id);
 
         if ($this->isLost($process, $segments, $machine)) {

@@ -208,7 +208,7 @@ final class ClusterInstallScriptTest extends EngineTestCase
     public static function nodeMemory(): array
     {
         return [
-            'small node' => ['4Gi', '329Mi', '164Mi', '512Mi', '512Mi'],
+            'small node' => ['4Gi', '327Mi', '163Mi', '512Mi', '512Mi'],
             'large node' => ['32Gi', '2048Mi', '1024Mi', '2048Mi', '1024Mi'],
         ];
     }

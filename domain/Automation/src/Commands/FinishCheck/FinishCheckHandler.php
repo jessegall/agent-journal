@@ -6,8 +6,10 @@ namespace Domain\Automation\Commands\FinishCheck;
 
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
+use Domain\Automation\Contracts\OpensOnPass;
 use Domain\Automation\Jobs\PerformAutomationRun;
 use Domain\Automation\Models\Automation;
+use Domain\Automation\Support\ActionRegistry;
 use Generator;
 
 /**
@@ -16,6 +18,8 @@ use Generator;
 #[Handles(FinishCheckCommand::class)]
 final readonly class FinishCheckHandler extends CommandHandler
 {
+    public function __construct(private ActionRegistry $actions) {}
+
     /**
      * @param  FinishCheckCommand  $command
      * @param  Automation  $automation
@@ -23,7 +27,17 @@ final readonly class FinishCheckHandler extends CommandHandler
      */
     public function handle(FinishCheckCommand $command, Automation $automation): Generator
     {
-        $runs = $automation->finishCheck($command->attempt, $command->version, $command->result, $command->manual);
+        $opensOnPass = $this->actions->available($automation->action->key)
+            ->filter(static fn (object $action): bool => $action instanceof OpensOnPass)
+            ->isDefined();
+
+        $runs = $automation->finishCheck(
+            $command->result,
+            $command->attempt,
+            $command->version,
+            $command->manual,
+            $opensOnPass,
+        );
 
         foreach ($runs as $run) {
             yield new PerformAutomationRun($run->id);

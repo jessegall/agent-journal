@@ -535,6 +535,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "connections"
+version = "0.1.0"
+dependencies = [
+ "aws-lc-rs",
+ "base64",
+ "laravel-rust",
+ "rustls",
+ "serde",
+ "serde_json",
+ "service",
+ "tokio",
+ "tokio-rustls",
+ "wire",
+]
+
+[[package]]
 name = "console"
 version = "0.16.8"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2248,6 +2264,21 @@ name = "log"
 version = "0.4.35"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "5d15f86d12da44cd8d4ec3c73984537eb7f4cadcb9776a575a0a8a05ca11005c"
+
+[[package]]
+name = "machine"
+version = "0.1.0"
+dependencies = [
+ "aws-lc-rs",
+ "base64",
+ "connections",
+ "rustls",
+ "serde",
+ "serde_json",
+ "tokio",
+ "tokio-rustls",
+ "wire",
+]
 
 [[package]]
 name = "mail-builder"

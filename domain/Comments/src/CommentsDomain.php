@@ -29,6 +29,7 @@ use Domain\Comments\Http\Pages\CommentShowPage;
 use Domain\Comments\Http\Pages\CommentsIndexPage;
 use Domain\Comments\Listeners\DeleteCommentsOfDeletedRecord;
 use Domain\Comments\Listeners\MarkCommentsRead;
+use Domain\Comments\Listeners\RemoveLinesOfClosedRecord;
 use Domain\Comments\Listeners\ShowAnswerInChat;
 use Domain\Comments\Listeners\ShowToldComment;
 use Domain\Comments\Mcp\CommentsOverviewExtension;
@@ -101,7 +102,7 @@ final readonly class CommentsDomain implements Domain
             AgentNoticesShown::class => [MarkCommentsRead::class],
             CommentCreated::class => [ShowAnswerInChat::class],
             CommentTold::class => [ShowToldComment::class],
-            RecordDeletedEvent::class => [DeleteCommentsOfDeletedRecord::class],
+            RecordDeletedEvent::class => [RemoveLinesOfClosedRecord::class, DeleteCommentsOfDeletedRecord::class],
         ];
     }
 

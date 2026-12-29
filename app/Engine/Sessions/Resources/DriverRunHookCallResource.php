@@ -9,6 +9,7 @@ use App\Engine\Data\Attributes\RelatedResourceOf;
 use App\Engine\Data\JournalResource;
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Models\DriverRun;
@@ -106,6 +107,14 @@ final class DriverRunHookCallResource extends JournalResource
     public function withDetail(string $detail): self
     {
         return clone ($this, ['detail' => new Some($detail)]);
+    }
+
+    /**
+     * The call without words for what its tool does.
+     */
+    public function withoutDetail(): self
+    {
+        return clone ($this, ['detail' => new None()]);
     }
 
     /**

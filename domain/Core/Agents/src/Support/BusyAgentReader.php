@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Support;
 
 use App\Engine\Domains\ModelQuery;
+use App\Engine\Domains\QueryPlans\Attributes\ReadsWholeTable;
 use App\Engine\Options\Some;
 use Carbon\CarbonImmutable;
 use Domain\Core\Agents\Models\Agent;
@@ -15,6 +16,10 @@ use Illuminate\Database\Eloquent\Collection;
  * Reads which child agents an agent started itself are still at work: those that start, work or wait, and those that
  * stopped with work left, such as a blocked task. A child agent of a program itself is never among them.
  */
+#[ReadsWholeTable(
+    'the plan starts at the children of one agent; only an empty database reads all messages',
+    ['agent_assignments', 'messages'],
+)]
 final readonly class BusyAgentReader
 {
     /**

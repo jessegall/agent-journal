@@ -10,7 +10,7 @@ use App\Engine\Options\Option;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\ReaderLineData;
-use Domain\Plans\Commands\AddPhaseTask\AddPhaseTaskCommand;
+use Domain\Plans\Http\Dialogs\AddPhaseTaskDialog;
 use Domain\Plans\Data\Builders\PhaseViewDataBuilder;
 use Domain\Plans\Models\Phase;
 use Domain\Tasks\Contracts\TaskContract;
@@ -56,7 +56,7 @@ final class PhaseViewData extends JournalData
      */
     public static function addTaskDialogOf(Phase $phase): DialogReferenceData
     {
-        return DialogReferenceData::to(AddPhaseTaskCommand::class)->for($phase->id);
+        return DialogReferenceData::forRecord(AddPhaseTaskDialog::class, $phase->id);
     }
 
     /**

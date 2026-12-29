@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support;
 
+use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -39,7 +40,11 @@ final readonly class StartedAgentActivityReader
      */
     private const int WORDS_LIMIT = 240;
 
-    public function __construct(private ToolLabelReader $labels) {}
+    public function __construct(
+        private ToolLabelReader $labels,
+        private CurrentActor $current,
+        private ShownToolCallReader $shown,
+    ) {}
 
     /**
      * What it did, the newest first, as the calls are.
@@ -51,7 +56,7 @@ final readonly class StartedAgentActivityReader
     {
         $groups = [];
 
-        foreach ($calls as $call) {
+        foreach ($this->shownOf($calls) as $call) {
             $last = array_key_last($groups);
 
             if ($last !== null && self::canGroup($groups[$last][0], $call)) {
@@ -100,6 +105,7 @@ final readonly class StartedAgentActivityReader
     public function openedCallsOf(Option $call = new None()): array
     {
         return $call
+            ->map($this->shownCallOf(...))
             ->filterNot(self::isFileCall(...))
             ->map(static fn (DriverRunToolCall $call): array => [self::openedCallOf($call)])
             ->getOrElse([]);
@@ -124,6 +130,25 @@ final readonly class StartedAgentActivityReader
             'text' => $text,
             'runningSince' => $runningSince,
         ]);
+    }
+
+    /**
+     * The calls as far as whoever looks may read them.
+     *
+     * @param  list<DriverRunToolCall>  $calls
+     * @return list<DriverRunToolCall>
+     */
+    private function shownOf(array $calls): array
+    {
+        return $this->shown->shownTo($this->current->actor(), $calls);
+    }
+
+    /**
+     * The call as far as whoever looks may read it.
+     */
+    private function shownCallOf(DriverRunToolCall $call): DriverRunToolCall
+    {
+        return $this->shownOf([$call])[0];
     }
 
     /**
@@ -220,8 +245,10 @@ final readonly class StartedAgentActivityReader
     /**
      * What the tool did, in the past; a command is never named by its text.
      */
-    public function pastWordsOf(DriverRunToolCall $call): string
+    public function pastWordsOf(DriverRunToolCall $newest): string
     {
+        $call = $this->shownCallOf($newest);
+
         if (self::isFileCall($call)) {
             return self::wordsOfFiles($call, [self::fileOf($call)]);
         }

@@ -6,6 +6,7 @@ namespace Domain\Tasks\Commands\NoteTaskCheck;
 
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
+use Domain\Tasks\Data\TaskCheckNoteData;
 use Domain\Tasks\Models\Task;
 
 #[Handles(NoteTaskCheckCommand::class)]
@@ -17,7 +18,9 @@ final readonly class NoteTaskCheckHandler extends CommandHandler
     public function handle(NoteTaskCheckCommand $command, Task $task): void
     {
         foreach ($task->getWaits([$command->waitId]) as $wait) {
-            $task->noteCheckProblem($wait, $command->problem);
+            $note = new TaskCheckNoteData($command->needsUser, $command->problem);
+
+            $task->noteCheckProblem($wait, $note);
         }
     }
 }

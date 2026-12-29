@@ -5,11 +5,12 @@ declare(strict_types=1);
 namespace App\Engine\Actors\Models;
 
 use App\Engine\Actors\Contracts;
+use App\Engine\Actors\Contracts\UserReader;
 use App\Engine\Actors\Resources\ActorResource;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
-use App\Models\User;
+use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -89,6 +90,6 @@ final class Actor extends RootModel implements Contracts\Actor
     #[Scope]
     protected function users(Builder $query): void
     {
-        $query->whereIn('id', User::query()->select('id'));
+        $query->whereIn('id', Container::getInstance()->make(UserReader::class)->ids());
     }
 }

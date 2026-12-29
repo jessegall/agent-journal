@@ -1,5 +1,7 @@
 # The journal's pages for the other machines on the home network, at https://journal.local. Everybody signs in there.
 {
+	# A refused path is answered before anything else a door does.
+	order error first
 	admin off
 	auto_https disable_redirects
 	servers {
@@ -9,11 +11,19 @@
 	}
 }
 
+# The script PHP runs as is no address of the journal: behind its name, a path would pass for another one.
+(no_worker) {
+	@script path /frankenphp-worker.php*
+	error @script 404
+}
+
 http:// {
+	import no_worker
 	redir https://{host}{uri}
 }
 
 https:// {
+	import no_worker
 	tls /certificate/certificate.pem /certificate/key.pem
 
 	# The switch in Settings closes the pages within seconds, once the host copied it here, and then stops this service.
@@ -28,7 +38,7 @@ https:// {
 	respond @strange 404
 
 	# What programs, agents and the first setup use stays on the machine of the journal.
-	@programs path /agent/* /file-changes /file-edits /folder-work/* /git/* /hooks/* /line-tokens/* /machine-tunnel/* /machines/connect /machines/network/* /machines/next /machines/snapshots /mcp /projects/bundles/* /projects/docker /projects/link /projects/link/* /run-texts /setup /setup/code /setup/email /setup/name /setup/open/* /setup/password /shell-segments/* /terminal/*
+	@programs path /agent/* /connect /file-changes /file-edits /folder-work/* /git/* /hooks/* /line-tokens/* /machine-tunnel/* /machines/connect /machines/network/* /machines/next /machines/service/* /machines/snapshots /mcp /projects/bundles/* /projects/docker /projects/link /projects/link/* /run-texts /setup /setup/code /setup/email /setup/name /setup/open/* /setup/password /shell-segments/* /terminal/*
 	respond @programs 404
 
 	reverse_proxy web:54700 {

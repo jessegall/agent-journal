@@ -7,6 +7,8 @@ namespace Domain\Automation\Tests\Mcp;
 use App\Engine\Actors\Contracts\Actor;
 use App\Mcp\JournalServer;
 use Domain\Automation\Commands\DeleteAutomation\DeleteAutomationCommand;
+use Domain\Automation\Commands\SwitchAutomation\SwitchAutomationCommand;
+use Domain\Automation\Data\SwitchAutomationData;
 use Domain\Automation\Enums\AutomationStatus;
 use Domain\Automation\Mcp\Tools\SwitchAutomationTool;
 use Domain\Automation\Models\Automation;
@@ -77,6 +79,21 @@ final class SwitchAutomationToolTest extends EngineTestCase
         $this->switchOn($automation, $agent, $chat)->assertHasNoErrors();
 
         $this->assertSame(AutomationStatus::On, $automation->refresh()->status);
+    }
+
+    public function test_an_agent_does_not_switch_on_what_its_user_switched_off(): void
+    {
+        [$agent, $home, $user] = $this->workingHome();
+        $automation = $this->createdBy($agent);
+        $off = new SwitchAutomationData(false, $automation->version);
+
+        $this->asActor($user, fn () => $this->dispatch(new SwitchAutomationCommand($automation->id, $off)));
+        $automation->refresh();
+
+        $this->switchOn($automation, $agent, $home)
+            ->assertHasErrors([__('automation.refused.turned_off_by_user')]);
+
+        $this->assertSame(AutomationStatus::Off, $automation->refresh()->status);
     }
 
     /**

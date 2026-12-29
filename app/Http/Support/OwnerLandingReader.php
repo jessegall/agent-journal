@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Support;
 
 use App\Engine\Domains\Contracts\ListSource;
+use App\Engine\Domains\QueryPlans\Attributes\ReadsWholeTable;
 use App\Engine\Domains\RecordTally;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -20,6 +21,7 @@ use Illuminate\Database\Eloquent\Model;
 /**
  * Reads what the landing page of a list says about records that stand under chats.
  */
+#[ReadsWholeTable('the newest records on the first page of a list, seldom opened, so no index on every write')]
 final readonly class OwnerLandingReader
 {
     /**

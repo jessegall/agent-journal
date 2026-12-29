@@ -2,7 +2,9 @@
 
 declare(strict_types=1);
 
+use App\Casts\ExtensionIconTransformer;
 use App\Casts\OptionCast;
+use App\Engine\Data\ExtensionIcon;
 use App\Engine\Data\Normalizers\PublicPropertiesNormalizer;
 use App\Engine\Data\Validation\EnumRuleReplacer;
 use App\Engine\Data\Validation\OptionalWhenDefaultedRuleInferrer;
@@ -71,6 +73,7 @@ return [
         BackedEnum::class => EnumTransformer::class,
         AccountProvider::class => AccountProviderCast::class,
         Option::class => OptionCast::class,
+        ExtensionIcon::class => ExtensionIconTransformer::class,
     ],
 
     /*

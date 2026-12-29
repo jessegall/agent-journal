@@ -1,0 +1,13 @@
+[Unit]
+Description=Agent Journal processes on this machine
+
+[Service]
+Type=simple
+Environment="XDG_CONFIG_HOME={{settings}}"
+ExecStart="{{program}}" run
+Restart=on-failure
+RestartSec=10
+UMask=0077
+
+[Install]
+WantedBy=default.target

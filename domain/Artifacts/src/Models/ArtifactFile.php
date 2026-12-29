@@ -10,6 +10,7 @@ use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Settings\Contracts\Settings;
 use Carbon\CarbonImmutable;
 use Domain\Artifacts\Enums\ArtifactFileType;
@@ -44,6 +45,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> forActorIds(list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> forDigests(list<string> $digests)
  * @method static \App\Engine\Domains\ModelQuery<static> forVersion(string $versionId)
+ * @method static \App\Engine\Domains\ModelQuery<static> named(string $versionId, string $name)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
@@ -63,6 +65,11 @@ final class ArtifactFile extends RootModel
     public const string ROOM_SETTING = 'artifacts.room_megabytes';
 
     private const int MEGABYTE = 1024 * 1024;
+
+    /**
+     * One actor takes at most one part in so many of the room.
+     */
+    private const int ACTOR_SHARE = 5;
 
     /**
      * {@inheritDoc}
@@ -121,7 +128,7 @@ final class ArtifactFile extends RootModel
         $file->save();
 
         if (! $isKept) {
-            self::assertRoom($settings);
+            self::assertRoom($actor, $settings);
         }
 
         $file->raise(new ArtifactFileReserved($file->id, $artifactId));
@@ -201,7 +208,16 @@ final class ArtifactFile extends RootModel
                 'name' => $name,
             ]);
 
-        return $attached === 1;
+        if ($attached !== 1) {
+            return false;
+        }
+
+        $this->version_id = $version->id;
+        $this->name = $name;
+
+        $this->syncOriginalAttributes(['version_id', 'name']);
+
+        return true;
     }
 
     /**
@@ -237,11 +253,20 @@ final class ArtifactFile extends RootModel
     // ----------[ Getters ]----------
 
     /**
-     * How many bytes the kept files take, each digest once.
+     * How many bytes the kept files take, each digest once, those of one actor when it is given.
+     *
+     * @param  Option<string>  $actorId
+     * @return int
      */
-    public static function bytesKept(): int
+    public static function bytesKept(Option $actorId = new None()): int
     {
-        $kept = self::query()->select(['digest', 'size'])->distinct()->toBase();
+        $files = self::query()->select(['digest', 'size'])->distinct();
+
+        foreach ($actorId as $id) {
+            $files->where('actor_id', $id);
+        }
+
+        $kept = $files->toBase();
 
         return (int) self::query()->getQuery()->newQuery()->fromSub($kept, 'kept')->sum('size');
     }
@@ -281,11 +306,16 @@ final class ArtifactFile extends RootModel
     }
 
     /**
-     * Refuses once the kept files take more than the room of all artifacts.
+     * Refuses once the kept files take more than the room of all artifacts, or those of the actor more than one actor's
+     * share of it.
      */
-    private static function assertRoom(Settings $settings): void
+    private static function assertRoom(Actor $actor, Settings $settings): void
     {
         $megabytes = $settings->numberOf(self::ROOM_SETTING);
+
+        if (self::bytesKept(new Some($actor->actorId())) * self::ACTOR_SHARE > $megabytes * self::MEGABYTE) {
+            throw ArtifactRefused::actorRoomFull($megabytes);
+        }
 
         if (self::bytesKept() > $megabytes * self::MEGABYTE) {
             throw ArtifactRefused::roomFull($megabytes);
@@ -304,6 +334,19 @@ final class ArtifactFile extends RootModel
     protected function forVersion(Builder $query, string $versionId): void
     {
         $query->where('version_id', $versionId)->whereNotNull('name');
+    }
+
+    /**
+     * Limits the files to the one of the version with the name.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $versionId
+     * @param  string  $name
+     */
+    #[Scope]
+    protected function named(Builder $query, string $versionId, string $name): void
+    {
+        $query->where('version_id', $versionId)->where('name', $name);
     }
 
     /**

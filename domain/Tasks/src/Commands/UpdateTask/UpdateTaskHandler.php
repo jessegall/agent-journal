@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Commands\UpdateTask;
 
+use Domain\Tasks\Jobs\EndApprovedChecks;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CauseReader;
@@ -50,7 +51,12 @@ final readonly class UpdateTaskHandler extends CommandHandler
      * @param  Task  $task
      * @param  Actor  $actor
      * @param  UpdateTaskData  $data
-     * @return Generator<int, HandOutTasks|MeetWaitsOnRecord|TaskMentionLinker|TellWorkerOfComments|WithdrawTaskNotice, mixed, Task>
+     * @return Generator<
+     *     int,
+     *     EndApprovedChecks|HandOutTasks|MeetWaitsOnRecord|TaskMentionLinker|TellWorkerOfComments|WithdrawTaskNotice,
+     *     mixed,
+     *     Task,
+     * >
      */
     public function handle(UpdateTaskCommand $command, Task $task, Actor $actor, UpdateTaskData $data): Generator
     {
@@ -85,7 +91,11 @@ final readonly class UpdateTaskHandler extends CommandHandler
         }
 
         if ($wasBlocked && $task->status->isNot(TaskStatus::Blocked)) {
-            $task->waits()->get()->each->delete();
+            $waits = $task->waits()->get();
+
+            yield from EndApprovedChecks::of($waits);
+
+            $waits->each->delete();
         }
 
         if ($data->status === TaskStatus::Open) {

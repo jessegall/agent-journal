@@ -6,6 +6,7 @@ namespace App\Http\Layouts;
 
 use App\Engine\Data\PageComponentData;
 use App\Engine\Domains\Contracts\ListSource;
+use App\Engine\Domains\QueryPlans\Attributes\ReadsWholeTable;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -70,6 +71,7 @@ use Spatie\LaravelData\Support\Lazy\ClosureLazy;
  *
  * @template TRecord of object
  */
+#[ReadsWholeTable('a list page counts and searches every record it lists')]
 abstract class ListPageLayout extends PageObject implements Screen
 {
     protected const int PAGE_SIZE = 50;

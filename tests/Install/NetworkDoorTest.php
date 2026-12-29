@@ -16,9 +16,19 @@ use Tests\Support\EngineTestCase;
 #[TestSubject('.docker/web/NetworkCaddyfile')]
 final class NetworkDoorTest extends EngineTestCase
 {
+    use AsksCaddy;
     use MatchesCaddyPaths;
 
     private const string FILE = '.docker/web/NetworkCaddyfile';
+
+    public function test_no_machine_connects_under_the_name_on_the_home_network(): void
+    {
+        $name = ['Host' => 'journal.local'];
+
+        $this->assertSame('404', $this->answerOf(self::FILE, 443, 'GET', '/connect', $name));
+        $this->assertSame('404', $this->answerOf(self::FILE, 443, 'GET', '/machines/service/state', $name));
+        $this->assertSame('web:54700', $this->answerOf(self::FILE, 443, 'GET', '/login', $name));
+    }
 
     public function test_the_first_setup_stays_closed_and_a_signed_in_user_adds_a_project(): void
     {

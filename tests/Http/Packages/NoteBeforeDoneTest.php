@@ -24,6 +24,7 @@ use Laravel\Mcp\Server\Testing\TestResponse;
 use Override;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
+use Tests\Support\MigratesFixtures;
 
 /**
  * An extension keeps a task from being done until something of its own is there.
@@ -31,16 +32,14 @@ use Tests\Support\EngineTestCase;
 #[TestSubject(NoteBeforeDone::class)]
 final class NoteBeforeDoneTest extends EngineTestCase
 {
+    use MigratesFixtures;
     use SeedsAccounts;
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->artisan('migrate', [
-            '--path' => new TestExtensionDomain()->migrations(),
-            '--realpath' => true,
-        ]);
+        $this->migrateFixtures(new TestExtensionDomain()->migrations());
 
         $this->actor();
     }

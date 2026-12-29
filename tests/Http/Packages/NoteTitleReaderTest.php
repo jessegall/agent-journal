@@ -18,6 +18,7 @@ use Override;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
+use Tests\Support\MigratesFixtures;
 use Tests\Support\SwitchesPages;
 
 /**
@@ -28,16 +29,14 @@ use Tests\Support\SwitchesPages;
 final class NoteTitleReaderTest extends EngineTestCase
 {
     use CountsDatabaseQueries;
+    use MigratesFixtures;
     use SwitchesPages;
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->artisan('migrate', [
-            '--path' => new TestExtensionDomain()->migrations(),
-            '--realpath' => true,
-        ]);
+        $this->migrateFixtures(new TestExtensionDomain()->migrations());
 
         $this->actor();
     }
@@ -49,13 +48,13 @@ final class NoteTitleReaderTest extends EngineTestCase
         $this->assertSame([
             [
                 'label' => 'Buy milk',
-                'icon' => Icon::Note->value,
+                'icon' => 'test-extension:note',
                 'url' => route('test-notes.index', ['title' => 'Buy milk'], absolute: false),
                 'count' => 2,
             ],
             [
                 'label' => 'Call Ada',
-                'icon' => Icon::Note->value,
+                'icon' => 'test-extension:note',
                 'url' => route('test-notes.index', ['title' => 'Call Ada'], absolute: false),
                 'count' => 1,
             ],
@@ -102,7 +101,7 @@ final class NoteTitleReaderTest extends EngineTestCase
             'navigationRows',
             fn (AssertableInertia $reload) => $reload->where('navigationRows', [NoteTitleReader::KEY => [[
                 'label' => 'Buy milk',
-                'icon' => Icon::Note->value,
+                'icon' => 'test-extension:note',
                 'url' => route('test-notes.index', ['title' => 'Buy milk'], absolute: false),
                 'count' => 2,
             ]]]),

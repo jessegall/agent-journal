@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\CleanUp;
 
+use App\Engine\Domains\QueryPlans\Attributes\ReadsWholeTable;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\DriverRunFilters;
@@ -22,6 +23,10 @@ use Illuminate\Database\Eloquent\Collection;
  * Reads which child agents nobody needs any more: each reported a while ago, its agent read the report, and nothing of
  * it is left to do. A child agent of a program itself leaves nothing behind and is never among them.
  */
+#[ReadsWholeTable(
+    'a clean-up every five minutes that looks over every assignment',
+    ['agent_assignments', 'agents', 'messages'],
+)]
 final readonly class DoneAgentReader
 {
     public function __construct(

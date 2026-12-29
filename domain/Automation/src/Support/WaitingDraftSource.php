@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Automation\Support;
 
+use App\Engine\Domains\QueryPlans\Attributes\ReadsWholeTable;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\Attributes\ForRecord;
@@ -23,6 +24,7 @@ use Override;
  */
 #[ForRecord(AutomationDraft::class)]
 #[ReloadSignal(AutomationDraftEvent::class)]
+#[ReadsWholeTable('drafts of automations waiting for a user are few and soon gone', ['automation_drafts'])]
 final readonly class WaitingDraftSource implements WaitingRecordSource
 {
     /**

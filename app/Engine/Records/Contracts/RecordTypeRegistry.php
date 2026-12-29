@@ -119,4 +119,34 @@ interface RecordTypeRegistry
      * @throws RecordNamedByNumber
      */
     public function actorIdOf(string|int $given): string;
+
+    /**
+     * Those of the references to records only their viewers may see that the viewer may not see.
+     *
+     * @param  Actor  $viewer
+     * @param  list<RecordReference>  $references
+     * @return list<RecordReference>
+     */
+    public function closedTo(Actor $viewer, array $references): array;
+
+    /**
+     * The types of the records only their viewers may see.
+     *
+     * @return list<string>
+     */
+    public function viewerOnlyTypes(): array;
+
+    /**
+     * The types of the records that can be closed to a user: those only their viewers may see and those hanging on one.
+     *
+     * @return list<string>
+     */
+    public function closableTypes(): array;
+
+    /**
+     * The types of the records that belong to some users alone, those only their viewers may see among them.
+     *
+     * @return list<string>
+     */
+    public function privateTypes(): array;
 }

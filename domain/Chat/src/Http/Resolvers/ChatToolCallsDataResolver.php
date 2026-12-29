@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Resolvers;
 
+use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Contracts\DriverRunStore;
@@ -13,6 +14,7 @@ use App\Http\Pages\Contracts\PageResolver;
 use App\Http\Pages\Contracts\PlacedResolver;
 use Domain\Chat\Data\ChatActivityData;
 use Domain\Chat\Http\Requests\ChatRequest;
+use Domain\Chat\Support\ShownToolCallReader;
 use Domain\Chat\Support\ToolLabelReader;
 use Override;
 
@@ -34,6 +36,8 @@ final readonly class ChatToolCallsDataResolver implements PageResolver, PlacedRe
         private DriverRunStore $runs,
         private ToolLabelReader $labels,
         private array $types,
+        private CurrentActor $current,
+        private ShownToolCallReader $shown,
     ) {}
 
     /**
@@ -46,7 +50,7 @@ final readonly class ChatToolCallsDataResolver implements PageResolver, PlacedRe
     {
         $calls = $this->runs->toolCallsOf(DriverRunFilters::bySubjects($this->request->runSubject()), $this->types);
 
-        return array_map($this->activityOf(...), $calls);
+        return array_map($this->activityOf(...), $this->shown->shownTo($this->current->actor(), $calls));
     }
 
     /**

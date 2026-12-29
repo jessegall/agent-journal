@@ -20,6 +20,7 @@ use Inertia\Testing\AssertableInertia;
 use Override;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
+use Tests\Support\MigratesFixtures;
 
 /**
  * An extension decides the order, the groups and the pages of the side navigation, those of other domains too.
@@ -27,14 +28,13 @@ use Tests\Support\EngineTestCase;
 #[TestSubject(NotesNavigation::class)]
 final class NotesNavigationTest extends EngineTestCase
 {
+    use MigratesFixtures;
+
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->artisan('migrate', [
-            '--path' => new TestExtensionDomain()->migrations(),
-            '--realpath' => true,
-        ]);
+        $this->migrateFixtures(new TestExtensionDomain()->migrations());
 
         $this->actor();
     }

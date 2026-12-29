@@ -40,7 +40,7 @@ final readonly class ImageCommandsSection implements OverviewSection
     #[Override]
     public function linesFor(Actor $actor): array
     {
-        $image = DriverRun::query()->openOfActor($actor->actorId())->latest('id')->option()
+        $image = DriverRun::query()->openOfActor($actor->actorId())->latest()->latest('id')->option()
             ->flatMap(static fn (DriverRun $run): Option => $run->driver_image);
 
         return $image->map(static fn (DriverImageData $given): array => $given->commands)

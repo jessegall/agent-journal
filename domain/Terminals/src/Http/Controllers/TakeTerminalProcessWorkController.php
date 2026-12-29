@@ -15,6 +15,7 @@ use Domain\Terminals\Dto\WaiterReply;
 use Domain\Terminals\Enums\WaiterHeader;
 use Domain\Terminals\Http\Requests\TerminalProcessesRequest;
 use Domain\Terminals\Support\DriverLineTaker;
+use Domain\Terminals\Support\JournalStartReader;
 use Domain\Terminals\Support\LocalAgentQueue;
 use Domain\Terminals\Support\LostStarts;
 use Domain\Terminals\Support\MachineMemoryRecorder;
@@ -40,6 +41,7 @@ final readonly class TakeTerminalProcessWorkController
         private WaiterRunReader $runs,
         private LocalAgentQueue $agents,
         private DriverLineTaker $lines,
+        private JournalStartReader $start,
     ) {}
 
     /**
@@ -69,6 +71,10 @@ final readonly class TakeTerminalProcessWorkController
         $this->reports->record($run, $request);
 
         $reply = new WaiterReply($work, $this->memory->answerTo($request));
+
+        foreach ($this->start->startedAt() as $startedAt) {
+            $reply = $reply->with(WaiterHeader::StartedAt, (string) $startedAt);
+        }
 
         foreach ($signals as $signal) {
             $reply = $reply->with(WaiterHeader::WorkSignal, $signal);

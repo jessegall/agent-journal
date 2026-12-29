@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Domains;
 
+use App\Engine\Data\ExtensionIcon;
 use App\Engine\Domains\Concerns\StandsByItself;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -22,7 +23,7 @@ final readonly class NavigationItem implements NavigationEntry
     /**
      * @param  string  $routeName
      * @param  string  $label
-     * @param  Icon  $icon
+     * @param  Icon|ExtensionIcon  $icon
      * @param  list<NavigationItem>  $children
      * @param  NavigationSection  $section  the part of the navigation the page stands in
      * @param  int  $position  its place within that part, the lowest first
@@ -34,7 +35,7 @@ final readonly class NavigationItem implements NavigationEntry
     public function __construct(
         public string $routeName,
         public string $label,
-        public Icon $icon,
+        public Icon|ExtensionIcon $icon,
         public array $children = [],
         public NavigationSection $section = NavigationSection::Main,
         public int $position = 0,

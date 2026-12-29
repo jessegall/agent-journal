@@ -100,6 +100,35 @@ final readonly class DataClassScan extends CodeValidator
         return in_array($next, self::SUPPORT_FOLDERS, true);
     }
 
+    /**
+     * The plain classes in a Data folder and every class in a Values folder.
+     *
+     * @param  array<string, list<array{line: int, class: string, folder: string}>>  $facts
+     * @return list<string>
+     */
+    public static function faultsOf(array $facts): array
+    {
+        $faults = [];
+
+        foreach (array_merge([], ...array_values($facts)) as $finding) {
+            if ($finding['folder'] === 'Values' || ! self::isSpatieClass($finding['class'])) {
+                $faults[] = $finding['class'];
+            }
+        }
+
+        sort($faults);
+
+        return $faults;
+    }
+
+    /**
+     * Whether the class is a value class of Spatie or its collection of them.
+     */
+    private static function isSpatieClass(string $class): bool
+    {
+        return Reflector::matchesType($class, BaseData::class) || Reflector::matchesType($class, DataCollection::class);
+    }
+
     // ----------[ Tests ]----------
 
     /**
@@ -155,33 +184,12 @@ final readonly class DataClassScan extends CodeValidator
             }
 
             /**
-             * Whether the class is a value class of Spatie or its collection of them.
-             */
-            private static function isSpatieClass(string $class): bool
-            {
-                return Reflector::matchesType($class, BaseData::class)
-                    || Reflector::matchesType($class, DataCollection::class);
-            }
-
-            /**
              * @param  list<string>  $folders
              * @return list<string>
              */
             private static function faultsIn(array $folders): array
             {
-                $faults = [];
-
-                foreach (CodeValidatorRegistry::findingsInFolders(DataClassScan::class, $folders) as $findings) {
-                    foreach ($findings as $finding) {
-                        if ($finding['folder'] === 'Values' || ! self::isSpatieClass($finding['class'])) {
-                            $faults[] = $finding['class'];
-                        }
-                    }
-                }
-
-                sort($faults);
-
-                return $faults;
+                return DataClassScan::faultsOf(CodeValidatorRegistry::findingsInFolders(DataClassScan::class, $folders));
             }
         };
     }

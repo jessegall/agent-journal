@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\AppContext;
 
+use App\Engine\Data\ExtensionIcon;
 use App\Engine\Data\JournalData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -29,7 +30,7 @@ final class SearchResultData extends JournalData implements Contextual
      * @param  Option<string>  $line
      * @param  string  $address
      * @param  Option<MenuReferenceData>  $contextMenu
-     * @param  Option<Icon>  $icon
+     * @param  Option<Icon|ExtensionIcon>  $icon
      * @param  Option<string>  $sort  the word for what it is, such as Task
      */
     public function __construct(
@@ -53,7 +54,7 @@ final class SearchResultData extends JournalData implements Contextual
             'line' => $hit->line,
             'address' => $hit->address,
             'contextMenu' => RecordMenu::referenceTo($hit->record),
-            'icon' => $hit->foundAs->map(static fn (FoundAs $found): Icon => $found->icon),
+            'icon' => $hit->foundAs->map(static fn (FoundAs $found): Icon|ExtensionIcon => $found->icon),
             'sort' => $hit->foundAs->map(static fn (FoundAs $found): string => __(self::wordOf($hit, $found))),
         ]);
     }

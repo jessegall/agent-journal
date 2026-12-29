@@ -14,6 +14,7 @@ use App\Engine\Search\Contracts\SearchableRecord;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Dto\RecordNotice;
+use Domain\Core\Agents\Messages\OutsideText;
 
 /**
  * Lets an agent know once that a record was shared with it or is its own from now on, at its next tool or turn; it is
@@ -57,7 +58,7 @@ final readonly class NoticeSharedRecord
         $text = __($line, [
             'name' => $this->names->nameOf($fromId),
             'record' => $record,
-            'title' => $this->titleOf($reference),
+            'title' => OutsideText::nameOf($this->titleOf($reference)),
         ]);
 
         $this->agents->holdNotice(new RecordNotice($actorId, $reference, $text));

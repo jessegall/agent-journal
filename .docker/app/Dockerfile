@@ -103,7 +103,8 @@ RUN --mount=type=cache,target=/root/.npm npm ci
 
 # PHP with the pinned gateway programs and the folders a running journal writes, and nothing of the journal's code:
 # every stage that holds the code builds on it and copies the code last, with no step after it. A named volume mounted
-# on an empty folder takes its mode on first use: runs' output and the sealed integration credentials owner-only.
+# on an empty folder takes its mode on first use: runs' output and the sealed integration credentials owner-only, and
+# the files of the connection service, which its user writes.
 FROM php AS runtime
 
 COPY --from=tunler /out/tunler /opt/sharing/bin/tunler
@@ -111,7 +112,8 @@ COPY --from=ngrok /out/ngrok /opt/sharing/bin/ngrok
 RUN mkdir -p bootstrap/cache storage/app/integrations storage/integration-secrets storage/app/process-output \
         storage/app/private storage/app/public storage/framework/cache/data storage/framework/cache/locks \
         storage/framework/sessions storage/framework/testing storage/framework/views storage/installation storage/logs \
-    && chmod 0700 storage/integration-secrets storage/app/process-output
+    && chmod 0700 storage/integration-secrets storage/app/process-output \
+    && install -d -o 65534 -g 65534 /srv/journal/machine-data
 
 # The packages with the extensions beside them. The credential service keeps the stage without them.
 FROM vendor AS extended-vendor

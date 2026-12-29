@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -29,6 +30,7 @@ final class RecordReceiversData extends JournalData
      * @param  Option<string>  $keepLabel  the box that has the one who had it still find it
      * @param  string  $field  the name under which the one choice is sent
      * @param  bool  $searchesServer  whether the server searches, and gives only some of the choices
+     * @param  Option<string>  $note  what to know before choosing
      */
     public function __construct(
         public readonly string $title,
@@ -44,5 +46,6 @@ final class RecordReceiversData extends JournalData
         public readonly Option $keepLabel,
         public readonly string $field = 'receiver',
         public readonly bool $searchesServer = false,
+        public readonly Option $note = new None(),
     ) {}
 }

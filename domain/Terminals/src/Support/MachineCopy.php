@@ -69,6 +69,8 @@ final readonly class MachineCopy implements AwaitsLook
     {
         $wish = new CopyWishData($askerActorId, $lostFiles, now()->toIso8601String());
 
+        $this->log->dropState($this->chat->copy_branch->get());
+
         $this->log->noteWish($this->chat->copy_branch->get(), $wish);
     }
 

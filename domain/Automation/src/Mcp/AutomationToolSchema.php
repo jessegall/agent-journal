@@ -125,7 +125,7 @@ final class AutomationToolSchema
      */
     private function actionSchema(JsonSchema $schema): AnyOfType
     {
-        $actions = $this->actions->all();
+        $actions = $this->actions->offered();
         $messages = array_filter($actions, static fn (Action $action): bool => $action->describe()->sendsToChat);
         $choices = [];
 

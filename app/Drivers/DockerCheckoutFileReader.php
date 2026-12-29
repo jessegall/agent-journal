@@ -15,8 +15,8 @@ use App\Engine\Projects\Dto\WorkingFolder;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\DriverRunFilters;
 use App\Engine\Utils\SharedAnswers;
-use Override;
 use Illuminate\Container\Attributes\Scoped;
+use Override;
 
 /**
  * Reads the files of an agent's folder in a short-lived container that sees the folder read only, as the agent's user.
@@ -154,7 +154,7 @@ final readonly class DockerCheckoutFileReader implements CheckoutFileReader
     {
         $filters = DriverRunFilters::byActors($actor->actorId());
 
-        return $this->runs->exists($filters->ended()) || $this->runs->exists($filters->withFileChanges());
+        return $this->runs->exists($filters->ended()) || $this->runs->fileChangeExists($filters);
     }
 
     /**

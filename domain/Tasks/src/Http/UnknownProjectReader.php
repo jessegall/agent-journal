@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Http;
 
 use App\Engine\Actors\Contracts\ActorNameReader;
+use App\Engine\Domains\QueryPlans\Attributes\ReadsWholeTable;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\ReaderLineData;
@@ -18,6 +19,7 @@ use Illuminate\Support\Collection;
  * What the list of tasks shows about tasks from before a task had a project: the choice of their projects, and the way
  * back from it. No new task needs it, so it goes away whole.
  */
+#[ReadsWholeTable('the choices a user made of late, of which there are few', ['task_project_choices'])]
 final readonly class UnknownProjectReader
 {
     public function __construct(private ActorNameReader $names) {}

@@ -23,7 +23,8 @@ def service_memory($divisor; $minimum; $maximum):
 
 # What each of the smaller parts sets aside, also where no share of the room is given.
 def small_requests:
-  {worker: "128Mi", scheduler: "128Mi", long: "128Mi", agents: "256Mi", credentials: "64Mi", fileEdits: "32Mi"}
+  {worker: "128Mi", scheduler: "128Mi", long: "128Mi", agents: "256Mi", credentials: "64Mi", fileEdits: "32Mi",
+   connections: "32Mi"}
   | map_values({requests: {memory: .}});
 
 # What all pods set aside together in mebibytes while an update runs: its app, web server, hooks and live connection stand
@@ -31,7 +32,7 @@ def small_requests:
 def set_aside:
   map_values(.requests.memory // "0Mi" | mebibytes)
   | . as $each
-  | [3 * .app, 2 * (.web + .signals + .hooks + .reverb), .postgres, .redis, .fileEdits, .agents, .credentials, .scheduler,
+  | [3 * .app, 2 * (.web + .signals + .hooks + .reverb), .postgres, .redis, .fileEdits, .connections, .agents, .credentials, .scheduler,
      2 * .coreWorker, .turns, .background,
      ($workers[] | split("-")[0] | if . == "long" then $each.long else $each.worker end)]
   | add;

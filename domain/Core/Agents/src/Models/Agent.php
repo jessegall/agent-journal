@@ -161,7 +161,9 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> listed()
  * @method static \App\Engine\Domains\ModelQuery<static> main()
  * @method static \App\Engine\Domains\ModelQuery<static> mayFitAccount(\App\Engine\Drivers\Accounts\Models\Account $account)
+ * @method static \App\Engine\Domains\ModelQuery<static> named(string $name)
  * @method static \App\Engine\Domains\ModelQuery<static> namedFirst(string $words)
+ * @method static \App\Engine\Domains\ModelQuery<static> namedOrActingAs(string $words, list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> native()
  * @method static \App\Engine\Domains\ModelQuery<static> nativeGiversOf(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
@@ -1293,6 +1295,19 @@ final class Agent extends RootModel implements
     }
 
     /**
+     * Keeps the agents with exactly this name.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $name
+     */
+    #[Scope]
+    protected function named(Builder $query, string $name): void
+    {
+        // The first word is what the index of the names holds.
+        $query->whereRaw('first_word(name) = first_word(?)', [$name])->where('name', $name);
+    }
+
+    /**
      * Limits the query to the child agents started in the subject.
      *
      * @param  Builder<self>  $query
@@ -1314,14 +1329,14 @@ final class Agent extends RootModel implements
     protected function underSubject(Builder $query, string $subject): void
     {
         $query->whereRaw(<<<'SQL'
-            agents.id in (
+            agents.id = any(array(
                 with recursive family (id) as (
                     select id from agents where origin_subject = ?
                     union
                     select agents.id from agents join family on agents.parent_id = family.id
                 )
                 select id from family
-            )
+            ))
             SQL, [$subject]);
     }
 
@@ -1502,7 +1517,7 @@ final class Agent extends RootModel implements
         $marks = implode(', ', array_fill(0, count($driverKeys), '?'));
 
         $query->whereRaw(<<<SQL
-            agents.id in (
+            agents.id = any(array(
                 with recursive placed (id) as (
                     select id from agents where driver in ({$marks})
                     union
@@ -1510,7 +1525,7 @@ final class Agent extends RootModel implements
                     where agents.start_type = ?
                 )
                 select id from placed
-            )
+            ))
             SQL, [...$driverKeys, AgentStartType::Native->value]);
     }
 
@@ -1582,6 +1597,21 @@ final class Agent extends RootModel implements
     protected function main(Builder $query): void
     {
         $query->whereNull('start_type');
+    }
+
+    /**
+     * Limits the query to the agents whose name holds the words, and to those that are one of the actors.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $words
+     * @param  list<string>  $actorIds
+     */
+    #[Scope]
+    protected function namedOrActingAs(Builder $query, string $words, array $actorIds): void
+    {
+        $query->where(static fn (Builder $either): Builder => $either
+            ->containingWords($words)
+            ->orWhereIn('actor_id', $actorIds));
     }
 
     /**
@@ -1675,14 +1705,14 @@ final class Agent extends RootModel implements
     protected function above(Builder $query, string $actorId): void
     {
         $query->whereRaw(<<<'SQL'
-            agents.id in (
+            agents.id = any(array(
                 with recursive family (parent_id) as (
                     select parent_id from agents where actor_id = ?
                     union
                     select agents.parent_id from agents join family on agents.id = family.parent_id
                 )
                 select parent_id from family where parent_id is not null
-            )
+            ))
             SQL, [$actorId]);
     }
 
@@ -1697,7 +1727,7 @@ final class Agent extends RootModel implements
     protected function nativeGiversOf(Builder $query, string $actorId): void
     {
         $query->whereRaw(<<<'SQL'
-            agents.id in (
+            agents.id = any(array(
                 with recursive givers (parent_id) as (
                     select parent_id from agents where actor_id = ? and start_type = ?
                     union
@@ -1705,7 +1735,7 @@ final class Agent extends RootModel implements
                     where agents.start_type = ?
                 )
                 select parent_id from givers where parent_id is not null
-            )
+            ))
             SQL, [$actorId, AgentStartType::Native->value, AgentStartType::Native->value]);
     }
 
@@ -1719,7 +1749,7 @@ final class Agent extends RootModel implements
     protected function below(Builder $query, string $actorId): void
     {
         $query->whereRaw(<<<'SQL'
-            agents.id in (
+            agents.id = any(array(
                 with recursive family (id) as (
                     select children.id from agents as children
                     join agents as parents on children.parent_id = parents.id
@@ -1728,7 +1758,7 @@ final class Agent extends RootModel implements
                     select agents.id from agents join family on agents.parent_id = family.id
                 )
                 select id from family
-            )
+            ))
             SQL, [$actorId]);
     }
 

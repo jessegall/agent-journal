@@ -103,6 +103,9 @@ function send(): void {
                 <template v-if="content.line">
                     <p class="m-0 truncate px-4 pt-3 text-small text-text-3" data-receivers-line>{{ content.line }}</p>
                 </template>
+                <template v-if="content.note">
+                    <p class="m-0 px-4 pt-2 text-small text-text-2" data-receivers-note>{{ content.note }}</p>
+                </template>
                 <div class="px-3 pt-3 pb-2">
                     <SearchField
                         v-model="words"

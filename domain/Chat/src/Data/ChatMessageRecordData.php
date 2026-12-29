@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Data;
 
+use App\Engine\Data\ExtensionIcon;
 use App\Engine\Data\JournalData;
 use App\Enums\Icon;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -17,7 +18,7 @@ final class ChatMessageRecordData extends JournalData
     public function __construct(
         public readonly string $label,
         public readonly string $title,
-        public readonly Icon $icon,
+        public readonly Icon|ExtensionIcon $icon,
         public readonly string $href,
     ) {}
 

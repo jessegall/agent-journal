@@ -15,6 +15,7 @@ const props = withDefaults(
         isSheetOnPhone?: boolean;
         suspended?: boolean;
         raised?: boolean;
+        appears?: boolean;
     }>(),
     {
         position: "top",
@@ -23,6 +24,7 @@ const props = withDefaults(
         isSheetOnPhone: false,
         suspended: false,
         raised: false,
+        appears: true,
     },
 );
 
@@ -146,7 +148,7 @@ function keepFocusInside(event: KeyboardEvent): void {
 <template>
     <Teleport :to="overlayTarget()" :disabled="position === 'pane'">
         <Transition
-            appear
+            :appear="appears"
             :duration="MOTION"
             enter-active-class="transition-opacity duration-(--duration-hover) motion-reduce:transition-none [&>[aria-modal]]:transition-transform [&>[aria-modal]]:duration-(--duration-pop) [&>[aria-modal]]:ease-journal motion-reduce:[&>[aria-modal]]:transition-none"
             enter-from-class="opacity-0 [&>[aria-modal]]:translate-y-1 motion-reduce:[&>[aria-modal]]:translate-y-0"

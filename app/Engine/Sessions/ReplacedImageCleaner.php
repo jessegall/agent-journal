@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Sessions;
 
 use App\Engine\Docker\Contracts\DockerService;
+use App\Engine\Domains\QueryPlans\Attributes\ReadsWholeTable;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\AgentImageResolver;
@@ -21,6 +22,7 @@ use Illuminate\Http\Client\RequestException;
  * Removes the older builds of each agent image: the newest ones stay, as many as a user keeps, and so does each build a
  * driver or a running domain starts agents on, a run works on or a container has, a stopped one included.
  */
+#[ReadsWholeTable('a clean-up after an image was replaced', ['agent_sessions', 'driver_runs'])]
 final readonly class ReplacedImageCleaner
 {
     /**

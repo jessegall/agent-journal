@@ -46,7 +46,7 @@ final class EndQuietTerminalRun implements BusMessage, ShouldQueue
 
         $chatIds = TerminalChat::query()
             ->goneAt($time, $checkMachines)
-            ->oldest('id')
+            ->oldest('connected_until')
             ->limit(self::ROUND_LIMIT)
             ->pluck('id');
 

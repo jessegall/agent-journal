@@ -6,6 +6,7 @@ namespace App\Engine\Sessions\Models;
 
 use App\Engine\Data\DataCollection;
 use App\Engine\Domains\ChildModel;
+use App\Engine\Domains\FoundByAny;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Drivers\Data\FileChangeEntryData;
 use App\Engine\Drivers\Enums\FileChangeType;
@@ -46,6 +47,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> byAgentItself()
  * @method static \App\Engine\Domains\ModelQuery<static> byNative(string $key)
  * @method static \App\Engine\Domains\ModelQuery<static> createdUnderName(string $name, \App\Engine\Options\Option<string> $since)
+ * @method static \App\Engine\Domains\ModelQuery<static> forRuns(\App\Engine\Domains\ModelQuery<DriverRun> $runs)
  * @method static \App\Engine\Domains\ModelQuery<static> madeSince(\Carbon\CarbonInterface $since)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
@@ -233,6 +235,18 @@ final class DriverRunFileChange extends ChildModel implements Prunable
         foreach ($since as $start) {
             $query->where('created_at', '>=', $start);
         }
+    }
+
+    /**
+     * Keeps the changes of the runs.
+     *
+     * @param  Builder<self>  $query
+     * @param  ModelQuery<DriverRun>  $runs
+     */
+    #[Scope]
+    protected function forRuns(Builder $query, ModelQuery $runs): void
+    {
+        FoundByAny::keepWithin($query, 'driver_run_id', $runs->select('driver_runs.id')->toBase());
     }
 
     /**

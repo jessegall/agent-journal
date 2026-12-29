@@ -4,9 +4,9 @@ import { computed, ref, useId, watch } from "vue";
 import BaseButton from "@components/button/BaseButton.vue";
 import PageActionButton from "@components/button/PageActionButton.vue";
 import CardLineIcon from "@components/icon/CardLineIcon.vue";
-import Icon from "@components/icon/Icon.vue";
+import Icon, { type ShownIconName } from "@components/icon/Icon.vue";
 import FoldRegion from "@components/layout/FoldRegion.vue";
-import type { Icon as IconName, IconStatus, PageActionData, StateTone } from "@/generated/types/core";
+import type { IconStatus, PageActionData, StateTone } from "@/generated/types/core";
 import { useShownPaths } from "@shared/shownPath";
 
 /**
@@ -21,7 +21,7 @@ const props = defineProps<{
     label: string;
     title: string;
     href?: string;
-    icon: IconName;
+    icon: ShownIconName;
     iconStatus?: IconStatus | null;
     isAlwaysMarked?: boolean;
     state: { label: string; tone: StateTone };

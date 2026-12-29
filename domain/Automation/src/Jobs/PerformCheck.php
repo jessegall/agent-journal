@@ -7,14 +7,20 @@ namespace Domain\Automation\Jobs;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Bus\Contracts\Job;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Domain\Automation\Commands\BeginCheck\BeginCheckCommand;
 use Domain\Automation\Commands\CheckAutomationReach\CheckAutomationReachCommand;
+use Domain\Automation\Commands\DeleteAutomation\DeleteAutomationCommand;
 use Domain\Automation\Commands\FinishCheck\FinishCheckCommand;
+use Domain\Automation\Contracts\OpensOnPass;
 use Domain\Automation\Data\CheckResultData;
 use Domain\Automation\Dto\BoundedCheck;
 use Domain\Automation\Enums\AutomationStatus;
 use Domain\Automation\Enums\CheckStatus;
 use Domain\Automation\Models\Automation;
+use Domain\Automation\Support\ActionRegistry;
 use Domain\Automation\Support\CheckRunnerRegistry;
 use Domain\Automation\Support\WorkAccess;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -61,6 +67,7 @@ final class PerformCheck implements Job, ShouldQueue
         ActorResolver $actors,
         WorkAccess $access,
         CheckRunnerRegistry $runners,
+        ActionRegistry $actions,
     ): void {
         if ($this->isGone()) {
             return;
@@ -77,11 +84,17 @@ final class PerformCheck implements Job, ShouldQueue
                 return;
             }
 
-            $result = CheckResultData::from(['status' => CheckStatus::Waiting]);
+            if ($this->isNoLongerAsked($automation, $actions)) {
+                $commands->dispatch(new DeleteAutomationCommand($this->automationId));
+
+                return;
+            }
+
+            $result = CheckResultData::fromCheckStatus(CheckStatus::Waiting);
 
             if ($this->isWanted($automation)) {
                 if ($access->allows($automation)) {
-                    $result = $this->run($automation, $actors, $runners);
+                    $result = $this->run($automation, $actors, $runners, $actions);
                 } else {
                     $commands->dispatch(new CheckAutomationReachCommand($this->automationId));
                 }
@@ -111,6 +124,36 @@ final class PerformCheck implements Job, ShouldQueue
         return ($this->manual || $automation->status->is(AutomationStatus::On))
             && $automation->edited_version === $this->version
             && $automation->decision->permitsWork();
+    }
+
+    /**
+     * Whether the automation opens on a pass and what set it up asks for its command no more.
+     */
+    private function isNoLongerAsked(Automation $automation, ActionRegistry $actions): bool
+    {
+        foreach ($this->openerOf($automation, $actions) as $opener) {
+            foreach ($automation->trigger->check() as $check) {
+                return ! $opener->isStillWanted($automation->id, $automation->actor_id, $check);
+            }
+
+            return true;
+        }
+
+        return false;
+    }
+
+    /**
+     * The action of an automation that opens on a pass.
+     *
+     * @param  Automation  $automation
+     * @param  ActionRegistry  $actions
+     * @return Option<OpensOnPass>
+     */
+    private function openerOf(Automation $automation, ActionRegistry $actions): Option
+    {
+        return $actions->available($automation->action->key)->flatMap(
+            static fn (object $action): Option => $action instanceof OpensOnPass ? new Some($action) : new None(),
+        );
     }
 
     /**
@@ -151,15 +194,25 @@ final class PerformCheck implements Job, ShouldQueue
     /**
      * Runs the command if its maker still has access to the folder.
      */
-    private function run(Automation $automation, ActorResolver $actors, CheckRunnerRegistry $runners): CheckResultData
-    {
+    private function run(
+        Automation $automation,
+        ActorResolver $actors,
+        CheckRunnerRegistry $runners,
+        ActionRegistry $actions,
+    ): CheckResultData {
         $actor = $actors->actorOf($automation->actor_id);
         $trigger = $automation->trigger;
 
         try {
-            return $runners->run($actor, $trigger->check()->get());
+            $check = $trigger->check()->get();
+
+            if ($this->openerOf($automation, $actions)->isDefined()) {
+                return $runners->runReadOnly($actor, $check);
+            }
+
+            return $runners->run($actor, $check);
         } catch (AuthorizationException) {
-            return CheckResultData::from(['status' => CheckStatus::Waiting]);
+            return CheckResultData::fromCheckStatus(CheckStatus::Waiting);
         }
     }
 }

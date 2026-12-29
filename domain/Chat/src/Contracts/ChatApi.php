@@ -118,4 +118,11 @@ interface ChatApi extends DomainApi
      * @return void
      */
     public function removeRecordMarks(string $inboxId, array $records): void;
+
+    /**
+     * Removes the marks of deleted records from every chat.
+     *
+     * @param  list<RecordReference>  $records
+     */
+    public function removeDeletedRecordMarks(array $records): void;
 }

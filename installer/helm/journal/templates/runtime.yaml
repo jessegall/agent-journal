@@ -38,6 +38,7 @@ spec:
         - {name: release, configMap: {name: journal-release}}
         - {name: start, configMap: {name: journal-start}}
         - {name: signals-key, secret: {secretName: journal-signals, items: [{key: password, path: password}]}}
+        - {name: connections-keys, secret: {secretName: journal-connections, optional: true}}
         {{- range $worker := $workers }}
         - {name: {{ $worker.name }}-heartbeat, emptyDir: {medium: Memory}}
         {{- end }}
@@ -113,6 +114,7 @@ spec:
             - {name: installation-data, subPath: sockets/agent-docker, mountPath: /run/agent-docker}
             - {name: journal-network, mountPath: /run/journal-network, readOnly: true}
             - {name: work-data, subPath: driver-stdio, mountPath: /srv/journal/driver-stdio, readOnly: true}
+            - {name: work-data, subPath: machine-data, mountPath: /srv/journal/machine-data, readOnly: true}
         {{- range $worker := $workers }}
         {{- include "journal.worker" (dict "root" $ "name" $worker.name "args" $worker.args) | nindent 8 }}
         {{- end }}

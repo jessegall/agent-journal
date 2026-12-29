@@ -92,6 +92,18 @@ final class TakeTerminalProcessWorkControllerTest extends EngineTestCase
         $this->withToken(self::TOKEN)->post(route('terminals.processes'))->assertHeaderMissing($way);
     }
 
+    public function test_the_waiter_hears_when_the_journal_started_once_that_is_known(): void
+    {
+        $this->startedChat(self::TOKEN);
+        $header = WaiterHeader::StartedAt->value;
+
+        $this->withToken(self::TOKEN)->post(route('terminals.processes'))->assertHeaderMissing($header);
+
+        config()->set('journal.started_at', 1_700_000_000);
+
+        $this->withToken(self::TOKEN)->post(route('terminals.processes'))->assertHeader($header, '1700000000');
+    }
+
     public function test_a_running_process_the_waiter_no_longer_has_is_ended_and_live_or_new_ones_stay(): void
     {
         $run = $this->startedChat(self::TOKEN);

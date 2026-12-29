@@ -114,6 +114,33 @@ final readonly class WorkAccess
             }
         }
 
+        return $this->shellAllows($automation, $checks);
+    }
+
+    /**
+     * Whether the shell rules of the agent that gave the command of the check still allow it; a user's own command is
+     * not judged.
+     *
+     * @param  Automation  $automation
+     * @param  list<ChecksAutomationPermission>  $rules
+     * @return bool
+     */
+    private function shellAllows(Automation $automation, array $rules): bool
+    {
+        $makerId = $automation->editor_actor_id->getOrElse($automation->actor_id);
+
+        if (! $this->agentUsers->isAgent($this->actors->actorOf($makerId))) {
+            return true;
+        }
+
+        foreach ($automation->trigger->check() as $check) {
+            foreach ($rules as $rule) {
+                if ($rule->refusalOfCommand($makerId, $check->command)->isDefined()) {
+                    return false;
+                }
+            }
+        }
+
         return true;
     }
 

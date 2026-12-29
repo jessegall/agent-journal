@@ -116,12 +116,12 @@ final class EndedTransferCleanupTest extends EngineTestCase
 
         File::ensureDirectoryExists($folder);
 
-        $this->app->call(new EndedTransferCleanup()->handle(...));
+        $this->app->call([new EndedTransferCleanup(), 'handle']);
 
         $this->assertDirectoryExists($folder);
 
         $this->travel(2)->hours();
-        $this->app->call(new EndedTransferCleanup()->handle(...));
+        $this->app->call([new EndedTransferCleanup(), 'handle']);
 
         $this->assertDirectoryDoesNotExist($folder);
     }
@@ -154,7 +154,7 @@ final class EndedTransferCleanupTest extends EngineTestCase
      */
     private function areFilesKeptOf(ProjectTransfer $transfer): bool
     {
-        $this->app->call(new EndedTransferCleanup()->handle(...));
+        $this->app->call([new EndedTransferCleanup(), 'handle']);
 
         return File::isDirectory("{$this->transfersFolder}/{$transfer->id}");
     }

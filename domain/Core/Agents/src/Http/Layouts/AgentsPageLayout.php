@@ -7,6 +7,7 @@ namespace Domain\Core\Agents\Http\Layouts;
 use App\Engine\Domains\Contracts\ListSource;
 use App\Engine\Domains\ListQuery;
 use App\Engine\Domains\ModelQuery;
+use App\Engine\Domains\QueryPlans\Attributes\ReadsWholeTable;
 use App\Engine\Drivers\Contracts\DriverRegistry;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -37,6 +38,7 @@ use Spatie\LaravelData\Attributes\Hidden;
  * @extends ListPageLayout<Agent>
  */
 #[Dialog(AddAccountDialog::class)]
+#[ReadsWholeTable('the page of agents counts and lists nearly every agent', ['agents'])]
 abstract class AgentsPageLayout extends ListPageLayout
 {
     /**

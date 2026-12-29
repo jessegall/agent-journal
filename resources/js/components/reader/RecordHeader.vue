@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import Icon, { type IconName } from "@components/icon/Icon.vue";
+import Icon, { type ShownIconName } from "@components/icon/Icon.vue";
 import SiteIcon from "@components/icon/SiteIcon.vue";
 import RecordBack from "@components/reader/RecordBack.vue";
 import RecordClose from "@components/reader/RecordClose.vue";
@@ -20,7 +20,7 @@ import { useShownPaths } from "@shared/shownPath";
 defineProps<{
     title: string;
     meta?: string;
-    icon?: IconName;
+    icon?: ShownIconName;
     iconStatus?: IconStatus | null;
     image?: string | null;
     contextMenu?: MenuReferenceData | null;

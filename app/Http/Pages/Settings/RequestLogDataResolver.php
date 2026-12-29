@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Pages\Settings;
 
 use App\Engine\Actors\Contracts\ActorNameReader;
+use App\Engine\Domains\QueryPlans\Attributes\ReadsWholeTable;
 use App\Engine\Options\Option;
 use App\Engine\RequestLog\Models\RequestLogEntry;
 use App\Engine\RequestLog\Resources\RequestLogEntryResource;
@@ -19,6 +20,7 @@ use Override;
  *
  * @implements PageResolver<RequestLogData>
  */
+#[ReadsWholeTable('a settings page over a log that is pruned to a set number of rows', ['request_log_entries'])]
 final readonly class RequestLogDataResolver implements PageResolver
 {
     /**

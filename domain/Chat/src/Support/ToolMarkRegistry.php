@@ -164,7 +164,7 @@ final class ToolMarkRegistry
 
         foreach ($this->journal->domains()->all() as $domain) {
             if ($domain->name === $tool?->owner) {
-                return $domain->make()->navigation()->icon()->getOrElse(Icon::Journal);
+                return $domain->make()->navigation()->journalIcon()->getOrElse(Icon::Journal);
             }
         }
 

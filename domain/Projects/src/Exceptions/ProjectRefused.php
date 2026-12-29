@@ -42,6 +42,14 @@ final class ProjectRefused extends DomainRefusal
     private array $holderNames = [];
 
     /**
+     * The shell rules of the agent refuse the command it wants to run on the machine.
+     */
+    public static function commandNotAllowed(string $reason): self
+    {
+        return new self('project.command_not_allowed', $reason);
+    }
+
+    /**
      * The refusal of a link code that is not the one a project waits on, or that ran out.
      */
     public static function linkCodeRefused(): self

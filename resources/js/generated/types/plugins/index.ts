@@ -616,7 +616,7 @@ export type PluginProposalCardData = {
 readonly proposal: PluginProposalData,
 readonly label: string,
 readonly title: string,
-readonly icon: Icon,
+readonly icon: Icon | `${string}:${string}`,
 readonly badge: ReaderStateData,
 readonly status: RecordCardStatus,
 readonly href: string,

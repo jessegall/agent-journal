@@ -47,7 +47,7 @@ yours. What you leave out follows the profile, not this ladder.
 - Hand it over with `agents_dispatch`, or up to 20 at the same moment with `agents_dispatch_many`: each of its `jobs`
   has a `role` and `work` of its own, and what they share stands once beside them. One that is refused stops no other.
 - **Several tasks that belong together go to one subagent at once**, in one call of `tasks_assign_many`. Say in `work`
-  that it tests them together per 3 to 5, and reports once per batch. Is the job one task? Name it as `task`.
+  that it tests them together per 3 to 5, and hands in once per batch. Is the job one task? Name it as `task`.
 - It knows only the `work` you write. It finds, reads and changes your documents, notes, books, plans and skills as its
   own, and never deletes them: name the ones it needs. Your memories stay yours, and so does a task it gets from you.
 - Choose the `profile` in `profiles_index` by its `description`: Builder for a clear change, Debugger when nobody knows
@@ -63,8 +63,8 @@ yours. What you leave out follows the profile, not this ladder.
 
 ## When it answers
 
-- Its answer comes in your shared inbox: a message, or for a long one a line that names its report. Read that one with
+- Its answer comes in your shared inbox: a message, or for a long one a line that names its hand-in. Read that one with
   `documents_read`, and check the answer before you pass it on.
-- Is its work merged? The journal cleans it up by itself a while after you read its report, with its copy and its
+- Is its work merged? The journal cleans it up by itself a while after you read its hand-in, with its copy and its
   branch. `agents_clean_up` does it at once, and names what keeps it: commit and merge that, or give the loose files
   that may be lost. A copy on a machine not checked lately goes once checked: do not call again. Keep one you need again with `isKept` in `agents_update`.

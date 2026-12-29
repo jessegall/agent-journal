@@ -38,6 +38,7 @@ use Domain\Integrations\Http\Dialogs\ServiceSourceDialog;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Domain\Integrations\Tests\Support\SeedsServices;
 use Domain\JournalLinks\Http\Dialogs\InviteJournalDialog;
+use Domain\Plans\Http\Dialogs\AddPhaseTaskDialog;
 use Domain\Profiles\Http\Dialogs\ProfilePreviewDialog;
 use Domain\Profiles\Http\Dialogs\ProfileReviewDialog;
 use Domain\Projects\Http\Dialogs\AgentProjectsDialog;
@@ -51,6 +52,9 @@ use Domain\Tags\Http\Dialogs\RenameTagDialog;
 use Domain\Tasks\Http\Dialogs\BlockTaskDialog;
 use Domain\Tasks\Http\Dialogs\GiveTaskDialog;
 use Domain\Tasks\Http\Dialogs\MoveTaskDialog;
+use Domain\Tasks\Http\Dialogs\NewTaskDialog;
+use Domain\Tasks\Http\Dialogs\NewTaskForHolderDialog;
+use Domain\Tasks\Http\Dialogs\NewTaskOfProjectDialog;
 use Domain\Toolkits\Http\Dialogs\CopyToolkitDialog;
 use Domain\Toolkits\Http\Dialogs\CreateToolkitDialog;
 use Domain\Toolkits\Http\Dialogs\EditToolkitDialog;
@@ -77,6 +81,9 @@ final class OpenDialogReaderTest extends EngineTestCase
             GiveTaskDialog::class,
             MoveTaskDialog::class,
             BlockTaskDialog::class,
+            NewTaskDialog::class,
+            NewTaskForHolderDialog::class,
+            NewTaskOfProjectDialog::class,
             CopyToolkitDialog::class,
             EditToolkitDialog::class,
             CreateToolkitDialog::class,
@@ -93,6 +100,7 @@ final class OpenDialogReaderTest extends EngineTestCase
             ServiceSourceDialog::class,
             SentryAddressDialog::class,
             ShareRecordDialog::class,
+            AddPhaseTaskDialog::class,
             HandOverRecordDialog::class,
             InviteJournalDialog::class,
             HandOverRecordsOfDialog::class,

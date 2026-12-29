@@ -14,6 +14,7 @@ use App\Engine\Data\DataCollection;
 use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Concerns\MatchesWords;
+use App\Engine\Domains\FoundByAny;
 use App\Engine\Domains\Ids;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
@@ -377,9 +378,10 @@ final class Question extends RootModel implements
     #[Scope]
     protected function inInbox(Builder $query, string $inboxId): void
     {
-        $query->where(static function (Builder $questions) use ($inboxId): void {
-            $questions->where('inbox_id', $inboxId)->orWhere('shown_inbox_id', $inboxId);
-        });
+        FoundByAny::keep($query, [
+            self::query()->where('inbox_id', $inboxId)->select('id')->toBase(),
+            self::query()->where('shown_inbox_id', $inboxId)->select('id')->toBase(),
+        ]);
     }
 
     /**

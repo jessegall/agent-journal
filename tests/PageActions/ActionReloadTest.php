@@ -359,6 +359,11 @@ final class ActionReloadTest extends PageTestCase
 
         $response = $this->responseTo($action, $before);
 
+        // Leaving a page that is kept apart, the browser loads the next one whole, which brings back all of it.
+        if ($response->status() === 409 && $this->keepsApart($before['url'])) {
+            return [];
+        }
+
         if ($response->status() !== 200) {
             return ["fails with {$response->status()} {$response->exception?->getMessage()}"];
         }

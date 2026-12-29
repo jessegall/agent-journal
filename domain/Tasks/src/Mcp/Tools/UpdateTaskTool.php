@@ -65,7 +65,7 @@ final class UpdateTaskTool extends CommandTool implements KeepsAnswer
         $isBlock = $request->string('status')->toString() === TaskStatus::Blocked->value;
         $reason = $request->string('reason')->trim();
 
-        if (! $isBlock || $reason->isEmpty() || $request->hasAny(['waitsFor', 'until'])) {
+        if (! $isBlock || $reason->isEmpty() || $request->hasAny(['waitsFor', 'until', 'check'])) {
             return new None();
         }
 
@@ -114,6 +114,7 @@ final class UpdateTaskTool extends CommandTool implements KeepsAnswer
                 ->items($schema->string())
                 ->description(__('tasks.mcp.tools.update.waits_for.description')),
             'until' => $schema->string()->description(__('tasks.mcp.tools.update.until.description')),
+            'check' => $schema->string()->description(__('tasks.mcp.tools.update.check.description')),
             'opensWhen' => $schema->string()
                 ->enum(OpensWhen::class)
                 ->description(__('tasks.mcp.tools.update.opens_when.description')),

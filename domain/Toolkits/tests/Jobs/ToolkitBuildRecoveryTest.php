@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Tests\Jobs;
 
-use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\OpenConnections;
 use App\Engine\Domains\RunningWorkReader;
 use App\Engine\Options\Some;
@@ -130,6 +129,6 @@ final class ToolkitBuildRecoveryTest extends EngineTestCase
      */
     private function resumeBuilds(): void
     {
-        new ToolkitBuildRecovery()->handle($this->app->make(CommandBus::class));
+        $this->app->call([new ToolkitBuildRecovery(), 'handle']);
     }
 }

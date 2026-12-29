@@ -20,6 +20,6 @@ final readonly class StartFolderWorkHandler extends CommandHandler
      */
     public function handle(StartFolderWorkCommand $command, Actor $actor): FolderWorkData
     {
-        return $this->folder->start($actor, $command->line);
+        return $this->folder->startOwnCommand($actor, $command->line);
     }
 }

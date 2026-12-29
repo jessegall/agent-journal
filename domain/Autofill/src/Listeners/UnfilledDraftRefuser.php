@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Autofill\Listeners;
 
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Domains\QueryPlans\Attributes\ReadsWholeTable;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Events\DriverRunEnded;
 use App\Http\Enums\DialogDraftStatus;
@@ -16,6 +17,7 @@ use Domain\Core\Agents\InboxSubject;
 /**
  * Refuses the drafts a drafter read and left unfilled when its run ends. One requested while it ran waits for the next run.
  */
+#[ReadsWholeTable('drafts are removed once used, so the table holds few', ['drafts'])]
 final readonly class UnfilledDraftRefuser
 {
     public function __construct(private CommandBus $commands, private DriverRunStore $runs) {}

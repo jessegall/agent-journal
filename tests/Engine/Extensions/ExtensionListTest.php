@@ -18,10 +18,13 @@ use Psr\Log\NullLogger;
 use Spatie\LaravelData\Support\DataContainer;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
+use Tests\Support\MigratesFixtures;
 
 #[TestSubject(ExtensionList::class)]
 final class ExtensionListTest extends EngineTestCase
 {
+    use MigratesFixtures;
+
     private const string FIRST = '{"package":"journal/test-extension",'
         .'"domain":"Domain\\\\TestExtension\\\\TestExtensionDomain","version":"v1","commit":"abc"}';
 
@@ -36,10 +39,7 @@ final class ExtensionListTest extends EngineTestCase
     {
         parent::setUp();
 
-        $this->artisan('migrate', [
-            '--path' => new TestExtensionDomain()->migrations(),
-            '--realpath' => true,
-        ]);
+        $this->migrateFixtures(new TestExtensionDomain()->migrations());
     }
 
     public function test_every_extension_of_the_file_takes_part(): void

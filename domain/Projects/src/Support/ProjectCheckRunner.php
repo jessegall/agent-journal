@@ -21,7 +21,7 @@ use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use App\Http\Data\CreationOptionData;
 use Domain\Automation\AutomationDomain;
-use Domain\Automation\Contracts\CheckRunner;
+use Domain\Automation\Contracts\RunsReadOnly;
 use Domain\Automation\Data\CheckResultData;
 use Domain\Automation\Dto\BoundedCheck;
 use Domain\Automation\Enums\CheckStatus;
@@ -33,6 +33,7 @@ use Domain\Core\Inboxes\InboxMemberFilters;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Projects\Contracts\WorkingProjectReader;
 use Domain\Projects\Data\FolderWorkData;
+use Domain\Projects\Enums\FolderAccess;
 use Domain\Projects\Enums\StorageType;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Models\Project;
@@ -42,13 +43,14 @@ use Domain\Projects\Policies\ProjectPolicy;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
+use Illuminate\Support\Stringable;
 use Override;
 
 /**
  * Runs check commands in the same project sources used for project work.
  */
 #[RequiresOptionalDomain(AutomationDomain::class)]
-final readonly class ProjectCheckRunner implements CheckRunner
+final readonly class ProjectCheckRunner implements RunsReadOnly
 {
     /**
      * The image of the existing linked-folder command runner.
@@ -59,6 +61,13 @@ final readonly class ProjectCheckRunner implements CheckRunner
      * What a machine gets beside the time of the check itself, to take the command and to say that it ended.
      */
     private const int MACHINE_SECONDS = 12;
+
+    private const string LOOK_COMMAND = 'test ! -d .journal';
+
+    /**
+     * How long, in seconds, the look for the `.journal` folder may take.
+     */
+    private const int LOOK_SECONDS = 15;
 
     public function __construct(
         private ProjectPolicy $policy,
@@ -107,6 +116,7 @@ final readonly class ProjectCheckRunner implements CheckRunner
         $owners = $this->agents->findMany(AgentFilters::forActors($actor->actorId()))
             ->flatMap(static fn (AgentContract $agent): array => [...$agent->ownerActorId])
             ->all();
+
         $owners[] = $actor->actorId();
 
         $projects = Project::query()->whereIn('actor_id', $owners)->newestNumberFirst()->limit(100)->get();
@@ -187,8 +197,41 @@ final readonly class ProjectCheckRunner implements CheckRunner
     #[Override]
     public function run(Actor $actor, RecordReference $target, string $command): CheckResultData
     {
+        return $this->runWith($actor, $target, $command, FolderAccess::Writable);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function canRunReadOnly(RecordReference $target): bool
+    {
+        return Project::findById($target->id)
+            ->filter(static fn (Project $project): bool => ! $project->holdingProject()->isLinked())
+            ->isDefined();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function runReadOnly(Actor $actor, RecordReference $target, string $command): CheckResultData
+    {
+        return $this->runWith($actor, $target, $command, FolderAccess::ReadOnly);
+    }
+
+    /**
+     * Runs the command with the access to the folder of the project; a linked folder is always writable.
+     */
+    private function runWith(
+        Actor $actor,
+        RecordReference $target,
+        string $command,
+        FolderAccess $access,
+    ): CheckResultData {
         $project = Project::findById($target->id)->filter($this->mayRun($actor, ?))
             ->getOrThrow(new AuthorizationException());
+
         $project = $project->holdingProject();
         $bounded = new BoundedCheck(escapeshellarg($command))->line();
 
@@ -197,7 +240,7 @@ final readonly class ProjectCheckRunner implements CheckRunner
                 return $this->onMachine($actor, $project, $bounded);
             }
 
-            return $this->inContainer($project, $bounded);
+            return $this->inContainer($project, $bounded, $access);
         } catch (ConnectionException) {
             return self::waiting();
         } catch (ProjectRefused) {
@@ -288,7 +331,7 @@ final readonly class ProjectCheckRunner implements CheckRunner
     /**
      * Runs in a temporary container with the project's current source mounted.
      */
-    private function inContainer(Project $project, string $command): CheckResultData
+    private function inContainer(Project $project, string $command, FolderAccess $access): CheckResultData
     {
         $storage = $project->checkoutSource();
 
@@ -301,30 +344,67 @@ final readonly class ProjectCheckRunner implements CheckRunner
         }
 
         $folder = ProjectFolderSource::FOLDER;
-        $mount = $this->sources->sourceOf($storage->asResource())->mountAt($folder, false);
+        $mount = $this->sources->sourceOf($storage->asResource())->mountAt($folder, $access === FolderAccess::ReadOnly);
         $name = BoundedCheck::containerName();
         $image = new DockerImage(self::IMAGE, base_path('domain/Projects/resources/terminal/folder-work/Dockerfile'));
+
         $this->docker->buildImage($image);
 
-        $environment = new EnvironmentVariableBag();
-        $start = new ContainerStart(
-            image: self::IMAGE,
-            name: $name,
-            command: ['sh', '-c', $command],
-            environment: $environment->with('HOME', '/tmp'),
-            mounts: [$mount, Mount::mask("{$folder}/.journal")],
-            workingFolder: new Some($folder),
-        );
-        $limit = ContainerLimit::of(2, 4);
-        $start = $start->isolatedWithin($limit);
-        $output = '';
-        $receive = static function (string $chunk) use (&$output): void {
-            $output = substr($output.$chunk, -16000);
+        $mounts = [$mount];
+
+        if ($access === FolderAccess::Writable || $this->holdsJournalFolder($mount)) {
+            $mounts[] = Mount::mask("{$folder}/.journal");
+        }
+
+        $start = self::isolated($name, ['sh', '-c', $command], $mounts);
+        $printed = new Stringable();
+
+        $receive = static function (string $chunk) use (&$printed): void {
+            $printed = $printed->append($chunk)->substr(-16000);
         };
+
         $code = $this->containers->probeImage($start, BoundedCheck::SECONDS + 5, $receive);
+
+        $output = $printed->toString();
 
         return $code->map(BoundedCheck::resultOf(
             ?, $output))->getOrCall(static fn (): CheckResultData => CheckResultData::timedOut($output));
+    }
+
+    /**
+     * Whether the project holds a `.journal` folder; only Docker reaches it, so a short container looks.
+     */
+    private function holdsJournalFolder(Mount $mount): bool
+    {
+        $look = ['sh', '-c', self::LOOK_COMMAND];
+        $start = self::isolated(BoundedCheck::containerName(), $look, [$mount]);
+        $code = $this->containers->probeImage($start, self::LOOK_SECONDS, static function (string $chunk): void {});
+
+        return $code->filter(static fn (int $ended): bool => $ended === 0)->isEmpty();
+    }
+
+    /**
+     * A container that runs the command in the project's folder, apart from everything else.
+     *
+     * @param  string  $name
+     * @param  list<string>  $command
+     * @param  list<Mount>  $mounts
+     * @return ContainerStart
+     */
+    private static function isolated(string $name, array $command, array $mounts): ContainerStart
+    {
+        $environment = new EnvironmentVariableBag();
+
+        $start = new ContainerStart(
+            image: self::IMAGE,
+            name: $name,
+            command: $command,
+            environment: $environment->with('HOME', '/tmp'),
+            mounts: $mounts,
+            workingFolder: new Some(ProjectFolderSource::FOLDER),
+        );
+
+        return $start->isolatedWithin(ContainerLimit::of(2, 4));
     }
 
     /**
@@ -332,7 +412,7 @@ final readonly class ProjectCheckRunner implements CheckRunner
      */
     private static function waiting(): CheckResultData
     {
-        return CheckResultData::from(['status' => CheckStatus::Waiting]);
+        return CheckResultData::fromCheckStatus(CheckStatus::Waiting);
     }
 
     /**

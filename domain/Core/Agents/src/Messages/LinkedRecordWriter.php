@@ -9,6 +9,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Records\Contracts\LinkReader;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
+use App\Engine\Records\Contracts\ViewerOnlyRecord;
 use App\Engine\Records\RecordReference;
 use App\Http\Pages\Contracts\ListedRecord;
 use Domain\Core\Inboxes\Models\Inbox;
@@ -34,10 +35,18 @@ final readonly class LinkedRecordWriter
 
         $references = array_map(
             self::nameOf(...),
-            array_filter($records, static fn (RootModel $record): bool => ! $record instanceof Inbox),
+            array_filter($records, self::isNamed(...)),
         );
 
         return Option::when($references !== [], static fn (): string => implode(', ', $references));
+    }
+
+    /**
+     * Whether the line names the record: not the inbox, and not one only its viewers may see, as the line reaches more.
+     */
+    private static function isNamed(RootModel $record): bool
+    {
+        return ! $record instanceof Inbox && ! $record instanceof ViewerOnlyRecord;
     }
 
     /**

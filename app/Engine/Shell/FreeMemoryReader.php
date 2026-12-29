@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell;
 
-use App\Engine\Machine\Dto\MachineMemory;
 use App\Engine\Machine\MachineReader;
 use App\Engine\Machine\ReportedMemoryCache;
 use App\Engine\Options\None;
@@ -21,7 +20,8 @@ use Illuminate\Container\Attributes\Config;
 final readonly class FreeMemoryReader
 {
     /**
-     * The seconds after its start in which a command has not taken its memory yet, so what it needs still counts.
+     * The seconds after its start in which a program has not taken its memory yet, so what it needs still counts; a
+     * command that was measured before counts for as long as it runs.
      */
     public const int GROWING_SECONDS = 60;
 
@@ -29,6 +29,7 @@ final readonly class FreeMemoryReader
         private MachineReader $machine,
         private ReportedMemoryCache $reports,
         private ExpectedMemoryReader $expected,
+        private ProcessMachineResolver $machines,
         #[Config('journal.on_server')]
         private bool $isOnServer,
     ) {}
@@ -60,15 +61,15 @@ final readonly class FreeMemoryReader
     }
 
     /**
-     * The memory of starting commands for the next round of reservations.
+     * The memory running commands still take, for the next round of reservations.
      */
     public function startingCommands(): StartingCommands
     {
-        return new StartingCommands($this->expected);
+        return new StartingCommands($this->expected, $this->machines, $this->isOnServer);
     }
 
     /**
-     * Whether the machine the journal runs on has the bytes free beside what new commands will still take; true where
+     * Whether the machine the journal runs on has the bytes free beside what running commands will still take; true where
      * its memory is unknown.
      */
     public function hasCapacityFor(int $bytes): bool
@@ -77,8 +78,8 @@ final readonly class FreeMemoryReader
     }
 
     /**
-     * What the machine the journal runs on is short of; none when it has the bytes free beside what new commands will still
-     * take, or when that is unknown.
+     * What the machine the journal runs on is short of; none when it has the bytes free beside what running commands will
+     * still take, or when that is unknown.
      *
      * @param  int  $bytes
      * @param  StartingCommands  $starting
@@ -86,16 +87,20 @@ final readonly class FreeMemoryReader
      */
     private function serverShortageFor(int $bytes, StartingCommands $starting): Option
     {
-        $startingBytes = $starting->bytes();
-        $neededBytes = $bytes + $startingBytes;
+        foreach ($this->machine->memory() as $memory) {
+            $startingBytes = $starting->bytes();
+            $neededBytes = $bytes + $startingBytes;
 
-        return $this->machine->memory()
-            ->filter(static fn (MachineMemory $memory): bool => $memory->availableBytes < $neededBytes)
-            ->map(static fn (MachineMemory $memory): LineShortage => new LineShortage(
-                LineShortageCause::ContainerMemory,
-                $neededBytes,
-                $memory->availableBytes,
-                startingBytes: $startingBytes,
-            ));
+            if ($memory->availableBytes < $neededBytes) {
+                return new Some(new LineShortage(
+                    LineShortageCause::ContainerMemory,
+                    $neededBytes,
+                    $memory->availableBytes,
+                    startingBytes: $startingBytes,
+                ));
+            }
+        }
+
+        return new None();
     }
 }

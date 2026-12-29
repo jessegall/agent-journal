@@ -75,6 +75,6 @@ final class AbandonedWorktreeCleanupTest extends EngineTestCase
     {
         Bus::fake([CleanUpAbandonedAgent::class]);
 
-        $this->app->call(new AbandonedWorktreeCleanup()->handle(...));
+        $this->app->call([new AbandonedWorktreeCleanup(), 'handle']);
     }
 }

@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Domain\Projects\Support;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Http\Support\WaitingRequests;
+use Domain\Projects\Contracts\ChecksFolderCommand;
 use Domain\Projects\Data\FolderWorkData;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Models\Project;
@@ -26,7 +28,11 @@ final readonly class MachineFolder
      */
     private const int CALL_SECONDS = 20;
 
-    public function __construct(private FolderWorkQueue $queue, private WaitingRequests $waiting) {}
+    public function __construct(
+        private Journal $journal,
+        private FolderWorkQueue $queue,
+        private WaitingRequests $waiting,
+    ) {}
 
     /**
      * Runs the command with the text as its input, and waits a while for its end; none, and nothing is started, when so
@@ -60,6 +66,21 @@ final readonly class MachineFolder
         $keyDigest = $this->keyDigestOf($actor);
 
         return $this->workOf($keyDigest, $this->queue->add($keyDigest, $actor->actorId(), $command, $input));
+    }
+
+    /**
+     * Hands a command the agent wrote itself to the machine, and gives it back at once; refused when the rules for what
+     * the agent may run do not allow it.
+     */
+    public function startOwnCommand(Actor $actor, string $command): FolderWorkData
+    {
+        foreach ($this->journal->extensions()->implementing(ChecksFolderCommand::class)->make() as $rules) {
+            foreach ($rules->refusalOf($actor->actorId(), $command) as $reason) {
+                throw ProjectRefused::commandNotAllowed($reason);
+            }
+        }
+
+        return $this->start($actor, $command);
     }
 
     /**

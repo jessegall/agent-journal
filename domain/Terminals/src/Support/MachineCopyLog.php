@@ -105,6 +105,14 @@ final readonly class MachineCopyLog
     }
 
     /**
+     * Forgets what the last look at the copy on the branch found.
+     */
+    public function dropState(string $branch): void
+    {
+        $this->cache->forget(self::stateKeyOf($branch));
+    }
+
+    /**
      * What the copy on the branch holds; none when no machine looked lately.
      *
      * @param  string  $branch

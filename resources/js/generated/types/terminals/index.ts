@@ -340,7 +340,7 @@ readonly typesSettings: boolean,
 readonly room: LineRoom,
 };
 export type WaiterAction = 'interrupt' | 'settings';
-export type WaiterHeader = 'Journal-Poll-Processes' | 'Journal-Takes-Interrupts' | 'Journal-Takes-Wake' | 'Journal-Work-Signal' | 'Journal-Takes-Settings' | 'Journal-Wake-Way' | 'Journal-Live-Processes' | 'Journal-Live-Commands' | 'Journal-Processor-Times' | 'Journal-Machine-Memory' | 'Journal-Container-Memory';
+export type WaiterHeader = 'Journal-Poll-Processes' | 'Journal-Takes-Interrupts' | 'Journal-Takes-Wake' | 'Journal-Work-Signal' | 'Journal-Takes-Settings' | 'Journal-Wake-Way' | 'Journal-Live-Processes' | 'Journal-Live-Commands' | 'Journal-Processor-Times' | 'Journal-Machine-Memory' | 'Journal-Container-Memory' | 'Journal-Started-At';
 export type WaiterReply = {
 readonly work: TerminalProcessWorkData,
 readonly headers: Record<string, string>,

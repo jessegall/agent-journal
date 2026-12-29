@@ -2,7 +2,7 @@
 import { computed } from "vue";
 import PrimaryButton from "@components/button/PrimaryButton.vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
-import Icon, { type IconName } from "@components/icon/Icon.vue";
+import Icon, { type ShownIconName } from "@components/icon/Icon.vue";
 import Menu from "@components/menu/Menu.vue";
 
 /**
@@ -14,7 +14,7 @@ import Menu from "@components/menu/Menu.vue";
 
 const props = defineProps<{
     label: string;
-    icon?: IconName;
+    icon?: ShownIconName;
     menuLabel: string;
     isCallToAction?: boolean;
     disabled?: boolean;

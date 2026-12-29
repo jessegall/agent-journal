@@ -6,6 +6,8 @@ namespace Domain\Tasks;
 
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\ResourceFilters;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Domain\Tasks\Models\Task;
 use Override;
 
@@ -39,5 +41,20 @@ final readonly class TaskFilters extends ResourceFilters
     public function notEnded(): self
     {
         return $this->where(static fn (ModelQuery $query): ModelQuery => $query->notEnded());
+    }
+
+    /**
+     * Keeps the tasks whose title holds the words, and the one whose number they name; all of them without words.
+     *
+     * @param  Option<string>  $words
+     * @return self
+     */
+    public function titleHolding(Option $words = new None()): self
+    {
+        foreach ($words as $typed) {
+            return $this->where(static fn (ModelQuery $query): ModelQuery => $query->holdingWordsIn(['title'], $typed));
+        }
+
+        return $this;
     }
 }

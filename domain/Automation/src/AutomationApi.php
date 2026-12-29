@@ -11,16 +11,23 @@ use App\Engine\Domains\Contracts\ResultFormat;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Dto\RunOrigin;
+use Domain\Automation\Commands\CreateAutomation\CreateAutomationCommand;
+use Domain\Automation\Commands\DeleteAutomation\DeleteAutomationCommand;
 use Domain\Automation\Commands\FailAutomationRun\FailAutomationRunCommand;
 use Domain\Automation\Commands\ResumeAutomationRun\ResumeAutomationRunCommand;
+use Domain\Automation\Contracts\AutomationContract;
+use Domain\Automation\Data\CheckTriggerData;
+use Domain\Automation\Data\ChosenActionData;
+use Domain\Automation\Data\CreateAutomationData;
+use Domain\Automation\Enums\Limit;
 use Domain\Automation\Models\Automation;
 use Domain\Automation\Models\AutomationRun;
 use Domain\Automation\Resources\AutomationResource;
 use Domain\Automation\Resources\AutomationRunResource;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Override;
-use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The reads of the automations and their runs for other domains.
@@ -35,12 +42,53 @@ final readonly class AutomationApi implements Contracts\AutomationApi
 
     public function __construct(private CommandBus $commands) {}
 
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function createCheck(
+        string $title,
+        string $place,
+        string $target,
+        string $command,
+        int $everyMinutes,
+        string $actionKey,
+        array $input,
+        Limit $limit,
+    ): AutomationContract {
+        $trigger = new CheckTriggerData($target, $command, $everyMinutes);
+
+        $action = ChosenActionData::from([
+            'key' => $actionKey,
+            'input' => $input,
+        ]);
+
+        $data = CreateAutomationData::new($title, $place, $trigger, $action, $limit);
+
+        return $this->commands->dispatch(new CreateAutomationCommand($data));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function delete(string $automationId): void
+    {
+        $this->commands->dispatch(new DeleteAutomationCommand($automationId));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function resumeRun(string $runId, int $version, RunOrigin $origin): void
     {
         $this->commands->dispatch(new ResumeAutomationRunCommand($runId, $version, $origin));
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function expireRun(string $runId, int $version): void
     {

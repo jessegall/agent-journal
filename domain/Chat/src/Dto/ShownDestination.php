@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Dto;
 
+use App\Engine\Data\ExtensionIcon;
 use App\Engine\Data\JournalDto;
 use App\Enums\Icon;
 use Domain\Chat\Data\RecordCardData;
@@ -17,7 +18,7 @@ final class ShownDestination extends JournalDto
 {
     public function __construct(
         public readonly string $source,
-        public readonly Icon $icon,
+        public readonly Icon|ExtensionIcon $icon,
         public readonly string $href,
     ) {}
 

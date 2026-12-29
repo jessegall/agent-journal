@@ -12,7 +12,7 @@ function mounted(height: number | null = 800) {
 }
 
 function iframe(screen: ReturnType<typeof mounted>): HTMLIFrameElement {
-    return screen.element as HTMLIFrameElement;
+    return screen.get("iframe").element;
 }
 
 function showPage(persisted: boolean): void {
@@ -61,7 +61,9 @@ describe("ScreenFrame", () => {
     });
 
     it("puts the frame at a new address after Back and Forward", async () => {
-        vi.spyOn(performance, "getEntriesByType").mockReturnValue([{ type: "back_forward" } as PerformanceEntry & { type: string }]);
+        vi.spyOn(performance, "getEntriesByType").mockReturnValue([
+            { type: "back_forward" } as PerformanceEntry & { type: string },
+        ]);
         const screen = mounted();
         await screen.vm.$nextTick();
         const reached = iframe(screen).getAttribute("src");

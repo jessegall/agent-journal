@@ -37,6 +37,29 @@ final readonly class ConfigKeyScan extends CodeValidator
         return array_values(array_unique($found[1]));
     }
 
+    /**
+     * The keys the files name that the config does not hold, each with its file.
+     *
+     * @param  array<string, list<string>>  $facts
+     * @return list<string>
+     */
+    public static function unknownIn(array $facts, Repository $config): array
+    {
+        $missing = [];
+
+        foreach ($facts as $path => $keys) {
+            foreach ($keys as $key) {
+                if (! $config->has($key)) {
+                    $missing[] = CodeValidatorRegistry::relativePathOf($path).": {$key}";
+                }
+            }
+        }
+
+        sort($missing);
+
+        return $missing;
+    }
+
     // ----------[ Tests ]----------
 
     #[Override]
@@ -50,19 +73,9 @@ final readonly class ConfigKeyScan extends CodeValidator
 
                 $folders = [base_path('app'), ...DomainFileReader::domainCode()];
 
-                $missing = [];
+                $found = CodeValidatorRegistry::findingsInFolders(ConfigKeyScan::class, $folders);
 
-                foreach (CodeValidatorRegistry::findingsInFolders(ConfigKeyScan::class, $folders) as $path => $keys) {
-                    foreach ($keys as $key) {
-                        if (! $config->has($key)) {
-                            $missing[] = substr($path, strlen(base_path()) + 1).": {$key}";
-                        }
-                    }
-                }
-
-                sort($missing);
-
-                $this->assertNoResults($missing);
+                $this->assertNoResults(ConfigKeyScan::unknownIn($found, $config));
             }
         };
     }

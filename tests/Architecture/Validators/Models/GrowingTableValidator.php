@@ -29,10 +29,20 @@ use Tests\Support\ScanCache\ParsedFile;
 final readonly class GrowingTableValidator extends CodeValidator
 {
     /**
+     * Why the texts of the journal stay, which only get more.
+     */
+    private const string WRITTEN = 'what a user or an agent wrote, or what came of it';
+
+    /**
+     * Why the agents and their runs stay, which only get more.
+     */
+    private const string WORKERS = 'who works in the journal, and each run they made: messages, steps and commands name them';
+
+    /**
      * The models that keep every row, by the reason they do.
      */
     private const array KEPT = [
-        'what a user or an agent wrote, or what came of it' => [
+        self::WRITTEN => [
             'AddressRequest',
             'Artifact',
             'PluginProposal',
@@ -125,7 +135,7 @@ final readonly class GrowingTableValidator extends CodeValidator
             'ToolkitRevision',
             'User',
         ],
-        'who works in the journal, and each run they made: messages, steps and commands name them' => [
+        self::WORKERS => [
             'Actor',
             'ActorPresence',
             'Agent',
@@ -201,6 +211,18 @@ final readonly class GrowingTableValidator extends CodeValidator
      * @param  array<string, list<string>>  $kept  the models that keep every row, by the reason they do
      */
     public function __construct(private array $kept = self::KEPT) {}
+
+    // ----------[ Getters ]----------
+
+    /**
+     * The models that keep every row and get more of them for as long as the journal is used.
+     *
+     * @return list<string>
+     */
+    public static function growing(): array
+    {
+        return [...self::KEPT[self::WRITTEN], ...self::KEPT[self::WORKERS]];
+    }
 
     // ----------[ Rule ]----------
 

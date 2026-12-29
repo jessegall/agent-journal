@@ -6,7 +6,11 @@ namespace Domain\Automation\Support;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorResolver;
+use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Options\Option;
+use Domain\Automation\Contracts\ChecksAutomationPermission;
+use Domain\Automation\Contracts\OpensOnPass;
+use Domain\Automation\Data\CheckTriggerData;
 use Domain\Automation\Data\TriggerData;
 use Domain\Automation\Exceptions\AutomationRefused;
 use Domain\Automation\Models\Automation;
@@ -25,6 +29,7 @@ final readonly class ReachAccess
         private PlaceAccessRegistry $places,
         private CheckRunnerRegistry $checks,
         private ActionRegistry $actions,
+        private Journal $journal,
     ) {}
 
     /**
@@ -55,6 +60,8 @@ final readonly class ReachAccess
     public function assertMaySetCheck(Actor $editor, TriggerData $trigger): void
     {
         foreach ($trigger->check() as $check) {
+            $this->assertAgentMayAsk($editor, $check);
+
             foreach ($this->agentUsers->editorWithApprovers($editor) as $actor) {
                 if (! $this->checks->allows($actor, $check)) {
                     throw ValidationException::withMessages([
@@ -62,6 +69,43 @@ final readonly class ReachAccess
                     ]);
                 }
             }
+        }
+    }
+
+    /**
+     * Refuses a command of an agent that holds a letter its user would not see, or that its shell rules refuse.
+     */
+    private function assertAgentMayAsk(Actor $editor, CheckTriggerData $check): void
+    {
+        if (! $this->agentUsers->isAgent($editor)) {
+            return;
+        }
+
+        foreach ($check->hiddenCharacter() as $letter) {
+            throw AutomationRefused::hiddenCharacter($letter);
+        }
+
+        foreach ($this->journal->extensions()->implementing(ChecksAutomationPermission::class)->make() as $rules) {
+            foreach ($rules->refusalOfCommand($editor->actorId(), $check->command) as $reason) {
+                throw AutomationRefused::commandNotAllowed($reason);
+            }
+        }
+    }
+
+    /**
+     * Refuses a start by hand of what the caller may not run, and an agent that starts the check a blocked task waits on,
+     * which runs at its own pace.
+     */
+    public function assertMayRunByHand(Actor $caller, Automation $automation): void
+    {
+        $this->assertMayRun($caller, $automation);
+
+        $opensOnPass = $this->actions->available($automation->action->key)
+            ->filter(static fn (object $action): bool => $action instanceof OpensOnPass)
+            ->isDefined();
+
+        if ($opensOnPass && $this->agentUsers->isAgent($caller)) {
+            throw AutomationRefused::startsByItself();
         }
     }
 

@@ -243,6 +243,29 @@ final class FactCache
     }
 
     /**
+     * Does the work with facts kept in memory that starts empty, as a run with no Redis and nothing walked has.
+     *
+     * @template TResult
+     *
+     * @param  \Closure(): TResult  $work
+     * @return TResult
+     */
+    public static function inEmptyMemory(\Closure $work): mixed
+    {
+        $repository = self::$repository;
+        $memory = self::$memory;
+        self::$repository = self::storeOn('');
+        self::$memory = [];
+
+        try {
+            return $work();
+        } finally {
+            self::$repository = $repository;
+            self::$memory = $memory;
+        }
+    }
+
+    /**
      * The one store every scan cache shares: the Redis named for the facts, under one prefix for every worker, checkout
      * and container, or memory.
      */

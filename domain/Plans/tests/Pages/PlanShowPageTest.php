@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Tests\Pages;
 
-use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Support\SafeMarkdown;
 use Domain\Plans\Commands\AddPhaseTask\AddPhaseTaskCommand;
@@ -12,6 +11,7 @@ use Domain\Plans\Commands\CreatePhase\CreatePhaseCommand;
 use Domain\Plans\Commands\CreatePlan\CreatePlanCommand;
 use Domain\Plans\Data\CreatePhaseData;
 use Domain\Plans\Data\CreatePlanData;
+use Domain\Plans\Http\Dialogs\AddPhaseTaskDialog;
 use Domain\Plans\Http\Pages\PlanShowPage;
 use Domain\Plans\Tests\Support\SeedsPlans;
 use Domain\Plans\Tests\Support\StartsPlans;
@@ -75,44 +75,16 @@ final class PlanShowPageTest extends EngineTestCase
             ->where('phases.phases.0.goal', $shown));
     }
 
-    public function test_a_phase_offers_add_task_and_its_form_adds_an_open_task(): void
+    public function test_a_phase_offers_add_task_and_the_page_holds_no_list_of_tasks(): void
     {
         $plan = $this->plan();
         $phase = $this->phaseOf($plan);
-        $task = $this->task();
-        $address = ReaderActionAddress::of(AddPhaseTaskCommand::class, $plan->id, ['phase' => $phase->id]);
+        $this->task();
+        $dialog = DialogReferenceData::forRecord(AddPhaseTaskDialog::class, $phase->id);
 
         $this->get("/plans/{$plan->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->where(
-                'phases.phases.0.addTask.dialog.key',
-                DialogReferenceData::to(AddPhaseTaskCommand::class)->for($phase->id)->key,
-            )
-            ->where(
-                'phases.forms.0.dialog.key',
-                DialogReferenceData::to(AddPhaseTaskCommand::class)->for($phase->id)->key,
-            )
-            ->where('phases.forms.0.url', $address)
-            ->where('phases.forms.0.fields.0.options.0.value', $task->id));
-
-        $this->post($address, ['task' => $task->id]);
-
-        $this->get("/plans/{$plan->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('phases.phases.0.progress.total', 1));
-    }
-
-    public function test_a_phase_does_not_offer_a_task_the_plan_already_holds(): void
-    {
-        $plan = $this->plan();
-        $phase = $this->phaseOf($plan);
-        $planned = $this->task();
-        $free = $this->task();
-        $address = ReaderActionAddress::of(AddPhaseTaskCommand::class, $plan->id, ['phase' => $phase->id]);
-
-        $this->post($address, ['task' => $planned->id]);
-
-        $this->get("/plans/{$plan->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->has('phases.forms.0.fields.0.options', 1)
-            ->where('phases.forms.0.fields.0.options.0.value', $free->id));
+            ->where('phases.phases.0.addTask.dialog.key', $dialog->key)
+            ->missing('phases.forms'));
     }
 
     public function test_a_plan_says_how_it_stands_and_marks_the_phase_now_once_it_is_approved(): void

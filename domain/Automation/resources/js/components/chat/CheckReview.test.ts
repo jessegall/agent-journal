@@ -38,4 +38,8 @@ describe("CheckReview", () => {
         expect(review.get("[data-check-explanation]").text()).toBe("No explanation");
         expect(review.find("[data-saved-check-command]").exists()).toBe(true);
     });
+
+    it("says that scripts it runs may change", () => {
+        expect(reviewOf({}).get("[data-check-scripts]").text()).toBe("Scripts it runs may change.");
+    });
 });

@@ -57,6 +57,9 @@ final class NotifyOwnersOfStoppedServiceTest extends EngineTestCase
         $this->writeReport('stopped-services', "agent-docker\t{$outcome}\tmemory\t137\t1800000000\n");
     }
 
+    /**
+     * Runs the job as the clock does, while nobody acts.
+     */
     private function look(): void
     {
         dispatch_sync(new NotifyOwnersOfStoppedService());

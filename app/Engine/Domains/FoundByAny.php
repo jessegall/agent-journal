@@ -15,7 +15,7 @@ final readonly class FoundByAny
     /**
      * Keeps the rows whose key one of the finds gives, where each find selects only keys.
      *
-     * @param  Builder<covariant \Illuminate\Database\Eloquent\Model>  $query
+     * @param  Builder<*>  $query
      * @param  list<Query\Builder>  $finds
      */
     public static function keep(Builder $query, array $finds): void
@@ -44,5 +44,22 @@ final readonly class FoundByAny
 
         // An array of keys is fetched by the key's index, however many rows the database thinks the finds give.
         $query->whereRaw("{$key} = any(array({$keys}))", $found->getBindings());
+    }
+
+    /**
+     * Keeps the rows whose column holds a value the find gives, which the database reads by the column's index.
+     *
+     * @param  Builder<covariant \Illuminate\Database\Eloquent\Model>  $query
+     * @param  literal-string  $column
+     * @param  Query\Builder  $find
+     */
+    public static function keepWithin(Builder $query, string $column, Query\Builder $find): void
+    {
+        /**
+         * @var literal-string $values
+         */
+        $values = $find->toSql();
+
+        $query->whereRaw("{$column} = any(array({$values}))", $find->getBindings());
     }
 }

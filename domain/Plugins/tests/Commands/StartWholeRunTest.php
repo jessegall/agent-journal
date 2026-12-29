@@ -31,7 +31,7 @@ final class StartWholeRunTest extends EngineTestCase
         $this->checkerReports(self::passed());
 
         $runs = Plugin::query()->findOrFail($pluginId)->checkRuns()->forChecks();
-        $round = fn () => $this->app->call(new WholeRunStarter()->handle(...));
+        $round = fn () => $this->app->call([new WholeRunStarter(), 'handle']);
 
         $round();
 

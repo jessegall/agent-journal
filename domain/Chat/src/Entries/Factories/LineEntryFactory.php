@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Entries\Factories;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
@@ -46,6 +47,12 @@ final readonly class LineEntryFactory implements MarkEntryFactory
     #[Override]
     public function entryOf(ChatMark $mark): Option
     {
+        foreach ($mark->record() as $record) {
+            if ($this->records->isWithheld($record)) {
+                return new None();
+            }
+        }
+
         $resource = $mark->asResource();
         $address = $this->addressOf($mark);
 

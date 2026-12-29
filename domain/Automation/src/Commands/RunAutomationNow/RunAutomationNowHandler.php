@@ -36,9 +36,13 @@ final readonly class RunAutomationNowHandler extends CommandHandler
     {
         $caller = $this->current->actor();
 
-        $this->access->assertMayRun($caller, $automation);
-
-        $run = $automation->runNow($command->data->requestKey, $command->version, $this->chain->current());
+        $run = $automation->runByHand(
+            $caller,
+            $this->access,
+            $command->data->requestKey,
+            $command->version,
+            $this->chain->current(),
+        );
 
         if ($run->status->is(RunStatus::Waiting)) {
             yield new PerformAutomationRun($run->id, new Some($caller->actorId()))->onConnection('sync');

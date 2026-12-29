@@ -384,6 +384,29 @@ final readonly class TrailingNullScan extends CodeValidator
         return $expression instanceof Expr\Variable && $expression->name === 'this';
     }
 
+    /**
+     * The trailing nulls an edit can drop, each with its file and line.
+     *
+     * @param  array<string, list<NullFinding>>  $facts
+     * @return list<string>
+     */
+    public static function faultsOf(array $facts): array
+    {
+        $faults = [];
+
+        foreach ($facts as $path => $locations) {
+            foreach ($locations as $finding) {
+                if (TrailingNullEdit::editFor($finding) !== null) {
+                    $file = CodeValidatorRegistry::relativePathOf($path);
+
+                    $faults[] = "{$file}:{$finding['line']}: run php tools/refactor trailing-nulls --apply";
+                }
+            }
+        }
+
+        return $faults;
+    }
+
     // ----------[ Tests ]----------
 
     /**
@@ -663,8 +686,6 @@ final readonly class TrailingNullScan extends CodeValidator
                 ];
             }
 
-            private const string FIX = 'php tools/refactor trailing-nulls --apply';
-
             #[TimeLimit(seconds: 20, reason: 'It scans PHP source across app and every installed domain.')]
             public function test_trailing_nullable_parameters_default_to_null_and_callers_omit_trailing_nulls(): void
             {
@@ -672,14 +693,14 @@ final readonly class TrailingNullScan extends CodeValidator
 
                 $findings = CodeValidatorRegistry::findingsInFolders(TrailingNullScan::class, $folders);
 
-                $this->assertNoResults($this->faultsIn($findings));
+                $this->assertNoResults(TrailingNullScan::faultsOf($findings));
             }
 
             public function test_only_omittable_null_arguments_and_trailing_nullable_declarations_are_found(): void
             {
                 $path = base_path('tests/Fixtures/TrailingNulls/Note.php');
                 $findings = CodeValidatorRegistry::findingsByFile(TrailingNullScan::class, [$path]);
-                $faults = $this->faultsIn($findings);
+                $faults = TrailingNullScan::faultsOf($findings);
                 $lines = array_map(static fn (string $fault) => explode(':', $fault)[1], $faults);
 
                 $this->assertSame(['9', '9', '20', '21', '22', '25'], $lines);
@@ -694,27 +715,6 @@ final readonly class TrailingNullScan extends CodeValidator
                 $editable = array_filter($found, static fn (array $finding) => TrailingNullEdit::editFor($finding) !== null);
 
                 $this->assertSame([], array_values($editable));
-            }
-
-            /**
-             * @param  array<string, list<NullFinding>>  $findings
-             * @return list<string>
-             */
-            private function faultsIn(array $findings): array
-            {
-                $faults = [];
-
-                foreach ($findings as $path => $locations) {
-                    foreach ($locations as $finding) {
-                        $edit = TrailingNullEdit::editFor($finding);
-
-                        if ($edit !== null) {
-                            $faults[] = str_replace(base_path().'/', '', $path).":{$finding['line']}: run ".self::FIX;
-                        }
-                    }
-                }
-
-                return $faults;
             }
         };
     }

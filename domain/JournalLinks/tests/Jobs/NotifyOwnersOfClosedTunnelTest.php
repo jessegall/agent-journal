@@ -14,6 +14,7 @@ use Domain\JournalLinks\Models\JournalTunnel;
 use Domain\JournalLinks\Tests\Support\SeedsJournalLinks;
 use Domain\JournalLinks\Tests\Support\SeedsJournalTunnels;
 use Domain\Notifications\Contracts\NotificationsApi;
+use Domain\Notifications\Models\Notification;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
@@ -46,6 +47,18 @@ final class NotifyOwnersOfClosedTunnelTest extends EngineTestCase
             ->with('The tunnel is closed', 'Sign-in refused by Tunler', $owner->actorId());
 
         $this->lookEveryMinuteFor(3);
+    }
+
+    public function test_the_owner_has_the_notification_while_nobody_acts(): void
+    {
+        $owner = $this->actingOwner();
+
+        $this->fakeSecrets();
+
+        $this->report($this->chosenTunnel('tunler'), new TunnelReading(TunnelStatus::Refused));
+        $this->lookEveryMinuteFor(1);
+
+        $this->assertSame($owner->actorId(), Notification::query()->sole()->recipient);
     }
 
     public function test_a_closed_tunnel_is_told_after_ten_minutes_while_a_chat_is_shared(): void
@@ -95,7 +108,7 @@ final class NotifyOwnersOfClosedTunnelTest extends EngineTestCase
     }
 
     /**
-     * Has the job run each minute, for so many minutes.
+     * Has the job run each minute as the clock does, for so many minutes, while nobody acts.
      */
     private function lookEveryMinuteFor(int $minutes): void
     {

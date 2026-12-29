@@ -74,6 +74,7 @@ use App\Engine\Shell\JournalHost;
 use App\Engine\Shell\Models\Concerns\Api\ProcessRelationApi;
 use App\Engine\Shell\Resources\ProcessResource;
 use App\Enums\Icon;
+use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -154,7 +155,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> inRunsForOrOfActors(string $subject, list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> inTurnOrder()
  * @method static \App\Engine\Domains\ModelQuery<static> inWorkScope(string $workScopeId)
- * @method static \App\Engine\Domains\ModelQuery<static> measuredRepeatsOf(string $repeatKey)
+ * @method static \App\Engine\Domains\ModelQuery<static> measuredRepeatsOf(list<string> $repeatKeys)
  * @method static \App\Engine\Domains\ModelQuery<static> movedToBackgroundAs(string $runId, string $backgroundId)
  * @method static \App\Engine\Domains\ModelQuery<static> movedToBackgroundBy(string $runId, string $driverCallId)
  * @method static \App\Engine\Domains\ModelQuery<static> movedToBackgroundIn(string $runId)
@@ -172,6 +173,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> queuedInBackground()
  * @method static \App\Engine\Domains\ModelQuery<static> reportedStarted()
+ * @method static \App\Engine\Domains\ModelQuery<static> runningBefore(list<string> $hostRunIds, \Illuminate\Support\Carbon $before)
  * @method static \App\Engine\Domains\ModelQuery<static> runningInBackground()
  * @method static \App\Engine\Domains\ModelQuery<static> runningInBackgroundIn(string $runId)
  * @method static \App\Engine\Domains\ModelQuery<static> runningInFolders(list<string> $folders)
@@ -811,6 +813,32 @@ final class Process extends RootModel implements
     public function isJournalWork(): bool
     {
         return $this->journal_work->isDefined();
+    }
+
+    /**
+     * Whether the process started after the time, or has not reported its start yet.
+     */
+    public function isStartedAfter(CarbonInterface $time): bool
+    {
+        return $this->started_at
+            ->filter(static fn (string $startedAt): bool => CarbonImmutable::parse($startedAt)->lte($time))
+            ->isEmpty();
+    }
+
+    /**
+     * Whether the process runs on the machine of the journal itself, not on a connected machine or the terminal of a
+     * server.
+     *
+     * @param  bool  $isOnServer
+     * @return bool
+     */
+    public function runsOnJournalMachine(bool $isOnServer): bool
+    {
+        if ($this->execution_host->isDefined()) {
+            return false;
+        }
+
+        return ! $isOnServer || $this->isJournalWork() || $this->worksInAgentContainer();
     }
 
     /**
@@ -1528,15 +1556,15 @@ final class Process extends RootModel implements
     // ----------[ Scopes ]----------
 
     /**
-     * Limits the processes to the ended ones with the same command in the same project whose memory was measured.
+     * Limits the processes to the ended ones of these commands in their projects whose memory was measured.
      *
      * @param  Builder<self>  $query
-     * @param  string  $repeatKey
+     * @param  list<string>  $repeatKeys
      */
     #[Scope]
-    protected function measuredRepeatsOf(Builder $query, string $repeatKey): void
+    protected function measuredRepeatsOf(Builder $query, array $repeatKeys): void
     {
-        $query->ended()->where('repeat_key', $repeatKey)->whereNotNull('memory_bytes');
+        $query->ended()->whereIn('repeat_key', $repeatKeys)->whereNotNull('memory_bytes');
     }
 
     /**
@@ -2074,6 +2102,23 @@ final class Process extends RootModel implements
     }
 
     /**
+     * Limits the processes to the running background processes of the runs, and of the native children in them, that
+     * began before the moment.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $hostRunIds
+     * @param  Carbon  $before
+     */
+    #[Scope]
+    protected function runningBefore(Builder $query, array $hostRunIds, Carbon $before): void
+    {
+        $runs = DriverRun::query()->whereIn('id', $hostRunIds)->orWhereIn('host_run_id', $hostRunIds)->select('id');
+
+        $query->runningInBackground()->whereIn('run_id', $runs)
+            ->whereRaw('coalesce(started_at, created_at) <= ?', [$before]);
+    }
+
+    /**
      * Limits the processes to those waiting for a running slot.
      *
      * @param  Builder<self>  $query
@@ -2235,9 +2280,13 @@ final class Process extends RootModel implements
     {
         $runs = DriverRun::query()->forActorId($actorId)->select('id');
 
-        $query->where(static fn (Builder $found): Builder => $found
+        $native = DriverRun::query()->select('id');
+
+        FoundByAny::keepWithin($native, 'host_run_id', $runs->toBase());
+
+        $query->where(static fn (Builder $found) => $found
             ->where('actor_id', $actorId)
-            ->orWhereIn('run_id', DriverRun::query()->whereIn('host_run_id', $runs)->select('id')));
+            ->orWhere(static fn (Builder $inNative) => FoundByAny::keepWithin($inNative, 'run_id', $native->toBase())));
     }
 
     /**

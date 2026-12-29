@@ -31,7 +31,7 @@ export type NotificationListItemData = {
 readonly key: string,
 readonly label: string,
 readonly line: string | null,
-readonly icon: Icon,
+readonly icon: Icon | `${string}:${string}`,
 readonly iconStatus: IconStatus | null,
 readonly iconStatusLabel: string | null,
 readonly contextMenu: MenuReferenceData | null,
@@ -49,7 +49,7 @@ readonly tag: string | null,
 };
 export type NotificationReaderData = {
 readonly title: string,
-readonly icon?: Icon,
+readonly icon?: Icon | `${string}:${string}`,
 readonly meta?: string,
 readonly subtitle?: string,
 readonly facts: string[],

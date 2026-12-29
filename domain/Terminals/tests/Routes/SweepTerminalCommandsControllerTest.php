@@ -13,8 +13,21 @@ use App\Engine\Options\None;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
+use App\Engine\Sessions\Contracts\CurrentRun;
+use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
+use App\Engine\Shell\Commands\CreateBackgroundProcess\CreateBackgroundProcessCommand;
+use App\Engine\Shell\Commands\RecordShellSegments\RecordShellSegmentsCommand;
+use App\Engine\Shell\Commands\RecordShellSegmentSignal\RecordShellSegmentSignalCommand;
+use App\Engine\Shell\Data\CreateBackgroundProcessData;
+use App\Engine\Shell\Data\RecordShellSegmentSignalData;
+use App\Engine\Shell\Enums\ProcessStatus;
+use App\Engine\Shell\Enums\ShellSegmentSignal;
+use App\Engine\Shell\Enums\StopReason;
 use App\Engine\Shell\Lines\Data\WrappedSegmentData;
+use App\Engine\Shell\Models\Process;
+use App\Engine\Shell\ProcessQueue;
 use App\Engine\Shell\Segments\ShellSegmentCache;
 use Carbon\CarbonInterface;
 use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
@@ -24,6 +37,7 @@ use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Agents\Tests\Support\StartsBackgroundProcesses;
 use Domain\Terminals\Commands\DisconnectTerminalChat\DisconnectTerminalChatCommand;
+use Domain\Terminals\Enums\WaiterHeader;
 use Domain\Terminals\Http\Controllers\SweepTerminalCommandsController;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Support\MachineSizeCache;
@@ -34,12 +48,14 @@ use Override;
 use Psr\Log\LoggerInterface;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 use Tests\Support\MovesCommandsToBackground;
 
 #[TestSubject(SweepTerminalCommandsController::class)]
 final class SweepTerminalCommandsControllerTest extends EngineTestCase
 {
+    use CountsDatabaseQueries;
     use DispatchesLocalAgents;
     use MovesCommandsToBackground;
     use SeedsAccounts;
@@ -54,6 +70,13 @@ final class SweepTerminalCommandsControllerTest extends EngineTestCase
      * The run of the agent whose commands the tests start.
      */
     private string $runId;
+
+    /**
+     * The processes of the chat whose starts its waiter took, which it names with each report.
+     *
+     * @var list<string>
+     */
+    private array $takenIds = [];
 
     /**
      * {@inheritDoc}
@@ -145,6 +168,159 @@ final class SweepTerminalCommandsControllerTest extends EngineTestCase
         $this->travel(2)->hours();
 
         $this->assertSame([], $this->endedAmong($moved, $starter, $unknown, 'no id'));
+    }
+
+    public function test_after_a_restart_only_what_the_machine_names_and_what_started_since_goes_on(): void
+    {
+        $run = $this->startedChat('restart-token');
+        [$dead, $live] = $this->processesOf($run, ['dead', 'live']);
+
+        $this->travel(5)->minutes();
+        $startedAt = now()->getTimestamp();
+        config()->set('journal.started_at', $startedAt);
+        [$later] = $this->processesOf($run, ['later']);
+        $this->travel(2)->hours();
+
+        $this->reportRestart($run, $startedAt, [$live]);
+
+        $stopped = Process::query()->findOrFail($dead);
+        $this->assertSame(ProcessStatus::Stopped, $stopped->status);
+        $this->assertSame(StopReason::EndedWhileAway, $stopped->stop_reason->get());
+        $this->assertSame(ProcessStatus::Running, Process::query()->findOrFail($live)->status);
+        $this->assertSame(ProcessStatus::Running, Process::query()->findOrFail($later)->status);
+    }
+
+    public function test_a_machine_that_says_nothing_or_names_no_chat_closes_nothing(): void
+    {
+        $run = $this->startedChat('restart-token');
+        [$process] = $this->processesOf($run, ['quiet']);
+
+        $this->travel(5)->minutes();
+        config()->set('journal.started_at', now()->getTimestamp());
+
+        $this->withToken('restart-token')->post(route('terminals.commands'), ['running' => ''])->assertOk();
+        $this->withToken('restart-token')->post(route('terminals.commands'), [
+            'restarted' => now()->getTimestamp(),
+            'folders' => (string) Str::ulid(),
+        ])->assertOk();
+
+        $this->assertSame(ProcessStatus::Running, Process::query()->findOrFail($process)->status);
+    }
+
+    public function test_a_start_that_has_not_reached_the_machine_is_not_closed(): void
+    {
+        $run = $this->startedChat('restart-token');
+        [$waiting] = $this->processesOf($run, ['waiting'], isTaken: false);
+
+        $this->travel(5)->minutes();
+        config()->set('journal.started_at', now()->getTimestamp());
+        $this->reportRestart($run, now()->getTimestamp(), []);
+
+        $this->assertSame(ProcessStatus::Running, Process::query()->findOrFail($waiting)->status);
+    }
+
+    public function test_the_report_of_fifty_live_processes_asks_as_often_as_that_of_one(): void
+    {
+        $this->dispatch(new UpdateSettingCommand(ProcessQueue::LIMIT, 100));
+        $run = $this->startedChat('restart-token');
+        $this->dispatch(new UpdateSettingCommand(ProcessQueue::WAITS_FOR_MEMORY, false));
+        $this->dispatch(new UpdateSettingCommand(ProcessQueue::WAITS_FOR_PROCESSOR, false));
+
+        $names = array_map(static fn (int $number): string => "process {$number}", range(1, 50));
+        $first = $this->processesOf($run, ['one']);
+        $startedAt = now()->addHour()->getTimestamp();
+        config()->set('journal.started_at', $startedAt);
+
+        $report = fn (array $ids): array => $this->queriesOn(
+            'processes',
+            fn () => $this->reportRestart($run, $startedAt, $ids),
+        );
+        $withOne = count($report($first));
+
+        $all = [...$first, ...$this->processesOf($run, array_slice($names, 1))];
+
+        $this->assertCount($withOne, $report($all));
+        $this->assertSame(50, Process::query()->where('status', ProcessStatus::Running)->count());
+    }
+
+    public function test_a_command_the_driver_moved_ends_only_when_none_of_its_running_parts_is_named(): void
+    {
+        $run = $this->startedChat('restart-token');
+        $unnamed = $this->moveCommandToBackground($run->id, 'gone', 'call-gone');
+        $named = $this->moveCommandToBackground($run->id, 'kept', 'call-kept');
+        $unseen = $this->moveCommandToBackground($run->id, 'unseen', 'call-unseen');
+        $this->startedPartOf($unnamed);
+        $part = $this->startedPartOf($named);
+
+        $this->travel(5)->minutes();
+        config()->set('journal.started_at', now()->getTimestamp());
+        $this->reportRestart($run, now()->getTimestamp(), [$part]);
+
+        $this->assertSame(ProcessStatus::Stopped, Process::query()->findOrFail($unnamed->id)->status);
+        $this->assertSame(ProcessStatus::Running, Process::query()->findOrFail($named->id)->status);
+        $this->assertSame(ProcessStatus::Running, Process::query()->findOrFail($unseen->id)->status);
+    }
+
+    /**
+     * Starts processes of the chat's agent, whose starts its waiter takes unless told otherwise, and gives their ids.
+     *
+     * @param  DriverRunContract  $run
+     * @param  list<string>  $names
+     * @param  bool  $isTaken
+     * @return list<string>
+     */
+    private function processesOf(DriverRunContract $run, array $names, bool $isTaken = true): array
+    {
+        $this->domain(CurrentRun::class)->enter(DriverRun::query()->findOrFail($run->id)->asResource());
+
+        $ids = $this->asActor($run->actorId, fn (): array => array_map(
+            fn (string $name): string => $this->dispatch(
+                new CreateBackgroundProcessCommand(CreateBackgroundProcessData::new($name, 'sleep 60')),
+            )->id,
+            $names,
+        ));
+
+        if ($isTaken) {
+            $this->takenIds = [...$this->takenIds, ...$ids];
+            $live = 'ids='.implode(',', $this->takenIds);
+
+            $this->withToken('restart-token')->withHeader(WaiterHeader::LiveProcesses->value, $live)
+                ->post(route('terminals.processes'));
+            $this->flushHeaders();
+        }
+
+        return $ids;
+    }
+
+    /**
+     * Records the only part of the command and its start, and gives its id.
+     */
+    private function startedPartOf(Process $process): string
+    {
+        $id = (string) Str::ulid();
+        $parts = [WrappedSegmentData::from(['id' => $id, 'text' => $process->command])];
+        $start = RecordShellSegmentSignalData::new(ShellSegmentSignal::Started, now()->getTimestamp(), 0);
+
+        $this->dispatch(new RecordShellSegmentsCommand($process->actor_id, $process->tool_call_id, $parts));
+        $this->dispatch(new RecordShellSegmentSignalCommand($id, $start));
+
+        return $id;
+    }
+
+    /**
+     * Sends what the machine of the chat says once after the journal started.
+     *
+     * @param  DriverRunContract  $run
+     * @param  int  $startedAt
+     * @param  list<string>  $aliveIds
+     */
+    private function reportRestart(DriverRunContract $run, int $startedAt, array $aliveIds): void
+    {
+        $this->withToken('restart-token')->post(route('terminals.commands'), [
+            'restarted' => $startedAt,
+            'folders' => $run->id,
+            'alive' => implode(',', $aliveIds),
+        ])->assertOk();
     }
 
     public function test_what_a_terminal_ended_stands_in_the_system_log_with_its_age_and_its_agent(): void

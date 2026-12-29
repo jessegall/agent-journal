@@ -7,6 +7,7 @@ namespace Domain\Artifacts\Support;
 use App\Authorization\Authorize;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Bus\Exceptions\DomainRefusal;
 use Domain\Artifacts\Commands\PublishArtifact\PublishArtifactCommand;
 use Domain\Artifacts\Data\PublishArtifactData;
 use Domain\Artifacts\Models\Artifact;
@@ -32,24 +33,61 @@ final readonly class ArtifactPublisher
      */
     public function publish(Artifact $artifact, PublishArtifactData $data): ArtifactResource
     {
+        $command = $this->commandFor($artifact, $data);
+
+        try {
+            return $this->commands->dispatch($command);
+        } catch (DomainRefusal $refusal) {
+            $this->withdraw($command);
+
+            throw $refusal;
+        }
+    }
+
+    /**
+     * Refuses the actor who acts when it may not change the artifact.
+     */
+    public function assertMayPublish(Artifact $artifact): void
+    {
+        $this->gate->forUser($this->current->actor())->authorize(Authorize::Update, $artifact);
+    }
+
+    /**
+     * Gives back the room of the files of a publish that was refused.
+     */
+    public function withdraw(PublishArtifactCommand $command): void
+    {
+        $this->staging->withdraw($command->files);
+    }
+
+    /**
+     * The command of the publish, with its files kept already; refused like publish before anything is read.
+     */
+    public function commandFor(Artifact $artifact, PublishArtifactData $data): PublishArtifactCommand
+    {
         $actor = $this->current->actor();
 
-        $this->gate->forUser($actor)->authorize(Authorize::Update, $artifact);
+        $this->assertMayPublish($artifact);
 
-        $files = $this->staging->stage($artifact, $actor, $data->basedOn, $data->files);
+        $base = $artifact->filesAt($data->basedOn)->all();
+        $digests = array_map(static fn (ArtifactFile $file): string => $file->digest, $base);
+        $held = $this->staging->hold($artifact, $actor, $base, $data->files);
 
-        $base = $artifact->filesAt($data->basedOn)->map(static fn (ArtifactFile $file): string => $file->digest)->all();
-        $resource = $artifact->asResource();
+        try {
+            // The index is read before any room is taken.
+            $screens = $this->planner->plan($artifact->asResource(), $digests, $held, $data->removed);
+            $files = $this->staging->reserve($artifact, $held);
+        } finally {
+            $this->staging->discard($held);
+        }
 
-        $command = new PublishArtifactCommand(
+        return new PublishArtifactCommand(
             $artifact->id,
             $data->basedOn,
             $files,
             $data->removed,
             $data->change,
-            $this->planner->plan($resource, $base, $files, $data->removed),
+            $screens,
         );
-
-        return $this->commands->dispatch($command);
     }
 }

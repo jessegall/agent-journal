@@ -81,6 +81,7 @@ final class ShareRecordToolTest extends EngineTestCase
         $working->method('projectOf')->willReturn(new Some(self::PROJECT));
 
         $this->app->instance(WorkingProjectReader::class, $working);
+        $this->forgetSharedServices();
     }
 
     /**

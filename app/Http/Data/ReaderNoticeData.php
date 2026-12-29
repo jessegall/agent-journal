@@ -11,7 +11,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * What is wrong with a record and what to do, shown at the top of its page, red for a fault and amber for a warning,
- * with the action that fixes it.
+ * with the action that fixes it and the code it is about.
  */
 #[TypeScript]
 final class ReaderNoticeData extends JournalData
@@ -23,6 +23,8 @@ final class ReaderNoticeData extends JournalData
         public readonly string $title,
         public readonly string $text,
         public readonly PageActionData|Optional $action = new Optional(),
+        public readonly CodeBlockData|Optional $code = new Optional(),
+        public readonly string|Optional $footnote = new Optional(),
     ) {}
 
     /**

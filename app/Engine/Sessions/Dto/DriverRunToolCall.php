@@ -74,6 +74,21 @@ final class DriverRunToolCall extends JournalDto
     }
 
     /**
+     * The call as its tool's name alone: without what it was given, what it answered and the words for what it does.
+     */
+    public function withheld(): self
+    {
+        return clone ($this, [
+            'request' => $this->request->withoutDetail(),
+            'input' => self::NO_INPUT,
+            'output' => new None(),
+            'printed' => new None(),
+            'webPages' => [],
+            'purpose' => new None(),
+        ]);
+    }
+
+    /**
      * The call of a tool that reads or changes one file, with that file named by the path; any other call as it is.
      *
      * @param  Closure(string): string  $pathOf  gives the path to show for the one the tool was given

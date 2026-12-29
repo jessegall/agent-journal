@@ -27,7 +27,15 @@ const task: ChatSearchHitData = {
 };
 
 function lineOf(changes: Partial<ChatSearchData>) {
-    const search = { words: "in focus", place: "in chats", count: 0, hits: [], isOfMessages: false, ...changes };
+    const search = {
+        words: "in focus",
+        place: "in chats",
+        count: 0,
+        hits: [],
+        isOfMessages: false,
+        placeRecord: null,
+        ...changes,
+    };
 
     return mount(SearchMarkLine, { props: { search, author: "Ada" } });
 }

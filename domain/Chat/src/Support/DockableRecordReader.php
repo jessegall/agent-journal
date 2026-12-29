@@ -20,7 +20,8 @@ final readonly class DockableRecordReader
     ) {}
 
     /**
-     * The record of the text; none when its card offers no docking, or when others may not open it, as a draft.
+     * The record of the text; none when its card offers no docking, shows the viewer nothing, or when others may not
+     * open it, as a draft.
      *
      * @param  string  $text
      * @return Option<RootModel>
@@ -29,6 +30,7 @@ final readonly class DockableRecordReader
     {
         return RecordReference::findInText($text)
             ->filter($this->cards->isOfferedForDock(...))
+            ->filter(fn (RecordReference $record): bool => $this->cards->cardsOf([$record]) !== [])
             ->flatMap($this->records->findRecord(...));
     }
 }

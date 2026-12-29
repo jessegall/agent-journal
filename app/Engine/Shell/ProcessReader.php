@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Shell;
 
 use App\Engine\Actors\Contracts\ActorNameReader;
+use App\Engine\Domains\QueryPlans\Attributes\ReadsWholeTable;
 use App\Engine\Options\Option;
 use App\Engine\Shell\Dto\LinePlace;
 use App\Engine\Shell\Dto\ProcessObservation;
@@ -22,6 +23,7 @@ use Override;
  * Reads the shell commands agents ran.
  */
 #[Scoped]
+#[ReadsWholeTable('the finished and running processes of a subject, on a panel somebody opened', ['processes'])]
 final readonly class ProcessReader implements Contracts\ProcessReader
 {
     /**

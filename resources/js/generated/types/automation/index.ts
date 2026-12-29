@@ -228,9 +228,13 @@ readonly lastRunAt: string | null,
 readonly editedVersion: number,
 readonly historyVersion: number,
 readonly integrations: Record<string, Record<string, any>>,
+readonly approvedAt: string | null,
+readonly isOffByUser: boolean,
 readonly runs: AutomationRunResource[] | null,
 readonly runsWaiting: AutomationRunResource[] | null,
 readonly permitsWork: boolean,
+readonly awaitsDecision: boolean,
+readonly checkState: CheckStateData | null,
 };
 export type AutomationRunItemData = {
 readonly id: string,
@@ -479,6 +483,7 @@ export type CheckStateData = {
 readonly result: CheckResultData,
 readonly at: string,
 readonly wasFailing: boolean,
+readonly unrunCount: number,
 };
 export type CheckStatus = 'running' | 'passing' | 'failing' | 'could_not_run' | 'waiting';
 export type CheckTriggerData = {
@@ -558,6 +563,7 @@ export type Execution = {
 readonly runId: string,
 readonly title: string,
 readonly makerId: string,
+readonly automationId: string,
 readonly home: undefined,
 readonly action: ActionData,
 };

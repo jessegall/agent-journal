@@ -46,6 +46,14 @@ final readonly class RecordMomentRegistry
     }
 
     /**
+     * Whether a domain draws the record itself in the chat, as a comment is drawn with the record it is on.
+     */
+    public function isDrawn(RecordReference $record): bool
+    {
+        return array_any($this->sources(), static fn (RecordMoments $source): bool => $record->isOf($source->model()));
+    }
+
+    /**
      * The broadcasts after which one of the records is drawn anew: the events its domain names, as they happen in it.
      *
      * @param  list<RecordReference>  $records

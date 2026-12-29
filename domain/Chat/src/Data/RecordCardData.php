@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Data;
 
+use App\Engine\Data\ExtensionIcon;
 use App\Engine\Data\JournalData;
 use App\Engine\Data\PageComponentData;
 use App\Engine\Options\None;
@@ -32,7 +33,7 @@ class RecordCardData extends JournalData implements Contextual
     /**
      * @param  string  $label
      * @param  string  $title
-     * @param  Icon  $icon
+     * @param  Icon|ExtensionIcon  $icon
      * @param  ReaderStateData  $badge
      * @param  RecordCardStatus  $status
      * @param  string  $href
@@ -49,7 +50,7 @@ class RecordCardData extends JournalData implements Contextual
     public function __construct(
         public readonly string $label,
         public readonly string $title,
-        public readonly Icon $icon,
+        public readonly Icon|ExtensionIcon $icon,
         public readonly ReaderStateData $badge,
         public readonly RecordCardStatus $status,
         public readonly string $href,

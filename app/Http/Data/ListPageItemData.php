@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Data;
 
+use App\Engine\Data\ExtensionIcon;
 use App\Engine\Data\JournalData;
 use App\Engine\Domains\Contracts\WrittenText;
 use App\Engine\Drivers\Data\DriverMarkData;
@@ -31,7 +32,7 @@ class ListPageItemData extends JournalData implements Contextual
      * @param  string  $label
      * @param  Option<string>  $line
      * @param  Option<string>  $lineType  what the record is, before its line; none for a line that stands alone
-     * @param  Icon  $icon
+     * @param  Icon|ExtensionIcon  $icon
      * @param  Option<IconStatus>  $iconStatus
      * @param  Option<string>  $iconStatusLabel
      * @param  Option<MenuReferenceData>  $contextMenu
@@ -50,7 +51,7 @@ class ListPageItemData extends JournalData implements Contextual
         public readonly string $key,
         public readonly string $label,
         public readonly Option $line,
-        public readonly Icon $icon,
+        public readonly Icon|ExtensionIcon $icon,
         public readonly Option $iconStatus = new None(),
         public readonly Option $iconStatusLabel = new None(),
         public readonly Option $contextMenu = new None(),
@@ -71,7 +72,7 @@ class ListPageItemData extends JournalData implements Contextual
     /**
      * An item with its key, label, icon and address, and no line yet.
      */
-    public static function of(string $key, string $label, Icon $icon, string $href): static
+    public static function of(string $key, string $label, Icon|ExtensionIcon $icon, string $href): static
     {
         return static::from([
             'key' => $key,
@@ -84,7 +85,7 @@ class ListPageItemData extends JournalData implements Contextual
     /**
      * An item with its key, label and icon, opening the page of the route for its key, and no line yet.
      */
-    public static function atRoute(string $key, string $label, Icon $icon, string $route): static
+    public static function atRoute(string $key, string $label, Icon|ExtensionIcon $icon, string $route): static
     {
         $href = route($route, $key);
 
@@ -94,8 +95,12 @@ class ListPageItemData extends JournalData implements Contextual
     /**
      * A text as an item that opens at the route, with the line under its title, or that it is still a draft.
      */
-    public static function ofWrittenText(WrittenText $text, Icon $icon, string $route, string $line): static
-    {
+    public static function ofWrittenText(
+        WrittenText $text,
+        Icon|ExtensionIcon $icon,
+        string $route,
+        string $line,
+    ): static {
         $item = static::atRoute($text->id, $text->shownTitle(), $icon, $route);
 
         if ($text->isDraft()) {
@@ -182,7 +187,7 @@ class ListPageItemData extends JournalData implements Contextual
     /**
      * The item with another icon, such as a project's own when it came from GitHub.
      */
-    public function withIcon(Icon $icon): static
+    public function withIcon(Icon|ExtensionIcon $icon): static
     {
         return clone ($this, ['icon' => $icon]);
     }

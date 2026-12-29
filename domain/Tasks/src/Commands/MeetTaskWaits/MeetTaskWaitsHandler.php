@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Commands\MeetTaskWaits;
 
+use Domain\Tasks\Jobs\EndApprovedChecks;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
@@ -25,7 +26,7 @@ final readonly class MeetTaskWaitsHandler extends CommandHandler
      * Meets the waits on the record and opens the tasks that are done waiting, with a line in the log of each.
      *
      * @param  MeetTaskWaitsCommand  $command
-     * @return Generator<int, HandOutTasks|NotifyTaskChange>
+     * @return Generator<int, EndApprovedChecks|HandOutTasks|NotifyTaskChange>
      */
     public function handle(MeetTaskWaitsCommand $command): Generator
     {
@@ -55,7 +56,11 @@ final readonly class MeetTaskWaitsHandler extends CommandHandler
 
             $task->unblock();
 
-            $task->waits()->get()->each->delete();
+            $waits = $task->waits()->get();
+
+            yield from EndApprovedChecks::of($waits, [$command->subjectId]);
+
+            $waits->each->delete();
 
             $task->addLog($actor, CreateTaskLogData::new(text: $text));
 

@@ -128,6 +128,59 @@ final readonly class ComparedValueScan extends CodeValidator
         };
     }
 
+    /**
+     * Each place that compares a value with another driver's identity, as path:line.
+     *
+     * @param  array<string, list<array{line: int, value: string}>>  $facts
+     * @param  list<AccountProvider>  $providers
+     * @return list<string>
+     */
+    public static function validationsIn(array $facts, array $providers): array
+    {
+        $owners = array_map(self::ownerOf(...), $providers);
+        $validations = [];
+
+        foreach ($facts as $path => $values) {
+            $others = array_filter($owners, static fn (array $owner): bool => ! str_starts_with($path, $owner['folder'].'/'));
+
+            foreach ($values as $compared) {
+                if (array_any($others, static fn (array $owner): bool => self::names($owner, $compared['value']))) {
+                    $validations[] = CodeValidatorRegistry::relativePathOf($path).':'.$compared['line'];
+                }
+            }
+        }
+
+        return $validations;
+    }
+
+    /**
+     * The provider's namespace, the folder it lies in, and the words that name it: its key, its program's name and the
+     * key of each of its drivers.
+     *
+     * @return array{namespace: string, folder: string, words: list<string>}
+     */
+    private static function ownerOf(AccountProvider $provider): array
+    {
+        $class = Reflector::of($provider);
+        $driverKeys = array_map(static fn (string $driver): string => $driver::key(), $provider->drivers());
+
+        return [
+            'namespace' => $class->namespaceName(),
+            'folder' => dirname($class->fileName()->get()),
+            'words' => [$provider->key(), $provider->executableName(), ...$driverKeys],
+        ];
+    }
+
+    /**
+     * Whether the compared value is one of the provider's words or a class of its namespace.
+     *
+     * @param  array{namespace: string, folder: string, words: list<string>}  $owner
+     */
+    private static function names(array $owner, string $value): bool
+    {
+        return in_array($value, $owner['words'], true) || str_starts_with($value, $owner['namespace'].'\\');
+    }
+
     // ----------[ Tests ]----------
 
     /**
@@ -200,71 +253,15 @@ final readonly class ComparedValueScan extends CodeValidator
             }
 
             /**
-             * Each place in the folders that compares a value with another driver's identity, as path:line.
-             *
              * @param  list<string>  $folders
              * @return list<string>
              */
             private function validatesIn(array $folders): array
             {
-                $owners = $this->driverOwners();
-                $validations = [];
-
-                foreach (CodeValidatorRegistry::findingsInFolders(
-                    ComparedValueScan::class,
-                    $folders,
-                ) as $path => $values) {
-                    $others = array_filter($owners, fn (array $owner): bool => ! str_starts_with($path, $owner['folder'].'/'));
-
-                    foreach ($values as $compared) {
-                        if (array_any($others, fn (array $owner): bool => $this->names($owner, $compared['value']))) {
-                            $validations[] = substr($path, strlen(base_path()) + 1).':'.$compared['line'];
-                        }
-                    }
-                }
-
-                return $validations;
-            }
-
-            /**
-             * Each provider's namespace, the folder it lies in, and the words that name it: its key, its program's
-             * name and the key of each of its drivers.
-             *
-             * @return list<array{namespace: string, folder: string, words: list<string>}>
-             */
-            private function driverOwners(): array
-            {
-                return array_map($this->ownerOf(...), $this->app->make(AccountProviderRegistry::class)->all());
-            }
-
-            /**
-             * The namespace, folder and words of one provider.
-             *
-             * @param  AccountProvider  $provider
-             * @return array{namespace: string, folder: string, words: list<string>}
-             */
-            private function ownerOf(AccountProvider $provider): array
-            {
-                $class = Reflector::of($provider);
-                $driverKeys = array_map(static fn (string $driver): string => $driver::key(), $provider->drivers());
-
-                return [
-                    'namespace' => $class->namespaceName(),
-                    'folder' => dirname($class->fileName()->get()),
-                    'words' => [$provider->key(), $provider->executableName(), ...$driverKeys],
-                ];
-            }
-
-            /**
-             * Whether the compared value is one of the provider's words or a class of its namespace.
-             *
-             * @param  array{namespace: string, folder: string, words: list<string>}  $owner
-             * @param  string  $value
-             * @return bool
-             */
-            private function names(array $owner, string $value): bool
-            {
-                return in_array($value, $owner['words'], true) || str_starts_with($value, $owner['namespace'].'\\');
+                return ComparedValueScan::validationsIn(
+                    CodeValidatorRegistry::findingsInFolders(ComparedValueScan::class, $folders),
+                    $this->app->make(AccountProviderRegistry::class)->all(),
+                );
             }
         };
     }

@@ -10,6 +10,7 @@ use App\Engine\Domains\ChildModel;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use Domain\Tasks\Data\TaskCheckNoteData;
 use Domain\Tasks\Resources\TaskWaitResource;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -29,6 +30,7 @@ use Override;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property ClearableOption<string> $problem
+ * @property bool $needs_user
  * @property-read Task $root
  *
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
@@ -50,7 +52,10 @@ final class TaskWait extends ChildModel
      *
      * @var array<string, mixed>
      */
-    protected $attributes = ['is_met' => false];
+    protected $attributes = [
+        'is_met' => false,
+        'needs_user' => false,
+    ];
 
     /**
      * {@inheritDoc}
@@ -62,6 +67,7 @@ final class TaskWait extends ChildModel
             'value' => ClearableOption::class,
             'problem' => ClearableOption::class,
             'is_met' => 'boolean',
+            'needs_user' => 'boolean',
         ];
     }
 
@@ -106,13 +112,23 @@ final class TaskWait extends ChildModel
     }
 
     /**
-     * Notes why the command could not run; none once it ran.
+     * Notes why the command could not run, and whether a user has to act first.
      *
-     * @param  Option<string>  $problem
+     * @param  TaskCheckNoteData  $note
      */
-    public function noteProblem(Option $problem = new None()): void
+    public function noteProblem(TaskCheckNoteData $note): void
     {
-        $this->problem = $problem->getOrElse(null);
+        $this->fillFromData($note);
+
+        $this->save();
+    }
+
+    /**
+     * Notes that a user has to act before the wait can end.
+     */
+    public function noteUserNeed(): void
+    {
+        $this->needs_user = true;
 
         $this->save();
     }

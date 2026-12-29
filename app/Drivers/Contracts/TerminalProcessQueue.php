@@ -51,4 +51,12 @@ interface TerminalProcessQueue
      * the process then never runs.
      */
     public function addStop(string $runId, string $processId): bool;
+
+    /**
+     * The processes of which a start still waits for the waiter of one of the runs.
+     *
+     * @param  list<string>  $runIds
+     * @return list<string>
+     */
+    public function waitingStartsAmong(array $runIds): array;
 }

@@ -6,9 +6,11 @@ namespace Domain\Scripts\Commands\DeleteActorScriptStoreValues;
 
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
+use App\Engine\Domains\QueryPlans\Attributes\ReadsWholeTable;
 use Domain\Scripts\Models\ScriptStoreValue;
 
 #[Handles(DeleteActorScriptStoreValuesCommand::class)]
+#[ReadsWholeTable('only when an actor is deleted', ['script_store_values'])]
 final readonly class DeleteActorScriptStoreValuesHandler extends CommandHandler
 {
     /**

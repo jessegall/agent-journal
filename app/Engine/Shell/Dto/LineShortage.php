@@ -14,9 +14,9 @@ final class LineShortage extends JournalDto
 {
     /**
      * @param  LineShortageCause  $cause
-     * @param  int  $neededBytes  what the command and those that just started need together
+     * @param  int  $neededBytes  what the command and the running ones still need together
      * @param  int  $freeBytes  what the machine of the containers has free
-     * @param  int  $startingBytes  how much of what is needed is for those that just started
+     * @param  int  $startingBytes  how much of what is needed is for the running ones
      */
     public function __construct(
         public readonly LineShortageCause $cause,

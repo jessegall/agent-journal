@@ -106,7 +106,28 @@ public function navigation(): Navigation
 - `children` takes more items, which stand under this one.
 - `isInSidebar: false` keeps the page out of the menu, for one that opens in another way.
 
-Every icon is a case of `App\Enums\Icon`. A domain without a page gives `Navigation::none()`.
+An icon is a case of `App\Enums\Icon`, or [one of your own](#an-icon-of-your-own). A domain without a page gives
+`Navigation::none()`.
+
+### An icon of your own
+
+Name it with your package and the icon, such as `new ExtensionIcon('box-labels:label')` for the package
+`acme/box-labels`, and bring one SVG as `resources/js/exports/icons/Label.vue`. The file `GoalFlag.vue` is the icon
+`goal-flag`. Build the page files again after you add one.
+
+```vue
+<template>
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 2.5h7l3 3v8H3z" />
+    </svg>
+</template>
+```
+
+Draw it in a box of 16, with `currentColor` and no width, height or `stroke-width`: the journal gives the size, the
+colour and the line. `App\Engine\Data\ExtensionIcon` goes wherever a record's icon goes: the menu and its rows, a list,
+a reader, a link, a card, search (`#[FoundAs(new ExtensionIcon('box-labels:label'), …)]`) and what waits for the user.
+A name nobody brings, or of an extension that is off, draws the icon of a record. The help and the marks of your tools in
+a chat keep an icon of the journal.
 
 The first page of the menu is also the home page of the journal. Chats has the section `Main` and position 10, so a page
 with a lower position there comes before it.

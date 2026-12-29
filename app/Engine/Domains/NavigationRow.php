@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Domains;
 
+use App\Engine\Data\ExtensionIcon;
 use App\Engine\Data\JournalDto;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -22,14 +23,14 @@ final class NavigationRow extends JournalDto
 
     /**
      * @param  string  $label
-     * @param  Icon  $icon
+     * @param  Icon|ExtensionIcon  $icon
      * @param  string  $routeName
      * @param  array<string, string>  $parameters  the values of the address, by their names in the route
      * @param  Option<int>  $count  the number behind the label
      */
     public function __construct(
         public readonly string $label,
-        public readonly Icon $icon,
+        public readonly Icon|ExtensionIcon $icon,
         public readonly string $routeName,
         public readonly array $parameters = [],
         public readonly Option $count = new None(),

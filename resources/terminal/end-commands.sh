@@ -48,6 +48,7 @@ main() {
 check_chats() {
     local chats=$1 origin=$2 files left=0
     load_sweepers
+    [ -z "$origin" ] || report_after_restart "$chats" "$origin"
     if ! check_running_commands "$chats" "$origin"; then
         files=$(ls -d "$chats"/*/commands/* 2> /dev/null)
         read_running_commands
@@ -79,6 +80,21 @@ check_chats() {
         fi
     fi
     return "$left"
+}
+
+# Says once after each start of the journal which commands and processes still run here, with the chats it looked in;
+# the journal closes the others of those chats. Without an answer the next look tries again.
+report_after_restart() {
+    local chats=$1 started='' reported='' ids
+    { read -r started < "$chats/.journal-started"; } 2> /dev/null || return 0
+    { read -r reported < "$chats/.restart-reported"; } 2> /dev/null || :
+    [ "$started" != "$reported" ] || return 0
+    read_running_commands
+    # A process list without this script itself is not whole, so what it lacks may still run.
+    [ -n "$(parent_of "$PROCESSES" "$$")" ] || return 0
+    ids=$(list_ids | tr '\n' ',')
+    request_journal "$2" "restarted=$started&folders=$(print_chat_names "$chats")&alive=${ids%,}" > /dev/null || return 0
+    printf '%s\n' "$started" > "$chats/.restart-reported"
 }
 
 # On macOS, one read serves all live commands. Any work to end uses fresh, separate reads of arguments and marks.

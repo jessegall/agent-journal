@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Support\Waits;
 
+use Domain\Tasks\Contracts\ApprovedTaskCheck;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\UserActorType;
 use App\Engine\Domains\Contracts\Journal;
@@ -48,13 +49,7 @@ final readonly class TaskWaitPlanner
         }
 
         if (! $data->check instanceof Optional) {
-            if (! $this->users->includes($actor)) {
-                throw TaskRefused::checkOfUsersOnly();
-            }
-
-            $this->assertCanCheck($task, $actor);
-
-            $planned[] = new PlannedWait(TaskWaitTypes::CHECK, (string) Str::ulid(), new Some($data->check));
+            $planned[] = $this->checkWait($task, $actor, $data->check);
         }
 
         if (count($planned) > BlockTaskData::WAITS_LIMIT) {
@@ -62,6 +57,24 @@ final readonly class TaskWaitPlanner
         }
 
         return $planned;
+    }
+
+    /**
+     * The wait for the command: that of a user runs as it is, that of an agent once its user approved it.
+     */
+    private function checkWait(TaskResource $task, Actor $actor, string $command): PlannedWait
+    {
+        if ($this->users->includes($actor)) {
+            $this->assertCanCheck($task, $actor);
+
+            return new PlannedWait(TaskWaitTypes::CHECK, (string) Str::ulid(), new Some($command));
+        }
+
+        foreach ($this->journal->extensions()->implementing(ApprovedTaskCheck::class)->make() as $check) {
+            return $check->request($actor, $task, $command);
+        }
+
+        throw TaskRefused::noCheckFolder();
     }
 
     /**

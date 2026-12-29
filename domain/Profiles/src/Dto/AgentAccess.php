@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Dto;
 
+use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\States\Data\ToolRuleData;
@@ -94,6 +95,18 @@ final readonly class AgentAccess
     {
         return $this->firstRefusal(
             static fn (Profile $profile): Option => $profile->access->refusalOfJournalTool($name),
+        );
+    }
+
+    /**
+     * Why it may run no shell command; none when it may.
+     *
+     * @return Option<string>
+     */
+    public function shellRefusal(): Option
+    {
+        return $this->firstRefusal(
+            static fn (Profile $profile): Option => $profile->access->refusalOfTool(ToolType::Shell),
         );
     }
 

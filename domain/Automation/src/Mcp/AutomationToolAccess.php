@@ -346,7 +346,7 @@ final readonly class AutomationToolAccess
     public function actionsInHome(): array
     {
         $choices = array_filter(
-            $this->actions->all(),
+            $this->actions->offered(),
             static fn (Action $action): bool => $action instanceof ActsInHome,
         );
 

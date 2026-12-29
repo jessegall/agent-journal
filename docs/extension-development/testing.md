@@ -224,10 +224,14 @@ PHP tests. It lists the result of each step at the end, with the number of files
 counts for rules that reported a finding. `--changed` limits the inputs to files changed since the Git checkout's
 last commit, including untracked files. Use the full command before publishing.
 
-The checker uses the journal's rules and your domain's `dependencies()`. Rules that compare domains use the journal's
-saved facts when those are available. The checker reports missing context. Rules that need those facts to resolve
-an inherited method description or a translation key wait until the cache has them.
-It lists any rule whose project test still needs a package-specific verdict.
+The checker uses the journal's rules and your domain's `dependencies()`. Rules that compare your code with the
+journal's read the journal's own files once and keep what they found for a day, so the first run takes a few minutes
+and shows how far it is. To run one rule again while you repair a finding, name it: `--rule=EndpointRequestValidator`.
+It lists each rule it leaves out, with the reason. A rule that judges only the journal's own folders finds nothing to
+judge in a package.
+
+The screen types step fails only on errors in your own files. It counts errors in the journal's files apart; renew the
+journal's generated types with `composer generated` when you see that count.
 Consumers in other repositories are invisible to the check, so the journal's dead-code rule cannot tell whether an
 export of your package is used. Keep your package's published migrations in its own history. The journal's shipped
 migration list covers the migrations it publishes.

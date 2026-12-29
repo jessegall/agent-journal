@@ -1,0 +1,408 @@
+//! The first meeting as the person at the machine sees it, and the running of the program after it.
+
+use std::io::{self, BufRead, Write};
+use std::path::PathBuf;
+use std::time::Duration;
+
+use tokio::io::AsyncWriteExt;
+use tokio::net::{UnixListener, UnixStream};
+use tokio::sync::{mpsc, oneshot, watch};
+use wire::{Digest, MeetingId, four_words};
+
+use crate::allowed::shown_amount;
+use crate::control::{self, Word};
+use crate::serving::watch_world;
+use crate::{
+    Allowed, Answer, Clock, DockerAt, Enrolling, Folder, Journal, Keeper, MachineKey, System, Texts, Transport, Unsafe,
+    amount_of, now, serve, watch_docker,
+};
+
+/// How long a line is good for.
+pub const LINE_LASTS: Duration = Duration::from_secs(300);
+
+/// The most characters the name of a machine has.
+const MOST_NAME_CHARACTERS: usize = 60;
+
+/// How long the answer to the yes has to leave before the program ends.
+const HAND_ON: Duration = Duration::from_secs(1);
+
+/// What the script of a line hands to the program.
+pub struct Line {
+    /// Where the machine connects to.
+    pub address: String,
+    /// The pin of the port on the own network; none at an https address.
+    pub pin: Option<String>,
+    /// The digest of the journal's key.
+    pub journal_key: Digest,
+    /// The public half of the order key, in base64.
+    pub order_key: String,
+    /// The number of the line.
+    pub meeting: MeetingId,
+    /// The code at its end.
+    pub code: String,
+}
+
+impl Line {
+    /// The line of the arguments `--address`, `--journal-key`, `--order-key`, `--meeting` and `--pin`, with the code,
+    /// which is never an argument. None when one is missing, unknown or cannot be.
+    pub fn of(arguments: &[String], code: String) -> Option<Self> {
+        let (mut address, mut pin, mut journal_key, mut order_key, mut meeting) = (None, None, None, None, None);
+        let (pairs, rest) = arguments.as_chunks::<2>();
+
+        for [name, value] in pairs {
+            let slot = match name.as_str() {
+                "--address" => &mut address,
+                "--pin" => &mut pin,
+                "--journal-key" => &mut journal_key,
+                "--order-key" => &mut order_key,
+                "--meeting" => &mut meeting,
+                _ => return None,
+            };
+
+            *slot = Some(value.clone());
+        }
+
+        if !rest.is_empty() || code.is_empty() {
+            return None;
+        }
+
+        Some(Self {
+            address: address?,
+            pin,
+            journal_key: Digest::try_from(journal_key?).ok()?,
+            order_key: order_key?,
+            meeting: MeetingId::try_from(meeting?).ok()?,
+            code,
+        })
+    }
+}
+
+/// The window the person at the machine reads and types in.
+pub struct Window<R, W> {
+    input: R,
+    output: W,
+    /// What the program says.
+    pub texts: Texts,
+}
+
+impl<R: BufRead, W: Write> Window<R, W> {
+    /// The window of this input and output.
+    pub fn new(input: R, output: W) -> Self {
+        Self { input, output, texts: Texts::default() }
+    }
+
+    /// What was written to the window so far.
+    pub fn output(&self) -> &W {
+        &self.output
+    }
+
+    /// Writes a text on a line of its own.
+    pub fn say(&mut self, key: &str, values: &[(&str, &str)]) {
+        let text = self.texts.of(key, values);
+
+        self.line(&text);
+    }
+
+    /// Writes what is no text of the program, such as the four words.
+    pub fn line(&mut self, text: &str) {
+        writeln!(self.output, "{text}").ok();
+    }
+
+    /// Asks and reads one line; the given one when nothing was typed. None once nobody can answer.
+    fn ask(&mut self, question: &str, given: Option<&str>) -> Option<String> {
+        match given {
+            Some(given) => write!(self.output, "{question} [{given}]: ").ok()?,
+            None => write!(self.output, "{question}: ").ok()?,
+        }
+
+        self.output.flush().ok()?;
+
+        let mut answer = String::new();
+
+        if self.input.read_line(&mut answer).ok()? == 0 {
+            return None;
+        }
+
+        let answer = answer.trim();
+
+        Some(if answer.is_empty() { given.unwrap_or_default() } else { answer }.to_owned())
+    }
+
+    /// Asks until the answer says something.
+    fn ask_for<T>(&mut self, key: &str, given: Option<&str>, read: impl Fn(&str) -> Option<T>) -> Option<T> {
+        let question = self.texts.of(key, &[]);
+
+        loop {
+            let answer = self.ask(&question, given)?;
+
+            match read(&answer) {
+                Some(value) => return Some(value),
+                None => self.say("invalid", &[]),
+            }
+        }
+    }
+
+    /// Asks a yes or a no; nothing typed is a no.
+    fn ask_yes(&mut self, key: &str, values: &[(&str, &str)]) -> bool {
+        let question = format!("{} ({})", self.texts.of(key, values), self.texts.of("yes_or_no", &[]));
+
+        self.ask(&question, None).is_some_and(|answer| answer.eq_ignore_ascii_case("y"))
+    }
+
+    fn name(&mut self) -> Option<String> {
+        self.ask_for("ask_name", None, |name| {
+            let fits = !name.is_empty() && name.chars().count() <= MOST_NAME_CHARACTERS;
+
+            (fits && !name.chars().any(char::is_control)).then(|| name.to_owned())
+        })
+    }
+
+    /// Asks the three things that are allowed, and says them.
+    pub fn allowed(&mut self, before: Allowed) -> Option<Allowed> {
+        let places = before.places.to_string();
+        let memory = shown_amount(before.memory_bytes);
+        let disk = shown_amount(before.disk_bytes);
+        let allowed = loop {
+            let allowed = Allowed {
+                places: self.ask_for("ask_places", Some(&places), |text| text.parse().ok())?,
+                memory_bytes: self.ask_for("ask_memory", Some(&memory), amount_of)?,
+                disk_bytes: self.ask_for("ask_disk", Some(&disk), amount_of)?,
+            };
+
+            if allowed.is_possible() {
+                break allowed;
+            }
+
+            self.say("invalid", &[]);
+        };
+        let places = allowed.places.to_string();
+        let memory = shown_amount(allowed.memory_bytes);
+        let disk = shown_amount(allowed.disk_bytes);
+
+        self.say("allowed", &[("places", &places), ("memory", &memory), ("disk", &disk)]);
+
+        Some(allowed)
+    }
+}
+
+/// A meeting that was agreed to at the machine and not yet in the journal.
+pub struct Meeting {
+    /// What answers the journal.
+    pub keeper: Keeper,
+    /// The four words to compare.
+    pub words: [&'static str; 4],
+    /// Comes once the journal asked who this is.
+    pub asked: oneshot::Receiver<()>,
+    /// Whether the program is to start at login.
+    pub starts_at_login: bool,
+    /// Where Docker listens.
+    pub docker: DockerAt,
+}
+
+/// Asks all there is to ask and makes the key. Nothing is written: what the machine had stays until a yes is here.
+/// None when the person does not go on.
+pub fn meet<R: BufRead, W: Write>(
+    window: &mut Window<R, W>,
+    folder: Folder,
+    line: Line,
+    system: &impl System,
+    started: wire::Timestamp,
+) -> Result<Option<Meeting>, Unsafe> {
+    let served: Option<Journal> = folder.served().read_json(Journal::FILE)?;
+
+    if let Some(other) = served.filter(|journal| journal.journal_key != line.journal_key)
+        && !window.ask_yes("other_journal", &[("host", other.host())])
+    {
+        return Ok(None);
+    }
+
+    let before = folder.served().read_json(Allowed::FILE)?.unwrap_or_default();
+    let Some(name) = window.name() else { return Ok(None) };
+    let Some(allowed) = window.allowed(before) else { return Ok(None) };
+    let starts_at_login = window.ask_yes("ask_login", &[]);
+    let Some(key) = MachineKey::make() else { return Err(Unsafe::Broken(folder.file("key"))) };
+    let words = four_words(&line.journal_key, &key.digest(), &line.meeting);
+    let journal = Journal {
+        address: line.address,
+        pin: line.pin,
+        journal_key: line.journal_key,
+        order_key: line.order_key,
+        meeting: line.meeting,
+        yes: None,
+        docker: docker_of(system),
+    };
+    let docker = DockerAt(journal.docker.clone());
+    let (tell, asked) = oneshot::channel();
+    let mut keeper = Keeper::new(folder, journal, key, allowed, Clock::built(), started)?;
+
+    keeper.enroll_with(Enrolling { code: line.code, name, asked: Some(tell) });
+
+    Ok(Some(Meeting { keeper, words, asked, starts_at_login, docker }))
+}
+
+/// The socket Docker listens on; none when there is no Docker.
+fn docker_of(system: &impl System) -> Option<PathBuf> {
+    let host = system.run("docker", &["context", "inspect", "--format", "{{.Endpoints.docker.Host}}"])?;
+
+    host.strip_prefix("unix://").map(PathBuf::from)
+}
+
+/// What the running program has to say.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum Notice {
+    /// The journal asked who this is.
+    Asked,
+    /// A try did not reach the journal.
+    Unreachable,
+    /// The clock keeps it from taking orders.
+    ClockWrong,
+    /// The program that ran before does not end, so the yes is not kept.
+    OtherRuns,
+}
+
+/// Why the program stopped running.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum Ended {
+    /// A command asked it to.
+    Stopped,
+    /// No yes came while the line was good.
+    Expired,
+    /// The yes is kept, and the program was to end there.
+    Met,
+}
+
+/// What a running program is given beside its keeper.
+pub struct Running {
+    /// The socket for the commands of the user; none until the yes of a first meeting.
+    pub control: Option<UnixListener>,
+    /// Comes once the journal asked who this is.
+    pub asked: Option<oneshot::Receiver<()>>,
+    /// Where Docker listens.
+    pub docker: DockerAt,
+    /// Whether it ends once the yes is kept.
+    pub ends_once_met: bool,
+}
+
+/// Connects, answers the journal and the commands of the user, until it is stopped or the line ran out.
+pub async fn run<T: Transport>(
+    keeper: &mut Keeper,
+    transport: T,
+    running: Running,
+    mut say: impl FnMut(Notice),
+) -> Ended {
+    let (requests, mut calls) = mpsc::channel(8);
+    let (docker_told, mut dockers) = mpsc::channel(2);
+    let (world_told, woken) = watch::channel(0_u64);
+    let (unreachable_told, mut unreachable) = mpsc::channel(1);
+    let serving = serve(transport, requests, woken, move || {
+        unreachable_told.try_send(()).ok();
+    });
+    let line_ends = tokio::time::sleep(LINE_LASTS);
+    let Running { control, mut asked, docker, ends_once_met } = running;
+    let mut had_yes = keeper.has_yes();
+    let mut was_wrong = false;
+    let mut was_away = false;
+
+    // Each of these ends only when there is nobody left to tell, so their end is not waited for.
+    let watching = async {
+        tokio::join!(watch_world(world_told), watch_docker(docker, docker_told));
+    };
+
+    tokio::pin!(serving, watching, line_ends);
+
+    let mut is_watching = true;
+
+    loop {
+        let is_wrong = keeper.is_clock_wrong(now());
+
+        if is_wrong && !was_wrong {
+            say(Notice::ClockWrong);
+        }
+
+        was_wrong = is_wrong;
+
+        tokio::select! {
+            () = &mut serving => return Ended::Stopped,
+            () = &mut watching, if is_watching => is_watching = false,
+            () = &mut line_ends, if !had_yes => return Ended::Expired,
+            Some(()) = unreachable.recv() => {
+                if !was_away {
+                    say(Notice::Unreachable);
+                }
+
+                was_away = true;
+            }
+            Some(state) = dockers.recv() => keeper.see_docker(state, now()),
+            () = journal_asked(&mut asked) => say(Notice::Asked),
+            Some(call) = calls.recv() => {
+                was_away = false;
+
+                // The program that ran for an earlier line ends before the new journal is written, so it writes nothing
+                // over it.
+                if keeper.would_keep(&call.method, &call.target, &call.body, now())
+                    && !control::stop(keeper.folder()).await
+                {
+                    say(Notice::OtherRuns);
+                    call.reply.send(Answer::empty(503)).ok();
+
+                    continue;
+                }
+
+                keeper.take(call, now());
+
+                if !had_yes && keeper.has_yes() {
+                    had_yes = true;
+
+                    if ends_once_met {
+                        // The answer is handed on before the connection goes.
+                        tokio::time::sleep(HAND_ON).await;
+
+                        return Ended::Met;
+                    }
+                }
+            }
+            Ok(mut stream) = accept(control.as_ref()) => {
+                if obey(keeper, &mut stream).await == Some(Word::Stop) {
+                    return Ended::Stopped;
+                }
+            }
+        }
+    }
+}
+
+/// Ends once the journal asked who this is; never when there is nothing to wait for.
+async fn journal_asked(asked: &mut Option<oneshot::Receiver<()>>) {
+    if let Some(waiting) = asked {
+        let heard = waiting.await.is_ok();
+
+        *asked = None;
+
+        if heard {
+            return;
+        }
+    }
+
+    std::future::pending().await
+}
+
+async fn accept(control: Option<&UnixListener>) -> io::Result<UnixStream> {
+    match control {
+        Some(listener) => listener.accept().await.map(|(stream, _)| stream),
+        None => std::future::pending().await,
+    }
+}
+
+/// Answers one command of the user.
+async fn obey(keeper: &mut Keeper, stream: &mut UnixStream) -> Option<Word> {
+    let word = control::word_of(stream).await?;
+
+    if word == Word::Allow {
+        keeper.reread_allowed(now());
+    }
+
+    let answer = keeper.status(now()).to_string();
+
+    stream.write_all(answer.as_bytes()).await.ok();
+
+    Some(word)
+}

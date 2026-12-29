@@ -335,6 +335,23 @@ final class MachineCopyRoundTest extends EngineTestCase
         $this->assertFalse($this->agentOf($child)->is_dismissed);
     }
 
+    public function test_a_clean_up_after_a_merge_asks_the_machine_anew_and_the_copy_goes(): void
+    {
+        [$parent, $child] = $this->doneWriter();
+        $branch = $child->copy_branch->get();
+
+        $this->sendState($branch, commits: ['abc123 Own work']);
+
+        $this->cleanUpBy($parent, $child)->assertHasNoErrors()->assertSee(__('terminals.copies.wished'));
+        $this->cleanUpBy($parent, $child)->assertHasNoErrors()->assertSee(__('terminals.copies.wished'));
+        $this->assertSame([$branch], $this->minuteRound()['copiesToRead']);
+
+        $this->sendState($branch);
+
+        $this->assertSame([$branch], array_column($this->minuteRound()['copyRemovals'], 'branch'));
+        $this->assertTrue($this->agentOf($child)->is_dismissed);
+    }
+
     public function test_a_user_who_asked_gets_a_notification_of_what_keeps_the_copy(): void
     {
         [, $child] = $this->doneWriter();

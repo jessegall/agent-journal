@@ -11,11 +11,13 @@ use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Illuminate\Support\Facades\DB;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(Agent::class)]
 final class AgentTest extends EngineTestCase
 {
+    use CountsDatabaseQueries;
     use RecordsNativeChildren;
 
     public function test_a_list_of_four_native_agents_asks_no_more_than_a_list_of_one(): void
@@ -67,6 +69,47 @@ final class AgentTest extends EngineTestCase
         }
 
         $this->assertTrue(Agent::ownerIdOf($alone->actorId)->isEmpty());
+    }
+
+    #[WritesRecords('more agents under one parent than a test has time to start')]
+    public function test_a_large_family_is_read_once_for_each_step_down_and_not_for_each_agent_in_it(): void
+    {
+        $host = $this->host();
+        $child = $this->startedChildOf($host, $this->runOf($host->actorId, 'claude'));
+
+        $this->copyAgent($child->id, 400);
+
+        $before = self::recordsReadSoFarFrom('agents');
+
+        $family = Agent::query()->below($host->actorId)->pluck('id');
+
+        $read = self::recordsReadSoFarFrom('agents') - $before;
+
+        $this->assertCount(401, $family);
+        $this->assertLessThan(10 * 401, $read);
+    }
+
+    /**
+     * Writes the agent as many times more, each under the same parent, and has the database count what the table holds.
+     */
+    private function copyAgent(string $agentId, int $times): void
+    {
+        DB::statement('set local session_replication_role = replica');
+
+        DB::statement(<<<'SQL'
+            insert into agents
+            select (jsonb_populate_record(null::agents, to_jsonb(agents) || jsonb_build_object(
+                'id', lpad(copy::text, 26, '0'),
+                'actor_id', lpad(copy::text, 26, 'a'),
+                'native_key', 'copy-' || copy,
+                'number', 1000 + copy
+            ))).*
+            from agents, generate_series(1, ?) as copy
+            where agents.id = ?
+            SQL, [$times, $agentId]);
+
+        DB::statement('set local session_replication_role = default');
+        DB::statement('analyze agents');
     }
 
     /**

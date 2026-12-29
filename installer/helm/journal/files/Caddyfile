@@ -3,6 +3,8 @@
 # Every forwarded header is set here, never passed on: the visitor's address is the first one, read from the right, that
 # is no proxy of the cluster.
 {
+	# A refused path is answered before anything else a door does.
+	order error first
 	admin off
 	auto_https off
 	# The front door asks each second whether the hooks around tools go to Rust; a no is no fault, and is not logged.
@@ -26,6 +28,12 @@
 			write 30m
 		}
 	}
+}
+
+# The script PHP runs as is no address of the journal: behind its name, a path would pass for another one.
+(no_worker) {
+	@script path /frankenphp-worker.php*
+	error @script 404
 }
 
 # How the program for the hooks is reached. One that starts again is not waited for: whoever sent the request tries again.
@@ -67,6 +75,33 @@
 	}
 }
 
+# The way of a connected machine, which Caddy passes straight to the connection service: no check of PHP, cookie or
+# sign-in. The service closes it for every name it was not told of. A reload leaves an open line five minutes.
+(connect) {
+	route /connect {
+		# Under another name this is as any other address of the journal.
+		@wrong_name not host {$JOURNAL_HOST}
+		respond @wrong_name 421
+		@other not method GET
+		respond @other 404
+		reverse_proxy connections:54713 {
+			stream_close_delay 5m
+			header_up Journal-Door front
+			header_up Journal-Caller {client_ip}
+			header_up -Cookie
+			header_up -Authorization
+		}
+	}
+}
+
+# While the connection service does not answer, /connect is an address that does not exist.
+(connect_away) {
+	handle_errors 502 504 {
+		@connect path /connect
+		respond @connect 404
+	}
+}
+
 # How long everybody may take to send a form or a file: ten seconds, and one more for each 64 KiB that came in. Who sends
 # nothing, or a little now and then, is cut off, so nobody holds a request of the app with a body that never comes whole.
 (visitors) {
@@ -90,7 +125,7 @@
 			not header_regexp Content-Length ^[0-9]{7,}$
 			not path /plugins/*/checks/*/files
 		}
-		not path /file-edits
+		not path /file-edits /connect
 	}
 	forward_auth @large app:54706 {
 		import forwarded
@@ -100,6 +135,10 @@
 }
 
 :54708 {
+	import no_worker
+	import connect
+	import connect_away
+	respond /machines/service/* 404
 	import visitors
 
 	@connect_line path /install/* /settings/machines/line /machines/connect
@@ -130,6 +169,7 @@
 }
 
 :54700 {
+	import no_worker
 	# The GitHub command line of a container sends to GitHub's own names, with no login of GitHub: the journal's relay takes
 	# those (domain/Integrations/routes/web.php).
 	@github host api.github.com uploads.github.com
@@ -231,6 +271,7 @@
 
 # The tunnel carries journal exchanges and, when enabled, signed requests from connected machines.
 :54707 {
+	import no_worker
 	log_skip
 	request_header -Cookie
 	header -Set-Cookie

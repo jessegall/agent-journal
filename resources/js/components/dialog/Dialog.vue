@@ -25,6 +25,7 @@ withDefaults(
         initialFocus?: string;
         returnFocus?: HTMLElement;
         suspended?: boolean;
+        appears?: boolean;
     }>(),
     {
         size: "md",
@@ -34,6 +35,7 @@ withDefaults(
         initialFocus: undefined,
         returnFocus: undefined,
         suspended: false,
+        appears: true,
     },
 );
 
@@ -62,6 +64,7 @@ provideDialogStepHeadings();
         :return-focus="returnFocus"
         :is-sheet-on-phone="position !== 'pane'"
         :suspended="suspended"
+        :appears="appears"
         @close="emit('close')"
     >
         <Scrim @close="emit('close')" />

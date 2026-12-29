@@ -7,6 +7,7 @@ namespace Domain\Core\Agents;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Domains\Contracts\ResultFormat;
 use App\Engine\Domains\ModelQuery;
+use App\Engine\Domains\QueryPlans\Attributes\ReadsWholeTable;
 use App\Engine\Domains\ResourceFilters;
 use App\Engine\Drivers\Accounts\AccountFilters;
 use App\Engine\Drivers\Accounts\Contracts\AccountContract;
@@ -32,6 +33,10 @@ use Override;
  *
  * @implements ResultFormat<list<string>>
  */
+#[ReadsWholeTable(
+    'leaving out the started agents may walk every assignment in order, as when there are few',
+    ['agent_assignments'],
+)]
 final readonly class FreeAgentActorIds implements ResultFormat
 {
     public function __construct(

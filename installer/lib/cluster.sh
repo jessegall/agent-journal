@@ -127,7 +127,14 @@ write_cluster_keys() {
         "redis.conf=requirepass $redis_password" &&
     write_cluster_key "$namespace" "$folder" journal-signals "password=$signals_password" \
         "signals.conf=user journal on >$signals_password ~signals -@all +xread +xdel" &&
-    write_cluster_key "$namespace" "$folder" journal-credentials "INTEGRATION_CREDENTIALS_KEY=$(random_base64 32)"
+    write_cluster_key "$namespace" "$folder" journal-credentials "INTEGRATION_CREDENTIALS_KEY=$(random_base64 32)" &&
+    write_connection_keys "$namespace" "$folder"
+}
+
+# The two secrets by which PHP and the connection service know each other, also for a cluster installed before there was
+# one: what is there already stays.
+write_connection_keys() {
+    write_cluster_key "$1" "$2" journal-connections "to-service=$(random_hex 32)" "to-journal=$(random_hex 32)"
 }
 
 # The code the first account is made with, as the journal's keys hold it; nothing for keys made before there was one.

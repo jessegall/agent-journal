@@ -35,7 +35,6 @@ use Domain\Documents\Http\Pages\DocumentHistoryPage;
 use Domain\Documents\Http\Pages\DocumentRevisionPage;
 use Domain\Documents\Http\Pages\DocumentShowPage;
 use Domain\Documents\Http\Pages\DocumentsIndexPage;
-use Domain\Documents\Instructions\ArtifactSkillFilter;
 use Domain\Documents\Marks\CreatedDocumentMark;
 use Domain\Documents\Mcp\Tools\CreateDocumentTool;
 use Domain\Documents\Mcp\Tools\DeleteDocumentTool;
@@ -86,7 +85,6 @@ use Override;
         CreatedDocumentMark::class,
         ChatDocumentSource::class,
         DocumentPanelItemSource::class,
-        ArtifactSkillFilter::class,
     ],
 )]
 final readonly class DocumentsDomain implements Domain

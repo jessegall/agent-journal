@@ -7,7 +7,6 @@ namespace Domain\JournalLinks\Tests\Jobs;
 use Domain\JournalLinks\Data\JoinJournalData;
 use Domain\JournalLinks\Jobs\ExchangeStarter;
 use Domain\JournalLinks\Support\JournalJoiner;
-use Domain\JournalLinks\Support\LinkedJournalsCache;
 use Domain\JournalLinks\Support\LinkSecret;
 use Domain\JournalLinks\Tests\Support\JournalPair;
 use Domain\JournalLinks\Tests\Support\SeedsJournalLinks;
@@ -49,7 +48,7 @@ final class ExchangeStarterTest extends EngineTestCase
         $queues = Mockery::mock(Factory::class);
         $queues->shouldReceive('connection')->once()->with('long')->andReturn($queue);
 
-        $links = $this->app->make(LinkedJournalsCache::class);
-        new ExchangeStarter()->handle($links, $queues);
+        $this->app->instance(Factory::class, $queues);
+        $this->app->call([new ExchangeStarter(), 'handle']);
     }
 }

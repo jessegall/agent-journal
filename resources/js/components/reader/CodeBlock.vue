@@ -16,6 +16,7 @@ import { useMenuTarget } from "@shared/useContextMenu";
 
 const props = defineProps<{
     block: CodeBlockData;
+    isWrapped?: boolean;
 }>();
 
 // ----------[ State ]----------
@@ -64,6 +65,11 @@ useCodeColoring(
                 </template>
             </span>
         </div>
-        <ColoredCode class="px-3 py-2 text-[12px] leading-[1.6]" :code="block.code" :language="block.language" />
+        <ColoredCode
+            class="px-3 py-2 text-[12px] leading-[1.6]"
+            :class="{ 'wrap-anywhere whitespace-pre-wrap': isWrapped }"
+            :code="block.code"
+            :language="block.language"
+        />
     </div>
 </template>

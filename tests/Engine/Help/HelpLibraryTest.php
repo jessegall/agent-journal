@@ -18,6 +18,7 @@ use Inertia\Testing\AssertableInertia;
 use Override;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
+use Tests\Support\MigratesFixtures;
 
 /**
  * The domain of a Composer package holds one help file and nothing else for it.
@@ -25,12 +26,11 @@ use Tests\Support\EngineTestCase;
 #[TestSubject(HelpLibrary::class)]
 final class HelpLibraryTest extends EngineTestCase
 {
+    use MigratesFixtures;
+
     public function test_one_file_in_a_package_is_a_subject_of_the_help_with_its_title(): void
     {
-        $this->artisan('migrate', [
-            '--path' => new TestExtensionDomain()->migrations(),
-            '--realpath' => true,
-        ]);
+        $this->migrateFixtures(new TestExtensionDomain()->migrations());
 
         $this->actor();
 

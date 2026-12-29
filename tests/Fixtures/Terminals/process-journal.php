@@ -50,6 +50,7 @@ if ($signal !== false) {
         $revision = is_file($signal) ? file_get_contents($signal) : '1';
         header("Journal-Work-Signal: {$name}:{$revision}");
         header('Journal-Container-Memory: 6442450944');
+        header('Journal-Started-At: 1700000000');
 
         if ($revision === '2' && $line['takesWake'] === 'yes') {
             header('Journal-Wake-Way: typing');

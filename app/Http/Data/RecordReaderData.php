@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Data;
 
+use App\Engine\Data\ExtensionIcon;
 use App\Engine\Data\JournalData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -36,7 +37,7 @@ class RecordReaderData extends JournalData implements ActionOffer, Contextual
 {
     /**
      * @param  string  $title
-     * @param  Icon|Optional  $icon
+     * @param  Icon|ExtensionIcon|Optional  $icon
      * @param  string|Optional  $meta
      * @param  string|Optional  $subtitle
      * @param  list<string>  $facts
@@ -69,7 +70,7 @@ class RecordReaderData extends JournalData implements ActionOffer, Contextual
      */
     public function __construct(
         public readonly string $title,
-        public readonly Icon|Optional $icon = new Optional(),
+        public readonly Icon|ExtensionIcon|Optional $icon = new Optional(),
         public readonly string|Optional $meta = new Optional(),
         public readonly string|Optional $subtitle = new Optional(),
         public readonly array $facts = [],
@@ -162,15 +163,19 @@ class RecordReaderData extends JournalData implements ActionOffer, Contextual
     /**
      * A reader of a record with a status: its title, the icon of its kind with the status, and the line with its number.
      */
-    public static function ofStatus(string $title, Icon $icon, IconStatus $status, string $meta): static
-    {
+    public static function ofStatus(
+        string $title,
+        Icon|ExtensionIcon $icon,
+        IconStatus $status,
+        string $meta,
+    ): static {
         return static::titled($title)->withIcon($icon, $status)->withMeta($meta);
     }
 
     /**
      * The reader with the icon of its kind of record, shown before its title, and the record's state when it has one.
      */
-    public function withIcon(Icon $icon, IconStatus|Optional $state = new Optional()): static
+    public function withIcon(Icon|ExtensionIcon $icon, IconStatus|Optional $state = new Optional()): static
     {
         return clone ($this, [
             'icon' => $icon,

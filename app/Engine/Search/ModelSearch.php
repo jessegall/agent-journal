@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Search;
 
 use App\Engine\Domains\ModelQuery;
+use App\Engine\Domains\QueryPlans\Attributes\ReadsWholeTable;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -22,6 +23,7 @@ use Illuminate\Support\Facades\DB;
  *
  * @template TModel of RootModel&SearchableRecord
  */
+#[ReadsWholeTable('the search looks for words anywhere in a text, which a plain index cannot start at')]
 final readonly class ModelSearch
 {
     /**

@@ -84,6 +84,45 @@ final readonly class CallScan extends CodeValidator
         return $calls;
     }
 
+    /**
+     * The calls that fake every event, each with its file and line.
+     *
+     * @param  array<string, list<array{line: int, method: string, class: string|null}>>  $facts
+     * @return list<string>
+     */
+    public static function bareEventFakesIn(array $facts): array
+    {
+        $bare = [];
+
+        foreach ($facts as $path => $calls) {
+            $fakes = array_filter($calls, self::isEventFake(...));
+
+            if ($fakes === []) {
+                continue;
+            }
+
+            $lines = file($path) ?: [];
+
+            foreach ($fakes as $call) {
+                if (self::regexMatch('/::fake\(\s*\)/', $lines[$call['line'] - 1] ?? '') === 1) {
+                    $bare[] = CodeValidatorRegistry::relativePathOf($path).":{$call['line']}";
+                }
+            }
+        }
+
+        return array_values(array_unique($bare));
+    }
+
+    /**
+     * Whether the call fakes events through the facade.
+     *
+     * @param  array{line: int, method: string, class: string|null}  $call
+     */
+    private static function isEventFake(array $call): bool
+    {
+        return $call['method'] === 'fake' && $call['class'] === 'Illuminate\Support\Facades\Event';
+    }
+
     // ----------[ Tests ]----------
 
     /**
@@ -152,36 +191,9 @@ final readonly class CallScan extends CodeValidator
             {
                 $folders = [base_path('tests'), ...DomainFileReader::domainFolders('tests')];
 
-                $bare = [];
+                $found = CodeValidatorRegistry::findingsInFolders(CallScan::class, $folders);
 
-                foreach (CodeValidatorRegistry::findingsInFolders(CallScan::class, $folders) as $path => $calls) {
-                    $fakes = array_filter($calls, self::isEventFake(...));
-
-                    if ($fakes === []) {
-                        continue;
-                    }
-
-                    $lines = file($path) ?: [];
-
-                    foreach ($fakes as $call) {
-                        if (preg_match('/::fake\(\s*\)/', $lines[$call['line'] - 1] ?? '') === 1) {
-                            $bare[] = substr($path, strlen(base_path()) + 1).":{$call['line']}";
-                        }
-                    }
-                }
-
-                $this->assertNoResults(array_values(array_unique($bare)), self::HOW_TO_FIX);
-            }
-
-            /**
-             * Whether the call fakes events through the facade.
-             *
-             * @param  array{line: int, method: string, class: string|null}  $call
-             * @return bool
-             */
-            private static function isEventFake(array $call): bool
-            {
-                return $call['method'] === 'fake' && $call['class'] === 'Illuminate\Support\Facades\Event';
+                $this->assertNoResults(CallScan::bareEventFakesIn($found), self::HOW_TO_FIX);
             }
         };
     }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Data;
 
+use App\Engine\Data\ExtensionIcon;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -32,7 +33,7 @@ class PanelItemData extends ListPageItemData
     /**
      * @param  string  $key
      * @param  string  $label
-     * @param  Icon  $icon
+     * @param  Icon|ExtensionIcon  $icon
      * @param  Option<string>  $line
      * @param  Option<IconStatus>  $iconStatus
      * @param  Option<string>  $iconStatusLabel
@@ -54,7 +55,7 @@ class PanelItemData extends ListPageItemData
     public function __construct(
         string $key,
         string $label,
-        Icon $icon,
+        Icon|ExtensionIcon $icon,
         Option $line,
         Option $iconStatus,
         Option $iconStatusLabel,

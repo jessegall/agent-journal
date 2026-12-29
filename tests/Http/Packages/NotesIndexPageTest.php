@@ -21,6 +21,7 @@ use Inertia\Testing\AssertableInertia;
 use Override;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
+use Tests\Support\MigratesFixtures;
 
 /**
  * The domain of a Composer package runs as one of the journal's own once config/journal.php lists it.
@@ -28,6 +29,8 @@ use Tests\Support\EngineTestCase;
 #[TestSubject(NotesIndexPage::class)]
 final class NotesIndexPageTest extends EngineTestCase
 {
+    use MigratesFixtures;
+
     public function test_a_note_made_with_the_form_shows_on_the_page(): void
     {
         $this->migrateNotes();
@@ -93,10 +96,7 @@ final class NotesIndexPageTest extends EngineTestCase
      */
     private function migrateNotes(): void
     {
-        $this->artisan('migrate', [
-            '--path' => new TestExtensionDomain()->migrations(),
-            '--realpath' => true,
-        ]);
+        $this->migrateFixtures(new TestExtensionDomain()->migrations());
     }
 
     /**

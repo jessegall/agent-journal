@@ -25,7 +25,11 @@ final class NotesRootState extends ActorState implements ToolRuleSource
     #[Override]
     public function toolRules(ToolCaller $caller): array
     {
-        $command = new RefusedCommandData('git', ['push', '*', 'main'], __('test_extension.prompts.push_main'));
+        $command = RefusedCommandData::from([
+            'program' => 'git',
+            'words' => ['push', '*', 'main'],
+            'reason' => __('test_extension.prompts.push_main'),
+        ]);
 
         return [ToolRuleData::refusedCommands([$command])];
     }

@@ -158,6 +158,20 @@ final readonly class TerminalProcessQueue implements Contracts\TerminalProcessQu
     }
 
     /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function waitingStartsAmong(array $runIds): array
+    {
+        return $this->table()->whereIn('run_id', $runIds)
+            ->where('type', TerminalWorkType::Start)
+            ->pluck('reference')
+            ->map(strval(...))
+            ->values()
+            ->all();
+    }
+
+    /**
      * Adds a piece of work for the run's waiter, once for the process or part it is about, and lets go of what no
      * waiter came for in a day.
      */

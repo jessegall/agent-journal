@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Jobs;
 
+use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Attributes\DisplayOnly;
 use App\Engine\Bus\Contracts\Job;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
@@ -23,7 +24,7 @@ final readonly class NotifyUserOfKeyEnd implements Job
     /**
      * Sends it to the user of the account; nothing once its key has no end any more.
      */
-    public function handle(NotificationsApi $notifications): void
+    public function handle(NotificationsApi $notifications, CurrentActor $current): void
     {
         foreach (IntegrationAccount::findById($this->accountId) as $account) {
             foreach ($account->keyEnd() as $end) {
@@ -34,7 +35,11 @@ final readonly class NotifyUserOfKeyEnd implements Job
                     'href' => $href,
                 ]);
 
-                $notifications->create($end->titleFor($account->title()), $text, $account->owner_actor_id);
+                $title = $end->titleFor($account->title());
+
+                $current->actingAsJournal(
+                    static fn () => $notifications->create($title, $text, $account->owner_actor_id),
+                );
             }
         }
     }

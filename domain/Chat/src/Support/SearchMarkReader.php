@@ -63,10 +63,11 @@ final readonly class SearchMarkReader
         }
 
         $place = $this->placeOf($input);
+        $placeRecord = self::recordOf($input)->map(static fn (RecordReference $record): string => $record->toText());
 
         return $output->flatMap(SearchToolHit::findAllIn(...))
             ->map($this->hits->hitsOf($words, ?))
-            ->map(ChatSearchData::ofHits($words, $place, ?));
+            ->map(ChatSearchData::ofHits($words, $place, ?, $placeRecord));
     }
 
     /**
@@ -77,11 +78,7 @@ final readonly class SearchMarkReader
      */
     private function placeOf(array $input): string
     {
-        $record = Option::fromArraysValue($input, 'record')
-            ->filter(is_string(...))
-            ->flatMap(RecordReference::findInText(...));
-
-        foreach ($record as $reference) {
+        foreach (self::recordOf($input) as $reference) {
             foreach ($this->records->findShownRecord($reference) as $shown) {
                 if ($shown instanceof SearchableRecord) {
                     return __('chat.search_mark.record', ['record' => $shown->searchHit()->title]);
@@ -100,5 +97,18 @@ final readonly class SearchMarkReader
         }
 
         return __('chat.search_mark.journal');
+    }
+
+    /**
+     * The record the input names to look in.
+     *
+     * @param  array<string, mixed>  $input
+     * @return Option<RecordReference>
+     */
+    private static function recordOf(array $input): Option
+    {
+        return Option::fromArraysValue($input, 'record')
+            ->filter(is_string(...))
+            ->flatMap(RecordReference::findInText(...));
     }
 }

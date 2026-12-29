@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Data;
 
+use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Enums\Icon;
 use App\Http\Actions\ReaderActionAddress;
+use App\Http\Data\CodeBlockData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\ReaderLineData;
 use App\Http\Data\ReaderNoticeData;
@@ -17,10 +19,12 @@ use App\Http\Data\ReaderStateData;
 use App\Http\Data\RecordReaderData;
 use Domain\Tasks\Commands\RemoveTaskWait\RemoveTaskWaitCommand;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
+use Domain\Tasks\Dto\TaskUserStep;
 use Domain\Tasks\Dto\TaskWaitLine;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Http\TaskSettings;
 use Domain\Tasks\Models\Task;
+use Illuminate\Container\Container;
 
 /**
  * A task as the reader beside its list shows it, built from the model.
@@ -75,6 +79,16 @@ final class TaskReaderData extends RecordReaderData
 
         foreach ($task->waitLines() as $wait) {
             foreach ($wait->userStep as $step) {
+                if (! self::mayTake($step)) {
+                    return new Some(self::needNotice(__('tasks.waits.approval.not_yours')));
+                }
+
+                foreach ($step->postAddress as $address) {
+                    $post = PageActionData::post($step->action, $address);
+
+                    return new Some(self::needNotice($step->about, new Some($post), new Some($step)));
+                }
+
                 $action = $wait->address->map(static fn (string $address): PageActionData => PageActionData::visit(
                     $step->action,
                     $address,
@@ -95,14 +109,32 @@ final class TaskReaderData extends RecordReaderData
     }
 
     /**
-     * The notice at the top of a task that needs a user.
+     * Whether the step is for who reads the task.
+     */
+    private static function mayTake(TaskUserStep $step): bool
+    {
+        foreach ($step->deciderActorIds as $ids) {
+            $viewer = Container::getInstance()->make(CurrentActor::class)->actor();
+
+            return in_array($viewer->actorId(), $ids, true);
+        }
+
+        return true;
+    }
+
+    /**
+     * The notice at the top of a task that needs a user, with the command of the step when it has one to read.
      *
      * @param  string  $text
      * @param  Option<PageActionData>  $action
+     * @param  Option<TaskUserStep>  $step
      * @return ReaderNoticeData
      */
-    private static function needNotice(string $text, Option $action = new None()): ReaderNoticeData
-    {
+    private static function needNotice(
+        string $text,
+        Option $action = new None(),
+        Option $step = new None(),
+    ): ReaderNoticeData {
         $notice = [
             'isDanger' => false,
             'title' => __('tasks.landing.waiting'),
@@ -111,6 +143,16 @@ final class TaskReaderData extends RecordReaderData
 
         foreach ($action as $offered) {
             $notice['action'] = $offered;
+        }
+
+        foreach ($step as $taken) {
+            foreach ($taken->command as $command) {
+                $notice['code'] = CodeBlockData::of('task-check', $command, new Some('sh'));
+            }
+
+            foreach ($taken->footnote as $footnote) {
+                $notice['footnote'] = $footnote;
+            }
         }
 
         return ReaderNoticeData::from($notice);

@@ -10,6 +10,7 @@ use App\Engine\Bus\Command;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Engine\Domains\Contracts\Journal;
+use App\Engine\Domains\QueryPlans\Attributes\ReadsWholeTable;
 use App\Engine\Domains\RootModel;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
 use App\Engine\Records\RecordReference;
@@ -21,6 +22,7 @@ use Domain\Core\Agents\Models\Agent;
  * Deletes what agents made at their work: every record that belongs to them, of each kind a command marked with DeletesWork
  * deletes. Each goes by a command of its own, so one that has to stay keeps none of the others.
  */
+#[ReadsWholeTable('only when somebody deletes what an agent made')]
 final readonly class AgentWorkRemover
 {
     /**

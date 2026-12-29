@@ -7,10 +7,12 @@ namespace Domain\Automation\Contracts;
 use App\Engine\Domains\Contracts\ApiRecord;
 use App\Engine\Options\Option;
 use Domain\Automation\Data\ActionData;
+use Domain\Automation\Data\CheckStateData;
 use Domain\Automation\Data\TriggerData;
 use Domain\Automation\Dto\ServiceAllowance;
 use Domain\Automation\Enums\AutomationStatus;
 use Domain\Automation\Enums\Limit;
+use Illuminate\Support\Carbon;
 
 /**
  * An automation as other domains get it: what it is called, when it runs and what it does then.
@@ -82,6 +84,30 @@ interface AutomationContract extends ApiRecord
      * Whether it may do its work, so it waits for no approval.
      */
     public bool $permitsWork { get; }
+
+    /**
+     * Whether its user still has to approve or refuse it.
+     */
+    public bool $awaitsDecision { get; }
+
+    /**
+     * What its check found last; none before the first run and without a check.
+     *
+     * @var Option<CheckStateData>
+     */
+    public Option $checkState { get; }
+
+    /**
+     * When a user approved it as it is now; none while no user did.
+     *
+     * @var Option<string>
+     */
+    public Option $approvedAt { get; }
+
+    /**
+     * When it was made.
+     */
+    public Carbon $createdAt { get; }
 
     /**
      * Which version of it this is.

@@ -92,6 +92,18 @@ final class CheckTriggerData extends TriggerData
     }
 
     /**
+     * The first letter of the command a reader cannot see as it is, as its code point; a line end and a tab are none.
+     *
+     * @return Option<string>
+     */
+    public function hiddenCharacter(): Option
+    {
+        $hidden = str($this->command)->match('/(?![\n\t]|\r\n)[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u')->toString();
+
+        return Option::fromValue($hidden)->map(static fn (string $found): string => sprintf('U+%04X', mb_ord($found)));
+    }
+
+    /**
      * Where the command runs.
      */
     public function targetReference(): RecordReference
@@ -110,10 +122,10 @@ final class CheckTriggerData extends TriggerData
     }
 
     /**
-     * Whether the same command still runs in the same folder.
+     * Whether it runs the command in the folder of the record, given as text.
      */
-    public function hasSameCommand(self $other): bool
+    public function runs(string $target, string $command): bool
     {
-        return $this->target === $other->target && $this->command === $other->command;
+        return $this->target === $target && $this->command === $command;
     }
 }

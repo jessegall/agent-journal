@@ -14,7 +14,8 @@ import { translate } from "@shared/translate";
 /**
  * The dialog of a new record: the form's fields, posted to its address. It closes when the post is accepted and shows a
  * refusal under its field. Mount it again each time it opens; a drafted dialog also takes a sentence for an agent to fill
- * the fields from.
+ * the fields from. A choice whose options the server searches asks to be read again, with what was typed or with a
+ * drafted value that it was not given.
  */
 
 // ----------[ Setup ]----------
@@ -25,8 +26,10 @@ const props = withDefaults(
         form: CreationFormData;
         isDrafted?: boolean;
         draft?: DialogDraftData | null;
+        appears?: boolean;
     }>(),
     {
+        appears: true,
         isDrafted: false,
         draft: null,
     },
@@ -34,6 +37,7 @@ const props = withDefaults(
 
 const emit = defineEmits<{
     close: [];
+    read: [asked: Record<string, string>];
 }>();
 
 const FIELD_NAMES = props.form.fields.map((field) => field.name);
@@ -161,12 +165,22 @@ function receive(draft: DialogDraftData | null | undefined): void {
 }
 
 function fillDraftValue(name: string, value: string): void {
-    if (values[name] === submittedValues[name]) values[name] = value;
+    if (values[name] === submittedValues[name]) take(name, value);
     else conflicts.value = { ...conflicts.value, [name]: value };
 }
 
+function take(name: string, value: string): void {
+    values[name] = value;
+
+    const field = props.form.fields.find((candidate) => candidate.name === name);
+
+    if (field?.searchesServer && !field.options.some((option) => option.value === value)) {
+        emit("read", { chosen: value });
+    }
+}
+
 function useDraft(): void {
-    for (const [name, value] of Object.entries(conflicts.value)) values[name] = value;
+    for (const [name, value] of Object.entries(conflicts.value)) take(name, value);
 
     conflicts.value = {};
 }
@@ -188,7 +202,7 @@ function stopDraftingWithoutModal(): false {
 </script>
 
 <template>
-    <Dialog v-bind="{ open, title: form.title }" @close="emit('close')">
+    <Dialog v-bind="{ open, appears, title: form.title }" @close="emit('close')">
         <template v-if="form.description" #description>{{ form.description }}</template>
         <template v-if="isDraftOffered">
             <DraftBar
@@ -215,6 +229,7 @@ function stopDraftingWithoutModal(): false {
                     :is-drafting="isDrafting"
                     :error="errorOf(field.name)"
                     @submit="send"
+                    @search="emit('read', { words: $event })"
                 />
             </template>
         </form>

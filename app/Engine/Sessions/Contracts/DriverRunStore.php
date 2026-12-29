@@ -90,6 +90,11 @@ interface DriverRunStore extends ResourceApi
     public function changedPathsOf(DriverRunFilters $runs): array;
 
     /**
+     * Whether one of the runs changed a file, as far as the journal still keeps the change.
+     */
+    public function fileChangeExists(DriverRunFilters $runs): bool;
+
+    /**
      * The sort of tool the agent of each of the runs uses now, by the run: its newest one, while that still runs. A run
      * whose agent uses none is left out.
      *

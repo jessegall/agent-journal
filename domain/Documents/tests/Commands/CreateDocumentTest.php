@@ -57,4 +57,13 @@ final class CreateDocumentTest extends EngineTestCase
 
         $this->assertDatabaseCount('documents', 0);
     }
+
+    public function test_a_title_and_a_summary_take_no_line_end(): void
+    {
+        $this->actor();
+
+        foreach ([["Plan\nSecond line", 'One line.'], ['Plan', "One line.\u{2028}Another."]] as [$title, $abstract]) {
+            $this->assertThrows(fn () => CreateDocumentData::new($title, $abstract), ValidationException::class);
+        }
+    }
 }

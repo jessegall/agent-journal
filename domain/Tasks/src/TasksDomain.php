@@ -21,6 +21,9 @@ use App\Engine\Settings\SettingDeclaration;
 use App\Enums\Icon;
 use App\Events\ActorLeft;
 use Domain\Automation\AutomationDomain;
+use Domain\Automation\Events\AutomationCheckFinished;
+use Domain\Automation\Events\AutomationDeleted;
+use Domain\Automation\Events\AutomationUpdated;
 use Domain\Chat\ChatDomain;
 use Domain\Comments\CommentsDomain;
 use Domain\Core\Agents\AgentsDomain;
@@ -38,6 +41,7 @@ use Domain\Scripts\ScriptsDomain;
 use Domain\Tags\TagsDomain;
 use Domain\Tasks\Automation\CompletedTrigger;
 use Domain\Tasks\Automation\MakeTask;
+use Domain\Tasks\Automation\OpenTaskOnCheck;
 use Domain\Tasks\Automation\PackageExample;
 use Domain\Tasks\Automation\ReviewExample;
 use Domain\Tasks\Commands\AssignManyTasks\AssignManyTasksCommand;
@@ -48,6 +52,7 @@ use Domain\Tasks\Commands\ChooseTaskStart\ChooseTaskStartCommand;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\CreateTaskLog\CreateTaskLogCommand;
 use Domain\Tasks\Commands\DeleteTask\DeleteTaskCommand;
+use Domain\Tasks\Commands\EndTaskCheck\EndTaskCheckCommand;
 use Domain\Tasks\Commands\GiveTaskToAgent\GiveTaskToAgentCommand;
 use Domain\Tasks\Commands\HandOutTasks\HandOutTasksCommand;
 use Domain\Tasks\Commands\JoinTasksOfProject\JoinTasksOfProjectCommand;
@@ -86,9 +91,11 @@ use Domain\Tasks\Http\Settings\ModelLevelsBlock;
 use Domain\Tasks\Http\StartedAgentTaskSource;
 use Domain\Tasks\Http\TaskCard;
 use Domain\Tasks\Http\TaskPanelItemSource;
+use Domain\Tasks\Jobs\EndTaskChecks;
 use Domain\Tasks\Jobs\ReleaseTasksOfAwayHolders;
 use Domain\Tasks\Jobs\ReleaseTasksOfOfflineAgent;
 use Domain\Tasks\Jobs\RunTaskChecks;
+use Domain\Tasks\Listeners\FollowTaskCheck;
 use Domain\Tasks\Listeners\JoinTasksOfLinkedProject;
 use Domain\Tasks\Listeners\OpenTasksWaitingForAgent;
 use Domain\Tasks\Listeners\OpenTasksWaitingForRecord;
@@ -126,6 +133,7 @@ use Domain\Tasks\Support\TaskBriefSource;
 use Domain\Tasks\Support\TaskEndedSource;
 use Domain\Tasks\Support\TaskWorkers;
 use Domain\Tasks\Support\Waits\AgentWaitSource;
+use Domain\Tasks\Support\Waits\ApprovedTaskChecks;
 use Domain\Tasks\Support\Waits\ProcessWaitSource;
 use Domain\Tasks\Support\Waits\TaskChecks;
 use Domain\Tasks\Support\Waits\TaskEndWaitSource;
@@ -166,6 +174,7 @@ use Override;
         HandOutTasksCommand::class,
         NoteTaskWakeCommand::class,
         NoteTaskCheckCommand::class,
+        EndTaskCheckCommand::class,
         ReturnUnbegunTaskCommand::class,
     ],
     tools: [
@@ -223,6 +232,9 @@ use Override;
         ProcessWaitSource::class,
         AgentWaitSource::class,
         TaskChecks::class,
+        ApprovedTaskChecks::class,
+        OpenTaskOnCheck::class,
+        EndTaskChecks::class,
         RunTaskChecks::class,
         ReleaseTasksOfAwayHolders::class,
     ],
@@ -274,6 +286,9 @@ final readonly class TasksDomain implements Domain
     public function listeners(): array
     {
         return [
+            AutomationUpdated::class => [FollowTaskCheck::class],
+            AutomationCheckFinished::class => [FollowTaskCheck::class],
+            AutomationDeleted::class => [FollowTaskCheck::class],
             AgentDeleted::class => [ReleaseTasksOfDeletedHolder::class, OpenTasksWaitingForAgent::class],
             DriverRunEnded::class => [
                 ReturnTasksOfEndedAgent::class,

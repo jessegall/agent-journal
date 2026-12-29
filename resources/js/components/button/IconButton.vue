@@ -2,7 +2,7 @@
 import { computed, type VNode } from "vue";
 import BaseButton from "@components/button/BaseButton.vue";
 import Icon from "@components/icon/Icon.vue";
-import type { IconName } from "@components/icon/Icon.vue";
+import type { ShownIconName } from "@components/icon/Icon.vue";
 import Tooltip from "@components/display/Tooltip.vue";
 
 /**
@@ -14,7 +14,7 @@ import Tooltip from "@components/display/Tooltip.vue";
 
 const props = withDefaults(
     defineProps<{
-        icon: IconName;
+        icon: ShownIconName;
         label: string;
         size?: "lg" | "md" | "sm" | "xs";
         dense?: boolean;

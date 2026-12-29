@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import CodeBlock from "@components/reader/CodeBlock.vue";
 import EmptyState from "@components/feedback/EmptyState.vue";
 import NoticePanel from "@components/feedback/NoticePanel.vue";
 import PageActionButton from "@components/button/PageActionButton.vue";
@@ -54,6 +55,10 @@ const isEmpty = computed(
         <div class="flex flex-col gap-6.5 px-6 empty:hidden">
             <template v-for="notice in reader.notices" :key="notice.title">
                 <NoticePanel :is-danger="notice.isDanger" :title="notice.title" :text="notice.text">
+                    <template v-if="notice.code" #body>
+                        <CodeBlock :block="notice.code" is-wrapped />
+                        <p class="text-text-3" data-notice-footnote>{{ notice.footnote }}</p>
+                    </template>
                     <template v-if="notice.action">
                         <PageActionButton :action="notice.action" />
                     </template>

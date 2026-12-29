@@ -17,6 +17,7 @@ required: true
   to make it yours, and write to the agent that has a task when you want it changed.
 - Give a task to another agent or to anyone with `tasks_assign`, and several at once with `tasks_assign_many`; the agent
   is told. You can give away your own, those of your subagents and those nobody has, without starting them first.
-- Block with `tasks_update`: the status `blocked`, a `reason`, and `waitsFor` or `until`. It opens by itself
+- Block with `tasks_update`: the status `blocked`, a `reason`, and `waitsFor`, `until` or `check`, a command your user
+  approves first. It opens by itself
   once that happens, and you are told; without any of them only your user opens it.
 - A task that comes from messages names them: give `tasks_create` their ids in `messages`.

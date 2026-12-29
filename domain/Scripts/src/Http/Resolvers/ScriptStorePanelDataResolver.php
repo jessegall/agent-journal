@@ -6,6 +6,7 @@ namespace Domain\Scripts\Http\Resolvers;
 
 use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Domains\QueryPlans\Attributes\ReadsWholeTable;
 use App\Engine\Options\Option;
 use App\Http\Data\PageActionData;
 use App\Http\Pages\Contracts\PageResolver;
@@ -24,6 +25,7 @@ use Override;
  *
  * @implements PageResolver<ScriptStorePanelData>
  */
+#[ReadsWholeTable('a panel somebody opened, over the versions of few scripts', ['script_revisions'])]
 final readonly class ScriptStorePanelDataResolver implements PageResolver
 {
     public function __construct(private ScriptRequest $request, private ActorNameReader $names, private CurrentActor $current) {}

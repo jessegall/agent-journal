@@ -3,16 +3,20 @@
 
 # Builds the services whose images hold code of their own from the installed checkout and starts those that changed anew.
 renew_built_services() {
-    local checkout=$1 services service key
+    local checkout=$1 services service key started=
     services=$(development_compose "$checkout" config --services) || return 1
     set --
     for service in $services; do
-        case $service in credentials|hooks|web) set -- "$@" "$service" ;; esac
+        case $service in
+            credentials|hooks|web) set -- "$@" "$service" ;;
+            # It runs the image of the hooks, which is built above, so it only starts anew.
+            connections) started=$service ;;
+        esac
     done
     [ "$#" -gt 0 ] || return 0
     key=$(read_github_key) || key=
     JOURNAL_GITHUB_KEY=$key candidate_compose "$checkout" build "$@" &&
-        candidate_compose "$checkout" up -d --no-deps --no-build "$@"
+        candidate_compose "$checkout" up -d --no-deps --no-build "$@" $started
 }
 
 # Compares service names and starts the additions on their candidate definitions, leaving running containers alone.

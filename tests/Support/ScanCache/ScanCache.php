@@ -148,23 +148,6 @@ final class ScanCache
     }
 
     /**
-     * The files of one scan the existing cache covers, with no collection when a fact is missing.
-     * @param  FileScan<mixed>  $scan
-     * @param  list<string>  $files
-     * @return array{facts: array<string, list<mixed>>, complete: bool}
-     */
-    public static function keptFacts(FileScan $scan, array $files): array
-    {
-        $facts = self::emptyFindingsOf($files);
-        $missing = self::fillKept($facts, $scan, self::identityOf($scan), $files);
-
-        return [
-            'facts' => array_diff_key($facts, array_flip($missing)),
-            'complete' => $missing === [],
-        ];
-    }
-
-    /**
      * Hands each file once to every scan whose files hold it. Each scan's facts are read from the fact cache by the
      * files' fingerprints; only the scans without facts of a file judge it, on its one tree.
      *

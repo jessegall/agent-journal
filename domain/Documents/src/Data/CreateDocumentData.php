@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Data;
 
+use App\Engine\Data\Attributes\OneLine;
 use App\Engine\Data\Attributes\Trimmed;
 use App\Engine\Data\CommandData;
 use App\Engine\Options\Option;
@@ -21,9 +22,9 @@ final class CreateDocumentData extends CommandData
      */
     public function __construct(
         #[Trimmed]
-        #[Max(200)]
+        #[Max(200), OneLine]
         public readonly string $title,
-        #[Max(400)]
+        #[Max(400), OneLine]
         public readonly Option $abstract,
         public readonly Option $body,
     ) {}

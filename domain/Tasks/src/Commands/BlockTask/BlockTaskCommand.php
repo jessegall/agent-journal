@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Commands\BlockTask;
 
+use App\Engine\Bus\Attributes\Atomic;
 use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
@@ -19,6 +20,7 @@ use Domain\Tasks\Resources\TaskResource;
  *
  * @extends TaskCommand<TaskResource>
  */
+#[Atomic]
 #[PageCommand(PageAccess::Everyone)]
 final readonly class BlockTaskCommand extends TaskCommand implements AuthenticatedCommand
 {

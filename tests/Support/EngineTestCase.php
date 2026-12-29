@@ -60,6 +60,7 @@ use Illuminate\Http\Response;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Context;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Lottery;
 use Illuminate\Support\Str;
@@ -71,6 +72,8 @@ use Inertia\Testing\ReloadRequest;
 use LogicException;
 use Override;
 use Tests\Support\Attributes\WritesRecords;
+use Tests\Support\QueryPlans\GrowingTables;
+use Tests\Support\QueryPlans\QueryPlanGuard;
 use Tests\Support\TimeLimits\TestAlarm;
 use Tests\Support\ToolAnswers\ListeningToolCaller;
 use Tests\Support\ToolQueries\SentQueries;
@@ -84,6 +87,7 @@ abstract class EngineTestCase extends TestCase
 {
     use ForgetsSharedServices;
     use RefreshDatabase;
+    use RunsClockJobsUnattended;
     use SeedsHookEvents;
 
     private EventFake $events;
@@ -101,6 +105,11 @@ abstract class EngineTestCase extends TestCase
     private array $leftOutDomains = [];
 
     /**
+     * Explains each query the test runs, and fails the test when one reads a growing table without an index.
+     */
+    private QueryPlanGuard|null $planGuard = null;
+
+    /**
      * Every test runs with exception handling off, so the real error shows; a test that asserts a handled answer turns
      * it on itself.
      */
@@ -114,7 +123,15 @@ abstract class EngineTestCase extends TestCase
 
         $this->forgetFormRequestsWithEachRequest();
 
+        // Read here, in the preparation, so the first test of a run does not pay for it within its limit.
+        GrowingTables::read();
+
+        $this->planGuard = new QueryPlanGuard();
+        DB::listen($this->planGuard->listen(...));
+
         ListeningToolCaller::listenTo($this->app, static::class);
+
+        $this->runClockJobsUnattended();
 
         // The program that reads shell commands is no outside service: a test that plays those still has them read.
         $this->app->when(HookProgram::class)->needs(Factory::class)->give(static fn (): Factory => new Factory());
@@ -126,6 +143,24 @@ abstract class EngineTestCase extends TestCase
 
         // The names of the records are kept outside the application, so one a test adds would name records in the next.
         $this->beforeApplicationDestroyed(static fn () => Relation::morphMap([], merge: false));
+    }
+
+    /**
+     * Fails the test for each query it ran that reads a growing table without an index, and then ends the test.
+     */
+    #[Override]
+    protected function tearDown(): void
+    {
+        TestAlarm::armForChecks(static::class."::{$this->name()}");
+
+        try {
+            $this->failOnUnindexedReads();
+        } finally {
+            // The test itself is kept until the last one, and its queries hold the connection.
+            $this->planGuard = null;
+
+            parent::tearDown();
+        }
     }
 
     /**
@@ -145,6 +180,23 @@ abstract class EngineTestCase extends TestCase
         $app->make(Kernel::class)->bootstrap();
 
         return $app;
+    }
+
+    /**
+     * Fails the test when a query it ran reads a table that grows without an index.
+     */
+    private function failOnUnindexedReads(): void
+    {
+        $failures = $this->planGuard?->failures() ?? [];
+
+        if ($failures === []) {
+            return;
+        }
+
+        $advice = 'A table that grows is read without an index the condition can use. '
+            .'Ask by an indexed column, or add the index:';
+
+        $this->fail(implode("\n", [$advice, ...$failures]));
     }
 
     /**
@@ -335,6 +387,7 @@ abstract class EngineTestCase extends TestCase
 
         $this->forgetApis();
         $this->forgetSharedServices();
+        $this->runClockJobsUnattended();
     }
 
     /**

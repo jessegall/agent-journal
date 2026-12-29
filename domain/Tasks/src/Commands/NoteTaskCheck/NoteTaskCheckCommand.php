@@ -20,12 +20,14 @@ final readonly class NoteTaskCheckCommand extends TaskCommand
     /**
      * @param  string  $taskId
      * @param  string  $waitId
+     * @param  bool  $needsUser
      * @param  Option<string>  $problem  none when the command ran
      */
     public function __construct(
         #[Target(Task::class)]
         public string $taskId,
         public string $waitId,
+        public bool $needsUser = false,
         public Option $problem = new None(),
     ) {}
 }

@@ -19,7 +19,6 @@ use Domain\Skills\Jobs\WriteShippedSkills;
 use Domain\Skills\Models\Skill;
 use Domain\Skills\Publishing\PinnedSkillReader;
 use Domain\Skills\Publishing\SkillFileSource;
-use Domain\Skills\Shipping\ShippedSkillWriter;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
@@ -156,6 +155,6 @@ final class WriteShippedSkillsTest extends EngineTestCase
      */
     private function write(): void
     {
-        new WriteShippedSkills()->handle($this->app->make(ShippedSkillWriter::class));
+        $this->app->call([new WriteShippedSkills(), 'handle']);
     }
 }

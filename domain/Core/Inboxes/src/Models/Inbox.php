@@ -9,10 +9,10 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\UserReader;
 use App\Engine\Actors\JournalActorType;
 use App\Engine\Actors\JournalOwners;
-use App\Engine\Actors\Models;
 use App\Engine\Data\DataCollection;
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\Contracts\ApiRecordProvider;
+use App\Engine\Domains\FoundByAny;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\QueryLimit;
 use App\Engine\Domains\RootModel;
@@ -788,14 +788,13 @@ final class Inbox extends RootModel implements
     }
 
     /**
-     * Keeps the inboxes in which one of the agents talks without any user.
+     * Keeps the members that are users.
      *
-     * @param  Builder<self>  $inboxes
-     * @param  list<string>  $agentIds
+     * @param  Builder<InboxMember>  $members
      */
-    private static function keepAmongAgents(Builder $inboxes, array $agentIds): void
+    private static function keepUsers(Builder $members): void
     {
-        $inboxes->withAnyMember($agentIds)->withoutUsers();
+        $members->whereIn('actor_id', app(UserReader::class)->ids());
     }
 
     // ----------[ Scopes ]----------
@@ -853,7 +852,7 @@ final class Inbox extends RootModel implements
     #[Scope]
     protected function withMember(Builder $query, Actor $actor): void
     {
-        $query->whereHas('members', static fn (Builder $members) => $members->where('actor_id', $actor->actorId()));
+        $query->withAnyMember([$actor->actorId()]);
     }
 
     /**
@@ -873,8 +872,11 @@ final class Inbox extends RootModel implements
         $agentIds = app(ActorUserReader::class)->idsBeside($actor);
         $memberIds = self::memberIdsFor($actor);
 
-        $query->where(static function (Builder $inboxes) use ($memberIds, $agentIds): void {
-            $inboxes->withAnyMember($memberIds)->orWhere(self::keepAmongAgents(?, $agentIds));
+        // The inboxes of all of them first, so the database looks at those alone and never at every inbox there is.
+        $query->withAnyMember([...$memberIds, ...$agentIds]);
+
+        $query->where(static function (Builder $inboxes) use ($memberIds): void {
+            $inboxes->withAnyMember($memberIds)->orWhere(static fn (Builder $others) => $others->withoutUsers());
         });
     }
 
@@ -922,8 +924,9 @@ final class Inbox extends RootModel implements
     #[Scope]
     protected function withUsers(Builder $query): void
     {
-        $query->whereHas('members', static fn (Builder $members) => $members
-            ->whereIn('actor_id', Models\Actor::query()->users()->select('id')));
+        $ofUsers = InboxMember::queryUnder(self::query())->select('inbox_id')->where(self::keepUsers(...));
+
+        FoundByAny::keep($query, [$ofUsers->toBase()]);
     }
 
     /**
@@ -934,7 +937,7 @@ final class Inbox extends RootModel implements
     #[Scope]
     protected function withoutUsers(Builder $query): void
     {
-        $query->whereNotIn('id', self::query()->withUsers()->select('id'));
+        $query->whereDoesntHave('members', self::keepUsers(...));
     }
 
     /**
@@ -976,7 +979,10 @@ final class Inbox extends RootModel implements
     #[Scope]
     protected function withAnyMember(Builder $query, array $actorIds): void
     {
-        $query->whereHas('members', static fn (Builder $members) => $members->whereIn('actor_id', $actorIds));
+        // The members' inboxes are read by their ids, so the database never walks every inbox to look for one of them.
+        FoundByAny::keep($query, [
+            InboxMember::queryUnder(self::query())->whereIn('actor_id', $actorIds)->select('inbox_id')->toBase(),
+        ]);
     }
 
     /**

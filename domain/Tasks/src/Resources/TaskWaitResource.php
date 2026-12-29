@@ -31,6 +31,7 @@ final class TaskWaitResource extends JournalResource
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
      * @param  Option<string>  $problem
+     * @param  bool  $needsUser
      * @param  Option<TaskResource>  $root
      */
     public function __construct(
@@ -44,6 +45,7 @@ final class TaskWaitResource extends JournalResource
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
         public readonly Option $problem,
+        public readonly bool $needsUser,
         #[RelatedResourceOf(Task::class)]
         public readonly Option $root,
     ) {}

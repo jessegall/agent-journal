@@ -513,6 +513,7 @@ Use the ordinary word in code, also when a domain is called the same. Section 2 
 | Assignee, Unassigned, Assign to… | who has it, holder, anyone, give to |
 | Needs you | waiting for you, waiting for a user |
 | Done, Mark done | completed, finished, ended |
+| Hand-in, Hand-ins; Report only for an artifact | report, for what an agent hands in to another agent |
 | Version; Release only for a plugin | revision |
 | Chat; Session only for one of a driver | conversation, inbox |
 | Processes | commands, background command |

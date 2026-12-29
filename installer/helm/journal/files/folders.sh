@@ -19,6 +19,9 @@ make_folders() {
     mkdir -p /installation/sockets/credentials /installation/sockets/agent-docker
     rm -f /installation/sockets/credentials/*.sock /installation/sockets/agent-docker/*.sock
     chmod 0700 /work/output
+    # The connection service runs as its own user and writes this folder alone.
+    mkdir -p /work/machine-data
+    chown 65534:65534 /work/machine-data
 }
 
 # The credential store runs as its own user, so it owns its sealed folder and its socket's folder.

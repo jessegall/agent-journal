@@ -11,17 +11,35 @@ use Domain\Artifacts\Commands\RecordStillScreens\RecordStillScreensCommand;
 use Domain\Artifacts\Models\ArtifactScreen;
 use Domain\Artifacts\Support\StillRules;
 use Domain\Artifacts\Support\StillScreenMaker;
+use Illuminate\Contracts\Queue\ShouldBeUniqueUntilProcessing;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Queue\Attributes\UniqueFor;
 use Illuminate\Support\Str;
 
 /**
- * Writes the next screens of an actor in one container, on the worker for long jobs and never the ordinary one.
+ * Writes the next screens of an actor in one container, on the worker for long jobs once nothing else waits there.
  */
-final class MakeStillScreens implements Job, ShouldQueue
+#[UniqueFor(self::UNIQUE_SECONDS)]
+final class MakeStillScreens implements Job, ShouldBeUniqueUntilProcessing, ShouldQueue
 {
+    /**
+     * How long, in seconds, a waiting job that got lost keeps another of its actor out.
+     */
+    private const int UNIQUE_SECONDS = 3600;
+
     public string $connection = 'long';
 
+    public string $queue = 'screens';
+
     public function __construct(public string $actorId) {}
+
+    /**
+     * One job of an actor waits at a time.
+     */
+    public function uniqueId(): string
+    {
+        return $this->actorId;
+    }
 
     /**
      * Claims them, writes them and records what came back.

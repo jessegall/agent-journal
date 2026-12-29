@@ -546,6 +546,7 @@ readonly hint: string | null,
 readonly parentName: string | null,
 readonly component: PageComponentData | null,
 readonly lineCount?: number,
+readonly searchesServer?: boolean,
 };
 export type CreationFieldType = 'text' | 'password' | 'multiline' | 'choice' | 'choices' | 'component' | 'files' | 'toggle' | 'time';
 export type CreationFormData = {
@@ -1854,7 +1855,7 @@ export type ListPageItemData = {
 readonly key: string,
 readonly label: string,
 readonly line: string | null,
-readonly icon: Icon,
+readonly icon: Icon | `${string}:${string}`,
 readonly iconStatus: IconStatus | null,
 readonly iconStatusLabel: string | null,
 readonly contextMenu: MenuReferenceData | null,
@@ -2046,7 +2047,7 @@ readonly isDone: boolean,
 export type MenuItemData = {
 readonly key: string,
 readonly label: string,
-readonly icon: Icon | null,
+readonly icon: Icon | `${string}:${string}` | null,
 readonly action: MenuActionData | null,
 readonly items: MenuItemData[],
 readonly disabledReason: string | null,
@@ -2235,7 +2236,7 @@ readonly children: NavigationItemData[],
 readonly isAtBottom: boolean,
 readonly isCounted: boolean,
 readonly isInSidebar: boolean,
-readonly icon: Icon,
+readonly icon: Icon | `${string}:${string}`,
 readonly url: string,
 readonly entryUrl: string,
 readonly group: string,
@@ -2247,14 +2248,14 @@ readonly holdsRows: boolean,
 };
 export type NavigationRow = {
 readonly label: string,
-readonly icon: Icon,
+readonly icon: Icon | `${string}:${string}`,
 readonly routeName: string,
 readonly parameters: Record<string, string>,
 readonly count: number | null,
 };
 export type NavigationRowData = {
 readonly label: string,
-readonly icon: Icon,
+readonly icon: Icon | `${string}:${string}`,
 readonly url: string,
 readonly count: number | null,
 };
@@ -2300,7 +2301,7 @@ export type OwnerGroupRank = 0 | 1 | 2 | 3 | 4;
 export type PageActionData = {
 key: string | null,
 readonly label: string,
-readonly icon: Icon | null,
+readonly icon: Icon | `${string}:${string}` | null,
 readonly href: string | null,
 readonly dialog: DialogReferenceData | null,
 readonly options: PageActionData[],
@@ -2340,7 +2341,7 @@ readonly label: string,
 readonly href: string,
 readonly isCurrent: boolean,
 readonly count?: number,
-readonly icon?: Icon,
+readonly icon?: Icon | `${string}:${string}`,
 };
 export type PageMenuActionData = {
 readonly page: PageActionData,
@@ -2391,7 +2392,7 @@ readonly focus: PanelItemFocusData | null,
 readonly key: string,
 readonly label: string,
 readonly line: string | null,
-readonly icon: Icon,
+readonly icon: Icon | `${string}:${string}`,
 readonly iconStatus: IconStatus | null,
 readonly iconStatusLabel: string | null,
 readonly contextMenu: MenuReferenceData | null,
@@ -2456,6 +2457,7 @@ readonly label: string,
 readonly beside: string,
 readonly list: string,
 };
+export type PlanFaultType = 'sequential' | 'without_condition' | 'skips_first_column';
 export type ProcessActivityData = {
 readonly minutesRunning: number,
 readonly isOutputKnown: boolean,
@@ -2740,6 +2742,8 @@ readonly isDanger: boolean,
 readonly title: string,
 readonly text: string,
 readonly action?: PageActionData,
+readonly code?: CodeBlockData,
+readonly footnote?: string,
 };
 export type ReaderOutlineData = {
 readonly title: string,
@@ -2927,7 +2931,7 @@ readonly href: string | null,
 };
 export type RecordReaderData = {
 readonly title: string,
-readonly icon?: Icon,
+readonly icon?: Icon | `${string}:${string}`,
 readonly meta?: string,
 readonly subtitle?: string,
 readonly facts: string[],
@@ -2970,6 +2974,7 @@ readonly clearLabel: string | null,
 readonly keepLabel: string | null,
 readonly field: string,
 readonly searchesServer: boolean,
+readonly note: string | null,
 };
 export type RecordServedRequestData = {
 readonly method: string,
@@ -3335,7 +3340,7 @@ readonly title: string,
 readonly line: string | null,
 readonly address: string,
 readonly contextMenu: MenuReferenceData | null,
-readonly icon: Icon | null,
+readonly icon: Icon | `${string}:${string}` | null,
 readonly sort: string | null,
 };
 export type SearchToolHit = {
@@ -3835,7 +3840,7 @@ readonly idleMinutes: number,
 export type StopProcessData = {
 readonly output: string | null,
 };
-export type StopReason = 'requested' | 'all-requested' | 'unanswered' | 'idle' | 'run-ended' | 'container-gone' | 'agent-stopped' | 'agent-deleted' | 'driver' | 'cleaned-up';
+export type StopReason = 'requested' | 'all-requested' | 'unanswered' | 'idle' | 'run-ended' | 'container-gone' | 'agent-stopped' | 'agent-deleted' | 'driver' | 'cleaned-up' | 'ended-while-away';
 export type StoppedService = {
 readonly service: string,
 readonly outcome: StoppedServiceOutcome,
@@ -4259,7 +4264,7 @@ readonly purpose: string,
 export type WaitingRecord = {
 readonly record: undefined,
 readonly title: string,
-readonly icon: Icon,
+readonly icon: Icon | `${string}:${string}`,
 readonly address: string,
 readonly since: string,
 readonly place: undefined | null,

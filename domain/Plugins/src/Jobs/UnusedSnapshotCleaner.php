@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Plugins\Jobs;
 
 use App\Engine\Domains\Attributes\RunEvery;
+use App\Engine\Domains\QueryPlans\Attributes\ReadsWholeTable;
 use Carbon\CarbonImmutable;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginCheckRun;
@@ -18,6 +19,7 @@ use Symfony\Component\Uid\Ulid;
  * project that is gone.
  */
 #[RunEvery(30)]
+#[ReadsWholeTable('a clean-up every half hour of rows the clean-up of old rows keeps few', ['plugin_check_runs'])]
 final class UnusedSnapshotCleaner implements ShouldQueue
 {
     use Queueable;

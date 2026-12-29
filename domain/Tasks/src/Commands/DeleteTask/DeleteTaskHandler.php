@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Commands\DeleteTask;
 
+use Domain\Tasks\Jobs\EndApprovedChecks;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
@@ -25,13 +26,15 @@ final readonly class DeleteTaskHandler extends CommandHandler
      * @param  DeleteTaskCommand  $command
      * @param  Task  $task
      * @param  Actor  $actor
-     * @return Generator<int, MeetWaitsOnRecord|WithdrawTaskNotice>
+     * @return Generator<int, EndApprovedChecks|MeetWaitsOnRecord|WithdrawTaskNotice>
      */
     public function handle(DeleteTaskCommand $command, Task $task, Actor $actor): Generator
     {
         $this->access->assertMayHandOver($actor, $task);
 
         $record = RecordReference::of($task);
+
+        yield from EndApprovedChecks::of($task->waits()->get());
 
         $task->delete();
 

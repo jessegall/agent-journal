@@ -35,6 +35,7 @@ final class ArtifactResource extends JournalResource
      * @param  int  $version
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
+     * @param  bool  $holdsChatFile
      * @param  Collection<int, ArtifactVersionResource>  $versions
      */
     public function __construct(
@@ -49,6 +50,7 @@ final class ArtifactResource extends JournalResource
         public readonly int $version,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
+        public readonly bool $holdsChatFile,
         #[RelatedResourceOf(ArtifactVersion::class)]
         #[DataCollectionOf(ArtifactVersionResource::class)]
         public readonly Collection $versions,

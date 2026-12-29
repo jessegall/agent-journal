@@ -12,8 +12,10 @@ use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use App\Http\Data\CreationOptionData;
 use Domain\Automation\Contracts\CheckRunner;
+use Domain\Automation\Contracts\RunsReadOnly;
 use Domain\Automation\Data\CheckResultData;
 use Domain\Automation\Data\CheckTriggerData;
+use Domain\Automation\Enums\CheckStatus;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Container\Attributes\Scoped;
 
@@ -120,6 +122,44 @@ final readonly class CheckRunnerRegistry
         } finally {
             $this->executions->finish($check, $attempt);
         }
+    }
+
+    /**
+     * Runs the reserved check once, on a folder it can only read.
+     */
+    public function runReservedReadOnly(Actor $actor, CheckTriggerData $check, string $attempt): CheckResultData
+    {
+        if (! $this->executions->begin($check, $attempt)) {
+            return CheckResultData::alreadyRunning();
+        }
+
+        try {
+            $target = $check->targetReference();
+            $runner = $this->for($target)->getOrThrow(new AuthorizationException());
+
+            if (! $runner instanceof RunsReadOnly || ! $runner->canRunReadOnly($target)) {
+                return CheckResultData::from([
+                    'status' => CheckStatus::CouldNotRun,
+                    'reason' => __('automation.check.reason.not_read_only'),
+                ]);
+            }
+
+            return $runner->runReadOnly($actor, $target, $check->command);
+        } finally {
+            $this->executions->finish($check, $attempt);
+        }
+    }
+
+    /**
+     * Runs the command through the target's owner on a folder it can only read.
+     */
+    public function runReadOnly(Actor $actor, CheckTriggerData $check): CheckResultData
+    {
+        foreach ($this->executions->reserve($check) as $attempt) {
+            return $this->runReservedReadOnly($actor, $check, $attempt);
+        }
+
+        return CheckResultData::alreadyRunning();
     }
 
     /**

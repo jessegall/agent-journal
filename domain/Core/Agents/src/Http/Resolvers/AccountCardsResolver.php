@@ -7,6 +7,7 @@ namespace Domain\Core\Agents\Http\Resolvers;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Actors\Contracts\UserReader;
+use App\Engine\Domains\QueryPlans\Attributes\ReadsWholeTable;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Contracts\DriverRegistry;
 use App\Engine\Options\Option;
@@ -24,6 +25,10 @@ use Override;
  *
  * @implements PageResolver<list<AccountCardData>>
  */
+#[ReadsWholeTable(
+    'it counts the agents of every account that can still work, by their runs and the last message of their work',
+    ['agents', 'driver_runs', 'messages'],
+)]
 final readonly class AccountCardsResolver implements PageResolver
 {
     public function __construct(

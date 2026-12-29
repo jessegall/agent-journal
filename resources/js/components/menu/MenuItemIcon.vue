@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import Icon from "@components/icon/Icon.vue";
-import type { Icon as IconName } from "@/generated/types/core";
+import Icon, { type ShownIconName } from "@components/icon/Icon.vue";
 
 /**
  * The leading icon of a menu item, or an empty space of the same size, so the labels of a menu line up.
@@ -9,7 +8,7 @@ import type { Icon as IconName } from "@/generated/types/core";
 // ----------[ Setup ]----------
 
 defineProps<{
-    icon: IconName | null;
+    icon: ShownIconName | null;
 }>();
 </script>
 

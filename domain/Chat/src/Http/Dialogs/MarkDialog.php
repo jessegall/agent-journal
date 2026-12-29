@@ -6,11 +6,13 @@ namespace Domain\Chat\Http\Dialogs;
 
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Sessions\Contracts\DriverRunStore;
+use App\Engine\Sessions\Dto\DriverRunToolCall;
 use App\Http\Attributes\DialogComponent;
 use App\Http\Dialogs\Contracts\PageDialog;
 use App\Http\Requests\DialogRequest;
 use Domain\Chat\Data\MarkDialogData;
 use Domain\Chat\Support\ChatMarkReader;
+use Domain\Chat\Support\ShownToolCallReader;
 use Domain\Chat\Support\ToolMarkReader;
 use Override;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -27,6 +29,7 @@ final readonly class MarkDialog implements PageDialog
         private CurrentActor $current,
         private ChatMarkReader $readable,
         private DriverRunStore $runs,
+        private ShownToolCallReader $shown,
     ) {}
 
     /**
@@ -40,6 +43,16 @@ final readonly class MarkDialog implements PageDialog
 
         $dialog = $this->marks->read($mark->asResource(), $mark->sealedContent());
 
-        return $mark->toolCallIn($this->runs)->map($dialog->withToolCall(...))->getOrElse($dialog);
+        $call = $mark->toolCallIn($this->runs)->map($this->shownCallOf(...));
+
+        return $call->map($dialog->withToolCall(...))->getOrElse($dialog);
+    }
+
+    /**
+     * The call of the mark as far as the viewer may read it.
+     */
+    private function shownCallOf(DriverRunToolCall $call): DriverRunToolCall
+    {
+        return $this->shown->shownTo($this->current->actor(), [$call])[0];
     }
 }

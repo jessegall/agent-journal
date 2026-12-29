@@ -9,8 +9,8 @@ use App\Engine\Domains\Attributes\RunEvery;
 use Carbon\CarbonImmutable;
 use Domain\Artifacts\Commands\RemoveArtifactFiles\RemoveArtifactFilesCommand;
 use Domain\Artifacts\Models\ArtifactFile;
-use Domain\Artifacts\Models\ArtifactScreen;
 use Domain\Artifacts\Support\ArtifactDisk;
+use Domain\Artifacts\Support\UnnamedFileRemover;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
@@ -27,7 +27,7 @@ final class SweepArtifactFiles implements ShouldQueue
     /**
      * Gives back their room, and removes each file no other version names.
      */
-    public function handle(CommandBus $commands, ArtifactDisk $disk): void
+    public function handle(CommandBus $commands, ArtifactDisk $disk, UnnamedFileRemover $remover): void
     {
         $due = CarbonImmutable::now()->subHour();
 
@@ -41,24 +41,6 @@ final class SweepArtifactFiles implements ShouldQueue
 
         $commands->dispatch(new RemoveArtifactFilesCommand(array_values($files->modelKeys())));
 
-        $digests = $files->pluck('digest')->unique()->values()->all();
-
-        $named = [
-            ...ArtifactFile::query()->forDigests($digests)->textsOf('digest'),
-            ...ArtifactScreen::query()->forFiles($digests)->toBase()->pluck('file_digest')->all(),
-        ];
-
-        foreach (array_diff($digests, $named) as $digest) {
-            $disk->remove($digest, self::isNamed(...));
-        }
-    }
-
-    /**
-     * Whether a file or a finished screen still goes by the digest.
-     */
-    private static function isNamed(string $digest): bool
-    {
-        return ArtifactFile::query()->forDigests([$digest])->exists()
-            || ArtifactScreen::query()->forFiles([$digest])->exists();
+        $remover->remove($files->pluck('digest')->unique()->values()->all());
     }
 }

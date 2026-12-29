@@ -22,6 +22,7 @@ use App\Http\Help\HelpFronts;
 use Domain\Artifacts\Commands\CreateArtifact\CreateArtifactCommand;
 use Domain\Artifacts\Data\CreateArtifactData;
 use Domain\Artifacts\Enums\ArtifactType;
+use Domain\Artifacts\Tests\Support\PublishesArtifacts;
 use Domain\Automation\Commands\CreateAutomation\CreateAutomationCommand;
 use Domain\Automation\Commands\CreateAutomationDraft\CreateAutomationDraftCommand;
 use Domain\Automation\Data\ChosenActionData;
@@ -89,6 +90,7 @@ use Domain\Toolkits\Tests\Support\SeedsToolkitImages;
 use Domain\Toolkits\Tests\Support\UsesTestCatalogues;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Override;
 use Tests\Drivers\SeenDocker;
@@ -101,6 +103,7 @@ use Tests\Support\SeedsSystemLog;
  */
 trait MakesPageRecords
 {
+    use PublishesArtifacts;
     use RecordsHealth;
     use RecordsNativeChildren;
     use SeedsDockItems;
@@ -216,7 +219,8 @@ trait MakesPageRecords
             'documents/{document}/revisions/{revision}',
             'instructions/{instruction}/revisions/{revision}',
             'books/{book}/pages/{page}/revisions/{revision}',
-            'skills/{skill}/revisions/{revision}' => '1',
+            'skills/{skill}/revisions/{revision}',
+            'artifacts/{artifact}/versions/{version}' => '1',
             'files/{upload}' => $this->file(),
             'help/guide/{page}' => $this->made % 2 === 0 ? 'pages' : 'records',
             'help/subjects/{subject}' => $this->made === 1 ? 'automation' : 'tasks',
@@ -384,13 +388,30 @@ trait MakesPageRecords
     }
 
     /**
-     * A design of the viewer that has no version yet, by its id.
+     * A design of the viewer with two versions of one screen, by its id.
      */
     private function artifact(): string
     {
-        $data = CreateArtifactData::new(type: ArtifactType::Design, title: "Screens {$this->made}");
+        Storage::fake('artifacts');
 
-        return $this->dispatch(new CreateArtifactCommand($data))->id;
+        $data = CreateArtifactData::new(type: ArtifactType::Design, title: "Screens {$this->made}");
+        $id = $this->dispatch(new CreateArtifactCommand($data))->id;
+
+        $this->publish($this->viewer(), $id, 0, [
+            $this->index('home'),
+            [
+                'path' => 'screens/home.html',
+                'text' => "<h1>Screen {$this->made}</h1>",
+            ],
+        ]);
+        $this->publish($this->viewer(), $id, 1, [
+            [
+                'path' => 'screens/home.html',
+                'text' => "<h1>Screen {$this->made} again</h1>",
+            ],
+        ]);
+
+        return $id;
     }
 
     /**

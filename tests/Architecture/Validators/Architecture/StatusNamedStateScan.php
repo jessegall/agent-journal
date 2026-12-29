@@ -79,6 +79,21 @@ final readonly class StatusNamedStateScan extends CodeValidator
         };
     }
 
+    /**
+     * The files among those found where a status is the one called $state, fixtures of this rule left out.
+     *
+     * @param  list<string>  $files
+     * @return list<string>
+     */
+    public static function namedIn(array $files): array
+    {
+        return array_values(array_filter(
+            $files,
+            static fn (string $path): bool => ! str_contains($path, 'Fixtures/Architecture/Statuses')
+                && self::regexMatch('/Status(\|null)? \$state\b/', (string) file_get_contents($path)) === 1,
+        ));
+    }
+
     // ----------[ Tests ]----------
 
     /**
@@ -107,10 +122,6 @@ final readonly class StatusNamedStateScan extends CodeValidator
                 ];
             }
 
-            private const string STATUS_STATE = '/Status(\|null)? \$state\b/';
-
-            private const string FIXTURE_FOLDER = 'Fixtures/Architecture/Statuses';
-
             private const string HOW_TO_FIX = 'Name the value status, with every reader.';
 
             public function test_no_status_is_named_state(): void
@@ -124,7 +135,7 @@ final readonly class StatusNamedStateScan extends CodeValidator
 
                 $named = CodeValidatorRegistry::findings(StatusNamedStateScan::class, $folders);
 
-                $this->assertNoResults(array_values(array_filter($named, self::isJudged(...))), self::HOW_TO_FIX);
+                $this->assertNoResults(StatusNamedStateScan::namedIn($named), self::HOW_TO_FIX);
             }
 
             public function test_a_status_named_state_is_caught(): void
@@ -140,16 +151,6 @@ final readonly class StatusNamedStateScan extends CodeValidator
             private static function domainTestFolders(): array
             {
                 return DomainFileReader::domainFolders('tests');
-            }
-
-            /**
-             * Whether the file is judged: one whose text types a status named state, but the fixture that does so on purpose.
-             */
-            private static function isJudged(string $path): bool
-            {
-                $isFixture = str_contains($path, self::FIXTURE_FOLDER);
-
-                return ! $isFixture && preg_match(self::STATUS_STATE, (string) file_get_contents($path)) === 1;
             }
         };
     }

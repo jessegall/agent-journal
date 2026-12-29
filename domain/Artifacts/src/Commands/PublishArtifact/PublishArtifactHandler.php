@@ -7,6 +7,7 @@ namespace Domain\Artifacts\Commands\PublishArtifact;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
+use App\Engine\Options\Some;
 use Domain\Artifacts\Data\NextVersionData;
 use Domain\Artifacts\Jobs\MakeStillScreens;
 use Domain\Artifacts\Models\Artifact;
@@ -37,17 +38,25 @@ final readonly class PublishArtifactHandler extends CommandHandler
     {
         $base = $artifact->filesAt($command->basedOn)->all();
         $next = new NextVersionData($command->basedOn, $command->change);
-        $version = $this->versions->next($artifact, $actor, $next);
+        $version = $this->versions->next($artifact, $actor, $next, new Some($base));
         $carried = $this->files->carriedOf($command, $base);
         $attached = $this->files->attach($command, $artifact, $actor, $version);
 
         ArtifactFile::carry($carried, $version, $attached);
+
+        foreach ($attached as $file) {
+            if ($file->upload_id->isDefined()) {
+                $artifact->noteChatFile($file);
+            }
+        }
 
         $artifact->announceVersion();
 
         if ($version->addScreens($command->screens, $this->rules->number())) {
             yield new MakeStillScreens($version->actor_id);
         }
+
+        $this->versions->trim($artifact);
 
         return $artifact;
     }

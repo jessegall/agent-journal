@@ -10,6 +10,7 @@ use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\Contracts\AddressedRecord;
 use App\Engine\Domains\Contracts\ApiRecordProvider;
+use App\Engine\Domains\FoundByAny;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
@@ -23,6 +24,7 @@ use App\Engine\Search\Attributes\Searchable;
 use App\Engine\Search\Contracts\SearchableRecord;
 use App\Engine\Search\SearchHit;
 use App\Enums\Icon;
+use App\Http\Attributes\Dialog;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
@@ -47,6 +49,7 @@ use Domain\Plans\Events\PlanEvent;
 use Domain\Plans\Events\PlanTaskRemoved;
 use Domain\Plans\Events\PlanUpdated;
 use Domain\Plans\Exceptions\PlanRefused;
+use Domain\Plans\Http\Dialogs\AddPhaseTaskDialog;
 use Domain\Plans\Models\Concerns\Api\PlanRelationApi;
 use Domain\Plans\Resources\PlanResource;
 use Domain\Plans\Support\PlanProgressReader;
@@ -105,8 +108,9 @@ use Override;
 #[TakesComments]
 #[Table('plans')]
 #[SequenceNumber('number')]
-#[ReloadSignal(PlanEvent::class, TaskRecordEvent::class)]
+#[Dialog(AddPhaseTaskDialog::class)]
 #[FoundAs(Icon::Flag, 'plans.search.plan')]
+#[ReloadSignal(PlanEvent::class, TaskRecordEvent::class)]
 #[Searchable('title', 'brief', 'phases.title', 'phases.goal')]
 #[TakesTags('plans.index', 'plans.title', 'plans.landing.count')]
 #[Mentionable(['plan'], [
@@ -297,7 +301,7 @@ final class Plan extends RootModel implements
         $progress = $this->taskProgress();
 
         return $progress->done === $progress->total
-            && $this->phases()->whereDoesntHave('phaseTasks')->doesntExist()
+            && ! $this->phases()->withCount('phaseTasks')->get()->contains('phase_tasks_count', 0)
             && $this->firstTaskIn(TaskStatus::Completed)->isDefined();
     }
 
@@ -606,7 +610,10 @@ final class Plan extends RootModel implements
     #[Scope]
     protected function holdingTask(Builder $query, string ...$taskIds): void
     {
-        $query->whereHas('phaseTasks', static fn (Builder $places): Builder => $places->whereIn('task_id', $taskIds));
+        // The plans are fetched by the ids the tasks' places give, so no other plan is looked at.
+        FoundByAny::keep($query, [
+            PhaseTask::queryUnder(self::query())->whereIn('task_id', $taskIds)->select('plan_id')->toBase(),
+        ]);
     }
 
     /**

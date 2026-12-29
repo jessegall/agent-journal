@@ -15,9 +15,9 @@ use Illuminate\Support\Str;
 final readonly class QueryCaller
 {
     /**
-     * A file of the journal's own code, besides what sends or follows every query.
+     * A file of the journal's own code, besides what sends, follows or only runs the queries of others for somebody.
      */
-    private const string OWN_CODE = '#^(?:app/(?!Engine/(?:Domains|RequestLog)/)|domain/)#';
+    private const string OWN_CODE = '#^(?:app/(?!Engine/(?:Domains|Options|RequestLog)/|Engine/Actors/CurrentActor\.php$)|domain/)#';
 
     /**
      * The file and line; none when a library asked by itself.

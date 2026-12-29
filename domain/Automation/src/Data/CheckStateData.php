@@ -6,6 +6,7 @@ namespace Domain\Automation\Data;
 
 use App\Engine\Data\JournalData;
 use Carbon\CarbonImmutable;
+use Domain\Automation\Enums\CheckStatus;
 
 /**
  * The last check result and whether a pass has cleared its failure.
@@ -16,14 +17,17 @@ final class CheckStateData extends JournalData
         public readonly CheckResultData $result,
         public readonly string $at,
         public readonly bool $wasFailing,
+        public readonly int $unrunCount = 0,
     ) {}
 
     /**
      * The state after a check that gave the result at that moment.
      */
-    public static function endedAt(CarbonImmutable $moment, CheckResultData $result): self
+    public static function endedAt(CarbonImmutable $moment, CheckResultData $result, int $unrunBefore = 0): self
     {
-        return new self($result, $moment->toIso8601String(), $result->status->isFailure());
+        $unrun = $result->status === CheckStatus::CouldNotRun ? $unrunBefore + 1 : 0;
+
+        return new self($result, $moment->toIso8601String(), $result->status->isFailure(), $unrun);
     }
 
     /**
@@ -31,6 +35,8 @@ final class CheckStateData extends JournalData
      */
     public function whileWaiting(CheckResultData $result): self
     {
-        return new self($result->withOutput($this->result->output), $this->at, $this->wasFailing);
+        $shown = $result->withOutput($this->result->output);
+
+        return new self($shown, $this->at, $this->wasFailing, $this->unrunCount);
     }
 }

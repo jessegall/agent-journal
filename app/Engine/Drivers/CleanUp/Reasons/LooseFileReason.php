@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace App\Engine\Drivers\CleanUp\Reasons;
 
-use App\Engine\Drivers\CleanUp\Contracts\CleanUpReason;
+use App\Engine\Drivers\CleanUp\Contracts\CopyReason;
 use App\Engine\Options\Option;
 use Override;
 
 /**
  * Files in the copy that are in no commit, other than those git ignores.
  */
-final readonly class LooseFileReason implements CleanUpReason
+final readonly class LooseFileReason implements CopyReason
 {
     /**
      * The most of them the text names; it always says how many there are.

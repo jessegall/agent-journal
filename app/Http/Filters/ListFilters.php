@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Filters;
 
 use App\Engine\Domains\Contracts\ListSource;
+use App\Engine\Domains\QueryPlans\Attributes\ReadsWholeTable;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -27,6 +28,7 @@ use Spatie\LaravelData\Optional;
  * What a list page can be narrowed by and what the address chose of it: the page's own groups, those of other domains
  * and the chats its records belong to. Each is read once.
  */
+#[ReadsWholeTable('it counts every record for the choice of a list that leaves nothing out')]
 final class ListFilters
 {
     /**

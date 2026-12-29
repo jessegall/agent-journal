@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace Domain\Tags\Support;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\FoundByAny;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\RootModel;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
 use Closure;
 use Domain\Tags\Dto\TaggableType;
+use Domain\Tags\Models\Tag;
 use Domain\Tags\Models\TaggedRecord;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -71,7 +73,14 @@ final readonly class ShownRecordFilter
     private static function limitToAny(Builder $any, array $types, Closure $recordsOf): void
     {
         foreach ($types as $type) {
-            $recordIds = $recordsOf($type)->select('id');
+            $records = $recordsOf($type);
+
+            // Only the records that have a tag are looked at, never every record of the sort.
+            FoundByAny::keep($records, [
+                TaggedRecord::queryUnder(Tag::query())->forType($type->type)->select('record_id')->toBase(),
+            ]);
+
+            $recordIds = $records->select('id');
 
             $any->orWhere(static fn (Builder $ofType): Builder => $ofType
                 ->where('record_type', $type->type)

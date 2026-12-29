@@ -429,7 +429,7 @@ final class ProfileAccessData extends JournalData
      * @param  ToolType  $type
      * @return Option<string>
      */
-    private function refusalOfTool(ToolType $type): Option
+    public function refusalOfTool(ToolType $type): Option
     {
         if ($this->isAllowed($type)) {
             return None::create();

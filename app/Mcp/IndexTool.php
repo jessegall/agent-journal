@@ -7,6 +7,7 @@ namespace App\Mcp;
 use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Exceptions\DomainRefusal;
+use App\Engine\Domains\QueryPlans\Attributes\ReadsWholeTable;
 use App\Engine\Options\Option;
 use App\Engine\Records\Enums\OwnerGroup;
 use App\Engine\Records\OwnerChoiceReader;
@@ -28,6 +29,7 @@ use Override;
  *
  * @template TModel of Model
  */
+#[ReadsWholeTable('a list counts every record it is asked for, and gives its pages in its own order')]
 abstract class IndexTool extends JournalTool
 {
     /**

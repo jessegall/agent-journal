@@ -24,6 +24,7 @@ final class ExtensionCheck
     /**
      * @param  list<string>  $files
      * @param  array<string, string|false>  $testEnvironment  the invoking shell's values, before Laravel loads .env
+     * @param  list<string>  $rules  the short names of the architecture rules to apply, every rule when empty
      */
     public function __construct(
         private readonly string $root,
@@ -31,6 +32,7 @@ final class ExtensionCheck
         private readonly array $files,
         private readonly ExtensionGenerator $generator,
         private readonly array $testEnvironment,
+        private readonly array $rules,
     ) {}
 
     /**
@@ -147,16 +149,14 @@ final class ExtensionCheck
             $declarations,
             $this->package->retainedModels,
             $this->package->ownedWords,
+            only: array_map(CodeValidatorRegistry::validatorNamed(...), $this->rules),
+            onBatch: self::printCollected(...),
         );
 
         $this->judgedFiles = $result['files'];
 
         foreach ($result['excluded'] as $rule => $reason) {
             fwrite(STDOUT, class_basename($rule).' · '.$reason."\n");
-        }
-
-        if ($result['missing'] !== []) {
-            fwrite(STDOUT, 'Journal facts were missing from the cache for '.count($result['missing'])." rules.\n");
         }
 
         foreach ($result['findings'] as $rule => $findings) {
@@ -173,6 +173,14 @@ final class ExtensionCheck
         }
 
         return $result['findings'] === [];
+    }
+
+    /**
+     * Shows how many of the journal's own files the rules have read, as the first run reads all of them.
+     */
+    private static function printCollected(int $walked, int $total): void
+    {
+        fwrite(STDOUT, "Journal facts · {$walked}/{$total} files\n");
     }
 
     /**
@@ -203,10 +211,31 @@ final class ExtensionCheck
 
             file_put_contents($config, $content);
 
-            return $this->process(['node', 'node_modules/vue-tsc/bin/vue-tsc.js', '--noEmit', '--project', $config]);
+            return $this->typedScreens($config);
         } finally {
             unlink($config);
         }
+    }
+
+    /**
+     * Checks the screens and fails only for errors in the package's files; those in the journal's are counted apart.
+     */
+    private function typedScreens(string $config): bool
+    {
+        $compiler = ['node', 'node_modules/vue-tsc/bin/vue-tsc.js', '--noEmit', '--pretty', 'false', '--project'];
+        $process = new Process([...$compiler, $config], $this->root);
+        $process->setTimeout(null);
+        $process->run();
+
+        $errors = ScreenTypeErrors::in($process->getOutput(), $this->root, $this->package->path);
+        fwrite(STDOUT, $errors->ofPackage);
+        fwrite(STDERR, $process->getErrorOutput());
+
+        if ($errors->elsewhere > 0) {
+            fwrite(STDOUT, "{$errors->elsewhere} errors lie in the journal's own files. Run composer generated to renew its types.\n");
+        }
+
+        return $process->isSuccessful() || ($errors->ofPackage === '' && $errors->elsewhere > 0);
     }
 
     /**

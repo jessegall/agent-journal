@@ -15,7 +15,8 @@ import { translate } from "@shared/translate";
 /**
  * Runs every action drawn on the page inside it, such as from a header, a menu or an item: it asks to confirm one
  * that has it and opens the form the action was chosen with. Both close when the page's path changes, and stay drawn
- * while they close.
+ * while they close. A form that comes with its own dialog, not with the page, is drafted the same way: the dialog opens,
+ * waits for its form and is given the draft.
  */
 
 // ----------[ State ]----------
@@ -27,7 +28,7 @@ const openedForms = ref(0);
 
 // ----------[ Composables ]----------
 
-const { pending, sending, opened, confirm, cancel, leavePage, closeForm } = providePageActions();
+const { pending, sending, opened, confirm, cancel, leavePage, closeForm } = providePageActions(draftProps);
 const dialogDraft = useProp<DialogDraftData | null>("dialogDraft");
 
 // ----------[ Computed ]----------
@@ -46,6 +47,10 @@ watch(opened, keepShownChoice);
 onUnmounted(useRouterMiddleware([{ handlers: () => ({ navigate: closeOnNewPath }) }]));
 
 // ----------[ Methods ]----------
+
+function draftProps(): Record<string, unknown> {
+    return { isDrafted: true, draft: shownDraft.value };
+}
 
 function keepShownAction(action: PageActionData | null): void {
     if (action) shownAction.value = action;

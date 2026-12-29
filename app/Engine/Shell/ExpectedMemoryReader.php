@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell;
 
+use App\Engine\Domains\QueryLimit;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Shell\Dto\ExpectedMemory;
 use App\Engine\Shell\Models\Process;
-use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Container\Attributes\Scoped;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support;
 
 /**
  * Reads how much memory a process will take from what the same command held before.
@@ -41,21 +43,80 @@ final readonly class ExpectedMemoryReader
      */
     public function memoryFor(int $estimate, Option $repeatKey = new None()): ExpectedMemory
     {
-        return $repeatKey->map($this->measuredMemory(?, $estimate))->getOrElse(new ExpectedMemory($estimate));
+        foreach ($repeatKey as $key) {
+            return self::memoryFrom($this->runsOf([$key])->get($key, new Collection()), $estimate);
+        }
+
+        return new ExpectedMemory($estimate);
     }
 
     /**
-     * What the earlier runs with the key needed, and the estimate where they say too little.
+     * What each of the processes counts for whose command was measured before, by its id; the others are left out.
+     *
+     * @param  Collection<int, Process>  $processes
+     * @return array<string, int>
      */
-    private function measuredMemory(string $repeatKey, int $estimate): ExpectedMemory
+    public function measuredBytesOf(Collection $processes): array
     {
-        $runs = Process::query()
-            ->withoutOutput()
-            ->measuredRepeatsOf($repeatKey)
-            ->latest('id')
-            ->limit(self::READ_LIMIT)
-            ->get();
+        $keys = [];
 
+        foreach ($processes as $process) {
+            foreach ($process->repeat_key as $key) {
+                $keys[$process->id] = $key;
+            }
+        }
+
+        $runs = $this->runsOf(array_values(array_unique($keys)));
+        $bytes = [];
+
+        foreach ($processes as $process) {
+            foreach (Option::fromArraysValue($keys, $process->id) as $key) {
+                foreach (Option::fromValue($runs->get($key)) as $ofKey) {
+                    $bytes[$process->id] = self::memoryFrom($ofKey, $process->expectedBytes())->bytes;
+                }
+            }
+        }
+
+        return $bytes;
+    }
+
+    /**
+     * The last measured runs of each of the keys, the newest first; a key without any is left out.
+     *
+     * @param  list<string>  $repeatKeys
+     * @return Support\Collection<string, Collection<int, Process>>
+     */
+    private function runsOf(array $repeatKeys): Support\Collection
+    {
+        /**
+         * @var Collection<int, Process> $runs
+         */
+        $runs = new Collection();
+        $keysPerQuery = intdiv(QueryLimit::MOST_RECORDS, self::READ_LIMIT);
+
+        foreach (array_chunk($repeatKeys, $keysPerQuery) as $keys) {
+            $read = Process::query()
+                ->withoutOutput()
+                ->measuredRepeatsOf($keys)
+                ->latest('id')
+                ->groupLimit(self::READ_LIMIT, 'repeat_key')
+                ->get();
+
+            $runs = $runs->merge($read);
+        }
+
+        return $runs->groupBy(static fn (Process $run): string => $run->repeat_key->get())->toBase();
+    }
+
+    /**
+     * What the runs of a command say it needs, and the estimate where they say too little.
+     *
+     * @param  Collection<int, Process>  $runs
+     * @param  int  $estimate
+     * @return ExpectedMemory
+     */
+    private static function memoryFrom(Collection $runs, int $estimate): ExpectedMemory
+    {
         $ended = $runs->filter(static fn (Process $run): bool => $run->isEndedByItself())->take(self::RUNS_LIMIT);
 
         if ($ended->isEmpty()) {

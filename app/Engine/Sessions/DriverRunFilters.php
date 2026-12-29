@@ -194,14 +194,6 @@ final readonly class DriverRunFilters extends ResourceFilters
     }
 
     /**
-     * Keeps the runs that changed a file, as far as the journal still keeps the change.
-     */
-    public function withFileChanges(): self
-    {
-        return $this->where(static fn (ModelQuery $query): ModelQuery => $query->has('fileChanges'));
-    }
-
-    /**
      * Keeps the newest run of each subject, while it is in the middle of a turn.
      */
     public function working(): self

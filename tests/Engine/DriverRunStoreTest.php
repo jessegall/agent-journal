@@ -7,9 +7,9 @@ namespace Tests\Engine;
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Domains\Exceptions\RelationNotSelected;
+use App\Engine\Drivers\Contracts\HookLog;
 use App\Engine\Drivers\Data\FileChangeData;
 use App\Engine\Drivers\Enums\FileChangeType;
-use App\Engine\Drivers\Contracts\HookLog;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
@@ -252,6 +252,8 @@ final class DriverRunStoreTest extends EngineTestCase
 
         $this->assertEqualsCanonicalizing(['notes.md', 'docs/new.md'], $ofActor);
         $this->assertSame([], $this->runs()->changedPathsOf(DriverRunFilters::byActors('another')));
+        $this->assertTrue($this->runs()->fileChangeExists(DriverRunFilters::byActors($actorId)));
+        $this->assertFalse($this->runs()->fileChangeExists(DriverRunFilters::byActors('another')));
         $this->assertSame([], $this->runs()->changedPathsSince($since->copy()->addMinute()));
 
         $changed = $this->runs()->changedPathsSince($since);

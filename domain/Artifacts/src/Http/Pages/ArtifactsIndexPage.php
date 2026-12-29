@@ -1,0 +1,186 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Artifacts\Http\Pages;
+
+use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Domains\Contracts\Journal;
+use App\Engine\Domains\Contracts\ListSource;
+use App\Engine\Domains\ListQuery;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
+use App\Enums\Icon;
+use App\Http\Data\ListLandingData;
+use App\Http\Data\PageNoticeData;
+use App\Http\Layouts\ListPageLayout;
+use App\Http\Menus\RecordMenu;
+use App\Http\Screens\Attributes\PageRequest;
+use App\Http\Screens\Attributes\Route;
+use Domain\Artifacts\Contracts\ArtifactProjectSource;
+use Domain\Artifacts\Data\ArtifactListItemData;
+use Domain\Artifacts\Http\Filters\ArtifactListFilter;
+use Domain\Artifacts\Http\Requests\ArtifactIndexRequest;
+use Domain\Artifacts\Http\Resolvers\ArtifactReader;
+use Domain\Artifacts\Models\Artifact;
+use Override;
+use Spatie\LaravelData\Attributes\FromContainer;
+use Spatie\LaravelData\Attributes\Hidden;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * The artifacts the viewer may read, the last changed first.
+ *
+ * @extends ListPageLayout<Artifact>
+ */
+#[TypeScript]
+#[PageRequest(ArtifactIndexRequest::class)]
+#[Route('/artifacts', 'artifacts.index', ['auth'])]
+final class ArtifactsIndexPage extends ListPageLayout
+{
+    #[Hidden, FromContainer(CurrentActor::class)]
+    public CurrentActor $viewer;
+
+    #[Hidden, FromContainer(Journal::class)]
+    public Journal $journal;
+
+    #[Hidden, FromContainer(ArtifactReader::class)]
+    public ArtifactReader $reader;
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function component(): string
+    {
+        return 'artifacts/Index';
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function title(): string
+    {
+        return __('artifacts.domain.title');
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function query(): ListSource
+    {
+        return new ListQuery(Artifact::query()->visibleTo($this->viewer->actor())->latest('updated_at')->latest('id'));
+    }
+
+    /**
+     * The artifacts of everybody stand in one list, with who made each in a column.
+     */
+    #[Override]
+    protected function isGroupedByOwner(): bool
+    {
+        return false;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function filterType(): Option
+    {
+        return new Some(ArtifactListFilter::class);
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * @param  list<Artifact>  $records
+     * @return list<ArtifactListItemData>
+     */
+    #[Override]
+    protected function itemsOf(array $records): array
+    {
+        $projects = $this->projectNames();
+        $makers = [];
+
+        foreach ($records as $artifact) {
+            $makers[$artifact->actor_id] ??= $this->reader->nameOf($artifact->actor_id);
+        }
+
+        return array_map(
+            fn (Artifact $artifact): ArtifactListItemData => $this->rowOf($artifact, $makers, $projects),
+            $records,
+        );
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function emptyNotice(): PageNoticeData
+    {
+        return PageNoticeData::of(Icon::Layers, __('artifacts.empty_notice.title'), __('artifacts.empty_notice.text'));
+    }
+
+    /**
+     * No landing page: the list takes the whole width, as an artifact opens on a page of its own.
+     *
+     * @return Option<ListLandingData>
+     */
+    #[Override]
+    protected function landing(): Option
+    {
+        return new None();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function listHref(): string
+    {
+        return route('artifacts.index');
+    }
+
+    /**
+     * The names of the projects by their keys; none without projects.
+     *
+     * @return array<string, string>
+     */
+    private function projectNames(): array
+    {
+        $names = [];
+
+        foreach ($this->journal->extensions()->implementing(ArtifactProjectSource::class)->make() as $source) {
+            $names += $source->names();
+        }
+
+        return $names;
+    }
+
+    /**
+     * @param  Artifact  $artifact
+     * @param  array<string, string>  $makers
+     * @param  array<string, string>  $projects
+     * @return ArtifactListItemData
+     */
+    private function rowOf(Artifact $artifact, array $makers, array $projects): ArtifactListItemData
+    {
+        $key = Option::fromValue($artifact->project_key->getOrElse(null));
+
+        return new ArtifactListItemData(
+            $artifact->id,
+            $artifact->title,
+            Option::fromValue($artifact->summary->getOrElse(null)),
+            Icon::Layers,
+            Option::fromValue(route('artifacts.show', $artifact->id)),
+            RecordMenu::referenceOf($artifact),
+            $artifact->type->label(),
+            $makers[$artifact->actor_id],
+            $key->flatMap(static fn (string $found): Option => Option::fromValue($projects[$found] ?? null)),
+            $artifact->updated_at,
+        );
+    }
+}

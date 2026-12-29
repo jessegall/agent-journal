@@ -4,14 +4,19 @@ declare(strict_types=1);
 
 namespace Tests\Engine\Shell;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\Settings\Contracts\Settings;
 use App\Engine\Shell\Commands\CreateBackgroundProcess\CreateBackgroundProcessCommand;
 use App\Engine\Shell\Commands\FillProcessLine\FillProcessLineCommand;
+use App\Engine\Shell\Commands\RecordShellSegmentSignal\RecordShellSegmentSignalCommand;
 use App\Engine\Shell\Data\CreateBackgroundProcessData;
+use App\Engine\Shell\Data\RecordShellSegmentSignalData;
 use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Enums\ProcessType;
+use App\Engine\Shell\Enums\ShellSegmentSignal;
 use App\Engine\Shell\Events\ProcessMovedUp;
 use App\Engine\Shell\Jobs\TryProcessLineAgain;
 use App\Engine\Shell\Models\Process;
@@ -22,6 +27,7 @@ use Illuminate\Support\Str;
 use Tests\Drivers\AgentContainerTestCase;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\CountsDatabaseQueries;
+use Tests\Support\MeasuresProcesses;
 use Tests\Support\MovesCommandsToBackground;
 use Tests\Support\WritesMachineFiles;
 
@@ -29,6 +35,7 @@ use Tests\Support\WritesMachineFiles;
 final class FillProcessLineTest extends AgentContainerTestCase
 {
     use CountsDatabaseQueries;
+    use MeasuresProcesses;
     use MovesCommandsToBackground;
     use WritesMachineFiles;
 
@@ -176,7 +183,7 @@ final class FillProcessLineTest extends AgentContainerTestCase
         $this->assertSame(ProcessStatus::Queued, $this->statusOf($alsoWaiting));
     }
 
-    public function test_one_fill_reads_recent_starts_once_for_every_waiting_candidate(): void
+    public function test_one_fill_reads_the_running_processes_once_for_every_waiting_candidate(): void
     {
         Queue::fake([TryProcessLineAgain::class]);
         $this->workingAgent();
@@ -192,16 +199,106 @@ final class FillProcessLineTest extends AgentContainerTestCase
         $queries = $this->queriesOn('processes', $fill);
         $recent = array_filter(
             $queries,
-            static fn (string $sql): bool => str_contains($sql, '"started_at" is null or "started_at" >'),
+            static fn (string $sql): bool => str_contains($sql, '"stop_failed_at" is null') && ! str_contains($sql, 'count(*)'),
         );
         $estimates = array_filter(
             $queries,
-            static fn (string $sql): bool => str_contains($sql, '"repeat_key" = ?'),
+            static fn (string $sql): bool => str_contains($sql, '"repeat_key" in ('),
         );
 
         $this->assertCount(1, $recent, implode("\n", $queries));
-        $this->assertCount(1, $estimates, implode("\n", $queries));
+        $this->assertCount(2, $estimates, implode("\n", $queries));
         $this->assertSame(array_fill(0, 3, ProcessStatus::Running), array_map($this->statusOf(...), $waiting));
+    }
+
+    public function test_a_measured_command_counts_for_what_it_has_still_to_take_as_long_as_it_runs(): void
+    {
+        Queue::fake([TryProcessLineAgain::class]);
+        [$first] = $this->startTwoMeasured(heldMegabytes: 512);
+        $this->writeMachine(32, 5.5);
+
+        $third = $this->start('npm run three', 2048);
+        $this->assertSame(ProcessStatus::Queued, $this->statusOf($third));
+
+        $this->travel(10)->minutes();
+        $this->dispatch(new FillProcessLineCommand());
+        $this->assertSame(ProcessStatus::Queued, $this->statusOf($third));
+
+        $this->recordEnd($first, 0);
+        $this->assertSame(ProcessStatus::Running, $this->statusOf($third));
+    }
+
+    public function test_a_command_that_holds_most_of_what_it_takes_leaves_room_for_the_next(): void
+    {
+        Queue::fake([TryProcessLineAgain::class]);
+        $this->startTwoMeasured(heldMegabytes: 3072);
+        $this->writeMachine(32, 5.5);
+        $this->travel(10)->minutes();
+
+        $this->assertSame(ProcessStatus::Running, $this->statusOf($this->start('npm run three', 2048)));
+    }
+
+    public function test_a_command_nobody_measured_counts_only_while_it_starts(): void
+    {
+        Queue::fake([TryProcessLineAgain::class]);
+        $this->workingAgent();
+        $this->dispatch(new UpdateSettingCommand(ProcessQueue::LIMIT, 4));
+        $this->writeMachine(32, 30.0);
+        $this->recordStarted($this->start('npm run one', 3072));
+        $this->writeMachine(32, 5.0);
+
+        $this->assertSame(ProcessStatus::Queued, $this->statusOf($this->start('npm run two', 3072)));
+
+        $this->travel(2)->minutes();
+        $this->dispatch(new FillProcessLineCommand());
+
+        $this->assertSame(0, Process::query()->queuedInBackground()->count());
+    }
+
+    public function test_a_command_on_a_connected_machine_holds_the_journal_s_memory_only_while_it_starts(): void
+    {
+        Queue::fake([TryProcessLineAgain::class]);
+        $this->startTwoMeasured(heldMegabytes: 512, host: new Some((string) Str::ulid()));
+        $this->writeMachine(32, 5.5);
+        $this->travel(10)->minutes();
+        $this->workingAgent();
+
+        $this->assertSame(ProcessStatus::Running, $this->statusOf($this->start('npm run three', 2048)));
+    }
+
+    /**
+     * Runs two commands again that took 3 GB before and hold the megabytes now.
+     *
+     * @param  int  $heldMegabytes
+     * @param  Option<string>  $host
+     * @return list<ProcessResource>
+     */
+    private function startTwoMeasured(int $heldMegabytes, Option $host = new None()): array
+    {
+        $this->workingAgent($host);
+        $this->dispatch(new UpdateSettingCommand(ProcessQueue::LIMIT, 4));
+        $this->writeMachine(32, 30.0);
+        $commands = ['npm run one', 'npm run two'];
+
+        foreach ($commands as $command) {
+            $this->ran($command, 3072);
+        }
+
+        $running = array_map($this->start(...), $commands);
+
+        foreach ($running as $process) {
+            $this->reportMemory($process, $heldMegabytes);
+            $this->recordStarted($process);
+        }
+
+        return $running;
+    }
+
+    private function recordStarted(ProcessResource $process): void
+    {
+        $data = RecordShellSegmentSignalData::new(ShellSegmentSignal::Started, now()->getTimestamp(), 0);
+
+        $this->dispatch(new RecordShellSegmentSignalCommand($process->id, $data));
     }
 
     private function startShortProcess(): ProcessResource

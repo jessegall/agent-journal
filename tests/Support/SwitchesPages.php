@@ -233,7 +233,7 @@ trait SwitchesPages
     /**
      * Whether the page at the address is kept a document of its own.
      */
-    private function keepsApart(string $address): bool
+    protected function keepsApart(string $address): bool
     {
         $route = $this->app->make(Router::class)->getRoutes()->match(Request::create($address));
 

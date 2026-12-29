@@ -219,11 +219,35 @@ final class TaskRefused extends DomainRefusal
     }
 
     /**
-     * Refuses a check command of an agent.
+     * Refuses a check of a task without a project.
      */
-    public static function checkOfUsersOnly(): self
+    public static function checkNeedsProject(): self
     {
-        return new self('task.check_of_users_only', __('tasks.refused.check_of_users_only'));
+        return new self('task.check_needs_project', __('tasks.refused.check_needs_project'));
+    }
+
+    /**
+     * Refuses a check asked for outside a chat, where nobody could approve it.
+     */
+    public static function checkNeedsChat(): self
+    {
+        return new self('task.check_needs_chat', __('tasks.refused.check_needs_chat'));
+    }
+
+    /**
+     * Refuses a check where the folder cannot be read only.
+     */
+    public static function checkOnServerOnly(): self
+    {
+        return new self('task.check_on_server_only', __('tasks.refused.check_on_server_only'));
+    }
+
+    /**
+     * Refuses a check the rules of the agent's profile do not allow, with why.
+     */
+    public static function checkNotAllowed(string $reason): self
+    {
+        return new self('task.check_not_allowed', $reason);
     }
 
     /**

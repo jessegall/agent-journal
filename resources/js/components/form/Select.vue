@@ -2,7 +2,7 @@
 import type { DialogReferenceData } from "@generated/types/core";
 import { useDialog } from "@shared/useDialog";
 import BaseButton from "@components/button/BaseButton.vue";
-import { computed, ref, useId, useTemplateRef } from "vue";
+import { computed, ref, shallowRef, useId, useTemplateRef, watch } from "vue";
 import Icon, { type IconName } from "@components/icon/Icon.vue";
 import ListBox from "@components/list/ListBox.vue";
 import Popover from "@components/menu/Popover.vue";
@@ -14,7 +14,9 @@ import { translate } from "@shared/translate";
 /**
  * A choice of one value: a field that opens a list as wide as itself, with a search field above more than SEARCH_FROM
  * options. The pointer and the keys move one highlight: the arrows wrap, Home and End jump, Enter chooses and Escape
- * closes. The lead slot draws what stands before the name of an option, such as the mark of a program.
+ * closes. The lead slot draws what stands before the name of an option, such as the mark of a program. With
+ * `searchesServer` only some options are given: the words go out as `search` once typing stops, and what was chosen
+ * stays shown when the answer leaves it out.
  */
 
 // ----------[ Types ]----------
@@ -39,6 +41,7 @@ const props = withDefaults(
         searchLabel?: string;
         narrow?: boolean;
         hidesLine?: boolean;
+        searchesServer?: boolean;
         size?: "normal" | "small" | "chip" | "bare";
     }>(),
     {
@@ -48,6 +51,7 @@ const props = withDefaults(
         searchLabel: translate("core.frontend.form.select.search"),
         narrow: false,
         hidesLine: false,
+        searchesServer: false,
         size: "normal",
     },
 );
@@ -60,9 +64,14 @@ defineSlots<{
     lead?: (scope: { option: SelectChoice<Value> }) => unknown;
 }>();
 
+const emit = defineEmits<{
+    search: [words: string];
+}>();
+
 const value = defineModel<Value | null>({ default: null });
 
 const SEARCH_FROM = 8;
+const SEARCH_DELAY_MILLISECONDS = 250;
 const FIELD_CLASSES = "w-full rounded-field bg-bg max-sm:h-11 disabled:hover:bg-bg";
 const CHIP_CLASSES = "h-7 rounded-button px-2.5 text-field pointer-coarse:h-11 pointer-coarse:text-empty";
 
@@ -84,6 +93,7 @@ const search = useTemplateRef<InstanceType<typeof SearchField>>("search");
 const activeId = ref<string | null>(null);
 const isKeyed = ref(false);
 const words = ref("");
+const remembered = shallowRef<SelectChoice<Value>>();
 
 // ----------[ Composables ]----------
 
@@ -91,10 +101,11 @@ const dialog = useDialog();
 
 // ----------[ Computed ]----------
 
-const selected = computed(() => props.options.find((option) => option.value === value.value));
+const offered = computed(() => props.options.find((option) => option.value === value.value));
+const selected = computed(() => offered.value ?? rememberedChoice());
 const isChip = computed(() => props.size === "chip" || props.size === "bare");
 const isNothingChosen = computed(() => selected.value === undefined || (selected.value.value === "" && !isChip.value));
-const isSearchable = computed(() => props.options.length > SEARCH_FROM);
+const isSearchable = computed(() => props.searchesServer || props.options.length > SEARCH_FROM);
 const hasLines = computed(() => props.options.some((option) => Boolean(option.note)));
 const chosen = computed(() => (isNothingChosen.value ? undefined : selected.value));
 const closedIcon = computed(() => chosen.value?.icon ?? null);
@@ -103,14 +114,30 @@ const closedLine = computed(closedLineOf);
 const shown = computed(() => {
     const query = words.value.trim().toLowerCase();
 
-    if (query === "") {
+    if (query === "" || props.searchesServer) {
         return props.options;
     }
 
     return props.options.filter((option) => searchedText(option).includes(query));
 });
 
+// ----------[ Watchers ]----------
+
+watch(offered, remember, { immediate: true });
+
 // ----------[ Methods ]----------
+
+function remember(option: SelectChoice<Value> | undefined): void {
+    if (option) remembered.value = option;
+}
+
+function rememberedChoice(): SelectChoice<Value> | undefined {
+    return remembered.value?.value === value.value ? remembered.value : undefined;
+}
+
+function askServer(typed: string): void {
+    emit("search", typed);
+}
 
 function closedLineOf(): string | null {
     if (props.hidesLine) {
@@ -148,6 +175,8 @@ function startList(): void {
 }
 
 function forgetSearch(): void {
+    if (props.searchesServer && words.value !== "") askServer("");
+
     words.value = "";
 }
 
@@ -260,6 +289,8 @@ function passOrOpen(event: KeyboardEvent): void {
                         :placeholder="searchLabel"
                         :controls="LIST_ID"
                         :active-descendant="activeId ?? undefined"
+                        :search-delay="searchesServer ? SEARCH_DELAY_MILLISECONDS : undefined"
+                        @search="askServer"
                         @move="moveByKeys"
                         @run="list?.chooseActive()"
                     />

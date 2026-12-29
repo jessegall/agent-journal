@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Notifications\Jobs;
 
+use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Actors\JournalOwners;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\CommandBus;
@@ -34,6 +35,7 @@ final class NotifyOwnersOfStoppedService implements BusMessage, ShouldQueue
         UpdateFolder $folder,
         CommandBus $commands,
         JournalOwners $owners,
+        CurrentActor $current,
         Repository $cache,
     ): void {
         if (! $folder->isReporting()) {
@@ -49,9 +51,9 @@ final class NotifyOwnersOfStoppedService implements BusMessage, ShouldQueue
             $text = self::textOf($service);
 
             foreach ($owners->ids() as $ownerId) {
-                $data = CreateNotificationData::new($title, $text, $ownerId);
+                $command = new CreateNotificationCommand(CreateNotificationData::new($title, $text, $ownerId));
 
-                $commands->dispatch(new CreateNotificationCommand($data));
+                $current->actingAsJournal(static fn (): mixed => $commands->dispatch($command));
             }
         }
     }

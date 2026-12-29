@@ -174,6 +174,7 @@ use Tools\Refactoring\PHP\Tools\Names\ScreenTextAccepter;
 use Tools\Refactoring\PHP\Tools\Names\SharedPrefixRenamer;
 use Tools\Refactoring\PHP\Tools\Names\TestNameRenamer;
 use Tools\Refactoring\PHP\Tools\Names\TextKeyWriter;
+use Tools\Refactoring\PHP\Tools\Tests\ClockJobCallWriter;
 use Tools\Refactoring\PHP\Tools\Tests\DomainTestSuiteWriter;
 use Tools\Refactoring\PHP\Tools\Tests\RuleTestSectionWriter;
 use Tools\Refactoring\PHP\Tools\Tests\SharedTestHelperWriter;
@@ -283,6 +284,7 @@ final class RefactorToolRegistry
         'reload-signals' => ReloadSignalWriter::class,
         'endpoint-requests' => EndpointRequestWriter::class,
         'scoped-requests' => ScopedRequestWriter::class,
+        'clock-job-calls' => ClockJobCallWriter::class,
         'shared-services' => SharedServiceWriter::class,
         'option-cast-attributes' => OptionCastAttributeRemover::class,
         'tool-commands' => ToolCommandWriter::class,

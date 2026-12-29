@@ -22,6 +22,7 @@ final class Execution extends JournalDto
      * @param  string  $runId
      * @param  string  $title  what the automation is called
      * @param  string  $makerId
+     * @param  string  $automationId
      * @param  RecordReference  $home
      * @param  ActionData  $action  with its values and the person it is for
      */
@@ -31,6 +32,8 @@ final class Execution extends JournalDto
         public readonly string $title,
         #[Ulid]
         public readonly string $makerId,
+        #[Ulid]
+        public readonly string $automationId,
         public readonly RecordReference $home,
         public readonly ActionData $action,
     ) {}
@@ -44,6 +47,7 @@ final class Execution extends JournalDto
             $run->id,
             $automation->title,
             $automation->actor_id,
+            $automation->id,
             $automation->homeReference(),
             self::actionOf($automation, $run),
         );

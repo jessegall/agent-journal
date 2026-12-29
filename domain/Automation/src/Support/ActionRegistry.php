@@ -14,6 +14,7 @@ use Domain\Automation\Attributes\ActionKey;
 use Domain\Automation\Contracts\Action;
 use Domain\Automation\Contracts\ActsInHome;
 use Domain\Automation\Contracts\ConfiguresAction;
+use Domain\Automation\Contracts\OpensOnPass;
 use Domain\Automation\Data\ActionData;
 use Domain\Automation\Data\ActionDescriptionData;
 use Domain\Automation\Data\ChosenActionData;
@@ -128,6 +129,16 @@ final readonly class ActionRegistry
     public function all(): array
     {
         return array_map(static fn (JournalClass $class): Action => $class->make(), $this->classes());
+    }
+
+    /**
+     * The actions a user or an agent chooses from, by their key.
+     *
+     * @return array<string, Action>
+     */
+    public function offered(): array
+    {
+        return array_filter($this->all(), static fn (Action $action): bool => ! $action instanceof OpensOnPass);
     }
 
     /**

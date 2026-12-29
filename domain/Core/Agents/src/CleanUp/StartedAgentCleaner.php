@@ -66,7 +66,7 @@ final readonly class StartedAgentCleaner
     }
 
     /**
-     * Asks for a look at the child agent's copy when nothing else keeps it, and says whether it did.
+     * Asks for a new look at the child agent's copy when nothing else keeps it, and says whether it did.
      *
      * @param  Agent  $agent
      * @param  Actor  $asker
@@ -75,7 +75,7 @@ final readonly class StartedAgentCleaner
      */
     public function askForLook(Agent $agent, Actor $asker, array $lostFiles = []): bool
     {
-        if (! $this->statusFor($agent, $lostFiles)->awaitsOnlyALook()) {
+        if (! $this->statusFor($agent, $lostFiles)->isKeptByCopyAlone()) {
             return false;
         }
 

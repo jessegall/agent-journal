@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import Icon, { type IconName } from "@components/icon/Icon.vue";
+import Icon, { type ShownIconName } from "@components/icon/Icon.vue";
 import { CORNER_MARKS, type CornerMark } from "@components/icon/cornerMarks";
 import IconCornerMark from "@components/icon/IconCornerMark.vue";
 import SiteIcon from "@components/icon/SiteIcon.vue";
@@ -15,7 +15,7 @@ import type { IconStatus } from "@/generated/types/core";
 // ----------[ Setup ]----------
 
 const props = defineProps<{
-    name?: IconName;
+    name?: ShownIconName;
     image?: string | null;
     state?: IconStatus | null;
     stateLabel?: string;

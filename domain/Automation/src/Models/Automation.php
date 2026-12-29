@@ -40,10 +40,12 @@ use Domain\Automation\Dto\BoundedCheck;
 use Domain\Automation\Dto\DraftedAutomation;
 use Domain\Automation\Enums\AutomationStatus;
 use Domain\Automation\Enums\CatchUp;
+use Domain\Automation\Enums\CheckStatus;
 use Domain\Automation\Enums\Limit;
 use Domain\Automation\Enums\ReachDecision;
 use Domain\Automation\Enums\RunCause;
 use Domain\Automation\Enums\RunStatus;
+use Domain\Automation\Events\AutomationCheckFinished;
 use Domain\Automation\Events\AutomationCheckReserved;
 use Domain\Automation\Events\AutomationCreated;
 use Domain\Automation\Events\AutomationDeleted;
@@ -59,6 +61,7 @@ use Domain\Automation\Support\ActionRegistry;
 use Domain\Automation\Support\AutomationObserver;
 use Domain\Automation\Support\EditorAccess;
 use Domain\Automation\Support\Reach;
+use Domain\Automation\Support\ReachAccess;
 use Domain\Automation\Support\RunWaiterReader;
 use Domain\Automation\Support\ServiceUseBag;
 use Domain\Automation\Support\SpokenWords;
@@ -111,6 +114,8 @@ use Override;
  * @property ClearableOption<string> $set_from
  * @property array<string, array<string, mixed>> $integrations
  * @property bool $check_started
+ * @property ClearableOption<string> $approved_at
+ * @property bool $is_off_by_user
  * @property-read Collection<int, AutomationRun> $runs
  * @property-read int|null $runs_count
  * @property-read Collection<int, AutomationRun> $runsWaiting
@@ -171,6 +176,7 @@ final class Automation extends RootModel implements ApiRecordProvider
         'edited_version' => 1,
         'history_version' => 0,
         'decision' => ReachDecision::None,
+        'is_off_by_user' => false,
         'integrations' => '{}',
         'check_started' => false,
     ];
@@ -208,6 +214,7 @@ final class Automation extends RootModel implements ApiRecordProvider
      * @column last_run_at \App\Engine\Options\ClearableOption<string>
      * @column request_key \App\Engine\Options\ClearableOption<string>
      * @column editor_actor_id \App\Engine\Options\ClearableOption<string>
+     * @column approved_at \App\Engine\Options\ClearableOption<string>
      * @column approver_actor_id \App\Engine\Options\ClearableOption<string>
      * @column said_place \App\Engine\Options\ClearableOption<string>
      * @column destination \App\Engine\Options\ClearableOption<string>
@@ -240,12 +247,14 @@ final class Automation extends RootModel implements ApiRecordProvider
             'decision' => ReachDecision::class,
             'editor_actor_id' => ClearableOption::class,
             'approver_actor_id' => ClearableOption::class,
+            'approved_at' => ClearableOption::class,
             'said_place' => ClearableOption::class,
             'destination' => ClearableOption::class,
             'set_from' => ClearableOption::class,
             'check_at' => ClearableOption::class,
             'check_attempt' => ClearableOption::class,
             'check_started' => 'boolean',
+            'is_off_by_user' => 'boolean',
             'check_state' => ClearableOption::asCast(CheckStateData::class),
             'integrations' => 'array',
         ];
@@ -395,7 +404,7 @@ final class Automation extends RootModel implements ApiRecordProvider
         $after = $data->trigger->check();
 
         $same = $before->filter(
-            static fn (CheckTriggerData $check): bool => $after->filter($check->hasSameCommand(...))->isDefined(),
+            static fn (CheckTriggerData $check): bool => $after->filter(static fn (CheckTriggerData $next): bool => $next->runs($check->target, $check->command))->isDefined(),
         );
 
         if ($same->isEmpty()) {
@@ -434,9 +443,15 @@ final class Automation extends RootModel implements ApiRecordProvider
      * Switches the automation on, to run at its next time, or off, from the version its switch was shown for. A run
      * that did not do its work yet does nothing any more, and times that were missed before are skipped.
      */
-    public function switchWith(SwitchAutomationData $data): void
+    public function switchWith(Actor $editor, SwitchAutomationData $data, EditorAccess $access): void
     {
         $this->assertVersion($data->version);
+
+        $isAgent = $access->isAgent($editor);
+
+        if ($data->isOn && $isAgent && $this->is_off_by_user) {
+            throw AutomationRefused::turnedOffByUser();
+        }
 
         $this->skipMissedTimes();
 
@@ -446,6 +461,7 @@ final class Automation extends RootModel implements ApiRecordProvider
             $this->turnOn();
         } elseif (! $this->awaitsDecision()) {
             $this->status = AutomationStatus::Off;
+            $this->is_off_by_user = $this->is_off_by_user || ! $isAgent;
 
             $this->clearTimes();
 
@@ -487,6 +503,7 @@ final class Automation extends RootModel implements ApiRecordProvider
             $this->decision = ReachDecision::Pending;
 
             $this->approver_actor_id->clear();
+            $this->approved_at->clear();
         }
 
         if ($this->status->isNot(AutomationStatus::Trial)) {
@@ -533,6 +550,28 @@ final class Automation extends RootModel implements ApiRecordProvider
         }
 
         return new Some($this->start($occurrence));
+    }
+
+    /**
+     * The run the caller starts by hand, or an earlier one of the same request; refused for who may not start it.
+     *
+     * @param  Actor  $caller
+     * @param  ReachAccess  $access
+     * @param  string  $requestKey
+     * @param  Option<int>  $version
+     * @param  Option<ChainData>  $chain
+     * @return AutomationRun
+     */
+    public function runByHand(
+        Actor $caller,
+        ReachAccess $access,
+        string $requestKey,
+        Option $version = new None(),
+        Option $chain = new None(),
+    ): AutomationRun {
+        $access->assertMayRunByHand($caller, $this);
+
+        return $this->runNow($requestKey, $version, $chain);
     }
 
     /**
@@ -601,21 +640,31 @@ final class Automation extends RootModel implements ApiRecordProvider
 
     /**
      * Records the result and admits the action once on the transition into failure; a check run by hand admits it at
-     * every failure.
+     * every failure. One that opens on a pass admits it when the command passes.
      *
+     * @param  CheckResultData  $result
      * @param  string  $attempt
      * @param  int  $version
-     * @param  CheckResultData  $result
      * @param  bool  $manual
+     * @param  bool  $opensOnPass
      * @return Option<AutomationRun>
      */
-    public function finishCheck(string $attempt, int $version, CheckResultData $result, bool $manual): Option
-    {
+    public function finishCheck(
+        CheckResultData $result,
+        string $attempt,
+        int $version,
+        bool $manual,
+        bool $opensOnPass = false,
+    ): Option {
         if ($this->check_attempt->select($attempt)->isEmpty()) {
             return new None();
         }
 
         $this->check_attempt->clear();
+
+        if ($opensOnPass) {
+            $result = $result->withoutOutput();
+        }
 
         $hadFailed = $this->check_state->map(static fn (CheckStateData $state): bool => $state->wasFailing)
             ->getOrElse(false);
@@ -632,9 +681,13 @@ final class Automation extends RootModel implements ApiRecordProvider
 
         $this->scheduleCheck($waiting && $isCurrent);
         $this->save();
-        $this->raise(new AutomationUpdated($this->id, $this->place));
+        $this->raise(new AutomationCheckFinished($this->id, $this->place));
 
-        if (! $isCurrent || ! $failed || ($hadFailed && ! $manual)) {
+        $isNews = $opensOnPass
+            ? $result->status === CheckStatus::Passing
+            : $failed && (! $hadFailed || $manual);
+
+        if (! $isCurrent || ! $isNews) {
             return new None();
         }
 
@@ -860,6 +913,22 @@ final class Automation extends RootModel implements ApiRecordProvider
     // ----------[ Getters ]----------
 
     /**
+     * Reserves a check the caller starts by hand on the version it saw; refused for who may not start it.
+     *
+     * @param  Actor  $caller
+     * @param  ReachAccess  $access
+     * @param  int  $version
+     * @return Option<string>
+     */
+    public function startCheckByHand(Actor $caller, ReachAccess $access, int $version): Option
+    {
+        $this->assertVersion($version);
+        $access->assertMayRunByHand($caller, $this);
+
+        return $this->startCheck(manual: true);
+    }
+
+    /**
      * Reserves a check request, unless one is already running. A lost worker's reservation can expire.
      *
      * @param  bool  $manual
@@ -1080,7 +1149,8 @@ final class Automation extends RootModel implements ApiRecordProvider
      */
     private function checkStateAfter(CheckResultData $result, CarbonImmutable $moment): CheckStateData
     {
-        $ended = CheckStateData::endedAt($moment, $result);
+        $unrun = $this->check_state->map(static fn (CheckStateData $last): int => $last->unrunCount)->getOrElse(0);
+        $ended = CheckStateData::endedAt($moment, $result, $unrun);
 
         if (! $result->status->isUnfinished()) {
             return $ended;
@@ -1111,6 +1181,7 @@ final class Automation extends RootModel implements ApiRecordProvider
     private function approveAs(Actor $actor): void
     {
         $this->approver_actor_id = $actor->actorId();
+        $this->approved_at = now('UTC');
         $this->decision = ReachDecision::Approved;
     }
 
@@ -1160,6 +1231,7 @@ final class Automation extends RootModel implements ApiRecordProvider
         }
 
         $this->approver_actor_id->clear();
+        $this->approved_at->clear();
 
         $this->decision = ReachDecision::None;
 
@@ -1175,6 +1247,8 @@ final class Automation extends RootModel implements ApiRecordProvider
      */
     private function turnOn(): void
     {
+        $this->is_off_by_user = false;
+
         $this->assertNotUsedOnce();
 
         $this->status = AutomationStatus::On;

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Data;
 
+use App\Engine\Data\ExtensionIcon;
 use App\Engine\Data\JournalData;
 use App\Engine\Options\Option;
 use App\Enums\Icon;
@@ -26,7 +27,7 @@ final class ChatPinData extends JournalData
      * @param  string  $key
      * @param  string  $text
      * @param  string  $source  where it goes, such as the host of a web address
-     * @param  Icon  $icon
+     * @param  Icon|ExtensionIcon  $icon
      * @param  string  $href
      * @param  string  $authorName
      * @param  string  $pinnedAt
@@ -37,7 +38,7 @@ final class ChatPinData extends JournalData
         public readonly string $key,
         public readonly string $text,
         public readonly string $source,
-        public readonly Icon $icon,
+        public readonly Icon|ExtensionIcon $icon,
         public readonly string $href,
         public readonly string $authorName,
         public readonly string $pinnedAt,

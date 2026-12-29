@@ -61,7 +61,7 @@ abstract class CommandTool extends JournalTool
 
             $this->authorize($command);
 
-            $output = $this->outputOf($commands->dispatch($command));
+            $output = $this->outputOf($this->dispatched($command, $commands));
         } catch (RecordMissing|ModelNotFoundException|AuthorizationException $failure) {
             return $this->missingResponseOf($failure, $refusals);
         } catch (DomainRefusal $refusal) {
@@ -82,6 +82,25 @@ abstract class CommandTool extends JournalTool
             default => $output,
         });
     }
+
+    /**
+     * What the command gives; a refused one is cancelled before its refusal is told.
+     */
+    private function dispatched(Command $command, CommandBus $commands): mixed
+    {
+        try {
+            return $commands->dispatch($command);
+        } catch (DomainRefusal|ValidationException $refusal) {
+            $this->withdraw($command);
+
+            throw $refusal;
+        }
+    }
+
+    /**
+     * Gives back what building the command took, once the command is refused.
+     */
+    protected function withdraw(Command $command): void {}
 
     /**
      * What a tool answers about a record that is gone or that the actor may not use. A tool with a policy says the same for

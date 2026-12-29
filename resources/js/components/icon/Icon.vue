@@ -1,24 +1,29 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import Spinner from "@components/feedback/Spinner.vue";
+import { extensionIcons } from "@components/icon/extensionIcons";
 import { SHAPES, STATE_SHAPES, STRIKE, type IconName as ShapeName } from "@components/icon/iconShapes";
 import type { IconStatus } from "@/generated/types/core";
 
 /**
- * One of the journal's icons, which shows its record's state by its form; a spinner stands in its place while the
- * record is loading.
+ * One of the journal's icons or an extension's, which shows its record's state by its form; a spinner stands in its
+ * place while the record is loading. A name nobody brings draws the icon of a record.
  */
 
 // ----------[ Types ]----------
 
 export type IconName = ShapeName;
+/** The name of an icon an extension brings, such as agentic-org:goal. */
+export type ExtensionIconName = `${string}:${string}`;
+/** The icon of a record as the server names it: one of the journal's own or an extension's. */
+export type ShownIconName = IconName | ExtensionIconName;
 export type IconSize = "sm" | "md" | "lg" | number;
 
 // ----------[ Setup ]----------
 
 const props = withDefaults(
     defineProps<{
-        name: IconName;
+        name: ShownIconName;
         size?: IconSize;
         bold?: boolean;
         state?: IconStatus | null;
@@ -52,12 +57,14 @@ const FILLS: Partial<Record<IconStatus, string>> = {
 // ----------[ Computed ]----------
 
 const side = computed(() => (typeof props.size === "number" ? `${props.size}px` : `var(--icon-${props.size})`));
-const stateShape = computed(() => (props.state ? STATE_SHAPES[props.name]?.[props.state] : undefined));
+const own = computed<ShapeName>(() => (Object.hasOwn(SHAPES, props.name) ? (props.name as ShapeName) : "records"));
+const brought = computed(() => (Object.hasOwn(SHAPES, props.name) ? undefined : extensionIcons.get(props.name)));
+const stateShape = computed(() => (props.state ? STATE_SHAPES[own.value]?.[props.state] : undefined));
 
 const shape = computed(() => {
     if (stateShape.value) return stateShape.value;
 
-    return props.state === "cancelled" ? SHAPES[props.name] + STRIKE : SHAPES[props.name];
+    return props.state === "cancelled" ? SHAPES[own.value] + STRIKE : SHAPES[own.value];
 });
 
 const look = computed(() => {
@@ -70,6 +77,29 @@ const look = computed(() => {
 <template>
     <template v-if="state === 'loading'">
         <Spinner />
+    </template>
+    <template v-else-if="brought">
+        <span class="relative inline-flex shrink-0" :style="{ width: side, height: side }">
+            <component
+                :is="brought"
+                class="size-full"
+                :class="look"
+                :stroke-width="bold ? 2 : 1.4"
+                aria-hidden="true"
+                :data-icon-state="state ?? undefined"
+            />
+            <svg
+                v-if="state === 'cancelled'"
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.4"
+                stroke-linecap="round"
+                aria-hidden="true"
+                class="absolute inset-0 size-full text-text-4"
+                v-html="STRIKE"
+            />
+        </span>
     </template>
     <template v-else>
         <svg

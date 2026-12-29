@@ -124,6 +124,51 @@ final readonly class RelationQueryScan extends CodeValidator
         return $queries;
     }
 
+    /**
+     * Every query on a relation the files declare, as "path: queries the relation name".
+     *
+     * @param  array<string, list<string>>  $factsByFile
+     * @return array<string, int>
+     */
+    public static function relationQueriesIn(array $factsByFile): array
+    {
+        $relations = self::relationNamesIn($factsByFile);
+        $found = [];
+
+        foreach ($factsByFile as $path => $facts) {
+            foreach ($facts as $fact) {
+                [$type, $name] = explode(':', $fact, 2);
+
+                if ($type === 'query' && isset($relations[$name])) {
+                    $found[CodeValidatorRegistry::relativePathOf($path).": queries the relation {$name}"] = 1;
+                }
+            }
+        }
+
+        ksort($found);
+
+        return $found;
+    }
+
+    /**
+     * @param  array<string, list<string>>  $factsByFile
+     * @return array<string, true>
+     */
+    private static function relationNamesIn(array $factsByFile): array
+    {
+        $relations = [];
+
+        foreach ($factsByFile as $facts) {
+            foreach ($facts as $fact) {
+                if (str_starts_with($fact, 'relation:')) {
+                    $relations[substr($fact, strlen('relation:'))] = true;
+                }
+            }
+        }
+
+        return $relations;
+    }
+
     // ----------[ Tests ]----------
 
     /**
@@ -170,64 +215,14 @@ final readonly class RelationQueryScan extends CodeValidator
             }
 
             /**
-             * Every finding as "path: queries the relation name".
-             *
              * @param  list<string>  $folders
              * @return array<string, int>
              */
-            public static function findingsIn(array $folders): array
+            private static function findingsIn(array $folders): array
             {
-                $factsByFile = CodeValidatorRegistry::findingsInFolders(RelationQueryScan::class, $folders);
-                $relations = self::relationsIn($factsByFile);
-                $found = [];
-
-                foreach ($factsByFile as $path => $facts) {
-                    foreach ($facts as $fact) {
-                        [$type, $name] = explode(':', $fact, 2);
-
-                        if ($type === 'query' && isset($relations[$name])) {
-                            $found[self::relativeOf($path).": queries the relation {$name}"] = 1;
-                        }
-                    }
-                }
-
-                ksort($found);
-
-                return $found;
-            }
-
-            /**
-             * @param  array<string, list<string>>  $factsByFile
-             * @return array<string, true>
-             */
-            private static function relationsIn(array $factsByFile): array
-            {
-                $relations = [];
-
-                foreach ($factsByFile as $facts) {
-                    foreach ($facts as $fact) {
-                        if (str_starts_with($fact, 'relation:')) {
-                            $relations[substr($fact, strlen('relation:'))] = true;
-                        }
-                    }
-                }
-
-                return $relations;
-            }
-
-            /**
-             * @param  string  $path
-             * @return string
-             */
-            private static function relativeOf(string $path): string
-            {
-                $root = base_path().'/';
-
-                if (str_starts_with($path, $root)) {
-                    return substr($path, strlen($root));
-                }
-
-                return $path;
+                return RelationQueryScan::relationQueriesIn(
+                    CodeValidatorRegistry::findingsInFolders(RelationQueryScan::class, $folders),
+                );
             }
         };
     }

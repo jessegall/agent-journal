@@ -1,0 +1,231 @@
+{
+    "answers": {
+        "artifacts_create": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "number": {
+                    "type": "integer"
+                },
+                "link": {
+                    "type": "string"
+                },
+                "version": {
+                    "type": "integer"
+                },
+                "earlierArtifacts": {
+                    "type": "integer"
+                },
+                "sizes": {
+                    "type": "object",
+                    "properties": {
+                        "desktop": {
+                            "type": "string"
+                        },
+                        "laptop": {
+                            "type": "string"
+                        },
+                        "phone": {
+                            "type": "string"
+                        },
+                        "report": {
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "desktop",
+                        "laptop",
+                        "phone",
+                        "report"
+                    ]
+                },
+                "guide": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "id",
+                "number",
+                "link",
+                "version",
+                "earlierArtifacts",
+                "sizes",
+                "guide"
+            ]
+        },
+        "artifacts_index": {
+            "type": "object",
+            "properties": {
+                "items": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "string",
+                                "examples": [
+                                    "01J…"
+                                ]
+                            },
+                            "number": {
+                                "type": "integer"
+                            },
+                            "type": {
+                                "type": "string",
+                                "enum": [
+                                    "design",
+                                    "report"
+                                ]
+                            },
+                            "title": {
+                                "type": "string"
+                            },
+                            "version": {
+                                "type": "integer"
+                            },
+                            "owner": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "number",
+                            "type",
+                            "title",
+                            "version",
+                            "owner"
+                        ]
+                    }
+                },
+                "page": {
+                    "type": "integer"
+                },
+                "pageSize": {
+                    "type": "integer"
+                },
+                "total": {
+                    "type": "integer"
+                }
+            },
+            "required": [
+                "items",
+                "page",
+                "pageSize",
+                "total"
+            ]
+        },
+        "artifacts_publish": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "number": {
+                    "type": "integer"
+                },
+                "link": {
+                    "type": "string"
+                },
+                "version": {
+                    "type": "integer"
+                },
+                "screens": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "id",
+                "number",
+                "link",
+                "version",
+                "screens"
+            ]
+        },
+        "artifacts_read": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "number": {
+                    "type": "integer"
+                },
+                "type": {
+                    "type": "string",
+                    "enum": [
+                        "design",
+                        "report"
+                    ]
+                },
+                "title": {
+                    "type": "string"
+                },
+                "version": {
+                    "type": "integer"
+                },
+                "newestVersion": {
+                    "type": "integer"
+                },
+                "files": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "path": {
+                                "type": "string"
+                            },
+                            "bytes": {
+                                "type": "integer"
+                            }
+                        },
+                        "required": [
+                            "path",
+                            "bytes"
+                        ]
+                    }
+                },
+                "note": {
+                    "type": "string"
+                },
+                "textsOfFiles": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "path": {
+                                "type": "string"
+                            },
+                            "textOfFile": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "path",
+                            "textOfFile"
+                        ]
+                    }
+                }
+            },
+            "required": [
+                "id",
+                "number",
+                "type",
+                "title",
+                "version",
+                "newestVersion",
+                "files"
+            ]
+        }
+    }
+}

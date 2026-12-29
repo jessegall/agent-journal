@@ -7,6 +7,7 @@ namespace App\Engine\Pruning;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Domains\QueryLimit;
+use App\Engine\Domains\QueryPlans\Attributes\ReadsWholeTable;
 use App\Engine\Pruning\Attributes\KeepsNewest;
 use App\Engine\Pruning\Contracts\Prunable;
 use App\Engine\Pruning\Contracts\PrunedByCommand;
@@ -15,6 +16,7 @@ use App\Engine\Settings\Contracts\Settings;
 /**
  * Deletes the oldest records of every table that grows by itself, once it holds more of them than a user keeps.
  */
+#[ReadsWholeTable('the clean-up of old rows reads all it may keep, which is as many as its setting says')]
 final readonly class RecordPruner
 {
     /**

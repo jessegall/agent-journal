@@ -6,6 +6,7 @@ namespace Domain\Notes\Http\Layouts;
 
 use App\Engine\Domains\Contracts\ListSource;
 use App\Engine\Domains\ListQuery;
+use App\Engine\Domains\QueryPlans\Attributes\ReadsWholeTable;
 use App\Engine\Options\Option;
 use App\Enums\Icon;
 use App\Http\Data\CreationFormData;
@@ -31,6 +32,7 @@ use Spatie\LaravelData\Attributes\Hidden;
  *
  * @extends ListPageLayout<Note>
  */
+#[ReadsWholeTable('it asks whether there is any note at all', ['notes'])]
 abstract class NotesPageLayout extends ListPageLayout
 {
     /**

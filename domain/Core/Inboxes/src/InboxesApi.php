@@ -11,6 +11,7 @@ use App\Engine\Domains\ById;
 use App\Engine\Domains\Concerns\AccessesResources;
 use App\Engine\Domains\Contracts\ResultFormat;
 use App\Engine\Domains\ModelQuery;
+use App\Engine\Domains\QueryPlans\Attributes\ReadsWholeTable;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -56,6 +57,10 @@ use Illuminate\Container\Attributes\Scoped;
  * The reads and writes of the inboxes for other domains.
  */
 #[Scoped]
+#[ReadsWholeTable(
+    'the newest files and messages of all chats, and the replies to an actor, asked by hand',
+    ['messages', 'uploads'],
+)]
 final readonly class InboxesApi implements Contracts\InboxesApi
 {
     /**

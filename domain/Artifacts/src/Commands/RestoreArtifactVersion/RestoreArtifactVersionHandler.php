@@ -49,6 +49,8 @@ final readonly class RestoreArtifactVersionHandler extends CommandHandler
             yield new MakeStillScreens($version->actor_id);
         }
 
+        $this->versions->trim($artifact);
+
         return $artifact;
     }
 }

@@ -53,7 +53,7 @@ final class NoteEndingKeysTest extends EngineTestCase
     }
 
     /**
-     * Runs the job as it runs on the day.
+     * Runs the job as the clock does on the day, while nobody acts.
      */
     private function runJobOn(string $day): void
     {

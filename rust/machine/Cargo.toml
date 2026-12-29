@@ -1,0 +1,32 @@
+[package]
+name = "machine"
+description = "The program journal-machine: it connects from a machine and takes nothing its owner did not allow."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+name = "journal_machine"
+
+[[bin]]
+name = "journal-machine"
+path = "src/main.rs"
+
+[dependencies]
+wire = { path = "../wire" }
+# The provider is named here, so rustls never has to guess between it and ring.
+aws-lc-rs = { version = "1", default-features = false, features = ["aws-lc-sys"] }
+rustls = { version = "0.23.49", default-features = false, features = ["aws_lc_rs", "std"] }
+tokio-rustls = { version = "0.26", default-features = false }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["io-util", "macros", "net", "rt", "sync", "time"] }
+
+[dev-dependencies]
+base64 = "0.23"
+connections = { path = "../connections" }
+tokio = { version = "1", features = ["io-util", "sync", "test-util", "time"] }

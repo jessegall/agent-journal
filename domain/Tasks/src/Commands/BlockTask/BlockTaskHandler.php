@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Commands\BlockTask;
 
+use Domain\Tasks\Jobs\EndApprovedChecks;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
@@ -26,7 +27,7 @@ final readonly class BlockTaskHandler extends CommandHandler
      * @param  Task  $task
      * @param  Actor  $actor
      * @param  BlockTaskData  $data
-     * @return Generator<int, OpenTaskAtTime|WithdrawTaskNotice, mixed, Task>
+     * @return Generator<int, EndApprovedChecks|OpenTaskAtTime|WithdrawTaskNotice, mixed, Task>
      */
     public function handle(BlockTaskCommand $command, Task $task, Actor $actor, BlockTaskData $data): Generator
     {
@@ -34,10 +35,16 @@ final readonly class BlockTaskHandler extends CommandHandler
 
         $planned = $this->planner->plan($task->asResource(), $actor, $data);
 
+        yield from EndApprovedChecks::of($task->waits, array_column($planned, 'subjectId'));
+
         $task->waits->each->delete();
 
         foreach ($planned as $wait) {
             $made = $task->waitFor($actor, $wait->type, $wait->subjectId, $wait->value);
+
+            if ($wait->needsUser) {
+                $made->noteUserNeed();
+            }
 
             foreach ($wait->opensAt as $at) {
                 yield new OpenTaskAtTime($made->subject_id, $at);

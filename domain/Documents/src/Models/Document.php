@@ -13,6 +13,7 @@ use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\Contracts\AddressedRecord;
 use App\Engine\Domains\Contracts\WrittenText;
+use App\Engine\Domains\QueryPlans\Attributes\ReadsWholeTable;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
@@ -111,10 +112,11 @@ use Override;
 #[SequenceNumber('number')]
 #[TakesComments(isOnText: true)]
 #[ReloadSignal(DocumentEvent::class)]
-#[FoundAs(Icon::Documents, 'documents.search.document')]
 #[Searchable('title', 'abstract', 'body')]
 #[TextColumns('title', 'body', 'abstract')]
+#[FoundAs(Icon::Documents, 'documents.search.document')]
 #[TakesTags('documents.index', 'documents.title', 'documents.landing.count')]
+#[ReadsWholeTable('only when somebody starts a new document', ['documents'])]
 #[Mentionable(['document', 'doc'], [
     'number' => ColumnMatch::Number,
     'title' => ColumnMatch::CloseText,

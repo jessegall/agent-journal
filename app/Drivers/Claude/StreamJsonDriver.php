@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace App\Drivers\Claude;
 
 use App\Drivers\Concerns\CleansUpContainer;
+use App\Engine\Domains\QueryPlans\Attributes\ReadsWholeTable;
 use App\Engine\Drivers\Accounts\Contracts\AccountContract;
 use App\Engine\Drivers\Contracts\DriverLauncher;
 use App\Engine\Drivers\Contracts\DriverListener;
 use App\Engine\Drivers\Contracts\FileWatcher;
 use App\Engine\Drivers\Contracts\LaunchableDriver;
 use App\Engine\Drivers\Contracts\RunningDriver;
-use App\Engine\Drivers\Contracts\WithoutArtifacts;
 use App\Engine\Drivers\Data\DriverMarkData;
 use App\Engine\Drivers\DriverStartOptions;
 use App\Engine\Drivers\Enums\BusyPeriod;
@@ -27,7 +27,8 @@ use Override;
  * Claude in its stream-json mode: one long-running driver that takes user messages as JSON lines on its input and
  * writes its answers as JSON lines.
  */
-final readonly class StreamJsonDriver implements LaunchableDriver, WithoutArtifacts
+#[ReadsWholeTable('it takes any run at all to see that there is one', ['driver_runs'])]
+final readonly class StreamJsonDriver implements LaunchableDriver
 {
     use CleansUpContainer;
 

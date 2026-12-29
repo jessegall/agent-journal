@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace App\Http\Live;
 
+use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Actors\UserReader;
 use App\Engine\Bus\Attributes\DisplayOnly;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\DeferredDisplays;
+use App\Engine\Records\Contracts\RecordTypeRegistry;
+use App\Engine\Records\RecordReference;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Contracts\Events\Dispatcher;
 
@@ -24,12 +27,19 @@ final readonly class RecordChangeBroadcaster
      */
     private const int MOST_CHANNELS = 100;
 
+    /**
+     * The record a group names at its end.
+     */
+    private const string NAMED_RECORD = '/@([a-z_]+):([0-9a-z]{26})$/';
+
     public function __construct(
         private Dispatcher $events,
         private LiveGroupCollector $pending,
         private RaisedGroupCollector $raised,
         private UserReader $users,
         private DeferredDisplays $displays,
+        private RecordTypeRegistry $records,
+        private ActorResolver $actors,
     ) {}
 
     /**
@@ -60,10 +70,42 @@ final readonly class RecordChangeBroadcaster
             return;
         }
 
-        foreach (array_chunk($this->users->ids(), self::MOST_CHANNELS) as $userIds) {
-            foreach ($groups as $group) {
-                $this->events->dispatch(new RecordsChanged($userIds, $group, $this->raised->actionId));
+        $userIds = $this->users->ids();
+
+        foreach ($groups as $group) {
+            foreach (array_chunk($this->readersOf($group, $userIds), self::MOST_CHANNELS) as $readers) {
+                $this->events->dispatch(new RecordsChanged($readers, $group, $this->raised->actionId));
             }
         }
+    }
+
+    /**
+     * Those of the users who are told of the group, which is all unless it names a record only its viewers may see.
+     *
+     * @param  string  $group
+     * @param  list<string>  $userIds
+     * @return list<string>
+     */
+    private function readersOf(string $group, array $userIds): array
+    {
+        if (preg_match(self::NAMED_RECORD, $group, $named) !== 1) {
+            return $userIds;
+        }
+
+        $record = new RecordReference($named[1], $named[2]);
+
+        if (! in_array($record->type, $this->records->viewerOnlyTypes(), true)) {
+            return $userIds;
+        }
+
+        // A record that is gone opens nothing, and its pages still need the news that it went.
+        if ($this->records->findRecord($record)->isEmpty()) {
+            return $userIds;
+        }
+
+        return array_values(array_filter(
+            $userIds,
+            fn (string $userId): bool => $this->records->closedTo($this->actors->actorOf($userId), [$record]) === [],
+        ));
     }
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Data;
 
+use App\Engine\Data\ExtensionIcon;
 use App\Engine\Data\JournalData;
 use App\Enums\Icon;
 use Spatie\LaravelData\Optional;
@@ -21,7 +22,7 @@ final class PageLinkData extends JournalData
         public readonly string $href,
         public readonly bool $isCurrent,
         public readonly int|Optional $count = new Optional(),
-        public readonly Icon|Optional $icon = new Optional(),
+        public readonly Icon|ExtensionIcon|Optional $icon = new Optional(),
     ) {}
 
     /**
@@ -47,7 +48,7 @@ final class PageLinkData extends JournalData
     /**
      * The link with the icon it shows with.
      */
-    public function withIcon(Icon $icon): self
+    public function withIcon(Icon|ExtensionIcon $icon): self
     {
         return clone ($this, ['icon' => $icon]);
     }

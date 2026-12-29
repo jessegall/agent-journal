@@ -1,0 +1,27 @@
+[package]
+name = "connections"
+description = "Holds the connections of the machines, and lets in only one with a known key."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+# Beta: one exact version for all programs, raised on purpose and only with the tests in hooks/tests/framework.rs.
+laravel-rust = { version = "=0.5.0", default-features = false }
+service = { path = "../service" }
+wire = { path = "../wire" }
+# The provider is named here, so rustls never has to guess between it and ring.
+aws-lc-rs = { version = "1", default-features = false, features = ["aws-lc-sys"] }
+rustls = { version = "0.23.49", default-features = false, features = ["aws_lc_rs", "std"] }
+tokio-rustls = { version = "0.26", default-features = false }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["fs", "io-util", "macros", "net", "sync", "time"] }
+
+[dev-dependencies]
+base64 = "0.23"
+tokio = { version = "1", features = ["io-util", "net", "rt", "sync", "test-util", "time"] }

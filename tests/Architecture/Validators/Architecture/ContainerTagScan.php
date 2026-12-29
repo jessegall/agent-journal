@@ -109,6 +109,38 @@ final readonly class ContainerTagScan extends CodeValidator
         return '';
     }
 
+    /**
+     * The tags of the domain files that core declares, as an App\ constant, or collects with tagged().
+     *
+     * @param  array<string, list<array{line: int, use: string, tag: string}>>  $coreFacts
+     * @param  array<string, list<array{line: int, use: string, tag: string}>>  $domainFacts
+     * @return list<string>
+     */
+    public static function faultsBetween(array $coreFacts, array $domainFacts): array
+    {
+        $collected = array_column(array_filter(
+            array_merge([], ...array_values($coreFacts)),
+            static fn (array $fact): bool => $fact['use'] === 'tagged',
+        ), 'tag');
+        $faults = [];
+
+        foreach ($domainFacts as $path => $facts) {
+            $file = CodeValidatorRegistry::relativePathOf($path);
+
+            foreach ($facts as $fact) {
+                $isCoreTag = str_starts_with($fact['tag'], 'App\\') || in_array($fact['tag'], $collected, true);
+
+                if ($fact['use'] === 'tag' && $isCoreTag) {
+                    $faults[] = "{$file}:{$fact['line']}\t{$fact['tag']}";
+                }
+            }
+        }
+
+        sort($faults);
+
+        return $faults;
+    }
+
     // ----------[ Tests ]----------
 
     /**
@@ -175,14 +207,14 @@ final readonly class ContainerTagScan extends CodeValidator
             #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains.')]
             public function test_no_domain_tags_a_class_under_a_tag_core_reads(): void
             {
-                $faults = $this->faultsIn([base_path('app')], DomainFileReader::domainCode());
+                $faults = self::faultsIn([base_path('app')], DomainFileReader::domainCode());
 
                 $this->assertNoResults($faults, 'Register it with core instead of tagging it: ');
             }
 
             public function test_a_core_constant_and_a_tag_core_collects_are_listed(): void
             {
-                $faults = $this->faultsIn(
+                $faults = self::faultsIn(
                     [base_path('tests/Fixtures/ContainerTags/Core')],
                     [base_path('tests/Fixtures/ContainerTags/Domain')],
                 );
@@ -196,54 +228,16 @@ final readonly class ContainerTagScan extends CodeValidator
             }
 
             /**
-             * The tags of the domain folders that core declares (an App\ constant) or collects with tagged().
-             *
              * @param  list<string>  $coreFolders
              * @param  list<string>  $domainFolders
              * @return list<string>
              */
-            private function faultsIn(array $coreFolders, array $domainFolders): array
+            private static function faultsIn(array $coreFolders, array $domainFolders): array
             {
-                $collectedByCore = $this->tagsCollectedIn($coreFolders);
-                $faults = [];
-
-                foreach (CodeValidatorRegistry::findingsInFolders(
-                    ContainerTagScan::class,
-                    $domainFolders,
-                ) as $path => $results) {
-                    $file = str_replace(base_path().'/', '', $path);
-
-                    foreach ($results as $result) {
-                        $isCoreTag = str_starts_with($result['tag'], 'App\\') || in_array($result['tag'], $collectedByCore, true);
-
-                        if ($result['use'] === 'tag' && $isCoreTag) {
-                            $faults[] = "{$file}:{$result['line']}\t{$result['tag']}";
-                        }
-                    }
-                }
-
-                sort($faults);
-
-                return $faults;
-            }
-
-            /**
-             * @param  list<string>  $folders
-             * @return list<string>
-             */
-            private function tagsCollectedIn(array $folders): array
-            {
-                $tags = [];
-
-                foreach (CodeValidatorRegistry::findingsInFolders(ContainerTagScan::class, $folders) as $results) {
-                    foreach ($results as $result) {
-                        if ($result['use'] === 'tagged') {
-                            $tags[] = $result['tag'];
-                        }
-                    }
-                }
-
-                return $tags;
+                return ContainerTagScan::faultsBetween(
+                    CodeValidatorRegistry::findingsInFolders(ContainerTagScan::class, $coreFolders),
+                    CodeValidatorRegistry::findingsInFolders(ContainerTagScan::class, $domainFolders),
+                );
             }
         };
     }

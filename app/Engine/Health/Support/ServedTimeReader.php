@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Health\Support;
 
+use App\Engine\Domains\QueryPlans\Attributes\ReadsWholeTable;
 use App\Engine\Health\Data\HealthCauseData;
 use App\Engine\Health\Dto\ServedTime;
 use App\Engine\Health\Enums\HealthUnit;
@@ -16,6 +17,10 @@ use Illuminate\Support\Collection;
 /**
  * Reads how long requests took lately from the request log, so measuring them costs no request anything.
  */
+#[ReadsWholeTable(
+    'the request log is pruned to a set number of rows, and an index would be written at every request',
+    ['request_log_entries'],
+)]
 final readonly class ServedTimeReader
 {
     /**

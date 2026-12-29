@@ -37,7 +37,9 @@ final class ResumeMachineMoves implements BusMessage, ShouldQueue
                     try {
                         $current->actingAs($chat->owner_id, static fn (): mixed => $commands->dispatch($command));
                     } catch (MachineStartRefused|ModelNotFoundException) {
-                        $commands->dispatch(new RefuseMachineMoveCommand($run->id));
+                        $refusal = new RefuseMachineMoveCommand($run->id);
+
+                        $current->actingAsJournal(static fn (): mixed => $commands->dispatch($refusal));
                     }
                 }
             }

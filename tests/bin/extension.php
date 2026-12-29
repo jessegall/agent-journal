@@ -7,6 +7,9 @@ use Tests\Support\AffectedTests\ExtensionCheck;
 use Tests\Support\AffectedTests\ExtensionGenerator;
 use Tests\Support\AffectedTests\ExtensionPackage;
 
+// The rules hold the facts of the whole journal while they judge an extension, as the architecture tests do.
+ini_set('memory_limit', '1G');
+
 $root = dirname(__DIR__, 2);
 $shellEnvironment = $_ENV + getenv();
 $loader = require $root.'/vendor/autoload.php';
@@ -14,6 +17,7 @@ $operation = $argv[1] ?? '';
 $name = $argv[2] ?? '';
 $source = '';
 $changed = false;
+$rules = [];
 
 try {
     foreach (array_slice($argv, 3) as $argument) {
@@ -21,6 +25,8 @@ try {
             $source = substr($argument, 7);
         } elseif ($argument === '--changed' && $operation === 'check') {
             $changed = true;
+        } elseif (str_starts_with($argument, '--rule=') && $operation === 'check') {
+            $rules[] = substr($argument, 7);
         } else {
             throw new RuntimeException("Unknown extension option {$argument}.");
         }
@@ -37,7 +43,7 @@ try {
     $testEnvironment = $shellEnvironment + array_fill_keys($loadedNames, false);
 
     $status = match ($operation) {
-        'check' => new ExtensionCheck($root, $package, $package->files($changed), $generator, $testEnvironment)->run(),
+        'check' => new ExtensionCheck($root, $package, $package->files($changed), $generator, $testEnvironment, $rules)->run(),
         'generate' => $generator->run(),
         default => throw new RuntimeException('Choose extension:check or extension:generate.'),
     };

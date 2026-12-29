@@ -6,6 +6,7 @@ namespace Domain\Terminals\Models;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Models;
+use App\Engine\Domains\FoundByAny;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
@@ -915,11 +916,13 @@ final class TerminalChat extends RootModel
     #[Scope]
     protected function forRunOrFolder(Builder $query, DriverRunContract $run): void
     {
-        $query->where('driver_run_id', $run->id);
+        $finds = [self::query()->where('driver_run_id', $run->id)->select('id')->toBase()];
 
         foreach ($run->workingFolder as $folder) {
-            $query->orWhere(static fn (Builder $chats): Builder => $chats->forAgentInFolder($run->actorId, $folder));
+            $finds[] = self::query()->forAgentInFolder($run->actorId, $folder)->select('id')->toBase();
         }
+
+        FoundByAny::keep($query, $finds);
     }
 
     /**

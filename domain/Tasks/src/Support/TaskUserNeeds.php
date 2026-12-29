@@ -111,6 +111,10 @@ final readonly class TaskUserNeeds
             $waits->where('is_met', false);
         });
 
+        $query->orWhereHas('waits', static function (Builder $waits): void {
+            $waits->where('needs_user', true)->where('is_met', false);
+        });
+
         foreach ($this->sources->all() as $source) {
             foreach ($source->waitingForUser() as $records) {
                 $query->orWhereHas('waits', static function (Builder $waits) use ($source, $records): void {

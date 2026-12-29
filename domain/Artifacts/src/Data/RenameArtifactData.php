@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Artifacts\Data;
 
+use App\Engine\Data\Attributes\OneLine;
 use App\Engine\Data\Attributes\Trimmed;
 use App\Engine\Data\CommandData;
 use App\Engine\Options\None;
@@ -22,9 +23,9 @@ final class RenameArtifactData extends CommandData
      */
     public function __construct(
         #[Trimmed]
-        #[Filled, Max(200)]
+        #[Filled, Max(200), OneLine]
         public readonly string $title,
-        #[Max(400)]
+        #[Max(400), OneLine]
         public readonly Option $summary = new None(),
     ) {}
 

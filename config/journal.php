@@ -47,6 +47,9 @@ return [
      */
     'on_server' => env('JOURNAL_ON_SERVER', 'no') === 'yes',
 
+    // When the web server started, in seconds, which the script that starts it sets.
+    'started_at' => (int) env('JOURNAL_STARTED_AT', 0),
+
     /*
      * From how many milliseconds on a query is slow: each new kind of it is written in the system log once a day, and
      * agents that work on the code of the journal are told. JOURNAL_SLOW_QUERY_MILLISECONDS=0 reports none.

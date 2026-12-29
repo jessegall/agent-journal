@@ -25,6 +25,23 @@ use Tests\Support\TimeLimits\TimeLimit;
  */
 final readonly class TestClassMethodScan extends CodeValidator
 {
+    /**
+     * The test cases of Laravel and PHPUnit, whose method names no test class takes over.
+     */
+    private const array FRAMEWORK_TEST_CASES = [Testing\TestCase::class, Framework\TestCase::class];
+
+    /**
+     * The methods a test class may fill in.
+     */
+    private const array LIFECYCLE_HOOKS = [
+        'setUp',
+        'tearDown',
+        'assertPreConditions',
+        'assertPostConditions',
+        'onNotSuccessfulTest',
+        'setUpTraits',
+        'refreshApplication',
+    ];
 
     // ----------[ Rule ]----------
 
@@ -84,6 +101,101 @@ final readonly class TestClassMethodScan extends CodeValidator
         return $methods;
     }
 
+    /**
+     * The methods of the test classes that carry a name a framework test case already defines.
+     *
+     * @param  array<string, list<array{class: string, parent: string|null, methods: list<array{name: string, line: int, protected: bool}>}>>  $declarations
+     * @return list<string>
+     */
+    public static function collisionsAmong(array $declarations): array
+    {
+        $parents = self::parentsOf($declarations);
+        $reserved = self::reservedNames();
+        $findings = [];
+
+        foreach ($declarations as $path => $classes) {
+            $file = CodeValidatorRegistry::relativePathOf($path);
+
+            foreach ($classes as $class) {
+                if (! self::extendsTestCase($class['class'], $parents)) {
+                    continue;
+                }
+
+                foreach ($class['methods'] as $method) {
+                    $name = $method['name'];
+                    $hook = $method['protected'] && in_array($name, self::LIFECYCLE_HOOKS, true);
+
+                    if ($hook || ! isset($reserved[strtolower($name)])) {
+                        continue;
+                    }
+
+                    $findings[] = "{$file}:{$method['line']} Rename {$name}(), which a framework test case already defines.";
+                }
+            }
+        }
+
+        return $findings;
+    }
+
+    /**
+     * @param  array<string, list<array{class: string, parent: string|null}>>  $declarations
+     * @return array<string, string|null>
+     */
+    private static function parentsOf(array $declarations): array
+    {
+        $parents = [];
+
+        foreach ($declarations as $classes) {
+            foreach ($classes as $class) {
+                $parents[$class['class']] = $class['parent'];
+            }
+        }
+
+        return $parents;
+    }
+
+    /**
+     * Whether the class extends a test case of the framework, through any of the parents declared.
+     *
+     * @param  array<string, string|null>  $parents
+     */
+    private static function extendsTestCase(string $class, array $parents): bool
+    {
+        $name = $class;
+        $seen = [];
+
+        while (isset($parents[$name]) && ! isset($seen[$name])) {
+            $seen[$name] = true;
+
+            $name = $parents[$name];
+
+            if (in_array($name, self::FRAMEWORK_TEST_CASES, true)) {
+                return true;
+            }
+        }
+
+        // A package is judged alone, so a test case of the journal stands for the framework's.
+        return str_starts_with($name, 'Tests\Support\\') && str_ends_with($name, 'TestCase');
+    }
+
+    /**
+     * @return array<string, true>
+     */
+    private static function reservedNames(): array
+    {
+        $names = [];
+
+        foreach (self::FRAMEWORK_TEST_CASES as $case) {
+            foreach (Reflector::of($case)->methods() as $method) {
+                if (! $method->isPrivate()) {
+                    $names[strtolower($method->name())] = true;
+                }
+            }
+        }
+
+        return $names;
+    }
+
     // ----------[ Tests ]----------
 
     /**
@@ -137,18 +249,6 @@ final readonly class TestClassMethodScan extends CodeValidator
                 ];
             }
 
-            private const array FRAMEWORK_TEST_CASES = [Testing\TestCase::class, Framework\TestCase::class];
-
-            private const array LIFECYCLE_HOOKS = [
-                'setUp',
-                'tearDown',
-                'assertPreConditions',
-                'assertPostConditions',
-                'onNotSuccessfulTest',
-                'setUpTraits',
-                'refreshApplication',
-            ];
-
             #[TimeLimit(seconds: 20, reason: 'It scans test declarations in the core and its domains.')]
             public function test_no_fixture_method_uses_a_framework_test_case_method_name(): void
             {
@@ -177,96 +277,9 @@ final readonly class TestClassMethodScan extends CodeValidator
              */
             private function collisionsIn(array $paths): array
             {
-                $declarations = CodeValidatorRegistry::findingsByFile(TestClassMethodScan::class, $paths);
-                $parents = $this->parentsOf($declarations);
-                $reserved = $this->reservedNames();
-                $prefix = base_path().'/';
-                $findings = [];
-
-                foreach ($declarations as $path => $classes) {
-                    $file = str_replace($prefix, '', $path);
-
-                    foreach ($classes as $class) {
-                        if (! $this->extendsTestCase($class['class'], $parents)) {
-                            continue;
-                        }
-
-                        foreach ($class['methods'] as $method) {
-                            $name = $method['name'];
-                            $hook = $method['protected'] && in_array($name, self::LIFECYCLE_HOOKS, true);
-
-                            if ($hook || ! isset($reserved[strtolower($name)])) {
-                                continue;
-                            }
-
-                            $findings[] = "{$file}:{$method['line']} Rename {$name}(), which a framework test case already defines.";
-                        }
-                    }
-                }
-
-                return $findings;
-            }
-
-            /**
-             * @param  array<string, list<array{class: string, parent: string|null}>>  $declarations
-             * @return array<string, string|null>
-             */
-            private function parentsOf(array $declarations): array
-            {
-                $parents = [];
-
-                foreach ($declarations as $classes) {
-                    foreach ($classes as $class) {
-                        $parents[$class['class']] = $class['parent'];
-                    }
-                }
-
-                return $parents;
-            }
-
-            /**
-             * @param  string  $class
-             * @param  array<string, string|null>  $parents
-             * @return bool
-             */
-            private function extendsTestCase(string $class, array $parents): bool
-            {
-                $name = $class;
-                $seen = [];
-
-                while (isset($parents[$name]) && ! isset($seen[$name])) {
-                    $seen[$name] = true;
-
-                    $name = $parents[$name];
-
-                    if (in_array($name, self::FRAMEWORK_TEST_CASES, true)) {
-                        return true;
-                    }
-                }
-
-                return false;
-            }
-
-            /**
-             * @return array<string, true>
-             */
-            private function reservedNames(): array
-            {
-                $names = [];
-
-                foreach (self::FRAMEWORK_TEST_CASES as $case) {
-                    $reflection = Reflector::of($case);
-
-                    foreach ($reflection->methods() as $method) {
-                        if ($method->isPrivate()) {
-                            continue;
-                        }
-
-                        $names[strtolower($method->name())] = true;
-                    }
-                }
-
-                return $names;
+                return TestClassMethodScan::collisionsAmong(
+                    CodeValidatorRegistry::findingsByFile(TestClassMethodScan::class, $paths),
+                );
             }
         };
     }

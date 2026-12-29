@@ -7,11 +7,13 @@ namespace Domain\Artifacts\Tests\Support;
 use App\Engine\Actors\Contracts\Actor;
 use Domain\Artifacts\Data\PublishArtifactData;
 use Domain\Artifacts\Data\SentFileData;
+use Domain\Artifacts\Dto\StagedFile;
 use Domain\Artifacts\Models\Artifact;
 use Domain\Artifacts\Models\ArtifactFile;
 use Domain\Artifacts\Resources\ArtifactResource;
 use Domain\Artifacts\Support\ArtifactDisk;
 use Domain\Artifacts\Support\ArtifactPublisher;
+use Domain\Artifacts\Support\ArtifactStaging;
 use Illuminate\Support\Facades\Storage;
 
 /**
@@ -68,6 +70,24 @@ trait PublishesArtifacts
         return $this->asActor($actor, fn (): ArtifactResource => $this->app->make(ArtifactPublisher::class)->publish(
             Artifact::query()->findOrFail($artifactId),
             $data,
+        ));
+    }
+
+    /**
+     * Keeps the files with room taken for each, as a publish does before its version is made.
+     *
+     * @param  Actor  $actor
+     * @param  Artifact  $artifact
+     * @param  list<SentFileData>  $files
+     * @return list<StagedFile>
+     */
+    private function stage(Actor $actor, Artifact $artifact, array $files): array
+    {
+        $staging = $this->app->make(ArtifactStaging::class);
+
+        return $this->asActor($actor, static fn (): array => $staging->reserve(
+            $artifact,
+            $staging->hold($artifact, $actor, [], $files),
         ));
     }
 

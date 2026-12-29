@@ -29,7 +29,41 @@ final class AutomationRefused extends DomainRefusal
     }
 
     /**
-     * One of the places cannot be used by the actor.
+     * The shell rules of the agent refuse the command of its check.
+     */
+    public static function commandNotAllowed(string $reason): self
+    {
+        return new self('automation.command_not_allowed', $reason, 'form');
+    }
+
+    /**
+     * An agent starts no check of a task by hand.
+     */
+    public static function startsByItself(): self
+    {
+        return new self('automation.starts_by_itself', __('automation.refused.starts_by_itself'), 'form');
+    }
+
+    /**
+     * What a user turned off, only a user turns on.
+     */
+    public static function turnedOffByUser(): self
+    {
+        return new self('automation.turned_off_by_user', __('automation.refused.turned_off_by_user'), 'form');
+    }
+
+    /**
+     * A command of an agent holds a letter its user would not see.
+     */
+    public static function hiddenCharacter(string $letter): self
+    {
+        $message = __('automation.refused.hidden_character', ['letter' => $letter]);
+
+        return new self('automation.hidden_character', $message, 'form');
+    }
+
+    /**
+     * The reach of the definition is not available to the editor.
      */
     public static function unavailableReach(): self
     {

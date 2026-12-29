@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Drivers\CleanUp;
 
 use App\Engine\Drivers\CleanUp\Contracts\CleanUpReason;
+use App\Engine\Drivers\CleanUp\Contracts\CopyReason;
 use App\Engine\Drivers\CleanUp\Exceptions\CleanUpRefused;
 use App\Engine\Drivers\CleanUp\Reasons\CopyUnread;
 
@@ -33,6 +34,15 @@ final readonly class CleanUpStatus
     {
         return ! $this->isFree()
             && array_all($this->reasons, static fn (CleanUpReason $reason): bool => $reason instanceof CopyUnread);
+    }
+
+    /**
+     * Whether something keeps the agent, and all of it was found in its copy.
+     */
+    public function isKeptByCopyAlone(): bool
+    {
+        return ! $this->isFree()
+            && array_all($this->reasons, static fn (CleanUpReason $reason): bool => $reason instanceof CopyReason);
     }
 
     /**

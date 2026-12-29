@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tags\Http;
 
+use App\Engine\Domains\QueryPlans\Attributes\ReadsWholeTable;
 use App\Engine\Options\Some;
 use App\Http\Filters\Contracts\ListFilterExtension;
 use App\Http\Filters\ListFilterGroup;
@@ -19,6 +20,7 @@ use Override;
 /**
  * Lets the lists of records that take tags show only the records with one tag.
  */
+#[ReadsWholeTable('it counts every record of a list for the choice without a tag', ['tasks', 'notes'])]
 final readonly class TagFilterExtension implements ListFilterExtension
 {
     /**

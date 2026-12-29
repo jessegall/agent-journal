@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Domains;
 
+use App\Engine\Data\ExtensionIcon;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -40,12 +41,24 @@ final readonly class Navigation
     /**
      * The icon of the first entry; none for a domain without one.
      *
-     * @return Option<Icon>
+     * @return Option<Icon|ExtensionIcon>
      */
     public function icon(): Option
     {
         return Option::fromValue(array_first($this->entries))->flatMap(
             static fn (NavigationEntry $entry): Option => $entry->leadingIcon(),
+        );
+    }
+
+    /**
+     * The icon of the first entry when it is one of the journal's own.
+     *
+     * @return Option<Icon>
+     */
+    public function journalIcon(): Option
+    {
+        return $this->icon()->flatMap(
+            static fn (Icon|ExtensionIcon $icon): Option => $icon instanceof Icon ? new Some($icon) : new None(),
         );
     }
 
@@ -66,11 +79,11 @@ final readonly class Navigation
      *
      * @param  string  $key  what names the group, begun with the name of the domain that makes it
      * @param  string  $label
-     * @param  Icon  $icon
+     * @param  Icon|ExtensionIcon  $icon
      * @param  string  ...$memberKeys
      * @return self
      */
-    public function withGroup(string $key, string $label, Icon $icon, string ...$memberKeys): self
+    public function withGroup(string $key, string $label, Icon|ExtensionIcon $icon, string ...$memberKeys): self
     {
         return $this->gathering(array_values($memberKeys), $key, $label, new Some($icon));
     }
@@ -108,7 +121,7 @@ final readonly class Navigation
      * @param  list<string>  $memberKeys
      * @param  string  $key
      * @param  string  $label
-     * @param  Option<Icon>  $icon
+     * @param  Option<Icon|ExtensionIcon>  $icon
      * @return self
      */
     private function gathering(

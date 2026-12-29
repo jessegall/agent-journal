@@ -9,6 +9,7 @@ use App\Engine\Domains\Contracts\ListSource;
 use App\Engine\Domains\ListQuery;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\QueryLimit;
+use App\Engine\Domains\QueryPlans\Attributes\ReadsWholeTable;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -25,12 +26,13 @@ use App\Http\Data\WayData;
 use App\Http\Filters\ListFilterGroup;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Projects\Contracts\ProjectRecords;
-use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Events\TaskLogEvent;
 use Domain\Tasks\Events\TaskRecordEvent;
+use Domain\Tasks\Http\Dialogs\NewTaskDialog;
+use Domain\Tasks\Http\Dialogs\NewTaskForHolderDialog;
+use Domain\Tasks\Http\Dialogs\NewTaskOfProjectDialog;
 use Domain\Tasks\Http\Filters\TaskListFilter;
-use Domain\Tasks\Http\NewTaskForm;
 use Domain\Tasks\Http\UnknownProjectReader;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskLog;
@@ -51,6 +53,10 @@ use Spatie\LaravelData\Attributes\Hidden;
  *
  * @extends ListPageLayout<Task>
  */
+#[ReadsWholeTable(
+    'the tasks done last, on the first page of Tasks: an index on the time would be written at every change',
+    ['tasks'],
+)]
 abstract class TasksPageLayout extends ListPageLayout
 {
     /**
@@ -75,9 +81,6 @@ abstract class TasksPageLayout extends ListPageLayout
 
     #[Hidden, FromContainer(TaskChoiceReader::class)]
     public TaskChoiceReader $choices;
-
-    #[Hidden, FromContainer(NewTaskForm::class)]
-    public NewTaskForm $newTask;
 
     #[Hidden, FromContainer(ActorNameReader::class)]
     public ActorNameReader $names;
@@ -283,7 +286,7 @@ abstract class TasksPageLayout extends ListPageLayout
     #[Override]
     final protected function actions(): PageActionSetData
     {
-        $primary = PageActionData::draft(__('tasks.actions.label'), DialogReferenceData::to(CreateTaskCommand::class));
+        $primary = PageActionData::draft(__('tasks.actions.label'), $this->newTaskDialog());
 
         $menuActions = $this->showsAll() ? $this->unknownProjects->actions() : [];
 
@@ -300,7 +303,7 @@ abstract class TasksPageLayout extends ListPageLayout
     #[Override]
     final protected function ways(): array
     {
-        $dialog = DialogReferenceData::to(CreateTaskCommand::class);
+        $dialog = $this->newTaskDialog();
 
         $way = WayData::dialog(Icon::Todos, $dialog, __('tasks.landing.write.label'), __('tasks.landing.write.line'));
 
@@ -442,12 +445,19 @@ abstract class TasksPageLayout extends ListPageLayout
     }
 
     /**
-     * The dialog of a new task.
+     * The dialog of a new task, which starts with the holder or the project whose tasks the page shows.
      */
-    #[Override]
-    final protected function creationForms(): array
+    private function newTaskDialog(): DialogReferenceData
     {
-        return [$this->newTask->formFor($this->shownHolder(), $this->shownProject())];
+        foreach ($this->shownHolder() as $holder) {
+            return DialogReferenceData::forRecord(NewTaskForHolderDialog::class, $holder);
+        }
+
+        foreach ($this->shownProject() as $project) {
+            return DialogReferenceData::forRecord(NewTaskOfProjectDialog::class, $project);
+        }
+
+        return DialogReferenceData::to(NewTaskDialog::class);
     }
 
     /**

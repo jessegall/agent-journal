@@ -6,6 +6,7 @@ namespace App\Engine\Shell;
 
 use App\Engine\Bus\Command;
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Domains\QueryPlans\Attributes\ReadsWholeTable;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -39,6 +40,10 @@ use Throwable;
  * stops one that shows no sign of life, and finishes one that ended without a report. A server and work of the journal
  * itself are neither reviewed nor stopped.
  */
+#[ReadsWholeTable(
+    'the calls of a short stretch of time, over all running agents, where every hook writes',
+    ['driver_run_hook_calls'],
+)]
 final readonly class ProcessSupervisor
 {
     /**

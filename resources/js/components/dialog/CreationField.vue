@@ -26,6 +26,7 @@ defineProps<{
 
 const emit = defineEmits<{
     submit: [];
+    search: [words: string];
 }>();
 
 const value = defineModel<CreationValue>({ required: true });
@@ -45,6 +46,8 @@ const value = defineModel<CreationValue>({ required: true });
                     :id="id"
                     v-model="value as string"
                     :options="options"
+                    :searches-server="field.searchesServer"
+                    @search="emit('search', $event)"
                     :invalid="error !== undefined"
                     :aria-label="field.label"
                     :aria-describedby="describedBy"

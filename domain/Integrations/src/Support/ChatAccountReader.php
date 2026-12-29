@@ -9,6 +9,7 @@ use App\Engine\Actors\Contracts\ActorOriginReader;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Domains\Ids;
 use App\Engine\Domains\QueryLimit;
+use App\Engine\Domains\QueryPlans\Attributes\ReadsWholeTable;
 use App\Engine\Git\RepositoryAddress;
 use App\Engine\Options\Option;
 use Domain\Core\Inboxes\Contracts\InboxContract;
@@ -27,6 +28,7 @@ use Illuminate\Support\Collection;
  * nobody set.
  */
 #[Scoped]
+#[ReadsWholeTable('grants are few: an account, a chat and a repository each', ['repository_grants'])]
 final readonly class ChatAccountReader
 {
     public function __construct(

@@ -124,7 +124,7 @@ final class AgentsNetworkScriptTest extends EngineTestCase
 
     public function test_the_port_agents_are_sent_to_answers_every_address_a_run_calls(): void
     {
-        preg_match('/:54701 \{\s+@other not path (.+)/', File::get(base_path('.docker/web/Caddyfile')), $match);
+        preg_match('/:54701 \{\s+import no_worker\s+@other not path (.+)/', File::get(base_path('.docker/web/Caddyfile')), $match);
 
         $offered = explode(' ', trim($match[1]));
 

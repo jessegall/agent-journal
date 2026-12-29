@@ -50,7 +50,7 @@ final readonly class DraftToolSchema
             'trigger' => $this->trigger($schema)->description(__('automation.mcp.draft_trigger')),
             'limit' => $schema->string()->enum(Limit::class)->nullable(),
             'action' => $schema->object([
-                'key' => $schema->string()->enum(array_keys($this->actions->all()))->nullable(),
+                'key' => $schema->string()->enum(array_keys($this->actions->offered()))->nullable(),
                 'input' => $schema->object()->description($this->inputs()),
             ])->withoutAdditionalProperties(),
             'integrations' => $schema->object()->description(__('automation.mcp.integrations')),
@@ -141,7 +141,7 @@ final readonly class DraftToolSchema
     {
         $lines = [];
 
-        foreach ($this->actions->all() as $key => $action) {
+        foreach ($this->actions->offered() as $key => $action) {
             $lines[] = self::inputsOf($key, $action);
         }
 

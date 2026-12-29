@@ -92,7 +92,7 @@ final class DockerProgramScriptTest extends EngineTestCase
 
         yield 'run' => [
             'line' => 'run --rm image ls',
-            'given' => 'run '.self::LABEL.' --cpu-shares 256 '.self::PLACE.' --rm image ls',
+            'given' => 'run '.self::LABEL.' --cpu-shares 256 --oom-score-adj 800 '.self::PLACE.' --rm image ls',
             'record' => 'containers docker',
         ];
 
@@ -146,6 +146,14 @@ final class DockerProgramScriptTest extends EngineTestCase
         $this->assertStringEndsWith(" --rm image ls\n", $limited);
         $this->assertStringNotContainsString('6442450944', $chosen);
         $this->assertStringNotContainsString('6442450944', $this->docker('ps -a', $environment));
+    }
+
+    public function test_a_line_that_says_when_its_container_ends_keeps_that(): void
+    {
+        $given = $this->docker('run --oom-score-adj=100 image ls', ['JOURNAL_SEGMENT' => self::COMMAND]);
+
+        $this->assertStringNotContainsString('--oom-score-adj 800', $given);
+        $this->assertStringEndsWith(" --oom-score-adj=100 image ls\n", $given);
     }
 
     public function test_the_docker_of_another_version_of_the_journal_on_the_path_is_passed_over(): void

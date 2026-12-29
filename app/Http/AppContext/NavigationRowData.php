@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\AppContext;
 
+use App\Engine\Data\ExtensionIcon;
 use App\Engine\Data\JournalData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -18,13 +19,13 @@ final class NavigationRowData extends JournalData
 {
     /**
      * @param  string  $label
-     * @param  Icon  $icon
+     * @param  Icon|ExtensionIcon  $icon
      * @param  string  $url
      * @param  Option<int>  $count
      */
     public function __construct(
         public readonly string $label,
-        public readonly Icon $icon,
+        public readonly Icon|ExtensionIcon $icon,
         public readonly string $url,
         public readonly Option $count = new None(),
     ) {}

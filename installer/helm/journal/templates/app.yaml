@@ -33,6 +33,7 @@ spec:
         - {name: release, configMap: {name: journal-release}}
         - {name: start, configMap: {name: journal-start}}
         - {name: journal-network, emptyDir: {}}
+        - {name: connections-keys, secret: {secretName: journal-connections, optional: true}}
         - {name: work-data, persistentVolumeClaim: {claimName: work-data-journal-0}}
         - {name: installation-data, persistentVolumeClaim: {claimName: installation-data-journal-0}}
       initContainers:

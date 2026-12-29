@@ -15,15 +15,14 @@ use Tests\Fixtures\DockCards\CreateBookmarkData;
  */
 trait SeedsBookmarks
 {
+    use MigratesFixtures;
+
     /**
      * Adds the bookmark schema when an earlier test migrated the shared database without the fixture.
      */
     protected function setUpSeedsBookmarks(): void
     {
-        $this->artisan('migrate', [
-            '--path' => base_path('tests/Fixtures/DockCards/migrations'),
-            '--realpath' => true,
-        ]);
+        $this->migrateFixtures(base_path('tests/Fixtures/DockCards/migrations'));
     }
 
     #[Override]

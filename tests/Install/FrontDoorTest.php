@@ -16,6 +16,8 @@ use Tests\Support\EngineTestCase;
 #[TestSubject('.docker/web/Caddyfile')]
 final class FrontDoorTest extends EngineTestCase
 {
+    use AsksCaddy;
+
     private const string CUSTOM_SERVER = '.docker/web/Caddyfile';
 
     private const string CLUSTER = 'installer/helm/journal/files/Caddyfile';
@@ -115,6 +117,39 @@ final class FrontDoorTest extends EngineTestCase
     public function test_a_sender_who_is_cut_off_does_not_close_the_app_for_everybody(string $file): void
     {
         $this->assertDoesNotMatchRegularExpression('/^\s*(fail_duration|max_fails)\b/m', File::get(base_path($file)));
+    }
+
+    #[TestWith([self::CUSTOM_SERVER])]
+    #[TestWith([self::CLUSTER])]
+    public function test_the_address_of_a_visitor_is_the_first_from_the_right_that_is_no_proxy(string $file): void
+    {
+        $trusting = array_filter(
+            $this->serversOf($file),
+            static fn (array $server): bool => isset($server['trusted_proxies']),
+        );
+
+        $this->assertNotEmpty($trusting);
+
+        foreach ($trusting as $server) {
+            $this->assertSame(1, $server['trusted_proxies_strict'] ?? 0, implode(' ', $server['listen']));
+        }
+    }
+
+    #[TestWith([self::CUSTOM_SERVER, 54700])]
+    #[TestWith([self::CUSTOM_SERVER, 54443])]
+    #[TestWith([self::CLUSTER, 54708])]
+    #[TestWith([self::MACHINES, 54719])]
+    public function test_a_connection_service_that_is_away_looks_like_no_page(string $file, int $port): void
+    {
+        foreach ([502, 504] as $status) {
+            $this->assertSame('404', $this->failedAnswerOf($file, $port, '/connect', $status), (string) $status);
+        }
+    }
+
+    public function test_the_cluster_checks_the_name_before_it_passes_a_machine_on(): void
+    {
+        $this->assertSame('421', $this->answerOf(self::CLUSTER, 54708, 'GET', '/connect', ['Host' => 'other.example']));
+        $this->assertSame('connections:54713', $this->answerOf(self::CLUSTER, 54708, 'GET', '/connect'));
     }
 
     #[TestWith([self::CUSTOM_SERVER])]
@@ -256,7 +291,7 @@ final class FrontDoorTest extends EngineTestCase
         // Caddy answers a handle before a respond, unless both stand in a route.
         $this->assertStringContainsString('@closed vars {file./network/machines} off', $settings);
         $this->assertStringContainsString("route {\n\t\trespond @closed 404", $settings);
-        $this->assertStringNotContainsString("\n\thandle", $settings);
+        $this->assertDoesNotMatchRegularExpression('/^\thandle\b/m', $settings);
         $this->assertStringNotContainsString('forward_auth', $settings);
     }
 
@@ -288,6 +323,60 @@ final class FrontDoorTest extends EngineTestCase
         $door = self::blockOf('https://', File::get(base_path(self::HOME_NETWORK)));
 
         $this->assertMatchesRegularExpression('/@broken status 500\s+handle_response @broken \{/', $door);
+    }
+
+    #[TestWith([self::CUSTOM_SERVER, 54700])]
+    #[TestWith([self::CUSTOM_SERVER, 54443])]
+    #[TestWith([self::CLUSTER, 54708])]
+    public function test_the_connection_goes_to_its_service_before_every_other_rule_of_a_front_door(
+        string $file,
+        int $port,
+    ): void {
+        $large = ['Content-Length' => '20000000'];
+        $proxy = $this->proxyTo($file, $port, 'connections:54713');
+
+        $this->assertSame('connections:54713', $this->answerOf($file, $port, 'GET', '/connect'));
+        $this->assertSame('404', $this->answerOf($file, $port, 'POST', '/connect'));
+        $this->assertSame('404', $this->answerOf($file, $port, 'POST', '/connect', $large));
+        $this->assertSame(['front'], $proxy['headers']['request']['set']['Journal-Door']);
+        $this->assertSame(['{http.vars.client_ip}'], $proxy['headers']['request']['set']['Journal-Caller']);
+        $this->assertSame(['Cookie', 'Authorization'], $proxy['headers']['request']['delete']);
+        $this->assertSame(300_000_000_000, $proxy['stream_close_delay']);
+    }
+
+    #[TestWith([self::CUSTOM_SERVER, 54700])]
+    #[TestWith([self::CUSTOM_SERVER, 54443])]
+    #[TestWith([self::CUSTOM_SERVER, 54701])]
+    #[TestWith([self::CUSTOM_SERVER, 54707])]
+    #[TestWith([self::CLUSTER, 54700])]
+    #[TestWith([self::CLUSTER, 54707])]
+    #[TestWith([self::CLUSTER, 54708])]
+    public function test_what_the_connection_service_asks_is_answered_at_no_door(string $file, int $port): void
+    {
+        $this->assertSame('404', $this->answerOf($file, $port, 'GET', '/machines/service/state'));
+        $this->assertSame('404', $this->answerOf($file, $port, 'POST', '/machines/service/reports'));
+    }
+
+    #[TestWith([self::CUSTOM_SERVER, 54701])]
+    #[TestWith([self::CUSTOM_SERVER, 54707])]
+    #[TestWith([self::CUSTOM_SERVER, 54716])]
+    #[TestWith([self::CLUSTER, 54700])]
+    #[TestWith([self::CLUSTER, 54707])]
+    public function test_no_other_door_of_the_server_leads_to_the_connection_service(string $file, int $port): void
+    {
+        $this->assertSame('404', $this->answerOf($file, $port, 'GET', '/connect'));
+    }
+
+    public function test_the_connection_service_asks_php_over_a_port_for_it_alone(): void
+    {
+        $asked = $this->answerOf(self::CUSTOM_SERVER, 54717, 'GET', '/machines/service/state');
+
+        $this->assertSame('the app', $asked);
+        $this->assertSame('404', $this->answerOf(self::CUSTOM_SERVER, 54717, 'GET', '/login'));
+        $this->assertStringContainsString(
+            'bind {$JOURNAL_CONNECTIONS_RELAY_BIND:127.0.0.1}',
+            self::blockOf(':54717', File::get(base_path(self::CUSTOM_SERVER))),
+        );
     }
 
     /**

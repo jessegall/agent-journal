@@ -63,6 +63,33 @@ final readonly class RepositoryNameScan extends CodeValidator
         return str_ends_with($name, 'Repository');
     }
 
+    /**
+     * Each repository class with its file; a value or job that names a Git repository is none.
+     *
+     * @param  array<string, list<string>>  $facts
+     * @return list<string>
+     */
+    public static function faultsOf(array $facts): array
+    {
+        $found = [];
+
+        foreach ($facts as $path => $names) {
+            $relative = CodeValidatorRegistry::relativePathOf($path);
+
+            if (str_contains($relative, '/Data/') || str_contains($relative, '/Jobs/')) {
+                continue;
+            }
+
+            foreach ($names as $name) {
+                $found[] = "{$relative}: {$name}";
+            }
+        }
+
+        sort($found);
+
+        return $found;
+    }
+
     // ----------[ Tests ]----------
 
     /**
@@ -101,7 +128,7 @@ final readonly class RepositoryNameScan extends CodeValidator
 
                 $fixture = self::FIXTURES.'/NoteRepository.php';
 
-                $this->assertSame([self::findingOf($fixture, 'NoteRepository')], $found);
+                $this->assertSame(["{$fixture}: NoteRepository"], $found);
             }
 
             public function test_no_repository_is_left(): void
@@ -117,43 +144,9 @@ final readonly class RepositoryNameScan extends CodeValidator
              */
             private static function repositoriesIn(array $folders): array
             {
-                $found = [];
-
-                foreach (CodeValidatorRegistry::findingsInFolders(
-                    RepositoryNameScan::class,
-                    $folders,
-                ) as $path => $names) {
-                    $relative = str_replace(base_path().'/', '', $path);
-
-                    if (self::namesGitRepository($relative)) {
-                        continue;
-                    }
-
-                    foreach ($names as $name) {
-                        $found[] = self::findingOf($relative, $name);
-                    }
-                }
-
-                sort($found);
-
-                return $found;
-            }
-
-            /**
-             * @param  string  $path
-             * @return bool
-             */
-            private static function namesGitRepository(string $path): bool
-            {
-                return str_contains($path, '/Data/') || str_contains($path, '/Jobs/');
-            }
-
-            /**
-             * How a repository name is listed: its file, then its name.
-             */
-            private static function findingOf(string $relativePath, string $name): string
-            {
-                return "{$relativePath}: {$name}";
+                return RepositoryNameScan::faultsOf(
+                    CodeValidatorRegistry::findingsInFolders(RepositoryNameScan::class, $folders),
+                );
             }
         };
     }

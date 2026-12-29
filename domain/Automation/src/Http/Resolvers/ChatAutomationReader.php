@@ -115,7 +115,7 @@ final readonly class ChatAutomationReader
         $memberIds = $this->inboxes->findMembers(InboxMemberFilters::inInbox($place->id), new ActorIds());
 
         return ChatAutomationChoicesData::from([
-            'actions' => self::actionChoices($this->actions->descriptions(), $this->actions->forms()),
+            'actions' => self::actionChoices($this->offeredDescriptions(), $this->actions->forms()),
             'speakers' => ChatAutomationSpeakerData::listOf($memberIds, $this->names->namesOf($memberIds)),
             'events' => self::eventChoices($this->triggers->labels(), $this->triggers->icons()),
             'destinations' => $this->placeChoices(InboxFilters::writableBy($viewer), $place->id),
@@ -164,6 +164,16 @@ final readonly class ChatAutomationReader
             ->unique()
             ->values()
             ->all();
+    }
+
+    /**
+     * What each action somebody can choose says of itself, by its key.
+     *
+     * @return array<string, ActionDescriptionData>
+     */
+    private function offeredDescriptions(): array
+    {
+        return array_intersect_key($this->actions->descriptions(), $this->actions->offered());
     }
 
     /**

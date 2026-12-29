@@ -124,6 +124,8 @@ return [
     // ----------[ Phase ]----------
 
     'phase.add_task' => 'Add task',
+    'phase.add_task_form.none_found' => 'No matches',
+    'phase.add_task_form.search' => 'Search',
     'phase.add_task_form.submit' => 'Add',
     'phase.add_task_form.task' => 'Task',
     'phase.add_task_form.title' => 'Add a task to :title',

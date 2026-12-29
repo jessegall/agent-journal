@@ -44,7 +44,7 @@ final readonly class BlockTaskDialog extends FormDialog
             array_push($options, ...$source->choices($this->current->actor()));
         }
 
-        $chosen = $waits->whereNotIn('type', [TaskWaitTypes::TIME, TaskWaitTypes::CHECK])
+        $chosen = $waits->whereNotIn('type', [TaskWaitTypes::TIME, TaskWaitTypes::CHECK, TaskWaitTypes::APPROVED_CHECK])
             ->map(static fn (object $wait): string => "{$wait->type}:{$wait->subject_id}")
             ->values()
             ->all();

@@ -22,6 +22,8 @@ use Domain\Tasks\Commands\ReleaseTasks\ReleaseTasksCommand;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Http\Dialogs\GiveTaskDialog;
 use Domain\Tasks\Http\Dialogs\MoveTaskDialog;
+use Domain\Tasks\Http\Dialogs\NewTaskForHolderDialog;
+use Domain\Tasks\Http\Dialogs\NewTaskOfProjectDialog;
 use Domain\Tasks\Http\Pages\ProjectTasksPage;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Resources\TaskResource;
@@ -81,11 +83,21 @@ final class TaskPlacePagesTest extends EngineTestCase
             ->has('results.items', 2)
             ->has('filters.groups', 1)
             ->where('breadcrumbs.1.href', route('projects.show', $project->id))
-            ->where('frame.forms.0.fields.4.value', $project->id));
+            ->where('frame.actions.primary.dialog.recordId', $project->id));
+
+        $ofProject = DialogReferenceData::forRecord(NewTaskOfProjectDialog::class, $project->id);
+
+        $this->assertDialog(route('tasks.project', $project->id), $ofProject, fn (AssertableInertia $page) => $page
+            ->where('dialog.fields.4.value', $project->id));
 
         $this->get(route('tasks.actor', $agent->actorId))->assertInertia(fn (AssertableInertia $page) => $page
             ->has('results.items', 1)
-            ->where('frame.forms.0.fields.3.value', $agent->actorId));
+            ->where('frame.actions.primary.dialog.recordId', $agent->actorId));
+
+        $forAgent = DialogReferenceData::forRecord(NewTaskForHolderDialog::class, $agent->actorId);
+
+        $this->assertDialog(route('tasks.actor', $agent->actorId), $forAgent, fn (AssertableInertia $page) => $page
+            ->where('dialog.fields.3.value', $agent->actorId));
     }
 
     public function test_the_list_loads_project_labels_together(): void

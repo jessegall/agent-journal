@@ -22,7 +22,7 @@ export type CommentListItemData = {
 readonly key: string,
 readonly label: string,
 readonly line: string | null,
-readonly icon: Icon,
+readonly icon: Icon | `${string}:${string}`,
 readonly iconStatus: IconStatus | null,
 readonly iconStatusLabel: string | null,
 readonly contextMenu: MenuReferenceData | null,
@@ -40,7 +40,7 @@ readonly tag: string | null,
 };
 export type CommentMomentData = {
 readonly title: string,
-readonly icon: Icon,
+readonly icon: Icon | `${string}:${string}`,
 readonly href: string,
 readonly comment: CommentExcerptData,
 readonly isUserComment: boolean,
@@ -61,7 +61,7 @@ readonly sendHref: string,
 };
 export type CommentReaderData = {
 readonly title: string,
-readonly icon?: Icon,
+readonly icon?: Icon | `${string}:${string}`,
 readonly meta?: string,
 readonly subtitle?: string,
 readonly facts: string[],

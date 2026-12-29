@@ -8,6 +8,7 @@ use App\Http\Middleware\LoadChildPage;
 use App\Http\Middleware\ResumeUnfinishedSetup;
 use App\Http\Support\SensitiveRoute;
 use App\Http\Support\WalledRoute;
+use Domain\Artifacts\Http\Controllers\DownloadArtifactController;
 use Domain\Artifacts\Http\Controllers\ShowStillScreenController;
 use Domain\Artifacts\Http\ScreenWall;
 use Illuminate\Support\Facades\Route;
@@ -26,3 +27,7 @@ Route::get('/artifact-screens/{screen?}', ShowStillScreenController::class)
     ->defaults(WalledRoute::DEFAULT, ScreenWall::class)
     ->defaults(SensitiveRoute::DEFAULT, true)
     ->name('artifacts.screens.show');
+
+Route::get('/artifacts/{artifact}/versions/{version}/download', DownloadArtifactController::class)
+    ->whereNumber('version')
+    ->name('artifacts.download');

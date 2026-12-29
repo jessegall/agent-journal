@@ -5,25 +5,25 @@ declare(strict_types=1);
 namespace Domain\Tasks\Tests\Pages;
 
 use App\Engine\Records\RecordReference;
-use App\Http\Actions\ReaderActionAddress;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Requests\PanelListRequest;
 use Domain\Autofill\AutofillDomain;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
-use Domain\Tasks\Data\BlockTaskData;
-use Domain\Tasks\Commands\BlockTask\BlockTaskCommand;
 use Domain\Tasks\Commands\AssignTask\AssignTaskCommand;
+use Domain\Tasks\Commands\BlockTask\BlockTaskCommand;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
 use Domain\Tasks\Contracts\TasksApi;
 use Domain\Tasks\Data\AssignTaskData;
+use Domain\Tasks\Data\BlockTaskData;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Events\TaskEvent;
 use Domain\Tasks\Events\TaskLogEvent;
+use Domain\Tasks\Http\Dialogs\NewTaskDialog;
 use Domain\Tasks\Http\Pages\TasksIndexPage;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Resources\TaskResource;
@@ -96,7 +96,7 @@ final class TasksIndexPageTest extends EngineTestCase
             ->where('frame.empty.title', __('tasks.empty_notice.title'))
             ->where('landing.ways.0.title', __('tasks.landing.write.label'))
             ->where('landing.ways.0.line', __('tasks.landing.write.line'))
-            ->where('landing.ways.0.action.dialog.key', DialogReferenceData::to(CreateTaskCommand::class)->key)
+            ->where('landing.ways.0.action.dialog.key', DialogReferenceData::to(NewTaskDialog::class)->key)
             ->where('landing.sections', []));
     }
 
@@ -155,18 +155,16 @@ final class TasksIndexPageTest extends EngineTestCase
 
         $this->get('/tasks')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('frame.actions.primary.label', __('tasks.actions.label'))
-            ->where('frame.actions.primary.dialog.key', DialogReferenceData::to(CreateTaskCommand::class)->key));
+            ->where('frame.actions.primary.dialog.key', DialogReferenceData::to(NewTaskDialog::class)->key));
     }
 
-    public function test_the_page_sends_its_creation_form(): void
+    public function test_the_page_sends_no_form_and_no_list_of_people(): void
     {
-        $this->actor();
+        $user = $this->actor();
 
         $this->get('/tasks')->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('frame.forms.0.dialog.key', DialogReferenceData::to(CreateTaskCommand::class)->key)
-            ->where('frame.forms.0.title', __('tasks.creation_forms.title'))
-            ->where('frame.forms.0.url', ReaderActionAddress::withoutRecord(CreateTaskCommand::class))
-            ->where('frame.forms.0.fields.0.name', 'title'));
+            ->where('frame.forms', [])
+            ->where('frame', static fn (Collection $frame): bool => ! str_contains($frame->toJson(), $user->actorId())));
     }
 
     public function test_a_search_lists_the_tasks_that_hold_its_words(): void

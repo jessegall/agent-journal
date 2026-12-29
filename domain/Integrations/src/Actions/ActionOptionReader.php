@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Actions;
 
+use App\Engine\Domains\QueryPlans\Attributes\ReadsWholeTable;
 use App\Http\Data\CreationOptionData;
 use Closure;
 use Domain\Integrations\Data\IntegrationActionData;
@@ -15,6 +16,7 @@ use Illuminate\Database\Eloquent\Collection;
  * Lists the actions of every described service for a profile to choose from.
  */
 #[Scoped]
+#[ReadsWholeTable('it offers every described service there is', ['described_services'])]
 final readonly class ActionOptionReader
 {
     /**

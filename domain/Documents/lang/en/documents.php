@@ -5,7 +5,7 @@ declare(strict_types=1);
 return [
     // ----------[ Domain ]----------
 
-    'domain.description' => 'Keep designs, notes and reports that you and your agents write and come back to.',
+    'domain.description' => 'Keep designs, notes and hand-ins that you and your agents write and come back to.',
     'domain.title' => 'Documents',
 
     // ----------[ Action ]----------
@@ -59,9 +59,9 @@ return [
     'mcp.tools.delete.description' => 'Deletes a document.',
     'mcp.tools.delete.document.description' => 'The id of the document.',
     'mcp.tools.hand_in_report.abstract.description' => 'What came out of the work, in one sentence. The agent that gave you the work reads this first.',
-    'mcp.tools.hand_in_report.body.description' => 'The whole report, in Markdown.',
-    'mcp.tools.hand_in_report.description' => 'Hands in the report on your work. The agent that gave it gets one line with the title and the summary, and reads the rest when it needs it.',
-    'mcp.tools.hand_in_report.done' => 'Handed in a report',
+    'mcp.tools.hand_in_report.body.description' => 'The whole hand-in, in Markdown.',
+    'mcp.tools.hand_in_report.description' => 'Hands in your work as a hand-in, which the user sees under Hand-ins. The agent that gave it gets one line with the title and the summary, and reads the rest when it needs it.',
+    'mcp.tools.hand_in_report.done' => 'Handed in its work',
     'mcp.tools.hand_in_report.title.description' => 'The title, in one line.',
     'mcp.tools.update.abstract.description' => 'What it says, in one line.',
     'mcp.tools.update.body.description' => 'The whole text, in Markdown.',
@@ -127,7 +127,7 @@ return [
 
     'filters.list.label.all' => 'All',
     'filters.list.label.open' => 'Open',
-    'filters.list.label.reports' => 'Reports',
+    'filters.list.label.reports' => 'Hand-ins',
     'filters.list.label.settled' => 'Final',
 
     // ----------[ Chat Panel ]----------
@@ -138,13 +138,13 @@ return [
 
     // ----------[ Report Line ]----------
 
-    'report_line' => "Report: :title. :summary\n\ndocument::report",
+    'report_line' => "Hand-in: :title. :summary\n\ndocument::report",
 
     // ----------[ Reports Panel ]----------
 
-    'reports_panel.empty_notice.text' => 'Reports of the agents in this chat',
-    'reports_panel.empty_notice.title' => 'No reports here',
-    'reports_panel.label' => 'Reports',
+    'reports_panel.empty_notice.text' => 'Hand-ins of the agents in this chat',
+    'reports_panel.empty_notice.title' => 'No hand-ins here',
+    'reports_panel.label' => 'Hand-ins',
 
     // ----------[ Search ]----------
 

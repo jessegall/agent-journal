@@ -4,26 +4,30 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Http\Dialogs;
 
-use App\Http\Attributes\DialogComponent;
-use App\Http\Data\CreationFormData;
-use App\Http\Dialogs\Contracts\PageDialog;
-use Domain\Tasks\Http\NewTaskForm;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Override;
 
 /**
- * A new task over any page, opened with words someone chose there.
+ * A new task over any page, for the viewer and no project.
  */
-#[DialogComponent('components/dialog/NewTaskDialog')]
-final readonly class NewTaskDialog implements PageDialog
+final readonly class NewTaskDialog extends NewTaskFormDialog
 {
-    public function __construct(private NewTaskForm $form) {}
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function holder(): Option
+    {
+        return new None();
+    }
 
     /**
      * {@inheritDoc}
      */
     #[Override]
-    public function content(): CreationFormData
+    protected function project(): Option
     {
-        return $this->form->formFor();
+        return new None();
     }
 }

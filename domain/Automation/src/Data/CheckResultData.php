@@ -83,11 +83,27 @@ final class CheckResultData extends JournalData
     }
 
     /**
+     * A result that says only how far the check is.
+     */
+    public static function fromCheckStatus(CheckStatus $status): self
+    {
+        return new self($status);
+    }
+
+    /**
      * Another caller has already requested this command in the same target.
      */
     public static function alreadyRunning(): self
     {
         return new self(CheckStatus::Running, reason: __('automation.check.reason.already_running'));
+    }
+
+    /**
+     * The result without what the command printed.
+     */
+    public function withoutOutput(): self
+    {
+        return new self($this->status, reason: $this->reason, exitCode: $this->exitCode);
     }
 
     /**

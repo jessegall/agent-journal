@@ -568,11 +568,12 @@ final class UpdateScriptTest extends EngineTestCase
         $this->assertStringContainsString(self::DATABASE_BACK, $run->errorOutput);
         $this->assertGreaterThan($migrated, $kept);
         $this->assertGreaterThan($kept, $restored);
-        $starts = array_keys($calls, 'compose up -d', true);
+        $starts = array_keys($calls, self::COMPOSE_UP, true);
         $restarted = array_pop($starts);
         $this->assertIsInt($restarted);
         $this->assertGreaterThan($restored, $restarted);
         $this->assertGreaterThan($restarted, array_search(self::MAINTENANCE_OFF, $calls, true));
+        $this->assertGreaterThan($restored, array_search('compose restart connections', $calls, true));
 
         $made = array_find_key($calls, static fn (string $call): bool => str_contains($call, 'CREATE ROLE "journal_hooks"'));
 

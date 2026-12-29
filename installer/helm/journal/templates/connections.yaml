@@ -1,0 +1,63 @@
+{{- if has .Values.stage (list "serve" "beside" "update") }}
+# Holds the connections of the machines (rust/connections), which the front door passes on to it. It gets no key of the
+# journal and no database, writes one folder and has no way to the internet. Its doors stay closed until PHP told it
+# what it has to know, so it is ready once it listens, and no update waits for more than that.
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: connections}
+spec:
+  replicas: 1
+  strategy: {type: RollingUpdate, rollingUpdate: {maxSurge: 0, maxUnavailable: 1}}
+  selector: {matchLabels: {journal-role: connections}}
+  template:
+    metadata:
+      labels: {journal-role: connections}
+      annotations: {journal-commit: {{ .Values.commit | quote }}}
+    spec:
+      {{- include "journal.pod" . | nindent 6 }}
+      securityContext:
+        {{- with .Values.appArmor }}
+        appArmorProfile: {type: {{ . }}}
+        {{- end }}
+      nodeSelector: {{ .Values.nodeSelector | toJson }}
+      # It shares the volume of the runtime pod, which only pods on one node can.
+      affinity:
+        podAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - topologyKey: kubernetes.io/hostname
+              labelSelector: {matchLabels: {journal-role: journal}}
+      volumes:
+        - {name: work-data, persistentVolumeClaim: {claimName: work-data-journal-0}}
+        - {name: connections-keys, secret: {secretName: journal-connections, optional: true}}
+      initContainers:
+        # The folder it writes belongs to its user, whichever pod the cluster made it for.
+        - name: prepare
+          image: {{ .Values.images.app | quote }}
+          imagePullPolicy: {{ .Values.pullPolicy }}
+          command: ["sh", "-c", "mkdir -p /work/machine-data && chown 65534:65534 /work/machine-data"]
+          volumeMounts:
+            - {name: work-data, mountPath: /work}
+      containers:
+        - name: connections
+          image: {{ .Values.images.hooks | quote }}
+          imagePullPolicy: {{ .Values.pullPolicy }}
+          command: ["connections"]
+          securityContext:
+            runAsNonRoot: true
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [ALL]}
+          resources: {{ .Values.resources.connections | toJson }}
+          env:
+            - {name: APP_ENV, value: production}
+            - {name: JOURNAL_APP_ADDRESS, value: "http://app:54706"}
+            - {name: SERVER_HOST, value: 0.0.0.0}
+            - {name: SERVER_PORT, value: "54714"}
+          ports: [{containerPort: 54713}, {containerPort: 54714}]
+          volumeMounts:
+            - {name: work-data, subPath: machine-data, mountPath: /data}
+            - {name: connections-keys, mountPath: /run/connections, readOnly: true}
+          lifecycle: {preStop: {exec: {command: ["sleep", "5"]}}}
+          readinessProbe: {tcpSocket: {port: 54714}, periodSeconds: 5, timeoutSeconds: 5}
+          livenessProbe: {tcpSocket: {port: 54714}, periodSeconds: 30, timeoutSeconds: 10, failureThreshold: 6}
+{{- end }}

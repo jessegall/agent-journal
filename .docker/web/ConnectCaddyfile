@@ -1,6 +1,14 @@
 {
+	# A refused path is answered before anything else a door does.
+	order error first
 	admin off
 	auto_https disable_redirects
+}
+
+# The script PHP runs as is no address of the journal: behind its name, a path would pass for another one.
+(no_worker) {
+	@script path /frankenphp-worker.php*
+	error @script 404
 }
 
 (machine_routes) {
@@ -8,6 +16,7 @@
 }
 
 https://:54719 {
+	import no_worker
 	tls /connect/certificate.pem /connect/key.pem
 	request_header -Cookie
 	header -Set-Cookie
@@ -31,11 +40,31 @@ https://:54719 {
 		method GET
 		path /up /hooks/journal/client-files /hooks/journal/terminal-work/* /projects/bundles/work /projects/bundles/*/*/parts/*
 	}
+	# While the connection service does not answer, /connect is an address that does not exist.
+	handle_errors 502 504 {
+		@away path /connect
+		respond @away 404
+	}
+	# The way of the connection, passed straight to the connection service.
+	@connect {
+		remote_ip private_ranges
+		path /connect
+	}
 	# In the order written here, as Caddy would answer every handle before the closed port. The setting closes this port
 	# within seconds, once the host copied it here; the host then stops this service.
 	route {
 		respond @closed 404
 
+		handle @connect {
+			@other not method GET
+			respond @other 404
+			request_header -Authorization
+			reverse_proxy connections:54713 {
+				stream_close_delay 5m
+				header_up Journal-Door network
+				header_up Journal-Caller {remote_host}
+			}
+		}
 		handle @bootstrap {
 			import machine_routes
 		}

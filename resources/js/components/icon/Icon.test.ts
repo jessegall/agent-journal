@@ -1,7 +1,16 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
-import { describe, expect, it } from "vitest";
-import Icon from "./Icon.vue";
+import { describe, expect, it, vi } from "vitest";
+import Note from "../../../../tests/Fixtures/Packages/test-extension/resources/js/exports/icons/Note.vue";
+import Icon, { type IconName } from "./Icon.vue";
+import { extensionIcons, iconsByName } from "./extensionIcons";
+
+// The fixture package stands outside vendor/, so its icon is handed in under the path it has once installed.
+vi.mock("./extensionIcons", async (original) => {
+    const actual = await original<typeof import("./extensionIcons")>();
+
+    return { ...actual, extensionIcons: new Map() };
+});
 
 describe("Icon", () => {
     it.each(["ram", "journal"] as const)("draws the %s symbol at the requested size", (name) => {
@@ -17,4 +26,39 @@ describe("Icon", () => {
         expect(icon.find("svg").element.children.length).toBeGreaterThan(0);
         expect(icon.attributes("aria-hidden")).toBe("true");
     });
+});
+
+describe("an extension's icon", () => {
+    const found = iconsByName({
+        "../../../../vendor/journal/test-extension/resources/js/exports/icons/Note.vue": { default: Note },
+    });
+    found.forEach((component, name) => extensionIcons.set(name, component));
+
+    const named = "test-extension:note";
+
+    it("is drawn by the component its package brings, at the requested size", () => {
+        const icon = mount(Icon, { props: { name: named, size: 13 } });
+
+        expect(icon.attributes("style")).toContain("width: 13px");
+        expect(icon.find("svg").classes()).toContain("size-full");
+        expect(icon.find("svg").attributes("aria-hidden")).toBe("true");
+        expect(icon.find("svg").element.innerHTML).toContain("M3 2.5h7l3 3v8H3z");
+    });
+
+    it("carries the state of its record", () => {
+        const icon = mount(Icon, { props: { name: named, state: "cancelled" } });
+
+        expect(icon.find("[data-icon-state]").classes()).toContain("text-text-4");
+        expect(icon.findAll("svg")).toHaveLength(2);
+    });
+
+    it.each(["test-extension:nothing", "gone-package:note", "nothing"] as const)(
+        "falls back to the icon of a record for %s",
+        (name) => {
+            const icon = mount(Icon, { props: { name: name as IconName, size: 13 } });
+            const record = mount(Icon, { props: { name: "records", size: 13 } });
+
+            expect(icon.html()).toBe(record.html());
+        },
+    );
 });

@@ -37,7 +37,7 @@ final readonly class AgentNameChooser
         do {
             $name = Arr::random($firstNames).' '.Arr::random($lastNames);
             $draws++;
-        } while ($draws < self::DRAWS_LIMIT && Agent::query()->where('name', $name)->exists());
+        } while ($draws < self::DRAWS_LIMIT && Agent::query()->named($name)->exists());
 
         return $name;
     }

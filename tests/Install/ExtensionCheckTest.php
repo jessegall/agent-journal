@@ -7,13 +7,28 @@ namespace Tests\Install;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
+use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorRegistry;
 use Tests\Architecture\Validators\Architecture\FileFunctionValidator;
+use Tests\Architecture\Validators\Architecture\HttpContainerAccessScan;
 use Tests\Architecture\Validators\Architecture\StaticCacheScan;
+use Tests\Architecture\Validators\CodeStyle\NegatedConditionScan;
+use Tests\Architecture\Validators\CodeStyle\TrailingNullScan;
+use Tests\Architecture\Validators\CodeStyle\UntypedConstantScan;
+use Tests\Architecture\Validators\Data\JsonDecodeScan;
+use Tests\Architecture\Validators\Facts\CallScan;
 use Tests\Architecture\Validators\Models\GrowingTableValidator;
+use Tests\Architecture\Validators\Models\ModelClauseValidator;
+use Tests\Architecture\Validators\Pages\EndpointRequestValidator;
+use Tests\Architecture\Validators\Pages\HttpRequestScan;
+use Tests\Architecture\Validators\Pages\PageSelectionValidator;
+use Tests\Architecture\Validators\Tests\LiteralSentenceAssertionScan;
+use Tests\Architecture\Validators\Tests\TestClassMethodScan;
 use Tests\Architecture\Validators\Wording\NameGrammarValidator;
+use Tests\Architecture\Validators\Wording\RepositoryNameScan;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
+use Tests\Support\ScanCache\FactCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 #[TestSubject('tests/bin/extension.php')]
@@ -35,6 +50,8 @@ final class ExtensionCheckTest extends EngineTestCase
             'check',
             'journal/test-extension',
             '--path='.$path,
+            '--rule=FileFunctionValidator',
+            '--rule=CommentValidator',
         ]);
 
         $output = $check->output();
@@ -45,6 +62,211 @@ final class ExtensionCheckTest extends EngineTestCase
         foreach (['Layout', 'PHP types', 'Architecture', 'Screen types', 'Frontend tests', 'PHP tests'] as $step) {
             $this->assertStringContainsString($step.' · Passed', $output);
         }
+    }
+
+    #[TimeLimit(seconds: 90, reason: 'It reads the journal’s own code once into an empty cache for two rules.')]
+    public function test_a_package_that_builds_on_the_journal_gets_no_remark_with_an_empty_or_a_full_cache(): void
+    {
+        $folder = storage_path('framework/testing/extension-facts-'.Str::random(8));
+        $this->beforeApplicationDestroyed(static fn () => File::deleteDirectory($folder));
+
+        $files = [
+            'src/Http/Requests/RoleRequest.php' => <<<'PHP'
+                <?php
+                namespace Domain\Shelf\Http\Requests;
+
+                use App\Http\Requests\RecordRequest;
+                use Illuminate\Container\Attributes\Scoped;
+
+                #[Scoped]
+                abstract class RoleRequest extends RecordRequest {}
+                PHP,
+            'src/Http/Requests/RoleCreateRequest.php' => <<<'PHP'
+                <?php
+                namespace Domain\Shelf\Http\Requests;
+
+                use Illuminate\Container\Attributes\Scoped;
+
+                #[Scoped]
+                final class RoleCreateRequest extends RoleRequest {}
+                PHP,
+            'src/Http/Controllers/CreateRoleController.php' => <<<'PHP'
+                <?php
+                namespace Domain\Shelf\Http\Controllers;
+
+                use Domain\Shelf\Http\Requests\RoleCreateRequest;
+
+                final class CreateRoleController
+                {
+                    public function __invoke(RoleCreateRequest $request): void {}
+                }
+                PHP,
+            'routes/web.php' => <<<'PHP'
+                <?php
+                use Domain\Shelf\Http\Controllers\CreateRoleController;
+                use Illuminate\Support\Facades\Route;
+
+                Route::post('/roles', CreateRoleController::class);
+                PHP,
+            'resources/js/components/RolePlace.vue' => <<<'VUE'
+                <script setup lang="ts">
+                import { router } from "@inertiajs/vue3";
+
+                const again = () => router.reload({ only: ["reader"] });
+                </script>
+
+                <template>
+                    <button type="button" @click="again" />
+                </template>
+                VUE,
+        ];
+
+        foreach ($files as $name => $code) {
+            File::ensureDirectoryExists(dirname("{$folder}/{$name}"));
+            File::put("{$folder}/{$name}", $code);
+        }
+
+        $paths = array_map(static fn (string $name): string => "{$folder}/{$name}", array_keys($files));
+        $rules = [EndpointRequestValidator::class, PageSelectionValidator::class];
+        $check = static fn (): array => CodeValidatorRegistry::extensionFindings(
+            $folder,
+            'Domain\\Shelf\\',
+            $paths,
+            only: $rules,
+        );
+
+        [$empty, $full] = FactCache::inEmptyMemory(static fn (): array => [$check(), $check()]);
+
+        $this->assertSame(5, $empty['files']);
+        $this->assertSame([], $empty['findings']);
+        $this->assertSame([], $full['findings']);
+    }
+
+    #[TimeLimit(seconds: 90, reason: 'It parses the planted files by each rule that reports all it keeps.')]
+    public function test_a_rule_whose_journal_test_reports_every_fact_judges_a_package_too(): void
+    {
+        $rules = [
+            StaticCacheScan::class,
+            NegatedConditionScan::class,
+            HttpContainerAccessScan::class,
+            UntypedConstantScan::class,
+            ModelClauseValidator::class,
+            LiteralSentenceAssertionScan::class,
+        ];
+
+        $findings = $this->findingsOfPlanted($rules, [
+            'src/Http/Shelves.php' => <<<'PHP'
+                <?php
+                namespace Domain\Shelf\Http;
+
+                class Shelves
+                {
+                    const LIMIT = 3;
+
+                    public function count(int $given): int
+                    {
+                        static $count = 0;
+
+                        if (! ($given > self::LIMIT)) {
+                            return $count;
+                        }
+
+                        return app(self::class)->count(0);
+                    }
+                }
+                PHP,
+            'src/Models/Shelf.php' => <<<'PHP'
+                <?php
+                namespace Domain\Shelf\Models;
+
+                use Illuminate\Database\Eloquent\Model;
+
+                class Shelf extends Model
+                {
+                    public function named(string $name): mixed
+                    {
+                        return $this->where('name', $name)->get();
+                    }
+                }
+                PHP,
+            'tests/ShelfTest.php' => <<<'PHP'
+                <?php
+                namespace Domain\Shelf\Tests;
+
+                class ShelfTest
+                {
+                    public function test_it_says_so(): void
+                    {
+                        $this->assertSame('The shelf is full now.', 'x');
+                    }
+                }
+                PHP,
+        ]);
+
+        foreach ($rules as $rule) {
+            $this->assertArrayHasKey($rule, $findings, class_basename($rule));
+        }
+    }
+
+    #[TimeLimit(seconds: 90, reason: 'It parses the planted files by each rule that filters what it keeps.')]
+    public function test_a_rule_whose_journal_test_filters_its_facts_filters_those_of_a_package_alike(): void
+    {
+        $rules = [
+            CallScan::class,
+            HttpRequestScan::class,
+            JsonDecodeScan::class,
+            RepositoryNameScan::class,
+            TestClassMethodScan::class,
+            TrailingNullScan::class,
+        ];
+
+        $findings = $this->findingsOfPlanted($rules, [
+            'src/ShelfRepository.php' => <<<'PHP'
+                <?php
+                namespace Domain\Shelf;
+
+                use Illuminate\Support\Facades\Http;
+
+                class ShelfRepository
+                {
+                    public function read(string $json, ?string $name): void
+                    {
+                        $reply = Http::get('https://example.com');
+                        $loose = json_decode($json);
+                        $this->read($json, null);
+                    }
+                }
+                PHP,
+            'src/Jobs/PublishRepository.php' => <<<'PHP'
+                <?php
+                namespace Domain\Shelf\Jobs;
+
+                class PublishRepository {}
+                PHP,
+            'tests/ShelfTest.php' => <<<'PHP'
+                <?php
+                namespace Domain\Shelf\Tests;
+
+                use Illuminate\Support\Facades\Event;
+                use Tests\Support\EngineTestCase;
+
+                class ShelfTest extends EngineTestCase
+                {
+                    public function test_it_fakes(): void
+                    {
+                        Event::fake();
+                    }
+
+                    private function assertTrue(): void {}
+                }
+                PHP,
+        ]);
+
+        foreach ($rules as $rule) {
+            $this->assertArrayHasKey($rule, $findings, class_basename($rule));
+        }
+
+        $this->assertCount(1, $findings[RepositoryNameScan::class]);
     }
 
     #[TimeLimit(seconds: 30, reason: 'It selects applicable code rules and judges one package source file.')]
@@ -84,7 +306,8 @@ final class ExtensionCheckTest extends EngineTestCase
         File::put($chosen, $code);
         File::put($neighbor, $code);
 
-        $result = CodeValidatorRegistry::extensionFindings($folder, 'Domain\\Chosen\\', [$chosen, $neighbor]);
+        $rules = [FileFunctionValidator::class, StaticCacheScan::class, GrowingTableValidator::class];
+        $result = CodeValidatorRegistry::extensionFindings($folder, 'Domain\\Chosen\\', [$chosen, $neighbor], only: $rules);
         $findings = $result['findings'][FileFunctionValidator::class];
 
         $this->assertSame(1, $result['files']);
@@ -92,26 +315,82 @@ final class ExtensionCheckTest extends EngineTestCase
         $this->assertStringContainsString('Chosen.php', $findings[0]);
         $this->assertStringContainsString('Chosen.php', $result['findings'][StaticCacheScan::class][0]);
         $this->assertCount(1, $result['findings'][GrowingTableValidator::class]);
-        $names = implode("\n", $result['findings'][NameGrammarValidator::class]);
-        $this->assertStringContainsString('class Desk ', $names);
-        $this->assertStringNotContainsString('LetterPolicy::view()', $names);
 
         $retained = ['Letter' => 'A user wrote it.'];
-        $owned = [
-            'desk' => 'The name of a screen in this example.',
-            'magic' => 'A term that is still refused in names and prose.',
-        ];
         $result = CodeValidatorRegistry::extensionFindings(
             $folder,
             'Domain\\Chosen\\',
             [$chosen],
             retainedModels: $retained,
-            ownedWords: $owned,
+            only: $rules,
         );
 
-        $names = implode("\n", $result['findings'][NameGrammarValidator::class]);
         $this->assertArrayNotHasKey(GrowingTableValidator::class, $result['findings']);
+    }
+
+    #[TimeLimit(seconds: 90, reason: 'A name is judged beside every name of the journal, which it reads once.')]
+    public function test_a_word_the_package_owns_is_allowed_in_its_names_only(): void
+    {
+        $folder = storage_path('framework/testing/extension-words-'.Str::random(8));
+        $chosen = $folder.'/src/Policies/Chosen.php';
+
+        File::ensureDirectoryExists(dirname($chosen));
+
+        $this->beforeApplicationDestroyed(static fn () => File::deleteDirectory($folder));
+
+        File::put($chosen, <<<'PHP'
+            <?php
+            namespace Domain\Chosen;
+
+            class Desk {}
+            class MagicDesk {}
+            class LetterPolicy
+            {
+                public function view(): bool { return true; }
+            }
+            PHP);
+
+        $check = static fn (array $owned): string => implode("\n", CodeValidatorRegistry::extensionFindings(
+            $folder,
+            'Domain\\Chosen\\',
+            [$chosen],
+            ownedWords: $owned,
+            only: [NameGrammarValidator::class],
+        )['findings'][NameGrammarValidator::class]);
+
+        $names = $check([]);
+        $this->assertStringContainsString('class Desk ', $names);
+        $this->assertStringNotContainsString('LetterPolicy::view()', $names);
+
+        $names = $check([
+            'desk' => 'The name of a screen in this example.',
+            'magic' => 'A term that is still refused in names and prose.',
+        ]);
         $this->assertStringNotContainsString('class Desk ', $names);
         $this->assertStringContainsString('holds the forbidden magic', $names);
+    }
+
+    /**
+     * What these rules find in a package made of the files.
+     *
+     * @param  list<class-string<CodeValidator<mixed>>>  $rules
+     * @param  array<string, string>  $files
+     * @return array<string, list<mixed>>
+     */
+    private function findingsOfPlanted(array $rules, array $files): array
+    {
+        $folder = storage_path('framework/testing/extension-planted-'.Str::random(8));
+        $this->beforeApplicationDestroyed(static fn () => File::deleteDirectory($folder));
+
+        foreach ($files as $name => $code) {
+            File::ensureDirectoryExists(dirname("{$folder}/{$name}"));
+            File::put("{$folder}/{$name}", $code);
+        }
+
+        $paths = array_map(static fn (string $name): string => "{$folder}/{$name}", array_keys($files));
+        $loader = require base_path('vendor/autoload.php');
+        $loader->addPsr4('Domain\\Shelf\\', "{$folder}/src");
+
+        return CodeValidatorRegistry::extensionFindings($folder, 'Domain\\Shelf\\', $paths, only: $rules)['findings'];
     }
 }

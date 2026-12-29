@@ -56,6 +56,7 @@ final class TerminalWaiterScriptTest extends EngineTestCase
         $this->assertTrue($result->successful(), $result->errorOutput());
         $this->assertSame("A message waits.\n", File::get("{$display}/wake-line"));
         $this->assertSame("6442450944\n", File::get("{$folder}/chat/container-memory"));
+        $this->assertSame("1700000000\n", File::get("{$folder}/.journal-started"));
         $signals = $this->requestsTo($report, $signal);
         $this->assertSame([''], $signals->pluck('authorization')->unique()->all());
         $this->assertSame('after=1', $signals->value('query'));

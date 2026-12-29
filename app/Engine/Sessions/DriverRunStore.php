@@ -6,6 +6,7 @@ namespace App\Engine\Sessions;
 
 use App\Engine\Domains\Concerns\AccessesResources;
 use App\Engine\Domains\ModelQuery;
+use App\Engine\Domains\QueryPlans\Attributes\ReadsWholeTable;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -19,15 +20,19 @@ use App\Engine\Sessions\Resources\DriverRunFileChangeResource;
 use App\Engine\Sessions\Resources\DriverRunHookCallResource;
 use App\Engine\Sessions\Resources\DriverRunResource;
 use Carbon\CarbonInterface;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Support\Collection;
 use Override;
-use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The way into the driver runs from outside the engine: the runs that work for one subject, and the tool calls and
  * file changes they hold, the newest first.
  */
 #[Scoped]
+#[ReadsWholeTable(
+    'the files changed since a time, in the order of their runs, for a plugin run that starts now and then',
+    ['driver_run_file_changes'],
+)]
 final readonly class DriverRunStore implements Contracts\DriverRunStore
 {
     /**
@@ -103,9 +108,20 @@ final readonly class DriverRunStore implements Contracts\DriverRunStore
     #[Override]
     public function changedPathsOf(DriverRunFilters $runs): array
     {
-        $changes = DriverRunFileChange::queryUnder($runs->applyTo(DriverRun::query()));
+        $changes = DriverRunFileChange::queryUnder(DriverRun::query())->forRuns($runs->applyTo(DriverRun::query()));
 
         return $changes->distinct()->pluck('path')->values()->all();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function fileChangeExists(DriverRunFilters $runs): bool
+    {
+        return DriverRunFileChange::queryUnder(DriverRun::query())
+            ->forRuns($runs->applyTo(DriverRun::query()))
+            ->exists();
     }
 
     /**

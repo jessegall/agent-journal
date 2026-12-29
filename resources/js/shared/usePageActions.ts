@@ -44,7 +44,7 @@ const NO_SCOPE: ActionScope = {
  * Runs the actions of every page in the shell: it asks to confirm an action that needs it, then opens the form the
  * action was chosen with, opens its dialog, or visits its address.
  */
-export function usePageActions() {
+export function usePageActions(draftProps: () => Record<string, unknown> = () => ({})) {
     /** The action whose confirmation is open; none while none is open. */
     const pending = shallowRef<ChosenAction | null>(null);
 
@@ -133,7 +133,9 @@ export function usePageActions() {
     function openDialogOf(action: PageActionData): void {
         if (!action.dialog?.component) throw new FormMissing(action);
 
-        dialog.open(action.dialog, { title: action.label });
+        const opening = { title: action.label };
+
+        dialog.open(action.dialog, action.isDrafted ? { ...opening, props: draftProps } : opening);
     }
 
     return { pending, sending, opened, chooseWithForms, confirm, cancel, leavePage, closeForm };
@@ -144,9 +146,9 @@ export type PageActions = ReturnType<typeof usePageActions>;
 const pageActionsKey: InjectionKey<PageActions> = Symbol("pageActions");
 const actionScopeKey: InjectionKey<ActionScope> = Symbol("actionScope");
 
-/** Offers the actions to every page below. */
-export function providePageActions(): PageActions {
-    const actions = usePageActions();
+/** Offers the actions to every page below; draftProps is what a dialog that may be drafted is given. */
+export function providePageActions(draftProps?: () => Record<string, unknown>): PageActions {
+    const actions = usePageActions(draftProps);
     provide(pageActionsKey, actions);
 
     return actions;

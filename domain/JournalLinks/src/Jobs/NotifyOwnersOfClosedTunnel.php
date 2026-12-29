@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\JournalLinks\Jobs;
 
+use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Actors\JournalOwners;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\CommandBus;
@@ -39,6 +40,7 @@ final class NotifyOwnersOfClosedTunnel implements BusMessage, ShouldQueue
         CommandBus $commands,
         NotificationsApi $notifications,
         JournalOwners $owners,
+        CurrentActor $current,
         TunnelFinder $services,
     ): void {
         $closed = JournalTunnel::query()
@@ -53,9 +55,10 @@ final class NotifyOwnersOfClosedTunnel implements BusMessage, ShouldQueue
                 ->getOrElse($tunnel->provider);
 
             $title = __('journal-links.tunnels.told.title');
+            $reason = $tunnel->reasonClosed($service);
 
             foreach ($owners->ids() as $ownerId) {
-                $notifications->create($title, $tunnel->reasonClosed($service), $ownerId);
+                $current->actingAsJournal(static fn () => $notifications->create($title, $reason, $ownerId));
             }
 
             $commands->dispatch(new NoteOwnersNotifiedCommand($tunnel->id));

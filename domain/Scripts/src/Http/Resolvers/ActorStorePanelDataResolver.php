@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Http\Resolvers;
 
+use App\Engine\Domains\QueryPlans\Attributes\ReadsWholeTable;
 use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use App\Http\Attributes\DataResolver;
@@ -22,6 +23,7 @@ use Override;
  *
  * @implements PageResolver<ScriptStorePanelData>
  */
+#[ReadsWholeTable('a panel somebody opened', ['script_store_values'])]
 abstract readonly class ActorStorePanelDataResolver implements PageResolver
 {
     /**

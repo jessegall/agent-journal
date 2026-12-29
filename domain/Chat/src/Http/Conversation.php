@@ -10,6 +10,7 @@ use App\Engine\Actors\Contracts\UserReader;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Presence\Events\PresenceEvent;
+use App\Engine\Records\Contracts\RecordTypeRegistry;
 use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Events\DriverRunShownEvent;
 use App\Http\Actions\ReaderActionAddress;
@@ -366,7 +367,29 @@ final class Conversation
     {
         $dock = DataResolver::broadcastNameAt(DockItemEvent::class, $this->chat->place());
 
-        return [$dock, ...$this->recordCards->eventsOf($this->docks()->dockedRecords())];
+        return [$dock, ...$this->recordCards->eventsOf($this->namedRecords($this->docks()->dockedRecords()))];
+    }
+
+    /**
+     * Those of the records whose name the viewer may be given.
+     *
+     * @param  list<RecordReference>  $records
+     * @return list<RecordReference>
+     */
+    private function namedRecords(array $records): array
+    {
+        $types = $this->container->make(RecordTypeRegistry::class);
+
+        $closed = $this->current->acting()
+            ->map(static fn (Actor $viewer): array => $types->closedTo($viewer, $records))
+            ->getOrElse([]);
+
+        $closedTexts = array_map(static fn (RecordReference $record): string => $record->toText(), $closed);
+
+        return array_values(array_filter(
+            $records,
+            static fn (RecordReference $record): bool => ! in_array($record->toText(), $closedTexts, true),
+        ));
     }
 
     /**

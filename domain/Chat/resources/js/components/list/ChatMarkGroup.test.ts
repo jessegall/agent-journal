@@ -51,11 +51,19 @@ describe("ChatMarkGroup", () => {
                     record("Talk", null),
                 ],
                 isOfMessages: false,
+                placeRecord: null,
             },
         } satisfies ChatMarkEntryData;
         const two = {
             ...mark("two"),
-            search: { words: "translation", place: "in the journal", count: 0, hits: [], isOfMessages: false },
+            search: {
+                words: "translation",
+                place: "in the journal",
+                count: 0,
+                hits: [],
+                isOfMessages: false,
+                placeRecord: null,
+            },
         } satisfies ChatMarkEntryData;
         const view = mount(ChatMarkGroup, { props: { marks: [one, two] } });
 

@@ -20,12 +20,22 @@ final readonly class EntryRecordList
      * @param  array<string, RecordCardData>  $cardsByRecord  by the reference of their record
      * @param  array<string, list<RecordReference>>  $madeRecords  what was made of each message, by its id
      * @param  RecordPanelRegistry  $panels
+     * @param  list<string>  $withheld  the references of the records the viewer may not see and that have no card
      */
     public function __construct(
         private array $cardsByRecord,
         private array $madeRecords,
         private RecordPanelRegistry $panels,
+        private array $withheld = [],
     ) {}
+
+    /**
+     * Whether the viewer may not see the record, so not even a line says it was there.
+     */
+    public function isWithheld(RecordReference $record): bool
+    {
+        return in_array($record->toText(), $this->withheld, true);
+    }
 
     /**
      * The card of the record; none for one that is gone.

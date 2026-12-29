@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Artifacts\Tests\Jobs;
 
+use Illuminate\Bus\UniqueLock;
+use Illuminate\Contracts\Cache\Repository;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Docker\Dto\Mount;
 use Domain\Artifacts\Enums\ScreenState;
@@ -49,7 +51,7 @@ final class MakeStillScreensTest extends EngineTestCase
 
         $queued->assertPushed(
             MakeStillScreens::class,
-            static fn (MakeStillScreens $job): bool => $job->connection === 'long',
+            static fn (MakeStillScreens $job): bool => $job->connection === 'long' && $job->queue === 'screens',
         );
 
         $queued->assertPushedTimes(MakeStillScreens::class, 1);
@@ -88,6 +90,27 @@ final class MakeStillScreensTest extends EngineTestCase
         $this->assertSame([ScreenState::Unmade, ScreenState::Waiting], $this->states());
     }
 
+    public function test_one_job_of_an_agent_waits_however_often_it_is_asked(): void
+    {
+        $queued = Queue::fake();
+        [$agent, $id] = $this->agentWithArtifact();
+        $secondId = $this->artifactOf($agent)->id;
+
+        $this->publishScreens($agent, $id, 0, ['home']);
+        $this->publishScreens($agent, $secondId, 0, ['home']);
+
+        $queued->assertPushedTimes(MakeStillScreens::class, 1);
+    }
+
+    public function test_the_worker_for_long_jobs_takes_screens_last_in_compose_and_in_the_chart(): void
+    {
+        $compose = File::get(base_path('compose.yaml'));
+        $chart = File::get(base_path('installer/helm/journal/templates/_helpers.tpl'));
+
+        $this->assertStringContainsString('"long", "--queue=long,screens"', $compose);
+        $this->assertStringContainsString('list "--queue=long,screens"', $chart);
+    }
+
     public function test_two_agents_each_get_their_own_job(): void
     {
         $queued = Queue::fake();
@@ -110,8 +133,11 @@ final class MakeStillScreensTest extends EngineTestCase
 
         ArtifactScreen::claim($agent->actorId(), '01aaaaaaaaaaaaaaaaaaaaaaaa', 10);
 
+        new UniqueLock($this->app->make(Repository::class))->release(new MakeStillScreens($agent->actorId()));
+
         $this->travel(4)->minutes();
 
+        $this->app->call([new ResumeStillScreens(), 'handle']);
         $this->app->call([new ResumeStillScreens(), 'handle']);
 
         $this->assertSame([ScreenState::Waiting], $this->states());

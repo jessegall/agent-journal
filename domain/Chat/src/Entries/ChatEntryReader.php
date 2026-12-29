@@ -10,6 +10,8 @@ use App\Engine\Domains\Ids;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Records\Contracts\RecordTypeRegistry;
+use App\Engine\Records\RecordReference;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Data\ChatEntryChangesData;
 use Domain\Chat\Data\ChatEntryData;
@@ -19,14 +21,15 @@ use Domain\Chat\Entries\Dto\ChatEntryPage;
 use Domain\Chat\Entries\Dto\ShownStep;
 use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Support\ChatAgentReader;
+use Domain\Chat\Support\RecordMomentRegistry;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\MessageHeaders;
-use Illuminate\Support\Collection;
 use Illuminate\Container\Attributes\Scoped;
+use Illuminate\Support\Collection;
 
 /**
  * Makes the entries of a page of a chat as the viewer sees them, reading what belongs to that page alone.
@@ -39,6 +42,8 @@ final readonly class ChatEntryReader
         private ChatAgentReader $chatAgents,
         private InboxesApi $inboxes,
         private ChatEntryFactoryReader $factories,
+        private RecordTypeRegistry $recordTypes,
+        private RecordMomentRegistry $moments,
     ) {}
 
     /**
@@ -128,11 +133,15 @@ final readonly class ChatEntryReader
         $steps = [];
 
         foreach (ChatMark::findById($markId) as $mark) {
-            $groups = $mark->foundSearch()->isDefined() ? array_chunk($viewerIds, 1) : [$viewerIds];
+            $showsRecord = $this->mayDifferByViewer($mark);
+            $isPersonal = $showsRecord || $mark->foundSearch()->isDefined();
+            $groups = $isPersonal ? array_chunk($viewerIds, 1) : [$viewerIds];
             $firstIds = array_column($groups, 0);
             $page = new ChatEntryPage(new Collection([$mark]), new None(), hasNewer: false);
 
-            $factories = $this->factories->factoriesFor($inbox, $page, new Collection(), $firstIds, isAgentAway: false);
+            $factories = $showsRecord
+                ? $this->factoriesAsEach($inbox, $page, $firstIds)
+                : $this->factories->factoriesFor($inbox, $page, new Collection(), $firstIds, isAgentAway: false);
 
             foreach ($groups as $groupIds) {
                 foreach ($factories[$groupIds[0]]->entryOf($mark) as $entry) {
@@ -142,6 +151,45 @@ final readonly class ChatEntryReader
         }
 
         return $steps;
+    }
+
+    /**
+     * Whether the line of the mark shows a record that not every viewer may read, or one drawn with another record.
+     */
+    private function mayDifferByViewer(ChatMark $mark): bool
+    {
+        $types = $this->recordTypes->viewerOnlyTypes();
+
+        $isViewerOnly = static fn (RecordReference $record): bool => in_array($record->type, $types, true);
+        $isDrawn = fn (RecordReference $record): bool => $isViewerOnly($record) || $this->moments->isDrawn($record);
+
+        return $mark->openedRecord()->filter($isViewerOnly)->isDefined()
+            || $mark->record()->filter($isDrawn)->isDefined();
+    }
+
+    /**
+     * The factory of each viewer, its cards read as that viewer.
+     *
+     * @param  InboxContract  $inbox
+     * @param  ChatEntryPage  $page
+     * @param  list<string>  $viewerIds
+     * @return array<string, ChatEntryFactory>
+     */
+    private function factoriesAsEach(InboxContract $inbox, ChatEntryPage $page, array $viewerIds): array
+    {
+        $factories = [];
+
+        foreach ($viewerIds as $viewerId) {
+            $factories[$viewerId] = $this->current->actingAs($viewerId, fn () => $this->factories->factoryFor(
+                $inbox,
+                $page,
+                new Collection(),
+                $viewerId,
+                isAgentAway: false,
+            ));
+        }
+
+        return $factories;
     }
 
     /**

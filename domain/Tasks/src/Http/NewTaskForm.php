@@ -16,7 +16,7 @@ use Domain\Tasks\Enums\TaskPriority;
 use Domain\Tasks\Support\TaskChoiceReader;
 
 /**
- * Builds the form of a new task, for its pages and for the dialog that opens over any other page.
+ * Builds the form of a new task, read by its dialog.
  */
 final readonly class NewTaskForm
 {
@@ -27,14 +27,29 @@ final readonly class NewTaskForm
      *
      * @param  Option<string>  $holder
      * @param  Option<string>  $project
+     * @param  Option<string>  $words  what the holders are searched for
+     * @param  Option<string>  $chosen  the holder chosen in the form, offered even when it is not among the first
      * @return CreationFormData
      */
-    public function formFor(Option $holder = new None(), Option $project = new None()): CreationFormData
-    {
+    public function formFor(
+        Option $holder = new None(),
+        Option $project = new None(),
+        Option $words = new None(),
+        Option $chosen = new None(),
+    ): CreationFormData {
         $priorities = array_map(self::optionOf(...), array_reverse(TaskPriority::cases()));
         $normal = new Some((string) TaskPriority::Normal->value);
         $chosenHolder = $holder->orElse(new Some($this->choices->viewerId()));
         $chosenProject = $project->orElse(new Some(ProjectRecords::NO_PROJECT));
+        $offered = $chosen->orElse($chosenHolder);
+        $holders = $this->choices->firstHolders($words, $offered);
+
+        $holderField = CreationFieldData::choice(
+            'holder',
+            __('tasks.creation_forms.label.holder'),
+            $holders->options,
+            $chosenHolder,
+        );
 
         $fields = [
             CreationFieldData::text(
@@ -53,12 +68,7 @@ final readonly class NewTaskForm
                 $priorities,
                 $normal,
             ),
-            CreationFieldData::choice(
-                'holder',
-                __('tasks.creation_forms.label.holder'),
-                $this->choices->holders(),
-                $chosenHolder,
-            ),
+            $holders->hasMore ? $holderField->searchedOnServer() : $holderField,
             CreationFieldData::choice(
                 'project',
                 __('tasks.creation_forms.label.project'),

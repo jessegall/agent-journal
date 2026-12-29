@@ -1,0 +1,65 @@
+<script setup lang="ts">
+import { computed } from "vue";
+import IconButton from "@components/button/IconButton.vue";
+import PageBar from "@components/layout/PageBar.vue";
+import PagesButton from "@components/layout/PagesButton.vue";
+import ItemMenuButton from "@components/list/ItemMenuButton.vue";
+import Breadcrumbs from "@components/navigation/Breadcrumbs.vue";
+import PageTabs from "@components/tabs/PageTabs.vue";
+import { translate } from "@shared/translate";
+import type { ArtifactHeadData, ArtifactLineData } from "@generated/types/artifacts";
+
+/**
+ * The header of an artifact's pages: its path and menu, Screens and Source, and its history.
+ */
+
+// ----------[ Setup ]----------
+
+const props = defineProps<{
+    head: ArtifactHeadData;
+    line: ArtifactLineData;
+    open: "screens" | "source" | "history" | "comments";
+}>();
+
+// ----------[ Computed ]----------
+
+const tabs = computed(() => {
+    const { screensHref, sourceHref } = props.line;
+
+    if (screensHref === null || sourceHref === null) return [];
+
+    return [
+        { label: translate("artifacts.frontend.screens"), href: screensHref, isOpen: props.open === "screens" },
+        { label: translate("artifacts.frontend.source"), href: sourceHref, isOpen: props.open === "source" },
+    ];
+});
+</script>
+
+<template>
+    <PageBar class="gap-1 pr-2 pl-4 text-body" :data-context-menu="head.contextMenu?.mark">
+        <PagesButton />
+        <Breadcrumbs :steps="line.steps" :title="line.here">
+            <h1 class="m-0 truncate text-body font-medium" data-artifact-title>{{ line.here }}</h1>
+        </Breadcrumbs>
+        <ItemMenuButton v-if="head.contextMenu !== null" :mark="head.contextMenu.mark" :subject="head.title" />
+        <span class="flex-1" />
+        <PageTabs v-if="tabs.length > 0" :tabs="tabs" :label="translate('artifacts.frontend.views')" />
+        <IconButton
+            v-if="head.commentsHref !== null"
+            icon="speech"
+            size="lg"
+            round
+            :label="translate('artifacts.frontend.comments')"
+            :href="head.commentsHref"
+            :pressed="open === 'comments'"
+        />
+        <IconButton
+            icon="clock"
+            size="lg"
+            round
+            :label="translate('artifacts.frontend.history')"
+            :href="head.historyHref"
+            :pressed="open === 'history'"
+        />
+    </PageBar>
+</template>

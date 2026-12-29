@@ -8,7 +8,10 @@ use App\Engine\Domains\Attributes\Registers;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
+use App\Engine\Domains\NavigationItem;
+use App\Engine\Domains\NavigationSection;
 use App\Engine\Settings\SettingDeclaration;
+use App\Enums\Icon;
 use Domain\Artifacts\Commands\ClaimStillScreens\ClaimStillScreensCommand;
 use Domain\Artifacts\Commands\CreateArtifact\CreateArtifactCommand;
 use Domain\Artifacts\Commands\DeleteArtifact\DeleteArtifactCommand;
@@ -20,13 +23,25 @@ use Domain\Artifacts\Commands\RemoveArtifactFiles\RemoveArtifactFilesCommand;
 use Domain\Artifacts\Commands\RenameArtifact\RenameArtifactCommand;
 use Domain\Artifacts\Commands\ReserveArtifactFile\ReserveArtifactFileCommand;
 use Domain\Artifacts\Commands\RestoreArtifactVersion\RestoreArtifactVersionCommand;
+use Domain\Artifacts\Http\ArtifactCard;
+use Domain\Artifacts\Http\ArtifactCommentsLink;
+use Domain\Artifacts\Http\Pages\ArtifactCommentsPage;
 use Domain\Artifacts\Http\Pages\ArtifactShowPage;
+use Domain\Artifacts\Http\Pages\ArtifactsIndexPage;
+use Domain\Artifacts\Http\Pages\ArtifactSourcePage;
+use Domain\Artifacts\Http\Pages\ArtifactVersionPage;
+use Domain\Artifacts\Http\Pages\ArtifactVersionsPage;
 use Domain\Artifacts\Jobs\ResumeStillScreens;
 use Domain\Artifacts\Jobs\SweepArtifactFiles;
+use Domain\Artifacts\Mcp\Tools\CreateArtifactTool;
+use Domain\Artifacts\Mcp\Tools\IndexArtifactsTool;
+use Domain\Artifacts\Mcp\Tools\PublishArtifactTool;
+use Domain\Artifacts\Mcp\Tools\ReadArtifactTool;
 use Domain\Artifacts\Models\Artifact;
 use Domain\Artifacts\Models\ArtifactFile;
 use Domain\Artifacts\Models\ArtifactVersion;
 use Domain\Artifacts\States\ArtifactsRootState;
+use Domain\Artifacts\Support\ProjectNames;
 use Domain\Chat\ChatDomain;
 use Domain\Comments\CommentsDomain;
 use Domain\Core\Agents\AgentsDomain;
@@ -40,7 +55,15 @@ use Override;
  */
 #[Registers(
     models: ['artifact' => Artifact::class],
-    pages: [ArtifactShowPage::class],
+    pages: [
+        ArtifactsIndexPage::class,
+        ArtifactShowPage::class,
+        ArtifactVersionPage::class,
+        ArtifactSourcePage::class,
+        ArtifactVersionsPage::class,
+        ArtifactCommentsPage::class,
+    ],
+    tools: [CreateArtifactTool::class, PublishArtifactTool::class, ReadArtifactTool::class, IndexArtifactsTool::class],
     commands: [
         CreateArtifactCommand::class,
         RenameArtifactCommand::class,
@@ -55,7 +78,14 @@ use Override;
         GiveBackStillScreensCommand::class,
     ],
     states: [ArtifactsRootState::class],
-    extensions: [ArtifactVersion::class, SweepArtifactFiles::class, ResumeStillScreens::class],
+    extensions: [
+        ArtifactVersion::class,
+        SweepArtifactFiles::class,
+        ResumeStillScreens::class,
+        ProjectNames::class,
+        ArtifactCard::class,
+        ArtifactCommentsLink::class,
+    ],
 )]
 final readonly class ArtifactsDomain implements Domain
 {
@@ -110,6 +140,13 @@ final readonly class ArtifactsDomain implements Domain
                 __('artifacts.settings.unit.megabytes'),
             ),
             SettingDeclaration::number(
+                ArtifactVersion::KEPT_EACH,
+                __('artifacts.settings.label.versions_each'),
+                __('artifacts.settings.description.versions_each'),
+                20,
+                __('artifacts.settings.unit.versions'),
+            ),
+            SettingDeclaration::number(
                 ArtifactVersion::KEPT,
                 __('artifacts.settings.label.versions'),
                 __('artifacts.settings.description.versions'),
@@ -122,6 +159,14 @@ final readonly class ArtifactsDomain implements Domain
     #[Override]
     public function navigation(): Navigation
     {
-        return Navigation::none();
+        return Navigation::of(
+            new NavigationItem(
+                'artifacts.index',
+                __('artifacts.navigation.label'),
+                Icon::Layers,
+                section: NavigationSection::Knowledge,
+                position: 25,
+            ),
+        );
     }
 }

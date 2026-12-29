@@ -15,7 +15,6 @@ use Domain\Skills\Data\ShippedSkillData;
 use Domain\Skills\Jobs\WriteShippedSkills;
 use Domain\Skills\Models\Skill;
 use Domain\Skills\Publishing\SkillFileSource;
-use Domain\Skills\Shipping\ShippedSkillWriter;
 use Illuminate\Contracts\Events\Dispatcher;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\TestSubject;
@@ -152,6 +151,6 @@ final class ShippedSkillsOfDomainsTest extends EngineTestCase
      */
     private function write(): void
     {
-        new WriteShippedSkills()->handle($this->app->make(ShippedSkillWriter::class));
+        $this->app->call([new WriteShippedSkills(), 'handle']);
     }
 }

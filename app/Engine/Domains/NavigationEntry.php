@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Domains;
 
+use App\Engine\Data\ExtensionIcon;
 use App\Engine\Options\Option;
 use App\Enums\Icon;
 
@@ -20,7 +21,7 @@ interface NavigationEntry
     /**
      * The icon it shows; none for rows, which each have their own, and for a heading.
      *
-     * @return Option<Icon>
+     * @return Option<Icon|ExtensionIcon>
      */
     public function leadingIcon(): Option;
 

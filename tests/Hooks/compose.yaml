@@ -154,7 +154,7 @@ services:
     long:
         <<: *app
         cpu_shares: 1024
-        command: ["php", "artisan", "queue:work", "long", "--tries=1", "--timeout=1830", "--sleep=0"]
+        command: ["php", "artisan", "queue:work", "long", "--queue=long,screens", "--tries=1", "--timeout=1830", "--sleep=0"]
         healthcheck: { disable: true }
 
     signins:

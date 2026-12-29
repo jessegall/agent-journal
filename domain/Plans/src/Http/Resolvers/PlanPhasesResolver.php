@@ -13,7 +13,6 @@ use Domain\Plans\Http\Requests\PlanRequest;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\Plan;
 use Domain\Tasks\Contracts\TasksApi;
-use Domain\Tasks\TaskFilters;
 use Override;
 
 /**
@@ -23,11 +22,6 @@ use Override;
  */
 final readonly class PlanPhasesResolver implements PageResolver, PlacedResolver
 {
-    /**
-     * The most open tasks the form that adds a task to a phase offers.
-     */
-    private const int OFFERED_TASK_MAXIMUM = 50;
-
     public function __construct(
         private PlanRequest $request,
         private TasksApi $tasks,
@@ -35,7 +29,7 @@ final readonly class PlanPhasesResolver implements PageResolver, PlacedResolver
     ) {}
 
     /**
-     * The plan's phases in order, with their tasks, how far each came and the forms that add a task to each.
+     * The plan's phases in order, with their tasks and how far each came.
      */
     #[Override]
     public function resolve(): PlanPhasesData
@@ -44,12 +38,8 @@ final readonly class PlanPhasesResolver implements PageResolver, PlacedResolver
         $phases = $plan->phases()->inOrder()->get()->load('phaseTasks')->values()->all();
         $taskIds = $this->taskIdsOf($phases);
         $held = $this->tasks->findManyById($taskIds);
-        $filters = TaskFilters::all()->notEnded()->except($taskIds)->limit(self::OFFERED_TASK_MAXIMUM);
-        $offered = $this->tasks->findMany($filters)->values()->all();
 
-        $data = PlanPhasesData::fromPhases($phases, $offered, $held->all(), $plan->status);
-
-        return $data->withNamedRecords($this->numbers);
+        return PlanPhasesData::fromPhases($phases, $held->all(), $plan->status)->withNamedRecords($this->numbers);
     }
 
     /**

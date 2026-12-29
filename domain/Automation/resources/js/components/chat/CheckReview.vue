@@ -69,5 +69,6 @@ const facts = computed(() => {
                 >{{ commandLines(trigger.shownCommand) }}</pre
             >
         </template>
+        <p class="m-0 text-text-3" data-check-scripts>{{ translate("automation.frontend.check.scripts_change") }}</p>
     </div>
 </template>

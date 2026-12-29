@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Domain\Artifacts\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Options\Option;
 use Domain\Artifacts\Enums\ArtifactType;
 use Domain\Artifacts\Exceptions\ArtifactRefused;
+use Domain\Artifacts\Support\ArtifactLimits;
 
 /**
  * The screens `artifact.json` names, in their order.
@@ -28,15 +30,58 @@ final class ArtifactIndexData extends JournalData
     public function __construct(public readonly array $screens) {}
 
     /**
+     * What each size with a name measures, in pixels; a report is as long as its content.
+     *
+     * @return array<string, string>
+     */
+    public static function sizePrompts(): array
+    {
+        return array_map(
+            static fn (array $size): string => $size[1] === 0
+                ? __('artifacts.prompts.sizes.wide', ['width' => $size[0]])
+                : "{$size[0]} x {$size[1]}",
+            self::SIZES,
+        );
+    }
+
+    /**
+     * The rows of an index that was read before, each with its title, its note and the names of its screens.
+     *
+     * @param  string  $json
+     * @return list<array{title: Option<string>, note: Option<string>, screens: list<string>}>
+     */
+    public static function rowsOf(string $json): array
+    {
+        $index = json_decode($json, true);
+        $rows = is_array($index) && is_array($index['rows'] ?? null) ? $index['rows'] : [];
+
+        return array_values(array_map(static function (mixed $row): array {
+            $screens = is_array($row['screens'] ?? null) ? $row['screens'] : [];
+
+            return [
+                'title' => Option::fromValue($row['title'] ?? null)->filter(is_string(...)),
+                'note' => Option::fromValue($row['note'] ?? null)->filter(is_string(...)),
+                'screens' => array_values(array_filter(array_column($screens, 'name'), is_string(...))),
+            ];
+        }, $rows));
+    }
+
+    /**
      * The index of the file; refused when it names no screen, a size that is none, or a name twice.
      */
     public static function read(string $json, ArtifactType $type): self
     {
+        if (strlen($json) > ArtifactLimits::INDEX_BYTE_LIMIT) {
+            throw ArtifactRefused::indexTooLarge(ArtifactLimits::INDEX_BYTE_LIMIT);
+        }
+
         $index = json_decode($json, true);
 
         if (! is_array($index) || ! is_array($index['rows'] ?? null)) {
             throw ArtifactRefused::index();
         }
+
+        self::assertRows($index['rows']);
 
         $screens = [];
 
@@ -63,6 +108,28 @@ final class ArtifactIndexData extends JournalData
         }
 
         return new self(array_values($screens));
+    }
+
+    /**
+     * Refuses more rows than an index takes, and a note longer than one holds.
+     *
+     * @param  array<array-key, mixed>  $rows
+     */
+    private static function assertRows(array $rows): void
+    {
+        if (count($rows) > ArtifactLimits::ROW_LIMIT) {
+            throw ArtifactRefused::tooManyRows(ArtifactLimits::ROW_LIMIT);
+        }
+
+        foreach ($rows as $row) {
+            $note = Option::fromValue($row['note'] ?? null)->filter(is_string(...));
+
+            foreach ($note as $text) {
+                if (mb_strlen($text) > ArtifactLimits::NOTE_LIMIT) {
+                    throw ArtifactRefused::noteTooLong(ArtifactLimits::NOTE_LIMIT);
+                }
+            }
+        }
     }
 
     /**

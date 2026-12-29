@@ -171,8 +171,9 @@ report_service_change() {
     mv -f "$3/development-services.new" "$3/development-services"
     if ! git diff --quiet "$1" "$2" -- .docker/app; then
         printf 'The image of the app changed. Run in the project folder: %s\n' 'docker compose build && docker compose up -d'
-    elif ! git diff --quiet "$1" "$2" -- compose.yaml compose.override.yaml; then
-        printf 'The service definitions changed. Run in the project folder: %s\n' 'docker compose up -d'
+    elif ! git diff --quiet "$1" "$2" -- rust compose.yaml compose.override.yaml; then
+        printf 'The programs or the services changed. Run in the project folder: %s\n' \
+            'docker compose build app hooks && docker compose up -d'
     fi
 }
 

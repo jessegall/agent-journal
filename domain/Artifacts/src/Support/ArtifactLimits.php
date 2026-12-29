@@ -18,4 +18,23 @@ final readonly class ArtifactLimits
     public const int VERSION_BYTE_LIMIT = 64 * 1024 * 1024;
 
     public const int CALL_BYTE_LIMIT = 5 * 1024 * 1024;
+
+    /**
+     * The most changes of words one file takes in one call.
+     */
+    public const int EDIT_LIMIT = 200;
+
+    public const int INDEX_BYTE_LIMIT = 256 * 1024;
+
+    public const int ROW_LIMIT = 200;
+
+    /**
+     * The most characters the note of a row holds.
+     */
+    public const int NOTE_LIMIT = 400;
+
+    /**
+     * The most versions the list of versions shows.
+     */
+    public const int VERSION_LIST_LIMIT = 100;
 }

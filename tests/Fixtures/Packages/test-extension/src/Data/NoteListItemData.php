@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\TestExtension\Data;
 
-use App\Enums\Icon;
+use App\Engine\Data\ExtensionIcon;
 use App\Http\Data\ListPageItemData;
 use Domain\TestExtension\Models\Note;
 
@@ -18,6 +18,8 @@ final class NoteListItemData extends ListPageItemData
      */
     public static function fromNote(Note $note): ListPageItemData
     {
-        return self::atRoute($note->id, $note->title, Icon::Lines, 'test-notes.index');
+        $icon = new ExtensionIcon('test-extension:note');
+
+        return self::atRoute($note->id, $note->title, $icon, 'test-notes.index');
     }
 }

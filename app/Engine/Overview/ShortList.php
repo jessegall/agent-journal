@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Overview;
 
+use App\Engine\Domains\QueryPlans\Attributes\ReadsWholeTable;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -13,6 +14,7 @@ use Illuminate\Support\Collection;
  * The first lines of a list that can grow without end, as the overview shows it, and a last line that counts the others
  * and names the tool that reads them.
  */
+#[ReadsWholeTable('an overview takes the first lines of a list in its order, whatever the records are')]
 final readonly class ShortList
 {
     /**

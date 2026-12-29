@@ -39,6 +39,8 @@ final readonly class ShareRecordDialog implements PageDialog
         $text = $this->request->recordId();
         $record = $this->records->referenceTo($text);
 
+        $this->records->assertSharable($text);
+
         $shared = RecordShare::query()->ofRecord($record)->get()
             ->map(static fn (RecordShare $share): Audience => $share->audience())
             ->values()
@@ -56,6 +58,7 @@ final readonly class ShareRecordDialog implements PageDialog
             ]),
             'takesSeveral' => true,
             'clearLabel' => __('core.receivers.share.stop'),
+            'note' => $this->records->shareNoteOf($text),
         ]);
     }
 }

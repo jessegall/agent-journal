@@ -17,10 +17,10 @@ use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ReloadSignal;
+use App\Engine\Records\Contracts\HangingRecord;
 use App\Engine\Records\RecordReference;
 use App\Engine\Search\Attributes\FoundAs;
 use App\Engine\Search\Attributes\Searchable;
-use App\Engine\Search\Contracts\PrivateRecord;
 use App\Engine\Search\Contracts\SearchableRecord;
 use App\Engine\Search\SearchHit;
 use App\Engine\States\Contracts\KnownFrameReader;
@@ -51,6 +51,7 @@ use Domain\Comments\Resources\CommentResource;
 use Domain\Comments\States\AnswerCommentsState;
 use Domain\Comments\Support\CommentTalks;
 use Domain\Comments\Support\HiddenRecordReader;
+use Domain\Comments\Support\ShownCommentFilter;
 use Domain\Core\Inboxes\Attributes\Mentionable;
 use Domain\Core\Inboxes\Enums\ColumnMatch;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -98,6 +99,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> oldestNumberFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> onRecord(string $record)
+ * @method static \App\Engine\Domains\ModelQuery<static> onTypes(non-empty-list<string> $types)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> replying()
  * @method static \App\Engine\Domains\ModelQuery<static> replyingTo(\Illuminate\Database\Eloquent\Collection<int, self> $comments)
@@ -115,8 +117,8 @@ use Override;
 #[Mentionable(['comment'], ['number' => ColumnMatch::Number])]
 final class Comment extends RootModel implements
     ActionableRecord,
+    HangingRecord,
     ListedRecord,
-    PrivateRecord,
     ReadableRecord,
     SearchableRecord
 {
@@ -322,7 +324,7 @@ final class Comment extends RootModel implements
      */
     public function receipts(): HasMany
     {
-        return $this->hasMany(CommentReceipt::class)->oldest('id');
+        return $this->hasMany(CommentReceipt::class)->oldest('comment_id')->oldest('id');
     }
 
     /**
@@ -340,13 +342,20 @@ final class Comment extends RootModel implements
 
     /**
      * Whether the actor may see the comment: it owns the journal, the comment is its own or of a user or agent beside it,
-     * or it may see the record.
+     * or it may see the record. On a record only its viewers may see, nothing but seeing the record counts.
      */
     public function isVisibleTo(Actor $actor): bool
     {
+        $record = RecordReference::fromText($this->record);
+        $hidden = app(HiddenRecordReader::class);
+
+        if ($hidden->isClosed($actor, $record)) {
+            return false;
+        }
+
         return app(JournalOwners::class)->includes($actor)
             || in_array($this->actor_id, app(ActorUserReader::class)->idsBeside($actor), true)
-            || ! app(HiddenRecordReader::class)->isHidden($actor, RecordReference::fromText($this->record));
+            || ! $hidden->isHidden($actor, $record);
     }
 
     // ----------[ Getters ]----------
@@ -600,7 +609,8 @@ final class Comment extends RootModel implements
 
     /**
      * Keeps the comments the actor may see: those on a record it may see, and those of its user and the agents of that
-     * user. An owner of the journal sees them all.
+     * user. An owner of the journal sees them all, but for those on a record only its viewers may see, which go by that
+     * record alone.
      *
      * @param  Builder<self>  $query
      * @param  Actor  $actor
@@ -608,15 +618,23 @@ final class Comment extends RootModel implements
     #[Scope]
     protected function visibleTo(Builder $query, Actor $actor): void
     {
-        if (app(JournalOwners::class)->includes($actor)) {
-            return;
-        }
+        app(ShownCommentFilter::class)->limit($query, $actor);
+    }
 
-        $hidden = app(HiddenRecordReader::class)->hiddenFrom($actor);
-        $actorIds = app(ActorUserReader::class)->idsBeside($actor);
-
-        $query->where(static function (Builder $comments) use ($hidden, $actorIds): void {
-            $comments->whereNotIn('record', $hidden)->orWhereIn('actor_id', $actorIds);
+    /**
+     * Keeps the comments on records of the types.
+     *
+     * @param  Builder<self>  $query
+     * @param  non-empty-list<string>  $types
+     */
+    #[Scope]
+    protected function onTypes(Builder $query, array $types): void
+    {
+        $query->where(static function (Builder $any) use ($types): void {
+            foreach ($types as $type) {
+                // Byte by byte ';' follows ':', so the range holds exactly the records of the type in every collation.
+                $any->orWhereRaw('(record ~>=~ ? and record ~<~ ?)', ["{$type}:", "{$type};"]);
+            }
         });
     }
 

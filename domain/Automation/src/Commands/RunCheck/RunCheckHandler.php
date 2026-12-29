@@ -30,14 +30,11 @@ final readonly class RunCheckHandler extends CommandHandler
      */
     public function handle(RunCheckCommand $command, Automation $automation, Actor $actor): Generator
     {
-        $automation->assertVersion($command->version);
-        $this->access->assertMayRun($actor, $automation);
-
         if (! $this->policy->update($actor, $automation) || ! $this->access->mayRunCheck($actor, $automation)) {
             throw new AuthorizationException();
         }
 
-        foreach ($automation->startCheck(manual: true) as $attempt) {
+        foreach ($automation->startCheckByHand($actor, $this->access, $command->version) as $attempt) {
             yield new PerformCheck($automation->id, $attempt, $automation->edited_version, manual: true);
         }
     }

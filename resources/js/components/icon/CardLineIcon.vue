@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import Tooltip from "@components/display/Tooltip.vue";
-import Icon from "@components/icon/Icon.vue";
+import Icon, { type ShownIconName } from "@components/icon/Icon.vue";
 import { CORNER_MARKS } from "@components/icon/cornerMarks";
 import IconCornerMark from "@components/icon/IconCornerMark.vue";
-import type { Icon as IconName, IconStatus } from "@/generated/types/core";
+import type { IconStatus } from "@/generated/types/core";
 
 /**
  * The icon on the line of a card, with its record's state as the mark on its corner and in words on hover and focus. One
@@ -14,7 +14,7 @@ import type { Icon as IconName, IconStatus } from "@/generated/types/core";
 // ----------[ Setup ]----------
 
 const props = defineProps<{
-    icon: IconName;
+    icon: ShownIconName;
     status?: IconStatus | null;
     label: string;
     isAlwaysMarked?: boolean;

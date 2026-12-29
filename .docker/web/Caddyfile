@@ -2,15 +2,19 @@
 # names every container of the app service app, so during an install the new one and the old one both answer, and a
 # request the stopping one cannot take is tried again on the other.
 {
+	# A refused path is answered before anything else a door does.
+	order error first
 	admin unix//run/journal-caddy.sock|0600
 	# The front door looks each second whether the program for the hooks answers; a no is no fault, and is not logged.
 	log {
 		exclude http.handlers.reverse_proxy.health_checker.active
 	}
 	# The server's own HTTPS proxy reaches this from a private address; its X-Forwarded-Proto and X-Forwarded-For are
-	# passed on, so the app knows a request came over HTTPS and links its assets that way.
+	# passed on, so the app knows a request came over HTTPS and links its assets that way. The address of a visitor is the
+	# first one, read from the right, that is no proxy.
 	servers {
 		trusted_proxies static private_ranges
+		trusted_proxies_strict
 	}
 
 	# Where agents call the journal, a request takes a quarter of an hour at most to send, and half an hour until its
@@ -18,11 +22,18 @@
 	# reading nothing; its slot in domain/Integrations (TransferSlot) lasts longer than this.
 	servers :54701 {
 		trusted_proxies static private_ranges
+		trusted_proxies_strict
 		timeouts {
 			read_body 15m
 			write 30m
 		}
 	}
+}
+
+# The script PHP runs as is no address of the journal: behind its name, a path would pass for another one.
+(no_worker) {
+	@script path /frankenphp-worker.php*
+	error @script 404
 }
 
 # How the program for the hooks is reached. One that starts again is not waited for: whoever sent the request tries again.
@@ -54,6 +65,30 @@
 		# What a form sends is kept until an app took it, so it can be sent again; a larger body is sent once.
 		request_buffers 1MiB
 		stream_close_delay 35s
+	}
+}
+
+# The way of a connected machine, which Caddy passes straight to the connection service: no check of PHP, cookie or
+# sign-in. The service closes it for every name it was not told of. A reload leaves an open line five minutes.
+(connect) {
+	route /connect {
+		@other not method GET
+		respond @other 404
+		reverse_proxy connections:54713 {
+			stream_close_delay 5m
+			header_up Journal-Door front
+			header_up Journal-Caller {client_ip}
+			header_up -Cookie
+			header_up -Authorization
+		}
+	}
+}
+
+# While the connection service does not answer, /connect is an address that does not exist.
+(connect_away) {
+	handle_errors 502 504 {
+		@connect path /connect
+		respond @connect 404
 	}
 }
 
@@ -156,7 +191,7 @@
 			not header_regexp Content-Length ^[0-9]{7,}$
 			not path /plugins/*/checks/*/files
 		}
-		not path /file-edits
+		not path /file-edits /connect
 	}
 	forward_auth @large {
 		dynamic a {$JOURNAL_APP_HOST:app} 54706 {
@@ -171,7 +206,11 @@
 # The journal's own port, plain HTTP, which the installer publishes. A tunnel of the owner leads here too, so it has the
 # pages and nothing of what only agents call for Git: the app would read all somebody sends before it refuses that.
 :54700 {
+	import no_worker
+	import connect
+	import connect_away
 	respond /git/* 404
+	respond /machines/service/* 404
 	import journal
 	import visitors
 }
@@ -179,6 +218,7 @@
 # What agents call from their containers, and nothing else of the journal: their network sends them here from the usual
 # port (.docker/agent/dockerd.sh).
 :54701 {
+	import no_worker
 	@other not path /hooks/* /shell-segments/* /run-texts /projects/docker /line-tokens/* /file-edits /agent/mcp/v1 /uploads/fetch/* /integrations/imports/credentials /git/github/* /git/server/* /terminal/sessions/sign /terminal/menus/v1/settings /up
 	respond @other 404
 	@git path /git/github/* /git/server/*
@@ -190,8 +230,18 @@
 
 # Rust forwards PHP callbacks on its internal network, through the same app selection as pages and MCP.
 :54716 {
+	import no_worker
 	bind {$JOURNAL_APP_RELAY_BIND:127.0.0.1}
 	@other not path /hooks/claude /hooks/codex /shell-segments/line /file-changes
+	respond @other 404
+	import app
+}
+
+# What the connection service asks PHP, over a port that is for it alone.
+:54717 {
+	import no_worker
+	bind {$JOURNAL_CONNECTIONS_RELAY_BIND:127.0.0.1}
+	@other not path /machines/service/*
 	respond @other 404
 	import app
 }
@@ -200,6 +250,7 @@
 # those (domain/Integrations/routes/web.php). They have a site of their own, without a log and with room for a file of a
 # release: Caddy decides on both before it rewrites an address.
 http://api.github.com:54701, http://uploads.github.com:54701 {
+	import no_worker
 	log_skip
 	request_body {
 		max_size 1GiB
@@ -223,6 +274,7 @@ http://api.github.com:54701, http://uploads.github.com:54701 {
 
 # The tunnel carries journal exchanges and, when enabled, signed requests from connected machines.
 :54707 {
+	import no_worker
 	log_skip
 	request_header -Cookie
 	header -Set-Cookie
@@ -254,7 +306,11 @@ http://api.github.com:54701, http://uploads.github.com:54701 {
 # The domain the journal serves itself when its owner chose so: Caddy answers on ports 80 and 443 and fetches and renews
 # the domain's certificate. Without a domain, compose gives an unused port inside the container (JOURNAL_SITE).
 {$JOURNAL_SITE} {
+	import no_worker
+	import connect
+	import connect_away
 	respond /git/* 404
+	respond /machines/service/* 404
 	import journal
 	import visitors
 }

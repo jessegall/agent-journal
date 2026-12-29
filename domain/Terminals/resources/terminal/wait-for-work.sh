@@ -153,6 +153,7 @@ wait_for_work() {
         [ -z "$signal" ] || ! asks_fast_polls "$response.headers" || poll_fast=yes
         take_interrupt "$response.headers" "$folder"
         keep_container_memory "$response.headers" "$folder"
+        keep_journal_start "$response.headers" "$folder"
         [ "$now" -lt "$wake_retry" ] || wake_retry=0
         if [ "$status" = 200 ]; then
             take_reply "$origin" "$folder" "$response" "$root"
@@ -453,6 +454,21 @@ real_folder() {
 # An interrupt that comes with process work reaches a driver at work, also while a line still waits for it.
 take_interrupt() {
     [ "$(read_wake_way "$1" "$2")" != interrupt ] || leave_interrupt_for_display
+}
+
+# Keeps beside the chats when the journal started, for the look that says after a restart what still runs. It starts
+# no program: keep_journal_start <headers> <chat folder>
+keep_journal_start() {
+    local name value kept=''
+    while IFS=' ' read -r name value; do
+        case "$name" in [Jj]ournal-[Ss]tarted-[Aa]t:) break ;; esac
+        value=''
+    done < "$1"
+    value=${value%%[!0-9]*}
+    [ -n "$value" ] || return 0
+    { read -r kept < "${2%/*}/.journal-started"; } 2> /dev/null || :
+    [ "$value" -gt "${kept:-0}" ] || return 0
+    printf '%s\n' "$value" > "${2%/*}/.journal-started"
 }
 
 # Process work runs beside the waiter and wake lines go to the driver.

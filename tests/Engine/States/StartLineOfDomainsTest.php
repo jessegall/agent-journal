@@ -16,7 +16,6 @@ use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
 use Domain\Memory\Data\CreateMemoryData;
 use Domain\Skills\Jobs\WriteShippedSkills;
-use Domain\Skills\Shipping\ShippedSkillWriter;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Resources\TaskResource;
@@ -44,7 +43,7 @@ final class StartLineOfDomainsTest extends EngineTestCase
 
         [$parent, $child] = $this->assignedFamily();
 
-        new WriteShippedSkills()->handle($this->app->make(ShippedSkillWriter::class));
+        $this->app->call([new WriteShippedSkills(), 'handle']);
 
         foreach ([$parent, $child] as $agent) {
             $this->fill($agent);

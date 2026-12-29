@@ -64,6 +64,6 @@ final class WorktreeMeasurementTest extends EngineTestCase
 
     private function runJob(): void
     {
-        $this->app->call(new WorktreeMeasurement()->handle(...));
+        $this->app->call([new WorktreeMeasurement(), 'handle']);
     }
 }

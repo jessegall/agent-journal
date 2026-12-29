@@ -10,7 +10,7 @@ namespace App\Engine\Drivers\CleanUp\Contracts;
 interface AwaitsLook extends AgentCopy
 {
     /**
-     * Has the copy looked at, and removed once nothing but the loose files that may be lost is in it.
+     * Has the copy looked at anew, and removed once nothing but the loose files that may be lost is in it.
      *
      * @param  string  $askerActorId  who hears of what keeps it
      * @param  list<string>  $lostFiles

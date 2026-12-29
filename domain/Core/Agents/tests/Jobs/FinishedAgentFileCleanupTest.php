@@ -73,7 +73,8 @@ final class FinishedAgentFileCleanupTest extends EngineTestCase
         $files->expects('actorIds')->andReturn([self::DELETED_ID, '01jactorbbbbbbbbbbbbbbbbbb']);
         $files->expects('removeUnused')->twice()->andThrow(new RuntimeException('Not now.'));
 
-        $this->app->call([new FinishedAgentFileCleanup(), 'handle'], ['files' => $files]);
+        $this->app->instance(AgentFileStore::class, $files);
+        $this->app->call([new FinishedAgentFileCleanup(), 'handle']);
     }
 
     /**

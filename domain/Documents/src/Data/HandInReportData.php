@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Data;
 
+use App\Engine\Data\Attributes\OneLine;
 use App\Engine\Data\Attributes\Trimmed;
 use App\Engine\Data\CommandData;
 use Spatie\LaravelData\Attributes\Validation\Max;
@@ -21,9 +22,11 @@ final class HandInReportData extends CommandData
     public function __construct(
         #[Trimmed]
         #[Max(200)]
+        #[OneLine]
         public readonly string $title,
         #[Trimmed]
         #[Max(400)]
+        #[OneLine]
         public readonly string $abstract,
         public readonly string $body,
     ) {}

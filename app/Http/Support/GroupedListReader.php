@@ -9,6 +9,7 @@ use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Domains\Contracts\ListSource;
 use App\Engine\Domains\GroupSlice;
 use App\Engine\Domains\GroupSliceTable;
+use App\Engine\Domains\QueryPlans\Attributes\ReadsWholeTable;
 use App\Engine\Domains\RecordTally;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -35,6 +36,7 @@ use Illuminate\Support\Collection;
  * few of each group, and more of one at the request of a user. Of a group that starts folded no record is read before a
  * user opens it.
  */
+#[ReadsWholeTable('a list page groups and searches every record it lists')]
 final readonly class GroupedListReader
 {
     /**

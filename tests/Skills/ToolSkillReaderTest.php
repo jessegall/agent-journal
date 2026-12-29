@@ -21,7 +21,6 @@ use Domain\Skills\Data\ShippedSkillData;
 use Domain\Skills\Jobs\WriteShippedSkills;
 use Domain\Skills\Models\Skill;
 use Domain\Skills\Shipping\ShippedSkillReader;
-use Domain\Skills\Shipping\ShippedSkillWriter;
 use Domain\Skills\Support\ToolSkillReader;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
@@ -38,7 +37,7 @@ final class ToolSkillReaderTest extends EngineTestCase
 
         $agent = $this->agentActor();
 
-        new WriteShippedSkills()->handle($this->app->make(ShippedSkillWriter::class));
+        $this->app->call([new WriteShippedSkills(), 'handle']);
 
         $documents = Skill::query()->shippedAs('documents')->sole()->id;
 

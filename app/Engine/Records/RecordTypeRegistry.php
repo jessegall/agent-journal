@@ -11,15 +11,17 @@ use App\Engine\Domains\RootModel;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Records\Contracts\HangingRecord;
 use App\Engine\Records\Contracts\NumberedReference;
+use App\Engine\Records\Contracts\ViewerOnlyRecord;
 use App\Engine\Records\Exceptions\RecordNamedByNumber;
 use App\Engine\Records\Exceptions\RecordTypeUnknown;
 use App\Engine\Reflection\Reflector;
 use App\Engine\Search\Contracts\PrivateRecord;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Str;
 use Override;
-use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The record types the listed domains offer, by the short name of each: Laravel's enforced morph map, filled by the
@@ -138,6 +140,51 @@ final readonly class RecordTypeRegistry implements Contracts\RecordTypeRegistry
         }
 
         return $hidden;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function closedTo(Actor $viewer, array $references): array
+    {
+        $types = $this->viewerOnlyTypes();
+
+        $isViewerOnly = static fn (RecordReference $one): bool => in_array($one->type, $types, true);
+
+        return $this->hiddenFrom($viewer, array_values(array_filter($references, $isViewerOnly)));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function viewerOnlyTypes(): array
+    {
+        $isViewerOnly = static fn (string $class): bool => Reflector::isStrictSubtype($class, ViewerOnlyRecord::class);
+
+        return array_keys(array_filter(Relation::morphMap(), $isViewerOnly));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function closableTypes(): array
+    {
+        $isClosable = static fn (string $class): bool => Reflector::isStrictSubtype($class, ViewerOnlyRecord::class)
+            || Reflector::isStrictSubtype($class, HangingRecord::class);
+
+        return array_keys(array_filter(Relation::morphMap(), $isClosable));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function privateTypes(): array
+    {
+        return array_keys(array_filter(Relation::morphMap(), self::isPrivate(...)));
     }
 
     /**

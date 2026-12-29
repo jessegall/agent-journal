@@ -7,9 +7,11 @@ namespace Domain\Automation\Resources;
 use App\Engine\Attributes\Generated;
 use App\Engine\Data\Attributes\RelatedResourceOf;
 use App\Engine\Data\JournalResource;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Automation\Contracts\AutomationContract;
 use Domain\Automation\Data\ActionData;
+use Domain\Automation\Data\CheckStateData;
 use Domain\Automation\Data\TriggerData;
 use Domain\Automation\Enums\AutomationStatus;
 use Domain\Automation\Enums\Limit;
@@ -47,9 +49,13 @@ final class AutomationResource extends JournalResource implements AutomationCont
      * @param  int  $editedVersion
      * @param  int  $historyVersion
      * @param  array<string, array<string, mixed>>  $integrations
+     * @param  Option<string>  $approvedAt
+     * @param  bool  $isOffByUser
      * @param  Option<Collection<int, AutomationRunResource>>  $runs
      * @param  Option<Collection<int, AutomationRunResource>>  $runsWaiting
      * @param  bool  $permitsWork
+     * @param  bool  $awaitsDecision
+     * @param  Option<CheckStateData>  $checkState
      */
     public function __construct(
         public readonly string $id,
@@ -70,11 +76,15 @@ final class AutomationResource extends JournalResource implements AutomationCont
         public readonly int $editedVersion,
         public readonly int $historyVersion,
         public readonly array $integrations,
+        public readonly Option $approvedAt,
+        public readonly bool $isOffByUser,
         #[RelatedResourceOf(AutomationRun::class)]
         public readonly Option $runs,
         #[RelatedResourceOf(AutomationRun::class)]
         public readonly Option $runsWaiting,
         public readonly bool $permitsWork = false,
+        public readonly bool $awaitsDecision = false,
+        public readonly Option $checkState = new None(),
     ) {}
 
     /**

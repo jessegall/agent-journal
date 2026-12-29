@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Data;
 
+use App\Engine\Data\Attributes\OneLine;
 use App\Engine\Data\Attributes\Trimmed;
 use App\Engine\Data\CommandData;
 use Domain\Documents\Enums\DocumentStatus;
@@ -26,9 +27,9 @@ final class UpdateDocumentData extends CommandData
      */
     public function __construct(
         #[Trimmed]
-        #[Filled, Max(200)]
+        #[Filled, Max(200), OneLine]
         public readonly string|Optional $title = new Optional(),
-        #[Present, Max(400)]
+        #[Present, Max(400), OneLine]
         public readonly string|Optional $abstract = new Optional(),
         #[Present]
         public readonly string|Optional $body = new Optional(),

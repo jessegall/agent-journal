@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Support;
 
 use App\Engine\Domains\Contracts\ListSource;
+use App\Engine\Domains\QueryPlans\Attributes\ReadsWholeTable;
 use App\Engine\Domains\RecordTally;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -20,6 +21,7 @@ use Illuminate\Database\Eloquent\Model;
 /**
  * Reads what the records of a list can be narrowed to by whose they are, and which of it the address names.
  */
+#[ReadsWholeTable('it counts every record of every owner for the filter of a list page')]
 final readonly class OwnerFilterReader
 {
     public function __construct(private OwnerGroupReader $ownerGroups, private AudienceReader $audiences) {}

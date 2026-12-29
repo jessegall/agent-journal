@@ -23,6 +23,8 @@ const domainComponents = import.meta.glob<ComponentModule>([
     "../../../vendor/*/*/resources/js/pages/**/*.vue",
     "../../../vendor/*/*/resources/js/components/**/*.vue",
     "../../../vendor/*/*/resources/js/exports/**/*.vue",
+    // Icons come with the page, through extensionIcons.
+    "!../../../vendor/*/*/resources/js/exports/icons/*.vue",
 ]);
 
 // Each component by its owner, none for core, and its path from the owner's resources/js folder.

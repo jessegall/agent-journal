@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Artifacts\Tests\Commands;
 
+use Illuminate\Validation\ValidationException;
+use Domain\Artifacts\Enums\ArtifactType;
+use Domain\Artifacts\Data\CreateArtifactData;
 use Domain\Artifacts\Commands\CreateArtifact\CreateArtifactCommand;
 use Domain\Artifacts\Events\ArtifactCreated;
 use Domain\Artifacts\Models\Artifact;
@@ -33,5 +36,15 @@ final class CreateArtifactTest extends EngineTestCase
         $this->assertSame(0, $stored->version);
         $this->assertTrue($stored->summary->isEmpty());
         $this->assertRaised(ArtifactCreated::class);
+    }
+
+    public function test_a_title_and_a_summary_take_no_line_end(): void
+    {
+        foreach ([["Plan\nSecond line", 'One line.'], ['Plan', "One line.\u{2028}Another."]] as [$title, $summary]) {
+            $this->assertThrows(
+                fn () => CreateArtifactData::new(ArtifactType::Design, $title, $summary),
+                ValidationException::class,
+            );
+        }
     }
 }

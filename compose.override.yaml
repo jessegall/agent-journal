@@ -207,6 +207,7 @@ services:
                 "artisan",
                 "queue:work",
                 "long",
+                "--queue=long,screens",
                 "--tries=1",
                 "--timeout=1830",
                 "--sleep=0",

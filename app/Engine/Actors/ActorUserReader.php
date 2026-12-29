@@ -102,6 +102,10 @@ final readonly class ActorUserReader
     {
         $ids = [$actorId];
 
+        if (! in_array($actorId, $this->users->ids(), true)) {
+            return $ids;
+        }
+
         foreach ($this->sources() as $source) {
             $ids = [...$ids, ...$source->actorIdsOf($actorId)];
         }

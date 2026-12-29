@@ -2,7 +2,7 @@
 import { computed } from "vue";
 import BaseButton from "@components/button/BaseButton.vue";
 import Icon from "@components/icon/Icon.vue";
-import type { IconName } from "@components/icon/Icon.vue";
+import type { ShownIconName } from "@components/icon/Icon.vue";
 
 /**
  * One row of the sidebar: an icon and a label, and what its slot puts at the end. It is a link when it has an address and
@@ -14,7 +14,7 @@ import type { IconName } from "@components/icon/Icon.vue";
 const props = withDefaults(
     defineProps<{
         label: string;
-        icon?: IconName | null;
+        icon?: ShownIconName | null;
         href?: string;
         isMini?: boolean;
         isCurrent?: boolean;

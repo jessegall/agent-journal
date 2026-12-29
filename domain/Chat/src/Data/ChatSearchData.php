@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Chat\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use Domain\Chat\Dto\SearchCount;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -22,6 +24,7 @@ final class ChatSearchData extends JournalData
      * @param  int  $count
      * @param  list<ChatSearchHitData>  $hits  everything it found
      * @param  bool  $isOfMessages  whether the count is of messages of chats
+     * @param  Option<string>  $placeRecord  the type and id of the record it looked in; none for a wider search
      */
     public function __construct(
         public readonly string $words,
@@ -30,6 +33,7 @@ final class ChatSearchData extends JournalData
         #[DataCollectionOf(ChatSearchHitData::class)]
         public readonly array $hits,
         public readonly bool $isOfMessages = false,
+        public readonly Option $placeRecord = new None(),
     ) {}
 
     /**
@@ -38,9 +42,10 @@ final class ChatSearchData extends JournalData
      * @param  string  $words
      * @param  string  $place
      * @param  list<ChatSearchHitData>  $hits
+     * @param  Option<string>  $placeRecord
      * @return self
      */
-    public static function ofHits(string $words, string $place, array $hits): self
+    public static function ofHits(string $words, string $place, array $hits, Option $placeRecord = new None()): self
     {
         $count = SearchCount::of(array_column($hits, 'messageCount'));
 
@@ -50,17 +55,18 @@ final class ChatSearchData extends JournalData
             'count' => $count->total,
             'hits' => $hits,
             'isOfMessages' => $count->isOfMessages,
+            'placeRecord' => $placeRecord,
         ]);
     }
 
     /**
-     * The records it found, without those an earlier version kept.
+     * The records it found and the one it looked in, without those an earlier version kept.
      *
      * @return list<RecordReference>
      */
     public function references(): array
     {
-        $references = [];
+        $references = [...$this->placeRecord->flatMap(RecordReference::findInText(...))];
 
         foreach ($this->hits as $hit) {
             array_push($references, ...$hit->reference());
@@ -70,7 +76,8 @@ final class ChatSearchData extends JournalData
     }
 
     /**
-     * The same search without the hits of these records, counted again.
+     * The same search without the hits of these records, counted again, and without the name of the one it looked in
+     * when that is one of them.
      *
      * @param  list<RecordReference>  $hidden
      * @return self
@@ -79,12 +86,15 @@ final class ChatSearchData extends JournalData
     {
         $hiddenTexts = array_map(static fn (RecordReference $record): string => $record->toText(), $hidden);
         $shown = array_values(array_filter($this->hits, self::isShown(?, $hiddenTexts)));
+        $isPlaceHidden = array_intersect([...$this->placeRecord], $hiddenTexts) !== [];
 
-        if (count($shown) === count($this->hits)) {
+        if (count($shown) === count($this->hits) && ! $isPlaceHidden) {
             return $this;
         }
 
-        return self::ofHits($this->words, $this->place, $shown);
+        $place = $isPlaceHidden ? __('chat.search_mark.record_unknown') : $this->place;
+
+        return self::ofHits($this->words, $place, $shown, $this->placeRecord);
     }
 
     /**

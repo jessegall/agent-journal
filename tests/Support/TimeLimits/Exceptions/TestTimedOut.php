@@ -26,4 +26,9 @@ final class TestTimedOut extends RuntimeException
     {
         return new self("Preparing {$test} took longer than {$seconds} seconds; something it sets up is waiting.");
     }
+
+    public static function checking(string $test, int $seconds): self
+    {
+        return new self("The checks after {$test} took longer than {$seconds} seconds; one of them is waiting.");
+    }
 }

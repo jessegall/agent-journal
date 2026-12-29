@@ -93,6 +93,14 @@ final readonly class ArtifactDisk
     }
 
     /**
+     * The bytes of a held file.
+     */
+    public function readHeld(HeldFile $held): string
+    {
+        return $this->files->get($held->path);
+    }
+
+    /**
      * Moves a held file to where its digest says, over one with the same bytes.
      */
     public function keep(HeldFile $held): void

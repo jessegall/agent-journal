@@ -17,6 +17,7 @@ use Domain\Terminals\Support\FinishedChatReader;
 use Domain\Terminals\Support\IdleAgentReader;
 use Domain\Terminals\Support\MachineCopyRound;
 use Domain\Terminals\Support\MachineSizeCache;
+use Domain\Terminals\Support\RestartReport;
 use Domain\Terminals\Support\SweepLog;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Collection;
@@ -37,6 +38,7 @@ final readonly class SweepTerminalCommandsController
         private FinishedChatReader $chats,
         private MachineSizeCache $machineSizes,
         private ActorUserReader $users,
+        private RestartReport $restart,
     ) {}
 
     /**
@@ -63,6 +65,10 @@ final readonly class SweepTerminalCommandsController
         $this->notices->notifyUnused($request->composeProjects());
 
         $actorId = ActAsDriverRun::runOf($request)->actorId;
+
+        foreach ($request->reportedStart() as $startedAt) {
+            $this->restart->record($actorId, $startedAt, $request->folderRunIds(), $request->aliveIds());
+        }
 
         $this->recordCopies($request, $actorId);
 
