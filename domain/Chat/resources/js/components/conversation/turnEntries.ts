@@ -54,7 +54,8 @@ function workTurnToJoin<Turn extends EntryGroup>(
     return findBack(
         turns,
         (turn) => typeOf(turn) === "message" && agentOf(turn) === agentId,
-        (turn) => isPassedBySteps(turn) || isStepTurn(turn) || (typeOf(turn) !== undefined && !isAbout(turn, agentId)),
+        (turn) =>
+            typeOf(turn) === "message" || isStepTurn(turn) || (typeOf(turn) !== undefined && !isAbout(turn, agentId)),
     );
 }
 
@@ -94,7 +95,7 @@ function isStepTurn(turn: EntryGroup): boolean {
 }
 
 function isPassedBySteps(turn: EntryGroup): boolean {
-    return typeOf(turn) === "message";
+    return typeOf(turn) === "message" || turn.entry.type === "bulk-message";
 }
 
 function isAbout(turn: EntryGroup, agentId: string): boolean {

@@ -190,9 +190,13 @@ final readonly class InboxesApi implements Contracts\InboxesApi
         Option $repliesToMessageId = new None(),
         Option $origin = new None(),
         Option $copy = new None(),
+        Option $key = new None(),
+        Option $requestsAnswer = new None(),
+        Option $bulkId = new None(),
         UploadedFile|array ...$files,
     ): MessageHeader {
-        $sent = $copy->getOrElse(new MessageCopy());
+        $plain = new MessageCopy($key, requestsAnswer: $requestsAnswer->getOrElse(false), bulkId: $bulkId);
+        $sent = $copy->getOrElse($plain);
 
         $data = CreateMessageData::new($body, files: ArgumentReader::itemsOf($files))
             ->withAnswerRequested($sent->requestsAnswer);
@@ -215,6 +219,7 @@ final readonly class InboxesApi implements Contracts\InboxesApi
                 $repliesToMessageId,
                 $sent->writtenAt,
                 $sent->key,
+                bulkId: $sent->bulkId,
             ));
 
         return MessageHeaderData::from($this->commands->dispatch($command));

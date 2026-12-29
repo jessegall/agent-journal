@@ -34,7 +34,18 @@ final readonly class NativeAgentRunner implements AgentRunner, AgentStartDriver
     #[Override]
     public function claims(string $actorId): bool
     {
-        return Agent::query()->forActorId($actorId)->native()->exists();
+        return Agent::query()->forActorId($actorId)->option()
+            ->filter(static fn (Agent $agent): bool => $agent->isNative())
+            ->isDefined();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function claimedAmong(array $actorIds): array
+    {
+        return Agent::query()->forActorIds($actorIds)->native()->textsOf('actor_id');
     }
 
     /**

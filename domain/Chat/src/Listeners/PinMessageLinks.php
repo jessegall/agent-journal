@@ -50,7 +50,14 @@ final readonly class PinMessageLinks
      */
     public function handle(MessageCreated $created): void
     {
-        if (! $this->agents->includesId($created->writerId) || ! $this->hasUser($created->inboxId)) {
+        $userIds = $this->members->idsOf($created->inboxId);
+
+        // A writer among the users is no agent, which the kept list says without a read.
+        if ($userIds === [] || in_array($created->writerId, $userIds, true)) {
+            return;
+        }
+
+        if (! $this->agents->includesId($created->writerId)) {
             return;
         }
 
@@ -72,14 +79,6 @@ final readonly class PinMessageLinks
                 $this->current->actingAs($created->writerId, fn () => $this->pin($inbox, $writer, $pin));
             }
         }
-    }
-
-    /**
-     * Whether a user takes part in the chat.
-     */
-    private function hasUser(string $inboxId): bool
-    {
-        return $this->members->idsOf($inboxId) !== [];
     }
 
     /**

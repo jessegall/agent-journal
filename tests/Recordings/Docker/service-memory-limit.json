@@ -1,0 +1,15 @@
+[
+    {
+        "arguments": ["compose", "ps", "--quiet"],
+        "output": "abcd1234\n", "error": "", "exit": 0
+    },
+    {
+        "arguments": ["inspect", "--format", "@ANY@", "abcd1234"],
+        "output": "abcd1234\tbackground\tHook workers\t536870912\t2026-12-28T12:00:00Z\n",
+        "error": "", "exit": 0
+    },
+    {
+        "arguments": ["exec", "abcd1234", "cat", "/sys/fs/cgroup/memory.current", "/sys/fs/cgroup/memory.peak"],
+        "output": "498073600\n508559360\n", "error": "", "exit": 0
+    }
+]

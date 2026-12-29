@@ -18,7 +18,8 @@ use Domain\Automation\Mcp\Tools\UpdateAutomationTool;
 use Domain\Automation\Models\Automation;
 use Domain\Automation\Tests\Support\MakesAutomations;
 use Domain\Automation\Tests\Support\UsesAutomationTools;
-use Domain\Core\Agents\Jobs\ReplyToMessage;
+use Domain\Core\Agents\Jobs\DeliverMessage;
+use Domain\Core\Inboxes\Jobs\MentionLinker;
 use Illuminate\Support\Facades\Queue;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
@@ -33,7 +34,7 @@ final class RunAutomationToolTest extends EngineTestCase
     {
         [$agent, $home] = $this->workingHome();
 
-        Queue::fake([ReplyToMessage::class]);
+        Queue::fake([DeliverMessage::class, MentionLinker::class]);
 
         $automation = $this->createdBy($agent);
 
@@ -54,6 +55,7 @@ final class RunAutomationToolTest extends EngineTestCase
         ]);
 
         $this->assertDatabaseCount('automation_runs', 1);
+        Queue::assertPushed(DeliverMessage::class, 1);
     }
 
     public function test_a_user_created_action_outside_the_chat_cannot_be_run_through_the_tool(): void
@@ -88,7 +90,7 @@ final class RunAutomationToolTest extends EngineTestCase
         $chat = $this->chatOf($user);
         $automation = $this->createdIn($chat, $agent);
 
-        Queue::fake([ReplyToMessage::class]);
+        Queue::fake([DeliverMessage::class, MentionLinker::class]);
 
         $run = static fn (int $version) => JournalServer::tool(RunAutomationTool::class, [
             'automation' => $automation->id,

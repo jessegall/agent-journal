@@ -5,11 +5,10 @@ declare(strict_types=1);
 namespace App\Engine\Publishing;
 
 use App\Engine\Actors\Contracts\ActorResolver;
+use App\Engine\Instructions\InstructionFileSource;
 use App\Engine\Options\Option;
-use App\Engine\Publishing\Contracts\AgentFile;
-use App\Engine\Publishing\Dto\PublicationPath;
+use App\Engine\Options\Some;
 use App\Engine\Publishing\Dto\PublicationRequest;
-use App\Engine\Publishing\Enums\PublicationRoot;
 use Override;
 
 /**
@@ -18,11 +17,9 @@ use Override;
  */
 final readonly class PublishedTextReader implements Contracts\PublishedTextReader
 {
-    private const string FILE_NAME = 'AGENTS.md';
-
     public function __construct(
         private PublishedFileReader $published,
-        private AgentFileGatherer $gatherer,
+        private InstructionFileSource $instructions,
         private ActorResolver $actors,
     ) {}
 
@@ -32,13 +29,13 @@ final readonly class PublishedTextReader implements Contracts\PublishedTextReade
     #[Override]
     public function textOf(string $actorId): Option
     {
-        $path = PublicationPath::of(PublicationRoot::DriverHome, self::FILE_NAME);
+        $path = InstructionFileSource::path();
 
         foreach ($this->published->digestInUse($actorId) as $digest) {
             return $this->published->readIn($actorId, $digest, $path);
         }
 
-        return $this->composedTextOf($actorId, $path);
+        return $this->composedTextOf($actorId);
     }
 
     /**
@@ -47,7 +44,7 @@ final readonly class PublishedTextReader implements Contracts\PublishedTextReade
     #[Override]
     public function pinnedTextOf(string $actorId): Option
     {
-        $path = PublicationPath::of(PublicationRoot::DriverHome, self::FILE_NAME);
+        $path = InstructionFileSource::path();
 
         return $this->published->read($actorId, $path);
     }
@@ -62,26 +59,17 @@ final readonly class PublishedTextReader implements Contracts\PublishedTextReade
     }
 
     /**
-     * The text of the file at the path as the agent's files would be composed now.
+     * The instruction text as it would be composed now.
      *
      * @param  string  $actorId
-     * @param  PublicationPath  $path
      * @return Option<string>
      */
-    private function composedTextOf(string $actorId, PublicationPath $path): Option
+    private function composedTextOf(string $actorId): Option
     {
-        $files = $this->gatherer->filesFor(PublicationRequest::of($this->actors->actorOf($actorId)));
-        $key = $path->key();
-        $found = array_find($files, static fn (AgentFile $file): bool => $file->destination()->key() === $key);
+        $actor = $this->actors->actorOf($actorId);
+        $request = PublicationRequest::of($actor);
+        $file = $this->instructions->fileFor($request);
 
-        return Option::fromValue($found)->map(self::contentsOf(...));
-    }
-
-    /**
-     * The file's text.
-     */
-    private static function contentsOf(AgentFile $file): string
-    {
-        return $file->contents();
+        return new Some($file->contents());
     }
 }

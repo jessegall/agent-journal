@@ -68,6 +68,8 @@ final class PageReloadTest extends PageTestCase
 
     private const string CHAT = 'chats/{inbox}';
 
+    private const string DELETION = 'AgentDeletionEvent';
+
     /**
      * The names of the event groups raised since they were last looked at.
      *
@@ -221,6 +223,10 @@ final class PageReloadTest extends PageTestCase
         }
 
         ksort($listeners);
+
+        // A deleted agent does nothing any more, so what happens when one is deleted comes last.
+        uksort($listeners, static fn (string $one, string $other): int => str_starts_with($one, self::DELETION)
+            <=> str_starts_with($other, self::DELETION));
 
         $judged = array_filter($listeners, $this->isJudged(...), ARRAY_FILTER_USE_KEY);
         $positions = array_flip(array_keys($judged));

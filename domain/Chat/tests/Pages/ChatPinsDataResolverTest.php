@@ -34,9 +34,10 @@ final class ChatPinsDataResolverTest extends EngineTestCase
             ->get("/chats/{$chatId}")
             ->assertInertia(fn (AssertableInertia $page) => $page->count('pins', 1)->where('pins.0.close', null));
         $queries = $this->queriesOn('chat_pins', $show);
-        $destinations = array_filter($queries, str_starts_with(?, 'select "destination" from "chat_pins"'));
+        $reads = array_filter($queries, str_starts_with(?, 'select * from "chat_pins"'));
 
-        $this->assertCount(1, $destinations, implode("\n", $queries));
+        // The list and the records it opens come from one read of the pins.
+        $this->assertCount(1, $reads, implode("\n", $queries));
 
         $this->dispatch(new DeleteChatPinCommand($chatId, $pin->id));
 

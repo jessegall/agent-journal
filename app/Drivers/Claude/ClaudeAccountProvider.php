@@ -106,7 +106,7 @@ final readonly class ClaudeAccountProvider extends AccountProvider
     #[Override]
     public function toolsWithPublicDetail(): array
     {
-        return ['WebSearch', 'WebFetch', 'ToolSearch', 'SendMessage'];
+        return ['WebSearch', 'WebFetch', 'SendMessage'];
     }
 
     /**

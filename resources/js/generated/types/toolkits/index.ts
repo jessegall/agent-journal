@@ -84,6 +84,7 @@ readonly deadline: string,
 export type BuildWorker = {
 readonly secret: string,
 readonly release: string,
+readonly connection: string | null,
 };
 export type CatalogueChange = {
 readonly previous: undefined | null,
@@ -432,6 +433,7 @@ readonly startedAt: string,
 readonly endedAt: string | null,
 readonly createdAt: string,
 readonly updatedAt: string,
+readonly workerConnection: string | null,
 readonly root: ToolkitBuildResource | null,
 };
 export type ToolkitBuildResource = {

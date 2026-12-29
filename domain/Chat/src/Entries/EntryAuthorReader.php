@@ -12,8 +12,7 @@ use App\Engine\Actors\JournalActor;
 use App\Engine\Drivers\Contracts\DriverRegistry;
 use App\Engine\Options\Option;
 use Domain\Chat\Data\ChatAuthorData;
-use Domain\Core\Agents\AgentFilters;
-use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Chat\Support\KnownAgents;
 
 /**
  * Reads how the actors show that wrote the entries of a chat.
@@ -23,7 +22,7 @@ final readonly class EntryAuthorReader
     public function __construct(
         private ActorNameReader $names,
         private UserReader $users,
-        private AgentsApi $agents,
+        private KnownAgents $agents,
         private DriverRegistry $drivers,
         private ActorOriginReader $origins,
     ) {}
@@ -50,22 +49,18 @@ final readonly class EntryAuthorReader
      */
     public function authorsFor(array $actorIds, array $viewerIds): array
     {
-        $authors = [];
+        // The journal shows as itself, which takes no read.
+        $authors = in_array(JournalActor::ID, $actorIds, true) ? [JournalActor::ID => ChatAuthorData::journal()] : [];
+        $actorIds = array_values(array_diff($actorIds, array_keys($authors)));
 
-        $origins = $this->origins->originsOf($actorIds);
-
-        foreach ($this->names->namesOf($actorIds) as $actorId => $name) {
-            $authors[$actorId] = Option::fromArraysValue($origins, $actorId)
-                ->map(static fn (ActorOrigin $origin): ChatAuthorData => ChatAuthorData::ofOutsider($name, $origin))
-                ->getOrCall(static fn (): ChatAuthorData => self::authorByName($actorId, $name));
-        }
-
-        foreach ($this->users->among($actorIds) as $user) {
-            $authors[$user->actorId()] = ChatAuthorData::ofUser($user->name());
-        }
-
-        foreach ($this->agents->findMany(AgentFilters::forActors($actorIds)) as $agent) {
+        foreach ($this->agents->among($actorIds) as $agent) {
             $authors[$agent->actorId] = ChatAuthorData::ofAgent($agent->name, $this->drivers->markOf($agent->driver));
+        }
+
+        $otherIds = array_values(array_diff($actorIds, array_keys($authors)));
+
+        if ($otherIds !== []) {
+            $authors = [...$authors, ...$this->authorsWhoAreNoAgents($otherIds)];
         }
 
         $lists = [];
@@ -78,14 +73,26 @@ final readonly class EntryAuthorReader
     }
 
     /**
-     * The author an actor shows as by its name alone: the journal as itself, anyone else by the name it had.
+     * The users among the actors, those from elsewhere and those known by their name alone, never the journal.
+     *
+     * @param  non-empty-list<string>  $actorIds
+     * @return array<string, ChatAuthorData>
      */
-    private static function authorByName(string $actorId, string $name): ChatAuthorData
+    private function authorsWhoAreNoAgents(array $actorIds): array
     {
-        if (JournalActor::hasId($actorId)) {
-            return ChatAuthorData::journal();
+        $authors = [];
+        $origins = $this->origins->originsOf($actorIds);
+
+        foreach ($this->names->namesOf($actorIds) as $actorId => $name) {
+            $authors[$actorId] = Option::fromArraysValue($origins, $actorId)
+                ->map(static fn (ActorOrigin $origin): ChatAuthorData => ChatAuthorData::ofOutsider($name, $origin))
+                ->getOrCall(static fn (): ChatAuthorData => ChatAuthorData::ofName($name));
         }
 
-        return ChatAuthorData::ofName($name);
+        foreach ($this->users->among($actorIds) as $user) {
+            $authors[$user->actorId()] = ChatAuthorData::ofUser($user->name());
+        }
+
+        return $authors;
     }
 }

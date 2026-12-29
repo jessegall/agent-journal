@@ -19,6 +19,7 @@ use Domain\Profiles\States\ProfileRootState;
 use Domain\Profiles\Tests\Support\DrivesProfiledAgent;
 use Illuminate\Validation\ValidationException;
 use Override;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
@@ -116,6 +117,25 @@ final class ProfileRootStateTest extends EngineTestCase
             'task' => HookDecision::Neutral,
             'page' => HookDecision::Neutral,
         ], $decisions);
+    }
+
+    #[TestWith(['go mod tidy', 'go version', 'go test ./...'])]
+    #[TestWith(['npm install', 'npm --version', 'npm test'])]
+    #[TestWith(['python -m pip install requests', 'python --version', 'python -m pytest'])]
+    public function test_a_reader_changes_nothing_by_a_line_or_a_process(
+        string $change,
+        string $look,
+        string $test,
+    ): void {
+        $this->limitTo(['onlyReads' => true]);
+
+        $refusal = __('profiles.prompts.only_reads');
+
+        $this->assertStringContainsString($refusal, $this->runLine($change)->reason->get());
+        $this->assertStringContainsString($refusal, $this->runProcess($change)->reason->get());
+        $this->assertSame(HookDecision::Neutral, $this->runLine($look)->decision);
+        $this->assertSame(HookDecision::Neutral, $this->runProcess($look)->decision);
+        $this->assertSame(HookDecision::Neutral, $this->runProcess($test)->decision);
     }
 
     public function test_only_the_named_journal_tools_and_those_for_talking_are_allowed(): void

@@ -29,6 +29,7 @@ use Domain\Core\Inboxes\Data\MessageReactionData;
 use Domain\Core\Inboxes\Data\UpdateMessageData;
 use Domain\Core\Inboxes\Dto\MessageOrigin;
 use Domain\Core\Inboxes\Enums\Reaction;
+use Domain\Core\Inboxes\Events\BulkDeliveryChanged;
 use Domain\Core\Inboxes\Events\MessageCreated;
 use Domain\Core\Inboxes\Events\MessageDeleted;
 use Domain\Core\Inboxes\Events\MessageGrown;
@@ -71,6 +72,7 @@ use Override;
  * @property int $send_revision
  * @property ClearableOption<ChainData> $chain
  * @property array<array-key, mixed>|null $work_subjects
+ * @property ClearableOption<string> $bulk_id
  * @property-read Collection<int, AwaitedReader> $awaitedReaders
  * @property-read int $awaited_readers_count
  * @property-read Collection<int, MessageReaction> $reactions
@@ -176,6 +178,7 @@ final class Message extends ChildModel implements ApiRecordProvider, SearchedPar
             'awaited_readers_count' => 'integer',
             'version' => 'integer',
             'requests_answer' => 'boolean',
+            'bulk_id' => ClearableOption::class,
         ];
     }
 
@@ -209,6 +212,7 @@ final class Message extends ChildModel implements ApiRecordProvider, SearchedPar
         $message->fillFromData($data);
 
         $message->chain = $origin->chain;
+        $message->bulk_id = $origin->bulkId;
 
         if ($origin->workSubjects !== []) {
             $message->work_subjects = $origin->workSubjects;
@@ -237,8 +241,14 @@ final class Message extends ChildModel implements ApiRecordProvider, SearchedPar
             $writerId,
             $inbox->memberActorIds(),
             $message->body,
+            self::isViewer($writerId),
             $repliesToMessageId,
+            $origin->bulkId,
         ));
+
+        foreach ($repliesTo as $answered) {
+            $answered->raiseBulkDelivery();
+        }
 
         return $message;
     }
@@ -266,9 +276,13 @@ final class Message extends ChildModel implements ApiRecordProvider, SearchedPar
 
         if ($isNewVersion) {
             $this->awaitReaders($memberActorIds);
+
+            $this->raiseBulkDelivery();
         }
 
-        $this->raise(new MessageUpdated($this->inbox_id, $this->id, $this->actor_id, $memberActorIds));
+        $isByViewer = self::isViewer($this->actor_id);
+
+        $this->raise(new MessageUpdated($this->inbox_id, $this->id, $this->actor_id, $memberActorIds, $isByViewer));
     }
 
     /**
@@ -289,7 +303,9 @@ final class Message extends ChildModel implements ApiRecordProvider, SearchedPar
 
         $memberActorIds = $this->root->memberActorIds();
 
-        $this->raise(new MessageGrown($this->inbox_id, $this->id, $this->actor_id, $memberActorIds));
+        $isByViewer = self::isViewer($this->actor_id);
+
+        $this->raise(new MessageGrown($this->inbox_id, $this->id, $this->actor_id, $memberActorIds, $isByViewer));
     }
 
     /**
@@ -326,6 +342,8 @@ final class Message extends ChildModel implements ApiRecordProvider, SearchedPar
 
         foreach ($this->repliedMessage() as $replied) {
             $replied->touch();
+
+            $replied->raiseBulkDelivery();
         }
 
         $this->raise(new MessageDeleted($inboxId, $messageId, $memberActorIds));
@@ -353,6 +371,8 @@ final class Message extends ChildModel implements ApiRecordProvider, SearchedPar
         $viewerIds = new PageViewerReader()->idsAmong([$this->actor_id, $actor->actorId()]);
 
         $this->raise($this->readEventOf($actor, $viewerIds));
+
+        $this->raiseBulkDelivery();
     }
 
     /**
@@ -383,6 +403,8 @@ final class Message extends ChildModel implements ApiRecordProvider, SearchedPar
             ];
 
             $message->raise($message->readEventOf($actor, $viewerIds));
+
+            $message->raiseBulkDelivery();
         }
 
         new MessageReader()->newQuery()->fillAndInsert($readers);
@@ -413,6 +435,8 @@ final class Message extends ChildModel implements ApiRecordProvider, SearchedPar
         $isCounted = in_array($actor->actorId(), $viewerIds, true);
 
         $this->raise(new MessageReaderRemoved($this->inbox_id, $this->id, $actor->actorId(), $isShown, $isCounted));
+
+        $this->raiseBulkDelivery();
     }
 
     /**
@@ -724,6 +748,14 @@ final class Message extends ChildModel implements ApiRecordProvider, SearchedPar
     }
 
     /**
+     * Whether the actor looks at pages.
+     */
+    private static function isViewer(string $actorId): bool
+    {
+        return new PageViewerReader()->idsAmong([$actorId]) !== [];
+    }
+
+    /**
      * That the actor read the message for the first time.
      *
      * @param  Actor  $reader
@@ -736,6 +768,16 @@ final class Message extends ChildModel implements ApiRecordProvider, SearchedPar
         $isCounted = in_array($reader->actorId(), $viewerIds, true);
 
         return new MessageRead($this->inbox_id, $this->id, $reader->actorId(), $isShown, $isCounted);
+    }
+
+    /**
+     * Says that the message came further or has to be read again, when it is one of several that were sent together.
+     */
+    private function raiseBulkDelivery(): void
+    {
+        foreach ($this->bulk_id as $bulkId) {
+            $this->raise(new BulkDeliveryChanged($bulkId, $this->id));
+        }
     }
 
     /**

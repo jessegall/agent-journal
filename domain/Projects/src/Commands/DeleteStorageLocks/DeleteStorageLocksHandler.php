@@ -28,7 +28,7 @@ final readonly class DeleteStorageLocksHandler extends CommandHandler
     {
         $projects = Project::query()->lockedByActor($command->actorId)->get();
 
-        if ($this->work->isWorking($command->actorId)) {
+        if ($this->work->isWriting($command->actorId)) {
             return [];
         }
 

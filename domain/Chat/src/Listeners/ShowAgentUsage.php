@@ -99,6 +99,6 @@ final readonly class ShowAgentUsage implements NewestDisplay
             return false;
         }
 
-        return $event->usageReport->isEmpty() && ! $event->changesWhatShows;
+        return $event->usageReport->isEmpty() && ($event->isNativeLifecycle() || ! $event->changesWhatShows);
     }
 }

@@ -6,7 +6,7 @@ namespace App\Engine\Shell;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\ModelQuery;
-use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
+use App\Engine\Shell\Commands\FinishShellCall\FinishShellCallCommand;
 use App\Engine\Shell\Data\FinishProcessData;
 use App\Engine\Shell\Models\Process;
 
@@ -54,7 +54,7 @@ final readonly class UnreportedShellCallFinisher
         foreach ($processes->pluck('id') as $processId) {
             $data = FinishProcessData::new(output: $output);
 
-            $this->commands->dispatch(new FinishProcessCommand((string) $processId, $data));
+            $this->commands->dispatch(new FinishShellCallCommand((string) $processId, $data));
         }
     }
 }

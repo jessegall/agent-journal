@@ -11,6 +11,7 @@ use Domain\Chat\Data\ChatEntryData;
 use Domain\Chat\Entries\Contracts\MarkEntryFactory;
 use Domain\Chat\Entries\Factories\AgentChangeEntryFactory;
 use Domain\Chat\Entries\Factories\AgentMessageEntryFactory;
+use Domain\Chat\Entries\Factories\BulkMessageEntryFactory;
 use Domain\Chat\Entries\Factories\CardEntryFactory;
 use Domain\Chat\Entries\Factories\LineEntryFactory;
 use Domain\Chat\Entries\Factories\MessageEntryFactory;
@@ -28,6 +29,7 @@ final readonly class ChatEntryFactory
      * @param  MessageEntryFactory  $messages
      * @param  AgentMessageEntryFactory  $agentMessages
      * @param  WorkMessageEntryFactory  $childMessages
+     * @param  BulkMessageEntryFactory  $bulkMessages
      * @param  AgentChangeEntryFactory  $changes
      * @param  MomentEntryFactory  $moments
      * @param  CardEntryFactory  $cards
@@ -38,6 +40,7 @@ final readonly class ChatEntryFactory
         private MessageEntryFactory $messages,
         private AgentMessageEntryFactory $agentMessages,
         private WorkMessageEntryFactory $childMessages,
+        private BulkMessageEntryFactory $bulkMessages,
         private AgentChangeEntryFactory $changes,
         private MomentEntryFactory $moments,
         private CardEntryFactory $cards,
@@ -75,6 +78,10 @@ final readonly class ChatEntryFactory
 
         if ($mark->isWorkMessage()) {
             return $this->childMessages->entryOf($mark);
+        }
+
+        if ($mark->isBulkMessage()) {
+            return $this->bulkMessages->entryOf($mark);
         }
 
         if ($mark->agent_change->isDefined()) {

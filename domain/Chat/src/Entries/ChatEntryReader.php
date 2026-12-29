@@ -14,6 +14,7 @@ use Carbon\CarbonImmutable;
 use Domain\Chat\Data\ChatEntryChangesData;
 use Domain\Chat\Data\ChatEntryData;
 use Domain\Chat\Data\ChatEntryListData;
+use Domain\Chat\Data\ChatMessageEntryData;
 use Domain\Chat\Entries\Dto\ChatEntryPage;
 use Domain\Chat\Entries\Dto\ShownStep;
 use Domain\Chat\Models\ChatMark;
@@ -23,6 +24,7 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\MessageFilters;
+use Domain\Core\Inboxes\MessageHeaders;
 use Illuminate\Support\Collection;
 
 /**
@@ -88,6 +90,26 @@ final readonly class ChatEntryReader
         $shown = $page->keeping(array_values(array_diff($page->recordIds(), $emptyIds)));
 
         return ChatEntryChangesData::ofPage($inbox->id, $shown, $unseen, $holding->toText());
+    }
+
+    /**
+     * The entry of one message as the viewer sees it; none for one that is deleted.
+     *
+     * @param  InboxContract  $inbox
+     * @param  string  $messageId
+     * @return Option<ChatMessageEntryData>
+     */
+    public function messageIn(InboxContract $inbox, string $messageId): Option
+    {
+        $filters = MessageFilters::inInbox($inbox->id)->only($messageId);
+        $records = $this->inboxes->findMessages($filters, new MessageHeaders())->values();
+        $page = new ChatEntryPage($records, new None(), hasNewer: false);
+        $entries = $records->isEmpty() ? [] : $this->itemsOf($inbox, $page, $this->cursorOf($inbox));
+
+        return Option::fromValue(array_find(
+            $entries,
+            static fn (ChatEntryData $entry): bool => $entry instanceof ChatMessageEntryData,
+        ));
     }
 
     /**

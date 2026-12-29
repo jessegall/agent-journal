@@ -54,6 +54,7 @@ final readonly class FolderGuard
         return $this->ownReachOf($actorId)->map(
             fn (FolderReach $reach): FolderReachData => FolderReachData::from([
                 'folder' => $reach->folder,
+                'startFolder' => $reach->currentFolder,
                 'copiesFolder' => $this->copies->copiesFolder,
                 'home' => $reach->home(),
                 'openFolders' => $reach->openFolders(),
@@ -179,8 +180,8 @@ final readonly class FolderGuard
     }
 
     /**
-     * What the shell lines of a local child agent may reach, and those of a native child its driver started; none for
-     * any other agent.
+     * What the commands of a local child agent may reach, and those of a native child its driver started; none for
+     * any other agent. A process runs in the folder of its run, wherever the shell stands.
      *
      * @param  string  $actorId
      * @param  HookCall  $call
@@ -189,8 +190,24 @@ final readonly class FolderGuard
     private function reachOf(string $actorId, HookCall $call): Option
     {
         return $this->guardedAgentOf($actorId)
-            ->flatMap(static fn (): Option => $call->workingFolder())
+            ->flatMap(fn (): Option => $this->commandFolderOf($actorId, $call))
             ->map($this->reachFrom(?, $actorId));
+    }
+
+    /**
+     * The folder the command of the call runs in; none when neither the call nor the run says.
+     *
+     * @param  string  $actorId
+     * @param  HookCall  $call
+     * @return Option<string>
+     */
+    private function commandFolderOf(string $actorId, HookCall $call): Option
+    {
+        if ($call->processCommand()->isDefined()) {
+            return $this->startFolderOf($actorId);
+        }
+
+        return $call->workingFolder();
     }
 
     /**

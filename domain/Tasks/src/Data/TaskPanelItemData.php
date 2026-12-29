@@ -7,7 +7,9 @@ namespace Domain\Tasks\Data;
 use App\Engine\Records\RecordReference;
 use App\Enums\Icon;
 use App\Http\Data\PanelItemData;
+use App\Http\Data\PanelItemFocusData;
 use App\Http\Menus\RecordMenu;
+use Domain\Tasks\Dto\ChatFocus;
 use Domain\Tasks\Enums\TaskPriority;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Http\TaskSettings;
@@ -44,6 +46,16 @@ final class TaskPanelItemData extends PanelItemData
         }
 
         return $item->withLine(self::lineOf($task))->sayingAgeOf($task->lastChangeAt());
+    }
+
+    /**
+     * The item of a task in focus: marked as such, with only the name of its agent below the title.
+     */
+    public static function inFocus(PanelItemData $item, Task $task, ChatFocus $focus): PanelItemData
+    {
+        $mark = new PanelItemFocusData(__('tasks.chat_panel.in_focus'), $focus->isWorking, $focus->since);
+
+        return $item->withLine($task->holderName())->withFocus($mark);
     }
 
     /**

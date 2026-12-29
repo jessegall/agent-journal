@@ -158,7 +158,7 @@ final class ChatEntryPager
      */
     private function marksBefore(InboxContract $inbox, int $limit, Option $position = new None()): Collection
     {
-        $marks = ChatMark::query()->summaries()->readableBy($this->current->actor(), $inbox);
+        $marks = ChatMark::query()->summaries()->standingInChat()->readableBy($this->current->actor(), $inbox);
 
         foreach ($position as $before) {
             return $marks->nearestBefore($before, $limit)->get();
@@ -177,7 +177,7 @@ final class ChatEntryPager
      */
     private function marksAfter(InboxContract $inbox, int $limit, Option $position = new None()): Collection
     {
-        $marks = ChatMark::query()->summaries()->readableBy($this->current->actor(), $inbox);
+        $marks = ChatMark::query()->summaries()->standingInChat()->readableBy($this->current->actor(), $inbox);
 
         foreach ($position as $after) {
             return $marks->nearestAfter($after, $limit)->get();

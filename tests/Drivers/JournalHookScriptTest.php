@@ -30,6 +30,7 @@ final class JournalHookScriptTest extends EngineTestCase
         if (getenv('STARTS') !== false && ! is_file(getenv('STARTS'))) {
             touch(getenv('STARTS'));
             http_response_code((int) getenv('START_STATUS'));
+            echo json_decode((string) getenv('REPLY'), true)['refusal'] ?? '';
 
             return;
         }
@@ -40,6 +41,15 @@ final class JournalHookScriptTest extends EngineTestCase
             if ($_SERVER['REQUEST_URI'] === '/run-texts') {
                 file_put_contents(getenv('RECEIVED').'.texts', file_get_contents('php://input')."\n", FILE_APPEND);
             }
+        }
+
+        $lines = getenv('FILE_LINES');
+
+        if (($_SERVER['HTTP_JOURNAL_HOOK_FILES'] ?? '') === 'lines' && $lines !== false) {
+            header('Content-Type: text/plain');
+            echo $lines;
+
+            return;
         }
 
         echo getenv('REPLY');
@@ -55,6 +65,20 @@ final class JournalHookScriptTest extends EngineTestCase
         cat > /dev/null
         : > "$BROKEN"
         exit "$CODE"
+        SH;
+
+    /**
+     * The jq of Debian 12 and Ubuntu 22.04, which the development image holds beside its own newer one.
+     */
+    private const string OLDEST_JQ = '/opt/jq-1.6/jq';
+
+    /**
+     * A jq that writes the facts of a hook as a quoted text, which the shell takes for the name of a command.
+     */
+    private const string JQ_THAT_QUOTES = <<<'SH'
+        #!/bin/sh
+        cat
+        printf '"HOOK_MOMENT=PreToolUse\\nHOOK_AGENT="' >&2
         SH;
 
     /**
@@ -106,6 +130,83 @@ final class JournalHookScriptTest extends EngineTestCase
         $this->assertSame(self::REASON, $result->errorOutput());
     }
 
+    #[TestWith(['claude'])]
+    #[TestWith(['codex'])]
+    public function test_a_script_that_falls_over_before_a_tool_holds_it_but_none_of_the_journals_own(string $provider): void
+    {
+        File::ensureDirectoryExists("{$this->checkout}/bin");
+        File::put("{$this->checkout}/bin/jq", self::JQ_THAT_QUOTES);
+        File::chmod("{$this->checkout}/bin/jq", 0755);
+
+        $relay = fn (string $payload): ProcessResult => $this->relay(
+            ['exitCode' => 0],
+            'PreToolUse',
+            $payload,
+            environment: ['PATH' => "{$this->checkout}/bin:".getenv('PATH')],
+            provider: $provider,
+        );
+
+        $shell = $relay(self::shellCall('ls'));
+        $tool = $relay(json_encode(['tool_name' => 'mcp__journal__tasks_update'], JSON_THROW_ON_ERROR));
+
+        $this->assertSame([2, 1], [$shell->exitCode(), $tool->exitCode()], $shell->errorOutput());
+        $this->assertStringContainsString('journal-hook:', $shell->errorOutput());
+    }
+
+    #[TestWith(['claude', ''], 'Claude, newer jq')]
+    #[TestWith(['codex', ''], 'Codex, newer jq')]
+    #[TestWith(['claude', self::OLDEST_JQ], 'Claude, jq 1.6')]
+    #[TestWith(['codex', self::OLDEST_JQ], 'Codex, jq 1.6')]
+    public function test_the_recorded_hooks_of_each_driver_are_relayed_with_each_jq(string $provider, string $jq): void
+    {
+        $environment = $this->useJq($jq);
+        $received = "{$this->checkout}/received.json";
+        $hooks = self::recordedHooks($provider);
+
+        $this->assertArrayHasKey('PreToolUse', $hooks);
+
+        foreach ($hooks as $moment => $hook) {
+            $code = $moment === 'PreToolUse' ? 2 : 0;
+            $reply = ['stderr' => self::REASON, 'exitCode' => $code];
+            $payload = json_encode($hook, JSON_THROW_ON_ERROR);
+            File::delete($received);
+
+            $result = $this->relay($reply, $moment, $payload, $received, environment: $environment, provider: $provider);
+
+            $this->assertSame([$code, self::REASON], [$result->exitCode(), $result->errorOutput()], $moment);
+            $this->assertSame($hook['session_id'], File::json($received)['session_id'], $moment);
+        }
+    }
+
+    #[TestWith([''], 'newer jq')]
+    #[TestWith([self::OLDEST_JQ], 'jq 1.6')]
+    public function test_what_claude_writes_only_in_its_transcript_is_read_with_each_jq(string $jq): void
+    {
+        $notice = "<task-notification>\n<tool-use-id>toolu_1</tool-use-id>\n<status>completed</status>\n"
+            ."<summary>ended</summary>\n</task-notification>";
+
+        $lines = [
+            ['type' => 'assistant', 'message' => ['usage' => ['input_tokens' => 700]]],
+            ['type' => 'attachment', 'attachment' => ['type' => 'queued_command', 'prompt' => $notice]],
+            ['type' => 'user', 'message' => ['content' => [
+                ['type' => 'tool_result', 'tool_use_id' => 'toolu_2', 'is_error' => true, 'content' => 'The user said no.'],
+            ]]],
+        ];
+
+        $environment = $this->useJq($jq);
+        $received = "{$this->checkout}/received.json";
+        $transcript = "{$this->checkout}/transcript.jsonl";
+        File::put($transcript, implode("\n", array_map(json_encode(...), $lines))."\n");
+        $payload = json_encode(['hook_event_name' => 'PostToolUse', 'transcript_path' => $transcript], JSON_THROW_ON_ERROR);
+
+        $this->relay(['exitCode' => 0], 'PostToolUse', $payload, $received, environment: $environment)->throw();
+        $sent = File::json($received);
+
+        $this->assertSame(700, $sent['journal_context_tokens']);
+        $this->assertSame(['toolu_2'], $sent['journal_refused_calls']);
+        $this->assertCount(1, $sent['journal_background_ends']);
+    }
+
     public function test_context_without_errors_is_printed_and_exits_with_zero(): void
     {
         $result = $this->relay([
@@ -136,10 +237,67 @@ final class JournalHookScriptTest extends EngineTestCase
         $folder = $this->checkout;
         $transcript = "{$folder}/agent's transcript.jsonl";
         $received = "{$folder}/received.json";
-        $started = "{$folder}/started";
-
-        File::ensureDirectoryExists("{$folder}/bin");
+        $environment = $this->countHelperPrograms();
         File::put($transcript, "{\"tool_use_id\":\"toolu_1\"}\n");
+
+        $payload = self::shellCall('git status', [
+            'hook_event_name' => $event,
+            'tool_use_id' => 'toolu_1',
+            'transcript_path' => $transcript,
+        ]);
+        $result = $this->relay(['exitCode' => 0], $event, $payload, $received, environment: $environment, provider: $provider);
+        $programs = File::lines("{$folder}/started")->filter()->all();
+
+        $this->assertSame(0, $result->exitCode(), $result->errorOutput());
+        $this->assertSame($transcript, File::json($received)['transcript_path']);
+        $this->assertLessThanOrEqual(6, count($programs), implode(', ', $programs));
+    }
+
+    public function test_a_silent_claude_edit_in_its_repository_starts_no_extra_program(): void
+    {
+        $folder = $this->checkout;
+        $environment = $this->countHelperPrograms();
+        $path = "{$folder}/docs/notes with spaces.md";
+        File::ensureDirectoryExists("{$folder}/.git");
+        File::ensureDirectoryExists("{$folder}/docs");
+
+        $payload = self::shellCall('echo once > "docs/notes with spaces.md"', [
+            'hook_event_name' => 'PreToolUse',
+            'tool_use_id' => 'toolu_1',
+            'cwd' => $folder,
+        ]);
+
+        $this->relay(['exitCode' => 0], 'PreToolUse', $payload, environment: $environment)->throw();
+        $baseline = File::lines("{$folder}/started")->all();
+        File::delete("{$folder}/started");
+
+        $lines = "journal-hook-files\n{$path}\n";
+        $reply = ['exitCode' => 0, 'follows' => [$path]];
+        $this->relay($reply, 'PreToolUse', $payload, environment: $environment, fileLines: $lines)->throw();
+
+        $this->assertSame($baseline, File::lines("{$folder}/started")->all());
+    }
+
+    #[TestWith(["journal-hook-files\nrelative/path\n"])]
+    #[TestWith(["journal-hook-files\n/unfinished"])]
+    #[TestWith(["journal-hook-files\n"])]
+    public function test_malformed_file_lines_block_the_tool(string $lines): void
+    {
+        $result = $this->relay(['exitCode' => 2], 'PreToolUse', fileLines: $lines);
+
+        $this->assertSame(2, $result->exitCode());
+    }
+
+    /**
+     * The environment that records each program the hook starts in the checkout.
+     *
+     * @return array<string, string>
+     */
+    private function countHelperPrograms(): array
+    {
+        $folder = $this->checkout;
+        $started = "{$folder}/started";
+        File::ensureDirectoryExists("{$folder}/bin");
 
         $helpers = [
             'cat', 'comm', 'cp', 'curl', 'date', 'dirname', 'git', 'grep', 'head', 'jq',
@@ -157,19 +315,7 @@ final class JournalHookScriptTest extends EngineTestCase
             File::chmod("{$folder}/bin/{$program}", 0755);
         }
 
-        $payload = self::shellCall('git status', [
-            'hook_event_name' => $event,
-            'tool_use_id' => 'toolu_1',
-            'transcript_path' => $transcript,
-        ]);
-        $result = $this->relay(['exitCode' => 0], $event, $payload, $received, environment: [
-            'PATH' => "{$folder}/bin:".getenv('PATH'),
-        ], provider: $provider);
-        $programs = File::lines($started)->filter()->all();
-
-        $this->assertSame(0, $result->exitCode(), $result->errorOutput());
-        $this->assertSame($transcript, File::json($received)['transcript_path']);
-        $this->assertLessThanOrEqual(6, count($programs), implode(', ', $programs));
+        return ['PATH' => "{$folder}/bin:".getenv('PATH')];
     }
 
     /**
@@ -533,6 +679,17 @@ final class JournalHookScriptTest extends EngineTestCase
         $this->assertSame([0, 'Go on.'], [$result->exitCode(), $result->output()]);
     }
 
+    public function test_a_refused_hook_names_what_the_journal_refused(): void
+    {
+        $refusal = ['refusal' => "Ada keeps its settings.\nAnother line"];
+
+        $result = $this->relay($refusal, 'PreToolUse', self::shellCall('ls'), startStatus: 403);
+
+        $this->assertSame(2, $result->exitCode());
+        $this->assertStringContainsString('Ada keeps its settings.', $result->errorOutput());
+        $this->assertStringNotContainsString('Another line', $result->errorOutput());
+    }
+
     #[TestWith([1])]
     #[TestWith([56])]
     public function test_a_hook_is_sent_again_after_a_connection_that_broke(int $code): void
@@ -605,6 +762,45 @@ final class JournalHookScriptTest extends EngineTestCase
         $payload = self::shellCall('journal panic "why"');
 
         $this->assertSame(2, $this->relay(['exitCode' => 2], 'PreToolUse', $payload)->exitCode());
+    }
+
+    /**
+     * The environment in which the hook runs the jq at the path, or the one of the image for none.
+     *
+     * @return array<string, string>
+     */
+    private function useJq(string $jq): array
+    {
+        File::ensureDirectoryExists($this->checkout);
+
+        if ($jq === '') {
+            return [];
+        }
+
+        $this->assertSame('jq-1.6', trim(Process::run([$jq, '--version'])->output()));
+
+        return ['PATH' => dirname($jq).':'.getenv('PATH')];
+    }
+
+    /**
+     * The first recorded hook of the driver at each moment its settings send to the journal, by moment.
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    private static function recordedHooks(string $provider): array
+    {
+        $hooks = [];
+        $moments = ['SessionStart', 'UserPromptSubmit', 'PreToolUse', 'PostToolUse', 'Stop', 'SubagentStart', 'SubagentStop'];
+
+        foreach (File::json(base_path("tests/Recordings/Hooks/{$provider}-hooks.json"))['payloads'] as $payload) {
+            $moment = $payload['hook_event_name'] ?? '';
+
+            if (in_array($moment, $moments, true)) {
+                $hooks[$moment] ??= $payload;
+            }
+        }
+
+        return $hooks;
     }
 
     /**
@@ -1063,7 +1259,9 @@ final class JournalHookScriptTest extends EngineTestCase
         ]), $printed);
     }
 
-    public function test_claude_follows_named_files_only_in_the_nested_worktree(): void
+    #[TestWith([false], 'JSON from an older journal')]
+    #[TestWith([true], 'file lines')]
+    public function test_claude_follows_named_files_only_in_the_nested_worktree(bool $usesLines): void
     {
         File::ensureDirectoryExists($this->checkout);
         File::put("{$this->checkout}/.gitignore", "copy/\n");
@@ -1083,7 +1281,8 @@ final class JournalHookScriptTest extends EngineTestCase
         $run = 'sh "$HOOK" claude PreToolUse < "$FOLDER/payload" && '
             .'echo two > "$FOLDER/notes.md" && echo three > "$FOLDER/copy/notes.md" && '
             .'sh "$HOOK" claude PostToolUse < "$FOLDER/payload" && cat "$FOLDER/steps"';
-        $printed = $this->runOnFiles($run, ['exitCode' => 0, 'follows' => $follows])->throw()->output();
+        $lines = $usesLines ? "journal-hook-files\n".implode("\n", $follows)."\n" : null;
+        $printed = $this->runOnFiles($run, ['exitCode' => 0, 'follows' => $follows], $lines)->throw()->output();
 
         $this->assertSame("{$this->checkout}/copy/notes.md\none\nthree\n", $printed);
     }
@@ -1122,9 +1321,10 @@ final class JournalHookScriptTest extends EngineTestCase
      *
      * @param  string  $line
      * @param  array<string, mixed>  $reply
+     * @param  string|null  $fileLines
      * @return ProcessResult
      */
-    private function runOnFiles(string $line, array $reply): ProcessResult
+    private function runOnFiles(string $line, array $reply, string|null $fileLines = null): ProcessResult
     {
         File::copyDirectory(resource_path('terminal/lib'), "{$this->checkout}/lib");
         File::put("{$this->checkout}/router.php", self::ROUTER);
@@ -1135,10 +1335,11 @@ final class JournalHookScriptTest extends EngineTestCase
             'tool_use_id' => 'toolu_1',
         ], JSON_THROW_ON_ERROR));
 
-        $journal = MockServer::start(
-            "{$this->checkout}/router.php",
-            ['REPLY' => json_encode($reply, JSON_THROW_ON_ERROR)],
-        );
+        $environment = array_filter([
+            'REPLY' => json_encode($reply, JSON_THROW_ON_ERROR),
+            'FILE_LINES' => $fileLines,
+        ]);
+        $journal = MockServer::start("{$this->checkout}/router.php", $environment);
 
         File::put("{$this->checkout}/origin", $journal->address()."\n");
 
@@ -1168,6 +1369,7 @@ final class JournalHookScriptTest extends EngineTestCase
      * @param  array<string, string>  $environment  what the agent's surroundings hold besides
      * @param  int|null  $startStatus  the status of the first answer, while the journal is still starting
      * @param  string  $provider  the name of the driver sending the hook
+     * @param  string|null  $fileLines  the reply for a relay that accepts file lines
      * @return ProcessResult
      */
     private function relay(
@@ -1179,6 +1381,7 @@ final class JournalHookScriptTest extends EngineTestCase
         array $environment = [],
         int|null $startStatus = null,
         string $provider = 'claude',
+        string|null $fileLines = null,
     ): ProcessResult {
         $folder = $checkout ?? sys_get_temp_dir().'/journal-hook-'.Str::random(8);
         $router = "{$folder}/router.php";
@@ -1189,6 +1392,7 @@ final class JournalHookScriptTest extends EngineTestCase
 
         $serverEnvironment = array_filter([
             'REPLY' => json_encode($reply, JSON_THROW_ON_ERROR),
+            'FILE_LINES' => $fileLines,
             'RECEIVED' => $received,
             'STARTS' => $startStatus === null ? null : "{$folder}/started",
             'START_STATUS' => $startStatus,

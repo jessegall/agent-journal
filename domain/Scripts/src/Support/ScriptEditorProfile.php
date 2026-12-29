@@ -7,6 +7,7 @@ namespace Domain\Scripts\Support;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Drivers\Enums\ToolType;
 use Domain\Profiles\Contracts\HiddenProfile;
+use Domain\Profiles\Data\ProfileAccessData;
 use Domain\Profiles\ProfilesDomain;
 use Override;
 
@@ -46,23 +47,13 @@ final readonly class ScriptEditorProfile implements HiddenProfile
 
     /**
      * {@inheritDoc}
-     *
-     * @return list<ToolType>
      */
     #[Override]
-    public function tools(): array
+    public function access(): ProfileAccessData
     {
-        return [ToolType::Read, ToolType::Web];
-    }
-
-    /**
-     * {@inheritDoc}
-     *
-     * @return list<string>
-     */
-    #[Override]
-    public function journalTools(): array
-    {
-        return ['scripts_read', 'script_language_read', 'scripts_update', 'script_test_runs_create'];
+        return ProfileAccessData::from([
+            'tools' => [ToolType::Read, ToolType::Web],
+            'journalTools' => ['scripts_read', 'script_language_read', 'scripts_update', 'script_test_runs_create'],
+        ]);
     }
 }

@@ -5,12 +5,10 @@ declare(strict_types=1);
 namespace Domain\Documents\Instructions;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Drivers\Contracts\DriverRegistry;
+use App\Engine\Actors\Contracts\ActorDriverReader;
+use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Contracts\WithoutArtifacts;
 use App\Engine\Instructions\Contracts\InstructionFilter;
-use Domain\Core\Agents\AgentFilters;
-use Domain\Core\Agents\Contracts\AgentContract;
-use Domain\Core\Agents\Contracts\AgentsApi;
 use Override;
 
 /**
@@ -23,7 +21,7 @@ final readonly class ArtifactSkillFilter implements InstructionFilter
      */
     private const string SKILL = 'artifacts';
 
-    public function __construct(private AgentsApi $agents, private DriverRegistry $drivers) {}
+    public function __construct(private ActorDriverReader $drivers) {}
 
     /**
      * {@inheritDoc}
@@ -31,7 +29,7 @@ final readonly class ArtifactSkillFilter implements InstructionFilter
     #[Override]
     public function refusedKeys(Actor $actor): array
     {
-        $needsSkill = $this->agents->findFirst(AgentFilters::forActors([$actor->actorId()]))
+        $needsSkill = $this->drivers->driverOf($actor)
             ->filter($this->runsWithoutArtifacts(...))
             ->isDefined();
 
@@ -43,10 +41,13 @@ final readonly class ArtifactSkillFilter implements InstructionFilter
     }
 
     /**
-     * Whether the driver of the agent cannot publish a page its provider publishes elsewhere.
+     * Whether the driver cannot publish a page its provider publishes elsewhere.
+     *
+     * @param  class-string<Driver>  $driver
+     * @return bool
      */
-    private function runsWithoutArtifacts(AgentContract $agent): bool
+    private function runsWithoutArtifacts(string $driver): bool
     {
-        return $this->drivers->driverFor($agent->driver) instanceof WithoutArtifacts;
+        return is_subclass_of($driver, WithoutArtifacts::class);
     }
 }

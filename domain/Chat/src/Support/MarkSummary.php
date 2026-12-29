@@ -7,6 +7,7 @@ namespace Domain\Chat\Support;
 use App\Engine\Drivers\JournalTool;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Domain\Chat\Contracts\ToolMark;
 use Domain\Chat\Data\ChatMarkDetailData;
 use Domain\Chat\Enums\MarkDetailType;
@@ -70,6 +71,10 @@ final readonly class MarkSummary
                     continue;
                 }
 
+                if ($type->is(MarkDetailType::Given) && $this->isKeptOut($mark, $detail->value)) {
+                    continue;
+                }
+
                 $shown = ChatMarkDetailData::from([
                     'label' => $type->label(),
                     'value' => $this->publicValueOf($type, $detail->value),
@@ -84,6 +89,16 @@ final readonly class MarkSummary
         }
 
         return $details;
+    }
+
+    /**
+     * Whether what the mark's tool was given stays out of the chat, such as the query a driver finds its tools with.
+     */
+    private function isKeptOut(ChatMarkResource $mark, string $given): bool
+    {
+        return $mark->subject
+            ->map(fn (string $tool): bool => $this->labels->publicDetailOf($tool, new Some($given))->isEmpty())
+            ->getOrElse(false);
     }
 
     /**

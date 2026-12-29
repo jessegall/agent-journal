@@ -1,18 +1,19 @@
 <script setup lang="ts">
-import { Link } from "@inertiajs/vue3";
 import { computed } from "vue";
-import Icon, { type IconName } from "@components/icon/Icon.vue";
+import type { IconName } from "@components/icon/Icon.vue";
 import IconText from "@components/text/IconText.vue";
 import { translate } from "@shared/translate";
 import type { WorkMessageEntryData, StartedAgentStateData } from "@generated/types/chat";
 import StartedAgentEarlier from "./StartedAgentEarlier.vue";
 import StartedAgentHead from "./StartedAgentHead.vue";
-import StartedAgentText from "./StartedAgentText.vue";
-import QuoteCardButton from "../conversation/QuoteCardButton.vue";
+import TalkCard from "../display/TalkCard.vue";
+import TalkOpenLink from "../talk/TalkOpenLink.vue";
+import TalkQuote from "../talk/TalkQuote.vue";
+import TalkText from "../talk/TalkText.vue";
 
 /**
  * What an agent and its child wrote each other, as a card of its own between the agent's texts: the messages
- * meanwhile with the newest in full, or the report.
+ * meanwhile with the newest in full, or the report. An answer to a message that went to several agents names that one.
  */
 
 // ----------[ Types ]----------
@@ -26,6 +27,11 @@ const props = defineProps<{
     earlier: WorkMessageEntryData[];
     state: StartedAgentStateData | null;
 }>();
+
+const SHOWN_LINES: Partial<Record<WorkMessageEntryData["message"]["type"], number>> = {
+    report: 4,
+    message: 6,
+};
 
 // ----------[ Computed ]----------
 
@@ -58,25 +64,34 @@ const footer = computed((): Footer | null => {
 </script>
 
 <template>
-    <article
-        class="w-full max-w-120 rounded-[10px] bg-bg-2 px-3 pt-[9px] pb-2 text-text-2"
+    <TalkCard
+        :quote="entry.quote"
+        :subject="message.name"
         :aria-label="spokenName"
         data-started-agent-box
         :data-type="message.type"
     >
-        <StartedAgentHead :entry="entry" />
+        <template #head><StartedAgentHead :entry="entry" /></template>
         <template v-if="isReport">
             <h4 class="mt-1.5 text-body leading-[1.4] font-semibold text-text">
                 {{ translate("chat.frontend.list.started_agent.report") }}
             </h4>
         </template>
+        <template v-if="entry.answered">
+            <TalkQuote :message="entry.answered" data-started-agent-answered />
+        </template>
         <template v-if="earlier.length > 0">
             <StartedAgentEarlier :entries="earlier" />
         </template>
         <template v-if="entry.text">
-            <StartedAgentText :key="entry.id" :class="{ 'text-text': isReport || isQuestion }" :entry="entry" />
+            <TalkText
+                :key="entry.id"
+                :class="{ 'text-text': isReport || isQuestion }"
+                :entry="entry"
+                :shown-lines="SHOWN_LINES[message.type]"
+            />
         </template>
-        <footer class="mt-1 flex min-h-6 items-center gap-2 text-small text-text-3">
+        <template #state>
             <template v-if="footer">
                 <IconText
                     :icon="footer.icon"
@@ -92,18 +107,9 @@ const footer = computed((): Footer | null => {
                     {{ translate("chat.frontend.list.message.answer_requested") }}
                 </span>
             </template>
-            <span class="ml-auto"><QuoteCardButton :quote="entry.quote" :subject="message.name" /></span>
-            <Link
-                :href="entry.href"
-                preserve-scroll
-                preserve-state
-                class="-mr-1.5 flex h-6 flex-none items-center gap-0.5 rounded-control pr-1 pl-1.5 text-text-2 hover:bg-hover hover:text-text focus-visible:outline-2 focus-visible:outline-focus pointer-coarse:h-9"
-                :aria-label="translate('chat.frontend.list.started_agent.open_named', { name: message.name })"
-                data-started-agent-open
-            >
-                {{ translate("core.frontend.words.open") }}
-                <Icon name="chevron" :size="12" />
-            </Link>
-        </footer>
-    </article>
+        </template>
+        <template #open>
+            <TalkOpenLink :href="entry.href" :name="message.name" data-started-agent-open />
+        </template>
+    </TalkCard>
 </template>

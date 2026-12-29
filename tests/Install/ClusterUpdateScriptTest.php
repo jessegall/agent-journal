@@ -29,6 +29,14 @@ final class ClusterUpdateScriptTest extends EngineTestCase
             *'delete pod postgres-0'*) [ -f "$HOME/database-stays-away" ] || rm -f "$HOME/database-hangs" ;;
             *' exec postgres-0 '*) echo 'a dump of the database' ;;
             *'get pods -l journal-role=app,journal-release='*) echo journal-app-ready ;;
+            *'get pods --field-selector status.phase=Running -o json')
+                if [ -f "$HOME/memory" ]; then
+                    echo '{"items":[{"metadata":{"name":"journal-0","labels":{"journal-role":"journal"}},"status":{"containerStatuses":[{"name":"background","ready":true,"containerID":"containerd://abcd1234"}]}}]}'
+                fi ;;
+            *' exec journal-0 -c background -- cat /sys/fs/cgroup/memory.current '*)
+                printf '%s\n' 498073600 508559360 536870912 ;;
+            *' exec -i deployment/app -c app -- sh -c '*service-memory.json*)
+                cat > "$HOME/service-memory.json" ;;
             *'get deployments web reverb -o json')
                 printf '%s\n' '{"items":[' \
                     '{"metadata":{"name":"web"},"spec":{"template":{"spec":{"containers":[' \
@@ -205,6 +213,23 @@ final class ClusterUpdateScriptTest extends EngineTestCase
         $this->assertGreaterThan($route, $handover);
         $this->assertGreaterThan($handover, $runtime);
         $this->assertGreaterThan($runtime, $released);
+    }
+
+    public function test_a_service_over_its_memory_threshold_leaves_the_new_cluster_release_running(): void
+    {
+        File::put("{$this->docker->home}/memory", '');
+
+        $run = $this->docker->run("{$this->folder}/update.sh");
+
+        $this->assertFalse($run->hasSucceeded());
+        $this->assertSame($this->commit, trim(File::get("{$this->folder}/.installed-commit")));
+        $this->assertStringNotContainsString('helm rollback', $this->calls());
+
+        $report = File::json("{$this->docker->home}/service-memory.json");
+
+        $this->assertSame('background', $report['overLimit'][0]['service']);
+        $this->assertSame(498073600, $report['overLimit'][0]['idleBytes']);
+        $this->assertSame(536870912, $report['overLimit'][0]['limitBytes']);
     }
 
     public function test_an_update_starts_a_database_that_hangs_again_as_the_new_release_describes_it(): void

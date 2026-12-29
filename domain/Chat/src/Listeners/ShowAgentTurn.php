@@ -84,6 +84,10 @@ final readonly class ShowAgentTurn implements NewestDisplay
      */
     private static function changesTurn(HookCalled $call): bool
     {
+        if ($call->isNativeLifecycle()) {
+            return $call->changesTurn;
+        }
+
         return $call->changesWhatShows || self::isOwnToolUse($call);
     }
 

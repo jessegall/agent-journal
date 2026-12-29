@@ -14,6 +14,7 @@ use App\Engine\Records\Dto\WaitingRecord;
 use App\Engine\Records\Dto\WaitingViewer;
 use App\Engine\Records\RecordReference;
 use App\Engine\Records\WaitingQuerySource;
+use App\Enums\Icon;
 use Domain\Profiles\Events\AddressRequestEvent;
 use Domain\Profiles\Models\AddressRequest;
 use Override;
@@ -54,6 +55,7 @@ final readonly class WaitingAddressSource extends WaitingQuerySource
         return new WaitingRecord(
             RecordReference::of($record),
             implode(', ', $record->addressLabels()),
+            Icon::Lock,
             route('profiles.show', $record->profile_id),
             $record->created_at,
             new None(),

@@ -26,8 +26,10 @@ use Domain\Projects\Contracts\WorkingProjectReader;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
+use Override;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
+use Tests\Support\Storage\TestStorage;
 
 #[TestSubject(PluginSkillSource::class)]
 final class PluginSkillSourceTest extends EngineTestCase
@@ -45,6 +47,18 @@ final class PluginSkillSourceTest extends EngineTestCase
      * @var Option<string>
      */
     private Option $workingProject;
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // Releases of this test alone, as the folder the journal keeps them in outlives a test.
+        config(['plugins.releases_folder' => base_path(TestStorage::temporaryFile('releases', 'folder'))]);
+    }
 
     public function test_the_skill_reaches_the_agent_only_in_the_project_and_checkout_it_is_on_for_until_revoked(): void
     {

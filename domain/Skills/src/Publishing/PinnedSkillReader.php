@@ -85,9 +85,10 @@ final readonly class PinnedSkillReader
      */
     private function leftOutKeysOf(string $actorId): array
     {
-        $refused = $this->refusedKeys->refusedKeysFor($this->actors->actorOf($actorId));
+        $actor = $this->actors->actorOf($actorId);
+        $refused = $this->refusedKeys->refusedKeysFor($actor);
 
-        if ($this->journal->isRequiredOf($actorId)) {
+        if ($this->journal->isRequiredOf($actor)) {
             return $refused;
         }
 

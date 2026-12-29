@@ -7,6 +7,7 @@ namespace Tools\Refactoring\PHP\Support;
 use PhpParser\Error;
 use PhpParser\Parser;
 use PhpParser\ParserFactory;
+use RuntimeException;
 use SebastianBergmann\Diff\Differ;
 use SebastianBergmann\Diff\Output\StrictUnifiedDiffOutputBuilder;
 use Tests\Architecture\Support\ShippedMigrationList;
@@ -73,15 +74,20 @@ final readonly class Committer
     public function writeAll(CodebaseTree $tree): array
     {
         $paths = [];
+        $files = $tree->touchedFiles();
 
-        foreach ($tree->touchedFiles() as $file) {
-            if (! $file->isTouched()) {
-                continue;
+        foreach ($files as $file) {
+            if ($file->isTouched() && (! $tree->permitsWrite($file->path) || ! $tree->permitsWrite($file->readPath))) {
+                throw new RuntimeException("The refactor would write outside the selected package: {$file->path}.");
             }
+        }
 
-            $this->isApplying ? self::write($file) : self::showDiff($file);
+        foreach ($files as $file) {
+            if ($file->isTouched()) {
+                $this->isApplying ? self::write($file) : self::showDiff($file);
 
-            $paths[] = $file->path;
+                $paths[] = $file->path;
+            }
         }
 
         return $paths;

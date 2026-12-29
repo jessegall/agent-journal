@@ -76,6 +76,8 @@ trait ActsAsActor
 
         $actor->save();
 
+        app(ActorResolver::class)->keep($actor);
+
         $record->actor()->associate($actor);
     }
 

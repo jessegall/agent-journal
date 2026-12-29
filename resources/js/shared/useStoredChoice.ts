@@ -8,13 +8,14 @@ const CHOSEN = "stored-choice";
 type ChosenDetail = { key: string; choice: string };
 
 /**
- * One of a few choices, kept in the browser under the key so the viewer finds it again; read once mounted, and its
- * first choice until then or when nothing valid is stored. A choice made elsewhere on the page under the same key is
- * taken too.
+ * One of a few choices, kept in the browser under the key so the viewer finds it again from the first drawing on; the
+ * first choice when nothing valid is stored. A choice made elsewhere on the page under the same key is taken too.
  */
 export function useStoredChoice<Choice extends string>(key: string, choices: readonly Choice[]): Ref<Choice> {
     const [firstChoice] = choices;
     const choice = ref(firstChoice) as Ref<Choice>;
+
+    take(readStored("local", key));
 
     function take(stored: string | null): void {
         const storedChoice = choices.find((candidate) => candidate === stored);
@@ -28,11 +29,7 @@ export function useStoredChoice<Choice extends string>(key: string, choices: rea
         if (detail.key === key) take(detail.choice);
     }
 
-    onMounted(() => {
-        take(readStored("local", key));
-        window.addEventListener(CHOSEN, takeChosen);
-    });
-
+    onMounted(() => window.addEventListener(CHOSEN, takeChosen));
     onBeforeUnmount(() => window.removeEventListener(CHOSEN, takeChosen));
 
     watch(choice, (chosen) => keepStored("local", key, chosen));

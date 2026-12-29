@@ -11,8 +11,8 @@ BUILT=$SOURCE/public/build
 # The commit the files were built from, and the public websocket key that is part of them.
 BUILT_FROM=$FOLDER/built-from
 BUILT_KEY=$FOLDER/built-key
-# The files served now, one path on each line.
-SERVED_FILES=$FOLDER/served-files
+# The files served by this checkout, one path on each line.
+SERVED_FILES=$PWD/bootstrap/cache/served-page-files
 
 main() {
     case "${1:-}" in
@@ -107,11 +107,20 @@ add_files() {
 serve_files() {
     local list
     [ -f "$BUILT_FROM" ] || return 1
-    ! is_served || return 0
+    if is_served; then
+        [ -f "$SERVED_FILES" ] || record_served_files
+        return $?
+    fi
     for list in "$BUILT"/*manifest.json; do
         cp "$list" "public/build/${list##*/}.next"
         mv "public/build/${list##*/}.next" "public/build/${list##*/}"
     done
+    record_served_files
+}
+
+# Records the filenames this checkout will keep available when the next version takes its place.
+record_served_files() {
+    mkdir -p "$(dirname "$SERVED_FILES")"
     (cd "$BUILT" && find . -type f ! -name '*manifest.json') > "$SERVED_FILES"
 }
 

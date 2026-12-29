@@ -1,5 +1,7 @@
 import { useForm } from "@inertiajs/vue3";
 import { computed, nextTick, shallowRef, type Ref } from "vue";
+import { showToast } from "@shared/toasts";
+import { translate } from "@shared/translate";
 import type { ChatMessageEntryData } from "@generated/types/chat";
 import { isViewerMessage, type ChatEntry } from "../chatEntries";
 import { useConversationHost } from "../conversationHost";
@@ -110,7 +112,11 @@ export function useMessageEdits({ changeHref, entries, changeMessage, body, focu
     }
 
     function saveEdit(entry: NonNullable<ParkedEdit["entry"]>, body: string): void {
-        const restore = (): void => changeMessage(entry.id, { text: entry.text, isEdited: entry.isEdited });
+        const restore = (): void => {
+            changeMessage(entry.id, { text: entry.text, isEdited: entry.isEdited });
+            showToast(translate("chat.frontend.composables.message_edits.not_saved"), "danger");
+            offerAgain(entry, body);
+        };
 
         changeMessage(entry.id, { text: body, isEdited: true });
         useForm({ message: entry.id, body }).post(changeHref(), {
@@ -119,9 +125,20 @@ export function useMessageEdits({ changeHref, entries, changeMessage, body, focu
             preserveScroll: true,
             preserveState: true,
             onError: restore,
-            onHttpException: restore,
+            onHttpException: () => {
+                restore();
+
+                return false;
+            },
             onNetworkError: restore,
         });
+    }
+
+    /** Opens the change that did not arrive again with its words, unless another one is open or the message is gone. */
+    function offerAgain(entry: NonNullable<ParkedEdit["entry"]>, body: string): void {
+        const isShown = entries().some((shown) => shown.id === entry.id);
+
+        if (editing.value === null && isShown) fillBox(body, { key: null, entry }, (next) => saveEdit(entry, next));
     }
 
     return {

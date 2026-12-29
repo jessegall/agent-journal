@@ -7,6 +7,7 @@ namespace Domain\Core\Inboxes\Models;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\ChildModel;
+use Carbon\CarbonImmutable;
 use Domain\Core\Inboxes\Enums\InboxAccess;
 use Domain\Core\Inboxes\Events\InboxMemberHidden;
 use Domain\Core\Inboxes\Events\InboxMemberOpened;
@@ -97,6 +98,32 @@ final class InboxMember extends ChildModel
         $member->save();
 
         return $member;
+    }
+
+    /**
+     * Makes the actors the first members of the inbox, each a moment after the one before it, as they are listed in the
+     * order they joined.
+     *
+     * @param  Inbox  $inbox
+     * @param  list<string>  $actorIds
+     */
+    public static function createFor(Inbox $inbox, array $actorIds): void
+    {
+        $now = CarbonImmutable::now();
+        $rows = [];
+
+        foreach ($actorIds as $place => $actorId) {
+            $joinedAt = $now->addMicroseconds($place);
+
+            $rows[] = [
+                'inbox_id' => $inbox->id,
+                'actor_id' => $actorId,
+                'opened_at' => $joinedAt,
+                'created_at' => $joinedAt,
+            ];
+        }
+
+        new self()->newQuery()->fillAndInsert($rows);
     }
 
     // ----------[ Mutations ]----------

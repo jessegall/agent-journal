@@ -93,6 +93,7 @@ function panel(over: Partial<HealthMeasurePanelData> = {}): HealthMeasurePanelDa
         slowed: [{ name: "Pages", value: "4.2 s", since: "2026-12-24T01:18:00Z", href: "/settings/health/pages" }],
         ignoreHref: "/quiet/1",
         resumeHref: null,
+        restart: null,
         ...over,
     };
 }
@@ -145,6 +146,32 @@ describe("the health of the journal in the settings", () => {
 });
 
 describe("one measure in the panel", () => {
+    it("restarts Docker only once the question is confirmed", async () => {
+        const restart = { href: "/restart", projects: ["journal", "webshop"] };
+        const view = mount(HealthMeasurePanel, {
+            props: { healthMeasure: panel({ restart }) },
+            global: { stubs: { teleport: true } },
+        });
+
+        await view.get("[data-health-restart]").trigger("click");
+
+        expect(view.get("[data-resource-restart]").text()).toContain("journal, webshop");
+        expect(router.post).not.toHaveBeenCalled();
+
+        await view
+            .findAll("button")
+            .find((button) => button.text() === "Cancel")!
+            .trigger("click");
+
+        expect(view.find("[data-resource-restart]").exists()).toBe(false);
+        expect(router.post).not.toHaveBeenCalled();
+
+        await view.get("[data-health-restart]").trigger("click");
+        await view.get("[data-resource-restart-confirm]").trigger("click");
+
+        expect(router.post).toHaveBeenLastCalledWith("/restart", {}, expect.anything());
+    });
+
     it("shows its value, its likely cause with the way there, the further causes and what is slower", () => {
         const view = mount(HealthMeasurePanel, { props: { healthMeasure: panel() } });
 

@@ -25,6 +25,8 @@ final readonly class RecordHookCallsHandler extends HookCallRecordHandler
             }
         }
 
+        $this->noteLooks($run, array_column($command->observed, 'call'));
+
         return count($command->observed);
     }
 }

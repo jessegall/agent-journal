@@ -25,7 +25,7 @@ export type ChatWritingState = ReturnType<typeof useChatWriting>;
  * message, the messages on their way, and the stop of the agent's turn, which a message sent after it waits for.
  */
 export function useChatWriting({ props, entries, changeMessage, focus, onSend }: ChatWritingOptions) {
-    const { isWindow, nameOf } = useConversationHost();
+    const { nameOf } = useConversationHost();
     const stopping = useForm({});
 
     const queue = useSendQueue({
@@ -86,7 +86,7 @@ export function useChatWriting({ props, entries, changeMessage, focus, onSend }:
         if (!stop) return;
 
         stopping.post(stop.url, {
-            only: isWindow ? [nameOf("agentTurn"), nameOf("agentBar")] : [],
+            only: [nameOf("agentTurn"), nameOf("agentBar")],
             async: true,
             preserveScroll: true,
             preserveState: true,

@@ -11,9 +11,7 @@ use App\Engine\Sessions\DriverRunFilters;
 use App\Engine\Sessions\RunSubjects;
 use Domain\Chat\Data\ChatAgentMarkData;
 use Domain\Chat\Enums\ChatAgentStatus;
-use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentContract;
-use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Illuminate\Support\Collection;
@@ -24,7 +22,7 @@ use Illuminate\Support\Collection;
 final readonly class ChatAgentMarkReader
 {
     public function __construct(
-        private AgentsApi $agents,
+        private KnownAgents $agents,
         private DriverRegistry $drivers,
         private DriverRunStore $runs,
         private PresenceReader $presence,
@@ -38,7 +36,20 @@ final readonly class ChatAgentMarkReader
      */
     public function marksOf(Collection $inboxes): array
     {
-        $agents = $this->agentsOf($inboxes);
+        $members = $inboxes->keyBy('id')->map(static fn (InboxContract $inbox): array => $inbox->memberActorIds());
+
+        return $this->marksFor($members);
+    }
+
+    /**
+     * The agent marks of chats whose member ids were already read.
+     *
+     * @param  Collection<string, list<string>>  $members
+     * @return array<string, ChatAgentMarkData>
+     */
+    public function marksFor(Collection $members): array
+    {
+        $agents = $this->agentsOf($members);
         $statuses = $this->statusesOf($agents);
 
         return $agents
@@ -58,9 +69,20 @@ final readonly class ChatAgentMarkReader
 
         $filters = DriverRunFilters::bySubjects($subjects);
         $workingSubjects = $this->runs->findMany($filters->working(), new RunSubjects());
-        $connectedSubjects = $this->runs->findMany($filters->open(), new RunSubjects());
-        $actorIds = $agents->pluck('actorId')->unique()->values()->all();
-        $online = array_fill_keys($this->presence->onlineAmong($actorIds), true);
+
+        $atRest = $agents->reject(static fn (AgentContract $agent, string $inboxId): bool => in_array(
+            InboxSubject::of($inboxId),
+            $workingSubjects,
+            true,
+        ));
+
+        [$containers, $terminals] = $atRest->partition(
+            static fn (AgentContract $agent): bool => $agent->worksInAgentContainer,
+        );
+
+        $connectedSubjects = $this->connectedAmong($terminals);
+        $containerActors = $containers->pluck('actorId')->unique()->values()->all();
+        $online = array_fill_keys($this->presence->onlineAmong($containerActors), true);
         $statuses = [];
 
         foreach ($agents as $inboxId => $agent) {
@@ -76,19 +98,35 @@ final readonly class ChatAgentMarkReader
     }
 
     /**
+     * The subjects of the chats whose agent has a terminal open.
+     *
+     * @param  Collection<string, AgentContract>  $terminals
+     * @return list<string>
+     */
+    private function connectedAmong(Collection $terminals): array
+    {
+        if ($terminals->isEmpty()) {
+            return [];
+        }
+
+        $subjects = array_map(InboxSubject::of(...), $terminals->keys()->values()->all());
+
+        return $this->runs->findMany(DriverRunFilters::bySubjects($subjects)->open(), new RunSubjects());
+    }
+
+    /**
      * The first agent among the members of each chat, by the id of its inbox.
      *
-     * @param  Collection<covariant array-key, covariant InboxContract>  $inboxes
+     * @param  Collection<string, list<string>>  $members
      * @return Collection<string, AgentContract>
      */
-    private function agentsOf(Collection $inboxes): Collection
+    private function agentsOf(Collection $members): Collection
     {
-        $memberIds = $inboxes->flatMap->memberActorIds()->unique()->values()->all();
-        $agents = $this->agents->findMany(AgentFilters::forActors($memberIds))->keyBy('actorId');
+        $memberIds = $members->collapse()->unique()->values()->all();
+        $agents = $this->agents->among($memberIds);
 
-        return $inboxes
-            ->keyBy('id')
-            ->map(static fn (InboxContract $inbox): Collection => $agents->only($inbox->memberActorIds()))
+        return $members
+            ->map(static fn (array $inboxMembers): Collection => $agents->only($inboxMembers))
             ->filter->isNotEmpty()
             ->map->firstOrFail();
     }

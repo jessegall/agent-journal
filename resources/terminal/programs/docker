@@ -58,6 +58,7 @@ main() {
             docker:run)
                 add_client
                 keep_record containers "$CLIENT"
+                forget_empty_containers
                 memory=$(read_container_memory "$@")
                 set -- "$@" "$word" --label "$LABEL=$JOURNAL_SEGMENT" --label "$MACHINE_LABEL=$(uname -n)"
                 [ -z "$memory" ] || set -- "$@" --memory "$memory" --memory-swap "$memory"
@@ -92,6 +93,7 @@ main() {
                     keep_record containers "$CLIENT"
                     set -- "$@" --label "$LABEL=$JOURNAL_SEGMENT"
                 fi
+                forget_empty_containers
                 set -- "$@" --label "$MACHINE_LABEL=$(uname -n)"
                 [ ! -d "${JOURNAL_COMMANDS_FOLDER:-}" ] ||
                     set -- "$@" --label "$CHAT_LABEL=${JOURNAL_COMMANDS_FOLDER%/commands}" --label "$FOLDER_LABEL=$PWD"
@@ -124,6 +126,15 @@ find_docker() {
     done
     echo 'docker: not found' >&2
     return 1
+}
+
+# A newly labelled container makes the sweep look again, even if its previous inventory was empty.
+forget_empty_containers() {
+    local commands="${JOURNAL_COMMANDS_FOLDER:-}" chats
+    [ -d "$commands" ] || return 0
+    chats=${commands%/*/commands}
+    [ "$chats" != "$commands" ] && [ -f "$chats/.containers-empty" ] || return 0
+    rm -f -- "$chats/.containers-empty"
 }
 
 # The bytes a new container may use, as the journal gave them to the terminal of this chat. Nothing when it gave none or

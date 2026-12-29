@@ -80,6 +80,22 @@ final class TurnDispatcherTest extends EngineTestCase
         Process::assertRanTimes(self::isTurnWorker(...), 3);
     }
 
+    public function test_a_retiring_dispatcher_can_see_when_its_current_worker_finishes(): void
+    {
+        Process::fake(['*' => Process::describe()->runsFor(1)]);
+
+        $dispatcher = $this->dispatcher();
+
+        $this->assertFalse($dispatcher->hasRunningWorkers());
+
+        $this->turns->pending = 1;
+        $dispatcher->dispatch(self::ignoreOutput(...));
+
+        $this->assertTrue($dispatcher->hasRunningWorkers());
+        $this->assertFalse($dispatcher->hasRunningWorkers());
+        Process::assertRanTimes(self::isTurnWorker(...), 1);
+    }
+
     public function test_no_turn_starts_from_the_moment_an_update_is_asked_for_until_it_ended(): void
     {
         Process::fake(['*' => Process::describe()->runsFor(self::LONG_RUN)]);

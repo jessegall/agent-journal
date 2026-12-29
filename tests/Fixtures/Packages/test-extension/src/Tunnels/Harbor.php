@@ -18,7 +18,6 @@ use App\Enums\Icon;
 use Domain\JournalLinks\Contracts\Tunnel;
 use Domain\JournalLinks\Dto\TunnelReading;
 use Domain\JournalLinks\Dto\TunnelRequest;
-use Domain\JournalLinks\Enums\TunnelStatus;
 use Domain\JournalLinks\JournalLinksDomain;
 use Override;
 use SensitiveParameter;
@@ -34,30 +33,45 @@ final readonly class Harbor implements Tunnel
      */
     private const string PIN = '4711';
 
+    /**
+     * The key used to choose this tunnel.
+     */
     #[Override]
     public function key(): string
     {
         return 'harbor';
     }
 
+    /**
+     * The name shown beside the other tunnel choices.
+     */
     #[Override]
     public function name(): string
     {
         return __('test_extension.harbor.name');
     }
 
+    /**
+     * The icon beside the tunnel name.
+     */
     #[Override]
     public function icon(): Icon
     {
         return Icon::Connections;
     }
 
+    /**
+     * The description shown when a user chooses the tunnel.
+     */
     #[Override]
     public function line(): string
     {
         return __('test_extension.harbor.line');
     }
 
+    /**
+     * The berth and PIN needed to sign in.
+     */
     #[Override]
     public function signInFields(): array
     {
@@ -67,6 +81,9 @@ final readonly class Harbor implements Tunnel
         ];
     }
 
+    /**
+     * The signed-in berth and its public address.
+     */
     #[Override]
     public function signIn(#[SensitiveParameter] SignInAnswers $answers): SignIn
     {
@@ -81,23 +98,32 @@ final readonly class Harbor implements Tunnel
         return new SignIn("key-of-{$berth}", new SignInDetails(new Some($berth), address: $address));
     }
 
+    /**
+     * The command for the journal port being opened.
+     */
     #[Override]
     public function command(TunnelRequest $request): array
     {
         return ['harbor', 'open', $request->door];
     }
 
+    /**
+     * The credential required by the tunnel command.
+     */
     #[Override]
     public function environment(#[SensitiveParameter] SignIn $signIn): array
     {
         return ['HARBOR_KEY' => $signIn->key];
     }
 
+    /**
+     * Whether the tunnel has announced that it is open.
+     */
     #[Override]
     public function read(#[SensitiveParameter] string $line): Option
     {
         if ($line === 'the harbor is open') {
-            return new Some(new TunnelReading(TunnelStatus::Open));
+            return new Some(TunnelReading::opened());
         }
 
         return new None();

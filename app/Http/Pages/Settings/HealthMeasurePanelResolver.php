@@ -6,11 +6,17 @@ namespace App\Http\Pages\Settings;
 
 use App\Engine\Health\Dto\MeasureState;
 use App\Engine\Health\Enums\HealthMeasure;
+use App\Engine\Health\Enums\HealthStatus;
 use App\Engine\Health\HealthStateReader;
 use App\Engine\Health\Models\HealthAlert;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Updates\Commands\RestartDocker\RestartDockerCommand;
+use App\Engine\Updates\DockerMemoryFolder;
+use App\Engine\Updates\Dto\DockerResize;
+use App\Http\Actions\ReaderActionAddress;
+use App\Http\Data\Health\DockerRestartData;
 use App\Http\Data\Health\HealthAlertItemData;
 use App\Http\Data\Health\HealthMeasurePanelData;
 use App\Http\Data\Health\HealthRelatedData;
@@ -37,6 +43,7 @@ final readonly class HealthMeasurePanelResolver implements PageResolver
         private HealthStateReader $states,
         private HealthMeasureBuilder $measures,
         private SettingHealthRequest $request,
+        private DockerMemoryFolder $docker,
     ) {}
 
     /**
@@ -66,7 +73,29 @@ final readonly class HealthMeasurePanelResolver implements PageResolver
             ->slowed(HealthRelatedData::collect(self::slowedBy($open, $states)))
             ->ignoreHref($ignoreHref)
             ->resumeHref($resumeHref)
+            ->restart($this->restartOf($open))
             ->build();
+    }
+
+    /**
+     * The restart of Docker, offered while its priority is over its limit and no restart runs yet; only where the journal
+     * can restart it.
+     *
+     * @param  MeasureState  $open
+     * @return Option<DockerRestartData>
+     */
+    private function restartOf(MeasureState $open): Option
+    {
+        $isLowPriority = $open->measure()->is(HealthMeasure::DockerPriority) && $open->state->is(HealthStatus::Over);
+        $isRestarting = $this->docker->resize()->filter(static fn (DockerResize $resize): bool => $resize->isRunning());
+
+        return Option::when(
+            $isLowPriority && $this->docker->canResizeDocker() && $isRestarting->isEmpty(),
+            fn (): DockerRestartData => new DockerRestartData(
+                ReaderActionAddress::withoutRecord(RestartDockerCommand::class),
+                $this->docker->projects(),
+            ),
+        );
     }
 
     /**

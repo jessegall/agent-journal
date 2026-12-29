@@ -21,7 +21,7 @@ final class ToolkitBuildRecovery implements BusMessage, ShouldQueue
     private const int PAGE_SIZE = 50;
 
     /**
-     * Resumes each build that waits too long for a worker or whose worker's time ran out.
+     * Resumes each build that waits too long for a worker, or whose worker is gone or had its time.
      */
     public function handle(CommandBus $commands): void
     {

@@ -17,11 +17,15 @@ use Domain\Core\Agents\Mcp\Tools\ReadOverviewTool;
  */
 trait ReadsOverview
 {
-    protected function readOverviewAs(Actor $agent): void
+    /**
+     * @param  Actor  $agent
+     * @param  array<string, string>  $payload  what names a native child of the agent
+     */
+    protected function readOverviewAs(Actor $agent, array $payload = []): void
     {
         $call = new HookCall(
             'PostToolUse',
-            [],
+            $payload,
             ToolType::Journal,
             toolName: new Some('mcp__journal__'.ReadOverviewTool::NAME),
             shellCall: None::create(),

@@ -116,7 +116,6 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> onBranches(list<string> $branches)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> signedAfter(\Carbon\CarbonInterface $time)
- * @method static \App\Engine\Domains\ModelQuery<static> waitingForUser()
  * @method static \App\Engine\Domains\ModelQuery<static> waitingToContinue()
  * @method static \App\Engine\Domains\ModelQuery<static> withStartCode(string $startCode)
  * @method static \App\Engine\Domains\ModelQuery<static> withTerminalWindow()
@@ -588,6 +587,14 @@ final class TerminalChat extends RootModel
     public function isWaitingForOwner(): bool
     {
         return $this->isRequested() && ! $this->is_continue_allowed;
+    }
+
+    /**
+     * Whether the chat waits for its user: until a terminal may go on with it, or for an answer in the terminal.
+     */
+    public function isWaitingForUser(): bool
+    {
+        return $this->isWaitingForOwner() || $this->open_question->isDefined();
     }
 
     /**
@@ -1188,19 +1195,6 @@ final class TerminalChat extends RootModel
     protected function waitingToContinue(Builder $query): void
     {
         $query->where('continue_until', '>', now())->where('is_continue_allowed', false);
-    }
-
-    /**
-     * Keeps the chats that wait for their user: until a terminal may go on with them, or for an answer in the terminal.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function waitingForUser(Builder $query): void
-    {
-        $query->where(static fn (Builder $waiting): Builder => $waiting
-            ->where(static fn (Builder $requested): Builder => $requested->waitingToContinue())
-            ->orWhere(static fn (Builder $asking): Builder => $asking->askingUser()));
     }
 
     /**

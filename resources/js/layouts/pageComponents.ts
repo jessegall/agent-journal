@@ -1,4 +1,5 @@
 import { defineAsyncComponent, type Component } from "vue";
+import LoadingSpace from "@components/feedback/LoadingSpace.vue";
 import type { PageComponentData } from "@/generated/types/core";
 import { domainOwnerOf } from "@shared/domainOwner";
 import { translate } from "@shared/translate";
@@ -46,7 +47,8 @@ export function pageComponent(named: PageComponentData): Component {
 
     if (load === undefined) throw MissingPageComponent.at(name);
 
-    const made = madeComponents.get(name) ?? defineAsyncComponent(load);
+    const made =
+        madeComponents.get(name) ?? defineAsyncComponent({ loader: load, loadingComponent: LoadingSpace, delay: 0 });
     madeComponents.set(name, made);
 
     return made;

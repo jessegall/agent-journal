@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Commands;
 
+use App\Engine\Bus\Attributes\ChangesOwnRows;
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Reflection\Reflector;
 use App\Engine\Sessions\Dto\RunOrigin;
 use Domain\Chat\Commands\WriteChatMark\WriteChatMarkCommand;
 use Domain\Chat\Dto\MarkContent;
@@ -50,6 +52,11 @@ final class WriteChatMarkTest extends EngineTestCase
         $this->writeStopped($origin);
 
         $this->assertSame(1, ChatMark::query()->inInbox($chatId)->count());
+    }
+
+    public function test_the_marks_of_two_agents_that_are_written_at_once_leave_each_other_alone(): void
+    {
+        $this->assertTrue(Reflector::of(WriteChatMarkCommand::class)->hasAttribute(ChangesOwnRows::class));
     }
 
     /**

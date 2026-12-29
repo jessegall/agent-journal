@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Support;
 
 use App\Engine\Domains\Contracts\Journal;
+use App\Engine\Domains\PageMemory;
 use App\Engine\Options\Option;
 use Domain\Core\Agents\Contracts\AgentRunner;
 
@@ -13,7 +14,7 @@ use Domain\Core\Agents\Contracts\AgentRunner;
  */
 final readonly class AgentRunnerResolver
 {
-    public function __construct(private Journal $journal) {}
+    public function __construct(private Journal $journal, private PageMemory $page) {}
 
     /**
      * The place that claims the agent; none when the journal's containers run it.
@@ -23,9 +24,34 @@ final readonly class AgentRunnerResolver
      */
     public function claimingRunnerOf(string $actorId): Option
     {
+        return $this->page->remember(self::class.$actorId, fn (): Option => $this->findClaimingRunnerOf($actorId));
+    }
+
+    /**
+     * The first runner that claims the agent.
+     *
+     * @param  string  $actorId
+     * @return Option<AgentRunner>
+     */
+    private function findClaimingRunnerOf(string $actorId): Option
+    {
         $runners = $this->journal->extensions()->implementing(AgentRunner::class)->make();
         $claiming = array_find($runners, static fn (AgentRunner $runner): bool => $runner->claims($actorId));
 
         return Option::fromValue($claiming);
+    }
+
+    /**
+     * The agents of the list that a place claims, read for all of them at once.
+     *
+     * @param  list<string>  $actorIds
+     * @return list<string>
+     */
+    public function claimedAmong(array $actorIds): array
+    {
+        $runners = $this->journal->extensions()->implementing(AgentRunner::class)->make();
+        $claimed = array_map(static fn (AgentRunner $runner): array => $runner->claimedAmong($actorIds), $runners);
+
+        return array_values(array_unique(array_merge(...$claimed)));
     }
 }

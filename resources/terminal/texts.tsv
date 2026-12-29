@@ -341,10 +341,17 @@ update.no_installed_commit	This folder has no .installed-commit: it was not inst
 update.no_space	The disk has :free GB free and the new version needs :needed GB. Free some space and update again.
 update.not_stopped	The journal could not stop taking new work, so nothing changed.
 update.old_release_back	The installed commit is still :commit; the files are the old release again.
+update.overlap_memory	Server memory during handover. Old server :old bytes, new server :next bytes.
 update.pods_unknown	The journal could not say whether work runs, so nothing changed: :answer. See which part is down with: kubectl get pods -A
 update.release_refused	The new release has a fault, so nothing changed: :problems
+update.releases_not_kept	The plugin releases could not be kept.
 update.restarting	Restarting the services
 update.rolling	Starting the new app while the journal keeps working
+update.service_memory_idle	:service (:role) used :idle bytes at rest. Limit :limit bytes.
+update.service_memory_limit	A service exceeded its memory threshold after the update. See Health.
+update.service_memory_missing	No complete memory sample for :service.
+update.service_memory_peak	:service (:role) used :peak bytes at peak. Limit :limit bytes.
+update.service_memory_samples	:service (:role) used :idle bytes at rest and :peak bytes at peak. Limit :limit bytes.
 update.services_not_restarted	The old services could not be restarted: run docker compose up -d.
 update.services_not_started	The services did not start.
 update.shared_folders_failed	The journal's folders could not be made.

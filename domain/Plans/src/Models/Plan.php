@@ -9,6 +9,7 @@ use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\Contracts\AddressedRecord;
+use App\Engine\Domains\Contracts\ApiRecordProvider;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
@@ -63,6 +64,8 @@ use Override;
 /**
  * A goal with phases in order, each holding tasks in order: the root of the Plans domain.
  *
+ * @implements ApiRecordProvider<PlanResource>
+ *
  * @property string $id
  * @property string $actor_id
  * @property int $number
@@ -92,6 +95,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> underway()
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
  * @method static \App\Engine\Domains\ModelQuery<static> withStatuses(\Domain\Plans\Enums\PlanStatus ...$statuses)
+ * @method static \App\Engine\Domains\ModelQuery<static> withTasksInOrder()
  *
  * @mixin \Eloquent
  */
@@ -109,6 +113,7 @@ use Override;
 final class Plan extends RootModel implements
     ActionableRecord,
     AddressedRecord,
+    ApiRecordProvider,
     ListedRecord,
     ReadableRecord,
     SearchableRecord,
@@ -599,6 +604,19 @@ final class Plan extends RootModel implements
     protected function holdingTask(Builder $query, string ...$taskIds): void
     {
         $query->whereHas('phaseTasks', static fn (Builder $places): Builder => $places->whereIn('task_id', $taskIds));
+    }
+
+    /**
+     * Loads the phases of each plan in their order, each with its tasks in order.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withTasksInOrder(Builder $query): void
+    {
+        $query->with([
+            'phases' => static fn (HasMany $phases): HasMany => $phases->inOrder()->with('phaseTasksInOrder'),
+        ]);
     }
 
     /**

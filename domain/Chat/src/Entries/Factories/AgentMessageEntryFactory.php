@@ -14,7 +14,7 @@ use Domain\Chat\Entries\Contracts\MarkEntryFactory;
 use Domain\Chat\Entries\Dto\MessageBox;
 use Domain\Chat\Entries\EntryAuthorList;
 use Domain\Chat\Entries\EntryQuote;
-use Domain\Chat\Http\Requests\AgentMessagesRequest;
+use Domain\Chat\Entries\TalkAddress;
 use Domain\Chat\Models\ChatMark;
 use Domain\Core\Inboxes\Models\Message;
 use Override;
@@ -53,12 +53,6 @@ final readonly class AgentMessageEntryFactory implements MarkEntryFactory
     {
         $newest = $box->newest;
 
-        $href = route('chats.agent-messages.show', [
-            'inbox' => $mark->inbox_id,
-            'record' => $newest->inboxId,
-            AgentMessagesRequest::OPENED_MESSAGE => $newest->id,
-        ], absolute: false);
-
         $writer = $this->authors->authorOf($newest->actorId);
         $shown = $this->shownOf($box);
         $source = RecordReference::to(Message::class, $newest->id);
@@ -70,7 +64,7 @@ final readonly class AgentMessageEntryFactory implements MarkEntryFactory
             'text' => ChatReplyData::startOf($newest->body, self::BOX_CHARACTERS),
             'at' => $newest->createdAt->toIso8601String(),
             'box' => $shown,
-            'href' => $href,
+            'href' => TalkAddress::ofAgents($mark->inbox_id, $newest->inboxId, $newest->id),
             'quote' => EntryQuote::ofTalk($writer, $shown->recipients, $source, new Some($newest->body)),
         ]);
     }

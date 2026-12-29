@@ -39,15 +39,9 @@ final readonly class OpenDirectInboxHandler extends CommandHandler
         return Inbox::query()->onlyBetween($actor, $other)->notArchived()->newestFirst()->option()
             ->getOrCall(function () use ($members, $actor, $other): Inbox {
                 $data = CreateInboxData::new($this->labelFor($actor, $other));
-                $inbox = Inbox::create($data, $this->owners->among([$actor->actorId(), $other->actorId()]));
+                $ownerId = $this->owners->among([$actor->actorId(), $other->actorId()]);
 
-                $inbox->keepWork($this->work->subjects());
-
-                foreach ($members as $member) {
-                    $inbox->addMember($member);
-                }
-
-                return $inbox;
+                return Inbox::create($data, $members, $this->work->subjects(), $ownerId);
             });
     }
 

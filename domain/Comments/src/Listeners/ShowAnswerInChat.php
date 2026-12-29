@@ -15,7 +15,8 @@ use Domain\Comments\Models\Comment;
 use Domain\Core\Agents\InboxSubject;
 
 /**
- * Shows an answer to a comment in the chat the agent works in while it gives that answer.
+ * Shows an answer to a comment in the chat the agent works in while it gives that answer: on the card of the comment
+ * when that stands there, and otherwise on a card of its own.
  */
 #[DisplayOnly]
 #[RequiresOptionalDomain(ChatDomain::class)]
@@ -32,8 +33,11 @@ final readonly class ShowAnswerInChat
             return;
         }
 
+        $answer = RecordReference::to(Comment::class, $created->commentId);
+        $comment = $created->parentCommentId->map(RecordReference::to(Comment::class, ?));
+
         foreach ($this->run->subject()->flatMap(InboxSubject::inboxIdOf(...)) as $inboxId) {
-            $this->chats->markRecord($inboxId, RecordReference::to(Comment::class, $created->commentId));
+            $this->chats->markRecord($inboxId, $answer, $comment);
         }
     }
 }

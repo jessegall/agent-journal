@@ -18,7 +18,9 @@ use App\Http\Data\PanelListData;
 use App\Http\Pages\Contracts\PageResolver;
 use App\Http\Support\PanelListReader;
 use Domain\Chat\Attributes\ListsRecords;
+use Domain\Chat\Contracts\ChatAwareItemSource;
 use Domain\Chat\Contracts\ChatRecordSource;
+use Domain\Chat\Contracts\PanelItemSource;
 use Domain\Chat\Events\DockItemEvent;
 use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Chat\Models\DockItem;
@@ -71,6 +73,12 @@ final class PanelRecordItemsDataResolver implements PageResolver
         $events = [DataResolver::broadcastNameAt(DockItemEvent::class, $this->chat->place())];
 
         foreach ($this->recordClass() as $recordClass) {
+            $items = $this->sources->sourceOf($recordClass);
+
+            if ($items instanceof ChatAwareItemSource) {
+                array_push($events, ...$items->changeEventsIn($this->chat->recordId()));
+            }
+
             foreach ($this->chatSourcesOf($recordClass) as $source) {
                 array_push($events, ...$source->arrivalEventsIn($this->chat->recordId()));
             }
@@ -101,9 +109,26 @@ final class PanelRecordItemsDataResolver implements PageResolver
     private function listOf(string $recordClass): PanelListData
     {
         $records = $this->recordsOf($recordClass);
-        $entries = $this->sources->sourceOf($recordClass)->entriesOf(array_column($records, 'id'));
+        $entries = $this->sourceInChat($recordClass)->entriesOf(array_column($records, 'id'));
 
         return $this->lists->listOf($entries, $this->itemsOf($recordClass, ?));
+    }
+
+    /**
+     * What gives the records of the class as items in this chat.
+     *
+     * @param  class-string<RootModel>  $recordClass
+     * @return PanelItemSource
+     */
+    private function sourceInChat(string $recordClass): PanelItemSource
+    {
+        $source = $this->sources->sourceOf($recordClass);
+
+        if ($source instanceof ChatAwareItemSource) {
+            return $source->inChat($this->chat->recordId());
+        }
+
+        return $source;
     }
 
     /**
@@ -118,7 +143,7 @@ final class PanelRecordItemsDataResolver implements PageResolver
         $inboxId = $this->chat->recordId();
         $items = [];
 
-        foreach ($this->sources->sourceOf($recordClass)->itemsOf($recordIds) as $item) {
+        foreach ($this->sourceInChat($recordClass)->itemsOf($recordIds) as $item) {
             foreach ($this->panels->addressOf($inboxId, RecordReference::to($recordClass, $item->key)) as $href) {
                 $items[] = $item->opensAt($href);
             }

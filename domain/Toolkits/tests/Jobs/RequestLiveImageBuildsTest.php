@@ -15,11 +15,13 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Queue;
 use Override;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(RequestLiveImageBuilds::class)]
 final class RequestLiveImageBuildsTest extends EngineTestCase
 {
+    use CountsDatabaseQueries;
     use RequestsToolkitBuilds;
     use SeedsToolkitImages;
     use WorksToolkitAttempts;
@@ -84,7 +86,8 @@ final class RequestLiveImageBuildsTest extends EngineTestCase
         Cache::forget('toolkits.target.claude');
         Cache::forget('toolkits.target.codex');
 
-        $this->requestBuilds();
+        // Read once, however many drivers there are.
+        $this->assertCount(1, $this->queriesOn('toolkit_images', $this->requestBuilds(...)));
 
         Queue::assertPushed(ObserveToolkitTarget::class, 2);
         Queue::assertPushed(

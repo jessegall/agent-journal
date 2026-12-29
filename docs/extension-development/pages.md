@@ -29,6 +29,10 @@ final class BoxLabelsIndexPage extends BoxLabelsPageLayout {}
 - **`#[TypeScript]`** gives its Vue file the types of what it sends.
 - **Its place in the domain class**, under `pages:`. A page that is not named there has no address.
 
+A page about one record also names its [request](#a-page-about-one-record). Does the page with the list read something from
+its address, or may not everybody open it? Then give it one of its own, with `#[PageRequest(BoxLabelIndexRequest::class)]`.
+Each page has its own, so make a small class on the same base for the second one.
+
 ## A list
 
 The list and the page about one record show the same list. So both build on one class of your own:
@@ -154,13 +158,46 @@ More that a list can have. Override the method in your layout:
 | Method | What it adds |
 |---|---|
 | `filterType()` | filters: see below |
-| `sections()` and `sectionOf()` | groups with a heading |
+| `statusType()` | groups by status, as with plans: see below |
+| `sections()` and `sectionOf()` | groups with a heading that you make yourself |
 | `landingLine()`, `landingSections()` | more on the page beside the list while no record is chosen |
 | `views()` | links to other pages of the same subject |
 | `note()` | a line above the rows |
 | `topComponent()` | a Vue file of yours above the rows: [below](#one-part-of-your-own) |
 | `itemComponent()` | a Vue file of yours for each row |
 | `isSearchable()` | `false` takes the search field away |
+
+### Groups by status
+
+Has your record a column `status`? Name its enum in your layout, and the list stands in groups:
+
+```php
+#[Override]
+final protected function statusType(): Option
+{
+    return new Some(BoxLabelStatus::class);
+}
+```
+
+The enum then says in which group each status stands:
+
+```php
+use App\Http\Data\ListItemGroupData;
+use App\Http\Pages\Contracts\ListedStatus;
+
+enum BoxLabelStatus: string implements ListedStatus
+{
+    private const array GROUP_ORDER = [self::Open, self::Printed, self::Gone];
+
+    #[Override]
+    public function group(): ListItemGroupData
+    {
+        return ListItemGroupData::ofStatus($this, $this->label(), self::GROUP_ORDER, isFolded: $this->isEnded());
+    }
+}
+```
+
+Two statuses may share a group: give both the same case as the first value. A folded group opens when somebody presses it.
 
 ### Filters
 
@@ -323,7 +360,7 @@ final class BoxLabelReaderData extends RecordReaderData
         $meta = __('box_labels.line', ['number' => $label->number, 'status' => $label->status->label()]);
 
         return self::ofStatus($label->title, Icon::Lines, $label->status->iconStatus(), $meta)
-            ->withBody($label->note ?? '');
+            ->withBody($label->note->getOrElse(''));
     }
 }
 ```
@@ -468,7 +505,7 @@ final class BoxLabelActionsData extends RecordActionsData
                     'note',
                     __('box_labels.note'),
                     __('box_labels.note'),
-                    Option::fromValue($label->note),
+                    $label->note,
                 ),
             ],
             __('box_labels.save'),
@@ -546,6 +583,9 @@ use Domain\BoxLabels\Events\BoxLabelEvent;
 use Domain\BoxLabels\Http\Resolvers\OpenBoxLabelsResolver;
 use Inertia\LiveProp;
 use Override;
+use Spatie\LaravelData\Attributes\Computed;
+use Spatie\LaravelData\Lazy;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -562,6 +602,14 @@ final class BoxLabelsSheetPage extends PageObject implements Screen
      */
     #[DataResolver(OpenBoxLabelsResolver::class, reloadSignals: [BoxLabelEvent::class])]
     public LiveProp|array $labels;
+
+    /**
+     * The title, for the bar at the top and the tab of the browser.
+     */
+    #[Computed]
+    public ClosureLazy|string $title {
+        get => Lazy::closure(fn (): string => $this->title());
+    }
 
     #[Override]
     public function title(): string
@@ -587,6 +635,9 @@ final class BoxLabelsSheetPage extends PageObject implements Screen
 share these names, so put your pages in a folder with the name of your domain.
 
 `stepsAbove()` gives the way back at the top of the page.
+
+**The browser gets the title only as a value.** `title()` alone does not reach it: without `$title` the tab says the
+name of your Vue file, or just "Journal". A list and the page of a record send it by themselves.
 
 `#[DataResolver]` names the class that reads the value, and the events after which an open page reads it again:
 
@@ -705,28 +756,36 @@ And the Vue file:
 ```vue
 <script setup lang="ts">
 import PageActionButton from "@components/button/PageActionButton.vue";
+import PageHeader from "@components/reader/PageHeader.vue";
 import type { BoxLabelLineData } from "@generated/types/boxlabels";
 
 /** The labels to print, side by side as on a sheet of paper. */
 
-defineProps<{ labels: BoxLabelLineData[] }>();
+defineProps<{ title: string; labels: BoxLabelLineData[] }>();
 
 defineOptions({ inheritAttrs: false });
 </script>
 
 <template>
-    <ul class="grid grid-cols-[repeat(auto-fill,minmax(14rem,1fr))] gap-4 p-6">
-        <li v-for="label in labels" :key="label.id" class="rounded-control border border-border p-4">
-            <p class="text-small text-text-3">{{ label.number }}</p>
-            <p class="my-3 text-field font-medium text-text">{{ label.title }}</p>
-            <PageActionButton :action="label.print" is-outlined />
-        </li>
-    </ul>
+    <div class="flex h-full min-h-0 flex-col">
+        <PageHeader :title="title" />
+        <div class="min-h-0 flex-1 overflow-y-auto" scroll-region>
+            <ul class="grid grid-cols-[repeat(auto-fill,minmax(14rem,1fr))] gap-4 p-6">
+                <li v-for="label in labels" :key="label.id" class="rounded-control border border-border p-4">
+                    <p class="text-small text-text-3">{{ label.number }}</p>
+                    <p class="my-3 text-field font-medium text-text">{{ label.title }}</p>
+                    <PageActionButton :action="label.print" is-outlined />
+                </li>
+            </ul>
+        </div>
+    </div>
 </template>
 ```
 
 Know this about your Vue files:
 
+- **Draw `PageHeader` first.** It is the bar at the top, with the title and, on a phone, the button that opens the menu.
+  Without it a user on a phone cannot leave your page. Your buttons go in its slot `actions`.
 - **The types** come from `@generated/types/boxlabels`: the name of your domain in small letters. They are there after
   `npm run types:generate`.
 - **The journal's own parts** are in `@components`, such as buttons and icons. Look in `resources/js/components` before
@@ -747,11 +806,11 @@ use App\Engine\Data\PageComponentData;
 #[Override]
 protected function topComponent(): Option
 {
-    return Some::create(PageComponentData::ofPage(self::class, 'components/NewestNote'));
+    return Some::create(PageComponentData::ofPage(self::class, 'components/notes/NewestNote'));
 }
 ```
 
-That is `resources/js/components/NewestNote.vue` of the package the page stands in. The file gets every property of the
+That is `resources/js/components/notes/NewestNote.vue` of the package the page stands in. The file gets every property of the
 page. Add one with `#[Computed]`, or with `#[DataResolver]` as above. The
 [small extension](../../tests/Fixtures/Packages/test-extension) of the journal's own tests does this.
 
@@ -976,7 +1035,7 @@ it is about the record you want.
 | selected text | `App\Http\Menus\TextMenu::KEY` |
 | a block of code | `App\Http\Menus\CodeBlockMenu::KEY` |
 | the panel beside a chat | `App\Http\Menus\PanelMenu::KEY` |
-| your own account | `App\Http\Menus\AccountMenu::KEY` |
+| your own account | `Domain\Core\Agents\Http\Menus\AccountMenu::KEY` |
 | a chat | `Domain\Chat\Http\Menus\ChatMenu::KEY` |
 | a message | `Domain\Chat\Http\Menus\MessageMenu::KEY` |
 

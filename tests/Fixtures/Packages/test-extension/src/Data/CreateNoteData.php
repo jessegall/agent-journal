@@ -18,4 +18,12 @@ final class CreateNoteData extends CommandData
         #[Max(200)]
         public readonly string $title,
     ) {}
+
+    /**
+     * The note title checked by its rules.
+     */
+    public static function new(string $title): static
+    {
+        return self::validateAndCreate(get_defined_vars());
+    }
 }

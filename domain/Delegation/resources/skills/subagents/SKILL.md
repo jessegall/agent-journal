@@ -1,47 +1,64 @@
 ---
 name: Subagents
-description: "Read before you start a subagent: how to hand work to a subagent, and which model it gets."
+description: "Read before you start a subagent: the ladders that say who does the work, and on which model."
 required: false
 ---
 
-Hand a job to a subagent with `agents_dispatch` when it can be handed off whole and you can go on without it. You never
-have to: do a few steps yourself, and ask the user first when the job needs an answer.
+Before every subagent you start, go down the two ladders below. At each, stop at the first yes.
 
-**Do you hand out tasks? Give a subagent a bunch at once**, not one after another: tasks that belong together, in one
-call of `tasks_assign_many`. It then goes from one to the next without waiting for you. Say in `work` that it tests them
-together per 3 to 5, and reports once per batch.
+## Who does it: the ladder
 
-- Choose the `profile` in `profiles_index`: one with `onlyReads` for research and reviews, one that writes for changes. A
-  reader works in your folder at once and can change nothing there; what it needs for a moment goes in its `$TMPDIR`. A
-  writer works in a copy of the project on its own branch. The copy stays between its turns.
-- Is its work merged? The journal cleans it up by itself a while after you read its report, with its copy and its branch.
-  `agents_clean_up` does it at once, and names what keeps it: commit and merge that, or give the loose files that may be
-  lost. Keep one you need again with `isKept` in `agents_update`.
-- Start several at the same moment with `agents_dispatch_many`: up to 20 `jobs`, each with its own `role` and `work`. Give
-  what they share, such as the `profile` and the `model`, once beside them. One that is refused stops none of the others.
-- The subagent knows only the `work` you write: what to do, where to look and what to send back.
-- It finds, reads and changes your documents, notes, books, plans and skills as its own, and never deletes them. Name the
-  ones it needs. Your memories stay yours, and a task it gets from you.
-- Give the job a `requestKey`, such as `route-review`. The same key gives the same subagent back; new work gets a new one.
-- Is the job a task? Name it as `task`, and the subagent gets it.
-- To give a subagent a separate copy on a connected machine, give its name in `machine`. Find your machines with
-  `machines_index` or use `any` to take an available place. It uses your current project unless you give another
-  project your user owns in `project`. Give a `commit` to start the copy at a particular revision.
-- Say in `role` what it is there for, such as "Route reviewer". For a subagent of your own driver, its description becomes
-  its role. The journal gives each a name of its own.
+1. **Does the job need an answer first?** Ask your user, then come back here.
+2. **Is it a few steps, or can you do nothing else until it is done?** Do it yourself.
+3. **Is it a correction, or a question about work a subagent just did?** Write to that subagent, in the inbox you share.
+4. **Can you say in one text what to do, where to look and what to send back?** Start a new subagent. Also when one that
+   is done knows the subject: it keeps the model it has, so a simple job would go on running on a strong one.
+5. **Otherwise** the job is not clear yet. Make it clear first, or start a subagent whose job is to find that out.
+
+## Which model: the ladder
+
+Go by what the job asks. How heavy the subject sounds, how much hangs on it and which model you run on yourself say
+nothing.
+
+1. **Did your user name the model, or say which one such a job gets?** That one.
+2. **Does it only find, read, count or copy, or make a small change that is spelled out?** The small one.
+3. **Is it a review, or a design that others build from?** The strongest, and let it think hard.
+4. **Does the task already say what to do?** The one in the middle. Steps, a design or a finding with its repair all say
+   it, also when the job is large, or is a trial.
+5. **Does nobody know the cause or the way yet?** The strongest.
+6. **In doubt?** The one in the middle, and say in `work` that it stops and tells you when it gets stuck. Only then does
+   the strongest take over.
+
+| Model | Such as | Effort |
+|---|---|---|
+| Small | Haiku, Luna | medium |
+| In the middle | Sonnet, Terra | medium |
+| Strongest | Opus, Sol | medium; for a review or a design xhigh |
+
+Name `model` and `effort` in every `agents_dispatch`, also for a subagent of your own driver and when it is the same as
+yours. What you leave out follows the profile, not this ladder.
+
+## Start it
+
+- Hand it over with `agents_dispatch`, or up to 20 at the same moment with `agents_dispatch_many`: each of its `jobs`
+  has a `role` and `work` of its own, and what they share stands once beside them. One that is refused stops no other.
+- **Several tasks that belong together go to one subagent at once**, in one call of `tasks_assign_many`. Say in `work`
+  that it tests them together per 3 to 5, and reports once per batch. Is the job one task? Name it as `task`.
+- It knows only the `work` you write. It finds, reads and changes your documents, notes, books, plans and skills as its
+  own, and never deletes them: name the ones it needs. Your memories stay yours, and so does a task it gets from you.
+- Choose the `profile` in `profiles_index`: one with `onlyReads` for research and reviews, one that writes for changes.
+  A reader works in your folder at once and can change nothing there; what it needs for a moment goes in its `$TMPDIR`.
+  A writer works in a copy of the project on its own branch. The copy stays between its turns.
+- Say in `role` what it is there for, such as "Route reviewer". The journal gives each a name of its own.
+- Give the job a `requestKey`, such as `route-review`. The same key gives the same subagent back; new work gets a new
+  one.
+- For a copy on a connected machine, give its name from `machines_index` in `machine`, or `any` for an available place.
+  It uses your current project unless you name another in `project`, and a particular revision with `commit`.
+
+## When it answers
+
 - Its answer comes in your shared inbox: a message, or for a long one a line that names its report. Read that one with
-  `documents_read`. Correct or add to the work in the inbox, and check the answer before you pass it on.
-
-## The model of a subagent
-
-Choose a model for every subagent you start: the least expensive one that does this job reliably. Running it on your own
-model without thinking is not a choice.
-
-- A small, fast model finds, reads, counts and makes a change that is spelled out.
-- A model in the middle builds and repairs what is described, and writes tests.
-- The strongest model designs, reviews risky work and finds a cause nobody understands yet.
-
-A profile says what a subagent does, and any profile runs on any model and effort. Name the `model` in
-`agents_dispatch`; what you leave out is the profile's default. Name the
-`provider` too when more than one runs the model. For a subagent of your own driver, name the model in the
-call too, also when it is the same as yours.
+  `documents_read`, and check the answer before you pass it on.
+- Is its work merged? The journal cleans it up by itself a while after you read its report, with its copy and its
+  branch. `agents_clean_up` does it at once, and names what keeps it: commit and merge that, or give the loose files
+  that may be lost. Keep one you need again with `isKept` in `agents_update`.

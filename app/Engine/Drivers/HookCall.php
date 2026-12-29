@@ -348,7 +348,7 @@ final readonly class HookCall
     /**
      * When the call reached the journal: now for one that is handled at once.
      */
-    private function arrivedAt(): CarbonInterface
+    public function arrivedAt(): CarbonInterface
     {
         return $this->cameAt->getOrElse(now());
     }

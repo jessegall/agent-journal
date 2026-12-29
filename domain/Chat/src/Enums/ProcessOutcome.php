@@ -87,6 +87,21 @@ enum ProcessOutcome: string
     }
 
     /**
+     * The words for the outcome of the observed process: who stopped one that was stopped, or why, and the outcome in
+     * words for any other.
+     */
+    public static function wordsOf(ProcessObservation $observation, CarbonInterface $now): string
+    {
+        $outcome = self::of($observation->process);
+
+        if ($outcome->is(self::Stopped)) {
+            return $observation->statusLabel($now);
+        }
+
+        return $outcome->label();
+    }
+
+    /**
      * The state the icon of the process shows.
      */
     public function iconStatus(): IconStatus

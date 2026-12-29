@@ -58,7 +58,7 @@ use Domain\Core\Agents\Events\AgentChangeEvent;
 use Domain\Core\Agents\Events\AgentEvent;
 use Domain\Core\Agents\Events\AgentStartEvent;
 use Domain\Core\Inboxes\Commands\UpdateMessage\UpdateMessageCommand;
-use Domain\Core\Inboxes\Contracts\MessageContentEvent;
+use Domain\Core\Inboxes\Contracts\MessageLineEvent;
 use Domain\Core\Inboxes\Contracts\MessageListEvent;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\Events\InboxEvent;
@@ -152,12 +152,12 @@ final class Conversation
     }
 
     /**
-     * The replies to the viewer that were not on the screen yet, read again as messages come, change and go. That
-     * somebody read one changes none of them, as the page itself reads what it shows.
+     * The replies to the viewer that were not on the screen yet, read again as a user writes, changes or deletes a message.
+     * One of an agent comes with its message, and that the viewer read one comes in a broadcast of its own.
      */
     public function missedReplies(): LiveProp
     {
-        return $this->liveRead(MissedRepliesResolver::class, MessageListEvent::class, MessageContentEvent::class);
+        return $this->liveRead(MissedRepliesResolver::class, MessageLineEvent::class);
     }
 
     /**
@@ -208,6 +208,17 @@ final class Conversation
     public function dock(): LiveProp
     {
         return DataResolver::liveReadWithLateEvents($this->valueOf(ChatDockDataResolver::class), $this->dockEvents(...));
+    }
+
+    /**
+     * The older cards when the viewer opens them in the dock.
+     */
+    public function dockOverflow(): LateOptionalValue
+    {
+        return DataResolver::optionalReadWithLateEvents(
+            fn (): array => $this->docks()->overflow(),
+            $this->dockEvents(...),
+        );
     }
 
     /**

@@ -32,6 +32,7 @@ final class HealthMeasurePanelData extends JournalData
      * @param  list<HealthRelatedData>  $slowed  what is slower because of it
      * @param  Option<string>  $ignoreHref
      * @param  Option<string>  $resumeHref
+     * @param  Option<DockerRestartData>  $restart  offered while Docker waits for other programs
      */
     public function __construct(
         public readonly HealthMeasureData $measure,
@@ -46,5 +47,6 @@ final class HealthMeasurePanelData extends JournalData
         public readonly array $slowed,
         public readonly Option $ignoreHref,
         public readonly Option $resumeHref,
+        public readonly Option $restart,
     ) {}
 }

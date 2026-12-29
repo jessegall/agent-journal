@@ -16,6 +16,7 @@ use App\Engine\Records\Dto\WaitingRecord;
 use App\Engine\Records\Dto\WaitingViewer;
 use App\Engine\Records\RecordReference;
 use App\Engine\Records\WaitingQuerySource;
+use App\Enums\Icon;
 use Domain\Plugins\Events\PluginProposalEvent;
 use Domain\Plugins\Models\PluginProposal;
 use Domain\Plugins\Models\PluginRelease;
@@ -63,6 +64,7 @@ final readonly class WaitingPluginSource extends WaitingQuerySource
         return new WaitingRecord(
             RecordReference::of($record),
             $record->title(),
+            Icon::Plug,
             self::addressOf($record),
             $record->created_at,
             new None(),

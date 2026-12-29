@@ -6,10 +6,17 @@ namespace Domain\Chat\Tests\Pages;
 
 use App\Engine\Domains\ChronologicalPosition;
 use App\Engine\Records\RecordReference;
+use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
+use App\Engine\Shell\Data\FinishProcessData;
 use App\Engine\Shell\Models\Process;
+use App\Mcp\JournalServer;
 use Domain\Chat\Commands\MarkAndDockRecord\MarkAndDockRecordCommand;
+use Domain\Chat\Commands\UpdateDockItem\UpdateDockItemCommand;
+use Domain\Chat\Data\DockItemPinData;
+use Domain\Chat\Data\UpdateDockItemData;
 use Domain\Chat\Docking\ImmediateDockable;
 use Domain\Chat\Http\Resolvers\ChatDockDataResolver;
+use Domain\Chat\Mcp\Tools\CreateDockItemTool;
 use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Tests\Support\SeedsDockItems;
@@ -70,6 +77,97 @@ final class ChatDockDataResolverTest extends EngineTestCase
             ->where('dock.items.0.place.entryId', $place->id)
             ->where('dock.items.0.place.position', ChronologicalPosition::of($place)->toText())
             ->missing('dock.items.1.place'));
+    }
+
+    public function test_docking_an_old_open_card_again_brings_it_back_to_the_front_after_twenty_processes(): void
+    {
+        $chatId = $this->workingChat();
+        $old = $this->dockBookmark($chatId);
+        $pin = UpdateDockItemData::new($old->version, DockItemPinData::from(['isPinned' => true]));
+        $pinned = $this->dispatch(new UpdateDockItemCommand($chatId, $old->id, $pin));
+
+        $this->travel(30)->minutes();
+        $this->seedFinishedProcesses($chatId);
+
+        $this->get("/chats/{$chatId}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('dock.items.0.key', $old->id)
+            ->count('dock.items', 6));
+
+        $this->travel(1)->seconds();
+        JournalServer::tool(CreateDockItemTool::class, ['record' => $old->record])->assertHasNoErrors();
+
+        $shown = $this->storedDockItem($old->id);
+
+        $this->assertTrue($shown->closed_at->isEmpty());
+        $this->assertTrue($shown->is_pinned);
+        $this->assertGreaterThan($old->shownAt, $shown->shown_at);
+        $this->assertSame($pinned->version + 1, $shown->version);
+
+        $this->get("/chats/{$chatId}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->reloadOnly('dock', fn (AssertableInertia $dock) => $dock
+                ->where('dock.items.5.key', $old->id)
+                ->count('dock.items', 6)));
+    }
+
+    public function test_waiting_cards_stay_in_view_and_older_information_cards_open_in_place(): void
+    {
+        $chatId = $this->dockChat();
+        $waiting = $this->dockQuestion($chatId);
+        $records = array_map(fn (): string => $this->bookmarkRecord(), range(1, 7));
+
+        $this->travel(1)->seconds();
+        $this->pinnedCardsIn($chatId, $records);
+
+        $response = $this->get("/chats/{$chatId}");
+
+        $this->assertTrue($waiting->isWaiting);
+        $this->assertContains($waiting->id, array_column($response->inertiaProps('dock.items'), 'key'));
+
+        $response->assertInertia(fn (AssertableInertia $page) => $page
+            ->count('dock.items', 6)
+            ->where('dock.overflowCount', 2)
+            ->missing('dockOverflow')
+            ->reloadOnly('dockOverflow', fn (AssertableInertia $overflow) => $overflow->count('dockOverflow', 2)));
+    }
+
+    /**
+     * Adds the history of twenty finished processes, including five whose cards are still open.
+     */
+    #[WritesRecords('twenty finished processes and their dock cards take too long to create through commands')]
+    private function seedFinishedProcesses(string $chatId): void
+    {
+        $processId = $this->commandIn($chatId, 'finished-template');
+        $this->dispatch(new FinishProcessCommand($processId, FinishProcessData::new(0)));
+
+        $template = Process::query()->findOrFail($processId)->getRawOriginal();
+        $processes = [];
+        $cards = [];
+
+        foreach (range(1, 20) as $number) {
+            $id = (string) Str::ulid();
+            $record = RecordReference::to(Process::class, $id);
+            $processes[] = [
+                ...$template,
+                'id' => $id,
+                'number' => null,
+                'tool_call_id' => (string) Str::ulid(),
+            ];
+            $cards[] = [
+                'id' => (string) Str::ulid(),
+                'inbox_id' => $chatId,
+                'record' => $record->toText(),
+                'is_pinned' => false,
+                'is_waiting' => false,
+                'shown_at' => now(),
+                'closed_at' => $number <= 15 ? now() : null,
+                'version' => 1,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ];
+        }
+
+        DB::table('processes')->insert($processes);
+        DB::table('chat_dock_items')->insert($cards);
     }
 
     public function test_six_cards_all_show_beside_newer_ones_whose_record_is_gone(): void

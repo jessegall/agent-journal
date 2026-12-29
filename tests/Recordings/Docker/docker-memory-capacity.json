@@ -4,5 +4,11 @@
         "output": "8589934592\n",
         "error": "",
         "exit": 0
+    },
+    {
+        "arguments": ["info", "--format", "{{.NCPU}}"],
+        "output": "8\n",
+        "error": "",
+        "exit": 0
     }
 ]

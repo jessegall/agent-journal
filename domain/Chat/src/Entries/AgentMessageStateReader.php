@@ -10,14 +10,13 @@ use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\DriverRunFilters;
 use App\Engine\Sessions\RunActors;
 use Domain\Chat\Data\AgentMessageStateData;
+use Domain\Chat\Support\KnownAgents;
+use Domain\Chat\Support\KnownMembers;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\WorkProgresses;
-use Domain\Core\Inboxes\Contracts\InboxContract;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
-use Domain\Core\Inboxes\InboxFilters;
 
 /**
  * Reads what the agents of an inbox do now: one that works, or a child agent that is done.
@@ -28,8 +27,9 @@ final readonly class AgentMessageStateReader
         private DriverRunStore $runs,
         private ActorNameReader $names,
         private AgentsApi $agents,
+        private KnownAgents $knownAgents,
         private WorkProgresses $progress,
-        private InboxesApi $inboxes,
+        private KnownMembers $members,
     ) {}
 
     /**
@@ -100,18 +100,15 @@ final readonly class AgentMessageStateReader
      */
     private function finishedAmong(array $inboxIds): array
     {
-        $members = $this->inboxes->findMany(InboxFilters::all()->withMembers()->only($inboxIds))
-            ->map(static fn (InboxContract $inbox): array => $inbox->memberActorIds());
-
-        $actorIds = $members->flatten()->unique()->values()->all();
+        $members = $this->members->ofInboxes($inboxIds);
+        $actorIds = array_values(array_unique(array_merge(...array_values($members))));
 
         if ($actorIds === []) {
             return [];
         }
 
-        $filters = AgentFilters::forActors($actorIds);
-        $agents = $this->agents->findMany($filters);
-        $progress = $this->agents->findMany($filters, $this->progress);
+        $agents = $this->knownAgents->among($actorIds);
+        $progress = $this->agents->findMany(AgentFilters::forActors($actorIds), $this->progress);
 
         $finishedActorIds = $agents
             ->filter(
@@ -121,9 +118,11 @@ final readonly class AgentMessageStateReader
             ->pluck('actorId')
             ->all();
 
-        return array_values(array_filter(
-            $inboxIds,
-            static fn (string $inboxId): bool => array_intersect($members->get($inboxId, []), $finishedActorIds) !== [],
-        ));
+        $finished = array_filter(
+            $members,
+            static fn (array $memberIds): bool => array_intersect($memberIds, $finishedActorIds) !== [],
+        );
+
+        return array_values(array_intersect($inboxIds, array_keys($finished)));
     }
 }

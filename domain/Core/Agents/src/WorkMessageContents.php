@@ -68,11 +68,25 @@ final readonly class WorkMessageContents implements ResultFormat
                     static fn (MessageContract $original): bool => $original->requestsAnswer,
                 )->getOrElse(false);
 
-                $contents[$message->id] = WorkMessageContent::of($message, $text, $requestsAnswer);
+                $answered = $linked->flatMap(self::bulkMessageAnsweredBy(...));
+
+                $contents[$message->id] = WorkMessageContent::of($message, $text, $requestsAnswer, $answered);
             }
         }
 
         return $contents;
+    }
+
+    /**
+     * The message to several agents the message answers; none when it answers none, or one to its reader alone.
+     *
+     * @param  MessageContract  $message
+     * @return Option<MessageContract>
+     */
+    private static function bulkMessageAnsweredBy(MessageContract $message): Option
+    {
+        return $message->quotedMessage()
+            ->filter(static fn (MessageContract $answered): bool => $answered->bulkId->isDefined());
     }
 
     /**
@@ -91,7 +105,7 @@ final readonly class WorkMessageContents implements ResultFormat
             return new Collection();
         }
 
-        $filters = MessageFilters::all()->only($messageIds);
+        $filters = MessageFilters::all()->only($messageIds)->withQuote();
 
         return $this->inboxes->findMessages($filters);
     }

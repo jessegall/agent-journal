@@ -114,7 +114,7 @@ final class TaskPlacePagesTest extends EngineTestCase
         );
 
         // Read for all tasks at once: for their labels and for the choices the page offers.
-        $this->assertCount(4, $projectReads);
+        $this->assertCount(2, $projectReads);
     }
 
     public function test_the_dialogs_offer_who_can_have_the_task_and_where_it_can_go(): void

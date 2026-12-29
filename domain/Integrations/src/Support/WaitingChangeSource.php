@@ -13,6 +13,7 @@ use App\Engine\Records\Dto\WaitingRecord;
 use App\Engine\Records\Dto\WaitingViewer;
 use App\Engine\Records\RecordReference;
 use App\Engine\Records\WaitingQuerySource;
+use App\Enums\Icon;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Integrations\Events\IntegrationChangeEvent;
 use Domain\Integrations\Models\IntegrationChange;
@@ -54,6 +55,7 @@ final readonly class WaitingChangeSource extends WaitingQuerySource
         return new WaitingRecord(
             RecordReference::of($record),
             $record->title,
+            Icon::Connections,
             route('integrations.changes.show', $record->id),
             $record->created_at,
             $record->inbox_id->map(RecordReference::to(Inbox::class, ?)),

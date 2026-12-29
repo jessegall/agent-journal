@@ -15,11 +15,11 @@ use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Models\AgentAssignment;
 use Domain\Core\Agents\Resources\AgentAssignmentResource;
 use Domain\Core\Agents\States\WaitingState;
+use Domain\Core\Agents\Support\WalkedAgentReader;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Enums\ArchiveFilter;
 use Domain\Core\Inboxes\InboxFilters;
-use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\Models\Message;
 use Illuminate\Support\Collection;
 use Override;
@@ -34,6 +34,7 @@ final readonly class AssignmentReader implements Contracts\AssignmentReader
         private KnownFrameReader $frames,
         private ActorResolver $actors,
         private CurrentWalk $walk,
+        private WalkedAgentReader $agents,
     ) {}
 
     /**
@@ -109,12 +110,12 @@ final readonly class AssignmentReader implements Contracts\AssignmentReader
     /**
      * Whether the child agent waits for a command in the work, and has not been given its end yet.
      */
-    public function isWaitingForCommand(AgentAssignment $work): bool
+    public function isWaitingForCommand(AgentAssignmentResource $work): bool
     {
         return array_any(
-            $this->frames->statesLike($this->actors->actorOf($work->child_actor_id), WaitingState::class),
+            $this->frames->statesLike($this->actors->actorOf($work->childActorId), WaitingState::class),
             static fn (ActorState $state): bool => $state instanceof WaitingState
-                && $state->isWaitingIn($work->inbox_id),
+                && $state->isWaitingIn($work->inboxId),
         );
     }
 
@@ -133,17 +134,12 @@ final readonly class AssignmentReader implements Contracts\AssignmentReader
      */
     private function stillStands(AgentAssignmentResource $assignment): bool
     {
-        $filters = MessageFilters::all()->only($assignment->messageId);
-
-        if (! self::hasOriginalAgents($assignment) || ! $this->inboxes->messageExists($filters)) {
-            return false;
-        }
-
-        return $this->inboxes->exists(
+        return $this->hasOriginalAgents($assignment) && $this->inboxes->exists(
             InboxFilters::all()
                 ->only($assignment->inboxId)
                 ->withAnyOf([$assignment->parentActorId])
-                ->withAnyOf([$assignment->childActorId]),
+                ->withAnyOf([$assignment->childActorId])
+                ->holdingMessage($assignment->messageId),
         );
     }
 
@@ -206,9 +202,9 @@ final readonly class AssignmentReader implements Contracts\AssignmentReader
     /**
      * Whether the child is still there as the child agent of the same parent; an agent deleted since leaves its actor.
      */
-    private static function hasOriginalAgents(AgentAssignmentResource $assignment): bool
+    private function hasOriginalAgents(AgentAssignmentResource $assignment): bool
     {
-        return Agent::findById($assignment->childId)
+        return $this->agents->agentOf($assignment->childActorId)
             ->flatMap(static fn (Agent $child): Option => $child->parent_id)
             ->select($assignment->parentId)
             ->isDefined();

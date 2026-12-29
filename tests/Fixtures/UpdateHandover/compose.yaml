@@ -16,8 +16,13 @@ services:
         command: [caddy, run, --resume, --config, /etc/caddy/Caddyfile, --adapter, caddyfile]
         environment:
             JOURNAL_SITE: ":54709"
+            JOURNAL_APP_RELAY_BIND: journal-app-relay
         volumes:
             - ${JOURNAL_PROBE_SOURCE}/.docker/web/Caddyfile:/etc/caddy/Caddyfile:ro
+        networks:
+            default:
+            hooks:
+                aliases: [journal-app-relay]
     app-old:
         <<: *probe-app
         environment:
@@ -31,9 +36,23 @@ services:
         environment:
             PHP_CLI_SERVER_WORKERS: "4"
             JOURNAL_PROBE_RELEASE: new
+        networks:
+            default:
+                aliases: [app]
     probe:
         image: ${JOURNAL_PROBE_IMAGE}
         pull_policy: never
+        environment:
+            JOURNAL_PROBE_CALLBACK: http://journal-app-relay:54716/hooks/claude
+        networks: [default, hooks]
         volumes:
             - ${JOURNAL_PROBE_SOURCE}:/source:ro
         entrypoint: [php, /source/tests/Hooks/probe-update.php]
+    public-probe:
+        image: ${JOURNAL_PROBE_IMAGE}
+        pull_policy: never
+        entrypoint: [curl]
+
+networks:
+    hooks:
+        internal: true

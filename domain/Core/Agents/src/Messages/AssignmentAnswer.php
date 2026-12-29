@@ -29,7 +29,7 @@ final readonly class AssignmentAnswer implements AnsweredMessageSource
     public function answeredBy(string $inboxId, string $writerId): Option
     {
         return $this->assignments->activeWorkOf($inboxId, $writerId)
-            ->filterNot($this->assignments->isWaitingForCommand(...))
+            ->filterNot(fn (AgentAssignment $work): bool => $this->assignments->isWaitingForCommand($work->asResource()))
             ->map($this->instructionIdOf(...));
     }
 

@@ -9,8 +9,7 @@ use App\Engine\Options\Option;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * What an agent was given when its session started: the exact text of the hook reply, and the instruction file it had in
- * use when it has one.
+ * What an agent was given when its session started: the exact text of the hook reply.
  */
 #[TypeScript]
 final class SessionMarkData extends JournalData

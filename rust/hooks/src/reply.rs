@@ -68,6 +68,15 @@ impl Reply {
         Self { follows, ..self }
     }
 
+    /// The paths in a silent success, one per line. Other replies use JSON.
+    pub(crate) fn file_lines(&self) -> Option<String> {
+        let is_silent = self.exit_code == 0 && self.stdout.is_none() && self.stderr.is_none();
+        let has_paths = !self.follows.is_empty()
+            && self.follows.iter().all(|path| path.starts_with('/') && !path.contains(['\n', '\r', '\0']));
+
+        (is_silent && has_paths).then(|| format!("journal-hook-files\n{}\n", self.follows.join("\n")))
+    }
+
     fn printing(value: &Value) -> Self {
         Self { stdout: Some(value.to_string()), ..Self::default() }
     }
@@ -125,4 +134,26 @@ fn rewritten_input(hook: &Hook, line: &str) -> Value {
     }
 
     Value::Object(input)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::Reply;
+
+    #[test]
+    fn a_silent_reply_lists_absolute_paths_one_per_line() {
+        let reply = Reply::default().following(vec!["/work/notes with spaces".into(), "/work/other".into()]);
+
+        assert_eq!(reply.file_lines().as_deref(), Some("journal-hook-files\n/work/notes with spaces\n/work/other\n"));
+    }
+
+    #[test]
+    fn a_reply_with_words_or_a_path_that_cannot_be_a_line_keeps_its_json_format() {
+        let named = Reply::default().following(vec!["/work/file".into()]);
+        let context = Reply { stdout: Some("context".into()), ..named };
+        let split = Reply::default().following(vec!["/work/line\nbreak".into()]);
+
+        assert!(context.file_lines().is_none());
+        assert!(split.file_lines().is_none());
+    }
 }

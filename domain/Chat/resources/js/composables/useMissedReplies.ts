@@ -2,7 +2,12 @@ import { useHttp } from "@inertiajs/vue3";
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch, type Ref } from "vue";
 import type { MissedReplyData } from "@generated/types/chat";
 import { read as readMessages } from "@generated/routes/chats";
+import { useViewerEvent } from "@shared/useViewerEvent";
 import type { ChatEntry } from "../chatEntries";
+import { useConversationHost } from "../conversationHost";
+import { DELIVERY_SHOWN, type DeliveryShown } from "../deliveryShown";
+import { MESSAGE_SHOWN, type MessageShown } from "../messageShown";
+import { useArrivals } from "./useArrivals";
 
 /** For how long a reply stands on the screen before it counts as seen, in milliseconds. */
 const SEEN_AFTER = 600;
@@ -43,7 +48,14 @@ export function useMissedReplies({ chatKey, entries, missedReplies, list }: Miss
     let timer: number | undefined;
     let frame: number | undefined;
 
-    const left = computed(() => missedReplies().filter(({ id }) => !seenIds.value.has(id)));
+    const arrived = useArrivals<MissedReplyData>(useConversationHost().nameOf("missedReplies"), missedReplies);
+    const known = computed(() => {
+        const arrivedIds = arrived.value.map(({ id }) => id);
+        const before = missedReplies().filter(({ id }) => !arrivedIds.includes(id));
+
+        return [...before, ...arrived.value].sort((one, other) => (one.position < other.position ? -1 : 1));
+    });
+    const left = computed(() => known.value.filter(({ id }) => !seenIds.value.has(id)));
     const missed = computed(() => placed.value.filter(({ place }) => place !== "shown"));
     const hasArrived = computed(() =>
         missed.value.some(({ id, place }) => place === "below" && arrivedIds.value.has(id)),
@@ -152,8 +164,17 @@ export function useMissedReplies({ chatKey, entries, missedReplies, list }: Miss
         if (arrived.length > 0) arrivedIds.value = new Set([...arrivedIds.value, ...arrived]);
     }
 
+    // The viewer may read a reply elsewhere, such as in another tab of the browser.
+    useViewerEvent<DeliveryShown>(DELIVERY_SHOWN, ({ messageId, isReadByViewer }) => {
+        if (isReadByViewer) seenIds.value = new Set([...seenIds.value, messageId]);
+    });
+    useViewerEvent<MessageShown>(MESSAGE_SHOWN, ({ inboxId, missedReply }) => {
+        if (inboxId !== chatKey() || !missedReply) return;
+
+        arrived.value = [...arrived.value.filter(({ id }) => id !== missedReply.id), missedReply];
+    });
     onMounted(() => document.addEventListener("visibilitychange", waitUntilSeen));
-    watch(() => [chatKey(), missedReplies().map(({ id }) => id)] as const, noteArrivals);
+    watch(() => [chatKey(), known.value.map(({ id }) => id)] as const, noteArrivals);
     watch([entries, left], place, { immediate: true, flush: "post" });
     watch(
         list,

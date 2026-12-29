@@ -35,7 +35,7 @@ domain works only while that domain runs, so name the domain in `dependencies()`
 | a part below the text of any record | [`ReaderExtension`](../../app/Http/Pages/Contracts/ReaderExtension.php) | [`CommentsReaderExtension`](../../domain/Comments/src/Http/CommentsReaderExtension.php) |
 | a card on the first page of another domain | [`LandingWay`](../../app/Http/Layouts/Contracts/LandingWay.php) | [`NewChatLandingWay`](../../domain/Chat/src/Http/Ways/NewChatLandingWay.php) |
 | decide the menu at the left: its order, its groups and what leaves it | [`NavigationExtension`](../../app/Engine/Domains/Contracts/NavigationExtension.php) | [`NavigationOrder`](../../app/Engine/Domains/NavigationOrder.php) |
-| rows of your own records in that menu | [`NavigationRowSource`](../../app/Engine/Domains/Contracts/NavigationRowSource.php) | [`NoteTitleRows`](../../tests/Fixtures/Packages/test-extension/src/Http/NoteTitleRows.php) |
+| rows of your own records in that menu | [`NavigationRowSource`](../../app/Engine/Domains/Contracts/NavigationRowSource.php) | [`NoteTitleReader`](../../tests/Fixtures/Packages/test-extension/src/Http/NoteTitleReader.php) |
 | a part of the page of a project | [`ProjectPagePart`](../../domain/Projects/src/Contracts/ProjectPagePart.php) | [`ProjectTasksPart`](../../domain/Tasks/src/Http/Extensions/ProjectTasksPart.php) |
 | something in the preview of instructions | [`InstructionPreviewExtension`](../../app/Http/Pages/Contracts/InstructionPreviewExtension.php) | [`ReplacedSkillPreviewExtension`](../../domain/Skills/src/Instructions/ReplacedSkillPreviewExtension.php) |
 

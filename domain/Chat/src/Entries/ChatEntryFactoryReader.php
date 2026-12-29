@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Entries;
 
+use App\Engine\Domains\Contracts\WrittenText;
 use App\Http\Support\RecordNumberWriter;
 use Domain\Chat\Dto\StartedAgentTalk;
+use Domain\Chat\Entries\Dto\BulkReceiver;
 use Domain\Chat\Entries\Dto\ChatEntryPage;
 use Domain\Chat\Entries\Dto\MessageBox;
 use Domain\Chat\Entries\Factories\AgentChangeEntryFactory;
 use Domain\Chat\Entries\Factories\AgentMessageEntryFactory;
+use Domain\Chat\Entries\Factories\BulkMessageEntryFactory;
 use Domain\Chat\Entries\Factories\CardEntryFactory;
 use Domain\Chat\Entries\Factories\LineEntryFactory;
 use Domain\Chat\Entries\Factories\MessageEntryFactory;
@@ -33,6 +36,7 @@ final readonly class ChatEntryFactoryReader
         private EntryRecordReader $records,
         private MessageBoxReader $boxes,
         private StartedAgentTalkReader $talks,
+        private BulkMessageReader $bulkMessages,
         private RecordMomentRegistry $moments,
         private RecordNumberWriter $numbers,
         private InsertedTextNames $insertedTexts,
@@ -86,10 +90,12 @@ final readonly class ChatEntryFactoryReader
     ): array {
         $boxes = $this->boxes->boxesOf($page->marks());
         $talks = $this->talks->talksOf($page->marks());
+        $receivers = $this->bulkMessages->receiversOf($page->marks());
 
         $shownRecords = $page->shownRecords();
-        $shownTexts = $this->textsOf($messages, $talks);
-        $authors = $this->authors->authorsFor(self::actorIdsOf($page, $messages, $boxes, $talks), $viewerIds);
+        $shownTexts = $this->textsOf($messages, $talks, $receivers);
+        $actorIds = self::actorIdsOf($page, $messages, $boxes, $talks, $receivers);
+        $authors = $this->authors->authorsFor($actorIds, $viewerIds);
         $records = $this->records->recordsOf($inbox, $shownRecords, array_keys($messages->all()));
         $memberIds = $inbox->memberActorIds();
         $moments = $this->moments->momentsOf($shownRecords);
@@ -103,6 +109,7 @@ final readonly class ChatEntryFactoryReader
                 new MessageEntryFactory($authors[$viewerId], $records, $shownTexts, $isAgentAway, $missedIds),
                 new AgentMessageEntryFactory($authors[$viewerId], $boxes),
                 new WorkMessageEntryFactory($authors[$viewerId], $talks, $shownTexts),
+                new BulkMessageEntryFactory($authors[$viewerId], $receivers, $shownTexts),
                 new AgentChangeEntryFactory($authors[$viewerId]),
                 new MomentEntryFactory($authors[$viewerId], $records, $moments),
                 new CardEntryFactory($authors[$viewerId], $records),
@@ -121,34 +128,50 @@ final readonly class ChatEntryFactoryReader
      * @param  Collection<string, covariant MessageContract>  $messages
      * @param  array<string, MessageBox>  $boxes
      * @param  array<string, StartedAgentTalk>  $talks
+     * @param  array<string, non-empty-list<BulkReceiver>>  $receivers
      * @return list<string>
      */
-    private static function actorIdsOf(ChatEntryPage $page, Collection $messages, array $boxes, array $talks): array
-    {
+    private static function actorIdsOf(
+        ChatEntryPage $page,
+        Collection $messages,
+        array $boxes,
+        array $talks,
+        array $receivers,
+    ): array {
         $quotes = $messages->flatMap(static fn (MessageContract $message): array => [...$message->quotedMessage()]);
         $childIds = array_map(static fn (StartedAgentTalk $talk): string => $talk->child->actorId, $talks);
+        $receiverIds = array_column(array_merge(...array_values($receivers)), 'actorId');
 
         return $messages->concat($quotes)->pluck('actorId')
             ->concat($page->marks()->pluck('actor_id'))
             ->concat(array_merge(...array_column($boxes, 'memberIds')))
             ->concat($childIds)
+            ->concat($receiverIds)
             ->unique()
             ->values()
             ->all();
     }
 
     /**
-     * The words of the messages and the talks as a user reads them, by the id of their message or mark.
+     * The words of the messages, the talks and the messages to several agents as a user reads them, by the id of their
+     * message or mark.
      *
      * @param  Collection<string, covariant MessageContract>  $messages
      * @param  array<string, StartedAgentTalk>  $talks
+     * @param  array<string, non-empty-list<BulkReceiver>>  $receivers
      * @return array<string, string>
      */
-    private function textsOf(Collection $messages, array $talks): array
+    private function textsOf(Collection $messages, array $talks, array $receivers): array
     {
         $bodies = $messages->map(static fn (MessageContract $message): string => $message->body)->all();
-        $talkBodies = array_map(static fn (StartedAgentTalk $talk): string => $talk->content->text->getOrElse(''), $talks);
 
-        return $this->insertedTexts->textsOf($this->numbers->textsOf([...$bodies, ...$talkBodies]));
+        $talkBodies = array_map(
+            static fn (StartedAgentTalk $talk): string => $talk->content->text->getOrElse(WrittenText::EMPTY_TEXT),
+            $talks,
+        );
+
+        $bulkBodies = array_map(static fn (array $all): string => $all[0]->message->body, $receivers);
+
+        return $this->insertedTexts->textsOf($this->numbers->textsOf([...$bodies, ...$talkBodies, ...$bulkBodies]));
     }
 }

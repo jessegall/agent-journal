@@ -16,6 +16,7 @@ use Domain\Chat\Enums\MessageDelivery;
 use Domain\Chat\Support\ChatAgentReader;
 use Domain\Chat\Support\ChatMemberCache;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Events\MessageCreated;
 use Domain\Core\Inboxes\Events\MessageRead;
 use Domain\Core\Inboxes\Events\MessageReaderRemoved;
 use Domain\Core\Inboxes\InboxFilters;
@@ -24,7 +25,8 @@ use Illuminate\Contracts\Events\Dispatcher;
 use Override;
 
 /**
- * Sends the users in a chat how far a message has come once somebody read it, or has to read it again.
+ * Sends the users in a chat how far a message has come once somebody read it, has to read it again, or an agent answered
+ * it.
  */
 #[DisplayOnly]
 final readonly class ShowMessageDelivery implements NewestDisplay
@@ -40,20 +42,10 @@ final readonly class ShowMessageDelivery implements NewestDisplay
     /**
      * Sends each of them the message as it stands for them; nothing when the chat does not show who read it.
      */
-    public function handle(MessageRead|MessageReaderRemoved $event): void
+    public function handle(MessageRead|MessageReaderRemoved|MessageCreated $event): void
     {
-        if (! $event->isShown) {
-            return;
-        }
-
-        $filters = InboxFilters::all()->withMembers()->only($event->inboxId);
-
-        foreach ($this->inboxes->findFirst($filters) as $inbox) {
-            $isAgentAway = $this->chatAgents->isAgentAway($inbox);
-
-            foreach ($this->members->idsOf($event->inboxId) as $viewerId) {
-                $this->sendTo($viewerId, $event, $isAgentAway);
-            }
+        foreach (self::changedMessageIdOf($event) as $messageId) {
+            $this->showIn($event->inboxId, $messageId, self::readerOf($event));
         }
     }
 
@@ -67,24 +59,71 @@ final readonly class ShowMessageDelivery implements NewestDisplay
             return new Some("{$event->messageId} {$event->readerId}");
         }
 
+        if ($event instanceof MessageCreated) {
+            return self::changedMessageIdOf($event);
+        }
+
         return new None();
     }
 
     /**
-     * Sends the user how far the message has come for them; nothing for one that was deleted.
+     * The message that has come further, or less far; none when the pages of its chat do not show it, or read it
+     * themselves.
+     *
+     * @param  MessageRead|MessageReaderRemoved|MessageCreated  $event
+     * @return Option<string>
      */
-    private function sendTo(string $viewerId, MessageRead|MessageReaderRemoved $event, bool $isAgentAway): void
+    private static function changedMessageIdOf(MessageRead|MessageReaderRemoved|MessageCreated $event): Option
     {
-        $viewer = $this->actors->actorOf($viewerId);
-        $filters = MessageFilters::inInbox($event->inboxId)->only($event->messageId)->withDelivery($viewer);
+        if ($event instanceof MessageCreated) {
+            return $event->repliesToMessageId->filterNot(static fn (): bool => $event->isByViewer);
+        }
 
-        foreach ($this->inboxes->findMessages($filters) as $message) {
-            $delivery = MessageDeliveryData::of(MessageDelivery::of($message, $isAgentAway));
-            $isReadByViewer = $event instanceof MessageRead && $event->readerId === $viewerId;
+        return Option::when($event->isShown, $event->messageId);
+    }
 
-            $this->events->dispatch(
-                new ChatDeliveryShown($viewerId, $event->inboxId, $event->messageId, $delivery, $isReadByViewer),
-            );
+    /**
+     * Who read the message; none for another event.
+     *
+     * @param  MessageRead|MessageReaderRemoved|MessageCreated  $event
+     * @return Option<string>
+     */
+    private static function readerOf(MessageRead|MessageReaderRemoved|MessageCreated $event): Option
+    {
+        if ($event instanceof MessageRead) {
+            return new Some($event->readerId);
+        }
+
+        return new None();
+    }
+
+    /**
+     * Sends each user of the chat how far the message has come for them.
+     *
+     * @param  string  $inboxId
+     * @param  string  $messageId
+     * @param  Option<string>  $readerId
+     */
+    private function showIn(string $inboxId, string $messageId, Option $readerId = new None()): void
+    {
+        $filters = InboxFilters::all()->withMembers()->only($inboxId);
+
+        foreach ($this->inboxes->findFirst($filters) as $inbox) {
+            $isAgentAway = $this->chatAgents->isAgentAway($inbox);
+
+            foreach ($this->members->idsOf($inboxId) as $viewerId) {
+                $isReadByViewer = $readerId->isSameAs(new Some($viewerId));
+                $viewer = $this->actors->actorOf($viewerId);
+                $filters = MessageFilters::inInbox($inboxId)->only($messageId)->withDelivery($viewer);
+
+                foreach ($this->inboxes->findMessages($filters) as $message) {
+                    $delivery = MessageDeliveryData::of(MessageDelivery::of($message, $isAgentAway));
+
+                    $this->events->dispatch(
+                        new ChatDeliveryShown($viewerId, $inboxId, $messageId, $delivery, $isReadByViewer),
+                    );
+                }
+            }
         }
     }
 }

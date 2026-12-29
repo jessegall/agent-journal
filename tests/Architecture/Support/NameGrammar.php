@@ -189,15 +189,26 @@ final class NameGrammar
      * @param  list<DeclaredName>  $names
      * @param  NameVocabulary  $vocabulary
      * @param  string  $forbiddenWordsFile
+     * @param  array<string, list<string>>  $ownedWordFolders
      * @return list<string>
      */
-    public static function nameFaults(array $names, NameVocabulary $vocabulary, string $forbiddenWordsFile): array
-    {
+    public static function nameFaults(
+        array $names,
+        NameVocabulary $vocabulary,
+        string $forbiddenWordsFile,
+        array $ownedWordFolders = [],
+    ): array {
         $forbiddenInProse = self::wordsForbiddenInProse($forbiddenWordsFile);
-
-        $forbidden = [...$forbiddenInProse, ...self::wordsWithReasons($forbiddenWordsFile, 'name:')];
-
+        $forbiddenInNames = self::wordsWithReasons($forbiddenWordsFile, 'name:');
+        $forbidden = [...$forbiddenInProse, ...$forbiddenInNames];
         $allowedFolders = self::allowedWordFolders($forbiddenWordsFile);
+        $allowedNames = array_intersect_key($ownedWordFolders, $forbiddenInNames);
+        $allowedWords = array_diff_key($allowedNames, $forbiddenInProse);
+
+        foreach ($allowedWords as $word => $folders) {
+            $allowedFolders[$word] = [...($allowedFolders[$word] ?? []), ...$folders];
+        }
+
         $betterVerbs = self::betterVerbs($forbiddenWordsFile);
         $forbiddenInTypes = self::forbiddenTypeWords($forbiddenWordsFile);
         $segmentWords = self::segmentWords($forbiddenWordsFile);

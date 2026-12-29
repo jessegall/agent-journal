@@ -1,4 +1,4 @@
-# Removes the folders of chats that are done, for the check in end-commands.sh: those of subagents that were cleaned up
+# Removes the folders of chats that are done, for the check in end-commands.sh: those of child agents that were cleaned up
 # and of chats that were deleted, the sign-ins a run left, and the copies users started a chat in. It uses copy-state.sh,
 # sweep-copies.sh, sweep-temporary.sh and left-ends.sh.
 
@@ -7,19 +7,13 @@ QUIET_COPY_MINUTES=1440
 # The most folders of chats one look removes, as each can hold many files.
 CHATS_LIMIT=20
 
-# A look every ten minutes is enough, as a project can have hundreds of chats.
-#   claim_look_at_chats <folder of the chats>
-claim_look_at_chats() {
-    [ -z "$(find "$1/.chats-checked" -prune -mmin -10 2> /dev/null)" ] || return 1
-    : > "$1/.chats-checked"
-}
-
 #   sweep_chats <folder of the chats> <origin>
 sweep_chats() {
     local names done_names folder count=0
     names=$(print_chat_names "$1")
     [ -n "$names" ] || return 0
     done_names=$(print_answer doneChats "$(request_journal "$2" "chats=$names&copies=$(print_copy_branches)")")
+    [ -n "$done_names" ] && read_sweep_processes || return 0
     list_done_chats "$1" "$names" "$done_names" | while IFS= read -r folder; do
         ! remove_chat "$folder" "$2" || count=$((count + 1))
         [ "$count" -lt "$CHATS_LIMIT" ] || return 0
@@ -28,7 +22,14 @@ sweep_chats() {
 
 # The names of the folders of chats, with a comma between them.
 print_chat_names() {
-    ls "$1" 2> /dev/null | LC_ALL=C grep -Ex '[0-9A-Za-z]{26}' | paste -sd, -
+    local folder name names=''
+    for folder in "$1"/*/; do
+        folder=${folder%/}
+        name=${folder##*/}
+        case "$name" in '' | *[!0-9A-Za-z]*) continue ;; esac
+        [ "${#name}" -eq 26 ] && names="$names,$name"
+    done
+    printf '%s' "${names#,}"
 }
 
 # The folders that go: those the journal is done with, without any it was not asked about. One something still runs in
@@ -58,26 +59,32 @@ remove_chat() {
 # Takes the sign-ins out of the folders of chats whose run broke off, as after a crash, or that an older client left.
 #   release_left_sign_ins <folder of the chats>
 release_left_sign_ins() {
-    local chats script folder
-    chats=$(list_left_chats "$1")
+    local chats='' script folder
     # Each driver goes through all of them at once, as there can be hundreds of folders.
     for script in "$JOURNAL_BUNDLE"/lib/sign-ins/*.sh; do
-        [ ! -f "$script" ] || (
+        [ -f "$script" ] || continue
+        [ -n "$chats" ] || chats=$(list_old_chats "$1")
+        [ -n "$chats" ] || return 0
+        (
             . "$script"
-            while IFS= read -r folder; do
-                [ -z "$folder" ] || ! has_sign_in "$folder" || release_sign_in "$folder"
-            done << CHATS
-$chats
-CHATS
+            printf '%s\n' "$chats" | list_left_sign_ins | while IFS= read -r folder; do
+                release_sign_in "$folder"
+            done
         )
     done
 }
 
-# The folders of chats nothing runs in. One that was made a moment ago is left out, as its chat may just be starting.
-list_left_chats() {
+# Chats old enough that their runner had time to start.
+list_old_chats() {
+    find "$1" -mindepth 1 -maxdepth 1 -type d ! -name '.*' -mmin +10 2> /dev/null
+}
+
+# Of the folders on standard input, those that hold a sign-in and no longer have a runner.
+list_left_sign_ins() {
     local folder
-    find "$1" -mindepth 1 -maxdepth 1 -type d ! -name '.*' -mmin +10 2> /dev/null | while IFS= read -r folder; do
-        is_chat_running "$PROCESSES" "$folder" || printf '%s\n' "$folder"
+    while IFS= read -r folder; do
+        [ -n "$folder" ] && has_sign_in "$folder" || continue
+        read_sweep_processes && ! is_chat_running "$PROCESSES" "$folder" && printf '%s\n' "$folder"
     done
 }
 
@@ -90,8 +97,8 @@ release_sign_ins() {
     return "$left"
 }
 
-# Removes the copies users started a chat in that are of no use any more. The journal does not know these copies, so this
-# machine decides, and tells it: sweep_dated_copies <folder of the chats> <origin>
+# Removes unused copies that users started a chat in and reports the removals to the Journal.
+#   sweep_dated_copies <folder of the chats> <origin>
 sweep_dated_copies() {
     local copy root
     list_left_copies "$1" | while IFS= read -r copy; do

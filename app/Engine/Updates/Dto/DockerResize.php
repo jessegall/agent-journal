@@ -85,6 +85,14 @@ final class DockerResize extends JournalDto
     }
 
     /**
+     * Whether Docker only restarts, with the memory it has.
+     */
+    public function isRestartOnly(): bool
+    {
+        return $this->fromMegabytes === $this->toMegabytes;
+    }
+
+    /**
      * Whether it did not end yet.
      */
     public function isRunning(): bool

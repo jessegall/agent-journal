@@ -48,7 +48,7 @@ final class FileActionsData extends RecordActionsData
             self::valuesOf($upload, __('chat.file_actions.deleted')),
         );
 
-        return $delete->withConfirm(__('chat.file_actions.delete_confirm'))->removing($upload->id);
+        return $delete->withConfirm(__('chat.file_actions.delete_confirm'))->asDangerous()->removing($upload->id);
     }
 
     /**

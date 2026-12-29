@@ -20,16 +20,92 @@ use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Inertia\Testing\AssertableInertia;
 use Inertia\Testing\ReloadRequest;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 use Tests\Support\TimeLimits\TimeLimit;
 
 #[TestSubject(ChatFileEditsPage::class)]
 final class ChatFileEditsPageTest extends EngineTestCase
 {
+    use CountsDatabaseQueries;
     use RecordsNativeChildren;
     use SeedsInbox;
     use SeedsToolCalls;
+
+    #[TestWith([true], 'Claude reports first')]
+    #[TestWith([false], 'the file watcher reports first')]
+    #[TestWith([true, true], 'Claude names the file without its lines')]
+    public function test_both_reports_of_one_shell_edit_show_one_change(bool $claudeFirst, bool $summaryOnly = false): void
+    {
+        $actor = $this->actor();
+        $chat = $this->openInbox('Talk', [$actor]);
+        $runId = $this->startChatRun($actor, $chat->id);
+        $call = 'toolu-walk-once';
+        $path = 'walk-once-claude.txt';
+        $absolutePath = self::RUN_FOLDER.'/'.$path;
+        $input = ['command' => "echo once > {$path}"];
+        $response = ['bashEditDiff' => [
+            'changedFiles' => [$absolutePath],
+            'createdFiles' => [$absolutePath],
+            'files' => [['filePath' => $absolutePath, 'hunks' => [['lines' => ['+once']]]]],
+        ]];
+
+        if ($summaryOnly) {
+            unset($response['bashEditDiff']['files']);
+        }
+
+        $report = [
+            'id' => 'shell-file-report',
+            'call' => $call,
+            'folder' => self::RUN_FOLDER,
+            'changes' => [[
+                'path' => $path,
+                'type' => 'create',
+                'added' => 1,
+                'removed' => 0,
+                'entries' => [['type' => FileChangeEntryData::ADDED, 'text' => 'once']],
+            ]],
+        ];
+
+        if ($claudeFirst) {
+            $this->finishTool($runId, $call, $input, $response);
+        }
+
+        $this->withToken('token')->postJson('/file-changes', $report)->assertNoContent();
+
+        if (! $claudeFirst) {
+            $this->finishTool($runId, $call, $input, $response);
+        }
+
+        $address = ['inbox' => $chat->id];
+        $page = $this->get(route('chats.file-edits', $address));
+        $page->assertInertia(fn (AssertableInertia $props) => $props
+            ->has('items', 1)
+            ->where('items.0.path', $path)
+            ->where('items.0.added', 1)
+            ->where('items.0.removed', 0));
+
+        $address['fileEdits'] = $page->inertiaProps('items.0.editKey');
+        $visit = $page->viewData('page');
+        $reload = new ReloadRequest(route('chats.file-edits', $address), $visit['component'], $visit['version'], only: 'fileEditDetails');
+        $reload()->assertInertia(fn (AssertableInertia $props) => $props
+            ->has('fileEditDetails.0.edits', 1)
+            ->has('fileEditDetails.0.edits.0.entries', 1)
+            ->where('fileEditDetails.0.edits.0.entries.0.type', FileChangeEntryData::ADDED)
+            ->where('fileEditDetails.0.edits.0.entries.0.text', 'once'));
+
+        $nextInput = ['command' => "echo again >> {$path}"];
+        $nextResponse = ['bashEditDiff' => [
+            'changedFiles' => [$absolutePath],
+            'files' => [['filePath' => $absolutePath, 'hunks' => [['lines' => ['+again']]]]],
+        ]];
+        $this->finishTool($runId, 'toolu-walk-again', $nextInput, $nextResponse);
+
+        $this->get(route('chats.file-edits', ['inbox' => $chat->id]))
+            ->assertInertia(fn (AssertableInertia $props) => $props->where('items.0.added', 2));
+    }
 
     public function test_the_panel_sends_only_the_requested_files_lines_on_a_partial_reload(): void
     {
@@ -157,6 +233,25 @@ final class ChatFileEditsPageTest extends EngineTestCase
         );
 
         $this->assertCount(1, $heard);
+    }
+
+    public function test_the_first_read_costs_one_read_of_changes_however_many_turns_edited_files(): void
+    {
+        $actor = $this->actor();
+        $chat = $this->openInbox('Talk', [$actor]);
+
+        foreach (['first.md', 'second.md', 'third.md'] as $path) {
+            $runId = $this->startChatRun($actor, $chat->id, token: $path);
+            $change = new FileChangeData($path, FileChangeType::Update, 1, 0, []);
+
+            $this->dispatch(new RecordFileChangesCommand($runId, RecordFileChangesData::new([$change])));
+        }
+
+        $address = route('chats.file-edits', ['inbox' => $chat->id]);
+        $queries = $this->queriesOn('driver_run_file_changes', fn () => $this->get($address)
+            ->assertInertia(fn (AssertableInertia $page) => $page->has('items', 3)));
+
+        $this->assertCount(1, $queries, implode("\n", $queries));
     }
 
     public function test_a_file_a_child_changed_while_a_command_of_the_agent_ran_is_not_the_agents(): void

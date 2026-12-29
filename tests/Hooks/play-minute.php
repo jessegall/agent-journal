@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /*
- * Plays a recording of record-minute.php on the second journal of start-journal.sh, in its container of the app:
+ * Plays a recording of record-minute.php on the second journal of start-journal.sh, from its playback container:
  *   php tests/Hooks/play-minute.php play <recording>, which prints what each request took
  *   php tests/Hooks/play-minute.php report <what it printed> <counts: name=value> <where all of it is kept> [<that of an earlier version>]
  */

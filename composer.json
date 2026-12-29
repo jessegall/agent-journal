@@ -215,7 +215,7 @@
         ],
         "test:pages-inside": [
             "Composer\\Config::disableProcessTimeout",
-            "@php artisan test --parallel --processes=1 --recreate-databases --testsuite=PageSwitches"
+            "@php artisan test --parallel --processes=1 --functional --recreate-databases --testsuite=PageSwitches"
         ],
         "test:run": [
             "Composer\\Config::disableProcessTimeout",
@@ -240,6 +240,14 @@
         "test:affected-inside": [
             "Composer\\Config::disableProcessTimeout",
             "@php tests/bin/affected-tests.php"
+        ],
+        "extension:check": [
+            "Composer\\Config::disableProcessTimeout",
+            "@php tests/bin/extension.php check"
+        ],
+        "extension:generate": [
+            "Composer\\Config::disableProcessTimeout",
+            "@php tests/bin/extension.php generate"
         ],
         "test:changed": [
             "Composer\\Config::disableProcessTimeout",

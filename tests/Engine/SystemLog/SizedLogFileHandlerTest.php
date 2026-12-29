@@ -10,6 +10,7 @@ use Monolog\Logger;
 use Override;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
+use Tests\Support\Storage\TestStorage;
 
 #[TestSubject(SizedLogFileHandler::class)]
 final class SizedLogFileHandlerTest extends EngineTestCase
@@ -24,10 +25,10 @@ final class SizedLogFileHandlerTest extends EngineTestCase
     {
         parent::setUp();
 
-        $this->folder = storage_path('framework/testing/sized-log');
+        // A folder of this test alone, as tests run side by side.
+        $this->folder = base_path(TestStorage::temporaryFile('sized-log', 'folder'));
 
         new Filesystem()->ensureDirectoryExists($this->folder);
-        new Filesystem()->cleanDirectory($this->folder);
     }
 
     /**

@@ -36,10 +36,13 @@ starts without your extension, and your tables stay as they are.
 - **A table does not exist.** Run `docker compose exec app php artisan migrate`.
 - **Somebody gets "not found".** A record that a user may not see counts as missing. The model
   [decides who may see it](records.md#who-may-see-it).
-- **A value is missing in Vue.** Run `docker compose exec app npm run types:generate`, and give the value its place on
-  the page class.
+- **A value is missing in Vue.** Give the value its place on the page class and run
+  `docker compose exec app composer extension:generate -- acme/box-labels`.
 - **It shows old values after a change.** Name the event of that change on the value, so the page
   [keeps up](pages.md#pages-that-keep-up).
+- **A field I emptied holds the old text again.** Put `#[Present]` on it in the [data](commands-and-events.md#its-data).
+- **`RelationNotSelected`.** You ask a record of another domain for something you did not read. Add the step `with…` to
+  the [filters](other-domains.md#more-than-the-record-itself).
 
 ## A test fails
 
@@ -47,7 +50,13 @@ starts without your extension, and your tables stay as they are.
   [what changed](journal-version.md#move-to-a-newer-commit) between the two.
 - **It is over its time limit.** A test that waits for real time, or reads a table row by row, is too slow. Move the
   clock with `$this->travel(...)`, and read the rows at once.
-- **A check of the code fails.** Each message says which rule it is, where, and mostly which tool repairs it.
+- **A `TypeError` in a method such as `createLine()`.** The journal wrote that method when `create()` of the child took
+  something else. Run `composer extension:generate` [again](journal-writes.md#what-follows-from-your-code).
+- **`… gives back something its page in the help does not show`.** The answer of a tool changed.
+  [Write it down anew](agents.md#show-what-it-answers).
+- **A check of the code fails.** Look at the rule counts at the end of
+  `composer extension:check -- acme/box-labels`. For a repair tool the rule names, add
+  `--package=acme/box-labels` to apply the repair in your package.
 
 ## An update fails
 

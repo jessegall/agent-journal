@@ -20,6 +20,8 @@ final class ChatDockData extends JournalData
      * @param  string  $chatKey  the chat's own key, which this browser keeps the dock's folds under
      * @param  list<DockItemData>  $items
      * @param  string  $label
+     * @param  int  $overflowCount
+     * @param  string  $overflowLabel
      * @param  Option<PageActionData>  $closeFinished  closes the cards that are done; none while there are none
      */
     public function __construct(
@@ -27,6 +29,8 @@ final class ChatDockData extends JournalData
         #[DataCollectionOf(DockItemData::class)]
         public readonly array $items,
         public readonly string $label,
+        public readonly int $overflowCount,
+        public readonly string $overflowLabel,
         public readonly Option $closeFinished,
     ) {}
 }

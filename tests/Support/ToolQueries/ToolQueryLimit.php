@@ -23,32 +23,16 @@ final readonly class ToolQueryLimit
      */
     private const array MORE = [
         'agents_dispatch' => [
-            'queries' => 139,
-            'alike' => 8,
+            'queries' => 79,
+            'alike' => 6,
         ],
         'agents_dispatch_many' => [
             'queries' => 250,
             'alike' => 16,
         ],
-        'automation_drafts_run' => [
-            'queries' => 94,
-            'alike' => 6,
-        ],
-        'automations_create' => [
-            'queries' => 60,
-            'alike' => 6,
-        ],
-        'automations_run' => [
-            'queries' => 84,
-            'alike' => 9,
-        ],
-        'automations_switch' => [
-            'queries' => 60,
-            'alike' => 7,
-        ],
         'chats_create' => [
-            'queries' => 171,
-            'alike' => 22,
+            'queries' => 77,
+            'alike' => 4,
         ],
         'folder_result' => [
             'queries' => 164,
@@ -69,20 +53,21 @@ final readonly class ToolQueryLimit
     /**
      * What is wrong with the queries of one call, a sentence for each fault.
      *
-     * @param  list<string>  $queries
+     * @param  list<string>  $sent  those the database got
+     * @param  list<string>  $asked  the same, and those that were answered from memory
      * @return list<string>
      */
-    public function faultsOf(array $queries): array
+    public function faultsOf(array $sent, array $asked): array
     {
         $faults = [];
         $most = self::MORE[$this->tool]['queries'] ?? self::MOST_QUERIES;
-        $sent = count($queries);
+        $count = count($sent);
 
-        if ($sent > $most) {
-            $faults[] = "{$this->tool} sent {$sent} queries in one call, where {$most} is the most.";
+        if ($count > $most) {
+            $faults[] = "{$this->tool} sent {$count} queries in one call, where {$most} is the most.";
         }
 
-        return [...$faults, ...$this->repeatsIn($queries), ...$this->locksIn($queries)];
+        return [...$faults, ...$this->repeatsIn($asked), ...$this->locksIn($sent)];
     }
 
     /**
@@ -96,7 +81,7 @@ final readonly class ToolQueryLimit
 
         foreach (array_count_values($queries) as $query => $times) {
             if ($times > $most) {
-                $faults[] = "{$this->tool} sent this query {$times} times in one call, where {$most} is the most: {$query}";
+                $faults[] = "{$this->tool} asked this {$times} times in one call, where {$most} is the most: {$query}";
             }
         }
 

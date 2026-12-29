@@ -44,6 +44,7 @@ const props = defineProps<
         | "agentStarts"
         | "connection"
         | "dock"
+        | "dockOverflow"
         | "agentMessageStates"
         | "missedReplies"
         | "childStates"
@@ -225,6 +226,7 @@ defineExpose({
         >
             <ChatMarksAbove
                 :dock="shownDock"
+                :dock-overflow="dockOverflow"
                 :missed="missed"
                 :has-missed-arrived="hasMissedArrived"
                 :is-blank="isBlank"

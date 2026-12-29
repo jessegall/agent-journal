@@ -7,8 +7,12 @@ namespace Domain\Chat\Tests\Listeners;
 use App\Engine\Drivers\ShellCall;
 use App\Engine\Options\None;
 use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
+use App\Engine\Shell\Commands\UpdateProcess\UpdateProcessCommand;
 use App\Engine\Shell\Contracts\ProcessLauncher;
 use App\Engine\Shell\Data\FinishProcessData;
+use App\Engine\Shell\Data\UpdateProcessData;
+use App\Engine\Shell\Enums\ProcessType;
+use App\Enums\Icon;
 use Domain\Chat\Enums\ProcessOutcome;
 use Domain\Chat\Listeners\MarkProcessOfChat;
 use Domain\Chat\Models\ChatMark;
@@ -96,6 +100,20 @@ final class MarkProcessOfChatTest extends EngineTestCase
         $this->assertSame('make', $dialog->content->get()->command);
         $this->assertTrue($dialog->isRunning);
         $this->assertSame(ProcessOutcome::Running->label(), $dialog->status->get());
+    }
+
+    public function test_the_line_of_a_command_shows_its_icon_and_its_dialog_the_icon_of_its_type_as_it_stands(): void
+    {
+        $this->mock(ProcessLauncher::class)->shouldReceive('outputOf', 'usedMemoryOf')->andReturn(None::create());
+
+        $chatId = $this->workingChat();
+        $processId = $this->commandIn($chatId, 'call-1');
+
+        $this->assertSame(Icon::Terminal, $this->processMarkIn($chatId)->shownIcon());
+
+        $this->dispatch(new UpdateProcessCommand($processId, UpdateProcessData::new(ProcessType::Test)));
+
+        $this->assertSame(Icon::Flask, $this->dialogOf($this->processMarkIn($chatId))->content->get()->icon);
     }
 
     public function test_a_finished_command_settles_on_its_outcome_by_its_exit_code(): void

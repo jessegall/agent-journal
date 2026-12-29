@@ -237,7 +237,7 @@ final readonly class Ngrok implements SignInLine, Tunnel
     {
         return match (true) {
             $entry->hasMessage(self::STARTED) => self::opened($entry),
-            $entry->hasMessage(self::CONNECTED) => new Some(new TunnelReading(TunnelStatus::Open)),
+            $entry->hasMessage(self::CONNECTED) => new Some(TunnelReading::opened()),
             $entry->hasMessage(self::LOST) => new Some(TunnelReading::closedFor(TunnelFault::NotReached)),
             default => new None(),
         };

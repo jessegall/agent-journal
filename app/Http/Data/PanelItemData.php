@@ -49,6 +49,7 @@ class PanelItemData extends ListPageItemData
      * @param  Option<CarbonImmutable>  $wordsHoldUntil  when its words about an age change; none without such words
      * @param  bool  $hasEnded  whether its record is over, which makes the item quiet
      * @param  Option<string>  $noteTime  the moment whose age stands in the place of its note; none for a note of words
+     * @param  Option<PanelItemFocusData>  $focus  none for an item no agent has in focus
      */
     public function __construct(
         string $key,
@@ -71,6 +72,7 @@ class PanelItemData extends ListPageItemData
         public readonly Option $wordsHoldUntil = new None(),
         public readonly bool $hasEnded = false,
         public readonly Option $noteTime = new None(),
+        public readonly Option $focus = new None(),
     ) {
         parent::__construct(
             key: $key,
@@ -122,6 +124,14 @@ class PanelItemData extends ListPageItemData
     public function withNoteTime(CarbonInterface $time): static
     {
         return clone ($this, ['noteTime' => new Some($time->toIso8601String())]);
+    }
+
+    /**
+     * The item marked as one an agent has in focus.
+     */
+    public function withFocus(PanelItemFocusData $focus): static
+    {
+        return clone ($this, ['focus' => new Some($focus)]);
     }
 
     /**

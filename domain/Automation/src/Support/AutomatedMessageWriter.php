@@ -8,11 +8,11 @@ use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Options\Some;
 use App\Engine\Records\Commands\CreateLink\CreateLinkCommand;
-use App\Engine\Records\Contracts\LinkReader;
 use App\Engine\Records\RecordReference;
 use Domain\Automation\Models\AutomationRun;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Dto\MessageCopy;
+use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Models\Message;
 
 /**
@@ -23,7 +23,6 @@ final readonly class AutomatedMessageWriter
     public function __construct(
         private InboxesApi $inboxes,
         private CurrentActor $current,
-        private LinkReader $links,
         private CommandBus $bus,
     ) {}
 
@@ -41,13 +40,14 @@ final readonly class AutomatedMessageWriter
     private function writeLinked(string $chatId, string $runId, string $text): RecordReference
     {
         $copy = MessageCopy::keyed($runId, 1);
-        $written = $this->inboxes->send($chatId, $text, copy: new Some($copy));
+        $chat = RecordReference::to(Inbox::class, $chatId);
+        $written = $this->inboxes->send($chat->toText(), $text, copy: new Some($copy));
         $message = RecordReference::to(Message::class, $written->id);
         $run = RecordReference::to(AutomationRun::class, $runId);
 
-        if (! $this->links->isLinked($message, $run)) {
-            $this->bus->dispatch(new CreateLinkCommand($message->toText(), $run->toText()));
-        }
+        $command = new CreateLinkCommand($message->toText(), $run->toText(), keepsExisting: true);
+
+        $this->bus->dispatch($command);
 
         return $message;
     }

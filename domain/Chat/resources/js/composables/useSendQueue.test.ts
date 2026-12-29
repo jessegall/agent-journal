@@ -69,10 +69,13 @@ const openChat = ref(chat);
 /** The message that is being changed in the box. */
 let editingKey: string | null = null;
 
+/** The box of the queue opened last, to close it as a minimised window does. */
+let lastMounted: ReturnType<typeof mount>;
+
 function openQueue(afterStop = (goOn: () => void): void => goOn()): ReturnType<typeof useSendQueue> {
     let queue!: ReturnType<typeof useSendQueue>;
 
-    mount(
+    lastMounted = mount(
         defineComponent(() => {
             queue = useSendQueue({
                 chatKey: () => openChat.value,
@@ -341,4 +344,28 @@ it("shows a refused message only in the chat it was written in", async () => {
     await nextTick();
 
     expect(queue.refusedHere.value).toHaveLength(0);
+});
+
+it("still sends a message that waits for its retry once its chat is closed, and shows one that fails", () => {
+    vi.useFakeTimers();
+    const closed = openQueue();
+    closed.body.value = "Hello";
+    closed.send(null, (send) => send());
+    submissions[0].options.onFinish();
+    lastMounted.unmount();
+
+    const queue = openQueue();
+    queue.sendUnsent();
+
+    expect(submissions).toHaveLength(1);
+
+    vi.advanceTimersByTime(1000);
+
+    expect(submissions).toHaveLength(2);
+    expect(submissions[1].values).toEqual(submissions[0].values);
+
+    submissions[1].options.onError({ body: "No." });
+    submissions[1].options.onFinish();
+
+    expect(queue.refusedHere.value).toMatchObject([{ sent: { body: "Hello" }, reason: "No." }]);
 });

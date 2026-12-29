@@ -118,3 +118,10 @@ it("joins only consecutive searches by the same actor", () => {
         "mark x1",
     ]);
 });
+
+it("lets steps go on in one fold past a message to several agents, and starts a new box for an answer under it", () => {
+    const bulk = entryOf({ type: "bulk-message" });
+    const turns = turnsOf(child("message"), step(), bulk, step(), child("message"));
+
+    expect(turns).toEqual(["message wren x1", "mark x2", "bulk-message x1", "message wren x1"]);
+});

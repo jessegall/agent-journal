@@ -1,4 +1,7 @@
+// @vitest-environment happy-dom
+import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
+import { defineComponent, h } from "vue";
 import { MissingPageComponent, pageComponent } from "./pageComponents";
 
 describe("pageComponent", () => {
@@ -21,5 +24,12 @@ describe("pageComponent", () => {
         expect(() => pageComponent({ owner: "Notes", path: "pages/settings/partials/DomainSwitch" })).toThrow(
             MissingPageComponent,
         );
+    });
+
+    it("shows that it is loading until the component is there", () => {
+        const named = pageComponent({ owner: null, path: "components/feedback/EmptyState" });
+        const wrapper = mount(defineComponent({ render: () => h(named, { title: "Nothing" }) }));
+
+        expect(wrapper.find("[aria-busy=true]").exists()).toBe(true);
     });
 });

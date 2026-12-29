@@ -11,19 +11,25 @@ use App\Engine\Health\Enums\HealthMeasure;
 use App\Engine\Options\Option;
 use App\Engine\Updates\Contracts\UpdateFolder;
 use App\Engine\Updates\Dto\SecondJournal;
+use Illuminate\Container\Attributes\Config;
 use Override;
 
 /**
- * Reads how many other complete journals run on the machine, such as one that was started to try something and stayed.
+ * Reads which other complete journals run on the machine, and how many of them were left behind, such as one an agent
+ * started to try something. A journal somebody runs beside this one is named, and is no fault.
  */
 final readonly class SecondJournalGauge implements HealthGauge
 {
     /**
-     * No other journal may run.
+     * No journal may be left behind.
      */
     private const int LIMIT = 0;
 
-    public function __construct(private UpdateFolder $folder) {}
+    public function __construct(
+        private UpdateFolder $folder,
+        #[Config('journal.copies_folder')]
+        private string $copiesFolder,
+    ) {}
 
     /**
      * {@inheritDoc}
@@ -41,9 +47,19 @@ final readonly class SecondJournalGauge implements HealthGauge
     {
         $journals = $this->folder->secondJournals();
 
+        $left = array_filter($journals, $this->isLeftBehind(...));
+
         $causes = array_map(self::causeOf(...), $journals);
 
-        return new HealthReading(HealthMeasure::SecondJournal, count($journals), self::LIMIT, $causes);
+        return new HealthReading(HealthMeasure::SecondJournal, count($left), self::LIMIT, $causes);
+    }
+
+    /**
+     * Whether an agent started the journal, and nobody stopped it since.
+     */
+    private function isLeftBehind(SecondJournal $journal): bool
+    {
+        return $journal->isLeftBehind($this->copiesFolder);
     }
 
     /**

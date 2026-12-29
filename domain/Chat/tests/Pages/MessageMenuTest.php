@@ -6,6 +6,7 @@ namespace Domain\Chat\Tests\Pages;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\Option;
+use App\Enums\Icon;
 use App\Http\Menus\ContextMenuRegistry;
 use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\MenuRequest;
@@ -44,6 +45,20 @@ final class MessageMenuTest extends EngineTestCase
         $this->assertSame('chat.react', $groups[0]['items'][2]['items'][0]['action']['type']);
         $this->assertSame(Reaction::cases()[0]->value, $groups[0]['items'][2]['items'][0]['action']['reaction']);
         $this->assertSame('chat.copy', $groups[1]['items'][0]['action']['type']);
+    }
+
+    public function test_deleting_a_message_stands_last_with_its_icon_and_in_red(): void
+    {
+        $actor = $this->actor();
+        $chat = $this->openInbox('Talk', [$actor]);
+        $message = $this->domain(InboxesApi::class)->send($chat->id, 'Hello');
+        $groups = $this->open($message->id, $actor)->get()->toArray()['groups'];
+        $group = array_last($groups);
+        $last = array_last($group['items']);
+
+        $this->assertSame('delete', $group['key']);
+        $this->assertSame(Icon::Delete, Icon::from($last['icon']));
+        $this->assertTrue($last['action']['page']['isDangerous']);
     }
 
     public function test_a_message_is_pinned_at_the_top_with_its_first_sentence(): void

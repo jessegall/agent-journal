@@ -11,6 +11,7 @@ use App\Engine\Options\Some;
 use App\Engine\Settings\Contracts\Settings;
 use App\Engine\Updates\Commands\CancelDockerMemory\CancelDockerMemoryCommand;
 use App\Engine\Updates\Commands\RequestDockerMemory\RequestDockerMemoryCommand;
+use App\Engine\Updates\Commands\RestartDocker\RestartDockerCommand;
 use App\Engine\Updates\DockerMemoryFolder;
 use App\Engine\Updates\Dto\DockerResize;
 use App\Engine\Updates\Enums\DockerResizeStep;
@@ -44,10 +45,14 @@ final readonly class ResizeBarReader
      */
     private function barOf(DockerResize $resize): UpdateBarData
     {
+        $headline = $resize->isRestartOnly()
+            ? self::restartHeadlineOf($resize->state)
+            : self::headlineOf($resize->state);
+
         return UpdateBarData::builder()
             ->status($resize->state)
-            ->headline(self::headlineOf($resize->state))
-            ->detail(new Some($this->detailOf($resize)))
+            ->headline($headline)
+            ->detail(Option::when(! $resize->isRestartOnly(), fn (): string => $this->detailOf($resize)))
             ->steps(array_map(static fn (DockerResizeStep $step): string => $step->label(), DockerResizeStep::cases()))
             ->stepNumber($resize->isRunning() ? $resize->step->number() : 0)
             ->stepLabel(Option::when($resize->isRunning(), self::stepLabelOf($resize->step)))
@@ -68,6 +73,18 @@ final readonly class ResizeBarReader
             UpdateBarStatus::Working => __('core.pages.settings.resize_bar.headline.working'),
             UpdateBarStatus::Done => __('core.pages.settings.resize_bar.headline.done'),
             UpdateBarStatus::Failed => __('core.pages.settings.resize_bar.headline.failed'),
+        };
+    }
+
+    /**
+     * What happens or happened to a restart that keeps the memory.
+     */
+    private static function restartHeadlineOf(UpdateBarStatus $state): string
+    {
+        return match ($state) {
+            UpdateBarStatus::Working => __('core.pages.settings.resize_bar.headline.working'),
+            UpdateBarStatus::Done => __('core.pages.settings.resize_bar.headline.restarted'),
+            UpdateBarStatus::Failed => __('core.pages.settings.resize_bar.headline.not_restarted'),
         };
     }
 
@@ -114,9 +131,11 @@ final readonly class ResizeBarReader
             ));
         }
 
+        $retried = $resize->isRestartOnly() ? RestartDockerCommand::class : RequestDockerMemoryCommand::class;
+
         return Option::when($resize->state->is(UpdateBarStatus::Failed), static fn (): PageActionData => PageActionData::post(
             __('core.frontend.words.try_again'),
-            ReaderActionAddress::withoutRecord(RequestDockerMemoryCommand::class),
+            ReaderActionAddress::withoutRecord($retried),
         ));
     }
 

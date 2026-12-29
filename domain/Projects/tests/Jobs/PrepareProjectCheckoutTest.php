@@ -7,6 +7,7 @@ namespace Domain\Projects\Tests\Jobs;
 use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Docker\Dto\Mount;
 use App\Engine\Docker\Dto\MountSource;
+use App\Engine\Domains\QueryLimit;
 use App\Engine\Sessions\TurnQueue;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Projects\Enums\FolderMode;
@@ -22,6 +23,7 @@ use Domain\Projects\Support\ProjectLineReader;
 use Domain\Projects\Support\WorktreeLayout;
 use Domain\Projects\Tests\Support\PreparesCheckouts;
 use Domain\Projects\Tests\Support\SeedsLinks;
+use Domain\Projects\Tests\Support\SeedsManyReaders;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Cache;
@@ -40,6 +42,7 @@ final class PrepareProjectCheckoutTest extends EngineTestCase
     use PreparesCheckouts;
     use SeedsAccounts;
     use SeedsLinks;
+    use SeedsManyReaders;
     use SeedsStorage;
 
     public function test_a_separate_copy_is_cloned_into_its_volume_on_a_new_branch_and_confirmed(): void
@@ -111,6 +114,23 @@ final class PrepareProjectCheckoutTest extends EngineTestCase
         $this->assertSame($checkout->fresh()->settingsId(), $added->environment->valueOf('CHECKOUT')->get());
         $this->assertSame(ProjectCheckoutStatus::Ready, $checkout->fresh()->status);
         $this->assertSame($branch, $checkout->fresh()->branch->get());
+    }
+
+    public function test_a_new_copy_is_made_beside_more_open_checkouts_than_one_query_gives(): void
+    {
+        $this->actor();
+
+        $project = $this->readyProject();
+        $checkout = $this->createCheckoutFor($project, FolderMode::Worktree);
+
+        $this->fillWithReaders($checkout, QueryLimit::MOST_RECORDS);
+
+        $branch = "journal/{$project->number}/{$checkout->storage_id}";
+
+        $this->printing('commit '.self::COMMIT."\nbranch {$branch}\nsize 4096\n");
+        $this->runJob($project, $checkout);
+
+        $this->assertSame(ProjectCheckoutStatus::Ready, $checkout->fresh()->status);
     }
 
     public function test_the_project_folder_the_journal_keeps_moves_to_its_newest_commit(): void

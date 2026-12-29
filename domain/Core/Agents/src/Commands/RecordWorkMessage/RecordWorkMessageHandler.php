@@ -47,7 +47,13 @@ final readonly class RecordWorkMessageHandler extends CommandHandler
             $agent->comeBack();
         }
 
-        $message = WorkMessage::create($agent, $command->words, $command->subject, $changedFiles);
+        $message = WorkMessage::create(
+            $agent,
+            $command->words,
+            $command->subject,
+            $changedFiles,
+            $command->bulkId,
+        );
 
         // The job, what the parent asks later, and words written while the work goes on never end it.
         $mayBeEnd = $command->words->type->isOneOf(WorkMessageType::Report, WorkMessageType::End);

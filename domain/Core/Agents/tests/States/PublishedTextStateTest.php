@@ -9,12 +9,17 @@ use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Publishing\Contracts\PublishedTextReader;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
+use App\Engine\States\Contracts\StateBuilder;
+use App\Engine\States\Dto\ToolCaller;
 use App\Engine\States\Enums\HookType;
 use Domain\Core\Agents\Mcp\Tools\ReadOverviewTool;
 use Domain\Core\Agents\States\PublishedTextState;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Override;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
@@ -45,6 +50,60 @@ final class PublishedTextStateTest extends EngineTestCase
         $this->answerTo($agent, 'PostToolUse', $overview, ToolType::Journal);
 
         $this->assertTrue($this->answerTo($agent, 'PreToolUse', 'Bash', ToolType::Shell)->reason->isEmpty());
+    }
+
+    public function test_a_version_published_between_two_tools_is_seen_by_the_state_that_lives_on(): void
+    {
+        $this->actor();
+        $agent = $this->terminalAgent();
+        $texts = self::publishedTexts();
+        $this->app->instance(PublishedTextReader::class, $texts);
+
+        $state = $this->app->make(StateBuilder::class)->build(PublishedTextState::class, [], $agent->actorId());
+        $call = HookCall::ofHookType(HookType::ToolRequested);
+
+        $state->onSessionStarted(HookCall::ofHookType(HookType::SessionStarted));
+        $state->onToolRequested($call);
+
+        $this->assertSame([], iterator_to_array($state->toolRules(new ToolCaller()), false));
+
+        $texts->publish('Deploy only from the main branch.');
+        $state->onToolRequested($call);
+
+        $this->assertCount(1, iterator_to_array($state->toolRules(new ToolCaller()), false));
+    }
+
+    /**
+     * Published texts of which a newer version can be put in use.
+     */
+    private static function publishedTexts(): PublishedTextReader
+    {
+        return new class () implements PublishedTextReader {
+            private string $text = 'Test before you commit.';
+
+            public function publish(string $text): void
+            {
+                $this->text = $text;
+            }
+
+            #[Override]
+            public function textOf(string $actorId): Option
+            {
+                return new Some($this->text);
+            }
+
+            #[Override]
+            public function pinnedTextOf(string $actorId): Option
+            {
+                return new Some($this->text);
+            }
+
+            #[Override]
+            public function versionOf(string $actorId): Option
+            {
+                return new Some(hash('sha256', $this->text));
+            }
+        };
     }
 
     /**

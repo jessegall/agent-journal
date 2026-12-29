@@ -13,6 +13,7 @@ use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Dto\StartedAgent;
 use Domain\Terminals\Dto\AtPreviousHost;
 use Domain\Terminals\Models\TerminalChat;
+use Domain\Terminals\Support\KnownTerminalChats;
 use Override;
 use Psr\Log\LoggerInterface;
 
@@ -26,6 +27,7 @@ final readonly class TerminalAgentRunner implements AgentRunner
         private AgentsApi $agents,
         private CurrentActor $current,
         private LoggerInterface $log,
+        private KnownTerminalChats $chats,
     ) {}
 
     /**
@@ -34,7 +36,16 @@ final readonly class TerminalAgentRunner implements AgentRunner
     #[Override]
     public function claims(string $actorId): bool
     {
-        return TerminalChat::query()->forAgent($actorId)->exists();
+        return $this->chats->ofAgent($actorId)->isNotEmpty();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function claimedAmong(array $actorIds): array
+    {
+        return TerminalChat::query()->forAgents($actorIds)->textsOf('agent_actor_id');
     }
 
     /**

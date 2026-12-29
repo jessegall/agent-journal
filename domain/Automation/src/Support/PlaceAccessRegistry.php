@@ -11,6 +11,7 @@ use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ForRecord;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
 use App\Engine\Records\RecordReference;
+use Domain\Automation\Contracts\ListsPlaceWriters;
 use Domain\Automation\Contracts\PlaceAccess;
 use Domain\Automation\Exceptions\RegistrationConflict;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -59,6 +60,34 @@ final readonly class PlaceAccessRegistry
         return $this->accessOf($place)
             ->filter(static fn (PlaceAccess $access): bool => $access->mayWrite($actor, $place->id))
             ->isDefined();
+    }
+
+    /**
+     * Who among the actors may write in the same place.
+     *
+     * @param  RecordReference  $place
+     * @param  list<Actor>  $actors
+     * @return list<string>
+     */
+    public function writersAmong(RecordReference $place, array $actors): array
+    {
+        if ($actors === []) {
+            return [];
+        }
+
+        foreach ($this->accessOf($place) as $access) {
+            if ($access instanceof ListsPlaceWriters) {
+                $actorIds = array_map(static fn (Actor $actor): string => $actor->actorId(), $actors);
+
+                return $access->writersAmong($place->id, $actorIds);
+            }
+
+            $writers = array_filter($actors, static fn (Actor $actor): bool => $access->mayWrite($actor, $place->id));
+
+            return array_values(array_map(static fn (Actor $actor): string => $actor->actorId(), $writers));
+        }
+
+        return [];
     }
 
     /**

@@ -1,26 +1,52 @@
 #!/bin/sh
 # Chooses where the journal of this development folder takes its code from, and starts its services again on that:
-#   sh .docker/dev/run-from.sh checkout [folder]   a checkout of its own on the newest commit; an update moves it
+#   sh .docker/dev/run-from.sh checkout [folder]   a checkout of its own with one folder for each installed commit
 #   sh .docker/dev/run-from.sh local               the files of this folder, as they are now
 # What the journal stores stays where it is.
 set -eu
 
+project=$(cd "$(dirname "$0")/../.." && pwd -P)
+. "$project/scripts/lib/development-release.sh"
+. "$project/scripts/lib/settings.sh"
+
 main() {
-    local project folder
-    project=$(cd "$(dirname "$0")/../.." && pwd -P)
+    local folder releases checkout
     folder=${2:-$HOME/.local/share/journal/running/$(basename "$project")}
+    cd "$project"
     case "${1:-}" in
         checkout)
-            prepare_checkout "$project" "$folder" "${JOURNAL_CHECKOUT_BRANCH:-version-6}"
-            build_page_files "$project" "$folder"
-            write_source_folder "$project" "$folder"
-            stop_vite "$project" "$folder"
+            releases=$folder.releases
+            mkdir -p "$releases/.web"
+            checkout=$(development_checkout "$folder" "$releases") || return 1
+            prepare_checkout "$project" "$checkout" "${JOURNAL_CHECKOUT_BRANCH:-version-6}"
+            share_development_settings
+            ln -sf /app/storage/installation/development/.env "$checkout/.env"
+            cp -Rp "$project/.docker/web/." "$releases/.web/"
+            build_page_files "$project" "$checkout"
+            write_development_checkout "$checkout" "$releases"
+            mkdir -p storage/installation/updates
+            cat "$checkout/.installed-commit" > storage/installation/updates/development-current
+            stop_vite "$project" "$checkout"
             ;;
-        local) write_source_folder "$project" "" ;;
+        local) write_development_checkout "" "" ;;
         *) show_usage "$0" ;;
     esac
     cd "$project"
     docker compose up --detach --remove-orphans
+}
+
+# Uses an existing development checkout or chooses the release directory for the first one.
+development_checkout() {
+    local active commit
+    active=$(read_setting JOURNAL_SOURCE_FOLDER) || return 1
+    if [ -n "$active" ] && [ -d "$active/.git" ]; then
+        printf '%s\n' "$active"
+    elif [ -d "$1/.git" ]; then
+        printf '%s\n' "$1"
+    else
+        commit=$(git rev-parse --verify "refs/heads/${JOURNAL_CHECKOUT_BRANCH:-version-6}") || return 1
+        printf '%s\n' "$2/$commit"
+    fi
 }
 
 show_usage() {
@@ -36,10 +62,9 @@ prepare_checkout() {
         mkdir -p "$(dirname "$folder")"
         git clone --quiet --branch "$branch" "$project" "$folder"
         git -C "$folder" checkout --quiet --detach
-        cp -Rp "$project/vendor" "$folder/vendor"
+        copy_release_files "$project/vendor" "$folder/vendor"
     fi
-    [ -f "$folder/.installed-commit" ] || cp -p "$project/.installed-commit" "$folder/.installed-commit"
-    cp -p "$project/.env" "$folder/.env"
+    [ -f "$folder/.installed-commit" ] || git -C "$folder" rev-parse HEAD > "$folder/.installed-commit"
 }
 
 # Builds the page files of the checkout and puts them in it, before anything of the running journal changes.
@@ -54,16 +79,6 @@ stop_vite() {
     cd "$1"
     docker compose rm --stop --force vite
     rm -f "$2/public/hot"
-}
-
-# Writes the folder the services take the code from in the project's settings; without one they take the project's own.
-write_source_folder() {
-    local settings=$1/.env rest
-    rest=$(grep -v '^JOURNAL_SOURCE_FOLDER=' "$settings" || :)
-    cp -p "$settings" "$settings.next"
-    printf '%s\n' "$rest" > "$settings.next"
-    [ -z "$2" ] || printf 'JOURNAL_SOURCE_FOLDER=%s\n' "$2" >> "$settings.next"
-    mv "$settings.next" "$settings"
 }
 
 main "$@"

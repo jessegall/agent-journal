@@ -80,7 +80,15 @@ final readonly class Reach
     public function isAllowedFor(Actor $actor, PlaceAccessRegistry $places): bool
     {
         return $places->mayWrite($actor, $this->home)
-            && $this->source->filterNot($places->mayListen($actor, ?))->isEmpty()
+            && $this->mayUseOtherPlaces($actor, $places);
+    }
+
+    /**
+     * Whether the actor can use the source and destination anywhere beyond the home.
+     */
+    public function mayUseOtherPlaces(Actor $actor, PlaceAccessRegistry $places): bool
+    {
+        return $this->source->filterNot($places->mayListen($actor, ?))->isEmpty()
             && $this->destination->filterNot($places->mayWrite($actor, ?))->isEmpty();
     }
 

@@ -201,13 +201,13 @@ final class ClusterInstallScriptTest extends EngineTestCase
     }
 
     /**
-     * @return array<string, array{string, string, string}>
+     * @return array<string, array{string, string, string, string}>
      */
     public static function nodeMemory(): array
     {
         return [
-            'small node' => ['4Gi', '512Mi', '256Mi'],
-            'large node' => ['32Gi', '2048Mi', '1024Mi'],
+            'small node' => ['4Gi', '512Mi', '256Mi', '512Mi'],
+            'large node' => ['32Gi', '2048Mi', '1024Mi', '1024Mi'],
         ];
     }
 
@@ -216,6 +216,7 @@ final class ClusterInstallScriptTest extends EngineTestCase
         string $memory,
         string $large,
         string $medium,
+        string $credentialLimit,
     ): void {
         $nodes = '{"items":[{"kind":"Node","metadata":{"name":"node"},"status":{"allocatable":'
             .'{"cpu":"12","memory":"'.$memory.'"}}}]}';
@@ -228,7 +229,10 @@ final class ClusterInstallScriptTest extends EngineTestCase
         $this->assertSame($medium, $resources['redis']['requests']['memory']);
         $this->assertSame($medium, $resources['coreWorker']['requests']['memory']);
         $this->assertSame($large, $resources['worker']['limits']['memory']);
-        $this->assertSame($medium, $resources['credentials']['limits']['memory']);
+        $this->assertSame($credentialLimit, $resources['credentials']['limits']['memory']);
+        $this->assertSame('2048Mi', $resources['background']['limits']['memory']);
+        $this->assertSame('1024Mi', $resources['long']['limits']['memory']);
+        $this->assertSame(9, $values['hookWorkers']);
     }
 
     public function test_a_domain_the_cluster_serves_gets_its_certificate_through_the_traefik_of_k3s(): void

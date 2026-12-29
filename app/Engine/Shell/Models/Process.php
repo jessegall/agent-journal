@@ -71,7 +71,6 @@ use App\Engine\Shell\Exceptions\ProcessRefused;
 use App\Engine\Shell\JournalHost;
 use App\Engine\Shell\Models\Concerns\Api\ProcessRelationApi;
 use App\Engine\Shell\Resources\ProcessResource;
-use App\Engine\Shell\Support\ProcessMentions;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -123,6 +122,7 @@ use Override;
  * @property ClearableOption<string> $repeat_key
  * @property ProcessSource $source
  * @property ClearableOption<string> $execution_host
+ * @property ClearableOption<string> $looked_at
  * @property-read DriverRun|null $run
  *
  * @method static \App\Engine\Domains\ModelQuery<static> aheadOf(Process $process)
@@ -180,6 +180,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> stoppingOrStoppedInCall(string $toolCallId)
  * @method static \App\Engine\Domains\ModelQuery<static> textNamedFirst(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> unchangedSince(\Illuminate\Support\Carbon $since)
+ * @method static \App\Engine\Domains\ModelQuery<static> underReviewNamedBy(list<string> $ids, list<int> $numbers)
  * @method static \App\Engine\Domains\ModelQuery<static> usingQueueSlot()
  * @method static \App\Engine\Domains\ModelQuery<static> visibleTo(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> withMachineRuns()
@@ -369,6 +370,7 @@ final class Process extends RootModel implements
             'native_key' => ClearableOption::class,
             'asked_at' => ClearableOption::class,
             'kept_at' => ClearableOption::class,
+            'looked_at' => ClearableOption::class,
             'without_reply_since' => ClearableOption::class,
             'is_short' => 'boolean',
             'is_external' => 'boolean',
@@ -659,6 +661,18 @@ final class Process extends RootModel implements
     }
 
     /**
+     * Keeps that the agent looked at the process at the time, when a review waits for that.
+     */
+    public function lookAt(CarbonInterface $time): void
+    {
+        if ($this->review()->isAwaitingLook($time)) {
+            $this->looked_at = $time;
+
+            $this->save();
+        }
+    }
+
+    /**
      * Keeps why the command is stopped, and who requested that, unless it ended or its end was requested before.
      *
      * @param  StopReason  $reason
@@ -909,12 +923,12 @@ final class Process extends RootModel implements
     }
 
     /**
-     * Whether the agent replied to the last requested review, which nobody recorded yet: since then it used a tool that
-     * names the command, such as one that reads it or writes a message about it.
+     * Whether the agent replied to the last requested review, which nobody recorded yet: since then it looked at the
+     * process, such as by reading it or by writing a message about it.
      */
     public function hasNewReply(): bool
     {
-        return $this->review()->openRequest()->filter($this->isNamedSince(...))->isDefined();
+        return $this->review()->hasUnrecordedLook();
     }
 
     /**
@@ -1098,7 +1112,13 @@ final class Process extends RootModel implements
      */
     public function review(): ProcessReview
     {
-        return new ProcessReview($this->started_at, $this->asked_at, $this->kept_at, $this->without_reply_since);
+        return new ProcessReview(
+            $this->started_at,
+            $this->asked_at,
+            $this->kept_at,
+            $this->without_reply_since,
+            $this->looked_at,
+        );
     }
 
     /**
@@ -1270,7 +1290,7 @@ final class Process extends RootModel implements
     private function assertPending(): void
     {
         if (! $this->status->isPending()) {
-            throw ProcessRefused::finished($this->id);
+            throw ProcessRefused::finished($this->shownName());
         }
     }
 
@@ -1280,7 +1300,7 @@ final class Process extends RootModel implements
     private function assertRunning(): void
     {
         if (! $this->isRunning()) {
-            throw ProcessRefused::finished($this->id);
+            throw ProcessRefused::finished($this->shownName());
         }
     }
 
@@ -1369,20 +1389,6 @@ final class Process extends RootModel implements
     }
 
     /**
-     * Whether a tool the agent used since the time names the process.
-     */
-    private function isNamedSince(string $time): bool
-    {
-        $runs = DriverRun::query()->forActorId($this->actor_id);
-        $mentions = new ProcessMentions($this->id, $this->number);
-
-        return DriverRunHookCall::queryUnder($runs)
-            ->requestedSince(Carbon::parse($time))
-            ->where($mentions->limit(...))
-            ->exists();
-    }
-
-    /**
      * Whether nobody requested the end of the command yet, and it did not end.
      */
     private function needsStopReason(): bool
@@ -1466,7 +1472,7 @@ final class Process extends RootModel implements
 
         $this->save();
 
-        $this->raise(new ProcessCreated($this->id, $this->actor_id, $isInBackground, $this->isOfNative()));
+        $this->raise(new ProcessCreated($this->id, $this->actor_id, $isInBackground, $this->isOfNative(), $this->type));
     }
 
     /**
@@ -2216,6 +2222,20 @@ final class Process extends RootModel implements
     protected function newestFirst(Builder $query): void
     {
         $query->orderByDesc('id');
+    }
+
+    /**
+     * Limits the processes to the running ones with one of the ids or numbers of which a review was requested.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $ids
+     * @param  list<int>  $numbers
+     */
+    #[Scope]
+    protected function underReviewNamedBy(Builder $query, array $ids, array $numbers): void
+    {
+        $query->where('status', ProcessStatus::Running)->whereNotNull('asked_at');
+        $query->where(static fn (Builder $named): Builder => $named->whereIn('id', $ids)->orWhereIn('number', $numbers));
     }
 
     /**

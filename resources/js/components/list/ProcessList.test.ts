@@ -48,9 +48,10 @@ function itemOf(changes: Partial<ProcessItemData>): ProcessItemData {
         id: "a",
         name: "tests",
         type: "Test",
+        icon: "flask",
         command: "make test",
         emptyText: "No output",
-        lane: "Short lane",
+        lane: "Short",
         memory: null,
         facts: "#4 · Ada",
         state: { words: "Queued · 2nd", tone: "waiting", runningSince: null, elapsedMs: null, progress: null },
@@ -64,7 +65,7 @@ function itemOf(changes: Partial<ProcessItemData>): ProcessItemData {
 function listOf(changes: Partial<ProcessListData>) {
     const processes = {
         items: [],
-        slots: "Long lane 3 of 4 · Short lane 0 of 1",
+        slots: "Long 3 of 4 · Short 0 of 1",
         hasOlder: false,
         emptyText: "No processes yet",
         openedId: null,
@@ -94,7 +95,7 @@ describe("ProcessList", () => {
         expect(values[0]).toContain("Running · 5 min");
         expect(values[1]).toBe("Queued · 2nd");
         expect(values[2]).toContain("Passed · 2 min");
-        expect(list.find("[data-process-slots]").text()).toBe("Long lane 3 of 4 · Short lane 0 of 1");
+        expect(list.find("[data-process-slots]").text()).toBe("Long 3 of 4 · Short 0 of 1");
     });
 
     it("says under the line its lane, its memory, its number and its agent", () => {
@@ -102,7 +103,7 @@ describe("ProcessList", () => {
         const list = listOf({ items: [itemOf({ memory }), itemOf({ id: "c", ...ENDED })] });
         const [waiting, ended] = list.findAll("[data-card-facts]");
 
-        expect(waiting.get("[data-process-lane]").text()).toBe("Short lane");
+        expect(waiting.get("[data-process-lane]").text()).toBe("Short");
         expect(waiting.get("[data-process-memory]").text()).toBe("332 MB");
         expect(waiting.text()).toContain("#4 · Ada");
         expect(ended.find("[data-process-lane]").exists()).toBe(false);

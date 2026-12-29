@@ -159,6 +159,9 @@ final class SwitchAgentAccountTest extends EngineTestCase
 
         $this->assertStringNotContainsString('Hello.', $this->startOf($agent));
 
+        // A session keeps the second it ended in, and a message its moment within that second.
+        $this->travel(1)->minutes();
+
         $this->recordSession($agent, StreamJsonDriver::class, 'claude-1', None::create());
 
         $accountId = $this->domain(AgentsApi::class)->findOrFailById($agent->id)->accountId;

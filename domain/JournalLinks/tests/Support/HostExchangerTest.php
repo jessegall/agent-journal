@@ -409,7 +409,7 @@ final class HostExchangerTest extends EngineTestCase
     private function write(JournalLink $link, string $body, UploadedFile ...$files): string
     {
         return $this->as($link, fn (): string => $this->domain(InboxesApi::class)
-            ->send($link->inbox_id->get(), $body, new None(), new None(), new None(), ...$files)
+            ->send($link->inbox_id->get(), $body, files: $files)
             ->id);
     }
 

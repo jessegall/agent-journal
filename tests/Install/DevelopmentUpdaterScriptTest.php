@@ -174,6 +174,24 @@ final class DevelopmentUpdaterScriptTest extends EngineTestCase
         $this->assertStringContainsString('result=failed', $status);
     }
 
+    public function test_a_checkout_with_releases_leaves_the_update_for_the_host(): void
+    {
+        [$first, $newest] = $this->projectWithACheckout();
+        $checkout = "{$this->folder}/checkout";
+        $updates = "{$checkout}/storage/installation/updates";
+        File::put("{$updates}/request", "yes\n");
+
+        $run = $this->roundOfCheckout(['JOURNAL_RELEASES_FOLDER' => '/srv/journal/releases']);
+
+        $this->assertTrue($run->successful(), $run->errorOutput());
+        $this->assertSame("{$first} {$newest}\n", File::get("{$updates}/development-release"));
+        $this->assertFileDoesNotExist("{$updates}/request");
+        $this->assertSame($first, trim(File::get("{$checkout}/.installed-commit")));
+        $this->assertSame('old', File::get("{$checkout}/app.txt"));
+        $this->assertNotContains('artisan down', $this->callsOfCheckout());
+        $this->assertNotContains('artisan migrate --force', $this->callsOfCheckout());
+    }
+
     public function test_a_checkout_of_its_own_builds_the_page_files_before_requests_wait_and_serves_them_after(): void
     {
         $this->projectWithACheckout();
@@ -236,7 +254,7 @@ final class DevelopmentUpdaterScriptTest extends EngineTestCase
 
         $this->commitOf("{$this->folder}/project", 'with a setting of PHP');
 
-        $this->assertStringContainsString('docker compose build app', $this->logOfUpdate());
+        $this->assertStringContainsString('docker compose build && docker compose up -d', $this->logOfUpdate());
     }
 
     public function test_an_update_that_changes_only_code_names_no_command(): void
@@ -244,6 +262,7 @@ final class DevelopmentUpdaterScriptTest extends EngineTestCase
         $this->projectWithACheckout();
 
         $this->assertStringNotContainsString('docker compose', $this->logOfUpdate());
+        $this->assertFileExists("{$this->folder}/checkout/storage/installation/updates/development-services");
     }
 
     public function test_an_update_that_adds_a_service_names_the_host_compose_command(): void
@@ -256,7 +275,7 @@ final class DevelopmentUpdaterScriptTest extends EngineTestCase
         $log = $this->logOfUpdate();
 
         $this->assertStringContainsString('docker compose up -d', $log);
-        $this->assertStringNotContainsString('docker compose build app', $log);
+        $this->assertStringNotContainsString('docker compose build', $log);
         $request = File::get("{$this->folder}/checkout/storage/installation/updates/development-services");
         $this->assertSame("$before $after\n", $request);
     }

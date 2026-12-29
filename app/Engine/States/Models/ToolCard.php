@@ -118,16 +118,15 @@ final class ToolCard extends RootModel
      * Marks the card of the actor as stale, or every card without one, so none is used until it is written again.
      *
      * @param  Option<string>  $actorId
+     * @return int how many cards wait to be written again; for one actor 0 when it has none
      */
-    public static function markStale(Option $actorId = new None()): void
+    public static function markStale(Option $actorId = new None()): int
     {
-        $cards = self::query()->notStale();
-
         foreach ($actorId as $id) {
-            $cards->where('actor_id', $id);
+            return self::query()->forActorId($id)->update(['is_stale' => true]);
         }
 
-        $cards->update(['is_stale' => true]);
+        return self::query()->notStale()->update(['is_stale' => true]);
     }
 
     // ----------[ Predicates ]----------

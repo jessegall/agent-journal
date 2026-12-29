@@ -6,6 +6,7 @@ import { translate } from "@shared/translate";
 import type { AgentMessageEntryData, AgentMessageStateData } from "@generated/types/chat";
 import AgentMessageFoot from "./AgentMessageFoot.vue";
 import TalkHead from "../talk/TalkHead.vue";
+import TalkQuote from "../talk/TalkQuote.vue";
 import QuoteCardButton from "../conversation/QuoteCardButton.vue";
 
 /**
@@ -66,13 +67,7 @@ function andMore(names: string[]): string {
         >
             <TalkHead :from="writer" :to="recipients" :at="entry.at" is-small />
             <template v-if="box.previous && !compact">
-                <span
-                    class="mt-1.5 flex min-w-0 gap-1.5 border-l-2 border-line pl-2 text-small"
-                    data-agent-message-before
-                >
-                    <span class="flex-none font-medium text-text-2">{{ box.previous.authorName }}</span>
-                    <span class="truncate">{{ box.previous.text }}</span>
-                </span>
+                <TalkQuote :message="box.previous" data-agent-message-before />
             </template>
             <template v-if="entry.text">
                 <span

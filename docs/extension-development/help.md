@@ -51,7 +51,7 @@ Name what you link to, not its address. The journal finds the address, and it st
 | `#make-a-label` | a heading on the same page |
 
 A name that is not there opens the first page of the help. So test your pages: read the address of every link with
-`HelpLinkReader::findAddressOf()`, as `tests/Http/Help/ShippedHelpTest.php` of the journal does.
+`HelpLinkReader::findAddressOf()`.
 
 ## Take values from the code
 

@@ -20,6 +20,7 @@ use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Enums\HookType;
 use Domain\Core\Agents\States\StopTurnState;
+use Domain\Core\Agents\Tests\Support\ReadsOverview;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Override;
 use Tests\Drivers\SeenDocker;
@@ -29,6 +30,7 @@ use Tests\Support\EngineTestCase;
 #[TestSubject(StopTurnState::class)]
 final class StopTurnStateTest extends EngineTestCase
 {
+    use ReadsOverview;
     use SeedsAccounts;
 
     /**
@@ -66,7 +68,8 @@ final class StopTurnStateTest extends EngineTestCase
 
     public function test_a_new_turn_forgets_a_stop_requested_for_before_it(): void
     {
-        $actorId = $this->agentActor()->actorId();
+        $agent = $this->agentActor();
+        $actorId = $agent->actorId();
 
         $run = $this->dispatch(
             new CreateDriverRunCommand(
@@ -89,6 +92,7 @@ final class StopTurnStateTest extends EngineTestCase
         );
 
         $this->dispatch(new ListenHookCommand($actorId, $call));
+        $this->readOverviewAs($agent);
 
         $reply = $this->toolRequestOf($actorId);
 

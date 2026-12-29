@@ -79,12 +79,35 @@ final readonly class HomeAccess
     {
         $home = $automation->homeReference();
 
-        if ($this->places->mayWrite($actor, $home)) {
-            return true;
+        if ($this->mayInheritAccess($actor, $automation)) {
+            $actors = [$actor, ...$this->agentUsers->usersOf($actor)];
+
+            return $this->places->writersAmong($home, $actors) !== [];
         }
 
+        return $this->places->mayWrite($actor, $home);
+    }
+
+    /**
+     * Whether an agent that made the automation from another chat may write through its own user.
+     *
+     * @param  Actor  $actor
+     * @param  Automation  $automation
+     * @param  list<string>  $knownWriters  actors verified in the same access check
+     * @return bool
+     */
+    public function mayWriteThroughUser(Actor $actor, Automation $automation, array $knownWriters = []): bool
+    {
+        return $this->mayInheritAccess($actor, $automation)
+            && $this->agentUsers->mayWriteThroughUser($actor, $automation->homeReference(), $knownWriters);
+    }
+
+    /**
+     * Whether the actor set the definition up as an agent working from another chat.
+     */
+    private function mayInheritAccess(Actor $actor, Automation $automation): bool
+    {
         return $automation->isSetFromElsewhere()
-            && in_array($actor->actorId(), $this->agentUsers->agentIdsOf($automation), true)
-            && $this->agentUsers->mayWriteThroughUser($actor, $home);
+            && in_array($actor->actorId(), $this->agentUsers->agentIdsOf($automation), true);
     }
 }

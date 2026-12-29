@@ -4,17 +4,28 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Events;
 
+use App\Engine\Bus\Contracts\ChoosesItsGroups;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Core\Inboxes\Contracts\MessageCountEvent;
 use Domain\Core\Inboxes\Contracts\MessageLineEvent;
 use Domain\Core\Inboxes\Contracts\MessageListEvent;
+use Domain\Core\Inboxes\Events\Concerns\ReachesViewersWhole;
 
 /**
  * A message was written in an inbox.
  */
-final readonly class MessageCreated implements MessageCountEvent, MessageEvent, MessageLineEvent, MessageListEvent
+final readonly class MessageCreated implements ChoosesItsGroups, MessageCountEvent, MessageEvent, MessageLineEvent, MessageListEvent
 {
+    use ReachesViewersWhole;
+
+    /**
+     * The actors in the inbox but for the writer.
+     *
+     * @var list<string>
+     */
+    public array $readerActorIds;
+
     /**
      * @param  string  $inboxId
      * @param  string  $messageId
@@ -22,7 +33,9 @@ final readonly class MessageCreated implements MessageCountEvent, MessageEvent, 
      * @param  string  $writerId
      * @param  list<string>  $memberActorIds  the actors in the inbox, the writer among them
      * @param  string  $originalBody  the text at creation, including an empty body
+     * @param  bool  $isByViewer  whether its writer looks at pages
      * @param  Option<string>  $repliesToMessageId  the message it answers; none when it answers none
+     * @param  Option<string>  $bulkId  the same for each message of one that went to several agents; none for one alone
      */
     public function __construct(
         public string $inboxId,
@@ -31,6 +44,10 @@ final readonly class MessageCreated implements MessageCountEvent, MessageEvent, 
         public string $writerId,
         public array $memberActorIds,
         public string $originalBody,
+        public bool $isByViewer = false,
         public Option $repliesToMessageId = new None(),
-    ) {}
+        public Option $bulkId = new None(),
+    ) {
+        $this->readerActorIds = array_values(array_diff($memberActorIds, [$writerId]));
+    }
 }

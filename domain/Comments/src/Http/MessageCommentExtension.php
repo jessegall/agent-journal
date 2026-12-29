@@ -16,6 +16,7 @@ use Domain\Chat\Data\WordsOfferData;
 use Domain\Comments\Data\MessageCommentsData;
 use Domain\Comments\Events\CommentEvent;
 use Domain\Comments\Support\CommentPanelBuilder;
+use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Models\Inbox;
 use Override;
 
@@ -37,7 +38,7 @@ final readonly class MessageCommentExtension implements MessageExtension, WordsO
      * {@inheritDoc}
      */
     #[Override]
-    public function offerIn(string $inboxId): Option
+    public function offerIn(InboxContract $chat): Option
     {
         return new Some(WordsOfferData::from(['component' => PageComponentData::ofPage(self::class, self::BUTTON)]));
     }

@@ -31,6 +31,14 @@ final class TunnelReading extends JournalDto
     ) {}
 
     /**
+     * An open tunnel that gave no new address.
+     */
+    public static function opened(): self
+    {
+        return new self(TunnelStatus::Open);
+    }
+
+    /**
      * A tunnel that is not open, for the reason.
      */
     public static function closedFor(TunnelFault $fault, TunnelStatus $state = TunnelStatus::Stopped): self

@@ -6,8 +6,8 @@ namespace Domain\Core\Agents\Jobs;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Bus\Contracts\Job;
+use App\Engine\Options\None;
 use App\Engine\Sessions\Subagents\Contracts\NativeSubagentReader;
-use App\Engine\Sessions\Subagents\NativeSubagentReport;
 use Domain\Core\Agents\Commands\RecordWorkMessage\RecordWorkMessageCommand;
 use Domain\Core\Agents\Dto\WorkWords;
 use Domain\Core\Agents\Enums\NativeStatus;
@@ -19,14 +19,21 @@ use Domain\Core\Agents\Models\NativeOccurrence;
  */
 final readonly class RecordNativeAgentTurn implements Job
 {
-    public function __construct(public string $agentId, public NativeStatus $status, public string $subject) {}
+    public function __construct(
+        public string $agentId,
+        public string $key,
+        public NativeStatus $status,
+        public string $subject,
+    ) {}
 
     /**
      * The job or report from a native occurrence that just started or ended.
      */
     public static function forOccurrence(Agent $child, NativeOccurrence $occurrence): self
     {
-        return new self($child->id, $occurrence->status, $occurrence->getDriverRun()->subject);
+        $run = $occurrence->getDriverRun();
+
+        return new self($child->id, $child->native_key->get(), $occurrence->status, $run->subject);
     }
 
     /**
@@ -34,23 +41,24 @@ final readonly class RecordNativeAgentTurn implements Job
      */
     public function handle(CommandBus $commands, NativeSubagentReader $reports): void
     {
-        $child = Agent::query()->findOrFail($this->agentId);
-        $key = $child->native_key->get();
-        $report = $reports->reportsOf([$key])[$key];
-        $words = $this->wordsOf($report);
+        $words = $this->wordsFrom($reports);
 
-        $commands->dispatch(new RecordWorkMessageCommand($child->id, $words, $this->subject));
+        $commands->dispatch(new RecordWorkMessageCommand($this->agentId, $words, $this->subject));
     }
 
     /**
      * What the child was given as it started, or wrote as it stopped.
      */
-    private function wordsOf(NativeSubagentReport $report): WorkWords
+    private function wordsFrom(NativeSubagentReader $reports): WorkWords
     {
         if ($this->status->is(NativeStatus::Running)) {
+            $report = $reports->jobOf($this->key);
+
             return WorkWords::job($report->title, $report->work);
         }
 
-        return WorkWords::ending($report->result->filter(fn (): bool => $this->status->is(NativeStatus::Finished)));
+        $result = $this->status->is(NativeStatus::Finished) ? $reports->resultOf($this->key) : new None();
+
+        return WorkWords::ending($result);
     }
 }

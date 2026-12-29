@@ -162,8 +162,31 @@ final class BoxLabelsDomainTest extends EngineTestCase
 }
 ```
 
-## What the base class gives you
+## Records of other domains in a test
 
+Your tests run with every domain of the journal on. To make what you need there, use the helpers of the journal's own
+tests. They are traits in `tests/Support` of each domain:
+
+| You need | Use |
+|---|---|
+| an agent | `$this->agentActor()`, without a trait |
+| a chat of the user with that agent | `Domain\Core\Inboxes\Tests\Support\SeedsInbox`: `$this->openInbox('Shop', [$agent])` |
+| an account agents run on | `Domain\Core\Agents\Tests\Support\SeedsAccounts`: `$this->codexAccount('Work')` |
+| a plan with phases and tasks | `Domain\Plans\Tests\Support\SeedsPlans`: `$this->plan()`, `phaseOf($plan)`, `taskIn($phase)` |
+| a project | `Domain\Projects\Tests\Support\SeedsProjects`: `$this->project()` |
+| a profile | `Domain\Profiles\Tests\Support\SeedsProfiles`: `$this->profile(['model' => 'haiku'])` |
+
+**Hold back what would really start.** A message or a notice to an agent starts a turn of it. Name the job in your test,
+and it stays in the queue:
+
+```php
+Queue::fake([
+    Domain\Core\Agents\Jobs\StartWithNotice::class,
+    Domain\Core\Agents\Jobs\ReplyToMessage::class,
+]);
+```
+
+## What the base class gives you
 | Method | What it does |
 |---|---|
 | `$this->actor()` | makes a user, signs them in, and gives them back |
@@ -186,21 +209,129 @@ $this->get('/box-labels/unknown')->assertNotFound();
 `#[TestSubject(…::class)]` in `Tests\Support\Attributes` names the one class a test class tests. A subject has one test
 class, so a second one with the same subject stops the tests before they start. A script goes by its path.
 
-## Check the style and the types
+## Check one extension
 
-The journal formats its code with [Pint](https://laravel.com/docs/pint) and checks its types with
-[PHPStan](https://phpstan.org). Both work on your folder too, with the settings of the journal:
+From the development copy, run the checker with your Composer package name. It uses the working copy in
+`packages/` when it finds your package there. It can also check a package that Composer installed from a repository.
 
 ```sh
-docker compose exec app vendor/bin/pint packages/box-labels
-docker compose exec app vendor/bin/phpstan analyse --memory-limit=1G packages/box-labels/src
+docker compose exec app composer extension:check -- acme/box-labels
+docker compose exec app composer extension:check -- acme/box-labels --changed
 ```
 
-The journal also has a few hundred rules of its own about how code is built. They only judge the folders `app` and
-`domain`, so they never judge your package. To write code that fits in, read
-[Developing the Journal](../../.ai/guidelines/developing-the-journal.md): it says the same in words.
+The first command checks the package's PHP layout, PHP types, architecture rules, screen types, frontend tests and
+PHP tests. It lists the result of each step at the end, with the number of files the architecture rules judged and
+counts for rules that reported a finding. `--changed` limits the inputs to files changed since the Git checkout's
+last commit, including untracked files. Use the full command before publishing.
+
+The checker uses the journal's rules and your domain's `dependencies()`. Rules that compare domains use the journal's
+saved facts when those are available. The checker reports missing context. Rules that need those facts to resolve
+an inherited method description or a translation key wait until the cache has them.
+It lists any rule whose project test still needs a package-specific verdict.
+Consumers in other repositories are invisible to the check, so the journal's dead-code rule cannot tell whether an
+export of your package is used. Keep your package's published migrations in its own history. The journal's shipped
+migration list covers the migrations it publishes.
+
+If your package keeps every row of a model, put its class name and the reason in `extra.journal.retained-models`
+in the package's `composer.json`. In `extra.journal.owned-words`, give a term your package defines and the reason it
+uses that term. The naming rule applies that declaration only to the package and still checks verbs and prose.
+Give scripts in `bin/` a `main` function and call it with `main "$@"`.
+
+In a separate test container, use `DB_CONNECTION=pgsql` and the test database you prepared for that container.
+
+When a finding names a refactor, give the tool your package. Adding `--apply` writes the change. Omit it to see the diff.
+
+```sh
+docker compose exec app php tools/refactor parameter-tags --package=acme/box-labels
+docker compose exec app php tools/refactor parameter-tags --package=acme/box-labels --apply
+```
+
+To write the package's relation APIs, data builders, resource shapes, language files, model property docs and screen
+types, run the generator. Apply the package's migrations in development first so the model command sees its tables.
+
+```sh
+docker compose exec app composer extension:generate -- acme/box-labels
+```
+
+The screen types go in the extension's module under `@generated/types`. The check generates that module when needed.
+The journal's
+[development guide](../../.ai/guidelines/developing-the-journal.md) explains the rules.
 
 ## Look at it
 
 A test does not see what a user sees. Open the page in your journal, try the action, and look at it in a narrow window
 and in the dark theme too.
+
+### Made-up agents to look at
+
+A page about agents is empty in a new journal, and nobody signs in to an account just to look. This script makes two agents,
+each with a chat, on an account that does not exist.
+
+> **Run it once, in an empty journal you made for it, and never in one that somebody uses.** It holds back jobs that every
+> other journal needs. The agents can do no work: a message to one of them gets an error.
+
+**`database/made-up/boxes.php`**
+
+```php
+<?php
+
+declare(strict_types=1);
+
+use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Drivers\Accounts\Commands\FinishAccountLogin\FinishAccountLoginCommand;
+use App\Engine\Drivers\Accounts\Commands\StartAccountLogin\StartAccountLoginCommand;
+use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
+use App\Engine\Drivers\Accounts\Data\StartAccountLoginData;
+use App\Engine\Drivers\Accounts\Jobs\RunAccountLogin;
+use App\Engine\Options\Some;
+use App\Models\User;
+use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Core\Agents\Dto\OnServer;
+use Domain\Core\Agents\Jobs\StartWithNotice;
+use Illuminate\Contracts\Console\Kernel;
+use Illuminate\Support\Facades\Queue;
+
+// Fills an empty journal with made-up agents, to look at the pages of the extension. Never run it in one that is used.
+require getcwd().'/vendor/autoload.php';
+
+$app = require getcwd().'/bootstrap/app.php';
+
+$app->make(Kernel::class)->bootstrap();
+
+// Nobody signs in for the made-up account, and no agent starts to work.
+Queue::fake([RunAccountLogin::class, StartWithNotice::class]);
+
+$user = User::query()->firstOrFail();
+
+$app->make(CurrentActor::class)->actingAs($user->actorId(), static function () use ($app): void {
+    $commands = $app->make(CommandBus::class);
+    $provider = $app->make(AccountProviderRegistry::class)->all()[0];
+    $models = $provider->models();
+
+    $account = $commands->dispatch(new StartAccountLoginCommand(StartAccountLoginData::new($provider)));
+
+    $commands->dispatch(new FinishAccountLoginCommand($account->id, true));
+
+    foreach (['Packer', 'Printer'] as $name) {
+        $app->make(AgentsApi::class)->start(
+            new OnServer(),
+            $provider,
+            $models->cheapest()->key(),
+            $models->lowestEffort()->key(),
+            $name,
+            new Some($account->id),
+        );
+    }
+});
+
+echo "Two agents are there.\n";
+```
+
+Run it in the folder of the journal:
+
+```sh
+docker compose exec app php vendor/acme/box-labels/database/made-up/boxes.php
+```
+
+Make your own records below the agents, with your commands.

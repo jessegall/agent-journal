@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Engine\Actors;
 
-use App\Engine\Actors\Contracts\Actor;
 use Illuminate\Container\Container;
 
 /**
@@ -20,8 +19,8 @@ final readonly class PageViewerReader
      */
     public function idsAmong(array $actorIds): array
     {
-        $viewers = Container::getInstance()->make(UserReader::class)->among($actorIds);
+        $viewerIds = Container::getInstance()->make(UserReader::class)->ids();
 
-        return array_map(static fn (Actor $viewer): string => $viewer->actorId(), $viewers);
+        return array_values(array_intersect($actorIds, $viewerIds));
     }
 }

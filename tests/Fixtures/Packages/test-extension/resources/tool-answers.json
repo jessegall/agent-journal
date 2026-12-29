@@ -1,0 +1,10 @@
+{
+    "answers": {
+        "test_notes_start_reader": {
+            "type": "string",
+            "examples": [
+                "Done."
+            ]
+        }
+    }
+}

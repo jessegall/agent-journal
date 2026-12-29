@@ -172,6 +172,14 @@ final readonly class InboxFilters extends ResourceFilters
     }
 
     /**
+     * Keeps the inbox the message stands in.
+     */
+    public function holdingMessage(string $messageId): self
+    {
+        return $this->where(static fn (ModelQuery $query): ModelQuery => $query->holdingMessage($messageId));
+    }
+
+    /**
      * Keeps the inboxes the filter shows: the active ones or those in the archive.
      */
     public function matching(ArchiveFilter $filter): self

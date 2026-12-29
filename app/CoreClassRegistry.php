@@ -45,6 +45,7 @@ use App\Engine\Health\Gauges\PageGauge;
 use App\Engine\Health\Gauges\ProcessorGauge;
 use App\Engine\Health\Gauges\QueueGauge;
 use App\Engine\Health\Gauges\SecondJournalGauge;
+use App\Engine\Health\Gauges\ServiceMemoryGauge;
 use App\Engine\Health\Gauges\TerminalHookGauge;
 use App\Engine\Health\Gauges\TerminalRequestGauge;
 use App\Engine\Health\HealthMeter;
@@ -110,6 +111,7 @@ use App\Engine\Shell\Commands\CreateJournalProcess\CreateJournalProcessCommand;
 use App\Engine\Shell\Commands\CreateNativeProcess\CreateNativeProcessCommand;
 use App\Engine\Shell\Commands\FillProcessLine\FillProcessLineCommand;
 use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
+use App\Engine\Shell\Commands\FinishShellCall\FinishShellCallCommand;
 use App\Engine\Shell\Commands\KeepProcess\KeepProcessCommand;
 use App\Engine\Shell\Commands\LearnShellClassification\LearnShellClassificationCommand;
 use App\Engine\Shell\Commands\MeasureProcessLine\MeasureProcessLineCommand;
@@ -140,6 +142,7 @@ use App\Engine\Texts\TextFilesMount;
 use App\Engine\Updates\Commands\CancelDockerMemory\CancelDockerMemoryCommand;
 use App\Engine\Updates\Commands\NotifyUpdateChange\NotifyUpdateChangeCommand;
 use App\Engine\Updates\Commands\RequestDockerMemory\RequestDockerMemoryCommand;
+use App\Engine\Updates\Commands\RestartDocker\RestartDockerCommand;
 use App\Engine\Updates\Commands\RequestFactoryReset\RequestFactoryResetCommand;
 use App\Engine\Updates\Commands\RequestUninstall\RequestUninstallCommand;
 use App\Engine\Updates\Commands\RequestUpdate\RequestUpdateCommand;
@@ -298,6 +301,7 @@ final class CoreClassRegistry
         ProcessorGauge::class,
         DatabaseSizeGauge::class,
         SecondJournalGauge::class,
+        ServiceMemoryGauge::class,
         PageGauge::class,
         AgentStepGauge::class,
         TerminalHookGauge::class,
@@ -353,6 +357,7 @@ final class CoreClassRegistry
         ApplyResourcesCommand::class,
         RequestDockerMemoryCommand::class,
         CancelDockerMemoryCommand::class,
+        RestartDockerCommand::class,
         ResetSettingCommand::class,
         ResetSettingsCommand::class,
         CloseWorkScopeCommand::class,
@@ -377,6 +382,7 @@ final class CoreClassRegistry
         RecordToolFailureCommand::class,
         RecordToolRefusalCommand::class,
         FinishProcessCommand::class,
+        FinishShellCallCommand::class,
         MoveProcessToBackgroundCommand::class,
         PruneProcessesCommand::class,
         CreateBackgroundProcessCommand::class,

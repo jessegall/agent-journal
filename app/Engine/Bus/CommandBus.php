@@ -8,6 +8,7 @@ use App\Engine\Bus\Attributes\Atomic;
 use App\Engine\Bus\Attributes\ChangesOwnRows;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\CommandMiddleware;
+use App\Engine\Bus\Contracts\CompletingCommand;
 use App\Engine\Bus\Contracts\RecoverableMessage;
 use App\Engine\Bus\Exceptions\NestedCommandRefused;
 use App\Engine\Domains\DomainModel;
@@ -121,11 +122,19 @@ final class CommandBus implements Contracts\CommandBus
             return $this->runInside($this->running->get(), $command);
         }
 
+        return self::receiptOf($this->run($command));
+    }
+
+    /**
+     * Runs the command in a transaction of its own, sends what it collected, and gives what its handler gave back.
+     */
+    private function run(Command $command): mixed
+    {
         [$result, $keptIds] = $this->runInTransaction($command);
 
         $this->sendCollected($keptIds);
 
-        return self::receiptOf($result);
+        return $result;
     }
 
     /**
@@ -141,7 +150,7 @@ final class CommandBus implements Contracts\CommandBus
         $sentIds = array_values($keptIds);
         $failure = new None();
 
-        $this->sending->add($sentIds);
+        $this->sending->begin($sentIds);
 
         foreach ($messages as $position => $message) {
             rescue($this->sending->holdOn(...));
@@ -167,9 +176,9 @@ final class CommandBus implements Contracts\CommandBus
             }
         }
 
-        $this->sending->remove($sentIds);
+        $settled = $this->sending->finish($sentIds, array_values($keptIds));
 
-        $this->outbox->forget(array_values($keptIds));
+        $this->outbox->forget($settled);
 
         if ($messages !== []) {
             $this->events->dispatch(new MessagesSent());
@@ -398,11 +407,16 @@ final class CommandBus implements Contracts\CommandBus
     }
 
     /**
-     * Runs a command through the middleware to its handler, in the running transaction.
+     * Runs a command through the middleware to its handler, in the running transaction. What one that completes the
+     * running one collects goes before what was collected for that one.
      */
     private function runNow(Command $command): mixed
     {
-        $result = $this->sendThroughMiddleware($command);
+        if ($command instanceof CompletingCommand) {
+            $result = $this->messages->collectAhead(fn (): mixed => $this->sendThroughMiddleware($command));
+        } else {
+            $result = $this->sendThroughMiddleware($command);
+        }
 
         return self::receiptOf($result);
     }
@@ -431,7 +445,7 @@ final class CommandBus implements Contracts\CommandBus
     private function send(BusMessage $message): void
     {
         match (true) {
-            $message instanceof Command => $this->dispatch($message),
+            $message instanceof Command => $this->run($message),
             $message instanceof ShouldQueue, $message instanceof Contracts\Job => $this->jobs->dispatch($message),
             default => $this->events->dispatch($message),
         };

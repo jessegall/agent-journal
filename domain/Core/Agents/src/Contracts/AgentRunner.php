@@ -16,6 +16,14 @@ interface AgentRunner
     public function claims(string $actorId): bool;
 
     /**
+     * The agents of the list that run here.
+     *
+     * @param  list<string>  $actorIds
+     * @return list<string>
+     */
+    public function claimedAmong(array $actorIds): array;
+
+    /**
      * Hands the agent work that waits for it, which it takes up in its own place.
      */
     public function deliver(AgentNotice $notice): void;

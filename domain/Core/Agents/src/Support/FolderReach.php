@@ -62,7 +62,7 @@ final readonly class FolderReach
      */
     public function __construct(
         public string $folder,
-        private string $currentFolder,
+        public string $currentFolder,
         private array $driverCaches = [],
     ) {}
 

@@ -26,6 +26,7 @@ const COMPLETED: ListItemGroupData = { key: "completed", label: "Completed", pos
 
 function itemIn(group: ListItemGroupData | null, key: string): PanelItemData {
     return {
+        focus: null,
         key,
         label: key,
         line: null,

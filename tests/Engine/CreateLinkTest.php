@@ -38,6 +38,22 @@ final class CreateLinkTest extends EngineTestCase
         $this->assertDatabaseCount('record_links', 0);
     }
 
+    public function test_keeping_an_existing_link_emits_no_second_creation(): void
+    {
+        $this->actor();
+        $first = 'task:01JAAAAAAAAAAAAAAAAAAAAAAA';
+        $second = 'plan:01JBBBBBBBBBBBBBBBBBBBBBBB';
+
+        $this->recordEvents();
+
+        $created = $this->dispatch(new CreateLinkCommand($first, $second, keepsExisting: true));
+        $existing = $this->dispatch(new CreateLinkCommand($second, $first, keepsExisting: true));
+
+        $this->assertSame($created->id, $existing->id);
+        $this->assertDatabaseCount('record_links', 1);
+        $this->assertRaisedTimes(LinkCreated::class, 1);
+    }
+
     public function test_links_to_and_from_processes_keep_their_ends_on_upgrade(): void
     {
         $this->actor();

@@ -70,6 +70,22 @@ final class ProfileAccessData extends JournalData
     ) {}
 
     /**
+     * What a new profile starts with on the page: it uses everything, and starts no other agent.
+     */
+    public static function ofNewProfile(): self
+    {
+        return self::from();
+    }
+
+    /**
+     * What a profile starts with whose agents change no file.
+     */
+    public static function ofReader(): self
+    {
+        return self::from(['onlyReads' => true]);
+    }
+
+    /**
      * The same access with these grants.
      *
      * @param  array<string, list<string>>  $grants

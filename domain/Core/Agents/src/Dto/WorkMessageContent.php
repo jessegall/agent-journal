@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Dto;
 
 use App\Engine\Data\JournalDto;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Carbon\CarbonImmutable;
 use Domain\Core\Agents\Enums\WorkMessageType;
 use Domain\Core\Agents\Models\WorkMessage;
+use Domain\Core\Inboxes\Contracts\MessageContract;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 
 /**
@@ -25,6 +27,7 @@ final class WorkMessageContent extends JournalDto
      * @param  int  $changedFiles  how many files the child agent had changed when it wrote its report
      * @param  CarbonImmutable  $writtenAt
      * @param  bool  $requestsAnswer
+     * @param  Option<MessageContract>  $answered  the message to several agents it answers; none for any other
      */
     public function __construct(
         #[Ulid]
@@ -36,6 +39,7 @@ final class WorkMessageContent extends JournalDto
         public readonly int $changedFiles,
         public readonly CarbonImmutable $writtenAt,
         public readonly bool $requestsAnswer,
+        public readonly Option $answered = new None(),
     ) {}
 
     /**
@@ -44,10 +48,15 @@ final class WorkMessageContent extends JournalDto
      * @param  WorkMessage  $message
      * @param  Option<string>  $text
      * @param  bool  $requestsAnswer
+     * @param  Option<MessageContract>  $answered
      * @return self
      */
-    public static function of(WorkMessage $message, Option $text, bool $requestsAnswer): self
-    {
+    public static function of(
+        WorkMessage $message,
+        Option $text,
+        bool $requestsAnswer,
+        Option $answered = new None(),
+    ): self {
         return new self(
             $message->agent_id,
             $message->type,
@@ -57,6 +66,7 @@ final class WorkMessageContent extends JournalDto
             $message->changed_files,
             CarbonImmutable::parse($message->created_at),
             $requestsAnswer,
+            $answered,
         );
     }
 }

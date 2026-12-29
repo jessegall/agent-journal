@@ -12,7 +12,7 @@ use Domain\Toolkits\Models\ToolkitBuild;
 use Domain\Toolkits\Resources\ToolkitBuildResource;
 
 /**
- * Puts a build back in the queue while another worker builds an image it needs.
+ * Puts a build back in the queue, as another worker builds an image it needs or its own worker is told to stop.
  *
  * @extends Command<ToolkitBuildResource>
  */

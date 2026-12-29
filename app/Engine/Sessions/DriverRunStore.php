@@ -40,6 +40,11 @@ final readonly class DriverRunStore implements Contracts\DriverRunStore, HookLog
     private const int READ_LIMIT = 50;
 
     /**
+     * The most changes read to find the newest ones to show, as some of them lie outside the project.
+     */
+    private const int FILE_CHANGES_LOOKED_AT_LIMIT = 200;
+
+    /**
      * {@inheritDoc}
      */
     #[Override]
@@ -300,17 +305,26 @@ final readonly class DriverRunStore implements Contracts\DriverRunStore, HookLog
      */
     private static function fileChangesAmong(Collection $runs): array
     {
-        $changes = [];
-
-        foreach ($runs as $run) {
-            $changes = [...$changes, ...RunFiles::of($run)->newestInProject(self::READ_LIMIT - count($changes))];
-
-            if (count($changes) >= self::READ_LIMIT) {
-                break;
-            }
+        if ($runs->isEmpty()) {
+            return [];
         }
 
-        return $changes;
+        $runIds = $runs->keys()->values()->all();
+
+        $found = DriverRunFileChange::queryUnder(DriverRun::query()->whereKey($runIds))
+            ->byAgentItself()
+            ->inOrderOf('driver_run_id', $runIds)
+            ->newestFirst()
+            ->limit(self::FILE_CHANGES_LOOKED_AT_LIMIT)
+            ->get();
+
+        $changes = [];
+
+        foreach ($found->groupBy('driver_run_id') as $runId => $ofRun) {
+            array_push($changes, ...RunFiles::of($runs[$runId])->inProjectStill($ofRun));
+        }
+
+        return array_slice($changes, 0, self::READ_LIMIT);
     }
 
     /**

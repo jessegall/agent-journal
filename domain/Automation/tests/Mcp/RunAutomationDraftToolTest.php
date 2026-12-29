@@ -11,7 +11,8 @@ use Domain\Automation\Models\Automation;
 use Domain\Automation\Models\AutomationDraft;
 use Domain\Automation\Tests\Support\MakesDrafts;
 use Domain\Automation\Tests\Support\UsesAutomationTools;
-use Domain\Core\Agents\Jobs\ReplyToMessage;
+use Domain\Core\Agents\Jobs\DeliverMessage;
+use Domain\Core\Inboxes\Jobs\MentionLinker;
 use Illuminate\Support\Facades\Queue;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
@@ -26,7 +27,7 @@ final class RunAutomationDraftToolTest extends EngineTestCase
     {
         [$agent, $home] = $this->workingHome();
 
-        Queue::fake([ReplyToMessage::class]);
+        Queue::fake([DeliverMessage::class, MentionLinker::class]);
 
         $this->asActor($agent, static function (): void {
             JournalServer::tool(CreateAutomationDraftTool::class, [

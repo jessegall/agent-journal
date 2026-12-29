@@ -25,6 +25,7 @@ use App\Engine\Drivers\Casts\DriverModelCast;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Contracts\DriverEffort;
 use App\Engine\Drivers\Contracts\DriverModel;
+use App\Engine\Drivers\Contracts\NativeDriver;
 use App\Engine\Drivers\Contracts\RelayDriver;
 use App\Engine\Drivers\Data\CopyLagData;
 use App\Engine\Options\ClearableOption;
@@ -77,6 +78,7 @@ use Domain\Core\Agents\Events\AgentProcessesStopped;
 use Domain\Core\Agents\Events\AgentReturned;
 use Domain\Core\Agents\Events\AgentSwitched;
 use Domain\Core\Agents\Events\AgentUpdated;
+use Domain\Core\Agents\Events\NativeAgentSettingsTaken;
 use Domain\Core\Agents\Exceptions\AgentRefused;
 use Domain\Core\Agents\Models\Concerns\Api\AgentRelationApi;
 use Domain\Core\Agents\Resources\AgentResource;
@@ -293,7 +295,9 @@ final class Agent extends RootModel implements
 
         $agent->save();
 
-        $agent->raise(new AgentCreated($agent->id, $agent->actor_id, $agent->number, $agent->name));
+        $isNative = is_subclass_of($agent->driver, NativeDriver::class);
+
+        $agent->raise(new AgentCreated($agent->id, $agent->actor_id, $agent->number, $agent->name, $isNative));
 
         return $agent;
     }
@@ -437,7 +441,8 @@ final class Agent extends RootModel implements
     }
 
     /**
-     * Keeps what the turn in the inbox runs on, and raises it when the turn before it ran on something else.
+     * Keeps what the turn in the inbox runs on, and raises it when the turn before it ran on something else. A native
+     * agent has these as its own settings from then on.
      *
      * @param  UsedChoiceData  $choice
      * @param  string  $inboxId
@@ -452,6 +457,17 @@ final class Agent extends RootModel implements
         }
 
         $this->used_choice = new Some($choice);
+
+        if ($this->isNative()) {
+            $models = $this->account->provider->models();
+
+            $this->model = $models->modelOf($choice->model);
+            $this->effort = $models->effortOf($choice->effort);
+
+            if ($this->isDirty(['model', 'effort'])) {
+                $this->raise(new NativeAgentSettingsTaken($this->id, $this->actor_id, $this->number, $this->name));
+            }
+        }
 
         $this->save();
 

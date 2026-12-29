@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Support;
 
+use App\Engine\Domains\Events\QueryRemembered;
 use Closure;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 
 /**
  * Counts what a piece of work reads from the database, for a test that proves it reads no more than it uses.
@@ -14,7 +16,8 @@ use Illuminate\Support\Facades\DB;
 trait CountsDatabaseQueries
 {
     /**
-     * The queries of the work that name the table, in their order.
+     * The queries of the work that name the table, in their order, also those that are answered from memory: what the
+     * work asks twice is counted twice.
      *
      * @param  string  $table
      * @param  Closure(): mixed  $work
@@ -25,9 +28,33 @@ trait CountsDatabaseQueries
         $queries = [];
         $isCounting = true;
 
-        DB::listen(static function (QueryExecuted $query) use (&$queries, &$isCounting, $table): void {
-            if ($isCounting && str_contains($query->sql, "\"{$table}\"")) {
-                $queries[] = $query->sql;
+        self::listenToQuestions(static function (string $sql) use (&$queries, &$isCounting, $table): void {
+            if ($isCounting && str_contains($sql, "\"{$table}\"")) {
+                $queries[] = $sql;
+            }
+        });
+
+        $work();
+
+        $isCounting = false;
+
+        return $queries;
+    }
+
+    /**
+     * Every query of the work, in their order, also those that are answered from memory.
+     *
+     * @param  Closure(): mixed  $work
+     * @return list<string>
+     */
+    private function questionsOf(Closure $work): array
+    {
+        $queries = [];
+        $isCounting = true;
+
+        self::listenToQuestions(static function (string $sql) use (&$queries, &$isCounting): void {
+            if ($isCounting) {
+                $queries[] = $sql;
             }
         });
 
@@ -49,11 +76,11 @@ trait CountsDatabaseQueries
         $tables = [];
         $isCounting = true;
 
-        DB::listen(static function (QueryExecuted $query) use (&$tables, &$isCounting): void {
+        self::listenToQuestions(static function (string $sql) use (&$tables, &$isCounting): void {
             if ($isCounting) {
-                preg_match('/(?:from|into|update) "(\w+)"/', $query->sql, $table);
+                preg_match('/(?:from|into|update) "(\w+)"/', $sql, $table);
 
-                $tables[] = $table[1] ?? $query->sql;
+                $tables[] = $table[1] ?? $sql;
             }
         });
 
@@ -62,6 +89,18 @@ trait CountsDatabaseQueries
         $isCounting = false;
 
         return $tables;
+    }
+
+    /**
+     * Gives the listener each query that is asked from now on, whether the database or the memory answers it.
+     *
+     * @param  Closure(string): void  $listener
+     */
+    private static function listenToQuestions(Closure $listener): void
+    {
+        DB::listen(static fn (QueryExecuted $query) => $listener($query->sql));
+
+        Event::listen(static fn (QueryRemembered $query) => $listener($query->sql));
     }
 
     /**

@@ -29,10 +29,29 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked --mount=type=cache,t
     && echo "${sum}  /tmp/ngrok.tar.gz" | sha256sum -c - \
     && mkdir -p /out && tar -xzf /tmp/ngrok.tar.gz -C /out ngrok
 
+# The server named by its exact release, so every journal of one version runs the same one.
+FROM dunglas/frankenphp:1.14.3-php8.6.1@sha256:277a8773f66749cf56f64d645ac9277797dd9c7c7cc728f4c66eee5bc860143e AS frankenphp
+
+# PHP itself as the server runs it, built from the source its image holds, with the repairs no release of PHP has yet. A
+# repair PHP has taken over no longer applies and stops the build: remove its file then, and this stage with the last one.
+FROM frankenphp AS php-library
+RUN --mount=type=cache,target=/var/cache/apt,sharing=locked --mount=type=cache,target=/var/lib/apt/lists,sharing=locked \
+    rm -f /etc/apt/apt.conf.d/docker-clean && apt-get update && apt-get install -y --no-install-recommends \
+        bison libargon2-dev libcurl4-openssl-dev libonig-dev libreadline-dev libsodium-dev libsqlite3-dev libssl-dev \
+        libxml2-dev patch zlib1g-dev
+COPY .docker/app/php-repairs/ /repairs/
+RUN docker-php-source extract && cd /usr/src/php \
+    && for repair in /repairs/*.patch; do patch -p1 --fuzz=0 < "$repair" || exit 1; done \
+    && export CFLAGS="$PHP_CFLAGS" CPPFLAGS="$PHP_CPPFLAGS" LDFLAGS="$PHP_LDFLAGS" PHP_UNAME='Linux - Docker' \
+    && eval "./configure $(php-config --configure-options | sed 's/ PHP_UNAME=.*//')" \
+    && make -j"$(nproc)" libphp.la \
+    && mkdir /out && cp .libs/libphp.so /out/ && strip --strip-all /out/libphp.so && docker-php-source delete
+
 # PHP with the journal's extensions and Composer, and nothing of the journal: it changes only with the PHP version or
-# the extension list, so every later stage starts from its cache. Named by its exact release, so every journal of one
-# version runs the same server.
-FROM dunglas/frankenphp:1.14.3-php8.6.1@sha256:277a8773f66749cf56f64d645ac9277797dd9c7c7cc728f4c66eee5bc860143e AS php
+# the extension list, so every later stage starts from its cache.
+FROM frankenphp AS php
+
+COPY --from=php-library /out/libphp.so /usr/local/lib/libphp.so
 
 RUN install-php-extensions pcntl pdo_pgsql intl zip bcmath opcache mbstring
 
@@ -131,6 +150,10 @@ RUN ln -s /usr/local/lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
     && ln -s /usr/local/lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx
 COPY --from=node-modules /app/node_modules ./node_modules
 COPY --from=development-vendor /app/vendor ./vendor
+# The jq of Debian 12 beside the newer one of this image, for the tests of the scripts that meet it. Its release has no
+# file for arm64, where it runs emulated.
+ADD --checksum=sha256:af986793a515d500ab2d35f8d2aecd656e764504b789b66d7e1a0b727a124c44 --chmod=0755 \
+    https://github.com/jqlang/jq/releases/download/jq-1.6/jq-linux64 /opt/jq-1.6/jq
 COPY . .
 
 EXPOSE 54706

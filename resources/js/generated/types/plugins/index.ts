@@ -1,4 +1,4 @@
-import { WordsOfferData, MessageExtensionData, ChatSwitcherData, ChatPinData, ChatLayoutData, ChatPanelData, ChatAgentBarData, ChatAgentTurnData, AgentStartsData, ChatEntryListData, ChatEntryChangesData, MissedReplyData, AgentMessageStateData, StartedAgentStateData, ChatAgentActivityData, ChatAgentTextData, ChatDockData, ChatAgentMenuData, ChatAgentUsageData, ChatConnectionData, ChatConversationData, RecordCardStatus, RecordCardValueData } from '../chat';
+import { WordsOfferData, MessageExtensionData, ChatSwitcherData, ChatPinData, ChatLayoutData, ChatPanelData, ChatAgentBarData, ChatAgentTurnData, AgentStartsData, ChatEntryListData, ChatEntryChangesData, MissedReplyData, AgentMessageStateData, StartedAgentStateData, ChatAgentActivityData, ChatAgentTextData, ChatDockData, DockItemData, ChatAgentMenuData, ChatAgentUsageData, ChatConnectionData, ChatConversationData, RecordCardStatus, RecordCardValueData } from '../chat';
 import { ChildCardData, ChildCardBadgeData, PagePanelData, BreadcrumbData, DriverMarkData, PageActionData, Icon, IconStatus, MenuReferenceData, ReaderStateData, PageComponentData, PageLinkData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, StateTone } from '../core';
 export type ChatDashboardPage = {
 dashboard: ProjectDashboardData,
@@ -23,6 +23,7 @@ childStates?: StartedAgentStateData[],
 agentActivity: ChatAgentActivityData[],
 agentText: ChatAgentTextData | null,
 dock: ChatDockData,
+dockOverflow?: DockItemData[],
 agentMenu: ChatAgentMenuData | null,
 agentUsage: ChatAgentUsageData | null,
 connection: ChatConnectionData | null,

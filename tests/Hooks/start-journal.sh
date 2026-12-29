@@ -19,6 +19,7 @@ main() {
     [ -z "${3:-}" ] || echo "HOOKS_CLOSED=true" >> "$2/.env"
     # With STARTS=yes it starts agents in containers itself, in a Docker of its own.
     [ "${STARTS:-no}" != yes ] || echo "HOOKS_STARTS=true" >> "$2/.env"
+    keep_installed_memory_limits "$2"
     run_compose "$2" up --detach --wait postgres redis
     [ -z "${3:-}" ] || copy_database "$2" "$3"
     run_compose "$2" run --rm --no-deps app php artisan migrate --force --quiet
@@ -28,6 +29,26 @@ main() {
         file-edits $(! starts_agents "$2" || echo agent-docker copies)
     run_compose "$2" ps
 }
+
+# Uses the installation's effective memory limits for the services the trial actually starts.
+keep_installed_memory_limits() (
+    local folder=$1 services name config
+    cd "$folder" || return 1
+    name=${JOURNAL_NAME:-journal-hooks}
+    services=$(run_compose "$folder" config --services) || return 1
+    . ./scripts/lib/settings.sh
+    . ./scripts/lib/installation.sh
+    fit_service_memory
+    config=$(COMPOSE_PROJECT_NAME=$name docker compose --env-file "$folder/.env" \
+        -f "$folder/compose.yaml" config --format json) || return 1
+    printf '%s\n' "$config" | jq --arg services "$services" '
+            ($services | split("\n")) as $trial
+            | {services: (.services | with_entries(select(.key as $name | $trial | index($name)))
+                | map_values(with_entries(select(.key | IN("mem_limit", "memswap_limit", "mem_reservation", "oom_score_adj"))))
+                | with_entries(select(.value != {})))}
+        ' > "$folder/storage/service-limits.json.new" || return 1
+    mv -f "$folder/storage/service-limits.json.new" "$folder/storage/service-limits.json"
+)
 
 stop_journal() {
     [ -d "$1" ] || return 0
@@ -72,15 +93,15 @@ copy_database() {
 update driver_runs set is_ended = true, is_in_turn = false where not is_ended;
 update processes set status = 'stopped' where status in ('queued', 'starting', 'running', 'stopping');
 update automations set status = 'off';
-analyze;
 SQL
 }
 
+# The counts of the real database come along, so the copy plans its queries the same way and counts nothing anew:
 # copy_tables <folder> <container> <database> [options of pg_dump]
 copy_tables() {
     local folder=$1 container=$2 database=$3
     shift 3
-    docker exec "$container" pg_dump --username journal --dbname "$database" --no-owner --no-privileges "$@" |
+    docker exec "$container" pg_dump --username journal --dbname "$database" --statistics --no-owner --no-privileges "$@" |
         run_compose "$folder" exec -T postgres \
             psql --quiet --username journal --dbname "$database" --set ON_ERROR_STOP=1 > /dev/null
 }
@@ -92,12 +113,18 @@ write_settings() {
         -e 's|^REVERB_HOST=.*|REVERB_HOST=reverb|' -e 's|^\(REVERB_APP_[A-Z]*\)=.*|\1=hooks|' "$1/.env.example" > "$1/.env"
 }
 
+# Uses the same trial services and resource limits for startup and cleanup.
 run_compose() {
-    local folder=$1 agents=
+    local folder=$1
     shift
-    ! starts_agents "$folder" || agents="--file $HERE/compose.agents.yaml"
-    # shellcheck disable=SC2086 # no file is no argument, and the folder of this script holds no space
-    HOOKS_SOURCE=$folder docker compose --file "$COMPOSE" $agents --env-file "$folder/.env" "$@"
+    set -- --env-file "$folder/.env" "$@"
+    if [ -f "$folder/storage/service-limits.json" ]; then
+        set -- --file "$folder/storage/service-limits.json" "$@"
+    fi
+    if starts_agents "$folder"; then
+        set -- --file "$HERE/compose.agents.yaml" "$@"
+    fi
+    HOOKS_SOURCE=$folder docker compose --file "$COMPOSE" "$@"
 }
 
 starts_agents() {

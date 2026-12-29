@@ -4,7 +4,7 @@ import IconText from "@components/text/IconText.vue";
 import ChatDock from "../dock/ChatDock.vue";
 import MissedReplies from "./MissedReplies.vue";
 import type { PlacedReply } from "../../composables/useMissedReplies";
-import type { ChatDockData } from "@generated/types/chat";
+import type { ChatDockData, DockItemData } from "@generated/types/chat";
 
 /**
  * What stands above the message box of a chat: the way to the replies the reader missed, or to the newest message for
@@ -15,6 +15,7 @@ import type { ChatDockData } from "@generated/types/chat";
 
 defineProps<{
     dock: ChatDockData;
+    dockOverflow?: DockItemData[];
     missed: readonly PlacedReply[];
     hasMissedArrived: boolean;
     isBlank: boolean;
@@ -55,5 +56,5 @@ const emit = defineEmits<{
             </template>
         </div>
     </template>
-    <ChatDock :key="dock.chatKey" :dock="dock" @emptied="emit('emptied')" />
+    <ChatDock :key="dock.chatKey" :dock="dock" :overflow="dockOverflow" @emptied="emit('emptied')" />
 </template>

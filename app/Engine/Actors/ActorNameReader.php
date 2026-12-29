@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Actors;
 
 use App\Engine\Actors\Models\Actor;
+use App\Engine\Domains\PageMemory;
 use App\Engine\Options\Option;
 use Illuminate\Support\Collection;
 use Override;
@@ -14,11 +15,24 @@ use Override;
  */
 final readonly class ActorNameReader implements Contracts\ActorNameReader
 {
+    public function __construct(private PageMemory $page) {}
+
     /**
      * {@inheritDoc}
      */
     #[Override]
     public function namesOf(array $actorIds): array
+    {
+        return $this->page->rememberEach(self::class, $actorIds, self::readNames(...));
+    }
+
+    /**
+     * The names of the actors as they are stored, by their ids.
+     *
+     * @param  list<string>  $actorIds
+     * @return array<string, string>
+     */
+    private static function readNames(array $actorIds): array
     {
         return Actor::query()->whereKey($actorIds)->inPartsById()->mapWithKeys(self::nameById(...))->all();
     }

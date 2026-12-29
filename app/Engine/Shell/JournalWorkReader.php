@@ -53,7 +53,7 @@ final readonly class JournalWorkReader
     {
         foreach ($this->workOf($process) as $work) {
             if ($actor->filter(static fn (Actor $stopper): bool => ! $work->isStoppableBy($stopper))->isDefined()) {
-                throw ProcessRefused::notStoppable($process->id);
+                throw ProcessRefused::notStoppable($process->shownName());
             }
         }
     }

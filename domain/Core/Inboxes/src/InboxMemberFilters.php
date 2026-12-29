@@ -28,6 +28,18 @@ final readonly class InboxMemberFilters extends ResourceFilters
     }
 
     /**
+     * Keeps the named actors who can write in the inbox.
+     *
+     * @param  list<string>  $actorIds
+     * @return self
+     */
+    public function writersAmong(array $actorIds): self
+    {
+        return $this->whereBounded(static fn (ModelQuery $query): ModelQuery => $query
+            ->whereIn('actor_id', $actorIds)->withFullAccess());
+    }
+
+    /**
      * The one who joined first first.
      */
     #[Override]

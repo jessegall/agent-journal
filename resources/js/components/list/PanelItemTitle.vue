@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import PanelItemFocusDot from "@components/list/PanelItemFocusDot.vue";
 import type { PanelItemData } from "@/generated/types/core";
 import { useShownPaths } from "@shared/shownPath";
 
@@ -21,6 +22,7 @@ const { shown } = useShownPaths();
 
 <template>
     <span class="flex items-baseline gap-1.5">
+        <template v-if="item.focus"><PanelItemFocusDot :focus="item.focus" /></template>
         <template v-if="item.number !== null">
             <span class="flex-none text-text-4 tabular-nums" data-panel-item-number>#{{ item.number }}</span>
         </template>

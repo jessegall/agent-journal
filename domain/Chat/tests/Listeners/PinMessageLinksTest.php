@@ -154,6 +154,9 @@ final class PinMessageLinksTest extends EngineTestCase
 
     public function test_the_listener_reads_the_inbox_once_for_all_links_in_a_message(): void
     {
+        // The first message of a chat reads it once more, to name it.
+        $this->write($this->agent, 'Hello');
+
         $queries = $this->queriesOn('inboxes', fn () => $this->write(
             $this->agent,
             'https://one.example https://two.example https://three.example',
@@ -163,7 +166,7 @@ final class PinMessageLinksTest extends EngineTestCase
             static fn (string $query): bool => str_ends_with($query, '"inboxes"."id" = ? limit 1'),
         );
 
-        // The other one is of the command that writes the message.
+        // The other one finds where the message goes.
         $this->assertCount(2, $reads);
     }
 

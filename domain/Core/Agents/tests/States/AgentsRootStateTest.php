@@ -57,6 +57,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 use Tests\Support\MovesCommandsToBackground;
 use Tests\Support\RecordedDelegation;
@@ -65,12 +66,23 @@ use Tests\Support\ReplacesTestTranslations;
 #[TestSubject(AgentsRootState::class)]
 final class AgentsRootStateTest extends EngineTestCase
 {
+    use CountsDatabaseQueries;
     use MovesCommandsToBackground;
     use RecordsNativeChildren;
     use ReplacesTestTranslations;
     use SeedsAccounts;
     use SeedsInbox;
     use StartsBackgroundProcesses;
+
+    public function test_a_new_agent_gets_all_its_states_in_two_inserts(): void
+    {
+        $asked = $this->queriesOn('actor_frames', $this->agentActor(...));
+        $inserts = array_filter($asked, static fn (string $query): bool => str_starts_with($query, 'insert'));
+        $depths = array_filter($asked, static fn (string $query): bool => str_contains($query, 'min("depth")'));
+
+        $this->assertCount(2, $inserts);
+        $this->assertSame([], $depths);
+    }
 
     public function test_an_agent_starts_with_its_shell_line_messages_and_published_text_states(): void
     {

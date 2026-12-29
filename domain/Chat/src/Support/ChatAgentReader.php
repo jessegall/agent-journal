@@ -16,7 +16,11 @@ use Domain\Core\Inboxes\Contracts\InboxContract;
  */
 final readonly class ChatAgentReader
 {
-    public function __construct(private AgentsApi $agents, private AwayActorIds $away) {}
+    public function __construct(
+        private AgentsApi $agents,
+        private AwayActorIds $away,
+        private KnownAgents $knownAgents,
+    ) {}
 
     /**
      * The chat's agent, the newest when it has several; none for a chat without one.
@@ -26,9 +30,7 @@ final readonly class ChatAgentReader
      */
     public function agentOf(InboxContract $inbox): Option
     {
-        $filters = AgentFilters::forActors($inbox->memberActorIds())->limit(1);
-
-        return $this->agents->findFirst($filters);
+        return Option::fromValue($this->knownAgents->among($inbox->memberActorIds())->first());
     }
 
     /**

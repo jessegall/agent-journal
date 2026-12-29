@@ -76,6 +76,7 @@ final class PluginReleaseLineData extends JournalData
 
         return $revoke
             ->withConfirm(__('plugins.release_line.revoke_question', ['version' => $release->version]))
-            ->withConfirmLine(trans_choice('plugins.release_line.revoke_line', $projects));
+            ->withConfirmLine(trans_choice('plugins.release_line.revoke_line', $projects))
+            ->asDangerous();
     }
 }

@@ -7,8 +7,9 @@ import { dropFromTab } from "@shared/tabProps";
 const FIRST_PAUSE = 1000;
 const LONGEST_PAUSE = 5000;
 
-/** How many reads in a row may fail before the records are left alone, until others show or the page is another. */
+/** How many reads in a row may fail before it asks only rarely, and how long that pause is. */
 const MOST_FAILURES = 5;
+const RARE_PAUSE = 30_000;
 
 /** A prop of the tab with a record under each key: the keys that show, the keys it holds, and of those the whole ones. */
 export type TabSource = {
@@ -20,8 +21,8 @@ export type TabSource = {
 
 /**
  * Reads the records that show and are not here yet, all in one request and each once; from then on they are live. What
- * could not be read is read again after a moment, a few times and only while somebody looks at the tab. What no longer
- * shows is forgotten, so nothing reads it again.
+ * could not be read is read again after a moment, rarely once it keeps failing, at once when the network is back, and
+ * only while somebody looks at the tab. What no longer shows is forgotten, so nothing reads it again.
  */
 export function useTabReads(sources: TabSource[]): void {
     const page = usePage();
@@ -38,14 +39,18 @@ export function useTabReads(sources: TabSource[]): void {
     watch(() => unused.value.join(), dropUnused, { immediate: true });
 
     document.addEventListener("visibilitychange", readOnceSeen);
+    window.addEventListener("online", readAnew);
 
     onScopeDispose(() => {
         window.clearTimeout(timer);
         document.removeEventListener("visibilitychange", readOnceSeen);
+        window.removeEventListener("online", readAnew);
     });
 
     function readAnew(): void {
+        window.clearTimeout(timer);
         failures = 0;
+        pause = FIRST_PAUSE;
         readMissing();
     }
 
@@ -78,9 +83,7 @@ export function useTabReads(sources: TabSource[]): void {
         window.clearTimeout(timer);
         failures += 1;
 
-        if (failures >= MOST_FAILURES) return;
-
-        timer = window.setTimeout(readIfSeen, pause);
+        timer = window.setTimeout(readIfSeen, failures < MOST_FAILURES ? pause : RARE_PAUSE);
         pause = Math.min(pause * 2, LONGEST_PAUSE);
     }
 

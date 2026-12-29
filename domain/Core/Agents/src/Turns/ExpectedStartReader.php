@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Turns;
 
+use App\Engine\Options\Option;
 use Domain\Core\Agents\Enums\AgentStartStatus;
 use Domain\Core\Agents\Enums\StartCause;
 use Domain\Core\Agents\Enums\StartStepStatus;
+use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Models\AgentStart;
 use Domain\Core\Agents\Support\AgentRunnerResolver;
-use Domain\Core\Agents\Support\OwnerInboxReader;
+use Domain\Core\Agents\Support\WalkedAgentReader;
+use Domain\Core\Inboxes\Events\MessageCreated;
 
 /**
  * Reads whether an agent is about to start for the first time in a chat, before a worker takes its turn.
@@ -19,21 +22,24 @@ final readonly class ExpectedStartReader
     public function __construct(
         private StartCauseReader $causes,
         private AgentRunnerResolver $runners,
-        private OwnerInboxReader $ownerInboxes,
+        private WalkedAgentReader $agents,
     ) {}
 
     /**
-     * Whether the next turn of the agent in the inbox is its first start in a chat with its owner. False for an agent that
+     * Whether the turn the message brings the agent is its first start in a chat with its owner. False for an agent that
      * runs in a place of its own, which the journal does not start.
      */
-    public function isFirstStart(string $actorId, string $inboxId): bool
+    public function isFirstStart(string $actorId, MessageCreated $message): bool
     {
-        if (AgentStart::query()->forActorId($actorId)->inInbox($inboxId)->exists()) {
+        $owner = $this->agents->agentOf($actorId)
+            ->flatMap(static fn (Agent $agent): Option => $agent->owner_actor_id)
+            ->filter(in_array(?, $message->memberActorIds, true));
+
+        if ($owner->isEmpty() || AgentStart::query()->forActorId($actorId)->inInbox($message->inboxId)->exists()) {
             return false;
         }
 
-        return $this->causes->causeOf($actorId, $inboxId, [])->is(StartCause::First)
-            && $this->ownerInboxes->isOwnerIn($inboxId, $actorId)
+        return $this->causes->causeOf($actorId, $message->inboxId, [])->is(StartCause::First)
             && $this->runners->claimingRunnerOf($actorId)->isEmpty();
     }
 

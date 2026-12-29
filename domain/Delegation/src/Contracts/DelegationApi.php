@@ -1,0 +1,45 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Delegation\Contracts;
+
+use App\Engine\Domains\Contracts\DomainApi;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use Domain\Delegation;
+use Domain\Delegation\Data\DispatchedAgentData;
+use Illuminate\Container\Attributes\Bind;
+use Illuminate\Container\Attributes\Scoped;
+
+/**
+ * The way other domains have an agent start a child agent.
+ */
+#[Scoped]
+#[Bind(Delegation\DelegationApi::class)]
+interface DelegationApi extends DomainApi
+{
+    /**
+     * Starts a child agent of the agent that works now, with its work as the first message; refused outside a run of an
+     * agent, and for one whose profile starts no other agent.
+     *
+     * @param  string  $profileId  what the child agent does and what it may use
+     * @param  string  $role  what it is there for, such as Code reviewer
+     * @param  string  $work
+     * @param  Option<string>  $model  none for the model of the profile
+     * @param  Option<string>  $effort  none for the effort of the profile
+     * @param  Option<string>  $task  the task it gets; none for work that is no task
+     * @param  Option<string>  $requestKey  the key under which the same request gives the same child agent; none for one
+     *                                      that always starts another
+     * @return DispatchedAgentData
+     */
+    public function dispatchAgent(
+        string $profileId,
+        string $role,
+        string $work,
+        Option $model = new None(),
+        Option $effort = new None(),
+        Option $task = new None(),
+        Option $requestKey = new None(),
+    ): DispatchedAgentData;
+}

@@ -407,6 +407,22 @@ trait MakesAgentEvents
     }
 
     /**
+     * The agent the event is about is deleted.
+     *
+     * @return Generator<int, string>
+     */
+    private function deletedAgentEvents(PageEvent $event): Generator
+    {
+        $actorId = $this->agentActorIdOf($event);
+
+        foreach (Agent::query()->forActorIds([$actorId])->get() as $agent) {
+            $this->dispatch(new DeleteAgentCommand($agent->id, DeleteAgentData::new(isForced: true)));
+
+            yield 'the agent is deleted';
+        }
+    }
+
+    /**
      * An agent the one of the chat starts, beside those that work already: another run of its own would end them.
      *
      * @return Generator<int, string>

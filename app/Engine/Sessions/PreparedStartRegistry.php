@@ -11,8 +11,8 @@ use App\Engine\Sessions\Dto\RunOrigin;
 use Override;
 
 /**
- * The session starts the current request prepared, kept only while the request runs: the instruction file read as the
- * call came in, and the reply that was sent. Nothing of them is written anywhere else.
+ * The session starts the current request prepared, kept only while the request runs: the reply that was sent. Nothing
+ * of them is written anywhere else.
  */
 final class PreparedStartRegistry implements Contracts\PreparedStartRegistry
 {

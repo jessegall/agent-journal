@@ -300,9 +300,10 @@ action_value() {
     printf '%s\n' "$1" | jq -r --arg name "$2" '(.values | objects | .[$name]) // ""'
 }
 
-# Answers that the work a screen shows is done, when the values say so.
+# Answers that the work a screen shows is done, when the values say so. An empty file says nothing, which jq 1.6 would
+# end as a yes.
 is_work_finished() {
-    jq -ce 'select(.finished == "yes") | {action: "finished"}' "$1"
+    [ -s "$1" ] && jq -ce 'select(.finished == "yes") | {action: "finished"}' "$1"
 }
 
 # How the spinner of the screen turns: yes for a step whose end is not known, one with a known end not reached yet or a

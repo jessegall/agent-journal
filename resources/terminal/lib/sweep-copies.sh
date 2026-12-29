@@ -1,4 +1,4 @@
-# Looks at the copies of projects the journal made for subagents on this machine, for the check of every minute in
+# Looks at the copies of projects the journal made for its child agents on this machine, for the hourly check in
 # end-commands.sh. It sends what a copy holds that is in no other place, and removes one once the journal says so. It uses
 # copy-state.sh and copies-folder.sh.
 
@@ -12,7 +12,7 @@ NAME_LIMIT=20
 #   sweep_copies <origin>
 sweep_copies() {
     local reply branch branches removal
-    remove_empty_folders
+    [ ! -d "$COPIES" ] || remove_empty_folders
     branches=",$(print_copy_branches)"
     [ "$branches" = , ] || {
         reply=$(request_journal "$1" "copies=${branches#,}")

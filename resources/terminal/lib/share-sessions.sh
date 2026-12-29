@@ -1,6 +1,6 @@
 # Lets the folders of chats that hold the same session hold its file only once, for the check in end-commands.sh. Each
 # run of a chat has a folder, and an older one holds the first part of what a newer one goes on with. No name goes, so a
-# program that looks in an older folder still finds its file there. It uses list_left_chats of sweep-chats.sh.
+# program that looks in an older folder still finds its file there.
 
 # Only files of more than this many blocks of 512 bytes are looked at, so 256 KB and up.
 SHARED_BLOCKS=511
@@ -20,9 +20,16 @@ share_left_sessions() {
 
 # The folders nothing runs in that no look went through yet.
 list_unshared_chats() {
-    local folder
-    list_left_chats "$1" | while IFS= read -r folder; do
-        [ -e "$folder/.sessions-shared" ] || printf '%s\n' "$folder"
+    local chats=$1 root folder
+    set --
+    for root in "$chats"/*/projects/ "$chats"/*/sessions/; do
+        [ -d "$root" ] || continue
+        folder=${root%/*/}
+        [ -e "$folder/.sessions-shared" ] || set -- "$@" "$folder"
+    done
+    [ "$#" -gt 0 ] && read_sweep_processes || return 0
+    find "$@" -prune -mmin +10 2> /dev/null | sort -u | while IFS= read -r folder; do
+        ! is_chat_running "$PROCESSES" "$folder" && printf '%s\n' "$folder"
     done
 }
 

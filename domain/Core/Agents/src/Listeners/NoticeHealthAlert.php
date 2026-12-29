@@ -8,6 +8,7 @@ use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Health\Data\HealthCauseData;
 use App\Engine\Health\Data\HealthFactData;
 use App\Engine\Health\Dto\MeasureState;
+use App\Engine\Health\Enums\HealthMeasure;
 use App\Engine\Health\Events\HealthAlertShown;
 use App\Engine\Health\HealthStateReader;
 use App\Engine\Health\Models\HealthAlert;
@@ -40,7 +41,7 @@ final readonly class NoticeHealthAlert
                 ->filterNot(static fn (HealthAlert $leading): bool => $leading->isIgnored());
 
             foreach ($alert as $found) {
-                $this->notify(RecordReference::of($found), self::lineOf($state));
+                $this->notify(RecordReference::of($found), self::promptOf($state));
             }
         }
     }
@@ -60,7 +61,7 @@ final readonly class NoticeHealthAlert
     /**
      * What is wrong, how much, and what it likely comes from.
      */
-    private static function lineOf(MeasureState $state): string
+    private static function promptOf(MeasureState $state): string
     {
         $point = $state->point;
         $unit = $state->unit();
@@ -71,15 +72,27 @@ final readonly class NoticeHealthAlert
             'limit' => $unit->write($point->limit),
         ]);
 
-        $cause = $state->cause()->map(self::causeLineOf(...));
+        $cause = $state->cause()->map(self::causePromptOf(...));
 
-        return implode(' ', [$line, ...$cause, __('agents.prompts.health_alert.act')]);
+        return implode(' ', [$line, ...$cause, self::actPromptOf($state->measure())]);
+    }
+
+    /**
+     * What an agent does about it. A journal is only for whoever started it to stop, as somebody may work in it.
+     */
+    private static function actPromptOf(HealthMeasure $measure): string
+    {
+        if ($measure->is(HealthMeasure::SecondJournal)) {
+            return __('agents.prompts.health_alert.act_journal');
+        }
+
+        return __('agents.prompts.health_alert.act');
     }
 
     /**
      * What it likely comes from, with what is known of that.
      */
-    private static function causeLineOf(HealthCauseData $cause): string
+    private static function causePromptOf(HealthCauseData $cause): string
     {
         $facts = array_map(self::factOf(...), $cause->facts);
 

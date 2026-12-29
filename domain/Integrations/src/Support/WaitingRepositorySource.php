@@ -14,6 +14,7 @@ use App\Engine\Records\Dto\WaitingRecord;
 use App\Engine\Records\Dto\WaitingViewer;
 use App\Engine\Records\RecordReference;
 use App\Engine\Records\WaitingQuerySource;
+use App\Enums\Icon;
 use Domain\Chat\ChatDomain;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Integrations\Events\RepositoryRequestEvent;
@@ -57,6 +58,7 @@ final readonly class WaitingRepositorySource extends WaitingQuerySource
         return new WaitingRecord(
             RecordReference::of($record),
             __('integrations.repository_request.title'),
+            Icon::Github,
             route('chats.integrations', ['inbox' => $record->inbox_id]),
             $record->created_at,
             new Some(RecordReference::to(Inbox::class, $record->inbox_id)),

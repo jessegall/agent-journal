@@ -108,6 +108,19 @@ final class MachineScriptTest extends EngineTestCase
         $this->assertGreaterThan($stopped, $started);
     }
 
+    public function test_a_restart_that_was_asked_for_keeps_the_memory_and_starts_docker_anew(): void
+    {
+        $this->openMachine('docker-resized');
+        $this->app->make(Filesystem::class)->put("{$this->docker->home}/updates/docker-restart", 'yes'.PHP_EOL);
+
+        $run = $this->round();
+
+        $this->assertSame(0, $run->exitCode, $run->errorOutput);
+        $this->assertSame(['set 10240', 'stop', 'open -a OrbStack'], $this->appCalls());
+        $this->assertStringContainsString("state=applied\nfrom=10240\nto=10240\n", $this->updateFile('docker-resize'));
+        $this->assertSame('', $this->updateFile('docker-restart'));
+    }
+
     public function test_docker_gets_its_old_memory_back_when_the_journal_does_not_answer(): void
     {
         $this->openMachine('docker-resized-journal-silent');
@@ -168,6 +181,24 @@ final class MachineScriptTest extends EngineTestCase
         $this->assertTrue($this->round()->hasSucceeded());
         $this->assertContains($command, $this->docker->calls());
         $this->assertFileDoesNotExist($request);
+    }
+
+    public function test_a_development_update_builds_every_image_that_holds_code_and_starts_it_anew(): void
+    {
+        $this->openMachine('development-services-added', hasApp: false);
+
+        $this->docker->addExecutable('git', "#!/bin/sh\nprintf 'services: {}\\n'\n");
+        $files = $this->app->make(Filesystem::class);
+        $home = $this->docker->home;
+        $after = str_repeat('b', 40);
+        $files->put("{$home}/updates/development-services", str_repeat('a', 40)." {$after}\n");
+        $files->put("{$home}/.installed-commit", "{$after}\n");
+
+        $this->assertTrue($this->round()->hasSucceeded());
+
+        $compose = 'compose --project-directory . -f ./compose.yaml -f ./compose.override.yaml';
+        $this->assertContains("{$compose} build web credentials hooks", $this->docker->calls());
+        $this->assertContains("{$compose} up -d --no-deps --no-build web credentials hooks", $this->docker->calls());
     }
 
     /**

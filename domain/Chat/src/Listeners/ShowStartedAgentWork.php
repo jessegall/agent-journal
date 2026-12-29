@@ -6,8 +6,10 @@ namespace Domain\Chat\Listeners;
 
 use App\Engine\Bus\Attributes\DisplayOnly;
 use App\Engine\Bus\Contracts\ChoosesItsGroups;
+use App\Engine\Bus\Contracts\NewestDisplay;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Events\DriverRunShownEvent;
 use Domain\Chat\Broadcasts\ChildStateShown;
 use Domain\Chat\Entries\StartedAgentStateReader;
@@ -22,21 +24,27 @@ use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Contracts\AgentWaitChangeEvent;
 use Domain\Core\Agents\Dto\WorkProgress;
+use Domain\Core\Agents\Enums\AgentStartType;
 use Domain\Core\Agents\Events\AgentCreated;
 use Domain\Core\Agents\Events\AgentDeleted;
 use Domain\Core\Agents\Events\AgentEvent;
+use Domain\Core\Agents\Events\AgentLinked;
 use Domain\Core\Agents\Events\AgentStartEvent;
+use Domain\Core\Agents\Events\NativeOccurrenceChanged;
+use Domain\Core\Agents\Events\WorkMessageCreated;
 use Domain\Core\Agents\InboxSubject;
+use Domain\Core\Agents\OriginSubjects;
 use Domain\Core\Agents\WorkProgresses;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Support\Collection;
+use Override;
 
 /**
  * Refreshes the progress and badges in the chats that show a child agent: as it starts, works, waits, writes or is
  * gone.
  */
 #[DisplayOnly]
-final readonly class ShowStartedAgentWork
+final readonly class ShowStartedAgentWork implements NewestDisplay
 {
     public function __construct(
         private AgentsApi $agents,
@@ -52,14 +60,18 @@ final readonly class ShowStartedAgentWork
      */
     public function handle(DriverRunShownEvent|AgentEvent|AgentStartEvent|AgentWaitChangeEvent $event): void
     {
+        if (self::shownBy($event)->isEmpty()) {
+            return;
+        }
+
         if ($event instanceof AgentDeleted) {
             // The agents it had started lose their parent, so the chats they came from show them no more.
-            $children = $this->agents->findMany(AgentFilters::forActors($event->childActorIds));
+            $children = $this->agents->findMany(AgentFilters::forActors($event->childActorIds), new OriginSubjects());
 
             $subjects = [
                 ...$event->originSubject,
                 ...$this->subjectsAbove($event->parentActorId),
-                ...self::originsOf($children->values()->all()),
+                ...$children,
             ];
 
             $this->signal($subjects, static fn (string $inboxId): StartedAgentGone => new StartedAgentGone($inboxId));
@@ -68,14 +80,16 @@ final readonly class ShowStartedAgentWork
         }
 
         foreach ($this->childOf($event) as $child) {
-            $parents = $this->agents->findMany(AgentFilters::above($child->actorId));
+            $parents = $this->agents->findMany(AgentFilters::above($child->actorId), new OriginSubjects());
 
-            $subjects = self::originsOf([$child, ...$parents->values()]);
+            $subjects = [...$child->originSubject, ...$parents];
 
-            $this->signal($subjects, static fn (string $inboxId): StartedAgentWorkEvent => match (true) {
-                $event instanceof AgentCreated => new StartedAgentAdded($inboxId),
-                default => new StartedAgentWorkChanged($inboxId),
-            });
+            $isNew = $event instanceof AgentCreated
+                || ($event instanceof NativeOccurrenceChanged && $event->isFirst);
+
+            $this->signal($subjects, static fn (string $inboxId): StartedAgentWorkEvent => $isNew
+                ? new StartedAgentAdded($inboxId)
+                : new StartedAgentWorkChanged($inboxId));
 
             $progresses = $this->agents->findMany(AgentFilters::all()->only([$child->id]), $this->progress)->all();
 
@@ -88,6 +102,47 @@ final readonly class ShowStartedAgentWork
     }
 
     /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public static function shownBy(object $event): Option
+    {
+        if (self::isNativeWorkShownSeparately($event)) {
+            return new None();
+        }
+
+        if ($event instanceof AgentCreated || $event instanceof AgentDeleted
+            || ($event instanceof NativeOccurrenceChanged && $event->isFirst)) {
+            return new Some($event::class.' '.$event->actorId);
+        }
+
+        if ($event instanceof DriverRunShownEvent) {
+            if ($event instanceof ChoosesItsGroups && ! $event->isInGroup(DriverRunShownEvent::class)) {
+                return new None();
+            }
+
+            return InboxSubject::inboxIdOf($event->subject)
+                ->map(static fn (string $inboxId): string => "{$event->actorId} {$inboxId}");
+        }
+
+        if ($event instanceof AgentEvent || $event instanceof AgentStartEvent || $event instanceof AgentWaitChangeEvent) {
+            return new Some($event->actorId);
+        }
+
+        return new None();
+    }
+
+    /**
+     * Whether the native occurrence already shows the progress of the child.
+     */
+    private static function isNativeWorkShownSeparately(object $event): bool
+    {
+        return ($event instanceof AgentCreated && $event->isNative)
+            || ($event instanceof AgentLinked && $event->type->is(AgentStartType::Native))
+            || ($event instanceof WorkMessageCreated && $event->isNative);
+    }
+
+    /**
      * The child agent the event is about: for a run the one that got its work in the run's chat; none for any other
      * agent.
      *
@@ -97,15 +152,11 @@ final readonly class ShowStartedAgentWork
     private function childOf(DriverRunShownEvent|AgentEvent|AgentStartEvent|AgentWaitChangeEvent $event): Option
     {
         if (! $event instanceof DriverRunShownEvent) {
-            $agents = $this->agents->findMany(AgentFilters::forActors($event->actorId));
+            $agents = $this->agents->findMany(AgentFilters::forActors($event->actorId)->started());
 
             return Option::fromValue($agents->first())->filter(
                 static fn (AgentContract $agent): bool => $agent->originSubject->isDefined(),
             );
-        }
-
-        if ($event instanceof ChoosesItsGroups && ! $event->isInGroup(DriverRunShownEvent::class)) {
-            return new None();
         }
 
         return InboxSubject::inboxIdOf($event->subject)->flatMap(fn (string $inboxId): Option => Option::fromValue(
@@ -124,27 +175,10 @@ final readonly class ShowStartedAgentWork
         $subjects = [];
 
         foreach ($actorId as $id) {
-            $agents = $this->agents->findMany(AgentFilters::forActors($id));
-            $parents = $this->agents->findMany(AgentFilters::above($id));
+            $agents = $this->agents->findMany(AgentFilters::forActors($id), new OriginSubjects());
+            $parents = $this->agents->findMany(AgentFilters::above($id), new OriginSubjects());
 
-            $subjects = self::originsOf([...$agents->values(), ...$parents->values()]);
-        }
-
-        return $subjects;
-    }
-
-    /**
-     * Where the agents were started.
-     *
-     * @param  list<AgentContract>  $agents
-     * @return list<string>
-     */
-    private static function originsOf(array $agents): array
-    {
-        $subjects = [];
-
-        foreach ($agents as $agent) {
-            $subjects = [...$subjects, ...$agent->originSubject];
+            $subjects = [...$agents, ...$parents];
         }
 
         return $subjects;

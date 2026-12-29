@@ -80,6 +80,7 @@ final class AgentMessageStatesResolver implements PageResolver
         return $this->inboxIds ??= ChatMark::query()
             ->inInbox($this->chat->recordId())
             ->messageBoxes()
+            ->standingInChat()
             ->latest('id')
             ->limit(self::BOXES_READ)
             ->get(['id', 'boxed_inbox_id'])

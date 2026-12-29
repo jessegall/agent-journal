@@ -46,14 +46,41 @@ run_as_production() {
 
 # Sizes the Compose reservations and worker limits from the memory available to the Docker engine.
 fit_service_memory() {
-    local bytes megabytes
+    local bytes megabytes small medium large
     bytes=$(docker info --format '{{.MemTotal}}' 2>/dev/null) || return 0
     case $bytes in ''|*[!0-9]*) return 0 ;; esac
     megabytes=$((bytes / 1048576))
     [ "$megabytes" -gt 0 ] || return 0
-    set_setting JOURNAL_MEMORY_SMALL "$(service_megabytes "$((megabytes / 64))" 32 256)m"
-    set_setting JOURNAL_MEMORY_MEDIUM "$(service_megabytes "$((megabytes / 16))" 128 1024)m"
-    set_setting JOURNAL_MEMORY_LARGE "$(service_megabytes "$((megabytes / 8))" 256 2048)m"
+    small=$(service_megabytes "$((megabytes / 64))" 32 256)
+    medium=$(service_megabytes "$((megabytes / 16))" 128 1024)
+    large=$(service_megabytes "$((megabytes / 8))" 256 2048)
+    set_setting JOURNAL_MEMORY_SMALL "${small}m"
+    set_setting JOURNAL_MEMORY_MEDIUM "${medium}m"
+    set_setting JOURNAL_MEMORY_LARGE "${large}m"
+    fit_php_service_memory "$large" "$medium"
+}
+
+# Keeps PHP service limits in step with their worker counts and the engine's capacity.
+fit_php_service_memory() {
+    local cores budget workers background worker credentials scheduler long
+    command -v jq >/dev/null 2>&1 || return 0
+    [ -f installer/service-memory-budget.jq ] || return 0
+    cores=$(docker info --format '{{.NCPU}}' 2>/dev/null) || return 0
+    case $cores in ''|*[!0-9]*) return 0 ;; esac
+    budget=$(jq -nr -L installer --argjson cores "$cores" --argjson worker "$1" --argjson credentials "$2" '
+        include "service-memory-budget";
+        hook_budget($cores) as $hook
+        | php_service_budgets($worker; $credentials)
+        | [$hook.workers, $hook.limitMiB, .worker, .credentials, .scheduler, .long] | @tsv') || return 0
+    read -r workers background worker credentials scheduler long <<EOF
+$budget
+EOF
+    set_setting JOURNAL_HOOK_WORKERS "$workers"
+    set_setting JOURNAL_BACKGROUND_MEMORY "${background}m"
+    set_setting JOURNAL_PHP_WORKER_MEMORY "${worker}m"
+    set_setting JOURNAL_CREDENTIALS_MEMORY "${credentials}m"
+    set_setting JOURNAL_SCHEDULER_MEMORY "${scheduler}m"
+    set_setting JOURNAL_LONG_MEMORY "${long}m"
 }
 
 # Keeps a share large enough for a service to run and within its useful range on a large machine.

@@ -58,8 +58,6 @@ final readonly class ToolAnswerReader
      */
     public static function pathFor(Tool $tool): string
     {
-        return DomainFolder::find($tool::class)
-            ->map(static fn (string $folder): string => base_path("domain/{$folder}/".self::FILE))
-            ->getOrElse(base_path(self::FILE));
+        return DomainFolder::findPath($tool::class)->getOrElse(base_path()).'/'.self::FILE;
     }
 }

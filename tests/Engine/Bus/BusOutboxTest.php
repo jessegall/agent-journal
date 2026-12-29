@@ -20,18 +20,23 @@ use Tests\Engine\Fixtures\StockTwoBoxesCommand;
 use Tests\Engine\TestDomainTestCase;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
+use Tests\Support\CountsDatabaseQueries;
 
 #[TestSubject(BusOutbox::class)]
 final class BusOutboxTest extends TestDomainTestCase
 {
+    use CountsDatabaseQueries;
+
     public function test_the_messages_of_a_command_that_were_sent_leave_nothing_in_the_outbox(): void
     {
         $this->actor();
 
-        $this->dispatch(new StockTwoBoxesCommand());
+        $queries = $this->queriesOn('bus_outbox', fn () => $this->dispatch(new StockTwoBoxesCommand()));
+        $deletes = array_filter($queries, str_starts_with(?, 'delete from "bus_outbox"'));
 
         $this->assertSame(['First', 'Second'], Box::query()->orderBy('label')->pluck('label')->all());
         $this->assertSame(0, DB::table('bus_outbox')->count());
+        $this->assertCount(1, $deletes);
     }
 
     public function test_a_message_a_crash_left_unsent_is_sent_once_a_minute_has_passed(): void

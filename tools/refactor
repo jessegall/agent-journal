@@ -11,11 +11,13 @@ declare(strict_types=1);
  *       --in limits the tree to those folders of the project, for a quick try on part of it; a tool that takes
  *       arguments gets the words after its name, its own --options and the lines of each --list file; --check shows
  *       the diffs and exits with 1 when a file would change.
+ *       --package=vendor/name selects an extension and makes --in relative to its folder.
  */
 
-require __DIR__.'/../vendor/autoload.php';
+$loader = require __DIR__.'/../vendor/autoload.php';
 
 use Illuminate\Contracts\Console\Kernel;
+use Tests\Support\AffectedTests\ExtensionPackage;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\Committer;
 use Tools\Refactoring\PHP\Support\Refactorer;
@@ -24,9 +26,6 @@ use Tools\Refactoring\PHP\Support\RefactorToolRegistry;
 use Tools\Refactoring\PHP\Support\ArgumentReceiver;
 
 ini_set('memory_limit', '4G');
-
-$app = require __DIR__.'/../bootstrap/app.php';
-$app->make(Kernel::class)->bootstrap();
 
 /**
  * The value of an option such as --in=a,b, empty when it is not given.
@@ -50,7 +49,8 @@ function optionValue(array $arguments, string $option): string
 function isToolOption(string $argument): bool
 {
     $isRunOption = in_array($argument, ['--apply', '--check'], true)
-        || str_starts_with($argument, '--in=') || str_starts_with($argument, '--list=');
+        || str_starts_with($argument, '--in=') || str_starts_with($argument, '--list=')
+        || str_starts_with($argument, '--package=');
 
     return str_starts_with($argument, '--') && ! $isRunOption;
 }
@@ -82,7 +82,21 @@ $listFile = optionValue($arguments, 'list');
 $listed = $listFile === '' ? [] : array_values(array_filter(array_map(trim(...), (array) file($listFile))));
 $options = array_values(array_filter($arguments, isToolOption(...)));
 $only = array_values(array_filter(explode(',', optionValue($arguments, 'in'))));
-$tree = CodebaseTree::ofProject(dirname(__DIR__), $only);
+$package = optionValue($arguments, 'package');
+$root = dirname(__DIR__);
+
+if ($package === '') {
+    $tree = CodebaseTree::ofProject($root, $only);
+} else {
+    $extension = ExtensionPackage::named($root, $package);
+    $extension->registerAutoload($loader);
+    $tree = $extension->tree($only);
+}
+
+$app = require __DIR__.'/../bootstrap/app.php';
+$app->make(Kernel::class)->bootstrap();
+restore_exception_handler();
+
 $paths = new Refactorer($app)->run(toolsOf($words, $options, $listed, $app), $tree, new Committer($isApplying));
 
 $verb = $isApplying ? 'wrote' : 'would write';

@@ -7,6 +7,7 @@ namespace Domain\Chat\Data;
 use App\Engine\Data\JournalData;
 use App\Engine\Options\Option;
 use App\Engine\Shell\Dto\ProcessObservation;
+use App\Enums\Icon;
 use Carbon\CarbonInterface;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -19,6 +20,8 @@ final class ProcessMarkData extends JournalData
 {
     /**
      * @param  string  $processId
+     * @param  string  $type  what the command is, such as Test
+     * @param  Icon  $icon  the icon of its type
      * @param  string  $command
      * @param  Option<string>  $output  none while it printed nothing
      * @param  string  $emptyText
@@ -28,6 +31,8 @@ final class ProcessMarkData extends JournalData
      */
     public function __construct(
         public readonly string $processId,
+        public readonly string $type,
+        public readonly Icon $icon,
         public readonly string $command,
         public readonly Option $output,
         public readonly string $emptyText,
@@ -49,6 +54,8 @@ final class ProcessMarkData extends JournalData
 
         return new self(
             $process->id,
+            $process->type->label(),
+            $process->type->icon(),
             $process->command,
             $process->output,
             CommandCardData::emptyTextOf($observation),

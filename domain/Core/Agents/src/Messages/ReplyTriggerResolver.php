@@ -64,7 +64,7 @@ final readonly class ReplyTriggerResolver
      */
     public function isUser(string $actorId): bool
     {
-        return $this->users->among([$actorId]) !== [];
+        return ! JournalActor::hasId($actorId) && $this->users->among([$actorId]) !== [];
     }
 
     /**
@@ -186,6 +186,12 @@ final readonly class ReplyTriggerResolver
      */
     private function wantedOf(Collection $messages, Actor $reader, array $origins, bool $canIncludeReplies = true): array
     {
+        $writerIds = self::writerIdsOf($messages);
+
+        if ($writerIds === [JournalActor::ID] || $writerIds === []) {
+            return $messages->values()->all();
+        }
+
         $inboxIds = $messages->pluck('inboxId')->unique()->values()->all();
         $assignments = $this->assignmentsIn($inboxIds);
         $messageIds = $messages->keys()->values()->all();
@@ -198,7 +204,6 @@ final readonly class ReplyTriggerResolver
             $replyIds = $this->inboxes->findMessages($filters->replying(), new Ids());
         }
 
-        $writerIds = self::writerIdsOf($messages);
         $outsideAgents = array_filter($origins, static fn (ActorOrigin $origin): bool => $origin->isAgent);
         $agentIds = [...self::agentIdsAmong($writerIds), ...array_keys($outsideAgents)];
         $knownIds = [...$agentIds, ...array_keys($origins), JournalActor::ID];

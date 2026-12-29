@@ -82,6 +82,7 @@ final class AgentActionsData extends RecordActionsData
                 'name' => $agent->name,
                 'reason' => $reason,
             ]))
+            ->asDangerous()
             ->removing($agent->id);
     }
 
@@ -104,7 +105,10 @@ final class AgentActionsData extends RecordActionsData
         ]);
 
         $confirm = __('agents.actions.go_offline_question', ['name' => $agent->name]);
-        $goOffline = PageActionData::post(__('agents.actions.go_offline'), $address)->withConfirm($confirm);
+
+        $goOffline = PageActionData::post(__('agents.actions.go_offline'), $address)
+            ->withConfirm($confirm)
+            ->asDangerous();
 
         return $actions->withAction($goOffline);
     }

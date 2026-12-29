@@ -118,8 +118,8 @@ use ValueError;
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorIds(list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> forAnyone()
+ * @method static \App\Engine\Domains\ModelQuery<static> forFocus()
  * @method static \App\Engine\Domains\ModelQuery<static> forPanelList()
- * @method static \App\Engine\Domains\ModelQuery<static> forWorkLine()
  * @method static \App\Engine\Domains\ModelQuery<static> free()
  * @method static \App\Engine\Domains\ModelQuery<static> heldBy(string ...$actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> heldByAnyOf(list<string> $actorIds)
@@ -781,7 +781,7 @@ final class Task extends RootModel implements
      */
     public function assertNotEnded(): void
     {
-        $this->assertCanChangeTo(TaskStatus::Started);
+        $this->assertCanChangeAfterEnd(TaskStatus::Started);
     }
 
     /**
@@ -793,7 +793,15 @@ final class Task extends RootModel implements
             throw TaskRefused::untaken($this);
         }
 
-        if ($this->isChangedAfterEnd($status)) {
+        $this->assertCanChangeAfterEnd($status);
+    }
+
+    /**
+     * Refuses a status change on an ended task unless it reopens the task.
+     */
+    private function assertCanChangeAfterEnd(TaskStatus $status): void
+    {
+        if ($this->status->isEnded() && $status->isNot(TaskStatus::Open)) {
             throw TaskRefused::ended($this->number, $status->value);
         }
     }
@@ -933,14 +941,6 @@ final class Task extends RootModel implements
     private function isOutcomeTooEarly(string $property): bool
     {
         return $property === 'outcome' && ! $this->status->hasOutcome();
-    }
-
-    /**
-     * Whether the task has ended and moves to another status than open.
-     */
-    private function isChangedAfterEnd(TaskStatus $status): bool
-    {
-        return $this->status->isEnded() && $status->isNot(TaskStatus::Open);
     }
 
     /**
@@ -1307,21 +1307,14 @@ final class Task extends RootModel implements
     }
 
     /**
-     * Gives the tasks with only what the line of a task in work shows, and in holder_wrote_at when its holder last wrote
-     * on it.
+     * Gives the tasks with only what decides which of them is in focus.
      *
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function forWorkLine(Builder $query): void
+    protected function forFocus(Builder $query): void
     {
-        $query
-            ->select(['id', 'number', 'title', 'holder_actor_id', 'started_at', 'created_at'])
-            ->withMax([
-                'logs as holder_wrote_at' => static fn (Builder $logs) => $logs
-                    ->whereColumn('task_logs.actor_id', 'tasks.holder_actor_id'),
-            ], 'created_at')
-            ->withCasts(['holder_wrote_at' => 'datetime']);
+        $query->select(['id', 'number', 'holder_actor_id', 'started_at']);
     }
 
     /**

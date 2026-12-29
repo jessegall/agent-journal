@@ -151,6 +151,21 @@ final class MessagesStateTest extends EngineTestCase
         $this->assertSame(AgentStartStatus::Finished, AgentStart::query()->forActor($this->agent)->sole()->status);
     }
 
+    public function test_the_first_message_of_an_open_run_does_not_record_an_expected_start(): void
+    {
+        $this->dispatch(new CreateDriverRunCommand(
+            $this->agent->actorId(),
+            $this->inboxId,
+            DriverRun::hashOf('token'),
+            StreamJsonDriver::class,
+        ));
+
+        $this->write($this->inboxId);
+
+        Queue::assertPushed(ReplyToMessage::class, 1);
+        $this->assertFalse(AgentStart::query()->exists());
+    }
+
     public function test_a_message_between_two_agents_records_no_start_to_come(): void
     {
         $fellow = $this->agentActor();

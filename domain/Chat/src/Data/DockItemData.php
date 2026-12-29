@@ -36,6 +36,7 @@ final class DockItemData extends JournalData
      * @param  Option<PageActionData>  $pin  none for someone who only reads along in the chat
      * @param  Option<PageActionData>  $close  none for someone who only reads along in the chat
      * @param  string  $fromLabel
+     * @param  string  $shownAt
      * @param  DockItemPositionData|Optional  $position
      */
     public function __construct(
@@ -46,6 +47,7 @@ final class DockItemData extends JournalData
         public readonly Option $pin,
         public readonly Option $close,
         public readonly string $fromLabel,
+        public readonly string $shownAt,
         #[MapOutputName('place')]
         public readonly DockItemPositionData|Optional $position = new Optional(),
     ) {}
@@ -70,6 +72,7 @@ final class DockItemData extends JournalData
             $actions->pin,
             $actions->close,
             __('chat.dock.from_label', ['chat' => $chat->label]),
+            $item->shown_at->toISOString(),
         );
     }
 

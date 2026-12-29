@@ -42,7 +42,7 @@ final class NotesIndexPageTest extends EngineTestCase
             ->where('frame.title', 'Notes')
             ->where('frame.forms.0.dialog.key', DialogReferenceData::to(CreateTestNoteCommand::class)->key)
             ->where('frame.topComponent.owner', 'TestExtension')
-            ->where('frame.topComponent.path', 'components/NewestNote')
+            ->where('frame.topComponent.path', 'components/notes/NewestNote')
             ->has('results.items', 1)
             ->where('results.items.0.label', 'Buy milk')
             ->where('notes', ['Buy milk']));

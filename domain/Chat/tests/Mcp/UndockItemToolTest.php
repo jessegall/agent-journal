@@ -46,7 +46,7 @@ final class UndockItemToolTest extends EngineTestCase
             new UpdateDockItemCommand(
                 $inboxId,
                 $item->id,
-                UpdateDockItemData::new(1, DockItemPinData::from(['isPinned' => true])),
+                UpdateDockItemData::new($item->version, DockItemPinData::from(['isPinned' => true])),
             ),
         );
 

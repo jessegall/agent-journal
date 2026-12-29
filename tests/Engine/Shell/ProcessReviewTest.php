@@ -93,7 +93,7 @@ final class ProcessReviewTest extends EngineTestCase
         Option $kept = new None(),
         Option $unanswered = new None(),
     ): ProcessReview {
-        return new ProcessReview($started, $requested, $kept, $unanswered);
+        return new ProcessReview($started, $requested, $kept, $unanswered, new None());
     }
 
     /**

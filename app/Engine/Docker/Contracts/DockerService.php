@@ -44,7 +44,7 @@ interface DockerService
      *
      * @param  DockerImage  $image
      * @param  CarbonImmutable  $deadline
-     * @param  Closure(string): void  $receive
+     * @param  Closure(string...): void  $receive  called without a piece each second too; ends the build when it throws
      * @return void
      *
      * @throws ImageBuildFailed

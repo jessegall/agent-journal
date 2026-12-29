@@ -14,6 +14,7 @@ use Domain\Chat\Mcp\Tools\StartChatTool;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Data\StartedConversationData;
 use Domain\Core\Agents\Dto\OnServer;
+use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
@@ -21,6 +22,7 @@ use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
 use Domain\Profiles\Contracts\ProfilesApi;
 use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\ProfileFilters;
+use Illuminate\Support\Facades\Queue;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
@@ -34,6 +36,9 @@ final class StartChatToolOfDomainsTest extends EngineTestCase
 
     public function test_the_new_agent_works_by_the_profile_named_on_its_model_and_provider(): void
     {
+        // The first turn of the new agent is the work of a queue, not of the call.
+        Queue::fake([ReplyToMessage::class]);
+
         $this->actor();
 
         $first = $this->conversation();

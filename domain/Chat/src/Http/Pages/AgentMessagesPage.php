@@ -15,6 +15,7 @@ use Domain\Chat\Http\Cards\StartedAgentsCard;
 use Domain\Chat\Http\Layouts\ChatPanelPageLayout;
 use Domain\Chat\Http\Requests\ChatAgentMessageShowRequest;
 use Domain\Chat\Http\Resolvers\AgentMessagesDataResolver;
+use Domain\Core\Agents\Events\AgentDeletionEvent;
 use Domain\Core\Inboxes\Events\MessageEvent;
 use Inertia\LiveProp;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -30,8 +31,12 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class AgentMessagesPage extends ChatPanelPageLayout
 {
     /**
-     * The messages, read again with every new one.
+     * The messages, read again with every new one and when an agent is deleted.
      */
-    #[DataResolver(AgentMessagesDataResolver::class, reloadSignals: [MessageEvent::class, DriverRunShownEvent::class])]
+    #[DataResolver(AgentMessagesDataResolver::class, reloadSignals: [
+        MessageEvent::class,
+        DriverRunShownEvent::class,
+        AgentDeletionEvent::class,
+    ])]
     public LiveProp|AgentMessagesData $agentMessages;
 }

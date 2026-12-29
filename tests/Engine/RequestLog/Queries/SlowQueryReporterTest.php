@@ -37,7 +37,7 @@ final class SlowQueryReporterTest extends EngineTestCase
         );
     }
 
-    public function test_a_kind_is_reported_once_a_month_however_many_values_it_has(): void
+    public function test_a_kind_is_reported_once_a_day_however_many_values_it_has(): void
     {
         $this->follow(100);
 
@@ -48,7 +48,7 @@ final class SlowQueryReporterTest extends EngineTestCase
 
         Bus::assertDispatchedTimes(ReportSlowQuery::class, 2);
 
-        $this->travel(31)->days();
+        $this->travel(25)->hours();
         $this->runQuery('select * from "tasks" where "id" in (?)', 150);
 
         Bus::assertDispatchedTimes(ReportSlowQuery::class, 3);

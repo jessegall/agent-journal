@@ -6,16 +6,17 @@ namespace Domain\Core\Inboxes\Tests\Support;
 
 use App\Engine\Actors\Contracts\Actor;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
-use Illuminate\Support\Facades\DB;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 /**
- * Checks how many queries a message takes.
+ * Checks how many queries a message takes, also those that are answered from memory.
  *
  * @phpstan-require-extends EngineTestCase
  */
 trait CountsQueriesOfMessages
 {
+    use CountsDatabaseQueries;
     use SeedsInbox;
 
     /**
@@ -28,27 +29,8 @@ trait CountsQueriesOfMessages
 
         $inboxes->send($inboxId, 'Good morning');
 
-        $queries = $this->queriesOf(static fn () => $inboxes->send($inboxId, 'How are you today?'));
+        $queries = $this->questionsOf(static fn () => $inboxes->send($inboxId, 'How are you today?'));
 
         $this->assertCount($expected, $queries, implode("\n", $queries));
-    }
-
-    /**
-     * The queries the work runs.
-     *
-     * @param  callable(): mixed  $work
-     * @return list<string>
-     */
-    private function queriesOf(callable $work): array
-    {
-        DB::flushQueryLog();
-
-        DB::enableQueryLog();
-
-        $work();
-
-        DB::disableQueryLog();
-
-        return array_column(DB::getQueryLog(), 'query');
     }
 }

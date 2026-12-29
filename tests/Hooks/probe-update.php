@@ -52,7 +52,7 @@ function toolSucceeded(string $body): bool
  * @param  array{kind: string, scheduled: int}  $sent
  * @return array{kind: string, status: int, elapsed_ms: int, accepted: bool, release: string}
  */
-function probeResult(CurlHandle $request, array $sent, int $result): array
+function probeResult(CurlHandle $request, array $sent, int $result, bool $allowsHold): array
 {
     $status = (int) curl_getinfo($request, CURLINFO_RESPONSE_CODE);
     $elapsed = (int) ceil((hrtime(true) - $sent['scheduled']) / 1_000_000);
@@ -67,9 +67,11 @@ function probeResult(CurlHandle $request, array $sent, int $result): array
         }
     }
 
-    $accepted = $sent['kind'] === 'page'
-        ? $httpPassed && $elapsed <= PROBE_PAGE_LIMIT
-        : $httpPassed && toolSucceeded(substr($content, $size));
+    $accepted = match ($sent['kind']) {
+        'page' => $httpPassed && ($allowsHold || $elapsed <= PROBE_PAGE_LIMIT),
+        'tool' => $httpPassed && toolSucceeded(substr($content, $size)),
+        'callback' => $httpPassed,
+    };
 
     return [
         'kind' => $sent['kind'],
@@ -95,6 +97,14 @@ if ($body === false || (json_decode($body, true)['method'] ?? '') !== 'tools/cal
 
 $headers = ['Content-Type: application/json', 'Accept: application/json, text/event-stream'];
 $token = getenv('JOURNAL_PROBE_TOKEN');
+$tokenFile = getenv('JOURNAL_PROBE_TOKEN_FILE');
+if (is_string($tokenFile) && $tokenFile !== '') {
+    $token = file_get_contents($tokenFile);
+}
+
+$callback = getenv('JOURNAL_PROBE_CALLBACK');
+$done = getenv('JOURNAL_PROBE_DONE');
+$followsHeldUpdate = getenv('JOURNAL_PROBE_MODE') === 'held';
 
 if (is_string($token) && $token !== '') {
     $headers[] = 'Authorization: Bearer '.$token;
@@ -109,11 +119,30 @@ $failures = 0;
 while ($scheduled < $end || $pending !== []) {
     $now = hrtime(true);
 
+    if (is_string($done) && $done !== '' && is_file($done)) {
+        $end = min($end, $now + 1_000_000_000);
+    }
+
     if ($scheduled < $end && $now >= $scheduled) {
-        $page = sendProbe($requests, $address.'/login');
-        $tool = sendProbe($requests, $address.'/agent/mcp/v1', [CURLOPT_POSTFIELDS => $body, CURLOPT_HTTPHEADER => $headers]);
+        $options = [
+            CURLOPT_FOLLOWLOCATION => $followsHeldUpdate,
+            CURLOPT_MAXREDIRS => 4,
+            CURLOPT_TIMEOUT => $followsHeldUpdate ? 60 : 15,
+        ];
+        $page = sendProbe($requests, $address.'/login', $options);
+        $tool = sendProbe($requests, $address.'/agent/mcp/v1', [
+            CURLOPT_POSTFIELDS => $body,
+            CURLOPT_HTTPHEADER => $headers,
+            ...$options,
+        ]);
         $pending[spl_object_id($page)] = ['kind' => 'page', 'scheduled' => $scheduled];
         $pending[spl_object_id($tool)] = ['kind' => 'tool', 'scheduled' => $scheduled];
+
+        if (is_string($callback) && $callback !== '') {
+            $hook = sendProbe($requests, $callback, [CURLOPT_POSTFIELDS => '{}']);
+            $pending[spl_object_id($hook)] = ['kind' => 'callback', 'scheduled' => $scheduled];
+        }
+
         $scheduled += PROBE_INTERVAL;
     }
 
@@ -122,7 +151,7 @@ while ($scheduled < $end || $pending !== []) {
     while ($answer = curl_multi_info_read($requests)) {
         $request = $answer['handle'];
         $key = spl_object_id($request);
-        $record = probeResult($request, $pending[$key], $answer['result']);
+        $record = probeResult($request, $pending[$key], $answer['result'], $followsHeldUpdate);
         $failures += (int) ! $record['accepted'];
         echo json_encode($record), "\n";
         curl_multi_remove_handle($requests, $request);

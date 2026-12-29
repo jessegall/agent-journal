@@ -13,23 +13,29 @@ final class ProcessRefused extends DomainRefusal
 {
     /**
      * Refuses a process that has ended already.
+     *
+     * @param  string  $name  the name the process has on the screens
+     * @return self
      */
-    public static function finished(string $processId): self
+    public static function finished(string $name): self
     {
         return new self(
             'process.finished',
-            __('core.engine.shell.process_refused.finished', ['process_id' => $processId]),
+            __('core.engine.shell.process_refused.finished', ['name' => $name]),
         );
     }
 
     /**
      * Refuses the stop of a process by an actor that may not stop it.
+     *
+     * @param  string  $name  the name the process has on the screens
+     * @return self
      */
-    public static function notStoppable(string $processId): self
+    public static function notStoppable(string $name): self
     {
         return new self(
             'process.not_stoppable',
-            __('core.engine.shell.process_refused.not_stoppable', ['process_id' => $processId]),
+            __('core.engine.shell.process_refused.not_stoppable', ['name' => $name]),
         );
     }
 

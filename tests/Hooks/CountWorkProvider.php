@@ -4,6 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Hooks;
 
+use App\Engine\Bus\Command;
+use App\Engine\Bus\CommandBus;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Illuminate\Cache\Events\CacheHit;
 use Illuminate\Cache\Events\CacheMissed;
 use Illuminate\Cache\Events\KeyForgotten;
@@ -11,8 +16,12 @@ use Illuminate\Cache\Events\KeyWritten;
 use Illuminate\Console\Events\CommandFinished;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Contracts\Redis\Factory;
+use Illuminate\Database\Connection;
+use Illuminate\Database\DatabaseManager;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Events\ConnectionEstablished;
 use Illuminate\Database\Events\QueryExecuted;
+use Illuminate\Database\Events\TransactionBeginning;
 use Illuminate\Foundation\Http\Events\RequestHandled;
 use Illuminate\Queue\Events\JobFailed;
 use Illuminate\Queue\Events\JobProcessed;
@@ -20,10 +29,12 @@ use Illuminate\Queue\Events\JobProcessing;
 use Illuminate\Queue\Events\JobQueued;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
+use WeakMap;
 
 /**
- * Adds up what the journal does while a recording plays: queries, records, the cache, jobs and answers. Only the copy of
- * the journal that start-journal.sh makes for a play has it, and it counts the same way in every version.
+ * Adds up what the journal does while a recording plays: queries, records, the cache, jobs, answers and the commands that
+ * are done again. Only the copy of the journal that start-journal.sh makes for a play has it, and it counts the same way in
+ * every version.
  */
 final class CountWorkProvider extends ServiceProvider
 {
@@ -31,6 +42,16 @@ final class CountWorkProvider extends ServiceProvider
      * Where the counts stand, by their name.
      */
     public const string KEY = 'play:work';
+
+    /**
+     * Before the name of a command that was done again, and the statement on which the database refused it.
+     */
+    public const string DONE_AGAIN = 'done again: ';
+
+    /**
+     * The method of the bus that does a command in its transaction, once or more, as every version names it.
+     */
+    private const string RUNS_COMMAND = 'runInTransaction';
 
     /**
      * How long a program that never ends, such as a worker, keeps its counts to itself at most, in seconds.
@@ -70,10 +91,32 @@ final class CountWorkProvider extends ServiceProvider
     private float $writtenAt = 0.0;
 
     /**
+     * The commands whose transaction began before, for as long as they are there.
+     *
+     * @var WeakMap<Command<*>, true>
+     */
+    private WeakMap $begunCommands;
+
+    /**
+     * The statement that was sent and not answered yet, which is the refused one once a command is done again; none
+     * between statements, as when the commit is refused.
+     *
+     * @var Option<string>
+     */
+    private Option $openStatement;
+
+    /**
      * Counts at each event of Laravel, and writes down at the end of each request, job and command.
      */
-    public function boot(Dispatcher $events): void
+    public function boot(Dispatcher $events, DatabaseManager $databases): void
     {
+        $this->begunCommands = new WeakMap();
+        $this->openStatement = new None();
+
+        array_map($this->followStatements(...), $databases->getConnections());
+
+        $events->listen(ConnectionEstablished::class, fn (ConnectionEstablished $made) => $this->followStatements($made->connection));
+        $events->listen(TransactionBeginning::class, $this->countDoneAgain(...));
         $events->listen(QueryExecuted::class, $this->countQuery(...));
         $events->listen('eloquent.retrieved: *', $this->countLoaded(...));
         $events->listen('eloquent.saved: *', fn (string $event): int => $this->countModel('models written', $event));
@@ -93,12 +136,80 @@ final class CountWorkProvider extends ServiceProvider
         $events->listen(RequestHandled::class, $this->countAnswer(...));
     }
 
+    /**
+     * Keeps each statement of the connection from the moment it is sent until it is answered.
+     */
+    private function followStatements(Connection $connection): void
+    {
+        $connection->beforeExecuting(function (string $sql): void {
+            $this->openStatement = new Some($sql);
+        });
+    }
+
+    /**
+     * Counts the command whose transaction begins once more, in all and with the statement it was refused on.
+     */
+    private function countDoneAgain(TransactionBeginning $begun): void
+    {
+        $isOfBus = $begun->connectionName === $this->app->make(DatabaseManager::class)->getDefaultConnection();
+
+        if (! $isOfBus || $begun->connection->transactionLevel() > 1) {
+            return;
+        }
+
+        $refused = $this->openStatement->map(static fn (string $sql): string => implode(' ', self::partsOf($sql)));
+
+        $this->openStatement = new None();
+
+        foreach (self::runningCommand() as $command) {
+            if (isset($this->begunCommands[$command])) {
+                $name = class_basename($command);
+
+                $this->add('commands the bus did again');
+                $this->add(self::DONE_AGAIN.$name);
+                $this->add(self::DONE_AGAIN."{$name}, at {$refused->getOrElse('the commit')}");
+            }
+
+            $this->begunCommands[$command] = true;
+        }
+    }
+
+    /**
+     * The command whose transaction this is; none for a transaction outside the bus.
+     *
+     * @return Option<Command<*>>
+     */
+    private static function runningCommand(): Option
+    {
+        foreach (debug_backtrace(0) as $frame) {
+            if (($frame['class'] ?? '') === CommandBus::class && $frame['function'] === self::RUNS_COMMAND) {
+                return new Some($frame['args'][0]);
+            }
+        }
+
+        return new None();
+    }
+
+    /**
+     * What a statement does and on which table, or how it begins when it names none.
+     *
+     * @return array{string, string}
+     */
+    private static function partsOf(string $sql): array
+    {
+        preg_match('/^\s*\(?(?|(update)|(select|insert|delete)\b.*?(?:from|into))\s+"?(\w+)/is', $sql, $found);
+
+        return [
+            strtolower($found[1] ?? 'other'),
+            $found[2] ?? substr((string) preg_replace('/\s+/', ' ', trim($sql)), 0, 40),
+        ];
+    }
+
     private function countQuery(QueryExecuted $query): void
     {
-        preg_match('/^\s*\(?(select|insert|update|delete)\b.*?(?:from|into|update)\s+"?(\w+)/is', $query->sql, $found);
+        $this->openStatement = new None();
 
-        $kind = strtolower($found[1] ?? 'other');
-        $table = $found[2] ?? substr((string) preg_replace('/\s+/', ' ', trim($query->sql)), 0, 40);
+        [$kind, $table] = self::partsOf($query->sql);
 
         $this->queries[$table] = ($this->queries[$table] ?? 0) + 1;
 

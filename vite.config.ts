@@ -15,6 +15,7 @@ const hotReloadByDefault = loadEnv('development', process.cwd(), 'JOURNAL_').JOU
 
 // With hot reload off the server watches only for an install, so it does not poll every file of the project.
 const isWatchingFiles = isHotReloadOn(hotReloadByDefault);
+const extensionTestFiles = process.env.JOURNAL_EXTENSION_TEST_FILES;
 
 export default defineConfig({
     plugins: lazyPlugins(() => [
@@ -157,11 +158,13 @@ export default defineConfig({
         // One file at a time: a worker for every core would hold up all other work on the machine.
         maxWorkers: 1,
         fileParallelism: false,
-        include: [
-            'resources/js/**/*.test.ts',
-            'domain/*/resources/js/**/*.test.ts',
-            'domain/Core/*/resources/js/**/*.test.ts',
-            'tools/refactoring/**/*.test.ts',
-        ],
+        include: extensionTestFiles
+            ? (JSON.parse(extensionTestFiles) as string[])
+            : [
+                'resources/js/**/*.test.ts',
+                'domain/*/resources/js/**/*.test.ts',
+                'domain/Core/*/resources/js/**/*.test.ts',
+                'tools/refactoring/**/*.test.ts',
+            ],
     },
 });

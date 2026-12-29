@@ -23,6 +23,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Sleep;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\TestWith;
+use RuntimeException;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
@@ -249,6 +250,31 @@ final class DockerServiceTest extends EngineTestCase
         });
 
         $this->assertContains("built-ok\n", $printed);
+    }
+
+    public function test_a_receiver_that_throws_while_docker_still_builds_ends_the_build(): void
+    {
+        Http::fake([
+            'docker/build*' => static function (Request $request, array $options): PromiseInterface {
+                // Curl calls it about each second, with what it sent and got so far.
+                $options['progress'](0, 0, 0, 0);
+
+                return Http::response();
+            },
+        ]);
+
+        $stopped = new RuntimeException('The worker has to stop.');
+        $receive = static fn (): never => throw $stopped;
+        $build = fn () => $this->docker()->buildWithOutput($this->image(), $this->deadline(), $receive);
+
+        // Other tests build at the same moment, so this one looks in a folder of its own.
+        $storage = sys_get_temp_dir().'/docker-builds-'.Str::random(8);
+
+        $this->app->useStoragePath($storage);
+        $this->beforeApplicationDestroyed(static fn (): bool => File::deleteDirectory($storage));
+
+        $this->assertThrows($build, RuntimeException::class, $stopped->getMessage());
+        $this->assertSame([], File::directories("{$storage}/framework/docker-contexts"));
     }
 
     public function test_a_build_uses_the_newer_builder_and_keeps_its_cache_within_the_limit(): void

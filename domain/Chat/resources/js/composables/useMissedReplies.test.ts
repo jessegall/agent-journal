@@ -11,12 +11,23 @@ const post = vi.fn();
 const tops: Record<string, number> = {};
 
 vi.mock("@inertiajs/vue3", () => ({
+    http: { onRequest: () => () => undefined },
     useHttp: (data: { messages: string[] }) => ({
         ...data,
         post(url: string) {
             return post(url, this.messages) ?? Promise.resolve();
         },
     }),
+}));
+
+const shown = new Map<string, (payload: unknown) => void>();
+const showDelivery = (payload: { messageId: string; isReadByViewer: boolean }) =>
+    shown.get(".ChatDeliveryShown")?.(payload);
+const showMessage = (inboxId: string, missedReply: MissedReplyData | null) =>
+    shown.get(".ChatMessageShown")?.({ inboxId, entry: {}, missedReply });
+
+vi.mock("@shared/useViewerEvent", () => ({
+    useViewerEvent: (event: string, listener: (payload: unknown) => void) => shown.set(event, listener),
 }));
 
 const { useMissedReplies } = await import("./useMissedReplies");
@@ -112,6 +123,38 @@ describe("useMissedReplies", () => {
         await nextTick();
         expect(replies.missed.value.map(({ id }) => id)).toEqual(["c"]);
         expect(replies.newIds.value).toEqual(new Set(["a", "b", "c"]));
+    });
+
+    it("adds a reply that comes with its message, once, and none of another chat", async () => {
+        const { missedReplies, replies } = chatWith([], ["a"]);
+        await nextTick();
+
+        showMessage(CHAT, reply("b"));
+        showMessage(CHAT, { ...reply("b"), text: "Longer" });
+        showMessage(CHAT, null);
+        showMessage("other", reply("c"));
+        await nextTick();
+
+        expect(replies.missed.value.map(({ id, text }) => [id, text])).toEqual([
+            ["a", "Reply a"],
+            ["b", "Longer"],
+        ]);
+
+        missedReplies.value = [reply("a"), reply("b")];
+        await nextTick();
+
+        expect(replies.missed.value.map(({ id }) => id)).toEqual(["a", "b"]);
+    });
+
+    it("lets go of a reply the viewer read elsewhere, and keeps one that somebody else read", async () => {
+        const { replies } = chatWith([], ["a", "b"]);
+
+        showDelivery({ messageId: "a", isReadByViewer: true });
+        showDelivery({ messageId: "b", isReadByViewer: false });
+        await nextTick();
+
+        expect(replies.missed.value.map(({ id }) => id)).toEqual(["b"]);
+        expect(post).not.toHaveBeenCalled();
     });
 
     it("tells nothing of a reply that only passed by", async () => {

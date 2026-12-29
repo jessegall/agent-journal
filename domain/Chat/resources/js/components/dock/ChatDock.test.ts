@@ -6,6 +6,7 @@ import type { ChatDockData, DockItemData } from "@generated/types/chat";
 import { hosted } from "@shared/testing/pageActionHost";
 
 const visit = vi.fn();
+const reload = vi.fn();
 
 vi.mock("@inertiajs/vue3", () => ({
     Link: { props: ["href"], template: "<a :href='href'><slot /></a>" },
@@ -17,7 +18,7 @@ vi.mock("@inertiajs/vue3", () => ({
             options.onFinish?.();
         },
         on: () => () => undefined,
-        reload: () => undefined,
+        reload: (...args: Parameters<typeof reload>) => reload(...args),
     },
 }));
 
@@ -66,6 +67,7 @@ function item(key: string, isPinned = false): DockItemData {
         pin: action(isPinned ? "Unpin" : "Pin"),
         close: action("Close"),
         fromLabel: "From: Talk",
+        shownAt: "2026-12-29T00:00:00.000000Z",
     };
 }
 
@@ -86,6 +88,8 @@ function dock(items: DockItemData[], chatKey = "chat-1"): ChatDockData {
         items,
         chatKey,
         label: "Dock",
+        overflowCount: 0,
+        overflowLabel: "",
         closeFinished: action("Close all"),
     };
 }
@@ -94,6 +98,46 @@ describe("ChatDock", () => {
     beforeEach(() => {
         localStorage.clear();
         visit.mockClear();
+        reload.mockClear();
+    });
+
+    it("opens a collapsed dock when the same card is brought to the front", async () => {
+        const old = item("older");
+        const other = item("other");
+        const shown = mount(hosted(ChatDock), { props: { dock: dock([old, other], "redocked-chat") } });
+
+        await shown.get("[data-dock-fold]").trigger("click");
+        expect(shown.get("[data-dock-fold]").attributes("aria-expanded")).toBe("false");
+
+        const moved = { ...old, shownAt: "2026-12-29T00:00:01.000000Z" };
+        await shown.setProps({ dock: dock([other, moved], "redocked-chat") });
+        await flushPromises();
+
+        expect(shown.get("[data-dock-fold]").attributes("aria-expanded")).toBe("true");
+        expect(shown.findAll("[data-dock-key]").at(-1)?.attributes("data-dock-key")).toBe("older");
+    });
+
+    it("loads the counted older cards only when opened and keeps them in the dock", async () => {
+        const withOlderCards = { ...dock([item("latest")]), overflowCount: 2, overflowLabel: "2 more" };
+        const shown = mount(hosted(ChatDock), { props: { dock: withOlderCards } });
+        const toggle = shown.get("[data-dock-overflow]");
+
+        expect(toggle.text()).toBe("2 more");
+        expect(reload).not.toHaveBeenCalled();
+
+        await toggle.trigger("click");
+
+        expect(reload).toHaveBeenCalledWith({ only: ["dockOverflow"], preserveErrors: true });
+
+        await shown.setProps({ overflow: [item("first"), item("second")] });
+
+        expect(shown.findAll("[data-dock-key]").map((card) => card.attributes("data-dock-key"))).toEqual([
+            "first", "second", "latest",
+        ]);
+
+        await toggle.trigger("click");
+
+        expect(shown.findAll("[data-dock-key]").map((card) => card.attributes("data-dock-key"))).toEqual(["latest"]);
     });
 
     it("counts no card that only looks as one that waits", () => {

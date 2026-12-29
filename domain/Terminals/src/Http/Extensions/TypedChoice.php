@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Http\Extensions;
 
+use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use App\Http\Attributes\DataResolver;
 use Domain\Chat\Contracts\GivenChoiceSource;
@@ -11,6 +12,7 @@ use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Terminals\Events\TerminalSettingsEvent;
 use Domain\Terminals\Models\TerminalChat;
+use Domain\Terminals\Support\KnownTerminalChats;
 use Override;
 
 /**
@@ -18,13 +20,15 @@ use Override;
  */
 final readonly class TypedChoice implements GivenChoiceSource
 {
+    public function __construct(private KnownTerminalChats $chats) {}
+
     /**
      * {@inheritDoc}
      */
     #[Override]
     public function hasChoice(AgentContract $agent): bool
     {
-        return TerminalChat::query()->forAgent($agent->actorId)->connected()->latest('id')->option()
+        return Option::fromValue($this->chats->ofAgent($agent->actorId)->firstWhere('is_connected', true))
             ->filter(static fn (TerminalChat $chat): bool => $chat->runsOnChoiceOf($agent))
             ->isDefined();
     }
@@ -35,7 +39,7 @@ final readonly class TypedChoice implements GivenChoiceSource
     #[Override]
     public function reloadEventsOf(string $inboxId): array
     {
-        if (TerminalChat::query()->inInbox($inboxId)->doesntExist()) {
+        if ($this->chats->inInboxes([$inboxId])->isEmpty()) {
             return [];
         }
 

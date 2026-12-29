@@ -21,7 +21,10 @@ final class ClusterResourcesTest extends EngineTestCase
      */
     private const int APPS_DURING_UPDATE = 3;
 
-    private const int WORKERS = 10;
+    /**
+     * The workers that ask what `worker` names; the others have amounts of their own, which the sum counts once.
+     */
+    private const int WORKERS = 8;
 
     private const int CORE_WORKERS = 2;
 

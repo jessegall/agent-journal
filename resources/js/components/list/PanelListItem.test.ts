@@ -47,6 +47,7 @@ function markedItem(iconStatus: IconStatus, isDashed = false): PanelItemData {
         version: null,
         hasEnded: false,
         noteTime: null,
+        focus: null,
     };
 }
 

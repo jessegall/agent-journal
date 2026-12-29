@@ -2,10 +2,17 @@
 
 #![allow(clippy::unwrap_used, clippy::indexing_slicing)]
 
+mod common;
+
 use std::collections::{BTreeMap, HashMap};
 use std::fs;
+use std::sync::Arc;
+use std::sync::atomic::{AtomicUsize, Ordering};
 
-use hooks::shell_line::{LineFault, Running, answer_to};
+use futures_util::future::join_all;
+use hooks::databases::SHELL;
+use hooks::shell_line::{LineFault, Running, answer_to, learned_shapes};
+use laravel::{Application, db};
 use serde_json::Value;
 use shell::LearnedShapes;
 
@@ -43,6 +50,31 @@ fn a_kept_command_that_is_answered_here_gets_the_verdict_of_php() {
     println!("what PHP says, what is said here, how often: {counts:#?}");
 
     assert!(differences.is_empty(), "{} differ:\n{}", differences.len(), differences.join("\n"));
+}
+
+#[ignore = "needs a Postgres"]
+#[laravel::test(app = common::at_postgres)]
+async fn twenty_callers_of_an_empty_cache_send_one_select(_app: Application) -> laravel::Result<()> {
+    let queries = Arc::new(AtomicUsize::new(0));
+    let count = Arc::clone(&queries);
+
+    db::listen(move |query| {
+        if query.connection == SHELL && query.sql.contains("FROM shell_dynamic_learned_classifications") {
+            count.fetch_add(1, Ordering::Relaxed);
+        }
+    });
+
+    let reads = join_all((0..20).map(|_| learned_shapes())).await;
+    let mut reads = reads.into_iter();
+    let first = reads.next().unwrap()?;
+
+    for read in reads {
+        assert!(Arc::ptr_eq(&first, &read?));
+    }
+
+    assert_eq!(queries.load(Ordering::Relaxed), 1);
+
+    Ok(())
 }
 
 fn verdict_on(command: &str) -> Option<&'static str> {

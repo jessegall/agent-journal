@@ -28,6 +28,7 @@ use Domain\Chat\Dto\ChatStartRequest;
 use Domain\Chat\Exceptions\ChatStartRefused;
 use Domain\Chat\Jobs\MarkStartedChat;
 use Domain\Chat\Support\ChatMachineChoices;
+use Domain\Chat\Support\ChatsBeingStarted;
 use Domain\Chat\Support\ChatStartReceipts;
 use Domain\Chat\Support\NewAgentChoices;
 use Domain\Chat\Support\ProjectChoiceReader;
@@ -55,6 +56,7 @@ final readonly class StartChatHandler extends CommandHandler
         private AccountsApi $accounts,
         private ChatMachineChoices $machines,
         private ChatStartReceipts $receipts,
+        private ChatsBeingStarted $starting,
     ) {}
 
     /**
@@ -84,6 +86,8 @@ final readonly class StartChatHandler extends CommandHandler
         );
 
         $inboxId = $chat->inbox->id;
+
+        $this->starting->add($inboxId);
 
         $this->inboxes->send($inboxId, $data->message);
 

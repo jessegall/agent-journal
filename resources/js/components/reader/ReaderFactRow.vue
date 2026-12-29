@@ -10,15 +10,16 @@ import ReaderPartMenu from "@components/reader/ReaderPartMenu.vue";
 import ReaderPill from "@components/reader/ReaderPill.vue";
 import ReaderLines from "@components/reader/ReaderLines.vue";
 import SettingMenu from "@components/reader/SettingMenu.vue";
+import { SHOWN_ON_TOP, useDetailsPlace } from "@components/reader/detailsPlace";
 import { READER_BUTTON, shownFieldsOf } from "@components/reader/readerFacts";
 import { useCurrentHeading } from "@/composables/useCurrentHeading";
 import { translate } from "@shared/translate";
 import type { RecordReaderData } from "@/generated/types/core";
 
 /**
- * The facts of a record in a narrow reader, under its title: a button for whose it is and each setting, its outline and each of its fact
- * sections, and its few fields below them; many fields wait behind a button of their own. A record with an outline
- * keeps the row in sight while you read.
+ * The facts of a record above its text, in a slim reader or where the viewer wants them there: whose it is, each
+ * setting, its outline, fact sections and few fields, with many fields behind a button of their own. A record with an
+ * outline keeps the row in sight while you read.
  */
 
 // ----------[ Setup ]----------
@@ -33,6 +34,7 @@ const FEW_FIELDS = 4;
 // ----------[ Composables ]----------
 
 const { current, goTo } = useCurrentHeading(() => props.reader.outline);
+const place = useDetailsPlace();
 
 // ----------[ Computed ]----------
 
@@ -56,7 +58,7 @@ const panels = computed(() => {
         ? [
               ...sections,
               {
-                  title: translate("core.frontend.reader.fact_row.details"),
+                  title: translate("core.frontend.words.details"),
                   count: undefined,
                   lines: [],
                   fields: fields.value,
@@ -75,8 +77,8 @@ function iconOf(index: number): IconName | undefined {
 <template>
     <template v-if="hasButtons">
         <div
-            class="flex flex-wrap gap-1.5 border-b border-line bg-bg px-6 @3xl:hidden"
-            :class="reader.outline ? 'sticky top-0 z-2 py-2.5' : 'pt-3 pb-3.5'"
+            class="flex flex-wrap gap-1.5 border-b border-line bg-bg px-6"
+            :class="[SHOWN_ON_TOP[place], reader.outline ? 'sticky top-0 z-2 py-2.5' : 'pt-3 pb-3.5']"
             data-reader-fact-row
         >
             <template v-for="pill in reader.pills" :key="pill.title">
@@ -146,7 +148,7 @@ function iconOf(index: number): IconName | undefined {
         </div>
     </template>
     <template v-if="fields.length > 0 && !hasManyFields">
-        <div class="px-6 pt-4 @3xl:hidden" data-reader-few-fields>
+        <div class="px-6 pt-4" :class="SHOWN_ON_TOP[place]" data-reader-few-fields>
             <ReaderFieldList :fields="fields" is-wide />
         </div>
     </template>

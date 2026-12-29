@@ -117,3 +117,16 @@ impl Agent {
 pub fn php_answers() -> client::HttpFake {
     client::fake().with("*", json!({ "exitCode": 0, "stdout": "PHP" }))
 }
+
+/// A rule for every tool.
+pub fn rule(effect: &str, text: Option<&str>) -> Value {
+    json!([{
+        "type": effect,
+        "condition": {
+            "origin": "anywhere", "types": [], "journalTools": [], "exceptJournalTools": [], "folders": [],
+            "isToolSearchLeftOut": false, "exceptToolsGiven": [], "givenValue": null,
+        },
+        "text": text,
+        "key": text.map(|_| "text-1"),
+    }])
+}

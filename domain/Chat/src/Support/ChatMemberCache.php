@@ -12,8 +12,7 @@ use Domain\Core\Inboxes\InboxMemberFilters;
 use Illuminate\Cache\CacheManager;
 
 /**
- * Keeps which users are in a chat while an agent works in it, so its many small updates do not each read the members. An
- * agent is left out: it has no page that could show an update.
+ * Keeps a chat's members and which of them are users while an agent works in it.
  */
 final readonly class ChatMemberCache
 {
@@ -36,13 +35,24 @@ final readonly class ChatMemberCache
      */
     public function idsOf(string $inboxId): array
     {
+        return $this->membersOf($inboxId)['users'];
+    }
+
+    /**
+     * The chat's member and viewer ids, kept while its agent works.
+     *
+     * @param  string  $inboxId
+     * @return array{actors: list<string>, users: list<string>}
+     */
+    public function membersOf(string $inboxId): array
+    {
         $version = (int) $this->cache->get(self::versionKeyOf($inboxId), 0);
 
         // The list goes with its version, so one read of it is enough for a request or a batch of hooks.
         return $this->cache->memo()->remember(
-            "chat-members:{$inboxId}:{$version}",
+            "chat-members-and-users:{$inboxId}:{$version}",
             self::KEPT_SECONDS_LIMIT,
-            fn (): array => $this->readMembers($inboxId),
+            fn (): array => $this->currentMembersOf($inboxId),
         );
     }
 
@@ -56,17 +66,20 @@ final readonly class ChatMemberCache
     }
 
     /**
-     * Reads the members.
+     * Reads the chat's current members and viewer ids without keeping them after a run ends.
      *
      * @param  string  $inboxId
-     * @return list<string>
+     * @return array{actors: list<string>, users: list<string>}
      */
-    private function readMembers(string $inboxId): array
+    public function currentMembersOf(string $inboxId): array
     {
         $memberIds = $this->inboxes->findMembers(InboxMemberFilters::inInbox($inboxId), new ActorIds());
         $users = $this->users->among($memberIds);
 
-        return array_map(static fn (Actor $user): string => $user->actorId(), $users);
+        return [
+            'actors' => $memberIds,
+            'users' => array_map(static fn (Actor $user): string => $user->actorId(), $users),
+        ];
     }
 
     /**

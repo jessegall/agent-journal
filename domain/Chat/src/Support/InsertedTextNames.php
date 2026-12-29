@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Support;
 
 use App\Engine\Domains\Contracts\Journal;
+use App\Engine\Domains\PageMemory;
 use App\Engine\Options\Option;
 use Domain\Chat\Contracts\ComposerInsertion;
 
@@ -13,7 +14,7 @@ use Domain\Chat\Contracts\ComposerInsertion;
  */
 final readonly class InsertedTextNames
 {
-    public function __construct(private Journal $journal) {}
+    public function __construct(private Journal $journal, private PageMemory $page) {}
 
     /**
      * What each inserted text is shown as to the viewer, by that text.
@@ -21,6 +22,16 @@ final readonly class InsertedTextNames
      * @return array<string, string>
      */
     public function all(): array
+    {
+        return $this->page->remember(self::class, $this->readNames(...));
+    }
+
+    /**
+     * What each inserted text is called now.
+     *
+     * @return array<string, string>
+     */
+    private function readNames(): array
     {
         $insertions = $this->journal->extensions()->implementing(ComposerInsertion::class)->make();
 

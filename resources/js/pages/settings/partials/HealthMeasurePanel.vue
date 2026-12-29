@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, ref } from "vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
 import HealthMark from "@components/health/HealthMark.vue";
 import { messageTime, span } from "@shared/format";
@@ -10,6 +10,7 @@ import HealthCauseCard from "./HealthCauseCard.vue";
 import HealthCauseList from "./HealthCauseList.vue";
 import HealthChart from "./HealthChart.vue";
 import HealthRelatedLinks from "./HealthRelatedLinks.vue";
+import ResourceRestartDialog from "./ResourceRestartDialog.vue";
 import type { HealthMeasurePanelData, HealthStatus } from "@/generated/types/core";
 
 /**
@@ -34,6 +35,10 @@ const STATE_COLORS: Record<HealthStatus, string> = {
     ignored: "text-text-3",
     fine: "text-text-3",
 };
+
+// ----------[ State ]----------
+
+const isAsking = ref(false);
 
 // ----------[ Composables ]----------
 
@@ -88,6 +93,13 @@ const footerAction = computed(() =>
         ? translate("core.frontend.shell.health.ignore")
         : translate("core.frontend.pages.settings.health.undo"),
 );
+
+// ----------[ Methods ]----------
+
+function restart(href: string): void {
+    isAsking.value = false;
+    send(href);
+}
 </script>
 
 <template>
@@ -124,6 +136,11 @@ const footerAction = computed(() =>
             <template v-if="furtherCauses.length > 0">
                 <HealthCauseList :label="furtherLabel" :causes="furtherCauses" />
             </template>
+            <template v-if="healthMeasure.restart">
+                <SecondaryButton size="touch" data-health-restart @click="isAsking = true">
+                    {{ translate("core.frontend.pages.settings.resources.restart.confirm") }}
+                </SecondaryButton>
+            </template>
             <template v-if="healthMeasure.slowed.length > 0">
                 <HealthRelatedLinks
                     :label="translate('core.frontend.pages.settings.health.slower')"
@@ -144,6 +161,14 @@ const footerAction = computed(() =>
                     {{ footerAction }}
                 </SecondaryButton>
             </footer>
+        </template>
+        <template v-if="healthMeasure.restart">
+            <ResourceRestartDialog
+                :open="isAsking"
+                :projects="healthMeasure.restart.projects"
+                @close="isAsking = false"
+                @confirm="restart(healthMeasure.restart.href)"
+            />
         </template>
     </section>
 </template>

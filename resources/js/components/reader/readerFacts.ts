@@ -20,6 +20,13 @@ export function hasFactsIn(reader: RecordReaderData): boolean {
 }
 
 /**
+ * Whether the facts of a record can stand in a column beside its text; one that folds them has them below it.
+ */
+export function hasColumnIn(reader: RecordReaderData): boolean {
+    return hasFactsIn(reader) && !reader.foldedFacts;
+}
+
+/**
  * The line a small reader has under its title: the fields the record chose, or else its times.
  */
 export function titleLineOf(reader: RecordReaderData): string {
@@ -27,6 +34,25 @@ export function titleLineOf(reader: RecordReaderData): string {
         .filter((field) => reader.titleLine?.includes(field.label) ?? field.isTime)
         .map((field) => (field.isTime ? `${field.label} ${dateTime(field.value)}` : field.value))
         .join(" · ");
+}
+
+/**
+ * What a reader whose details are hidden says of its fields under the title: the ones the record chose for that line, or
+ * else the first that is no time and no text to copy, such as who has a task.
+ */
+export function glanceOf(reader: RecordReaderData): string {
+    if (reader.titleLine) return titleLineOf(reader);
+
+    return reader.fields.find((field) => !field.isTime && !field.isCopyable)?.value ?? "";
+}
+
+/**
+ * Whether a record with a column of details still has something to say under its title once they are hidden.
+ */
+export function hasGlanceIn(reader: RecordReaderData): boolean {
+    return (
+        hasColumnIn(reader) && (reader.settings.length > 0 || reader.textPart !== undefined || glanceOf(reader) !== "")
+    );
 }
 
 /**

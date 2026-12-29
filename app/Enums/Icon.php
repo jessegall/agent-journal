@@ -93,4 +93,8 @@ enum Icon: string
     case Tag = 'tag';
     case Edit = 'pencil';
     case Delete = 'trash';
+    case Flask = 'flask';
+    case Hammer = 'hammer';
+    case Server = 'server';
+    case Eye = 'eye';
 }

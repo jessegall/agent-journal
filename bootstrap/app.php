@@ -13,6 +13,7 @@ use App\Http\Middleware\LimitActionResponse;
 use App\Http\Middleware\LoadChildPage;
 use App\Http\Middleware\PreventForgedRequests;
 use App\Http\Middleware\RecordActorSign;
+use App\Http\Middleware\RememberPageQueries;
 use App\Http\Middleware\RequestQueryRecorder;
 use App\Http\Middleware\ResumeUnfinishedSetup;
 use App\Http\Middleware\SecurityHeaderMiddleware;
@@ -65,6 +66,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->web(
             append: [
+                RememberPageQueries::class,
                 ActAsSignedInUser::class,
                 LimitActionResponse::class,
                 LoadChildPage::class,

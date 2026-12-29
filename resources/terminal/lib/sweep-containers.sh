@@ -1,7 +1,5 @@
-# Looks through the containers agents started on this machine, for the check of every minute in end-commands.sh. It ends
-# there what belongs to no command that runs, stops the ones nobody uses now, and sends the projects of Docker Compose
-# that run from the copy of an agent. Only a container the journal's docker labelled for one of these chats counts.
-# It uses copies-folder.sh.
+# Stops unused containers labelled for these chats and ends processes left by finished commands.
+# Reports the Docker Compose projects running from agents' copies.
 
 # The minutes between two looks at what runs in the containers, as each look starts a shell in every one.
 LOOK_MINUTES=5
@@ -19,14 +17,24 @@ sweep_containers() {
     local all run left
     command -v docker > /dev/null 2>&1 || return 0
     all=$(mktemp "${TMPDIR:-/tmp}/journal.XXXXXX") || return 0
-    print_containers "$all" label=journal.chat
+    [ "$look_at_containers" = no ] || : > "$1/.containers-empty"
+    print_containers "$all" label=journal.chat || {
+        rm -f -- "$all" "$1/.containers-empty"
+        return 0
+    }
+    if [ -s "$all" ] && [ -f "$1/.containers-empty" ]; then
+        rm -f -- "$1/.containers-empty"
+    fi
     clear_unused_containers "$1" "$2" "$(print_left_containers "$1" < "$all")"
-    if claim_look "$1"; then
-        end_left_in_containers "$1" "$all" | while read -r run left; do
-            request_journal "$2" "sweptRun=$run&left=$(printf '%s' "$left" | tr ' ' +)" > /dev/null
-        done
+    if [ "$look_at_containers" = yes ]; then
+        if [ -s "$all" ]; then
+            end_left_in_containers "$1" "$all" | while read -r run left; do
+                request_journal "$2" "sweptRun=$run&left=$(printf '%s' "$left" | tr ' ' +)" > /dev/null
+            done
+        fi
         send_compose_projects "$2" "$all"
         remove_left_networks "$all"
+        : > "$1/.containers-checked"
     fi
     rm -f -- "$all"
 }
@@ -34,13 +42,6 @@ sweep_containers() {
 # Prints the containers with the label in the file: print_containers <file> <filter of docker>
 print_containers() {
     run_within_limit "$1" docker ps --all --no-trunc --filter "$2" --format "$CONTAINER_LINE" < /dev/null
-}
-
-# Whether the last look at what runs in the containers was long enough ago; the first one after a start always is.
-claim_look() {
-    local last="$1/.containers-checked"
-    [ -z "$(find "$last" -prune -mmin "-$LOOK_MINUTES" 2> /dev/null)" ] || return 1
-    : > "$last"
 }
 
 # Ends in each container that runs what no command that runs can have started there, and prints for each the run of the
@@ -103,13 +104,13 @@ print_left_containers() {
     done
 }
 
-# Whether the folder was a copy the journal made for a subagent, and is there no more.
+# Whether the folder was a child agent's copy that is now gone.
 is_copy_gone() {
     case "$1" in "$COPIES/"*) [ ! -d "$1" ] ;; *) return 1 ;; esac
 }
 
 # Clears the containers of each agent that is over for the journal, and stops those of one that rests for a while: all
-# of a subagent, and the test containers of an agent a user talks with.
+# of a child agent, and the test containers of an agent a user talks with.
 #   clear_unused_containers <folder of the chats> <origin> <lines of print_left_containers>
 clear_unused_containers() {
     local reply run commands
@@ -182,6 +183,7 @@ remove_left_networks() {
     local id folder
     run_within_limit "$1" docker network ls --no-trunc --filter label=journal.folder \
         --format '{{.ID}}|{{.Label "journal.folder"}}' < /dev/null || return 0
+    [ -s "$1" ] || return 0
     while IFS='|' read -r id folder; do
         case "$folder" in "$COPIES/"*) folder=${folder#"$COPIES/"} ;; *) continue ;; esac
         [ -d "$COPIES/${folder%%/*}" ] || run_within_limit /dev/null docker network rm "$id" < /dev/null
@@ -196,7 +198,9 @@ LINES
 send_compose_projects() {
     local projects
     run_within_limit "$2" docker ps --filter label=com.docker.compose.project --format \
-        '{{.Label "com.docker.compose.project"}}|{{.Label "com.docker.compose.project.working_dir"}}' < /dev/null
+        '{{.Label "com.docker.compose.project"}}|{{.Label "com.docker.compose.project.working_dir"}}' < /dev/null ||
+        return 0
+    [ -s "$2" ] || return 0
     projects=$(print_compose_projects < "$2" | sort -u | paste -sd, -)
     [ -z "$projects" ] || request_journal "$1" "projects=$projects" > /dev/null
 }

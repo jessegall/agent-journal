@@ -12,6 +12,7 @@ use App\Engine\Drivers\Enums\FileChangeType;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Pruning\Attributes\KeepsNewest;
 use App\Engine\Pruning\Contracts\Prunable;
 use App\Engine\Sessions\Dto\CreateDriverRunFileChangeData;
@@ -39,6 +40,7 @@ use Override;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property ClearableOption<string> $native_key
+ * @property ClearableOption<string> $call_path_key
  * @property-read DriverRun $root
  *
  * @method static \App\Engine\Domains\ModelQuery<static> byAgentItself()
@@ -76,6 +78,7 @@ final class DriverRunFileChange extends ChildModel implements Prunable
     protected function casts(): array
     {
         return [
+            'call_path_key' => ClearableOption::class,
             'moved_from' => ClearableOption::class,
             'native_key' => ClearableOption::class,
             'type' => FileChangeType::class,
@@ -90,6 +93,22 @@ final class DriverRunFileChange extends ChildModel implements Prunable
      */
     public static function create(DriverRun $run, CreateDriverRunFileChangeData $data): self
     {
+        return self::record($run, $data)->get();
+    }
+
+    /**
+     * Records a file change and fills in its lines if an earlier shell report only named the file.
+     *
+     * @param  DriverRun  $run
+     * @param  CreateDriverRunFileChangeData  $data
+     * @param  Option<string>  $callPathKey
+     * @return Option<self>
+     */
+    public static function record(
+        DriverRun $run,
+        CreateDriverRunFileChangeData $data,
+        Option $callPathKey = new None(),
+    ): Option {
         $fileChange = new self();
 
         $fileChange->setDriverRun($run);
@@ -98,9 +117,54 @@ final class DriverRunFileChange extends ChildModel implements Prunable
 
         $fileChange->entries = DataCollection::of(FileChangeEntryData::class, $data->entries);
 
-        $fileChange->save();
+        if ($callPathKey->isEmpty()) {
+            $fileChange->save();
 
-        return $fileChange;
+            return new Some($fileChange);
+        }
+
+        $fileChange->call_path_key = $callPathKey;
+
+        $fileChange->setUniqueIds();
+
+        $fileChange->updateTimestamps();
+
+        $attributes = $fileChange->getAttributes();
+
+        if ($fileChange->newQuery()->insertOrIgnore($attributes) === 0) {
+            return $fileChange->addMissingLines($run, $callPathKey->get());
+        }
+
+        $fileChange->exists = true;
+        $fileChange->wasRecentlyCreated = true;
+
+        $fileChange->syncOriginal();
+
+        return new Some($fileChange);
+    }
+
+    /**
+     * Fills an earlier report that contained no line details, keeping its identity.
+     *
+     * @param  DriverRun  $run
+     * @param  string  $callPathKey
+     * @return Option<self>
+     */
+    private function addMissingLines(DriverRun $run, string $callPathKey): Option
+    {
+        if ($this->added === 0 && $this->removed === 0) {
+            return new None();
+        }
+
+        $change = $run->fileChanges()->where('call_path_key', $callPathKey);
+        $details = collect($this->getAttributes())->only(['added', 'removed', 'entries'])->all();
+        $updated = (clone $change)->where('added', 0)->where('removed', 0)->whereJsonLength('entries', 0)->update($details);
+
+        if ($updated === 1) {
+            return $change->option();
+        }
+
+        return new None();
     }
 
     // ----------[ Relations ]----------

@@ -22,9 +22,10 @@ final readonly class TestSubjectGuard
     /**
      * The number of walker exemptions, after every test class has passed the subject check.
      */
-    public function verify(): int
+    public function verify(bool $isExtension = false): int
     {
-        $files = new TestSubjectIndex($this->root)->classes();
+        $index = new TestSubjectIndex($this->root);
+        $files = $isExtension ? $index->extensionClasses() : $index->classes();
         $parents = self::parentsOf($files);
         $findings = [];
         $owners = [];

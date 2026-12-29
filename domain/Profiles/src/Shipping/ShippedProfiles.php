@@ -42,23 +42,15 @@ final readonly class ShippedProfiles
                 $provider,
                 $provider->models()->strong()->key(),
                 __('profiles.listeners.shipped_creator.shipped.brief.review_the_change'),
-                access: self::readingAccess(),
+                access: ProfileAccessData::ofReader(),
             ),
             'researcher' => CreateProfileData::new(
                 'Researcher',
                 $provider,
                 $provider->models()->everyday()->key(),
                 __('profiles.listeners.shipped_creator.shipped.brief.find_out_what'),
-                access: self::readingAccess(),
+                access: ProfileAccessData::ofReader(),
             ),
         ];
-    }
-
-    /**
-     * What an agent may use that changes no file.
-     */
-    private static function readingAccess(): ProfileAccessData
-    {
-        return ProfileAccessData::from(['onlyReads' => true]);
     }
 }

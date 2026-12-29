@@ -26,7 +26,7 @@ final readonly class StatePushValidator extends CodeValidator
 {
     private const array BUILDERS = [StateBuilder::class, \App\Engine\States\StateBuilder::class];
 
-    private const array PUSHES = ['pushOn', 'pushUnder'];
+    private const array PUSHES = ['pushAllOn', 'pushAllUnder'];
 
     /**
      * The folders of the states and of the engine that keeps their stacks.
@@ -38,7 +38,7 @@ final readonly class StatePushValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'state-pushes:1';
+        return 'state-pushes:2';
     }
 
     #[Override]
@@ -100,7 +100,7 @@ final readonly class StatePushValidator extends CodeValidator
                 return [
                     new FixtureCase('a listener that builds a state and one that puts a frame on a stack are found', [
                         'tests/Fixtures/Architecture/StatePushes/PushesState.php',
-                    ], ["8\tbuilds a state", "17\tbuilds a state", "21\tpushes a state"]),
+                    ], ["8\tbuilds a state", "18\tbuilds a state", "22\tpushes a state"]),
                     new FixtureCase('a state that builds the state it pushes is fine', [
                         'tests/Fixtures/Architecture/StatePushes/States/PushesChild.php',
                     ], []),

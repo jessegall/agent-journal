@@ -45,7 +45,7 @@ final class EnumComparisonWriter extends RefactorTool implements ArgumentReceive
     /**
      * @param  list<string>  $missingValueLines  the "file:line" places whose value may be missing
      */
-    public function __construct(private readonly array $missingValueLines) {}
+    public function __construct(private readonly array $missingValueLines = []) {}
 
     /**
      * {@inheritDoc}

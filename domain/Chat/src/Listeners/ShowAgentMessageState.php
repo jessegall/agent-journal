@@ -52,7 +52,9 @@ final readonly class ShowAgentMessageState
     {
         $viewerIds = [];
 
-        foreach (ChatMark::query()->messageBoxesOf($boxedInboxId)->distinct()->pluck('inbox_id') as $chatId) {
+        $boxes = ChatMark::query()->messageBoxesOf($boxedInboxId)->standingInChat();
+
+        foreach ($boxes->distinct()->pluck('inbox_id') as $chatId) {
             array_push($viewerIds, ...$this->members->idsOf($chatId));
         }
 

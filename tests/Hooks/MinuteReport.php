@@ -94,6 +94,7 @@ final readonly class MinuteReport
         $now = $this->now['work'] ?? [];
         $names = array_unique([...array_keys($before), ...array_keys($now)]);
 
+        $isDoneAgain = static fn (string $name): bool => str_starts_with($name, CountWorkProvider::DONE_AGAIN);
         $isPart = static fn (string $name): bool => str_contains($name, ': ') || str_contains($name, ' on ');
         $size = static fn (string $name): int => max($before[$name] ?? 0, $now[$name] ?? 0);
 
@@ -124,9 +125,19 @@ final readonly class MinuteReport
         }
 
         $lines[] = '';
+        $lines[] = 'Commands done again, as another changed the same meanwhile, before | now';
+
+        foreach (array_filter($names, $isDoneAgain) as $name) {
+            $command = substr($name, strlen(CountWorkProvider::DONE_AGAIN));
+
+            $lines[] = self::workLine($command, $before[$name] ?? 0, $now[$name] ?? 0);
+        }
+
+        $lines[] = '';
         $lines[] = 'What most of it was, before | now';
 
         $isShown = static fn (string $name): bool => $isPart($name)
+            && ! $isDoneAgain($name)
             && ! str_ends_with($name, ': times')
             && ! str_ends_with($name, ': queries');
 

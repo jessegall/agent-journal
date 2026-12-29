@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Tests\States;
 
 use App\Drivers\Claude\StreamJsonDriver;
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Data\FileChangeData;
 use App\Engine\Drivers\Enums\FileChangeType;
 use App\Engine\Drivers\Enums\ToolType;
@@ -23,6 +24,7 @@ use App\Engine\Settings\Contracts\Settings;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Commands\ListenHooks\ListenHooksCommand;
 use Domain\Core\Agents\States\ScriptPromptState;
+use Domain\Core\Agents\Tests\Support\ReadsOverview;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Illuminate\Support\Str;
 use Override;
@@ -33,6 +35,7 @@ use Tests\Support\EngineTestCase;
 #[TestSubject(ScriptPromptState::class)]
 final class ScriptPromptStateTest extends EngineTestCase
 {
+    use ReadsOverview;
     use SeedsAccounts;
 
     /**
@@ -56,6 +59,11 @@ final class ScriptPromptStateTest extends EngineTestCase
     private string $agentId;
 
     /**
+     * The same agent, as who reads its overview.
+     */
+    private Actor $agent;
+
+    /**
      * {@inheritDoc}
      */
     #[Override]
@@ -63,7 +71,8 @@ final class ScriptPromptStateTest extends EngineTestCase
     {
         parent::setUp();
 
-        $this->agentId = $this->agentActor()->actorId();
+        $this->agent = $this->agentActor();
+        $this->agentId = $this->agent->actorId();
     }
 
     public function test_the_first_script_of_an_agents_own_runs_with_one_line_beside_it(): void
@@ -293,7 +302,7 @@ final class ScriptPromptStateTest extends EngineTestCase
     }
 
     /**
-     * Starts a session of the agent, or of a native child of it.
+     * Starts a session of the agent, or of a native child of it, which then reads its overview.
      *
      * @param  array<string, string>  $manifests
      * @param  string  $source
@@ -314,6 +323,7 @@ final class ScriptPromptStateTest extends EngineTestCase
         );
 
         $this->dispatch(new ListenHookCommand($this->agentId, $call));
+        $this->readOverviewAs($this->agent, $payload);
     }
 
     /**

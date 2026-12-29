@@ -115,6 +115,31 @@ trait MakesChatEvents
     }
 
     /**
+     * A message of a user, and an answer to it that is deleted before anybody read it.
+     *
+     * @return Generator<int, string>
+     */
+    private function messageLineEvents(PageEvent $event): Generator
+    {
+        $chatId = $this->chatOf($event);
+        $question = $this->inboxes()->send($chatId, 'Did it pass?');
+
+        yield 'a user writes';
+
+        $questionId = new Some($question->id);
+        $answer = $this->asActor(
+            $this->agentIn($chatId),
+            fn () => $this->inboxes()->send($chatId, 'It did.', $questionId),
+        );
+
+        yield 'an agent answers';
+
+        $this->inboxes()->deleteMessage($chatId, $answer->id);
+
+        yield 'an answer nobody read is deleted';
+    }
+
+    /**
      * A file that is sent in the chat and deleted with its message.
      *
      * @return Generator<int, string>

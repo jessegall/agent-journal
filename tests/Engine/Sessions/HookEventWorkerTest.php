@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Engine\Sessions;
 
-use App\Engine\Bus\LeftMessageSender;
 use App\Engine\Bus\MessagesSent;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Sessions\Commands\ReceiveHookCall\ReceiveHookCallCommand;
@@ -172,8 +171,10 @@ final class HookEventWorkerTest extends EngineTestCase
         $this->assertSame(3, $this->recordedOf($run));
     }
 
-    public function test_a_worker_that_dies_while_it_records_leaves_that_to_the_outbox(): void
+    public function test_a_worker_that_dies_while_it_records_leaves_the_hooks_to_the_next(): void
     {
+        Exceptions::fake();
+
         [$run] = $this->openRuns();
 
         $this->addHooks($run, 3);
@@ -182,21 +183,21 @@ final class HookEventWorkerTest extends EngineTestCase
 
         DriverRunHookCall::creating(static function () use (&$isCutOff): void {
             if ($isCutOff) {
+                $isCutOff = false;
+
                 throw new RuntimeException('The worker fell over.');
             }
         });
 
-        $this->app->make(HookEventWorker::class)->handleNext();
+        $worker = $this->app->make(HookEventWorker::class);
 
-        $this->assertDatabaseEmpty('hook_events');
+        $worker->handleNext();
+
+        $this->assertDatabaseCount('hook_events', 3);
         $this->assertSame(0, $this->recordedOf($run));
 
-        $isCutOff = false;
-
-        $this->travel(1)->hours();
-
-        $this->app->call($this->app->make(LeftMessageSender::class)(...));
-
+        $this->assertSame([1, 2, 0], [$worker->handleNext(), $worker->handleNext(), $worker->handleNext()]);
+        $this->assertDatabaseEmpty('hook_events');
         $this->assertSame(3, $this->recordedOf($run));
     }
 

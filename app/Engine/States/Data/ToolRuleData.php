@@ -149,6 +149,21 @@ final class ToolRuleData extends JournalData
     }
 
     /**
+     * The same rule for the tools of the journal with these names, which start a command as a process.
+     *
+     * @param  non-empty-list<string>  $names
+     * @param  FolderReachData  $reach
+     * @param  string  $refusal
+     * @return self
+     */
+    public static function processStaysInFolder(array $names, FolderReachData $reach, string $refusal): self
+    {
+        $starting = ToolConditionData::ofJournalTools($names);
+
+        return new self(ToolRuleType::StaysInFolder, $starting, new Some($refusal), reach: new Some($reach));
+    }
+
+    /**
      * The rule that refuses the tools that change a file outside the temporary folders, with the reason. The program in
      * Rust finds out what a tool changes; here the state does that itself.
      */

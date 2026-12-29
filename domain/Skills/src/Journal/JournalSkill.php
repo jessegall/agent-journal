@@ -4,11 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Skills\Journal;
 
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\Contracts\ActorDriverReader;
 use App\Engine\Options\Option;
 use App\Engine\Publishing\Contracts\PublishedTextReader;
-use Domain\Core\Agents\AgentFilters;
-use Domain\Core\Agents\Contracts\AgentContract;
-use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Contracts\JournalTeacher;
 use Domain\Core\Agents\Dto\JournalReading;
 use Domain\Skills\Models\Skill;
@@ -29,7 +28,7 @@ final readonly class JournalSkill implements JournalTeacher
 
     public function __construct(
         private PublishedTextReader $published,
-        private AgentsApi $agents,
+        private ActorDriverReader $drivers,
     ) {}
 
     /**
@@ -63,10 +62,8 @@ final readonly class JournalSkill implements JournalTeacher
     /**
      * Whether the agent has to open the skill to know its text: one in a container has it in its own instructions file.
      */
-    public function isRequiredOf(string $actorId): bool
+    public function isRequiredOf(Actor $actor): bool
     {
-        return $this->agents->findFirst(AgentFilters::forActors($actorId))
-            ->filter(static fn (AgentContract $agent): bool => $agent->worksInAgentContainer)
-            ->isEmpty();
+        return ! $this->drivers->worksInAgentContainer($actor);
     }
 }

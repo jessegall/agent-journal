@@ -17,13 +17,13 @@ use Domain\Tasks\Models\Task;
 use Override;
 
 /**
- * The tasks of a chat: those linked to it, as the ones made in it and the ones its messages name are.
+ * The tasks of a chat: those in focus of its agents, and those linked to it, such as the ones its messages name.
  */
 #[ForRecord(Task::class)]
 #[RequiresOptionalDomain(ChatDomain::class)]
 final readonly class ChatTaskSource implements ChatRecordSource
 {
-    public function __construct(private LinkReader $links) {}
+    public function __construct(private LinkReader $links, private ChatFocusReader $focus) {}
 
     /**
      * {@inheritDoc}
@@ -31,7 +31,11 @@ final readonly class ChatTaskSource implements ChatRecordSource
     #[Override]
     public function recordIdsIn(string $inboxId): array
     {
-        return $this->links->newestIdsLinkedTo(RecordReference::to(Inbox::class, $inboxId), Task::class, self::LIMIT);
+        $chat = RecordReference::to(Inbox::class, $inboxId);
+        $linked = $this->links->newestIdsLinkedTo($chat, Task::class, self::LIMIT);
+        $ids = array_unique([...array_keys($this->focus->focusIn($inboxId)), ...$linked]);
+
+        return array_slice(array_values($ids), 0, self::LIMIT);
     }
 
     /**

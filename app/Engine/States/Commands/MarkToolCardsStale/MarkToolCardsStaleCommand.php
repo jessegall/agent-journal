@@ -12,7 +12,7 @@ use App\Engine\Options\Option;
 /**
  * Has every card answer nothing until it is written again, as something changed that a state reads elsewhere.
  *
- * @extends Command<void>
+ * @extends Command<int>
  */
 #[ChangesOwnRows]
 final readonly class MarkToolCardsStaleCommand extends Command

@@ -8,6 +8,9 @@ set -eu
 
 HERE=$(cd "$(dirname "$0")" && pwd)
 NAME=${JOURNAL_NAME:-journal-hooks}
+JOURNAL_TEXTS=${JOURNAL_TEXTS:-$HERE/../../resources/terminal/texts.tsv}
+. "$HERE/../../scripts/lib/service-memory.sh"
+. "$HERE/../../resources/terminal/lib/texts.sh"
 
 main() {
     local copy=$2 reports=$5 name=$6 earlier=${7:-} before=
@@ -19,13 +22,39 @@ main() {
     in_app composer dump-autoload --quiet --no-scripts
     # With STARTS=yes the journal starts the agents in containers itself, and what they did plays in there.
     [ "${STARTS:-no}" != yes ] || sh "$HERE/prepare-starts.sh" "$copy" "$NAME" "$4"
-    echo "== playing the minute"
-    play_and_count "$copy"
+    read_trial_memory "$copy" > "$copy/storage/memory-idle.tsv"
     mkdir -p "$reports"
+    echo "== playing the minute"
+    if ! play_and_count "$copy"; then
+        check_recorded_memory "$copy" "$reports/$name-memory.json" || :
+        return 1
+    fi
     # shellcheck disable=SC2086 # no earlier report is no argument
-    run_player report storage/played.json storage/counts.ini storage/kept.json $before |
+    run_player "$copy" report storage/played.json storage/counts.ini storage/kept.json $before |
         tee "$reports/$name.txt"
     cp "$copy/storage/kept.json" "$reports/$name.json"
+    check_recorded_memory "$copy" "$reports/$name-memory.json"
+}
+
+# Writes the memory evidence and fails the trial if a service exceeds its limit or could not be sampled.
+check_recorded_memory() {
+    local copy=$1 report=$2 service
+    read_trial_memory "$copy" > "$copy/storage/memory-peak.tsv"
+    report_service_memory "$HERE/../.." "$copy/storage/memory-idle.tsv" "$copy/storage/memory-peak.tsv" > "$report"
+    print_service_memory_breaches "$report"
+    jq -r '.missing[]' "$report" | while IFS= read -r service; do
+        print_text update.service_memory_missing service "$service"
+    done
+    jq -e '(.overLimit == []) and (.missing == [])' "$report" >/dev/null
+}
+
+# Reads the containers of the same Compose project and service definitions used to start the trial.
+read_trial_memory() {
+    local copy=$1
+    set -- --project-name "$NAME" --env-file "$copy/.env" --file "$HERE/compose.yaml" \
+        --file "$copy/storage/service-limits.json"
+    [ "${STARTS:-no}" != yes ] || set -- "$@" --file "$HERE/compose.agents.yaml"
+    HOOKS_SOURCE=$copy read_service_memory "$copy" "$@"
 }
 
 # Plays, and counts meanwhile and afterwards what the journal did for it.
@@ -38,9 +67,10 @@ play_and_count() {
     [ "${COPIES:-no}" != yes ] || write_copies "$1" &
     list_containers > "$1/storage/containers" 2> /dev/null &
     lister=$!
-    if ! run_player "${PACE:-stream}" storage/minute.json > "$1/storage/played.json"; then
+    if ! run_player "$1" "${PACE:-stream}" storage/minute.json > "$1/storage/played.json"; then
         kill "$watch" 2> /dev/null || :
         echo "== the player stopped:" && head -c 2000 "$1/storage/played.json"
+        echo "== the last words of the web server" && docker logs --tail 25 "$NAME-app-1" 2>&1 | cut -c1-300
         return 1
     fi
     kill "$watch" 2> /dev/null || :
@@ -102,9 +132,12 @@ watch_locks() {
     done
 }
 
-# A whole recording holds many megabytes of hooks, and an error has to be seen.
+# Runs the player outside the app's cgroup so the web server's memory sample holds only the app.
 run_player() {
-    in_app php -d memory_limit=4G -d display_errors=stderr tests/Hooks/play-minute.php "$@"
+    local copy=$1
+    shift
+    HOOKS_SOURCE=$copy docker compose --env-file "$copy/.env" --file "$HERE/compose.yaml" --profile playback \
+        run --rm --no-deps -T player php -d memory_limit=4G -d display_errors=stderr tests/Hooks/play-minute.php "$@"
 }
 
 in_app() {

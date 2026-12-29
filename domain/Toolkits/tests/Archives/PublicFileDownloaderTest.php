@@ -9,6 +9,7 @@ use Closure;
 use Domain\Toolkits\Archives\PublicFileDownloader;
 use Domain\Toolkits\Exceptions\ArchiveRefused;
 use GuzzleHttp\Psr7\Utils;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -17,6 +18,7 @@ use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\MockServer;
 use Tests\Support\NamedHostResolver;
+use Tests\Support\Storage\TestStorage;
 
 #[TestSubject(PublicFileDownloader::class)]
 final class PublicFileDownloaderTest extends EngineTestCase
@@ -161,11 +163,15 @@ final class PublicFileDownloaderTest extends EngineTestCase
     }
 
     /**
-     * Where a test has a file written.
+     * A new place for a test to have a file written, as tests run side by side.
      */
     private function path(): string
     {
-        return storage_path('framework/testing/archives/download');
+        $path = base_path(TestStorage::temporaryFile('download', 'zip'));
+
+        File::ensureDirectoryExists(dirname($path));
+
+        return $path;
     }
 
     /**

@@ -59,12 +59,23 @@ final class Link extends RootModel
     // ----------[ Constructors ]----------
 
     /**
-     * A new link between two records not linked yet, either way round.
+     * A link between two records, reusing an existing one in either direction when requested.
      */
-    public static function create(Actor $actor, RecordReference $source, RecordReference $target): self
-    {
+    public static function create(
+        Actor $actor,
+        RecordReference $source,
+        RecordReference $target,
+        bool $keepsExisting = false,
+    ): self {
         self::assertNotItself($source, $target);
-        self::assertNotLinked($source, $target);
+
+        foreach (self::query()->between($source, $target)->option() as $existing) {
+            if ($keepsExisting) {
+                return $existing;
+            }
+
+            throw LinkRefused::alreadyLinked($source->toText(), $target->toText());
+        }
 
         $link = new self();
 
@@ -170,16 +181,6 @@ final class Link extends RootModel
     {
         if ($source->equals($target)) {
             throw LinkRefused::toItself($source->toText());
-        }
-    }
-
-    /**
-     * Refuses a link between two records that are linked already.
-     */
-    private static function assertNotLinked(RecordReference $source, RecordReference $target): void
-    {
-        if (self::query()->between($source, $target)->exists()) {
-            throw LinkRefused::alreadyLinked($source->toText(), $target->toText());
         }
     }
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Commands\WriteChatMark;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Bus\Attributes\ChangesOwnRows;
 use App\Engine\Bus\Attributes\InternalCommand;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Options\None;
@@ -19,6 +20,7 @@ use Domain\Core\Inboxes\Models\Inbox;
  *
  * @extends ChatCommand<Option<ChatMarkResource>>
  */
+#[ChangesOwnRows]
 #[InternalCommand]
 final readonly class WriteChatMarkCommand extends ChatCommand
 {

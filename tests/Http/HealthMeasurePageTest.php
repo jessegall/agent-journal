@@ -8,6 +8,7 @@ use App\Engine\Health\Data\HealthCauseData;
 use App\Engine\Health\Enums\HealthMeasure;
 use App\Http\Health\HealthActionAddress;
 use App\Http\Pages\Settings\HealthMeasurePage;
+use Illuminate\Support\Facades\File;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
@@ -51,6 +52,33 @@ final class HealthMeasurePageTest extends EngineTestCase
             ->where('healthMeasure.lead.name', HealthMeasure::Memory->alertTitle())
             ->where('healthMeasure.ignoreHref', null)
             ->etc());
+    }
+
+    public function test_the_alert_on_dockers_priority_offers_a_restart_where_the_journal_can_restart_it(): void
+    {
+        $this->actingOwner();
+        $updates = sys_get_temp_dir().'/journal-priority-'.bin2hex(random_bytes(4));
+        config(['journal.updates.folder' => $updates]);
+        File::ensureDirectoryExists($updates);
+
+        $this->showAlert(HealthMeasure::DockerPriority, 120);
+        $this->measure(HealthMeasure::DockerPriority, 120);
+
+        $address = route('settings.health.show', HealthMeasure::DockerPriority);
+
+        $this->get($address)->assertInertia(static fn (AssertableInertia $page): AssertableInertia => $page
+            ->where('healthMeasure.restart', null)
+            ->etc());
+
+        File::put("{$updates}/docker-app", "orbstack\n");
+        File::put("{$updates}/docker-projects", "journal\nwebshop\n");
+
+        $this->get($address)->assertInertia(static fn (AssertableInertia $page): AssertableInertia => $page
+            ->where('healthMeasure.restart.projects', ['journal', 'webshop'])
+            ->has('healthMeasure.restart.href')
+            ->etc());
+
+        File::deleteDirectory($updates);
     }
 
     public function test_a_second_journal_is_a_cause_of_the_alert_and_not_slowed_down_by_it(): void

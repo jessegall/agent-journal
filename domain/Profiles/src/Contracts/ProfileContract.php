@@ -7,6 +7,7 @@ namespace Domain\Profiles\Contracts;
 use App\Engine\Domains\Contracts\ApiRecord;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Options\Option;
+use Domain\Profiles\Data\ProfileAccessData;
 
 /**
  * A profile as other domains get it: its name and what an agent on it runs.
@@ -32,6 +33,11 @@ interface ProfileContract extends ApiRecord
      * How hard the model thinks.
      */
     public string $effort { get; }
+
+    /**
+     * What its agents may use.
+     */
+    public ProfileAccessData $access { get; }
 
     /**
      * The image its agents start on; none for the bare agent image.

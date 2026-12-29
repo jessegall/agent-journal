@@ -15,7 +15,7 @@ use Domain\Chat\Dto\StartedAgentTalk;
 use Domain\Chat\Entries\Contracts\MarkEntryFactory;
 use Domain\Chat\Entries\EntryAuthorList;
 use Domain\Chat\Entries\EntryQuote;
-use Domain\Chat\Http\Requests\AgentMessagesRequest;
+use Domain\Chat\Entries\TalkAddress;
 use Domain\Chat\Models\ChatMark;
 use Domain\Core\Agents\Dto\WorkMessageContent;
 use Domain\Core\Agents\Enums\AgentLocation;
@@ -75,6 +75,7 @@ final readonly class WorkMessageEntryFactory implements MarkEntryFactory
             'textBlocks' => TextBlockData::listOf($shownText, $mark->id, LineBreakStyle::Kept),
             'message' => $this->shownOf($mark, $talk),
             'requestsAnswer' => $content->requestsAnswer,
+            'answered' => $content->answered->map($this->authors->replyOf(...)),
             'href' => self::addressOf($mark, $content),
             'quote' => EntryQuote::ofTalk($writer, [$reader], $source, $content->text),
         ]);
@@ -126,18 +127,13 @@ final readonly class WorkMessageEntryFactory implements MarkEntryFactory
      */
     private static function addressOf(ChatMark $mark, WorkMessageContent $content): string
     {
-        $parameters = [
-            'inbox' => $mark->inbox_id,
-            'record' => $content->agentId,
-        ];
-
-        if ($content->type->is(WorkMessageType::Job)) {
-            return route('chats.subagents.show', $parameters, absolute: false);
+        if ($content->type->isNot(WorkMessageType::Job)) {
+            return TalkAddress::ofChild($mark->inbox_id, $content->agentId, $mark->id);
         }
 
-        return route('chats.subagents.chat', [
-            ...$parameters,
-            AgentMessagesRequest::OPENED_MESSAGE => $mark->id,
+        return route('chats.subagents.show', [
+            'inbox' => $mark->inbox_id,
+            'record' => $content->agentId,
         ], absolute: false);
     }
 }

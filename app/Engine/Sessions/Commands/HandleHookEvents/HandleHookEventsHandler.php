@@ -11,7 +11,6 @@ use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\ShellCall;
 use App\Engine\Drivers\ToolUseReader;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Commands\RecordHookCalls\RecordHookCallsCommand;
 use App\Engine\Sessions\Contracts\CurrentRun;
@@ -50,13 +49,13 @@ final readonly class HandleHookEventsHandler extends CommandHandler
     ) {}
 
     /**
-     * Gives the hooks of the first run that waits to the states of the actor, lets go of them, and has them recorded
-     * after the commit. The reports of its shell lines are recorded once the hooks of those lines are known. What came from
-     * a run that is gone is only let go of.
+     * Gives the hooks of the first run that waits to the states of the actor, records them and lets go of them in one
+     * transaction, so each call is known at every moment. The reports of its shell lines are recorded after the commit.
+     * What came from a run that is gone is only let go of.
      *
      * @param  HandleHookEventsCommand  $command
      * @param  Actor  $actor
-     * @return Generator<int, RecordHookCallsCommand|RecordShellSegmentRunsCommand, mixed, int>
+     * @return Generator<int, RecordShellSegmentRunsCommand, mixed, int>
      */
     public function handle(HandleHookEventsCommand $command, Actor $actor): Generator
     {
@@ -71,19 +70,16 @@ final readonly class HandleHookEventsHandler extends CommandHandler
         // All of them came from one run.
         $run = DriverRun::findById($events[0]->runId);
         $hooks = array_values(array_filter($events, static fn (HookEvent $event): bool => $event->isHook()));
-        $records = new None();
 
         if ($hooks !== []) {
-            $records = $run->map($this->listen(?, $hooks));
+            foreach ($run as $found) {
+                $this->listen($found, $hooks);
+            }
         }
 
         $reports = $run->map(fn (DriverRun $found): array => $this->reportsOf($found->asResource(), $events));
 
         $this->events->forget($events);
-
-        foreach ($records as $record) {
-            yield $record;
-        }
 
         // After the commit, as this one can be done again and what a report says counts once.
         foreach ($reports->getOrElse([]) as $report) {
@@ -94,13 +90,12 @@ final readonly class HandleHookEventsHandler extends CommandHandler
     }
 
     /**
-     * Enters the run as a request of it does, gives its hooks to the states, and returns the command that records them.
+     * Enters the run as a request of it does, gives its hooks to the states, and records them.
      *
      * @param  DriverRun  $run
      * @param  non-empty-list<HookEvent>  $events
-     * @return RecordHookCallsCommand
      */
-    private function listen(DriverRun $run, array $events): RecordHookCallsCommand
+    private function listen(DriverRun $run, array $events): void
     {
         $this->currentRun->enter($run->asResource());
 
@@ -112,7 +107,7 @@ final readonly class HandleHookEventsHandler extends CommandHandler
 
         $this->commands->dispatch(new ListenHooksCommand($run->actor_id, array_column($observed, 'call')));
 
-        return new RecordHookCallsCommand($run->id, $observed);
+        $this->commands->dispatch(new RecordHookCallsCommand($run->id, $observed));
     }
 
     /**

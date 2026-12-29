@@ -54,11 +54,7 @@ final readonly class WorkAccess
             return false;
         }
 
-        $ids = array_unique([
-            $automation->actor_id,
-            ...$automation->editor_actor_id,
-            ...$automation->approver_actor_id,
-        ]);
+        $ids = [$automation->actor_id, ...$automation->editor_actor_id, ...$automation->approver_actor_id];
 
         $action = $this->actions->available($automation->action->key);
 
@@ -68,10 +64,24 @@ final readonly class WorkAccess
             }
         }
 
-        foreach ($ids as $id) {
-            $allowed = $this->actors->findActor($id)->filter($this->hasAccess(?, $automation));
+        $actors = [];
 
-            if ($allowed->filter($this->reach->mayRunCheck(?, $automation))->isEmpty()) {
+        foreach (array_unique($ids) as $id) {
+            $actor = $this->actors->findActor($id);
+
+            if ($actor->isEmpty()) {
+                return false;
+            }
+
+            $actors[] = $actor->get();
+        }
+
+        $reach = $automation->reach($this->actions);
+        $writers = $this->places->writersAmong($reach->home, $actors);
+
+        foreach ($actors as $actor) {
+            if (! $this->hasAccess($actor, $automation, $reach, $writers)
+                || ! $this->reach->mayRunCheck($actor, $automation)) {
                 return false;
             }
         }
@@ -109,15 +119,21 @@ final readonly class WorkAccess
 
     /**
      * Whether the actor can use every place of the definition.
+     *
+     * @param  Actor  $actor
+     * @param  Automation  $automation
+     * @param  Reach  $reach
+     * @param  list<string>  $writers
+     * @return bool
      */
-    private function hasAccess(Actor $actor, Automation $automation): bool
+    private function hasAccess(Actor $actor, Automation $automation, Reach $reach, array $writers): bool
     {
-        $reach = $automation->reach($this->actions);
+        $mayWrite = in_array($actor->actorId(), $writers, true);
 
         if ($reach->leavesHome()) {
-            return $reach->isAllowedFor($actor, $this->places);
+            return $mayWrite && $reach->mayUseOtherPlaces($actor, $this->places);
         }
 
-        return $this->home->mayWrite($actor, $automation);
+        return $mayWrite || $this->home->mayWriteThroughUser($actor, $automation, $writers);
     }
 }

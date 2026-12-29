@@ -16,7 +16,7 @@ import type { ChatShowPage } from "@generated/types/chat";
 
 /**
  * One chat: the tabs of the viewer's chats, its conversation, and the open panel's page beside it, drawn by the component
- * that panel names with what its page sends. While the start of its agent plays alone, nothing stands around it.
+ * that panel names with what its page sends. While the start of its agent plays alone, only the header stands above it.
  */
 
 // ----------[ Types ]----------
@@ -44,6 +44,7 @@ type ShownParts = Pick<
     | "connection"
     | "childStates"
     | "dock"
+    | "dockOverflow"
     | "pins"
     | "agentMessageStates"
     | "missedReplies"
@@ -116,6 +117,7 @@ function followStartShow(isAlone: boolean): void {
             :connection="connection"
             :child-states="childStates"
             :dock="dock"
+            :dock-overflow="dockOverflow"
             @arrive="openArrival"
             @send="allowOpening"
             @start-show="followStartShow"

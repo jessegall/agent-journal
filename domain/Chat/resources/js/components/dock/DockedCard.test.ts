@@ -59,6 +59,7 @@ function item(key: string, isPinned = false): DockItemData {
         pin: action(isPinned ? "Unpin" : "Pin"),
         close: action("Close"),
         fromLabel: "From: Talk",
+        shownAt: "2026-12-29T00:00:00.000000Z",
     };
 }
 

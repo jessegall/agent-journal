@@ -10,7 +10,7 @@ use Domain\Projects\Commands\ProjectCommand;
 use Domain\Projects\Resources\StorageLockResource;
 
 /**
- * Gives back every folder the actor wrote in, once its turns and commands really ended.
+ * Gives back every folder the actor wrote in, once its turn and each command that may write have ended.
  *
  * @extends ProjectCommand<list<StorageLockResource>>
  */

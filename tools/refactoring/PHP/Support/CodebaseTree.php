@@ -93,11 +93,13 @@ final class CodebaseTree
      * @param  list<string>  $paths  every PHP file of the codebase
      * @param  string|null  $root  the folder the codebase lives in, the folder every path shares when none is given
      * @param  list<string>  $generatedPaths  the files of folders that hold generated code, which no step walks
+     * @param  bool  $limitsWritesToRoot
      */
     public function __construct(
         private readonly array $paths,
         private readonly string|null $root = null,
         private readonly array $generatedPaths = [],
+        private readonly bool $limitsWritesToRoot = false,
     ) {
         $this->finder = new NodeFinder();
     }
@@ -108,6 +110,32 @@ final class CodebaseTree
     public function root(): string
     {
         return $this->root ?? self::folderSharedBy($this->paths);
+    }
+
+    /**
+     * Whether the target can be written by a tool operating on this tree.
+     */
+    public function permitsWrite(string $path): bool
+    {
+        if (! $this->limitsWritesToRoot) {
+            return true;
+        }
+
+        $root = $this->root();
+
+        if (! str_starts_with($path, $root.'/') || in_array('..', explode('/', $path), true)) {
+            return false;
+        }
+
+        $existing = $path;
+
+        while (! file_exists($existing) && ! is_link($existing)) {
+            $existing = dirname($existing);
+        }
+
+        $resolved = realpath($existing);
+
+        return is_string($resolved) && ($resolved === $root || str_starts_with($resolved, $root.'/'));
     }
 
     /**

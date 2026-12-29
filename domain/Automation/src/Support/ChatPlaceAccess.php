@@ -7,10 +7,11 @@ namespace Domain\Automation\Support;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Records\Attributes\ForRecord;
-use Domain\Automation\Contracts\PlaceAccess;
+use Domain\Automation\Contracts\ListsPlaceWriters;
 use Domain\Chat\ChatDomain;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
+use Domain\Core\Inboxes\InboxMemberFilters;
 use Domain\Core\Inboxes\Models\Inbox;
 use Override;
 
@@ -19,7 +20,7 @@ use Override;
  */
 #[ForRecord(Inbox::class)]
 #[RequiresOptionalDomain(ChatDomain::class)]
-final readonly class ChatPlaceAccess implements PlaceAccess
+final readonly class ChatPlaceAccess implements ListsPlaceWriters
 {
     public function __construct(private InboxesApi $inboxes) {}
 
@@ -39,5 +40,16 @@ final readonly class ChatPlaceAccess implements PlaceAccess
     public function mayWrite(Actor $actor, string $recordId): bool
     {
         return $this->inboxes->exists(InboxFilters::writableBy($actor)->only($recordId));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function writersAmong(string $recordId, array $actorIds): array
+    {
+        $filters = InboxMemberFilters::inInbox($recordId)->writersAmong($actorIds)->limit(count($actorIds));
+
+        return $this->inboxes->findMembers($filters)->pluck('actorId')->values()->all();
     }
 }

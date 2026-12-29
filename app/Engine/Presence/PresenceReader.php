@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Presence;
 
+use App\Engine\Domains\PageMemory;
 use App\Engine\Presence\Models\ActorPresence;
 use Override;
 
@@ -12,15 +13,15 @@ use Override;
  */
 final readonly class PresenceReader implements Contracts\PresenceReader
 {
+    public function __construct(private PageMemory $page) {}
+
     /**
      * {@inheritDoc}
      */
     #[Override]
     public function isOnline(string $actorId): bool
     {
-        $presence = ActorPresence::query()->forActor($actorId)->option();
-
-        return $presence->map(static fn (ActorPresence $found): bool => $found->is_online)->getOrElse(false);
+        return $this->onlineAmong([$actorId]) !== [];
     }
 
     /**
@@ -29,7 +30,20 @@ final readonly class PresenceReader implements Contracts\PresenceReader
     #[Override]
     public function onlineAmong(array $actorIds): array
     {
-        return ActorPresence::query()->onlineActors($actorIds)->pluck('actor_id')->map(strval(...))->values()->all();
+        $online = $this->page->rememberEach(self::class, $actorIds, self::readOnline(...));
+
+        return array_keys($online);
+    }
+
+    /**
+     * Those of the actors that are online, by their ids.
+     *
+     * @param  list<string>  $actorIds
+     * @return array<string, string>
+     */
+    private static function readOnline(array $actorIds): array
+    {
+        return ActorPresence::query()->onlineActors($actorIds)->pluck('actor_id', 'actor_id')->all();
     }
 
     /**

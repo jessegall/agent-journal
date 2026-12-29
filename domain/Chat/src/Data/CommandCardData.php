@@ -33,6 +33,7 @@ final class CommandCardData extends RecordCardData
     /**
      * @param  string  $label
      * @param  string  $title
+     * @param  Icon  $icon  the icon of the command's type
      * @param  ReaderStateData  $badge
      * @param  RecordCardStatus  $status
      * @param  string  $href
@@ -44,6 +45,7 @@ final class CommandCardData extends RecordCardData
     public function __construct(
         string $label,
         string $title,
+        Icon $icon,
         ReaderStateData $badge,
         RecordCardStatus $status,
         string $href,
@@ -54,7 +56,7 @@ final class CommandCardData extends RecordCardData
     ) {
         $body = PageComponentData::ofPage(self::class, self::BODY);
 
-        parent::__construct($label, $title, Icon::Command, $badge, $status, $href, $body, standsInChat: true);
+        parent::__construct($label, $title, $icon, $badge, $status, $href, $body, standsInChat: true);
     }
 
     /**
@@ -65,12 +67,13 @@ final class CommandCardData extends RecordCardData
     {
         $process = $observation->process;
         $outcome = ProcessOutcome::of($process);
-        $state = ReaderStateData::of($outcome->label(), $outcome->tone());
+        $state = ReaderStateData::of(ProcessOutcome::wordsOf($observation, $now), $outcome->tone());
         $memory = $observation->memory->map(ProcessMemoryData::ofMemory(...));
 
         $card = new self(
             $process->type->label(),
             $process->name->getOrElse($process->command),
+            $process->type->icon(),
             $state,
             self::cardStatusOf($process->status),
             $href,

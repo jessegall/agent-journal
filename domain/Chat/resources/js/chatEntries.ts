@@ -1,4 +1,5 @@
 import type {
+    BulkReceiverData,
     ChatCardEntryData,
     ChatEntryChangesData,
     ChatEntryListData,
@@ -117,6 +118,24 @@ export function joinSteps(
     previousPosition: string | null,
 ): SavedEntry[] {
     return steps.filter((step) => isAfter(step, previousPosition)).reduce(joinStep, [...entries]);
+}
+
+/** One agent that got a message to several, with what the messages to them have in common. */
+export type ShownReceiver = { bulkId: string; receiver: BulkReceiverData };
+
+/** The entries with the agent on the card of the message: in the place of its line before, or under the others. */
+export function joinReceiver(entries: readonly SavedEntry[], { bulkId, receiver }: ShownReceiver): SavedEntry[] {
+    return entries.map((entry) =>
+        entry.type === "bulk-message" && entry.bulkId === bulkId
+            ? { ...entry, receivers: withReceiver(entry.receivers, receiver) }
+            : entry,
+    );
+}
+
+function withReceiver(receivers: readonly BulkReceiverData[], receiver: BulkReceiverData): BulkReceiverData[] {
+    const place = receivers.findIndex(({ messageId }) => messageId === receiver.messageId);
+
+    return place === -1 ? [...receivers, receiver] : receivers.with(place, receiver);
 }
 
 /**

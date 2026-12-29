@@ -15,7 +15,10 @@ use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\Events\HookCalled;
+use App\Enums\Icon;
 use App\Http\Data\DialogReferenceData;
+use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
+use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Enums\MarkDetailType;
 use Domain\Chat\Http\Dialogs\MarkDialog;
@@ -124,6 +127,18 @@ final class MarkToolUseTest extends EngineTestCase
         $mark = ChatMark::query()->inInbox($this->chatId)->firstOrFail();
 
         $this->assertSame('Vite news', $mark->details[0]->value);
+    }
+
+    #[TestWith(['ToolSearch', []])]
+    #[TestWith(['WebSearch', ['select:Read']])]
+    public function test_a_line_shows_what_a_tool_was_given_only_for_a_tool_that_says_so(string $tool, array $shown): void
+    {
+        $data = CreateChatMarkData::requestOf($tool, Icon::Activity, new Some('select:Read'));
+        $mark = $this->dispatch(new CreateChatMarkCommand($this->chatId, $data));
+
+        $details = $this->app->make(MarkSummary::class)->publicDetails($mark);
+
+        $this->assertSame($shown, array_column($details, 'value'));
     }
 
     public function test_a_shell_call_draws_no_line_as_its_process_shows(): void

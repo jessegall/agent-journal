@@ -6,6 +6,7 @@ namespace Domain\Chat\Data;
 
 use App\Engine\Data\JournalData;
 use App\Engine\Domains\ChronologicalPosition;
+use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
@@ -32,6 +33,19 @@ final class MissedReplyData extends JournalData
         public readonly CarbonInterface $at,
         public readonly string $text,
     ) {}
+
+    /**
+     * The line of the message in the list, by its entry.
+     */
+    public static function fromEntry(ChatMessageEntryData $entry): self
+    {
+        return self::from([
+            'id' => $entry->id,
+            'position' => $entry->position,
+            'at' => CarbonImmutable::parse($entry->at),
+            'text' => ChatReplyData::startOf($entry->text, self::SHOWN_CHARACTERS),
+        ]);
+    }
 
     /**
      * The line of the message in the list.

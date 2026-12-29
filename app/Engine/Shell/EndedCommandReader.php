@@ -39,6 +39,10 @@ final readonly class EndedCommandReader
      */
     public function endedAmong(array $commandIds): array
     {
+        if ($commandIds === []) {
+            return [];
+        }
+
         $before = now()->subSeconds(self::SETTLE_SECONDS);
         $calls = $this->callsOf($commandIds);
         $callIds = array_values(array_unique($calls));

@@ -18,10 +18,12 @@ use App\Http\Data\PageActionData;
 use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageNoticeData;
 use App\Http\Layouts\ListPageLayout;
+use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
 use Domain\TestExtension\Commands\CreateTestNote\CreateTestNoteCommand;
-use Domain\TestExtension\Models\Note;
+use Domain\TestExtension\Http\Requests\NotesIndexRequest;
 use Domain\TestExtension\Http\Resolvers\WaitingCountResolver;
+use Domain\TestExtension\Models\Note;
 use Inertia\LiveProp;
 use Override;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -32,6 +34,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * @extends ListPageLayout<Note>
  */
 #[TypeScript]
+#[PageRequest(NotesIndexRequest::class)]
 #[Route('/test-notes', 'test-notes.index')]
 final class NotesIndexPage extends ListPageLayout
 {
@@ -41,24 +44,36 @@ final class NotesIndexPage extends ListPageLayout
     #[DataResolver(WaitingCountResolver::class)]
     public LiveProp|int $waitingCount;
 
+    /**
+     * The title that the notes list shows.
+     */
     #[Override]
     public function title(): string
     {
         return __('test_extension.title');
     }
 
+    /**
+     * The notes with the newest first.
+     */
     #[Override]
     protected function query(): ListSource
     {
-        return new ListQuery(Note::query()->latest('id'));
+        return new ListQuery(Note::newestFirst());
     }
 
+    /**
+     * The words shown before any note has been created.
+     */
     #[Override]
     protected function emptyNotice(): PageNoticeData
     {
         return PageNoticeData::of(Icon::Lines, __('test_extension.empty.title'), __('test_extension.empty.text'));
     }
 
+    /**
+     * The action that opens the form for a new note.
+     */
     #[Override]
     protected function actions(): PageActionSetData
     {
@@ -67,6 +82,9 @@ final class NotesIndexPage extends ListPageLayout
         );
     }
 
+    /**
+     * The form available for creating a note on this page.
+     */
     #[Override]
     protected function creationForms(): array
     {
@@ -82,18 +100,27 @@ final class NotesIndexPage extends ListPageLayout
         ];
     }
 
+    /**
+     * The component that shows the newest note above the list.
+     */
     #[Override]
     protected function topComponent(): Option
     {
-        return Some::create(PageComponentData::ofPage(self::class, 'components/NewestNote'));
+        return Some::create(PageComponentData::ofPage(self::class, 'components/notes/NewestNote'));
     }
 
+    /**
+     * The address of the extension's notes list.
+     */
     #[Override]
     protected function listHref(): string
     {
         return route('test-notes.index');
     }
 
+    /**
+     * The label of the notes page in the path above the list.
+     */
     #[Override]
     protected function wayLine(): string
     {

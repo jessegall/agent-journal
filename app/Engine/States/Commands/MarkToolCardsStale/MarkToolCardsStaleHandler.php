@@ -12,10 +12,10 @@ use App\Engine\States\Models\ToolCard;
 final readonly class MarkToolCardsStaleHandler extends CommandHandler
 {
     /**
-     * Marks the card of the actor, or those of all when it names none.
+     * Marks the card of the actor, or those of all when it names none, and gives how many that are.
      */
-    public function handle(MarkToolCardsStaleCommand $command): void
+    public function handle(MarkToolCardsStaleCommand $command): int
     {
-        ToolCard::markStale($command->actorId);
+        return ToolCard::markStale($command->actorId);
     }
 }

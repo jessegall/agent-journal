@@ -39,6 +39,7 @@ x-goes-second: &goes-second 2048
 x-memory-small: &memory-small ${JOURNAL_MEMORY_SMALL:-64m}
 x-memory-medium: &memory-medium ${JOURNAL_MEMORY_MEDIUM:-256m}
 x-memory-large: &memory-large ${JOURNAL_MEMORY_LARGE:-512m}
+x-memory-php-worker: &memory-php-worker ${JOURNAL_PHP_WORKER_MEMORY:-512m}
 
 # The networks of what the programs in Rust talk with: the one all services share, and the one those programs are alone
 # on, which leads nowhere else.
@@ -148,11 +149,14 @@ services:
         # The domain the journal serves itself, or an unused port inside the container (.docker/web/Caddyfile).
         environment:
             JOURNAL_SITE: ${JOURNAL_DOMAIN:-:54709}
+            JOURNAL_APP_RELAY_BIND: journal-app-relay
         # The agent daemon's network, at the fixed address agents' containers reach the journal at: the front door holds
         # it, since one-off and rolled app containers would ask for the same address while the app holds it. The default
         # network carries the gateway, so the published port reaches the web server on every Docker.
         networks:
             <<: *with-hooks
+            hooks:
+                aliases: [journal-app-relay]
             agent-egress:
                 ipv4_address: ${JOURNAL_DOCKER_JOURNAL_ADDRESS:-172.30.209.10}
         depends_on:
@@ -228,6 +232,7 @@ services:
         environment:
             APP_ENV: production
             APP_KEY: ${APP_KEY:-}
+            JOURNAL_APP_ADDRESS: http://journal-app-relay:54716
             SERVER_HOST: 0.0.0.0
             SERVER_PORT: "54711"
             JOURNAL_TERMINAL_WORK: /terminal-work
@@ -265,6 +270,7 @@ services:
         networks: [hooks]
         environment:
             APP_ENV: production
+            JOURNAL_APP_ADDRESS: http://journal-app-relay:54716
             SERVER_HOST: 0.0.0.0
             SERVER_PORT: "54712"
         healthcheck:
@@ -308,8 +314,8 @@ services:
     scheduler:
         cpu_shares: *goes-second
         oom_score_adj: *stays
-        mem_limit: *memory-large
-        memswap_limit: *memory-large
+        mem_limit: ${JOURNAL_SCHEDULER_MEMORY:-768m}
+        memswap_limit: ${JOURNAL_SCHEDULER_MEMORY:-768m}
         labels:
             journal.role: Scheduler
         restart: unless-stopped
@@ -434,9 +440,11 @@ services:
         cpu_shares: *goes-second
         oom_score_adj: *stays
         mem_reservation: *memory-medium
-        # Its workers for hooks take some 160 MB each.
-        mem_limit: 2g
-        memswap_limit: 2g
+        mem_limit: ${JOURNAL_BACKGROUND_MEMORY:-2g}
+        memswap_limit: ${JOURNAL_BACKGROUND_MEMORY:-2g}
+        environment:
+            <<: *worker-environment
+            JOURNAL_HOOK_WORKERS: ${JOURNAL_HOOK_WORKERS:-0}
         labels:
             journal.role: Background work
         command: ["php", "artisan", "journal:run-background"]
@@ -449,8 +457,8 @@ services:
         cpu_shares: 1024
         oom_score_adj: *goes-soon
         mem_reservation: 0
-        mem_limit: *memory-large
-        memswap_limit: *memory-large
+        mem_limit: *memory-php-worker
+        memswap_limit: *memory-php-worker
         labels:
             journal.role: Image worker
         command: ["php", "artisan", "queue:work", "images", "--tries=1", "--timeout=1830", "--sleep=1"]
@@ -472,8 +480,8 @@ services:
         cpu_shares: 1024
         oom_score_adj: *goes-soon
         mem_reservation: 0
-        mem_limit: 1g
-        memswap_limit: 1g
+        mem_limit: ${JOURNAL_LONG_MEMORY:-1g}
+        memswap_limit: ${JOURNAL_LONG_MEMORY:-1g}
         labels:
             journal.role: Long jobs
         command: ["php", "artisan", "queue:work", "long", "--tries=1", "--timeout=1830", "--sleep=1"]
@@ -492,8 +500,8 @@ services:
         cpu_shares: 1024
         oom_score_adj: *goes-soon
         mem_reservation: 0
-        mem_limit: *memory-large
-        memswap_limit: *memory-large
+        mem_limit: *memory-php-worker
+        memswap_limit: *memory-php-worker
         labels:
             journal.role: Copy worker
         command: ["php", "artisan", "queue:work", "copies", "--tries=1", "--timeout=1830", "--sleep=1"]
@@ -514,8 +522,8 @@ services:
         cpu_shares: 1024
         oom_score_adj: *goes-soon
         mem_reservation: 0
-        mem_limit: *memory-large
-        memswap_limit: *memory-large
+        mem_limit: *memory-php-worker
+        memswap_limit: *memory-php-worker
         labels:
             journal.role: Check worker
         command: ["php", "artisan", "queue:work", "checks", "--tries=1", "--timeout=1830", "--sleep=1"]
@@ -537,8 +545,8 @@ services:
         cpu_shares: *goes-first
         oom_score_adj: *goes-soon
         mem_reservation: 0
-        mem_limit: *memory-large
-        memswap_limit: *memory-large
+        mem_limit: *memory-php-worker
+        memswap_limit: *memory-php-worker
         labels:
             journal.role: Sign-in worker
         command: ["php", "artisan", "queue:work", "signins", "--tries=1", "--timeout=1830", "--sleep=1"]
@@ -557,8 +565,8 @@ services:
     credentials:
         cpu_shares: *goes-first
         oom_score_adj: *stays
-        mem_limit: *memory-medium
-        memswap_limit: *memory-medium
+        mem_limit: ${JOURNAL_CREDENTIALS_MEMORY:-512m}
+        memswap_limit: ${JOURNAL_CREDENTIALS_MEMORY:-512m}
         labels:
             journal.role: Credential service
         restart: unless-stopped

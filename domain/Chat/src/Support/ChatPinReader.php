@@ -6,6 +6,7 @@ namespace Domain\Chat\Support;
 
 use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Actors\CurrentActor;
+use App\Engine\Domains\PageMemory;
 use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use Domain\Chat\Data\ChatPinData;
@@ -24,6 +25,7 @@ final readonly class ChatPinReader
         private ActorNameReader $names,
         private CurrentActor $current,
         private ChatPolicy $policy,
+        private PageMemory $page,
     ) {}
 
     /**
@@ -34,9 +36,20 @@ final readonly class ChatPinReader
      */
     public function pinsIn(string $inboxId): array
     {
-        $pins = ChatPin::query()->inInbox($inboxId)->lastPinnedFirst()->with('openings')->get();
+        return $this->itemsOf($inboxId, $this->savedPinsIn($inboxId));
+    }
 
-        return $this->itemsOf($inboxId, $pins);
+    /**
+     * The pins of the chat as they are stored, the one pinned last first.
+     *
+     * @param  string  $inboxId
+     * @return Collection<int, ChatPin>
+     */
+    private function savedPinsIn(string $inboxId): Collection
+    {
+        $pins = ChatPin::query()->inInbox($inboxId)->lastPinnedFirst()->with('openings');
+
+        return $this->page->remember(self::class.$inboxId, static fn (): Collection => $pins->get());
     }
 
     /**
@@ -48,12 +61,9 @@ final readonly class ChatPinReader
     public function pinnedRecordsIn(string $inboxId): array
     {
         $records = [];
-        $destinations = ChatPin::query()->inInbox($inboxId)->textsOf('destination');
 
-        foreach ($destinations as $text) {
-            $destination = new PinDestination($text);
-
-            foreach ($destination->reference() as $record) {
+        foreach ($this->savedPinsIn($inboxId) as $pin) {
+            foreach ($pin->opened()->reference() as $record) {
                 $records[] = $record;
             }
         }

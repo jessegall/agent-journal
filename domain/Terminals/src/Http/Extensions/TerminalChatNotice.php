@@ -9,6 +9,7 @@ use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\DriverRunFilters;
+use App\Engine\Sessions\Events\DriverRunSessionEvent;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\PageActionData;
 use Domain\Chat\Contracts\ChatNoticeSource;
@@ -23,6 +24,7 @@ use Domain\Terminals\Events\MachineRunEvent;
 use Domain\Terminals\Events\TerminalWaitEvent;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Support\ContinuationApproval;
+use Domain\Terminals\Support\KnownTerminalChats;
 use Domain\Terminals\Support\TerminalUpdateLog;
 use Domain\Terminals\Support\TerminalUpdateOffer;
 use Override;
@@ -40,6 +42,7 @@ final readonly class TerminalChatNotice implements ChatNoticeSource
         private DriverRunStore $runs,
         private ContinuationApproval $approval,
         private MachineChatNotice $machines,
+        private KnownTerminalChats $chats,
     ) {}
 
     /**
@@ -48,10 +51,10 @@ final readonly class TerminalChatNotice implements ChatNoticeSource
     #[Override]
     public function noticeOf(string $inboxId, string $agentActorId): Option
     {
-        $terminalInboxId = self::terminalInboxOf($agentActorId, $inboxId);
+        $terminalInboxId = $this->terminalInboxOf($agentActorId, $inboxId);
 
         // A terminal may ask to go on with a chat whose own only went quiet, so this comes before what that one says.
-        return TerminalChat::query()->forAgent($agentActorId)->inInbox($terminalInboxId)->option()
+        return $this->chatIn($terminalInboxId, $agentActorId)
             ->flatMap($this->connectionNoticeOf(...))
             ->orElse($this->terminalNoticeOf($agentActorId, $terminalInboxId));
     }
@@ -89,7 +92,8 @@ final readonly class TerminalChatNotice implements ChatNoticeSource
             return new Some(self::noticeWith($this->offlineTextOf($agentActorId, $inboxId), $inboxId));
         }
 
-        return TerminalChat::query()->forAgent($agentActorId)->inInbox($inboxId)->connected()->withTerminalWindow()->option()
+        return $this->chatIn($inboxId, $agentActorId)
+            ->filter(static fn (TerminalChat $chat): bool => $chat->is_connected && $chat->has_terminal_window)
             ->flatMap(fn (TerminalChat $chat): Option => $chat->open_question
                 ->map(self::openQuestionNoticeOf(...))
                 ->orElse($this->filesNoticeOf($chat)));
@@ -125,7 +129,11 @@ final readonly class TerminalChatNotice implements ChatNoticeSource
     #[Override]
     public function waitingAmong(array $inboxIds): array
     {
-        return TerminalChat::query()->inInboxes($inboxIds)->waitingForUser()->pluck('inbox_id')->values()->all();
+        return $this->chats->inInboxes($inboxIds)
+            ->filter(static fn (TerminalChat $chat): bool => $chat->isWaitingForUser())
+            ->pluck('inbox_id')
+            ->values()
+            ->all();
     }
 
     /**
@@ -134,13 +142,15 @@ final readonly class TerminalChatNotice implements ChatNoticeSource
     #[Override]
     public function reloadEventsOf(array $inboxIds): array
     {
-        $terminals = TerminalChat::query()->inInboxes($inboxIds)->pluck('inbox_id')
+        $terminals = $this->chats->inInboxes($inboxIds)->pluck('inbox_id')
             ->unique()
             ->map(RecordReference::to(Inbox::class, ?))
             ->values()
             ->all();
 
-        return DataResolver::broadcastNamesAt([TerminalWaitEvent::class, MachineRunEvent::class], $terminals);
+        $groups = [TerminalWaitEvent::class, MachineRunEvent::class, DriverRunSessionEvent::class];
+
+        return DataResolver::broadcastNamesAt($groups, $terminals);
     }
 
     /**
@@ -179,7 +189,7 @@ final readonly class TerminalChatNotice implements ChatNoticeSource
      */
     private function offlineTextOf(string $agentActorId, string $inboxId): string
     {
-        return TerminalChat::query()->forAgent($agentActorId)->inInbox($inboxId)->option()
+        return $this->chatIn($inboxId, $agentActorId)
             ->flatMap(fn (TerminalChat $chat): Option => $this->terminals->failedRestartOf($chat->driver_run_id))
             ->map(static fn (UpdateFailure $failure): string => __('terminals.chat_notice.restart_failed', [
                 'reason' => $failure->label(),
@@ -245,15 +255,27 @@ final readonly class TerminalChatNotice implements ChatNoticeSource
      * The chat whose terminal the agent works in: this one, or its newest when this one has no terminal, as an agent gets
      * the messages of every chat it is in.
      */
-    private static function terminalInboxOf(string $agentActorId, string $inboxId): string
+    private function terminalInboxOf(string $agentActorId, string $inboxId): string
     {
-        $inboxIds = TerminalChat::query()->forAgent($agentActorId)->latest('id')->pluck('inbox_id');
+        $inboxIds = $this->chats->ofAgent($agentActorId)->pluck('inbox_id');
 
         if ($inboxIds->contains($inboxId)) {
             return $inboxId;
         }
 
         return $inboxIds->first(default: $inboxId);
+    }
+
+    /**
+     * The terminal of the agent in the inbox; none without one.
+     *
+     * @param  string  $inboxId
+     * @param  string  $agentActorId
+     * @return Option<TerminalChat>
+     */
+    private function chatIn(string $inboxId, string $agentActorId): Option
+    {
+        return Option::fromValue($this->chats->ofAgent($agentActorId)->firstWhere('inbox_id', $inboxId));
     }
 
     /**

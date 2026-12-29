@@ -6,6 +6,7 @@ namespace App\Engine\Actors;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorUserSource;
+use App\Engine\Actors\Contracts\UserReader;
 use App\Engine\Actors\Dto\ActorWithUser;
 use App\Engine\Domains\Contracts\Journal;
 use App\Models\User;
@@ -16,13 +17,18 @@ use App\Models\User;
  */
 final readonly class ActorUserReader
 {
-    public function __construct(private Journal $journal) {}
+    public function __construct(private Journal $journal, private UserReader $users) {}
 
     /**
      * The actor id of the user the actor works for, or its own when it works for nobody.
      */
     public function userIdOf(string $actorId): string
     {
+        // A user stands for themselves, and the ids of the users are kept.
+        if (in_array($actorId, $this->users->ids(), true)) {
+            return $actorId;
+        }
+
         foreach ($this->sources() as $source) {
             foreach ($source->userIdOf($actorId) as $userId) {
                 return $userId;

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Support;
 
 use App\Engine\Domains\ModelQuery;
+use App\Engine\Domains\PageMemory;
 use App\Engine\Drivers\Enums\StartStep;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -21,6 +22,8 @@ use Illuminate\Support\Collection;
  */
 final readonly class AgentStartsReader
 {
+    public function __construct(private PageMemory $page) {}
+
     /**
      * The start of the agent for the inbox that runs now and does not read its message yet.
      *
@@ -30,7 +33,29 @@ final readonly class AgentStartsReader
      */
     public function runningStartOf(string $actorId, string $inboxId): Option
     {
-        return Option::fromValue(self::startingIn(AgentStart::query()->forActorId($actorId), $inboxId)->first());
+        $starting = $this->currentStartsIn($inboxId)->first(
+            static fn (AgentStartResource $start): bool => $start->actorId === $actorId
+                && $start->status->is(AgentStartStatus::Running)
+                && ! $start->isReadingPrompt(),
+        );
+
+        return Option::fromValue($starting);
+    }
+
+    /**
+     * The starts for the inbox that run or failed.
+     *
+     * @param  string  $inboxId
+     * @return Collection<int, AgentStartResource>
+     */
+    private function currentStartsIn(string $inboxId): Collection
+    {
+        $starts = AgentStart::query()
+            ->inInbox($inboxId)
+            ->whereIn('status', [AgentStartStatus::Running, AgentStartStatus::Failed]);
+
+        return $this->page->remember(self::class.$inboxId, static fn (): Collection => $starts->get()->toBase()
+            ->map(static fn (AgentStart $start): AgentStartResource => $start->asResource()));
     }
 
     /**
@@ -71,7 +96,10 @@ final readonly class AgentStartsReader
      */
     public function hasFailed(string $actorId, string $inboxId): bool
     {
-        return $this->failedAmong([$actorId], [$inboxId]) !== [];
+        return $this->currentStartsIn($inboxId)->contains(
+            static fn (AgentStartResource $start): bool => $start->actorId === $actorId
+                && $start->status->is(AgentStartStatus::Failed),
+        );
     }
 
     /**

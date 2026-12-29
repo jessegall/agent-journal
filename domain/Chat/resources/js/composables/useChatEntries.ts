@@ -16,14 +16,21 @@ import { isBeingDeleted, isDeletionAsked } from "@shared/askedActions";
 import { reloadAutomatically, requestedNames } from "@shared/automaticRequests";
 import { liveReloads } from "@shared/liveReloadQueue";
 import { useViewerEvent } from "@shared/useViewerEvent";
-import { joinChanges, joinEntries, joinStep, joinSteps, lackedIds, type SavedEntry } from "../chatEntries";
+import {
+    joinChanges,
+    joinEntries,
+    joinReceiver,
+    joinStep,
+    joinSteps,
+    lackedIds,
+    type SavedEntry,
+    type ShownReceiver,
+} from "../chatEntries";
 import { useConversationHost } from "../conversationHost";
-import type {
-    ChatEntryChangesData,
-    ChatEntryListData,
-    ChatMessageEntryData,
-    MessageDeliveryData,
-} from "@generated/types/chat";
+import { DELIVERY_SHOWN, type DeliveryShown } from "../deliveryShown";
+import { MESSAGE_SHOWN, type MessageShown } from "../messageShown";
+import { useReadLines } from "./useReadLines";
+import type { ChatEntryChangesData, ChatEntryListData, ChatMessageEntryData } from "@generated/types/chat";
 
 /** What a page of a chat sends of its entries: the pages read so far, and what changed among the newest ones. */
 interface ChatEntryProps {
@@ -39,17 +46,10 @@ export const CHANGE_CURSOR_HEADER = "Journal-Chat-Change-Cursor";
 
 const STEP_SHOWN = ".ChatStepShown";
 
-const DELIVERY_SHOWN = ".ChatDeliveryShown";
+const RECEIVER_SHOWN = ".BulkReceiverShown";
 
 /** A step an agent took, with its line; none when it was too big to send. */
 type StepShown = { inboxId: string; entry?: SavedEntry };
-
-type DeliveryShown = {
-    inboxId: string;
-    messageId: string;
-    delivery: MessageDeliveryData;
-    isReadByViewer: boolean;
-};
 
 /**
  * The entries of one chat: the pages the reader scrolled to, joined with what changed since among the newest ones. The
@@ -79,6 +79,9 @@ export function useChatEntries(props: ChatEntryProps): {
     let changeCursor: string | null = null;
     // The steps that came by themselves since the newest entries were last asked for, which that read may not know.
     let newSteps: SavedEntry[] = [];
+    // The agents that got, read or answered a message to several since then, which that read may not know either.
+    let newReceivers: ShownReceiver[] = [];
+    const noteRead = useReadLines(() => chatKey);
     // One that a whole read did not bring either has nothing to show, so it is never asked for again.
     const askedIds = new Set<string>();
 
@@ -118,7 +121,7 @@ export function useChatEntries(props: ChatEntryProps): {
         const joined = joinChanges(entries.value, changes);
 
         if (joined !== null) {
-            showWithArrivals(joinSteps(joined, newSteps, changes.previousPosition));
+            showWithArrivals(withArrived(joined, changes));
             changeCursor = changes.changeCursor;
 
             readLacked(changes);
@@ -127,7 +130,12 @@ export function useChatEntries(props: ChatEntryProps): {
         }
 
         generation.value += 1;
-        startWith(joinSteps(changes.items, newSteps, changes.previousPosition), true, changes.changeCursor);
+        startWith(withArrived(changes.items, changes), true, changes.changeCursor);
+    }
+
+    // The entries that were read, with what came by itself while the read was on its way.
+    function withArrived(read: readonly SavedEntry[], { previousPosition }: ChatEntryChangesData): SavedEntry[] {
+        return newReceivers.reduce(joinReceiver, joinSteps(read, newSteps, previousPosition));
     }
 
     function showWithArrivals(joined: SavedEntry[]): void {
@@ -149,6 +157,13 @@ export function useChatEntries(props: ChatEntryProps): {
 
         newSteps = joinStep(newSteps, entry);
         showWithArrivals(joinStep(entries.value, entry));
+    }
+
+    // A reply the viewer missed counts as read once it stood on the screen; any other line once it is here.
+    function takeMessage(shown: MessageShown): void {
+        takeStep(shown);
+
+        if (shown.entry && !shown.entry.isMissed && entries.value.includes(shown.entry)) noteRead(shown.entry.id);
     }
 
     // Without a cursor the server sends the whole newest page.
@@ -173,6 +188,7 @@ export function useChatEntries(props: ChatEntryProps): {
         if (!readsNewest(config)) return config;
 
         newSteps = [];
+        newReceivers = [];
 
         if (changeCursor === null) return config;
 
@@ -190,6 +206,13 @@ export function useChatEntries(props: ChatEntryProps): {
     function takeDelivery({ inboxId, messageId, delivery, isReadByViewer }: DeliveryShown): void {
         if (inboxId === chatKey)
             changeMessage(messageId, isReadByViewer ? { delivery, isMissed: false } : { delivery });
+    }
+
+    function takeReceiver({ inboxId, ...shown }: ShownReceiver & { inboxId: string }): void {
+        if (inboxId !== chatKey) return;
+
+        newReceivers = [...newReceivers, shown];
+        entries.value = joinReceiver(entries.value, shown);
     }
 
     // Inertia reads a live prop again only while the page holds it.
@@ -216,7 +239,9 @@ export function useChatEntries(props: ChatEntryProps): {
 
     onScopeDispose(http.onRequest(withChangeCursor));
     useViewerEvent<StepShown>(STEP_SHOWN, takeStep);
+    useViewerEvent<MessageShown>(MESSAGE_SHOWN, takeMessage);
     useViewerEvent<DeliveryShown>(DELIVERY_SHOWN, takeDelivery);
+    useViewerEvent<ShownReceiver & { inboxId: string }>(RECEIVER_SHOWN, takeReceiver);
 
     watch(() => props.entries, takePage, { immediate: true });
     watch(

@@ -75,9 +75,15 @@ final readonly class KnownFrameReader implements Contracts\KnownFrameReader
      */
     public function positionUnder(Actor $actor): FramePosition
     {
-        $bottom = ActorFrame::query()->forActor($actor->actorId())->min('depth');
+        foreach ($this->memory->recall($actor->actorId()) as $fromBottom) {
+            $bottom = Option::fromValue(array_first($fromBottom));
 
-        return FramePosition::below(Option::fromValue($bottom)->filter(is_int(...)));
+            return FramePosition::below($bottom->map(static fn (ActorFrame $frame): int => $frame->depth));
+        }
+
+        $lowest = ActorFrame::query()->forActor($actor->actorId())->min('depth');
+
+        return FramePosition::below(Option::fromValue($lowest)->filter(is_int(...)));
     }
 
     /**

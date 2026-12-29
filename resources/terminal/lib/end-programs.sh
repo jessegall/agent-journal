@@ -30,8 +30,11 @@ fi
 
 # The agents themselves, as each driver names its own program, a pattern on each line.
 for driver_programs in "${JOURNAL_BUNDLE:-}"/lib/staying/*.txt; do
-    # An empty pattern would let every program stay.
-    [ ! -s "$driver_programs" ] || STAYING="$STAYING|$(sed '/^$/d' "$driver_programs" | paste -sd '|' -)"
+    [ -s "$driver_programs" ] || continue
+    while IFS= read -r driver_program || [ -n "$driver_program" ]; do
+        # An empty pattern would let every program stay.
+        [ -z "$driver_program" ] || STAYING="$STAYING|$driver_program"
+    done < "$driver_programs"
 done
 
 # The command line of the journal's command executor, or of the setsid that becomes it. The last group but one is the id
@@ -57,7 +60,7 @@ end_running() {
     is_ended=no
     while [ "$tries" -lt "$END_TRIES" ]; do
         processes=$(list_processes)
-        # A list without this script itself is not whole, so it cannot tell that a part ended.
+        # A process list without this script cannot confirm that a part ended.
         [ -n "$(parent_of "$processes" "$$")" ] || return 1
         is_named_in "$processes" "$part" || return 0
         executors=$(executors_of "$processes" "$part")
@@ -342,6 +345,39 @@ list_processes() {
     else
         ps -xww -o pid=,ppid=,args= -U "$(id -u)"
     fi | sed 's/^ *\([0-9][0-9]*\)  *\([0-9][0-9]*\)  */\1 \2 /'
+}
+
+# Reads the marks before the process list, so anything that starts between the two appears in the process list.
+read_running_commands() {
+    MARKS=$(list_marks)
+    PROCESSES=$(list_processes)
+    RUNNING=$(list_running "$PROCESSES")
+}
+
+# The IDs of commands with a runner, each surrounded by spaces: list_running <processes>
+list_running() {
+    printf ' %s ' "$({
+        printf '%s\n' "$1" | LC_ALL=C grep -Eo 'journal-command-executor (--[a-z]+ )?[0-9A-Za-z]{26}( |$)' |
+            LC_ALL=C sed -E 's/ $//; s/^.* //'
+        print_marked_lines "$1" | cut -d ' ' -f 2
+        print_process_ids "$1"
+    } | sort -u | tr '\n' ' ')"
+}
+
+# The IDs of the processes a runner of the journal waits for: print_process_ids <processes>
+print_process_ids() {
+    [ -n "$PROCESS_RUNNER_PATTERN" ] || return 0
+    printf '%s\n' "$1" |
+        LC_ALL=C sed -En "s#^.*$PROCESS_RUNNER_PATTERN .*/[0-9A-Za-z]{26} ([0-9A-Za-z]{26}) .*#\\1#p"
+}
+
+# Reads processes for maintenance only when there is a record whose owner may still be running.
+read_sweep_processes() {
+    local newline='
+'
+    [ -n "${PROCESSES:-}" ] || PROCESSES=$(list_processes)
+    case "$newline$PROCESSES" in *"$newline$$ "*) return 0 ;; esac
+    return 1
 }
 
 # The same from the folders of a Linux machine, all read at once, as the image of an agent has no ps. It never uses find

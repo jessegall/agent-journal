@@ -94,6 +94,7 @@ use App\Engine\States\StateEventListener;
 use App\Engine\States\StateTypeRegistry;
 use App\Engine\Updates\Console\BuildCacheChoiceWriter;
 use App\Engine\Updates\Console\GithubKeyPrinter;
+use App\Engine\Updates\Console\MigrationHoldCheck;
 use App\Engine\Updates\Console\UpdateChangeNotifier;
 use App\Engine\Updates\Listeners\DivideMemory;
 use App\Engine\Updates\Listeners\WriteUpdateSwitch;
@@ -331,6 +332,7 @@ final class EngineServiceProvider extends ServiceProvider
                 BuildCacheChoiceWriter::class,
                 GithubKeyPrinter::class,
                 HookHourPrinter::class,
+                MigrationHoldCheck::class,
                 SignalListenerRunner::class,
                 TurnDispatcherRunner::class,
                 UpdateChangeNotifier::class,

@@ -81,7 +81,7 @@ final class AgentLoginScriptTest extends EngineTestCase
     #[TimeLimit(30, 'the script looks once a second, as it does for real')]
     public function test_a_token_claude_refuses_ends_the_child_with_the_words_of_the_journal(): void
     {
-        $seen = $this->turnWith($this->login(), refused: self::TOKEN);
+        $seen = $this->turnWith($this->login(), isRefused: true);
 
         $this->assertSame('failure=Work is signed out.', array_last($seen));
         $this->assertSame(['/terminal/sessions/context-window', '/terminal/sessions/login'], $this->requests());
@@ -107,11 +107,11 @@ final class AgentLoginScriptTest extends EngineTestCase
      * What the mock Claude saw in its turn, a line each, and why the child agent ended.
      *
      * @param  string  $response  what the journal gives back
-     * @param  string  $refused  the token Claude refuses
+     * @param  bool  $isRefused  whether Claude refuses the token; said in a word, as every process is read
      * @param  string  $status  the status of the response
      * @return list<string>
      */
-    private function turnWith(string $response, string $refused = 'no-token', string $status = '200'): array
+    private function turnWith(string $response, bool $isRefused = false, string $status = '200'): array
     {
         $this->folder = sys_get_temp_dir().'/subagent-login-'.Str::random(8);
 
@@ -126,7 +126,8 @@ final class AgentLoginScriptTest extends EngineTestCase
         ]);
 
         $script = base_path('tests/Fixtures/Terminals/subagent-login.sh');
-        $result = Process::timeout(25)->run(['sh', $script, $this->folder, base_path(), $server->address(), $refused]);
+        $arguments = ['sh', $script, $this->folder, base_path(), $server->address(), $isRefused ? 'refuses' : 'accepts'];
+        $result = Process::timeout(25)->run($arguments);
 
         $server->stop();
 

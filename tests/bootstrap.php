@@ -25,7 +25,11 @@ TestStorage::pruneWhenDue(dirname(__DIR__));
 
 // Two test classes with one subject, or a feature test without one, stop the run before its first test.
 try {
-    new TestSubjectGuard(dirname(__DIR__))->verify();
+    $extension = getenv('JOURNAL_EXTENSION_PATH');
+    $isExtension = is_string($extension) && $extension !== '';
+    $root = $isExtension ? $extension : dirname(__DIR__);
+
+    new TestSubjectGuard($root)->verify($isExtension);
 } catch (RuntimeException $refused) {
     fwrite(STDERR, $refused->getMessage().PHP_EOL);
 

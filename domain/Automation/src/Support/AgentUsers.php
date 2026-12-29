@@ -12,6 +12,7 @@ use Domain\Automation\Models\AutomationDraft;
 use Domain\Core\Agents\AgentActorType;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Core\Agents\OwnerActorIds;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
@@ -83,27 +84,27 @@ final readonly class AgentUsers
         }
 
         $filters = AgentFilters::forActors($ids)->undismissed();
-        $records = $this->agents->findMany($filters);
+        $owners = $this->agents->findMany($filters, new OwnerActorIds());
+        $ownerId = $actor->actorId();
 
-        if ($records->count() !== count($ids)) {
-            return false;
-        }
-
-        foreach ($records as $record) {
-            if ($record->ownerActorId->filter(static fn (string $id): bool => $id === $actor->actorId())->isEmpty()) {
-                return false;
-            }
-        }
-
-        return true;
+        return count($owners) === count($ids) && array_all($owners, static fn (string $id): bool => $id === $ownerId);
     }
 
     /**
      * Whether the user the agent works for may write in the chat.
+     *
+     * @param  Actor  $agent
+     * @param  RecordReference  $chat
+     * @param  list<string>  $knownWriters  actors verified in the same access check
+     * @return bool
      */
-    public function mayWriteThroughUser(Actor $agent, RecordReference $chat): bool
+    public function mayWriteThroughUser(Actor $agent, RecordReference $chat, array $knownWriters = []): bool
     {
-        return array_any($this->usersOf($agent), $this->places->mayWrite(?, $chat));
+        return array_any(
+            $this->usersOf($agent),
+            fn (Actor $user): bool => in_array($user->actorId(), $knownWriters, true)
+                || $this->places->mayWrite($user, $chat),
+        );
     }
 
     /**
@@ -114,12 +115,9 @@ final readonly class AgentUsers
      */
     public function usersOf(Actor $agent): array
     {
-        $users = [];
+        $filters = AgentFilters::forActors($agent->actorId());
+        $owners = $this->agents->findMany($filters, new OwnerActorIds());
 
-        foreach ($this->agents->findMany(AgentFilters::forActors([$agent->actorId()])) as $record) {
-            array_push($users, ...$record->ownerActorId->map($this->actors->actorOf(...)));
-        }
-
-        return $users;
+        return array_map($this->actors->actorOf(...), $owners);
     }
 }

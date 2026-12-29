@@ -22,6 +22,9 @@ declare(strict_types=1);
 
 namespace Domain\BoxLabels\Commands\UpdateBoxLabel;
 
+use App\Authorization\Authorize;
+use App\Authorization\Policy;
+use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Command;
 use Domain\BoxLabels\Data\UpdateBoxLabelData;
@@ -33,6 +36,8 @@ use Domain\BoxLabels\Resources\BoxLabelResource;
  *
  * @extends Command<BoxLabelResource>
  */
+#[PageCommand]
+#[Policy(BoxLabel::class, Authorize::Update)]
 final readonly class UpdateBoxLabelCommand extends Command
 {
     public function __construct(
@@ -43,8 +48,13 @@ final readonly class UpdateBoxLabelCommand extends Command
 }
 ```
 
-- `#[Target(BoxLabel::class)]` says that this id is a record. The journal finds it, locks it, and gives it to the handler.
-  Nobody else can change it until the command is done. A record that is not there is "not found".
+- `#[Target(BoxLabel::class)]` says that this id is a record. The journal finds it and gives it to the handler. A record
+  that is not there is "not found".
+- `#[PageCommand]` lets a button and a form run it. Without that mark a page answers "not found".
+- `#[Policy(BoxLabel::class, Authorize::Update)]` says who may: see
+  [Who may change it](records.md#who-may-change-it).
+- **Two commands can meet on the same record.** The journal then does the later one again, so let a handler do nothing
+  outside the database. Write a file or call a service in a [listener](#a-listener) instead.
 - `@extends Command<BoxLabelResource>` says what comes back, so PHPStan knows it.
 
 Does the handler need to know who asks? Let the command implement `AuthenticatedCommand` and use the trait
@@ -69,6 +79,7 @@ use App\Engine\Data\CommandData;
 use Domain\BoxLabels\Enums\BoxLabelStatus;
 use Spatie\LaravelData\Attributes\Validation\Filled;
 use Spatie\LaravelData\Attributes\Validation\Max;
+use Spatie\LaravelData\Attributes\Validation\Present;
 use Spatie\LaravelData\Optional;
 
 /**
@@ -81,8 +92,8 @@ final class UpdateBoxLabelData extends CommandData
         #[Filled, Max(200)]
         public readonly string|Optional $title = new Optional(),
         #[Trimmed]
-        #[Max(2000)]
-        public readonly string|Optional|null $note = new Optional(),
+        #[Present, Max(2000)]
+        public readonly string|Optional $note = new Optional(),
         public readonly BoxLabelStatus|Optional $status = new Optional(),
     ) {}
 
@@ -91,7 +102,7 @@ final class UpdateBoxLabelData extends CommandData
      */
     public static function new(
         string|Optional $title = new Optional(),
-        string|Optional|null $note = new Optional(),
+        string|Optional $note = new Optional(),
         BoxLabelStatus|Optional $status = new Optional(),
     ): static {
         return self::validateAndCreate(get_defined_vars());
@@ -99,10 +110,61 @@ final class UpdateBoxLabelData extends CommandData
 }
 ```
 
-- `Optional` means "not given": that value stays as it is. `null` means "make it empty".
+- `Optional` means "not given": that value stays as it is.
+- **`#[Present]` lets a user empty the field.** An empty text then counts as given, and the note is gone. Without it an
+  empty field counts as left out, and the old note stays.
 - `#[Trimmed]` takes the spaces off both ends.
 - `new()` checks the rules, for code and tests that make the data themselves. A form or a tool fills the data for you, and
-  a wrong value shows beside its field.
+  a wrong value shows beside its field. The values are checked as they were given, so before `#[Trimmed]`, and then once
+  more as they became.
+
+**What a new record may do without is an `Option`.** It is none when nobody fills it in:
+
+**`src/Data/CreateBoxLabelData.php`**
+
+```php
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\BoxLabels\Data;
+
+use App\Engine\Data\Attributes\Trimmed;
+use App\Engine\Data\CommandData;
+use App\Engine\Options\Option;
+use Spatie\LaravelData\Attributes\Validation\Max;
+
+/**
+ * What a new label is made with.
+ */
+final class CreateBoxLabelData extends CommandData
+{
+    /**
+     * @param  string  $title
+     * @param  Option<string>  $note
+     */
+    public function __construct(
+        #[Trimmed]
+        #[Max(200)]
+        public readonly string $title,
+        #[Trimmed]
+        #[Max(2000)]
+        public readonly Option $note,
+    ) {}
+
+    /**
+     * The values, checked by their rules.
+     *
+     * @param  string  $title
+     * @param  string|Option<string>|null  $note
+     * @return static
+     */
+    public static function new(string $title, string|Option|null $note = null): static
+    {
+        return self::validateAndCreate(get_defined_vars());
+    }
+}
+```
 
 ## Its handler
 
@@ -150,8 +212,90 @@ Other services, such as `Settings`, go in its constructor.
 
 A handler is short: it calls the model. A record it gives back reaches the caller as its resource.
 
-## Send a command
+## Delete a record
 
+The model deletes itself, and says so. The command only asks for it.
+
+**`src/Commands/DeleteBoxLabel/DeleteBoxLabelCommand.php`**
+
+```php
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\BoxLabels\Commands\DeleteBoxLabel;
+
+use App\Authorization\Authorize;
+use App\Authorization\Policy;
+use App\Engine\Bus\Attributes\PageCommand;
+use App\Engine\Bus\Attributes\Target;
+use App\Engine\Bus\Command;
+use App\Engine\Bus\Enums\PageOutcome;
+use Domain\BoxLabels\Models\BoxLabel;
+
+/**
+ * Deletes a label.
+ *
+ * @extends Command<null>
+ */
+#[PageCommand(outcome: PageOutcome::List)]
+#[Policy(BoxLabel::class, Authorize::Delete)]
+final readonly class DeleteBoxLabelCommand extends Command
+{
+    public function __construct(
+        #[Target(BoxLabel::class)]
+        public string $labelId,
+    ) {}
+}
+```
+
+**`src/Commands/DeleteBoxLabel/DeleteBoxLabelHandler.php`**
+
+```php
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\BoxLabels\Commands\DeleteBoxLabel;
+
+use App\Engine\Bus\Attributes\Handles;
+use App\Engine\Bus\CommandHandler;
+use Domain\BoxLabels\Models\BoxLabel;
+
+#[Handles(DeleteBoxLabelCommand::class)]
+final readonly class DeleteBoxLabelHandler extends CommandHandler
+{
+    /**
+     * Deletes the label.
+     */
+    public function handle(BoxLabel $label): void
+    {
+        $label->delete();
+    }
+}
+```
+
+**`src/Events/BoxLabelDeleted.php`**
+
+```php
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\BoxLabels\Events;
+
+/**
+ * A label was deleted.
+ */
+final readonly class BoxLabelDeleted implements BoxLabelEvent
+{
+    public function __construct(public string $labelId) {}
+}
+```
+
+`PageOutcome::List` takes the user back to the list, as the page of the record is gone.
+
+## Send a command
 Ask for the bus in the constructor of your class:
 
 ```php
@@ -346,10 +490,19 @@ for a week.
 
 | Attribute | What it does |
 |---|---|
-| `#[Child(LabelLine::class)]` on an id | finds a record inside the target, such as one line of the label |
+| `#[Child(LabelLine::class)]` on an id | finds a record inside the target, such as one line of the label: [Records inside a record](records.md#records-inside-a-record) |
 | `#[Atomic]` | its handler may send other commands, in one transaction |
-| `#[SerializedBy(BoxLabel::class)]` | commands with the same class here run one after the other |
 | `#[InternalCommand]` | no form and no tool can call it; only code does |
-| `#[RemovesRecord]` | the record stays in the table, but leaves every list, such as with an archive |
+| `#[DisplayOnly]` | it only draws something, such as a mark: when it fails, the work goes on, and it is not tried again |
 
 All of them stand in `App\Engine\Bus\Attributes`.
+
+## Which record a command is about
+
+A button or a form on a record sends the id of that record, and the journal fills in the id marked with `#[Target]`. Two
+more ways:
+
+- **The user chooses the record in the form.** Give the form a field with the short name of the target, so `label` for
+  `$labelId`, and make its address with `ReaderActionAddress::withoutRecord()`. What the user chose then is the target.
+- **The record is not the target**, such as the project a label is for. Make it a value of the data. Your handler looks
+  it up, and refuses what is not there.

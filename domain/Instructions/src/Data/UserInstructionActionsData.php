@@ -74,7 +74,7 @@ final class UserInstructionActionsData extends RecordActionsData
             __('instructions.actions.refuse'),
             RefuseUserInstructionCommand::class,
             $instruction->id,
-        )->withConfirm(__('instructions.actions.refuse_question'));
+        )->withConfirm(__('instructions.actions.refuse_question'))->asDangerous();
     }
 
     /**

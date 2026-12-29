@@ -11,12 +11,12 @@ use App\Mcp\Attributes\RequiresSkill;
 use App\Mcp\Attributes\UseWords;
 use Domain\Automation\Commands\RunAutomationNow\RunAutomationNowCommand;
 use Domain\Automation\Commands\RunCheck\RunCheckCommand;
+use Domain\Automation\Contracts\ChangesAutomation;
 use Domain\Automation\Data\CreateAutomationData;
 use Domain\Automation\Mcp\AutomationCommandTool;
 use Domain\Automation\Mcp\AutomationToolSchema;
 use Domain\Automation\Models\Automation;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
-use Laravel\Mcp\Request;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Override;
@@ -34,15 +34,11 @@ final class RunAutomationTool extends AutomationCommandTool
     protected string $command = RunAutomationNowCommand::class;
 
     #[Override]
-    protected function commandFor(Request $request): Command
+    protected function commandIn(Automation $automation, Command&ChangesAutomation $command): Command
     {
-        $command = parent::commandFor($request);
-
         if (! $command instanceof RunAutomationNowCommand) {
             return $command;
         }
-
-        $automation = Automation::query()->findOrFail($command->automationId);
 
         if (! $automation->trigger->isCheck()) {
             return $command;

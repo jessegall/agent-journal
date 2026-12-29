@@ -14,6 +14,7 @@ use App\Engine\Sessions\Events\DriverRunEnded;
 use App\Engine\Sessions\Events\DriverRunStarted;
 use App\Engine\Settings\SettingDeclaration;
 use App\Engine\Shell\Events\ProcessFinished;
+use App\Engine\Shell\Events\ProcessTypeUpdated;
 use App\Enums\Icon;
 use Domain\Automation\AutomationDomain;
 use Domain\Chat\ChatDomain;
@@ -363,6 +364,7 @@ final readonly class ProjectsDomain implements Domain
             NativeOccurrenceChanged::class => [ShareNativeCheckout::class, EndNativeCheckout::class],
             DriverRunEnded::class => [DeleteStorageLockOfIdleActor::class, NoteDockerUseOfActor::class],
             ProcessFinished::class => [DeleteStorageLockOfIdleActor::class, NoteDockerUseOfActor::class],
+            ProcessTypeUpdated::class => [DeleteStorageLockOfIdleActor::class],
         ];
     }
 

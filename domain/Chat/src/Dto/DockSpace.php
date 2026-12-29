@@ -9,6 +9,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Chat\Exceptions\DockItemRefused;
 use Domain\Chat\Models\DockItem;
+use Illuminate\Support\Carbon;
 
 /**
  * The space the open cards of one inbox leave on its dock, read once: one more card fits, fits once the oldest card
@@ -61,6 +62,27 @@ final class DockSpace extends JournalDto
         }
 
         return $this->oldestClosable();
+    }
+
+    /**
+     * The time of the next display, after every card already on the dock.
+     */
+    public function nextShownAt(): Carbon
+    {
+        $now = now();
+        $newest = array_key_last($this->openItems);
+
+        if ($newest === null) {
+            return $now;
+        }
+
+        $shownAt = $this->openItems[$newest]->shown_at;
+
+        if ($shownAt->lessThan($now)) {
+            return $now;
+        }
+
+        return $shownAt->copy()->addMicrosecond();
     }
 
     /**

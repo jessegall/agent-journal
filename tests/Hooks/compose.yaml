@@ -60,6 +60,14 @@ services:
             interval: 2s
             retries: 60
 
+    # Sends the recording without charging its memory and CPU to the web server.
+    player:
+        <<: *app
+        profiles: [playback]
+        restart: "no"
+        cpu_shares: 1024
+        healthcheck: { disable: true }
+
     hooks:
         cpu_shares: 8192
         image: ${HOOKS_PROGRAM_IMAGE:-agent-journal-6-hooks}

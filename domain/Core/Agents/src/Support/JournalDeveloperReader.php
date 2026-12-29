@@ -37,9 +37,14 @@ final readonly class JournalDeveloperReader
     public function atWork(): Collection
     {
         $workingIds = $this->runs->findMany(DriverRunFilters::all()->inTurn(), new ActorIds());
+        $developerIds = $this->talkingWithUsers($workingIds);
+
+        if ($developerIds === []) {
+            return new Collection();
+        }
 
         return Agent::query()
-            ->forActorIds($this->talkingWithUsers($workingIds))
+            ->forActorIds($developerIds)
             ->get()
             ->filter($this->folders->worksOnRepository(?, $this->repository));
     }
@@ -52,6 +57,10 @@ final readonly class JournalDeveloperReader
      */
     private function talkingWithUsers(array $actorIds): array
     {
+        if ($actorIds === []) {
+            return [];
+        }
+
         $filters = InboxFilters::forAnyOf($actorIds)
             ->withUsers()
             ->matching(ArchiveFilter::Active)

@@ -619,6 +619,10 @@ readonly startedAt: string,
 readonly reportedAt: string,
 };
 export type DockerResizeStep = 'agents' | 'docker' | 'journal';
+export type DockerRestartData = {
+readonly href: string,
+readonly projects: string[],
+};
 export type DomainSettingsPage = {
 domainSwitch: DomainSwitchData,
 settingsBlock: Record<string, unknown> | null,
@@ -765,6 +769,7 @@ readonly entries: FileChangeEntryData[],
 readonly createdAt: string,
 readonly updatedAt: string,
 readonly nativeKey: string | null,
+readonly callPathKey: string | null,
 readonly root: DriverRunResource | null,
 };
 export type DriverRunHookCallResource = {
@@ -1012,6 +1017,7 @@ readonly bytes: number,
 };
 export type FolderReachData = {
 readonly folder: string,
+readonly startFolder: string,
 readonly copiesFolder: string,
 readonly home: string,
 readonly openFolders: string[],
@@ -1070,7 +1076,7 @@ export type HealthFactData = {
 readonly label: string,
 readonly value: string,
 };
-export type HealthMeasure = 'rounds' | 'memory' | 'blocked' | 'queue' | 'failed-jobs' | 'left-commands' | 'processor' | 'docker-priority' | 'second-journal' | 'copies' | 'temporary-files' | 'chat-folders' | 'database' | 'pages' | 'agent-steps' | 'terminal-hooks' | 'terminal-requests' | 'command-wait';
+export type HealthMeasure = 'rounds' | 'memory' | 'service-memory' | 'blocked' | 'queue' | 'failed-jobs' | 'left-commands' | 'processor' | 'docker-priority' | 'second-journal' | 'copies' | 'temporary-files' | 'chat-folders' | 'database' | 'pages' | 'agent-steps' | 'terminal-hooks' | 'terminal-requests' | 'command-wait';
 export type HealthMeasureData = {
 readonly measure: HealthMeasure,
 readonly name: string,
@@ -1125,6 +1131,7 @@ readonly lead: HealthRelatedData | null,
 readonly slowed: HealthRelatedData[],
 readonly ignoreHref: string | null,
 readonly resumeHref: string | null,
+readonly restart: DockerRestartData | null,
 };
 export type HealthPageLayout = {
 healthMeasures: HealthData,
@@ -1396,7 +1403,7 @@ readonly PidsLimit?: number,
 readonly CapDrop?: string[],
 readonly Annotations?: Record<string, string>,
 };
-export type Icon = 'home' | 'search' | 'speech' | 'float' | 'reply' | 'copy' | 'smile' | 'flag' | 'todos' | 'filter' | 'lines' | 'document' | 'report' | 'command' | 'page' | 'sidebar-collapse' | 'sidebar-expand' | 'sign-out' | 'keyboard' | 'activity' | 'stop' | 'help' | 'accounts' | 'connections' | 'sequence' | 'clock' | 'settings' | 'agents' | 'user' | 'unassigned' | 'id-card' | 'book' | 'books' | 'folder' | 'github' | 'sentry' | 'tunler' | 'ngrok' | 'laptop' | 'file' | 'term' | 'toolbox' | 'layers' | 'code' | 'refresh' | 'dashboard' | 'start' | 'arrow' | 'back' | 'plus' | 'tick' | 'bulb' | 'chip' | 'bolt' | 'minimize' | 'records' | 'bell' | 'journal' | 'sun' | 'moon' | 'appearance' | 'monitor' | 'wide' | 'branch' | 'lock' | 'pop-out' | 'pin' | 'star' | 'users' | 'close' | 'chevron' | 'chevron-down' | 'tab' | 'plug' | 'power' | 'link' | 'userplus' | 'note' | 'tag' | 'pencil' | 'trash';
+export type Icon = 'home' | 'search' | 'speech' | 'float' | 'reply' | 'copy' | 'smile' | 'flag' | 'todos' | 'filter' | 'lines' | 'document' | 'report' | 'command' | 'page' | 'sidebar-collapse' | 'sidebar-expand' | 'sign-out' | 'keyboard' | 'activity' | 'stop' | 'help' | 'accounts' | 'connections' | 'sequence' | 'clock' | 'settings' | 'agents' | 'user' | 'unassigned' | 'id-card' | 'book' | 'books' | 'folder' | 'github' | 'sentry' | 'tunler' | 'ngrok' | 'laptop' | 'file' | 'term' | 'toolbox' | 'layers' | 'code' | 'refresh' | 'dashboard' | 'start' | 'arrow' | 'back' | 'plus' | 'tick' | 'bulb' | 'chip' | 'bolt' | 'minimize' | 'records' | 'bell' | 'journal' | 'sun' | 'moon' | 'appearance' | 'monitor' | 'wide' | 'branch' | 'lock' | 'pop-out' | 'pin' | 'star' | 'users' | 'close' | 'chevron' | 'chevron-down' | 'tab' | 'plug' | 'power' | 'link' | 'userplus' | 'note' | 'tag' | 'pencil' | 'trash' | 'flask' | 'hammer' | 'server' | 'eye';
 export type IconStatus = 'open' | 'working' | 'testing' | 'waiting' | 'resting' | 'done' | 'cancelled' | 'failed' | 'faint' | 'loading';
 export type ImageChange = {
 readonly operation: ImageOperation,
@@ -2059,6 +2066,15 @@ readonly url: string,
 readonly count: number | null,
 };
 export type NavigationSection = 'main' | 'work' | 'knowledge' | 'projects';
+export type NewChild = {
+readonly state: undefined,
+readonly parent: undefined | null,
+};
+export type NewFrame = {
+readonly type: string,
+readonly data: Record<string, any>,
+readonly parent: undefined | null,
+};
 export type NextStepData = {
 readonly href: string | null,
 readonly dialog: DialogReferenceData | null,
@@ -2178,6 +2194,7 @@ readonly noteLine: string | null,
 readonly version: string | null,
 readonly hasEnded: boolean,
 readonly noteTime: string | null,
+readonly focus: PanelItemFocusData | null,
 readonly key: string,
 readonly label: string,
 readonly line: string | null,
@@ -2193,6 +2210,11 @@ readonly section: string | null,
 readonly ownerGroup: string | null,
 readonly sharedWith: string | null,
 readonly image: string | null,
+};
+export type PanelItemFocusData = {
+readonly label: string,
+readonly isWorking: boolean,
+readonly since: string | null,
 };
 export type PanelItemMarkData = {
 readonly driver: DriverMarkData,
@@ -2253,6 +2275,7 @@ export type ProcessItemData = {
 readonly id: string,
 readonly name: string,
 readonly type: string,
+readonly icon: Icon,
 readonly command: string,
 readonly emptyText: string,
 readonly lane: string | null,
@@ -2351,12 +2374,14 @@ readonly number: number | null,
 readonly idleMinutes: number | null,
 readonly stopReason: StopReason | null,
 readonly source: ProcessSource,
+readonly lookedAt: string | null,
 };
 export type ProcessReview = {
 readonly startedAt: string | null,
 readonly requestedAt: string | null,
 readonly keptAt: string | null,
 readonly unansweredSince: string | null,
+readonly lookedAt: string | null,
 };
 export type ProcessSource = 'shell' | 'moved' | 'tool' | 'journal';
 export type ProcessStage = 'queued' | 'starting' | 'running' | 'stopping' | 'finished' | 'stopped';
@@ -3939,6 +3964,7 @@ readonly purpose: string,
 export type WaitingRecord = {
 readonly record: undefined,
 readonly title: string,
+readonly icon: Icon,
 readonly address: string,
 readonly since: string,
 readonly place: undefined | null,

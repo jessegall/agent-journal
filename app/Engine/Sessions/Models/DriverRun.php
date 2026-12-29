@@ -321,13 +321,33 @@ final class DriverRun extends RootModel implements ApiRecordProvider
             return;
         }
 
+        $files = RunFiles::of($this);
+
+        /**
+         * @var Collection<int, DriverRunFileChange> $recorded
+         */
         $recorded = new Collection();
 
         foreach ($data->changes as $change) {
-            $recorded->push($this->createFileChange(CreateDriverRunFileChangeData::of($change, $nativeKey)));
+            $values = CreateDriverRunFileChangeData::of($change, $nativeKey);
+            $key = $data->call->map($files->callPathKey(?, $change->path));
+
+            if ($key->isEmpty()) {
+                $recorded->push($this->createFileChange($values));
+
+                continue;
+            }
+
+            foreach (DriverRunFileChange::record($this, $values, $key) as $created) {
+                $recorded->push($created);
+            }
         }
 
-        $paths = array_column($data->changes, 'path');
+        if ($recorded->isEmpty()) {
+            return;
+        }
+
+        $paths = $recorded->pluck('path')->all();
 
         $this->raise(new FileChangesRecorded(
             $this->id,
@@ -335,7 +355,7 @@ final class DriverRun extends RootModel implements ApiRecordProvider
             $this->subject,
             $this->machineRun()->actor_id,
             array_any($paths, FileChangesRecorded::isInstruction(...)),
-            array_column(RunFiles::of($this)->inProject($recorded), 'path'),
+            array_column($files->inProject($recorded), 'path'),
             $nativeKey->isDefined(),
         ));
     }
@@ -565,18 +585,6 @@ final class DriverRun extends RootModel implements ApiRecordProvider
     public function fileChangesInOrder(): HasMany
     {
         return $this->fileChanges()->oldestFirst();
-    }
-
-    /**
-     * The newest files the agent of the run changed itself, without what its native children changed, at most the limit,
-     * the newest first.
-     *
-     * @param  int  $limit
-     * @return HasMany<DriverRunFileChange, $this>
-     */
-    public function newestFileChangesByAgent(int $limit): HasMany
-    {
-        return $this->fileChanges()->byAgentItself()->newestFirst()->limit($limit);
     }
 
     /**

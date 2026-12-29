@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Engine\Fixtures;
 
+use App\Engine\Data\Attributes\Trimmed;
 use App\Engine\Data\JournalData;
 use App\Engine\Options\Option;
 use Illuminate\Support\Collection;
@@ -25,6 +26,7 @@ final class CrateData extends JournalData
      */
     public function __construct(
         public readonly string $label,
+        #[Trimmed]
         public readonly Option $owner,
         public readonly array $items,
         public readonly Collection $signs,

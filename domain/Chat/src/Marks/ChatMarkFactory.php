@@ -17,6 +17,7 @@ use Domain\Chat\Listeners\MarkStoppedRun;
 use Domain\Chat\Listeners\MarkTurnDone;
 use Domain\Chat\Mcp\Tools\CreateChatMarkTool;
 use Domain\Chat\Support\ToolMarkReader;
+use Domain\Core\Agents\Mcp\Tools\CreateManyMessagesTool;
 use Domain\Core\Inboxes\Mcp\Tools\AddMessageReactionTool;
 use Domain\Core\Inboxes\Mcp\Tools\CreateMessageTool;
 use Domain\Core\Inboxes\Mcp\Tools\RemoveMessageReactionTool;
@@ -52,7 +53,12 @@ final readonly class ChatMarkFactory
                 __('chat.mark.message_sent'),
                 Icon::Speech,
                 MarkStep::Manual,
-                [CreateMessageTool::class, AddMessageReactionTool::class, RemoveMessageReactionTool::class],
+                [
+                    CreateMessageTool::class,
+                    CreateManyMessagesTool::class,
+                    AddMessageReactionTool::class,
+                    RemoveMessageReactionTool::class,
+                ],
             ),
             new PlainMark(
                 ToolMarkReader::START,

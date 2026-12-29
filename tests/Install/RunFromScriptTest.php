@@ -34,9 +34,16 @@ final class RunFromScriptTest extends EngineTestCase
         File::ensureDirectoryExists("{$this->folder}/bin");
         File::ensureDirectoryExists("{$this->folder}/project/.docker/dev");
         File::ensureDirectoryExists("{$this->folder}/project/vendor");
-        File::copy(base_path('.docker/dev/run-from.sh'), "{$this->folder}/project/.docker/dev/run-from.sh");
+        File::ensureDirectoryExists("{$this->folder}/project/.docker/web");
+        File::ensureDirectoryExists("{$this->folder}/project/scripts/lib");
+
+        foreach (['.docker/dev/run-from.sh', 'scripts/lib/development-release.sh', 'scripts/lib/settings.sh'] as $script) {
+            File::copy(base_path($script), "{$this->folder}/project/{$script}");
+        }
+
+        File::put("{$this->folder}/project/.docker/web/Caddyfile", "# the front door\n");
         File::put("{$this->folder}/project/vendor/autoload.php", '<?php');
-        File::put("{$this->folder}/project/.gitignore", ".env\nvendor\n.installed-commit\n");
+        File::put("{$this->folder}/project/.gitignore", ".env\nvendor\n.installed-commit\nstorage\n");
         File::put("{$this->folder}/project/.env", "APP_NAME=Journal\nAPP_KEY=secret\n");
         File::put("{$this->folder}/project/.installed-commit", "aaaa\n");
         File::put("{$this->folder}/bin/docker", "#!/bin/sh\nprintf '%s\\n' \"\$*\" >> '{$this->folder}/docker-calls'\n");
@@ -64,15 +71,21 @@ final class RunFromScriptTest extends EngineTestCase
     {
         $this->assertTrue($this->runFrom('checkout')->successful());
 
-        $checkout = "{$this->folder}/checkout";
+        $checkout = $this->checkout();
+        $releases = "{$this->folder}/checkout.releases";
 
         $this->assertFileExists("{$checkout}/.docker/dev/run-from.sh");
         $this->assertFileExists("{$checkout}/vendor/autoload.php");
-        $this->assertSame("aaaa\n", File::get("{$checkout}/.installed-commit"));
-        $this->assertStringContainsString("APP_KEY=secret\n", File::get("{$checkout}/.env"));
+        $this->assertFileExists("{$releases}/.web/Caddyfile");
+        $this->assertSame(
+            basename($checkout)."\n",
+            File::get("{$this->folder}/project/storage/installation/updates/development-current"),
+        );
+        $this->assertSame('/app/storage/installation/development/.env', readlink("{$checkout}/.env"));
 
         $this->assertSame(
-            "APP_NAME=Journal\nAPP_KEY=secret\nJOURNAL_SOURCE_FOLDER={$checkout}\n",
+            "APP_NAME=Journal\nAPP_KEY=secret\nJOURNAL_SOURCE_FOLDER={$checkout}\n"
+                ."JOURNAL_RELEASES_FOLDER={$releases}\nJOURNAL_WEB_FOLDER={$releases}/.web\n",
             File::get("{$this->folder}/project/.env"),
         );
 
@@ -101,22 +114,34 @@ final class RunFromScriptTest extends EngineTestCase
     {
         $this->runFrom('checkout')->throw();
 
-        File::put("{$this->folder}/checkout/.installed-commit", "bbbb\n");
+        $checkout = $this->checkout();
+
+        File::put("{$checkout}/.installed-commit", "bbbb\n");
 
         $this->runFrom('checkout')->throw();
 
-        $this->assertSame("bbbb\n", File::get("{$this->folder}/checkout/.installed-commit"));
+        $this->assertSame("bbbb\n", File::get("{$checkout}/.installed-commit"));
 
         $this->runFrom('local')->throw();
 
         $this->assertSame("APP_NAME=Journal\nAPP_KEY=secret\n", File::get("{$this->folder}/project/.env"));
-        $this->assertDirectoryExists("{$this->folder}/checkout");
+        $this->assertDirectoryExists($checkout);
     }
 
     public function test_anything_else_says_how_it_is_used_and_starts_nothing(): void
     {
         $this->assertSame(64, $this->runFrom('elsewhere')->exitCode());
         $this->assertFileDoesNotExist("{$this->folder}/docker-calls");
+    }
+
+    /**
+     * The checkout of the project's newest commit, in the folder of releases.
+     */
+    private function checkout(): string
+    {
+        $commit = Process::path("{$this->folder}/project")->run(['git', 'rev-parse', 'HEAD'])->throw()->output();
+
+        return "{$this->folder}/checkout.releases/".trim($commit);
     }
 
     /**

@@ -1,0 +1,154 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Install;
+
+use Illuminate\Support\Facades\File;
+use Override;
+use PHPUnit\Framework\Attributes\TestWith;
+use Tests\Support\Attributes\TestSubject;
+use Tests\Support\EngineTestCase;
+use Tests\Support\RecordedDocker;
+use Tests\Support\ShellRun;
+
+/** Covers traffic, migration and turn handover in a development release. */
+#[TestSubject('scripts/lib/development-release.sh')]
+final class DevelopmentReleaseScriptTest extends EngineTestCase
+{
+    private const string OLD_APP = '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b';
+
+    private const string CANDIDATE = 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb';
+
+    private const string OLD_COMMIT = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
+
+    private const string NEW_COMMIT = 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb';
+
+    private RecordedDocker $docker;
+
+    private string $releases;
+
+    private string $updates;
+
+    #[Override]
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->docker = RecordedDocker::fromFiles([
+            $this->recording('development-roll'),
+            $this->recording('rolling-release'),
+            $this->recording('updated'),
+        ]);
+        $this->docker->addExecutable('git', "#!/bin/sh\nexit 0\n");
+        $this->docker->respondOnceFrom($this->recording('updated'), 'compose ps -q app');
+        $home = $this->docker->home;
+        $this->releases = "{$home}/releases";
+        $this->updates = "{$home}/updates";
+        $old = "{$this->releases}/".self::OLD_COMMIT;
+        $target = "{$this->releases}/".self::NEW_COMMIT;
+        File::ensureDirectoryExists($old);
+        File::ensureDirectoryExists("{$target}/.docker/web");
+        File::ensureDirectoryExists("{$this->updates}/development-work");
+        File::put("{$home}/.env", "JOURNAL_SOURCE_FOLDER={$old}\nJOURNAL_RELEASES_FOLDER={$this->releases}\n");
+        File::put("{$target}/.docker/web/Caddyfile", "candidate configuration\n");
+        File::put("{$this->updates}/development-work/prepared", '');
+        File::put("{$this->updates}/development-release", self::OLD_COMMIT.' '.self::NEW_COMMIT."\n");
+    }
+
+    #[Override]
+    protected function tearDown(): void
+    {
+        $this->docker->stop();
+
+        parent::tearDown();
+    }
+
+    #[TestWith([false], 'compatible database changes')]
+    #[TestWith([true], 'incompatible database changes')]
+    public function test_a_development_release_switches_only_after_migration_and_leaves_existing_turns_running(
+        bool $held,
+    ): void {
+        $check = 'exec '.self::CANDIDATE.' php artisan journal:migrations-can-roll';
+
+        if ($held) {
+            $failure = $this->recording('pending-migration');
+            $call = 'compose run --rm --no-deps -T app php artisan migrate:status --pending=1';
+            $this->docker->respondOnceAs($failure, $call, $check);
+            $status = 'exec '.self::CANDIDATE.' php artisan migrate:status --pending=1';
+            $this->docker->respondOnceAs($failure, $call, $status);
+        }
+
+        $run = $this->runRelease();
+
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput.$run->output);
+        $calls = $this->docker->calls();
+        $migrated = array_search('exec '.self::CANDIDATE.' php artisan migrate --force', $calls, true);
+        $route = array_search(
+            'compose exec -T -e JOURNAL_APP_HOST=journal-fake-app-2 web caddy reload'
+            .' --address unix//run/journal-caddy.sock --config - --adapter caddyfile',
+            $calls,
+            true,
+        );
+        $stopped = array_search('stop '.self::OLD_APP, $calls, true);
+        $this->assertIsInt($migrated);
+        $this->assertIsInt($route);
+        $this->assertIsInt($stopped);
+        $this->assertGreaterThan($migrated, $route);
+        $this->assertGreaterThan($route, $stopped);
+        $this->assertNotContains('compose stop turns', $calls);
+        $this->assertSame(self::NEW_COMMIT."\n", File::get("{$this->updates}/development-turns"));
+        $this->assertFileDoesNotExist("{$this->updates}/development-release");
+
+        $down = 'exec '.self::CANDIDATE.' php artisan down';
+        $up = 'exec '.self::CANDIDATE.' php artisan up';
+
+        if ($held) {
+            $this->assertGreaterThan(array_search($down, $calls, true), $migrated);
+            $this->assertGreaterThan($stopped, array_search($up, $calls, true));
+
+            return;
+        }
+
+        $this->assertNotContains($down, $calls);
+        $this->assertNotContains($up, $calls);
+    }
+
+    public function test_a_candidate_that_fails_readiness_leaves_the_old_app_and_checkout_serving(): void
+    {
+        $target = "{$this->releases}/".self::NEW_COMMIT;
+        $attempt = "compose --project-directory . -f {$target}/compose.yaml -f {$target}/compose.override.yaml"
+            .' up -d --wait --wait-timeout 60 --no-deps --no-recreate --scale app=2 app';
+        $recorded = 'compose up -d --wait --wait-timeout 600 --no-deps --no-recreate --scale app=2 app';
+        $this->docker->respondOnceAs($this->recording('app-crashed'), $recorded, $attempt);
+
+        $run = $this->runRelease();
+
+        $this->assertFalse($run->hasSucceeded());
+        $this->assertStringContainsString('installed='.self::OLD_COMMIT, File::get("{$this->updates}/status"));
+        $settings = File::get("{$this->docker->home}/.env");
+        $old = "{$this->releases}/".self::OLD_COMMIT;
+        $this->assertStringContainsString("JOURNAL_SOURCE_FOLDER={$old}\n", $settings);
+        $calls = $this->docker->calls();
+        $this->assertContains('rm '.self::CANDIDATE, $calls);
+        $this->assertNotContains('stop '.self::OLD_APP, $calls);
+        $this->assertNotContains('exec '.self::CANDIDATE.' php artisan migrate --force', $calls);
+    }
+
+    /** Runs the host handover using the test project's recorded Docker replies. */
+    private function runRelease(): ShellRun
+    {
+        $fixture = base_path('tests/Fixtures/Development/release-round.sh');
+
+        return $this->docker->run($fixture, [
+            'JOURNAL_TEST_SOURCE' => base_path(),
+            'UPDATER_BEAT_SECONDS' => '0.1',
+        ]);
+    }
+
+    /** Gives the recording that supplies one case of the Docker responses. */
+    private function recording(string $name): string
+    {
+        return base_path("tests/Recordings/Docker/{$name}.json");
+    }
+}

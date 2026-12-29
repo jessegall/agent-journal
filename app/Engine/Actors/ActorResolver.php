@@ -31,6 +31,14 @@ final class ActorResolver implements Contracts\ActorResolver
     }
 
     /**
+     * Keeps the actor as it was just made, so nothing has to read it.
+     */
+    public function keep(Models\Actor $actor): void
+    {
+        $this->actors[$actor->id] = $actor;
+    }
+
+    /**
      * Has the actor read again, as it changed.
      */
     public function forget(string $id): void

@@ -117,6 +117,51 @@ final class ShowAgentTurnTest extends EngineTestCase
         );
     }
 
+    public function test_a_native_child_does_not_refresh_its_hosts_turn_when_the_turn_is_unchanged(): void
+    {
+        $agent = $this->newActor();
+        $chatId = $this->openInbox('Talk', [$this->actor(), $agent])->id;
+        $run = $this->startChatRun($agent, $chatId);
+        $subject = InboxSubject::of($chatId);
+
+        Event::fake([ChatAgentTurnShown::class, ChatAgentTextShown::class]);
+
+        $started = new HookCalled(
+            $run,
+            $agent->actorId(),
+            $subject,
+            HookType::NativeStarted->value,
+            'hook-1',
+            HookDecision::Neutral,
+            wasStopped: false,
+            changesContext: false,
+            changesWhatShows: true,
+        );
+
+        Event::dispatch($started);
+
+        Event::assertNotDispatched(ChatAgentTurnShown::class);
+        Event::assertNotDispatched(ChatAgentTextShown::class);
+
+        $opened = new HookCalled(
+            $run,
+            $agent->actorId(),
+            $subject,
+            HookType::NativeStarted->value,
+            'hook-2',
+            HookDecision::Neutral,
+            wasStopped: false,
+            changesContext: false,
+            changesWhatShows: true,
+            changesTurn: true,
+        );
+
+        Event::dispatch($opened);
+
+        Event::assertDispatchedTimes(ChatAgentTurnShown::class, 1);
+        Event::assertDispatchedTimes(ChatAgentTextShown::class, 1);
+    }
+
     public function test_the_viewers_are_told_at_each_tool_whether_the_agent_works_or_thinks(): void
     {
         $agent = $this->newActor();

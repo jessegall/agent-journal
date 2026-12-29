@@ -605,6 +605,7 @@ readonly text: string | null,
 readonly changedFiles: number,
 readonly writtenAt: string,
 readonly requestsAnswer: boolean,
+readonly answered: undefined | null,
 };
 export type WorkMessageResource = {
 readonly id: string,

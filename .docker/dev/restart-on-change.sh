@@ -9,7 +9,7 @@ dev_scripts=$(dirname "$0")
 . "$dev_scripts/../../scripts/lib/settings.sh"
 
 main() {
-    local stamp quiet child pause
+    local stamp quiet child pause retiring=
     pause=${POLL_SECONDS:-$(pause_for "$@")}
     hot_reload_at_start=$(read_setting JOURNAL_HOT_RELOAD 2>/dev/null || true)
     stamp=$(mktemp "${TMPDIR:-/tmp}/journal.XXXXXX")
@@ -21,7 +21,16 @@ main() {
     while true; do
         sleep "$pause"
 
-        if ! is_running "$child"; then
+        if [ -n "$retiring" ]; then
+            if ! is_running "$child"; then
+                wait "$child" || exit 1
+                touch /tmp/journal-turns-drained
+                exec tail -f /dev/null
+            fi
+        elif can_retire "$@"; then
+            retiring=yes
+            is_running "$child" && kill -USR1 "$child" || :
+        elif ! is_running "$child"; then
             start_command "$@"
             child=$!
         elif has_changes "$stamp"; then
@@ -32,6 +41,17 @@ main() {
             child=$!
         fi
     done
+}
+
+# Whether the turn dispatcher belongs to a checkout replaced by a ready server.
+can_retire() {
+    local active installed
+    case "$*" in *journal:dispatch-turns*) ;; *) return 1 ;; esac
+    [ -n "${JOURNAL_RELEASES_FOLDER:-}" ] || return 1
+    [ -r storage/installation/updates/development-current ] && [ -r .installed-commit ] || return 1
+    read -r active < storage/installation/updates/development-current || return 1
+    read -r installed < .installed-commit || return 1
+    [ "$active" != "$installed" ]
 }
 
 # How long to wait between two looks, which start no other program. An update waits for the web server alone.

@@ -48,6 +48,23 @@ final class NoticeHealthAlertTest extends EngineTestCase
         );
     }
 
+    public function test_no_agent_is_told_to_stop_a_journal_that_is_not_its_own(): void
+    {
+        Queue::fake([StartWithNotice::class]);
+
+        $this->letWorkOnJournal($this->workerTalkingWith($this->actor()));
+
+        $cause = new HealthCauseData('Second journal', 'journal-copy');
+
+        $this->notifyOf($this->showAlert(HealthMeasure::SecondJournal, 120, $cause));
+
+        $this->assertRaised(
+            AgentNoticeHeld::class,
+            static fn (AgentNoticeHeld $held): bool => str_contains($held->text, 'journal-copy')
+                && ! str_contains($held->text, __('agents.prompts.health_alert.act')),
+        );
+    }
+
     public function test_an_agent_on_another_project_gets_nothing(): void
     {
         $this->workerTalkingWith($this->actor());

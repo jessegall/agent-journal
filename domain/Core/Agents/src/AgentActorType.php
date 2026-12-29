@@ -7,6 +7,7 @@ namespace Domain\Core\Agents;
 use App\Engine\Actors\Attributes\ActorKey;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorType;
+use App\Engine\Actors\JournalActor;
 use Domain\Core\Agents\Models\Agent;
 use Illuminate\Cache\CacheManager;
 use Override;
@@ -38,6 +39,10 @@ final readonly class AgentActorType implements ActorType
      */
     public function includesId(string $actorId): bool
     {
+        if (JournalActor::hasId($actorId)) {
+            return false;
+        }
+
         $known = $this->cache->memo();
 
         if ($known->has(self::keyOf($actorId))) {

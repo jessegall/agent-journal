@@ -350,7 +350,8 @@ final readonly class ProjectFolderSource implements WorkingFolderSource
     }
 
     /**
-     * Lets the actor write in the project folder until its turns and commands really ended; refused while another writes.
+     * Lets the actor write in the project folder until its turn and each command that may write have ended; refused while
+     * another writes.
      */
     private function lockProjectFolder(Actor $actor, ProjectCheckout $checkout): void
     {

@@ -6,6 +6,7 @@ namespace App\Engine\Drivers\Accounts\Casts;
 
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
+use Illuminate\Container\Container;
 use Illuminate\Contracts\Database\Eloquent\CastsAttributes;
 use Illuminate\Database\Eloquent\Model;
 use Override;
@@ -23,6 +24,26 @@ use Spatie\LaravelData\Transformers\Transformer;
 final readonly class AccountProviderCast implements Cast, CastsAttributes, Transformer
 {
     public function __construct(private AccountProviderRegistry $providers) {}
+
+    /**
+     * Gives nothing to keep, as the providers belong to the application that runs.
+     *
+     * @return array<string, mixed>
+     */
+    public function __serialize(): array
+    {
+        return [];
+    }
+
+    /**
+     * Takes the providers of the application that runs.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    public function __unserialize(array $data): void
+    {
+        $this->providers = Container::getInstance()->make(AccountProviderRegistry::class);
+    }
 
     /**
      * @param  Model  $model

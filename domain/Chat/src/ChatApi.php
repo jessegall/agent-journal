@@ -61,9 +61,11 @@ final readonly class ChatApi implements Contracts\ChatApi
      * {@inheritDoc}
      */
     #[Override]
-    public function markRecord(string $inboxId, RecordReference $record): void
+    public function markRecord(string $inboxId, RecordReference $record, Option $joined = new None()): void
     {
-        $this->commands->dispatch(new CreateChatMarkCommand($inboxId, CreateChatMarkData::ofRecord($record)));
+        $data = CreateChatMarkData::ofRecord($record, $joined);
+
+        $this->commands->dispatch(new CreateChatMarkCommand($inboxId, $data));
     }
 
     /**
@@ -107,10 +109,12 @@ final readonly class ChatApi implements Contracts\ChatApi
         Option $setup = new None(),
         Option $message = new None(),
         Option $place = new None(),
+        Option $project = new None(),
     ): StartedChatData {
         return $this->commands->dispatch(new CreateChatCommand(
             $accountId,
             CreateChatData::new($label, $model, $effort),
+            $project,
             subject: $subject,
             setup: $setup,
             message: $message->map(FirstMessageData::new(?, $files)),

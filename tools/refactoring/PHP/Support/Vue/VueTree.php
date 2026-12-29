@@ -121,7 +121,7 @@ final readonly class VueTree
      */
     private function pathOf(string $path): string
     {
-        return implode([...$this->project, $path]);
+        return $this->files[$path]->path ?? implode([...$this->project, $path]);
     }
 
     /**

@@ -28,6 +28,8 @@ vi.mock("@inertiajs/vue3", async (importOriginal) => ({
     }),
 }));
 
+vi.mock("@shared/useViewerEvent", () => ({ useViewerEvent: () => undefined }));
+
 const { hosted, menuHosted } = await import("@shared/testing/pageActionHost");
 const { MenuBinding } = await import("@shared/menuActions");
 const { default: chatMenuActions } = await import("../menuActions");
@@ -224,6 +226,17 @@ describe("ChatPageLayout", () => {
 
         await page.find(`[data-tab-key="${key}"] button`).trigger("click");
     }
+
+    it("keeps the open chats, the new one among them, above a chat whose agent gets ready", () => {
+        const waiting = { ...tabsOf(["other", "new"], "new"), notice: { ...notice, text: "Offline" } };
+        const page = mount(menuHosted(ChatPageLayout), { props: { layout: waiting, panel, isAlone: true }, slots });
+        const hidden = page.get("[data-chat-surroundings]");
+
+        expect(tabKeysIn(page)).toEqual(["other", "new"]);
+        expect(hidden.classes()).toContain("invisible");
+        expect(hidden.find("[data-chat-bar]").exists()).toBe(false);
+        expect(hidden.find("[data-notice-bar]").exists()).toBe(true);
+    });
 
     it("leaves out the panel button while a panel is open", () => {
         const openPanel = { ...panel, openKey: "terminal", closeHref: "/chats/01JAAAAAAAAAAAAAAAAAAAAAAA" };

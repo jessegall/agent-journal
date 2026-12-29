@@ -30,7 +30,8 @@ abstract class ChatEntryData extends JournalData implements Contextual
         .'|'.ChatCardEntryData::class
         .'|'.ChatMomentEntryData::class
         .'|'.AgentMessageEntryData::class
-        .'|'.WorkMessageEntryData::class;
+        .'|'.WorkMessageEntryData::class
+        .'|'.BulkMessageEntryData::class;
 
     #[Computed]
     abstract public ChatEntryType $type { get; }

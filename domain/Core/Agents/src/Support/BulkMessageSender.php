@@ -76,6 +76,7 @@ final readonly class BulkMessageSender
             }
         }
 
+        $bulkId = $this->bulkIdFor($message, count($names));
         $ids = array_filter($recipients, is_string(...));
         $agents = Agent::offeredQuery()->whereKey($ids)->limit(count($names))->get()->keyBy('id');
         $outcomes = [];
@@ -91,7 +92,7 @@ final readonly class BulkMessageSender
 
             $found = Option::fromValue($agents->get($recipient));
 
-            $outcomes[] = $this->attempt($name, static fn (): Agent => self::namedAgent($found), $message);
+            $outcomes[] = $this->attempt($name, static fn (): Agent => self::namedAgent($found), $message, $bulkId);
         }
 
         return BulkMessageOutcome::of($outcomes);
@@ -109,10 +110,12 @@ final readonly class BulkMessageSender
 
         self::assertFew($atWork->count());
 
+        $bulkId = $this->bulkIdFor($message, $atWork->count());
+
         $outcomes = [];
 
         foreach ($atWork as $agent) {
-            $outcomes[] = $this->attempt($agent->name, static fn (): Agent => $agent, $message);
+            $outcomes[] = $this->attempt($agent->name, static fn (): Agent => $agent, $message, $bulkId);
         }
 
         foreach ($this->children->recentlyDoneFor($sender->id, $atWork) as $agent) {
@@ -128,20 +131,42 @@ final readonly class BulkMessageSender
      * @param  string  $name  how the sender knows the agent
      * @param  Closure(): Agent  $findAgent
      * @param  SendMessagesData  $message
+     * @param  Option<string>  $bulkId
      * @return SentMessage|LeftOutAgent
      */
-    private function attempt(string $name, Closure $findAgent, SendMessagesData $message): SentMessage|LeftOutAgent
-    {
+    private function attempt(
+        string $name,
+        Closure $findAgent,
+        SendMessagesData $message,
+        Option $bulkId = new None(),
+    ): SentMessage|LeftOutAgent {
         try {
             $agent = $findAgent();
 
-            $copy = new Some($message->copyFor($agent));
-            $header = $this->inboxes->send($agent, $message->body, copy: $copy);
+            $header = $this->inboxes->send(
+                $agent,
+                $message->body,
+                key: $message->keyFor($agent->id),
+                requestsAnswer: new Some($message->requestsAnswer),
+                bulkId: $bulkId,
+            );
         } catch (DomainRefusal $refusal) {
             return new LeftOutAgent($name, $refusal->messageForAgent());
         }
 
         return new SentMessage($agent->name, $header->inboxId, $header->number);
+    }
+
+    /**
+     * What the messages to the agents have in common; none for a message to one agent, which shows as any other.
+     *
+     * @param  SendMessagesData  $message
+     * @param  int  $recipients
+     * @return Option<string>
+     */
+    private function bulkIdFor(SendMessagesData $message, int $recipients): Option
+    {
+        return Option::when($recipients > 1, fn (): string => $message->bulkIdOf($this->current->actor()->actorId()));
     }
 
     /**

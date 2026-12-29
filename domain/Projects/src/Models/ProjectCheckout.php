@@ -6,6 +6,7 @@ namespace Domain\Projects\Models;
 
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Data\JournalDto;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
@@ -14,12 +15,11 @@ use App\Engine\Options\Some;
 use App\Engine\Projects\Dto\SharedFiles;
 use App\Engine\Sessions\Contracts\DriverRunContract;
 use Carbon\CarbonImmutable;
-use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\Data\PreparedCheckoutData;
+use Domain\Projects\Dto\CheckoutAssignment;
 use Domain\Projects\Dto\CheckoutLocation;
-use Domain\Projects\Dto\CheckoutStart;
 use Domain\Projects\Enums\CheckoutRole;
 use Domain\Projects\Enums\FolderMode;
 use Domain\Projects\Enums\ProjectCheckoutStatus;
@@ -158,7 +158,7 @@ final class ProjectCheckout extends RootModel
      * @param  ProjectStorage  $source
      * @param  StorageOperation  $operation
      * @param  CreateProjectCheckoutData  $data
-     * @param  Option<CheckoutLocation>  $location  what the actor does there, when it does not work in it itself
+     * @param  Option<CheckoutLocation|CheckoutAssignment>  $location  what a child agent has it for
      * @return self
      */
     public static function create(
@@ -195,6 +195,10 @@ final class ProjectCheckout extends RootModel
         $checkout->raise(
             new ProjectCheckoutCreated($project->id, $project->number, $checkout->id, $checkout->actor_id),
         );
+
+        if ($location->filter(static fn (JournalDto $place): bool => $place instanceof CheckoutAssignment)->isDefined()) {
+            $checkout->raise(new ProjectCheckoutAssigned($project->id, $project->number, $checkout->id));
+        }
 
         return $checkout;
     }
@@ -305,28 +309,6 @@ final class ProjectCheckout extends RootModel
         $this->save();
 
         $this->raise(new ProjectCheckoutRestarted($project->id, $project->number, $this->id));
-    }
-
-    /**
-     * Links the checkout to the inbox of the journal child agent's assignment it was made for, and to the commit its
-     * parent stood on, which it starts from; refused when the parent's folder has no commit yet. Without a parent's
-     * folder it starts from the newest commit there is once it is prepared.
-     *
-     * @param  InboxContract  $inbox
-     * @param  Option<CheckoutStart>  $parent
-     * @return void
-     */
-    public function linkAssignment(InboxContract $inbox, Option $parent = new None()): void
-    {
-        $this->setAssignmentInbox($inbox);
-
-        $this->start_commit = $parent->map(
-            static fn (CheckoutStart $start): string => $start->commit->getOrThrow(ProjectRefused::emptyRepository()),
-        );
-
-        $this->save();
-
-        $this->raise(new ProjectCheckoutAssigned($this->project_id, $this->project->number, $this->id));
     }
 
     // ----------[ Relations ]----------

@@ -201,6 +201,7 @@ final class IntegrationAccountActionsData extends RecordActionsData
             $values,
         )
             ->withConfirm($confirm)
+            ->asDangerous()
             ->removing($resource->id);
     }
 

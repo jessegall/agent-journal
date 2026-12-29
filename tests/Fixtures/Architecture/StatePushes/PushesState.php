@@ -7,6 +7,7 @@ namespace Tests\Fixtures\Architecture\StatePushes;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\States\Contracts\StateBuilder;
 use App\Engine\States\Dto\FramePosition;
+use App\Engine\States\Dto\NewFrame;
 use App\Engine\States\Models\ActorFrame;
 
 /**
@@ -18,6 +19,6 @@ final readonly class PushesState
 
     public function handle(Actor $actor, FramePosition $position): void
     {
-        ActorFrame::pushUnder($actor, $position, 'tasks.reminder', []);
+        ActorFrame::pushAllUnder($actor, $position, [new NewFrame('tasks.reminder')]);
     }
 }

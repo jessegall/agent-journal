@@ -11,12 +11,14 @@ use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Contracts\ProviderImageDescriber;
 use App\Engine\Drivers\Exceptions\DriverImagePreparing;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\DriverImageResolver;
 use App\Engine\Sessions\Enums\DriverImageStatus;
 use App\Engine\Sessions\Models\DriverImage;
 use App\Engine\Settings\InstallationId;
 use Illuminate\Support\Facades\DB;
 use Override;
+use RuntimeException;
 use Tests\Drivers\SeenDocker;
 use Tests\Drivers\SeenFileSource;
 use Tests\Support\Attributes\TestSubject;
@@ -93,6 +95,26 @@ final class DriverImageResolverTest extends EngineTestCase
 
         // The connection of a worker ends with the worker.
         DB::purge('worker');
+
+        $images->providerImage($claude);
+
+        $this->assertCount(1, $this->docker->builtImages);
+    }
+
+    public function test_a_build_its_receiver_ends_leaves_the_key_free_for_the_next_that_asks(): void
+    {
+        $images = $this->app->make(DriverImageResolver::class);
+        $claude = $this->app->make(AccountProviderRegistry::class)->of('claude');
+        $stopped = new RuntimeException('The worker has to stop.');
+        $receive = static fn (): never => throw $stopped;
+
+        $this->assertThrows(
+            static fn () => $images->providerImage($claude, new Some($receive)),
+            RuntimeException::class,
+            $stopped->getMessage(),
+        );
+
+        $this->assertSame([], $this->docker->builtImages);
 
         $images->providerImage($claude);
 

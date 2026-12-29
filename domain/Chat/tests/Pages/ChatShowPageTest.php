@@ -78,8 +78,10 @@ use Domain\Core\Agents\Listeners\FinishAbandonedStart;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Agents\Tests\Support\SeedsStarts;
 use Domain\Core\Agents\Tests\Support\StartsBackgroundProcesses;
+use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
 use Domain\Core\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Enums\InboxAccess;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\DB;
@@ -92,11 +94,13 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Tests\Drivers\SeenDocker;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(ChatShowPage::class)]
 final class ChatShowPageTest extends EngineTestCase
 {
+    use CountsDatabaseQueries;
     use SeedsAccounts;
     use SeedsDockItems;
     use SeedsInbox;
@@ -601,7 +605,7 @@ final class ChatShowPageTest extends EngineTestCase
         );
     }
 
-    public function test_the_tabs_reload_for_what_changes_one_of_them_and_not_for_the_messages_of_the_open_chat(): void
+    public function test_the_tabs_are_read_again_when_they_are_others_and_not_for_messages_and_turns(): void
     {
         $actor = $this->actor();
         $open = $this->openInbox('Open', [$actor]);
@@ -613,15 +617,14 @@ final class ChatShowPageTest extends EngineTestCase
         foreach ([$open, $beside] as $chat) {
             $place = RecordReference::to(Inbox::class, $chat->id)->toText();
 
-            foreach (['InboxEvent', 'DockItemEvent', 'DriverRunStateEvent', 'ChatPreferenceEvent'] as $group) {
+            foreach (['InboxEvent', 'DockWaitEvent', 'ChatPreferenceEvent'] as $group) {
                 $this->assertContains(".{$group}@{$place}", $events);
             }
         }
 
-        $this->assertContains(".MessageCountEvent@inbox:{$beside->id}", $events);
-        $this->assertNotContains(".MessageCountEvent@inbox:{$open->id}", $events);
-        $this->assertStringNotContainsString('.MessageEvent', implode(' ', $events));
-        $this->assertStringNotContainsString('.DriverRunShownEvent', implode(' ', $events));
+        foreach (['.MessageCountEvent', '.MessageEvent', '.DriverRun', '.DockItemEvent'] as $group) {
+            $this->assertStringNotContainsString($group, implode(' ', $events));
+        }
     }
 
     public function test_the_conversation_reloads_when_a_message_or_mark_of_its_own_chat_changes_and_on_no_process(): void
@@ -1075,6 +1078,26 @@ final class ChatShowPageTest extends EngineTestCase
         $this->get("/chats/{$chat['chat']}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('agentUsage.context.percent', 42)
             ->where('agentUsage.context.label', UsageData::ofContext(42)->label));
+    }
+
+    public function test_who_only_reads_along_gets_no_agent_menu_and_nothing_is_read_for_one(): void
+    {
+        $member = $this->actor();
+        $chat = $this->openInbox('Talk', [$member, $this->agentActor()]);
+        $guest = $this->newActor();
+
+        $this->dispatch(new AddInboxMemberCommand($chat->id, $guest->actorId(), InboxAccess::Read));
+
+        $offered = function (Actor $viewer) use ($chat): int {
+            $this->actingAs($viewer);
+
+            $queries = $this->queriesOn('accounts', fn () => $this->get("/chats/{$chat->id}")->assertOk());
+
+            return count(array_filter($queries, str_contains(?, '"is_for_everyone"')));
+        };
+
+        $this->assertSame(1, $offered($member));
+        $this->assertSame(0, $offered($guest));
     }
 
     public function test_a_chat_offers_the_model_and_effort_of_its_agent_also_when_that_runs_in_a_terminal(): void

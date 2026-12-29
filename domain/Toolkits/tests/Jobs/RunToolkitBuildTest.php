@@ -14,6 +14,7 @@ use Domain\Toolkits\Tests\Support\RefusingFileSource;
 use Domain\Toolkits\Tests\Support\RequestsToolkitBuilds;
 use Domain\Toolkits\Tests\Support\UsesTestCatalogues;
 use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Support\Facades\Queue;
 use Override;
 use Tests\Drivers\SeenDocker;
 use Tests\Support\Attributes\TestSubject;
@@ -98,7 +99,7 @@ final class RunToolkitBuildTest extends EngineTestCase
         $build = $this->buildsOf(['demo-kit@1'])->sole();
         $installed = count($this->docker()->builtImages);
 
-        new RunToolkitBuild($build->id, 1)->handle($this->app->make(ToolkitImageInstaller::class));
+        $this->work(new RunToolkitBuild($build->id, 1));
 
         $this->assertSame(1, $build->countAttempts());
         $this->assertCount($installed, $this->docker()->builtImages);
@@ -136,6 +137,65 @@ final class RunToolkitBuildTest extends EngineTestCase
         $this->requestWhileDownloadsStop(new ConnectionException('Connection reset'));
 
         $this->assertTrue($this->buildsOf(['both-kit@1'])->sole()->status->is(BuildStatus::Interrupted));
+    }
+
+    public function test_a_worker_that_is_told_to_stop_halfway_puts_the_build_back_in_the_line_at_once(): void
+    {
+        $this->holdBuilds();
+        $this->requestBuild(['demo-kit@1']);
+
+        $build = $this->buildsOf(['demo-kit@1'])->sole();
+        $job = new RunToolkitBuild($build->id, $build->version);
+        $before = $this->docker()->builtImages;
+
+        $this->docker()->duringBuild = static fn () => $job->interrupted(SIGTERM);
+
+        $this->work($job);
+        $build->refresh();
+
+        $this->assertTrue($build->status->is(BuildStatus::Queued));
+        $this->assertSame(0, $build->recoveries);
+        $this->assertTrue($build->firstAttemptsNumbered(1)->get()->status->is(BuildStatus::Interrupted));
+        $this->assertSame($before, $this->docker()->builtImages);
+
+        $next = Queue::pushed(
+            RunToolkitBuild::class,
+            static fn (RunToolkitBuild $queued): bool => $queued->version === $build->version,
+        )->sole();
+
+        $this->docker()->duringBuild = null;
+
+        $this->work($next);
+
+        $this->assertTrue($build->refresh()->status->is(BuildStatus::Ready));
+    }
+
+    public function test_a_connection_that_breaks_while_the_worker_stops_puts_the_build_back_as_well(): void
+    {
+        $this->importCatalogue('two-steps');
+        $this->holdBuilds();
+        $this->requestBuild(['both-kit@1']);
+
+        $build = $this->buildsOf(['both-kit@1'])->sole();
+        $job = new RunToolkitBuild($build->id, $build->version);
+
+        $this->docker()->duringBuild = static function () use ($job): void {
+            $job->interrupted(SIGTERM);
+
+            throw new ConnectionException('An error was encountered during the progress event');
+        };
+
+        $this->work($job);
+
+        $this->assertTrue($build->refresh()->status->is(BuildStatus::Queued));
+    }
+
+    /**
+     * Runs the job as a worker does.
+     */
+    private function work(RunToolkitBuild $job): void
+    {
+        $job->handle($this->app->make(ToolkitImageInstaller::class));
     }
 
     /**

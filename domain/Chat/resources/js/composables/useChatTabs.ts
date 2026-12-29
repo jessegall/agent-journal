@@ -2,6 +2,7 @@ import { router, useForm } from "@inertiajs/vue3";
 import { computed, onUnmounted, ref, type ComputedRef } from "vue";
 import { opensPage } from "@shared/childPage";
 import { pathOf } from "@shared/pathOf";
+import { useTabChanges } from "./useTabChanges";
 import type { ChatLayoutData, ChatTabData } from "@generated/types/chat";
 
 /** The chats you have open as they show now, and what closes and moves them. */
@@ -20,8 +21,9 @@ export function useChatTabs(layout: () => ChatLayoutData): ChatTabsState {
     const closedKeys = ref<string[]>([]);
     const movedOrder = ref<string[] | null>(null);
     const opening = ref<{ id: string; key: string } | null>(null);
+    const currentTabs = useTabChanges(layout);
 
-    const shownTabs = computed(() => inOrder(layout().tabs, movedOrder.value).filter(({ key }) => !isClosed(key)));
+    const shownTabs = computed(() => inOrder(currentTabs.value, movedOrder.value).filter(({ key }) => !isClosed(key)));
 
     const shownLayout = computed(() => ({
         ...layout(),

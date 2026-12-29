@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import EmptyState from "@components/feedback/EmptyState.vue";
 import LoadingBar from "@components/feedback/LoadingBar.vue";
-import Spinner from "@components/feedback/Spinner.vue";
+import LoadingSpace from "@components/feedback/LoadingSpace.vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
 import { translate } from "@shared/translate";
 
@@ -32,9 +32,7 @@ const emit = defineEmits<{
         </EmptyState>
     </template>
     <template v-else-if="isLoading">
-        <div class="grid shown-late flex-1 place-items-center p-4 text-text-3" aria-busy="true" data-panel-loading>
-            <Spinner size="md" />
-        </div>
+        <LoadingSpace data-panel-loading />
     </template>
     <template v-else>
         <LoadingBar :is-loading="isRefreshing" />

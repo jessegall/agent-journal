@@ -1,16 +1,18 @@
 <script setup lang="ts">
 import TitledSection from "@components/display/TitledSection.vue";
+import DetailsMenu from "@components/reader/DetailsMenu.vue";
 import ReaderFieldList from "@components/reader/ReaderFieldList.vue";
 import ReaderPartSection from "@components/reader/ReaderPartSection.vue";
 import ReaderPill from "@components/reader/ReaderPill.vue";
 import ReaderLines from "@components/reader/ReaderLines.vue";
 import ReaderSettingSelect from "@components/reader/ReaderSettingSelect.vue";
 import TextOutline from "@components/reader/TextOutline.vue";
+import { translate } from "@shared/translate";
 import type { RecordReaderData } from "@/generated/types/core";
 
 /**
- * The facts of a record: whose it is, its outline, its settings, its fields and its fact sections, in a slim column or over the
- * whole width.
+ * The facts of a record: whose it is, its outline, its settings, its fields and its fact sections, in a slim column under
+ * a line with the menu of its place, or over the whole width.
  */
 
 // ----------[ Setup ]----------
@@ -26,6 +28,11 @@ defineProps<{
         :class="isWide ? 'flex flex-col gap-4.5 pt-1 pb-5' : 'sticky top-0 flex flex-col gap-6.5 pt-5 pb-7'"
         data-reader-facts-content
     >
+        <template v-if="!isWide">
+            <TitledSection :title="translate('core.frontend.words.details')" :level="3" compact is-inset class="-mb-5">
+                <template #aside><DetailsMenu class="-my-0.75 -mr-2" /></template>
+            </TitledSection>
+        </template>
         <template v-if="reader.textPart">
             <ReaderPartSection :part="reader.textPart" />
         </template>

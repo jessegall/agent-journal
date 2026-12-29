@@ -83,11 +83,23 @@ final readonly class DockerMemoryFolder
     }
 
     /**
+     * Requests that Docker restarts with the memory it has, where it can be restarted from the journal.
+     */
+    public function requestDockerRestart(): void
+    {
+        if ($this->canResizeDocker()) {
+            $this->write('docker-restart', 'yes');
+        }
+    }
+
+    /**
      * Requests that Docker keeps the memory it has, which counts until it restarts.
      */
     public function cancel(): void
     {
         $this->files->delete("{$this->folder}/docker-memory");
+        $this->files->delete("{$this->folder}/docker-restart");
+
         $this->write('docker-memory-cancel', 'yes');
     }
 
@@ -102,14 +114,29 @@ final readonly class DockerMemoryFolder
 
         $requestedAt = $this->shared->writtenAt("{$this->folder}/docker-memory");
 
+        $restart = $this->textOf('docker-restart')->map(fn (): DockerResize => DockerResize::requested(
+            $this->givenMegabytes(),
+            $this->givenMegabytes(),
+            $this->shared->writtenAt("{$this->folder}/docker-restart")->getOrElse($now),
+        ));
+
         return $this->textOf('docker-memory')
             ->map(fn (string $megabytes): DockerResize => DockerResize::requested(
-                intdiv($this->shares->givenTotalBytes()->getOrElse(0), MachineShares::MEGABYTE),
+                $this->givenMegabytes(),
                 (int) $megabytes,
                 $requestedAt->getOrElse($now),
             ))
+            ->orElse($restart)
             ->orElse($this->textOf('docker-resize')->flatMap(DockerResize::ofFile(...)))
             ->filter(static fn (DockerResize $resize): bool => $resize->isShownAt($now));
+    }
+
+    /**
+     * The megabytes Docker has now; zero where they are not known.
+     */
+    private function givenMegabytes(): int
+    {
+        return intdiv($this->shares->givenTotalBytes()->getOrElse(0), MachineShares::MEGABYTE);
     }
 
     /**

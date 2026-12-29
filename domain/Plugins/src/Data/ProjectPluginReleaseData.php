@@ -75,7 +75,8 @@ final class ProjectPluginReleaseData extends JournalData
 
         return $restore
             ->withConfirm(__('plugins.release_line.restore_question', ['version' => $earlier->version]))
-            ->withConfirmLine(__('plugins.release_line.restore_line'));
+            ->withConfirmLine(__('plugins.release_line.restore_line'))
+            ->asDangerous();
     }
 
     /**

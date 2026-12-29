@@ -11,6 +11,7 @@ use App\Engine\Shell\Dto\ProcessObservation;
 use App\Engine\Shell\Enums\ProcessLane;
 use App\Engine\Shell\Enums\ProcessStage;
 use App\Engine\Shell\Resources\ProcessResource;
+use App\Enums\Icon;
 use App\Http\Enums\IconStatus;
 use Carbon\CarbonImmutable;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
@@ -26,6 +27,7 @@ final class ProcessItemData extends JournalData
      * @param  string  $id
      * @param  string  $name
      * @param  string  $type  what it is, such as Test
+     * @param  Icon  $icon  the icon of its type
      * @param  string  $command
      * @param  string  $emptyText  what stands in for its output while there is none
      * @param  Option<string>  $lane  the lane it runs or waits in; none for one that ended
@@ -41,6 +43,7 @@ final class ProcessItemData extends JournalData
         public readonly string $id,
         public readonly string $name,
         public readonly string $type,
+        public readonly Icon $icon,
         public readonly string $command,
         public readonly string $emptyText,
         public readonly Option $lane,
@@ -72,6 +75,7 @@ final class ProcessItemData extends JournalData
             $process->id,
             $process->name->getOrElse($process->command),
             $process->type->label(),
+            $process->type->icon(),
             $process->command,
             $observation->memoryReason->getOrElse(__('core.process.no_output')),
             $observation->lane->map(static fn (ProcessLane $lane): string => $lane->label()),

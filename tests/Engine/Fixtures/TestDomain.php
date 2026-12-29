@@ -26,6 +26,7 @@ use Override;
         SignBoxCommand::class,
         StockBoxCommand::class,
         LabelBoxCommand::class,
+        LabelOwnBoxCommand::class,
         ShelveBookCommand::class,
         FindBookCommand::class,
         NameReadersCommand::class,

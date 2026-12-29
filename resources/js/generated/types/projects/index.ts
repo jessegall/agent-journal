@@ -43,6 +43,10 @@ readonly prepareCommand: string | null,
 export type ChangeProjectDockerData = {
 readonly action: DockerAction,
 };
+export type CheckoutAssignment = {
+readonly assignmentInboxId: string,
+readonly startCommit: string | null,
+};
 export type CheckoutChangesData = {
 readonly checkoutId: string,
 readonly files: string[],

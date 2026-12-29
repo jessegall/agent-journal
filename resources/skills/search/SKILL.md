@@ -19,21 +19,31 @@ Stop at the first yes, and search before you answer.
 4. **Does your user, or do you, want to know how the journal works?** Search with the type `help`, and read the page it
    finds with `help_read`.
 
-## How
+## How wide: the ladder
+
+Start narrow. Stop at the first step that fits, and go one down when it finds nothing.
+
+1. **Do you know which record it is?** Open it with its own tool: `task_overview`, `documents_read`, `messages_read`.
+2. **Do you want a list**: what is open, who has it, which one has number 12? The index tool of that type:
+   `tasks_index`, `agents_index`, `documents_index`.
+3. **Do you look for words, and know in which record they stand**, such as this chat? `search` with that `record`:
+   `{"words": "opening hours", "record": "inbox:01J..."}`.
+4. **Do you know the type and not the record?** `search` with that `type`, and with an `attribute` for one part of it:
+   `{"words": "opening hours", "type": "inbox", "attribute": "messages.body"}` for what was said in chats, or
+   `{"words": "opening hours", "type": "task", "attribute": "title"}` for the titles of tasks.
+5. **Do you know neither?** `search` the whole journal: `{"words": "opening hours"}`.
+6. **Still nothing?** You found only your own records, those of your subagents and what a user wrote: set `owner` to
+   `all`. Then another word, or only the start of it.
+
+## How to read it
 
 - Give two or three words that stand next to each other in the text, never a whole sentence. Capitals do not matter.
-- **Messages**: the type `inbox` with the attribute `messages.body`. For one chat give its `record`, such as
-  `inbox:01J...`.
-- **One kind of record**: its `type`, such as `task`, `document` or `memory`.
-- **Records of others**: your own, those of your subagents and what a user wrote are found by themselves. For the rest set
-  `owner` to `all`.
 - Each result names its record and the lines that hold the words. A chat gives `messages`, how many of its messages hold
-  them, and the newest of those with the id (`message`), number (`part`), writer (`from`) and time (`at`). Look further in
-  one record with `record`, or read it whole with its own tool.
-- **Nothing found?** Another word, or only the start of it. **Too much?** Name a type or a record.
+  them, and the newest of those with the id (`message`), number (`part`), writer (`from`) and time (`at`).
+- Too much? Go one step up the ladder: a type, an attribute or a record.
 
 ## Never
 
-- Never read the database or the files of the journal with your shell to find something. `search` shows what you may see,
-  and finds it sooner.
+- Never read the database, the files or the containers of the journal with your shell to find something, such as with
+  `psql` or `docker exec`. `search` shows what you may see, and finds it sooner.
 - `search` does not look in the files of a project: use your shell for those.

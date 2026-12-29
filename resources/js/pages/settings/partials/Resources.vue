@@ -306,8 +306,7 @@ function writeMemory(value: number): string {
         </template>
         <ResourceRestartDialog
             :open="isAsking"
-            :from="resources.current"
-            :to="total"
+            :memory="{ from: resources.current, to: total }"
             :projects="resources.projects"
             @close="isAsking = false"
             @confirm="send"

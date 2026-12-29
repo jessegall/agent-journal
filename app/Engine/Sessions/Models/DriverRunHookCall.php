@@ -83,7 +83,6 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> prompts()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> refusedStops()
- * @method static \App\Engine\Domains\ModelQuery<static> requestedSince(\Illuminate\Support\Carbon $time)
  * @method static \App\Engine\Domains\ModelQuery<static> stillRunning()
  * @method static \App\Engine\Domains\ModelQuery<static> toolFinishesNewestFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> toolRequestsAndFinishes()
@@ -778,18 +777,6 @@ final class DriverRunHookCall extends ChildModel implements Prunable
         $query->where(static fn (Builder $named): Builder => $named
             ->where('tool_name', $toolName)
             ->orWhere('tool_name', 'like', '%\\_\\_'.$toolName));
-    }
-
-    /**
-     * Limits the query to the requests to use a tool that came at the time or after it.
-     *
-     * @param  Builder<self>  $query
-     * @param  Carbon  $time
-     */
-    #[Scope]
-    protected function requestedSince(Builder $query, Carbon $time): void
-    {
-        $query->where('event', HookType::ToolRequested->value)->where('created_at', '>=', $time);
     }
 
     /**

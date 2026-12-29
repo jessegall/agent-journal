@@ -254,6 +254,17 @@ final class ShowWorkMessageTest extends EngineTestCase
             ->where('entries.items.1.message.type', 'report'));
     }
 
+    public function test_the_view_of_a_child_links_the_records_of_its_report_and_shows_no_id(): void
+    {
+        $this->write($this->child, "All five are ready, says agent:{$this->parent->id}.");
+
+        $this->get(route('chats.subagents.overview', [$this->chatId, $this->child->id]))
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->where('childOverview.reportHtml', static fn (string $html): bool => (
+                    str_contains($html, '<a ') && ! str_contains($html, 'agent:')
+                )));
+    }
+
     public function test_a_dismissed_child_keeps_its_view(): void
     {
         $this->dismissChild();

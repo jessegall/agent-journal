@@ -4,31 +4,43 @@ declare(strict_types=1);
 
 namespace Tests\Http;
 
+use App\Drivers\Claude;
+use App\Drivers\Codex;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Options\Some;
+use App\Engine\Sessions\CallerResolver;
+use App\Engine\Sessions\Commands\HandleHookEvents\HandleHookEventsCommand;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
+use App\Engine\Sessions\Dto\HookEvent;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\Enums\HookType;
 use App\Http\Middleware\ActAsToolCaller;
+use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
+use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Data\DeleteAgentData;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Illuminate\Database\Events\QueryExecuted;
+use Illuminate\Database\Events\TransactionCommitted;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\RecordedDelegation;
+use Tests\Support\SeedsHookEvents;
 
 #[TestSubject(ActAsToolCaller::class)]
 final class ActAsToolCallerTest extends EngineTestCase
 {
     use RecordsNativeChildren;
+    use SeedsHookEvents;
 
     /**
      * What each provider names the tool of the journal by, and the request that belongs to a call of it.
@@ -59,6 +71,10 @@ final class ActAsToolCallerTest extends EngineTestCase
                     ? $this->hook($provider, $sent)->assertJsonPath('exitCode', 0)
                     : $this->useTool($provider, $sent['_meta'][self::META[$provider]]);
 
+                if ($kind === 'hook' && $sent['hook_event_name'] === 'SessionStart') {
+                    $this->hook($provider, [...$sent, ...$this->readOverviewHook()]);
+                }
+
                 if ($kind === 'mcp') {
                     $names[] = $this->nameReadIn($response);
                 }
@@ -76,6 +92,33 @@ final class ActAsToolCallerTest extends EngineTestCase
         $this->hook($provider, $this->toolHook('call-root', 'PreToolUse'));
 
         $this->assertSame($host->name, $this->nameReadIn($this->useTool($provider, 'call-root')));
+    }
+
+    #[TestWith(['claude', Claude\RelayDriver::class, 'haiku', 'claude-opus-5-5', 'opus'])]
+    #[TestWith(['codex', Codex\RelayDriver::class, 'gpt-6-luna', 'gpt-6.2-sol', 'gpt-6.2-sol'])]
+    public function test_the_first_tool_of_a_child_that_runs_on_other_settings_than_its_host_is_let_through(
+        string $provider,
+        string $driver,
+        string $hostModel,
+        string $reported,
+        string $model,
+    ): void {
+        $this->actor();
+        $settings = CreateAgentData::new(driver: $driver, model: $hostModel, effort: 'low');
+        $host = $this->dispatch(new CreateAgentCommand($this->hostOn($provider)->accountId, $settings));
+        $this->runOf($host->actorId, $provider);
+
+        $this->hook($provider, $this->childHook('SubagentStart'));
+
+        $report = ['journal_model' => $reported, 'journal_effort' => 'high'];
+
+        $call = $this->childHook('PreToolUse', [...$this->toolHook('call-1', 'PreToolUse'), ...$report]);
+
+        $this->hook($provider, $call)->assertJsonPath('exitCode', 0);
+
+        $child = Agent::query()->findOrFail($host->id)->allChildren()->sole();
+
+        $this->assertSame([$model, 'high'], [$child->model->key(), $child->effort->key()]);
     }
 
     public function test_a_call_nobody_can_be_proved_to_have_made_does_nothing_while_a_child_works(): void
@@ -135,6 +178,32 @@ final class ActAsToolCallerTest extends EngineTestCase
         $this->useTool('claude', 'call-1')->assertJsonPath('result.isError', false);
 
         $this->assertTrue($isWritten);
+    }
+
+    public function test_a_call_stays_known_while_its_hook_is_handled_and_a_child_works(): void
+    {
+        $this->actor();
+        $host = $this->host();
+        $runId = $this->runOf($host->actorId, 'claude');
+        $this->hook('claude', $this->childHook('SubagentStart'));
+        $payload = [...$this->toolHook('call-1', 'PreToolUse'), 'tool_name' => 'mcp__journal__messages_index'];
+        $waiting = new HookEvent((string) Str::ulid(), $runId, $payload, HookResponse::neutral());
+        $this->seedHookEvent($host->actorId, $waiting);
+
+        $known = [];
+
+        Event::listen(TransactionCommitted::class, function () use (&$known, $runId): void {
+            $run = DriverRun::query()->findOrFail($runId);
+            $meta = [self::META['claude'] => 'call-1'];
+
+            $known[] = $this->app->make(CallerResolver::class)->runOfRequest($run, 'messages_index', $meta)->isDefined();
+        });
+
+        $this->dispatch(new HandleHookEventsCommand($host->actorId));
+
+        $this->assertNotEmpty($known);
+        $this->assertNotContains(false, $known);
+        $this->assertSame($host->name, $this->nameReadIn($this->useTool('claude', 'call-1')));
     }
 
     public function test_a_child_that_was_deleted_may_use_no_tool(): void
@@ -201,6 +270,16 @@ final class ActAsToolCallerTest extends EngineTestCase
             'tool_use_id' => $callId,
             'tool_input' => [],
         ];
+    }
+
+    /**
+     * The hook call after an agent read its overview, which lets it use its tools.
+     *
+     * @return array<string, mixed>
+     */
+    private function readOverviewHook(): array
+    {
+        return [...$this->toolHook('call-overview', 'PostToolUse'), 'tool_name' => 'mcp__journal__overview_read'];
     }
 
     /**

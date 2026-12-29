@@ -8,7 +8,6 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorDriverSource;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
-use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -43,12 +42,10 @@ final readonly class ActorDriverReader implements Contracts\ActorDriverReader
     }
 
     /**
-     * The driver of the actor's driver; none for an actor that runs no driver.
-     *
-     * @param  Actor  $actor
-     * @return Option<class-string<Driver>>
+     * {@inheritDoc}
      */
-    private function driverOf(Actor $actor): Option
+    #[Override]
+    public function driverOf(Actor $actor): Option
     {
         foreach ($this->sources() as $source) {
             foreach ($source->driverOf($actor) as $driver) {
@@ -60,9 +57,10 @@ final readonly class ActorDriverReader implements Contracts\ActorDriverReader
     }
 
     /**
-     * Whether a source says the actor works in its container.
+     * {@inheritDoc}
      */
-    private function worksInAgentContainer(Actor $actor): bool
+    #[Override]
+    public function worksInAgentContainer(Actor $actor): bool
     {
         return array_any(
             $this->sources(),

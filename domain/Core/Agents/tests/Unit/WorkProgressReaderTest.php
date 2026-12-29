@@ -62,6 +62,25 @@ final class WorkProgressReaderTest extends EngineTestCase
     use SeedsAssignments;
     use SeedsInbox;
 
+    public function test_a_brief_that_is_the_newest_message_is_only_read_once(): void
+    {
+        Queue::fake();
+
+        [, $child] = $this->assignedFamily();
+
+        $agents = $this->domain(AgentsApi::class);
+        $filters = AgentFilters::all()->only($child->id);
+        $progresses = $this->app->make(WorkProgresses::class);
+        $queries = $this->queriesOn('messages', fn () => $agents->findMany($filters, $progresses));
+        $messageReads = array_filter(
+            $queries,
+            static fn (string $sql): bool => str_starts_with($sql, 'select "messages".* from "messages"')
+                || str_starts_with($sql, 'select * from "messages"'),
+        );
+
+        $this->assertCount(1, $messageReads);
+    }
+
     public function test_a_journal_child_is_done_once_it_wrote_the_newest_message(): void
     {
         Queue::fake();

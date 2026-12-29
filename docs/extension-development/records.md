@@ -94,7 +94,9 @@ namespace Domain\BoxLabels\Models;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Attributes\SequenceNumber;
+use App\Engine\Domains\Contracts\AddressedRecord;
 use App\Engine\Domains\RootModel;
+use App\Engine\Options\ClearableOption;
 use App\Engine\Records\Attributes\ReloadSignal;
 use App\Engine\Search\Attributes\Searchable;
 use App\Engine\Search\Contracts\SearchableRecord;
@@ -104,7 +106,6 @@ use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Pages\Contracts\ActionableRecord;
-use App\Engine\Domains\Contracts\AddressedRecord;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
 use Domain\BoxLabels\Data\BoxLabelActionsData;
@@ -131,7 +132,7 @@ use Override;
  * @property string $actor_id
  * @property int $number
  * @property string $title
- * @property string|null $note
+ * @property ClearableOption<string> $note
  * @property BoxLabelStatus $status
  *
  * @method static \App\Engine\Domains\ModelQuery<static> withStatuses(BoxLabelStatus ...$statuses)
@@ -160,7 +161,10 @@ final class BoxLabel extends RootModel implements
     #[Override]
     protected function casts(): array
     {
-        return ['status' => BoxLabelStatus::class];
+        return [
+            'note' => ClearableOption::class,
+            'status' => BoxLabelStatus::class,
+        ];
     }
 
     /**
@@ -266,10 +270,15 @@ What you see here:
 - **Only the model writes.** Nobody else calls `save()`. A method with a clear name does one change, checks its own rules,
   saves, and raises one event.
 - `fillFromData()` sets each value the data holds on the column with the same name: `boxId` goes to `box_id`. What was
-  left out stays as it is.
+  left out stays as it is. A value that belongs in no column of this model gets
+  [`#[ChildValue]`](../../app/Engine/Domains/Attributes/ChildValue.php) in the data, or the journal looks for its column.
+- **A column that may be empty is an `Option`.** Give it the cast `ClearableOption`, and write `->nullable()` in the
+  migration. `$label->note->getOrElse('')` reads it, and `$label->note->clear()` empties it.
 - `raise()` says what happened. The others hear it after the change is saved: see
   [Commands and events](commands-and-events.md).
-- `BelongsToOneActor` gives `setActor()` and the scopes `forActor()` and `forActorId()`.
+- `BelongsToOneActor` gives `setActor()` and the scopes `forActor()`, `forActorId()` and `forActorIds()`.
+- **Nobody types the lines `@property` and `@method`.** `composer extension:generate` writes them, from your tables and
+  your scopes: see [Let the journal write it](journal-writes.md).
 
 ## A status
 
@@ -383,6 +392,7 @@ declare(strict_types=1);
 namespace Domain\BoxLabels\Resources;
 
 use App\Engine\Data\JournalResource;
+use App\Engine\Options\Option;
 use App\Http\Pages\Contracts\ActionNotice;
 use App\Http\Pages\Contracts\CreatedNotice;
 use Domain\BoxLabels\Enums\BoxLabelStatus;
@@ -397,12 +407,21 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 #[MapInputName(SnakeCaseMapper::class)]
 final class BoxLabelResource extends JournalResource implements ActionNotice, CreatedNotice
 {
+    /**
+     * @param  string  $id
+     * @param  string  $actorId
+     * @param  int  $number
+     * @param  string  $title
+     * @param  Option<string>  $note
+     * @param  BoxLabelStatus  $status
+     * @param  Carbon  $createdAt
+     */
     public function __construct(
         public readonly string $id,
         public readonly string $actorId,
         public readonly int $number,
         public readonly string $title,
-        public readonly string|null $note,
+        public readonly Option $note,
         public readonly BoxLabelStatus $status,
         public readonly Carbon $createdAt,
     ) {}
@@ -422,6 +441,12 @@ final class BoxLabelResource extends JournalResource implements ActionNotice, Cr
 ```
 
 `CreatedNotice` and `ActionNotice` are the short messages a user reads after an action.
+
+- **The values are the columns of the model, and nothing else.** `composer extension:generate` writes them and takes out
+  what the model does not have. A page or a tool that shows more adds it itself: see
+  [More than the record has](agents.md#more-than-the-record-has).
+- **Hand on the resource, not the model.** An enum, a class in `Support` and other domains take the resource, or a data
+  class that is made from the model, such as `BoxLabelReaderData` in [Pages](pages.md#a-page-about-one-record).
 
 ## What your record can do
 
@@ -474,12 +499,147 @@ public static function reachableQuery(): ModelQuery
 - `reachableQuery()` holds for commands. A record that is not in it counts as "not found", so nobody learns that it exists.
 - **Your own lists and pages read what you ask.** Use `BoxLabel::offeredQuery()` there too, in place of `query()`.
 
+## Who may change it
+
+A policy decides who may change or delete a record. For one that belongs to an actor, this is all of it:
+
+**`src/Policies/BoxLabelPolicy.php`**
+
+```php
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\BoxLabels\Policies;
+
+use App\Authorization\OwnedRecordPolicy;
+
+/**
+ * A label belongs to the actor that made it.
+ */
+final readonly class BoxLabelPolicy extends OwnedRecordPolicy {}
+```
+
+The journal finds it by its name and its folder. Every user may then change and delete a label, and so may the agent that
+made it and the agents above that one. An agent below it may change it, and never deletes it. Any other agent is refused,
+and reads whose label it is.
+
+Name it on each command that changes the record, and on a tool that reads what not everybody may see:
+`#[Policy(BoxLabel::class, Authorize::Update)]`. Do you want other rules? Override `view()`, `update()` or `delete()`.
+
 ## Records inside a record
 
-Some things only exist as a part of another record, such as the lines on one label. Extend
-`App\Engine\Domains\ChildModel`, and say what they belong to in `root()`. A child is never read on its own: `query()` and
-`all()` are refused, and you go through the relation of its root. Read `domain/Questions/src/Models` or
-`domain/Comments/src/Models` for an example.
+Some things only exist as a part of another record, such as the lines on one label. That is a child, and the label is its
+root.
+
+**`src/Models/LabelLine.php`**
+
+```php
+/**
+ * One line of text on a label.
+ *
+ * @property string $id
+ * @property string $label_id
+ * @property string $text
+ * @property-read BoxLabel $root
+ */
+#[Table('box_label_lines')]
+final class LabelLine extends ChildModel
+{
+    use LabelLineRelationApi;
+
+    /**
+     * Creates a line of the label. Made only by its label.
+     */
+    public static function create(BoxLabel $label, LabelLineData $data): self
+    {
+        $line = new self();
+
+        $line->setBoxLabel($label);
+        $line->fillFromData($data);
+        $line->save();
+
+        return $line;
+    }
+
+    /**
+     * Changes what the line says.
+     */
+    public function updateWith(LabelLineData $data): void
+    {
+        $this->fillFromData($data);
+        $this->save();
+    }
+
+    /**
+     * @return BelongsTo<BoxLabel, $this>
+     */
+    #[Override]
+    public function root(): BelongsTo
+    {
+        return $this->belongsTo(BoxLabel::class, 'label_id');
+    }
+
+    #[Override]
+    public function asResource(): LabelLineResource
+    {
+        return LabelLineResource::from($this);
+    }
+}
+```
+
+The label has the other side, and makes its lines itself:
+
+**`src/Models/BoxLabel.php`**, a part
+
+```php
+use BoxLabelRelationApi;
+
+/**
+ * Adds a line to the label.
+ */
+public function addLine(LabelLineData $data): LabelLine
+{
+    $line = $this->createLine($data);
+
+    $this->raise(new BoxLabelUpdated($this->id));
+
+    return $line;
+}
+
+/**
+ * @return HasMany<LabelLine, $this>
+ */
+public function lines(): HasMany
+{
+    return $this->hasMany(LabelLine::class, 'label_id');
+}
+```
+
+- `ChildModel` stands in `App\Engine\Domains`.
+- **You read a child through its root, in a test too.** `LabelLine::query()` and `all()` are refused. Use `$label->lines()`,
+  or what the journal writes for it: `$label->getLine($id)`, `hasLine($id)`, `allLines()`, `countLines()`.
+- **`createLine()`, `setBoxLabel()` and the two traits are written for you** by `composer extension:generate`. Run it
+  again when you change what `create()` of the child takes, or every label that makes a line fails with a `TypeError`.
+- **The event is that of the label**, as open pages follow the label.
+
+A command names both, the root first. The journal finds the line under its label, so a line of another label is not found:
+
+```php
+public function __construct(
+    #[Target(BoxLabel::class)]
+    public string $labelId,
+    #[Child(LabelLine::class)]
+    public string $lineId,
+    public LabelLineData $data,
+) {}
+```
+
+Its handler takes `LabelLine $line`. A button or a form gives the label as the record, and the line by its name:
+
+```php
+ReaderActionAddress::of(UpdateLabelLineCommand::class, $label->id, ['line' => $line->id]);
+```
 
 ## A table that grows by itself
 

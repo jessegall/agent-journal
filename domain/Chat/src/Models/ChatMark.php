@@ -87,11 +87,13 @@ use Override;
  * @property ClearableOption<string> $boxed_inbox_id
  * @property ClearableOption<string> $boxed_from
  * @property ClearableOption<string> $work_message_id
+ * @property ClearableOption<string> $bulk_id
  * @property-read Inbox $inbox
  * @property-read Process|null $process
  * @property-read Message|null $replyMessage
  * @property-read DriverRunHookCall|null $toolCall
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> bulkCards(list<string> $bulkIds)
  * @method static \App\Engine\Domains\ModelQuery<static> changedSince(\Carbon\CarbonInterface $time)
  * @method static \App\Engine\Domains\ModelQuery<static> firstUpTo(int $limit)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
@@ -110,8 +112,10 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
+ * @method static \App\Engine\Domains\ModelQuery<static> onCardsOf(list<string> $bulkIds)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> readableBy(\App\Engine\Actors\Contracts\Actor $viewer, \Domain\Core\Inboxes\Contracts\InboxContract $inbox)
+ * @method static \App\Engine\Domains\ModelQuery<static> standingInChat()
  * @method static \App\Engine\Domains\ModelQuery<static> steps()
  * @method static \App\Engine\Domains\ModelQuery<static> summaries()
  * @method static \App\Engine\Domains\ModelQuery<static> withIds(list<string> $ids)
@@ -159,12 +163,12 @@ final class ChatMark extends RootModel implements Prunable
     ];
 
     /**
-     * The sealed content a mark's dialog opens never leaves the model; a change of the agent and the message a mark was
-     * boxed from are for its own row alone.
+     * The sealed content a mark's dialog opens never leaves the model; a change of the agent, the message a mark was boxed
+     * from and the card it stands on are for its own row alone.
      *
      * @var list<string>
      */
-    protected $hidden = ['snapshot', 'agent_change', 'boxed_from'];
+    protected $hidden = ['snapshot', 'agent_change', 'boxed_from', 'bulk_id'];
 
     /**
      * {@inheritDoc}
@@ -194,14 +198,15 @@ final class ChatMark extends RootModel implements Prunable
             'boxed_inbox_id' => ClearableOption::class,
             'boxed_from' => ClearableOption::class,
             'work_message_id' => ClearableOption::class,
+            'bulk_id' => ClearableOption::class,
         ];
     }
 
     // ----------[ Constructors ]----------
 
     /**
-     * Creates the chat mark of the actor in an inbox, showing a tool call when it is given one.
-     * A record already shown in that inbox keeps its original mark.
+     * Creates the chat mark of the actor in an inbox, showing a tool call when it is given one. A record already shown in
+     * that inbox, by its own mark or by that of the record it joins, keeps that mark.
      *
      * @param  InboxContract  $inbox
      * @param  MarkWriter  $writer
@@ -218,9 +223,7 @@ final class ChatMark extends RootModel implements Prunable
         self::assertWrittenBy($writer, $inbox, $data);
 
         if ($data->type->is(ChatMarkType::Record)) {
-            $record = RecordReference::fromText($data->subject);
-
-            foreach (self::query()->inInbox($inbox->id)->forRecord($record)->option() as $shown) {
+            foreach (self::query()->inInbox($inbox->id)->forRecords($data->recordsThatShowIt())->option() as $shown) {
                 return $shown;
             }
         }
@@ -276,15 +279,30 @@ final class ChatMark extends RootModel implements Prunable
 
     /**
      * The box of what the agent and other agents write to each other in an inbox of their own, from this message on.
+     * That of a message to several agents stands on the card of that message.
+     *
+     * @param  Actor  $agent
+     * @param  InboxContract  $chat
+     * @param  MessageHeader  $first
+     * @param  Option<string>  $bulkId  what the messages to the agents have in common; none for a message to one
+     * @return self
      */
-    public static function createMessageBox(Actor $agent, InboxContract $chat, MessageHeader $first): self
-    {
+    public static function createMessageBox(
+        Actor $agent,
+        InboxContract $chat,
+        MessageHeader $first,
+        Option $bulkId = new None(),
+    ): self {
         $box = self::linkedTo($agent, $chat);
 
         $box->type = ChatMarkType::AgentMessages;
         $box->boxed_inbox_id = $first->inboxId;
         $box->boxed_from = ChronologicalPosition::at($first->createdAt, $first->id)->toText();
         $box->occurrence = "{$chat->id}/{$box->boxed_from->get()}";
+
+        foreach ($bulkId as $id) {
+            return $box->saveOnCard($agent, $chat, $id);
+        }
 
         $box->saveAsNew();
 
@@ -294,14 +312,29 @@ final class ChatMark extends RootModel implements Prunable
     }
 
     /**
-     * What the agent of the chat and its child agent wrote each other.
+     * What the agent of the chat and its child agent wrote each other. A message to several agents stands on the card
+     * of that message.
+     *
+     * @param  Actor  $agent
+     * @param  InboxContract  $chat
+     * @param  string  $workMessageId
+     * @param  Option<string>  $bulkId  what the messages to the agents have in common; none for a message to one
+     * @return self
      */
-    public static function createChildMark(Actor $agent, InboxContract $chat, string $workMessageId): self
-    {
+    public static function createChildMark(
+        Actor $agent,
+        InboxContract $chat,
+        string $workMessageId,
+        Option $bulkId = new None(),
+    ): self {
         $mark = self::linkedTo($agent, $chat);
 
         $mark->type = ChatMarkType::WorkMessage;
         $mark->work_message_id = $workMessageId;
+
+        foreach ($bulkId as $id) {
+            return $mark->saveOnCard($agent, $chat, $id);
+        }
 
         return $mark->saveAsNew();
     }
@@ -527,6 +560,22 @@ final class ChatMark extends RootModel implements Prunable
         return $this->type->is(ChatMarkType::WorkMessage);
     }
 
+    /**
+     * Whether the mark is the card of one message to several agents.
+     */
+    public function isBulkMessage(): bool
+    {
+        return $this->type->is(ChatMarkType::BulkMessage);
+    }
+
+    /**
+     * Whether the mark stands on the card of a message to several agents, and not in the chat itself.
+     */
+    public function standsOnCard(): bool
+    {
+        return $this->bulk_id->isDefined() && ! $this->isBulkMessage();
+    }
+
     // ----------[ Getters ]----------
 
     /**
@@ -583,6 +632,14 @@ final class ChatMark extends RootModel implements Prunable
     public function workMessageId(): string
     {
         return $this->work_message_id->get();
+    }
+
+    /**
+     * What the messages to several agents have in common; only their card and the marks on it have it.
+     */
+    public function bulkId(): string
+    {
+        return $this->bulk_id->get();
     }
 
     /**
@@ -743,6 +800,29 @@ final class ChatMark extends RootModel implements Prunable
         $this->save();
 
         $this->raise(new ChatMarkCreated($this->inbox_id, $this->id, $this->isStep()));
+
+        return $this;
+    }
+
+    /**
+     * Saves the new mark on the card of the message to several agents, which the first of them puts in the chat. The
+     * chat itself changes only by its card.
+     */
+    private function saveOnCard(Actor $agent, InboxContract $chat, string $bulkId): self
+    {
+        if (self::query()->bulkCards([$bulkId])->doesntExist()) {
+            $card = self::linkedTo($agent, $chat);
+
+            $card->type = ChatMarkType::BulkMessage;
+            $card->bulk_id = $bulkId;
+            $card->occurrence = "bulk/{$bulkId}";
+
+            $card->saveAsNew();
+        }
+
+        $this->bulk_id = $bulkId;
+
+        $this->save();
 
         return $this;
     }
@@ -949,6 +1029,7 @@ final class ChatMark extends RootModel implements Prunable
             'boxed_inbox_id',
             'boxed_from',
             'work_message_id',
+            'bulk_id',
             'created_at',
             'updated_at',
         ]);
@@ -975,6 +1056,44 @@ final class ChatMark extends RootModel implements Prunable
     protected function messageBoxes(Builder $query): void
     {
         $query->where('type', ChatMarkType::AgentMessages);
+    }
+
+    /**
+     * Limits the query to the cards of these messages to several agents.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $bulkIds
+     */
+    #[Scope]
+    protected function bulkCards(Builder $query, array $bulkIds): void
+    {
+        $query->where('type', ChatMarkType::BulkMessage)->whereIn('bulk_id', $bulkIds);
+    }
+
+    /**
+     * Limits the query to the marks on the cards of these messages to several agents, the first written first.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $bulkIds
+     */
+    #[Scope]
+    protected function onCardsOf(Builder $query, array $bulkIds): void
+    {
+        $query->whereNot('type', ChatMarkType::BulkMessage)->whereIn('bulk_id', $bulkIds)->oldest('id');
+    }
+
+    /**
+     * Limits the query to the marks that stand in the chat itself, without those on the card of a message to several
+     * agents.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function standingInChat(Builder $query): void
+    {
+        $query->where(static fn (Builder $standing): Builder => $standing
+            ->whereNull('bulk_id')
+            ->orWhere('type', ChatMarkType::BulkMessage));
     }
 
     /**

@@ -8,6 +8,11 @@ use serde_json::{Map, Value};
 
 use crate::tool::{ToolType, ToolUse};
 
+#[cfg(test)]
+tokio::task_local! {
+    pub(crate) static PARSES: std::cell::Cell<usize>;
+}
+
 /// What each program calls its tools, which PHP holds against its own list (tests/Drivers/JsonHookProtocolTest.php).
 static PROGRAMS: LazyLock<HashMap<String, ProgramTools>> =
     LazyLock::new(|| serde_json::from_str(include_str!("../../../resources/hooks/tools.json")).unwrap_or_default());
@@ -111,6 +116,9 @@ impl Hook {
         root: Option<&str>,
         journal_types: &HashMap<String, ToolType>,
     ) -> Option<Self> {
+        #[cfg(test)]
+        let _ = PARSES.try_with(|count| count.set(count.get() + 1));
+
         let mut payload: Map<String, Value> = serde_json::from_slice(body).ok()?;
         let event = Event::named(payload.get("hook_event_name")?.as_str()?)?;
         let name = payload.get("tool_name").and_then(Value::as_str).map(str::to_owned);

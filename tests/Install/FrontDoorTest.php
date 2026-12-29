@@ -215,7 +215,16 @@ final class FrontDoorTest extends EngineTestCase
         $this->assertMatchesRegularExpression('/reverse_proxy (\/file-edits )?file-edits:54712\b/', $settings);
         $this->assertMatchesRegularExpression('/request_body \/file-edits \{\s+max_size 16MiB\s+\}/', $settings);
         $this->assertMatchesRegularExpression('/@(other not|callback) path [^\n]* \/file-edits /', $settings);
-        $this->assertStringNotContainsString('/file-changes', $settings);
+        $doors = str_replace(self::blockOf(':54716', $settings), '', $settings);
+
+        $this->assertStringNotContainsString('/file-changes', $doors);
+    }
+
+    public function test_the_relay_for_rust_listens_on_no_published_address(): void
+    {
+        $relay = self::blockOf(':54716', File::get(base_path(self::CUSTOM_SERVER)));
+
+        $this->assertStringContainsString('bind {$JOURNAL_APP_RELAY_BIND:127.0.0.1}', $relay);
     }
 
     public function test_the_door_for_machines_at_home_closes_by_its_switch_and_asks_no_php(): void

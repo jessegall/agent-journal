@@ -18,6 +18,7 @@ use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Data\MarkDialogData;
 use Domain\Chat\Dto\MarkBinding;
 use Domain\Chat\Dto\MarkContent;
+use Domain\Chat\Dto\MarkPreview;
 use Domain\Chat\Dto\MarkSource;
 use Domain\Chat\Dto\MarkWrite;
 use Domain\Chat\Dto\SealedContent;
@@ -191,7 +192,7 @@ final readonly class ToolMarkReader
         $snapshot = $this->snapshotOf($binding, $content);
         $preview = $content->preview->map($this->previews->subject(...));
 
-        $data = CreateChatMarkData::ofAction($toolMark->preview());
+        $line = $this->lineOf($toolMark, $content);
 
         return new MarkWrite(
             $origin,
@@ -200,13 +201,23 @@ final readonly class ToolMarkReader
             $toolMark->version(),
             $source->step,
             $occurrence,
-            $data,
+            CreateChatMarkData::ofAction($line),
             $preview,
             self::processIdOf($source),
             $snapshot,
             $content->openedRecord,
             $toolMark->isInline(),
         );
+    }
+
+    /**
+     * The line of the action in its words, with the icon its content gives in place of the action's own.
+     */
+    private function lineOf(ToolMark $toolMark, MarkContent $content): MarkPreview
+    {
+        $line = $toolMark->preview();
+
+        return new MarkPreview($line->title, $content->icon->getOrElse($line->icon));
     }
 
     /**

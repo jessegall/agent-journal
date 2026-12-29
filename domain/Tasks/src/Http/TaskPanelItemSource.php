@@ -5,24 +5,58 @@ declare(strict_types=1);
 namespace Domain\Tasks\Http;
 
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use App\Engine\Options\None;
+use App\Engine\Options\Some;
 use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ForRecord;
 use App\Http\Data\ReaderStateData;
 use App\Http\Support\PanelListEntry;
 use Domain\Chat\ChatDomain;
+use Domain\Chat\Contracts\ChatAwareItemSource;
 use Domain\Chat\Contracts\PanelItemSource;
 use Domain\Tasks\Data\TaskPanelItemData;
+use Domain\Tasks\Dto\ChatFocus;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Models\Task;
 use Override;
 
 /**
- * The tasks of a chat as the items of its Tasks tab, each with its newest log line.
+ * The tasks of a chat as the items of its Tasks tab, those in focus of an agent first.
  */
 #[ForRecord(Task::class)]
 #[RequiresOptionalDomain(ChatDomain::class)]
-final readonly class TaskPanelItemSource implements PanelItemSource
+final readonly class TaskPanelItemSource implements ChatAwareItemSource
 {
+    /**
+     * The chat whose tasks are listed; none outside a chat.
+     *
+     * @var Option<string>
+     */
+    private Option $inboxId;
+
+    public function __construct(private ChatFocusReader $focus)
+    {
+        $this->inboxId = new None();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function inChat(string $inboxId): PanelItemSource
+    {
+        return clone ($this, ['inboxId' => new Some($inboxId)]);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function changeEventsIn(string $inboxId): array
+    {
+        return $this->focus->changeEventsIn($inboxId);
+    }
+
     /**
      * {@inheritDoc}
      */
@@ -31,8 +65,20 @@ final readonly class TaskPanelItemSource implements PanelItemSource
     {
         $entries = [];
 
-        foreach (Task::query()->forPanelList()->findMany($recordIds) as $task) {
-            $entries[] = PanelListEntry::ofRecord($task, $task->status->group());
+        $focus = $this->focusInChat();
+        $places = array_flip(array_keys($focus));
+
+        $tasks = Task::query()->forPanelList()->findMany($recordIds)
+            ->sortBy(static fn (Task $task): int => $places[$task->id] ?? count($places));
+
+        foreach ($tasks as $task) {
+            $facts = $task->getAttributes();
+
+            foreach (Option::fromArraysValue($focus, $task->id) as $held) {
+                $facts['focus'] = [$held->since->getOrElse('unknown'), $held->isWorking];
+            }
+
+            $entries[] = new PanelListEntry($task->id, $facts, new Some($task->status->group()));
         }
 
         return $entries;
@@ -46,7 +92,20 @@ final readonly class TaskPanelItemSource implements PanelItemSource
     {
         $tasks = Task::query()->findMany($recordIds)->load(['holder', 'lastLog'])->sortBy(self::positionOf(...));
 
-        return array_values(TaskPanelItemData::collect($tasks->all()));
+        $focus = $this->focusInChat();
+        $items = [];
+
+        foreach ($tasks as $task) {
+            $item = TaskPanelItemData::fromTask($task);
+
+            foreach (Option::fromArraysValue($focus, $task->id) as $held) {
+                $item = TaskPanelItemData::inFocus($item, $task, $held);
+            }
+
+            $items[] = $item;
+        }
+
+        return $items;
     }
 
     /**
@@ -56,6 +115,16 @@ final readonly class TaskPanelItemSource implements PanelItemSource
     public function readerStateOf(string $recordId): Option
     {
         return Task::findById($recordId)->map(self::stateOf(...));
+    }
+
+    /**
+     * The tasks in focus in the chat, by their ids; none outside a chat.
+     *
+     * @return array<string, ChatFocus>
+     */
+    private function focusInChat(): array
+    {
+        return $this->inboxId->map($this->focus->focusIn(...))->getOrElse([]);
     }
 
     /**

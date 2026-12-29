@@ -1,0 +1,17 @@
+Two threads that compile the same partial call at once both use the one stored first. The thread that came second never
+made its own table of slots as long as that one needs, so it reads past the end, and the web server falls over.
+PHP 8.6.1 makes the table longer everywhere else it takes shared code, such as in zend_accel_pfa_cache_get().
+
+--- a/ext/opcache/ZendAccelerator.c
++++ b/ext/opcache/ZendAccelerator.c
+@@ -2400,6 +2400,10 @@
+ 		zend_emit_recorded_errors();
+ 	}
+ 	zend_free_recorded_errors();
++
++	if (ZCSG(map_ptr_last) > CG(map_ptr_last)) {
++		zend_map_ptr_extend(ZCSG(map_ptr_last));
++	}
+ 
+ 	return new_persistent_script->script.main_op_array.dynamic_func_defs[0];
+ }

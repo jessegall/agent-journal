@@ -39,6 +39,14 @@ final readonly class InstructionFileSource implements ShippedFileSource
     #[Override]
     public function filesFor(PublicationRequest $request): Generator
     {
+        yield $this->fileFor($request);
+    }
+
+    /**
+     * The journal's instruction file for the actor, with any edits kept by an automatic publication.
+     */
+    public function fileFor(PublicationRequest $request): AgentFile
+    {
         $path = self::path();
         $pieces = $this->composer->readingOrderFor($request->actor);
 
@@ -51,7 +59,9 @@ final readonly class InstructionFileSource implements ShippedFileSource
             $pieces = $this->withoutAgentEdits($pieces, $fileInUse);
         }
 
-        yield AgentFile::of($path, $this->composer->textOf($pieces), PublicationMode::Automatically);
+        $text = $this->composer->textOf($pieces);
+
+        return AgentFile::of($path, $text, PublicationMode::Automatically);
     }
 
     /**

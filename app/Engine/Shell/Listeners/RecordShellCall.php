@@ -12,7 +12,7 @@ use App\Engine\Options\Option;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Shell\Commands\CreateNativeProcess\CreateNativeProcessCommand;
-use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
+use App\Engine\Shell\Commands\FinishShellCall\FinishShellCallCommand;
 use App\Engine\Shell\Commands\MoveProcessToBackground\MoveProcessToBackgroundCommand;
 use App\Engine\Shell\Commands\StopProcess\StopProcessCommand;
 use App\Engine\Shell\Contracts\ProcessReader;
@@ -88,7 +88,7 @@ final readonly class RecordShellCall
                 if ($call->isMovedToBackground) {
                     $command = new MoveProcessToBackgroundCommand($running->id);
                 } else {
-                    $command = new FinishProcessCommand($running->id, FinishProcessData::new(output: $shell->output));
+                    $command = new FinishShellCallCommand($running->id, FinishProcessData::new(output: $shell->output));
                 }
 
                 $this->commands->dispatch($command);
@@ -111,7 +111,7 @@ final readonly class RecordShellCall
         foreach ($moved->whereNull('stop_requested_at')->pluck('id') as $processId) {
             $data = FinishProcessData::new($end->exitCode->getOrCall(Optional::create(...)), $end->shownOutput());
 
-            $this->commands->dispatch(new FinishProcessCommand((string) $processId, $data));
+            $this->commands->dispatch(new FinishShellCallCommand((string) $processId, $data));
         }
     }
 

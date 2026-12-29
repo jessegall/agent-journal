@@ -13,6 +13,7 @@ final class FolderReachData extends JournalData
 {
     /**
      * @param  string  $folder  the folder it stays in
+     * @param  string  $startFolder  the folder its run started in, where its processes run
      * @param  string  $copiesFolder  where the copies of projects stand on a machine, below a home folder
      * @param  string  $home  the home folder of its user
      * @param  list<string>  $openFolders  the folders outside its own that it may use as well
@@ -23,6 +24,7 @@ final class FolderReachData extends JournalData
      */
     public function __construct(
         public readonly string $folder,
+        public readonly string $startFolder,
         public readonly string $copiesFolder,
         public readonly string $home,
         public readonly array $openFolders,

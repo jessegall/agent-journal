@@ -7,6 +7,7 @@ namespace Domain\Terminals\Tests\Http;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
+use App\Engine\Sessions\Events\DriverRunSessionEvent;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
@@ -158,6 +159,7 @@ final class TerminalChatNoticeTest extends EngineTestCase
         $events = [
             DataResolver::broadcastNameAt(TerminalWaitEvent::class, $place),
             DataResolver::broadcastNameAt(MachineRunEvent::class, $place),
+            DataResolver::broadcastNameAt(DriverRunSessionEvent::class, $place),
         ];
 
         $this->assertSame([$chat->inbox_id], $notices->waitingAmong([$chat->inbox_id, $talk->id]));

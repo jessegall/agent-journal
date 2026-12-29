@@ -231,7 +231,7 @@ final class PageActionData extends JournalData
     }
 
     /**
-     * The action marked as one that cannot be undone.
+     * The action marked as one that deletes, stops or loses something.
      */
     public function asDangerous(): self
     {

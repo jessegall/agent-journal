@@ -12,13 +12,25 @@ use App\Engine\Domains\NavigationItem;
 use App\Enums\Icon;
 use App\Http\AppContext\Contracts\SharedPropsProvider;
 use Domain\Chat\ChatDomain;
+use Domain\Delegation\DelegationDomain;
 use Domain\JournalLinks\JournalLinksDomain;
+use Domain\Plans\Events\PlanCompleted;
+use Domain\Plans\PlansDomain;
+use Domain\Profiles\ProfilesDomain;
+use Domain\Projects\ProjectsDomain;
 use Domain\Scripts\ScriptsDomain;
 use Domain\Tasks\TasksDomain;
+use Domain\TestExtension\Commands\AddNotesProfile\AddNotesProfileCommand;
 use Domain\TestExtension\Commands\CreateTestNote\CreateTestNoteCommand;
+use Domain\TestExtension\Commands\StartNotesChat\StartNotesChatCommand;
+use Domain\TestExtension\Commands\StartNotesReader\StartNotesReaderCommand;
+use Domain\TestExtension\Http\Menus\NotesProfileMenuExtension;
+use Domain\TestExtension\Http\Menus\NotesProjectMenuExtension;
 use Domain\TestExtension\Http\NotesNavigation;
-use Domain\TestExtension\Http\NoteTitleRows;
+use Domain\TestExtension\Http\NoteTitleReader;
 use Domain\TestExtension\Http\Pages\NotesIndexPage;
+use Domain\TestExtension\Listeners\CreateNoteOfPlan;
+use Domain\TestExtension\Mcp\Tools\StartNotesReaderTool;
 use Domain\TestExtension\Models\Note;
 use Domain\TestExtension\Support\WaitingNoteSource;
 use Domain\TestExtension\Tasks\NoteBeforeDone;
@@ -30,13 +42,21 @@ use Override;
  */
 #[Registers(
     models: ['test-note' => Note::class],
-    commands: [CreateTestNoteCommand::class],
+    commands: [
+        StartNotesReaderCommand::class,
+        AddNotesProfileCommand::class,
+        CreateTestNoteCommand::class,
+        StartNotesChatCommand::class,
+    ],
+    tools: [StartNotesReaderTool::class],
     pages: [NotesIndexPage::class],
     extensions: [
         Harbor::class,
         NoteBeforeDone::class,
         NotesNavigation::class,
-        NoteTitleRows::class,
+        NotesProfileMenuExtension::class,
+        NotesProjectMenuExtension::class,
+        NoteTitleReader::class,
         WaitingNoteSource::class,
     ],
     disables: [ScriptsDomain::class],
@@ -69,7 +89,15 @@ final readonly class TestExtensionDomain implements Domain, SharedPropsProvider
     {
         return new DependencyDeclaration(
             required: [ChatDomain::class],
-            optional: [JournalLinksDomain::class, ScriptsDomain::class, TasksDomain::class],
+            optional: [
+                DelegationDomain::class,
+                JournalLinksDomain::class,
+                PlansDomain::class,
+                ProfilesDomain::class,
+                ProjectsDomain::class,
+                ScriptsDomain::class,
+                TasksDomain::class,
+            ],
         );
     }
 
@@ -79,7 +107,7 @@ final readonly class TestExtensionDomain implements Domain, SharedPropsProvider
     #[Override]
     public function listeners(): array
     {
-        return [];
+        return [PlanCompleted::class => [CreateNoteOfPlan::class]];
     }
 
     /**

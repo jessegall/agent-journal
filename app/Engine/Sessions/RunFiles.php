@@ -51,19 +51,22 @@ final readonly class RunFiles
     }
 
     /**
-     * The newest changes the agent itself made to files in the run's working folder, by their path from it, the newest
-     * first; all of its changes for a run without a working folder. What it wrote elsewhere, in the journal's own
+     * Those of the changes the agent itself made that are of files in the run's working folder, by their path from it,
+     * in their order; all of them for a run without a working folder. What it wrote elsewhere, in the journal's own
      * folder or in the worktree of a native child that ended is left out.
      *
-     * @param  int  $limit
+     * @param  Collection<int, DriverRunFileChange>  $fileChanges
      * @return list<DriverRunFileChangeResource>
      */
-    public function newestInProject(int $limit): array
+    public function inProjectStill(Collection $fileChanges): array
     {
-        $runningIds = RunSubagents::of($this->run)->runningIds();
-        $current = $this->run->getNewestFileChangesByAgent($limit)->reject($this->isInLeftWorktree(?, $runningIds));
+        if (! $fileChanges->contains($this->isInWorktree(...))) {
+            return $this->inProject($fileChanges);
+        }
 
-        return $this->inProject($current);
+        $runningIds = RunSubagents::of($this->run)->runningIds();
+
+        return $this->inProject($fileChanges->reject($this->isInLeftWorktree(?, $runningIds)));
     }
 
     /**
@@ -137,6 +140,18 @@ final readonly class RunFiles
     }
 
     /**
+     * The identity of a file change from one shell call, shared by reports with absolute or project-relative paths.
+     */
+    public function callPathKey(string $call, string $path): string
+    {
+        $path = $this->pathInProject($path);
+        $parts = [$call, $path];
+        $identity = json_encode($parts, JSON_THROW_ON_ERROR);
+
+        return hash('sha256', $identity);
+    }
+
+    /**
      * The changes that are of files in the run's working folder, each named as the closure names its path.
      *
      * @param  Collection<int, DriverRunFileChange>  $fileChanges
@@ -176,6 +191,14 @@ final readonly class RunFiles
         $childId = $this->run->hooks()->nativeOfWorktree($change->path);
 
         return $childId->filterNot(in_array(?, $runningIds, true))->isDefined();
+    }
+
+    /**
+     * Whether the change lies in the worktree of a native child.
+     */
+    private function isInWorktree(DriverRunFileChange $change): bool
+    {
+        return $this->run->hooks()->nativeOfWorktree($change->path)->isDefined();
     }
 
     /**

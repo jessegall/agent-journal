@@ -8,16 +8,17 @@ use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
 use App\Engine\Records\Attributes\ReloadSignal;
-use App\Enums\Icon;
 use App\Http\Data\ListPageItemData;
 use App\Http\Pages\Contracts\ListedRecord;
 use Domain\TestExtension\Data\CreateNoteData;
+use Domain\TestExtension\Data\NoteListItemData;
 use Domain\TestExtension\Events\NoteCreated;
 use Domain\TestExtension\Events\NoteEvent;
 use Domain\TestExtension\Resources\NoteResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Carbon;
 use Override;
 
 /**
@@ -26,13 +27,18 @@ use Override;
  * @property string $id
  * @property string $actor_id
  * @property string $title
+ * @property Carbon|null $created_at
  * @property-read int|null $note_count  how many notes have the title, when they are counted
+ *
+ * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
  */
 #[Table('test_extension_notes')]
 #[ReloadSignal(NoteEvent::class)]
 final class Note extends RootModel implements ListedRecord
 {
     use BelongsToOneActor;
+
+    // ----------[ Constructors ]----------
 
     /**
      * Creates a note of the actor.
@@ -49,26 +55,62 @@ final class Note extends RootModel implements ListedRecord
         return $note;
     }
 
+    // ----------[ Getters ]----------
+
+    /**
+     * The note's values for other parts of the journal.
+     */
     #[Override]
     public function asResource(): NoteResource
     {
         return NoteResource::from($this);
     }
 
+    /**
+     * The note as an item of the list.
+     */
     #[Override]
     public function toListItem(): ListPageItemData
     {
-        return ListPageItemData::atRoute($this->id, $this->title, Icon::Lines, 'test-notes.index');
+        return NoteListItemData::from($this);
+    }
+
+    // ----------[ Scopes ]----------
+
+    /**
+     * Orders notes from the most recently created first.
+     *
+     * @param  Builder<self>  $query
+     * @return void
+     */
+    #[Scope]
+    protected function newestFirst(Builder $query): void
+    {
+        $query->latest('id');
     }
 
     /**
-     * Gives each title once, in order, with how many of the notes have it.
+     * Gives each of the actor's titles once, in order, with how many notes have it.
+     *
+     * @param  Builder<self>  $query
+     * @param  Actor  $actor
+     */
+    #[Scope]
+    protected function titleCountsFor(Builder $query, Actor $actor): void
+    {
+        $this->forActor($query, $actor);
+
+        $query->select('title')->selectRaw('count(*) as note_count')->groupBy('title')->orderBy('title');
+    }
+
+    /**
+     * Selects notes whose title ends with a question mark.
      *
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function countedByTitle(Builder $query): void
+    protected function waiting(Builder $query): void
     {
-        $query->select('title')->selectRaw('count(*) as note_count')->groupBy('title')->orderBy('title');
+        $query->whereLike('title', '%?');
     }
 }

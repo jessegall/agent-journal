@@ -33,16 +33,14 @@ it("starts on the first choice and keeps a new choice in the browser", async () 
     expect(window.localStorage.getItem(KEY)).toBe("flush");
 });
 
-it("reads the stored choice once mounted, and ignores one that is not among the choices", async () => {
+it("starts on the stored choice, and ignores one that is not among the choices", () => {
     window.localStorage.setItem(KEY, "flush");
     const kept = mountWithChoice();
-    await nextTick();
 
     expect(kept.holder.text()).toBe("flush");
 
     window.localStorage.setItem(KEY, "table");
     const unknown = mountWithChoice();
-    await nextTick();
 
     expect(unknown.holder.text()).toBe("cards");
 });

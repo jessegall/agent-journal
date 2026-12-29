@@ -16,6 +16,7 @@ enum HealthMeasure: string
     use ComparesSelf;
     case Rounds = 'rounds';
     case Memory = 'memory';
+    case ServiceMemory = 'service-memory';
     case Blocked = 'blocked';
     case Queue = 'queue';
     case FailedJobs = 'failed-jobs';
@@ -43,6 +44,7 @@ enum HealthMeasure: string
         return match ($this) {
             self::Rounds => __('core.engine.health.measure.rounds'),
             self::Memory => __('core.engine.health.measure.memory'),
+            self::ServiceMemory => __('core.engine.health.measure.service_memory'),
             self::Blocked => __('core.engine.health.measure.blocked'),
             self::Queue => __('core.engine.health.measure.queue'),
             self::FailedJobs => __('core.engine.health.measure.failed_jobs'),
@@ -70,6 +72,7 @@ enum HealthMeasure: string
         return match ($this) {
             self::Rounds => __('core.engine.health.alert.rounds'),
             self::Memory => __('core.engine.health.alert.memory'),
+            self::ServiceMemory => __('core.engine.health.alert.service_memory'),
             self::Blocked => __('core.engine.health.alert.blocked'),
             self::Queue => __('core.engine.health.alert.queue'),
             self::FailedJobs => __('core.engine.health.alert.failed_jobs'),
@@ -109,7 +112,8 @@ enum HealthMeasure: string
             self::AgentSteps,
             self::TerminalHooks,
             self::CommandWait => HealthUnit::Seconds,
-            self::Queue, self::LeftCommands, self::SecondJournal, self::DockerPriority => HealthUnit::Count,
+            self::Queue, self::LeftCommands, self::SecondJournal, self::DockerPriority,
+            self::ServiceMemory => HealthUnit::Count,
         };
     }
 

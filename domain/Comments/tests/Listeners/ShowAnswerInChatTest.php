@@ -5,13 +5,16 @@ declare(strict_types=1);
 namespace Domain\Comments\Tests\Listeners;
 
 use App\Engine\Options\Some;
+use App\Engine\Records\Commands\CreateLink\CreateLinkCommand;
 use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
 use Domain\Comments\Data\CreateCommentData;
 use Domain\Comments\Listeners\ShowAnswerInChat;
+use Domain\Comments\Resources\CommentResource;
 use Domain\Comments\Tests\Support\CommentsOnBookmark;
 use Domain\Core\Agents\Jobs\StartWithNotice;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Queue;
+use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
@@ -21,15 +24,17 @@ final class ShowAnswerInChatTest extends EngineTestCase
     use CommentsOnBookmark;
     use SeedsInbox;
 
-    public function test_an_answer_an_agent_gives_in_a_chat_shows_there_and_a_first_comment_does_not(): void
+    public function test_an_answer_shows_in_a_chat_without_its_comment_and_a_first_comment_does_not(): void
     {
         Queue::fake([StartWithNotice::class]);
 
         $user = $this->actor();
         $agent = $this->agentActor();
-        $chatId = $this->openInbox('Talk', [$user, $agent])->id;
         $record = $this->bookmarkOf($agent);
         $comment = $this->commentOf($user, $record);
+
+        // The chat is opened after the comment, so it does not show that.
+        $chatId = $this->openInbox('Talk', [$user, $agent])->id;
 
         [$first, $answer] = $this->asActor($agent, function () use ($agent, $chatId, $record, $comment): array {
             $this->workInRun($agent, $chatId);
@@ -48,5 +53,40 @@ final class ShowAnswerInChatTest extends EngineTestCase
         ]);
 
         $this->assertDatabaseMissing('chat_marks', ['subject' => "comment:{$first->id}"]);
+    }
+
+    public function test_an_answer_joins_the_card_of_its_comment_in_the_same_chat(): void
+    {
+        Queue::fake([StartWithNotice::class]);
+
+        $user = $this->actor();
+        $agent = $this->agentActor();
+        $chatId = $this->openInbox('Talk', [$user, $agent])->id;
+        $record = $this->bookmarkOf($agent);
+
+        $this->dispatch(new CreateLinkCommand($record, "inbox:{$chatId}"));
+
+        $comment = $this->commentOf($user, $record);
+
+        $answer = $this->asActor($agent, function () use ($agent, $chatId, $record, $comment): CommentResource {
+            $this->workInRun($agent, $chatId);
+
+            $data = CreateCommentData::new('Done.', $record);
+
+            return $this->dispatch(new CreateCommentCommand($data, new Some($comment->id)));
+        });
+
+        $page = $this->get(route('chats.show', $chatId));
+
+        $page->assertInertia(fn (AssertableInertia $props) => $props
+            ->has('entries.items', 1)
+            ->where('entries.items.0.moment.comment.id', $comment->id)
+            ->where('entries.items.0.moment.answer.id', $answer->id));
+
+        // An open page reads the card again once the comment is answered.
+        $this->assertStringContainsString(
+            '.CommentEvent',
+            json_encode($page->viewData('page')['liveProps']['newestEntries']),
+        );
     }
 }

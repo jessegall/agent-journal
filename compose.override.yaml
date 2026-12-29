@@ -17,6 +17,9 @@ services:
         command: ["sh", ".docker/dev/restart-on-change.sh", "sh", ".docker/app/serve.sh"]
         environment:
             JOURNAL_SOURCE_FOLDER: ${JOURNAL_SOURCE_FOLDER:-}
+            OCTANE_STATE_FILE: ${JOURNAL_RELEASES_FOLDER:+/tmp/journal-octane.json}
+            JOURNAL_UPDATE_HAND_OVER_FILE: ${JOURNAL_RELEASES_FOLDER:+/tmp/journal-handed-over}
+            JOURNAL_RELEASES_FOLDER: ${JOURNAL_RELEASES_FOLDER:-}
             REDIS_SCAN_CACHE_HOST: test-redis
             JOURNAL_HOOKS_ADDRESS: http://hooks:54711
         volumes:
@@ -118,6 +121,8 @@ services:
         image: ${COMPOSE_PROJECT_NAME}-development
         # A change to PHP starts a worker again once its turn is over.
         command: ["sh", ".docker/dev/restart-on-change.sh", "php", "artisan", "journal:dispatch-turns"]
+        environment:
+            JOURNAL_RELEASES_FOLDER: ${JOURNAL_RELEASES_FOLDER:-}
         volumes:
             - ${JOURNAL_SOURCE_FOLDER:-.}:/app
             - ./storage:/app/storage
@@ -271,18 +276,32 @@ services:
 
     # The front door reads its settings from the checkout and takes a change over by itself, as an update in development
     # builds no image.
+    # The services whose images hold code are built from the folder the others take it from, so an update's host service
+    # builds the installed version.
+    credentials:
+        build:
+            context: ${JOURNAL_SOURCE_FOLDER:-.}
+
+    hooks:
+        build:
+            context: ${JOURNAL_SOURCE_FOLDER:-.}
+
     web:
-        command: ["caddy", "run", "--config", "/etc/caddy/Caddyfile", "--adapter", "caddyfile", "--watch"]
+        build:
+            context: ${JOURNAL_SOURCE_FOLDER:-.}
+        command: ["sh", "/etc/caddy/development.sh"]
+        environment:
+            JOURNAL_RELEASES_FOLDER: ${JOURNAL_RELEASES_FOLDER:-}
         volumes:
-            - ${JOURNAL_SOURCE_FOLDER:-.}/.docker/web:/etc/caddy:ro
+            - &web-configuration ${JOURNAL_WEB_FOLDER:-./.docker/web}:/etc/caddy:ro
 
     machine-connect:
         volumes:
-            - ${JOURNAL_SOURCE_FOLDER:-.}/.docker/web:/etc/caddy:ro
+            - *web-configuration
 
     network-door:
         volumes:
-            - ${JOURNAL_SOURCE_FOLDER:-.}/.docker/web:/etc/caddy:ro
+            - *web-configuration
 
     # Development only: keeps the updates folder the way the host updater keeps an installation's, with the commit the
     # checkout points to as the newest version. Update now in the settings migrates the database and starts the
@@ -299,6 +318,7 @@ services:
         environment:
             # Set only for a checkout of its own, which then follows the project's branch.
             JOURNAL_PROJECT_REPOSITORY: ${JOURNAL_SOURCE_FOLDER:+/srv/journal/project.git}
+            JOURNAL_RELEASES_FOLDER: ${JOURNAL_RELEASES_FOLDER:-}
             VITE_REVERB_APP_KEY: ${VITE_REVERB_APP_KEY:-}
         volumes:
             - ${JOURNAL_SOURCE_FOLDER:-.}:/app

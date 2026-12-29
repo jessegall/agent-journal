@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Actors;
 
+use App\Engine\Domains\PageMemory;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Models\User;
@@ -22,7 +23,7 @@ final readonly class UserReader implements Contracts\UserReader
      */
     private const int KEPT_SECONDS = 3600;
 
-    public function __construct(private Repository $cache) {}
+    public function __construct(private Repository $cache, private PageMemory $page) {}
 
     /**
      * {@inheritDoc}
@@ -43,7 +44,18 @@ final readonly class UserReader implements Contracts\UserReader
             return User::query()->whereKey($actorIds)->orderBy('id')->limit($most)->get()->values()->all();
         }
 
-        return User::query()->findMany($actorIds)->values()->all();
+        return array_values($this->page->rememberEach(self::class, $actorIds, self::readUsers(...)));
+    }
+
+    /**
+     * The users among the actors, by their ids.
+     *
+     * @param  list<string>  $actorIds
+     * @return array<string, User>
+     */
+    private static function readUsers(array $actorIds): array
+    {
+        return User::query()->findMany($actorIds)->keyBy('id')->all();
     }
 
     /**

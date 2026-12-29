@@ -97,6 +97,18 @@ final readonly class NameGrammarValidator extends CodeValidator
     #[Override]
     public function validate(array $facts): array
     {
+        return $this->faultsWithOwnedWords($facts, []);
+    }
+
+    /**
+     * Judges names with the terms a package declares for its own folder.
+     *
+     * @param  array<string, list<Fact>>  $facts
+     * @param  array<string, list<string>>  $ownedWordFolders
+     * @return list<string>
+     */
+    public function faultsWithOwnedWords(array $facts, array $ownedWordFolders): array
+    {
         $phpFacts = [];
         $names = [];
 
@@ -111,7 +123,7 @@ final readonly class NameGrammarValidator extends CodeValidator
         array_push($names, ...DeclaredNameReader::withTraitOverrides($phpFacts));
 
         $vocabulary = NameVocabulary::of($names);
-        $faults = NameGrammar::nameFaults($names, $vocabulary, base_path(self::FORBIDDEN_WORDS));
+        $faults = NameGrammar::nameFaults($names, $vocabulary, base_path(self::FORBIDDEN_WORDS), $ownedWordFolders);
 
         sort($faults);
 
@@ -223,7 +235,7 @@ final readonly class NameGrammarValidator extends CodeValidator
                         'a field of a tool is a name, though it stands there as text',
                         ['tests/Fixtures/NameGrammar/GreetingTool.php'],
                         [
-                            'tool field whose (tests/Fixtures/NameGrammar/GreetingTool.php:22): '
+                            'tool field whose (tests/Fixtures/NameGrammar/GreetingTool.php:21): '
                                 .'holds the forbidden whose (say who has it: owner, holder, author)',
                         ],
                     ),

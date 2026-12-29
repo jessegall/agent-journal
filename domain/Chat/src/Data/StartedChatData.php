@@ -7,14 +7,16 @@ namespace Domain\Chat\Data;
 use App\Engine\Data\JournalData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Http\Pages\Contracts\CreatedAddress;
 use Domain\Core\Agents\Data\StartedConversationData;
 use Domain\Core\Inboxes\Contracts\InboxContract;
+use Override;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 
 /**
  * A chat that was started: its new agent, and the inbox that agent shares with the one it was started for.
  */
-final class StartedChatData extends JournalData
+final class StartedChatData extends JournalData implements CreatedAddress
 {
     /**
      * @param  string  $agentActorId
@@ -42,5 +44,14 @@ final class StartedChatData extends JournalData
             $conversation->placement,
             $conversation->runId,
         );
+    }
+
+    /**
+     * The page of the chat, which opens once it is started.
+     */
+    #[Override]
+    public function createdAddress(): string
+    {
+        return route('chats.show', $this->inbox->id);
     }
 }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\RequestLog\Queries;
 
 use App\Engine\Domains\QueryCaller;
+use App\Engine\Options\Some;
 use App\Engine\RequestLog\Queries\Events\SlowQueryFound;
 use App\Engine\RequestLog\Queries\Jobs\ReportSlowQuery;
 use Illuminate\Container\Attributes\Config;
@@ -16,14 +17,14 @@ use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Str;
 
 /**
- * Reports each kind of query that takes too long, once a month. The log of Postgres holds every one of them.
+ * Reports each kind of query that takes too long, once a day. The log of Postgres holds every one of them.
  */
 final readonly class SlowQueryReporter
 {
     /**
      * How many days a kind that was reported is not reported again.
      */
-    private const int DAYS_BETWEEN = 30;
+    private const int DAYS_BETWEEN = 1;
 
     /**
      * How many characters of a query are kept.
@@ -55,7 +56,7 @@ final readonly class SlowQueryReporter
      */
     private function note(QueryExecuted $query): void
     {
-        if ($query->time < $this->slowMilliseconds) {
+        if ($query->time < $this->slowMilliseconds || ! SlowQueryPlan::canExplain($query->sql)) {
             return;
         }
 
@@ -68,7 +69,7 @@ final readonly class SlowQueryReporter
             $place = QueryCaller::place()->getOrElse('unknown');
             $found = new SlowQueryFound($kind, Str::limit($sql, self::SQL_LIMIT), (int) round($query->time), $place);
 
-            $container->make(Dispatcher::class)->dispatch(new ReportSlowQuery($found));
+            $container->make(Dispatcher::class)->dispatch(new ReportSlowQuery($found, new Some($query->sql)));
         }
     }
 

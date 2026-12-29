@@ -155,6 +155,7 @@ final class ToolFrameDataTest extends EngineTestCase
     {
         return FolderReachData::from([
             'folder' => '/work/app',
+            'startFolder' => '/work/app',
             'copiesFolder' => 'copies',
             'home' => '/home/ada',
             'openFolders' => ['/tmp'],

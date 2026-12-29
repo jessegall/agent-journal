@@ -5,14 +5,16 @@ import { useAskForPart } from "@components/reader/readerPart";
 import Chip from "@components/display/Chip.vue";
 import PageComponent from "@components/layout/PageComponent.vue";
 import StateBadge from "@components/feedback/StateBadge.vue";
-import { titleLineOf } from "@components/reader/readerFacts";
+import ReaderGlance from "@components/reader/ReaderGlance.vue";
+import { SHOWN_ON_TOP, useDetailsPlace } from "@components/reader/detailsPlace";
+import { hasGlanceIn, titleLineOf } from "@components/reader/readerFacts";
 import type { RecordReaderData } from "@/generated/types/core";
 import { useShownPaths } from "@shared/shownPath";
 
 /**
- * A record's whole title at the start of its content, over its state, its facts and what the domains add, and in a small
- * reader its times or the fields it chose too, then its subtitle. The seen event says whether the title is in sight, so
- * the bar above names the record once it is not.
+ * A record's whole title at the start of its content, over its state, its facts and what the domains add, and without a
+ * column of details its times or the fields it chose too, or what counts of the hidden ones, then its subtitle. The seen
+ * event says whether the title is in sight, so the bar above names the record once it is not.
  */
 
 // ----------[ Setup ]----------
@@ -34,15 +36,18 @@ let observer: IntersectionObserver | undefined;
 
 const { shown } = useShownPaths();
 const askForPart = useAskForPart();
+const place = useDetailsPlace();
 
 // ----------[ Computed ]----------
 
 const factLine = computed(() => props.reader.facts.join(" · "));
 const titleLine = computed(() => titleLineOf(props.reader));
 const partLink = computed(() => props.reader.sectionPart?.link);
+const hasGlance = computed(() => place.value === "hidden" && hasGlanceIn(props.reader));
 
 const hasLine = computed(
     () =>
+        hasGlance.value ||
         Boolean(props.reader.state ?? partLink.value) ||
         factLine.value !== "" ||
         titleLine.value !== "" ||
@@ -76,8 +81,9 @@ onBeforeUnmount(() => observer?.disconnect());
                     <span>{{ factLine }}</span>
                 </template>
                 <template v-if="titleLine">
-                    <span class="@3xl:hidden" data-reader-times>{{ titleLine }}</span>
+                    <span :class="SHOWN_ON_TOP[place]" data-reader-times>{{ titleLine }}</span>
                 </template>
+                <template v-if="hasGlance"><ReaderGlance :reader="reader" /></template>
                 <template v-if="partLink">
                     <BaseButton
                         class="rounded-control text-text-2 hover:text-text hover:underline focus-visible:outline-2 focus-visible:outline-focus pointer-coarse:py-3"

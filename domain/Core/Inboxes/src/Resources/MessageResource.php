@@ -22,6 +22,7 @@ use Domain\Core\Inboxes\Models\Upload;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Override;
+use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 use Spatie\LaravelData\Optional;
@@ -38,6 +39,7 @@ final class MessageResource extends JournalResource implements ActionNotice, Mes
      * @param  string  $inboxId
      * @param  string  $actorId
      * @param  Option<string>  $repliesToMessageId
+     * @param  Option<string>  $bulkId
      * @param  int  $number
      * @param  string  $body
      * @param  Carbon  $createdAt
@@ -60,6 +62,8 @@ final class MessageResource extends JournalResource implements ActionNotice, Mes
         public readonly string $inboxId,
         public readonly string $actorId,
         public readonly Option $repliesToMessageId,
+        #[Hidden]
+        public readonly Option $bulkId,
         public readonly int $number,
         public readonly string $body,
         public readonly Carbon $createdAt,

@@ -9,7 +9,7 @@ import ProcessMemory from "./ProcessMemory.vue";
 vi.mock("@shared/echo", async () => (await import("@shared/testing/shownProcesses")).echoOfProcesses);
 vi.mock("@shared/signedInActor", () => ({ signedInActorId: () => "ada" }));
 
-const GIVEN = { words: "332 MB", source: "Most at one moment" };
+const GIVEN = { words: "332 MB", source: "Peak" };
 
 describe("ProcessMemory", () => {
     const request = vi.fn();

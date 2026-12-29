@@ -14,6 +14,7 @@ use App\Engine\Records\Dto\WaitingRecord;
 use App\Engine\Records\Dto\WaitingViewer;
 use App\Engine\Records\RecordReference;
 use App\Engine\Records\WaitingQuerySource;
+use App\Enums\Icon;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Questions\Events\QuestionEvent;
 use Domain\Questions\Models\Question;
@@ -55,6 +56,7 @@ final readonly class WaitingQuestionSource extends WaitingQuerySource
         return new WaitingRecord(
             RecordReference::of($record),
             $record->title,
+            Icon::Speech,
             route('questions.show', $record->id),
             $record->created_at,
             self::chatOf($record),

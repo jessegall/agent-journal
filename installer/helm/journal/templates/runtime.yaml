@@ -105,7 +105,7 @@ spec:
           imagePullPolicy: {{ .Values.pullPolicy }}
           command: ["sh", "/opt/journal/client.sh"]
           args: ["php", "artisan", "schedule:work"]
-          resources: {{ .Values.resources.worker | toJson }}
+          resources: {{ .Values.resources.scheduler | toJson }}
           {{- include "journal.php" . | nindent 10 }}
           volumeMounts:
             - {name: start, mountPath: /opt/journal, readOnly: true}

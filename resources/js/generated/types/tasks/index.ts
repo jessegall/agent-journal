@@ -1,5 +1,5 @@
-import { ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, PageActionData, ListDetailData, BreadcrumbData, ReaderSectionData, RecordReaderData, ChildCardData, ChildCardBadgeData, PagePanelData, PanelListData, DialogReferenceData, PageComponentData, CreationFormData, Icon, ReaderStateData, MenuReferenceData, IconStatus, PageLinkData, ListItemGroupData, PanelItemSettingData, PanelItemMarkData, MenuData, ReaderFieldData, ReaderSettingData, ReaderPillData, TextBlockData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, BadgeData, ReaderTitleExtensionData } from '../core';
-import { WordsOfferData, MessageExtensionData, ChatSwitcherData, ChatPinData, ChatLayoutData, ChatPanelData, ChatAgentBarData, ChatAgentTurnData, AgentStartsData, ChatEntryListData, ChatEntryChangesData, MissedReplyData, AgentMessageStateData, StartedAgentStateData, ChatAgentActivityData, ChatAgentTextData, ChatDockData, ChatAgentMenuData, ChatAgentUsageData, ChatConnectionData, ChatConversationData, RecordCardStatus, RecordCardValueData } from '../chat';
+import { ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, PageActionData, ListDetailData, BreadcrumbData, ReaderSectionData, RecordReaderData, ChildCardData, ChildCardBadgeData, PagePanelData, PanelListData, DialogReferenceData, PageComponentData, CreationFormData, Icon, ReaderStateData, MenuReferenceData, IconStatus, PageLinkData, ListItemGroupData, PanelItemSettingData, PanelItemMarkData, PanelItemFocusData, MenuData, ReaderFieldData, ReaderSettingData, ReaderPillData, TextBlockData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, BadgeData, ReaderTitleExtensionData } from '../core';
+import { WordsOfferData, MessageExtensionData, ChatSwitcherData, ChatPinData, ChatLayoutData, ChatPanelData, ChatAgentBarData, ChatAgentTurnData, AgentStartsData, ChatEntryListData, ChatEntryChangesData, MissedReplyData, AgentMessageStateData, StartedAgentStateData, ChatAgentActivityData, ChatAgentTextData, ChatDockData, DockItemData, ChatAgentMenuData, ChatAgentUsageData, ChatConnectionData, ChatConversationData, RecordCardStatus, RecordCardValueData } from '../chat';
 export type ActorTasksPage = {
 results: ListResultsData,
 frame: ListFrameData,
@@ -17,6 +17,10 @@ readonly holder: string,
 };
 export type AssignedTasksData = {
 readonly tasks: string[],
+};
+export type ChatFocus = {
+readonly since: string | null,
+readonly isWorking: boolean,
 };
 export type ChatTaskPage = {
 messages: ReaderSectionData,
@@ -43,6 +47,7 @@ childStates?: StartedAgentStateData[],
 agentActivity: ChatAgentActivityData[],
 agentText: ChatAgentTextData | null,
 dock: ChatDockData,
+dockOverflow?: DockItemData[],
 agentMenu: ChatAgentMenuData | null,
 agentUsage: ChatAgentUsageData | null,
 connection: ChatConnectionData | null,
@@ -51,7 +56,6 @@ breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type ChatTasksPage = {
-currentTask: CurrentTaskData | null,
 items: PanelListData,
 wordsOffers: WordsOfferData[],
 messageExtensions: MessageExtensionData[],
@@ -74,6 +78,7 @@ childStates?: StartedAgentStateData[],
 agentActivity: ChatAgentActivityData[],
 agentText: ChatAgentTextData | null,
 dock: ChatDockData,
+dockOverflow?: DockItemData[],
 agentMenu: ChatAgentMenuData | null,
 agentUsage: ChatAgentUsageData | null,
 connection: ChatConnectionData | null,
@@ -98,23 +103,6 @@ readonly project: string | null,
 export type CreateTaskLogData = {
 readonly text: string,
 readonly isImportant: boolean,
-};
-export type CurrentTaskData = {
-readonly key: string,
-readonly agentName: string,
-readonly number: number,
-readonly title: string,
-readonly href: string,
-readonly startedAt: string | null,
-readonly others: CurrentTaskLineData[],
-};
-export type CurrentTaskLineData = {
-readonly key: string,
-readonly agentName: string,
-readonly number: number,
-readonly title: string,
-readonly href: string,
-readonly startedAt: string | null,
 };
 export type MakeTaskData = {
 readonly title: string,
@@ -217,6 +205,7 @@ readonly noteLine: string | null,
 readonly version: string | null,
 readonly hasEnded: boolean,
 readonly noteTime: string | null,
+readonly focus: PanelItemFocusData | null,
 readonly key: string,
 readonly label: string,
 readonly line: string | null,

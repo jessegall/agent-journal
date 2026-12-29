@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
+use App\Authorization\Authorize;
 use App\Engine\Reflection\Reflector;
 use PhpParser\Node;
 use PhpParser\Node\Stmt\Class_;
@@ -16,6 +17,7 @@ use PhpParser\Node\Stmt\Interface_;
 use PhpParser\Node\Stmt\Property;
 use PhpParser\Node\Stmt\Trait_;
 use PhpParser\NodeFinder;
+use Tests\Support\ScanCache\DomainFileReader;
 
 /**
  * The names the project's PHP code declares, read from its syntax trees: each type, member, parameter and local
@@ -44,6 +46,8 @@ final class DeclaredNameReader
     public static function factsIn(string $path, array $tree): array
     {
         $names = [];
+        $scope = DomainFileReader::extensionNamespaceOf($path);
+        $contractParameters = [];
         // The parents of the classes that use each trait: a trait's method overrides what those parents declare.
         $traitUserParents = [];
 
@@ -55,6 +59,10 @@ final class DeclaredNameReader
             $typeName = $type->name->toString();
             $owner = $type->namespacedName?->toString() ?? $typeName;
             $parents = self::parentsOf($type);
+
+            if ($scope !== '') {
+                array_push($contractParameters, ...self::contractParameters($type, $parents, $scope));
+            }
 
             foreach (new NodeFinder()->findInstanceOf($type->stmts, Node\Stmt\TraitUse::class) as $use) {
                 foreach ($use->traits as $trait) {
@@ -85,9 +93,10 @@ final class DeclaredNameReader
                 foreach (self::membersOf($member) as [$declarationType, $name, $role]) {
                     // A method PHP names itself, such as __debugInfo, is named by PHP as a vendor's method is by its vendor.
                     $isVendorMethod = $declarationType === 'method'
-                        && (self::overridesVendor(rtrim($name, '()'), $parents) || str_starts_with($name, '__'));
+                        && (self::overridesVendor(rtrim($name, '()'), $parents, $scope) || str_starts_with($name, '__'));
 
-                    $isOverride = $isVendorMethod || in_array($name, self::VENDOR_PROPERTIES, true);
+                    $isPolicyMethod = self::isPolicyMethod($path, $typeName, $member);
+                    $isOverride = $isVendorMethod || $isPolicyMethod || in_array($name, self::VENDOR_PROPERTIES, true);
 
                     $names[] = new DeclaredName(
                         $declarationType,
@@ -100,12 +109,25 @@ final class DeclaredNameReader
             }
         }
 
-        array_push($names, ...self::localNamesOf($tree, $path));
+        array_push($names, ...self::localNamesOf($tree, $path, $contractParameters));
 
         return [
             'names' => $names,
             'traitUserParents' => $traitUserParents,
         ];
+    }
+
+    /**
+     * Whether the authorization contract supplies the name of a policy method.
+     */
+    private static function isPolicyMethod(string $path, string $type, Node $member): bool
+    {
+        if (! $member instanceof ClassMethod || ! $member->isPublic()) {
+            return false;
+        }
+
+        return str_contains($path, '/Policies/') && str_ends_with($type, 'Policy')
+            && Authorize::tryFrom($member->name->toString()) !== null;
     }
 
     /**
@@ -152,9 +174,10 @@ final class DeclaredNameReader
      *
      * @param  array<Node>  $tree
      * @param  string  $path
+     * @param  list<Node\Param>  $contractParameters
      * @return list<DeclaredName>
      */
-    private static function localNamesOf(array $tree, string $path): array
+    private static function localNamesOf(array $tree, string $path, array $contractParameters): array
     {
         $finder = new NodeFinder();
         $parameters = [];
@@ -165,7 +188,11 @@ final class DeclaredNameReader
             if ($parameter->var instanceof Node\Expr\Variable && is_string($parameter->var->name)) {
                 $parameters['$'.$parameter->var->name] ??= $parameter->getStartLine();
 
-                $roles['$'.$parameter->var->name] ??= self::roleOfType($parameter->type, returns: false);
+                $role = in_array($parameter, $contractParameters, true)
+                    ? 'override'
+                    : self::roleOfType($parameter->type, returns: false);
+
+                $roles['$'.$parameter->var->name] ??= $role;
             }
         }
 
@@ -321,14 +348,15 @@ final class DeclaredNameReader
      *
      * @param  string  $method
      * @param  list<string>  $parents
+     * @param  string  $scope
      * @return bool
      */
-    private static function overridesVendor(string $method, array $parents): bool
+    private static function overridesVendor(string $method, array $parents, string $scope = ''): bool
     {
         $known = array_filter($parents, Reflector::exists(...));
 
         foreach ($known as $parent) {
-            if (array_any(Reflector::of($parent)->typeNames(), self::isVendorTypeWith(?, $method))) {
+            if (array_any(Reflector::of($parent)->typeNames(), self::isExternalTypeWith(?, $method, $scope))) {
                 return true;
             }
         }
@@ -337,14 +365,56 @@ final class DeclaredNameReader
     }
 
     /**
-     * Whether the type is one of a vendor and has the method.
+     * Whether another owner declares the name that the implementation must use.
      *
      * @param  class-string  $type
      * @param  string  $method
+     * @param  string  $scope
      * @return bool
      */
-    private static function isVendorTypeWith(string $type, string $method): bool
+    private static function isExternalTypeWith(string $type, string $method, string $scope): bool
     {
-        return preg_match('/^(App|Domain|Tests|Database)\\\\/', $type) !== 1 && Reflector::of($type)->hasMethod($method);
+        $external = $scope === '' ? preg_match('/^(App|Domain|Tests|Database)\\\\/', $type) !== 1
+            : ! str_starts_with($type, $scope);
+
+        return $external && Reflector::of($type)->hasMethod($method);
+    }
+
+    /**
+     * Parameters whose names match the declaration made outside the extension.
+     *
+     * @param  ClassLike  $type
+     * @param  list<string>  $parents
+     * @param  string  $scope
+     * @return list<Node\Param>
+     */
+    private static function contractParameters(ClassLike $type, array $parents, string $scope): array
+    {
+        $parameters = [];
+        $known = array_filter($parents, Reflector::exists(...));
+
+        foreach ($type->getMethods() as $method) {
+            $name = $method->name->toString();
+
+            foreach ($known as $parent) {
+                $external = array_find(Reflector::of($parent)->typeNames(), self::isExternalTypeWith(?, $name, $scope));
+
+                if ($external === null) {
+                    continue;
+                }
+
+                $declared = Reflector::of($external)->method($name)->parameters();
+
+                foreach ($method->params as $position => $parameter) {
+                    $contract = $declared[$position] ?? null;
+
+                    if ($parameter->var instanceof Node\Expr\Variable && $contract?->name() === $parameter->var->name) {
+                        $parameters[] = $parameter;
+                    }
+                }
+            }
+        }
+
+        return $parameters;
     }
 }

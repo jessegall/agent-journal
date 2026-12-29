@@ -5,6 +5,19 @@
             "exec",
             "-T",
             "app",
+            "sh",
+            "-s"
+        ],
+        "output": "",
+        "error": "",
+        "exit": 0
+    },
+    {
+        "arguments": [
+            "compose",
+            "exec",
+            "-T",
+            "app",
             "php",
             "artisan",
             "journal:running-work"

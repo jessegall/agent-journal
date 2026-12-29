@@ -36,6 +36,10 @@ final readonly class LinkReader implements Contracts\LinkReader
     {
         $subjects = [];
 
+        if ($ids === []) {
+            return $subjects;
+        }
+
         foreach (Link::query()->startingAtAny(new $class()->getMorphClass(), $ids)->oldest('id')->get() as $link) {
             $subjects[$link->source_id][] = $link->target();
         }

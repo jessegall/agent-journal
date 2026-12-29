@@ -12,6 +12,7 @@ use App\Engine\Records\Contracts\WaitingRecordSource;
 use App\Engine\Records\Dto\WaitingRecord;
 use App\Engine\Records\Dto\WaitingViewer;
 use App\Engine\Records\RecordReference;
+use App\Enums\Icon;
 use Domain\Automation\Events\AutomationDraftEvent;
 use Domain\Automation\Models\AutomationDraft;
 use Override;
@@ -74,6 +75,7 @@ final readonly class WaitingDraftSource implements WaitingRecordSource
         return new WaitingRecord(
             RecordReference::of($draft),
             $name->getOrElse(__('automation.draft.new')),
+            Icon::Effort,
             route('automation_drafts.show', $draft->id),
             $draft->updated_at,
             new Some($draft->homeReference()),

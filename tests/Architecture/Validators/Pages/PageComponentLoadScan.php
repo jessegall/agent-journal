@@ -87,6 +87,12 @@ final readonly class PageComponentLoadScan extends CodeValidator
      */
     public static function componentFileOf(string $pagePath, string $componentPath): string
     {
+        $package = DomainFileReader::extensionFolderOf($pagePath);
+
+        if ($package !== '') {
+            return "{$package}/resources/js/{$componentPath}.vue";
+        }
+
         $ownerFolder = self::regexMatch('#^(.*/(?:domain/Core|domain|tests/Fixtures)/[^/]+)/#', $pagePath, $match) === 1
             ? $match[1].'/resources/js'
             : base_path('resources/js');

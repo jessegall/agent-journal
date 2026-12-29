@@ -7,9 +7,11 @@ namespace Domain\Toolkits\Models;
 use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\ChildModel;
 use App\Engine\Domains\Concerns\MatchesNumber;
+use App\Engine\Domains\OpenConnections;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use Carbon\CarbonInterface;
 use Domain\Toolkits\Data\AttemptOutcomeData;
 use Domain\Toolkits\Data\RecordAttemptStepData;
 use Domain\Toolkits\Dto\BoundedProgramOutput;
@@ -17,14 +19,16 @@ use Domain\Toolkits\Dto\BuildWorker;
 use Domain\Toolkits\Enums\BuildStatus;
 use Domain\Toolkits\Models\Concerns\Api\ToolkitAttemptRelationApi;
 use Domain\Toolkits\Resources\ToolkitAttemptResource;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Override;
 
 /**
- * One attempt at a build by one worker: the hash of its lease, the release it ran under, the steps it installed, the
- * image it made and the digest of its whole proof.
+ * One attempt at a build by one worker: the hash of its lease, the worker's connection to the database, the release it
+ * ran under, the steps it installed, the image it made and the digest of its whole proof.
  *
  * @property string $id
  * @property string $toolkit_build_id
@@ -45,6 +49,7 @@ use Override;
  * @property ClearableOption<string> $ended_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property ClearableOption<string> $worker_connection
  * @property-read ToolkitBuild $root
  *
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
@@ -52,6 +57,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
+ * @method static \App\Engine\Domains\ModelQuery<static> withoutWorkerAt(\Carbon\CarbonInterface $time)
  *
  * @mixin \Eloquent
  */
@@ -78,6 +84,7 @@ final class ToolkitAttempt extends ChildModel
     /**
      * @column lease_hash \App\Engine\Options\ClearableOption<string>
      * @column lease_until \App\Engine\Options\ClearableOption<string>
+     * @column worker_connection \App\Engine\Options\ClearableOption<string>
      * @column observed_target \App\Engine\Options\ClearableOption<string>
      * @column steps list<string>
      * @column artifact_refs list<string>
@@ -96,6 +103,7 @@ final class ToolkitAttempt extends ChildModel
             'number' => 'integer',
             'lease_hash' => ClearableOption::class,
             'lease_until' => ClearableOption::class,
+            'worker_connection' => ClearableOption::class,
             'observed_target' => ClearableOption::class,
             'steps' => 'array',
             'artifact_refs' => 'array',
@@ -127,6 +135,7 @@ final class ToolkitAttempt extends ChildModel
         $attempt->setToolkitBuild($build);
 
         $attempt->release = $worker->release;
+        $attempt->worker_connection = $worker->connection;
 
         $attempt->lease_hash = $worker->secretHash();
         $attempt->lease_until = now()->addSeconds(self::LEASE_SECONDS)->toIso8601String();
@@ -216,15 +225,6 @@ final class ToolkitAttempt extends ChildModel
         return $isOpen && $isLeased && $this->isSameRelease($worker, $release) && $isHolder;
     }
 
-    /**
-     * Whether the time its worker had is up while it never reported an end.
-     */
-    public function isAbandoned(): bool
-    {
-        return $this->ended_at->isEmpty()
-            && $this->lease_until->filter(static fn (string $until): bool => now()->gte($until))->isDefined();
-    }
-
     // ----------[ Getters ]----------
 
     /**
@@ -244,5 +244,24 @@ final class ToolkitAttempt extends ChildModel
     private function isSameRelease(BuildWorker $worker, string $release): bool
     {
         return $this->release === $release && $worker->release === $release;
+    }
+
+    // ----------[ Scopes ]----------
+
+    /**
+     * Keeps the attempts that never ended and nobody works on at the time: the worker lost its connection to the
+     * database, as it does when it dies, or its time is up.
+     *
+     * @param  Builder<self>  $query
+     * @param  CarbonInterface  $time
+     */
+    #[Scope]
+    protected function withoutWorkerAt(Builder $query, CarbonInterface $time): void
+    {
+        $openNames = new OpenConnections($query->getConnection())->names();
+
+        $query->whereNull('ended_at')->where(static function (Builder $gone) use ($time, $openNames): void {
+            $gone->where('lease_until', '<=', $time)->orWhereNotIn('worker_connection', $openNames);
+        });
     }
 }

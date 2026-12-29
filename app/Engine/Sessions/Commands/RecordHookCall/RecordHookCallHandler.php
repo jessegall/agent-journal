@@ -17,6 +17,10 @@ final readonly class RecordHookCallHandler extends HookCallRecordHandler
      */
     public function handle(RecordHookCallCommand $command, DriverRun $run): DriverRunHookCall
     {
-        return $this->record($run, $command->call, $command->response);
+        $recorded = $this->record($run, $command->call, $command->response);
+
+        $this->noteLooks($run, [$command->call]);
+
+        return $recorded;
     }
 }

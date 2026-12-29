@@ -37,9 +37,7 @@ final readonly class NativeSubagentReader implements Contracts\NativeSubagentRea
             return [];
         }
 
-        $dispatches = self::hookCalls()->dispatchingNatives($keys)->with('root')->get()
-            ->keyBy(static fn (DriverRunHookCall $call): string => $call->dispatched_native_key->get());
-
+        $dispatches = self::dispatchesOf($keys);
         $currentTools = self::currentToolsOf($keys);
         $stops = self::newestCallsOf($keys, HookType::NativeStopped);
 
@@ -54,6 +52,28 @@ final readonly class NativeSubagentReader implements Contracts\NativeSubagentRea
         }
 
         return $reports;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function jobOf(string $key): NativeSubagentReport
+    {
+        $dispatch = Option::fromValue(self::dispatchesOf([$key])->get($key));
+
+        return self::reportOf($dispatch);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function resultOf(string $key): Option
+    {
+        $stop = self::newestCallsOf([$key], HookType::NativeStopped)->get($key);
+
+        return Option::fromValue($stop)->flatMap(self::closingWordsOf(...));
     }
 
     /**
@@ -145,6 +165,18 @@ final readonly class NativeSubagentReader implements Contracts\NativeSubagentRea
     private static function hookCalls(): ModelQuery
     {
         return DriverRunHookCall::queryUnder(DriverRun::query());
+    }
+
+    /**
+     * The calls that started each native child, by its key.
+     *
+     * @param  list<string>  $keys
+     * @return Collection<string, DriverRunHookCall>
+     */
+    private static function dispatchesOf(array $keys): Collection
+    {
+        return self::hookCalls()->dispatchingNatives($keys)->with('root')->get()
+            ->keyBy(static fn (DriverRunHookCall $call): string => $call->dispatched_native_key->get());
     }
 
     /**

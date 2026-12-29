@@ -15,8 +15,8 @@ import type { PagePanelData } from "@generated/types/core";
 /**
  * The chat page's frame: the header with the chats you have open, what is pinned below it, the conversation in the
  * reading width, and the chat's child pages in the panel beside it.
- * A record a text links to opens beside the chat too, in the tab its sort of record has there. Alone, only the
- * conversation shows: the header, the notice, the pins and the panel come in once it is no longer.
+ * A record a text links to opens beside the chat too, in the tab its sort of record has there. Alone, the conversation has
+ * only the header above it: the notice and the pins come in once it is no longer, and keep their place until then.
  */
 
 // ----------[ Setup ]----------
@@ -77,20 +77,20 @@ function openSwitcherFromKeyboard(): void {
     <div ref="page" class="flex h-full min-h-0 flex-col" data-chat-page @click="openBesideChat">
         <PagePanelLayout :panel="panel">
             <template #default="{ panel: panelButtons }">
+                <ChatHeader
+                    :layout="shownLayout"
+                    :panel="panelButtons"
+                    @close-tab="close"
+                    @move-tab="move"
+                    @open-switcher="openSwitcher"
+                >
+                    <slot name="cards" />
+                </ChatHeader>
                 <div
                     class="flex flex-col transition-opacity duration-[600ms]"
                     :class="isAlone ? 'invisible opacity-0' : 'opacity-100'"
                     data-chat-surroundings
                 >
-                    <ChatHeader
-                        :layout="shownLayout"
-                        :panel="panelButtons"
-                        @close-tab="close"
-                        @move-tab="move"
-                        @open-switcher="openSwitcher"
-                    >
-                        <slot name="cards" />
-                    </ChatHeader>
                     <ChatNoticeBar :notice="layout.notice" />
                     <slot name="pins" />
                 </div>
@@ -103,7 +103,7 @@ function openSwitcherFromKeyboard(): void {
                 </div>
             </template>
             <template #panelActions><slot name="panelActions" /></template>
-            <template #panel><slot v-if="!isAlone" name="panel" /></template>
+            <template #panel><slot name="panel" /></template>
         </PagePanelLayout>
         <ChatSwitcher v-model:open="isSwitcherOpen" :anchor="switcherAnchor" :current-key="layout.currentKey" />
     </div>

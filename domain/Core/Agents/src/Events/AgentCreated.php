@@ -14,5 +14,6 @@ final readonly class AgentCreated implements AgentEvent
         public string $actorId,
         public int $number,
         public string $name,
+        public bool $isNative = false,
     ) {}
 }

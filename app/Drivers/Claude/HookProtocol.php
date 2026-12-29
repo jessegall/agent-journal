@@ -167,7 +167,6 @@ final readonly class HookProtocol extends JsonHookProtocol
         'Grep' => 'pattern',
         'WebFetch' => 'url',
         'WebSearch' => 'query',
-        'ToolSearch' => 'query',
         'Task' => 'description',
         'Agent' => 'description',
         'Skill' => 'skill',

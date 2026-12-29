@@ -125,6 +125,9 @@ interface InboxesApi extends ResourceApi
      * @param  Option<string>  $repliesToMessageId
      * @param  Option<RunOrigin>  $origin
      * @param  Option<MessageCopy>  $copy  none for a message sent once, written now
+     * @param  Option<string>  $key  without a copy: the same each time the message is sent, so it is written once
+     * @param  Option<bool>  $requestsAnswer  without a copy: whether the writer needs an answer to it
+     * @param  Option<string>  $bulkId  without a copy: the same for each message of one that goes to several agents
      * @param  UploadedFile|list<UploadedFile>  ...$files
      * @return MessageHeader
      */
@@ -134,6 +137,9 @@ interface InboxesApi extends ResourceApi
         Option $repliesToMessageId = new None(),
         Option $origin = new None(),
         Option $copy = new None(),
+        Option $key = new None(),
+        Option $requestsAnswer = new None(),
+        Option $bulkId = new None(),
         UploadedFile|array ...$files,
     ): MessageHeader;
 

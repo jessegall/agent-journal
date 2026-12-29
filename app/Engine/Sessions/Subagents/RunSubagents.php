@@ -132,10 +132,12 @@ final readonly class RunSubagents
      */
     private function dataOf(NativeSubagentSighting $seen, int $sequence = 0): NativeSubagentData
     {
+        $request = $this->requestOf($seen);
+
         return NativeSubagentData::from([
             'key' => $this->run->nativeKeyOf($seen->identity()),
-            'name' => $this->nameOf($seen),
-            'model' => $this->requestOf($seen)->flatMap(
+            'name' => self::nameOf($seen, $request),
+            'model' => $request->flatMap(
                 static fn (DriverRunHookCall $request): Option => $request->askedModel(),
             ),
             'sessionDigest' => $seen->sessionDigest(),
@@ -150,11 +152,12 @@ final readonly class RunSubagents
      * named.
      *
      * @param  NativeSubagentSighting  $seen
+     * @param  Option<DriverRunHookCall>  $request
      * @return Option<string>
      */
-    private function nameOf(NativeSubagentSighting $seen): Option
+    private static function nameOf(NativeSubagentSighting $seen, Option $request = new None()): Option
     {
-        return $this->requestOf($seen)
+        return $request
             ->flatMap(static fn (DriverRunHookCall $request): Option => $request->detail)
             ->map(Str::limit(?, self::NATIVE_NAME_LIMIT, ''))
             ->orElse($seen->name);

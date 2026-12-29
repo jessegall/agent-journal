@@ -97,6 +97,36 @@ final class CreateBoxLabelTool extends CommandTool
 
 Agents and pages run the same commands, so a rule you write in the model holds for both.
 
+### More than the record has
+
+Of a record the agent gets a short answer: its id and what is new. To tell it more, say so in the tool. The resource stays
+as it is, as it holds only the columns of the model:
+
+```php
+#[Override]
+protected function outputOf(mixed $result): array
+{
+    return [
+        'label' => $result->id,
+        'stillToPrint' => BoxLabel::query()->withStatuses(BoxLabelStatus::Open)->count(),
+    ];
+}
+```
+
+`$result` is what the command gave back.
+
+### Show what it answers
+
+The help has a page for every tool, with what it gives back. A test of the tool writes that down, once with this command
+and again when the answer changes:
+
+```sh
+docker compose exec app php tests/bin/record-tool-answers.php vendor/acme/box-labels/tests/CreateBoxLabelToolTest.php
+```
+
+It writes `resources/tool-answers.json` beside your code. That file belongs in your package. A test of a tool whose answer
+does not fit it fails, and says so.
+
 ## A tool that lists
 
 **`src/Mcp/Tools/IndexBoxLabelsTool.php`**
@@ -316,8 +346,83 @@ required: false
 The three lines at the top are all needed. With `required: true` every agent has to read the skill at the start of its
 work. The folder's name is the key of the skill: keep it when you change the name.
 
-## Steer an agent
+## Write to an agent
 
+Your domain can hand work to an agent that runs, such as "the printer is free again". Make a small class for it:
+
+**`src/Dto/PrinterFreeNotice.php`**
+
+```php
+use App\Engine\Data\JournalDto;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use Domain\Core\Agents\Contracts\AgentNotice;
+use Override;
+
+/**
+ * Tells an agent that its label can be printed.
+ */
+final class PrinterFreeNotice extends JournalDto implements AgentNotice
+{
+    public function __construct(
+        public readonly string $agentActorId,
+        public readonly string $labelId,
+        public readonly int $number,
+    ) {}
+
+    #[Override]
+    public function actorId(): string
+    {
+        return $this->agentActorId;
+    }
+
+    #[Override]
+    public function source(): string
+    {
+        return "box_label:{$this->labelId}";
+    }
+
+    #[Override]
+    public function text(): string
+    {
+        return __('box_labels.prompts.printer_free', ['number' => $this->number]);
+    }
+
+    #[Override]
+    public function messageInboxId(): Option
+    {
+        return new None();
+    }
+
+    #[Override]
+    public function messageVersion(): Option
+    {
+        return new None();
+    }
+}
+```
+
+Then hand it over, with `Domain\Core\Agents\Contracts\AgentsApi` in your constructor:
+
+```php
+$this->agents->startWith(new PrinterFreeNotice($label->actor_id, $label->id, $label->number));
+```
+
+| Method | What it does |
+|---|---|
+| `startWith($notice)` | the agent gets it with its next step; one that does nothing now starts to work |
+| `holdNotice($notice)` | the agent gets it with its next step, and nothing starts |
+| `withdrawNotice($actorId, $source)` | takes it back, unless the agent has read it |
+
+- **`source()` says what it is about.** The same source is handed over once, however often you send it.
+- **It must be a class of your own.** The journal has notices too, but an extension may not make an object of another
+  domain.
+- **`startWith()` costs a turn of the agent.** Use it for work, and `holdNotice()` for something it only has to know.
+- **In a test it would really start one.** Hold that back:
+  `Queue::fake([Domain\Core\Agents\Jobs\StartWithNotice::class])`.
+- Do you write to a user? That is a message: `InboxesApi::send()`.
+
+## Steer an agent
 A state is a small object that watches one agent. It hears what the agent does, and what happens in the journal, and it
 can answer: allow, refuse with a reason, or add a line to what the agent reads. The journal keeps one for each agent.
 
@@ -480,9 +585,10 @@ final class BoxLabelsRootState extends ActorState implements ToolRuleSource
 
 - **The rules hold until a public property of your state changes.** Do they read something else, such as a setting or a
   table? Name the event that changes it: `#[StaleAfter(BoxLabelUpdated::class)]` on the class.
-- **A state with a `ToolRequested` method and no rules works as well.** The journal then calls it at every tool, and the
-  agent waits for that each time.
-- **Only following along, such as counting tools?** Use the trait `HasNoToolRules`, or just `ToolFinished`: neither makes
+- **Never write a `ToolRequested` method without rules.** Every tool of every agent then waits until the journal asked
+  your state, also when your state has nothing to say. With `ToolRuleData::leaveToStates()` only the tools you name wait.
+- **Only following along, such as counting tools?** Use `ToolFinished`. Does your state have a `ToolRequested` method, but
+  nothing to say about the next tool? Then add `implements ToolRuleSource` and the trait `HasNoToolRules`. Neither makes
   the agent wait.
 
 ### Be careful with a refusal

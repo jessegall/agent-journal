@@ -19,12 +19,14 @@ final class ProcessReview extends JournalDto
      * @param  Option<string>  $requestedAt  when the last review was requested
      * @param  Option<string>  $keptAt  when its agent last said that it still needs the process
      * @param  Option<string>  $unansweredSince  when the first review was requested that still waits for a reply
+     * @param  Option<string>  $lookedAt  when its agent last looked at it after a requested review
      */
     public function __construct(
         public readonly Option $startedAt,
         public readonly Option $requestedAt,
         public readonly Option $keptAt,
         public readonly Option $unansweredSince,
+        public readonly Option $lookedAt,
     ) {}
 
     /**
@@ -91,6 +93,38 @@ final class ProcessReview extends JournalDto
     public function openRequest(): Option
     {
         return $this->requestedAt->filterNot($this->isKeptSince(...));
+    }
+
+    /**
+     * Whether the agent looked at the process since the last request, and no reply to it is recorded yet.
+     */
+    public function hasUnrecordedLook(): bool
+    {
+        return $this->openRequest()->filter($this->isLookedAtSince(...))->isDefined();
+    }
+
+    /**
+     * Whether a look at the time would be the first one since a request that waits for a reply.
+     */
+    public function isAwaitingLook(CarbonInterface $time): bool
+    {
+        if ($this->hasUnrecordedLook()) {
+            return false;
+        }
+
+        return $this->openRequest()
+            ->filter(static fn (string $at): bool => $time->copy()->startOfSecond()->greaterThanOrEqualTo($at))
+            ->isDefined();
+    }
+
+    /**
+     * Whether the agent looked at the process at the time or after it.
+     */
+    private function isLookedAtSince(string $time): bool
+    {
+        return $this->lookedAt
+            ->filter(static fn (string $at): bool => Carbon::parse($at)->greaterThanOrEqualTo(Carbon::parse($time)))
+            ->isDefined();
     }
 
     /**

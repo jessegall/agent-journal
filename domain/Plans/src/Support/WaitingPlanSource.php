@@ -14,6 +14,7 @@ use App\Engine\Records\Dto\WaitingRecord;
 use App\Engine\Records\Dto\WaitingViewer;
 use App\Engine\Records\RecordReference;
 use App\Engine\Records\WaitingQuerySource;
+use App\Enums\Icon;
 use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Events\PlanEvent;
 use Domain\Plans\Models\Plan;
@@ -56,6 +57,7 @@ final readonly class WaitingPlanSource extends WaitingQuerySource
         return new WaitingRecord(
             RecordReference::of($record),
             $record->title,
+            Icon::Flag,
             $record->address(),
             $record->updated_at,
             new None(),

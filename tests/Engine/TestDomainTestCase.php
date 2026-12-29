@@ -7,12 +7,16 @@ namespace Tests\Engine;
 use App\Engine\Domains\DomainRegistry;
 use App\Engine\DomainSwitches\SwitchedOffDomainReader;
 use App\Engine\Reflection\Contracts\ReflectorFactory;
+use Closure;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Filesystem\Filesystem;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Override;
 use Psr\Log\NullLogger;
+use Tests\Engine\Fixtures\Box;
 use Tests\Engine\Fixtures\TestDomain;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
 /**
@@ -58,5 +62,29 @@ abstract class TestDomainTestCase extends EngineTestCase
             $table->string('title');
             $table->timestampsTz();
         });
+    }
+
+    /**
+     * Does the work in transactions of its own, as a request does, and leaves nothing behind.
+     *
+     * @param  Closure(): void  $work
+     */
+    #[WritesRecords('the tables of the trial domain, which exist outside the transaction of a test for a moment')]
+    protected function outsideTestTransaction(Closure $work): void
+    {
+        DB::commit();
+
+        try {
+            $work();
+        } finally {
+            Box::flushEventListeners();
+
+            Schema::drop('engine_books');
+            Schema::drop('engine_boxes');
+
+            DB::table('bus_outbox')->delete();
+
+            DB::beginTransaction();
+        }
     }
 }

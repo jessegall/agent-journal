@@ -167,8 +167,10 @@ pub fn answer_to_process(command: &str, learned: &LearnedShapes) -> Option<LineA
 
     let fault = ends_unnamed_programs(rules, &line).then_some(LineFault::EndsPrograms);
     let changes = Changes::of(rules, &line, &does, learned);
+    let is_read_only = rules.proves_reading(&line, &does, Dialect::Bash);
+    let running = RunningLine { is_read_only, ..RunningLine::default() };
 
-    Some(LineAnswer { fault, changes, running: RunningLine::default() })
+    Some(LineAnswer { fault, changes, running })
 }
 
 /// The first thing that speaks against the line.

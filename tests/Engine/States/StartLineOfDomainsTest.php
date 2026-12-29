@@ -29,6 +29,15 @@ final class StartLineOfDomainsTest extends EngineTestCase
 {
     use SeedsAssignments;
 
+    public function test_a_new_agent_gets_the_start_line_before_it_has_an_overview_to_read(): void
+    {
+        $this->actor();
+        $agent = $this->agentActor();
+        $line = $this->app->make(OverviewLineWriter::class)->lineFor($agent->actorId());
+
+        $this->assertSame($line, $this->sessionStartOf($agent)->context->get());
+    }
+
     public function test_a_session_starts_with_one_line_whatever_the_domains_hold_for_the_agent(): void
     {
         Queue::fake([StartWithNotice::class]);

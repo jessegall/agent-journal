@@ -29,6 +29,7 @@ main() {
 # updates when the journal asked for it.
 run_round() {
     local updates=$1 installed known newest
+    [ ! -s "$updates/development-release" ] || return 0
     installed=$(read_installed_commit)
     known=$(read_status_value "$updates" newest)
     newest=$(read_checkout_commit "$known")
@@ -37,9 +38,22 @@ run_round() {
         "$(read_status_value "$updates" target)" "$(read_status_value "$updates" finished)"
     [ "$newest" = "$known" ] || notify_update
     if [ -f "$updates/request" ]; then
+        if follows_project && [ -n "${JOURNAL_RELEASES_FOLDER:-}" ] && [ "$newest" != "$installed" ]; then
+            request_development_release "$updates" "$installed" "$newest"
+            return
+        fi
         rm -f -- "$updates/request"
         run_update "$updates" "$installed" "$newest"
     fi
+}
+
+# Queues the development update for the machine that runs Docker.
+request_development_release() {
+    local request=$1/development-release
+    [ -n "$3" ] || return 0
+    printf '%s %s\n' "$2" "$3" > "$request.new"
+    mv -f "$request.new" "$request"
+    rm -f -- "$1/request"
 }
 
 read_installed_commit() {
@@ -89,17 +103,6 @@ serve_page_files() {
     sh "$PAGE_FILES_SCRIPT" serve
 }
 
-# Waits for the process and writes the status every few seconds meanwhile, as the journal takes an update without a
-# recent status for one that stopped: wait_with_status <process> <arguments of write_status>
-wait_with_status() {
-    local process=$1
-    shift
-    while kill -0 "$process" 2> /dev/null; do
-        write_status "$@"
-        sleep "${UPDATER_BEAT_SECONDS:-5}"
-    done
-    wait "$process"
-}
 
 # Puts the checkout on the commit, with the PHP packages it asks for. A checkout that does not follow the project is on
 # its commit already.
@@ -155,14 +158,16 @@ run_update() {
     notify_update
 }
 
-# Reports a changed image and requests a start for services added by the update.
+# Reports a changed image of the app, and asks the host to start the services the update added and to build anew the
+# images that hold their code.
 report_service_change() {
     git cat-file -e "$1^{commit}" 2> /dev/null || return 0
+    [ "$1" != "$2" ] || return 0
+    printf '%s %s\n' "$1" "$2" > "$3/development-services.new"
+    mv -f "$3/development-services.new" "$3/development-services"
     if ! git diff --quiet "$1" "$2" -- .docker/app; then
-        printf 'The image of the app changed. Run in the project folder: %s\n' 'docker compose build app && docker compose up -d'
+        printf 'The image of the app changed. Run in the project folder: %s\n' 'docker compose build && docker compose up -d'
     elif ! git diff --quiet "$1" "$2" -- compose.yaml compose.override.yaml; then
-        printf '%s %s\n' "$1" "$2" > "$3/development-services.new"
-        mv -f "$3/development-services.new" "$3/development-services"
         printf 'The service definitions changed. Run in the project folder: %s\n' 'docker compose up -d'
     fi
 }

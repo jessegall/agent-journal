@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Data;
 
+use App\Engine\Options\Option;
 use App\Http\Data\TextBlockData;
 use Domain\Chat\Enums\ChatEntryType;
 use Override;
@@ -36,6 +37,7 @@ final class WorkMessageEntryData extends ChatEntryData
      * @param  list<TextBlockData>  $textBlocks  the parts of its text when it holds a code block
      * @param  WorkMessageData  $message
      * @param  bool  $requestsAnswer
+     * @param  Option<ChatReplyData>  $answered  the message to several agents it answers; none for any other
      * @param  string  $href  where the child agent opens beside the chat
      * @param  string  $quote  the words a reply to the box quotes
      */
@@ -51,6 +53,7 @@ final class WorkMessageEntryData extends ChatEntryData
         public readonly array $textBlocks,
         public readonly WorkMessageData $message,
         public readonly bool $requestsAnswer,
+        public readonly Option $answered,
         public readonly string $href,
         public readonly string $quote,
     ) {

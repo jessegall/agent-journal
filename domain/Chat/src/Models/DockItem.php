@@ -88,9 +88,14 @@ final class DockItem extends RootModel implements Prunable
     public const int KEPT_DEFAULT = 1000;
 
     /**
-     * The most cards a chat shows at once.
+     * The number of cards the dock fits before it makes space for another.
      */
     public const int OPEN_CARD_LIMIT = 6;
+
+    /**
+     * {@inheritDoc}
+     */
+    protected $dateFormat = 'Y-m-d H:i:s.u';
 
     /**
      * {@inheritDoc}
@@ -163,8 +168,7 @@ final class DockItem extends RootModel implements Prunable
     }
 
     /**
-     * Shows a closed card again, making room among the inbox's open cards, while its record may still be docked in the
-     * inbox; a card that shows stays where it is.
+     * Brings an open card to the front, or opens a closed card when there is room for it.
      *
      * @param  InboxContract  $inbox
      * @param  DockSpace  $space  the space the open cards of the inbox leave
@@ -179,17 +183,19 @@ final class DockItem extends RootModel implements Prunable
     ): void {
         self::assertDockableIn($inbox->id, $dockRestriction);
 
-        if ($this->closed_at->isEmpty()) {
-            return;
-        }
-
-        $this->closed_at->clear();
-
         $this->version++;
 
         $this->fillFromData($data->state);
 
-        $this->showIn($space);
+        if ($this->closed_at->isDefined()) {
+            $this->closed_at->clear();
+
+            $this->showIn($space);
+
+            return;
+        }
+
+        $this->show($space);
     }
 
     /**
@@ -338,11 +344,19 @@ final class DockItem extends RootModel implements Prunable
             $oldest->closeNow();
         }
 
-        $this->shown_at = now();
+        $this->show($space);
+    }
+
+    /**
+     * Displays the card after the cards that are already open and refreshes the dock.
+     */
+    private function show(DockSpace $space): void
+    {
+        $this->shown_at = $space->nextShownAt();
 
         $this->save();
 
-        $this->raise(new DockItemCreated($this->inbox_id, $this->id));
+        $this->raise(new DockItemCreated($this->inbox_id, $this->id, $this->is_waiting));
     }
 
     /**
@@ -374,7 +388,7 @@ final class DockItem extends RootModel implements Prunable
 
         $this->save();
 
-        $this->raise(new DockItemClosed($this->inbox_id, $this->id));
+        $this->raise(new DockItemClosed($this->inbox_id, $this->id, $this->is_waiting));
     }
 
     // ----------[ Scopes ]----------

@@ -18,9 +18,11 @@ use App\Engine\Shell\Dto\QueueSlotHolder;
 use App\Engine\Shell\Enums\ProcessSource;
 use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Enums\ProcessType;
+use App\Engine\Shell\Enums\StopReason;
 use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\Resources\ProcessResource;
 use App\Http\Data\ProcessMemoryData;
+use App\Http\Data\ProcessStateData;
 use App\Http\Enums\IconStatus;
 use App\Http\Enums\StateTone;
 use Carbon\CarbonImmutable;
@@ -31,6 +33,7 @@ use Domain\Chat\Http\CommandCard;
 use Domain\Chat\Support\RecordCardRegistry;
 use Domain\Chat\Tests\Support\SeedsDockItems;
 use Illuminate\Support\Str;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
@@ -102,6 +105,22 @@ final class CommandCardTest extends EngineTestCase
         $this->assertSame(IconStatus::Working, $runningCard->iconStatus->get());
         $this->assertTrue($runningCard->value?->runningSince->isDefined());
         $this->assertSame(StateTone::Busy, $runningCard->value->tone);
+    }
+
+    #[TestWith([StopReason::Requested, 'core.engine.shell.stop_reason.requested'])]
+    #[TestWith([StopReason::AgentStopped, 'core.engine.shell.stop_reason.agent_stopped'])]
+    #[TestWith([StopReason::Driver, 'core.engine.shell.stop_reason.driver'])]
+    public function test_a_stopped_command_has_the_words_of_the_panel_processes(StopReason $reason, string $key): void
+    {
+        $seen = $this->process(ProcessStatus::Stopped, new Some('server'), stopReason: new Some($reason));
+        $stopped = new ProcessObservation($seen->process, $seen->requestId, 0, stopperName: new Some('Ada'));
+        $now = CarbonImmutable::now();
+
+        $card = CommandCardData::ofObservation($stopped, '/chats', $now);
+        $panel = ProcessStateData::ofObservation($stopped, $now);
+
+        $this->assertSame(__($key, ['name' => 'Ada']), $card->badge->label);
+        $this->assertSame($panel->words, $card->badge->label);
     }
 
     public function test_a_card_has_no_button_and_one_waited_for_says_when_its_output_shows(): void
@@ -207,6 +226,16 @@ final class CommandCardTest extends EngineTestCase
         }
     }
 
+    public function test_a_card_shows_the_icon_of_its_type(): void
+    {
+        foreach (ProcessType::cases() as $type) {
+            $observation = $this->process(ProcessStatus::Running, new Some('suite'), $type);
+            $card = CommandCardData::ofObservation($observation, '/chats', CarbonImmutable::now());
+
+            $this->assertSame($type->icon(), $card->icon);
+        }
+    }
+
     /**
      * A process in the given state, as a reader observes it, started a minute ago.
      *
@@ -214,6 +243,7 @@ final class CommandCardTest extends EngineTestCase
      * @param  Option<string>  $name
      * @param  ProcessType  $type
      * @param  Option<ProcessMemory>  $memory
+     * @param  Option<StopReason>  $stopReason
      * @return ProcessObservation
      */
     private function process(
@@ -221,6 +251,7 @@ final class CommandCardTest extends EngineTestCase
         Option $name,
         ProcessType $type = ProcessType::Command,
         Option $memory = new None(),
+        Option $stopReason = new None(),
     ): ProcessObservation {
         $process = ProcessResource::from([
             'id' => (string) Str::ulid(),
@@ -241,7 +272,7 @@ final class CommandCardTest extends EngineTestCase
             'number' => new None(),
             'stop_requested_at' => new None(),
             'idle_minutes' => new None(),
-            'stop_reason' => new None(),
+            'stop_reason' => $stopReason,
             'stopper_actor_id' => new None(),
         ]);
 

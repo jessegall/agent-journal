@@ -57,10 +57,22 @@ final readonly class ShowAgentText implements NewestDisplay
     #[Override]
     public static function shownBy(object $event): Option
     {
-        if (! $event instanceof DriverRunShownEvent || ($event instanceof HookCalled && ! $event->changesWhatShows)) {
+        if (! $event instanceof DriverRunShownEvent || ($event instanceof HookCalled && ! self::changesText($event))) {
             return new None();
         }
 
         return new Some("{$event->subject} {$event->actorId}");
+    }
+
+    /**
+     * Whether the call changes the turn whose text the chat shows.
+     */
+    private static function changesText(HookCalled $call): bool
+    {
+        if ($call->isNativeLifecycle()) {
+            return $call->changesTurn;
+        }
+
+        return $call->changesWhatShows;
     }
 }

@@ -79,6 +79,10 @@ return [
 
     'belongings' => '{1} :count chat|[2,*] :count chats',
 
+    // ----------[ Bulk Message ]----------
+
+    'bulk_message.agents' => '{1} 1 agent|[2,*] :count agents',
+
     // ----------[ Card Value ]----------
 
     'card_value.waits_for_you' => 'Needs you',
@@ -176,6 +180,7 @@ return [
     'dock.close_label' => 'Close card',
     'dock.from_label' => 'From: :chat',
     'dock.label' => 'Dock',
+    'dock.overflow_label' => '{1} :count more|[2,*] :count more',
     'dock.pin_label' => 'Pin',
     'dock.unpin_label' => 'Unpin',
     'dock.window_label' => 'Undock',
@@ -319,6 +324,7 @@ return [
     'frontend.dock.output' => 'Output',
     'frontend.dock.resize' => 'Resize',
     'frontend.dock.waiting' => '{1} 1 needs you|[2,*] :count need you',
+    'frontend.composables.message_edits.not_saved' => 'Change not saved',
     'frontend.exports.conversation.drop_files' => 'Drop the files here',
     'frontend.exports.conversation.files_gone' => 'Files are gone',
     'frontend.exports.conversation.files_lost' => 'Upload failed',
@@ -346,6 +352,9 @@ return [
     'frontend.list.agent_message.and_more' => ':name and :count more',
     'frontend.list.agent_message.count' => ':count messages',
     'frontend.list.agent_message.to' => 'to',
+    'frontend.list.bulk_message.agents' => '{1} 1 agent|[2,*] :count agents',
+    'frontend.list.bulk_message.delivered' => 'Delivered to :delivered of :count',
+    'frontend.list.bulk_message.receivers' => 'Receivers',
     'frontend.list.file_edit.load_failed' => 'Couldn\'t load',
     'frontend.list.file_edit.loading' => 'Loading',
     'frontend.list.file_edit.recorded_lines' => 'Changed lines only',
@@ -507,6 +516,7 @@ return [
     'mark_type.activity' => 'Activity',
     'mark_type.agent_change' => 'Agent changed',
     'mark_type.agent_messages' => 'Messages',
+    'mark_type.bulk_message' => 'Message',
     'mark_type.record' => 'Record',
     'mark_type.refused' => 'Refused',
     'mark_type.using' => 'Using',
@@ -518,8 +528,8 @@ return [
     'mcp.tools.close_dock_item.description' => 'Take a card out of the dock of the chat you work in. A card the user keeps there or that waits for them stays.',
     'mcp.tools.close_dock_item.done' => 'Closed a docked card',
     'mcp.tools.close_dock_item.record.description' => 'The record, such as memory:5.',
-    'mcp.tools.create_dock_item.description' => 'Dock a record as a card above the message box of the chat you work in, so the user sees how it is now.',
-    'mcp.tools.create_dock_item.done' => 'Docked a card',
+    'mcp.tools.create_dock_item.description' => 'Bring a record to the front of the dock above the message box.',
+    'mcp.tools.create_dock_item.done' => 'Brought a card to the front of the dock',
     'mcp.tools.create_dock_item.record.description' => 'The record, such as memory:5 or task:12.',
     'mcp.tools.create_mark.description' => 'Draws a mark in a chat about what you are doing.',
     'mcp.tools.create_mark.inbox.description' => 'The id of the chat\'s inbox.',

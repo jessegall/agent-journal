@@ -21,6 +21,6 @@ final readonly class CreateLinkHandler extends CommandHandler
         $source = RecordReference::fromText($command->source);
         $target = RecordReference::fromText($command->target);
 
-        return Link::create($actor, $source, $target);
+        return Link::create($actor, $source, $target, $command->keepsExisting);
     }
 }

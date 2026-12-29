@@ -39,6 +39,7 @@ to know Laravel, and Vue only when you want to draw something yourself. You do n
 | bring a tunnel or a Git server | [Bring an outside service](outside-services.md) |
 | change words, colours or a page of the journal | [Change what is there](change-the-journal.md) |
 | let others install it | [Install, update and take out](install-and-update.md) |
+| know what you do not have to type yourself | [Let the journal write it](journal-writes.md) |
 | find out why it does not work | [When something goes wrong](mistakes.md) |
 | look up a contract or a mark | [Lists](reference.md) |
 

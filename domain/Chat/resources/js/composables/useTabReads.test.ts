@@ -86,21 +86,30 @@ it("reads nothing again once it was read, once it no longer shows, or once the p
     expect(reloads).toHaveLength(3);
 });
 
-it("leaves alone what keeps failing, until something else shows", async () => {
-    for (let read = 0; read < 10; read += 1) {
-        reloads[read]?.onFinish();
-        vi.advanceTimersByTime(10_000);
+it("asks only rarely for what keeps failing, and at once when something else shows or the network is back", async () => {
+    for (let read = 0; read < 5; read += 1) {
+        reloads[read].onFinish();
+        vi.advanceTimersByTime(5000);
     }
 
     expect(reloads).toHaveLength(5);
 
+    vi.advanceTimersByTime(25_000);
+
+    expect(reloads).toHaveLength(6);
+
+    reloads[5].onFinish();
+    window.dispatchEvent(new Event("online"));
+
+    expect(reloads).toHaveLength(7);
+
+    reloads[6].onFinish();
     shown.value = ["a", "b"];
     await nextTick();
 
-    expect(reloads).toHaveLength(6);
-    expect(reloads[5].only).toEqual(["chats.a", "chats.b"]);
+    expect(reloads).toHaveLength(8);
+    expect(reloads[7].only).toEqual(["chats.a", "chats.b"]);
 });
-
 it("reads nothing again while the tab is hidden, and once when somebody looks", () => {
     reloads[0].onFinish();
     setHidden(true);

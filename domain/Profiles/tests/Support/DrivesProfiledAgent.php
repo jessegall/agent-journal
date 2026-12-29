@@ -151,4 +151,19 @@ trait DrivesProfiledAgent
 
         return $this->dispatch(new ListenHookCommand($this->agent->actorId(), $call));
     }
+
+    /**
+     * What the agent's stack answers as it starts the command as a process.
+     */
+    private function runProcess(string $command): HookResponse
+    {
+        $call = new HookCall(
+            'PreToolUse',
+            ['tool_input' => ['command' => $command]],
+            ToolType::Journal,
+            toolName: new Some('mcp__journal__processes_start'),
+        );
+
+        return $this->dispatch(new ListenHookCommand($this->agent->actorId(), $call));
+    }
 }

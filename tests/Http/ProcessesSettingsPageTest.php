@@ -141,6 +141,27 @@ final class ProcessesSettingsPageTest extends EngineTestCase
             ->etc());
     }
 
+    #[WritesRecords('one process of each type, each started in the background')]
+    public function test_each_process_shows_the_icon_of_its_type(): void
+    {
+        $icons = [];
+
+        foreach (ProcessType::cases() as $type) {
+            $name = "icon-{$type->value}";
+            $this->startAs(CreateBackgroundProcessData::new($name, 'make', $type));
+            $icons[$name] = $type->icon()->value;
+        }
+
+        ksort($icons);
+
+        $this->get(route('settings.processes'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('processes.items', static fn (Collection $items): bool => $items
+                ->pluck('icon', 'name')
+                ->sortKeys()
+                ->all() === $icons)
+            ->etc());
+    }
+
     public function test_one_that_runs_shows_the_memory_it_held_and_one_that_waits_what_it_needs(): void
     {
         $this->start('running');

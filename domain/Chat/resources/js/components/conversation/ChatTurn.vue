@@ -25,13 +25,14 @@ import type {
 import type { ChatEntry } from "../../chatEntries";
 import AgentMessageBoxes from "../list/AgentMessageBoxes.vue";
 import StartedAgentBoxes from "@domain/chat/components/started/StartedAgentBoxes.vue";
+import BulkMessageCard from "../talk/BulkMessageCard.vue";
 import type { CardPlaces } from "../../cardPlaces";
 
 /**
  * What one turn of a conversation shows: a card, cards that stand in the chat as bars, records drawn by their own
- * domain, boxes of messages with agents or children, marks, a compaction as a line across the chat, a text the agent is
- * still writing, or a message, of the viewer with what it waits for under it, or of somebody else. A pressed mark is
- * named by its id.
+ * domain, boxes of messages with agents or children, a message to several agents, marks, a compaction as a line across
+ * the chat, a text the agent is still writing, or a message, of the viewer with what it waits for under it, or of
+ * somebody else. A pressed mark is named by its id.
  */
 
 // ----------[ Setup ]----------
@@ -121,6 +122,7 @@ function momentsOf(entries: ChatMomentEntryData[]) {
                 :arrived-ids="arrivedIds ?? NONE"
             />
         </template>
+        <template #bulk-message="{ item }"><BulkMessageCard :entry="item" /></template>
         <template #agent-change="{ item }">
             <AgentChangeLine :change="item.change" :data-context-menu="item.contextMenu?.mark" />
         </template>

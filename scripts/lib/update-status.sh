@@ -26,3 +26,14 @@ write_status() {
 print_value() {
     [ -z "$2" ] || printf '%s=%s\n' "$1" "$2"
 }
+
+# Keeps reporting the active step until its command exits.
+wait_with_status() {
+    local process=$1
+    shift
+    while kill -0 "$process" 2>/dev/null; do
+        write_status "$@"
+        sleep "${UPDATER_BEAT_SECONDS:-5}"
+    done
+    wait "$process"
+}

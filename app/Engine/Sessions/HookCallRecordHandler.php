@@ -8,9 +8,11 @@ use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Drivers\Contracts\DriverRegistry;
 use App\Engine\Drivers\Enums\RunLifetime;
+use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Drivers\SensitiveToolReader;
+use App\Engine\Options\None;
 use App\Engine\Sessions\Data\RecordFileChangesData;
 use App\Engine\Sessions\Dto\ObservedHookCall;
 use App\Engine\Sessions\Enums\DriverRunType;
@@ -18,6 +20,7 @@ use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Models\DriverRunHookCall;
 use App\Engine\Shell\Dto\CreateProcessData;
 use App\Engine\Shell\Models\Process;
+use App\Engine\Shell\Support\ProcessMentions;
 use App\Engine\States\Enums\HookType;
 
 /**
@@ -69,6 +72,35 @@ abstract readonly class HookCallRecordHandler extends CommandHandler
     }
 
     /**
+     * Notes on the processes of the run's agent that the calls name them, with one query and none when no call names
+     * anything.
+     *
+     * @param  DriverRun  $run
+     * @param  list<HookCall>  $calls
+     */
+    protected function noteLooks(DriverRun $run, array $calls): void
+    {
+        $mentions = ProcessMentions::ofCalls($calls);
+
+        if ($mentions === []) {
+            return;
+        }
+
+        $ids = array_merge(...array_column($mentions, 'ids'));
+        $numbers = array_merge(...array_column($mentions, 'numbers'));
+
+        $processes = Process::query()->forActorId($run->actor_id)->underReviewNamedBy($ids, $numbers)->get();
+
+        foreach ($processes as $process) {
+            foreach ($mentions as $mention) {
+                if ($mention->names($process)) {
+                    $process->lookAt($mention->at);
+                }
+            }
+        }
+    }
+
+    /**
      * Whether the call ends the run of a terminal, as its driver says what ends one.
      */
     private function isEndedBy(DriverRun $run, HookCall $call): bool
@@ -94,7 +126,8 @@ abstract readonly class HookCallRecordHandler extends CommandHandler
     private function changesOf(DriverRun $run, HookCall $call): RecordFileChangesData
     {
         $changes = $this->drivers->fileWatcherFor($run->driver)->changesOf($call);
+        $shellCall = $changes !== [] && $call->toolType === ToolType::Shell ? $call->toolUseId() : new None();
 
-        return RecordFileChangesData::new($changes);
+        return RecordFileChangesData::new($changes, $shellCall);
     }
 }

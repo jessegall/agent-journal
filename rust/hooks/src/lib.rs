@@ -26,6 +26,13 @@ mod waiting;
 mod whole_line;
 pub mod words;
 
+#[cfg(test)]
+extern crate self as hooks;
+
+#[cfg(test)]
+#[path = "../tests/common/mod.rs"]
+mod test_support;
+
 use laravel::Application;
 use laravel::foundation::ApplicationBuilder;
 use laravel::http::middleware::{LimitBody, Timeout};

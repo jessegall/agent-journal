@@ -117,7 +117,7 @@ prepare_cluster_values() {
         --arg cpu "${JOURNAL_AGENTS_MAX_CPU:-}" --arg memory "${JOURNAL_AGENTS_MAX_MEMORY:-}" \
         --arg apparmor "$profile" --argjson certificate "$certificate" --argjson room "$(read_cluster_room "$release" "$2")" \
         --argjson amounts "$(cat "$release/installer/cluster-amounts.json")" --arg priority "$(name_priority_class "$2")" \
-        -f "$release/installer/cluster-values.jq" > "$INSTALL_WORK/values.json"
+        -L "$release/installer" -f "$release/installer/cluster-values.jq" > "$INSTALL_WORK/values.json"
     echo "$INSTALL_WORK/values.json"
 }
 

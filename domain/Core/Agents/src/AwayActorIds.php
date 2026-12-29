@@ -30,14 +30,14 @@ final readonly class AwayActorIds implements ResultFormat
     #[Override]
     public function read(ResourceFilters $filters, ModelQuery $query, Closure $recordOf): array
     {
-        return array_values(array_filter($filters->textsOf($query, 'actor_id'), $this->isAway(...)));
-    }
+        $actorIds = $filters->textsOf($query, 'actor_id');
 
-    /**
-     * Whether the agent has a place of its own and is not there.
-     */
-    private function isAway(string $actorId): bool
-    {
-        return $this->runners->claimingRunnerOf($actorId)->isDefined() && ! $this->presence->isOnline($actorId);
+        if ($actorIds === []) {
+            return [];
+        }
+
+        $claimedIds = $this->runners->claimedAmong($actorIds);
+
+        return array_values(array_diff($claimedIds, $this->presence->onlineAmong($claimedIds)));
     }
 }

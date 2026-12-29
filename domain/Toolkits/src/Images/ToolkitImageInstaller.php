@@ -7,9 +7,11 @@ namespace Domain\Toolkits\Images;
 use App\Drivers\Exceptions\LockedFileMismatch;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Docker\Exceptions\ImageBuildFailed;
+use App\Engine\Domains\OpenConnections;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Exceptions\DriverImagePreparing;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Contracts\DriverImageResolver;
 use App\Engine\Sessions\Dto\SourceImage;
 use Carbon\CarbonImmutable;
@@ -45,6 +47,17 @@ final readonly class ToolkitImageInstaller
      */
     private const string TEST_NAME_PREFIX = 'journal-toolkit-test:';
 
+    /**
+     * The errors that end an install for good, as they come again at the next try.
+     */
+    private const array INSTALL_FAILURES = [
+        ArchiveRefused::class,
+        ImageBuildFailed::class,
+        ImageContextRefused::class,
+        LockedFileMismatch::class,
+        ReleaseFileRefused::class,
+    ];
+
     public function __construct(
         private CommandBus $commands,
         private DriverImageResolver $images,
@@ -52,6 +65,7 @@ final readonly class ToolkitImageInstaller
         private AccountProviderRegistry $providers,
         private InstalledCatalogueReader $catalogue,
         private ToolkitProbeRunner $probes,
+        private OpenConnections $connections,
     ) {}
 
     /**
@@ -63,7 +77,8 @@ final readonly class ToolkitImageInstaller
     public function claim(RunToolkitBuild $job): Option
     {
         $deadline = CarbonImmutable::now()->addSeconds(self::BUILD_SECONDS);
-        $worker = new BuildWorker(Str::random(48), $this->catalogue->digest());
+        $connection = new Some($this->connections->currentName());
+        $worker = new BuildWorker(Str::random(48), $this->catalogue->digest(), $connection);
 
         $this->commands->dispatch(new ClaimToolkitBuildCommand($job->buildId, $job->version, $worker));
 
@@ -73,30 +88,34 @@ final readonly class ToolkitImageInstaller
     }
 
     /**
-     * Installs the work's steps, assembles the image, checks its programs and reports the end; an install that failed for good, its files not
-     * the reviewed ones included, ends the attempt as failed and anything else that stops it as interrupted. While another
-     * worker builds an image it needs, the build goes back in the queue.
+     * Installs the work's steps, assembles the image, checks its programs and reports the end. An install that failed for
+     * good ends the attempt as failed, and anything else that stops it as interrupted. While another worker builds an
+     * image it needs, or once its own worker has to stop, the build goes back in the queue.
      *
+     * @param  RunToolkitBuild  $job
      * @param  BuildWork  $work
      *
      * @throws Throwable
      */
-    public function execute(BuildWork $work): void
+    public function execute(RunToolkitBuild $job, BuildWork $work): void
     {
         $printed = new CollectedOutput();
 
         try {
-            $image = $this->checkedImage($work, $printed);
+            $image = $this->checkedImage($job, $work, $printed);
         } catch (DriverImagePreparing) {
-            $this->commands->dispatch(new ReturnToolkitBuildCommand($work->buildId, $work->number, $work->worker()));
+            $this->giveBack($work);
 
             return;
-        } catch (ArchiveRefused|ImageBuildFailed|ImageContextRefused|LockedFileMismatch|ReleaseFileRefused $failed) {
-            $this->finish($work, self::stoppedBy($failed, $printed, hasFailedInstall: true));
-
-            throw $failed;
         } catch (Throwable $stopped) {
-            $this->finish($work, self::stoppedBy($stopped, $printed, hasFailedInstall: false));
+            // What was under way when the worker had to stop ends with an error of its own, such as a lost connection.
+            if ($job->isInterrupted()) {
+                $this->giveBack($work);
+
+                return;
+            }
+
+            $this->finish($work, self::stoppedBy($stopped, $printed));
 
             throw $stopped;
         }
@@ -107,15 +126,17 @@ final readonly class ToolkitImageInstaller
     /**
      * The assembled image once each of its programs was run in it, with a report of each check.
      */
-    private function checkedImage(BuildWork $work, CollectedOutput $printed): SourceImage
+    private function checkedImage(RunToolkitBuild $job, BuildWork $work, CollectedOutput $printed): SourceImage
     {
-        $image = $this->assembledImage($work, $printed);
+        $image = $this->assembledImage($job, $work, $printed);
         $driverProgram = $this->providers->of($work->provider)->executableName();
 
         foreach ($this->probes->verify($image, $work, $driverProgram) as $probe) {
             $this->commands->dispatch(
                 new RecordProgramProbeCommand($work->buildId, $work->number, $work->worker(), $probe),
             );
+
+            $job->assertGoesOn();
         }
 
         return $image;
@@ -125,19 +146,22 @@ final readonly class ToolkitImageInstaller
      * The driver's image with every step installed into it and its Dockerfile lines run, each step reported as it is
      * done and the steps of lines once the assembly that runs them is.
      */
-    private function assembledImage(BuildWork $work, CollectedOutput $printed): SourceImage
+    private function assembledImage(RunToolkitBuild $job, BuildWork $work, CollectedOutput $printed): SourceImage
     {
-        $provider = $this->images->providerImage($this->providers->of($work->provider));
+        $receive = self::receive($job, $printed, ...);
+        $provider = $this->images->providerImage($this->providers->of($work->provider), new Some($receive));
         $sources = [];
 
         foreach ($work->steps as $step) {
+            $job->assertGoesOn();
+
             $plan = $this->renderer->plan($step, $work->platform);
 
             $sources[] = $this->images->obtain(
                 $plan,
                 $work->deadline,
                 fn () => $this->renderer->prepare($step, $work->platform, $plan),
-                $printed->add(...),
+                $receive,
             );
 
             $this->finishStep($work, $step->reference->key);
@@ -148,7 +172,7 @@ final readonly class ToolkitImageInstaller
         }
 
         $assembly = $this->renderer->assembly(self::nameFor($work), $provider, $sources, $work);
-        $image = $this->images->obtain($assembly, $work->deadline, self::nothingToPrepare(...), $printed->add(...));
+        $image = $this->images->obtain($assembly, $work->deadline, self::nothingToPrepare(...), $receive);
 
         foreach ($work->lineSteps as $step) {
             $this->finishStep($work, $step->reference->key);
@@ -174,7 +198,27 @@ final readonly class ToolkitImageInstaller
     }
 
     /**
-     * Tells the build that the attempt finished the install step.
+     * Collects the pieces Docker printed, unless the worker has to stop.
+     */
+    private static function receive(RunToolkitBuild $job, CollectedOutput $printed, string ...$pieces): void
+    {
+        $job->assertGoesOn();
+
+        foreach ($pieces as $piece) {
+            $printed->add($piece);
+        }
+    }
+
+    /**
+     * Puts the build back in the queue without a result.
+     */
+    private function giveBack(BuildWork $work): void
+    {
+        $this->commands->dispatch(new ReturnToolkitBuildCommand($work->buildId, $work->number, $work->worker()));
+    }
+
+    /**
+     * Notifies the build that the attempt finished the install step.
      */
     private function finishStep(BuildWork $work, string $stepKey): void
     {
@@ -184,7 +228,7 @@ final readonly class ToolkitImageInstaller
     }
 
     /**
-     * Tells the build how the attempt ended.
+     * Notifies the build how the attempt ended.
      */
     private function finish(BuildWork $work, AttemptEnd $end): void
     {
@@ -196,9 +240,10 @@ final readonly class ToolkitImageInstaller
     /**
      * The end of an attempt that stopped, with what was printed last and why it stopped.
      */
-    private static function stoppedBy(Throwable $reason, CollectedOutput $printed, bool $hasFailedInstall): AttemptEnd
+    private static function stoppedBy(Throwable $reason, CollectedOutput $printed): AttemptEnd
     {
         $text = trim($printed->text()."\n".$reason->getMessage());
+        $hasFailedInstall = in_array($reason::class, self::INSTALL_FAILURES, true);
 
         return AttemptEnd::stopped($hasFailedInstall, $text);
     }

@@ -32,7 +32,7 @@ final readonly class CreateDockItemHandler extends CommandHandler
     ) {}
 
     /**
-     * Docks the record in the chat, or shows its closed card again, and gives back the card.
+     * Brings the record to the front of the dock and gives back its card.
      */
     public function handle(
         CreateDockItemCommand $command,
@@ -54,8 +54,7 @@ final readonly class CreateDockItemHandler extends CommandHandler
     }
 
     /**
-     * The closed card shown again, or a new card when the record was never docked in the chat; either only in a chat
-     * the record may be docked in.
+     * The card brought to the front in a chat where the record may be docked.
      *
      * @param  InboxContract  $inbox
      * @param  DockSpace  $space

@@ -3,6 +3,41 @@
 #   journal-hook <hook protocol> <moment>   (the hook's JSON on standard input, JOURNAL_TOKEN in the environment)
 set -eu
 
+# What the end of the script reads, however it got there: the moment, the hook's folder and tool, and whether the script
+# ended it itself, with an answer or with its reason.
+HOOK_TYPE=${2:-}
+HOOK_SCRATCH=''
+HOOK_TOOL=''
+HOOK_ENDED=no
+IN_PANIC=no
+
+# A driver such as Codex runs the tool of a hook that ends with anything but 2, so a hook that falls over before a tool
+# ends with 2. One of the journal's own tools, or one in a panic, ends with 1, which holds no tool.
+end_hook() {
+    local code=$1
+    if [ "$HOOK_ENDED" = no ] && [ "$HOOK_TYPE" = PreToolUse ]; then
+        code=2
+        ! is_free_of_a_crash || code=1
+        printf 'journal-hook: the hook script stopped on an error of its own.\n' >&2
+    fi
+    [ -z "$HOOK_SCRATCH" ] || rm -rf -- "$HOOK_SCRATCH" || :
+    exit "$code"
+}
+
+# The hook may have stopped before its facts were read, so the tool's name is then looked up in what was received.
+is_free_of_a_crash() {
+    local line=''
+    [ "$IN_PANIC" != yes ] || return 0
+    case "$HOOK_TOOL" in mcp__journal__*) return 0 ;; ?*) return 1 ;; esac
+    [ -f "$HOOK_SCRATCH/received" ] || return 1
+    while IFS= read -r line || [ -n "$line" ]; do
+        case "$line" in *'"tool_name":"mcp__journal__'*) return 0 ;; esac
+    done < "$HOOK_SCRATCH/received"
+    return 1
+}
+
+trap 'end_hook "$?"' EXIT
+
 . "${JOURNAL_BUNDLE:-/usr/local/share/journal}/lib/signed-request.sh"
 
 # What a driver's context reader found, as the hook names it: a number of tokens, or the tokens with the context's
@@ -47,7 +82,6 @@ REPLY_FACTS='if length == 1 then .[0] else empty end
 # A panic is what the agent of the journal's own checkout starts with journal panic "<why>" when the journal locks it
 # out: for this many of its tool uses nothing the journal answers holds it.
 PANIC_TOOL_USES=10
-IN_PANIC=no
 
 # The most seconds a tool waits for the journal in a panic, as only its answer says that the user pressed Stop. Every
 # other hook waits for nothing then.
@@ -85,7 +119,7 @@ main() {
     fi
     command -v jq > /dev/null 2>&1 || fail "jq is missing, so the hook cannot be relayed" "$failure"
     folder=$(mktemp -d "${TMPDIR:-/tmp}/journal.XXXXXX")
-    trap 'rm -rf "$folder"' EXIT
+    HOOK_SCRATCH=$folder
     read_facts "$folder/received" || fail "the hook could not be read" "$failure"
     forget_question
     if follow_panic "$hook_type" "$folder/received"; then
@@ -143,7 +177,7 @@ answer_hook() {
     read -r status < "$folder/status" || [ -n "$status" ] || status=000
     # A closed session stays closed, also in a panic and for the journal's own tools.
     [ "$status" != 401 ] || failure=$blocking
-    verify_status "$status" "$failure"
+    verify_status "$status" "$failure" "$folder/reply"
     keep_driver_facts "$folder/received"
     read_reply "$folder/reply" || fail "the journal's reply was unreadable" "$failure"
     [ "$REPLY_CODE" != 0 ] || follow_files "$hook_type" "$protocol"
@@ -178,9 +212,10 @@ is_unused() {
     return 1
 }
 
-# Keeps the input and writes its shell-quoted facts in the same read. A malformed body goes on without facts.
+# Keeps the input and writes its shell-quoted facts in the same read. A malformed body goes on without facts. jq 1.6 puts
+# quotes around what `stderr` writes, and none around what halt_error does.
 read_facts() {
-    jq -jRs "((try fromjson catch null) | objects | [$HOOK_FACTS] | join(\"\n\") | stderr | empty), ." \
+    jq -jRs "., ((try fromjson catch null) | objects | [$HOOK_FACTS] | join(\"\n\") | halt_error(0))" \
         > "$1" 2> "$1.facts" || return 1
     . "$1.facts"
 }
@@ -535,6 +570,7 @@ print_kept_folder() {
 relay_hook() {
     send_signed "${JOURNAL_TOKEN:-}" --max-time "$4" --connect-timeout 10 --header 'Content-Type: application/json' \
         --header "Journal-Hook-Key: ${3##*/}" --header "Journal-Hook-Event: $HOOK_MOMENT" \
+        --header 'Journal-Hook-Files: lines' \
         --data-binary "@$3/payload" --output "$3/reply" --write-out '%{http_code}' "$1/hooks/$2"
 }
 
@@ -576,10 +612,15 @@ explain_curl_exit() {
     esac
 }
 
+# Fails for any other status than 200, with the words of the journal when it refused something:
+#   verify_status <status> <the code of a failure> <the reply>
 verify_status() {
-    case "$1" in
-        200) ;;
-        401) fail "this session was closed, taken over, or its folder removed" "$2" ;;
+    local words=''
+    [ "$1" != 403 ] || [ ! -f "$3" ] || IFS= read -r words < "$3" || :
+    case "$1:$words" in
+        200:) ;;
+        401:) fail "this session was closed, taken over, or its folder removed" "$2" ;;
+        403:?*) fail "the journal refused the hook: ${words%.}" "$2" ;;
         *) fail "the journal refused the hook with status $1" "$2" ;;
     esac
 }
@@ -588,15 +629,32 @@ verify_status() {
 read_reply() {
     local reply=
     # Most tools go on without a word, and then the reply needs no program to be read.
-    IFS= read -r reply < "$1" || :
-    case "$reply" in
-        '{"exitCode":0}') REPLY_CODE=0 ;;
-        *) eval "$(jq -r --slurp "$REPLY_FACTS" "$1" 2> /dev/null)" ;;
-    esac
+    {
+        IFS= read -r reply || :
+        case "$reply" in
+            '{"exitCode":0}') REPLY_CODE=0 ;;
+            journal-hook-files) REPLY_CODE=0; read_reply_files || return 1 ;;
+            *) eval "$(jq -r --slurp "$REPLY_FACTS" "$1" 2> /dev/null)" ;;
+        esac
+    } < "$1"
     [ -n "$REPLY_CODE" ]
 }
 
+# Reads the absolute paths of a silent success. A missing or incomplete list is no reply.
+read_reply_files() {
+    local path=''
+    while IFS= read -r path; do
+        case "$path" in
+            /*) REPLY_FOLLOWS="${REPLY_FOLLOWS:+$REPLY_FOLLOWS
+}$path" ;;
+            *) return 1 ;;
+        esac
+    done
+    [ -z "$path" ] && [ -n "$REPLY_FOLLOWS" ]
+}
+
 play_reply() {
+    HOOK_ENDED=yes
     if [ "$IN_PANIC" = yes ] && [ "$REPLY_CODE" -ne 0 ]; then
         exit 0
     fi
@@ -606,6 +664,7 @@ play_reply() {
 }
 
 fail() {
+    HOOK_ENDED=yes
     printf 'journal-hook: %s.\n' "$1" >&2
     exit "$2"
 }

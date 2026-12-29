@@ -127,7 +127,8 @@ final class AgentCopiesPage extends ListPageLayout
 
         $cleanUp = PageActionData::post(__('agents.pages.copies.clean_up'), $address)
             ->withConfirm(__('agents.pages.copies.clean_up_question'))
-            ->withConfirmLine(__('agents.pages.copies.clean_up_line'));
+            ->withConfirmLine(__('agents.pages.copies.clean_up_line'))
+            ->asDangerous();
 
         return new Some($cleanUp);
     }

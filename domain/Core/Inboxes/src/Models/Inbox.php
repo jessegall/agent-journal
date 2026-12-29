@@ -100,6 +100,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> archived()
  * @method static \App\Engine\Domains\ModelQuery<static> changeableBy(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
+ * @method static \App\Engine\Domains\ModelQuery<static> holdingMessage(string $messageId)
  * @method static \App\Engine\Domains\ModelQuery<static> holdingUploads()
  * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> lastOpenedFirst(\App\Engine\Actors\Contracts\Actor $actor)
@@ -184,42 +185,35 @@ final class Inbox extends RootModel implements
      * A new inbox with no members yet.
      *
      * @param  CreateInboxData  $data
+     * @param  list<Actor>  $members  each of them once
+     * @param  list<string>  $workSubjects  what its maker works for, so the inbox allows no more than that did; empty for
+     *                                      a user, who works in no turn
      * @param  Option<string>  $ownerId
      * @return self
      */
-    public static function create(CreateInboxData $data, Option $ownerId = new None()): self
-    {
+    public static function create(
+        CreateInboxData $data,
+        array $members,
+        array $workSubjects = [],
+        Option $ownerId = new None(),
+    ): self {
         $inbox = new self();
 
         $inbox->fillFromData($data);
 
         $inbox->owner_actor_id = $ownerId;
+        $inbox->work_subjects = $workSubjects;
 
         $inbox->save();
 
         $inbox->raise(new InboxCreated($inbox->id));
 
+        $inbox->addFirstMembers($members);
+
         return $inbox;
     }
 
     // ----------[ Mutations ]----------
-
-    /**
-     * Keeps what its maker worked for, so the inbox allows no more than that did;
-     * nothing for a user, who works in no turn.
-     *
-     * @param  list<string>  $subjects
-     */
-    public function keepWork(array $subjects): void
-    {
-        if ($subjects === []) {
-            return;
-        }
-
-        $this->work_subjects = $subjects;
-
-        $this->save();
-    }
 
     /**
      * Gives the inbox another name; one thought up for an earlier name leaves a newer one as it is.
@@ -300,6 +294,28 @@ final class Inbox extends RootModel implements
         $this->assertNotMember($actor);
         $this->createMember($actor, $access);
         $this->raise(new InboxMemberAdded($this->id, $actor->actorId()));
+    }
+
+    /**
+     * Adds the actors a new inbox begins with, who were asked to be different ones; the journal itself is refused.
+     *
+     * @param  list<Actor>  $actors
+     */
+    private function addFirstMembers(array $actors): void
+    {
+        $actorIds = array_map(static fn (Actor $actor): string => $actor->actorId(), $actors);
+
+        foreach (array_diff_key($actorIds, array_unique($actorIds)) as $repeatedId) {
+            throw InboxRefused::alreadyMember($this->id, $repeatedId);
+        }
+
+        array_walk($actors, self::assertNotJournal(...));
+
+        InboxMember::createFor($this, $actorIds);
+
+        foreach ($actorIds as $actorId) {
+            $this->raise(new InboxMemberAdded($this->id, $actorId));
+        }
     }
 
     /**
@@ -799,6 +815,18 @@ final class Inbox extends RootModel implements
     protected function holdingUploads(Builder $query): void
     {
         $query->has('uploads');
+    }
+
+    /**
+     * Keeps the inbox the message stands in.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $messageId
+     */
+    #[Scope]
+    protected function holdingMessage(Builder $query, string $messageId): void
+    {
+        $query->whereHas('messages', static fn (Builder $messages) => $messages->whereKey($messageId));
     }
 
     /**

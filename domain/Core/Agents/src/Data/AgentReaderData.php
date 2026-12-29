@@ -242,7 +242,8 @@ final class AgentReaderData extends RecordReaderData
             $session->actor_id,
             $values,
         )
-            ->withConfirm(__('agents.reader.start_fresh_confirm', ['driver' => $driver]));
+            ->withConfirm(__('agents.reader.start_fresh_confirm', ['driver' => $driver]))
+            ->asDangerous();
 
         return ReaderLineData::withAction($driver, $note, $action);
     }

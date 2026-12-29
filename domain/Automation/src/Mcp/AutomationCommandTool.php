@@ -47,6 +47,14 @@ abstract class AutomationCommandTool extends CommandTool
             default => null,
         };
 
+        return $this->commandIn($automation, $command);
+    }
+
+    /**
+     * The command for the record already read in the verified home.
+     */
+    protected function commandIn(Automation $automation, Command&ChangesAutomation $command): Command
+    {
         return $command;
     }
 

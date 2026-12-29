@@ -40,27 +40,6 @@ final readonly class OverviewReader
     }
 
     /**
-     * Whether a section holds something for the actor. It asks from the bottom up and stops at the first that does, as the
-     * lowest sections are for nearly every agent.
-     */
-    public function hasTextFor(Actor $actor): bool
-    {
-        $sections = $this->journal->extensions()->implementing(OverviewSection::class)->make();
-
-        usort($sections, self::byLowestPriority(...));
-
-        return array_any($sections, static fn (OverviewSection $section): bool => $section->linesFor($actor) !== []);
-    }
-
-    /**
-     * Orders two sections by their priority, the lowest first.
-     */
-    private static function byLowestPriority(OverviewSection $first, OverviewSection $second): int
-    {
-        return $first->priority() <=> $second->priority();
-    }
-
-    /**
      * The text of the section; none when it holds nothing for the actor.
      *
      * @param  OverviewSection  $section

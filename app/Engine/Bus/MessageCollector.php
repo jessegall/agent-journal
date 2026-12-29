@@ -9,6 +9,7 @@ use App\Engine\Bus\Contracts\CompletingCommand;
 use App\Engine\Bus\Contracts\EventJobSource;
 use App\Engine\Bus\Exceptions\EventRaiseRefused;
 use App\Engine\Domains\Contracts\Journal;
+use Closure;
 
 /**
  * The messages a running command produced, its models' events and its handler's yields, in order, until the bus sends
@@ -22,9 +23,14 @@ final class MessageCollector
     private array $messages = [];
 
     /**
-     * @var list<BusMessage&CompletingCommand>
+     * @var list<BusMessage>
      */
     private array $completing = [];
+
+    /**
+     * Whether what is collected now belongs before the other messages.
+     */
+    private bool $isAhead = false;
 
     /**
      * Whether a command runs that sends what is collected.
@@ -56,21 +62,51 @@ final class MessageCollector
             return;
         }
 
-        $this->messages[] = $message;
+        $collected = [$message, ...$this->jobsOf($message)];
 
-        $this->collectJobsOf($message);
+        if ($this->isAhead) {
+            array_push($this->completing, ...$collected);
+        } else {
+            array_push($this->messages, ...$collected);
+        }
     }
 
     /**
-     * Adds the jobs the domains start for the message.
+     * Runs the work and keeps what it collects before the other messages, as the work completes the running command.
+     *
+     * @template TResult
+     *
+     * @param  Closure(): TResult  $work
+     * @return TResult
      */
-    private function collectJobsOf(BusMessage $message): void
+    public function collectAhead(Closure $work): mixed
     {
-        $sources = $this->journal->extensions()->implementing(EventJobSource::class);
+        $wasAhead = $this->isAhead;
 
-        foreach ($sources->make() as $source) {
-            array_push($this->messages, ...$source->jobFor($message));
+        $this->isAhead = true;
+
+        try {
+            return $work();
+        } finally {
+            $this->isAhead = $wasAhead;
         }
+    }
+
+    /**
+     * The jobs the domains start for the message.
+     *
+     * @param  BusMessage  $message
+     * @return list<BusMessage>
+     */
+    private function jobsOf(BusMessage $message): array
+    {
+        $jobs = [];
+
+        foreach ($this->journal->extensions()->implementing(EventJobSource::class)->make() as $source) {
+            array_push($jobs, ...$source->jobFor($message));
+        }
+
+        return $jobs;
     }
 
     /**

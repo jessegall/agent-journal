@@ -16,6 +16,7 @@ use Domain\Automation\Events\AutomationDraftChanged;
 use Domain\Automation\Events\AutomationDraftCreated;
 use Domain\Automation\Events\AutomationDraftDeleted;
 use Domain\Automation\Events\AutomationDraftEvent;
+use Domain\Automation\Events\AutomationDraftTried;
 use Domain\Automation\Exceptions\AutomationRefused;
 use Domain\Automation\Resources\AutomationDraftResource;
 use Domain\Automation\Support\DraftDefinition;
@@ -199,7 +200,7 @@ final class AutomationDraft extends RootModel implements ApiRecordProvider
 
         $this->save();
 
-        $this->raise(new AutomationDraftChanged($this->id, $this->place));
+        $this->raise(new AutomationDraftTried($this->id, $this->place));
     }
 
     /**

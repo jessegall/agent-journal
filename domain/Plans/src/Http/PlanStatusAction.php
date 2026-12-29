@@ -52,7 +52,7 @@ enum PlanStatusAction: string implements RecordAction
         return match ($this) {
             self::Approve, self::Finish => $actions->withPrimaryAction($action),
             self::BackToDraft => $actions->withAction($action),
-            self::Cancel => $actions->withAction($action->withConfirm(__('plans.status_action.cancel_question'))),
+            self::Cancel => $actions->withAction($action->withConfirm(__('plans.status_action.cancel_question'))->asDangerous()),
         };
     }
 

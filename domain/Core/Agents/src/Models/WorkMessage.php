@@ -6,6 +6,8 @@ namespace Domain\Core\Agents\Models;
 
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Domain\Core\Agents\Dto\WorkWords;
 use Domain\Core\Agents\Enums\WorkMessageType;
 use Domain\Core\Agents\Events\WorkMessageCreated;
@@ -66,9 +68,21 @@ final class WorkMessage extends RootModel
     /**
      * Keeps what the child agent and its agent wrote each other, with how many files the child agent changed by then.
      * The subject is what the agent worked on, such as its chat.
+     *
+     * @param  Agent  $child
+     * @param  WorkWords  $words
+     * @param  string  $subject
+     * @param  int  $changedFiles
+     * @param  Option<string>  $bulkId  the same for each message of one that went to several agents
+     * @return self
      */
-    public static function create(Agent $child, WorkWords $words, string $subject, int $changedFiles): self
-    {
+    public static function create(
+        Agent $child,
+        WorkWords $words,
+        string $subject,
+        int $changedFiles,
+        Option $bulkId = new None(),
+    ): self {
         $message = new self();
 
         $message->setAgent($child);
@@ -88,6 +102,8 @@ final class WorkMessage extends RootModel
                 $parent->actor_id,
                 $subject,
                 $message->type,
+                $child->isNative(),
+                $bulkId,
             ));
         }
 

@@ -11,7 +11,6 @@ use Domain\Chat\ChatDomain;
 use Domain\Chat\Contracts\RecordCard;
 use Domain\Chat\Enums\RecordCardStatus;
 use Illuminate\Support\Str;
-use Override;
 
 /**
  * The card of a bookmark: a domain's own card, which the chat draws without knowing the domain.

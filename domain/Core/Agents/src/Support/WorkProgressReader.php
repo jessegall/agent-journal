@@ -7,6 +7,7 @@ namespace Domain\Core\Agents\Support;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Domains\ModelQuery;
+use App\Engine\Domains\PageMemory;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -47,6 +48,7 @@ final readonly class WorkProgressReader
         private AgentStartsReader $starts,
         private Journal $journal,
         private OwnerInboxReader $ownerInboxes,
+        private PageMemory $page,
     ) {}
 
     /**
@@ -58,11 +60,13 @@ final readonly class WorkProgressReader
      */
     public function progressOf(Collection $agents, Option $waiting = new None()): array
     {
-        if ($agents->isEmpty()) {
-            return [];
-        }
+        $agentIds = $agents->pluck('id')->values()->all();
 
-        return [...$this->nativeProgressOf($agents), ...$this->journalProgressOf($agents, $waiting)];
+        return $this->page->rememberEach(self::class, $agentIds, function (array $unreadIds) use ($agents, $waiting): array {
+            $unread = $agents->whereIn('id', $unreadIds)->values();
+
+            return [...$this->nativeProgressOf($unread), ...$this->journalProgressOf($unread, $waiting)];
+        });
     }
 
     /**
@@ -118,13 +122,26 @@ final readonly class WorkProgressReader
      */
     private function waitingActorIds(array $actorIds): array
     {
+        $waiting = $this->page->rememberEach('waiting-actors', $actorIds, $this->readWaiting(...));
+
+        return array_keys($waiting);
+    }
+
+    /**
+     * Which of the actors wait as is stored now, each by its id.
+     *
+     * @param  list<string>  $actorIds
+     * @return array<string, true>
+     */
+    private function readWaiting(array $actorIds): array
+    {
         $waiting = $this->frames->holdersOf(WaitingState::class, $actorIds);
 
         foreach ($this->waitSources() as $source) {
             array_push($waiting, ...$source->waitingActorIds($actorIds));
         }
 
-        return array_values(array_unique($waiting));
+        return array_fill_keys($waiting, true);
     }
 
     /**
@@ -232,19 +249,22 @@ final readonly class WorkProgressReader
             ->forChildren($agentIds)
             ->withJobStart()
             ->get()
-            ->load(['message', 'newestMessage.repliesToMessage']);
+            ->load('newestMessage');
+
+        $this->loadProgressMessages($assignments);
+
+        if ($assignments->isEmpty()) {
+            return [];
+        }
 
         $actorIds = $assignments->pluck('child_actor_id')->values()->all();
         $waitingActorIds = $waiting->getOrCall(fn (): array => $this->waitingActorIds($actorIds));
 
         $newestRuns = $this->newestRunsOf($assignments);
-        $parentIds = Agent::query()->whereIn('parent_id', $agentIds)->distinct()->toBase()->pluck('parent_id')->all();
-
         $starting = $this->startingAmong($assignments, $newestRuns);
 
         $workingChildren = $this->workingChildrenOf($assignments->filter(
-            static fn (AgentAssignment $work): bool => in_array($work->child_id, $parentIds, true)
-                && self::mayWaitForChild($work, self::runOf($work, $newestRuns)),
+            static fn (AgentAssignment $work): bool => self::mayWaitForChild($work, self::runOf($work, $newestRuns)),
         ));
 
         $progress = [];
@@ -270,6 +290,25 @@ final readonly class WorkProgressReader
         }
 
         return $this->withCurrentTools($progress, $runIds);
+    }
+
+    /**
+     * Loads only the briefs and quoted reports that the assignments still need.
+     *
+     * @param  Collection<int, AgentAssignment>  $assignments
+     */
+    private function loadProgressMessages(Collection $assignments): void
+    {
+        foreach ($assignments as $assignment) {
+            $assignment->reuseNewestMessageAsBrief();
+        }
+
+        $assignments->loadMissing('message');
+
+        $quoted = $assignments->filter(static fn (AgentAssignment $assignment): bool => $assignment->needsQuotedReport())
+            ->pluck('newestMessage')->all();
+
+        new Collection($quoted)->load('repliesToMessage');
     }
 
     /**

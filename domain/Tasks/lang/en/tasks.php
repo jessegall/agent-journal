@@ -51,6 +51,7 @@ return [
     'chat_panel.empty_notice.title' => 'No tasks here',
     'chat_panel.ended_notice.text' => 'New tasks appear here',
     'chat_panel.ended_notice.title' => 'All tasks are done',
+    'chat_panel.in_focus' => 'In focus',
     'chat_panel.label' => 'Tasks',
 
     // ----------[ Complexity ]----------
@@ -100,8 +101,6 @@ return [
 
     // ----------[ Frontend ]----------
 
-    'frontend.panel.current_task.last_on' => 'last on',
-    'frontend.panel.current_task.working_on' => 'working on',
     'frontend.words.from' => 'From :record',
     'frontend.words.task' => 'Task',
 

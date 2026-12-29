@@ -1,0 +1,59 @@
+[
+    {
+        "arguments": ["compose", "--project-directory", ".", "-f", "@ANY@", "-f", "@ANY@", "up", "-d", "--wait", "--wait-timeout", "60", "--no-deps", "--no-recreate", "--scale", "app=2", "app"],
+        "output": "", "error": "", "exit": 0
+    },
+    {
+        "arguments": ["compose", "--project-directory", ".", "-f", "@ANY@", "-f", "@ANY@", "ps", "-q", "app"],
+        "output": "1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b\nbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n",
+        "error": "", "exit": 0
+    },
+    {
+        "arguments": ["compose", "exec", "-T", "-e", "@ANY@", "web", "caddy", "adapt", "--config", "-", "--adapter", "caddyfile", "--validate"],
+        "output": "{}", "error": "", "exit": 0
+    },
+    {
+        "arguments": ["compose", "exec", "-T", "-e", "@ANY@", "web", "caddy", "reload", "--address", "unix//run/journal-caddy.sock", "--config", "-", "--adapter", "caddyfile"],
+        "output": "", "error": "", "exit": 0
+    },
+    {
+        "arguments": ["exec", "@ANY@", "php", "artisan", "journal:update-reported"],
+        "output": "", "error": "", "exit": 0
+    },
+    {
+        "arguments": ["exec", "@ANY@", "php", "artisan", "migrate:status", "--pending=1"],
+        "output": "No pending migrations\n", "error": "", "exit": 0
+    },
+    {
+        "arguments": ["exec", "@ANY@", "php", "artisan", "journal:migrations-can-roll"],
+        "output": "", "error": "", "exit": 0
+    },
+    {
+        "arguments": ["compose", "exec", "-T", "postgres", "sh", "-c", "pg_dump --username \"$POSTGRES_USER\" --dbname \"$POSTGRES_DB\""],
+        "output": "a dump of the database\n", "error": "", "exit": 0
+    },
+    {
+        "arguments": ["exec", "@ANY@", "php", "artisan", "down"],
+        "output": "", "error": "", "exit": 0
+    },
+    {
+        "arguments": ["exec", "@ANY@", "php", "artisan", "migrate", "--force"],
+        "output": "", "error": "", "exit": 0
+    },
+    {
+        "arguments": ["exec", "@ANY@", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:54706/up"],
+        "output": "", "error": "", "exit": 0
+    },
+    {
+        "arguments": ["exec", "@ANY@", "php", "artisan", "up"],
+        "output": "", "error": "", "exit": 0
+    },
+    {
+        "arguments": ["compose", "--project-directory", ".", "-f", "@ANY@", "-f", "@ANY@", "up", "-d", "--no-deps", "queue", "scheduler", "background", "signal-listener", "images", "copies", "long", "checks", "signins", "updater"],
+        "output": "", "error": "", "exit": 0
+    },
+    {
+        "arguments": ["compose", "--project-directory", ".", "-f", "@ANY@", "-f", "@ANY@", "config", "--services"],
+        "output": "app\nqueue\npostgres\nreverb\nturns\nupdater\nweb\n", "error": "", "exit": 0
+    }
+]

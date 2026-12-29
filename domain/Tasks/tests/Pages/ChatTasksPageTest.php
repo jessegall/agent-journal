@@ -87,38 +87,68 @@ final class ChatTasksPageTest extends EngineTestCase
         $this->assertSame([], $items['Socket']['settings']);
     }
 
-    public function test_the_started_task_the_agent_last_wrote_on_stands_above_the_list(): void
+    public function test_the_tasks_in_focus_of_the_agents_stand_first_and_a_finished_one_makes_way(): void
     {
         $user = $this->actor();
         $host = $this->host();
-        $chatId = $this->openInbox('Talk', [$user, $host])->id;
+        $other = $this->host();
+        $chatId = $this->openInbox('Talk', [$user, $host, $other])->id;
 
-        $this->get(route('chats.tasks', ['inbox' => $chatId]))->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('currentTask', null));
+        $beside = $this->startedTaskOf($host, 'Started before');
 
-        $written = $this->startedTaskOf($host, 'Written on');
+        $this->domain(ChatApi::class)->dockRecord($chatId, RecordReference::to(Task::class, $beside));
+        $this->travel(5)->minutes();
+
+        $first = $this->startedTaskOf($host, 'In focus of the first');
 
         $this->travel(5)->minutes();
-        $this->startedTaskOf($host, 'Started later');
 
+        $second = $this->startedTaskOf($other, 'In focus of the second');
         $this->travel(5)->minutes();
 
         $this->asActor($host, fn (): mixed => $this->dispatch(
-            new CreateTaskLogCommand($written, CreateTaskLogData::new(text: 'Half way')),
+            new CreateTaskLogCommand($first, CreateTaskLogData::new(text: 'Half way')),
         ));
 
-        $taskHref = route('chats.tasks.show', ['inbox' => $chatId, 'record' => $written]);
+        $items = $this->listRead($chatId)['items'];
 
-        $this->get(route('chats.tasks', ['inbox' => $chatId]))->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('currentTask.key', $written)
-            ->missing('currentTask.logText')
-            ->has('currentTask.startedAt')
-            ->where('currentTask.href', $taskHref)
-            ->has('currentTask.others', 0));
+        $this->assertSame([$second, $first, $beside], array_column($items, 'key'));
+        $this->assertSame([false, false], array_column(array_column($items, 'focus'), 'isWorking'));
+        $this->assertNotNull($items[0]['focus']['since']);
+        $this->assertNull($items[2]['focus']);
+        $this->assertSame($items[1]['line'], mb_strstr($items[2]['line'], ' · ', true));
+
+        $this->asActor($other, fn (): mixed => $this->dispatch(
+            new UpdateTaskCommand($second, UpdateTaskData::new(status: TaskStatus::Completed, outcome: 'So.')),
+        ));
+
+        // The finished one has no card and no link in the chat, so it leaves with its focus.
+        $this->assertSame([$first, $beside], array_column($this->listRead($chatId)['items'], 'key'));
+    }
+
+    public function test_the_dot_moves_for_the_agent_with_a_turn_and_stands_still_for_the_resting_one(): void
+    {
+        $user = $this->actor();
+        $host = $this->host();
+        $other = $this->host();
+        $chatId = $this->openInbox('Talk', [$user, $host, $other])->id;
+
+        $resting = $this->startedTaskOf($other, 'Of the resting one');
+
+        $this->travel(5)->minutes();
+
+        $working = $this->startedTaskOf($host, 'Of the working one');
+
+        $this->startChatRun($host, $chatId);
+
+        $items = collect($this->listRead($chatId)['items'])->keyBy('key');
+
+        $this->assertTrue($items[$working]['focus']['isWorking']);
+        $this->assertFalse($items[$resting]['focus']['isWorking']);
     }
 
     #[TimeLimit(seconds: 5, reason: 'Replays native subagent hooks to start a subagent in the chat.')]
-    public function test_the_task_of_a_working_child_stands_above_the_list_while_the_agent_has_none(): void
+    public function test_the_task_of_a_working_child_is_in_focus_until_it_is_done(): void
     {
         $user = $this->actor();
         $host = $this->host();
@@ -131,17 +161,17 @@ final class ChatTasksPageTest extends EngineTestCase
         $child = Agent::query()->inSubject(InboxSubject::of($chatId))->newestNumberFirst()->firstOrFail()->asResource();
         $task = $this->startedTaskOf($child, 'Done by the subagent');
 
-        $this->get(route('chats.tasks', ['inbox' => $chatId]))->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('currentTask.key', $task)
-            ->where('currentTask.agentName', $child->name));
+        $items = $this->listRead($chatId)['items'];
+
+        $this->assertSame([$task], array_column($items, 'key'));
+        $this->assertNotNull($items[0]['focus']);
 
         $this->play($runId, 'claude', 'subagent stop');
 
-        $shown = $this->get(route('chats.tasks', ['inbox' => $chatId]))->inertiaProps('currentTask');
+        $items = $this->listRead($chatId)['items'];
 
-        $this->assertNotSame($child->name, $shown['agentName'] ?? null, 'An agent that is done works on nothing.');
+        $this->assertSame([], array_filter(array_column($items, 'focus')), 'An agent that is done works on nothing.');
     }
-
     public function test_the_tab_and_its_record_are_read_again_only_when_their_own_task_changes(): void
     {
         [$chatId, $recordId] = $this->dockedChat();
@@ -169,24 +199,37 @@ final class ChatTasksPageTest extends EngineTestCase
         }
     }
 
-    public function test_the_current_task_is_read_again_only_when_a_task_of_an_agent_of_the_chat_changes(): void
+    public function test_the_list_is_read_again_when_a_task_or_a_turn_of_an_agent_of_the_chat_changes(): void
     {
         $host = $this->host();
-        $members = [$this->actor(), $host];
-        $chatId = $this->openInbox('Talk', $members)->id;
+        $chatId = $this->openInbox('Talk', [$this->actor(), $host])->id;
         $page = OpenChatPage::open($this, route('chats.tasks', ['inbox' => $chatId]));
 
         $this->assertNotContains(
-            'currentTask',
+            'items',
             $page->readsFor(fn (): mixed => $this->startedTaskOf($this->host(), 'Elsewhere')),
         );
         $this->assertContains(
-            'currentTask',
+            'items',
             $page->readsFor(fn (): mixed => $this->startedTaskOf($host, 'Written on')),
         );
-        $this->assertSame('Written on', $page->props['currentTask']['title']);
+        $this->assertContains('items', $page->readsFor(fn (): mixed => $this->startChatRun($host, $chatId)));
     }
 
+    public function test_five_tasks_in_the_list_take_as_many_queries_as_fifty(): void
+    {
+        $user = $this->actor();
+        $host = $this->host();
+        $chatId = $this->openInbox('Talk', [$user, $host])->id;
+
+        $this->addStartedTasks($host, $chatId, 5);
+
+        $queryCount = $this->queriesOfStartedList($chatId, 5);
+
+        $this->addStartedTasks($host, $chatId, 45);
+
+        $this->assertSame($queryCount, $this->queriesOfStartedList($chatId, 50));
+    }
     public function test_the_tab_is_not_read_again_for_a_message_or_a_command(): void
     {
         [$chatId] = $this->dockedChat();
@@ -194,7 +237,8 @@ final class ChatTasksPageTest extends EngineTestCase
         $page = $this->get(route('chats.tasks', ['inbox' => $chatId]))->viewData('page');
         $listeners = json_encode($page['liveProps']['items'], JSON_THROW_ON_ERROR);
 
-        foreach ([LinkEvent::class, DockItemEvent::class] as $changes) {
+        // The chat's own events say that it gets or loses an agent, whose task then comes or goes.
+        foreach ([LinkEvent::class, DockItemEvent::class, InboxEvent::class] as $changes) {
             $inTheChat = LiveGroup::listenedNameAt($changes, RecordReference::to(Inbox::class, $chatId));
 
             $this->assertStringContainsString(json_encode('.'.$inTheChat, JSON_THROW_ON_ERROR), $listeners);
@@ -204,7 +248,7 @@ final class ChatTasksPageTest extends EngineTestCase
             );
         }
 
-        foreach ([InboxEvent::class, MessageEvent::class, ProcessEvent::class] as $changesNothing) {
+        foreach ([MessageEvent::class, ProcessEvent::class] as $changesNothing) {
             $this->assertStringNotContainsString(LiveGroup::nameOf($changesNothing), $listeners);
         }
     }
@@ -429,6 +473,62 @@ final class ChatTasksPageTest extends EngineTestCase
 
         DB::table('tasks')->insert($tasks);
         DB::table('record_links')->insert($links);
+    }
+
+    /**
+     * Adds this many started tasks of the agent to the chat, straight to the store as there are so many.
+     */
+    #[WritesRecords('more started tasks than a test has time to make one by one')]
+    private function addStartedTasks(Actor $holder, string $chatId, int $count): void
+    {
+        $from = (int) Task::query()->max('number');
+        $chat = RecordReference::to(Inbox::class, $chatId);
+        $metadata = ['actor_id' => $holder->actorId(), 'created_at' => now(), 'updated_at' => now()];
+
+        foreach (range(1, $count) as $offset) {
+            $task = RecordReference::to(Task::class, (string) Str::ulid());
+
+            DB::table('tasks')->insert([
+                ...$metadata,
+                'id' => $task->id,
+                'number' => $from + $offset,
+                'title' => 'Many',
+                'status' => TaskStatus::Started->value,
+                'holding' => 'held',
+                'holder_actor_id' => $holder->actorId(),
+                'started_at' => now(),
+            ]);
+
+            DB::table('record_links')->insert([
+                ...$metadata,
+                'id' => (string) Str::ulid(),
+                'source_type' => $chat->type,
+                'source_id' => $chat->id,
+                'target_type' => $task->type,
+                'target_id' => $task->id,
+            ]);
+        }
+    }
+
+    /**
+     * How many queries a read of the list makes that shows this many started tasks.
+     */
+    private function queriesOfStartedList(string $chatId, int $shown): int
+    {
+        $address = route('chats.tasks', ['inbox' => $chatId]);
+        $page = $this->openWhole($address);
+
+        DB::flushQueryLog();
+
+        DB::enableQueryLog();
+
+        $list = $this->readListOf($page, $address, 'items', [], [TaskStatus::Started->value => (int) ceil($shown / 10)]);
+
+        DB::disableQueryLog();
+
+        $this->assertCount($shown, $list['items']);
+
+        return count(DB::getQueryLog());
     }
 
     /**

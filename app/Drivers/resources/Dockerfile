@@ -35,7 +35,8 @@ RUN chmod 0755 /usr/local/bin/journal-provider-keep /usr/local/bin/journal-provi
 COPY journal-hook.sh /usr/local/bin/journal-hook
 COPY texts.sh signed-request.sh journal-programs.sh /usr/local/share/journal/lib/
 COPY texts.tsv /usr/local/share/journal/texts.tsv
-RUN chmod 0755 /usr/local/bin/journal-hook
+COPY journal-hook-check.sh /usr/local/bin/journal-hook-check
+RUN chmod 0755 /usr/local/bin/journal-hook /usr/local/bin/journal-hook-check
 # After each finished tool the hook starts this scan, which reports the files the working folder changed.
 COPY journal-file-report.sh /usr/local/bin/journal-file-report
 RUN chmod 0755 /usr/local/bin/journal-file-report
@@ -85,3 +86,5 @@ RUN chmod 0755 /usr/local/bin/journal-check-program
 
 USER agent
 WORKDIR /home/agent
+# An image whose shell or jq cannot run the hook relay is not built.
+RUN journal-hook-check

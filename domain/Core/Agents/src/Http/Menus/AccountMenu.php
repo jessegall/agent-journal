@@ -90,6 +90,7 @@ final readonly class AccountMenu implements LazyMenu
 
         return PageActionData::post(__('core.frontend.words.delete'), $href)
             ->withConfirm($confirm)
+            ->asDangerous()
             ->removing($account->id);
     }
 

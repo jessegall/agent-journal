@@ -157,6 +157,7 @@ readonly revision: number,
 readonly writtenAt: undefined | null,
 readonly requestsAnswer: boolean,
 readonly isGrowing: boolean,
+readonly bulkId: string | null,
 };
 export type MessageHeaderData = {
 readonly id: string,
@@ -173,6 +174,7 @@ readonly chain: ChainData | null,
 readonly revision: number,
 readonly sendKey: string | null,
 readonly writtenAt: undefined | null,
+readonly bulkId: string | null,
 };
 export type MessageReactionData = {
 readonly reaction: Reaction,

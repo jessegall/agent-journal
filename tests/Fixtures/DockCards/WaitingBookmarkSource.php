@@ -12,6 +12,7 @@ use App\Engine\Records\Dto\WaitingRecord;
 use App\Engine\Records\Dto\WaitingViewer;
 use App\Engine\Records\RecordReference;
 use App\Engine\Records\WaitingQuerySource;
+use App\Enums\Icon;
 use Override;
 
 /**
@@ -47,6 +48,12 @@ final readonly class WaitingBookmarkSource extends WaitingQuerySource
     #[Override]
     protected function entryOf(RootModel $record): WaitingRecord
     {
-        return new WaitingRecord(RecordReference::of($record), $record->title, '/bookmarks', $record->created_at);
+        return new WaitingRecord(
+            RecordReference::of($record),
+            $record->title,
+            Icon::Page,
+            '/bookmarks',
+            $record->created_at,
+        );
     }
 }

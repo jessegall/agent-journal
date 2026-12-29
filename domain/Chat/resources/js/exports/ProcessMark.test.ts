@@ -22,6 +22,8 @@ vi.mock("@shared/signedInActor", () => ({ signedInActorId: () => "ada" }));
 function contentOf(given: Partial<ProcessMarkData> = {}): ProcessMarkData {
     return {
         processId: "one",
+        type: "Command",
+        icon: "term",
         command: "npm test",
         output: "",
         emptyText: "No output yet.",
@@ -68,6 +70,15 @@ it("shows no exit code while none is known", () => {
 
     expect(view.find("[data-process-exit]").exists()).toBe(false);
     expect(view.get("[data-process-command]").text()).toBe("npm test");
+
+    view.unmount();
+});
+
+it("shows the icon of its type, named by the type", () => {
+    const view = mount(ProcessMark, { props: { content: contentOf({ type: "Test", icon: "flask" }) } });
+
+    expect(view.get("[data-process-icon]").attributes("aria-label")).toBe("Test");
+    expect(view.findAll("[data-process-icon] svg")).toHaveLength(1);
 
     view.unmount();
 });

@@ -142,6 +142,14 @@ final readonly class HookCalled implements ChoosesItsGroups, DriverRunEvent, Dri
     }
 
     /**
+     * Whether the call reports that one of the driver's native children started or stopped.
+     */
+    public function isNativeLifecycle(): bool
+    {
+        return in_array($this->event, [HookType::NativeStarted->value, HookType::NativeStopped->value], true);
+    }
+
+    /**
      * Whether the call reports that a tool finished.
      */
     public function isToolFinish(): bool

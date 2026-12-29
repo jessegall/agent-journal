@@ -45,6 +45,45 @@ final readonly class TaskFocusReader
     }
 
     /**
+     * The task in focus of each of the actors that works on one, by its actor id, the newest focus first.
+     *
+     * @param  list<string>  $actorIds
+     * @return Collection<string, covariant Task>
+     */
+    public function focusOfEach(array $actorIds): Collection
+    {
+        if ($actorIds === []) {
+            return new Collection();
+        }
+
+        $states = $this->frames->heldBy(TasksRootState::class, $actorIds);
+
+        return Task::query()->heldBy(...$actorIds)->startedLastFirst()->forFocus()->get()->toBase()
+            ->groupBy(static fn (Task $task): string => $task->holder_actor_id->get())
+            ->map(static fn (Collection $held, string $actorId): Task => self::firstOfKept(
+                $held,
+                Option::fromArraysValue($states, $actorId)
+                    ->map(static fn (TasksRootState $state): array => $state->startedTaskIds)
+                    ->getOrElse([]),
+            ))
+            ->sortByDesc(static fn (Task $task): array => [$task->started_at->getOrElse('0'), $task->number]);
+    }
+
+    /**
+     * The task of one holder that its state names first, and else the one started last.
+     *
+     * @param  Collection<int, Task>  $held  the one started last first
+     * @param  list<string>  $keptIds
+     * @return Task
+     */
+    private static function firstOfKept(Collection $held, array $keptIds): Task
+    {
+        $places = array_flip($keptIds);
+
+        return $held->sortBy(static fn (Task $task): int => $places[$task->id] ?? count($places))->firstOrFail();
+    }
+
+    /**
      * The tasks the agent works on, the one it started last first, as its state keeps them.
      *
      * @param  Actor  $actor

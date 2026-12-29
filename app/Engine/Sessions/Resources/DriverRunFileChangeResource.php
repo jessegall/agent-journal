@@ -38,6 +38,7 @@ final class DriverRunFileChangeResource extends JournalResource
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
      * @param  Option<string>  $nativeKey
+     * @param  Option<string>  $callPathKey
      * @param  Option<DriverRunResource>  $root
      */
     public function __construct(
@@ -53,6 +54,7 @@ final class DriverRunFileChangeResource extends JournalResource
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
         public readonly Option $nativeKey,
+        public readonly Option $callPathKey,
         #[RelatedResourceOf(DriverRun::class)]
         public readonly Option $root,
     ) {}

@@ -26,6 +26,19 @@ final class ImageSourcesTest extends EngineTestCase
         $this->assertSame([], array_values($missing), 'Add these to .dockerignore with a leading !');
     }
 
+    public function test_the_server_runs_the_php_that_holds_the_repairs(): void
+    {
+        $dockerfile = File::get(base_path('.docker/app/Dockerfile'));
+        $repairs = File::glob(base_path('.docker/app/php-repairs/*.patch'));
+
+        $this->assertNotEmpty($repairs);
+        $this->assertStringContainsString('COPY .docker/app/php-repairs/ /repairs/', $dockerfile);
+        $this->assertMatchesRegularExpression(
+            '~^FROM frankenphp AS php\s+COPY --from=php-library /out/libphp\.so /usr/local/lib/libphp\.so$~m',
+            $dockerfile,
+        );
+    }
+
     public function test_an_image_the_journal_builds_itself_needs_no_buildkit(): void
     {
         $recipes = Finder::create()->files()->name('Dockerfile')->in([base_path('app'), base_path('domain')]);

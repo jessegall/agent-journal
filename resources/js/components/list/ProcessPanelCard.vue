@@ -76,7 +76,7 @@ function showInPlace(): void {
             v-model:open="isOpen"
             :label="item.type"
             :title="item.name"
-            icon="command"
+            :icon="item.icon"
             :icon-status="item.iconStatus"
             is-always-marked
             :state="state"

@@ -9,6 +9,7 @@ use App\Engine\Actors\CurrentActor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Options\Option;
 use Domain\Chat\Commands\MarkWorkMessage\MarkWorkMessageCommand;
+use Domain\Chat\Entries\BulkMessageReader;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Contracts\AgentUserChat;
@@ -30,6 +31,7 @@ final readonly class ShowWorkMessage
         private CommandBus $commands,
         private ActorResolver $actors,
         private AgentUserChat $userChat,
+        private BulkMessageReader $bulkMessages,
     ) {}
 
     /**
@@ -45,20 +47,27 @@ final readonly class ShowWorkMessage
             $this->current->actingAs(
                 $created->parentActorId,
                 fn (): mixed => $this->commands->dispatch(
-                    new MarkWorkMessageCommand($chatId, $created->workMessageId),
+                    new MarkWorkMessageCommand($chatId, $created->workMessageId, $created->bulkId),
                 ),
             );
         }
     }
 
     /**
-     * The chat the agent worked for, or the one it uses with a user when that was no chat of its own.
+     * The chat with the card of a message to several agents, the one the agent worked for, or the one it uses with a
+     * user when that was no chat of its own.
      *
      * @param  WorkMessageCreated  $created
      * @return Option<string>
      */
     private function chatOf(WorkMessageCreated $created): Option
     {
+        $card = $this->bulkMessages->chatIdOf($created->bulkId);
+
+        if ($card->isDefined()) {
+            return $card;
+        }
+
         $chat = InboxSubject::inboxIdOf($created->subject)
             ->filter($this->chatExists(...))
             ->filterNot(fn (string $inboxId): bool => $this->agents->exists(

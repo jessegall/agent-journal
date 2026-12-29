@@ -85,8 +85,9 @@ final class ShellLineState extends ActorState implements ToolRuleSource
     public function toolRules(ToolCaller $caller): array
     {
         $endsPrograms = $this->processGuard->refusalFor($this->actorId);
-        $rules = $this->shellRules($endsPrograms);
         $starters = $this->tools->namesWith(RunsShellCommand::class);
+        $line = $this->lineRuleOf($endsPrograms);
+        $rules = [...$this->folderRules($starters), $line];
 
         if ($starters !== [] && $endsPrograms->isDefined()) {
             $rules[] = ToolRuleData::processLine($starters, new LineRefusalsData(endsPrograms: $endsPrograms));
@@ -160,7 +161,7 @@ final class ShellLineState extends ActorState implements ToolRuleSource
      * @param  MessageCreated  $event
      * @return list<never>
      */
-    #[ForActor('memberActorIds')]
+    #[ForActor('readerActorIds')]
     public function onMessageCreated(MessageCreated $event): array
     {
         if ($event->writerId !== $this->actorId) {
@@ -175,19 +176,29 @@ final class ShellLineState extends ActorState implements ToolRuleSource
     // ----------[ Internals ]----------
 
     /**
-     * The rule for the shell, with one for what lies outside its folder for an agent that has to stay in it.
+     * The rule for a line of the shell that waits, belongs in a process or ends programs nobody named.
      *
      * @param  Option<string>  $endsPrograms  what it reads for a line that ends programs nobody named
-     * @return list<ToolRuleData>
+     * @return ToolRuleData
      */
-    private function shellRules(Option $endsPrograms = new None()): array
+    private function lineRuleOf(Option $endsPrograms = new None()): ToolRuleData
     {
         $waits = new Some(__('agents.prompts.no_waiting'));
         $belongsInProcess = new Some(__('agents.prompts.start_as_process'));
-        $line = ToolRuleData::shellLine(new LineRefusalsData($waits, $belongsInProcess, $endsPrograms));
 
+        return ToolRuleData::shellLine(new LineRefusalsData($waits, $belongsInProcess, $endsPrograms));
+    }
+
+    /**
+     * The rules for what lies outside its folder, for an agent that has to stay in it.
+     *
+     * @param  list<string>  $starters  the tools of the journal that start a process
+     * @return list<ToolRuleData>
+     */
+    private function folderRules(array $starters): array
+    {
         if (! $this->folderGuard->holdsInFolder($this->actorId)) {
-            return [$line];
+            return [];
         }
 
         $refusal = __('agents.prompts.outside_own_folder', [
@@ -195,13 +206,20 @@ final class ShellLineState extends ActorState implements ToolRuleSource
             'paths' => ToolRuleData::PATHS,
         ]);
 
-        $stays = $this->folderGuard->reachDataOf($this->actorId, $this->namedFolders)
+        $reach = $this->folderGuard->reachDataOf($this->actorId, $this->namedFolders);
+
+        $stays = $reach
             ->map(ToolRuleData::staysInFolder(?, $refusal))
             ->getOrCall(static fn (): ToolRuleData => ToolRuleData::leaveToStates(
                 ToolConditionData::ofTypes(ToolType::Shell, ToolType::Read, ToolType::Write),
             ));
 
-        return [$stays, $line];
+        // Without a folder no process is refused either, so those need no rule then.
+        if ($starters === []) {
+            return [$stays];
+        }
+
+        return [$stays, ...$reach->map(ToolRuleData::processStaysInFolder($starters, ?, $refusal))];
     }
 
     /**
@@ -250,8 +268,8 @@ final class ShellLineState extends ActorState implements ToolRuleSource
     }
 
     /**
-     * Why the line may not run as it was requested: it waits or belongs in a process, it ends programs by their name,
-     * it leaves the folder of a child agent, or it holds a secret that cannot be filled in; none when it may run.
+     * Why the line may not run as it was requested in the shell: it waits or belongs in a process, or its command may
+     * not run at all; none when it may run.
      *
      * @param  HookCall  $call
      * @param  ShellLine  $line
@@ -265,6 +283,19 @@ final class ShellLineState extends ActorState implements ToolRuleSource
             return $waits;
         }
 
+        return $this->commandRefusalOf($call, $line);
+    }
+
+    /**
+     * Why a command may not run, in the shell or as a process: it ends programs by their name, it leaves the folder of
+     * a child agent, or it holds a secret that cannot be filled in; none when it may run.
+     *
+     * @param  HookCall  $call
+     * @param  ShellLine  $line
+     * @return Option<string>
+     */
+    private function commandRefusalOf(HookCall $call, ShellLine $line): Option
+    {
         $endsProcesses = $this->processGuard->refusalOf($this->actorId, $line);
 
         if ($endsProcesses->isDefined()) {
@@ -306,9 +337,23 @@ final class ShellLineState extends ActorState implements ToolRuleSource
      */
     private function processRefusalOf(HookCall $call): Option
     {
+        if (! $this->startsProcess($call)) {
+            return new None();
+        }
+
         return $call->processCommand()
             ->map($this->reader->read(...))
-            ->flatMap($this->processGuard->refusalOf($this->actorId, ?));
+            ->flatMap($this->commandRefusalOf($call, ?));
+    }
+
+    /**
+     * Whether the tool starts a command as a process; other tools of the journal only name one.
+     */
+    private function startsProcess(HookCall $call): bool
+    {
+        $starters = $this->tools->namesWith(RunsShellCommand::class);
+
+        return $starters !== [] && ToolConditionData::ofJournalTools($starters)->holdsFor($call);
     }
 
     /**

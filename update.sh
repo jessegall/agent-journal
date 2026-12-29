@@ -4,7 +4,7 @@
 set -eu
 
 main() {
-    local folder scripts installed tip work lock
+    local folder scripts installed tip work lock service_memory_failed=
     umask 077
     scripts=$(find_script_folder "$0")
     folder=${JOURNAL_UPDATE_FOLDER:-$scripts}
@@ -31,12 +31,14 @@ main() {
     allow_live_origins
     run_as_production
     write_setup_code
+    PATH=$(add_tools "$(provide_jq "$work")")
     fit_service_memory
     docker compose config > /dev/null || abort_update "$work" "$(print_text update.compose_rejected)"
     mark_phase "$lock" "build $tip"
     build_images "$work"
     mark_phase "$lock" "check $tip"
     verify_release "$work"
+    keep_plugin_releases . || abort_update "$work" "$(print_text update.releases_not_kept)"
     if can_roll_release "$work"; then
         print_text update.rolling
         mark_phase "$lock" "start $tip"
@@ -45,10 +47,12 @@ main() {
         print_text update.holding
         start_held_release "$work" "$lock" "$folder/backups" "$installed" "$tip"
     fi
+    check_installed_service_memory "$folder" "$work" || service_memory_failed=yes
     clear_failed_database
     clear_old_versions "$(count_update_hours "$work")h"
     clear_old_dumps "$folder/backups"
     clear_work "$work"
+    [ -z "$service_memory_failed" ] || fail "$(print_text update.service_memory_limit)"
     print_text update.updated tip "$tip"
     exit 0
 }
@@ -189,7 +193,7 @@ find_script_folder() {
 load_libraries() {
     local library
     for library in settings random installation github-key release lock docker-removal image-cleanup dumps \
-        cluster-journal cluster-update rolling-release jq; do
+        cluster-journal cluster-update rolling-release service-memory jq; do
         # shellcheck disable=SC1090
         . "$1/scripts/lib/$library.sh"
     done

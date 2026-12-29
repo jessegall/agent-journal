@@ -69,11 +69,10 @@ final class MessagesState extends ActorState
      * @param  MessageCreated  $event
      * @return Generator<mixed, ActorState|DeliverMessage|RecordAgentStartCommand>
      */
-    #[ForActor('memberActorIds')]
+    #[ForActor('readerActorIds')]
     public function onMessageCreated(MessageCreated $event): Generator
     {
-        // Each answer below is for a member of the inbox, so one look at its members spares every other agent the rest.
-        if ($event->writerId === $this->actorId || ! $this->isMemberOf($event->inboxId)) {
+        if ($event->writerId === $this->actorId || ! in_array($this->actorId, $event->memberActorIds, true)) {
             return;
         }
 
@@ -101,7 +100,7 @@ final class MessagesState extends ActorState
                 yield $this->elsewhereMessageOf($event);
             }
 
-            if ($this->starts->isFirstStart($this->actorId, $event->inboxId)) {
+            if (! $isWorking && $this->starts->isFirstStart($this->actorId, $event)) {
                 yield new RecordAgentStartCommand($this->actorId, $event->inboxId, StartObservation::expected());
             }
 
@@ -299,6 +298,10 @@ final class MessagesState extends ActorState
      */
     private function assignmentWithWriterOf(MessageCreated $event): Option
     {
+        if (JournalActor::hasId($event->writerId)) {
+            return new None();
+        }
+
         return $this->assignments->activeBetween($event->inboxId, [$this->actorId, $event->writerId]);
     }
 

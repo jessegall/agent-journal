@@ -81,7 +81,7 @@ final class GiveLinkFileControllerTest extends EngineTestCase
         $inboxes = $this->domain(InboxesApi::class);
         $file = UploadedFile::fake()->createWithContent('log.txt', 'line 1');
 
-        $inboxes->send($inboxId, 'The log.', new None(), new None(), new None(), $file);
+        $inboxes->send($inboxId, 'The log.', new None(), new None(), new None(), new None(), new None(), new None(), $file);
 
         return $inboxes->findUploads(UploadFilters::inInbox($inboxId))->first()->id;
     }

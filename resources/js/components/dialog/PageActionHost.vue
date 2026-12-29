@@ -6,6 +6,7 @@ import CreationDialog from "@components/dialog/CreationDialog.vue";
 import DialogHost from "@components/dialog/DialogHost.vue";
 import GhostButton from "@components/button/GhostButton.vue";
 import DangerButton from "@components/button/DangerButton.vue";
+import PrimaryButton from "@components/button/PrimaryButton.vue";
 import { useRouterMiddleware } from "@/framework/routerMiddleware";
 import { providePageActions, type ChosenAction } from "@shared/usePageActions";
 import type { DialogDraftData, PageActionData } from "@/generated/types/core";
@@ -32,6 +33,7 @@ const dialogDraft = useProp<DialogDraftData | null>("dialogDraft");
 // ----------[ Computed ]----------
 
 const pendingAction = computed(() => pending.value?.action ?? null);
+const confirmButton = computed(() => (shownAction.value?.isDangerous ? DangerButton : PrimaryButton));
 const shownDraft = computed(() => dialogDraft.value.value ?? null);
 
 // ----------[ Watchers ]----------
@@ -92,9 +94,9 @@ function closeOnNewPath(): void {
                 <GhostButton data-action-cancel :disabled="sending !== null" @click="cancel">
                     {{ translate("core.frontend.words.cancel") }}
                 </GhostButton>
-                <DangerButton data-action-confirm :pending="sending !== null" @click="confirm">
+                <component :is="confirmButton" data-action-confirm :pending="sending !== null" @click="confirm">
                     {{ shownAction.confirmLabel ?? shownAction.label }}
-                </DangerButton>
+                </component>
             </template>
         </AlertDialog>
     </template>

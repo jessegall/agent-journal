@@ -9,6 +9,7 @@ use App\Engine\Records\Contracts\WaitingRecordReader;
 use App\Engine\Records\Dto\WaitingRecord;
 use App\Engine\Records\RecordReference;
 use App\Engine\Records\WaitingRecordFilters;
+use App\Enums\Icon;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Plans\Commands\CreatePlan\CreatePlanCommand;
 use Domain\Plans\Commands\UpdatePlan\UpdatePlanCommand;
@@ -58,6 +59,7 @@ final class WaitingRecordReaderTest extends EngineTestCase
 
         $this->assertTrue($waiting->record->equals(RecordReference::to(Plan::class, $plan->id)));
         $this->assertSame(route('plans.show', $plan->id), $waiting->address);
+        $this->assertSame(Icon::Flag, $waiting->icon);
         $this->assertSame($agent->actorId(), $waiting->askerActorId->get());
         $this->assertTrue($waiting->place->isEmpty());
 

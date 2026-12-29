@@ -9,9 +9,11 @@ declare(strict_types=1);
  *       <file with the name of each volume and when it was made>
  */
 
+use App\Drivers\AgentImageBuilder;
 use App\Engine\Docker\DockerClient;
 use App\Engine\Drivers\Accounts\LoginFileWriter;
 use App\Engine\Drivers\Accounts\Models\Account;
+use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
 use App\Engine\Sessions\Models\DriverImage;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\Cache;
@@ -33,6 +35,24 @@ foreach (file($_SERVER['argv'][1], FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES
         ->update(['machine' => $machine->id, 'platform' => $machine->platform(), 'image_digest' => $digest]);
 
     echo "{$tag}: {$known}", PHP_EOL;
+}
+
+$builder = $application->make(AgentImageBuilder::class);
+
+// Nothing can be built here without a network, so the newest image of a program counts as the one this version asks for.
+foreach ($application->make(AccountProviderRegistry::class)->all() as $provider) {
+    $wanted = $builder->definition($provider);
+    $images = DriverImage::query()->where('machine', $machine->id)->where('status', 'published');
+
+    if ($images->clone()->where('content_key', $wanted->key)->exists()) {
+        continue;
+    }
+
+    $newestId = $images->where('name', $wanted->name)->max('id');
+
+    DriverImage::query()->whereKey($newestId)->update(['content_key' => $wanted->key]);
+
+    echo "{$wanted->name}: the newest image is that of this version", PHP_EOL;
 }
 
 $logins = $application->make(LoginFileWriter::class);

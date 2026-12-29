@@ -8,6 +8,7 @@ use App\Engine\Docker\Dto\ImageInspection;
 use App\Engine\Docker\Exceptions\ImageBuildFailed;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Exceptions\DriverImagePreparing;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Sessions;
 use App\Engine\Sessions\Dto\ImageDefinition;
@@ -26,9 +27,10 @@ interface DriverImageResolver
      * The provider's agent image.
      *
      * @param  AccountProvider  $provider
+     * @param  Option<Closure(string...): void>  $receive  takes what the build printed; ends the build when it throws
      * @return SourceImage
      */
-    public function providerImage(AccountProvider $provider): SourceImage;
+    public function providerImage(AccountProvider $provider, Option $receive = new None()): SourceImage;
 
     /**
      * The provider's agent image when Docker holds it already; none when it would have to be built first.
@@ -44,7 +46,7 @@ interface DriverImageResolver
      * @param  ImageDefinition  $definition
      * @param  CarbonImmutable  $deadline
      * @param  Closure(): void  $prepare  puts the build's files into its folder, when it is built
-     * @param  Closure(string): void  $receive  takes what the build printed
+     * @param  Closure(string...): void  $receive  takes what the build printed; ends the build when it throws
      * @return SourceImage
      *
      * @throws ImageBuildFailed

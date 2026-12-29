@@ -21,6 +21,7 @@ use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Segments\ShellSegmentCache;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
+use App\Engine\States\Data\ToolFrameData;
 use App\Engine\States\Data\ToolRuleData;
 use App\Engine\States\Models\ToolCard;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
@@ -417,6 +418,112 @@ final class ShellLineStateTest extends EngineTestCase
         $reply = $this->shellRequestOf($actorId, 'toolu_1', self::NPM_START);
 
         $this->assertTrue($reply->shellCommand->isEmpty());
+    }
+
+    #[TestWith(['go list /Users/ada/other'])]
+    #[TestWith(['npm --prefix /Users/ada/other ls'])]
+    #[TestWith(['python /Users/ada/other/run.py'])]
+    #[TestWith(['ssh -i ~/.ssh/id_ed25519 build.example.com'])]
+    public function test_a_line_and_a_process_that_leave_the_folder_are_refused_with_the_same_words(
+        string $command,
+    ): void {
+        [$child] = $this->childWithRun();
+
+        $line = $this->shellRequestOf($child->actorId(), 'toolu_1', $command, ['cwd' => self::FOLDER]);
+        $process = $this->processRequestOf($child->actorId(), $command);
+
+        $this->assertSame(HookDecision::Deny, $process->decision);
+        $this->assertSame($line->reason->get(), $process->reason->get());
+        $this->assertStringContainsString(self::FOLDER, $process->reason->get());
+    }
+
+    #[TestWith(['go version'])]
+    #[TestWith(['npm --version'])]
+    #[TestWith(['python --version'])]
+    #[TestWith(['cat app/User.php'])]
+    public function test_a_line_and_a_process_that_stay_in_the_folder_run(string $command): void
+    {
+        [$child] = $this->childWithRun();
+
+        $line = $this->shellRequestOf($child->actorId(), 'toolu_1', $command, ['cwd' => self::FOLDER]);
+
+        $this->assertNotSame(HookDecision::Deny, $line->decision);
+        $this->assertNotSame(HookDecision::Deny, $this->processRequestOf($child->actorId(), $command)->decision);
+    }
+
+    #[TestWith(['go test ./...', 'go test /Users/ada/other/...'])]
+    #[TestWith(['npm test', 'npm test --prefix /Users/ada/other'])]
+    #[TestWith(['python -m pytest tests', 'python -m pytest /Users/ada/other'])]
+    public function test_a_test_runs_as_a_process_only_inside_the_folder(string $inside, string $outside): void
+    {
+        [$child] = $this->childWithRun();
+
+        $this->assertNotSame(HookDecision::Deny, $this->processRequestOf($child->actorId(), $inside)->decision);
+        $this->assertSame(HookDecision::Deny, $this->processRequestOf($child->actorId(), $outside)->decision);
+    }
+
+    public function test_a_process_is_read_from_the_folder_it_runs_in_and_not_from_where_the_shell_stands(): void
+    {
+        [$child] = $this->childWithRun();
+
+        $reply = $this->processRequestOf($child->actorId(), 'cat ../notes.md', self::FOLDER.'/app/Models');
+
+        $this->assertSame(HookDecision::Deny, $reply->decision);
+    }
+
+    public function test_the_card_of_a_child_keeps_its_processes_in_its_folder(): void
+    {
+        [$child, $runId] = $this->childWithRun();
+
+        $this->dispatch(new ReceiveHookCallCommand($runId, new HookCall('SessionStart', [], ToolType::Other)));
+
+        $frames = ToolCard::query()->forActor($child)->sole()->card->frames;
+        $rules = array_merge(...array_map(static fn (ToolFrameData $frame): array => $frame->rules, $frames));
+        $reached = array_filter($rules, static fn (ToolRuleData $rule): bool => $rule->reach->isDefined());
+
+        $this->assertContains(['processes_start'], array_map(
+            static fn (ToolRuleData $rule): array => $rule->condition->journalTools,
+            $reached,
+        ));
+    }
+
+    public function test_a_process_of_a_child_of_its_driver_gets_no_secret(): void
+    {
+        $command = "deploy '[[secret:01jbbbbbbbbbbbbbbbbbbbbbbb]]'";
+
+        $reply = $this->processRequestOf($this->claudeAgentId(), $command, payload: ['agent_id' => 'a63b']);
+
+        $this->assertSame(__('agents.prompts.secret_in_started_agent'), $reply->reason->get());
+    }
+
+    /**
+     * The answer to the actor's driver asking to start the command as a process.
+     *
+     * @param  string  $actorId
+     * @param  string  $command
+     * @param  string  $currentFolder  where its shell stands
+     * @param  array<string, mixed>  $payload
+     * @return HookResponse
+     */
+    private function processRequestOf(
+        string $actorId,
+        string $command,
+        string $currentFolder = self::FOLDER,
+        array $payload = [],
+    ): HookResponse {
+        $input = [
+            'name' => 'work',
+            'command' => $command,
+        ];
+        $call = new HookCall(
+            'PreToolUse',
+            [...$payload, 'cwd' => $currentFolder, 'tool_input' => $input],
+            ToolType::Journal,
+            toolName: new Some('mcp__journal__processes_start'),
+            toolSummary: None::create(),
+        );
+
+        return $this->dispatch(new ListenHookCommand($actorId, $call));
     }
 
     /**

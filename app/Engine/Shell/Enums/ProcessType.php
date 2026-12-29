@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Shell\Enums;
 
 use App\Engine\Domains\Concerns\ComparesSelf;
+use App\Enums\Icon;
 
 /**
  * What a background process is started for.
@@ -38,10 +39,32 @@ enum ProcessType: string
     }
 
     /**
+     * The icon a process of the type shows, on its card, in its line of a chat and in its list.
+     */
+    public function icon(): Icon
+    {
+        return match ($this) {
+            self::Test => Icon::Flask,
+            self::Build => Icon::Hammer,
+            self::Server => Icon::Server,
+            self::Monitor => Icon::Eye,
+            self::Command => Icon::Terminal,
+        };
+    }
+
+    /**
      * Whether one of this type mostly takes much memory, as tests and builds do.
      */
     public function isHeavy(): bool
     {
         return $this->isOneOf(self::Test, self::Build);
+    }
+
+    /**
+     * Whether one of this type may change the files where it runs: a server serves them, and a monitor only waits.
+     */
+    public function mayWriteFiles(): bool
+    {
+        return ! $this->isOneOf(self::Server, self::Monitor);
     }
 }

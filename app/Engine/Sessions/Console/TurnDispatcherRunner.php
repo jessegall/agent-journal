@@ -30,6 +30,8 @@ final class TurnDispatcherRunner extends Command
      */
     private bool $isStopping = false;
 
+    private bool $isRetiring = false;
+
     /**
      * Names the command with its text.
      */
@@ -45,12 +47,25 @@ final class TurnDispatcherRunner extends Command
     public function handle(TurnDispatcher $dispatcher, RecordWorkerHeartbeat $heartbeat): int
     {
         $this->trap([SIGTERM, SIGINT], $this->stop(...));
+        $this->trap(SIGUSR1, $this->retire(...));
 
         $this->info(__('core.engine.sessions.console.turn_dispatcher_runner.started'));
 
         $dispatcher->releaseClaimedTurns();
 
         while (! $this->isStopping) {
+            if ($this->isRetiring) {
+                if (! $dispatcher->hasRunningWorkers()) {
+                    return self::SUCCESS;
+                }
+
+                $heartbeat->touch();
+
+                Sleep::for(self::ROUND_MILLISECONDS)->milliseconds();
+
+                continue;
+            }
+
             $this->runRound($dispatcher, $heartbeat);
         }
 
@@ -85,5 +100,11 @@ final class TurnDispatcherRunner extends Command
     private function stop(): void
     {
         $this->isStopping = true;
+    }
+
+    /** Stops taking turns and leaves each current worker running until it finishes. */
+    private function retire(): void
+    {
+        $this->isRetiring = true;
     }
 }

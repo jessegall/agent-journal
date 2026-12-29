@@ -13,6 +13,7 @@ use App\Engine\Records\Dto\WaitingRecord;
 use App\Engine\Records\Dto\WaitingViewer;
 use App\Engine\Records\RecordReference;
 use App\Engine\Records\WaitingQuerySource;
+use App\Enums\Icon;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Integrations\Events\IntegrationProposalEvent;
 use Domain\Integrations\Models\IntegrationProposal;
@@ -54,6 +55,7 @@ final readonly class WaitingProposalSource extends WaitingQuerySource
         return new WaitingRecord(
             RecordReference::of($record),
             $record->name,
+            Icon::Connections,
             route('integrations.proposals.show', $record->id),
             $record->created_at,
             new Some(RecordReference::to(Inbox::class, $record->inbox_id)),

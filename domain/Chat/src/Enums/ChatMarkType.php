@@ -21,6 +21,7 @@ enum ChatMarkType: string
     case AgentMessages = 'agent-messages';
     case WorkMessage = 'work-message';
     case AgentChange = 'agent-change';
+    case BulkMessage = 'bulk-message';
 
     /**
      * The icon a mark of this type shows in the chat.
@@ -34,7 +35,7 @@ enum ChatMarkType: string
             self::AgentChange => Icon::Agents,
             self::Refused => Icon::Stop,
             self::Record => Icon::Records,
-            self::AgentMessages, self::WorkMessage => Icon::Agents,
+            self::AgentMessages, self::WorkMessage, self::BulkMessage => Icon::Agents,
         };
     }
 
@@ -52,6 +53,7 @@ enum ChatMarkType: string
             self::AgentMessages => __('chat.mark_type.agent_messages'),
             self::WorkMessage => __('chat.mark_type.work_message'),
             self::AgentChange => __('chat.mark_type.agent_change'),
+            self::BulkMessage => __('chat.mark_type.bulk_message'),
         };
     }
 
@@ -73,6 +75,6 @@ enum ChatMarkType: string
      */
     public static function recordTypes(): array
     {
-        return [self::Record, self::AgentMessages, self::WorkMessage];
+        return [self::Record, self::AgentMessages, self::WorkMessage, self::BulkMessage];
     }
 }

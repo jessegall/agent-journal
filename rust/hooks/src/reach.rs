@@ -45,6 +45,8 @@ const BEFORE_PATH: [char; 14] = [' ', '\t', '\n', '\r', '\'', '"', '=', ':', ';'
 pub struct Reach {
     /// The folder it stays in.
     pub folder: String,
+    /// The folder its run started in, where its processes run.
+    start_folder: String,
     /// Where the copies of projects stand on a machine, each in a folder of its branch and of its project.
     copies_folder: String,
     /// The home folder of its user.
@@ -82,6 +84,13 @@ struct Use<'reach> {
 impl Reach {
     /// What the tool reaches outside the folder; none for a tool this cannot tell of.
     pub fn outside_of(&self, tool: &ToolUse, is_read_only: bool) -> Option<Outside> {
+        // A tool of the journal starts its command as a process, which runs there wherever the shell stands.
+        if tool.sort == ToolType::Journal {
+            let line = ShellLine::read(field_of(tool, "command")?, Dialect::Bash);
+
+            return Some(self.outside_of_line(&line, &self.start_folder, is_read_only));
+        }
+
         let current = tool.folder.as_deref()?;
 
         // One that stands outside its folder may use the copy of a project it stands in, or else only that place.

@@ -28,6 +28,13 @@ final class CreateChatMarkData extends CommandData
     private bool $isJournalMark = false;
 
     /**
+     * The references of the records whose mark shows this record too.
+     *
+     * @var list<string>
+     */
+    private array $joinedRecords = [];
+
+    /**
      * @param  ChatMarkType  $type
      * @param  string  $subject
      * @param  Icon|Optional  $icon
@@ -92,11 +99,28 @@ final class CreateChatMarkData extends CommandData
     }
 
     /**
-     * The mark that gives a record its place in a chat.
+     * The mark that gives a record its place in a chat, or leaves it with the mark of the record it joins.
+     *
+     * @param  RecordReference  $record
+     * @param  Option<RecordReference>  $joined  the record whose mark shows this one too; none for one by itself
+     * @return self
      */
-    public static function ofRecord(RecordReference $record): self
+    public static function ofRecord(RecordReference $record, Option $joined = new None()): self
     {
-        return self::new(ChatMarkType::Record, $record->toText())->issuedByJournal();
+        $mark = self::new(ChatMarkType::Record, $record->toText())->issuedByJournal();
+        $references = $joined->map(static fn (RecordReference $shown): string => $shown->toText());
+
+        return clone ($mark, ['joinedRecords' => [...$references]]);
+    }
+
+    /**
+     * The records of which a mark already shows what this one would: its own and the one it joins.
+     *
+     * @return list<string>
+     */
+    public function recordsThatShowIt(): array
+    {
+        return [$this->subject, ...$this->joinedRecords];
     }
 
     /**

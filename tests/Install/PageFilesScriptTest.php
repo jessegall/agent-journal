@@ -145,6 +145,25 @@ final class PageFilesScriptTest extends EngineTestCase
         $this->assertStringContainsString('app-three.js', $this->servedList());
     }
 
+    public function test_an_existing_served_build_gets_its_own_list_of_files_to_keep(): void
+    {
+        $this->buildAndServe();
+
+        $list = "{$this->checkout}/bootstrap/cache/served-page-files";
+        $old = "{$this->checkout}/public/build/assets/app-one.js";
+        File::delete($list);
+
+        $this->buildAndServe();
+
+        $this->assertStringContainsString('app-one.js', File::get($list));
+
+        touch($old, strtotime('-5 days'));
+        $this->commitPage('two');
+        $this->buildAndServe();
+
+        $this->assertFileExists($old);
+    }
+
     public function test_a_build_that_fails_is_never_served(): void
     {
         $this->buildAndServe();

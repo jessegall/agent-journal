@@ -141,6 +141,11 @@ export const SHAPES = {
     first: '<path d="M11.5 3.5 7 8l4.5 4.5M4.5 3.5v9"/>',
     last: '<path d="M4.5 3.5 9 8l-4.5 4.5M11.5 3.5v9"/>',
     records: '<path d="M2.5 2.5h4.5v4.5h-4.5zM9 2.5h4.5v4.5H9zM2.5 9h4.5v4.5h-4.5zM9 9h4.5v4.5H9z"/>',
+    flask: '<path d="M6.2 2.5h3.6M6.8 2.5v3.6L3.4 12.1a1.2 1.2 0 0 0 1.1 1.8h7a1.2 1.2 0 0 0 1.1-1.8L9.2 6.1V2.5M5 10.5h6"/>',
+    hammer: '<path d="M2.5 3h7.5v3.2H2.5zM10 4.2h3.5M6.2 6.2v7.3"/>',
+    server:
+        '<rect x="2.5" y="2.5" width="11" height="4.3" rx="1"/><rect x="2.5" y="9.2" width="11" height="4.3" rx="1"/><path d="M4.8 4.65h.1M4.8 11.35h.1"/>',
+    eye: '<path d="M1.8 8s2.2-4 6.2-4 6.2 4 6.2 4-2.2 4-6.2 4-6.2-4-6.2-4Z"/><circle cx="8" cy="8" r="1.9"/>',
 } as const;
 
 export type IconName = keyof typeof SHAPES;

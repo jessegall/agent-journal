@@ -17,6 +17,7 @@ use crate::card::{Card, Decision, Findings, Response};
 use crate::digest::hash_of;
 use crate::given::{take_back, without_given};
 use crate::hook::{Event, Hook, Program};
+use crate::reach::{Outside, Reach};
 use crate::reply::Reply;
 use crate::shell_line::{LineAnswer, RULES, Running, RunningLine, answer_to, answer_to_process, learned_shapes};
 use crate::tool::ToolType;
@@ -28,6 +29,9 @@ const KEY_HEADER: &str = "journal-hook-key";
 
 /// The header in which the hook script says what the hook is about, such as PreToolUse.
 const MOMENT_HEADER: &str = "journal-hook-event";
+
+/// The format a relay accepts for a silent reply that names files.
+const FILES_HEADER: &str = "journal-hook-files";
 
 /// The header in which the front door says when a hook came in (App\Http\Middleware\HookTimeRecorder).
 const DOOR_HEADER: &str = "journal-came-at";
@@ -64,6 +68,12 @@ struct Prepared {
 struct Receipt {
     digest: String,
     response: String,
+}
+
+/// Facts that must still hold when an output refusal is recorded.
+struct RefusalGuard {
+    card: String,
+    foreign_runs: String,
 }
 
 /// A response as PHP stores it (App\Engine\Drivers\HookResponse::toValues).
@@ -149,7 +159,15 @@ pub async fn answer(request: Request) -> laravel::Result<HttpResponse> {
     let provider = request.route("provider").or_abort(404)?;
 
     match ready_answer(&request, provider, body).await {
-        Ok(Ok(reply)) => return Ok(Json(reply).into_response()),
+        Ok(Ok(reply)) => {
+            if request.header(FILES_HEADER) == Some("lines")
+                && let Some(lines) = reply.file_lines()
+            {
+                return Ok(lines.into_response());
+            }
+
+            return Ok(Json(reply).into_response());
+        }
         Ok(Err(reason)) => tracing::info!(?reason, event = request.header(MOMENT_HEADER), "PHP answers a hook."),
         // PHP can always answer, also a hook that was saved here already: it finds the receipt.
         Err(fault) => tracing::error!(%fault, "A hook could not be answered here and goes to PHP."),
@@ -268,7 +286,7 @@ impl Sending<'_> {
                 (prepared.card, refusal == Refusal::WhenHandled && prepared.is_behind)
             }
         };
-        let card = match prepared.and_then(|prepared| card_in(prepared, run)) {
+        let card = match prepared.as_ref().and_then(|prepared| card_in(prepared, run)) {
             Some(card) => card,
             // The end of a tool is never refused and brings no text, so it needs no rules.
             None if self.hook.event == Event::ToolFinished => Card::default(),
@@ -281,7 +299,23 @@ impl Sending<'_> {
             return Ok(Err(LeftToPhp::OfNative));
         }
 
-        let refused_paths = self.refused_paths(run, hook, &card, output_owners).await?;
+        let reach = card.reach_for(&hook.tool).filter(|_| hook.event == Event::ToolRequested);
+        let only_reads = self.running_line().is_some_and(|line| line.is_read_only);
+        let outside = reach.and_then(|reach| reach.outside_of(&hook.tool, only_reads));
+
+        if refusal == Refusal::Unsure
+            && self.key.is_some()
+            && let (Some(prepared), Some(reach), Some(outside)) = (prepared.as_ref(), reach, outside.as_ref())
+            && let Some(reply) = self.refuse_foreign_outputs(run, prepared, &card, reach, outside).await?
+        {
+            return Ok(Ok(reply));
+        }
+
+        let refused_paths = match (reach, outside) {
+            (Some(reach), Some(outside)) => Some(Self::refused_paths(run, reach, outside, output_owners).await?),
+            (Some(_), None) => None,
+            (None, _) => Some(Vec::new()),
+        };
         let findings = Findings { line: self.line.as_ref(), refused_paths: refused_paths.as_deref() };
         // After a tool nobody waits for a word of the journal: what its states say comes with the next tool.
         let response = match hook.event {
@@ -307,7 +341,7 @@ impl Sending<'_> {
         };
         let line = self.running_line().filter(|_| response.decision < Decision::Deny);
 
-        if !self.is_new(run, &response, line).await? {
+        if !self.is_new(run, &response, line, None).await? {
             take_back(&run.id, &response);
 
             let earlier = self.earlier_reply(run, hook, &card).await?;
@@ -321,23 +355,49 @@ impl Sending<'_> {
         Ok(Ok(reply.following(line.map(|line| line.follows.clone()).unwrap_or_default())))
     }
 
-    /// The paths outside the folder of the agent for which the tool is refused, empty for one that may run; none when it
-    /// cannot be told what the tool reaches.
-    async fn refused_paths(
+    /// Records a denial only if the card, queue and ownership still support it in the write's snapshot.
+    async fn refuse_foreign_outputs(
         &self,
         run: &Run,
-        hook: &Hook,
+        prepared: &Value,
         card: &Card,
-        output_owners: &mut HashMap<String, bool>,
-    ) -> laravel::Result<Option<Vec<String>>> {
-        let Some(reach) = card.reach_for(&hook.tool).filter(|_| hook.event == Event::ToolRequested) else {
-            return Ok(Some(Vec::new()));
-        };
-        let is_read_only = self.running_line().is_some_and(|line| line.is_read_only);
-        let Some(mut outside) = reach.outside_of(&hook.tool, is_read_only) else {
+        reach: &Reach,
+        outside: &Outside,
+    ) -> laravel::Result<Option<Reply>> {
+        let foreign: Vec<_> = outside.outputs.iter().filter(|(_, id)| id != &run.id).collect();
+        if foreign.is_empty() {
+            return Ok(None);
+        }
+
+        let mut reached = Outside { only_reads: outside.only_reads, named: outside.named.clone(), outputs: Vec::new() };
+        reached.named.extend(foreign.iter().map(|(name, _)| name.clone()));
+        if !reach.refuses(&reached) {
+            return Ok(None);
+        }
+
+        let hook = &self.hook;
+        let findings = Findings { line: self.line.as_ref(), refused_paths: Some(&reached.named) };
+        let Some(response) =
+            card.response_to(&hook.tool, hook.event, findings).filter(|response| response.decision == Decision::Deny)
+        else {
             return Ok(None);
         };
 
+        let foreign_runs: BTreeSet<_> = foreign.iter().map(|(_, id)| id.as_str()).collect();
+        let foreign_runs = foreign_runs.into_iter().collect::<Vec<_>>().join(",");
+        let guard = RefusalGuard { card: prepared.to_string(), foreign_runs };
+        let response = without_given(&run.id, response);
+
+        Ok(self.is_new(run, &response, None, Some(&guard)).await?.then(|| Reply::to(hook, &response, None)))
+    }
+
+    /// The paths outside the folder of the agent for which the tool is refused, empty for one that may run.
+    async fn refused_paths(
+        run: &Run,
+        reach: &Reach,
+        mut outside: Outside,
+        output_owners: &mut HashMap<String, bool>,
+    ) -> laravel::Result<Vec<String>> {
         let unknown: HashSet<_> =
             outside.outputs.iter().map(|(_, id)| id).filter(|id| !output_owners.contains_key(*id)).collect();
 
@@ -352,7 +412,7 @@ impl Sending<'_> {
             }
         }
 
-        Ok(Some(if reach.refuses(&outside) { outside.named } else { Vec::new() }))
+        Ok(if reach.refuses(&outside) { outside.named } else { Vec::new() })
     }
 
     /// The line as it runs; none for a tool without a line.
@@ -392,7 +452,13 @@ impl Sending<'_> {
 
     /// Writes down the hook with its response for PHP to handle, and the response for when the hook is sent again; all in
     /// one statement. Says whether the hook is new: one that was written down before stays as it is.
-    async fn is_new(&self, run: &Run, response: &Response, line: Option<&RunningLine>) -> laravel::Result<bool> {
+    async fn is_new(
+        &self,
+        run: &Run,
+        response: &Response,
+        line: Option<&RunningLine>,
+        guard: Option<&RefusalGuard>,
+    ) -> laravel::Result<bool> {
         let hook_id = str::ulid().to_string();
         let (run_id, actor_id) = (&run.id, &run.actor_id);
         let stored = StoredResponse::of(response, line);
@@ -414,10 +480,22 @@ impl Sending<'_> {
 
         let digest = &self.digest;
         let answer = crypt::encrypt_string(&serde_json::to_string(&stored)?)?;
+        let expected_card = guard.map(|guard| guard.card.as_str());
+        let foreign_runs = guard.map(|guard| guard.foreign_runs.as_str());
         let is_new = db::query!(
             "WITH receipt AS (
                 INSERT INTO hook_receipts (id, run_id, request_key, digest, response, created_at)
-                VALUES ({hook_id}, {run_id}, {key}, {digest}, {answer}, now())
+                SELECT {hook_id}, {run_id}, {key}, {digest}, {answer}, now()
+                WHERE {expected_card}::jsonb IS NULL OR (
+                    EXISTS (SELECT 1 FROM driver_runs
+                        WHERE id = {run_id} AND actor_id = {actor_id} AND NOT is_ended)
+                    AND EXISTS (SELECT 1 FROM tool_cards
+                        WHERE actor_id = {actor_id} AND NOT is_stale AND card::jsonb = {expected_card}::jsonb)
+                    AND NOT EXISTS (SELECT 1 FROM hook_events
+                        WHERE actor_id = {actor_id} AND attempts < {MOST_ATTEMPTS})
+                    AND NOT EXISTS (SELECT 1 FROM driver_runs
+                        WHERE actor_id = {actor_id} AND id = ANY(string_to_array({foreign_runs}, ',')::char(26)[]))
+                )
                 ON CONFLICT (run_id, request_key) DO NOTHING
                 RETURNING run_id
             ), event AS (
@@ -486,8 +564,8 @@ async fn newest_card_of(run: &Run) -> laravel::Result<Prepared> {
 }
 
 /// The card; none for one of another run, or one that cannot be read here.
-fn card_in(prepared: Value, run: &Run) -> Option<Card> {
-    serde_json::from_value::<Card>(prepared).ok().filter(|card| card.run_id == run.id)
+fn card_in(prepared: &Value, run: &Run) -> Option<Card> {
+    Card::deserialize(prepared).ok().filter(|card| card.run_id == run.id)
 }
 
 /// Which of the requested runs belong to the agent, so their saved output is open to it.
@@ -537,4 +615,49 @@ pub fn signal_waiting(actor_id: &str) {
             tracing::warn!(%fault, "The signal that a hook waits was not sent; PHP looks by itself within a second.");
         }
     });
+}
+
+#[cfg(test)]
+mod tests {
+    use std::cell::Cell;
+    use std::sync::Arc;
+    use std::sync::atomic::{AtomicUsize, Ordering};
+
+    use laravel::{Application, db};
+    use serde_json::json;
+
+    use crate::hook::PARSES;
+    use crate::test_support;
+    use crate::test_support::agent::{Agent, php_answers, rule};
+
+    #[ignore = "needs a Postgres"]
+    #[laravel::test(app = test_support::at_postgres)]
+    async fn a_refusal_checks_the_card_again_and_parses_the_body_once(app: Application) -> laravel::Result<()> {
+        let php = php_answers();
+        let agent = Agent::open().await;
+        agent.prepare(rule("deny", Some("The edit must wait.")), false).await;
+
+        let refreshes = Arc::new(AtomicUsize::new(0));
+        let count = Arc::clone(&refreshes);
+        db::listen(move |query| {
+            if query.connection == "postgres" && query.sql.contains(" AS is_behind") {
+                count.fetch_add(1, Ordering::Relaxed);
+            }
+        });
+
+        let (reply, parses) = PARSES
+            .scope(Cell::new(0), async {
+                let reply = agent.send(&app, "PreToolUse", "one").await;
+
+                (reply, PARSES.with(Cell::get))
+            })
+            .await;
+
+        assert_eq!(reply.assert_ok().json(), json!({ "stderr": "The edit must wait.", "exitCode": 2 }));
+        assert_eq!(refreshes.load(Ordering::Relaxed), 1);
+        assert_eq!(parses, 1);
+        php.assert_nothing_sent();
+
+        Ok(())
+    }
 }

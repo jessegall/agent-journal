@@ -43,6 +43,7 @@ return [
 
     'health_alert' => 'The journal you run in is over a limit: :title, now :value where :limit is the most.',
     'health_alert.act' => 'Is it a program of yours? Stop it now. Settings, Health in the journal shows more.',
+    'health_alert.act_journal' => 'Did you start it, and are you done with it? Take it down, in its own folder. Otherwise leave it alone: it is for whoever started it, so ask your user.',
     'health_alert.cause' => 'Takes most: :cause, :value (:facts).',
 
     // ----------[ Instructions Changed ]----------
@@ -223,9 +224,9 @@ return [
 
     'secret_not_filled' => 'This command did not run: :secrets would stay a token there. Put it in an argument of a program, outside a loop, a subshell, a variable and a here-document. For a file, use printf with the token in quotes.',
 
-    // ----------[ Slow Query ]----------
+    // ----------[ Slow Query Summary ]----------
 
-    'slow_query' => 'A new kind of slow query in the journal: :milliseconds ms, asked at :place. Make a task for it when there is none yet, then go on with your work. The query: :sql',
+    'slow_query_summary' => '{1} :count new slow query. Read it with system_log_index.|[2,*] :count new slow queries. Read them with system_log_index.',
 
     // ----------[ Start As Process ]----------
 

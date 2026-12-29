@@ -112,7 +112,9 @@ final readonly class SharedChatReader
                 LeaveJournalLinkCommand::class,
                 $link->id,
                 ['notice' => __('journal-links.link.left')],
-            )->withConfirm(__('journal-links.leave.confirm'))->withConfirmLine(__('journal-links.leave.line'))),
+            )->withConfirm(__('journal-links.leave.confirm'))
+                ->withConfirmLine(__('journal-links.leave.line'))
+                ->asDangerous()),
         ]);
     }
 }

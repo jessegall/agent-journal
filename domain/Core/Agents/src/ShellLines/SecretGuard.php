@@ -35,6 +35,11 @@ final readonly class SecretGuard
             return new Some(__('agents.prompts.secret_in_started_agent'));
         }
 
+        // A process gets the value in all of its command, so there no token is left behind.
+        if ($call->processCommand()->isDefined()) {
+            return new None();
+        }
+
         if (! $this->rewriter->isUsedFor($actorId)) {
             return new Some(__('agents.prompts.secret_in_process'));
         }

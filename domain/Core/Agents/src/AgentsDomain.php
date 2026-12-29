@@ -91,6 +91,7 @@ use Domain\Core\Agents\Jobs\InterruptQuietAgents;
 use Domain\Core\Agents\Jobs\NotifyWorkProgress;
 use Domain\Core\Agents\Jobs\RemoveFolderOfDeletedAccount;
 use Domain\Core\Agents\Jobs\ResumeCutOffTurns;
+use Domain\Core\Agents\Jobs\SendSlowQuerySummary;
 use Domain\Core\Agents\Listeners\AddReadChatToRun;
 use Domain\Core\Agents\Listeners\CloseFinishedWork;
 use Domain\Core\Agents\Listeners\EndNativeAgent;
@@ -269,6 +270,7 @@ use Override;
         FinishedAgentFileCleanup::class,
         FinishedAgentStateCleanup::class,
         NotifyWorkProgress::class,
+        SendSlowQuerySummary::class,
         FailEachLostStart::class,
         RemoveFolderOfDeletedAccount::class,
         ResumeCutOffTurns::class,

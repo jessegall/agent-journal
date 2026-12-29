@@ -51,6 +51,11 @@ trait SweepsCopies
 
         $this->bundleTerminalPrograms("{$this->folder}/bundle");
 
+        File::put("{$this->folder}/machine/getconf", "#!/bin/sh\nprintf '999999\\n'\n");
+        File::chmod("{$this->folder}/machine/getconf", 0755);
+        File::put("{$this->folder}/machine/sysctl", "#!/bin/sh\nprintf '{ 0.00 0.00 0.00 }\\n8\\n'\n");
+        File::chmod("{$this->folder}/machine/sysctl", 0755);
+
         $this->beforeApplicationDestroyed(fn (): bool => File::deleteDirectory($this->folder));
     }
 
@@ -154,7 +159,7 @@ trait SweepsCopies
      *
      * @param  array<string, list<string|CopyRemovalData>>  $reply
      */
-    private function look(array $reply): void
+    private function look(array $reply, bool $hourPassed = true): void
     {
         File::put("{$this->folder}/answer.json", json_encode($reply, JSON_THROW_ON_ERROR));
 
@@ -180,6 +185,10 @@ trait SweepsCopies
 
         File::chmod("{$this->folder}/machine/curl", 0755);
         File::delete("{$this->chats}/.commands-checked");
+
+        if ($hourPassed && File::exists("{$this->chats}/.copies-checked")) {
+            touch("{$this->chats}/.copies-checked", time() - 3_720);
+        }
 
         $script = "{$this->folder}/bundle/end-commands.sh";
         $words = ['sh', $script, '--check', $this->chats, 'http://journal.test'];

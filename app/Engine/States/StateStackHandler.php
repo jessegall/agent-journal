@@ -12,15 +12,16 @@ use App\Engine\Drivers\HookCall;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use App\Engine\States\Dto\FramePosition;
 use App\Engine\States\Dto\KnownStack;
+use App\Engine\States\Dto\NewChild;
+use App\Engine\States\Dto\NewFrame;
 use App\Engine\States\Dto\ReadStack;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\Exceptions\StateRefused;
 use App\Engine\States\Models\ActorFrame;
 use App\Engine\States\Models\ToolCard;
-use Closure;
 use Generator;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Log;
 
 /**
@@ -79,6 +80,14 @@ abstract readonly class StateStackHandler extends CommandHandler
         }
 
         ToolCard::create($actor, $card, new Some($digest));
+    }
+
+    /**
+     * Whether the actor has a run open, whose tools a card is for.
+     */
+    protected function hasOpenRun(Actor $actor): bool
+    {
+        return $this->cards->callerOf($actor)->isDefined();
     }
 
     /**
@@ -186,7 +195,8 @@ abstract readonly class StateStackHandler extends CommandHandler
             $this->walk->begin();
         }
 
-        $hasSettled = ! $hasLeft && $this->quiet->hasSettled($actor, new ReadStack($stack, $states), $results);
+        $read = new ReadStack($stack, $states);
+        $hasSettled = $this->isUnchanged($actor, $read, $results, $hasLeft);
 
         if (! $hasSettled) {
             $this->saveStates($stack, $states);
@@ -201,6 +211,20 @@ abstract readonly class StateStackHandler extends CommandHandler
         }
 
         return $results;
+    }
+
+    /**
+     * Whether the calls left the states as they were, so there is nothing to save.
+     *
+     * @param  Actor  $actor
+     * @param  ReadStack  $read
+     * @param  list<WalkResult>  $results
+     * @param  bool  $hasLeft  whether a state left the stack meanwhile
+     * @return bool
+     */
+    private function isUnchanged(Actor $actor, ReadStack $read, array $results, bool $hasLeft): bool
+    {
+        return ! $hasLeft && $this->quiet->hasSettled($actor, $read, $results);
     }
 
     /**
@@ -253,9 +277,13 @@ abstract readonly class StateStackHandler extends CommandHandler
             yield from $this->saveStartedChildren($actor, $startedChildren, $stack->frames[$position]);
         }
 
-        foreach ($result->children as $position => $children) {
-            yield from $this->pushChildren($actor, $children, $stack->frames[$position]);
+        $children = [];
+
+        foreach ($result->children as $position => $yielded) {
+            array_push($children, ...array_map(NewChild::under(?, $stack->frames[$position]), $yielded));
         }
+
+        yield from $this->pushAll($actor, $children);
 
         yield from $this->removeFinishedStates($this->stackAfter($result, $actor, $stack));
     }
@@ -281,7 +309,7 @@ abstract readonly class StateStackHandler extends CommandHandler
      */
     protected function push(Actor $actor, ActorState $state): Generator
     {
-        yield from $this->pushFrom($actor, $state);
+        yield from $this->pushAll($actor, [new NewChild($state)]);
     }
 
     /**
@@ -314,24 +342,48 @@ abstract readonly class StateStackHandler extends CommandHandler
     {
         $stack = $known->getOrCall(fn (): KnownStack => $this->knownFrames->stackOf($actor));
         $held = array_map(static fn (ActorFrame $frame): string => $frame->type, $stack->frames);
-        $pushedAny = false;
 
-        foreach (array_reverse($this->types->rootsOf($actor)) as $class) {
-            if (in_array(StateTypeRegistry::nameOfClass($class), $held, true)) {
-                continue;
-            }
+        $missing = Arr::reject(
+            array_reverse($this->types->rootsOf($actor)),
+            static fn (string $class): bool => in_array(StateTypeRegistry::nameOfClass($class), $held, true),
+        );
 
-            $root = $this->builder->build($class, [], $actor->actorId());
-            $pushedAny = true;
-
-            yield from $this->enterState($actor, $root, $this->pushedUnder(...));
+        if ($missing === []) {
+            return $stack;
         }
 
-        if ($pushedAny) {
-            return $this->knownFrames->stackOf($actor);
+        $roots = array_map(
+            fn (string $class): ActorState => $this->builder->build($class, [], $actor->actorId()),
+            array_values($missing),
+        );
+
+        yield from $this->pushRoots($actor, $roots);
+
+        return $this->knownFrames->stackOf($actor);
+    }
+
+    /**
+     * Enters the roots and puts them under the stack in one go, each below the one before it, with the children they
+     * yield on top.
+     *
+     * @param  Actor  $actor
+     * @param  list<ActorState>  $roots
+     * @return Generator<int, BusMessage|AtomicCommandBatch>
+     */
+    private function pushRoots(Actor $actor, array $roots): Generator
+    {
+        $entered = array_map($this->walk->enter(...), $roots);
+        $position = $this->knownFrames->positionUnder($actor);
+        $frames = ActorFrame::pushAllUnder($actor, $position, array_map($this->frameFor(?), $roots));
+        $children = [];
+
+        foreach ($entered as $place => $result) {
+            yield from $result->messages;
+
+            array_push($children, ...self::childrenIn($result, $frames[$place]));
         }
 
-        return $stack;
+        yield from $this->pushAll($actor, $children);
     }
 
     /**
@@ -343,41 +395,94 @@ abstract readonly class StateStackHandler extends CommandHandler
     }
 
     /**
-     * Enters a state, saves it on the stack at the position the given method inserts it, and pushes the children it yields.
+     * Puts the states on top of the stack in their order, saved together as long as entering one yields nothing; one with
+     * an active twin hands its values to that.
      *
      * @param  Actor  $actor
-     * @param  ActorState  $state
-     * @param  Closure(Actor, string, array<string, mixed>): ActorFrame  $insert
+     * @param  list<NewChild>  $children
      * @return Generator<int, BusMessage|AtomicCommandBatch>
      */
-    private function enterState(Actor $actor, ActorState $state, Closure $insert): Generator
+    private function pushAll(Actor $actor, array $children): Generator
     {
-        $entered = $this->walk->enter($state);
-        $name = $this->types->nameOf($state);
-        $values = $this->builder->valuesOf($state);
+        $waiting = [];
 
-        $frame = $insert($actor, $name, $values);
+        foreach ($children as $child) {
+            $type = $this->types->nameOf($child->state);
 
-        yield from $entered->messages;
+            // One that waits to be saved can be the twin of this one.
+            if (array_any($waiting, static fn (NewFrame $frame): bool => $frame->type === $type)) {
+                $this->saveOnTop($actor, $waiting);
 
-        foreach ($entered->children as $children) {
-            yield from $this->pushChildren($actor, $children, $frame);
+                $waiting = [];
+            }
+
+            if ($this->combineWithTwin($this->knownFrames->stackOf($actor), $child->state, $child->parent)) {
+                continue;
+            }
+
+            $child->state->actorId = $actor->actorId();
+
+            $entered = $this->walk->enter($child->state);
+
+            $waiting[] = $this->frameFor($child->state, $child->parent);
+
+            if (! $entered->hasYields()) {
+                continue;
+            }
+
+            $saved = $this->saveOnTop($actor, $waiting);
+            $waiting = [];
+
+            yield from $entered->messages;
+
+            foreach ($saved as $frame) {
+                yield from $this->pushAll($actor, self::childrenIn($entered, $frame));
+            }
         }
+
+        $this->saveOnTop($actor, $waiting);
     }
 
     /**
-     * Puts the states a frame yielded on top of the stack, one after the other.
+     * Saves the frames on top of the actor's stack, and gives the last of them, the topmost now; none without frames.
      *
      * @param  Actor  $actor
-     * @param  list<ActorState>  $children
-     * @param  ActorFrame  $parent
-     * @return Generator<int, BusMessage|AtomicCommandBatch>
+     * @param  list<NewFrame>  $frames
+     * @return Option<ActorFrame>
      */
-    private function pushChildren(Actor $actor, array $children, ActorFrame $parent): Generator
+    private function saveOnTop(Actor $actor, array $frames): Option
     {
-        foreach ($children as $child) {
-            yield from $this->pushFrom($actor, $child, new Some($parent));
+        if ($frames === []) {
+            return new None();
         }
+
+        $saved = ActorFrame::pushAllOn($actor, $this->knownFrames->stackOf($actor)->positionOnTop, $frames);
+
+        return Option::fromValue(array_last($saved));
+    }
+
+    /**
+     * What the frame of the state holds, with the frame that yielded it when there is one.
+     *
+     * @param  ActorState  $state
+     * @param  Option<ActorFrame>  $parent
+     * @return NewFrame
+     */
+    private function frameFor(ActorState $state, Option $parent = new None()): NewFrame
+    {
+        return new NewFrame($this->types->nameOf($state), $this->builder->valuesOf($state), $parent);
+    }
+
+    /**
+     * The children the state of the frame yielded as it was entered.
+     *
+     * @param  WalkResult  $entered
+     * @param  ActorFrame  $frame
+     * @return list<NewChild>
+     */
+    private static function childrenIn(WalkResult $entered, ActorFrame $frame): array
+    {
+        return array_map(NewChild::under(?, $frame), array_merge([], ...$entered->children));
     }
 
     /**
@@ -400,72 +505,12 @@ abstract readonly class StateStackHandler extends CommandHandler
 
             $started->state->actorId = $actor->actorId();
 
-            $name = $this->types->nameOf($started->state);
-            $values = $this->builder->valuesOf($started->state);
-            $frame = $this->pushedOn($actor, $stack->positionOnTop, $name, $values, new Some($parent));
+            $new = $this->frameFor($started->state, new Some($parent));
 
-            foreach ($started->entered->children as $children) {
-                yield from $this->pushChildren($actor, $children, $frame);
+            foreach (ActorFrame::pushAllOn($actor, $stack->positionOnTop, [$new]) as $frame) {
+                yield from $this->pushAll($actor, self::childrenIn($started->entered, $frame));
             }
         }
-    }
-
-    /**
-     * Enters a state and puts it on top of the stack, with the frame that yielded it when there is one.
-     *
-     * @param  Actor  $actor
-     * @param  ActorState  $state
-     * @param  Option<ActorFrame>  $parent
-     * @return Generator<int, BusMessage|AtomicCommandBatch>
-     */
-    private function pushFrom(Actor $actor, ActorState $state, Option $parent = new None()): Generator
-    {
-        $stack = $this->knownFrames->stackOf($actor);
-
-        if ($this->combineWithTwin($stack, $state, $parent)) {
-            return;
-        }
-
-        $state->actorId = $actor->actorId();
-
-        yield from $this->enterState(
-            $actor,
-            $state,
-            $this->pushedOn(?, $stack->positionOnTop, ?, ?, $parent),
-        );
-    }
-
-    /**
-     * Saves a frame below every frame of the actor's stack.
-     *
-     * @param  Actor  $actor
-     * @param  string  $type
-     * @param  array<string, mixed>  $data
-     * @return ActorFrame
-     */
-    private function pushedUnder(Actor $actor, string $type, array $data): ActorFrame
-    {
-        return ActorFrame::pushUnder($actor, $this->knownFrames->positionUnder($actor), $type, $data);
-    }
-
-    /**
-     * Saves a frame on top of the actor's stack, with the frame that yielded it when there is one.
-     *
-     * @param  Actor  $actor
-     * @param  FramePosition  $position  the depth above the top frame
-     * @param  string  $type
-     * @param  array<string, mixed>  $data
-     * @param  Option<ActorFrame>  $parent
-     * @return ActorFrame
-     */
-    private function pushedOn(
-        Actor $actor,
-        FramePosition $position,
-        string $type,
-        array $data,
-        Option $parent = new None(),
-    ): ActorFrame {
-        return ActorFrame::pushOn($actor, $position, $type, $data, $parent);
     }
 
     /**

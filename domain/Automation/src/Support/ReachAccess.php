@@ -36,12 +36,9 @@ final readonly class ReachAccess
             return;
         }
 
-        $isAllowed = array_all(
-            $this->agentUsers->editorWithApprovers($editor),
-            $reach->isAllowedFor(?, $this->places),
-        );
+        $actors = $this->agentUsers->editorWithApprovers($editor);
 
-        if ($isAllowed) {
+        if ($this->isAllowed($reach, $actors)) {
             return;
         }
 
@@ -121,5 +118,20 @@ final readonly class ReachAccess
         }
 
         return true;
+    }
+
+    /**
+     * Whether each of the actors may write where the reach starts and use its other places.
+     *
+     * @param  Reach  $reach
+     * @param  list<Actor>  $actors
+     * @return bool
+     */
+    private function isAllowed(Reach $reach, array $actors): bool
+    {
+        $writers = $this->places->writersAmong($reach->home, $actors);
+
+        return count($writers) === count($actors)
+            && array_all($actors, $reach->mayUseOtherPlaces(?, $this->places));
     }
 }

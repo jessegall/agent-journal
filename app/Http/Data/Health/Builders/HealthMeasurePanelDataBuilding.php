@@ -8,6 +8,7 @@ use App\Engine\Attributes\Generated;
 use App\Engine\Data\Exceptions\BuildIncomplete;
 use App\Engine\Data\ValueBuilding;
 use App\Engine\Options\Option;
+use App\Http\Data\Health\DockerRestartData;
 use App\Http\Data\Health\HealthMeasureData;
 use App\Http\Data\Health\HealthMeasurePanelData;
 use App\Http\Data\Health\HealthRelatedData;
@@ -131,6 +132,17 @@ final class HealthMeasurePanelDataBuilding extends ValueBuilding
     public function resumeHref(mixed $resumeHref): self
     {
         return $this->with('resumeHref', $resumeHref);
+    }
+
+    /**
+     * The builder with the restart set.
+     *
+     * @param  Option<DockerRestartData>|DockerRestartData  $restart
+     * @return self
+     */
+    public function restart(mixed $restart): self
+    {
+        return $this->with('restart', $restart);
     }
 
     /**

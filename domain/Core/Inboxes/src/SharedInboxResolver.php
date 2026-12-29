@@ -10,6 +10,7 @@ use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Actors\WorkerAccess;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
+use App\Engine\Records\RecordReference;
 use Domain\Core\Inboxes\Commands\OpenDirectInbox\OpenDirectInboxCommand;
 use Domain\Core\Inboxes\Exceptions\InboxRefused;
 use Domain\Core\Inboxes\Models\Inbox;
@@ -51,9 +52,17 @@ final readonly class SharedInboxResolver
      */
     private function inboxIdNamed(string $recipient): string
     {
+        $reference = RecordReference::findInText($recipient);
+
+        foreach ($reference->filter(static fn (RecordReference $record): bool => $record->isOf(Inbox::class)) as $inbox) {
+            if ($inbox->toText() === $recipient) {
+                return $inbox->id;
+            }
+        }
+
         $inboxId = $this->types->idOf(Inbox::class, $recipient);
 
-        if (Inbox::query()->whereKey($inboxId)->exists()) {
+        if (Inbox::findById($inboxId)->isDefined()) {
             return $inboxId;
         }
 

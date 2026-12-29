@@ -67,6 +67,32 @@ final readonly class TestSubjectIndex
     }
 
     /**
+     * The declarations of one extension's tests by their package-relative paths.
+     * @return array<string, list<TestClass>>
+     */
+    public function extensionClasses(): array
+    {
+        $results = [];
+        $folder = $this->root.'/tests';
+        $reader = new TestClassReader(new ParserFactory()->createForNewestSupportedVersion());
+
+        if (! is_dir($folder)) {
+            return [];
+        }
+
+        $entries = new RecursiveDirectoryIterator($folder, RecursiveDirectoryIterator::SKIP_DOTS);
+        $open = new RecursiveCallbackFilterIterator($entries, self::isTestSource(...));
+
+        foreach (new RecursiveIteratorIterator($open) as $file) {
+            $path = $file->getPathname();
+            $relative = substr($path, strlen($this->root) + 1);
+            $results[$relative] = $reader->in($path);
+        }
+
+        return $results;
+    }
+
+    /**
      * The last index, empty when there is no usable cache.
      *
      * @return array<string, IndexEntry>

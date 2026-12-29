@@ -7,6 +7,7 @@ namespace Domain\Core\Agents\Models;
 use App\Engine\Actors\Models\Actor;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Carbon\CarbonImmutable;
@@ -317,6 +318,26 @@ final class AgentAssignment extends RootModel
     }
 
     /**
+     * Reuses the newest message when it is also the instruction that started the assignment.
+     */
+    public function reuseNewestMessageAsBrief(): void
+    {
+        foreach (Option::fromValue($this->newestMessage) as $message) {
+            if ($message->id === $this->message_id) {
+                $this->setRelation('message', $message);
+            }
+        }
+    }
+
+    /**
+     * Whether the report of this assignment depends on the message that the newest message answers.
+     */
+    public function needsQuotedReport(): bool
+    {
+        return Option::fromValue($this->newestMessage)->filter($this->mayCloseReport(...))->isDefined();
+    }
+
+    /**
      * The receipt again for a repeated request, refused when its key now names other work.
      */
     public function recall(string $inputDigest): self
@@ -361,9 +382,23 @@ final class AgentAssignment extends RootModel
             return new Some($newest);
         }
 
+        if (! $this->mayCloseReport($newest)) {
+            return new None();
+        }
+
         return Option::fromValue($newest->repliesToMessage)
             ->filter(fn (Message $report): bool => $report->actor_id === $this->child_actor_id)
-            ->filter(fn (Message $report): bool => $this->isGivenBy($newest->actor_id) && $newest->closes($report));
+            ->filter($newest->closes(...));
+    }
+
+    /**
+     * Whether this message could close a report from the child.
+     */
+    private function mayCloseReport(Message $message): bool
+    {
+        return $this->isGivenBy($message->actor_id)
+            && ! $message->requests_answer
+            && $message->replies_to_message_id->isDefined();
     }
 
     /**

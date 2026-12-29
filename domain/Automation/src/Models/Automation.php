@@ -532,8 +532,6 @@ final class Automation extends RootModel implements ApiRecordProvider
             $this->advanceAfter($occurrence->scheduledAt, $nextStart);
         }
 
-        $this->save();
-
         return new Some($this->start($occurrence));
     }
 
@@ -580,8 +578,6 @@ final class Automation extends RootModel implements ApiRecordProvider
         foreach ($this->next_at as $next) {
             $this->next_at = $this->startWithinLimit(CarbonImmutable::parse($next));
         }
-
-        $this->save();
 
         return $this->start($occurrence);
     }
@@ -1056,7 +1052,7 @@ final class Automation extends RootModel implements ApiRecordProvider
      */
     private function assertNothingRuns(): void
     {
-        if ($this->hasRunsWaiting()) {
+        if ($this->exists && $this->hasRunsWaiting()) {
             throw AutomationRefused::stillRunning();
         }
     }
@@ -1313,9 +1309,9 @@ final class Automation extends RootModel implements ApiRecordProvider
      */
     private function start(OccurrenceData $occurrence): AutomationRun
     {
-        $run = AutomationRun::create($this, $occurrence);
-
         $this->advanceHistory();
+
+        $run = AutomationRun::create($this, $occurrence);
 
         $run->raiseStarted($this);
 

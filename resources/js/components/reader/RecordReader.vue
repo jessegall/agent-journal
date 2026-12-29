@@ -4,15 +4,17 @@ import Reader from "@components/reader/Reader.vue";
 import RecordActions from "@components/reader/RecordActions.vue";
 import RecordContent from "@components/reader/RecordContent.vue";
 import RecordHeader from "@components/reader/RecordHeader.vue";
-import { hasFactsIn } from "@components/reader/readerFacts";
+import DetailsMenu from "@components/reader/DetailsMenu.vue";
+import { useDetailsPlace } from "@components/reader/detailsPlace";
+import { hasColumnIn, hasFactsIn } from "@components/reader/readerFacts";
 import { provideReaderPart } from "@components/reader/readerPart";
 import type { RecordReaderData } from "@/generated/types/core";
 import { provideActionScope } from "@shared/usePageActions";
 
 /**
- * One record as its page sends it: the header with its actions and Close, then its whole title and its content in a main column and a
- * column of facts, which run the reader's full height unless the page adds below them; an action opens its form as a
- * dialog. A page adds to the main column in `main`, below in the default slot and beside the actions in `actions`.
+ * One record as its page sends it: the header with its actions, the menu of the place of its details while no column has
+ * it, and Close, then its whole title and its content in a main column and a column of facts, which run the reader's full
+ * height unless the page adds below them; an action opens its form as a dialog. A page adds to the main column in `main`, below in the default slot and beside the actions in `actions`.
  */
 
 // ----------[ Types ]----------
@@ -31,6 +33,10 @@ const props = defineProps<{
 // ----------[ State ]----------
 
 const isTitleSeen = ref(true);
+
+// ----------[ Composables ]----------
+
+const place = useDetailsPlace();
 
 // ----------[ Computed ]----------
 
@@ -75,6 +81,9 @@ provideActionScope(() => props.reader.menu?.forms ?? []);
                         <slot name="actions" />
                     </RecordActions>
                 </slot>
+                <template v-if="hasColumnIn(reader)">
+                    <DetailsMenu class="max-[760px]:hidden" :class="{ '@3xl:hidden': place === 'beside' }" />
+                </template>
             </RecordHeader>
         </template>
         <template v-if="hasContent || $slots.main || !fills">

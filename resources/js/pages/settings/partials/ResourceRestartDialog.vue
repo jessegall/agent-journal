@@ -8,15 +8,14 @@ import { translate } from "@shared/translate";
 import { gigabytes } from "./resourceDivision";
 
 /**
- * The question before Docker restarts with another amount of memory, as every project in it stops for a moment.
+ * The question before Docker restarts, such as with another amount of memory, as every project in it stops for a moment.
  */
 
 // ----------[ Setup ]----------
 
 const props = defineProps<{
     open: boolean;
-    from: number;
-    to: number;
+    memory?: { from: number; to: number };
     projects: string[];
 }>();
 
@@ -27,14 +26,19 @@ const emit = defineEmits<{
 
 // ----------[ Computed ]----------
 
+const memoryRow = computed(() => {
+    if (props.memory === undefined) return [];
+
+    const value = translate("core.frontend.pages.settings.resources.restart.from_to", {
+        from: gigabytes(props.memory.from, true),
+        to: gigabytes(props.memory.to, true),
+    });
+
+    return [{ label: translate("core.frontend.pages.settings.resources.memory"), value }];
+});
+
 const rows = computed(() => [
-    {
-        label: translate("core.frontend.pages.settings.resources.memory"),
-        value: translate("core.frontend.pages.settings.resources.restart.from_to", {
-            from: gigabytes(props.from, true),
-            to: gigabytes(props.to, true),
-        }),
-    },
+    ...memoryRow.value,
     {
         label: translate("core.frontend.pages.settings.resources.restart.stops"),
         value: props.projects.join(", "),

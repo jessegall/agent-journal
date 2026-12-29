@@ -264,7 +264,8 @@ final class ToolkitBuild extends RootModel
     }
 
     /**
-     * Puts the build back in the queue, as another worker builds an image the attempt needs. That counts as no recovery.
+     * Puts the build back in the queue, as another worker builds an image the attempt needs or its own worker is told to
+     * stop. That counts as no recovery.
      */
     public function returnFrom(ToolkitAttempt $attempt): void
     {
@@ -515,9 +516,9 @@ final class ToolkitBuild extends RootModel
      */
     private function abandonedAttempt(): Option
     {
-        return $this->active_attempt
-            ->flatMap($this->firstAttemptsNumbered(?))
-            ->filter(static fn (ToolkitAttempt $attempt): bool => $attempt->isAbandoned());
+        return $this->active_attempt->flatMap(
+            fn (int $number): Option => $this->attemptsNumbered($number)->withoutWorkerAt(now())->option(),
+        );
     }
 
     /**
@@ -928,7 +929,7 @@ final class ToolkitBuild extends RootModel
 
     /**
      * Limits the builds to those nobody works on at the time: queued so long that their job is lost, or in work with a
-     * worker whose time ran out; the oldest first.
+     * worker that is gone or whose time ran out; the oldest first.
      *
      * @param  Builder<self>  $query
      * @param  CarbonInterface  $time
@@ -938,9 +939,7 @@ final class ToolkitBuild extends RootModel
     {
         $latestQueueTime = $time->copy()->subMinutes(self::QUEUE_MINUTES);
 
-        $query->whereHas('attempts', static function (Builder $attempts) use ($time): void {
-            $attempts->whereNull('ended_at')->where('lease_until', '<=', $time);
-        });
+        $query->whereHas('attempts', static fn (Builder $attempts): Builder => $attempts->withoutWorkerAt($time));
 
         $query->orWhere(static function (Builder $waiting) use ($latestQueueTime): void {
             $waiting->where('status', BuildStatus::Queued)->where('queued_at', '<=', $latestQueueTime);

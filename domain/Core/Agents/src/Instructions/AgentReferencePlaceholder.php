@@ -9,6 +9,7 @@ use App\Engine\Instructions\Attributes\PlaceholderKey;
 use App\Engine\Instructions\Contracts\InstructionPlaceholder;
 use App\Engine\Options\Option;
 use Domain\Core\Agents\Models\Agent;
+use Domain\Core\Agents\Support\WalkedAgentReader;
 use Override;
 
 /**
@@ -17,6 +18,8 @@ use Override;
 #[PlaceholderKey('agent.reference')]
 final readonly class AgentReferencePlaceholder implements InstructionPlaceholder
 {
+    public function __construct(private WalkedAgentReader $agents) {}
+
     #[Override]
     public function description(): string
     {
@@ -26,7 +29,7 @@ final readonly class AgentReferencePlaceholder implements InstructionPlaceholder
     #[Override]
     public function valueFor(Actor $actor): Option
     {
-        return Agent::query()->forActor($actor)->option()->map(
+        return $this->agents->agentOf($actor->actorId())->map(
             static fn (Agent $agent): string => __('agents.instructions.placeholders.agent_reference_value', [
                 'number' => $agent->number,
                 'id' => $agent->id,

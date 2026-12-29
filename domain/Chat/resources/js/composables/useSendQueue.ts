@@ -65,6 +65,12 @@ const TOO_LARGE_REASON = translate("chat.frontend.exports.conversation.too_large
 /** The keys of the messages whose files this page is sending, also for a queue that is closed by now. */
 const uploading = new Set<string>();
 
+/** The messages a closed queue still tries to send, which an open one leaves to it. */
+const leftBehind = new Set<string>();
+
+/** The open queue of each chat, which shows what a closed one could not send. */
+const openQueues = new Map<string, (sent: SentMessage, reason: string | null) => void>();
+
 /** Sends one message at a time and keeps the key and revision across retries and reloads. */
 export function useSendQueue({ chatKey, entries, changeMessage, editingKey, afterStop, onSend }: SendQueueOptions) {
     const { isWindow, nameOf } = useConversationHost();
@@ -94,6 +100,10 @@ export function useSendQueue({ chatKey, entries, changeMessage, editingKey, afte
     let sentEntryId: string | null = null;
     let isAwaited = false;
     let retryTimer: number | null = null;
+    let isClosed = false;
+
+    openQueues.set(chatKey(), addRefused);
+    watch(chatKey, moveQueue);
 
     watch([chatKey, newestViewerMessageId], ([chat], [chatBefore]) => {
         if (pendingHere.value === null) return;
@@ -101,9 +111,22 @@ export function useSendQueue({ chatKey, entries, changeMessage, editingKey, afte
         // A message that went on its way before another chat was opened may stand in this one by now.
         if (chat === chatBefore || shownIdOf({ ...pendingHere.value, isKept: true }) !== null) forgetPending();
     });
+    // A retry that waits goes on, as nothing else sends the message until its chat is opened again.
     onBeforeUnmount(() => {
-        if (retryTimer !== null) window.clearTimeout(retryTimer);
+        isClosed = true;
+        leaveQueue(chatKey());
+
+        if (retryTimer !== null) [sending, ...waiting.value].forEach((message) => leftBehind.add(message!.key));
     });
+
+    function moveQueue(opened: string, left: string): void {
+        leaveQueue(left);
+        openQueues.set(opened, addRefused);
+    }
+
+    function leaveQueue(chat: string): void {
+        if (openQueues.get(chat) === addRefused) openQueues.delete(chat);
+    }
 
     function send(replyTo: ChatReplyData | null, beforeSend: (send: () => void) => void): void {
         const sent: SentMessage = {
@@ -206,6 +229,7 @@ export function useSendQueue({ chatKey, entries, changeMessage, editingKey, afte
 
     function forget(sent: SentMessage): void {
         lostKeys.delete(sent.key);
+        leftBehind.delete(sent.key);
         forgetUnsent(sent);
     }
 
@@ -267,6 +291,7 @@ export function useSendQueue({ chatKey, entries, changeMessage, editingKey, afte
         return (
             sending?.key === key ||
             uploading.has(key) ||
+            leftBehind.has(key) ||
             waiting.value.some((message) => message.key === key) ||
             refused.value.some(({ sent }) => sent.key === key)
         );
@@ -275,7 +300,7 @@ export function useSendQueue({ chatKey, entries, changeMessage, editingKey, afte
     function sendNext(): void {
         const [next, ...others] = waiting.value;
 
-        if (next === undefined || next.key === editingKey()) return;
+        if (next === undefined || isBeingChanged(next.key)) return;
 
         waiting.value = others;
         sendMessage(next);
@@ -365,9 +390,13 @@ export function useSendQueue({ chatKey, entries, changeMessage, editingKey, afte
 
     function sendLater(sent: SentMessage, attempt: number): void {
         retryTimer = window.setTimeout(() => {
-            if (editingKey() === sent.key) sendLater(sent, attempt);
+            if (isBeingChanged(sent.key)) sendLater(sent, attempt);
             else sendMessage(lastWordsOf(sent), attempt + 1);
         }, RETRY_DELAYS[attempt]);
+    }
+
+    function isBeingChanged(key: string): boolean {
+        return !isClosed && editingKey() === key;
     }
 
     function lastWordsOf(sent: SentMessage): SentMessage {
@@ -402,6 +431,9 @@ export function useSendQueue({ chatKey, entries, changeMessage, editingKey, afte
     function addRefused(sent: SentMessage, reason: string | null): void {
         // Each refused message stays apart, in the order written, with its own reply and files.
         refused.value = [...refused.value.filter((message) => message.sent.key !== sent.key), { sent, reason }];
+        leftBehind.delete(sent.key);
+
+        if (isClosed) openQueues.get(sent.chat)?.(sent, reason);
     }
 
     function forgetPending(): void {

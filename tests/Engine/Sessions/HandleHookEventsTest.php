@@ -27,7 +27,6 @@ use App\Engine\States\Models\ToolCard;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Models\ChatMark;
 use Illuminate\Contracts\Encryption\StringEncrypter;
-use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
@@ -37,11 +36,14 @@ use Tests\Hooks\AgentCrowd;
 use Tests\Hooks\PlayedAgent;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(HandleHookEventsCommand::class)]
 final class HandleHookEventsTest extends EngineTestCase
 {
+    use CountsDatabaseQueries;
+
     /**
      * The name the state of the lines for finished tools is stored under.
      */
@@ -158,10 +160,10 @@ final class HandleHookEventsTest extends EngineTestCase
         $before = $this->toolUsesOf($run);
         $tables = [];
 
-        DB::listen(static function (QueryExecuted $query) use (&$tables): void {
-            preg_match('/(?:from|into|update) "(\w+)"/', $query->sql, $table);
+        self::listenToQuestions(static function (string $sql) use (&$tables): void {
+            preg_match('/(?:from|into|update) "(\w+)"/', $sql, $table);
 
-            $tables[] = $table[1] ?? $query->sql;
+            $tables[] = $table[1] ?? $sql;
         });
 
         $hooks = array_map(static fn (): array => $agent->nextHook(), range(1, self::WORK_HOOKS));
@@ -203,7 +205,7 @@ final class HandleHookEventsTest extends EngineTestCase
         $sent = [];
         $queries = 0;
 
-        DB::listen(static function () use (&$queries): void {
+        self::listenToQuestions(static function () use (&$queries): void {
             $queries++;
         });
 
@@ -214,6 +216,18 @@ final class HandleHookEventsTest extends EngineTestCase
 
             $event = $payload['hook_event_name'];
             $sent[$event] = max($sent[$event] ?? 0, $queries - $before);
+
+            // An agent reads its overview before it uses a tool that changes something, so the state for that is over.
+            if ($event === HookType::SessionStarted->value) {
+                $this->handle($run, [
+                    'hook_event_name' => HookType::ToolFinished->value,
+                    'session_id' => $payload['session_id'],
+                    'tool_name' => 'mcp__journal__overview_read',
+                    'tool_use_id' => 'call-overview',
+                    'tool_input' => [],
+                    'tool_response' => [],
+                ]);
+            }
         }
 
         $this->assertEqualsCanonicalizing(array_keys(self::MOST_QUERIES_OF), array_keys($sent));

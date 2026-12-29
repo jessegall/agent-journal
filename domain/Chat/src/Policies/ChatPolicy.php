@@ -6,6 +6,7 @@ namespace Domain\Chat\Policies;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\CurrentActor;
+use App\Engine\Domains\PageMemory;
 use App\Engine\Options\Option;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -17,7 +18,11 @@ use Illuminate\Support\Collection;
  */
 final readonly class ChatPolicy
 {
-    public function __construct(private CurrentActor $current, private InboxesApi $inboxes) {}
+    public function __construct(
+        private CurrentActor $current,
+        private InboxesApi $inboxes,
+        private PageMemory $page,
+    ) {}
 
     /**
      * Whether the acting user may see the chat.
@@ -106,7 +111,10 @@ final readonly class ChatPolicy
             return false;
         }
 
-        return $this->inboxes->exists(InboxFilters::writableBy($viewer)->only($chatId));
+        $filters = InboxFilters::writableBy($viewer)->only($chatId);
+        $name = "may-write:{$viewer->actorId()}:{$chatId}";
+
+        return $this->page->remember($name, fn (): bool => $this->inboxes->exists($filters));
     }
 
     /**

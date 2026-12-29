@@ -21,6 +21,23 @@ use Illuminate\Container\Attributes\Scoped;
 interface ProfilesApi extends ResourceApi
 {
     /**
+     * Creates a profile of the actor who works now, with what the calling domain describes; the addresses in it that a user
+     * did not allow yet are requested.
+     *
+     * @param  NewProfile  $profile
+     * @param  AccountProvider  $driver  the driver its agents run
+     * @param  string  $model
+     * @param  string  $effort
+     * @return ProfileContract
+     */
+    public function create(
+        NewProfile $profile,
+        AccountProvider $driver,
+        string $model,
+        string $effort,
+    ): ProfileContract;
+
+    /**
      * Puts the agent on the profile, in place of the one it had; refused for a hidden profile.
      */
     public function addAgent(string $profileId, string $actorId): void;

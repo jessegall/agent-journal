@@ -25,6 +25,7 @@ fn reach(reads_outside: bool) -> Reach {
 
     serde_json::from_value(json!({
         "folder": FOLDER,
+        "startFolder": FOLDER,
         "copiesFolder": "copies",
         "home": "/Users/ada",
         "openFolders": open.collect::<Vec<_>>(),
@@ -120,6 +121,23 @@ fn a_loop_that_changes_a_file_outside_does_not_count_as_reading() {
     let line = "for f in a; do rm -rf /Users/ada/other; done";
 
     assert_eq!(refused(true, "shell", json!({ "command": line })), ["/Users/ada/other"]);
+}
+
+#[test]
+fn a_process_is_read_from_the_folder_it_runs_in() {
+    let started_from = |command: &str| {
+        let folder = format!("{FOLDER}/app/Models");
+        let tool: ToolUse = serde_json::from_value(
+            json!({ "name": "Start", "type": "journal", "folder": folder, "input": { "command": command } }),
+        )
+        .unwrap();
+
+        reach(false).outside_of(&tool, false).unwrap().named
+    };
+
+    assert!(started_from("npm test").is_empty());
+    assert_eq!(started_from("cat ../notes.md"), ["../notes.md"]);
+    assert_eq!(started_from("go test /Users/ada/other"), ["/Users/ada/other"]);
 }
 
 #[test]

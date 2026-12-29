@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Listeners;
 
+use App\Engine\Actors\JournalActor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\DriverRunFilters;
@@ -32,6 +33,10 @@ final readonly class RecordAssignmentMessage
      */
     public function handle(MessageCreated $created): void
     {
+        if (JournalActor::hasId($created->writerId)) {
+            return;
+        }
+
         foreach (AgentAssignment::query()->forInbox($created->inboxId)->option() as $work) {
             $isOfTheTwo = in_array($created->writerId, [$work->parent_actor_id, $work->child_actor_id], true);
 
@@ -52,6 +57,9 @@ final readonly class RecordAssignmentMessage
         $message = $this->inboxes->findMessages($filters, new MessageHeaders())->sole();
         $words = WorkWords::inInbox($work, $message, $isWorking);
 
-        $this->commands->dispatch(new RecordWorkMessageCommand($work->child_id, $words, $work->subject));
+        $bulkId = $created->bulkId->filterNot(static fn (): bool => $words->isByAssignee);
+        $record = new RecordWorkMessageCommand($work->child_id, $words, $work->subject, $bulkId);
+
+        $this->commands->dispatch($record);
     }
 }

@@ -144,9 +144,8 @@ final readonly class ReceiveExchangeHandler extends CommandHandler
             $link->inbox_id->get(),
             $body,
             $repliesTo,
-            new None(),
-            new Some($copy),
-            $this->held->allOf($link->id, $message->files),
+            copy: new Some($copy),
+            files: $this->held->allOf($link->id, $message->files),
         );
 
         $link->linkRemote($sent->id, $message->sharedId, $message->revision);

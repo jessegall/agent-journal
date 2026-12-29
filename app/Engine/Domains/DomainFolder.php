@@ -7,6 +7,7 @@ namespace App\Engine\Domains;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Options\Option;
 use App\Engine\Reflection\Reflector;
+use Illuminate\Support\Str;
 
 /**
  * The folder under domain/ that holds a domain's class: <Name> for Domain\<Name>\..., Core/<Name> for a core domain's
@@ -80,5 +81,18 @@ final class DomainFolder
     public static function pathOf(Domain $domain): string
     {
         return dirname(Reflector::of($domain)->fileName()->get(), 2);
+    }
+
+    /**
+     * The path of the folder of the domain the class belongs to, also that of a package; none for a class of no domain.
+     *
+     * @param  class-string  $class
+     * @return Option<string>
+     */
+    public static function findPath(string $class): Option
+    {
+        return self::find($class)
+            ->flatMap(static fn (): Option => Reflector::of($class)->fileName())
+            ->map(static fn (string $file): string => Str::beforeLast($file, '/src/'));
     }
 }

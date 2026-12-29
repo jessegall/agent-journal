@@ -9,6 +9,7 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Contracts\WordsOffer;
+use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Tasks\Data\MessageTaskOfferData;
 use Override;
 
@@ -22,7 +23,7 @@ final readonly class MessageTaskOffer implements WordsOffer
      * {@inheritDoc}
      */
     #[Override]
-    public function offerIn(string $inboxId): Option
+    public function offerIn(InboxContract $chat): Option
     {
         return new Some(MessageTaskOfferData::withDialog());
     }

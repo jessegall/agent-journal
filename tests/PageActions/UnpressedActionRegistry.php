@@ -103,7 +103,7 @@ final class UnpressedActionRegistry
         ],
         'It needs a container, a volume, a build or a backup.' => [
             'settings.resources.apply', 'projects.agents.store', 'projects.checkouts.switch', 'projects.new.store',
-            'RequestDockerMemoryCommand', 'CancelDockerMemoryCommand', 'TryServiceAgainCommand',
+            'RequestDockerMemoryCommand', 'CancelDockerMemoryCommand', 'RestartDockerCommand', 'TryServiceAgainCommand',
             'ChooseProjectCheckoutCommand', 'CreateProjectCheckoutCommand', 'EndProjectCheckoutCommand',
             'CreateProjectBackupCommand', 'RestoreProjectBackupCommand', 'RestoreProjectLeftoverCommand',
             'CreateProjectStorageCommand', 'CopyProjectStorageCommand', 'DeleteProjectStorageCommand',

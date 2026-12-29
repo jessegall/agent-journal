@@ -76,9 +76,13 @@ final readonly class DriverImageResolver implements Contracts\DriverImageResolve
 
     /**
      * The provider's agent image, built once and then reused by its key.
+     *
+     * @param  AccountProvider  $provider
+     * @param  Option<Closure(string...): void>  $receive
+     * @return SourceImage
      */
     #[Override]
-    public function providerImage(AccountProvider $provider): SourceImage
+    public function providerImage(AccountProvider $provider, Option $receive = new None()): SourceImage
     {
         $definition = $this->describer->definition($provider);
         $deadline = CarbonImmutable::now()->addSeconds(self::BUILD_SECONDS_LIMIT);
@@ -87,7 +91,7 @@ final readonly class DriverImageResolver implements Contracts\DriverImageResolve
             $definition,
             $deadline,
             fn () => $this->describer->prepare($provider, $definition),
-            self::discard(...),
+            $receive->getOrElse(self::discard(...)),
         );
     }
 
@@ -157,7 +161,7 @@ final readonly class DriverImageResolver implements Contracts\DriverImageResolve
      * @param  ImageDefinition  $definition
      * @param  CarbonImmutable  $deadline
      * @param  Closure(): void  $prepare  puts the build's files into its folder, when it is built
-     * @param  Closure(string): void  $receive  takes what the build printed
+     * @param  Closure(string...): void  $receive  takes what the build printed
      * @return SourceImage
      *
      * @throws ImageBuildFailed

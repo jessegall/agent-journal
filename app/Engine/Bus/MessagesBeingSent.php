@@ -21,6 +21,15 @@ final class MessagesBeingSent
      */
     private array $ids = [];
 
+    /**
+     * The sent messages whose commands ran within the delivery of another.
+     *
+     * @var list<string>
+     */
+    private array $settled = [];
+
+    private int $depth = 0;
+
     private CarbonImmutable $renewedAt;
 
     public function __construct(private readonly BusOutbox $outbox)
@@ -33,23 +42,41 @@ final class MessagesBeingSent
      *
      * @param  list<string>  $ids
      */
-    public function add(array $ids): void
+    public function begin(array $ids): void
     {
         if ($this->ids === []) {
             $this->renewedAt = CarbonImmutable::now();
         }
 
         $this->ids = [...$this->ids, ...$ids];
+        $this->depth++;
     }
 
     /**
-     * Counts the messages as being sent no longer.
+     * Releases messages that need recovery and gives every sent id once the outer delivery finishes.
      *
      * @param  list<string>  $ids
+     * @param  list<string>  $sent
+     * @return list<string>
      */
-    public function remove(array $ids): void
+    public function finish(array $ids, array $sent): array
     {
-        $this->ids = array_values(array_diff($this->ids, $ids));
+        $failed = array_diff($ids, $sent);
+
+        $this->ids = array_values(array_diff($this->ids, $failed));
+        $this->settled = [...$this->settled, ...$sent];
+        $this->depth--;
+
+        if ($this->depth > 0) {
+            return [];
+        }
+
+        $settled = $this->settled;
+
+        $this->settled = [];
+        $this->ids = [];
+
+        return $settled;
     }
 
     /**

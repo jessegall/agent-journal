@@ -9,6 +9,7 @@ use App\Engine\Machine\MachineReader;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use Illuminate\Container\Attributes\Config;
 use Illuminate\Process\Factory;
 use Illuminate\Process\FakeInvokedProcess;
 use Illuminate\Process\InvokedProcess;
@@ -49,6 +50,8 @@ final class HookWorkerKeeper implements BackgroundWork
     public function __construct(
         private readonly Factory $processes,
         private readonly MachineReader $machine,
+        #[Config('journal.hooks.workers')]
+        private readonly int $workerCount = 0,
     ) {
         $this->pool = new None();
     }
@@ -87,6 +90,10 @@ final class HookWorkerKeeper implements BackgroundWork
      */
     private function wantedWorkers(): int
     {
+        if ($this->workerCount > 0) {
+            return min(max($this->workerCount, self::WORKERS_MINIMUM), self::WORKERS_LIMIT);
+        }
+
         $wanted = $this->machine->cores()
             ->map(static fn (int $cores): int => (int) ($cores * self::WORKERS_PER_PROCESSOR))
             ->getOrElse(self::WORKERS_MINIMUM);

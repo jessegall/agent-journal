@@ -188,6 +188,14 @@
 	import journal
 }
 
+# Rust forwards PHP callbacks on its internal network, through the same app selection as pages and MCP.
+:54716 {
+	bind {$JOURNAL_APP_RELAY_BIND:127.0.0.1}
+	@other not path /hooks/claude /hooks/codex /shell-segments/line /file-changes
+	respond @other 404
+	import app
+}
+
 # The GitHub command line of a container sends to GitHub's own names, with no login of GitHub: the journal's relay takes
 # those (domain/Integrations/routes/web.php). They have a site of their own, without a log and with room for a file of a
 # release: Caddy decides on both before it rewrites an address.

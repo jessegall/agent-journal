@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Engine\Data\Attributes;
 
+use App\Casts\OptionCast;
+use App\Engine\Options\Option;
 use Attribute;
 use Override;
 use Spatie\LaravelData\Attributes\GetsCast;
@@ -27,7 +29,7 @@ final readonly class Trimmed implements Cast, GetsCast
     }
 
     /**
-     * The text without the blanks around it; any other value as it is.
+     * The text without the blanks around it, in an Option for a property that holds one; any other value as it is.
      *
      * @param  DataProperty  $property
      * @param  mixed  $value
@@ -38,10 +40,12 @@ final readonly class Trimmed implements Cast, GetsCast
     #[Override]
     public function cast(DataProperty $property, mixed $value, array $properties, CreationContext $context): mixed
     {
-        if (is_string($value)) {
-            return trim($value);
+        $trimmed = is_string($value) ? trim($value) : $value;
+
+        if ($property->type->acceptsType(Option::class)) {
+            return new OptionCast()->cast($property, $trimmed, $properties, $context);
         }
 
-        return $value;
+        return $trimmed;
     }
 }

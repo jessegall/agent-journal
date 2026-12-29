@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Automation\Http;
 
 use App\Engine\Actors\Contracts\ActorNameReader;
-use App\Engine\Domains\ActorIds;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -16,8 +15,7 @@ use Domain\Automation\Data\AutomationOfferData;
 use Domain\Automation\Data\ChatAutomationSpeakerData;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Contracts\WordsOffer;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
-use Domain\Core\Inboxes\InboxMemberFilters;
+use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Models\Inbox;
 use Override;
 
@@ -27,22 +25,19 @@ use Override;
 #[RequiresOptionalDomain(ChatDomain::class)]
 final readonly class AutomationOffer implements WordsOffer
 {
-    public function __construct(
-        private InboxesApi $inboxes,
-        private ActorNameReader $names,
-    ) {}
+    public function __construct(private ActorNameReader $names) {}
 
     /**
      * {@inheritDoc}
      */
     #[Override]
-    public function offerIn(string $inboxId): Option
+    public function offerIn(InboxContract $chat): Option
     {
-        $memberIds = $this->inboxes->findMembers(InboxMemberFilters::inInbox($inboxId), new ActorIds());
+        $memberIds = $chat->memberActorIds();
         $speakers = ChatAutomationSpeakerData::listOf($memberIds, $this->names->namesOf($memberIds));
-        $chat = RecordReference::to(Inbox::class, $inboxId)->toText();
+        $place = RecordReference::to(Inbox::class, $chat->id)->toText();
         $createHref = ReaderActionAddress::withoutRecord(CreateAutomationDraftCommand::class);
 
-        return new Some(AutomationOfferData::in($chat, $createHref, $speakers));
+        return new Some(AutomationOfferData::in($place, $createHref, $speakers));
     }
 }

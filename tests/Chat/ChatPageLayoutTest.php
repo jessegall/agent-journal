@@ -136,13 +136,21 @@ final class ChatPageLayoutTest extends EngineTestCase
         $this->assertContains('.ChatStepShown', $page->broadcastNames);
     }
 
-    public function test_a_line_of_the_agent_is_read_once(): void
+    public function test_a_line_of_the_agent_comes_to_the_page_by_itself(): void
     {
         $page = OpenChatPage::open($this, route('chats.show', $this->chatId));
 
         $page->readsFor($this->sendMessageAgentReads(...));
 
-        $this->assertContains('newestEntries', $page->readsFor($this->writeLineHere(...)));
+        $this->assertSame([], $page->readsFor($this->writeLineHere(...)));
+        $this->assertContains('.ChatMessageShown', $page->broadcastNames);
+    }
+
+    public function test_a_line_of_the_user_is_read_once(): void
+    {
+        $page = OpenChatPage::open($this, route('chats.show', $this->chatId));
+
+        $this->assertContains('newestEntries', $page->readsFor($this->sendMessageAgentReads(...)));
         $this->assertSame([], $page->staleAfterRead);
     }
 
@@ -202,16 +210,16 @@ final class ChatPageLayoutTest extends EngineTestCase
         yield 'a command of the agent of the chat' => ['runCommandHere', []];
         yield 'a command of another agent' => ['runCommandElsewhere', []];
         yield 'a tool of a native agent' => ['useToolOfNative', []];
-        yield 'the docked task changes' => ['changeTaskHere', ['dock', 'newestEntries']];
+        yield 'the docked task changes' => ['changeTaskHere', ['dock', 'dockOverflow', 'newestEntries']];
         yield 'another task changes' => ['changeTaskElsewhere', []];
         yield 'another document is written' => ['writeDocumentElsewhere', []];
         yield 'another question is asked' => ['createQuestionElsewhere', []];
-        yield 'the docked process ends' => ['endProcessHere', ['dock', 'newestEntries']];
+        yield 'the docked process ends' => ['endProcessHere', ['dock', 'dockOverflow', 'newestEntries']];
         yield 'another process ends' => ['endProcessElsewhere', []];
         yield 'the agent waits' => ['waitHere', ['agentBar']];
         yield 'another agent waits' => ['waitElsewhere', []];
-        yield 'a line of the agent' => ['writeLineHere', ['agentBar', 'missedReplies', 'newestEntries']];
-        yield 'a line in another chat' => ['writeElsewhere', ['layout']];
+        yield 'a line of the agent' => ['writeLineHere', []];
+        yield 'a line in another chat' => ['writeElsewhere', []];
         yield 'a pin in the chat' => ['pinHere', ['pins']];
         yield 'a pin in another chat' => ['pinElsewhere', []];
     }
@@ -223,9 +231,14 @@ final class ChatPageLayoutTest extends EngineTestCase
      */
     public static function panelSteps(): iterable
     {
-        $shown = ['dock', 'newestEntries'];
+        // The older cards of the dock are read in the same request, as they change with the dock.
+        $shown = ['dock', 'dockOverflow', 'newestEntries'];
 
-        yield 'tasks, a listed one changes' => ['chats.tasks', 'changeTaskHere', ['dock', 'items', 'newestEntries']];
+        yield 'tasks, a listed one changes' => [
+            'chats.tasks',
+            'changeTaskHere',
+            ['dock', 'dockOverflow', 'items', 'newestEntries'],
+        ];
         yield 'tasks, another one changes' => ['chats.tasks', 'changeTaskElsewhere', []];
         yield 'tasks, another command' => ['chats.tasks', 'runCommandElsewhere', []];
         yield 'tasks, a command here' => ['chats.tasks', 'runCommandHere', []];
@@ -239,7 +252,7 @@ final class ChatPageLayoutTest extends EngineTestCase
         yield 'processes, a command here' => ['chats.processes', 'runCommandHere', []];
         yield 'a process, it ends' => ['chats.terminal.show', 'endProcessHere', [...$shown, 'process']];
         yield 'a process, another one ends' => ['chats.terminal.show', 'endProcessElsewhere', []];
-        yield 'activity, a line in another chat' => ['chats.activity', 'writeElsewhere', ['layout']];
+        yield 'activity, a line in another chat' => ['chats.activity', 'writeElsewhere', []];
     }
 
     /**

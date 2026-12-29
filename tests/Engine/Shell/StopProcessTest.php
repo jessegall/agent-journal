@@ -131,9 +131,10 @@ final class StopProcessTest extends AgentContainerTestCase
         $this->dispatch(new StopProcessCommand($started->id));
         $this->recordEnd($started);
 
-        $this->expectException(ProcessRefused::class);
-
-        $this->dispatch(new StopProcessCommand($started->id));
+        $this->assertThrows(
+            fn () => $this->dispatch(new StopProcessCommand($started->id)),
+            static fn (ProcessRefused $refused): bool => ! str_contains($refused->getMessage(), $started->id),
+        );
     }
 
     public function test_stopping_a_queued_process_does_not_send_it_to_the_launcher(): void

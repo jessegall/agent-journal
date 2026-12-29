@@ -46,7 +46,7 @@ return [
     'on_server' => env('JOURNAL_ON_SERVER', 'no') === 'yes',
 
     /*
-     * From how many milliseconds on a query is slow: each new kind of it is written in the system log once a month, and
+     * From how many milliseconds on a query is slow: each new kind of it is written in the system log once a day, and
      * agents that work on the code of the journal are told. JOURNAL_SLOW_QUERY_MILLISECONDS=0 reports none.
      */
     'slow_query_milliseconds' => (int) env('JOURNAL_SLOW_QUERY_MILLISECONDS', 100),
@@ -162,6 +162,7 @@ return [
 
     'hooks' => [
         'address' => env('JOURNAL_HOOKS_ADDRESS', 'http://hooks:54711'),
+        'workers' => (int) env('JOURNAL_HOOK_WORKERS', 0),
     ],
 
     'docker' => [
@@ -337,7 +338,7 @@ return [
 
     'updates' => [
         'folder' => env('JOURNAL_UPDATES_FOLDER', storage_path('installation/updates')),
-        'hand_over_file' => storage_path('framework/handed-over'),
+        'hand_over_file' => env('JOURNAL_UPDATE_HAND_OVER_FILE') ?: storage_path('framework/handed-over'),
         // Half of the four workers of the app may wait for Redis, so it goes on serving the other requests.
         'waiting_folder' => storage_path('framework/waiting'),
         'waiting_limit' => 2,

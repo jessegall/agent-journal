@@ -60,6 +60,7 @@ use Domain\Projects\Data\ShownLinkData;
 use Domain\Projects\Data\StorageContentsData;
 use Domain\Projects\Data\UpdateProjectData;
 use Domain\Projects\Data\UpdateStorageOperationData;
+use Domain\Projects\Dto\CheckoutAssignment;
 use Domain\Projects\Dto\CheckoutLocation;
 use Domain\Projects\Dto\CreateProjectLeftoverData;
 use Domain\Projects\Dto\CreateProjectStorageData;
@@ -803,6 +804,7 @@ final class Project extends RootModel implements
      * @param  CreateProjectCheckoutData  $data
      * @param  VolumeRoom  $room
      * @param  Option<ProjectCheckout>  $parent
+     * @param  Option<CheckoutAssignment>  $assignment  what a child agent has its copy for
      * @return ProjectCheckout
      */
     public function startCheckoutFor(
@@ -810,6 +812,7 @@ final class Project extends RootModel implements
         CreateProjectCheckoutData $data,
         VolumeRoom $room,
         Option $parent = new None(),
+        Option $assignment = new None(),
     ): ProjectCheckout {
         $this->endCheckoutsOf($actor);
 
@@ -831,7 +834,14 @@ final class Project extends RootModel implements
             ),
         };
 
-        return ProjectCheckout::create($this, $actor, $source, $operation, $data);
+        return ProjectCheckout::create(
+            $this,
+            $actor,
+            $source,
+            $operation,
+            $data,
+            $assignment,
+        );
     }
 
     /**

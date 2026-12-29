@@ -9,25 +9,12 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::Duration;
 
-use common::agent::{Agent, php_answers};
+use common::agent::{Agent, php_answers, rule};
 use laravel::testing::MakesHttpRequests;
 use laravel::{Application, db, str};
 use serde_json::{Value, json};
 
 const QUEUED_EVENTS: &str = include_str!("../../../tests/Fixtures/Hooks/queued-events.json");
-
-/// A rule for every tool.
-fn rule(effect: &str, text: Option<&str>) -> Value {
-    json!([{
-        "type": effect,
-        "condition": {
-            "origin": "anywhere", "types": [], "journalTools": [], "exceptJournalTools": [], "folders": [],
-            "isToolSearchLeftOut": false, "exceptToolsGiven": [], "givenValue": null,
-        },
-        "text": text,
-        "key": text.map(|_| "text-1"),
-    }])
-}
 
 #[ignore = "needs a Postgres"]
 #[laravel::test(app = common::at_postgres)]
@@ -512,17 +499,95 @@ async fn a_refusal_lists_every_foreign_output_and_leaves_out_its_own(app: Applic
     assert_eq!(single["exitCode"], 2);
     assert!(single["stderr"].as_str().unwrap().contains(&first));
     assert!(!single["stderr"].as_str().unwrap().contains(&own));
-    assert_eq!(queries.swap(0, Ordering::Relaxed), 5);
+    assert_eq!(queries.swap(0, Ordering::Relaxed), 2);
 
     agent.handle().await;
 
-    let several = agent.run(&app, "two", &format!("cat {first} {own} {second}")).await;
+    let command = format!("cat {first} {own} {second}");
+    let several = agent.run(&app, "two", &command).await;
     let reason = several["stderr"].as_str().unwrap();
 
     assert_eq!(several["exitCode"], 2);
     assert!(reason.contains(&first) && reason.contains(&second));
     assert!(!reason.contains(&own));
-    assert_eq!(queries.load(Ordering::Relaxed), 5);
+    assert_eq!(queries.load(Ordering::Relaxed), 2);
+    assert_eq!(agent.run(&app, "two", &command).await, several);
+    assert_eq!(agent.waiting().await.len(), 1);
+    php.assert_nothing_sent();
+
+    Ok(())
+}
+
+#[ignore = "needs a Postgres"]
+#[laravel::test(app = common::at_postgres)]
+async fn output_from_an_earlier_run_of_the_agent_is_still_open(app: Application) -> laravel::Result<()> {
+    let php = php_answers();
+    let agent = Agent::open().await;
+    let earlier = Agent::open().await;
+    let other = Agent::open().await;
+    let actor_id = &agent.actor_id;
+    let run_id = &earlier.run_id;
+    let connection = db::connection(common::PHP)?;
+
+    db::query!(connection, "UPDATE driver_runs SET actor_id = {actor_id} WHERE id = {run_id}").update().await?;
+    agent.prepare(folder_rules(), false).await;
+
+    let owned = format!("/Users/ada/.journal/local/chats/{run_id}/output/log");
+    let foreign = format!("/Users/ada/.journal/local/chats/{}/output/log", other.run_id);
+    let reply = agent.run(&app, "one", &format!("cat {owned} {foreign}")).await;
+    let reason = reply["stderr"].as_str().unwrap();
+
+    assert_eq!(reply["exitCode"], 2);
+    assert!(reason.contains(&foreign));
+    assert!(!reason.contains(&owned));
+    assert_eq!(agent.waiting().await.len(), 1);
+    php.assert_nothing_sent();
+
+    Ok(())
+}
+
+#[ignore = "needs a Postgres"]
+#[laravel::test(app = common::at_postgres)]
+async fn a_foreign_output_refusal_waits_for_the_card_from_an_earlier_hook(app: Application) -> laravel::Result<()> {
+    let php = php_answers();
+    let agent = Agent::open().await;
+    let other = Agent::open().await;
+
+    agent.prepare(folder_rules(), false).await;
+    agent.send(&app, "PostToolUse", "one").await.assert_ok();
+
+    let guard_checked = Arc::new(tokio::sync::Notify::new());
+    let checked = Arc::clone(&guard_checked);
+    db::listen(move |query| {
+        if query.connection == "postgres" && query.sql.contains("card::jsonb") {
+            checked.notify_one();
+        }
+    });
+
+    let command = format!("cat /Users/ada/.journal/local/chats/{}/output/log", other.run_id);
+    let next = agent.run(&app, "two", &command);
+    let handled = async {
+        tokio::time::timeout(Duration::from_secs(2), guard_checked.notified()).await.unwrap();
+        assert_eq!(agent.waiting().await.len(), 1);
+
+        let connection = db::connection(common::PHP)?;
+        let actor_id = &agent.actor_id;
+        let card = json!({ "runId": agent.run_id, "frames": [], "journalToolTypes": [] }).to_string();
+
+        connection
+            .transaction(async |tx| {
+                db::query!(tx, "UPDATE tool_cards SET card = {card} WHERE actor_id = {actor_id}").update().await?;
+                db::query!(tx, "DELETE FROM hook_events WHERE actor_id = {actor_id}").delete().await?;
+                Ok::<_, laravel::Error>(())
+            })
+            .await
+    };
+
+    let (reply, handled) = tokio::join!(next, handled);
+
+    handled?;
+    assert_eq!(reply["exitCode"], 0);
+    assert_eq!(agent.waiting().await.len(), 1);
     php.assert_nothing_sent();
 
     Ok(())
@@ -698,6 +763,7 @@ fn folder_rules() -> Value {
     stays[0]["condition"]["types"] = json!(["shell", "read", "write"]);
     stays[0]["reach"] = json!({
         "folder": "/work/app",
+        "startFolder": "/work/app",
         "copiesFolder": "copies",
         "home": "/Users/ada",
         "openFolders": ["/tmp"],
@@ -739,6 +805,37 @@ async fn a_process_starts_unless_it_ends_programs_and_never_asks_php(app: Applic
 
     assert_eq!(refused, json!({ "stderr": "Name each program.", "exitCode": 2 }));
 
+    php.assert_nothing_sent();
+
+    Ok(())
+}
+
+#[ignore = "needs a Postgres"]
+#[laravel::test(app = common::at_postgres)]
+async fn a_process_stays_in_the_folder_and_never_asks_php(app: Application) -> laravel::Result<()> {
+    let php = php_answers();
+    let agent = Agent::open().await;
+    let mut rules = folder_rules();
+
+    rules[0]["condition"] = rules[1]["condition"].clone();
+    rules[0]["condition"]["types"] = json!([]);
+    rules[0]["condition"]["origin"] = json!("journal");
+    rules[0]["condition"]["journalTools"] = json!(["processes_start"]);
+
+    agent.prepare(json!([rules[0]]), false).await;
+
+    let start = |key: &'static str, command: &'static str| {
+        agent.send_tool(&app, "PreToolUse", key, "mcp__journal__processes_start", json!({ "command": command }))
+    };
+
+    assert_eq!(start("one", "npm test").await.assert_ok().json(), json!({ "exitCode": 0 }));
+
+    agent.handle().await;
+
+    let refused = start("two", "python -m pytest /Users/ada/other").await.assert_ok().json();
+    let expected = "Stay in /work/app, not /Users/ada/other.";
+
+    assert_eq!(refused, json!({ "stderr": expected, "exitCode": 2 }));
     php.assert_nothing_sent();
 
     Ok(())

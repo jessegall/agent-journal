@@ -21,6 +21,7 @@ final class MessageOrigin extends JournalDto
      * @param  int  $revision  the version it was written in, for one with a key
      * @param  Option<string>  $sendKey  the same each time it is sent, so it is written once
      * @param  Option<CarbonInterface>  $writtenAt  when it was written, for one that arrives later
+     * @param  Option<string>  $bulkId  the same for each message of one that goes to several agents
      */
     public function __construct(
         public readonly array $workSubjects = [],
@@ -28,5 +29,6 @@ final class MessageOrigin extends JournalDto
         public readonly int $revision = 0,
         public readonly Option $sendKey = new None(),
         public readonly Option $writtenAt = new None(),
+        public readonly Option $bulkId = new None(),
     ) {}
 }

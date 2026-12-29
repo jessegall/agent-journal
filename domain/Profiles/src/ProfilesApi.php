@@ -10,9 +10,11 @@ use App\Engine\Domains\ModelQuery;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use Domain\Profiles\Commands\AddHiddenProfileAgent\AddHiddenProfileAgentCommand;
 use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
+use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
 use Domain\Profiles\Contracts\HiddenProfile;
+use Domain\Profiles\Contracts\NewProfile;
+use Domain\Profiles\Contracts\ProfileContract;
 use Domain\Profiles\Data\CreateProfileData;
-use Domain\Profiles\Data\ProfileAccessData;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Resources\ProfileResource;
 use Override;
@@ -28,6 +30,21 @@ final readonly class ProfilesApi implements Contracts\ProfilesApi
     use AccessesResources;
 
     public function __construct(private CommandBus $commands) {}
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function create(
+        NewProfile $profile,
+        AccountProvider $driver,
+        string $model,
+        string $effort,
+    ): ProfileContract {
+        $data = self::dataOf($profile, $driver, $model, $effort);
+
+        return $this->commands->dispatch(new CreateProfileCommand($data));
+    }
 
     /**
      * {@inheritDoc}
@@ -49,14 +66,28 @@ final readonly class ProfilesApi implements Contracts\ProfilesApi
         string $model,
         string $effort,
     ): void {
-        $access = ProfileAccessData::from([
-            'tools' => $profile->tools(),
-            'journalTools' => $profile->journalTools(),
-        ]);
-
-        $data = CreateProfileData::new($profile->name(), $driver, $model, $profile->brief(), $effort, access: $access);
+        $data = self::dataOf($profile, $driver, $model, $effort);
 
         $this->commands->dispatch(new AddHiddenProfileAgentCommand($profile->key(), $actorId, $data));
+    }
+
+    /**
+     * The values of the described profile, whose agents run the model of the driver.
+     */
+    private static function dataOf(
+        NewProfile $profile,
+        AccountProvider $driver,
+        string $model,
+        string $effort,
+    ): CreateProfileData {
+        return CreateProfileData::new(
+            $profile->name(),
+            $driver,
+            $model,
+            $profile->brief(),
+            $effort,
+            access: $profile->access(),
+        );
     }
 
     /**

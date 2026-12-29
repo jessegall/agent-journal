@@ -28,6 +28,13 @@ interface MessageContract extends MessageHeader
     public Option $repliesToMessageId { get; }
 
     /**
+     * The same for each message of one that went to several agents; none for one alone.
+     *
+     * @var Option<string>
+     */
+    public Option $bulkId { get; }
+
+    /**
      * Whether another actor than the viewer replied to it.
      *
      * @return bool

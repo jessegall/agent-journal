@@ -12,7 +12,7 @@ write, and where the journal does it itself, so you can read a real example.
 | A page with a list | a class on `ListPageLayout` | `domain/Notes/src/Http/Pages/NotesIndexPage.php` |
 | A page about one record | a page beside the list | `domain/Notes/src/Http/Pages/NoteShowPage.php` |
 | A place in the menu at the left | a `NavigationItem` in `navigation()` | `domain/Notes/src/NotesDomain.php` |
-| Rows of your own records in that menu, each with a number | a `NavigationRowSource`: [Rows of your own records](domain-class.md#rows-of-your-own-records) | `tests/Fixtures/Packages/test-extension/src/Http/NoteTitleRows.php` |
+| Rows of your own records in that menu, each with a number | a `NavigationRowSource`: [Rows of your own records](domain-class.md#rows-of-your-own-records) | `tests/Fixtures/Packages/test-extension/src/Http/NoteTitleReader.php` |
 | A page drawn by your own Vue file | a page class and a file in `resources/js/pages` | `domain/Chat/src/Http/Pages/ChatNewPage.php` |
 | A tab beside a chat, a project or a profile | a page with `#[ChildScreen]` | `domain/Documents/src/Http/Pages/ChatDocumentsPage.php` |
 | A floating card in a chat | a class with `#[ChildCard]` | `domain/Integrations/src/Http/Cards/IntegrationsCard.php` |
@@ -47,6 +47,10 @@ A domain opens a small front door for others: the classes in its `Contracts` fol
 |---|---|---|
 | Read records of another domain | its Api | `Domain\Core\Inboxes\Contracts\InboxesApi` |
 | Have another domain do something | its Api, too | `InboxesApi::send()` |
+| Know how far plans are, and which tasks they have | `PlansApi` with `PlanStandings`: [More than the record itself](other-domains.md#more-than-the-record-itself) | `tests/Fixtures/Packages/test-extension/src/Listeners/CreateNoteOfPlan.php` |
+| Start a chat with a new agent, in a project | `ChatApi::createChat()`: [Start a chat](other-domains.md#start-a-chat-with-a-new-agent) | `tests/Fixtures/Packages/test-extension/src/Commands/StartNotesChat` |
+| Make a profile for agents | `ProfilesApi::create()` with a `NewProfile`: [Make a profile](other-domains.md#make-a-profile-for-agents) | `tests/Fixtures/Packages/test-extension/src/Profiles/NotesProfile.php` |
+| Have an agent start a subagent | `DelegationApi::dispatchAgent()`: [Start a subagent](other-domains.md#have-an-agent-start-a-subagent) | `tests/Fixtures/Packages/test-extension/src/Mcp/Tools/StartNotesReaderTool.php` |
 | Know what waits for a user, in every domain at once | `WaitingRecordReader`: [What waits for a user](other-domains.md#what-waits-for-a-user) | `tests/Fixtures/Packages/test-extension/src/Http/Resolvers/WaitingCountResolver.php` |
 | Add to a list another domain shows | a class with the interface that domain names, in `extensions:` | `Domain\Chat\Contracts\ComposerInsertion` |
 | Let others add to yours | an interface of your own, read with `Journal::extensions()` | `domain/Chat/src/Support/RecordCardRegistry.php` |

@@ -50,9 +50,15 @@ interface ChatApi extends DomainApi
     ): void;
 
     /**
-     * Shows the record in the chat at the place it came up, drawn by its own domain.
+     * Shows the record in the chat at the place it came up, drawn by its own domain; one that joins a record the chat
+     * shows already gets no place of its own.
+     *
+     * @param  string  $inboxId
+     * @param  RecordReference  $record
+     * @param  Option<RecordReference>  $joined  the record that is drawn with this one in it; none for one by itself
+     * @return void
      */
-    public function markRecord(string $inboxId, RecordReference $record): void;
+    public function markRecord(string $inboxId, RecordReference $record, Option $joined = new None()): void;
 
     /**
      * Docks the record in the chat, with its mark first when the card only shows beside one; nothing happens when it was
@@ -85,6 +91,7 @@ interface ChatApi extends DomainApi
      * @param  Option<NewAgentSetup>  $setup  what the calling domain does with the agent before it starts
      * @param  Option<string>  $message  the first message; none for a chat that starts empty
      * @param  Option<AgentPlace>  $place  where the agent runs; none for the server of the journal
+     * @param  Option<string>  $project  the project the agent works in; none for a chat without one
      * @return StartedChatData
      */
     public function createChat(
@@ -97,6 +104,7 @@ interface ChatApi extends DomainApi
         Option $setup = new None(),
         Option $message = new None(),
         Option $place = new None(),
+        Option $project = new None(),
     ): StartedChatData;
 
     /**

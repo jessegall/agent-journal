@@ -64,13 +64,6 @@ final class PublishedTextState extends ActorState implements ToolTextSource
      */
     public array $sentPieceDigests = [];
 
-    /**
-     * The version of the agent's files that is in use, read once for each time the state is built; never stored.
-     *
-     * @var Option<string>
-     */
-    private Option $versionInUse;
-
     public function __construct(
         private readonly PublishedTextReader $publishedText,
         private readonly StateBuilder $states,
@@ -192,7 +185,7 @@ final class PublishedTextState extends ActorState implements ToolTextSource
      */
     private function currentVersion(): Option
     {
-        return $this->versionInUse ??= $this->publishedText->versionOf($this->actorId);
+        return $this->publishedText->versionOf($this->actorId);
     }
 
     /**

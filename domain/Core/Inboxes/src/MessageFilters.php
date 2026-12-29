@@ -226,6 +226,14 @@ final readonly class MessageFilters extends ResourceFilters
     }
 
     /**
+     * Gives each message with the message it replies to.
+     */
+    public function withQuote(): self
+    {
+        return $this->loading(static fn (ModelQuery $query): ModelQuery => $query->with('repliesToMessage'));
+    }
+
+    /**
      * Gives each message with the reactions it got.
      */
     public function withReactions(): self

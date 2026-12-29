@@ -6,9 +6,11 @@ namespace Domain\Core\Agents\Data;
 
 use App\Engine\Data\Attributes\Trimmed;
 use App\Engine\Data\CommandData;
-use Domain\Core\Agents\Models\Agent;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Domain\Core\Inboxes\Data\CreateMessageData;
-use Domain\Core\Inboxes\Dto\MessageCopy;
+use Illuminate\Support\Str;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Filled;
 use Spatie\LaravelData\Attributes\Validation\Max;
@@ -59,17 +61,25 @@ final class SendMessagesData extends CommandData
     }
 
     /**
-     * How the message goes to the agent: under a key of its own when the request has one, so a repeated call writes it
-     * once.
+     * What the messages of the call have in common: the same again for a call the sender repeats under its key.
      */
-    public function copyFor(Agent $agent): MessageCopy
+    public function bulkIdOf(string $senderId): string
+    {
+        return $this->keyFor($senderId)->getOrCall(static fn (): string => (string) Str::ulid());
+    }
+
+    /**
+     * The key of the request for one of those who take part in it; none for a request without one.
+     *
+     * @param  string  $id
+     * @return Option<string>
+     */
+    public function keyFor(string $id): Option
     {
         if ($this->requestKey instanceof Optional) {
-            return new MessageCopy(requestsAnswer: $this->requestsAnswer);
+            return new None();
         }
 
-        $key = hash('sha256', "{$this->requestKey}:{$agent->id}");
-
-        return MessageCopy::keyed($key, 0, $this->requestsAnswer);
+        return new Some(hash('sha256', "{$this->requestKey}:{$id}"));
     }
 }

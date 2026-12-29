@@ -909,6 +909,7 @@ final class InstallScriptTest extends EngineTestCase
     {
         $docker = $this->installedDocker();
         $docker->respondOnceFrom($this->recording('docker-memory-capacity'), 'info --format {{.MemTotal}}');
+        $docker->respondOnceFrom($this->recording('docker-memory-capacity'), 'info --format {{.NCPU}}');
 
         $run = $this->install($docker, ['APP_PORT' => (string) $this->freePort()]);
 
@@ -917,6 +918,12 @@ final class InstallScriptTest extends EngineTestCase
         $this->assertSame('128m', $settings['JOURNAL_MEMORY_SMALL']);
         $this->assertSame('512m', $settings['JOURNAL_MEMORY_MEDIUM']);
         $this->assertSame('1024m', $settings['JOURNAL_MEMORY_LARGE']);
+        $this->assertSame('6', $settings['JOURNAL_HOOK_WORKERS']);
+        $this->assertSame('2048m', $settings['JOURNAL_BACKGROUND_MEMORY']);
+        $this->assertSame('1024m', $settings['JOURNAL_PHP_WORKER_MEMORY']);
+        $this->assertSame('1024m', $settings['JOURNAL_LONG_MEMORY']);
+        $this->assertSame('1024m', $settings['JOURNAL_SCHEDULER_MEMORY']);
+        $this->assertSame('512m', $settings['JOURNAL_CREDENTIALS_MEMORY']);
     }
 
     public function test_the_backups_folder_is_made_for_the_rootless_agent_daemon_before_the_services_start(): void

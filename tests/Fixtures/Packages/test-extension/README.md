@@ -15,7 +15,13 @@ Do you want to make an extension? Start with the guide,
 | bring a tunnel of your own, with its sign-in | `src/Tunnels/Harbor.php` |
 | keep a task from being done until something of yours is there | `src/Tasks/NoteBeforeDone.php` |
 | decide the order of the menu, its groups and what leaves it | `src/Http/NotesNavigation.php` |
-| put rows of your own records in the menu, each with a number | `src/Http/NoteTitleRows.php` |
+| put rows of your own records in the menu, each with a number | `src/Http/NoteTitleReader.php` |
+| do something after an event of the journal, and ask how far a plan is | `src/Listeners/CreateNoteOfPlan.php` |
+| add a step to the menu of a record of the journal | `src/Http/Menus` |
+| start a chat with a new agent, in a project | `src/Commands/StartNotesChat` |
+| give agents a tool, which starts a subagent | `src/Mcp/Tools/StartNotesReaderTool.php`, `src/Commands/StartNotesReader` |
+| make a profile for agents | `src/Profiles/NotesProfile.php`, `src/Commands/AddNotesProfile` |
+| say no, with a reason a user can read | `src/Exceptions/NotesRefused.php` |
 | have your records wait for a user, beside those of the journal | `src/Support/WaitingNoteSource.php` |
 | ask what waits for a user, and show it live on a page | `src/Http/Resolvers/WaitingCountResolver.php` |
 | draw something of your own above that list | `resources/js/components/notes/NewestNote.vue` |
@@ -23,6 +29,6 @@ Do you want to make an extension? Start with the guide,
 | replace a Vue file of the journal, and draw the journal's own inside it | `replaces/domain/Chat/resources/js/pages/chat/Chat.vue` |
 | change a word of the journal | `lang/en/chat.php` |
 | change a colour | `resources/css/journal.css` |
+| test a command, a page, a listener and a tool | `tests` |
 
-Its tests are in `tests/Http/Packages` of the journal. An extension of your own has them in its
-own folder `tests`.
+The journal tests in `tests/Http/Packages` that what the extension adds shows where it should.

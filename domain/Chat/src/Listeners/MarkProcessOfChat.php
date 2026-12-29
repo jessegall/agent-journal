@@ -7,6 +7,7 @@ namespace Domain\Chat\Listeners;
 use App\Engine\Bus\Attributes\DisplayOnly;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Bus\Contracts\DisplayDelivery;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Shell\Contracts\ProcessReader;
 use App\Engine\Shell\Events\ProcessCreated;
@@ -43,18 +44,20 @@ final readonly class MarkProcessOfChat
         }
 
         foreach ($this->origins->originOf($created->processId) as $origin) {
-            $this->delivery->attempt(self::class, fn () => $this->mark($origin, $created->processId));
+            $this->delivery->attempt(self::class, fn () => $this->mark($origin, $created));
         }
     }
 
     /**
-     * Writes the command's line in the chat of its run.
+     * Writes the command's line in the chat of its run, with the icon of its type.
      */
-    private function mark(RunOrigin $origin, string $processId): void
+    private function mark(RunOrigin $origin, ProcessCreated $created): void
     {
-        $preview = $this->processes->commandOf($processId)->flatMap($this->previews->programNameOf(...));
-        $source = new MarkSource($origin, self::class, ToolMarkReader::PROCESS, MarkStep::Process, $processId);
-        $content = new MarkContent(['id' => $processId], $preview);
+        $id = $created->processId;
+        $preview = $this->processes->commandOf($id)->flatMap($this->previews->programNameOf(...));
+        $icon = $created->type->icon();
+        $source = new MarkSource($origin, self::class, ToolMarkReader::PROCESS, MarkStep::Process, $id);
+        $content = new MarkContent(['id' => $id], $preview, icon: new Some($icon));
 
         foreach ($this->marks->commandOf($source, ToolMarkReader::PROCESS, $content) as $command) {
             $this->commands->dispatch($command);

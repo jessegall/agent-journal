@@ -33,7 +33,8 @@ final class CreateDockItemTest extends EngineTestCase
         $second = $this->dispatch(new CreateDockItemCommand($inboxId, $data));
 
         $this->assertSame($first->id, $second->id);
-        $this->assertSame(1, $second->version);
+        $this->assertSame(2, $second->version);
+        $this->assertTrue($second->shownAt->greaterThan($first->shownAt));
         $this->assertDatabaseCount('chat_dock_items', 1);
     }
 

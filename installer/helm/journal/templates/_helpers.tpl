@@ -113,10 +113,15 @@ imagePullSecrets: [{name: {{ . | quote }}}]
   {{- $tier := "worker" }}
   {{- if has .name (list "queue" "signal-listener") }}{{ $tier = "coreWorker" }}{{ end }}
   {{- if eq .name "turns" }}{{ $tier = "turns" }}{{ end }}
+  {{- if eq .name "background" }}{{ $tier = "background" }}{{ end }}
+  {{- if eq .name "long" }}{{ $tier = "long" }}{{ end }}
   resources: {{ index .root.Values.resources $tier | toJson }}
   {{- include "journal.php" .root | nindent 2 }}
     - {name: JOURNAL_WORKER_HEARTBEAT, value: /tmp/journal-worker/heartbeat}
     - {name: JOURNAL_TURN_WORKERS, value: {{ .root.Values.turnWorkers | quote }}}
+    {{- if eq .name "background" }}
+    - {name: JOURNAL_HOOK_WORKERS, value: {{ .root.Values.hookWorkers | quote }}}
+    {{- end }}
   # A liveness check restarts only this worker; a readiness check would take the whole pod, the app included, off its
   # Service while one long job runs.
   livenessProbe:

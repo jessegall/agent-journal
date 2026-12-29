@@ -8,6 +8,9 @@ use App\Engine\Actors\Contracts\Actor;
 use Closure;
 use Domain\Chat\Enums\RecordCardStatus;
 use Domain\Chat\Support\ChatTabReader;
+use Domain\Core\Inboxes\Contracts\InboxContract;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\InboxFilters;
 use Domain\Integrations\Commands\CreateRepositoryRequest\CreateRepositoryRequestCommand;
 use Domain\Integrations\Data\RequestedRepositoryData;
 use Domain\Integrations\Dto\RepositoryAddress;
@@ -94,7 +97,8 @@ final class RepositoryRequestCardTest extends EngineTestCase
     public function test_the_tab_of_the_chat_is_marked_until_nothing_in_it_waits_any_more(): void
     {
         $chatId = $this->chatOf($this->ada);
-        $isMarked = fn (): bool => $this->app->make(ChatTabReader::class)->tabsOf($this->ada, $chatId)[0]->isWaiting;
+        $tabs = $this->app->make(ChatTabReader::class);
+        $isMarked = fn (): bool => $tabs->tabsOf($this->ada, $this->openedChat($chatId))[0]->isWaiting;
 
         $this->requestAsAgent($chatId, 'acme/shop');
 
@@ -138,5 +142,15 @@ final class RepositoryRequestCardTest extends EngineTestCase
         $command = new CreateRepositoryRequestCommand($this->account->id, $chatId, $waiting);
 
         $this->asActor($this->agent, fn () => $this->dispatch($command));
+    }
+
+    /**
+     * The chat with its members, as its page reads it.
+     */
+    private function openedChat(string $inboxId): InboxContract
+    {
+        $filters = InboxFilters::all()->withMembers()->only($inboxId);
+
+        return $this->domain(InboxesApi::class)->findFirst($filters)->get();
     }
 }

@@ -25,6 +25,7 @@ run_cluster_update() {
     else
         repair_cluster_database "$release" "$namespace" "$values"
     fi
+    keep_plugin_releases "$release" || fail "$(print_text update.releases_not_kept)"
     mark_phase "$lock" "backup $commit"
     back_up_cluster_database "$namespace" "$folder/backups" "$installed" ||
         abort_cluster_update "$(print_text update.backup_failed)" "$commit" "$registry" "$context"
@@ -165,7 +166,7 @@ cluster_maintenance() {
 
 # Switches the Service to the ready release before replacing the runtime pod that used to answer it.
 finish_cluster_release() {
-    local chart=installer/helm/journal values=$1/values.json old
+    local chart=installer/helm/journal values=$1/values.json old service_memory_failed=
     install_chart_stage "$chart" "$namespace" "$values" update --set holdRuntime=true ||
         fail "$(print_text update.cluster_not_started)"
     wait_for_cluster_route "$namespace" "$2" || fail "$(print_text update.cluster_not_started)"
@@ -176,10 +177,12 @@ finish_cluster_release() {
     kubectl -n "$namespace" exec deployment/app -c app -- php artisan up >/dev/null ||
         fail "$(print_text update.cluster_not_started)"
     build_agent_images
+    check_cluster_service_memory "$1" "$namespace" || service_memory_failed=yes
     old=$(cat "$1/cluster-old-commit")
     [ "$old" = "$2" ] || remove_cluster_images "$old" "$registry" "$context" "$values" "$1/service-images"
     clear_old_dumps backups
     clear_work "$1"
+    [ -z "$service_memory_failed" ] || fail "$(print_text update.service_memory_limit)"
 }
 
 # Returns held requests through the Service before stopping the old runtime.

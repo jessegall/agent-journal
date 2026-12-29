@@ -19,6 +19,7 @@ use Domain\Chat\Data\ChatConversationData;
 use Domain\Chat\Data\ChatDockData;
 use Domain\Chat\Data\ChatEntryChangesData;
 use Domain\Chat\Data\ChatEntryListData;
+use Domain\Chat\Data\DockItemData;
 use Domain\Chat\Data\MissedReplyData;
 use Domain\Chat\Data\StartedAgentStateData;
 use Domain\Chat\Http\Conversation;
@@ -153,6 +154,18 @@ trait HasConversation
     #[Computed]
     public LiveProp|ChatDockData $dock {
         get => $this->shownConversation->dock();
+    }
+
+    /**
+     * The older docked cards, available when opened.
+     *
+     * @var list<DockItemData>
+     */
+    #[Computed]
+    #[DataCollectionOf(DockItemData::class)]
+    #[TypeScriptType('list<'.DockItemData::class.'>')]
+    public LateOptionalValue|array $dockOverflow {
+        get => $this->shownConversation->dockOverflow();
     }
 
     /**

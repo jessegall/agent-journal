@@ -126,7 +126,7 @@ describe("RecordCardValue", () => {
             progress: { percentage: 10, step: 2 },
             processId: null,
             isWaitingForViewer: false,
-            memory: { words: "340 MB", source: "Most at one moment" },
+            memory: { words: "340 MB", source: "Peak" },
         };
 
         expect(mount(RecordCardValue, { props: { value } }).text()).not.toContain("340 MB");

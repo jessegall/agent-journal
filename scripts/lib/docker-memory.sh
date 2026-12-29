@@ -56,16 +56,19 @@ read_docker_memory() {
     orbctl config show 2> /dev/null | sed -n 's/^memory_mib: //p'
 }
 
-# Gives Docker the memory the journal asked for: agents finish first, then Docker restarts and starts everything that
+# Gives Docker the memory the journal asked for, or restarts it as asked: agents finish first, then Docker restarts and starts everything that
 # ran. When the journal does not answer after that, Docker gets its old memory back.
 resize_docker() {
-    local folder=$1 updates=$2 wanted old started containers result=applied
-    wanted=$(head -n 1 "$updates/docker-memory" 2> /dev/null) || return 0
-    rm -f -- "$updates/docker-memory" "$updates/docker-memory-cancel"
-    case $wanted in '' | *[!0-9]*) return 0 ;; esac
+    local folder=$1 updates=$2 wanted old started containers result=applied restart=
+    [ ! -f "$updates/docker-restart" ] || restart=yes
+    wanted=$(head -n 1 "$updates/docker-memory" 2> /dev/null) || [ -n "$restart" ] || return 0
+    rm -f -- "$updates/docker-memory" "$updates/docker-memory-cancel" "$updates/docker-restart"
     can_resize_docker || return 0
     old=$(read_docker_memory)
-    [ "$old" != "$wanted" ] || return 0
+    # A restart that was asked for keeps the memory Docker has, unless another amount was asked for with it.
+    [ -z "$restart" ] || wanted=${wanted:-$old}
+    case $wanted in '' | *[!0-9]*) return 0 ;; esac
+    [ "$old" != "$wanted" ] || [ -n "$restart" ] || return 0
     started=$(date +%s)
     containers=$(docker ps --quiet)
     : > "$updates/docker-resize.log"

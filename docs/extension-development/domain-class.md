@@ -77,6 +77,9 @@ final readonly class BoxLabelFinishedTask
 While Tasks is off, the journal acts as if this class is not in your lists. That holds for a page, a tool, a listener
 and an extension.
 
+Mark the command and its handler too. The `handle()` of a marked class is `void`: nobody may wait for the answer of
+something that can be off.
+
 You do not have to name Agents and Inboxes to be safe: they always run. The journal's own domains name them, as it shows
 what they use.
 

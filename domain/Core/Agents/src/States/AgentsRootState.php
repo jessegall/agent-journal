@@ -13,7 +13,6 @@ use App\Engine\Drivers\HookCall;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use App\Engine\Overview\OverviewReader;
 use App\Engine\Sessions\Contracts\CurrentRun;
 use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Sessions\Contracts\DriverRunStore;
@@ -84,7 +83,6 @@ final class AgentsRootState extends ActorState implements ToolRuleSource
     public function __construct(
         private readonly StateBuilder $states,
         private readonly CurrentInbox $inbox,
-        private readonly OverviewReader $overview,
         private readonly OverviewLineWriter $overviewLines,
         private readonly TakeoverTextWriter $takeover,
         private readonly ActorResolver $actors,
@@ -144,11 +142,7 @@ final class AgentsRootState extends ActorState implements ToolRuleSource
             }
         }
 
-        $actor = $this->actors->actorOf($this->actorId);
-
-        if ($this->overview->hasTextFor($actor)) {
-            yield from $this->readingOfOverview();
-        }
+        yield from $this->readingOfOverview();
     }
 
     /**
@@ -645,6 +639,11 @@ final class AgentsRootState extends ActorState implements ToolRuleSource
         $recordOf = static fn (UsedChoiceData $choice, string $inboxId): RecordUsedChoiceCommand => new RecordUsedChoiceCommand($agent->id, $choice, $inboxId);
 
         $records = [...$this->inbox->id()->map($recordOf($reported, ?))];
+
+        // A native agent has no settings of its own: it takes over what its driver reports as that is recorded.
+        if ($agent->isNative()) {
+            return $records;
+        }
 
         $merged = $reported->mergedWith($before, $current);
 

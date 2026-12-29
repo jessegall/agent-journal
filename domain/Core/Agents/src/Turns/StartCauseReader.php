@@ -32,9 +32,7 @@ final readonly class StartCauseReader
      */
     public function causeOf(string $actorId, string $inboxId, array $steps): StartCause
     {
-        $hasRead = TurnDelivery::query()->forActorId($actorId)->inInbox($inboxId)->accepted()->exists();
-
-        if (! $hasRead && AgentSession::query()->forActorId($actorId)->doesntExist()) {
+        if ($this->isUnknownTo($actorId, $inboxId)) {
             return StartCause::First;
         }
 
@@ -43,6 +41,22 @@ final readonly class StartCauseReader
         }
 
         return StartCause::Again;
+    }
+
+    /**
+     * Whether the agent never read a message in the inbox and never ran.
+     */
+    private function isUnknownTo(string $actorId, string $inboxId): bool
+    {
+        $sessions = AgentSession::query()->forActorId($actorId)->select('id');
+
+        return TurnDelivery::query()
+            ->forActorId($actorId)
+            ->inInbox($inboxId)
+            ->accepted()
+            ->select('id')
+            ->union($sessions)
+            ->doesntExist();
     }
 
     /**

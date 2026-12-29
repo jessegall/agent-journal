@@ -1,10 +1,7 @@
-# Removes the temporary folders of chats nobody uses any more, for the check in end-commands.sh, and tells the journal how
-# much they and the folders of the chats hold. It uses temporary-folder.sh.
+# Removes expired temporary folders and reports the total sizes of the chat and temporary folders to the Journal.
 
 # The minutes a folder stands after its last use, as a chat that goes on finds it again.
 TEMPORARY_KEPT_MINUTES=1440
-# The minutes between two measurements.
-TEMPORARY_MEASURE_MINUTES=60
 
 # A folder in use is marked as used now, so its day starts at the end of its use, also when that is a crash.
 sweep_temporary_folders() {
@@ -15,6 +12,7 @@ sweep_temporary_folders() {
         case "$entry" in
             *.run) [ -e "${entry%.run}" ] || rm -f -- "$entry" ;;
             *)
+                read_sweep_processes || return 0
                 if is_temporary_used "$entry"; then
                     touch -c -- "$entry"
                 elif [ -n "$(find "$entry" -prune -mmin "+$TEMPORARY_KEPT_MINUTES" 2> /dev/null)" ]; then
@@ -45,17 +43,19 @@ remove_temporary_folder() {
 #   send_folder_sizes <folder of the chats> <origin>
 send_folder_sizes() {
     local root project fields
-    [ -z "$(find "$1/.temporary-measured" -prune -mmin "-$TEMPORARY_MEASURE_MINUTES" 2> /dev/null)" ] || return 0
-    : > "$1/.temporary-measured"
     root=$(print_temporary_root)
     project=$(jq -rn --arg folder "${1%/.journal/*}" '$folder | @uri')
     fields="chatProject=$project&chatKilobytes=$(print_kilobytes "$1")"
     [ ! -d "$root" ] || fields="$fields&temporaryKilobytes=$(print_kilobytes "$root")"
-    # A journal that did not hear it, such as during an update, hears it at the next look.
-    request_journal "$2" "$fields" > /dev/null || rm -f -- "$1/.temporary-measured"
+    # Keep the last successful measurement when the Journal is temporarily unavailable.
+    request_journal "$2" "$fields" > /dev/null && : > "$1/.temporary-measured"
 }
 
 # What the folder takes, with a file that stands in it under several names counted once.
 print_kilobytes() {
-    du -sk "$1" 2> /dev/null | cut -f 1
+    local size rest
+    read -r size rest << SIZE
+$(du -sk "$1" 2> /dev/null)
+SIZE
+    printf '%s' "$size"
 }

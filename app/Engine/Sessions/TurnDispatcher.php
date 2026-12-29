@@ -180,6 +180,12 @@ final class TurnDispatcher
         }
     }
 
+    /** Whether any current worker still has a turn. */
+    public function hasRunningWorkers(): bool
+    {
+        return array_any($this->workers, self::isRunning(...));
+    }
+
     /**
      * Gives the turns that still run a moment to end by themselves, and breaks off the others, as no new turn starts
      * meanwhile: the next dispatcher puts those back in line.

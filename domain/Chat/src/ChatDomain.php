@@ -17,6 +17,7 @@ use App\Engine\Sessions\Events\DriverRunCutOff;
 use App\Engine\Sessions\Events\DriverRunEnded;
 use App\Engine\Sessions\Events\DriverRunShownEvent;
 use App\Engine\Sessions\Events\DriverRunStarted;
+use App\Engine\Sessions\Events\DriverRunStateEvent;
 use App\Engine\Sessions\Events\DriverRunStopRequested;
 use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Sessions\Events\SessionReplyPrepared;
@@ -128,6 +129,10 @@ use Domain\Chat\Listeners\ShowAgentText;
 use Domain\Chat\Listeners\ShowAgentTurn;
 use Domain\Chat\Listeners\ShowAgentUsage;
 use Domain\Chat\Listeners\ShowBackgroundProcess;
+use Domain\Chat\Listeners\ShowBulkDelivery;
+use Domain\Chat\Listeners\ShowChatMessage;
+use Domain\Chat\Listeners\ShowChatTabCount;
+use Domain\Chat\Listeners\ShowChatTabStanding;
 use Domain\Chat\Listeners\ShowLostSession;
 use Domain\Chat\Listeners\ShowMessageDelivery;
 use Domain\Chat\Listeners\ShowStartedAgentStep;
@@ -163,12 +168,16 @@ use Domain\Core\Agents\Events\AgentEvent;
 use Domain\Core\Agents\Events\AgentLinked;
 use Domain\Core\Agents\Events\AgentStartEvent;
 use Domain\Core\Agents\Events\WorkMessageCreated;
+use Domain\Core\Inboxes\Contracts\MessageCountEvent;
+use Domain\Core\Inboxes\Events\BulkDeliveryChanged;
 use Domain\Core\Inboxes\Events\InboxDeleted;
 use Domain\Core\Inboxes\Events\InboxMemberAdded;
 use Domain\Core\Inboxes\Events\InboxMemberRemoved;
 use Domain\Core\Inboxes\Events\MessageCreated;
+use Domain\Core\Inboxes\Events\MessageGrown;
 use Domain\Core\Inboxes\Events\MessageRead;
 use Domain\Core\Inboxes\Events\MessageReaderRemoved;
+use Domain\Core\Inboxes\Events\MessageUpdated;
 use Domain\Core\Inboxes\Events\TurnReplyWritten;
 use Domain\Core\Inboxes\InboxesDomain;
 use Override;
@@ -326,6 +335,7 @@ final readonly class ChatDomain implements Domain, SharedPropsProvider
             ],
             DriverRunStarted::class => [ClearAgentActivity::class],
             DriverRunEnded::class => [ShowAgentUsage::class],
+            DriverRunStateEvent::class => [ShowChatTabStanding::class],
             DriverRunShownEvent::class => [
                 ShowAgentMessageState::class,
                 ShowAgentText::class,
@@ -346,9 +356,19 @@ final readonly class ChatDomain implements Domain, SharedPropsProvider
             WorkMessageCreated::class => [ShowWorkMessage::class],
             AgentChoiceTaken::class => [ShowAgentChange::class],
             AgentSessionLost::class => [ShowLostSession::class],
-            MessageCreated::class => [NameChatByFirstMessage::class, BoxAgentMessage::class, PinMessageLinks::class],
+            MessageCreated::class => [
+                NameChatByFirstMessage::class,
+                BoxAgentMessage::class,
+                PinMessageLinks::class,
+                ShowChatMessage::class,
+                ShowMessageDelivery::class,
+            ],
+            MessageUpdated::class => [ShowChatMessage::class],
+            MessageGrown::class => [ShowChatMessage::class],
+            MessageCountEvent::class => [ShowChatTabCount::class],
             MessageRead::class => [ShowMessageDelivery::class],
             MessageReaderRemoved::class => [ShowMessageDelivery::class],
+            BulkDeliveryChanged::class => [ShowBulkDelivery::class],
             ProcessCreated::class => [MarkProcessOfChat::class],
             BackgroundProcessCreated::class => [ShowBackgroundProcess::class],
             ProcessFinished::class => [ExpireEndedProcessDock::class],

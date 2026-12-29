@@ -33,6 +33,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Carbon\CarbonImmutable;
+use Closure;
 use Generator;
 use GuzzleHttp\Handler\CurlMultiHandler;
 use GuzzleHttp\Psr7\BufferStream;
@@ -44,6 +45,7 @@ use Illuminate\Http\Client\Factory;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\Client\Response;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use Override;
 use PharData;
@@ -119,16 +121,17 @@ final readonly class DockerClient implements TemporaryFolderSource
      *
      * @param  DockerImage  $image
      * @param  CarbonImmutable  $deadline
+     * @param  Closure(): void  $whileBuilding  called each second Docker builds; ends the build when it throws
      * @return Generator<int, BuildStep>
      *
      * @throws ImageBuildFailed when a line is longer than the journal reads, or the answer stops inside a line
      */
-    public function buildSteps(DockerImage $image, CarbonImmutable $deadline): Generator
+    public function buildSteps(DockerImage $image, CarbonImmutable $deadline, Closure $whileBuilding): Generator
     {
         $scratch = storage_path(self::BUILDS_FOLDER.'/'.Str::ulid());
 
         try {
-            $body = $this->buildResponseBodyOf($image, $deadline, $scratch);
+            $body = $this->buildResponseBodyOf($image, $deadline, $scratch, $whileBuilding);
             $lines = new BuildLineReader($body, self::BUILD_LINE_BYTES_LIMIT);
 
             foreach ($lines->read() as $line) {
@@ -145,11 +148,18 @@ final readonly class DockerClient implements TemporaryFolderSource
 
     /**
      * Docker's answer to the build of the image, written to a file in the scratch folder and read from its start.
+     *
+     * @param  DockerImage  $image
+     * @param  CarbonImmutable  $deadline
+     * @param  string  $scratch
+     * @param  Closure(): void  $whileBuilding
+     * @return StreamInterface
      */
     private function buildResponseBodyOf(
         DockerImage $image,
         CarbonImmutable $deadline,
         string $scratch,
+        Closure $whileBuilding,
     ): StreamInterface {
         $query = [
             't' => $image->name(),
@@ -162,6 +172,8 @@ final readonly class DockerClient implements TemporaryFolderSource
 
         $response = $this->endpoint()
             ->timeout($seconds)
+            // PHP handles a signal only between its own lines, and curl gives it none while Docker is silent.
+            ->withOptions(['progress' => $whileBuilding])
             ->sink("{$scratch}/answer.jsonl")
             ->withQueryParameters($query)
             ->withBody($context, 'application/x-tar')
@@ -692,7 +704,7 @@ final readonly class DockerClient implements TemporaryFolderSource
         // The command stands last in each row.
         $commands = array_map(array_last(...), $response->throw()->json('Processes', []));
 
-        return count(array_filter($commands, static fn (string $command): bool => ! str_contains($command, $leftOut)));
+        return new Collection($commands)->reject(str_contains(?, $leftOut))->count();
     }
 
     /**

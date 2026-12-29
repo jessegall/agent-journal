@@ -43,6 +43,7 @@ final class ProcessResource extends JournalResource
      * @param  Option<int>  $idleMinutes
      * @param  Option<StopReason>  $stopReason
      * @param  ProcessSource  $source
+     * @param  Option<string>  $lookedAt
      */
     public function __construct(
         public readonly string $id,
@@ -65,6 +66,7 @@ final class ProcessResource extends JournalResource
         public readonly Option $idleMinutes,
         public readonly Option $stopReason,
         public readonly ProcessSource $source,
+        public readonly Option $lookedAt,
     ) {}
 
     /**

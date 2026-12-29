@@ -27,6 +27,19 @@ interface NativeSubagentReader
     public function reportsOf(array $keys): array;
 
     /**
+     * The title and work of the native child from the call that started it.
+     */
+    public function jobOf(string $key): NativeSubagentReport;
+
+    /**
+     * The words of the native child's most recent stop; none when it gave no report.
+     *
+     * @param  string  $key
+     * @return Option<string>
+     */
+    public function resultOf(string $key): Option;
+
+    /**
      * The newest tools the native child used, the newest first, each with how it finished.
      *
      * @param  string  $key

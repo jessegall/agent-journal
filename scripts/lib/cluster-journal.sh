@@ -27,3 +27,9 @@ run_in_app() {
         docker compose exec -T app "$@"
     fi
 }
+
+# Copies the releases of plugins that only the running app holds to the uploads volume: keep_plugin_releases <release>.
+# A journal whose app does not run holds nothing that can be copied.
+keep_plugin_releases() {
+    run_in_app sh -s < "$1/scripts/lib/keep-plugin-releases.sh" > /dev/null || ! run_in_app true > /dev/null 2>&1
+}

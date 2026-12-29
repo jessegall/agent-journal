@@ -14,7 +14,6 @@ trait DriverRunRelationApi
 {
     use DriverRunFileChangesApi;
     use DriverRunFileChangesInOrderApi;
-    use DriverRunNewestFileChangesByAgentApi;
     use DriverRunHookCallsApi;
     use DriverRunHookCallsAfterApi;
     use DriverRunNewestHookCallsApi;

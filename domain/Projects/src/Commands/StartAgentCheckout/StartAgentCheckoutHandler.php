@@ -16,10 +16,10 @@ use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
 use Domain\Core\Agents\InboxSubject;
-use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\Data\StartAgentCheckoutData;
+use Domain\Projects\Dto\CheckoutAssignment;
 use Domain\Projects\Dto\CheckoutLocation;
 use Domain\Projects\Enums\FolderMode;
 use Domain\Projects\Enums\WorkspaceMode;
@@ -50,7 +50,6 @@ final readonly class StartAgentCheckoutHandler extends CommandHandler
      * @param  StartAgentCheckoutCommand  $command
      * @param  DriverRun  $run
      * @param  Actor  $childActor
-     * @param  InboxContract  $inbox
      * @param  StartAgentCheckoutData  $data
      * @return Generator<mixed, PrepareProjectCheckout, mixed, Option<ProjectCheckout>>
      */
@@ -58,7 +57,6 @@ final readonly class StartAgentCheckoutHandler extends CommandHandler
         StartAgentCheckoutCommand $command,
         DriverRun $run,
         Actor $childActor,
-        InboxContract $inbox,
         StartAgentCheckoutData $data,
     ): Generator {
         $mounted = ProjectCheckout::query()->forRun($run->asResource())->option();
@@ -80,7 +78,7 @@ final readonly class StartAgentCheckoutHandler extends CommandHandler
                 return new Some($folder);
             }
 
-            $copy = $this->copyOfProject($project, $childActor, $inbox);
+            $copy = $this->copyOfProject($project, $childActor, $command->inboxId);
 
             yield new PrepareProjectCheckout($copy->project_id, $copy->operation_id);
 
@@ -98,16 +96,15 @@ final readonly class StartAgentCheckoutHandler extends CommandHandler
         }
 
         $parentFolder = $this->folderSources->gitFolderOf($owner->storage->asResource());
-        $start = new Some($this->git->read($parentFolder));
+        $startCommit = $this->git->read($parentFolder)->commit->getOrThrow(ProjectRefused::emptyRepository());
 
         $copy = $owner->project->startCheckoutFor(
             $childActor,
             CreateProjectCheckoutData::fromFolderMode(FolderMode::Worktree),
             $this->volumes->room(),
             new Some($owner),
+            new Some(new CheckoutAssignment($command->inboxId, new Some($startCommit))),
         );
-
-        $copy->linkAssignment($inbox, $start);
 
         yield new PrepareProjectCheckout($copy->project_id, $copy->operation_id);
 
@@ -158,18 +155,15 @@ final readonly class StartAgentCheckoutHandler extends CommandHandler
      * The child agent's own copy of the project's folder, from its newest commit; refused, with where to change it,
      * while agents cannot reach the folder.
      */
-    private function copyOfProject(Project $project, Actor $childActor, InboxContract $inbox): ProjectCheckout
+    private function copyOfProject(Project $project, Actor $childActor, string $inboxId): ProjectCheckout
     {
         $project->firstReadySource()->getOrThrow(ProjectRefused::folderNotShared($project));
 
-        $copy = $project->startCheckoutFor(
+        return $project->startCheckoutFor(
             $childActor,
             CreateProjectCheckoutData::fromFolderMode(FolderMode::Worktree),
             $this->volumes->room(),
+            assignment: new Some(new CheckoutAssignment($inboxId)),
         );
-
-        $copy->linkAssignment($inbox);
-
-        return $copy;
     }
 }

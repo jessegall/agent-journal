@@ -9,11 +9,12 @@ A process is a command an agent runs that takes a while, such as a test suite or
 
 ## Why one waits
 
-Only a few run at once, counted over all agents. The others wait for their place, and for enough free memory. The list names the lane of each:
+Only a few run at once, counted over all agents. The others wait for their place, and for enough free memory. The list shows which kind each is:
 
-- **Long lane**: the usual one. You choose [how many run at once](setting:engine.processes_at_once).
-- **Short lane**: for what is done within a minute. Twice as many run at once, unless you [choose another number](setting:engine.short_processes_at_once).
-- **No lane**: starts at once, such as a server, or work on another machine.
+- **Long**: the usual one. You choose [how many run at once](setting:engine.processes_at_once).
+- **Short**: for what is done within a minute. Twice as many run at once, unless you [choose another number](setting:engine.short_processes_at_once).
+- **No limit**: starts at once, such as a server.
+- **Other machine**: starts at once too, as the work runs elsewhere.
 
 The agent says which it is when it starts one.
 
@@ -23,7 +24,7 @@ The agent says which it is when it starts one.
 - It uses no processor time and prints nothing for a while.
 - Its agent does not say that it still has to run.
 
-A server stays on until somebody stops it. The times stand in the [settings](setting:engine.idle_command_stop_minutes).
+A server runs until somebody stops it. The times stand in the [settings](setting:engine.idle_command_stop_minutes).
 
 ## Find one
 

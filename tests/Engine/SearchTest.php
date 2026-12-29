@@ -31,12 +31,24 @@ use Domain\Tasks\Contracts\TasksApi;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Models\Task;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(Search::class)]
 final class SearchTest extends EngineTestCase
 {
+    public function test_task_search_has_trigram_indexes_for_its_text_and_logs(): void
+    {
+        $tasks = array_column(Schema::getIndexes('tasks'), 'type', 'name');
+        $logs = array_column(Schema::getIndexes('task_logs'), 'type', 'name');
+
+        $this->assertSame('gin', $tasks['tasks_title_words_index']);
+        $this->assertSame('gin', $tasks['tasks_brief_words_index']);
+        $this->assertSame('gin', $tasks['tasks_outcome_words_index']);
+        $this->assertSame('gin', $logs['task_logs_text_words_index']);
+    }
+
     public function test_words_are_found_across_domains(): void
     {
         $actor = $this->actor();

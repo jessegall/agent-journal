@@ -7,6 +7,7 @@ namespace Domain\Plugins\Support;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Drivers\Enums\ToolType;
 use Domain\Profiles\Contracts\HiddenProfile;
+use Domain\Profiles\Data\ProfileAccessData;
 use Domain\Profiles\ProfilesDomain;
 use Override;
 
@@ -47,23 +48,13 @@ final readonly class ReviewerProfile implements HiddenProfile
 
     /**
      * {@inheritDoc}
-     *
-     * @return list<ToolType>
      */
     #[Override]
-    public function tools(): array
+    public function access(): ProfileAccessData
     {
-        return [ToolType::Read, ToolType::Skill];
-    }
-
-    /**
-     * {@inheritDoc}
-     *
-     * @return list<string>
-     */
-    #[Override]
-    public function journalTools(): array
-    {
-        return ['plugin_checks_read', 'plugin_files_index', 'plugin_files_read', 'plugin_reviews_give'];
+        return ProfileAccessData::from([
+            'tools' => [ToolType::Read, ToolType::Skill],
+            'journalTools' => ['plugin_checks_read', 'plugin_files_index', 'plugin_files_read', 'plugin_reviews_give'],
+        ]);
     }
 }

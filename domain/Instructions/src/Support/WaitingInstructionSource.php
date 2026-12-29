@@ -13,6 +13,7 @@ use App\Engine\Records\Dto\WaitingRecord;
 use App\Engine\Records\Dto\WaitingViewer;
 use App\Engine\Records\RecordReference;
 use App\Engine\Records\WaitingQuerySource;
+use App\Enums\Icon;
 use Domain\Instructions\Enums\InstructionStatus;
 use Domain\Instructions\Events\UserInstructionEvent;
 use Domain\Instructions\Models\UserInstruction;
@@ -54,6 +55,7 @@ final readonly class WaitingInstructionSource extends WaitingQuerySource
         return new WaitingRecord(
             RecordReference::of($record),
             $record->name,
+            Icon::Journal,
             route('instructions.show', $record->id),
             $record->created_at,
             new None(),

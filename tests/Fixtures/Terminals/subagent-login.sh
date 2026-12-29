@@ -1,7 +1,7 @@
 #!/bin/sh
 # Runs one turn of a subagent on the user's machine with a mock Claude, which writes down how it was signed in, what its
 # own shell commands can see of that, and what stands in the arguments and environments of every process:
-# subagent-login.sh <folder> <root of the repository> <address of the journal> <token the mock refuses>
+# subagent-login.sh <folder> <root of the repository> <address of the journal> [refuses, for a mock that refuses the token]
 set -u
 
 folder=$1
@@ -11,10 +11,10 @@ JOURNAL_SERVER_FOLDER="$folder/server"
 JOURNAL_PROJECT_ROOT="$folder/project"
 JOURNAL_ORIGIN_FILE="$folder/origin"
 JOURNAL_TOKEN=token-of-the-run
-REFUSED_TOKEN=$4
+REFUSAL=${4:-}
 SEEN="$folder/seen"
 config="$folder/server/chats/run2"
-export JOURNAL_BUNDLE JOURNAL_SERVER_FOLDER JOURNAL_PROJECT_ROOT JOURNAL_ORIGIN_FILE JOURNAL_TOKEN REFUSED_TOKEN SEEN
+export JOURNAL_BUNDLE JOURNAL_SERVER_FOLDER JOURNAL_PROJECT_ROOT JOURNAL_ORIGIN_FILE JOURNAL_TOKEN REFUSAL SEEN
 # The user's own ways to sign in, one of which would win over the token.
 ANTHROPIC_API_KEY=key-of-the-user
 SUBAGENT_LOGIN_KEY=left-by-another
@@ -53,7 +53,7 @@ token=
     printf 'full at=%s, hooks say %s\n' "${CLAUDE_CODE_AUTO_COMPACT_WINDOW:-}" "${JOURNAL_CONTEXT_WINDOW:-}"
 } > "$SEEN"
 cat /proc/[0-9]*/environ /proc/[0-9]*/cmdline 2> /dev/null | tr '\0' '\n' > "$SEEN.processes"
-if [ "$token" = "$REFUSED_TOKEN" ]; then
+if [ -n "$token" ] && [ "$REFUSAL" = refuses ]; then
     printf '{"type":"result","is_error":true,"api_error_status":401,"result":"Failed to authenticate. API Error: 401"}\n'
     exit 1
 fi

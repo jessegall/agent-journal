@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Icon from "@components/icon/Icon.vue";
 import TerminalScreen from "@components/terminal/TerminalScreen.vue";
 import { onBeforeUnmount, ref, watch } from "vue";
 import { AUTOMATIC, CAUSE_HEADER } from "@shared/automaticRequests";
@@ -79,6 +80,9 @@ function exitLine(code: number): string {
             </div>
         </TerminalScreen>
         <div class="flex flex-none items-center gap-3 px-4 py-2 text-small text-text-3">
+            <span class="inline-flex" role="img" :aria-label="content.type" :title="content.type" data-process-icon>
+                <Icon :name="content.icon" :size="14" />
+            </span>
             <span class="tabular-nums" data-process-elapsed>{{ runTime(elapsed) }}</span>
             <template v-if="content.exitCode !== null">
                 <span data-process-exit>{{ exitLine(content.exitCode) }}</span>

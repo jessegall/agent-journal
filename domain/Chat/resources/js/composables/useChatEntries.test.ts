@@ -12,6 +12,9 @@ const replaceProp = vi.fn();
 const channel = vi.hoisted(() => ({
     take: (_: unknown): void => undefined,
     takeDelivery: (_: unknown): void => undefined,
+    takeReceiver: (_: unknown): void => undefined,
+    takeMessage: (_: unknown): void => undefined,
+    noteRead: vi.fn(),
     gather: vi.fn(),
 }));
 const requestHandlers: ((config: HttpRequestConfig) => HttpRequestConfig)[] = [];
@@ -31,9 +34,13 @@ vi.mock("@shared/liveReloadQueue", () => ({ liveReloads: { gather: channel.gathe
 vi.mock("@shared/useViewerEvent", () => ({
     useViewerEvent: (event: string, listener: (payload: unknown) => void) => {
         if (event === ".ChatDeliveryShown") channel.takeDelivery = listener;
+        else if (event === ".BulkReceiverShown") channel.takeReceiver = listener;
+        else if (event === ".ChatMessageShown") channel.takeMessage = listener;
         else channel.take = listener;
     },
 }));
+
+vi.mock("./useReadLines", () => ({ useReadLines: () => channel.noteRead }));
 
 const { CHANGE_CURSOR_HEADER, useChatEntries } = await import("./useChatEntries");
 const { conversationHost } = await import("../conversationHost");
@@ -96,6 +103,7 @@ describe("useChatEntries", () => {
     beforeEach(() => {
         requestHandlers.splice(0);
         channel.gather.mockReset();
+        channel.noteRead.mockReset();
         reload.mockReset();
     });
 
@@ -272,6 +280,22 @@ describe("useChatEntries", () => {
         expect(reload).not.toHaveBeenCalled();
     });
 
+    it("shows a message from its broadcast, and tells that it is read unless it is a reply the viewer may miss", () => {
+        const chat = used(list([entry(1)]));
+
+        channel.takeMessage({ inboxId: "c1", entry: { ...entry(2), type: "message", isMissed: false } });
+        channel.takeMessage({ inboxId: "c1", entry: { ...entry(3), type: "message", isMissed: true } });
+        channel.takeMessage({ inboxId: "other", entry: { ...entry(4), type: "message", isMissed: false } });
+
+        expect(chat.ids()).toEqual(["e1", "e2", "e3"]);
+        expect(channel.noteRead.mock.calls).toEqual([["e2"]]);
+        expect(channel.gather).not.toHaveBeenCalled();
+
+        channel.takeMessage({ inboxId: "c1" });
+
+        expect(channel.gather).toHaveBeenCalledWith(["newestEntries"]);
+    });
+
     it("shows the end of a turn below its words, also when their message comes after it", async () => {
         const chat = used(list([entry(1)]));
         const done = { ...entry(3), type: "mark", isBoundary: true } as SavedEntry;
@@ -309,6 +333,25 @@ describe("useChatEntries", () => {
         await nextTick();
 
         expect(chat.ids()).toEqual(["e1", "e2"]);
+    });
+
+    it("keeps an agent that was added to a card while the read of that card was on its way", async () => {
+        const card = (receivers: object[]) =>
+            ({ ...entry(2), type: "bulk-message", bulkId: "b1", receivers }) as unknown as SavedEntry;
+        const receiversIn = (chat: ReturnType<typeof used>) =>
+            chat.shownEntries.value.flatMap((shown) =>
+                shown.type === "bulk-message" ? shown.receivers.map(({ messageId }) => messageId) : [],
+            );
+        const chat = used(list([entry(1)]));
+
+        headersOfRead("newestEntries");
+        channel.takeReceiver({ inboxId: "c1", bulkId: "b1", receiver: { messageId: "m2" } });
+        channel.takeReceiver({ inboxId: "other", bulkId: "b1", receiver: { messageId: "m3" } });
+        chat.props.newestEntries = changes([card([{ messageId: "m1" }])], ["e1", "e2"]);
+        await nextTick();
+
+        expect(receiversIn(chat)).toEqual(["m1", "m2"]);
+        expect(channel.gather).not.toHaveBeenCalled();
     });
 
     it("leaves a step to the read of the end while the reader is further back", () => {

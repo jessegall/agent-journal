@@ -6,6 +6,10 @@ namespace Tests\Architecture\Engine;
 
 use App\Engine\Reflection\Reflector;
 use Illuminate\Support\Str;
+use Tests\Architecture\Support\BindingDefinition;
+use Tests\Architecture\Support\ProjectNameReader;
+use Tests\Architecture\Support\PublicOwner;
+use Tests\Architecture\Support\Violation;
 use Tests\Architecture\Validators\Architecture\BaselineScan;
 use Tests\Architecture\Validators\Architecture\BindingDefinitionScan;
 use Tests\Architecture\Validators\Architecture\ClosedHookPointScan;
@@ -401,10 +405,14 @@ use Tests\Architecture\Validators\Wording\VerbNamedTypeScan;
 use Tests\Support\ScanCache\DeprecatedFile;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\Exceptions\FilesNotHanded;
+use Tests\Support\ScanCache\FactCache;
 use Tests\Support\ScanCache\FileScan;
 use Tests\Support\ScanCache\FolderFileIndex;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\ScanCache\WalkTimer;
+use Tools\Refactoring\PHP\Support\Exceptions\RefactorToolUnknown;
+use Tools\Refactoring\PHP\Support\RefactorToolRegistry;
+use Tools\Refactoring\PHP\Tools\CodeGenerator;
 
 /**
  * Runs every architecture rule of the project in one walk: each PHP file is read once and its one tree is handed to
@@ -430,6 +438,59 @@ final class CodeValidatorRegistry
      * The environment value that names a run's test filter, so a walk covers only the rules the run reads.
      */
     public const string WALK_FILTER = 'ARCHITECTURE_FILTER';
+
+    /**
+     * Project-wide promises an extension development checkout cannot establish.
+     *
+     * @var array<class-string<CodeValidator<mixed>>, string>
+     */
+    private const array EXTENSION_EXCLUSIONS = [
+        DeadCodeValidator::class => 'Consumers of a published extension may live in other repositories.',
+        ShippedMigrationValidator::class => 'The journal migration list does not track migrations published by a package.',
+        DomainTestSuiteValidator::class => 'An extension runs its own suite without an entry in the journal PHPUnit file.',
+        DomainListValidator::class => 'Each installation lists the packages it enables in its own configuration.',
+        TableModelValidator::class => 'The migrated schema check depends on which packages the test installation enables.',
+    ];
+
+    /**
+     * Rules that need journal facts to avoid reporting legitimate references as missing.
+     *
+     * @var array<class-string<CodeValidator<mixed>>, string>
+     */
+    private const array EXTENSION_CONTEXT = [
+        MethodDescriptionValidator::class => 'The cache does not yet cover inherited method descriptions.',
+        TranslationKeyValidator::class => 'The cache does not yet cover the journal’s translation keys.',
+    ];
+
+    /**
+     * Rules whose project tests pass their collected facts to a separate verdict.
+     *
+     * @var list<class-string<CodeValidator<mixed>>>
+     */
+    private const array EXTENSION_VERDICTS = [
+        ModelSectionValidator::class,
+        OutsideQueryValidator::class,
+        PageClassRoleScan::class,
+        PageComponentFileScan::class,
+        RawSqlScan::class,
+        SingleImplementationValidator::class,
+        SingleKeySpreadValidator::class,
+    ];
+
+    /**
+     * Rules whose project tests report each source finding with its file and line.
+     *
+     * @var list<class-string<CodeValidator<mixed>>>
+     */
+    private const array EXTENSION_SOURCE_VERDICTS = [
+        ConstructorValidationValidator::class,
+        FormattedDatesValidator::class,
+        InlineArgumentScan::class,
+        NestedClosureScan::class,
+        StaticCacheScan::class,
+        TernaryWorkScan::class,
+        ValueRulesValidator::class,
+    ];
 
     /**
      * The tests ArchitectureTest runs for each rule, as a run's filter names them.
@@ -1047,6 +1108,455 @@ final class CodeValidatorRegistry
     }
 
     /**
+     * Checks the named extension paths with the ordinary rules and uses only saved facts about the journal's code.
+     *
+     * @param  string  $folder
+     * @param  string  $namespace
+     * @param  list<string>  $files
+     * @param  list<string>  $domainDeclarations
+     * @param  array<string, non-empty-string>  $retainedModels
+     * @param  array<string, non-empty-string>  $ownedWords
+     * @return array{files: int, findings: array<string, list<mixed>>, missing: list<string>, excluded: array<string, string>}
+     */
+    public static function extensionFindings(
+        string $folder,
+        string $namespace,
+        array $files,
+        array $domainDeclarations = [],
+        array $retainedModels = [],
+        array $ownedWords = [],
+    ): array {
+        [$rules, $paths, $excluded] = DomainFileReader::inExtension(
+            $folder,
+            self::extensionRules($files, $domainDeclarations),
+            $namespace,
+        );
+
+        $gathered = DomainFileReader::inExtension(
+            $folder,
+            static fn (): array => ScanCache::walkScoped($rules, $paths),
+            $namespace,
+        );
+        $findings = [];
+        $missing = [];
+
+        foreach ($rules as $index => $rule) {
+            $name = $rule::class;
+            $packageFacts = $gathered[$index];
+
+            if ($rule instanceof GrowingTableValidator) {
+                self::addPackageRetentionFindings($findings, $packageFacts, $retainedModels);
+
+                continue;
+            }
+
+            $journal = self::journalFactsForExtension($rule);
+            $context = $journal['facts'];
+
+            if (! $journal['complete']) {
+                $missing[] = $name;
+
+                if (isset(self::EXTENSION_CONTEXT[$name])) {
+                    $excluded[$name] = self::EXTENSION_CONTEXT[$name];
+
+                    continue;
+                }
+            }
+
+            $reported = self::extensionVerdict($rule, $packageFacts + $context, $folder, $namespace, $ownedWords);
+
+            if ($context !== []) {
+                $identify = self::namesExtension(?, $folder, $namespace);
+                $reported = array_values(array_filter($reported, $identify));
+            }
+
+            if ($reported !== []) {
+                $findings[$name] = $reported;
+            }
+        }
+
+        return [
+            'files' => count(array_unique(array_merge([], ...$paths))),
+            'findings' => $findings,
+            'missing' => $missing,
+            'excluded' => self::EXTENSION_EXCLUSIONS + $excluded,
+        ];
+    }
+
+    /**
+     * The repair instructions for a finding in a package.
+     *
+     * @param  class-string<CodeValidator<mixed>>  $rule
+     * @return string
+     */
+    public static function messageForExtension(string $rule): string
+    {
+        return match ($rule) {
+            GrowingTableValidator::class => 'Register any Prunable model as a domain extension. For a table that '
+                .'keeps every row, give the model name and reason in extra.journal.retained-models in composer.json.',
+            NameGrammarValidator::class => 'Rename at the source with php tools/refactor rename --map=<word>:<new-word>. '
+                .'Give any term the package owns and its reason in extra.journal.owned-words in composer.json.',
+            default => self::messageOf($rule),
+        };
+    }
+
+    /**
+     * Adds retention findings using the extension's declared reasons and registrations.
+     *
+     * @param  array<string, list<mixed>>  $findings
+     * @param  array<string, list<array{fact: string, name: string, file: string}>>  $facts
+     * @param  array<string, non-empty-string>  $retainedModels
+     * @return void
+     */
+    private static function addPackageRetentionFindings(array &$findings, array $facts, array $retainedModels): void
+    {
+        $byReason = [];
+
+        foreach ($retainedModels as $model => $reason) {
+            $byReason[$reason][] = $model;
+        }
+
+        $reported = new GrowingTableValidator($byReason)->validate($facts);
+
+        if ($reported !== []) {
+            $findings[GrowingTableValidator::class] = $reported;
+        }
+    }
+
+    /**
+     * The rules with paths that cover the extension, alongside the files each receives.
+     *
+     * @param  list<string>  $files
+     * @param  list<string>  $domainDeclarations
+     * @return \Closure(): array{list<CodeValidator<mixed>>, list<list<string>>, array<string, string>}
+     */
+    private static function extensionRules(array $files, array $domainDeclarations): \Closure
+    {
+        return static function () use ($files, $domainDeclarations): array {
+            $rules = [];
+            $paths = [];
+            $excluded = [];
+            $files = array_values(array_filter($files, static fn (string $file): bool => DomainFileReader::isCheckedExtensionFile($file)
+                && (! str_ends_with($file, '.php') || DomainFileReader::isHandWrittenPhp($file))));
+            $domainDeclarations = array_values(array_filter(
+                $domainDeclarations,
+                DomainFileReader::isCheckedExtensionFile(...),
+            ));
+
+            foreach (self::validators() as $validator) {
+                if (isset(self::EXTENSION_EXCLUSIONS[$validator])) {
+                    continue;
+                }
+
+                $rule = self::validatorOf($validator);
+                $judged = self::judgedAmong($rule, $files);
+
+                if ($judged === []) {
+                    continue;
+                }
+
+                $verdict = Reflector::of($rule)->method('validate')->declaringClass();
+
+                if ($verdict->name() === CodeValidator::class
+                    && $rule->tests()->hasTests()
+                    && ! self::hasExtensionVerdict($validator)) {
+                    $excluded[$validator] = 'Its project test uses a verdict that does not take package facts yet.';
+
+                    continue;
+                }
+
+                $rules[] = $rule;
+                $paths[] = in_array($validator, [DomainRequirementValidator::class, GrowingTableValidator::class], true)
+                    ? array_values(array_unique([...$judged, ...$domainDeclarations]))
+                    : $judged;
+            }
+
+            return [$rules, $paths, $excluded];
+        };
+    }
+
+    /**
+     * Whether an extension can use the verdict from this rule's standalone project test.
+     *
+     * @param  class-string<CodeValidator<mixed>>  $validator
+     * @return bool
+     */
+    private static function hasExtensionVerdict(string $validator): bool
+    {
+        return in_array($validator, self::EXTENSION_VERDICTS, true)
+            || in_array($validator, self::EXTENSION_SOURCE_VERDICTS, true);
+    }
+
+    /**
+     * The same verdict as the project test for a rule that exposes facts separately.
+     *
+     * @param  CodeValidator<mixed>  $rule
+     * @param  array<string, list<mixed>>  $facts
+     * @param  array<string, non-empty-string>  $ownedWords
+     * @return list<mixed>
+     */
+    private static function extensionVerdict(
+        CodeValidator $rule,
+        array $facts,
+        string $folder,
+        string $namespace,
+        array $ownedWords,
+    ): array {
+        if (in_array($rule::class, self::EXTENSION_SOURCE_VERDICTS, true)) {
+            return self::extensionSourceFaults($facts);
+        }
+
+        return match ($rule::class) {
+            BindingRulesValidator::class => self::extensionBindingFaults($rule->validate($facts), $namespace),
+            FrontendImportValidator::class => self::extensionFrontendFaults($facts, $folder, $namespace),
+            GeneratedCodeValidator::class => self::generatedCodeFaults($rule, $facts),
+            ModelSectionValidator::class => ModelSectionValidator::faultsOf($facts),
+            NameGrammarValidator::class => self::extensionNameFaults($rule, $facts, $folder, $ownedWords),
+            OutsideQueryValidator::class => OutsideQueryValidator::faultsOf($facts),
+            SingleKeySpreadValidator::class => SingleKeySpreadValidator::faultsOf($facts),
+            SingleImplementationValidator::class => self::implementationFaults($facts),
+            PageClassRoleScan::class => self::judged($rule, array_filter(
+                $facts,
+                str_contains(?, '/Http/Pages/'),
+                ARRAY_FILTER_USE_KEY,
+            )),
+            PageComponentFileScan::class => self::missingComponents($facts),
+            RawSqlScan::class => self::rawQueries($facts),
+            default => self::judged($rule, $facts),
+        };
+    }
+
+    /**
+     * The faults that a source rule locates in each file, with paths and line numbers.
+     *
+     * @param  array<string, list<mixed>>  $facts
+     * @return list<string>
+     */
+    private static function extensionSourceFaults(array $facts): array
+    {
+        $findings = [];
+
+        foreach ($facts as $path => $entries) {
+            $relative = self::relativePathOf($path);
+
+            foreach ($entries as $entry) {
+                $findings[] = is_string($entry) ? $entry : "{$relative}:{$entry['line']}\t{$entry['fault']}";
+            }
+        }
+
+        sort($findings);
+
+        return $findings;
+    }
+
+    /**
+     * Names that break the journal's rules with any declared terms allowed only in their extension.
+     *
+     * @param  NameGrammarValidator  $rule
+     * @param  array<string, list<mixed>>  $facts
+     * @param  string  $folder
+     * @param  array<string, non-empty-string>  $ownedWords
+     * @return list<string>
+     */
+    private static function extensionNameFaults(
+        NameGrammarValidator $rule,
+        array $facts,
+        string $folder,
+        array $ownedWords,
+    ): array {
+        $relative = ProjectNameReader::projectPath($folder, base_path()).'/';
+        $words = array_map(strtolower(...), array_keys($ownedWords));
+        $paths = array_fill_keys($words, [$relative]);
+
+        return $rule->faultsWithOwnedWords($facts, $paths);
+    }
+
+    /**
+     * The binding violations for the package's registered ownership.
+     *
+     * @param  list<array{namespace: string, definitions: list<BindingDefinition>}>  $facts
+     * @return list<string>
+     */
+    private static function extensionBindingFaults(array $facts, string $namespace): array
+    {
+        $name = self::extensionName($namespace);
+        $owners = [PublicOwner::core(), new PublicOwner($name, $namespace)];
+        $violations = BindingRulesValidator::faultsOf($facts, $owners);
+
+        return array_map(
+            static fn (Violation $violation): string => "{$violation->file}:{$violation->line} {$violation->subject}",
+            $violations,
+        );
+    }
+
+    /**
+     * The import resolver's owner folders, including the package's own Vue files.
+     *
+     * @param  array<string, list<mixed>>  $facts
+     * @return list<mixed>
+     */
+    private static function extensionFrontendFaults(array $facts, string $folder, string $namespace): array
+    {
+        $root = base_path().'/';
+        $owners = [];
+
+        foreach (DomainFileReader::domainFolders('resources/js') as $source) {
+            $name = basename(dirname($source, 2));
+            $owners[Str::kebab($name)] = substr($source, strlen($root));
+        }
+
+        $path = str_starts_with($folder, $root) ? substr($folder, strlen($root)) : $folder;
+        $name = self::extensionName($namespace);
+        $owners[Str::kebab($name)] = $path.'/resources/js';
+        $rule = new FrontendImportValidator(base_path(), $owners);
+
+        $findings = FrontendImportValidator::ofType($rule->validate($facts), FrontendImportValidator::BOUNDARY);
+
+        return array_column($findings, 'text');
+    }
+
+    /**
+     * The short domain name in the extension's declared namespace.
+     */
+    private static function extensionName(string $namespace): string
+    {
+        return explode('\\', $namespace)[1];
+    }
+
+    /**
+     * Generated-file findings, with generator keys known to the registered tools even on a cold cache.
+     *
+     * @param  CodeValidator<mixed>  $rule
+     * @param  array<string, list<mixed>>  $facts
+     * @return list<mixed>
+     */
+    private static function generatedCodeFaults(CodeValidator $rule, array $facts): array
+    {
+        $tools = [];
+
+        foreach (array_merge([], ...array_values($facts)) as $fact) {
+            if ($fact['type'] !== 'marked') {
+                continue;
+            }
+
+            try {
+                $tool = RefactorToolRegistry::classOf($fact['key']);
+            } catch (RefactorToolUnknown) {
+                continue;
+            }
+
+            if (is_subclass_of($tool, CodeGenerator::class)) {
+                $tools[$fact['key']] = [
+                    'type' => 'generator',
+                    'key' => $tool::key(),
+                    'line' => 1,
+                    'path' => $tool,
+                ];
+            }
+        }
+
+        return self::judged($rule, $facts + ['registered generators' => array_values($tools)]);
+    }
+
+    /**
+     * Missing component paths named by pages of the extension.
+     *
+     * @param  array<string, list<array{component: string, line: int}>>  $facts
+     * @return list<string>
+     */
+    private static function missingComponents(array $facts): array
+    {
+        $missing = [];
+
+        foreach ($facts as $path => $components) {
+            foreach ($components as $component) {
+                if (! is_file($component['component'])) {
+                    $missing[] = "{$path}:{$component['line']} names a missing Vue file at {$component['component']}";
+                }
+            }
+        }
+
+        return $missing;
+    }
+
+    /**
+     * Handwritten queries outside the model folders and migrations.
+     *
+     * @param  array<string, list<int>>  $facts
+     * @return list<string>
+     */
+    private static function rawQueries(array $facts): array
+    {
+        $findings = [];
+
+        foreach ($facts as $path => $lines) {
+            if (str_contains($path, '/Models/') || str_contains($path, '/migrations/')) {
+                continue;
+            }
+
+            array_push($findings, ...array_map(static fn (int $line): string => "{$path}:{$line}", $lines));
+        }
+
+        return $findings;
+    }
+
+    /**
+     * Naming findings for sole implementations of contracts.
+     *
+     * @param  array<string, list<array{type: string, name: string, implements: list<string>, isAbstract: bool, line: int}>>  $facts
+     * @return list<string>
+     */
+    private static function implementationFaults(array $facts): array
+    {
+        $declarations = [];
+
+        foreach ($facts as $path => $entries) {
+            foreach ($entries as $entry) {
+                $declarations[] = [...$entry, 'file' => $path];
+            }
+        }
+
+        return SingleImplementationValidator::faultsOf($declarations);
+    }
+
+    /**
+     * The existing context for a comparing rule, with the package still checkable on a cold cache.
+     *
+     * @param  CodeValidator<mixed>  $rule
+     * @return array{facts: array<string, list<mixed>>, complete: bool}
+     */
+    private static function journalFactsForExtension(CodeValidator $rule): array
+    {
+        if (self::judgesFilesApart($rule::class) || in_array($rule::class, self::EXTENSION_SOURCE_VERDICTS, true)) {
+            return ['facts' => [], 'complete' => true];
+        }
+
+        if (! FactCache::isShared()) {
+            return ['facts' => [], 'complete' => false];
+        }
+
+        return ScanCache::keptFacts($rule, self::filesOf($rule));
+    }
+
+    /**
+     * Whether a comparing rule's finding identifies the extension by path or namespace.
+     */
+    private static function namesExtension(mixed $finding, string $folder, string $namespace): bool
+    {
+        if (is_array($finding)) {
+            return array_any($finding, self::namesExtension(?, $folder, $namespace));
+        }
+
+        if (! is_string($finding)) {
+            return false;
+        }
+
+        $relative = str_starts_with($folder, base_path().'/') ? substr($folder, strlen(base_path()) + 1) : $folder;
+
+        return str_contains($finding, $relative.'/') || str_contains($finding, $namespace);
+    }
+
+    /**
      * The files the rule judges: its paths hold them, and they are no fixtures and no old code.
      *
      * @param  CodeValidator<mixed>  $rule
@@ -1103,6 +1613,10 @@ final class CodeValidatorRegistry
      */
     private static function liesAtAny(string $file, array $paths): bool
     {
+        if (DomainFileReader::isCheckedExtensionFile($file) && in_array(base_path('domain'), $paths, true)) {
+            return true;
+        }
+
         return array_any(
             $paths,
             static fn (string $path): bool => $file === $path || str_starts_with($file, rtrim($path, '/').'/'),
@@ -1548,7 +2062,7 @@ final class CodeValidatorRegistry
      */
     private static function isFixture(string $file): bool
     {
-        return str_contains($file, '/tests/Fixtures/');
+        return str_contains($file, '/tests/Fixtures/') && ! DomainFileReader::isCheckedExtensionFile($file);
     }
 
     /**

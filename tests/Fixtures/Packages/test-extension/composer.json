@@ -13,7 +13,10 @@
     },
     "extra": {
         "journal": {
-            "commit": "05bb2cb1c7b"
+            "commit": "05bb2cb1c7b",
+            "retained-models": {
+                "Note": "A user wrote it."
+            }
         }
     }
 }

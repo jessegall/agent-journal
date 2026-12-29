@@ -97,14 +97,16 @@ final readonly class DockerService implements Contracts\DockerService
      *
      * @param  DockerImage  $image
      * @param  CarbonImmutable  $deadline
-     * @param  Closure(string): void  $receive
+     * @param  Closure(string...): void  $receive
      * @return bool
      */
     private function runBuild(DockerImage $image, CarbonImmutable $deadline, Closure $receive): bool
     {
         $isComplete = false;
 
-        foreach ($this->client->buildSteps($image, $deadline) as $step) {
+        $steps = $this->client->buildSteps($image, $deadline, static fn () => $receive());
+
+        foreach ($steps as $step) {
             $step->assertSucceeded($image);
 
             if ($step->stream->isDefined()) {

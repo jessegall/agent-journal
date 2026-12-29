@@ -230,6 +230,13 @@ final class SeenDocker implements DockerService
     public Closure|null $detachedRunner = null;
 
     /**
+     * What happens while an image is built, such as a worker that is told to stop; nothing by default.
+     *
+     * @var Closure(): void|null
+     */
+    public Closure|null $duringBuild = null;
+
+    /**
      * The containers still there, by name, as Docker would report them.
      *
      * @var array<string, ContainerInspection>
@@ -255,6 +262,12 @@ final class SeenDocker implements DockerService
     #[Override]
     public function buildWithOutput(DockerImage $image, CarbonImmutable $deadline, Closure $receive): void
     {
+        if ($this->duringBuild !== null) {
+            ($this->duringBuild)();
+        }
+
+        $receive();
+
         $this->builtImages[] = $image;
 
         $this->heldImages[$image->name()] = 'sha256:'.hash('sha256', $image->name());

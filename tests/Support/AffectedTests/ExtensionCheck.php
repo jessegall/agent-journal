@@ -1,0 +1,351 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Support\AffectedTests;
+
+use RuntimeException;
+use Symfony\Component\Process\Process;
+use Tests\Architecture\Engine\CodeValidatorRegistry;
+use Tests\Support\ScanCache\DomainFileReader;
+
+/**
+ * Runs the development checks against only the selected extension files.
+ */
+final class ExtensionCheck
+{
+    /**
+     * @var array<string, int>
+     */
+    private array $ruleCounts = [];
+
+    private int|null $judgedFiles = null;
+
+    /**
+     * @param  list<string>  $files
+     * @param  array<string, string|false>  $testEnvironment  the invoking shell's values, before Laravel loads .env
+     */
+    public function __construct(
+        private readonly string $root,
+        private readonly ExtensionPackage $package,
+        private readonly array $files,
+        private readonly ExtensionGenerator $generator,
+        private readonly array $testEnvironment,
+    ) {}
+
+    /**
+     * Streams each check and reports its result, with a nonzero exit code for a failed check.
+     */
+    public function run(): int
+    {
+        $checks = [
+            'Layout' => $this->layout(...),
+            'PHP types' => $this->phpTypes(...),
+            'Architecture' => $this->architecture(...),
+            'Screen types' => $this->screenTypes(...),
+            'Frontend tests' => $this->frontendTests(...),
+            'PHP tests' => $this->phpTests(...),
+        ];
+
+        $summary = [];
+
+        foreach ($checks as $name => $check) {
+            fwrite(STDOUT, "\n== {$name}\n");
+
+            try {
+                $summary[$name] = $check();
+            } catch (RuntimeException $error) {
+                fwrite(STDERR, $error->getMessage()."\n");
+                $summary[$name] = false;
+            }
+        }
+
+        fwrite(STDOUT, "\n");
+
+        foreach ($summary as $name => $passed) {
+            $label = match ($passed) {
+                true => 'Passed',
+                false => 'Failed',
+                null => 'Skipped',
+            };
+
+            fwrite(STDOUT, "{$name} · {$label}\n");
+        }
+
+        foreach ($this->ruleCounts as $rule => $count) {
+            fwrite(STDOUT, "{$rule} · {$count}\n");
+        }
+
+        if ($this->judgedFiles !== null) {
+            fwrite(STDOUT, sprintf("Judged %d extension files.\n", $this->judgedFiles));
+        }
+
+        return in_array(false, $summary, true) ? 1 : 0;
+    }
+
+    /**
+     * Checks PHP layout using the journal's Pint profile.
+     */
+    private function layout(): bool|null
+    {
+        $php = array_filter($this->files, str_ends_with(?, '.php'));
+        $files = array_values(array_filter($php, DomainFileReader::isHandWrittenPhp(...)));
+
+        return $this->onFiles(['vendor/bin/pint', '--test', '--format', 'agent'], $files);
+    }
+
+    /**
+     * Checks the extension's PHP source with the journal's PHPStan configuration.
+     */
+    private function phpTypes(): bool|null
+    {
+        $source = $this->package->path.'/src/';
+        $files = array_filter(
+            $this->files,
+            static fn (string $file): bool => str_starts_with($file, $source) && str_ends_with($file, '.php'),
+        );
+
+        if ($files === []) {
+            return null;
+        }
+
+        $config = $this->temporaryFile('phpstan', 'neon');
+
+        try {
+            $included = json_encode($this->root.'/phpstan.neon', JSON_THROW_ON_ERROR);
+            $bootstrap = json_encode($this->root.'/tests/bin/extension-autoload.php', JSON_THROW_ON_ERROR);
+            $override = <<<NEON
+                includes:
+                    - {$included}
+                parameters:
+                    excludePaths!:
+                        analyse: []
+                        analyseAndScan: []
+                    reportUnmatchedIgnoredErrors: false
+                    bootstrapFiles:
+                        - {$bootstrap}
+                NEON;
+            file_put_contents($config, $override);
+            $command = ['vendor/bin/phpstan', 'analyse', '--memory-limit=2G', '--configuration='.$config];
+
+            return $this->process([...$command, ...$files]);
+        } finally {
+            unlink($config);
+        }
+    }
+
+    /**
+     * Applies the journal's rules and reports how many extension files they judged.
+     */
+    private function architecture(): bool
+    {
+        $declarations = glob($this->package->path.'/src/*Domain.php') ?: [];
+        $result = CodeValidatorRegistry::extensionFindings(
+            $this->package->path,
+            $this->package->namespace,
+            $this->files,
+            $declarations,
+            $this->package->retainedModels,
+            $this->package->ownedWords,
+        );
+
+        $this->judgedFiles = $result['files'];
+
+        foreach ($result['excluded'] as $rule => $reason) {
+            fwrite(STDOUT, class_basename($rule).' · '.$reason."\n");
+        }
+
+        if ($result['missing'] !== []) {
+            fwrite(STDOUT, 'Journal facts were missing from the cache for '.count($result['missing'])." rules.\n");
+        }
+
+        foreach ($result['findings'] as $rule => $findings) {
+            $name = class_basename($rule);
+            $this->ruleCounts[$name] = count($findings);
+            $message = CodeValidatorRegistry::messageForExtension($rule);
+            fwrite(STDOUT, "{$name} · {$message}\n");
+
+            foreach ($findings as $finding) {
+                $line = is_string($finding) ? $finding : ($finding['text'] ?? json_encode($finding, JSON_UNESCAPED_SLASHES));
+
+                fwrite(STDOUT, "  {$line}\n");
+            }
+        }
+
+        return $result['findings'] === [];
+    }
+
+    /**
+     * Checks the types of the selected Vue and TypeScript files and their imports.
+     */
+    private function screenTypes(): bool|null
+    {
+        $files = array_values(array_filter($this->files, self::isScreenFile(...)));
+
+        if ($files === []) {
+            return null;
+        }
+
+        if (! $this->generator->hasScreenTypes() && $this->generator->writeScreenTypes() !== 0) {
+            return false;
+        }
+
+        $config = $this->temporaryFile('tsconfig', 'json');
+
+        try {
+            $types = $this->root.'/resources/js/**/*.d.ts';
+            $content = json_encode([
+                'extends' => $this->root.'/tsconfig.json',
+                'files' => $files,
+                'include' => [$types],
+                'exclude' => [],
+            ], JSON_THROW_ON_ERROR);
+
+            file_put_contents($config, $content);
+
+            return $this->process(['node', 'node_modules/vue-tsc/bin/vue-tsc.js', '--noEmit', '--project', $config]);
+        } finally {
+            unlink($config);
+        }
+    }
+
+    /**
+     * Runs the selected frontend tests using the journal's Vue test configuration.
+     */
+    private function frontendTests(): bool|null
+    {
+        $files = array_values(array_filter($this->files, str_ends_with(?, '.test.ts')));
+
+        if ($files === []) {
+            return null;
+        }
+
+        $include = json_encode($files, JSON_THROW_ON_ERROR);
+
+        return $this->process(['node_modules/.bin/vp', 'test', 'run'], [
+            'JOURNAL_EXTENSION_TEST_FILES' => $include,
+            'WAYFINDER_GENERATED' => '1',
+        ]);
+    }
+
+    /**
+     * Runs only the extension's selected PHPUnit files.
+     */
+    private function phpTests(): bool|null
+    {
+        $folder = $this->package->path.'/tests/';
+        $files = array_filter(
+            $this->files,
+            static fn (string $file): bool => str_starts_with($file, $folder) && str_ends_with($file, 'Test.php'),
+        );
+
+        if ($files === []) {
+            return null;
+        }
+
+        $key = config('app.key');
+
+        if (! is_string($key) || $key === '') {
+            throw new RuntimeException('The test app needs an APP_KEY. Run php artisan key:generate in the development copy.');
+        }
+
+        $log = $this->temporaryFile('junit', 'xml');
+
+        try {
+            $bootstrap = 'auto_prepend_file='.$this->root.'/tests/bin/extension-autoload.php';
+            $command = [PHP_BINARY, '-d', $bootstrap, 'vendor/bin/phpunit', '--no-results', '--log-junit', $log];
+            $passed = $this->process([...$command, ...$files], $this->testEnvironment);
+
+            if (! $passed) {
+                $this->printTestFailures($log);
+            }
+
+            return $passed;
+        } finally {
+            unlink($log);
+        }
+    }
+
+    /**
+     * Shows the failure message and the relevant frames without the dependencies' frames.
+     */
+    private function printTestFailures(string $log): void
+    {
+        $xml = simplexml_load_file($log, options: LIBXML_NOERROR | LIBXML_NOWARNING | LIBXML_NONET);
+
+        if ($xml === false) {
+            return;
+        }
+
+        $failures = $xml->xpath('//testcase/error | //testcase/failure') ?: [];
+
+        foreach ($failures as $failure) {
+            $lines = explode("\n", trim((string) $failure));
+            $relevant = array_values(array_filter($lines, static fn (string $line): bool => ! str_contains($line, '/vendor/')));
+
+            fwrite(STDOUT, implode("\n", array_slice($relevant, 0, 14))."\n");
+        }
+    }
+
+    /**
+     * A temporary file beside the journal dependencies so the type tools can resolve their modules.
+     */
+    private function temporaryFile(string $kind, string $suffix): string
+    {
+        $file = tempnam($this->root.'/storage/framework', "extension-{$kind}-");
+
+        if ($file === false) {
+            throw new RuntimeException("Could not write the extension {$kind} file.");
+        }
+
+        $named = "{$file}.{$suffix}";
+
+        if (! rename($file, $named)) {
+            unlink($file);
+
+            throw new RuntimeException("Could not name the extension {$kind} file.");
+        }
+
+        return $named;
+    }
+
+    /**
+     * Runs a check only when there are selected files it can read.
+     *
+     * @param  list<string>  $command
+     * @param  list<string>  $files
+     */
+    private function onFiles(array $command, array $files): bool|null
+    {
+        return $files === [] ? null : $this->process([...$command, ...$files]);
+    }
+
+    /**
+     * Streams output and gives whether the check succeeded.
+     *
+     * @param  list<string>  $command
+     * @param  array<string, string|false>  $environment
+     */
+    private function process(array $command, array $environment = []): bool
+    {
+        $process = new Process($command, $this->root, [
+            ...$environment,
+            'APP_ENV' => 'testing',
+            ...$this->package->environment(),
+        ]);
+        $process->setTimeout(null);
+        $process->run(static function (string $stream, string $output): void {
+            fwrite($stream === Process::ERR ? STDERR : STDOUT, $output);
+        });
+
+        return $process->isSuccessful();
+    }
+
+    /**
+     * A file used by the package's Vue or TypeScript code.
+     */
+    private static function isScreenFile(string $path): bool
+    {
+        return str_ends_with($path, '.vue') || str_ends_with($path, '.ts');
+    }
+}

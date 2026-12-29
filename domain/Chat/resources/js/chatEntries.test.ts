@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { joinChanges, joinEntries, joinWriting, type SavedEntry } from "./chatEntries";
+import { joinChanges, joinEntries, joinReceiver, joinWriting, type SavedEntry } from "./chatEntries";
 
 function entry(number: number, text = `Entry ${number}`): SavedEntry {
     return { id: `e${number}`, position: `p${number}`, text } as SavedEntry;
@@ -48,6 +48,24 @@ describe("joinChanges", () => {
         const changes = { items: [entry(9)], keptIds: ["e9"], chatKey: "c1", previousPosition: "p8", changeCursor: "" };
 
         expect(joinChanges(entries, changes)).toBeNull();
+    });
+});
+
+describe("joinReceiver", () => {
+    const receiver = (messageId: string, state: string) =>
+        ({ messageId, delivery: { state } }) as unknown as Parameters<typeof joinReceiver>[1]["receiver"];
+    const card = { ...entry(1), type: "bulk-message", bulkId: "b1", receivers: [receiver("m1", "delivered")] };
+    const statesAfter = (messageId: string, bulkId = "b1") => {
+        const shown = { bulkId, receiver: receiver(messageId, "read") };
+        const [joined] = joinReceiver([card as unknown as SavedEntry], shown);
+
+        return joined.type === "bulk-message" ? joined.receivers.map(({ delivery }) => delivery.state) : null;
+    };
+
+    it("changes the line of an agent in its place, adds a new one under the others, and leaves another card", () => {
+        expect(statesAfter("m1")).toEqual(["read"]);
+        expect(statesAfter("m2")).toEqual(["delivered", "read"]);
+        expect(statesAfter("m2", "other")).toEqual(["delivered"]);
     });
 });
 

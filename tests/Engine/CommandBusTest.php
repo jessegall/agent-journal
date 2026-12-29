@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Engine;
 
+use App\Engine\Bus\Command;
 use App\Engine\Bus\CommandBus;
 use App\Engine\Bus\Exceptions\CommandRefusedByState;
 use App\Engine\Bus\Exceptions\NestedCommandRefused;
+use App\Engine\Domains\IsolationLevel;
+use App\Engine\Domains\LimitedConnection;
 use App\Engine\Settings\Exceptions\SettingRefused;
 use App\Engine\States\Commands\PushRootStates\PushRootStatesCommand;
 use Closure;
@@ -14,8 +17,8 @@ use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Exceptions;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Sleep;
+use Illuminate\Support\Str;
 use LogicException;
 use RuntimeException;
 use Tests\Engine\Fixtures\Box;
@@ -25,6 +28,7 @@ use Tests\Engine\Fixtures\BoxStocked;
 use Tests\Engine\Fixtures\FailAfterStockingCommand;
 use Tests\Engine\Fixtures\LabelBoxCommand;
 use Tests\Engine\Fixtures\LabelBoxData;
+use Tests\Engine\Fixtures\LabelOwnBoxCommand;
 use Tests\Engine\Fixtures\NestCommand;
 use Tests\Engine\Fixtures\StockBoxCommand;
 use Tests\Engine\Fixtures\StockBoxesTogetherCommand;
@@ -134,6 +138,24 @@ final class CommandBusTest extends TestDomainTestCase
         $this->assertSame([], preg_grep('/advisory|for (no key )?update|for share/i', $queries));
     }
 
+    public function test_a_command_held_against_all_it_read_is_done_again_when_another_adds_a_row_beside_it(): void
+    {
+        $tries = $this->triesBesideAnother(
+            static fn (string $boxId, LabelBoxData $label): Command => new LabelBoxCommand($boxId, $label),
+        );
+
+        $this->assertSame(2, $tries);
+    }
+
+    public function test_a_command_that_changes_its_own_rows_is_done_once_when_another_adds_a_row_beside_it(): void
+    {
+        $tries = $this->triesBesideAnother(
+            static fn (string $boxId, LabelBoxData $label): Command => new LabelOwnBoxCommand($boxId, $label),
+        );
+
+        $this->assertSame(1, $tries);
+    }
+
     public function test_a_failing_handler_rolls_back_and_sends_nothing(): void
     {
         $this->recordEvents();
@@ -210,6 +232,49 @@ final class CommandBusTest extends TestDomainTestCase
     }
 
     /**
+     * How often the command that labels a box is done, while another request reads the boxes and stocks one more.
+     *
+     * @param  Closure(string, LabelBoxData): Command<*>  $commandFor
+     */
+    private function triesBesideAnother(Closure $commandFor): int
+    {
+        Sleep::fake();
+
+        $tries = 0;
+
+        $this->outsideTestTransaction(function () use (&$tries, $commandFor): void {
+            $box = $this->dispatch(new StockBoxCommand('Fiction'));
+            $other = DB::connectUsing('other_request', DB::connection()->getConfig());
+
+            Box::updating(static function () use (&$tries, $other): void {
+                $tries++;
+
+                if ($tries === 1) {
+                    self::stockMeanwhile($other);
+                }
+            });
+
+            $this->dispatch($commandFor($box->id, LabelBoxData::from(['label' => 'History'])));
+
+            $other->disconnect();
+        });
+
+        return $tries;
+    }
+
+    /**
+     * Reads the boxes and adds one, in a transaction of another request that is held against what it read.
+     */
+    #[WritesRecords('a box another request adds in the middle of a command, on a connection of its own')]
+    private static function stockMeanwhile(LimitedConnection $other): void
+    {
+        $other->transactionAgainst(IsolationLevel::RowsRead, static function () use ($other): void {
+            $other->table('engine_boxes')->limit(10)->get();
+            $other->table('engine_boxes')->insert(['id' => (string) Str::ulid(), 'label' => 'Travel']);
+        });
+    }
+
+    /**
      * Fails the listener of the first box with the given failure, and that of the second box with one of its own.
      */
     private function failBothListeners(Throwable $first): void
@@ -217,29 +282,5 @@ final class CommandBusTest extends TestDomainTestCase
         Event::listen(BoxStocked::class, static function (BoxStocked $event) use ($first): void {
             throw $event->label === 'First' ? $first : new RuntimeException('The second listener fails.');
         });
-    }
-
-    /**
-     * Does the work in transactions of its own, as a request does, and leaves nothing behind.
-     *
-     * @param  Closure(): void  $work
-     */
-    #[WritesRecords('the tables of the trial domain, which exist outside the transaction of a test for a moment')]
-    private function outsideTestTransaction(Closure $work): void
-    {
-        DB::commit();
-
-        try {
-            $work();
-        } finally {
-            Box::flushEventListeners();
-
-            Schema::drop('engine_books');
-            Schema::drop('engine_boxes');
-
-            DB::table('bus_outbox')->delete();
-
-            DB::beginTransaction();
-        }
     }
 }

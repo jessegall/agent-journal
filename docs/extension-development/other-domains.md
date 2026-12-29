@@ -6,6 +6,7 @@ domain offers on purpose. What stands behind it can change in any commit, so sta
 | You want | You use |
 |---|---|
 | read a record of another domain, or let it do something | its [Api](#use-another-domain) |
+| start [a chat](#start-a-chat-with-a-new-agent) or [a subagent](#have-an-agent-start-a-subagent), or make [a profile](#make-a-profile-for-agents) | the Api of Chat, Delegation or Profiles |
 | do something after something happened there | its [events](commands-and-events.md#a-listener) |
 | add a part to something it shows or decides | [one of its contracts](#add-to-another-domain) |
 | know what waits for a user, in every domain at once | [what waits for a user](#what-waits-for-a-user) |
@@ -76,6 +77,190 @@ You get a record to read, such as a `TaskContract`, and never the model. Some Ap
 Other ways: `->map(…)`, `->getOrElse('…')` and `->isDefined()`.
 
 There are domains without an Api, such as Notes. Then nothing of it is meant for others, except its events.
+
+**Which doors there are**, with the class whose steps say which records you get. Open that file to see them all:
+
+| You look for | Ask | With |
+|---|---|---|
+| agents | `Domain\Core\Agents\Contracts\AgentsApi` | [`AgentFilters`](../../domain/Core/Agents/src/AgentFilters.php), such as `::forActors($actorId)` |
+| chats and messages | `Domain\Core\Inboxes\Contracts\InboxesApi` | [`InboxFilters`](../../domain/Core/Inboxes/src/InboxFilters.php) and [`MessageFilters`](../../domain/Core/Inboxes/src/MessageFilters.php), such as `::inInbox($id)` |
+| tasks | `Domain\Tasks\Contracts\TasksApi` | [`TaskFilters`](../../domain/Tasks/src/TaskFilters.php), such as `::heldBy($actorId)` |
+| plans | `Domain\Plans\Contracts\PlansApi` | [`PlanFilters`](../../domain/Plans/src/PlanFilters.php) |
+| projects | `Domain\Projects\Contracts\ProjectsApi` | [`ProjectFilters`](../../domain/Projects/src/ProjectFilters.php) |
+| profiles | `Domain\Profiles\Contracts\ProfilesApi` | [`ProfileFilters`](../../domain/Profiles/src/ProfileFilters.php), such as `::forAgent($actorId)` |
+| images for agents | `Domain\Toolkits\Contracts\ToolkitsApi` | [`ImageFilters`](../../domain/Toolkits/src/ImageFilters.php) |
+| automations | `Domain\Automation\Contracts\AutomationApi` | [`AutomationFilters`](../../domain/Automation/src/AutomationFilters.php) |
+| accounts for agents | `App\Engine\Drivers\Accounts\Contracts\AccountsApi` | [`AccountFilters`](../../app/Engine/Drivers/Accounts/AccountFilters.php), such as `::readyFor($actorId)` |
+
+Every one of them also takes `only($ids)`, `except($ids)` and `limit($number)`.
+
+### More than the record itself
+
+Some facts cost an extra read, so you get them only when you ask. How far some plans are, and which tasks they have:
+
+```php
+use Domain\Plans\Contracts\PlansApi;
+use Domain\Plans\PlanFilters;
+use Domain\Plans\PlanStandings;
+
+public function __construct(private PlansApi $plans, private PlanStandings $standings) {}
+
+$filters = PlanFilters::all()->withTasks()->only($planIds);
+
+foreach ($this->plans->findMany($filters, $this->standings) as $planId => $standing) {
+    $title = $standing->plan->title;
+    $taskIds = $standing->plan->taskIds();
+    $isReady = $standing->progress->done === $standing->progress->total;
+}
+```
+
+- **A step `with…` on the filters** reads more of each record. Without `withTasks()` a plan refuses `taskIds()` with
+  `RelationNotSelected`.
+- **A second argument of `findMany`** changes what you get for each record. `PlanStandings` gives the plan with its
+  `progress`: `done`, `testing` and `total`. `new Ids()` gives only the ids.
+- **Say how many you want**, with `only($ids)` or `limit(20)`. The journal refuses filters that could read everything.
+- **Ask once for all of them.** Ten plans take as many queries as one, and a find inside a loop takes ten times as many.
+
+[`CreateNoteOfPlan`](../../tests/Fixtures/Packages/test-extension/src/Listeners/CreateNoteOfPlan.php) of the small
+extension does this after a plan is completed.
+
+### Start a chat with a new agent
+
+```php
+use App\Engine\Drivers\Accounts\AccountFilters;
+use App\Engine\Drivers\Accounts\Contracts\AccountsApi;
+use App\Engine\Options\Some;
+use Domain\Chat\Contracts\ChatApi;
+
+public function __construct(private AccountsApi $accounts, private ChatApi $chats) {}
+
+$account = $this->accounts
+    ->findFirst(AccountFilters::readyFor($actor->actorId()))
+    ->getOrThrow(BoxLabelRefused::withoutAccount());
+
+$models = $account->provider->models();
+
+$chat = $this->chats->createChat(
+    $account->id,
+    __('box_labels.chat'),
+    $models->everyday()->key(),
+    $models->lowestEffort()->key(),
+    message: new Some(__('box_labels.first_message')),
+    project: new Some($projectId),
+);
+```
+
+- **An agent runs on an account.** Take one the user may use, and refuse when there is none. `withoutAccount()` is a
+  method you add to [`BoxLabelRefused`](records.md#say-no), like `gone()`.
+- **Never write down the name of a model.** Each provider has others: `everyday()`, `cheapest()` and `lowestEffort()`
+  give those of this one.
+- **`message:` is the first message.** The agent starts to work on it at once. Without one the chat waits for its user.
+- **`project:` is the project the agent works in.** Leave it out for a chat without one.
+- **The chat is one of who works now.** So start it in a command of a user, not in a tool of an agent.
+- **You get the chat back:** `$chat->inbox` and `$chat->agentActorId`. Give it back from a command with
+  `#[PageCommand(PageAccess::Everyone, PageOutcome::NewRecord)]`, and the chat opens after the button.
+
+[`StartNotesChat`](../../tests/Fixtures/Packages/test-extension/src/Commands/StartNotesChat/StartNotesChatHandler.php)
+of the small extension does it, from a step in
+[the menu of a project](../../tests/Fixtures/Packages/test-extension/src/Http/Menus/NotesProjectMenuExtension.php).
+
+### Make a profile for agents
+
+A profile says what an agent does and what it may use. Describe yours in a class of your own:
+
+**`src/Profiles/LabelWriterProfile.php`**
+
+```php
+use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use Domain\Profiles\Contracts\NewProfile;
+use Domain\Profiles\Data\ProfileAccessData;
+use Domain\Profiles\ProfilesDomain;
+use Override;
+
+/**
+ * The profile of an agent that thinks of the words on a label.
+ */
+#[RequiresOptionalDomain(ProfilesDomain::class)]
+final readonly class LabelWriterProfile implements NewProfile
+{
+    #[Override]
+    public function name(): string
+    {
+        return __('box_labels.writer.name');
+    }
+
+    #[Override]
+    public function brief(): string
+    {
+        return __('box_labels.writer.brief');
+    }
+
+    #[Override]
+    public function access(): ProfileAccessData
+    {
+        return ProfileAccessData::ofReader();
+    }
+}
+```
+
+Then make it, in the handler of a command:
+
+```php
+$models = $provider->models();
+
+$profile = $this->profiles->create(
+    new LabelWriterProfile(),
+    $provider,
+    $models->everyday()->key(),
+    $models->lowestEffort()->key(),
+);
+```
+
+- `$this->profiles` is `Domain\Profiles\Contracts\ProfilesApi`, and `$provider` is that of an account:
+  `$account->provider`.
+- **`access()` starts from one of three.** `ProfileAccessData::ofNewProfile()` is what a new profile on the page has: it
+  uses everything, and starts no other agent. `ProfileAccessData::ofReader()` changes no file. `$other->access` is that
+  of a profile you found with `findById()`.
+- **You can say it exactly** with `ProfileAccessData::from(['folders' => ['docs'], 'canStartAgents' => true])`. An empty
+  list leaves everything of its sort open.
+- **The profile belongs to who works now**, and shows in their list as any other. A later change of your class does not
+  change it, so keep its id when you need it again.
+- **Two profiles may have the same name.** Nothing is refused, so look yourself when that would confuse somebody.
+- **Put an agent on it** with `$this->profiles->addAgent($profile->id, $agentActorId)`.
+
+[`NotesProfile`](../../tests/Fixtures/Packages/test-extension/src/Profiles/NotesProfile.php) of the small extension is
+one that is made from another profile.
+
+### Have an agent start a subagent
+
+An agent hands a job to a subagent with a tool. Yours can do that too, with the words your domain writes for it. In the
+handler of the command behind your tool:
+
+```php
+$this->delegation->dispatchAgent(
+    $data->profile,
+    __('box_labels.checker.role'),
+    __('box_labels.checker.work', ['title' => $label->title]),
+);
+```
+
+- `$this->delegation` is `Domain\Delegation\Contracts\DelegationApi`, and Delegation can be switched off: name it in
+  `optional:`, and mark the command, its handler and the tool with `#[RequiresOptionalDomain(DelegationDomain::class)]`.
+- **It works in a tool of an agent only.** The agent that uses your tool becomes the one the subagent works for. A button
+  of a user is refused: start [a chat](#start-a-chat-with-a-new-agent) there.
+- **Mark the tool with `#[StartsAgent]`.** An agent whose profile starts no other agent is then not offered it.
+- **The same work gives the same subagent.** A tool that is called twice by mistake starts one. For a second one with the
+  same words give another `requestKey:`.
+- **`task:` gives it a task**, by the id of the task. `model:` and `effort:` replace those of the profile.
+- **The agent hears of it by itself.** The answer of the subagent comes in the inbox the two share.
+- **`handle()` gives nothing back**, as in every class you mark for an optional domain: nobody may wait for an answer that
+  can be off. The tool then answers "Done.". Can your extension do nothing without subagents? Then name Delegation in
+  `required:` and leave the marks out. Your command may then give back what `dispatchAgent()` gives: the `agentId` of the
+  subagent and the `inboxId` of that inbox.
+
+[`StartNotesReader`](../../tests/Fixtures/Packages/test-extension/src/Commands/StartNotesReader/StartNotesReaderHandler.php)
+of the small extension does it, with
+[its tool](../../tests/Fixtures/Packages/test-extension/src/Mcp/Tools/StartNotesReaderTool.php).
 
 ## Add to another domain
 
@@ -149,6 +334,7 @@ You get the record that waits longest first. Each has:
 |---|---|
 | `record` | its type and id |
 | `title`, `address` | what it is called, and the page that opens it |
+| `icon` | the icon of its sort, such as that of a plan |
 | `since` | from when it waits |
 | `place` | the chat or other record it stands in, in an `Option` |
 | `askerActorId` | who waits for the answer, in an `Option` |
@@ -192,6 +378,7 @@ final readonly class WaitingLabelSource extends WaitingQuerySource
         return new WaitingRecord(
             RecordReference::of($record),
             $record->title,
+            Icon::Lines,
             route('box-labels.show', $record->id),
             $record->created_at,
         );
@@ -353,6 +540,19 @@ final readonly class CreateBoxLabelHandler extends CommandHandler
 
         return BoxLabel::create($actor, $data);
     }
+}
+```
+
+The refusal gets the reason of the other domain as it is. Add it to
+[`BoxLabelRefused`](records.md#say-no):
+
+```php
+/**
+ * Another domain holds the label back, for the reason it gives.
+ */
+public static function heldBack(string $reason): self
+{
+    return new self('box_label.held_back', $reason);
 }
 ```
 

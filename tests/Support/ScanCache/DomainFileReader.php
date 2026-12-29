@@ -16,6 +16,83 @@ use Tests\Support\ScanCache\Exceptions\FolderMissing;
 final class DomainFileReader
 {
     /**
+     * The extension folder named by the current development command.
+     *
+     * @var list<string>
+     */
+    private static array $extensionFolders = [];
+
+    private static string $extensionNamespace = '';
+
+    /**
+     * Supplies a package's folders to rules that normally ask for the corresponding folders of a domain.
+     *
+     * @template TResult
+     *
+     * @param  string  $folder
+     * @param  \Closure(): TResult  $work
+     * @param  string  $namespace
+     * @return TResult
+     */
+    public static function inExtension(string $folder, \Closure $work, string $namespace = ''): mixed
+    {
+        $previous = self::$extensionFolders;
+        $previousNamespace = self::$extensionNamespace;
+        self::$extensionFolders = [$folder];
+        self::$extensionNamespace = $namespace;
+
+        try {
+            return $work();
+        } finally {
+            self::$extensionFolders = $previous;
+            self::$extensionNamespace = $previousNamespace;
+        }
+    }
+
+    /**
+     * All files in the chosen package, with its own dependencies and links left out.
+     *
+     * @return list<string>
+     */
+    public static function extensionFiles(string $folder): array
+    {
+        $files = array_map(static fn (SplFileInfo $file): string => $file->getPathname(), self::walked($folder, $folder));
+        sort($files);
+
+        return $files;
+    }
+
+    /**
+     * Whether a file lies in the extension currently being judged.
+     */
+    public static function isCheckedExtensionFile(string $file): bool
+    {
+        return array_any(self::$extensionFolders, static fn (string $folder): bool => str_starts_with($file, $folder.'/'));
+    }
+
+    /**
+     * The extension folder that owns the file in the current package check.
+     */
+    public static function extensionFolderOf(string $file): string
+    {
+        return array_find(self::$extensionFolders, static fn (string $folder): bool => str_starts_with($file, $folder.'/')) ?? '';
+    }
+
+    /**
+     * The namespace the extension owns when the current check names this file.
+     */
+    public static function extensionNamespaceOf(string $file): string
+    {
+        if (self::$extensionNamespace === '') {
+            return '';
+        }
+
+        $absolute = str_starts_with($file, '/') ? $file : base_path($file);
+
+        return self::isCheckedExtensionFile($absolute) ? self::$extensionNamespace : '';
+    }
+
+    /**
      * The part of a path that reads every domain folder.
      */
     private const string DOMAINS = '/domain/*';
@@ -117,6 +194,14 @@ final class DomainFileReader
             $pattern,
             str_replace(self::DOMAINS, self::CORE_DOMAINS, $pattern),
         ] : [$pattern];
+
+        if (self::$extensionFolders !== [] && str_starts_with($pattern, base_path().self::DOMAINS)) {
+            $tail = substr($pattern, strlen(base_path().self::DOMAINS));
+
+            foreach (self::$extensionFolders as $folder) {
+                $patterns[] = $folder.$tail;
+            }
+        }
 
         $paths = array_merge(...array_map(static fn (string $each): array => glob($each, $flags) ?: [], $patterns));
         $kept = array_values(
@@ -290,6 +375,12 @@ final class DomainFileReader
      */
     public static function filesUnder(string $folder): array
     {
+        foreach (self::$extensionFolders as $extension) {
+            if ($folder === $extension || str_starts_with($folder, $extension.'/')) {
+                return self::walked($extension, $folder);
+            }
+        }
+
         $root = self::projectPath();
         $isInProject = $folder === $root || str_starts_with($folder, $root.'/');
 

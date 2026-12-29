@@ -80,13 +80,16 @@ final readonly class ProcessDialog implements MarkDialog
     private function dialogOf(ChatMarkResource $mark, ProcessObservation $seen): MarkDialogData
     {
         $outcome = ProcessOutcome::of($seen->process);
-        $content = ProcessMarkData::fromObservation($seen, CarbonImmutable::now());
+        $now = CarbonImmutable::now();
+        $content = ProcessMarkData::fromObservation($seen, $now);
         $component = PageComponentData::ofPage(self::class, self::COMPONENT);
 
         $dock = $this->dockActionOf($mark, $seen->process->id);
         $dialog = MarkDialogData::content($mark, $component, $content, $dock);
 
-        return $dialog->withStatus($outcome->isBusy(), $outcome->label());
+        $words = ProcessOutcome::wordsOf($seen, $now);
+
+        return $dialog->withStatus($outcome->isBusy(), $words);
     }
 
     /**

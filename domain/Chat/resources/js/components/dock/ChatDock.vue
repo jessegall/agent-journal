@@ -1,10 +1,14 @@
 <script setup lang="ts">
-import { computed, useTemplateRef } from "vue";
+import { router } from "@inertiajs/vue3";
+import { computed, nextTick, ref, useTemplateRef, watch } from "vue";
+import SecondaryButton from "@components/button/SecondaryButton.vue";
 import FoldRegion from "@components/layout/FoldRegion.vue";
 import { isAsked } from "@shared/askedActions";
+import { translate } from "@shared/translate";
 import type { ChatDockData, DockItemData } from "@generated/types/chat";
 import { useDockFolds } from "../../composables/useDockFolds";
 import { useFloatingDockItems } from "../../composables/useFloatingDockItems";
+import { useConversationHost } from "../../conversationHost";
 import DockedCard from "./DockedCard.vue";
 import DockFold from "./DockFold.vue";
 import DockFoldList from "./DockFoldList.vue";
@@ -22,6 +26,7 @@ import { moveFocusFrom, revealCard, waitsForViewer } from "./dockCards";
 
 const props = defineProps<{
     dock: ChatDockData;
+    overflow?: DockItemData[];
 }>();
 
 const emit = defineEmits<{
@@ -31,11 +36,14 @@ const emit = defineEmits<{
 // ----------[ State ]----------
 
 const list = useTemplateRef<HTMLElement>("list");
+const isOverflowOpen = ref(false);
+const frontFinishedKey = ref<string>();
 
 // ----------[ Composables ]----------
 
 const folds = useDockFolds();
 const { isFloating } = useFloatingDockItems();
+const { nameOf } = useConversationHost();
 
 // ----------[ Computed ]----------
 
@@ -46,12 +54,34 @@ const waitingCount = computed(() => dockedItems.value.filter(waitsForViewer).len
 const finishedItems = computed(() => dockedItems.value.filter(joinsFinished));
 const hasFinishedLine = computed(() => finishedItems.value.length > 1);
 
-const shownItems = computed(() =>
-    hasFinishedLine.value ? dockedItems.value.filter((item) => !joinsFinished(item)) : dockedItems.value,
-);
+const olderItems = computed(() => {
+    if (!isOverflowOpen.value || props.dock.overflowCount === 0) return [];
+
+    return (props.overflow ?? []).filter(({ key, close }) =>
+        !itemKeys.value.includes(key) && !isFloating(key) && !isAsked(close),
+    );
+});
+const shownItems = computed(() => {
+    const visible = hasFinishedLine.value ? dockedItems.value.filter((item) => !joinsFinished(item)) : dockedItems.value;
+
+    return [...olderItems.value, ...visible];
+});
 
 const hasTopLine = computed(() => dockedItems.value.length > 1);
 const isOpen = computed(() => !hasTopLine.value || !folds.isDockCollapsed(props.dock.chatKey, itemKeys.value));
+
+// ----------[ Watchers ]----------
+
+watch(dockedItems, (items, previous) => {
+    const newest = items.at(-1);
+    const previousNewest = previous.at(-1);
+
+    if (!newest || (previousNewest && newest.shownAt <= previousNewest.shownAt)) return;
+
+    frontFinishedKey.value = newest.isFinished ? newest.key : undefined;
+    folds.openDock(props.dock.chatKey);
+    void nextTick(() => revealOpened(newest.key));
+});
 
 // ----------[ Methods ]----------
 
@@ -60,13 +90,21 @@ function isClosing(item: DockItemData): boolean {
 }
 
 function joinsFinished(item: DockItemData): boolean {
-    return item.isFinished && !item.place;
+    return item.isFinished && !item.place && item.key !== frontFinishedKey.value && !waitsForViewer(item);
 }
 
 function toggle(): void {
     if (isOpen.value) return folds.collapseDock(props.dock.chatKey, itemKeys.value);
 
     folds.openDock(props.dock.chatKey);
+}
+
+function toggleOverflow(): void {
+    isOverflowOpen.value = !isOverflowOpen.value;
+
+    if (isOverflowOpen.value && props.overflow === undefined) {
+        router.reload({ only: [nameOf("dockOverflow")], preserveErrors: true });
+    }
 }
 
 function reveal(card: Element | null | undefined): void {
@@ -98,6 +136,21 @@ async function passFocusOn(leaving: Element): Promise<void> {
                             :is-open="isOpen"
                             @toggle="toggle"
                         />
+                    </div>
+                </DockFold>
+                <DockFold :is-shown="isOpen && dock.overflowCount > 0">
+                    <div class="border-b border-line px-2 py-1">
+                        <SecondaryButton
+                            :aria-expanded="isOverflowOpen"
+                            data-dock-overflow
+                            @click="toggleOverflow"
+                        >
+                            {{
+                                isOverflowOpen
+                                    ? translate("core.frontend.text.folded_text.show_less")
+                                    : dock.overflowLabel
+                            }}
+                        </SecondaryButton>
                     </div>
                 </DockFold>
                 <FoldRegion :is-open="isOpen">

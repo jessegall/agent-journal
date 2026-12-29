@@ -8,9 +8,8 @@ use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
-use App\Engine\Options\None;
-use App\Engine\Options\Option;
 use App\Engine\States\Dto\FramePosition;
+use App\Engine\States\Dto\NewFrame;
 use App\Engine\States\Models\Concerns\Api\ActorFrameRelationApi;
 use App\Engine\States\Resources\ActorFrameResource;
 use Carbon\CarbonInterface;
@@ -18,7 +17,6 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Query\Expression;
 use Illuminate\Support\Carbon;
 use Override;
 
@@ -77,37 +75,41 @@ final class ActorFrame extends RootModel
     // ----------[ Constructors ]----------
 
     /**
-     * A frame on top of the actor's stack, with the frame that yielded it when there is one.
+     * Frames on top of the actor's stack, each above the one before it.
      *
      * @param  Actor  $actor
      * @param  FramePosition  $position  the depth above the top frame
-     * @param  string  $type
-     * @param  array<string, mixed>  $data
-     * @param  Option<self>  $parent
-     * @return self
+     * @param  list<NewFrame>  $frames
+     * @return list<self>
      */
-    public static function pushOn(
-        Actor $actor,
-        FramePosition $position,
-        string $type,
-        array $data,
-        Option $parent = new None(),
-    ): self {
-        return self::createAt($actor, $position->depth, $type, $data, $parent);
+    public static function pushAllOn(Actor $actor, FramePosition $position, array $frames): array
+    {
+        $made = [];
+
+        foreach ($frames as $place => $frame) {
+            $made[] = self::madeAt($actor, $position->depth + $place, $frame);
+        }
+
+        return self::saveTogether($made);
     }
 
     /**
-     * A frame below every frame of the actor's stack, for a root it was missing.
+     * Frames below every frame of the actor's stack, for the roots it was missing, each below the one before it.
      *
      * @param  Actor  $actor
      * @param  FramePosition  $position  the depth below the bottom frame
-     * @param  string  $type
-     * @param  array<string, mixed>  $data
-     * @return self
+     * @param  list<NewFrame>  $frames
+     * @return list<self>
      */
-    public static function pushUnder(Actor $actor, FramePosition $position, string $type, array $data): self
+    public static function pushAllUnder(Actor $actor, FramePosition $position, array $frames): array
     {
-        return self::createAt($actor, $position->depth, $type, $data);
+        $made = [];
+
+        foreach ($frames as $place => $frame) {
+            $made[] = self::madeAt($actor, $position->depth - $place, $frame);
+        }
+
+        return self::saveTogether($made);
     }
 
     /**
@@ -115,7 +117,11 @@ final class ActorFrame extends RootModel
      */
     public static function markCleared(Actor $actor): self
     {
-        return self::createAt($actor, 0, self::CLEARED, []);
+        $frame = self::madeAt($actor, 0, new NewFrame(self::CLEARED));
+
+        $frame->save();
+
+        return $frame;
     }
 
     // ----------[ Mutations ]----------
@@ -141,9 +147,14 @@ final class ActorFrame extends RootModel
             return;
         }
 
-        $sum = new Expression("to_jsonb((data->>'{$name}')::int + {$by})");
-
-        self::query()->whereKey($this->id)->update(["data->{$name}" => $sum]);
+        $this->getConnection()->update(
+            <<<'SQL'
+                update actor_frames
+                set data = jsonb_set(data::jsonb, array[?::text], to_jsonb((data->>?::text)::int + ?::int)), updated_at = ?
+                where id = ?
+                SQL,
+            [$name, $name, $by, now(), $this->id],
+        );
     }
 
     // ----------[ Relations ]----------
@@ -182,35 +193,49 @@ final class ActorFrame extends RootModel
     // ----------[ Internals ]----------
 
     /**
-     * Creates the frame at a depth of the actor's stack, with the frame that yielded it when there is one.
-     *
-     * @param  Actor  $actor
-     * @param  int  $depth
-     * @param  string  $type
-     * @param  array<string, mixed>  $data
-     * @param  Option<self>  $parent
-     * @return self
+     * The frame at a depth of the actor's stack, not saved yet.
      */
-    private static function createAt(
-        Actor $actor,
-        int $depth,
-        string $type,
-        array $data,
-        Option $parent = new None(),
-    ): self {
+    private static function madeAt(Actor $actor, int $depth, NewFrame $new): self
+    {
         $frame = new self();
 
         $frame->setActor($actor);
 
-        $frame->setParent($parent);
+        $frame->setParent($new->parent);
 
         $frame->depth = $depth;
-        $frame->type = $type;
-        $frame->data = $data;
-
-        $frame->save();
+        $frame->type = $new->type;
+        $frame->data = $new->data;
 
         return $frame;
+    }
+
+    /**
+     * Saves the new frames in one insert, and raises for each what saving it by itself raises.
+     *
+     * @param  list<self>  $frames
+     * @return list<self>
+     */
+    private static function saveTogether(array $frames): array
+    {
+        foreach ($frames as $frame) {
+            $frame->setUniqueIds();
+
+            $frame->updateTimestamps();
+        }
+
+        self::query()->insert(array_map(static fn (self $frame): array => $frame->getAttributes(), $frames));
+
+        foreach ($frames as $frame) {
+            $frame->exists = true;
+            $frame->wasRecentlyCreated = true;
+
+            $frame->syncOriginal();
+
+            $frame->fireModelEvent('created', false);
+        }
+
+        return $frames;
     }
 
     // ----------[ Scopes ]----------

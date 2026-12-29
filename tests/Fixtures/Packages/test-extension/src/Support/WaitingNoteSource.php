@@ -14,6 +14,7 @@ use App\Engine\Records\Dto\WaitingRecord;
 use App\Engine\Records\Dto\WaitingViewer;
 use App\Engine\Records\RecordReference;
 use App\Engine\Records\WaitingQuerySource;
+use App\Enums\Icon;
 use Domain\TestExtension\Events\NoteEvent;
 use Domain\TestExtension\Models\Note;
 use Override;
@@ -33,7 +34,7 @@ final readonly class WaitingNoteSource extends WaitingQuerySource
     #[Override]
     protected function waiting(): ModelQuery
     {
-        return Note::query()->whereLike('title', '%?');
+        return Note::query()->waiting();
     }
 
     /**
@@ -51,11 +52,14 @@ final readonly class WaitingNoteSource extends WaitingQuerySource
     #[Override]
     protected function entryOf(RootModel $record): WaitingRecord
     {
+        $since = $record->created_at ?? throw new \LogicException('A saved note has no creation time.');
+
         return new WaitingRecord(
             RecordReference::of($record),
             $record->title,
+            Icon::Lines,
             route('test-notes.index'),
-            $record->created_at,
+            $since,
             new None(),
             new Some($record->actor_id),
         );

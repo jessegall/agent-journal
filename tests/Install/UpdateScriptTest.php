@@ -162,6 +162,22 @@ final class UpdateScriptTest extends EngineTestCase
         $this->assertDirectoryDoesNotExist($this->folder().'/.update/work');
     }
 
+    public function test_the_releases_of_plugins_are_copied_before_the_app_is_replaced(): void
+    {
+        $this->installation();
+
+        $calls = $this->callsOfUpdate();
+
+        $copy = array_search('compose exec -T app sh -s', $calls, true);
+
+        $this->assertIsInt($copy);
+        $this->assertGreaterThan(array_search(self::COMPOSE_BUILD, $calls, true), $copy);
+        $ups = preg_grep('/^compose up /', $calls);
+
+        $this->assertNotSame([], $ups);
+        $this->assertLessThan(array_key_first($ups), $copy);
+    }
+
     public function test_an_update_clears_the_images_and_build_files_of_every_earlier_version(): void
     {
         $this->installation('old-versions-cleared', 'uninstall-alone');
@@ -951,6 +967,29 @@ final class UpdateScriptTest extends EngineTestCase
         $this->assertContains(self::DROP_NEW_APP, $this->docker()->calls());
         $this->assertNotContains('stop '.self::OLD_APP, $this->docker()->calls());
         $this->assertStringContainsString(self::DATABASE_BACK, $run->errorOutput);
+    }
+
+    public function test_a_service_over_its_memory_threshold_fails_after_installing_without_restoring_the_old_release(): void
+    {
+        $this->installation('service-memory-limit');
+        $tip = $this->publishWebChange();
+
+        $run = $this->update();
+
+        $this->assertSame(1, $run->exitCode);
+        $this->assertWholeRelease($tip);
+        $this->assertNotContains(self::IMAGE_RESTORE, $this->docker()->calls());
+        $this->assertStringNotContainsString(self::DATABASE_BACK, $run->errorOutput);
+        $this->assertStringContainsString('Hook workers', $run->output);
+        $this->assertStringContainsString('498073600', $run->output);
+        $this->assertStringContainsString('508559360', $run->output);
+        $this->assertStringContainsString('536870912', $run->output);
+
+        $report = File::json($this->folder().'/storage/installation/updates/service-memory.json');
+
+        $this->assertSame('background', $report['overLimit'][0]['service']);
+        $this->assertSame(498073600, $report['overLimit'][0]['idleBytes']);
+        $this->assertSame(536870912, $report['overLimit'][0]['limitBytes']);
     }
 
     public function test_a_new_app_that_fails_once_is_started_again_and_its_log_is_kept(): void

@@ -10,15 +10,15 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Presence\Events\PresenceEvent;
 use App\Engine\Records\RecordReference;
-use App\Engine\Sessions\Events\DriverRunStateEvent;
 use App\Http\Attributes\DataResolver;
 use Domain\Chat\Data\ChatAgentMarkData;
 use Domain\Chat\Data\ChatTabData;
+use Domain\Chat\Data\ChatTabStandingData;
+use Domain\Chat\Enums\ChatTabStatus;
 use Domain\Chat\Events\ChatPreferenceEvent;
-use Domain\Chat\Events\DockItemEvent;
+use Domain\Chat\Events\DockWaitEvent;
+use Domain\Core\Agents\Events\AgentDeletionEvent;
 use Domain\Core\Inboxes\Contracts\InboxContract;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
-use Domain\Core\Inboxes\Contracts\MessageCountEvent;
 use Domain\Core\Inboxes\Events\InboxEvent;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\Models\Inbox;
@@ -30,17 +30,12 @@ use Illuminate\Support\Collection;
 final readonly class ChatTabReader
 {
     /**
-     * The event groups that change a tab as they happen in its chat.
+     * The event groups after which the tabs are read again. How many messages a tab counts and what its agent does come in
+     * broadcasts of their own.
      */
-    private const array TAB_EVENTS = [
-        InboxEvent::class,
-        DockItemEvent::class,
-        DriverRunStateEvent::class,
-        ChatPreferenceEvent::class,
-    ];
+    private const array TAB_EVENTS = [InboxEvent::class, DockWaitEvent::class, ChatPreferenceEvent::class];
 
     public function __construct(
-        private InboxesApi $inboxes,
         private BrowserChats $browser,
         private ChatAgentMarkReader $agentMarks,
         private WaitingChatReader $waiting,
@@ -65,31 +60,44 @@ final readonly class ChatTabReader
      * order of their tab positions, which only moving a tab changes, with the open chat always among them.
      *
      * @param  Actor  $actor
-     * @param  string  $openInboxId
+     * @param  InboxContract  $open  read with its members
      * @return list<ChatTabData>
      */
-    public function tabsOf(Actor $actor, string $openInboxId): array
+    public function tabsOf(Actor $actor, InboxContract $open): array
     {
-        $open = $this->inboxes->findMany(InboxFilters::forActor($actor)->withMembers()->only($openInboxId))->values();
+        $others = $this->browser->openOf($actor, self::withTabFacts(?, $actor))->whereNotIn('id', [$open->id]);
 
-        $others = $this->browser->openOf($actor, self::withTabFacts(?, $actor))
-            ->reject(static fn (InboxContract $chat): bool => $chat->id === $openInboxId);
+        $isMember = in_array($actor->actorId(), $open->memberActorIds(), true);
+        $inboxes = new Collection([...$isMember ? [$open] : [], ...$others]);
 
-        $inboxes = new Collection([...$open, ...$others]);
-
-        return $this->tabsFrom($actor, $inboxes, new Some($openInboxId));
+        return $this->tabsFrom($actor, $inboxes, new Some($open->id));
     }
 
     /**
-     * The broadcasts after which the tabs are read again: something in the chat of a tab changes how it looks, or the actor
-     * gets, opens or closes a chat. The open chat counts no unread messages, so its messages change no tab.
+     * How the chat stands when its member ids have already been read.
+     *
+     * @param  string  $inboxId
+     * @param  list<string>  $actorIds
+     * @return ChatTabStandingData
+     */
+    public function standingOf(string $inboxId, array $actorIds): ChatTabStandingData
+    {
+        $isWaiting = $this->waiting->idsAmong([$inboxId]) !== [];
+        $agents = $this->agentMarks->marksFor(new Collection([$inboxId => $actorIds]));
+        $agent = Option::fromArraysValue($agents, $inboxId);
+
+        return new ChatTabStandingData($isWaiting, ChatTabStatus::ofChat($isWaiting, $agent), $agent);
+    }
+
+    /**
+     * The broadcasts after which the tabs are read again: a chat of the actor is renamed, moved or waits for them, its agent
+     * comes online, an agent is deleted, or the actor gets, opens or closes a chat.
      *
      * @param  Actor  $actor
      * @param  list<ChatTabData>  $tabs
-     * @param  Option<string>  $openInboxId  the chat that is open; none on the page of a new chat
      * @return list<string>
      */
-    public function reloadEventsOf(Actor $actor, array $tabs, Option $openInboxId = new None()): array
+    public function reloadEventsOf(Actor $actor, array $tabs): array
     {
         $chats = [];
         $agents = [];
@@ -104,13 +112,12 @@ final readonly class ChatTabReader
             }
         }
 
-        $countedChats = array_diff_key($chats, array_flip([...$openInboxId]));
-
         return [
             ...DataResolver::broadcastNamesAt(self::TAB_EVENTS, array_values($chats)),
             ...DataResolver::broadcastNamesAt([PresenceEvent::class], array_values($agents)),
-            ...DataResolver::broadcastNamesAt([MessageCountEvent::class], array_values($countedChats)),
             ...$this->notices->reloadEventsOf(array_keys($chats)),
+            // Not by its actor: once an agent is deleted its tab shows none, so these names are worked out without it.
+            DataResolver::broadcastNameOf(AgentDeletionEvent::class),
             DataResolver::broadcastNameAt(InboxEvent::class, RecordReference::toActor($actor->actorId())),
         ];
     }

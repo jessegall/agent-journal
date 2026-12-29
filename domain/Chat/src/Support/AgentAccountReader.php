@@ -8,6 +8,8 @@ use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Drivers\Accounts\AccountFilters;
 use App\Engine\Drivers\Accounts\Contracts\AccountContract;
 use App\Engine\Drivers\Accounts\Contracts\AccountsApi;
+use App\Engine\Domains\PageMemory;
+use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Illuminate\Support\Collection;
@@ -17,7 +19,24 @@ use Illuminate\Support\Collection;
  */
 final readonly class AgentAccountReader
 {
-    public function __construct(private CurrentActor $current, private AccountsApi $accounts) {}
+    public function __construct(
+        private CurrentActor $current,
+        private AccountsApi $accounts,
+        private PageMemory $page,
+    ) {}
+
+    /**
+     * The account the agent runs on; none when it is gone.
+     *
+     * @param  AgentContract  $agent
+     * @return Option<AccountContract>
+     */
+    public function accountOf(AgentContract $agent): Option
+    {
+        $id = $agent->accountId;
+
+        return $this->page->remember(self::class.$id, fn (): Option => $this->accounts->findById($id));
+    }
 
     /**
      * The account the agent runs on and those of its driver the viewer may use, the newest first; none for an agent whose model is not changed here.
@@ -42,18 +61,8 @@ final readonly class AgentAccountReader
             return $offered;
         }
 
-        return $offered->union($this->ownOf($agent));
-    }
-
-    /**
-     * The account the agent runs on, which is not offered to others when it is the user's own on their machine.
-     *
-     * @param  AgentContract  $agent
-     * @return Collection<string, covariant AccountContract>
-     */
-    private function ownOf(AgentContract $agent): Collection
-    {
-        return $this->accounts->findManyById([$agent->accountId]);
+        // The user's own account on their machine is offered to nobody, and the agent that runs on it keeps it.
+        return $offered->union(new Collection([...$this->accountOf($agent)])->keyBy('id'));
     }
 
     /**

@@ -8,7 +8,6 @@ use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use App\Http\Attributes\DataResolver;
 use App\Http\Attributes\Dialog;
@@ -163,8 +162,8 @@ abstract class ChatPageLayout extends PageObject implements RootPageLayout, Scre
     }
 
     /**
-     * What the page shows around the conversation: its tabs and the composer's texts, reloaded when a
-     * message in any of the viewer's chats is written or read, or a chat gets another name.
+     * What the page shows around the conversation: its tabs and the composer's texts, read again when a chat comes, goes or
+     * gets another name. How many messages a tab counts and how its chat stands come in broadcasts of their own.
      */
     #[Computed]
     public LiveProp|ChatLayoutData $layout {
@@ -235,6 +234,13 @@ abstract class ChatPageLayout extends PageObject implements RootPageLayout, Scre
     private array $chatTabs;
 
     /**
+     * The floating cards of the chat, made once for the request.
+     *
+     * @var list<ChildCardData>
+     */
+    private array $chatCards;
+
+    /**
      * {@inheritDoc}
      */
     #[Override]
@@ -287,15 +293,13 @@ abstract class ChatPageLayout extends PageObject implements RootPageLayout, Scre
     }
 
     /**
-     * Changes to the tabs of the viewer's chats, and with them to how the agent of the open chat stands.
+     * Changes to which tabs there are, and to the notice of the open chat.
      *
      * @return list<string>
      */
     private function layoutEvents(): array
     {
-        $openInboxId = new Some($this->chatRequest->recordId());
-
-        return $this->tabs->reloadEventsOf($this->current->actor(), $this->chatTabs(), $openInboxId);
+        return $this->tabs->reloadEventsOf($this->current->actor(), $this->chatTabs());
     }
 
     /**
@@ -305,7 +309,7 @@ abstract class ChatPageLayout extends PageObject implements RootPageLayout, Scre
      */
     private function chatTabs(): array
     {
-        return $this->chatTabs ??= $this->tabs->tabsOf($this->current->actor(), $this->chatRequest->recordId());
+        return $this->chatTabs ??= $this->tabs->tabsOf($this->current->actor(), $this->chatRequest->record());
     }
 
     /**
@@ -330,6 +334,16 @@ abstract class ChatPageLayout extends PageObject implements RootPageLayout, Scre
      */
     private function cardsOfChat(): array
     {
+        return $this->chatCards ??= $this->placedCards();
+    }
+
+    /**
+     * Makes the floating cards of the chat, each where the viewer put it.
+     *
+     * @return list<ChildCardData>
+     */
+    private function placedCards(): array
+    {
         $parameters = ['inbox' => $this->chatRequest->recordId()];
 
         $cards = $this->childCards->cardsOf(ChatCard::class, $parameters, $this->chatRequest->cardKey());
@@ -351,7 +365,7 @@ abstract class ChatPageLayout extends PageObject implements RootPageLayout, Scre
         $offers = [];
 
         foreach ($this->journal->extensions()->implementing(WordsOffer::class)->make() as $source) {
-            array_push($offers, ...$source->offerIn($this->chatRequest->recordId()));
+            array_push($offers, ...$source->offerIn($this->chatRequest->record()));
         }
 
         return $offers;

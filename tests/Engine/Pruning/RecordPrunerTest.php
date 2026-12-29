@@ -232,7 +232,7 @@ final class RecordPrunerTest extends EngineTestCase
         DB::table('driver_run_hook_calls')->where('id', $ids[1])->update(['native_key' => 'child']);
         DB::table('driver_run_hook_calls')->where('id', $ids[3])->update(['turn_id' => '01JTURNBBBBBBBBBBBBBBBBBBB']);
 
-        $this->travel(1)->days();
+        $this->travel(25)->hours();
         $this->pruneKeeping(DriverRunHookCall::KEPT, 1);
 
         $kept = DB::table('driver_run_hook_calls')->orderBy('number')->pluck('id')->all();

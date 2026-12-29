@@ -1,6 +1,6 @@
 #!/bin/sh
-# Lists what the round of this machine would do now, and changes nothing: the folders of chats, copies of users and sign-ins
-# it removes, and the files of older runs that would share one with the run that went on. The functions of the round decide.
+# Lists which chats, copies and sign-ins the round would remove, and which runs would share files.
+
 #   sh tools/preview-rounds/preview.sh <folder of the chats> <what runs a command where this code reads the journal...>
 # such as: ... .journal/localhost/chats docker exec -i <container> php
 set -u
@@ -16,7 +16,10 @@ main() {
     work=$(mktemp -d "${TMPDIR:-/tmp}/journal.XXXXXX") || exit 1
     # shellcheck disable=SC2064
     trap "rm -rf -- '$work'" EXIT
-    load_round "$chats"
+    JOURNAL_SERVER_FOLDER=$(dirname "$chats")
+    JOURNAL_BUNDLE=$ROOT/resources/terminal
+    export JOURNAL_SERVER_FOLDER JOURNAL_BUNDLE
+    load_round
     names=$(print_chat_names "$chats")
     answer=$(printf 'chats=%s&copies=%s' "$names" "$(print_copy_branches)" | "$@" tools/preview-rounds/decide.php) &&
         printf '%s' "$answer" | jq -e '.chats and .agents' > /dev/null || { echo 'The journal gave no answer.' >&2; exit 1; }
@@ -32,9 +35,6 @@ main() {
 
 # Reads the functions of the round from the places they have in this repository.
 load_round() {
-    JOURNAL_SERVER_FOLDER=$(dirname "$1")
-    JOURNAL_BUNDLE=$ROOT/resources/terminal
-    export JOURNAL_SERVER_FOLDER JOURNAL_BUNDLE
     . "$ROOT/resources/terminal/lib/end-programs.sh"
     . "$ROOT/resources/terminal/lib/copies-folder.sh"
     . "$ROOT/resources/terminal/lib/sweep-containers.sh"
@@ -43,9 +43,8 @@ load_round() {
     . "$ROOT/resources/terminal/lib/sweep-chats.sh"
     . "$ROOT/resources/terminal/lib/share-sessions.sh"
     . "$ROOT/resources/terminal-drivers/codex/lib/sign-ins/codex.sh"
-    PROCESSES=$(list_processes)
     # A list without this script itself is not whole, so the round would do nothing either.
-    [ -n "$(parent_of "$PROCESSES" "$$")" ] || { echo 'The programs of this machine cannot be listed.' >&2; exit 1; }
+    read_sweep_processes || { echo 'The programs of this machine cannot be listed.' >&2; exit 1; }
 }
 
 # Each folder on a line: its type, its path and the agent: write_folders <folder of the chats> <names> <answer>
@@ -111,8 +110,7 @@ print_sign_ins() {
     local own folder
     own=$(print_own_sign_in)
     printf '\nSign-ins of Codex in folders of chats that are over:\n'
-    list_left_chats "$1" | while IFS= read -r folder; do
-        has_sign_in "$folder" || continue
+    list_old_chats "$1" | list_left_sign_ins | while IFS= read -r folder; do
         if ! jq empty "$own" 2> /dev/null; then
             echo 'stay, as the user has none to compare them with'
         elif is_newer_sign_in "$folder/auth.json" "$own"; then

@@ -13,7 +13,6 @@ use App\Engine\States\Commands\MarkToolCardsStale\MarkToolCardsStaleCommand;
 use App\Engine\States\Commands\RenewToolCard\RenewToolCardCommand;
 use App\Engine\States\Contracts\OneActorChange;
 use App\Engine\States\Jobs\RenewStaleCards;
-use App\Engine\States\Models\ToolCard;
 use App\Engine\States\StateTypeRegistry;
 use Illuminate\Contracts\Bus\Dispatcher;
 use Override;
@@ -41,7 +40,7 @@ final readonly class StaleCardMarker implements SelectiveListener
 
         $actorId = $event instanceof OneActorChange ? new Some($event->actorId) : new None();
 
-        $this->commands->dispatch(new MarkToolCardsStaleCommand($actorId));
+        $marked = $this->commands->dispatch(new MarkToolCardsStaleCommand($actorId));
 
         if ($actorId->isEmpty()) {
             $this->jobs->dispatch(new RenewStaleCards());
@@ -49,8 +48,8 @@ final readonly class StaleCardMarker implements SelectiveListener
             return;
         }
 
-        foreach (ToolCard::query()->forActorId($actorId->get())->stale()->textsOf('actor_id') as $id) {
-            $this->commands->dispatch(new RenewToolCardCommand($id));
+        if ($marked > 0) {
+            $this->commands->dispatch(new RenewToolCardCommand($actorId->get()));
         }
     }
 

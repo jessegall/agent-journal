@@ -7,17 +7,18 @@ namespace Domain\Plans\Resources;
 use App\Engine\Attributes\Generated;
 use App\Engine\Data\Attributes\RelatedResourceOf;
 use App\Engine\Data\JournalResource;
+use App\Engine\Domains\Exceptions\RelationNotSelected;
 use App\Engine\Options\Option;
 use App\Http\Pages\Contracts\ActionNotice;
 use App\Http\Pages\Contracts\CreatedAddress;
 use App\Http\Pages\Contracts\CreatedNotice;
+use Domain\Plans\Contracts\PlanContract;
 use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\PhaseTask;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Override;
-use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
@@ -26,7 +27,7 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
  */
 #[Generated('resource-shapes')]
 #[MapInputName(SnakeCaseMapper::class)]
-final class PlanResource extends JournalResource implements ActionNotice, CreatedAddress, CreatedNotice
+final class PlanResource extends JournalResource implements ActionNotice, CreatedAddress, CreatedNotice, PlanContract
 {
     /**
      * @param  string  $id
@@ -37,10 +38,8 @@ final class PlanResource extends JournalResource implements ActionNotice, Create
      * @param  PlanStatus  $status
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
-     * @param  Collection<int, PhaseTaskResource>  $phaseTasks
-     * @param  Collection<int, PhaseResource>  $phases
-     * @param  Option<int>  $taskCount
-     * @param  Option<int>  $finishedTaskCount
+     * @param  Option<Collection<int, PhaseTaskResource>>  $phaseTasks
+     * @param  Option<Collection<int, PhaseResource>>  $phases
      */
     public function __construct(
         public readonly string $id,
@@ -52,13 +51,9 @@ final class PlanResource extends JournalResource implements ActionNotice, Create
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
         #[RelatedResourceOf(PhaseTask::class)]
-        #[DataCollectionOf(PhaseTaskResource::class)]
-        public readonly Collection $phaseTasks,
+        public readonly Option $phaseTasks,
         #[RelatedResourceOf(Phase::class)]
-        #[DataCollectionOf(PhaseResource::class)]
-        public readonly Collection $phases,
-        public readonly Option $taskCount,
-        public readonly Option $finishedTaskCount,
+        public readonly Option $phases,
     ) {}
 
     /**
@@ -88,6 +83,29 @@ final class PlanResource extends JournalResource implements ActionNotice, Create
     #[Override]
     public function createdAddress(): string
     {
+        return $this->address();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function address(): string
+    {
         return route('plans.show', $this->id);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function taskIds(): array
+    {
+        return $this->phases
+            ->getOrThrow(RelationNotSelected::named('phases'))
+            ->flatMap(static fn (PhaseResource $phase): Collection => $phase->phaseTasksInOrder)
+            ->pluck('taskId')
+            ->values()
+            ->all();
     }
 }

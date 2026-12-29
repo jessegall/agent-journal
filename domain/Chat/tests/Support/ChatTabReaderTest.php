@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Support;
 
+use Domain\Core\Inboxes\InboxFilters;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Contracts\InboxContract;
 use App\Engine\Presence\Events\PresenceEvent;
 use App\Engine\Records\RecordReference;
 use App\Http\Attributes\DataResolver;
@@ -35,7 +38,7 @@ final class ChatTabReaderTest extends EngineTestCase
         $counts = [];
 
         $read = $this->recordsReadFrom('messages', function () use ($viewer, $open, &$counts): void {
-            $tabs = $this->app->make(ChatTabReader::class)->tabsOf($viewer, $open->id);
+            $tabs = $this->app->make(ChatTabReader::class)->tabsOf($viewer, $this->chatOf($open->id));
 
             $counts = array_combine(
                 array_map(static fn (ChatTabData $tab): string => $tab->key, $tabs),
@@ -58,7 +61,7 @@ final class ChatTabReaderTest extends EngineTestCase
 
         $reader = $this->app->make(ChatTabReader::class);
         $show = function () use ($reader, $viewer, $open, $inContainer, $atTerminal): void {
-            $tabs = $reader->tabsOf($viewer, $open->id);
+            $tabs = $reader->tabsOf($viewer, $this->chatOf($open->id));
             $events = $reader->reloadEventsOf($viewer, $tabs);
 
             $this->assertContains($this->onlineEventOf($inContainer->actorId()), $events);
@@ -76,7 +79,7 @@ final class ChatTabReaderTest extends EngineTestCase
         $viewer = $this->actor();
         $open = $this->openInbox('Open', [$viewer]);
         $reader = $this->app->make(ChatTabReader::class);
-        [$tab] = $reader->tabsOf($viewer, $open->id);
+        [$tab] = $reader->tabsOf($viewer, $this->chatOf($open->id));
 
         $this->assertSame($open->id, $tab->key);
         $this->assertFalse($tab->isPinned);
@@ -89,5 +92,15 @@ final class ChatTabReaderTest extends EngineTestCase
     private function onlineEventOf(string $actorId): string
     {
         return DataResolver::broadcastNameAt(PresenceEvent::class, RecordReference::toActor($actorId));
+    }
+
+    /**
+     * The chat with its members, as its page reads it.
+     */
+    private function chatOf(string $inboxId): InboxContract
+    {
+        $filters = InboxFilters::all()->withMembers()->only($inboxId);
+
+        return $this->domain(InboxesApi::class)->findFirst($filters)->get();
     }
 }

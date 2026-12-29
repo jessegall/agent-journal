@@ -87,6 +87,6 @@ final readonly class ChatEntriesDataResolver implements PageResolver
     {
         $this->opener->openNewest($inbox);
 
-        return $this->shownPage($inbox, $this->pager->newest($inbox));
+        return $this->reader->listOf($inbox, $this->pager->newest($inbox));
     }
 }

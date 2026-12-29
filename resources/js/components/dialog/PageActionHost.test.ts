@@ -32,6 +32,8 @@ vi.mock("@inertiajs/vue3", () => ({
 const { default: PageActionHost } = await import("./PageActionHost.vue");
 const { default: PageActionButton } = await import("@components/button/PageActionButton.vue");
 const { provideActionScope } = await import("@shared/usePageActions");
+const { default: DangerButton } = await import("@components/button/DangerButton.vue");
+const { default: PrimaryButton } = await import("@components/button/PrimaryButton.vue");
 
 const action: PageActionData = {
     label: "Delete",
@@ -150,6 +152,18 @@ describe("PageActionHost", () => {
             .trigger("click");
 
         expect(document.querySelector("[data-action-confirm]")?.textContent?.trim()).toBe(words);
+    });
+
+    it.each([
+        ["a plain", false, DangerButton, PrimaryButton],
+        ["a dangerous", true, PrimaryButton, DangerButton],
+    ])("confirms %s question with the button of its sort", async (_sort, isDangerous, absent, shown) => {
+        const host = draw({ confirm: "Sure?", isDangerous });
+
+        await host.get("button").trigger("click");
+
+        expect(host.findComponent(shown).exists()).toBe(true);
+        expect(host.findComponent(absent).exists()).toBe(false);
     });
 
     it("opens the form the action was chosen with, also when the scope's forms change before the confirmation is answered", async () => {

@@ -8,9 +8,9 @@ use App\Engine\Options\Option;
 use Domain\Chat\Entries\Dto\BoxedMessages;
 use Domain\Chat\Entries\Dto\MessageBox;
 use Domain\Chat\Models\ChatMark;
+use Domain\Chat\Support\KnownMembers;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
-use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\MessageCounts;
 use Domain\Core\Inboxes\MessageFilters;
 use Illuminate\Support\Collection;
@@ -31,7 +31,7 @@ final readonly class MessageBoxReader
      */
     private const int SHOWN_COUNT = 2;
 
-    public function __construct(private InboxesApi $inboxes) {}
+    public function __construct(private InboxesApi $inboxes, private KnownMembers $members) {}
 
     /**
      * The boxes among the marks by the id of their mark; one whose messages are all deleted is left out.
@@ -49,7 +49,7 @@ final readonly class MessageBoxReader
 
         $held = $this->heldBy($boxes);
         $inboxIds = $held->pluck('inboxId')->unique()->values()->all();
-        $inboxes = $this->inboxes->findMany(InboxFilters::all()->withMembers()->only($inboxIds));
+        $members = $this->members->ofInboxes($inboxIds);
         $last = $this->lastMessagesOf($held);
         $counts = $this->countsOf($held, $last);
         $read = [];
@@ -64,7 +64,7 @@ final readonly class MessageBoxReader
                     $message,
                     Option::fromValue($previous),
                     $counts->get($id, 1),
-                    $inboxes[$boxed->inboxId]->memberActorIds(),
+                    $members[$boxed->inboxId],
                     $boxed->end->isEmpty(),
                 );
             }

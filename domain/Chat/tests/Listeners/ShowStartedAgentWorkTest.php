@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Listeners;
 
+use App\Engine\Bus\DeferredDisplays;
 use App\Engine\Records\RecordReference;
 use App\Http\Live\LiveGroup;
 use Domain\Chat\Broadcasts\CardBadgeShown;
@@ -123,6 +124,30 @@ final class ShowStartedAgentWorkTest extends EngineTestCase
         $this->assertSame([[$child->id, 'Grace'], [$child->id, 'Edith']], $rows);
 
         Event::assertDispatchedTimes(CardBadgeShown::class, 1);
+    }
+
+    public function test_a_batch_shows_only_the_latest_row_of_a_child(): void
+    {
+        [, $child] = $this->assignedFamily();
+        $displays = $this->app->make(DeferredDisplays::class);
+
+        Event::fake([StartedAgentRowShown::class]);
+
+        $displays->gatherFromNow();
+
+        $this->rename($child);
+        $this->rename($child, 'Edith');
+
+        Event::assertNotDispatched(StartedAgentRowShown::class);
+
+        $displays->runHeld();
+        $displays->runLast();
+
+        Event::assertDispatchedTimes(StartedAgentRowShown::class, 1);
+        Event::assertDispatched(
+            StartedAgentRowShown::class,
+            static fn (StartedAgentRowShown $row): bool => $row->item->key === $child->id && $row->item->label === 'Edith',
+        );
     }
 
     /**

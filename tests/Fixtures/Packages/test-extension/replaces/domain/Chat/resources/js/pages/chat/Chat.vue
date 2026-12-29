@@ -20,7 +20,6 @@ const page = usePage<ChatShowPage & { notes?: string[] }>();
 </script>
 
 <template>
-    <!-- While the package is switched off no notes come along, and the chat stands alone. -->
     <Chat v-if="!page.props.notes" v-bind="page.props" />
     <div v-else class="grid h-full grid-cols-[213px_1fr]">
         <ul class="overflow-y-auto border-r border-border p-3" data-notes>

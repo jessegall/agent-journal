@@ -3,10 +3,12 @@
 # program that downloads through a pipe or its environment, never through a command line, a log or a file.
 #   . scripts/lib/cluster-journal.sh; . scripts/lib/github-key.sh
 
-# The key of the GitHub account an owner of the journal in the current folder connected; fails without one.
+# The key of the GitHub account an owner of the journal in the current folder connected; fails without one, and for a text
+# that is not one word of a key.
 read_github_key() {
     local key
     key=$(run_in_app php artisan journal:github-key 2> /dev/null) || return 1
+    case $key in '' | *[!A-Za-z0-9_.-]*) return 1 ;; esac
     printf '%s\n' "$key"
 }
 
