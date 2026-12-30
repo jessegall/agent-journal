@@ -40,4 +40,25 @@ final class ClusterJobsTest extends EngineTestCase
         $this->assertStringNotContainsString('priorityClass', $parts[1]);
         $this->assertStringContainsString('priorityClass', $parts[2]);
     }
+
+    public function test_the_files_of_a_job_before_an_update_go_to_the_cluster_before_the_job(): void
+    {
+        foreach (new Filesystem()->files(base_path(self::TEMPLATES)) as $template) {
+            $text = $template->getContents();
+
+            if (! str_contains($text, 'helm.sh/hook: pre-')) {
+                continue;
+            }
+
+            preg_match_all('/configMap: \{name: ([a-z-]+)/', $text, $mounted);
+
+            foreach ($mounted[1] as $name) {
+                $this->assertMatchesRegularExpression(
+                    "/kind: ConfigMap\nmetadata:\n  name: {$name}\n  annotations:\n    helm\.sh\/hook: pre-install,pre-upgrade/",
+                    $text,
+                    "{$template->getFilename()} runs the files of the version before it.",
+                );
+            }
+        }
+    }
 }

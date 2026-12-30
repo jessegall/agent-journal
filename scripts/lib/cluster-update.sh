@@ -372,6 +372,7 @@ put_back_failed_release() {
 restore_chart_revision() {
     clear_stopped_stage "$1"
     clear_unready_data_pods "$1" || return 1
+    clear_left_out_resources "$1" "$2"
     if ! helm rollback journal "$2" --namespace "$1" --timeout 20m ||
         ! kubectl -n "$1" rollout status statefulset/postgres --timeout=10m > /dev/null ||
         ! put_back_database "$1" "$3" ||
@@ -380,6 +381,26 @@ restore_chart_revision() {
         return 1
     fi
     open_requests "$3"
+}
+
+# Takes away what the revision has, the release that failed leaves out, and the cluster still holds: helm goes back to no
+# revision while such a one is there, and makes it again itself. What keeps data stays:
+#   clear_left_out_resources <namespace> <revision to go back to>
+clear_left_out_resources() {
+    local tried resource
+    tried=$(helm get manifest journal --namespace "$1" 2> /dev/null | list_manifest_resources "$1") || return 0
+    [ -n "$tried" ] || return 0
+    helm get manifest journal --revision "$2" --namespace "$1" 2> /dev/null | list_manifest_resources "$1" |
+        while IFS= read -r resource; do
+            case $resource in persistentvolumeclaim/* | statefulset* | secret/* | namespace/*) continue ;; esac
+            ! printf '%s\n' "$tried" | grep -qxF "$resource" || continue
+            kubectl -n "$1" delete "$resource" --ignore-not-found < /dev/null > /dev/null || :
+        done
+}
+
+# The resources of a manifest read from standard input by type and name, one a line: list_manifest_resources <namespace>
+list_manifest_resources() {
+    kubectl -n "$1" create --dry-run=client --output name --filename - 2> /dev/null
 }
 
 # Waits until what answers a user runs again.

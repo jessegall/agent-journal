@@ -179,6 +179,29 @@ final class ClusterInstallScriptTest extends EngineTestCase
         $this->assertSame('Unconfined', $values['appArmor'] ?? null);
     }
 
+    #[TestWith([[], 'Never'])]
+    #[TestWith([['JOURNAL_IMAGE_REGISTRY' => 'registry.example/journal'], 'IfNotPresent'])]
+    public function test_the_journals_images_are_fetched_only_from_a_registry_that_was_named(
+        array $settings,
+        string $policy,
+    ): void {
+        $docker = $this->localCluster();
+
+        $docker->addExecutable('helm', self::VALUES_KEEPING_HELM);
+        $docker->respond(['push', '@ANY@']);
+
+        $this->publishRelease($docker);
+
+        $run = $this->install($docker, $settings);
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
+        $values = json_decode((string) file_get_contents($docker->home.'/chart-values.json'), true);
+        $checks = preg_grep('/ run journal-signal-check /', $docker->calls());
+
+        $this->assertSame($policy, $values['pullPolicy']);
+        $this->assertNotSame([], $checks);
+        $this->assertStringContainsString("--image-pull-policy={$policy}", implode("\n", $checks));
+    }
+
     public function test_a_node_that_refuses_signals_in_a_container_gets_pods_without_its_profile(): void
     {
         $values = $this->valuesWith(['-n agent-journal logs journal-signal-check' => 'refused']);

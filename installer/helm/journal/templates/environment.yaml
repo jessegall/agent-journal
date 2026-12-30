@@ -55,13 +55,6 @@ data:
 ---
 apiVersion: v1
 kind: ConfigMap
-metadata: {name: journal-provision}
-data:
-  provision.sql: {{ .Files.Get "files/provision.sql" | quote }}
-  rows.sql: {{ .Files.Get "files/rows.sql" | quote }}
----
-apiVersion: v1
-kind: ConfigMap
 metadata: {name: journal-viewer}
 data:
   DoorCaddyfile: {{ .Files.Get "files/ViewerDoorCaddyfile" | quote }}

@@ -453,6 +453,7 @@
       "run",
       "journal-signal-check",
       "@ANY@",
+      "@ANY@",
       "--restart=Never",
       "--command",
       "--",

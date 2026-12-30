@@ -26,6 +26,7 @@ final class ClusterUpdateScriptTest extends EngineTestCase
             *'get service kube-dns'*) echo 10.43.0.10 ;;
             *'logs journal-signal-check') echo refused ;;
             *' exec postgres-0 '*'select 1') [ ! -f "$HOME/database-hangs" ] ;;
+            *' create --dry-run=client --output name '*) cat ;;
             *'delete pod postgres-0'*) [ -f "$HOME/database-stays-away" ] || rm -f "$HOME/database-hangs" ;;
             *' exec postgres-0 '*) echo 'a dump of the database' ;;
             *' exec -i postgres-0 '*'select migration from migrations') cat "$HOME/migrations" 2> /dev/null ;;
@@ -74,6 +75,12 @@ final class ClusterUpdateScriptTest extends EngineTestCase
         case "$1" in
             version) echo v3.19.0; exit 0 ;;
             status) echo '{"version": 7}'; exit 0 ;;
+            get)
+                echo deployment.apps/app
+                case "$*" in
+                    *'--revision 7'*) printf '%s\n' networkpolicy.networking.k8s.io/tunnel-out statefulset.apps/postgres ;;
+                esac
+                exit 0 ;;
             history)
                 [ ! -f "$HOME/failed-before" ] ||
                     echo '[{"revision":5,"status":"superseded"},{"revision":6,"status":"deployed"},{"revision":7,"status":"failed"}]'
@@ -346,6 +353,21 @@ final class ClusterUpdateScriptTest extends EngineTestCase
         $this->assertSame(self::INSTALLED, trim(File::get("{$this->folder}/.installed-commit")));
         $this->assertStringContainsString('helm rollback journal 7 --namespace agent-journal', $this->calls());
         $this->assertStringNotContainsString('php artisan up', $this->calls());
+    }
+
+    public function test_what_a_failed_release_left_out_goes_before_helm_goes_back_but_never_what_keeps_data(): void
+    {
+        File::put("{$this->docker->home}/breaks", '');
+
+        $this->docker->run("{$this->folder}/update.sh");
+
+        $calls = $this->calls();
+        $removal = 'delete networkpolicy.networking.k8s.io/tunnel-out --ignore-not-found';
+
+        $this->assertStringContainsString($removal, $calls);
+        $this->assertLessThan(strpos($calls, 'helm rollback journal 7'), strpos($calls, $removal));
+        $this->assertStringNotContainsString('delete statefulset', $calls);
+        $this->assertStringNotContainsString('delete deployment', $calls);
     }
 
     public function test_a_release_without_room_ends_its_wait_and_frees_the_database_before_it_goes_back(): void

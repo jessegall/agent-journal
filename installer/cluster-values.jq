@@ -68,6 +68,7 @@ def service_resources($background):
   hookWorkers: $background.workers,
   name: $name,
   address: $address,
+  pullPolicy: (if $registry == "docker.io/journal" then "Never" else "IfNotPresent" end),
   images: {
     app: "\($registry)/app:\($commit)",
     credentials: "\($registry)/credentials:\($commit)",

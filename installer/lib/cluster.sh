@@ -214,9 +214,11 @@ find_pod_profile() {
 
 # Runs a pod in which one process ends another, and prints whether that passed or was refused; nothing when it never ran.
 read_signal_check() {
-    local namespace=$1 image=$2 pod=journal-signal-check
+    local namespace=$1 image=$2 pod=journal-signal-check policy=IfNotPresent
+    # An image with no registry named was loaded into the node, and whoever holds its name elsewhere is never asked.
+    case $image in docker.io/journal/*) policy=Never ;; esac
     kubectl --request-timeout=15s -n "$namespace" delete pod "$pod" --ignore-not-found > /dev/null 2>&1 || :
-    kubectl --request-timeout=15s -n "$namespace" run "$pod" --image="$image" --restart=Never --command -- \
+    kubectl --request-timeout=15s -n "$namespace" run "$pod" --image="$image" --image-pull-policy="$policy" --restart=Never --command -- \
         sh -c 'sleep 60 & kill $! 2> /dev/null && echo passed || echo refused' > /dev/null 2>&1 || return 0
     kubectl -n "$namespace" wait "pod/$pod" --for=jsonpath='{.status.phase}'=Succeeded --timeout=180s > /dev/null 2>&1 || :
     kubectl --request-timeout=15s -n "$namespace" logs "$pod" 2> /dev/null || :

@@ -1,4 +1,18 @@
 {{- if has .Values.stage (list "schema" "beside" "update") }}
+# The files of the job below, as a hook that goes before it: helm changes what is no hook only after the hooks, so the
+# job of an update would run the files of the version before it.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: journal-provision-files
+  annotations:
+    helm.sh/hook: pre-install,pre-upgrade
+    helm.sh/hook-weight: "-5"
+    helm.sh/hook-delete-policy: before-hook-creation
+data:
+  provision.sql: {{ .Files.Get "files/provision.sql" | quote }}
+  rows.sql: {{ .Files.Get "files/rows.sql" | quote }}
+---
 # Gives the journal its three database roles before the migrations, as the bootstrap superuser; safe to run again.
 apiVersion: batch/v1
 kind: Job
@@ -24,7 +38,7 @@ spec:
         {{- end }}
       restartPolicy: Never
       volumes:
-        - {name: provision, configMap: {name: journal-provision}}
+        - {name: provision, configMap: {name: journal-provision-files}}
       containers:
         - name: provision
           image: {{ .Values.images.postgres | quote }}
